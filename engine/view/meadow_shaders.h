@@ -52,7 +52,7 @@ vec2 bent(float lean) {
     for (int i = 0; i < 4; i++) {
         if (Walkers[i].z <= 0.0) break;
         vec2 way = root - Walkers[i].xy;
-        float near = (1.0 - smoothstep(5.0, 13.0, length(way * vec2(1.0, 1.7)) / max(Walkers[i].z, 1.0))) * (min(Walkers[i].z, 1.0) * (1.0 - hangs));
+        float near = (1.0 - smoothstep(5.0, 13.0, length(way * vec2(1.0, 1.7)))) * (Walkers[i].z * (1.0 - hangs));
         to += vec2(clamp(way.x * 0.4, -1.0, 1.0) * 0.5, 0.17) * (high * near);
     }
     float far = length(to), most = high * 0.93;
@@ -137,6 +137,7 @@ varying vec4 card;
 varying vec4 ground;     // its root on that canvas, and how much of the lamps' light is that of the ones in each channel of the shadows,
 varying vec4 shed;       // the light of the lamps, and how much of the main light it gets,
 varying vec4 air;        // and light from above, how much it shows its back, and its place in the room
+varying float rooted;    // how high its root is over the floor. On a land with hills that is the hill
 #ifdef CORNERS_READ
 varying vec2 reach;      // what still_at says of its root
 uniform float Level;
@@ -158,9 +159,10 @@ void main() {
     vec3 root = in_Position + vec3(at.x - in_Position.x, 0.0, 2.0);
     float open = in_Colour.g;
     air = vec4(open * Strength.z, sheen, root.xy);  // in a dark room there is only the light of lamps
+    rooted = in_Position.z;
 #ifdef CORNERS_READ
     float level = Level * (1.0 - hangs);
-    reach = still_over(root.xy, 34.0 - 34.0 * level, (1.5 - 1.5 * level) * LowSun.x);
+    reach = still_over(root.xy, max(34.0 - 34.0 * level, rooted), (1.5 - 1.5 * level) * LowSun.x);
 #endif
     ground = vec4(OnFloor.xy + root.xy * OnFloor.zw, 0.0, 0.0);
     vec3 normal = mix(kUp, vec3(0.0, 0.86, 0.51), hangs);
@@ -496,6 +498,7 @@ constexpr const char* kMeadowFragment = R"(
 varying vec4 ground;
 varying vec4 shed;
 varying vec4 air;
+varying float rooted;
 uniform float Level;     // whether it grows on a level floor, and not on top of a wall
 uniform vec4 SunFall;    // the last: how much a shadow takes of the main light
 uniform sampler2D Shadow;
@@ -518,7 +521,7 @@ void main() {
     float level = card.w > 24.5 && card.w < 31.5 ? 0.0 : Level;  // ivy has its root in the wall
     vec4 dark = texture2D(Shadow, ground.xy) * level;
 #ifndef CORNERS_READ
-    vec2 reach = still_over(air.zw, 34.0 - 34.0 * level, (1.5 - 1.5 * level) * LowSun.x);
+    vec2 reach = still_over(air.zw, max(34.0 - 34.0 * level, rooted), (1.5 - 1.5 * level) * LowSun.x);
 #endif
     dark.a = 1.0 - reach.x * (1.0 - dark.a);
     sunned = 1.0 - SunFall.w * dark.a;

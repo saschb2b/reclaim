@@ -1,5 +1,4 @@
 #include "game/look/deeds.h"
-#include "game/look/taper.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,6 +51,7 @@ void Deeds::step(const Rules& state, double seconds) {
         // The rules strike at once, and one sees it when the blade is there.
         const bool is_struck = (event.kind == Event::kHit || event.kind == Event::kDull) && stroke_ == 0;
         if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : 0});
+        if (event.kind == Event::kHurt) driven_ = length(state.hero.x - was_.x, state.hero.y - was_.y) < 32 ? was_ : Point{event.x, event.y};
         if (event.kind == Event::kSweeps) {
             stroke_ = 0, stroke_dir_ = state.hero.dir;
             if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});
@@ -67,6 +67,7 @@ void Deeds::step(const Rules& state, double seconds) {
             if (stones_.size() > 12) stones_.erase(stones_.begin());
         }
     }
+    was_ = {state.hero.x, state.hero.y};
     last_shots_ = state.shots;
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
@@ -106,15 +107,6 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_growth(state, fx);
     show_leaves(state, fx);
     fires_.show(state, fx);
-    // The air goes round her as long as nothing can hurt her.
-    if (const double safe = Taper::is_safe(state); try_is('b') && safe > 0.3 && fx.every(2)) {
-        const double angle = state.time * 9, far = 15;
-        for (const double turn : {0.0, 2.1, 4.2}) {
-            const double a = angle + turn;
-            Particle puff = fx.at(state.hero.x + std::cos(a) * far, state.hero.y + std::sin(a) * far * 0.7, 1);
-            fx.roll_dust(puff, a + 1.57, 7, 1.7f, as_float(0.5 * safe));
-        }
-    }
 }
 
 // --- What has just happened --------------------------------------------------------------------------------------------
@@ -169,7 +161,17 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     }
     case Event::kHit: crumble(state, event, 1, fx); break;
     case Event::kDull: crumble(state, event, 0.4, fx); break;
-    case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
+    case Event::kHurt: {
+        // She is born, and not made of ground. It drives her back over it, and her heels leave a trail of dust that says from where.
+        const double across = event.x - driven_.x, down = event.y - driven_.y, far = length(across, down);
+        constexpr int kPuffs = 7;
+        for (int i = 0; far > 2 && i < kPuffs; i++) {
+            const double part = static_cast<double>(i) / (kPuffs - 1);
+            fx.roll_dust(fx.at(driven_.x + across * part, driven_.y + down * part + 2, 1), std::atan2(down, across), as_float(5 + 6 * part), as_float(1.6 + 1.3 * part), as_float(0.25 + 0.35 * part));
+        }
+        fx.stir_up(here, 5, 9, 2.2f, 0.42f);
+        break;
+    }
     case Event::kThud: fx.splash(here, 18); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;

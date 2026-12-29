@@ -33,6 +33,12 @@ struct Built {
 Built build(const Thing& thing, const Look& look, bool leaves);
 bool changes(Thing::Kind kind);
 
+// How high its foot stands. A ledge is where its turf goes on behind it at the same height.
+double foot_of(const Land& land, const Thing& thing);
+// The turf over a ledge: where it ends in front, for a place so far to the right of its middle, and how high it lies at a place of the land. -1: beside it, -2: on the bare stone in front of it
+double turf_front(const Thing& ledge, double x);
+double turf_over(const Land& land, const Thing& ledge, double x, double y);
+
 // Bushes that come with the water, and small trees
 beyond::Tree alder(double size);
 beyond::Tree bush(double size, bool is_dry);

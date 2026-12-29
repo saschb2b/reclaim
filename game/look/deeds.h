@@ -53,6 +53,7 @@ private:
     std::vector<Ring> rings_;        // and those that are new
     std::vector<Fallen> stones_;
     std::vector<Shot> last_shots_;
+    Point was_, driven_;             // where she was a step ago, and from where the last hit has driven her
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
     std::vector<double> known_;      // of the growth that is built: where, how old and how much of it
     beyond::LooseBodies bodies_;

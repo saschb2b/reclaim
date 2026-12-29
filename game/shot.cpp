@@ -7,9 +7,11 @@
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
+//   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -198,6 +200,7 @@ int main(int argc, char** argv) {
     }
     reclaim::Rules posed;
     double spent = 0, most = 0, goes = -1;
+    std::vector<double> took;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
@@ -233,16 +236,19 @@ int main(int argc, char** argv) {
         const reclaim::Rules& shown = is_posed ? posed : rules;
         view.step(shown, 1.0 / 60);
         rules.events.clear();
+        if (given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
         const double before = now();
+        if (given.count("air")) view.set_air(number("air", 0));
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
         draw(shown);
-        spent += now() - before;
+        spent += now() - before, took.push_back(now() - before);
         if (step > 4) most = std::max(most, now() - before);
         if (step == steps - 1) save(out);
         if (step >= steps && (step - steps) % every == every - 1) save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");
     }
     printf("she is at %.0f %.0f\n", rules.hero.x, rules.hero.y);
-    printf("%d pictures, %.1f ms each, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, most * 1000);
+    std::sort(took.begin(), took.end());
+    printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     window.close();
     return 0;

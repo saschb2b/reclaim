@@ -2,14 +2,11 @@
 // nobody touches anything. This only says which of them goes with what the rules have her do.
 #pragma once
 
-#include <cstdlib>
-#include <cstring>
 #include "game/rules/rules.h"
 #include "view/things.h"
 
 namespace reclaim {
 
-inline bool try_is(char c) { const char* const t = std::getenv("RECLAIM_TRY"); return t && std::strchr(t, c); }
 class Taper {
 public:
     static constexpr const char* kName = "taper";

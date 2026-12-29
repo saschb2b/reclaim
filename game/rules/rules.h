@@ -137,6 +137,7 @@ private:
     void do_then(Cut::Then then, double until);
     bool is_swept();
     void step_home(double dt);
+    void step_evening(double dt);
     void enter(int side);
     void step_people(double dt);
     void talk(Person& person);
