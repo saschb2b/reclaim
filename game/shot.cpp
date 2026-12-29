@@ -6,6 +6,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
+//   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <cctype>
@@ -161,6 +162,28 @@ int main(int argc, char** argv) {
             from = end + 1;
         }
     };
+    // One of the pack as an actor
+    struct Act {
+        double seconds, speed, way;
+        reclaim::Beast::Why sign;
+        reclaim::Beast::State state;
+    };
+    std::vector<Act> play;
+    double played = 0;
+    size_t playing = 0;
+    reclaim::Beast actor;
+    if (given.count("play") && !rules.wolves.empty()) {
+        actor = rules.wolves[0];
+        actor.x = number("play_x", rules.hero.x), actor.y = number("play_y", rules.hero.y);
+        double way = 90;
+        std::string left = word("play", "") + ",";
+        for (size_t end = left.find(','); end != std::string::npos; left = left.substr(end + 1), end = left.find(',')) {
+            double seconds = 0, speed = 0;
+            int state = 0, sign = 0;
+            if (std::sscanf(left.substr(0, end).c_str(), "%lf:%d:%lf:%lf:%d", &seconds, &state, &speed, &way, &sign) >= 2) play.push_back({seconds, speed, way, static_cast<reclaim::Beast::Why>(sign), static_cast<reclaim::Beast::State>(state)});
+        }
+        if (!play.empty()) actor.dir = play[0].way * reclaim::kPi / 180;
+    }
     reclaim::Rules posed;
     double spent = 0, most = 0, goes = -1;
     for (int step = 0; step < steps + more * every; step++) {
@@ -178,12 +201,21 @@ int main(int argc, char** argv) {
         if (is_still) rules.clock = hour;
         if (given.count("wake") && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
-        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone");
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
             put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);
+            if (!play.empty()) {
+                while (playing + 1 < play.size() && played >= play[playing].seconds) played = 0, playing++;
+                const Act& now_does = play[playing];
+                const double wish = std::remainder(now_does.way * reclaim::kPi / 180 - actor.dir, 2 * reclaim::kPi);
+                actor.state = now_does.state, actor.sign = now_does.sign, actor.t = played, actor.under = false, actor.dir += wish * std::min(1.0, 5.0 / 60);
+                actor.x += std::cos(actor.dir) * now_does.speed / 60, actor.y += std::sin(actor.dir) * now_does.speed / 60;
+                played += 1.0 / 60;
+                posed.wolves = {actor};
+            }
             put(posed, "mud", posed.sleepers, 44, step / 60.0);
         }
         const reclaim::Rules& shown = is_posed ? posed : rules;

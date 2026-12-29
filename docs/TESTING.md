@@ -83,6 +83,18 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pa
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
 ```
 
+## Going on later
+
+`play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write.
+
+For a picture of Continue, give the test a new empty folder. This leaves a journey in the garden. A separate hidden run reads only from there. It chooses Continue and pauses. Neither program touches the player's folder.
+
+```sh
+mkdir -p .build/shots/load
+python3 tools/reclaim.py heavy .build/check/game/test_play_save .build/shots/load
+python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/load small
+```
+
 ## To the green garden
 
 The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and every step of a panel. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
@@ -107,6 +119,7 @@ export RECLAIM_FILES=$PWD/game
 
 ```sh
 .build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on, apart= and rows= give them more room
+.build/check/game/shot OUT.png q=3 land=dry x=640 y=600 look_x=700 look_y=600 play=2:2:0:60,1.6:3:0:60:1,4:4:60 steps=1 more=200 every=2   # one of the pack as an actor: seconds, state, speed, way and what it has noticed
 .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
 

@@ -38,6 +38,7 @@ private:
         double sunk = 0;      // and so deep in the water
         bool is_there = true, is_danger = false;
         double half = 7;      // of what it touches of the ground
+        double line = 1;      // Who is awake has one (LivingPage)
     };
     struct One {
         Kind kind = kWolf;
@@ -47,13 +48,18 @@ private:
         double x = 0, y = 0;
         double stride = 0, pace = 0;       // so far it has walked, and how fast it is
         double phase = 0, since = 0;       // of its movement from 0 to 1, and for how long it has that
-        bool lay = false;                  // on the ground, before it noticed something
+        int state = -1;                    // of a beast, as the rules have it, and for how long it has that
+        double in_state = 0;
+        enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
+        double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
+        bool hurries = false;              // while it gets up
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         beyond::Living living;
     };
     One& find(Kind kind, int number);
     void show(One& one, const Body& body, const Shown& what, double seconds);
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
+    Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of(One& one, const Person& person, const Rules& state) const;
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
