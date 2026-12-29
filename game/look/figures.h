@@ -1,0 +1,67 @@
+// Everybody who lives here besides the hero, in the picture: the pack, what sleeps in the mud, the people, their dog and their sheep. The rules say what each of them does, and this says how
+// that looks: which movement of its body goes with it, and how one goes over into the next.
+//
+// Each kind has one file, game/models/living/NAME.glb. So far that is clay (engine/tools/models/living/clay.py). Whoever makes a real body gives it the same name and the same names of
+// movements, and nothing changes here.
+#pragma once
+
+#include <array>
+#include <deque>
+#include <vector>
+
+#include "game/rules/rules.h"
+#include "view/living.h"
+#include "view/things.h"
+
+namespace reclaim {
+
+class Figures {
+public:
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
+
+    explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
+    void open(int rows);  // for a picture as high as this
+    void close();
+    void begin() { all_.clear(); }                   // another land
+    void step(const Rules& state, double seconds);   // after the rules, with the events of that step
+    void add(const Rules& state, std::vector<beyond::Stand>& to) const;
+
+private:
+    // How one of them moves now
+    struct Shown {
+        const char* name = "stands";
+        double lasts = 0;     // Of what is done once: as long as the rules take for it. 0: over and over again
+        double part = 0;      // of that, from 0 to 1
+        double over = 0.16;   // seconds in which it comes out of what was before
+        double turned = 0;    // in degrees, 0 to the south and 90 to the east
+        double up = 0;        // so high in the air it is,
+        double sunk = 0;      // and so deep in the water
+        bool is_there = true, is_danger = false;
+        double half = 7;      // of what it touches of the ground
+    };
+    struct One {
+        Kind kind = kWolf;
+        int number = 0;       // of all of them
+        bool is_known = false;
+        Shown shown;
+        double x = 0, y = 0;
+        double stride = 0, pace = 0;       // so far it has walked, and how fast it is
+        double phase = 0, since = 0;       // of its movement from 0 to 1, and for how long it has that
+        bool lay = false;                  // on the ground, before it noticed something
+        beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
+        beyond::Living living;
+    };
+    One& find(Kind kind, int number);
+    void show(One& one, const Body& body, const Shown& what, double seconds);
+    Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
+    Shown shown_of(One& one, const Person& person, const Rules& state) const;
+    Shown shown_of(One& one, const Dog& dog) const;
+    Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
+
+    beyond::Graphics& graphics_;
+    std::array<beyond::LivingKind, kKinds> kinds_;
+    std::deque<One> all_;
+    double time_ = 0;
+};
+
+}  // namespace reclaim
