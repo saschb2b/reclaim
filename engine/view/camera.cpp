@@ -22,6 +22,7 @@ Matrix matrix_of(const double (&numbers)[16]) {
 }  // namespace
 
 void TiltedCamera::aim(double rim) {
+    away_ -= std::exchange(risen_, 0) * cosine_;
     const Sides more = std::exchange(more_, Sides());
     x += more.left;
     y += more.top;
@@ -40,7 +41,14 @@ void TiltedCamera::aim(double rim) {
     widen(more);
 }
 
+void TiltedCamera::rise(double height) {
+    risen_ += height;
+    away_ += height * cosine_;
+    shift_ -= height * sine_;
+}
+
 void TiltedCamera::take(const Shot& shot) {
+    risen_ = 0;
     more_ = Sides();
     off_x_ = west_ = east_ = 0;
     low_ = 1;
@@ -63,6 +71,7 @@ void TiltedCamera::take(const Shot& shot) {
 }
 
 void TiltedCamera::take(const Follow& follow) {
+    risen_ = 0;
     const double tilt = (90 - follow.down) * kDegree, wide = 1 / std::tan(follow.view / 2 * kDegree);
     more_ = Sides();
     off_x_ = off_y_ = low_ = beyond_ = 0;
