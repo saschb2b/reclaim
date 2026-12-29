@@ -96,7 +96,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 | Part | State |
 | --- | --- |
-| The rules of the home village and the heath, both faces | Written and played by programs. They come in with a request of their own |
+| The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
 | The heath, the house and Taper in the picture of the engine | Built. They come in with a request of their own |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | Rules only. None of them has a body yet |
 | Effects, words on the screen, sound | Not there |

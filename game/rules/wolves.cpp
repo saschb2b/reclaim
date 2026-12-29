@@ -1,0 +1,276 @@
+// The pack of the heath. It smells far, hears well and sees little at night. Nobody dies here: a beaten wolf runs off until tomorrow.
+#include "game/rules/rules.h"
+
+namespace reclaim {
+
+namespace {
+
+constexpr int kTough = 4;
+constexpr double kLeash = 340, kHowl = 190;
+constexpr Point kHeap[] = {{4, 2}, {0, 0}, {40, -16}, {-36, -22}, {24, 34}, {-26, 30}};                      // how they lie together,
+constexpr Point kRidge[] = {{560, 110}, {610, 150}, {650, 96}, {700, 140}, {530, 160}, {740, 100}};          // where they live once there is water,
+constexpr Point kDrink[] = {{900, 610}, {880, 640}, {925, 598}, {1010, 560}, {985, 566}, {860, 668}};        // and where they drink in the evening
+constexpr int kWolves = 6;
+
+}  // namespace
+
+// The pack lies in the lee of the stone, as everybody here lives in the lee: what comes near the stone, the wind brings to them.
+// By day they get up when it turns. At night they do not notice.
+void Rules::lie_to(Beast& wolf) {
+    const Point& at = (awake ? kRidge : kHeap)[wolf.k];
+    wolf.wind = wind.a;
+    wolf.post = awake ? at : Point{kSpring.x + std::cos(wind.a) * 112 + at.x, kSpring.y + std::sin(wind.a) * 100 + at.y};
+    set_free(wolf.post.x, wolf.post.y, 6, kOnFoot);
+}
+
+void Rules::make_wolves() {
+    wolves.clear();
+    for (int k = 0; k < kWolves; k++) {
+        Beast wolf;
+        wolf.k = wolf.number = k;
+        wolf.keeps = k == 1 && !awake;
+        wolf.hp = kTough;
+        wolf.dir = dice.roll() * kTau;
+        wolf.t = dice.roll() * 3;
+        wolf.side = k % 2 ? 1 : -1;
+        wolves.push_back(wolf);
+    }
+    for (Beast& wolf : wolves) {
+        lie_to(wolf);
+        wolf.x = wolf.post.x, wolf.y = wolf.post.y;
+    }
+}
+
+void Rules::push(Beast& beast, double dt, How how, double r) {
+    beast.hurt = std::max(0.0, beast.hurt - dt), beast.held = std::max(0.0, beast.held - dt), beast.cool = std::max(0.0, beast.cool - dt);
+    if (std::fabs(beast.push_x) + std::fabs(beast.push_y) < 4) return;
+    go(beast, beast.push_x * dt, beast.push_y * dt, r, how);
+    beast.push_x -= beast.push_x * std::min(1.0, dt * 7), beast.push_y -= beast.push_y * std::min(1.0, dt * 7);
+}
+
+void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard) {
+    if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) return tell(Event::kDull, beast.x, beast.y);
+    if (beast.state == Beast::kSleep) much++;
+    beast.hp -= much;
+    beast.hurt = 0.25;
+    const double far = length(beast.x - from_x, beast.y - from_y), away = far > 0 ? far : 1, weight = beast.kind == Beast::kOld ? 0 : 1;
+    beast.push_x = (beast.x - from_x) / away * hard * weight, beast.push_y = (beast.y - from_y) / away * hard * weight;
+    tell(Event::kHit, beast.x, beast.y);
+    if (beast.hp > 0) {
+        if (beast.kind != Beast::kWolf) return;
+        beast.suspects = 1, beast.has_aim = true, beast.aim = {hero.x, hero.y};
+        if (!beast.hunts()) hunt(beast, Beast::kNothing);
+        return;
+    }
+    beast.t = 0;
+    if (beast.kind == Beast::kWolf) beast.state = Beast::kBeaten, beast.dir = std::atan2(beast.y - hero.y, beast.x - hero.x), tell(Event::kYelp, beast.x, beast.y);
+    if (beast.kind == Beast::kMud) beast.state = Beast::kDigs, tell(Event::kDigsIn, beast.x, beast.y);
+    if (beast.kind == Beast::kOld) beast.state = Beast::kTired, tell(Event::kTires, beast.x, beast.y);
+}
+
+void Rules::hold_in_thorns(Beast& beast) {
+    Growth* const thorns = const_cast<Growth*>(growth_at(Growth::kThorn, beast.x, beast.y));
+    const uint32_t bit = 1u << beast.number;
+    if (!thorns || thorns->held & bit) return;
+    thorns->held |= bit;
+    beast.held = 1.4;
+    strike(beast, 1, beast.x, beast.y, 0);
+}
+
+// It calls the others, those that are close by.
+void Rules::hunt(Beast& wolf, Beast::Why why) {
+    if (why != Beast::kNothing && std::none_of(wolves.begin(), wolves.end(), [](const Beast& one) { return one.hunts(); })) {
+        (why == Beast::kSmelled ? notes.smelled : why == Beast::kSeen ? notes.seen : notes.heard)++;
+        tell(Event::kHowl, wolf.x, wolf.y);
+    }
+    wolf.state = Beast::kChase, wolf.t = 0, wolf.lost = 0;
+    for (Beast& one : wolves) {
+        if (&one == &wolf || one.hp <= 0 || one.under || one.hunts() || one.state == Beast::kFlee || length(one.x - wolf.x, one.y - wolf.y) > kHowl) continue;
+        one.suspects = 1, one.has_aim = true, one.aim = wolf.aim, one.state = Beast::kChase, one.t = 0, one.lost = 0;
+    }
+}
+
+bool Rules::sense(Beast& wolf, double dt) {
+    const bool is_asleep = wolf.state == Beast::kSleep;
+    const double far = length(hero.x - wolf.x, hero.y - wolf.y);
+    double smell = 0;
+    const Puff* from = nullptr;
+    bool sure = false;
+    for (const Puff& puff : puffs) {
+        if (std::fabs(puff.x - wolf.x) > 44 || length(puff.x - wolf.x, puff.y - wolf.y) > puff.r + 12) continue;
+        smell += puff.strong;
+        if (!from || puff.t < from->t) from = &puff;
+    }
+    if (from) {
+        wolf.suspects += std::min(1.6, smell) * dt * (is_asleep ? 0.72 : 0.95);
+        wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
+    }
+    for (const Noise& noise : heard) {
+        if (length(noise.x - wolf.x, noise.y - wolf.y) > noise.r * (is_asleep ? 0.6 : 1)) continue;
+        wolf.suspects = std::max(wolf.suspects, 0.7), wolf.has_aim = true, wolf.aim = {noise.x, noise.y}, wolf.why = Beast::kHeard;
+    }
+    if (dead > 0 || hero.sits) return false;
+    const double range = std::max(18.0, lerp(138, 82, night()) * (1 - 0.8 * hero.hidden));
+    if (!is_asleep && far < range && (far < 32 || wolf.hunts() || std::fabs(turn(wolf.dir, std::atan2(hero.y - wolf.y, hero.x - wolf.x))) < 1.15) && is_in_view(wolf, hero)) {
+        wolf.suspects += dt * (3.4 - 2.4 * far / range);
+        wolf.has_aim = true, wolf.aim = {hero.x, hero.y}, wolf.why = Beast::kSeen, sure = true;
+    }
+    wolf.suspects = std::min(1.2, sure ? wolf.suspects : std::max(0.0, wolf.suspects - dt * 0.13));
+    return sure;
+}
+
+void Rules::step_wolves(double dt) {
+    std::vector<Beast*> hunters;
+    int busy = 0;
+    for (Beast& wolf : wolves) {
+        if (wolf.state == Beast::kChase) hunters.push_back(&wolf);
+        busy += wolf.state == Beast::kCrouch || wolf.state == Beast::kLeap;
+    }
+    std::stable_sort(hunters.begin(), hunters.end(), [](const Beast* a, const Beast* b) { return a->near < b->near; });
+    for (Beast* const wolf : hunters) wolf->may = busy++ < 2;  // The others wait for their turn.
+    for (Beast& wolf : wolves) step_wolf(wolf, dt);
+}
+
+void Rules::step_wolf(Beast& w, double dt) {
+    const Hero& h = hero;
+    w.t += dt;
+    w.near = length(h.x - w.x, h.y - w.y);
+    if (w.under) return;
+    push(w, dt, kOnFoot, 6);
+    hold_in_thorns(w);
+    if (w.state == Beast::kBeaten) {
+        if (!go(w, std::cos(w.dir) * 150 * dt, std::sin(w.dir) * 150 * dt, 5, kOnFoot)) w.dir += dt * 9 * w.side;
+        w.stride += 150 * dt;
+        if (w.t > 3.2) w.under = true;
+        return;
+    }
+    const bool sure = sense(w, dt);
+    const double home = length(w.x - w.post.x, w.y - w.post.y);
+    w.look -= dt;
+    if (w.look <= 0) {  // Fire scares them more than anything.
+        w.look = 0.15;
+        Point flame;
+        if (!burning.empty() && nearest_fire(w.x, w.y, w.state == Beast::kFlee ? 92 : 50, flame) && w.state != Beast::kLeap) {
+            if (w.state != Beast::kFlee) w.t = 0, tell(Event::kYelp, w.x, w.y);
+            w.state = Beast::kFlee, w.from = flame, w.t = std::min(w.t, 0.8);
+        }
+        if (fire[static_cast<size_t>(land.at(w.x, w.y))] > 0 && w.hurt <= 0) {
+            w.hurt = 0.7, w.hp--;
+            if (w.hp <= 0) w.state = Beast::kBeaten, w.t = 0;
+        }
+    }
+    switch (w.state) {
+    case Beast::kFlee: {
+        const double a = std::atan2(w.y - w.from.y, w.x - w.from.x);
+        walk_to(w, w.x + std::cos(a) * 60, w.y + std::sin(a) * 60, 142, dt);
+        if (w.t > 2.4) w.state = Beast::kWary, w.t = 0, w.suspects = 0;
+        break;
+    }
+    case Beast::kWary:  // After a fire they keep away for a while.
+        w.dir += turn(w.dir, std::atan2(w.post.y - w.y, w.post.x - w.x)) * std::min(1.0, dt * 5);
+        if (w.t > 13 + w.k || (w.near < 60 && w.suspects >= 1)) w.state = Beast::kReturn, w.t = 0, lie_to(w);
+        break;
+    case Beast::kRest:
+    case Beast::kGuard:
+    case Beast::kSleep:
+        if (w.suspects >= 1) return hunt(w, w.why);
+        if (w.suspects > 0.34 && w.state != Beast::kSleep) {
+            w.state = Beast::kAlert, w.t = 0;
+            return;
+        }
+        if (w.state == Beast::kSleep) {
+            if (w.suspects > 0.6) w.state = Beast::kAlert, w.t = 0;
+            else if (!is_night()) w.state = Beast::kRest;
+            return;
+        }
+        if (is_night() && !w.keeps && w.t > 2 + w.k) {
+            w.state = Beast::kSleep, w.suspects = 0;
+            return;
+        }
+        if (!awake && w.wind != wind.a && wind.phase != Wind::kLull && w.t > 1.5 + w.k * 0.6) lie_to(w);
+        if (w.keeps && !awake) {  // One of them always walks round the stone.
+            const double a = std::atan2(w.y - kSpring.y, w.x - kSpring.x) + 0.3;
+            w.state = Beast::kGuard;
+            walk_to(w, kSpring.x + std::cos(a) * 112, kSpring.y + std::sin(a) * 82, 27, dt);
+        } else if (awake && clock > 0.4 && clock < 0.6) {
+            const Point& at = kDrink[w.k];
+            if (length(at.x - w.x, at.y - w.y) > 8) walk_to(w, at.x, at.y, 74, dt);
+            else w.drinks = true;
+        } else if (home > 12) {
+            walk_to(w, w.post.x, w.post.y, 58, dt);
+        } else if (w.t > 3.4 && !w.keeps && !is_night()) {
+            w.t = dice.roll();
+            w.dir += (dice.roll() - 0.5) * 3;
+        }
+        break;
+    case Beast::kAlert:
+        if (w.has_aim) {
+            w.dir += turn(w.dir, std::atan2(w.aim.y - w.y, w.aim.x - w.x)) * std::min(1.0, dt * 6);
+            if (w.t > 0.9 && w.suspects > 0.42 && length(w.aim.x - w.x, w.aim.y - w.y) > 14 && home < 170) walk_to(w, w.aim.x, w.aim.y, 44, dt);
+        }
+        if (w.suspects >= 1) hunt(w, w.why);
+        else if (w.suspects < 0.1) w.state = Beast::kReturn;
+        break;
+    case Beast::kReturn:
+        if (w.suspects >= 1) return hunt(w, w.why);
+        if (walk_to(w, w.post.x, w.post.y, 66, dt) < 10 || w.t > 22) w.state = Beast::kRest, w.t = 0;
+        break;
+    case Beast::kChase:
+        if (sure || w.near < 40) {
+            w.lost = 0;
+            if (w.near < 150) w.aim = {h.x, h.y};
+        } else {
+            w.lost += dt;
+        }
+        if (w.lost > 3 || home > kLeash || dead > 0) {
+            w.state = Beast::kReturn, w.t = 0, w.suspects = 0.2;
+            lie_to(w);
+        } else if (w.may && w.near < 60 && w.cool <= 0 && w.held <= 0) {
+            w.state = Beast::kCrouch, w.t = 0, w.dir = std::atan2(h.y - w.y, h.x - w.x);
+            tell(Event::kGrowl, w.x, w.y);
+        } else if (w.may || w.near > 104) {
+            walk_to(w, w.aim.x, w.aim.y, w.near > 56 ? 126 : 34, dt);
+        } else {  // They circle.
+            const double a = std::atan2(w.y - h.y, w.x - h.x) + 0.55 * w.side;
+            walk_to(w, h.x + std::cos(a) * 82, h.y + std::sin(a) * 82, 84, dt);
+            w.dir += turn(w.dir, std::atan2(h.y - w.y, h.x - w.x)) * std::min(1.0, dt * 8);
+        }
+        break;
+    case Beast::kCrouch:
+        if (w.held > 0) {
+            w.state = Beast::kChase;
+            return;
+        }
+        if (w.t < 0.25) w.dir = std::atan2(h.y - w.y, h.x - w.x);
+        if (w.t > 0.42) w.state = Beast::kLeap, w.t = 0, w.bit = false;
+        break;
+    case Beast::kLeap:
+        go(w, std::cos(w.dir) * 238 * dt, std::sin(w.dir) * 238 * dt, 5, kOnFoot);
+        if (!w.bit && length(h.x - w.x, h.y - w.y) < 14) w.bit = hurt_hero(1, w.x, w.y);
+        if (w.t > 0.26) w.state = Beast::kPant, w.t = 0;
+        break;
+    case Beast::kPant:
+        if (w.t > 0.7) w.state = Beast::kChase, w.t = 0, w.cool = 0.5 + dice.roll() * 0.8;
+        break;
+    default:
+        break;
+    }
+}
+
+// Who ran off is back.
+void Rules::begin_morning() {
+    for (Beast& wolf : wolves) {
+        if (!wolf.under && wolf.hp >= kTough) continue;
+        wolf.hp = kTough;
+        if (!wolf.under) continue;
+        wolf.under = false;
+        lie_to(wolf);
+        wolf.x = wolf.post.x, wolf.y = wolf.post.y;
+        wolf.state = Beast::kRest, wolf.suspects = 0;
+    }
+    for (Beast& one : sleepers) {
+        if (one.state == Beast::kGone) one.state = Beast::kUnder, one.hp = 2, one.x = one.post.x, one.y = one.post.y, one.has_aim = false;
+    }
+}
+
+}  // namespace reclaim

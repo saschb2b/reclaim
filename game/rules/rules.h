@@ -1,0 +1,134 @@
+// The rules. One wind carries scent, fire, stones and everything that a piece of the land lets it carry.
+//
+// Nothing here knows of a picture or a sound, so a program can play it all by itself (tests/).
+#pragma once
+
+#include <string>
+
+#include "game/rules/state.h"
+
+namespace reclaim {
+
+class Rules : public State {
+public:
+    explicit Rules(int32_t seed = 7) : dice(seed) {}
+
+    void start_home();
+    void start_heath(bool is_awake = false);
+    void step(double seconds, Input input);
+
+    // --- What one may ask ------------------------------------------------------------------------------------------
+    bool is_home() const { return land.is_home; }
+    bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
+    bool is_night() const { return clock > 0.56 && clock < 0.94; }
+    double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
+    bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
+    double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
+    double depth_at(double x, double y) const { return depth_of(land.at(x, y)); }
+    double gust(double x, double y) const;           // how strong the wind is there, about 0 to 1
+    Point wind_at(double x, double y) const;         // and how far it carries something in a second
+    const Growth* growth_at(Growth::Kind kind, double x, double y) const;
+    bool is_carried(double x, double y) const;       // by a leaf or a path on the water
+    enum How { kAsHero, kFlying, kOnFoot, kSwimming, kLeaping };
+    bool is_blocked(double x, double y, How how) const;
+    bool fits(double x, double y, double r, How how) const;
+    bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
+    struct Made {
+        const char *name, *text;
+    };
+    const Made* made(Skill skill) const;             // what the pieces on it make of a skill, or nullptr
+    static const char* name_of(Skill skill);
+    static const char* name_of(Piece piece);
+
+    // --- For the tests ---------------------------------------------------------------------------------------------
+    int kindle(double x, double y, double r, uint8_t tag);
+    void throw_it(Skill kind);
+    void place_ashes();
+    void wake_old();
+    void make_wolves();
+    void lie_to(Beast& wolf);
+    void sleep_until(double clock);
+    bool hurt_hero(int much, double x, double y);
+    void ripple(double x, double y, double r);
+    Dice dice;
+
+private:
+    void new_game(bool home);
+    void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
+
+    // wind.cpp, fire.cpp
+    void step_wind(double dt);
+    void step_weather(double dt);
+    void step_scent(double dt);
+    bool ignite(int cell, uint8_t given = 0);
+    void burn_out(int cell);
+    void step_fire(double dt);
+    bool nearest_fire(double x, double y, double r, Point& at) const;
+    void grow(Growth::Kind kind, double x, double y, double r, double t);
+    void step_growth(double dt);
+    void step_leaves(double dt);
+
+    // moving.cpp
+    bool go(Body& body, double across, double down, double r, How how);
+    void set_free(double& x, double& y, double r, How how) const;
+    double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
+    bool is_in_view(const Body& from, const Body& to) const;
+    void hear(double x, double y, double r) { heard.push_back({x, y, r * (1 - 0.55 * rain)}); }  // Rain is louder than a step.
+    Point near_water(double x, double y, double deep = 0.3) const;
+
+    // hero.cpp, skills.cpp
+    void step_hero(double dt, const Input& input);
+    void fall_in();
+    void come_back();
+    Leaf* leaf_below_hero();
+    template <typename Act>
+    void each_foe(Act&& act) {
+        for (std::vector<Beast>* const all : {&wolves, &sleepers, &old}) {
+            for (Beast& one : *all) if (one.hp > 0 && !one.under) act(one);
+        }
+    }
+    static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
+    void sweep_it();
+    void step_gusts(double dt);
+    void step_shots(double dt);
+    void land_it(const Shot& shot);
+    void step_sparks(double dt);
+    void roll_it();
+
+    // wolves.cpp, sleepers.cpp
+    void push(Beast& beast, double dt, How how, double r);
+    void strike(Beast& beast, int much, double from_x, double from_y, double hard);
+    void hold_in_thorns(Beast& beast);
+    void hunt(Beast& wolf, Beast::Why why);
+    bool sense(Beast& wolf, double dt);
+    void step_wolves(double dt);
+    void step_wolf(Beast& wolf, double dt);
+    void begin_morning();
+    void make_sleepers();
+    bool feel(Beast& beast, double ears);
+    void step_sleepers(double dt);
+    void step_old(double dt);
+    void lie_down(Beast& beast);
+
+    // tale.cpp, home.cpp, people.cpp
+    void say(int who, const std::string& text);
+    void remark(const std::string& text, bool once = false);
+    void show_hint(Skill skill) { hint = static_cast<int8_t>(skill); hint_t = 0; }
+    void fade(const std::string& text, Cut::Then then);
+    void step_cut(double dt);
+    void do_then(Cut::Then then, double until);
+    bool is_swept();
+    void step_home(double dt);
+    void enter(int side);
+    void step_people(double dt);
+    void talk(Person& person);
+    void let_water_come();
+    Near reach() const;
+    void do_near(const Near& what);
+    void sit_down(const Place& place);
+    void open_panel(Panel::Kind kind, Piece piece, Place::Kind place);
+    void step_panel(const Input& input);
+    void begin_until(double until);
+};
+
+}  // namespace reclaim
