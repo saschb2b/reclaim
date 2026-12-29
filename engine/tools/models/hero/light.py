@@ -6,7 +6,6 @@ Small pictures get a second skin with a quarter of the triangles, on the same pi
 Writes build/hero/light/HERO.npz, HERO-small.npz, HERO-colour.png and HERO-shape.png."""
 import importlib
 import json
-import multiprocessing
 import pathlib
 import subprocess
 import sys
@@ -17,6 +16,7 @@ import numpy as np
 
 from cut import Openness
 from made import made
+from sculpt import crew
 from show import EYES, flushed, shaded
 
 HERE = pathlib.Path(__file__).parent
@@ -150,7 +150,7 @@ def main(hero, side=1024, again=False):
     dyed = np.zeros(there.shape, np.uint8)
     WORK.update(dyes=getattr(settings, 'DYES', []), seen=seen, of=of, found=found, where=where, which=which, outward=outward, fine=fine)
     order = np.argsort(-np.bincount(of[of >= 0], minlength=len(seen)))  # each group by itself, the largest first
-    with multiprocessing.get_context('fork').Pool(4) as pool:
+    with crew(4) as pool:
         for at, *told in pool.imap_unordered(looked_at, [int(i) for i in order]):
             for to, part in zip((known, least, colour, shape, dyed), told):
                 to.reshape(-1, *to.shape[2:])[at] = part

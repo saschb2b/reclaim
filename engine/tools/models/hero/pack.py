@@ -2,7 +2,6 @@
 game/models/heroes/HERO.glb (glTF 2.0: body, bones, movements), and beside it HERO-colour.png and HERO-shape.png, the pictures on its surface. Everything in it is ours."""
 import importlib
 import json
-import multiprocessing
 import pathlib
 import shutil
 import struct
@@ -14,6 +13,7 @@ from bones import NAMES, PARENTS, weights
 from faces import FACES
 from light_show import OUT, Light
 from moves import Moves
+from sculpt import crew
 from ways import quaternion
 
 TO = pathlib.Path(__file__).parents[4] / 'game/models/heroes'
@@ -148,7 +148,7 @@ def main(hero):
         doc['extras'].update(eyes=[[round(float(v), 4) for v in (*(Y_UP @ at), *(Y_UP @ way))] for at, way in skeleton.eyes(FACES[hero])])
     doc['animations'] = []
     MOVING.append(moves)
-    with multiprocessing.get_context('fork').Pool(4) as pool:
+    with crew(4) as pool:
         sampled = pool.map(numbers_of, moves.all, chunksize=1)
     for name, (count, q, t, large, moments) in zip(moves.all, sampled):
         times = file.put(moments * moves.all[name]['seconds'], 'SCALAR', FLOAT, bounds=True)

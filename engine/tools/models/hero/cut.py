@@ -283,22 +283,22 @@ class Cut:
 
 
 CODE = """
-void drawn(long n, const long *t, const double *u, const double *v, const double *f, long wide, long high, double *near_, int *seen, float *first, float *second) {
-    for (long i = 0; i < n; i++) {
-        long a = t[3 * i], b = t[3 * i + 1], c = t[3 * i + 2];
+void drawn(long long n, const long long *t, const double *u, const double *v, const double *f, long long wide, long long high, double *near_, int *seen, float *first, float *second) {
+    for (long long i = 0; i < n; i++) {
+        long long a = t[3 * i], b = t[3 * i + 1], c = t[3 * i + 2];
         double ux = u[b] - u[a], uy = v[b] - v[a], wx = u[c] - u[a], wy = v[c] - v[a], whole = ux * wy - uy * wx;
         if (whole < 1e-9 && whole > -1e-9) continue;
         double lx = u[a], hx = lx, ly = v[a], hy = ly;
         if (u[b] < lx) lx = u[b]; if (u[c] < lx) lx = u[c]; if (u[b] > hx) hx = u[b]; if (u[c] > hx) hx = u[c];
         if (v[b] < ly) ly = v[b]; if (v[c] < ly) ly = v[c]; if (v[b] > hy) hy = v[b]; if (v[c] > hy) hy = v[c];
-        long x0 = lx < 0 ? 0 : (long)lx, y0 = ly < 0 ? 0 : (long)ly, x1 = (long)hx + 1, y1 = (long)hy + 1;
+        long long x0 = lx < 0 ? 0 : (long long)lx, y0 = ly < 0 ? 0 : (long long)ly, x1 = (long long)hx + 1, y1 = (long long)hy + 1;
         if (x1 >= wide) x1 = wide - 1; if (y1 >= high) y1 = high - 1;
-        for (long y = y0; y <= y1; y++) for (long x = x0; x <= x1; x++) {
+        for (long long y = y0; y <= y1; y++) for (long long x = x0; x <= x1; x++) {
             double px = x + 0.5 - u[a], py = y + 0.5 - v[a];
             double s = (px * wy - py * wx) / whole, r = (ux * py - uy * px) / whole;
             if (s < 0 || r < 0 || s + r > 1) continue;
             double d = f[a] + s * (f[b] - f[a]) + r * (f[c] - f[a]);
-            long k = y * wide + x;
+            long long k = y * wide + x;
             if (d > near_[k]) { near_[k] = d; seen[k] = (int)i; first[k] = (float)s; second[k] = (float)r; }
         }
     }
@@ -318,7 +318,7 @@ def drawn(u, v, near, triangles, wide, high):
     out = np.full((high, wide), -1e9), np.full((high, wide), -1, np.int32), np.zeros((high, wide), np.float32), np.zeros((high, wide), np.float32)
     held = [np.ascontiguousarray(triangles, np.int64), *(np.ascontiguousarray(a, np.float64) for a in (u, v, near))]
     to = lambda a: a.ctypes.data_as(ctypes.c_void_p)
-    LIBRARY.drawn(ctypes.c_long(len(held[0])), *map(to, held), ctypes.c_long(wide), ctypes.c_long(high), *map(to, out))
+    LIBRARY.drawn(ctypes.c_longlong(len(held[0])), *map(to, held), ctypes.c_longlong(wide), ctypes.c_longlong(high), *map(to, out))
     return out
 
 
