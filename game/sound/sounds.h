@@ -1,0 +1,71 @@
+// What one hears. It asks the rules what happens and what the wind does, and nobody asks it: the rules know of no sound.
+//
+// Her ears stand where Taper stands, and they never turn, because the picture never does. West is left. Every noise that goes on is played once for each ear, and
+// each ear has its own loudness.
+#pragma once
+
+#include <atomic>
+#include <cstdint>
+#include <thread>
+#include <vector>
+
+#include "game/rules/rules.h"
+#include "game/sound/makers.h"
+#include "sound/mixer.h"
+
+namespace reclaim {
+
+class Sounds {
+public:
+    Sounds() = default;
+    ~Sounds();
+    Sounds(const Sounds&) = delete;
+    Sounds& operator=(const Sounds&) = delete;
+
+    // Calculates everything in a thread of its own, while the land is made. Until then it is quiet.
+    void make();
+    void wait();                  // only for a run that has to be the same each time
+    // After each step of the rules. `gusts` is the time of the view, so that what bends is what rustles (view/wind.h).
+    void step(const Rules& state, double seconds, float gusts);
+    void rest(double seconds);    // in its place while a page is open
+    void set_volume(int tenths);  // from 0 to 10, as in the options
+
+    beyond::Mixer mixer;
+
+    // For the tests: how strong the wind is that each ear hears, and how much of a gust there is
+    struct Ear {
+        double leaves = 0, blades = 0, twigs = 0, air = 0;  // so loud
+        double bright = 0;                                  // from 0, a breath of wind, to 1
+    };
+    const Ear& ear(int side) const { return ears_[side]; }
+
+private:
+    void begin();
+    void listen(const Rules& state, float gusts, Ear (&to)[2]) const;
+    void blow(double seconds, const Rules& state, float gusts);
+    void burn(double seconds, const Rules& state);
+    void walk(const Rules& state);
+    void lay_ear(double seconds, const Rules& state);
+    int one_of(int from, int to, int& last);
+    void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
+
+    std::thread maker_;
+    std::atomic<bool> made_{false};
+    std::vector<std::vector<uint8_t>> files_;  // the mixer plays out of them
+    bool begun_ = false;
+    int loops_[kGlow + 1][2] = {};
+    Ear ears_[2];
+    Rolls rolls_{5};
+    double pitch_ = 1;
+    double fire_ = 0, crack_in_ = 0;
+    int last_crack_ = -1, last_foot_ = -1;
+    bool left_foot_ = false;
+    double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;
+    double lays_ = 0;             // from 0 to 1: her ear is on the ground
+    double breathes_ = 0;         // seconds left of the breath below
+    int breath_[2] = {-1, -1};
+    Point laid_at_;
+    double shown_ = 0;            // how much of the world there is, while the picture is dark
+};
+
+}  // namespace reclaim
