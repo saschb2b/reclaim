@@ -1,10 +1,12 @@
 #include "game/play/pages.h"
 
+#include <algorithm>
+
 #include "game/play/hand.h"
 
 namespace reclaim {
 
-const std::vector<Pages::Row> Pages::kRows = {Row::kFull, Row::kSync, Row::kSigns, Row::kRumble};
+const std::vector<Pages::Row> Pages::kRows = {Row::kFull, Row::kSync, Row::kSound, Row::kSigns, Row::kRumble};
 
 const std::vector<Pages::Word>& Pages::words() const {
     static const std::vector<Word> home = {Word::kPlay, Word::kOptions, Word::kControls, Word::kQuit}, none,
@@ -18,6 +20,7 @@ int Pages::count() const { return static_cast<int>(page_ == kOptions ? kRows.siz
 void Pages::apply(const Options& values) {
     sync_ = values.sync;
     rumble_ = values.rumble;
+    sound_ = values.sound;
     family_ = values.family;
     if (values.full != window_.full_screen()) window_.set_full_screen(values.full);
     window_.set_waiting(sync_);
@@ -44,8 +47,11 @@ void Pages::change(Row row, int by) {
     switch (row) {
     case Row::kFull: return window_.set_full_screen(!window_.full_screen());
     case Row::kSync: return window_.set_waiting(sync_ = !sync_);
+    case Row::kSound:
+        sound_ = by ? std::clamp(sound_ + by, 0, 10) : (sound_ + 1) % 11;
+        return;
     case Row::kSigns:
-        family_ = (family_ + by + 5) % 5;
+        family_ = (family_ + (by ? by : 1) + 5) % 5;
         return devices_.controllers.choose(signs(), true);
     case Row::kRumble:
         rumble_ = !rumble_;
@@ -116,7 +122,7 @@ Pages::Action Pages::step(int step, bool panel) {
     switch (page_) {
     case kOptions:
         if (back) go(parent_);
-        else if (across || yes) change(kRows[at], across ? across : 1);
+        else if (across || yes) change(kRows[at], across);
         return kNone;
     case kControls:
         if (back) go(parent_);

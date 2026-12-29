@@ -131,9 +131,32 @@ ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -pix_fmt
 
 `rules_story` stays until the wrap closes on its own. `play_save` reloads the journey part way through the opening.
 
+## What one hears
+
+**A scripted run never makes a sound.** Whoever starts it may sit at the same PC, and so may ten others. Only `game/sound/speaker.h` opens the sound device, and only if the program was started without any word behind its name. `tests/host/test_sound.py` and the test `sound_wind` hold that. To hear something, write it into a file.
+
+```sh
+python3 tools/reclaim.py build hear
+mkdir -p .build/sounds
+python3 tools/reclaim.py heavy --short .build/check/game/hear .build/sounds                # every sound alone, and how long each took to make
+python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run and twitch
+```
+
+The film of the last evening has its sound with it. Pictures and sound come from the same steps and begin at the same one. The pictures need about 4 GB, so delete them afterwards.
+
+```sh
+mkdir -p .build/shots/heard
+python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/heard
+ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
+```
+
+`sound_wind` puts her into the yard and lets the wind of the rules rise, fall and turn. The numbers of both ears must follow, the front of the new wind must reach one ear first, and each half minute needs a quiet moment. In the calm before it turns something far away must still be there. It also checks the seam, the peak and the length of each loop, that no leaf ticks louder than in recordings, that dry leaves rustle under her, and what a step of the game costs.
+
+None of this says whether it sounds good. Only somebody with ears does.
+
 ## The pages
 
-These two runs start on the title. They open Options, change the signs and vibration, look at Controls and play. Then they pause, open the map and Options from there and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard, every page and the middle of a fade. Add `small` for 640 by 480.
+These two runs start on the title. They open Options, change the signs and vibration, look at Controls and play. Then they pause, open the map from there, turn the sound down in Options and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard, every page and the middle of a fade. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys

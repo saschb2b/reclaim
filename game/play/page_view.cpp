@@ -121,10 +121,12 @@ void Pages::draw_options(const PageSize& page) {
     double y = kTop * s;
     int at = 0;
     for (const Row row : kRows) {
-        const char *name = "", *value = "", *says = "";
+        const char *name = "", *says = "";
+        std::string value;
         switch (row) {
         case Row::kFull: name = "Full screen", value = on(window_.full_screen()), says = "Fill the screen, or play in a window."; break;
         case Row::kSync: name = "Vertical sync", value = on(sync_), says = "Wait for the screen, so that no picture is torn."; break;
+        case Row::kSound: name = "Sound", value = sound_ ? std::to_string(sound_) : "Off", says = "How loud everything is."; break;
         case Row::kSigns: name = "Button signs", value = kFamilies[family_], says = "The signs as they are on your controller."; break;
         case Row::kRumble: name = "Vibration", value = on(rumble_), says = "Feel a hit in your hands."; break;
         }
@@ -134,6 +136,11 @@ void Pages::draw_options(const PageSize& page) {
         if (is_it) draw_line(ink_, page, left, y + kHigh * s, wide);
         ink_.write(Face::kText, name, left + inside, middle, kSmall * s, is_it ? kGold : kWhite);
         ink_.write(Face::kText, value, end - ink_.wide(Face::kText, value, kSmall * s), middle, kSmall * s, is_it ? kGold : kWhite, is_it ? 1 : 0.75);
+        if (row == Row::kSound) {
+            const double bar = 46 * s, from = end - 20 * s - bar, thick = std::max(2.0, std::round(0.8 * s)), at_y = std::round(middle - thick / 2);
+            ink_.block(from, at_y, bar, thick, kWhite, 0.2);
+            ink_.block(from, at_y, bar * sound_ / 10, thick, is_it ? kGold : kWhite, is_it ? 1 : 0.75);
+        }
         if (is_it) {
             ink_.write(Face::kHead, name, beside, kTop * s + kHigh * s / 2, 1.2 * kWord * s);
             const double under = draw_sentence(ink_, page, says, beside, kTop * s + 33 * s, room);

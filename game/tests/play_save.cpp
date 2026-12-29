@@ -99,6 +99,20 @@ bool older(const std::string& path) {
     return true;
 }
 
+// Settings from before there was any sound get it, and nothing else in them changes.
+bool older_options(const std::string& path) {
+    const std::string name = path + "/options";
+    std::vector<uint8_t> file;
+    std::string error;
+    if (!beyond::read_file(name, file) || file.size() != 14 || file[4] != 2) return false;
+    file.resize(9);
+    file[4] = 1;
+    const auto sum = beyond::crc32({file.data(), file.size()});
+    for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
+    Options after;
+    return beyond::write_file(name, {file.data(), file.size()}, error) && Save(path).options(after) == Read::kReady && after == Options{true, false, false, 3, 8};
+}
+
 bool damaged(const std::string& path) {
     const std::string name = path + "/journey";
     std::vector<uint8_t> data;
@@ -136,10 +150,10 @@ int main(int argc, char** argv) {
     for (bool keys : {false, true}) {
         const std::string path = (root / (keys ? "keys" : "pad")).u8string();
         if (!fs::create_directory(fs::u8path(path), error)) return 1;
-        Options before{true, false, false, 3}, after;
+        Options before{true, false, false, 3, 0}, after;
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
-              Save(path).options(after) == Read::kReady && before == after;
+              Save(path).options(after) == Read::kReady && before == after && older_options(path);
         ok &= plays(path, keys) && older(path) && damaged(path);
     }
     fs::remove_all(root, error);

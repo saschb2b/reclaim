@@ -22,7 +22,7 @@ public:
         : window_(window), draw_(draw), devices_(devices), ink_(ink) {}
     Page page() const { return page_; }
     bool open() const { return page_ != kPlay; }
-    Options options() const { return {window_.full_screen(), sync_, rumble_, family_}; }
+    Options options() const { return {window_.full_screen(), sync_, rumble_, family_, sound_}; }
     void apply(const Options& values);
     bool continuing = false, settings_failed = false, unsaved = false;
     Read journey = Read::kEmpty;
@@ -39,14 +39,14 @@ public:
 
 private:
     enum class Word { kPlay, kMap, kOptions, kControls, kTitle, kQuit, kStay, kLeave };
-    enum class Row { kFull, kSync, kSigns, kRumble };
+    enum class Row { kFull, kSync, kSound, kSigns, kRumble };
     static const std::vector<Row> kRows;
     const std::vector<Word>& words() const;  // that one can choose on this page
     std::string_view name(Word word) const;
     int count() const;
     void go(Page page);
     Action choose(Word word);
-    void change(Row row, int by);
+    void change(Row row, int by);  // 0 is the button: to the next one, and after the last to the first
     std::string_view trouble() const;
     void draw_beside(const PageSize& page, const Rules& rules);
     void draw_options(const PageSize& page);
@@ -57,7 +57,7 @@ private:
     Ink& ink_;
     beyond::PageWay way_;
     Page page_ = kHome, parent_ = kHome, return_ = kHome;
-    int rows_[7]{}, family_ = 0, fade_ = 0;
+    int rows_[7]{}, family_ = 0, sound_ = Options().sound, fade_ = 0;
     bool rumble_ = true, sync_ = true, desktop_ = false, lost_ = false;
     bool changed_ = false, map_of_pause_ = false;
     int land_ = 0, old_ = 0;
