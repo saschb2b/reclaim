@@ -29,7 +29,8 @@ struct Built {
     Corners body, plant;
     double wide = 0, deep = 0;  // of the dark below it. 0: none
 };
-Built build(const Thing& thing, const Look& look);
+// `leaves`: with every leaf of its plants, or as nets with pictures of them (view/plant_page.h)
+Built build(const Thing& thing, const Look& look, bool leaves);
 bool changes(Thing::Kind kind);
 
 // Bushes that come with the water, and small trees

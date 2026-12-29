@@ -13,6 +13,8 @@
 #include "view/meadow.h"
 #include "view/model_pieces.h"
 #include "view/paint_box.h"
+#include "view/plants.h"
+#include "view/tones.h"
 #include "view/water.h"
 #include "view/wind.h"
 #include "view/wood.h"
@@ -56,9 +58,19 @@ void test_plants() {
                 // As kMeadowCorner takes it apart
                 const float packed = Meadow::growing(how, when, mirrored), grows = std::floor(packed * 0.5f), side = packed - 2 * grows, since = (packed - std::floor(packed)) * 4;
                 check(grows == static_cast<float>(how) && (side < 1) == mirrored && std::fabs(static_cast<double>(since) - when) < 1e-4, "a card knows whether and when it comes or goes");
+                // In the lighter qualities it has a picture instead, and says both.
+                for (const int picture : {0, 7, 60}) {
+                    const float card = static_cast<float>(-1 - 2 * picture - (mirrored ? 1 : 0)), both = -1 - Meadow::growing(how, when, card), whole = std::floor(both / 256) * 2, rest = std::fmod(both, 256.0f);
+                    const float after = (both - std::floor(both)) * 4;
+                    check(whole == static_cast<float>(how) && std::floor(rest) == -1 - card && std::fabs(static_cast<double>(after) - when) < 1e-3, "and so does one with a picture");
+                }
             }
         }
     }
+    int dead = 0, shown = 0;
+    for (const Tree& tree : all_trees(kOwnLand)) dead += tree.is_bare, shown |= 1 << tree.picture;
+    check(dead == 1 && (shown >> kDeadCrown & 1) && (shown >> kDeadBush & 1) && (shown >> kCactusPicture & 1) && (shown >> kOakCrown & 1), "the lighter qualities have pictures of all that grows there, and of what has died");
+    for (const Corner& corner : grow_tree(dead_tree(), 0).crown) if (!is_wood(corner)) return check(false, "a dead tree has no leaf");
     check(flora_of(kOwnLand).tints[5].width > 0 && flora_of(0).tints[5].width == 0 && flora_of(6).tints[5].width == 0, "only there the cactuses have a green of their own");
 }
 
@@ -72,6 +84,7 @@ void test_ground() {
     check(form.height(0, 0) == 6 && form.height(-1, -1) == 0 && form.height(3, 2) == 19 && form.height(2, 1) == 13, "a piece of a land knows how high the next one begins");
     check(form.height(4, 0) == 0 && form.height(0, -2) == 0, "and no more than that");
     for (const int kind : {GroundStyle::kDust, GroundStyle::kGround, GroundStyle::kMud}) check(style_of(kind).outdoors && style_of(kind).keeps > 0.5f, "what lies loose on it keeps prints");
+    check(tone_of(kOwnLand).much == plain_tone().much && tone_of(kOwnLand).green.green == plain_tone().green.green && tone_of(kOwnLand).green.blue == plain_tone().green.blue, "and it is lit as a land, not as a cellar");
     check(look_of(Liquid::kBlue, kOwnLand, true).ground[3] <= 0, "its water lies on its own ground and brings none");
 }
 
