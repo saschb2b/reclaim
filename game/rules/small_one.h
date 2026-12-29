@@ -28,6 +28,7 @@ public:
     int said[kDoes] = {};        // how often it has begun each
 
     void step(const Rules& game, double dt);
+    Point showing() const { return find_; }  // The thing itself. It stands beside it, at a different place.
     // Whether an eye that looks down from the south sees somebody so small there, and no tree, rock or lip of the ground is before it
     static bool is_seen(const Land& land, double x, double y, double spare = 0);
     // Whether she stands before it, with her hat
