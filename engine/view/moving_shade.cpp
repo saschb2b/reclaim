@@ -253,7 +253,7 @@ void MovingShade::draw_marks(const Frame& frame, bool upper) {
             }
             if (feet.empty()) stands_there(left + static_cast<double>(hull.x), top + static_cast<double>(hull.y), static_cast<double>(hull.wide), static_cast<double>(hull.deep), hull.is_round);
         } else {
-            const double x = stand.touch.x + stand.spot.aside, y = stand.spot.y + stand.touch.y - stand.spot.foot, half = stand.touch.half, deep = std::clamp(half * 0.5, 2.0, 9.0);
+            const double x = stand.touch.x + stand.spot.aside, y = stand.spot.y + stand.touch.y - stand.spot.foot, half = stand.touch.half, deep = stand.touch.reaches();
             // Under a foot it is of no use, so it lies a little towards where the shadow goes, or towards us.
             lay(x + across * 4, y + 0.7 + down * 3, half + 2, deep + 2, touch, {0.42f, 0.42f, true});
             if (around > 0) lay(x, y + 1.5, half + kBeside, deep + kBeside * 0.7, around, {0.25f, 0.25f, true});

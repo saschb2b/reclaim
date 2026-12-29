@@ -124,7 +124,11 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
 // What grows on it stands upright as the meadow does, whichever way its bones lie. On what leans it is shorter, and hangs to that side, and from what lies upside down nothing grows.
 void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera) {
     constexpr double kFeet = 2, kLeast = 0.12, kHides = 0.25;
-    constexpr float kHue = 0.75f;  // of the dry grass around it
+    // What grows on it is what grows on dry land, but not the same on any two.
+    enum OnIt { kGrass, kHeather, kShort, kLong, kCoarse, kEars, kKinds };
+    const auto grows = static_cast<OnIt>(stand.living->number % kKinds);
+    const double hue = 0.68 + 0.13 * std::fmod(stand.living->number * 0.618, 1.0);
+    int tufts = 0;
     const HeroBody& body = one.kind->body;
     const Vector south = cross(one.right, {0, 1, 0});
     std::vector<MeadowCard> behind, before;
@@ -166,8 +170,24 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         card.x = stand.middle + stand.spot.aside + dot(at, one.right) * size, card.y = stand.spot.y - kFeet * camera.upright() / camera.cosine() + dot(at, south) * size, card.z = stand.spot.z + at.y * size;
         card.wide = static_cast<double>(tuft.wide), card.high = static_cast<double>(tuft.high) * std::min(1.0, 0.25 + 0.85 * way.y), card.count = tuft.count;
         card.lean = std::clamp(dot(way, one.right) * card.high * 0.7, -MeadowCard::kFarthest, MeadowCard::kFarthest);
-        card.number = static_cast<double>(tuft.number), card.hue = static_cast<double>(kHue);
-        (dot(way, one.eye) < kHides || is_covered(at + way * 2.0, tuft.bone) ? behind : before).push_back(card);
+        card.number = static_cast<double>(tuft.number), card.hue = hue;
+        const bool blooms = tufts++ % 5 < (grows == kHeather ? 3 : grows == kEars ? 1 : 0);
+        if (grows == kShort) card.high *= 0.72;
+        else if (grows == kLong) card.high *= 1.2, card.wide *= 0.85;
+        else if (grows == kCoarse) card.high *= 0.9, card.wide *= 1.4;
+        else if (blooms) card.count = 2, card.wide *= 0.5;
+        std::vector<MeadowCard>& to = dot(way, one.eye) < kHides || is_covered(at + way * 2.0, tuft.bone) ? behind : before;
+        to.push_back(card);
+        if (!blooms) continue;
+        // Bells of heather along a twig, or the pale ears of a grass
+        for (int bell = 0; bell < 3; bell++) {
+            const double part = 1 - (grows == kHeather ? 0.22 : 0.12) * bell;
+            MeadowCard bloom = card;
+            bloom.kind = MeadowCard::kPetals, bloom.count = 1;
+            bloom.x += card.lean * part * part + (bell - 1) * 0.6, bloom.y += 0.1, bloom.high = card.high * part, bloom.lean = 0;
+            bloom.wide = grows == kHeather ? 0.62 : 0.42, bloom.hue = grows == kHeather ? 0.6 + 0.2 * card.number : 0.3, bloom.light = 0.8 + 0.08 * bell;
+            to.push_back(bloom);
+        }
     }
     one.first = static_cast<uint32_t>(cards_.size() / 4), one.behind = static_cast<uint32_t>(behind.size()), one.before = static_cast<uint32_t>(before.size());
     for (std::vector<MeadowCard>* const some : {&behind, &before}) {

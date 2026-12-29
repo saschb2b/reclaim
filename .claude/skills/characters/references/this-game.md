@@ -35,7 +35,7 @@ People, rabbits and fish were born. All others below have [got up out of the gro
 | **Jelle**, the miller without water | Big hands that have had nothing to turn for years | Sits at his wheel, listens, stands up in the green land |
 | **The small one with Tjark** | Knows one smell. Lies with its face in the wind | Sleeps, lifts its face, comes, goes home |
 | **The grazers** | Got up where the cotton grass stands. They live with the people and take the dew from the grass, with their backs to the wind, all of them | Stand, drink, walk a few steps, turn when it turns |
-| **The pack** | [Wet peat with a piece of the heath on its back](#the-pack), and thirsty. It goes on one heavy arm and one root, and has a dark hollow where others have a face. They hunt by scent, and they lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
+| **The pack** | [A piece of the heath that is hollow](#the-pack), and thirsty. It goes on its torn rim, and has a dark hollow where others have a face. They hunt by scent, and they lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
 | **The ones in the mud** | Out of the bed of the lake. No eyes. Skin that feels every ring on the water | A bulge that comes closer, rise (0.55 s), leap, lie stuck and helpless, dig themselves in |
 | **The old one** | The first that got up here, so long ago that the land grows on it again | Bulge (0.95 s), jump, land, mouth, hop home, and lie as an island |
 | **Rabbits and fish** | As in life. A burrow has two doors, too, and the fish come with the water | Not in the rules yet |
@@ -44,20 +44,42 @@ A state that hurts somebody needs a black shape of its own for as long as it las
 
 ### The pack
 
-![Asleep, getting up, at rest, noticing something, knowing where one is, about to leap, and beaten, beside Taper](https://raw.githubusercontent.com/saschb2b/reclaim/13afa77a793579ccf5b8fb991f503478191033f4/prs/figures/pack-outlines/idea-hollow.jpg)
+![Asleep, at rest, smelling, hearing, seeing, hunting, about to leap, and beaten](https://raw.githubusercontent.com/saschb2b/reclaim/a89591299e300393e92bf69a8fc3f09b7a9fc37a/prs/figures/pack-body/hill-signs.jpg)
 
-This is the first rough one. The owner may still choose another of the [six](#commands).
-
-- **Grass means calm, dark means you.** From far away one sees its grass while nothing is the matter. When it smells something it turns its dark hollow to it.
-- **It smells with its hollow,** so one sees it smell: up into the wind when it listens, at you when it knows.
-- **Clods and no skin.** Its body is stiff pieces with a few large planes that slide in each other, and roots hold them together. So it moves like something heavy, and it can fall apart and get up again.
-- **Three signs before it hunts,** each with a black shape of its own. It *smells* somebody: as tall as it can, with its hollow in the wind. It *sees* somebody: it stands still and only its neck is stretched out after them. It *hears* something: it bends down and lays its hollow on the ground.
-- **Each carries the piece of heath that it got up from.** One body, six different pieces. The one that always walks is worn bald.
-- **Where it got up, something is missing in the ground.** Whoever finds an empty bed knows that somebody is about.
+- **Grass means calm, dark means you.** From far away one sees its grass while nothing is the matter. When it notices something it turns its dark hollow to it.
+- **One sees where it ends.** Bare, dry, torn earth runs around it and around its hollow. By day that is a light line, and at night it catches the moon. The grass of the meadow lies flat below it (`Living::presses`), or that would cover the line. Below its rim it is dark, and in a leap that shadow stays on the ground.
+- **Three signs before it hunts,** each with a black shape of its own. It *smells* somebody: long and flat, and its tip goes slowly over the ground to one side and to the other, until it stops. It *sees* somebody: all of it is one opening. It *hears* something: it stands across, and its hollow is an ear on its side.
+- **It has no legs.** Its rim goes in waves. Roots hang out of it in uneven bunches and never in pairs, and a few long ones trail behind.
+- **No two are alike.** One body, but each is longer, higher or rounder than the others (`shape()` in `game/look/figures.cpp`), and something else grows on it: grass, heather, short, long or coarse grass, or grass with ears.
+- **Where it got up, something is missing in the ground.** A ring of torn earth stays there until it lies down on it again. Whoever finds an empty bed knows that somebody is about.
 
 ### The line is life
 
 A law on trial, for everybody who has got up out of the ground. Who sleeps has no line, and what grows on them is the meadow's own: as high, in the same light, moved by the same wind. The engine draws it as a part of the meadow (`HeroBody::Tuft`, `Living::line`). The line comes while they get up, and goes out when they fall apart. So one sees from far away who is awake.
+
+### Looked up: who lies there as ground and then gets up?
+
+The question: *a piece of the land that is somebody, without being unfair and without a face.* Looked up on 2026-12-29. Where a cell says "not found", no page that we could open says it. What nature and old stories know of it is in [life out of the ground](../../../../docs/research/life.md).
+
+| Who | What they did | What gives it away, and why | What went wrong | We take | Does not fit our camera |
+| --- | --- | --- | --- | --- | --- |
+| [Stone Talus](https://zeldawiki.wiki/wiki/Stone_Talus), Breath of the Wild | A heap of boulders that puts itself together when one comes near. Slow; one is safe behind it | The ore on it, which is also the place to hit. How long it takes to get up: not found | With two arms it is a golem | Slow and heavy, and its back is the safe side | Arms. One has to climb it to see its place |
+| [Evermean](https://zeldawiki.wiki/wiki/Evermean), Tears of the Kingdom | A tree that jumps out of the ground and walks on its roots. It has no eyes and no ears, and still sees and hears | It fidgets now and then | [Kotaku](https://kotaku.com/tears-of-the-kingdom-totk-horror-depths-gloom-switch-1850562373) calls it a jump scare; [a guide](https://gamerguides.com/the-legend-of-zelda-tears-of-the-kingdom/database/enemies/monsters/evermean) writes "you'd never guess" | It needs no face. It moves a little in its sleep | The jump out of the ground. Roots as legs: from above they are a spider |
+| [Wood Wraith](https://diablo4.wiki.fextralife.com/Wood+Wraith), Diablo | A tree that stands still until one is near, then walks slowly and hits hard | Not found. Diablo's artists say what holds for all of theirs: [legible before anything else](https://gameranx.com/features/id/5666/article/gdc-2012-the-art-of-diablo-iii/), and [the ground dimmed, the strong contrast kept for who acts](https://gamedeveloper.com/design/gdc-2012-diablo-iii-s-art-director-shows-off-design-process) | Depth was hard to see from above, until they gave it more contrast | The hole is the strongest contrast on the body, and the only one. Large forms, little detail | Nothing: it is our camera |
+| [Mimic](https://www.avclub.com/the-four-habits-of-highly-effective-mimics-1798247722), Dark Souls | A chest that is somebody | It breathes, and it lies askew | "Opening 10 is kind of a bore." [PC Gamer](https://www.pcgamer.com/games/rpg/after-playing-last-year-s-soulslikes-shadow-of-the-erdtree-reminded-me-that-no-one-knows-how-to-use-ambushes-like-fromsoftware) on ambushes: they work once, and need suspense before them | Two signs that one can learn. The pack is no trap: one can find it asleep | A chain that hangs wrong is too small for us |
+| [The colossi](https://glitterberri.com/extended-developer-interview/making-of-the-colossi/), Shadow of the Colossus | Neither building nor animal, so that nobody knows which | They have fur, because plain forms with details did not look large | It looked cruel when they were too much alive | Grass everywhere, or it is a shell. No part that an animal has | |
+| [Trapdoor spider](https://www.desertmuseum.org/books/nhsd_trapdoor_spider.php?print=y) | Lid of earth on a hinge. At night it waits [with the door half open](https://dlab.epfl.ch/wikispeedia/wpcd/wp/t/Trapdoor_spider.htm) and feels steps in the ground | The gap | | Its opening is its front. Awake and calm: a gap. The lid goes first, the body after it | |
+| [Stonefish](https://fishesofaustralia.net.au/Home/species/3751) and [antlion](https://en.wikipedia.org/wiki/Antlion) | One shovels the sand out from under itself and piles it around its sides. The other digs a pit, and feels with hairs from which side a step comes | The ring of loose ground around them | | A ring of bare earth around who is awake, and where one lay. Roots of the rim that rise on the side of a sound | |
+
+**So we do it** as the trapdoor spider does, because its lid is its front and shows by itself where it looks, and differently in that it is not hidden to catch anybody: one can find it asleep, by its breath.
+
+**What we expect, before it is built.** In the game's picture the dark of the hole is nothing while it sleeps, a gap at rest, and at least three times as much for *seen* as for *smelled*. The dark shows within 0.2 s of getting up. From above less than a tenth of the body's upper side is without grass, in every pose.
+
+**What came of it.** In the picture at 1280x720, on bare ground and turned to the eye, dark pixels with the line around it: asleep 0, at rest 1405, *smelled* 1303, *heard* 2537, *seen* 3811, hunting 2071, about to leap 3166, beaten 1292. So *seen* is 2.9 times *smelled*, a little less than we expected. *Smelled* is no darker than calm. There the long form and the slow tip tell it. When it gets up its lid is open after 0.17 s, and the first dark shows after 0.3 s, later than we expected. The bare tenth is not measured. The first rough one had no pale edge. In the grass of the meadow one saw a hole and a bush, and could not tell where to strike.
+
+**How it is built.** Turf between two rings: a torn rim on the ground, and a lip. Every state is where the lip is, how wide it opens and where it looks (`turf()` in `hollow.py`). So it has no crown that could tear, it needs no arms, and it falls open without turning over. On a slope each part of its rim lies on the ground below it.
+
+**Not known:** how many seconds the makers let theirs get up. No page says it, and we did not measure it in films. So our 1.5 s stay a guess of our own.
 
 ### Ideas for later
 
@@ -95,7 +117,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | What for | Command |
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py mud sheep` |
-| The pack: its body, all of its movements and what grows on it, right into the game, and sheets of its states in a folder | `python hollow.py FOLDER` |
+| The pack: its body, all of its movements and what grows on it, and the bed that it leaves, right into the game. With a folder a sheet of its states, too. `few=3 meets=330` in `shot` lets three of them hunt by the rules while she strikes back | `python hollow.py FOLDER` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
 | What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 
