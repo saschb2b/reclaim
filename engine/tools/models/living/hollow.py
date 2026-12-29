@@ -1,9 +1,9 @@
 """One of those that got up out of the heath: python hollow.py [LOOK_FOLDER]
-Writes its body into game/models/living as the pack's, and into LOOK_FOLDER black and coloured sheets of all that it does.
+Writes its body into game/models/living as the pack's, and the ring of torn earth that stays where it lay. LOOK_FOLDER gets a sheet of all that it does, seen by the game's camera.
 
-It is not one skin but clods of peat that roots hold together. Each of them is stiff and has a few large planes, and when it moves they slide in each other. So it can fall apart, and nothing of it is rubber.
-Where others have a face it has a ring of clods around a hollow, and over that hangs a sod like a lid. The rule for all of its movements: the grass side means calm, the dark side means you.
-On its sods stand tufts. They are not in the body: the engine draws them as a part of the meadow (view/living.h)."""
+It is a piece of the ground that is hollow. Turf is stretched between two rings: its torn rim, which stays on the ground and goes, and a lip, which opens, narrows, leans and closes.
+The dark between them is the only strong contrast on it, and it points at whatever it has noticed: the grass side means calm, the dark side means you. Dry pale earth runs around both rings, so that one sees where it ends and, at night, where its hollow is.
+On it stand tufts. They are not in the body: the engine draws them as a part of the meadow (view/living.h)."""
 import itertools
 import json
 import pathlib
@@ -11,19 +11,19 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 import clay
 import look
 from rig import Rig, frame, pictures, quaternion, turn, unit, vec, write, AHEAD, LEFT, UP
 
 MODELS = pathlib.Path(__file__).parents[4] / 'game/models/living'
-# Three tones of peat, so that its planes differ even in the shade, what is inside, its sod above and at the edge, and roots
-PEAT, WET, DRY, INSIDE, SOD, EDGE, ROOT, BARK = range(8)
-COLOURS = [(74, 54, 43), (56, 41, 35), (96, 71, 54), (15, 11, 12), (88, 84, 40), (88, 68, 42), (122, 95, 70), (98, 74, 56)]
+# Three tones of earth, what is inside, turf and its edge, roots, then what lies ever deeper, turf in the light, an old root, dry torn earth, no light at all, and dust
+PEAT, WET, DRY, INSIDE, SOD, EDGE, ROOT, BARK, DEEP, DEEPER, TURF, OLD_ROOT, PALE, PALER, VOID, DUST = range(16)
+COLOURS = [(80, 58, 45), (60, 43, 36), (100, 74, 55), (17, 12, 13), (84, 72, 42), (92, 70, 43), (130, 101, 74), (104, 79, 58), (44, 31, 28), (29, 21, 21), (93, 79, 45), (76, 57, 45), (172, 164, 140), (190, 182, 156), (5, 4, 5), (134, 124, 101)]
 
 
-# --- Clods -----------------------------------------------------------------------------------------------------------------
+# --- Hard pieces -----------------------------------------------------------------------------------------------------------------
 
 def solid(normals, far, round_=.6):
     """What lies behind all of these planes, with edges as round as this: places, quads, normals and the planes to which each quad belongs: one, or those that meet at an edge."""
@@ -79,13 +79,6 @@ def solid(normals, far, round_=.6):
     return np.array(places), np.array(quads), np.array(ways), whose
 
 
-def ways_around(count, dice, much=.35):
-    i = np.arange(count) + .5
-    y, a = 1 - 2 * i / count, i * np.pi * (3 - 5 ** .5)
-    out = np.column_stack([np.sqrt(1 - y * y) * np.cos(a), y, np.sqrt(1 - y * y) * np.sin(a)]) + dice.normal(0, much, (count, 3))
-    return out / np.linalg.norm(out, axis=1, keepdims=True)
-
-
 class Body:
     def __init__(self, seed=4):
         self.r, self.seed, self.pieces, self.tufts = Rig('wolf'), seed, [], []
@@ -101,34 +94,6 @@ class Body:
         at = self.r.at[bone] + vec(*at)
         colours = np.array(colours)
         self.pieces.append((self.r.bones.index(bone), places @ turned.T + at, quads, ways @ turned.T, np.array([min((colours[f] for f in planes), key=lambda c: sum(COLOURS[c])) for planes in whose])))
-
-    def clod(self, bone, radii, at=(0, 0, 0), count=7, turned=np.eye(3), flat=None, tones=(PEAT, PEAT, WET, DRY), round_=.7):
-        """`flat`: it is cut off above there, where the sod lies on it."""
-        self.dice = np.random.default_rng([self.seed, *bone.encode()])  # Each keeps its shape when another one is added.
-        # Without the last six a clod with few planes could have a point like a thorn.
-        ways = np.vstack([ways_around(count, self.dice), np.eye(3), -np.eye(3)])
-        far = np.linalg.norm(ways * np.array(radii, float), axis=1) * np.append(self.dice.uniform(.84, 1.02, count), [1.04] * 6)
-        count = len(ways)
-        colours = self.dice.choice(tones, count)
-        colours[ways[:, 1] > .5] = DRY if DRY in tones else tones[0]
-        colours[ways[:, 1] < -.4] = WET if WET in tones else tones[0]
-        if flat is not None:
-            ways, far, colours = np.vstack([ways, UP]), np.append(far, flat), np.append(colours, PEAT)
-        self.put(bone, ways, far, colours, at, turned, round_)
-
-    def sod(self, bone, half, at, turned=np.eye(3), thick=1.1, corners=7, tufts=6, high=(7.4, 12.4)):
-        """A mat of turf: grass above, torn edges, and what grows on it. `half`: so far it reaches to its left and ahead."""
-        a = (np.arange(corners) + self.dice.uniform(-.28, .28, corners)) * 2 * np.pi / corners
-        out = np.column_stack([np.cos(a), self.dice.uniform(-.3, .1, corners), np.sin(a)])
-        out /= np.linalg.norm(out, axis=1, keepdims=True)
-        far = np.hypot(out[:, 0] * half[0], out[:, 2] * half[1]) * self.dice.uniform(.86, 1.04, corners)
-        # Its middle is a little higher than its edge.
-        lids = np.array([unit(vec(np.cos(b) * .3, 1, np.sin(b) * .3)) for b in (.4, 2.5, 4.6)])
-        self.put(bone, [*out, *lids, -UP], [*far, *[thick] * 3, thick], [EDGE] * corners + [SOD] * 3 + [WET], at, turned, .45)
-        for i in range(tufts):
-            t, s = i * 2.4 + self.dice.uniform(0, .6), np.sqrt((i + .5) / tufts) * .86
-            p = vec(np.cos(t) * s * half[0], thick * .8, np.sin(t) * s * half[1])
-            self.tufts.append((self.r.bones.index(bone), self.r.at[bone] + vec(*at) + turned @ p, turned @ unit(vec(np.cos(t) * s * .35, 1, np.sin(t) * s * .35)), self.dice.uniform(1.6, 3.2), self.dice.uniform(*high), int(self.dice.integers(3, 6)), self.dice.uniform()))
 
     def root(self, bone, a, b, first, last, colour=ROOT, sides=5):
         a, b = vec(*a), vec(*b)
@@ -167,335 +132,410 @@ class Body:
         return allp, out, alln, allm, of
 
 
-# --- What it is made of ----------------------------------------------------------------------------------------------------
-
-TRUNK = {'t0': (0, 4, -19), 't1': (0, 6.4, -12.6), 't2': (0, 9.4, -6), 't3': (0, 11.6, 1)}
-UPPER, LOWER = 8.6, 8.2   # of the heavy arm, down to the middle of its fist
-THIN, SHIN = 8.4, 9.6     # and of the root
-SHOULDER = {'l': vec(8.2, 1.8, .6), 'r': vec(-6.8, 2, .6)}  # from the middle of its chest
-
-
-def build():
-    b = Body()
-    for name, at in TRUNK.items():
-        b.bone(name, at)
-    b.bone('neck', (0, 11.4, 4.6))
-    b.bone('head', (0, 11, 8))
-    b.bone('lid', (0, 16.6, 6.4))
-    for s in 'lr':
-        shoulder = vec(*TRUNK['t3']) + SHOULDER[s]
-        for i, y in enumerate((0, -UPPER, -UPPER - LOWER) if s == 'l' else (0, -THIN)):
-            b.bone(f'{s}{i}', shoulder + (0, y, 0))
-    for i in range(4):  # what hangs on it loosely
-        b.bone(f'c{i}', ((5, 7, -7), (-5.4, 7.4, -9), (-6.4, 9, -1), (5.4, 4.4, -14))[i])
-
-    b.clod('t0', (3.4, 2.4, 5), count=5, flat=1.6)
-    b.sod('t0', (3.4, 4.6), (0, 1.8, 0), tufts=4, high=(5, 8.5))
-    b.clod('t1', (5, 4, 5.4), flat=2.8)
-    b.sod('t1', (5.6, 5.4), (.5, 3.1, 0), turn(AHEAD, -6), tufts=7)
-    b.clod('t2', (6, 5.2, 5.4), flat=3.9)
-    b.sod('t2', (6.8, 5.6), (-.6, 4.3, 0), turn(AHEAD, 5) @ turn(LEFT, -5), tufts=9)
-    b.clod('t3', (7.2, 6.2, 5.6), count=8, flat=4.4)
-    b.sod('t3', (7.4, 5.2), (.4, 4.9, -.6), turn(AHEAD, -4), tufts=9)
-
-    b.clod('neck', (4.6, 4.2, 4.6), count=6, tones=(PEAT, WET))
-    # The ring around the hollow. No two of its clods reach equally far.
-    count = 7
-    for i in range(count):
-        a = 2 * np.pi * (i + .5) / count + b.dice.uniform(-.1, .1)
-        out, on = vec(np.sin(a), np.cos(a), 0), vec(np.cos(a), -np.sin(a), 0)
-        ahead = 4.6 + (1.6, -.6, .8, -1.2, 1.2, -.2, .5)[i]
-        half = 4
-        ways = [out, unit(out + .8 * on), unit(out - .8 * on), unit(on - .12 * out), unit(-on - .12 * out), unit(-out * 1 - .30 * AHEAD), unit(AHEAD + .35 * out * (1 if i % 2 else -.4)), unit(-AHEAD + .5 * out)]
-        far = [7.8, 8.1, 8.1, half, half, -4.7, ahead + 1.4, 6.2]
-        b.put('head', ways, far, [(PEAT, WET, DRY)[i % 3], DRY, WET, PEAT, WET, INSIDE, INSIDE, PEAT], round_=.4)
-    b.put('head', [*[unit(vec(np.sin(a), np.cos(a), -.2)) for a in np.arange(6) * np.pi / 3], AHEAD, -AHEAD], [6.3] * 6 + [-2.4, 6.4], [PEAT] * 6 + [INSIDE, WET], round_=.4)
-    b.sod('head', (7, 3.6), (0, 7, -1.6), turn(LEFT, -6), tufts=0)
-    for x, z, long in ((-3.4, 4.6, 4.4), (1.2, 5.4, 3), (4, 4.2, 5)):  # roots that hang out of it below
-        b.root('head', (x, -5.6, z - 1), (x * 1.15, -5.6 - long, z + .6), .7, .25)
-    # The lid hangs on the upper edge of the hollow. At rest it reaches down over it.
-    b.clod('lid', (7, 1.6, 6), (0, -.2, 5), count=5, flat=.5, tones=(INSIDE,), round_=.4)
-    b.sod('lid', (7.8, 6.2), (0, .8, 5.2), tufts=11, high=(6.4, 10.5))
-    for x, long in ((-4, 3.6), (.6, 5), (3.8, 3)):
-        b.root('lid', (x, -.2, 9), (x * 1.1, -.8, 9.6 + long), .6, .22)
-
-    b.clod('l0', (4.6, 6.4, 4.8), (0, -3.6, 0), flat=None)
-    b.clod('l1', (4, 5.6, 4.2), (0, -3.6, 0), count=6)
-    b.clod('l2', (4.9, 3.5, 5.2), (0, -.4, .8), count=6)
-    b.sod('l0', (4.4, 4), (.6, 2.2, 0), turn(AHEAD, -24), tufts=4, high=(5, 8))
-    b.root('r0', (0, .6, 0), (0, -THIN, 0), 2, 1.25)
-    b.root('r0', (0, -3, 0), (-3.4, -6.4, -2.4), .8, .25)
-    b.root('r1', (0, .3, 0), (0, -SHIN + .8, 0), 1.35, .8)
-    for x, z in ((2.4, 3), (-2.9, 2.4), (.2, -3.2)):
-        b.root('r1', (0, -SHIN + 2, 0), (x, -SHIN + .1, z), .85, .3)
-    for i, size in enumerate((2.9, 3.1, 2.4, 2.2)):
-        b.clod(f'c{i}', (size, size * .8, size * 1.1), count=5, round_=.5)
-    return b
-
-
-# --- How it lies, stands and goes --------------------------------------------------------------------------------------------
-
-BONES = [*TRUNK, 'neck', 'head', 'lid', 'l0', 'l1', 'l2', 'r0', 'r1', 'c0', 'c1', 'c2', 'c3']
-
-
 def smooth(t):
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
 
 
-def arm(shoulder, hand, first, second, out):
-    """Where its elbow is, and how both parts are turned. They hang down at rest."""
-    way = hand - shoulder
-    far = np.clip(np.linalg.norm(way), abs(first - second) + .1, first + second - .05)
-    way = unit(way)
-    hand = shoulder + way * far
-    along = (first ** 2 - second ** 2 + far ** 2) / (2 * far)
-    pole = unit(out - way * (out @ way))
-    elbow = shoulder + way * along + pole * np.sqrt(max(first ** 2 - along ** 2, 0))
-    side = lambda a, c: frame(c - a, AHEAD if abs(unit(c - a) @ AHEAD) < .85 else UP) @ frame(-UP, AHEAD).T
-    return elbow, hand, side(shoulder, elbow), side(elbow, hand)
+wave = lambda t, k=1, late=0.: np.sin(2 * np.pi * (k * t - late))
 
 
-def stands(hip=(0, 4, -18), chest=(0, 11.6, 0), pitch=0, yaw=0, roll=0, head=(0, -1.4, 7.6), nod=0, look_=0, tilt=0, lid=0, l=(9.6, 3, 5), r=(-9.4, .4, 5), arch=0, fist=0, loose=0, l_out=(1, .1, -.5), r_out=(-1, .5, -.6)):
-    """`nod`: how far its hollow looks down, `look_`: to its left. `lid`: 0 hangs down over the hollow, 1 lies flat on its back. `head` is seen from its chest, hands and hip from the ground."""
-    hip, chest = vec(*hip), vec(*chest)
-    out, body = {}, turn(UP, yaw) @ turn(AHEAD, roll) @ turn(LEFT, pitch)
-    away = chest - hip
-    bow = UP * arch
-    for i, name in enumerate(TRUNK):
-        t = i / 3
-        at = hip + away * t + bow * np.sin(np.pi * t)
-        along = unit(away + bow * np.pi * np.cos(np.pi * t))
-        lean = np.degrees(np.arcsin(np.clip(along[1], -1, 1))) - 20
-        side = turn(UP, yaw * t) @ turn(AHEAD, roll * t)
-        out[name] = at, side @ turn(LEFT, -lean * (1 - t) + pitch * t)
-    out['t3'] = chest, body
-    neck = chest + body @ vec(*head)
-    face = turn(UP, yaw + look_) @ turn(AHEAD, tilt) @ turn(LEFT, nod)
-    out['head'] = neck, face
-    out['neck'] = chest * .5 + neck * .5 - UP * .6, blend((chest, body), (neck, face), .5)[1]
-    out['lid'] = neck + face @ vec(0, 6.8, 3), face @ turn(LEFT, 78 - 150 * lid)
-    left, right = chest + body @ SHOULDER['l'], chest + body @ SHOULDER['r']
-    elbow, hand, a, c = arm(left, vec(*l) + (0, .4, 0), UPPER, LOWER, vec(*l_out))
-    out['l0'], out['l1'], out['l2'] = (left, a), (elbow, c), (hand, turn(UP, yaw + 12) @ turn(LEFT, fist))
-    elbow, hand, a, c = arm(right, vec(*r), THIN, SHIN, vec(*r_out))
-    out['r0'], out['r1'] = (right, a), (elbow, c)
-    for i, (on, off) in enumerate((('t2', (5, -2.6, -.6)), ('t1', (-5, -.4, 2)), ('t3', (-6.6, -3.4, -3)), ('t1', (4.6, -2.6, -2.4)))):
-        p, m = out[on]
-        out[f'c{i}'] = p + m @ vec(*off) - UP * loose, m @ turn(LEFT, 20 * loose)
-    return out
+class Large(Body):
+    """A body whose skin bends. Its pieces hang on more than one bone."""
+
+    def __init__(self, seed, name='wolf'):
+        super().__init__(seed)
+        self.r.name = name
+        self.moves = []
+
+    def sheet(self, places, colours, much, closed=True):
+        """`places`: (rows, columns, 3), whose rows go from the first edge to the last one. `colours`: one for each field."""
+        rows, columns = places.shape[:2]
+        flat = places.reshape(-1, 3)
+        number = np.arange(rows * columns).reshape(rows, columns)
+        after = np.roll(number, -1, axis=1) if closed else number[:, 1:]
+        here = number if closed else number[:, :-1]
+        quads = np.stack([here[:-1], after[:-1], after[1:], here[1:]], axis=-1).reshape(-1, 4)
+        ways = np.zeros_like(flat)
+        cross = np.cross(flat[quads[:, 2]] - flat[quads[:, 0]], flat[quads[:, 3]] - flat[quads[:, 1]])
+        for k in range(4):
+            np.add.at(ways, quads[:, k], cross)
+        ways /= np.maximum(np.linalg.norm(ways, axis=1, keepdims=True), 1e-9)
+        self.pieces.append((much.reshape(len(flat), -1), flat, quads, ways, np.asarray(colours).reshape(-1)))
+
+    def whole(self):
+        kept = self.pieces
+        self.pieces = [(0, *piece[1:]) for piece in kept]
+        places, quads, ways, _, colour = super().whole()
+        much = np.vstack([np.tile(np.eye(len(self.r.bones))[one], (len(p), 1)) if np.ndim(one) == 0 else one for one, p, *_ in kept])
+        # Corners that super() has added stand where the ones they come from stand.
+        known = {tuple(p): i for i, p in enumerate(np.vstack([p for _, p, *_ in kept]).round(5))}
+        more = [much[known[tuple(p)]] for p in places[len(much):].round(5)]
+        return places, quads, ways, np.vstack([much, *more]) if more else much, colour
+
+    def grow(self, bone, at, way, high):
+        self.tufts.append((self.r.bones.index(bone), vec(*at), unit(vec(*way)), self.dice.uniform(1.8, 3.4), self.dice.uniform(*high), int(self.dice.integers(3, 6)), self.dice.uniform()))
+
+    def tube(self, points, thick, colours, follows, sides=6):
+        """A root along points that bends with the skin below which it runs."""
+        for i, colour in enumerate(colours):
+            p, q = vec(*points[i]), vec(*points[i + 1])
+            f = unit(np.cross(q - p, UP if abs(unit(q - p) @ UP) < .8 else AHEAD))
+            g = np.cross(unit(q - p), f)
+            ring = [[p + (q - p) * s + (f * np.cos(w) + g * np.sin(w)) * (thick[i] * (1 - s) + thick[i + 1] * s) for w in np.arange(sides) * 2 * np.pi / sides] for s in (0, .5, 1)]
+            self.sheet(np.array(ring), np.full((2, sides), colour), follows(np.array(ring)))
+
+    def move(self, name, seconds, act, steps, loop=False, ahead=0):
+        rest, count = np.array(list(self.r.at.values())), len(self.r.bones)
+
+        def pose(places):
+            joint, world = rest.copy(), np.array([np.eye(3)] * count)
+            for one, (p, m) in places.items():
+                i = self.r.bones.index(one)
+                joint[i], world[i] = p, m
+            return np.array([quaternion(m) for m in world]), joint.copy(), 1, joint, world
+        self.r.move(name, seconds, [pose(act(i / steps)) for i in range(steps + 1)], loop, ahead)
 
 
-def heap(flat=1., breath=0.):
-    """Asleep it is a hump in the ground. All of its sods are up, everything else is below them."""
-    up = .9 * breath
-    lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(x, y * flat - 1.6, z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
-    return dict(t0=lies(-3, -1, -14, 6, -10, 14), t1=lies(3.4, -1.2 + .5 * up, -8.6, -9, -8, -16), t2=lies(-3.4, -1.5 + up, -2.4, 7, -3, 24), t3=lies(1.6, -1.9 + up, 3.4, -3, 5, -8),
-                neck=lies(.6, -4, 6), head=lies(-.4, -4.6 + .7 * up, 8.6, 0, 14, 4), lid=lies(-1, 1.1 + .7 * up, 10.6, 0, 22, 6), l0=lies(9.6, -1.6 + .5 * up, 3, -14, 4, 30), l1=lies(8, -4.6, -3), l2=lies(9, -3.4, 8.6, 0, 0, 30),
-                r0=lies(-8, 1.4, 2, 78, 0, 10), r1=lies(-13, -.6, 5, 70, 0, 50), c0=lies(8.4, -1.4, -9), c1=lies(-9.4, -1, -5), c2=lies(-7.6, -1.4, 6), c3=lies(4.6, -2, -14))
+def mixed(a, b, s):
+    """Between two states, number by number."""
+    return {k: np.array(a[k], float) * (1 - s) + np.array(b[k], float) * s for k in a}
 
 
-def ruin():
-    """Beaten: the same clods, but each where it fell, and many with their dark side up. They lie close and half in the ground: the meadow stands before all of it or behind it, not between."""
-    lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(.7 * x, y - 2.4, .66 * z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
-    return dict(t0=lies(-6, 1.6, -18, 14, 0, 40), t1=lies(7, 2.6, -12, 152, 0, -30), t2=lies(-6, 3.0, -6, -24, 8, 50), t3=lies(4, 3.4, 1, 38, 10, -20),
-                neck=lies(-11, 2.6, 9, 50, 20, 10), head=lies(-4, 3.8, 11, 24, -66, 60), lid=lies(9, 1.2, 15, 172, 0, 100), l0=lies(15, 3.2, 1, -70, 0, 20), l1=lies(18, 2.8, -7, 80, 0, 60), l2=lies(16, 2.4, 9, 0, 40, -50),
-                r0=lies(-11, 1.6, 4, 86, 0, -30), r1=lies(-17, 1, -3, 84, 0, 70), c0=lies(12, 1.6, -17, 60), c1=lies(-14, 1.6, -11, 0, 80), c2=lies(-12, 1.4, 14, 50), c3=lies(1, 1.2, -23, 0, 40))
-
-
-def between(a, b, t, late=None):
-    """`late`: for a bone from which part to which one it is on its way."""
-    out = {}
-    for i, name in enumerate(BONES):
-        begins, ends = (late or {}).get(name, (0, 1))
-        s = np.clip((t - begins) / (ends - begins), 0, 1)
-        out[name] = blend(a[name], b[name], smooth(s))
-    return out
-
-
-def blend(a, b, s):
-    p, q = quaternion(a[1]), quaternion(b[1])
-    q = q if p @ q >= 0 else -q
-    w = p + (q - p) * s
-    x, y, z, w = w / np.linalg.norm(w)
-    m = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-    return a[0] + (b[0] - a[0]) * s, m
-
-
-def keys(t, *all_):
-    """Numbers for stands(), from one moment to the next. Each: (when, dict). What one does not name stays as it was before."""
-    first = dict(all_[0][1])
-    now, before = first, all_[0][0]
-    for when, more in all_[1:]:
-        after = {**now, **more}
+def through(t, *all_):
+    """From one state to the next. Each: (when, state)."""
+    for (before, a), (when, b) in zip(all_, all_[1:]):
         if t <= when:
-            s = smooth((t - before) / (when - before))
-            return {k: tuple(np.array(now.get(k, DEFAULT[k]), float) * (1 - s) + np.array(v, float) * s) if np.ndim(v) else now.get(k, DEFAULT[k]) * (1 - s) + v * s for k, v in after.items()}
-        now, before = after, when
-    return now
+            return mixed(a, b, smooth((t - before) / max(when - before, 1e-6)))
+    return mixed(all_[-1][1], all_[-1][1], 0)
 
 
-import inspect
-DEFAULT = {k: v.default for k, v in inspect.signature(stands).parameters.items()}
-
-# Calm: it hangs its head, the lid is shut, the grass is up. It leans on the heavy arm.
-REST = dict(hip=(0, 3, -13), chest=(1, 9.6, -1), pitch=12, roll=-4, head=(-.6, -3.4, 5.4), nod=42, lid=.42, l=(13, 2.4, 1.6), r=(-8, .2, 4.6), arch=3)
-# It gets as tall as it can and turns its hollow to the wind.
-TALL = dict(hip=(0, 3.4, -9.6), chest=(0, 21, -4.6), pitch=-34, head=(0, 6.4, 6.4), nod=-46, lid=1.0, l=(9.4, 4.4, 4), r=(-8.6, 3, 4.4), arch=0)
-# It knows where somebody is: long and low, both arms far out, and the hollow straight at them.
-LOW = dict(hip=(0, 2.6, -23), chest=(0, 8.8, -3), pitch=0, head=(0, 2.4, 11.6), nod=-26, lid=1.3, l=(19, 2.4, 5), r=(-19.4, .2, 5), arch=.6, l_out=(.7, 1, -.5), r_out=(-.8, .55, -.5))
+def step(t, long, stance, high):
+    """A part of the rim on its way: how far ahead it is, and how high. It is on the ground until `stance`."""
+    t = np.asarray(t) % 1
+    s = np.clip((t - stance) / (1 - stance), 0, 1)
+    return long * stance * np.where(t < stance, .5 - t / stance, -.5 + smooth(s)), high * np.sin(np.pi * s) ** .8
 
 
-def step(t, long, stance, high, late=0.):
-    """A hand on its way: how far ahead it is, and how high."""
-    t = (t + late) % 1
-    if t < stance:
-        return long * stance * (.5 - t / stance), 0
-    s = (t - stance) / (1 - stance)
-    return long * stance * (-.5 + smooth(s)), high * np.sin(np.pi * s) ** .8
+# --- The hill: it is hollow, and as long as it is calm nobody sees that -------------------------------------------------------
+
+AROUND, UPWARDS = 10, 4      # bones around it, and from its rim to its lip
+WAYS = np.arange(AROUND) * 2 * np.pi / AROUND      # 0 is ahead, then to its left
+# `wide`, `front`, `back`: how far its rim lies from its middle. `at`: where that is. `goes`: how far each part of the rim is ahead of its place and above it. `feels`: how far its rim is lifted ahead, behind, left and right.
+RIM = dict(wide=11.4, front=9.6, back=11.4, at=(0, 0, 0), goes=np.zeros((AROUND, 2)), feels=(0, 0, 0, 0))
+# `mouth`: the middle of its lip. `opens`: how wide and how high. `looks`: 0 is ahead, 90 is up. `turns`: to its left. `leans`: over to its side. `high`, `out`: how far the turf bulges upwards and outwards. `neck`: how straight it runs into the lip.
+LIP = dict(mouth=(0, 9.4, 3), opens=(7, 7), looks=38., turns=0., leans=0., high=7., out=5., neck=5.)
+torn = lambda a: 1 + .10 * np.sin(2 * a + .6) + .07 * np.sin(3 * a + 2.4) + .05 * np.sin(5 * a + 1)
+frayed = lambda a: 1 + .07 * np.sin(2 * a + 2) + .06 * np.sin(3 * a + .4) + .05 * np.sin(5 * a + 3.4)
 
 
-def goes(base, long, stance, high, heave, sway):
-    """It puts the heavy arm down, pulls itself over it, and the thin one only catches it."""
-    def at(t):
-        l, lift = step(t, long, stance, high)
-        r, rise = step(t, long, stance, high * 1.3, .5)
-        over = np.sin(2 * np.pi * (t + .02))      # +: it stands on the heavy arm
-        now = {**DEFAULT, **base}
-        x, y, z = now['chest']
-        falls = -abs(np.cos(np.pi * (t + .04))) ** 6 + abs(np.sin(np.pi * (t - .02))) * .4
-        now['chest'] = x + sway * over, y + heave * (.5 * over + falls), z + 1.2 * np.cos(2 * np.pi * t)
-        now['roll'] = now['roll'] - 6 * over
-        now['yaw'] = 7 * np.cos(2 * np.pi * t)
-        now['hip'] = now['hip'][0] - sway * .8 * over, now['hip'][1] + .8 * max(0, over), now['hip'][2] + 1.5 * np.sin(2 * np.pi * (t - .15))
-        now['nod'] = now['nod'] + 6 * np.cos(2 * np.pi * (t - .08))
-        now['lid'] = now['lid'] + .07 * np.sin(2 * np.pi * (t - .2))
-        now['l'] = now['l'][0], now['l'][1] + lift, now['l'][2] - 1.5 + l
-        now['r'] = now['r'][0], now['r'][1] + rise, now['r'][2] - 1.5 + r
-        now['fist'] = 40 * (lift / max(high, .1))
-        now['loose'] = .35 * max(0, np.sin(2 * np.pi * (t - .1)))
-        return stands(**now)
-    return at
+def turf(u, a, wide, front, back, at, goes, feels, mouth, opens, looks, turns, leans, high, out, neck):
+    """Where the turf is. `u`: 0 at its rim and 1 at its lip. `a`: the way."""
+    u, a = np.broadcast_arrays(np.asarray(u, float), np.asarray(a, float))
+    ahead = np.cos(a)
+    far = smooth(ahead * .5 + .5)
+    away = np.stack([np.sin(a), 0 * a, ahead], axis=-1)
+    k = (a / (2 * np.pi) * AROUND) % AROUND
+    low = k.astype(int)
+    part = smooth(k - low)[..., None]
+    goes = np.asarray(goes, float)
+    gone = goes[low] * (1 - part) + goes[(low + 1) % AROUND] * part
+    rim = np.stack([np.sin(a) * wide, 0 * a, ahead * (front * far + back * (1 - far))], axis=-1) * torn(a)[..., None] + vec(*at)
+    rim = rim + gone[..., :1] * AHEAD + gone[..., 1:] * UP
+    e = np.radians(float(looks))
+    m = turn(UP, float(turns))
+    n, top = m @ vec(0, np.sin(e), np.cos(e)), m @ vec(0, np.cos(e), -np.sin(e))
+    lean = turn(n, float(leans))
+    top, side = lean @ top, lean @ m @ LEFT
+    lip = vec(*mouth) + ((np.sin(a) * opens[0] * frayed(a))[..., None] * side - (ahead * opens[1] * frayed(a))[..., None] * top)
+    long = np.clip(np.linalg.norm(lip - rim, axis=-1) / 14, .12, 1.5)[..., None]
+    first, last = (away * out + UP * high) * 4 * long, n * neck * 4 * long
+    s = u[..., None]
+    return (2 * s ** 3 - 3 * s ** 2 + 1) * rim + (s ** 3 - 2 * s ** 2 + s) * first + (3 * s ** 2 - 2 * s ** 3) * lip + (s ** 3 - s ** 2) * last
 
 
-def runs(base, long):
-    """Both arms at once: they land, the body swings through between them, and then all of it is off the ground."""
-    def at(t):
-        l, lift = step(t, long, .36, 5)
-        r, rise = step(t, long, .36, 5.6, .07)
-        now = {**DEFAULT, **base}
-        air = max(0, np.sin(2 * np.pi * (t - .40) * .5 / .6)) if t > .36 else 0
-        load = np.sin(np.pi * np.clip(t / .36, 0, 1))
-        x, y, z = now['chest']
-        now['chest'] = x, y - 2.2 * load + 4.2 * air, z + 2 * np.sin(2 * np.pi * (t + .1))
-        now['pitch'] = now['pitch'] + 11 * np.cos(2 * np.pi * (t + .02))
-        now['nod'] = now['nod'] + 5 * np.cos(2 * np.pi * (t - .1))
-        now['hip'] = 0, 2.6 + 3.6 * max(0, np.sin(2 * np.pi * (t - .2))), now['hip'][2] + 5 * np.sin(2 * np.pi * (t - .12))
-        now['arch'] = 1 + 3 * load
-        now['l'], now['r'] = (9.6 + 2 * air, now['l'][1] + lift, 2 + l), (-9.8 - 2 * air, now['r'][1] + rise, 2 + r)
-        now['fist'] = 50 * lift / 5
-        now['loose'] = .6 * load
-        return stands(**now)
-    return at
+def frames(u, a, state):
+    """How the turf lies there: around it, from its rim to its lip, and outwards."""
+    d = .02
+    along = turf(u, a + d, **state) - turf(u, a - d, **state)
+    up = turf(np.minimum(u + d, 1), a, **state) - turf(np.maximum(u - d, 0), a, **state)
+    along, up = along / np.linalg.norm(along, axis=-1, keepdims=True), up / np.linalg.norm(up, axis=-1, keepdims=True)
+    out = np.cross(along, up)
+    out /= np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-9)
+    return np.stack([along, np.cross(along, out), out], axis=-1)
 
 
-def moves(b):
-    r = b.r
-    count = len(r.bones)
+def hill():
+    b = Large(23)
+    BIND = {**RIM, **LIP}
+    HIGH = np.arange(UPWARDS) / (UPWARDS - 1)
+    for i, u in enumerate(HIGH):
+        for k, a in enumerate(WAYS):
+            b.bone(f't{i}_{k}', turf(u, a, **BIND))
+    b.bone('floor', (0, 0, 0))
+    names = b.r.bones
+    first = names.index('t0_0')
+    lies = frames(HIGH[1:, None], WAYS[None], BIND)
 
-    def pose(places):
-        joint, world = np.array(list(r.at.values())), np.array([np.eye(3)] * count)
-        for name, (p, m) in places.items():
-            i = r.bones.index(name)
-            joint[i], world[i] = p, m
-        return np.array([quaternion(m) for m in world]), joint.copy(), 1, joint, world
+    def follows(u, a):
+        """Three bones carry each place: the corners of the triangle in which it lies."""
+        u, a = np.broadcast_arrays(np.asarray(u, float), np.asarray(a, float))
+        x, y = np.clip(u, 0, 1) * (UPWARDS - 1), (a / (2 * np.pi) * AROUND) % AROUND
+        i, k = np.minimum(x.astype(int), UPWARDS - 2), y.astype(int) % AROUND
+        fu, fa = x - i, y - y.astype(int)
+        near = fu + fa < 1
+        much = np.zeros((*u.shape, len(names)))
+        for di, dk, w in ((0, 0, np.where(near, 1 - fu - fa, 0)), (1, 1, np.where(near, 0, fu + fa - 1)), (1, 0, np.where(near, fu, 1 - fa)), (0, 1, np.where(near, fa, 1 - fu))):
+            np.put_along_axis(much, (first + (i + di) * AROUND + (k + dk) % AROUND)[..., None], w[..., None], axis=-1)
+        return much
+    count = 48
+    a = np.arange(count) * 2 * np.pi / count
+    folds = .3 * np.sin(9 * a + 1) + .25 * np.sin(13 * a)
+    rough = lambda many, least, most: np.interp(np.arange(count) * many / count, np.arange(many + 1), np.append(d := b.dice.uniform(least, most, many), d[0]))
+    out_ = np.column_stack([np.sin(a), 0 * a, np.cos(a)])
+    # Dry, torn earth all the way round. Where that ends it ends, and one sees where to strike and where it will come down.
+    rows = np.array((0, .07, .2, .34, .48, .62, .76, .885, .945, 1))
+    grid = np.broadcast_to(a, (len(rows), count))
+    places = turf(rows[:, None], grid, **BIND)
+    away = frames(rows[:, None], grid, BIND)[..., 2]
+    shell = places + away * (folds * np.sin(np.pi * rows)[:, None])[..., None]
+    wide = 3.2 + rough(16, -1.5, 1.4) + b.dice.uniform(-1.2, .8, count)
+    skirt = np.stack([places[0] + out_ * wide[:, None] + UP * .05, places[0] + out_ * (wide * .82)[:, None] + UP * (.9 + rough(24, -.4, .6))[:, None], places[0] + out_ * (wide * .3)[:, None] + UP * 1.5])
+    shell[0] = places[0] + UP * 1.7
+    # And round its mouth: a thick, uneven edge that catches the moon.
+    lump = rough(16, .2, 1.1)
+    shell[-1] += (places[-1] - places[-2]) * (rough(24, -.55, .5) + b.dice.uniform(-.2, .2, count))[:, None]
+    shell[-2] += away[-2] * lump[:, None]
+    shell[-3] += away[-3] * (lump * .4)[:, None]
+    fields = np.where(b.dice.uniform(size=(len(rows) + 2, count // 4)).repeat(4, axis=1) > .62, TURF, SOD)
 
-    def move(name, seconds, act, steps, loop=False, ahead=0):
-        r.move(name, seconds, [pose(act(i / steps)) for i in range(steps + 1)], loop, ahead)
-    wave = lambda t, k=1, late=0.: np.sin(2 * np.pi * (k * t - late))
-    first = heap()
-    move('sleeps', 5.6, lambda t: heap(breath=.5 - .5 * np.cos(2 * np.pi * t)), 12, True)
-    move('waits', 2.6, lambda t: stands(**{**LOW, 'chest': (0, 8.8 + .5 * wave(t), -3 + .6 * wave(t, 1, .2)), 'nod': LOW['nod'] + 2 * wave(t, 1, .1)}), 10, True)
-    move('rests', 4.6, lambda t: stands(**{**REST, 'chest': (1, 9.6 + .5 * wave(t), -1), 'nod': 42 + 2 * wave(t, 1, .15), 'lid': .42 + .03 * wave(t, 1, .2), 'arch': 3 + .5 * wave(t, 1, .1)}), 12, True)
-    move('stands', 4.6, lambda t: stands(**{**REST, 'chest': (.6, 11 + .4 * wave(t), -1), 'nod': 20 + 2 * wave(t, 1, .15), 'lid': .42 + .03 * wave(t, 1, .2)}), 12, True)
-    move('drinks', 2.4, lambda t: stands(**{**REST, 'chest': (0, 6.6 + .4 * wave(t), 0), 'pitch': 20, 'head': (0, -1.6, 7.6), 'nod': 56 + 3 * wave(t), 'lid': .5, 'l': (13, 2.4, 5), 'r': (-12, .2, 6)}), 10, True)
-    CALM = {**REST, 'chest': (.6, 11, -1), 'nod': 24, 'lid': .4, 'l': (12.4, 2.4, 2), 'r': (-9.2, .2, 3)}
-    move('walks', 1, goes(CALM, 30, .6, 4, 1.7, 1.5), 20, True, 30)
-    move('stalks', 1, goes({**LOW, 'l': (14, 2.4, 3), 'r': (-13.6, .2, 3)}, 28, .62, 3, 1.1, 1.2), 20, True, 28)
-    move('runs', .5, runs({**LOW, 'chest': (0, 9.6, -2)}, 56), 20, True, 56)
-    move('flees', .4, runs({**LOW, 'chest': (0, 9.6, -2), 'nod': 26, 'lid': .3}, 50), 20, True, 50)
+    def pale(cracks=.14):
+        """Lumps of two or three fields, and here and there a crack between them."""
+        ends = np.cumsum(b.dice.integers(2, 5, count))
+        lumps = b.dice.choice((PALE, PALER, DUST), count, p=(.5, .22, .28))[np.searchsorted(ends, np.arange(count), side='right')]
+        lumps[ends[(ends < count) & (b.dice.uniform(size=count) < cracks * 2)]] = DRY
+        return lumps
+    fields[0], fields[1], fields[2] = np.where(b.dice.uniform(size=count) > .4, DUST, PEAT), pale(), pale()
+    fields[-1], fields[-2] = pale(), pale()
+    fields[3] = np.where(rough(12, 0, 1) > .55, DUST, fields[3])
+    b.sheet(np.vstack([skirt, shell]), fields, np.vstack([follows(np.zeros((3, 1)), grid[:3]), follows(rows[:, None], grid)]))
+    # Its inside, from the lip down to its floor. Above and behind there is no light at all, and a little of it falls on the lower side.
+    inner = np.array((1, .94, .82, .64, .42, .2, .04))
+    thick = np.array((0, 1.0, 1.6, 1.8, 1.8, 1.6, 1.4))
+    grid = np.broadcast_to(a, (len(inner), count))
+    wall = turf(inner[:, None], grid, **BIND) - frames(inner[:, None], grid, BIND)[..., 2] * thick[:, None, None]
+    wall[0] = shell[-1]
+    much = follows(inner[:, None], grid)
+    ground = np.stack([np.column_stack([np.sin(a), .4 / max(r, .01) * r + 0 * a, np.cos(a)]) * vec(r, 1, r) for r in (5, .05)])
+    lone = np.zeros((2, count, len(names)))
+    lone[..., names.index('floor')] = 1
+    lower, high = np.cos(a) > .35, np.cos(a) < -.2
+    lit = lambda low, side, top: np.where(lower, low, np.where(high, top, side))
+    b.sheet(np.vstack([wall, ground]), np.stack([lit(DUST, DRY, PEAT), lit(PEAT, WET, DEEPER), lit(WET, DEEPER, VOID), lit(WET, VOID, VOID), lit(DEEP, VOID, VOID), lit(DEEP, DEEPER, VOID), lit(DEEPER, DEEPER, VOID), lit(DEEPER, VOID, VOID)]), np.vstack([much, lone]))
 
-    # First only its lid comes up out of the grass, and below it is something dark.
-    def lifts(t):
-        s, now = smooth(t / .22), heap(breath=.4)
-        p, m = now['head']
-        now['head'] = p + UP * 5.4 * s, turn(UP, 16 * wave(t, 1, .1) * s) @ turn(LEFT, -20 * s) @ m
-        p, m = now['head']
-        now['lid'] = blend(now['lid'], (p + m @ vec(0, 6.8, 2.6), m @ turn(LEFT, -28 - 6 * wave(t, 3))), s)
-        now['t3'] = now['t3'][0] + UP * 1.6 * s, now['t3'][1]
-        return now
-    move('lifts', 3.2, lifts, 24)
+    def vein(points, thick_, colours):
+        """A root that runs in the wall. `points`: how high, which way, and how deep in."""
+        u, w, deep = np.array(points, float).T
+        line = turf(u, w, **BIND) - frames(u, w, BIND)[..., 2] * deep[:, None]
+        for i, colour in enumerate(colours):
+            p, q = line[i], line[i + 1]
+            f = unit(np.cross(q - p, UP + .1 * AHEAD))
+            g = np.cross(unit(q - p), f)
+            ring = np.array([[p + (q - p) * s + (f * np.cos(v) + g * np.sin(v)) * (thick_[i] * (1 - s) + thick_[i + 1] * s) for v in np.arange(6) * np.pi / 3] for s in (0, 1)])
+            hold = np.stack([np.tile(follows(u[j], w[j]), (6, 1)) for j in (i, i + 1)])
+            b.sheet(ring, np.full((1, 6), colour), hold)
+    for w, turns, big in ((2.2, .5, 1.1), (3.2, -.5, .8), (4.1, .6, 1.2), (1.2, -.4, .7), (5.2, .3, .7)):
+        vein([(.12, w + turns, 2), (.45, w + turns * .5, 2.3), (.66, w, 2.3), (.8, w - turns * .3, 2.1)], np.array((.9, 1, .8, .3)) * big, (VOID, DEEPER, DEEP))
+    # A few hang into it from its upper edge, each another way.
+    for w, long, big, bow in ((2.35, 3.4, .3, .5), (2.8, 5.8, .42, -.4), (3.05, 2.2, .24, .3), (3.75, 4.6, .34, .6), (4.3, 2.8, .26, -.5)):
+        k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
+        p, m = turf(1, w, **BIND), frames(np.array(1.), np.array(w), BIND)
+        falls, side, deep = unit(vec(*BIND['mouth']) - p), m[:, 0], -m[:, 2]
+        line = [p + deep * .6, p + (falls * .45 + side * bow * .1) * long + deep * .8, p + (falls * .8 + side * bow * .4) * long + deep * 1.2, p + (falls + side * bow * .25) * long + deep * .9]
+        for (q, r), one, two, colour in zip(zip(line, line[1:]), (1, .8, .5), (.8, .5, .25), (BARK, BARK, WET)):
+            b.root(f't3_{k}', q - b.r.at[f't3_{k}'], r - b.r.at[f't3_{k}'], one * big, two * big, colour, 4)
 
-    # It tests the wind: up, in, and a little down again. The rules turn all of it to and fro.
-    def listens(t):
-        draws = max(0, wave(t, 3)) ** .6
-        return stands(**{**TALL, 'look_': 9 * wave(t), 'chest': (0, 20 + 1.6 * draws, -4.6), 'nod': -40 - 10 * draws, 'lid': .84 + .22 * draws})
-    move('listens', 2.4, listens, 36, True)
-    # It has seen somebody: all of it stands still and only the hollow follows, far ahead of it on its neck.
-    AIMS = {**REST, 'hip': (0, 3.4, -15), 'chest': (0, 13, -4), 'pitch': -16, 'roll': 0, 'head': (0, 6.4, 13.6), 'nod': -10, 'lid': 1.2, 'l': (10, 2.4, 5), 'r': (-9.6, .2, 4), 'arch': 0}
-    move('watches', 3, lambda t: stands(**{**AIMS, 'chest': (0, 13 + .25 * wave(t), -4), 'lid': 1.2 + .02 * wave(t, 6)}), 12, True)
-    # It has heard something: it lays its hollow on the ground and listens there, with its back up.
-    BOWS = {**REST, 'hip': (0, 14, -13), 'chest': (0, 9.4, -2), 'pitch': 34, 'roll': 0, 'head': (0, -1.6, 9.4), 'nod': 78, 'lid': .62, 'l': (14, 2.4, 6), 'r': (-13.4, .2, 7), 'arch': 5}
-    move('hears', 3, lambda t: stands(**{**BOWS, 'look_': 5 * wave(t), 'arch': 5 + .3 * wave(t, 2)}), 12, True)
-    # The trail is gone. It gets up even taller, and then nothing of it moves.
-    LOST = {**TALL, 'chest': (0, 22.6, -5), 'nod': -58, 'lid': 1.1, 'l': (6.8, 9, 3.6), 'r': (-7, 8, 4.4), 'hip': (0, 3.4, -8)}
-    move('seeks', 3.75, lambda t: stands(**keys(t, (0, LOW), (.13, {**LOST, 'chest': (0, 24, -5.4)}), (.18, LOST), (.42, {'look_': 0}), (.50, {'look_': 34, 'tilt': -8}), (.68, {}), (.76, {'look_': -30, 'tilt': 8}), (.92, {}), (1, {**TALL, 'look_': 0, 'tilt': 0, 'lid': .5, 'nod': 0}))), 60)
-    # It gathers itself behind its arms, and the hollow stays where it was.
-    BACK = {**LOW, 'hip': (0, 3, -19), 'chest': (0, 7.4, -9), 'pitch': -14, 'arch': 3.4, 'nod': -6, 'head': (0, -.6, 8), 'l': (12, 2.4, 1), 'r': (-12.4, .2, 1)}
-    move('crouches', .42, lambda t: stands(**keys(t, (0, LOW), (.55, BACK), (1, {**BACK, 'chest': (0, 6.6, -10.6)}))), 10)
-    FLY = {**LOW, 'hip': (0, 6, -17), 'chest': (0, 13, 0), 'pitch': -14, 'arch': 0, 'nod': -10, 'lid': 1.3, 'l': (11, 15, 13), 'r': (-12, 14, 12)}
-    HIT = {**LOW, 'hip': (0, 5, -18), 'chest': (0, 7, 1), 'pitch': 14, 'nod': 14, 'l': (12, 2.4, 10), 'r': (-13, .2, 8), 'loose': .8}
-    move('leaps', .26, lambda t: stands(**keys(t, (0, {**BACK, 'chest': (0, 6.6, -10.6)}), (.5, FLY), (1, HIT))), 10)
-    # It fell on its own weight. All clods run into each other, and it has to push itself up again.
-    move('pants', .7, lambda t: stands(**keys(t, (0, HIT), (.16, {**HIT, 'chest': (0, 5, 1), 'nod': 30, 'hip': (0, 3, -16), 'lid': .6, 'loose': 1.4}), (.45, {'chest': (0, 5.6, 0)}), (1, {**LOW, 'loose': 0, 'lid': .9}))), 14)
-    # Fire: it holds the heavy arm before the hollow.
-    move('keeps_away', 3, lambda t: stands(**{**REST, 'hip': (0, 3, -15), 'chest': (-1.6, 11 + .4 * wave(t), -5), 'pitch': -10, 'yaw': -14, 'nod': 16, 'lid': .36 + .04 * wave(t, 5), 'l': (3.6, 11 + .6 * wave(t, 1, .2), 14), 'r': (-12, .2, -1), 'fist': 60, 'l_out': (1, .6, 0)}), 16, True)
+    def strand(w, long, big, bow, wavy=0.):
+        k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
+        p, out, side = turf(0, w, **BIND), vec(np.sin(w), 0, np.cos(w)), vec(np.cos(w), 0, -np.sin(w))
+        p = p + out * 1.6
+        steps = 6 if long > 6 else 2
+        line = [p - out * .8 + UP * .5] + [p + (out * s + side * (bow * s * s + wavy * np.sin(4 * s))) * long + UP * (.35 * (1 - s) + .05) for s in np.arange(1, steps + 1) / steps]
+        for i in range(steps):
+            b.root(f't0_{k}', line[i] - b.r.at[f't0_{k}'], line[i + 1] - b.r.at[f't0_{k}'], big * (1.1 - .8 * i / steps), big * (1.1 - .8 * (i + 1) / steps), WET if i == 0 else BARK, 4)
+            if long > 6 and i in (2, 4):  # It forks, as a root does.
+                on = line[i + 1]
+                b.root(f't0_{k}', on - b.r.at[f't0_{k}'], on + (out * .22 + side * (.2 if i == 2 else -.16)) * long - b.r.at[f't0_{k}'], big * .5, big * .2, BARK, 4)
+    # What it was torn out with: here a bunch, there a single one, and long places without any, so that they are no toes.
+    for w, many, long in ((.55, 3, 2.6), (1.5, 1, 4.2), (2.15, 4, 3.4), (4.05, 2, 5.), (4.75, 3, 2.2), (5.75, 1, 3.)):
+        for _ in range(many):
+            strand(w + b.dice.uniform(-.2, .2), long * b.dice.uniform(.5, 1.2), b.dice.uniform(.26, .55), b.dice.uniform(-.9, .9))
+    # Three long ones trail behind it. They say where it is heading.
+    for w, long, big, bow, wavy in ((2.7, 6.5, .34, .5, .16), (3.05, 13.5, .5, .35, .2), (3.75, 9, .4, -.5, -.2)):
+        strand(w, long, big, bow, wavy)
+    # The meadow grows on it, as dense as around it, right up to the lip and over it, and hangs over its roots.
+    for i in range(270):
+        u, w = .13 + .77 * ((i + .5) * .754877 % 1), 2 * np.pi * ((i + .5) * .569840 % 1)
+        w += .5 * np.sin(w)  # Its back is stretched most.
+        if u > .70 and np.cos(w) > .1:
+            continue  # There its bare edge is seen.
+        near = np.argmin(np.abs(HIGH - u))
+        k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
+        p, out = turf(u, w, **BIND), frames(u, w, BIND)[..., 2]
+        # Before its mouth it is short, or one would not see in.
+        high_ = (2.2, 4) if u > .5 and np.cos(w) > .2 else (5, 8) if u < .2 else (3.4, 5.6) if u > .7 else (6.4, 11.5)
+        b.grow(f't{near}_{k}', p - out * .3, out * .8 + UP * (1.1 if u < .3 else .6), high_)
 
-    # Up: the heavy arm comes out of the ground first and is put down. On it all the rest pulls itself up, and at last what lay around it follows.
-    up = dict(l0=(.0, .5), l1=(.0, .42), l2=(.0, .34), t3=(.16, .72), t2=(.22, .80), neck=(.18, .75), head=(.20, .78), lid=(.24, .80), r0=(.34, .74), r1=(.38, .72), t1=(.32, .88), t0=(.42, .94), c0=(.52, .92), c1=(.48, .9), c2=(.40, .84), c3=(.6, 1))
-    def gets_up(t, lying=first):
-        s = stands(**keys(t, (0, {**REST, 'chest': (3, 5, 0), 'l': (11, 2.4, 7), 'nod': 50, 'pitch': 14}), (.40, {}), (.66, {'chest': (2, 12.6, -1), 'nod': 30, 'pitch': 0}), (.78, {}), (1, REST)))
-        now = between(lying, s, t, up)
-        lift = np.sin(np.pi * np.clip(t / .32, 0, 1)) * 6  # the arm on its way down onto the ground
-        for name, much in (('l2', 1), ('l1', .8), ('l0', .3)):
-            p, m = now[name]
-            now[name] = p + UP * lift * much, m
-        for name in ('c0', 'c1', 'c2', 'c3', 't0'):  # They are drawn up to it, and stay close to the ground until they have to leave it.
-            begins, ends = up[name]
-            k = np.clip((t - begins) / (ends - begins), 0, 1)
-            p, m = now[name]
-            now[name] = p + UP * 1.6 * np.sin(np.pi * k), m
-        return now
-    move('gets_up', 1.5, gets_up, 40)
-    lying = ruin()
-    move('gathers', 2.6, lambda t: gets_up(t, lying), 52)
-
-    # Down: whatever held it together lets go. Each clod falls as things fall, those below give way last.
-    start = stands(**LOW)
-    order = dict(neck=.12, head=.10, lid=.02, l0=.10, l1=.18, l2=.26, r0=.16, r1=.24, t3=.14, t2=.2, t1=.26, t0=.3, c0=.04, c1=0, c2=.06, c3=.1)
-    def falls(t):
-        out = {}
-        for name in BONES:
-            a, c = start[name], lying[name]
-            begins = order[name]
-            k = np.clip((t - begins) / (.42 + .02 * a[0][1]), 0, 1)
-            at, m = blend(a, c, k * k * .35 + k * .65)
-            hop = np.clip((t - begins - .42 - .02 * a[0][1]) / .16, 0, 1)
-            drop = a[0][1] + (c[0][1] - a[0][1]) * k * k + (1.8 if k < 1 else 0) * np.sin(np.pi * k) + 1.1 * np.sin(np.pi * hop) * (1 if name[0] != 't' else .4)
-            out[name] = vec(at[0], drop, at[2]), m
+    def stands(**s):
+        out = {'floor': (vec(*s['at']) + AHEAD * (float(s['front']) - float(s['back'])) * .3 + UP * .1, np.diag((1., 1., 1.)))}
+        now = turf(HIGH[:, None], WAYS[None], **s)
+        turned = frames(HIGH[1:, None], WAYS[None], s) @ np.swapaxes(lies, -1, -2)
+        feels = np.array(s['feels'], float)
+        for k, w in enumerate(WAYS):
+            c, d = np.cos(w), np.sin(w)
+            lift = feels[0] * max(c, 0) ** 2 + feels[1] * max(-c, 0) ** 2 + feels[2] * max(d, 0) ** 2 + feels[3] * max(-d, 0) ** 2
+            out[f't0_{k}'] = now[0, k], turn(vec(c, 0, -d), -lift - 5 * float(s['goes'][k][1]))
+            for i in range(1, UPWARDS):
+                out[f't{i}_{k}'] = now[i, k], turned[i - 1, k]
         return out
-    move('falls', 1.1, falls, 40)
-    move('lies', 4, lambda t: lying, 1, True)
+    say = lambda s: stands(**s)
+    state = lambda base=BIND, **more: {**base, **more}
+
+    def soft(act, late=.05, loop=True):
+        """The turf follows its rim a little later."""
+        def at(t):
+            now, was = act(t), act((t - late) % 1 if loop else t - late * np.sin(np.pi * t))
+            return say({**now, **{k: was[k] for k in LIP}})
+        return at
+    # It lies in the ground. Its lip lies on its front, and grass hangs over it.
+    ASLEEP = state(wide=12.4, front=11, back=12, at=(0, -4.2, 0), mouth=(0, -5, 8.6), opens=(7, .9), looks=-10., high=5.2, out=2., neck=3.)
+    FULL = state(ASLEEP, at=(0, -3, 0), mouth=(0, -2.6, 9.4), opens=(7.4, 1.2), looks=-4., high=7.6, out=3.4)
+    # Awake and calm: a gap, as a door that is not shut
+    REST = state(wide=11.6, front=10.4, back=11.6, mouth=(0, 4.8, 8), opens=(7, 3.6), looks=34., high=8.8, out=4.6, neck=4.)
+    STAND = state(REST, mouth=(0, 5.8, 7.6), opens=(7, 3.8), looks=34., high=9.)
+    HUNT = state(mouth=(0, 9.6, 4.6), opens=(7.6, 6.6), looks=36., high=7.4)
+    # It has smelled her: long and low, and its lip is a slit close above the ground.
+    SMELLS = state(wide=9.4, front=15.4, back=13.4, mouth=(0, 3.9, 18.4), opens=(5.2, 3.7), looks=44., high=4.8, out=3.4, neck=5., feels=(8, 0, 0, 0))
+    # It has seen her: all of it is one opening.
+    SEEN = state(wide=11, front=8.4, back=10, mouth=(0, 11.4, 4.4), opens=(11.2, 10), looks=30., high=5, out=6, neck=4.)
+    # It has heard her: it stands across, its lip is an ear on its side, and the roots on that side are up.
+    HEARS = state(wide=15.4, front=7, back=8, mouth=(-6, 9, 3.4), opens=(4.6, 7.4), looks=26., leans=-16., high=6.6, out=4., feels=(34, 0, 8, 8))
+
+    def breathes(t):
+        """Three breaths, and after the second one it lies down another way, as a sleeper does."""
+        part = t * 3
+        s = smooth(np.interp(part % 1, (0, .34, .72, 1), (0, 1, 0, 0)))
+        now = mixed(ASLEEP, FULL, s)
+        turns = smooth(np.interp(t, (.60, .67, .92, 1), (0, 1, 1, 0)))
+        jolt = np.sin(np.pi * np.clip((t - .58) / .12, 0, 1))
+        now['mouth'] = now['mouth'] + vec(2.2 * turns, 1.2 * jolt, 0)
+        now['turns'], now['leans'], now['high'] = now['turns'] + 8 * turns, now['leans'] + 6 * turns, now['high'] + 1.6 * jolt
+        return now
+    b.move('sleeps', 13.8, soft(breathes, .01), 69, True)
+
+    def swell(base, much, t):
+        return {**base, 'high': base['high'] + .8 * much * wave(t), 'mouth': np.array(base['mouth'], float) + (0, .35 * much * wave(t), 0), 'opens': np.array(base['opens'], float) * (1 + .05 * much * wave(t, 1, .1))}
+    b.move('rests', 4.6, lambda t: say(swell(REST, 1, t)), 16, True)
+    b.move('stands', 4.6, lambda t: say(swell(STAND, 1, t)), 16, True)
+    b.move('drinks', 2.4, lambda t: say(swell(state(REST, front=12, mouth=(0, 1.6, 13), opens=(6, 1.6), looks=-10.), 1, t)), 12, True)
+
+    def goes(base, long, steps, stance, high, heave, sway):
+        """Its rim goes in waves from behind to the front, one side and then the other, and the turf follows."""
+        def at(t):
+            now = {k: np.array(v, float) for k, v in base.items()}
+            late = .5 * (np.sin(WAYS) > .05) + .22 * np.cos(WAYS) + .05 * np.sin(3 * WAYS)
+            z, y = step(steps * t - late, long / steps, stance, high)
+            now['goes'] = np.column_stack([z, y])
+            now['mouth'] = now['mouth'] + vec(sway * wave(t, steps, .1), heave * wave(t, 2 * steps, .1), heave * wave(t, 2 * steps, .3))
+            now['leans'] = now['leans'] + 3 * sway * wave(t, steps, .15)
+            now['high'] = now['high'] + heave * wave(t, 2 * steps, .2)
+            now['opens'] = now['opens'] * (1 + .04 * wave(t, 2 * steps, .2))
+            return now
+        return soft(at, .06 / steps)
+
+    def runs(base, long, much=1.):
+        """It draws itself together and throws itself ahead, long and then short, as a wave does."""
+        def at(t):
+            now = {k: np.array(v, float) for k, v in base.items()}
+            late = .20 * np.cos(WAYS) + .04 * np.sin(3 * WAYS)
+            z, y = step(t - late, long, .28, 4.4 * much)
+            now['goes'] = np.column_stack([z, y])
+            now['mouth'] = now['mouth'] + vec(0, 1.8 * wave(t, 1, .12), 4.6 * wave(t, 1, .02)) * much
+            now['looks'] = now['looks'] + 9 * wave(t, 1, .2)
+            now['high'] = now['high'] + 1.6 * wave(t, 1, .35)
+            now['opens'] = now['opens'] * (1 + .07 * wave(t, 1, .1))
+            return now
+        return soft(at, .05)
+    b.move('walks', 1, goes(STAND, 28, 2, .56, 2.2, .35, .7), 32, True, 28)
+    b.move('stalks', 1, goes(state(HUNT, mouth=(0, 7.6, 7), opens=(7.4, 5.2), looks=32.), 28, 2, .56, 2, .3, .5), 32, True, 28)
+    b.move('runs', .5, runs(HUNT, 56), 24, True, 56)
+    b.move('flees', .4, runs(state(STAND, mouth=(0, 4.4, 9)), 50), 20, True, 50)
+    b.move('waits', 2.6, lambda t: say(swell(HUNT, 1.2, t)), 12, True)
+    LIFT = state(ASLEEP, at=(0, -2.4, 0), mouth=(0, 2.4, 8.4), opens=(7, 3.2), looks=20., high=6.4)
+    b.move('lifts', 3.2, lambda t: say({**mixed(ASLEEP, LIFT, smooth(t / .16)), 'turns': 24 * wave(t, 1.2, .1) * smooth(t / .16)}), 32)
+
+    def listens(t):
+        """Its tip goes slowly over the ground, to one side and to the other, into the wind. Then it has her, and nothing of it moves any more."""
+        way = float(np.interp(t * 6, (0, .5, 1.12, 1.6, 5.7, 6), (0, 1, -1, 0, 0, 0)))
+        way = np.sign(way) * smooth(abs(way))
+        draws = (.5 + .5 * wave(t, 18)) * np.interp(t * 6, (0, 1.4, 1.7), (1, 1, 0))
+        s = {**SMELLS, 'mouth': np.array(SMELLS['mouth'], float) + vec(8.5 * way, .5 * draws, -1.6 * abs(way)), 'turns': 24 * way, 'opens': np.array(SMELLS['opens']) * (1 - .1 * draws, 1 + .12 * draws)}
+        return say({**s, 'high': SMELLS['high'] + .8 * draws})
+    b.move('listens', 6, listens, 72, True)
+    b.move('watches', 3, lambda t: say(swell(SEEN, .3, t)), 12, True)
+    b.move('hears', 3, lambda t: say(swell(HEARS, .12, t)), 8, True)
+    # It has lost her: as wide as for one whom it sees, and it turns to one side and to the other.
+    LOST = state(SEEN, opens=(9, 8), looks=36.)
+    looks = lambda way: {**LOST, 'turns': 44 * way, 'leans': -8 * way, 'mouth': (3.4 * way, 11, 3.4)}
+    b.move('seeks', 3.75, lambda t: say(through(t, (0, HUNT), (.14, LOST), (.36, LOST), (.46, looks(1)), (.64, looks(1)), (.76, looks(-1)), (.9, looks(-1)), (1, STAND))), 60)
+    CROUCH = state(wide=12.6, front=8, back=10, mouth=(0, 8.6, -2.6), opens=(8.4, 6.4), looks=58., high=4.4, out=8.)
+    # It breaks over her like a wave, and its lip comes down ahead of her.
+    HIGHEST = state(wide=10, front=10, back=8, at=(0, 1.4, 3), mouth=(0, 14.6, 11), opens=(11.4, 9), looks=8., high=9., out=1., neck=5.)
+    DOWN = state(wide=11, front=8, back=9, at=(0, 0, 3), mouth=(0, 3.6, 14), opens=(11.4, 6.4), looks=-52., high=8.4, out=3., neck=3.)
+    b.move('crouches', .42, lambda t: say(through(t, (0, HUNT), (.75, CROUCH), (1, CROUCH))), 10)
+    b.move('leaps', .26, lambda t: say(through(t, (0, CROUCH), (.55, HIGHEST), (1, DOWN))), 12)
+    b.move('pants', .7, lambda t: say(through(t, (0, DOWN), (.2, {**DOWN, 'mouth': (0, 2.8, 14), 'high': 7.}), (.5, {**REST, 'high': 10.4}), (1, HUNT))), 16)
+    b.move('keeps_away', 3, lambda t: say(swell(state(REST, wide=12.6, front=8, back=13, mouth=(0, 2.8 + .3 * wave(t, 5), 5), looks=10., high=7.), .8, t)), 24, True)
+
+    def gets_up(t, lying=ASLEEP):
+        """The lip first, so that one sees at once that it is dark below. Then the ground around it lets go."""
+        rises = {**LIFT, 'at': (0, -.6, 0), 'mouth': (0, 6, 7), 'opens': (7.4, 4.6), 'looks': 26., 'high': 8.4}
+        return through(t, (0, lying), (.24, LIFT if lying is ASLEEP else {**lying, 'opens': (9, 7), 'mouth': (0, 4.4, 3)}), (.56, rises), (.76, {**STAND, 'high': 11.}), (1, REST))
+    b.move('gets_up', 1.5, soft(gets_up, .04, False), 45)
+    # It falls open and lies there as what it is: a hollow in the land.
+    FALLEN = state(wide=13.6, front=12.6, back=13.4, mouth=(0, 3.1, 0), opens=(10.4, 9.4), looks=84., turns=12., leans=3., high=2.6, out=1.4, neck=1.6)
+    b.move('falls', 1.1, soft(lambda t: through(t, (0, HUNT), (.2, {**HUNT, 'mouth': (0, 11, 2), 'high': 8.4}), (.62, {**FALLEN, 'mouth': (0, 3.9, 0), 'opens': (9.6, 8.6), 'out': 3.}), (.74, {**FALLEN, 'mouth': (0, 2.7, 0)}), (1, FALLEN)), .05, False), 40)
+    b.move('lies', 4, lambda t: say(FALLEN), 1, True)
+    b.move('gathers', 2.6, soft(lambda t: gets_up(t, FALLEN), .04, False), 52)
+    return b
+
+
+def bed():
+    """Where it lay: a ring of torn bare earth in the meadow, darker and damp inside, and the ends of the roots that did not come with it."""
+    b = Large(41, 'bed')
+    count = 40
+    a = np.arange(count) * 2 * np.pi / count
+    out = np.column_stack([np.sin(a), 0 * a, np.cos(a)]) * (torn(a + .5) * (1 + .05 * np.sin(7 * a + 1)))[:, None]
+    far = np.array((14.6, 13.6, 12.2, 10.6, 8, 4.4, .05))
+    high = np.array((0, .8, 1.1, .3, .15, .1, .1))
+    uneven = b.dice.uniform(-1, 1, (len(far), count))
+    much = np.array((1.1, .7, .6, .6, .5, .3, 0))
+    rows = out[None] * (far[:, None] + uneven * much[:, None])[..., None] + UP * np.maximum(high[:, None] * (1 + .5 * b.dice.uniform(-1, 1, (len(far), count))), 0)[..., None]
+    ends = np.cumsum(b.dice.integers(2, 6, count))
+    lumps = lambda tones: b.dice.choice(tones, count)[np.searchsorted(ends, np.arange(count), side='right')]
+    fields = np.stack([lumps((DUST, PALE, DRY)), lumps((PALE, PALE, PALER, DUST)), lumps((DUST, DRY)), lumps((DRY, PEAT)), lumps((PEAT, PEAT, WET)), lumps((WET, PEAT))])
+    b.sheet(rows, fields, np.ones((len(far), count, 1)))
+    for w, r, long, big in ((.4, 9, 5, .5), (1.3, 10, 3.4, .35), (2.3, 8, 6, .55), (3.4, 10.5, 4, .4), (4.3, 9, 5.4, .45), (5.4, 10, 3, .35)):
+        way, side = vec(np.sin(w), 0, np.cos(w)), vec(np.cos(w), 0, -np.sin(w))
+        p, q = way * r + UP * .4, way * (r - long * .5) + side * long * .3 + UP * .5
+        b.root('root', p, q, big, big * .8, BARK, 4)
+        b.root('root', q, way * (r - long) + side * long * .1 + UP * .3, big * .8, big * .3, BARK, 4)
+    for i in range(16):  # crumbs around it
+        w, r = i * 2.4, b.dice.uniform(12.6, 16.5)
+        size = b.dice.uniform(.45, 1.1)
+        b.put('root', [*np.eye(3), *-np.eye(3), unit(vec(1, 1, 1)), unit(vec(-1, 1, -1))], np.array((1, .7, .9, 1, .5, .9, 1, 1)) * size, [DRY if i % 3 else ROOT] * 8, (np.sin(w) * r, .3, np.cos(w) * r), turn(UP, 50 * i), size * .3)
+    b.move('lies', 4, lambda t: {'root': (vec(0, 0, 0), np.eye(3))}, 1, True)
+    return b
 
 
 def with_grass(path, tufts):
@@ -509,55 +549,30 @@ def with_grass(path, tufts):
     path.write_bytes(struct.pack('<4sII', b'glTF', 2, 20 + len(text) + len(rest)) + struct.pack('<I4s', len(text), b'JSON') + text + rest)
 
 
-def sheets(b, folder, body):
-    """Quick pictures as the game's camera sees it, painted from the back to the front."""
-    tones, tufts, rest = np.array(COLOURS, float), b.tufts, np.array(list(b.r.at.values()))
-    light = unit(vec(-.4, .75, .55))
+STATES = [('sleeps', 0), ('sleeps', .34), ('lifts', .3), ('rests', 0), ('walks', .3), ('listens', .2), ('watches', 0), ('hears', 0), ('stalks', .2), ('runs', .1), ('runs', .5), ('crouches', 1), ('leaps', .5), ('leaps', 1), ('lies', 0)]
 
-    def seen(pose, way, black, large=5, size=(72, 60)):
-        places, normal = look.bent_to(b.r, body, pose)
-        view = turn(LEFT, look.STEEP) @ turn(UP, way)
-        places[:, 1] = np.maximum(places[:, 1], 0)  # The ground hides the rest.
-        p, n = places @ view.T, normal @ view.T
-        on = lambda q: np.stack([(size[0] / 2 + q[..., 0]) * large, (size[1] * .68 - q[..., 1]) * large], axis=-1)
-        faces = p[body[1]]
-        facing = np.cross(faces[:, 2] - faces[:, 0], faces[:, 3] - faces[:, 1])[:, 2]
-        lit = np.interp(n[body[1]].mean(axis=1) @ light, (-.1, 0, .45, .5), (.55, .74, .78, 1))
-        todo = [(z, on(q), tuple((tones[c] * k).astype(int))) for z, q, k, c, f in zip(faces[..., 2].mean(axis=1), faces, lit, body[4][body[1][:, 0]], facing) if abs(f) > 1e-6]
-        _, _, _, joint, world = pose
-        for bone, at, w, wide, high, count, number in tufts:
-            root, w = view @ (world[bone] @ (at - rest[bone]) + joint[bone]), world[bone] @ w
-            if w[1] < .15:
-                continue
-            h = high * min(1, .3 + .8 * w[1]) * np.sin(np.radians(90 - look.STEEP)) * 1.4
-            for k in range(count):
-                x = (k - (count - 1) / 2) * wide / count * 2
-                todo.append((root[2] + 1.5, on(root + np.array([(x - .5, 0, 0), (x + .5, 0, 0), (x * 1.3 + w[0], h * (.7 + .3 * ((k + number) % 1)), 0)])), (170, 154, 74)))
-        out = Image.new('RGB', (size[0] * large, size[1] * large), (236, 232, 222))
-        d = ImageDraw.Draw(out)
-        for _, q, ink in sorted(todo, key=lambda one: one[0]):
-            d.polygon([tuple(c) for c in q], (20, 20, 20) if black else ink)
-        return np.array(out)
+
+def sheet(b, body, path):
+    """All of its states from four sides, and once in black. Without what grows on it."""
     find = {m['name']: m['poses'] for m in b.r.moves}
-    at = lambda name, part: find[name][round(part * (len(find[name]) - 1))]
-    states = [('sleeps', 0), ('lifts', .3), ('rests', 0), ('walks', .2), ('listens', .2), ('seeks', .3), ('watches', 0), ('hears', 0), ('stalks', .2), ('runs', .2), ('crouches', 1), ('leaps', .5), ('keeps_away', 0), ('lies', 0)]
-    for black in (False, True):
-        Image.fromarray(np.vstack([np.hstack([seen(at(*one), way, black) for one in half]) for way in (30, 110) for half in (states[:7], states[7:])])).save(folder / f'states{"-black" if black else ""}.png')
-    for name, count in (('gets_up', 10), ('falls', 10), ('walks', 10), ('stalks', 10), ('runs', 10), ('seeks', 10), ('gathers', 10)):
-        Image.fromarray(np.vstack([np.hstack([seen(at(name, i / (count - 1)), way, False, 4) for i in range(count)]) for way in (30, 100)])).save(folder / f'{name}.png')
+
+    def seen(what, part, way, black):
+        places, normal = look.bent_to(b.r, body, find[what][round(part * (len(find[what]) - 1))])
+        places[:, 1] = np.maximum(places[:, 1], 0)  # The ground hides the rest.
+        return look.picture(places, body[1], normal, body[4], way, 4, (56, 56), .68, black=black, palette=np.array(COLOURS, float))
+    Image.fromarray(np.vstack([np.hstack([seen(*one, way, black) for one in STATES]) for way, black in ((20, False), (110, False), (200, False), (290, False), (110, True))])).save(path)
 
 
 if __name__ == '__main__':
-    b = build()
-    body = b.whole()
-    b.r.body = lambda **_: body
-    moves(b)
-    write(b.r, MODELS / 'wolf.glb', 'wolf')
-    with_grass(MODELS / 'wolf.glb', b.tufts)
-    colour, shape = pictures(COLOURS)
-    clay.png(MODELS / 'wolf-colour.png', colour)
-    clay.png(MODELS / 'wolf-shape.png', shape)
-    if len(sys.argv) > 1:
-        folder = pathlib.Path(sys.argv[1])
-        folder.mkdir(parents=True, exist_ok=True)
-        sheets(b, folder, body)
+    for name, b in (('wolf', hill()), ('bed', bed())):
+        body = b.whole()
+        b.r.body = lambda **_: body
+        write(b.r, MODELS / f'{name}.glb', name)
+        if b.tufts:
+            with_grass(MODELS / f'{name}.glb', b.tufts)
+        for one, picture in zip(('colour', 'shape'), pictures(COLOURS)):
+            clay.png(MODELS / f'{name}-{one}.png', picture)
+        if name == 'wolf' and len(sys.argv) > 1:
+            folder = pathlib.Path(sys.argv[1])
+            folder.mkdir(parents=True, exist_ok=True)
+            sheet(b, body, folder / 'hill.png')

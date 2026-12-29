@@ -65,7 +65,7 @@ private:
         beyond::Living living;
     };
     One& find(Kind kind, int number);
-    void show(One& one, const Body& body, const Shown& what, double seconds);
+    void show(One& one, const Body& body, const Shown& what, const Land& land, double seconds);
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of(One& one, const Person& person, const Rules& state) const;

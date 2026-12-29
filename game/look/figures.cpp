@@ -48,14 +48,28 @@ void turn_head(const HeroBody& body, double degrees, HeroPose& pose) {
     }
 }
 
+constexpr size_t kAround = 10;  // bones of the pack in each of its rings
+
 // No two pieces of the ground are alike. One is longer, one is higher, and each has its own edge. All of its bones hang on the first one, ring above ring (pack.py).
 void shape(int number, HeroPose& pose) {
-    constexpr size_t kAround = 10;
     const float wide = static_cast<float>(0.90 + 0.18 * hash(number, 71)), high = static_cast<float>(0.88 + 0.22 * hash(number, 72)), along = static_cast<float>(0.90 + 0.18 * hash(number, 73));
     for (size_t i = 1; i < pose.bones.size(); i++) {
         const float own = static_cast<float>(0.92 + 0.16 * hash(number, static_cast<int>((i - 1) % kAround), 74));
         float* const at = pose.bones[i].at;
         at[0] *= wide * own, at[1] *= high, at[2] *= along * own;
+    }
+}
+
+// On a slope its rim lies on the ground all the way round, and what is above that leans with it a little.
+void lay(const Land& land, double x, double y, double turned, HeroPose& pose) {
+    constexpr size_t kRings = 4;
+    constexpr double kMost = 9, kLess = 0.2;
+    const double a = turned * kPi / 180, own = land.height_at(x, y);
+    for (size_t i = 1; i < pose.bones.size() && i <= kAround * kRings; i++) {
+        float* const at = pose.bones[i].at;
+        const double left = static_cast<double>(at[0]), ahead = static_cast<double>(at[2]), ring = static_cast<double>((i - 1) / kAround);
+        const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left);
+        at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - kLess * ring));
     }
 }
 
@@ -194,7 +208,7 @@ Figures::Shown Figures::shown_of(One& one, const Beast& beast, const Rules& stat
 // Her eyes belong to Taper as soon as Taper is near, and to the smoke when nobody is. Whoever stands still beside her gets a hand on the shoulder, and at the fire a place under her wrap.
 Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& state) const {
     constexpr double kNear = 95, kBeside = 15, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
-    constexpr double kUnder = 61, kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
+    constexpr double kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
     constexpr double kNeck = 52;
     Shown shown;
     shown.is_there = !her.inside;
@@ -207,23 +221,34 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
         shown.name = "walks", shown.over = 0.2;
         return shown;
     }
-    if (at_step && (state.story.at == 4 || state.story.at == 5)) {
+    if (at_step && (state.story.at >= 4 && state.story.at <= 6)) {
         shown.name = "listens", shown.over = 0.9;
         shown.turned = -90;  // The step is to the west of her.
+        return shown;
+    }
+    if (state.story.at == 7 && state.story.phase == State::Story::kComes && state.story.t < State::kGetsUp) {
+        shown.name = "gets_up", shown.lasts = State::kGetsUp, shown.part = state.story.t / State::kGetsUp;
+        shown.turned = -90, shown.over = 0.25;
+        return shown;
+    }
+    if (state.hearth_lit) {
+        one.began = -1;
+        if (state.wrap > 0) {
+            // Keep the last turn as she closes. Taper can already be on the way out.
+            shown.is_around = true;
+            if (state.wrap < 1) shown.name = "opens", shown.lasts = kOpens, shown.part = state.wrap, shown.over = 0.25;
+            else shown.name = "holds", shown.over = 0.3;
+        } else if (state.hero.still < kWaits) {
+            shown.name = "watches", shown.turned = degrees_of(state.wind.a), shown.over = 0.6;
+        } else shown.name = "stands";
         return shown;
     }
     const bool is_beside = far < kBeside && state.hero.still > kWaits;
     if (is_beside && one.began < 0) one.began = time_;
     if (far > kBeside + 3) one.began = -1;
     if (one.began >= 0) {
-        const double t = time_ - one.began;
-        // One looks into the wrap only if Taper is before her or to the east of her. From the west it would show nothing but her back.
-        const bool is_seen = std::fabs(std::remainder(there - kUnder, 360.0)) < 78, opens = state.hearth_lit && is_seen;
-        shown.turned = there - (opens ? kUnder : kAtHand);
-        shown.is_around = opens;
-        if (!opens) shown.name = "shoulder", shown.over = 0.6;
-        else if (t < kOpens) shown.name = "opens", shown.lasts = kOpens, shown.part = t / kOpens, shown.over = 0.25;
-        else shown.name = "holds", shown.over = 0.3;
+        shown.turned = there - kAtHand;
+        shown.name = "shoulder", shown.over = 0.6;
         return shown;
     }
     if (far > kNear) {
@@ -269,7 +294,7 @@ Figures::Shown Figures::shown_of(One& one, const Sheep& sheep, const Rules& stat
 
 // --- And how that looks ----------------------------------------------------------------------------------------------------
 
-void Figures::show(One& one, const Body& body, const Shown& what, double seconds) {
+void Figures::show(One& one, const Body& body, const Shown& what, const Land& land, double seconds) {
     constexpr double kTurns = 620, kQuick = 1100;  // degrees in a second at most
     const LivingKind& kind = kinds_[one.kind];
     if (!kind.is_there()) return;
@@ -294,7 +319,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, double seconds
     kind.body.pose(*movement, static_cast<float>(one.phase), one.now);
     one.looks += (what.looks - one.looks) * (is_new ? 1 : std::min(1.0, seconds * 5));
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
-    if (one.kind == kWolf) shape(one.number, one.now);
+    if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), static_cast<float>(what.presses), one.kind == kWolf ? one.number : 0, one.kind == kWolf};
 }
@@ -305,7 +330,7 @@ void Figures::step(const Rules& state, double seconds) {
         One& one = find(kind, number);
         const double went = one.is_known ? std::hypot(body.x - one.x, body.y - one.y) / std::max(seconds, 1e-6) : 0;
         one.pace += (std::min(went, 400.0) - one.pace) * std::min(1.0, seconds * 16);
-        show(one, body, shown_of(one, who, more...), seconds);
+        show(one, body, shown_of(one, who, more...), state.land, seconds);
     };
     const auto go_beast = [&](Kind kind, int number, const Beast& beast) {
         One& one = find(kind, number);
@@ -339,6 +364,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.x = stand.start.x = stand.middle = one.bed_x, stand.y = stand.start.y = one.bed_y;
         stand.level = kLevelUpper;
         stand.spot.y = stand.spot.foot = one.bed_y + kFeet, stand.spot.order = one.bed_y - kReaches;
+        stand.spot.z = state.land.height_at(one.bed_x, one.bed_y);
         stand.touch.x = one.bed_x, stand.touch.y = one.bed_y + kFeet, stand.touch.half = 0;
         to.push_back(stand);
     }
@@ -353,7 +379,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up;
+        stand.spot.z = one.shown.up + state.land.height_at(one.x, one.y);
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
