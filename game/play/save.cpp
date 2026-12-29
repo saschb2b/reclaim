@@ -1,0 +1,83 @@
+#include "game/play/save.h"
+
+#include <SDL_filesystem.h>
+#include <filesystem>
+
+#include "core/zip.h"
+#include "system/real_files.h"
+
+namespace reclaim {
+
+std::string Save::folder() {
+    char* path = SDL_GetPrefPath("", "Reclaim");
+    std::string result = path ? path : "";
+    SDL_free(path);
+    return result;
+}
+
+Save::Save(std::string path) : folder_(std::move(path)) {
+    if (!folder_.empty() && folder_.back() != '/' && folder_.back() != '\\') folder_ += '/';
+}
+
+Read Save::read(const char* name, std::vector<uint8_t>& data) const {
+    if (folder_.empty()) return Read::kDamaged;
+    const auto path = folder_ + name;
+    beyond::FileReader in;
+    if (!in.open(path)) {
+        std::error_code error;
+        if (!std::filesystem::exists(std::filesystem::u8path(path), error) && !error) return Read::kEmpty;
+        return Read::kDamaged;
+    }
+    if (in.size() < 9 || in.size() > 8 * 1024 * 1024) return Read::kDamaged;
+    data.resize(static_cast<size_t>(in.size()));
+    if (!in.read(0, data.data(), data.size())) return Read::kDamaged;
+    const beyond::Bytes file{data.data(), data.size()};
+    const size_t end = data.size() - 4;
+    if (beyond::crc32(file.part(0, end)) != file.u32(end)) return Read::kDamaged;
+    data.resize(end);
+    return data[4] == 1 ? Read::kReady : Read::kUnknown;
+}
+
+bool Save::put(const char* name, std::vector<uint8_t>& data) {
+    if (folder_.empty()) return false;
+    const uint32_t sum = beyond::crc32({data.data(), data.size()});
+    for (int i = 0; i < 32; i += 8) data.push_back(static_cast<uint8_t>(sum >> i));
+    std::string error;
+    if (!beyond::write_file(folder_ + name, {data.data(), data.size()}, error)) return false;
+    beyond::keep_names(folder_);
+    return true;
+}
+
+Read Save::options(Options& into) {
+    std::vector<uint8_t> data;
+    Read result = read("options", data);
+    if (result == Read::kReady) {
+        if (data.size() != 9 || std::memcmp(data.data(), "RCLO", 4) != 0 ||
+            data[5] > 1 || data[6] > 1 || data[7] > 1 || data[8] > 4) result = Read::kDamaged;
+        else into = {bool(data[5]), bool(data[6]), bool(data[7]), data[8]};
+    }
+    options_locked_ = result != Read::kEmpty && result != Read::kReady;
+    return result;
+}
+
+bool Save::write(const Options& values) {
+    std::vector<uint8_t> data{'R','C','L','O',1,values.full,values.sync,values.rumble,static_cast<uint8_t>(values.family)};
+    return !options_locked_ && put("options", data);
+}
+
+bool Save::due(const Rules& state) {
+    const bool now = ++steps_ >= 45 * 60 || state.is_home() != home_ || state.awake != awake_ || state.dark != dark_ ||
+                     rests_ != state.notes.rests || state.autumn != autumn_ || state.panel.open() != panel_ ||
+                     (sitting_ && !state.hero.sits);
+    if (now) steps_ = 0;
+    home_ = state.is_home();
+    dark_ = state.dark;
+    awake_ = state.awake;
+    autumn_ = state.autumn;
+    rests_ = state.notes.rests;
+    panel_ = state.panel.open();
+    sitting_ = state.hero.sits;
+    return now;
+}
+
+}  // namespace reclaim

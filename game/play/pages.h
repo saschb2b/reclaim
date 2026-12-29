@@ -4,6 +4,7 @@
 #include "draw/drawing.h"
 #include "game/play/ink.h"
 #include "game/play/page_way.h"
+#include "game/play/save.h"
 #include "game/rules/rules.h"
 #include "system/window.h"
 
@@ -12,11 +13,15 @@ namespace reclaim {
 class Pages {
 public:
     enum Page { kPlay, kHome, kPause, kPicture, kControls, kLeave };
-    enum Action { kNone, kBegin, kQuit };
+    enum Action { kNone, kTitle, kQuit };
     Pages(beyond::Window& window, beyond::Drawing& draw, beyond::Input& devices, Ink& ink)
         : window_(window), draw_(draw), devices_(devices), ink_(ink) {}
     Page page() const { return page_; }
     bool open() const { return page_ != kPlay; }
+    Options options() const { return {window_.full_screen(), sync_, rumble_, family_}; }
+    void apply(const Options& values);
+    bool continuing = false, settings_failed = false, unsaved = false;
+    Read journey = Read::kEmpty;
     bool vibrates() const { return rumble_; }
     beyond::ControllerFamily signs() const { return static_cast<beyond::ControllerFamily>(family_); }
     Action step(int step, bool panel);

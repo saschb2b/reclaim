@@ -33,7 +33,7 @@ def step(u, share, far, high):
 # --- On four legs ----------------------------------------------------------------------------------------------------------
 
 class Four:
-    """A wolf, a dog, a sheep. All lengths are those of the wolf, and `s` makes them larger or smaller."""
+    """A dog, a sheep. All lengths are those of a large one, and `s` makes them larger or smaller."""
 
     def __init__(self, name, s=1, coat=SMOKE, below=PALE, legs=None, nose=1., wool=0, ears=1.):
         r = self.rig = Rig(name)
@@ -86,7 +86,7 @@ class Four:
             r.lump('hand_' + side, ball(at(3 * x, 1.1, 6), (1.5 * s, 1.1 * s, 2 * s)), legs if wool else below)
 
     def pose(self, high=0, ahead=0, aside=0, pitch=0, around=0, loin=(0, 0), chest=(0, 0), neck=(0, 0), head=(0, 0, 0), jaw=0, tail=(0, 0), brush=(0, 0), ears=(0, 0), hind=None, front=None):
-        """Feet: for the left and the right one (x, y, z, how far the heel is up), in the lengths of the wolf. `ears`: back, and out to the side."""
+        """Feet: for the left and the right one (x, y, z, how far the heel is up), in the lengths of a large one. `ears`: back, and out to the side."""
         s, feet = self.s, {}
         for name, two, usual in (('hind', hind, (3, .7, -7.4, 0)), ('front', front, (3, .7, 6.4, 0))):
             for side, x, one in (('l', 1, (two or (usual, usual))[0]), ('r', -1, (two or (usual, usual))[1])):
@@ -117,34 +117,6 @@ def sleeps(four, seconds, neck=(30, 58), head=(10, 38, 20), ears=(20, 25)):
         breath = .5 + .5 * wave(u)
         return four.pose(high=-7.6 + .5 * breath, neck=(neck[0] - 2 * breath, neck[1]), head=head, tail=(18, 58), brush=(2, 66), ears=ears, **CURLED)
     four.r.move('sleeps', seconds, (act, 16), loop=True)
-
-
-def wolf():
-    f = Four('wolf')
-    sleeps(f, 4.4)
-    lies = dict(high=-7.4, **LIES)
-    # By day they doze with the chin on their feet, and as soon as one of them has noticed something its head stands up straight.
-    f.r.move('rests', 5, (lambda u: f.pose(neck=(30 + 2 * wave(u), 8), head=(-26, 6, 8), tail=(20, 50), brush=(0, 30), ears=(30, 20 + 8 * max(0, wave(3 * u)) ** 6), **lies), 20), loop=True)
-    f.r.move('lifts', 2.2, (lambda u: f.pose(chest=(-14, 0), neck=(-34, 5 * wave(u)), head=(36, 12 * wave(u), 0), tail=(20, 50), brush=(0, 30), ears=(-8, -4), **lies), 14), loop=True)
-    f.r.move('stands', 3.6, (lambda u: f.pose(high=.15 * wave(u), neck=(4, 6 * wave(u)), head=(4, 6 * wave(u, .1), 0), tail=(-24, 6 * wave(u)), brush=(-10, 0)), 16), loop=True)
-    f.r.move('listens', 2.2, (lambda u: f.pose(high=.4, neck=(-26, 4 * wave(u)), head=(28, 10 * wave(u), 0), tail=(6, 0), brush=(8, 0), ears=(-10, -4)), 14), loop=True)
-    f.goes('walks', 24, 16, neck=lambda u: (16 + 3 * wave(2 * u), 0), head=(-4, 0, 0), tail=lambda u: (-20, 8 * wave(u)))
-    f.goes('stalks', 24, 16, high=-1.6, neck=(38, 0), head=(-26, 0, 0), tail=(-6, 0), brush=(6, 0), ears=(16, 8))
-    f.goes('runs', 50, 16, share=.34, high=-.6, bobs=1.2, bends=16., offs=(0, .1, .5, .6), neck=lambda u: (26 + 8 * wave(u, .4), 0), head=(-14, 0, 0), tail=(12, 0), brush=(8, 0), ears=(34, 10))
-    f.goes('flees', 46, 16, share=.34, high=-1.8, bobs=1.2, bends=18., offs=(0, .1, .5, .6), neck=(34, 0), head=(-14, 0, 0), tail=(-52, 0), brush=(-40, 0), ears=(70, 16))
-    # Its chest goes down to the ground and its rump stays up with the tail over it, which nobody does who rests. Then it gets as long as it can.
-    f.r.move('crouches', .42, (lambda u: f.pose(high=-1.2 * min(1, u * 2.2), ahead=-3.4 * min(1, u * 1.6), pitch=25 * min(1, u * 2.4), chest=(4, 0), neck=(4, 0), head=(-30, 0, 0), jaw=16 * u, tail=(-74 * min(1, u * 2.4), 0),
-                                                brush=(-16, 0), ears=(66, 10), front=((4.2, .7, 9, 0),) * 2, hind=((3.8, .7, -8, 10 * u),) * 2), 8))
-
-    def leap(u):
-        out, high = np.sin(np.pi * min(1, .25 + u)), 5 * np.sin(np.pi * u)
-        return f.pose(high=high, pitch=-16 + 34 * u, neck=(12, 0), head=(-8, 0, 0), jaw=34, tail=(14, 0), brush=(6, 0), ears=(60, 10), front=((3.2, 7 + high - 7 * u, 13 + 3 * out, 60),) * 2, hind=((3, 2.6 + high, -13 - 4 * out + 6 * u, 60),) * 2)
-    f.r.move('leaps', .26, (leap, 8))
-    f.r.move('pants', .7, (lambda u: f.pose(high=-1.4 + .5 * wave(3 * u), neck=(26 + 3 * wave(3 * u), 0), head=(-6, 0, 0), jaw=24 + 8 * wave(3 * u), tail=(-30, 0), brush=(-10, 0), ears=(36, 30), front=((4.4, .7, 7.6, 0),) * 2,
-                                             hind=((4, .7, -8, 0),) * 2), 18), loop=True)
-    f.r.move('keeps_away', 1.8, (lambda u: f.pose(high=-2, ahead=-1.5, neck=(20, 24 * wave(u)), head=(-16, 14 * wave(u), 0), tail=(-52, 0), brush=(-40, 0), ears=(56, 14), front=((3.4, .7, 8, 0), (3.4, .7, 6, 0))), 14), loop=True)
-    f.r.move('drinks', 1.2, (lambda u: f.pose(high=-2.2, pitch=14, neck=(62, 0), head=(-10 + 3 * wave(2 * u), 0, 0), jaw=8 + 6 * wave(2 * u), tail=(-20, 0), ears=(10, 10), front=((4.6, .7, 8.6, 0),) * 2), 12), loop=True)
-    return f.r
 
 
 def dog():
@@ -331,7 +303,7 @@ def jelle():
     return t.r
 
 
-CAST = (wolf, dog, sheep, mud, old, okka, fenna, tjark, jelle)
+CAST = (dog, sheep, mud, old, okka, fenna, tjark, jelle)
 
 
 def png(path, picture):

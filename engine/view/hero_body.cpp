@@ -198,6 +198,14 @@ bool HeroBody::read(Bytes file, std::string& error) {
             eye.way[k] = static_cast<float>(read_number(read_item(read_item(marks, i), 3 + k), 0));
         }
     }
+    const Value* const grass = field(field(&doc, "extras"), "grass");
+    for (int i = 0; i < read_length(grass); i++) {
+        const auto number = [&](int k, float usual) { return static_cast<float>(read_number(read_item(read_item(grass, i), k), static_cast<double>(usual))); };
+        Tuft& tuft = tufts.emplace_back();
+        tuft.bone = static_cast<int>(number(0, 0));
+        for (int k = 0; k < 3; k++) tuft.at[k] = number(1 + k, 0), tuft.way[k] = number(4 + k, tuft.way[k]);
+        tuft.wide = number(7, tuft.wide), tuft.high = number(8, tuft.high), tuft.count = static_cast<int>(number(9, 4)), tuft.number = number(10, 0);
+    }
     const Value* const sides = field(field(&doc, "extras"), "shares");
     for (size_t i = 0; i < shares.size(); i++) {
         const Value* const side = read_item(sides, static_cast<int>(i));

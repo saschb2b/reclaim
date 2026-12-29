@@ -38,7 +38,11 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **As lush and as well lit as Kena and Horizon.** The owner has shown pictures of [Kena: Bridge of Spirits](https://store.steampowered.com/app/1954200/) and [Horizon Forbidden West](https://store.steampowered.com/app/2420110/) for the "visual fidelity I want to achieve here". They mean "the greenery that was put in there, the art styling, the layouting, how something like a forest or vegetation is laid out", and "the lighting and shadow usage that was implemented in that game was really fantastic". What one sees there: each plant covers a patch of its own and grows at something, a stone, a trunk, the water. Dark masses stand at the edges, and the middle is light. The sun falls in pools into a cool shade. The air is paler the further one looks. One loud colour in a picture is enough. We learn how it is done and take no place, figure or sign from them.
 
-**A good map.** The world is large and will grow, so "a good map is essential". The owner likes the drawn ones in Kena, with mountains as one would sketch them and thin ways between the houses, and has shown the one in Horizon, which is the land itself from above. Ours is a page of its own and says nothing about where to go.
+**Ground that is alive and layered.** The owner has shown [Path of Exile 2](https://store.steampowered.com/app/2694490/) "for our ground, for our vegetation, for our relics that we may want to place somewhere and to be overgrown with greenery". They like "how it's feeling alive and very layered instead of having barebone ground and placing a few things on it". What one sees there: the soil has a relief of its own. Something older lies in it, and its lines go under the ground and come up again further on. Earth and moss climb over every edge, so nothing stands on the ground and everything stands in it. A closed carpet of low leaves comes out of the shade and stops where feet go, and larger plants rise from it in groups. The light falls in pools onto the open ground in the middle, where one walks and fights.
+
+**A clean map.** The world is large and will grow, so "a good map is essential". The model is the one in Horizon, "a very clean, polished map approach": the land itself from above, a little darker than the game, with pale paths, small flat signs, and black where nobody has been. Ours shows the land as it is now, so the lake is on it when the water is back. It says nothing about where to go.
+
+**Clean pages.** Title, pause, options and saves are "clean overall in the gaming sense", as in Horizon: the picture of the game, white words, one thin line under the chosen one, and the buttons at the edge.
 
 **What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
 
@@ -51,6 +55,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 - **Lanterns everywhere, and belts full of things.** "This seems like an AI-driven thing." A lantern stands somewhere "only if it's really natural in the habitat" and it is dark. "A character is not defined by a lantern."
 - **Real animals as enemies,** and beasts that come ready-made out of a book of fantasy.
 - **Plain land,** where the ground is flat and nothing closes it in.
+- **Bare ground with a few things placed on it.**
+- **Pages out of a material.** A map sewn into cloth, wiped into soot or pressed into clay, and a pause with a hem: "This is just extra fluff. It needs to be clean."
 - **Beginning from scratch.** A first try in a browser went into the bin for it, although its rules worked. We build on what is there.
 - **Knowledge in one place that others do not have:** in the memory of an agent, or on one computer.
 - **Lands that differ only in colour** and in how much their enemies can take.
@@ -74,7 +80,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | A land has heights, and mountains that close it in |
 | | Hints, messages, dialogue, menus and options are those of Beyond, in our design |
 | | Greenery, light and shade are measured by Kena and Horizon Forbidden West |
-| | There is a map, and it is a page worth looking at |
+| | The ground is measured by Path of Exile 2: it has layers, and old things lie in it, overgrown |
+| | The map is the land itself from above, as in Horizon Forbidden West, and all pages are clean |
 
 ## Taste
 
