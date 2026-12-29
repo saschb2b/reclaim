@@ -7,6 +7,8 @@
 
 #include "view/forest_crowns.h"
 #include "view/forest_trees.h"
+#include "view/limbs.h"
+#include "view/season_leaves.h"
 #include "view/wood.h"
 
 namespace reclaim {
@@ -64,6 +66,7 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
     const double much = kSmallest + kStep * size;
     Tree tree = forest_tree(kind);
     tree.season = season;
+    tree.turns = turns_in_our_land(tree, variant);
     for (double* const part : {&tree.high, &tree.radius, &tree.rise, &tree.bulge}) *part *= much;
     const PlantSight sight;
     Grown parts;
@@ -76,7 +79,8 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
         if (!is_wood(quad[0]) || (what != WoodKind::kSoil && what != WoodKind::kDark)) parts.foot.insert(parts.foot.end(), quad, quad + 4);
     }
     parts.crown = std::move(plant.crown);
-    parts.bark = tree.bark == BarkSort::kScaly ? BarkSort::kDeep : tree.bark;  // that of a fir is as red as a brick
+    // That of a fir is as red as a brick, and that of a young lime as pale as a birch. Ours are old.
+    parts.bark = tree.bark == BarkSort::kScaly ? BarkSort::kDeep : tree.bark == BarkSort::kSmooth ? BarkSort::kFurrowed : tree.bark;
     parts.reach = kind == ForestKind::kFir ? 0.30 * tree.radius : 0.66 * tree.radius;
     // Those of the oldest tree of the forest, which has lost nearly all that grew on it. They go on where the trunk ends, and end inside of the crown that comes.
     Tree old = forest_tree(ForestKind::kAncient);
@@ -91,7 +95,7 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
 
 // A dead one has neither bark nor moss, and no grass grows at its foot. When the water is there all of that comes back in patches. What is so dry that no leaf
 // will ever hide it falls off then: that is further than `reach` from the middle of the trunk.
-void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green) {
+void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green, double moss) {
     for (size_t at = first; at < of.size(); at += 4) {
         Corner* const quad = &of[at];
         const double when = 0.6 * hash(static_cast<double>(at - first), thing.x, 75), much = smooth(when, when + 0.4, green);
@@ -101,11 +105,63 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
             if (far > reach) fold(quad, 1 - smooth(0.25, 0.75, green));
         }
         if (!is_wood(quad[0]) || kind_of_wood(quad[0]) == WoodKind::kBlade) {
-            if (much < 1) fold(quad, much);
+            if (const double left = much * smooth(0.3, 0.7, moss); left < 1) fold(quad, left);  // Grass at its foot goes with the moss.
             continue;
         }
-        for (int i = 0; i < 4; i++) change_bark(quad[i], much < 0.5 ? BarkSort::kBare : bark, much);
+        for (int i = 0; i < 4; i++) {
+            change_bark(quad[i], much < 0.5 ? BarkSort::kBare : bark, much * moss);
+            shade_wood(quad[i], 1 - (at >= boughs ? 0.75 : 0.35) * green);  // by the leaves above it
+        }
     }
+}
+
+// --- From above ------------------------------------------------------------------------------------------------------
+
+// A bough and what grows out of it. The eye is above, so all of them spread, and hardly rise.
+void add_bare_bough(const Vector& from, double turn, double far, double thick, int depth, int number, double own, std::vector<Corner>& to) {
+    const auto dice = [&](int salt) { return hash(own, number, 900 + salt) * 2 - 1; };
+    const auto on = [&](double way, double along) { return Vector{std::cos(way) * along, std::sin(way) * along, along * 0.22}; };
+    const Vector knee = from + on(turn + 0.20 * dice(0), far * 0.50), tip = knee + on(turn + 0.45 * dice(1), far * 0.50);
+    constexpr double kDark = 0.32;  // from above it is less pale than the ground
+    Limb limb;
+    limb.bends = {{from, thick, kDark}, {knee, thick * 0.62, kDark}, {tip, 0.22, kDark}};
+    limb.bark = BarkSort::kBare;
+    limb.is_aloft = true;
+    for (const LimbQuad& quad : grow_limb(limb)) {
+        if (quad.facing.z < 0) continue;
+        for (const WoodCorner& corner : quad.corners) to.push_back(corner.packed());
+    }
+    if (depth <= 0) return;
+    const double side = dice(2) < 0 ? -1 : 1;
+    add_bare_bough(from + (knee - from) * 0.75, turn + side * (0.62 + 0.18 * dice(3)), far * 0.52, thick * 0.55, depth - 1, number * 2 + 1, own, to);
+    add_bare_bough(knee + (tip - knee) * 0.25, turn - side * (0.58 + 0.18 * dice(4)), far * 0.42, thick * 0.45, depth - 1, number * 2 + 2, own, to);
+}
+
+const std::vector<Corner>& grown_from_above(ForestKind kind, int variant, int size, const Season& season, bool lives) {
+    static std::map<std::tuple<int, int, int, int, bool>, std::vector<Corner>> all;
+    const auto key = std::make_tuple(static_cast<int>(kind), variant, size, static_cast<int>(season.kind), lives);
+    const auto found = all.find(key);
+    if (found != all.end()) return found->second;
+    const double much = kSmallest + kStep * size;
+    Tree tree = forest_tree(kind);
+    tree.season = season;
+    tree.turns = turns_in_our_land(tree, variant);
+    for (double* const part : {&tree.high, &tree.radius, &tree.rise, &tree.bulge}) *part *= much;
+    std::vector<Corner> grown;
+    if (lives) {
+        PlantSight sight;
+        sight.cosine = 1, sight.sine = 0;
+        grown = grow_tree(tree, variant % variants_of(tree), sight, trunk_for(tree, variant)).crown;
+    } else {
+        const int boughs = 5 + variant % 3;
+        const double own = variant * 13 + size, first = hash(own, 0, 899) * kTau;
+        for (int i = 0; i < boughs; i++) {
+            const double turn = first + kTau * (i + 0.5 * hash(own, i, 898)) / boughs;
+            add_bare_bough({tree.middle, 0, 0}, turn, tree.radius * (0.72 + 0.38 * hash(own, i, 897)), 1.7, 2, 1 + i * 16, own, grown);
+        }
+        begin_again(grown);
+    }
+    return all.emplace(key, std::move(grown)).first->second;
 }
 
 // The same tree as nets. Their pictures cannot change by themselves, so the dead trunk gives way to the living one, and the crown comes out of the dead boughs.
@@ -152,6 +208,15 @@ void swell(std::vector<Corner>& of, size_t first, double much, double x, double 
     }
 }
 
+void add_tree_from_above(const Thing& thing, double green, const Season& season, std::vector<Corner>& to) {
+    const ForestKind kind = kind_of(thing);
+    const Tree& tree = forest_tree(kind);
+    const int size = std::clamp(static_cast<int>(std::lround((thing.r - kSmallest) / kStep)), 0, kSizes - 1);
+    const int variant = static_cast<int>(hash(thing.x, thing.y, 71) * kTreeVariants), number = static_cast<int>(hash(thing.x, thing.y, 72) * PlantCorner::kBoughs);
+    const bool mirrored = hash(thing.x, thing.y, 73) > 0.5;
+    plant_there(grown_from_above(kind, variant, size, season, green > 0.45), mirrored ? thing.x + tree.middle : thing.x - tree.middle, thing.y + tree.stands, 0, mirrored, number, to);
+}
+
 void add_tree(const Thing& thing, double green, const Season& season, bool leaves, std::vector<Corner>& to) {
     const ForestKind kind = kind_of(thing);
     const Tree& tree = forest_tree(kind);
@@ -176,7 +241,7 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     plant_there(parts.foot, left, foot, 0, mirrored, number, to);
     const size_t boughs = to.size();
     plant_there(parts.boughs, left, foot, 0, mirrored, number, to);
-    wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green);
+    wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green, season.is(Season::kAutumn) ? 0.35 : 0.8);
     const size_t first = to.size();
     plant_there(parts.crown, left, foot, 0, mirrored, number, to);
     unfold(to, first, green, thing.x);

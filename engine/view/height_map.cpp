@@ -227,6 +227,18 @@ void HeightMap::lay(const Quad& quad) {
     any = true;
 }
 
+void HeightMap::let_through(double at_x, double at_y, double wide, double deep) {
+    if (rises.empty()) return;
+    const double middle = at_x - static_cast<double>(x), foot = at_y - static_cast<double>(y);
+    for (int row = std::max(static_cast<int>(foot - deep), 0); row < std::min(static_cast<int>(foot + deep) + 1, height); row++) {
+        for (int column = std::max(static_cast<int>(middle - wide), 0); column < std::min(static_cast<int>(middle + wide) + 1, width); column++) {
+            if (std::hypot((column + 0.5 - middle) / wide, (row + 0.5 - foot) / deep) > 1) continue;
+            if (through.empty()) through = rises;
+            through[static_cast<size_t>(row) * static_cast<size_t>(width) + static_cast<size_t>(column)] = 0;
+        }
+    }
+}
+
 int HeightMap::rise_at(const std::vector<int16_t>& from, double at_x, double at_y) const {
     const int column = static_cast<int>(std::floor(at_x - static_cast<double>(x))), row = static_cast<int>(std::floor(at_y - static_cast<double>(y)));
     if (column < 0 || row < 0 || column >= width || row >= height || from.empty()) return 0;

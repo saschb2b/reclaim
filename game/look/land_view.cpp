@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/sky.h"
+#include "game/look/trees.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -70,7 +71,9 @@ void LandView::begin(const Rules& state) {
     lighting_.clear();
     effects_.clear();
     scene_.shades().close();
+    rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
+    low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
     figures_.begin();
@@ -113,7 +116,9 @@ void LandView::step(const Rules& state, double seconds) {
 void LandView::follow(const Rules& state, int passed) {
     constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12;
     const TiltedCamera& camera = scene_.camera;
-    Point to{state.hero.x, state.hero.y - 10};
+    // On higher ground one looks at her over a place further north, by as much as the eye leans.
+    constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
+    Point to{state.hero.x, state.hero.y - 10 - kLeans * state.land.height_at(state.hero.x, state.hero.y)};
     if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
     else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
     const TiltedCamera::Sides& more = camera.sides();
@@ -129,19 +134,10 @@ void LandView::follow(const Rules& state, int passed) {
 void LandView::light(const Rules& state, int passed) {
     const Sky sky = sky_of(state);
     lighting_.guests = effects_.lamps();
-    const double burns = Taper::burns(state);
-    if (burns > 0.02) {
-        Lamp lamp;
-        lamp.x = static_cast<float>(state.hero.x), lamp.y = static_cast<float>(state.hero.y + 4), lamp.z = static_cast<float>(12 + taper_.lift());
-        lamp.reach = 74, lamp.colour = {1.05f, 0.62f, 0.26f};
-        lamp.worn = 0, lamp.casts = true;
-        lamp.colour = lamp.colour * static_cast<float>(0.8 * burns);
-        lighting_.guests.push_back({-101, lamp, static_cast<float>(3 * burns)});
-    }
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
     lighting_.heroes = heroes;
-    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed, static_cast<float>(burns));
+    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
 }
 
 void LandView::set_stands(const Rules& state) {
@@ -160,6 +156,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     drawn_ = steps_;
     follow(state, passed);
     rooms_.stand_at(state.hero.x, state.hero.y);
+    rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
     scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
@@ -170,6 +167,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     effects_.begin(steps_, scene_.camera);
     set_stands(state);
     deeds_.show(state, effects_);
+    hearths_.show(state, effects_);
     effects_.end(stands_, lighting_.heroes, steps_);
     if (after) after("Figures and effects");
     light(state, passed);
@@ -183,6 +181,13 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     contents.loose = &deeds_.bodies();
     const int canvas = scene_.draw(contents);
     if (after) after("Scene");
+    graphics_.set_settings(before);
+    graphics_.set_target(canvas);
+    const Size size = scene_.size();
+    graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
+    graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
+    low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    graphics_.reset_target();
     graphics_.set_settings(before);
     lens_.focus_on({0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};

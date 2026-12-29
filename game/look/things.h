@@ -18,7 +18,7 @@ struct Look {
     double awake = 0;        // how much of its green is there, from 0 to 1
     double garden = 0;       // of what grows around her stone, from 0 to 3
     double turned = 0;       // of the mill's wheel
-    bool lit = false;        // the lamp
+    bool lit = false;        // the fire, or the window
     bool taken = false;      // the pod has given what was in it
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
@@ -32,6 +32,12 @@ struct Built {
 // `leaves`: with every leaf of its plants, or as nets with pictures of them (view/plant_page.h)
 Built build(const Thing& thing, const Look& look, bool leaves);
 bool changes(Thing::Kind kind);
+
+// How high its foot stands. A ledge is where its turf goes on behind it at the same height.
+double foot_of(const Land& land, const Thing& thing);
+// The turf over a ledge: where it ends in front, for a place so far to the right of its middle, and how high it lies at a place of the land. -1: beside it, -2: on the bare stone in front of it
+double turf_front(const Thing& ledge, double x);
+double turf_over(const Land& land, const Thing& ledge, double x, double y);
 
 // Bushes that come with the water, and small trees
 beyond::Tree alder(double size);

@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import places
 import reclaim
 import work
 
@@ -24,24 +25,104 @@ class SharedTests(unittest.TestCase):
         self.addCleanup(settings.stop)
         os.environ.pop('RECLAIM_PLACE', None)  # these tests may run inside a heavy job themselves
 
-    def test_third_waits_and_runs_after_a_place_is_free(self):
-        with work.place(self.home / 'slots', 2, 'first'):
-            with contextlib.ExitStack() as second:
-                second.enter_context(work.place(self.home / 'slots', 2, 'second'))
-                command = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'import sys; print("started"); sys.exit(7)']
-                with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as third:
-                    try:
-                        self.assertIn('Two heavy jobs', third.stdout.readline())
-                        self.assertIsNone(third.poll())
-                    finally:
-                        second.close()
-                    output, _ = third.communicate(timeout=15)
-                    self.assertEqual(output.strip(), 'started')
-                    self.assertEqual(third.returncode, 7)
+    def test_order_survives_a_waiter_dying(self):
+        slots = self.home / 'slots'
+        with contextlib.ExitStack() as children, contextlib.ExitStack() as holders:
+            one = holders.enter_context(contextlib.ExitStack())
+            one.enter_context(work.place(slots, 3, "full"))
+            for _ in range(2):
+                holders.enter_context(work.place(slots, 3, 'full'))
+
+            def wait(number, ahead, standalone=False):
+                door = [sys.executable, places.__file__] if standalone else [sys.executable, reclaim.__file__, 'heavy']
+                body = 'import sys; print("started", flush=True); sys.stdin.readline(); sys.exit(7)'
+                job = children.enter_context(subprocess.Popen([*door, sys.executable, '-c', body], stdin=subprocess.PIPE,
+                                                              stdout=subprocess.PIPE, text=True))
+                children.callback(job.kill)
+                self.assertIn(f'Ticket {number}, {ahead} ahead.', job.stdout.readline())
+                return job
+
+            first = wait(1, 0, True)
+            lost = wait(2, 1)
+            last = wait(3, 2)
+            lost.kill()
+            lost.wait(timeout=10)
+            # Even a new arrival through the other door must see the earlier tickets.
+            newest = wait(4, 2, True)
+            one.close()
+            self.assertEqual(first.stdout.readline().strip(), 'started')
+            first.communicate(input='go', timeout=15)
+            self.assertEqual(first.returncode, 7)
+            output, _ = last.communicate(input='go', timeout=15)
+            self.assertIn('started', output)
+            output, _ = newest.communicate(input='go', timeout=15)
+            self.assertIn('started', output)
+            self.assertFalse(list(slots.glob('wait-*')))
+
+    def test_one_short_look_can_pass_three_builds(self):
+        look = [sys.executable, places.__file__, '--short', sys.executable, '-c', 'print("done")']
+        with contextlib.ExitStack() as full:
+            for _ in range(3):
+                full.enter_context(work.place(self.home / 'slots', 3, 'full'))
+            with contextlib.ExitStack() as children:
+                with places.look(self.home):
+                    job = children.enter_context(subprocess.Popen(look, stdout=subprocess.PIPE, text=True))
+                    children.callback(job.kill)
+                    self.assertIn('Ticket 1', job.stdout.readline())
+                    self.assertIsNone(job.poll())
+                done, _ = job.communicate(timeout=10)
+                self.assertEqual(done.strip(), 'done')
+
+    def test_short_deadline_stops_the_child_and_gives_up_the_place(self):
+        self.assertEqual(places.SHORT_SECONDS, 120)
+        with patch('places.SHORT_SECONDS', 0.3):
+            self.assertEqual(places.command(self.home, ['--short', sys.executable, '-c', 'import time; time.sleep(20)']), 124)
+        self.assertEqual(places.command(self.home, ['--short', sys.executable, '-c', 'import sys; sys.exit(7)']), 7)
+
+    def test_a_short_look_cannot_start_a_build(self):
+        with patch.dict(os.environ, RECLAIM_PLACE='short'), patch('work.build'), self.assertRaisesRegex(SystemExit, 'short'):
+            work.run(self.root, self.root, self.home, 'build', ['shot'])
+
+    def test_only_the_measurement_holds_the_short_place(self):
+        def free():
+            handle = places.lock(self.home / 'looks' / '1')
+            if handle:
+                handle.close()
+            return bool(handle)
+
+        with places.look(self.home):
+            self.assertFalse(free())
+        with patch('work.build', side_effect=lambda *args: self.assertTrue(free())), \
+                patch('cost.run', side_effect=lambda *args: self.assertFalse(free())) as measured:
+            work.run(self.root, self.root, self.home, 'cost', ['quick', None])
+            measured.assert_called_once()
+        self.assertTrue(free())
+
+    def test_priority_reaches_the_child(self):
+        if os.name == 'nt':
+            read = 'import ctypes; print(ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)))'
+            expected = subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        else:
+            read = 'import os; print(os.nice(0))'
+            expected = max(5, os.nice(0))
+        for option in ([], ['--short']):
+            job = subprocess.check_output([sys.executable, reclaim.__file__, 'heavy', *option, sys.executable, '-c', read], text=True, timeout=15)
+            self.assertEqual(int(job), expected)
+
+    def test_cost_keeps_normal_priority(self):
+        if os.name == 'nt':
+            read = 'import ctypes; print(ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)))'
+            expected = subprocess.NORMAL_PRIORITY_CLASS
+        else:
+            read = 'import os; print(os.nice(0))'
+            expected = os.nice(0)
+        code = f'import places; places.priority("cost", []); {read}'
+        got = subprocess.check_output([sys.executable, '-c', code], cwd=Path(places.__file__).parent, text=True)
+        self.assertEqual(int(got), expected)
 
     def test_a_heavy_job_does_not_wait_for_itself(self):
         inner = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'print("done")']
-        with work.place(self.home / 'slots', 2, 'first'):
+        with work.place(self.home / 'slots', 3, 'first'), work.place(self.home / 'slots', 3, 'second'):
             done = subprocess.run([sys.executable, reclaim.__file__, 'heavy', *inner], stdout=subprocess.PIPE, text=True, timeout=30)
         self.assertEqual(done.stdout.strip(), 'done')
 
@@ -56,6 +137,7 @@ class SharedTests(unittest.TestCase):
             self.assertNotEqual(one['CCACHE_BASEDIR'], two['CCACHE_BASEDIR'])
             self.assertEqual(one['CMAKE_CXX_COMPILER_LAUNCHER'], 'ccache')
             self.assertEqual(one['CMAKE_PREFIX_PATH'], str(self.root / '.build/sdl2'))
+            self.assertLessEqual(int(one['CMAKE_BUILD_PARALLEL_LEVEL']), 6)
             with patch('work.shutil.which', return_value=None):
                 self.assertNotIn('CMAKE_CXX_COMPILER_LAUNCHER', work.environment(self.root, self.root, self.home))
 

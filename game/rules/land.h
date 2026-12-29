@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "game/rules/numbers.h"
+#include "game/rules/channel.h"
 
 namespace reclaim {
 
@@ -17,13 +17,16 @@ enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand };
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kLamp, kBench, kSign, kCactus, kBones, kDrift };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
-    double wide = 0, deep = 0;  // of a house
+    double wide = 0, deep = 0;  // of a house. A ledge is as high as `deep`, and `wide` is how far it goes to the south for each pixel to the east
     double look = 0;            // from 0 to 1, or which house it is, or what kind of tree: willow, oak, lime, fir or another one
 };
+
+// How a piece of an edge looks: turf hangs over the stone, one long slab stands out, or it has broken off and earth is there. It is the whole part of its `look`.
+enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 
 struct Land {
     bool is_home = false;
@@ -35,6 +38,7 @@ struct Land {
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
+    Channel channel;
 
     void mark_shelter();
     size_t cells() const { return solid.size(); }
