@@ -117,6 +117,10 @@ class Skeleton:
             all_of = about((0, 0, 1), -math.radians(p['turned']))  # as a blade turns, from her knife's side to the front
             for name in NAMES:
                 out[name] = all_of @ out[name][0], all_of @ out[name][1]
+        if 'tumble' in p:  # and head over heels
+            over, there = p['tumble']
+            for name in NAMES:
+                out[name] = over @ out[name][0] + there, over @ out[name][1]
         return out
 
     def trailing(self, out, w, p):
@@ -131,7 +135,8 @@ class Skeleton:
             out[name] = at, turned
             return turned
         line, behind = np.array(p['plait'], float), w.ways(15.2)[:, 1]
-        if self.rest:  # it lies on the floor, and so does the coat
+        lies = self.rest and 'tumble' not in p
+        if lies:  # it lies on the floor, and so does the coat
             for i in range(PLAITS):
                 moved = off_floor(line[i], line[i + 1], 1.5, behind) - line[i + 1]
                 line[i + 1:] += moved
@@ -144,7 +149,9 @@ class Skeleton:
             push = wind * (.80, 1, .8) if s * wind[0] < 0 else wind
             swing = np.asarray(p.get('coat', {}).get(s, (0, 0, 0)), float)
             middle, end = middle + push * .30 + swing * .5, end + push * .90 + swing
-            if self.rest:
+            if self.rest and 'cloth' in p:  # worked out along the way (moves.py)
+                middle, end = (np.asarray(q, float) for q in p['cloth'][s])
+            if lies:
                 laid = off_floor(top, middle, 1.5, behind)
                 end = off_floor(laid, end + laid - middle, 2.0, behind)
                 middle = laid
@@ -207,7 +214,8 @@ def hero_pose(hero, p):
             along, back = (unit(np.asarray(v, float)) for v in p['sheath'])
         p['sheath'] = mouth, along, back
     mouth, along, back = (np.asarray(v, float) for v in p['sheath'])
-    p['sheath'] = mouth, unit(off_floor(mouth, mouth + unit(along) * SHEATH * getattr(hero, 'STOWED', 1.0), 1.0) - mouth), unit(back)
+    lies = along if 'tumble' in p else off_floor(mouth, mouth + unit(along) * SHEATH * getattr(hero, 'STOWED', 1.0), 1.0) - mouth
+    p['sheath'] = mouth, unit(lies), unit(back)
     if p['right'] == 'waist':
         p['right'] = hero.on_hip(p)
     p.update({name: hero.on_rim(p, turned) for name, turned in (('right', -1), ('left', 1)) if p[name] == 'rim'})
