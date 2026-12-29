@@ -136,13 +136,18 @@ void SmallOne::arrive(const Rules& game) {
     does = kKeeps, t = 0, up = 0, stuck_ = waits_ = follow_until = 0, walks = false;
 }
 
+bool Rules::is_hunted() const {
+    const Point her{hero.x, hero.y};
+    return std::any_of(wolves.begin(), wolves.end(), [&](const Beast& w) { return !w.under && w.hunts() && far_from(w, her) < 200; }) ||
+           std::any_of(sleepers.begin(), sleepers.end(), [&](const Beast& m) { return m.hp > 0 && m.state != Beast::kUnder && m.state != Beast::kGone && far_from(m, her) < 90; }) ||
+           (!old.empty() && !old_rests() && far_from(old[0], her) < 220);
+}
+
 void SmallOne::choose(const Rules& game, double dt) {
     const Hero& h = game.hero;
     const Point her{h.x, h.y};
     // Wherever somebody hunts her it is no help and only in the way. So it is gone until that is over.
-    const bool is_hunted = std::any_of(game.wolves.begin(), game.wolves.end(), [&](const Beast& w) { return !w.under && w.hunts() && far_from(w, her) < 200; }) ||
-                           std::any_of(game.sleepers.begin(), game.sleepers.end(), [&](const Beast& m) { return m.hp > 0 && m.state != Beast::kUnder && m.state != Beast::kGone && far_from(m, her) < 90; }) ||
-                           (!game.old.empty() && !game.old_rests() && far_from(game.old[0], her) < 220);
+    const bool is_hunted = game.is_hunted();
     quiet_ = is_hunted ? 0 : quiet_ + dt;
     if (does == kSunk) {
         const bool stands = game.dead <= 0 && !game.cut.on() && h.roll <= 0 && game.fits(h.x, h.y, 5, Rules::kOnFoot);
