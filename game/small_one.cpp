@@ -61,7 +61,7 @@ class Stands {
 public:
     Stands(Graphics& graphics, int rows) : graphics_(graphics), rows_(rows) { type_.casts = type_.sorted = true, all_.reserve(400); }
     void begin() { all_.clear(), stands.clear(); }
-    Living& put(const std::string& name, const Point& at, double up = 0, bool casts = true) {
+    Living& put(const std::string& name, const Point& at, double up = 0, bool casts = true, double order = 0) {
         LivingKind& kind = kinds_[name];
         if (!kind.is_there() && !kind.open(graphics_, name, rows_)) printf("no body for %s\n", name.c_str()), std::exit(1);
         all_.push_back({});
@@ -74,7 +74,7 @@ public:
         stand.instance = 9000 + static_cast<int>(all_.size());
         stand.x = stand.start.x = stand.middle = at.x, stand.y = stand.start.y = at.y;
         stand.level = kLevelUpper;
-        stand.spot.y = stand.spot.foot = stand.spot.order = at.y + 2;
+        stand.spot.y = stand.spot.foot = at.y + 2, stand.spot.order = at.y + 2 + order;
         stand.spot.z = up;
         stand.touch.x = at.x, stand.touch.y = at.y + 2, stand.touch.half = 4, stand.touch.air = stand.touch.parted = up;
         stand.casts = casts;
@@ -101,11 +101,22 @@ struct HeapPose {
     enum Eyes { kOpen, kGlad, kClosed } eye = kOpen;
     double droops = 0;                                    // of its arms
     bool carries = false, cheers = false;
+    double line = 0.85;                                   // Lying low it is the land, and has none.
+    Point lags;                                           // so far its foot is behind the rest of it
+    struct Slide {
+        double dir = 0, part = 2;                         // from 0 at its top to 1 at its foot
+    } slides[3];
 };
 
 void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
+    const bool is_low = how.flat > 0.3;  // Then it hides nothing of it that one wants to see.
+    for (const bool is_front : {false, true}) {
+        Living& foot = bodies.put("heap_foot", {at.x + how.lags.x, at.y + how.lags.y}, 0, false, is_front && !is_low ? 0.6 : -0.6);
+        foot.turned = is_front ? 0 : 180, foot.line = 0, foot.in_ground = true;
+        foot.size = static_cast<float>(how.size * (1 + 0.28 * how.flat));
+    }
     Living& one = bodies.put("heap", at);
-    one.size = static_cast<float>(how.size);
+    one.size = static_cast<float>(how.size), one.in_ground = true, one.line = static_cast<float>(how.line * (1 - std::min(1.0, how.flat * 1.2)));
     const auto set = [&](size_t bone, double x, double up, double z) {
         HeroPose::Bone& to = one.pose.bones[bone];
         to.at[0] = static_cast<float>(x), to.at[1] = static_cast<float>(up), to.at[2] = static_cast<float>(z);
@@ -123,6 +134,11 @@ void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
     }
     const double blown = how.tail + 0.25 * std::sin(how.clock * 6), bends = 3.9 * (1 - 0.75 * how.calm) + 1.2 * how.worn;  // The wind bends its crest.
     set(12, std::cos(how.look + effort) * top_out + std::cos(blown) * bends, top_up + 5.6 - 0.45 * bends - 2.8 * how.flat, std::sin(how.look + effort) * top_out + std::sin(blown) * bends);
+    for (size_t i = 0; i < 3; i++) {
+        const double part = how.slides[i].part;
+        if (part >= 1) set(13 + i, 0, 1, 0);
+        else put(13 + i, how.slides[i].dir, 2.2 + 2.6 * part, (top_up + 0.8) * (1 - part * part) + 0.4);
+    }
     const double top_x = std::cos(how.look + effort) * top_out, top_z = std::sin(how.look + effort) * top_out;
     for (size_t side = 0; side < 2; side++) {
         const double s = side ? -1 : 1;
@@ -219,6 +235,19 @@ public:
         much_ = std::clamp(much_ + (shelter * 0.16 - worn * 0.15) * dt, 0.62, 1.0);
         worn_ = worn;
         look_ = nearer(look_, look, std::min(1.0, dt * (is_heap_ ? 6 : 9))), eyes_ = nearer(eyes_, look, std::min(1.0, dt * 18));  // First the eyes and then the rest
+        // Its foot comes a little later than the rest of it, and what lies steep slides when it turns quickly or comes down hard.
+        foot_ = been_.empty() ? at_ : Point{foot_.x + (at_.x - foot_.x) * std::min(1.0, dt * 14), foot_.y + (at_.y - foot_.y) * std::min(1.0, dt * 14)};
+        been_.push_back(at_);
+        for (HeapPose::Slide& one : slides_) one.part += dt / 0.42;
+        steep_ += std::fabs(std::remainder(look_ - before_, 2 * kPi)) + pace_ * dt / 26, before_ = look_;
+        if (steep_ > 0.7) {
+            steep_ = 0;
+            for (HeapPose::Slide& one : slides_) {
+                if (one.part < 1) continue;
+                one = {kPi / 2 + 2.2 * (noise(++count_, 21) - 0.5), 0};
+                break;
+            }
+        }
         flat_ += (flat - flat_) * std::min(1.0, dt * 9), tall_ += (tall - tall_) * std::min(1.0, dt * 8);
         calm_ += (calm - calm_) * std::min(1.0, dt * 3);
         tail_ = nearer(tail_, play.wind, std::min(1.0, dt * 7));
@@ -271,10 +300,24 @@ private:
         pose.wide = wide_, pose.eye = eye_;
         if (std::fmod(clock_() + 0.8, 2.7) < 0.12 && flat_ < 0.3) pose.eye = HeapPose::kClosed;
         pose.clock = clock_();
+        pose.lags = {foot_.x - at_.x, foot_.y - at_.y};
+        for (size_t i = 0; i < 3; i++) pose.slides[i] = slides_[i];
         put_heap(bodies, at_, pose);
+        // Some of its sand stays behind and comes after it.
+        for (int i = 1; i <= 14; i++) {
+            const size_t ago = static_cast<size_t>(3 * i + static_cast<int>(6 * noise(i, 11)));
+            if (ago >= been_.size()) break;
+            const Point& from = been_[been_.size() - 1 - ago];
+            if (far(from, at_) < 5.5) continue;
+            Living& grain = bodies.put("grain", {from.x + 5 * (noise(i, 12) - 0.5), from.y + 4 * (noise(i, 13) - 0.5)}, 0, false, -0.5);
+            grain.size = static_cast<float>(2.1 - 0.09 * i), grain.line = 0, grain.in_ground = true;
+        }
         for (const Point& one : wall_) bodies.put("pebble", one, 0, false);
         if (stone_) bodies.put("pebble", at_, lifted() + 0.6, false);
-        for (const Grain& grain : grains_) bodies.put("grain", grain.at, grain.up, false).size = static_cast<float>(1.05 * (1 - grain.t / 0.9));
+        for (const Grain& grain : grains_) {
+            Living& one = bodies.put("grain", grain.at, grain.up, false);
+            one.size = static_cast<float>(1.4 * (1 - grain.t / 0.9)), one.line = 0, one.in_ground = true;
+        }
         ticks_++;
     }
     struct Grain {
@@ -286,7 +329,10 @@ private:
     bool is_heap_, is_there_ = false, carries_ = false, stone_ = false;
     double wide_ = 1;
     HeapPose::Eyes eye_ = HeapPose::kOpen;
-    std::vector<Point> wall_;
+    std::vector<Point> wall_, been_;
+    Point foot_;
+    HeapPose::Slide slides_[3];
+    double steep_ = 0, before_ = kPi / 2;
     Point site_;
     double eyes_ = kPi / 2, look_ = 0, tail_ = 0, flat_ = 0, tall_ = 0.85, points_ = 0, calm_ = 0, pace_ = 0, much_ = 1, worn_ = 0, round_ = 0, due_ = 0;
     int count_ = 0;
@@ -398,7 +444,8 @@ HeapPose mood(int which, double clock) {
     if (which == 2) pose.flat = 0.9, pose.wide = 1.6, pose.eyes = 2.2;
     if (which == 3) pose.eye = HeapPose::kGlad, pose.cheers = true, pose.tall = 1.2;
     if (which == 4) pose.eyes = pose.look = 0.75 * kPi, pose.reach = 1, pose.worn = 1;
-    if (which == 5) pose.flat = 0.5, pose.eye = HeapPose::kClosed, pose.droops = 1, pose.low = 8;
+    if (which < 2) pose.slides[0] = {kPi / 2 + 0.5, 0.5};
+    if (which == 5) pose.flat = 0.75, pose.eye = HeapPose::kClosed, pose.droops = 1, pose.low = 8;
     return pose;
 }
 
