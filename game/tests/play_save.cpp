@@ -52,6 +52,27 @@ bool plays(const std::string& path, bool keys) {
     return ok && rests && ashes && arrived && garden;
 }
 
+bool older(const std::string& path) {
+    Rules r(19), loaded;
+    r.start_heath(true);
+    r.on[kWind] = kRoll;
+    r.breezes = Dice(81);
+    Save save(path);
+    if (save.load(loaded) != Read::kReady || !save.write(r) || save.load(loaded) != Read::kReady ||
+        loaded.breezes.seed() != 81) return false;
+
+    // Version 1 ends at the notes. Restore that ending and its checksum.
+    std::vector<uint8_t> file;
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 2) return false;
+    file[4] = 1;
+    file.resize(file.size() - 8);
+    const auto sum = beyond::crc32({file.data(), file.size()});
+    for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
+    std::string error;
+    if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+    return loaded.breezes.seed() == r.dice.seed() && loaded.wind.a == r.wind.a && save.write(loaded) && save.load(loaded) == Read::kReady;
+}
+
 bool damaged(const std::string& path) {
     const std::string name = path + "/journey";
     std::vector<uint8_t> data;
@@ -93,7 +114,7 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after;
-        ok &= plays(path, keys) && damaged(path);
+        ok &= plays(path, keys) && older(path) && damaged(path);
     }
     fs::remove_all(root, error);
     return ok && !error ? 0 : 1;
