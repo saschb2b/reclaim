@@ -120,18 +120,21 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         const auto save = [&](const char* name) {
             return !seen.insert(name).second || trial.save(name, draw_.graphics, canvas_, size_.width, size_.height);
         };
-        if (home && state.saying.there() && state.saying.t > 0.5) {
+        if (home && screen_.speaking()) {
             if (screen_.above() && !save("above")) return false;
             if (day && !save("day")) return false;
             if (state.story.at == 6 && !save("evening")) return false;
         }
+        if (home && state.story.at == 5 && state.caption.t > 1) return save("breath");
+        if (home && state.story.at == 6 && screen_.quiet() && state.hint_t > 5.3) return save("light");
+        if (state.hero.hp < reclaim::kHearts && !save("hurt")) return false;
         if (home && state.hold > 0.5) return save("step");
         if (!home && state.hold > 1.3) return save("stone");
         if (state.panel.kind == reclaim::Panel::kBind) return save(state.have[reclaim::kRoot] ? "root" : "wind");
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
     });
-    return passed && seen.size() == 8;
+    return passed && seen.size() == 10 + seen.count("hurt");
 }
 
 bool Play::run(reclaim::Trial* trial, bool story, bool keys) {

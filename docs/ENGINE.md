@@ -78,7 +78,7 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | --- | --- |
 | `ink.cpp`, `shaders.h` | NovaUI, NovaUIText, NovaUIKerning and the shaders NovaSerif, NovaHeart and NovaGlyph. The waiting light and line follow NovaLoading. |
 | `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
-| `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts sit at the right of the middle four by three part of the picture. |
+| `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
 | `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. |
 | `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
 | `Screen::panel` | The rows and choices come from Reclaim's rules. This first list is temporary. |

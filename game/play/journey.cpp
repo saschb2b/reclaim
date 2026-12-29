@@ -26,11 +26,14 @@ bool yard(Garden& g) {
     g.settle();
     if (g.story.at != 4) return false;
     g.walk(kHouse.step.x + 6, kHouse.step.y + 14);
+    g.run(0.5);
+    g.wait(6, [&] { return !g.saying.there(); });
     g.run(1);
     g.run(1.2, button(&Input::hold));
     if (!g.wait(6, [&] { return g.story.at == 6; })) return false;
     g.walk(kHouse.hearth.x - 82, kHouse.hearth.y + 24);
-    g.run(1);
+    g.wait(6, [&] { return !g.saying.there(); });
+    g.run(2.2);
     g.aim(kHouse.hearth, &Input::ember);
     if (!g.wait(14, [&] { return g.autumn && !g.cut.on(); })) return false;
     g.walk(kHouse.bench.x + 8, kHouse.bench.y + 22);

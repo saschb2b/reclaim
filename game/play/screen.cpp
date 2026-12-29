@@ -7,9 +7,8 @@ namespace reclaim {
 namespace {
 constexpr Key kKey[] = {Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll};
 
-const char* speaker(const Rules& state) {
-    const int who = state.saying.who;
-    constexpr const char* names[] = {"Her", "Okka", "Fenna", "Tjark", "Jelle"};
+const char* speaker(const Rules& state, int who) {
+    constexpr const char* names[] = {"", "Okka", "Fenna", "Tjark", "Jelle"};
     if (who < 0) return "Taper";
     if (static_cast<size_t>(who) >= state.people.size()) return "";
     return names[state.people[static_cast<size_t>(who)].kind];
@@ -19,7 +18,9 @@ const char* speaker(const Rules& state) {
 void Screen::step(const Rules& state, const Input& input) {
     step_++;
     if (hidden_) hidden_--;
+    if (healed_) healed_--;
     if (state.hero.hp != health_) {
+        healed_ = 120;
         flash_ = 16;
         shine_ = 24;
         health_ = state.hero.hp;
@@ -27,7 +28,26 @@ void Screen::step(const Rules& state, const Input& input) {
     hp_ += clamp(health_ - hp_, -0.05, 0.05);
     flash_ = std::max(0., flash_ - 1);
     shine_ = std::max(0., shine_ - 1);
-    if (!state.saying.there() || state.saying.t == 0) place_ = true;
+    // Let the first voice finish. The next still gets its full time after a short silence.
+    if (pause_) pause_--;
+    if (voice_.there() && (voice_.t += 1. / 60) >= voice_.lasts) voice_ = {}, pause_ = 18;
+    if (state.cut.kind == Cut::kFade) {
+        voice_ = waiting_ = {};
+        pause_ = 0;
+    } else {
+        for (const Text* one : {&state.caption, &state.saying}) {
+            if (one->there() && one->t == 0) {
+                waiting_ = *one;
+                waits_caption_ = one == &state.caption;
+            }
+        }
+        if (quiet() && waiting_.there()) {
+            voice_ = waiting_;
+            waiting_ = {};
+            caption_ = waits_caption_;
+            place_ = true;
+        }
+    }
 
     const bool pad = devices_.shows_controller();
     const int device = pad ? 1 + static_cast<int>(devices_.controllers.kind(devices_.controller_in_hand())) : 0;
@@ -42,15 +62,15 @@ void Screen::step(const Rules& state, const Input& input) {
     near_ = state.near.act;
     was_hold_ = state.near.hold > 0;
     Prompt next;
-    if (!state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
+    if (quiet() && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
         const double still = state.hero.still * 60;
         if (near_ != Act::kNone && !(pad && hunted_talk(state))) {
             if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
-                next = {state.near.word, Key::kUse, {state.near.x, state.near.y}, was_hold_ ? state.hold / state.near.hold : 0};
-        } else if (state.hint >= 0 && (used[state.hint] < 2 || still >= 240)) {
+                next = {near_ == Act::kLift ? "Lift" : state.near.word, Key::kUse, {state.near.x, state.near.y}, was_hold_ ? state.hold / state.near.hold : 0};
+        } else if (state.hint >= 0 && !(state.is_home() && state.hearth_lit) && (used[state.hint] < 2 || still >= 240)) {
             const auto skill = static_cast<Skill>(state.hint);
-            const auto* made = state.made(skill);
-            next = {made ? made->name : Rules::name_of(skill), kKey[skill], {state.hero.x, state.hero.y}};
+            constexpr const char* verbs[] = {"Sweep", "Throw", "Light", "Roll"};
+            next = {verbs[skill], kKey[skill], {state.hero.x, state.hero.y}};
             double best = 1e9;
             const auto nearer = [&](double x, double y) {
                 const double far = length(state.hero.x - x, state.hero.y - y);
@@ -78,7 +98,7 @@ void Screen::step(const Rules& state, const Input& input) {
 }
 
 void Screen::prompt(const Rules& state, const LandView& view) {
-    if (visibility_ <= 0) return;
+    if (!quiet() || visibility_ <= 0) return;
     const auto& p = now_;
     const auto hero = view.seen(state.hero.x, state.hero.y, 13);
     const auto place = view.seen(p.at.x, p.at.y, 7);
@@ -127,8 +147,8 @@ void Screen::passage(const std::string& text, double y, double high, double alph
 }
 
 void Screen::words(const Rules& state, const LandView& view) {
-    const auto& say = state.saying;
-    if (say.there()) {
+    const auto& say = voice_;
+    if (say.there() && !caption_) {
         const double high = 9.5 * s_, wide = 160 * s_;
         const auto rows = lines(say.text, high, wide);
         const int count = static_cast<int>(rows.size());
@@ -161,21 +181,24 @@ void Screen::words(const Rules& state, const LandView& view) {
             ink.shade(x + span / 2, centre, span * 2 + 4 * size, size * 5, 0.6 * alpha);
             ink.text(text, x + span / 2, centre, size, colour, alpha, shown);
         };
-        row(speaker(state), y - 2 * s_, 8 * s_, kGold, 1);
+        const auto* name = speaker(state, say.who);
+        if (*name) row(name, y - 2 * s_, 8 * s_, kGold, 1);
         for (int i = 0; i < n; i++) {
             const double at = y + (16 + (many - n) * 7.5 + 15 * i) * s_;
             row(rows[static_cast<size_t>(start + i)], at, high, kCream, clamp((steps - 3 - i * 4) / 6, 0, 1));
         }
     }
-    const auto& cap = state.caption;
-    if (cap.there()) passage(cap.text, top_ + stage_ * (say.there() && !above_ ? 0.17 : 0.83), 8 * s_,
+    const auto& cap = voice_;
+    if (caption_ && cap.there()) passage(cap.text, top_ + stage_ * 0.83, 8 * s_,
                              smooth(0, 7, cap.t * 60) * smooth(0, 5, (cap.lasts - cap.t) * 60));
 }
 
 void Screen::hearts(const Rules& state, const LandView& view) {
+    if (health_ == kHearts && !healed_) return;
+    const double visible = health_ < kHearts ? 1 : smooth(0, 18, healed_);
     const double fit = stage_ / 224, status = std::max(std::min(fit, 2.), fit * 0.75);
     const double gap = std::max(17.4, 9.8 * status), side = gap + status * 0.9;
-    const double left = w_ / 2 + stage_ * 2 / 3 - 14 * status - kHearts * gap, y = top_ + 12 * status;
+    const double left = w_ - 14 * status - kHearts * gap, y = 12 * status;
     const auto behind = [&](const Body& body) {
         const auto p = view.seen(body.x, body.y, 14);
         if (p.x * w_ > left - side && p.x * w_ < left + kHearts * gap + side && std::abs(p.y * h_ - y) < 2 * side) hidden_ = 40;
@@ -185,7 +208,7 @@ void Screen::hearts(const Rules& state, const LandView& view) {
     for (int i = 0; i < kHearts; i++) {
         const double pulse = std::sin(state.time * kPi / 0.3);
         const double glow = health_ == 1 && !i ? 0.5 * pulse * pulse : std::sin(shine_ * kPi / 24);
-        ink.heart(left + i * gap, y, side, hp_ - i, flash_ * 0.85 / 16, glow, 1 - 0.8 * smooth(0, 12, hidden_));
+        ink.heart(left + i * gap, y, side, hp_ - i, flash_ * 0.85 / 16, glow, visible * (1 - 0.8 * smooth(0, 12, hidden_)));
     }
 }
 

@@ -12,6 +12,8 @@ public:
     Ink ink;
     void step(const Rules& state, const Input& input);
     void draw(const Rules& state, const LandView& view, beyond::Size size);
+    bool speaking() const { return voice_.there() && !caption_ && voice_.t > 0.5; }
+    bool quiet() const { return !voice_.there() && !pause_; }
     bool above() const { return above_; }
 
 private:
@@ -26,6 +28,9 @@ private:
     double w_ = 0, h_ = 0, stage_ = 0, top_ = 0, s_ = 0, hint_ = 0;
     double hp_ = kHearts, flash_ = 0, shine_ = 0;
     int health_ = kHearts, hidden_ = 0;
+    Text voice_, waiting_;
+    bool caption_ = false, waits_caption_ = false;
+    int pause_ = 0, healed_ = 0;
     bool above_ = false, place_ = true;
     struct Prompt {
         std::string word;
