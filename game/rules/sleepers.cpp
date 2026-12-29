@@ -40,6 +40,7 @@ bool Rules::feel(Beast& beast, double ears) {
 void Rules::step_sleepers(double dt) {
     const Hero& h = hero;
     for (Beast& f : sleepers) {
+        if (f.hit_stop > 0) continue;
         f.t += dt, f.fresh += dt;
         if (f.state == Beast::kGone || wake < static_cast<double>(land.when[static_cast<size_t>(land.at(f.post.x, f.post.y))]) + 0.1) continue;
         f.under = f.state == Beast::kUnder || f.state == Beast::kRise;
@@ -111,6 +112,7 @@ void Rules::wake_old() {
 void Rules::step_old(double dt) {
     if (old.empty() || old_rests()) return;
     Beast& f = old[0];
+    if (f.hit_stop > 0) return;
     const Hero& h = hero;
     f.t += dt, f.fresh += dt;
     f.hurt = std::max(0.0, f.hurt - dt), f.cool = std::max(0.0, f.cool - dt);
@@ -142,7 +144,7 @@ void Rules::step_old(double dt) {
         f.z = 0, f.t = 0;
         tell(Event::kThud, f.x, f.y);
         rings.push_back({f.x, f.y, 0, 0.5, 74, true});
-        if (length(h.x - f.x, h.y - f.y) < 64) hurt_hero(1, f.x, f.y);
+        if (length(h.x - f.x, h.y - f.y) < 64) hurt_hero(1, f.x, f.y, kGround);
         if (depth_at(f.x, f.y) > 0.4) f.state = Beast::kUnder, f.cool = 1.4, f.has_aim = false;
         else f.state = Beast::kStuck;
         break;

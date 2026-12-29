@@ -39,13 +39,17 @@ void escape(const PlaceToRun& p, bool toward_her) {
         g.blow(toward_her ? kPi / 2 : -kPi / 2);
         const double side = seed % 2 ? p.side : -p.side;
         g.put(p.x + side, p.y - 36);
-        chase(g, {g.hero.x, g.hero.y}, {p.x, g.hero.y - 98 - seed / 2 * 2});
+        // The rise takes another 0.27 s. Start the chase 34 pixels earlier at their pace of 126.
+        // Leave the tree on their left.
+        chase(g, {g.hero.x, g.hero.y}, {p.x + 16, g.hero.y - 132 - seed / 2 * 2});
         // Roll past the corner, then turn and wait behind cover.
         Input roll{0, 1};
         roll.roll = true;
         g.press(roll);
-        g.run(0.32);
-        g.run(std::abs(side) / 98, {-sign(side), 0});
+        g.wait(1, [&] { return g.hero.roll <= 0; });
+        Input run{-sign(side), 0};
+        run.run = true;
+        g.wait(1, [&] { return std::abs(g.hero.x - p.x) < 2; }, run);
         int safe = 0;
         for (int i = 0; i < 11 * 60 && g.hero.hp == kHearts; i++) {
             g.press();
