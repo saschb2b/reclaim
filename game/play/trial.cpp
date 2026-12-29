@@ -218,6 +218,48 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     }
 }
 
+void Trial::controls(beyond::Input& devices) {
+    const auto tap = [](int step, Key action) { return beyond::ScriptedPress{step, binding(action).pad, step + 2}; };
+    devices.controllers.add_script({tap(12, Key::kDown), tap(20, Key::kDown), tap(28, Key::kUse)});
+}
+
+bool Trial::controls(int step, beyond::Input& devices, const Pages& menu, beyond::Graphics& graphics, int canvas, int width, int height, bool& done) {
+    using beyond::Controllers;
+    using beyond::ControllerKind;
+    struct Hands { const char* name; ControllerKind kind; bool is_small; std::vector<int> held; double x, y; };
+    static const std::vector<Hands> looks = [] {
+        std::vector<Hands> all;
+        for (const bool is_small : {false, true}) for (int i = 0; i < beyond::kControllerKinds; i++) all.push_back({is_small ? "small" : "kind", static_cast<ControllerKind>(i), is_small, {}, 0, 0});
+        for (const auto kind : {ControllerKind::kXbox, ControllerKind::kPlayStation5, ControllerKind::kSteamDeck}) all.push_back({"held", kind, false, {3, 7}, 0.7, -0.6});
+        for (const auto kind : {ControllerKind::kNintendo, ControllerKind::kPlayStation3, ControllerKind::kJoyCons}) all.push_back({"held", kind, false, {0, 5, 8, 12}, 0, 0});
+        return all;
+    }();
+    done = false;
+    if (step < kFirstLook) return true;
+    if (menu.page() != Pages::kControls) return false;
+    const int at = (step - kFirstLook) / kLook, now = (step - kFirstLook) % kLook, count = static_cast<int>(looks.size());
+    if (at < count) {
+        const Hands& look = looks[static_cast<size_t>(at)];
+        if (now == 0) {
+            std::vector<beyond::ScriptedPress> presses;
+            for (const int button : look.held) presses.push_back({step + 2, button, step + kLook - 2});
+            devices.controllers.add_script(std::move(presses), look.kind, look.is_small);
+            if (look.x != 0) devices.controllers.push_sticks({{step + 2, 0, look.x, step + kLook - 2}, {step + 2, 1, look.y, step + kLook - 2}});
+        }
+        char name[32];
+        std::snprintf(name, sizeof name, "%s-%02d", look.name, static_cast<int>(look.kind));
+        return now != kLook - 5 || save(name, graphics, canvas, width, height);
+    }
+    // Three keys held down, and all of them let go again
+    if (at == count && now == 0) {
+        std::vector<beyond::ScriptedPress> presses;
+        for (const Key key : {Key::kRun, Key::kUp, Key::kSweep}) presses.push_back({step + 2, binding(key).script_key(), step + kLook - 2});
+        devices.add_keys(presses);
+    }
+    done = at > count && now == kLook - 5;
+    return now != kLook - 5 || (!devices.shows_controller() && save(done ? "keys" : "keys-held", graphics, canvas, width, height));
+}
+
 void Trial::maps(beyond::Input& devices, bool keys) {
     std::vector<beyond::ScriptedPress> presses;
     const auto hold = [&](int step, Key action, int end) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, end}); };

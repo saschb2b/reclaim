@@ -1,4 +1,7 @@
+#include <cmath>
+
 #include "game/look/sky.h"
+#include "game/play/controllers_drawn.h"
 #include "game/play/page_parts.h"
 #include "game/play/pages.h"
 
@@ -155,51 +158,117 @@ void Pages::draw_options(const PageSize& page) {
     draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Change"}});
 }
 
-// What the thumbs and the fingers lie on. The picture of the controller is from tools/pages/pad.py, and so are the places on it.
+// What lies in the player's hands. Whatever they press there turns to gold.
 void Pages::draw_controls(const PageSize& page) {
-    const double s = page.s, high = kSmall * s;
-    const auto wide_of = [&](std::string_view word) { return ink_.wide(Face::kText, word, high); };
-    if (devices_.shows_controller()) {
-        struct Spot { Key key; double x, y, says_at; };
-        constexpr double kEnd = 494, kAbove = -9;
-        constexpr Spot kSpots[] = {{Key::kRun, 364, 23, 23}, {Key::kStone, 364, 57, 57}, {Key::kEmber, 364, 97, 97},
-                                   {Key::kRoll, 395, 128, 128}, {Key::kUse, 364, 159, 159}, {Key::kSweep, 333, 128, 190}};
-        const double wide = std::min(0.64 * page.w, 300 * s), one = wide / Ink::kPadWide, left = (page.w - wide) / 2, top = 65 * s, gap = 5 * s;
-        const double thick = std::max(1.0, std::round(0.3 * s));
-        const bool stick_above = family_of(devices_.controllers.kind(devices_.controller_in_hand())) != beyond::ControllerFamily::kPlayStation;
-        const auto across = [&](double from, double to, double y) { ink_.block(left + from * one, std::round(top + y * one), (to - from) * one, thick, kWhite, 0.45); };
-        const auto along = [&](double x, double from, double to) { ink_.block(std::round(left + x * one), top + from * one, thick, (to - from) * one, kWhite, 0.45); };
-        ink_.pad(left, top, wide, stick_above);
-        for (const Spot& at : kSpots) {
-            if (at.says_at > at.y) along(at.x, at.y, at.says_at);
-            across(at.x, kEnd, at.says_at);
-        }
-        for (const Spot& at : kSpots) {
-            const double big = (binding(at.key).pad < 4 ? 27 : 22) * one, size = ink_.button(at.key, 0, 0, big, 0);
-            ink_.button(at.key, left + at.x * one - size / 2, top + at.y * one, big);
-            ink_.write(Face::kText, binding(at.key).verb, left + kEnd * one + gap, top + at.says_at * one, high);
-        }
-        // The left stick, and the two small buttons in the middle, whose words stand above the controller.
-        const double stick_x = stick_above ? 148 : 212, stick_y = stick_above ? 128 : 184;
-        const double begin = Ink::kPadWide - kEnd;
-        across(begin, stick_x - 27, stick_y);
-        ink_.write(Face::kText, "Walk", left + begin * one - gap - wide_of("Walk"), top + stick_y * one, high);
-        for (const double x : {232., 280.}) along(x, kAbove + 14, 112);
-        const std::string_view map = binding(Key::kMap).verb;
-        ink_.write(Face::kText, map, left + 241 * one - wide_of(map), top + kAbove * one, high);
-        ink_.write(Face::kText, binding(Key::kPause).verb, left + 271 * one, top + kAbove * one, high);
-    } else {
-        constexpr Key kKeys[] = {Key::kUse, Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll, Key::kRun, Key::kMove, Key::kMap, Key::kPause};
-        const double big = 25 * s, words = 35 * s, apart = 118 * s, left = (page.w - 2 * apart - words - wide_of("Pause")) / 2;
-        int i = 0;
-        for (const Key key : kKeys) {
-            const double x = left + (i / 3) * apart + words, y = (105 + 40 * (i % 3)) * s;
-            ink_.button(key, x - 9 * s - ink_.button(key, 0, 0, big, 0), y, big);
-            ink_.write(Face::kText, key == Key::kMove ? "Walk" : binding(key).verb, x, y, high);
-            i++;
-        }
-    }
+    if (devices_.shows_controller()) draw_controller(page);
+    else draw_keyboard(page);
     draw_foot(ink_, page, {{Key::kBack}, "Back"}, {});
+}
+
+void Pages::draw_controller(const PageSize& page) {
+    using beyond::Controllers;
+    const auto& hands = devices_.controllers;
+    const int slot = devices_.controller_in_hand();
+    const double s = page.s, thick = std::max(1.0, 0.6 * s), thin = std::max(1.0, std::round(0.36 * s)), high = kSmall * s;
+    const PadDrawing pad = draw_pad(hands.kind(slot), !hands.has(slot, Controllers::kLeftStick) && !hands.has(slot, Controllers::kFirstAxis), page.w / s);
+    const auto at = [&](const Point& one) { return Point{page.w / 2 + one.x * s, page.h / 2 + one.y * s}; };
+    const auto line = [&](Path path, double weight, bool lit, double alpha) {
+        for (Point& one : path) one = at(one);
+        ink_.pen(path, weight, lit ? kGold : kWhite, lit ? 1 : alpha);
+    };
+    const auto circle = [&](const Point& middle, double radius, double weight, bool lit, double alpha) {
+        const int corners = std::max(12, static_cast<int>(2 * radius * s));
+        Path path;
+        for (int i = 0; i <= corners; i++) path.push_back({middle.x + radius * std::cos(i * kTau / corners), middle.y + radius * std::sin(i * kTau / corners)});
+        line(std::move(path), weight, lit, alpha);
+    };
+    const auto ring = [&](const Point& middle, double radius, bool lit, double alpha) { circle(middle, radius, thick, lit, alpha); };
+    const auto dot = [&](const Point& middle, bool lit) { circle(middle, 0.6, 1.2 * s, lit, 0.7); };
+    const auto held = [&](int place) { return hands.down(slot, Controllers::kFirstButton + place); };
+    const auto pushed = [](const Point& tilt) { return length(tilt.x, tilt.y) > 0.25; };
+    const auto left = hands.left_stick(slot);
+    const Point tilts[] = {{left.first, left.second}, {hands.axis(slot, Controllers::kFirstAxis + 2), hands.axis(slot, Controllers::kFirstAxis + 3)}};
+    const bool crossed = held(kPadUp) || held(kPadDown) || held(kPadWest) || held(kPadEast);
+    const auto pressed = [&](Key key) { return key == Key::kMove ? crossed || (pad.has_sticks && pushed(tilts[0])) : held(binding(key).pad); };
+
+    // The lines to the names lie below everything else. Upright and level ones stand on whole pixels.
+    const double half = std::fmod(thin, 2) / 2;
+    for (const PadName& name : pad.names) {
+        Path path, whole = name.path;
+        if (!name.has_sign && binding(name.key).pad < 4 && name.key != Key::kMove) {
+            // The letter on a button is a hole in it, so the line begins at its edge.
+            const Point &from = whole[0], &to = whole[1], own = pad.faces[static_cast<size_t>(binding(name.key).pad)];
+            const double far = length(to.x - from.x, to.y - from.y), aside = length(from.x - own.x, from.y - own.y), edge = 0.48 * pad.face;
+            const double part = std::sqrt(std::max(0.0, edge * edge - aside * aside)) / far;
+            whole[0] = {lerp(from.x, to.x, part), lerp(from.y, to.y, part)};
+        }
+        for (const Point& one : whole) path.push_back({std::floor(at(one).x) + half, std::floor(at(one).y) + half});
+        const bool lit = pressed(name.key);
+        ink_.pen(path, thin, lit ? kGold : kWhite, lit ? 1 : 0.42);
+        if (name.has_sign) dot(name.path.front(), lit);
+    }
+    for (const PadLine& one : pad.lines) {
+        const bool has_name = one.place != kPadL1 && one.place != kPadL2, lit = one.place == kPadCross ? crossed : one.place != kPadBody && held(one.place);
+        line(one.path, thick, lit, one.alpha * (has_name ? 0.85 : 0.4));
+    }
+    constexpr int kArms[][3] = {{kPadUp, 0, -1}, {kPadDown, 0, 1}, {kPadWest, -1, 0}, {kPadEast, 1, 0}};
+    const bool is_cross = std::any_of(pad.lines.begin(), pad.lines.end(), [](const PadLine& one) { return one.place == kPadCross; });  // one piece, whose arms cannot light up alone
+    for (const auto& arm : kArms) if (is_cross && held(arm[0])) dot({pad.cross.x + 0.68 * pad.arm * arm[1], pad.cross.y + 0.68 * pad.arm * arm[2]}, true);
+    for (int i = 0; pad.has_sticks && i < 2; i++) {
+        const auto& stick = pad.sticks[i];
+        const Point tilt = tilts[i];
+        const bool down = held(i ? kPadR3 : kPadL3), lit = down || pushed(tilt);
+        const double alpha = i ? 0.3 : 0.75, way = stick.ring - stick.cap;
+        ring(stick.at, stick.ring, lit, alpha);
+        if (stick.cap > 0) ring({stick.at.x + tilt.x * way, stick.at.y + tilt.y * way}, stick.cap * (down ? 0.85 : 1), lit, alpha);
+    }
+    for (const PadName& name : pad.names) {
+        const bool lit = pressed(name.key);
+        const unsigned colour = lit ? kGold : kWhite;
+        const Point says = at(name.at);
+        ink_.write(Face::kText, name.word, says.x - (name.to_left ? ink_.wide(Face::kText, name.word, high) : 0), says.y, high, colour);
+        if (name.key == Key::kMove || name.key == Key::kMap || name.key == Key::kPause) continue;
+        const double big = (name.has_sign ? 9.2 : pad.face) * s, wide = ink_.button(name.key, 0, 0, big, 0);
+        const Point middle = name.has_sign ? Point{says.x - 4 * s - wide / 2, says.y} : at(pad.faces[static_cast<size_t>(binding(name.key).pad)]);
+        ink_.button(name.key, middle.x - wide / 2, middle.y, big, 1, colour);
+    }
+}
+
+// Where the keys lie, and below it what each of them does
+void Pages::draw_keyboard(const PageSize& page) {
+    constexpr Key kKeys[] = {Key::kUse, Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll, Key::kRun, Key::kMove, Key::kMap, Key::kPause};
+    constexpr Key kWays[] = {Key::kUp, Key::kLeft, Key::kDown, Key::kRight};
+    constexpr Key kShown[] = {Key::kUse, Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll, Key::kRun, Key::kMap, Key::kPause, Key::kUp, Key::kLeft, Key::kDown, Key::kRight};
+    constexpr double kUnit = 18, kCap = 15.6, kTop = 66;
+    const double s = page.s, high = kSmall * s, thick = std::max(1.0, 0.5 * s), side = (page.w - kKeysWide * kUnit * s) / 2;
+    const auto down = [&](Key key) { return devices_.keyboard.down(binding(key).key) || (binding(key).arrow && devices_.keyboard.down(binding(key).arrow)); };
+    for (const KeyPlace& one : keyboard_places()) {
+        const double left = side + (one.left * kUnit + (kUnit - kCap) / 2) * s, y = (kTop + (one.top + 0.5) * kUnit) * s, wide = (one.wide * kUnit - kUnit + kCap) * s;
+        const Key* const key = std::find_if(std::begin(kShown), std::end(kShown), [&](Key what) { return binding(what).key == one.code; });
+        if (key != std::end(kShown)) {
+            ink_.key(binding(*key).name, left, y, wide, kCap * s, 1, down(*key) ? kGold : kWhite);
+            continue;
+        }
+        const bool lit = one.code && devices_.keyboard.down(one.code);
+        const double r = 2.6 * s, right = left + wide, top = y - kCap * s / 2, foot = y + kCap * s / 2;
+        const Point corners[] = {{right - r, top + r}, {right - r, foot - r}, {left + r, foot - r}, {left + r, top + r}};
+        Path path;
+        for (int i = 0; i < 4; i++) for (int k = 0; k <= 6; k++) {
+            const double turn = (i - 1 + k / 6.0) * kPi / 2;
+            path.push_back({corners[i].x + r * std::cos(turn), corners[i].y + r * std::sin(turn)});
+        }
+        path.push_back(path.front());
+        ink_.pen(path, thick, lit ? kGold : kWhite, lit ? 1 : 0.24);
+    }
+    const double big = 18 * s, words = 30 * s, apart = 104 * s, first = (page.w - 2 * apart - words - ink_.wide(Face::kText, "Pause", high)) / 2;
+    int i = 0;
+    for (const Key key : kKeys) {
+        const bool lit = key == Key::kMove ? std::any_of(std::begin(kWays), std::end(kWays), down) : down(key);
+        const double x = first + (i / 3) * apart + words, y = (184 + 25 * (i % 3)) * s;
+        ink_.button(key, x - 7 * s - ink_.button(key, 0, 0, big, 0), y, big, 1, lit ? kGold : kWhite);
+        ink_.write(Face::kText, key == Key::kMove ? "Walk" : binding(key).verb, x, y, high, lit ? kGold : kWhite);
+        i++;
+    }
 }
 
 }  // namespace reclaim

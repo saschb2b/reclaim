@@ -177,6 +177,13 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pa
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
 ```
 
+This run opens Controls with each of the twelve controllers in the hands, then with small ones that have no sticks, with buttons held down, and with keys. `huge` is 2560 by 1440. `play_controllers` looks at the same twelve without a picture: every line has to lead to its button and cross no other, and the names have to keep apart and stay on the page.
+
+```sh
+mkdir -p .build/shots/controls
+python3 tools/reclaim.py heavy .build/check/game/reclaim --controls .build/shots/controls small
+```
+
 ## The map
 
 These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there. `large` is 1920 by 1080, `small` 640 by 480.

@@ -5,9 +5,11 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "draw/graphics.h"
 #include "game/play/buttons.h"
+#include "game/rules/numbers.h"
 
 namespace reclaim {
 
@@ -31,11 +33,12 @@ public:
     double wide(Face face, std::string_view words, double high) const { return line(letters(face), words, high, 0, 0, 0, 0); }
     void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1, double revealed = 1);
     void sign(Sign sign, double x, double y, double side, double turn = 0, unsigned colour = kWhite, double alpha = 1);
-    // The controller of our own on the Controls page, without its buttons (tools/pages/pad.py). `stick_above`: where the left stick is
-    static constexpr double kPadWide = 512, kPadHigh = 300;
-    void pad(double left, double top, double wide, bool stick_above);
+    // A line through these points of the screen, as sharp as the screen is. If the last one is the first one, it closes.
+    void pen(const std::vector<Point>& path, double thick, unsigned colour, double alpha);
     // What one presses, as a controller or a keyboard has it, from its left edge on. Gives how wide it is. With no alpha it is only measured.
-    double button(Key key, double left, double y, double high, double alpha = 1);
+    double button(Key key, double left, double y, double high, double alpha = 1, unsigned colour = kWhite);
+    // One key with this name in it. A wide key is a long one.
+    void key(std::string_view name, double left, double y, double wide, double high, double alpha = 1, unsigned colour = kWhite);
     void loading(int width, int height, double seconds, double done);
 
 private:
@@ -58,7 +61,7 @@ private:
     std::array<Letters, 2> faces_;
     std::map<std::string, int> textures_;
     double last_ = 0, part_ = 0, there_ = 0;
-    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, pad_ = 0, glass_ = 0, shadow_ = 0;
+    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, glass_ = 0, shadow_ = 0;
 };
 
 }  // namespace reclaim
