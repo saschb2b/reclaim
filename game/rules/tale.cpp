@@ -218,7 +218,7 @@ void Rules::do_near(const Near& what) {
         return;
     case Act::kTake:
         hero.jar = true;
-        return remark("She wanted to go to the heath.");
+        return remark("To her stone, by the thorn tree.");
     case Act::kTalk: return talk(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();

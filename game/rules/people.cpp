@@ -9,24 +9,24 @@ constexpr int kStages = 3, kMostLines = 3;  // before the water, with it, and on
 constexpr const char* kLines[][kStages][kMostLines] = {
     {},  // her
     {
-        {"Where did you get that hat?", "She still has my goat.", "The stone? By the thorn tree."},
-        {"Somebody lifted the stone.", "I had beans down there."},
+        {"Where did you get that hat?", "She still has my goat."},
+        {"I had beans down there."},
         {"Still here? Then fetch wood."},
     },
     {
-        {"I threw a stone. They ran to it.", "At night one stays up. I looked."},
+        {"I threw a stone. They ran to it.", "One of them's up all night."},
         {"Something in there has no eyes!", "I stood still. It swam past.", "I'm not allowed on the leaves."},
         {"The island moved. I saw it!"},
     },
     {
-        {"No fire here. We had a barn.", "He smells you before I see you."},
-        {"They drink here now. At dusk.", "My sheep don't trust the grass."},
-        {"The dog sleeps down there now."},
+        {"No fire here. We had a barn.", "Don't feed the dog."},
+        {"Those six drink here at dusk.", "I need a fence."},
+        {"The dog's at the lake all day."},
     },
     {
-        {"Want to buy a mill?", "A tree down there broke my axe."},
-        {"Not for sale any more.", "Something bit my wheel.", "The tree is open. I can't swim."},
-        {"Can you make it stop at night?"},
+        {"Want to buy a mill?", "The tree out there broke my axe."},
+        {"Not for sale any more.", "Something bit my wheel."},
+        {"Can you stop my wheel at night?"},
     },
 };
 
@@ -55,7 +55,7 @@ void Rules::step_people(double dt) {
                 dog.state = Dog::kComes, dog.t = 0;
                 tell(Event::kBark, dog.x, dog.y);
                 for (size_t i = 0; i < people.size(); i++) {
-                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "He never gets up for anybody.");
+                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "Did you feed him?");
                 }
                 dog.knows++;
             }
