@@ -10,7 +10,7 @@ constexpr double kLull = 5, kArrives = 9;
 // Leave the hour of dusk and dawn alone. Sometimes a crosswind fits between the two.
 void Rules::plan_wind() {
     const double usual = is_night() ? kPi : 0;
-    const double until = (is_night() ? 0.94 - clock : (clock < 0.56 ? 0.56 : 1.56) - clock) * kDay;
+    const double until = (is_night() ? kDawn - clock : (clock < 0.56 ? 0.56 : 1.56) - clock) * kDay;
     if (std::fabs(turn(wind.a, usual)) > 0.3) {
         wind.to = usual;
         wind.next = 6 + breezes.roll() * 6;
