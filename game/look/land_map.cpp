@@ -45,13 +45,13 @@ void main() {
     vec4 mask = texture2D(u_Mask, v_Place);
     float light = dot(land, vec3(0.30, 0.59, 0.11));
     // Reeds stand in the water and are not blue.
-    float water = smoothstep(0.35, 0.65, mask.b) * smoothstep(0.00, 0.05, land.b - land.r), path = smoothstep(0.30, 0.70, mask.g) * (1.0 - water);
+    float water = smoothstep(0.35, 0.65, mask.b) * smoothstep(0.00, 0.05, land.b - land.r), path = smoothstep(0.36, 0.58, mask.g) * (1.0 - water);
     // Green is loud on a whole page, so it gives up more of its colour than the rest.
     float green = smoothstep(0.0, 0.10, land.g - max(land.r, land.b));
     vec3 pale = mix(vec3(light) * vec3(1.05, 1.0, 0.90), land, mix(0.78, 0.55, green));
     // Darker than the game, with all of its shadows. What is bright gives way, so that nothing in the land is as white as a sign.
-    pale *= (0.62 + 0.55 * smoothstep(0.02, 0.34, light)) * mix(0.92, 0.82, green) / (1.0 + 1.5 * max(light - 0.42, 0.0));
-    pale = mix(pale, vec3(0.72, 0.63, 0.48) * (0.34 + 0.90 * light), path * 0.72);
+    pale *= (0.62 + 0.55 * smoothstep(0.02, 0.34, light)) * mix(0.80, 0.76, green) / (1.0 + 1.5 * max(light - 0.42, 0.0));
+    pale = mix(pale, vec3(0.98, 0.89, 0.72) * (0.46 + 0.52 * light), path * 0.80);
     vec3 wet = mix(vec3(light), land, 1.05) * vec3(0.62, 0.88, 0.84);
     pale = mix(pale, wet, water);
     // One rough edge: the brush was nearly dry there.
@@ -123,7 +123,7 @@ void LandMap::make_mask(const Seen& seen) {
     for (const Thing& thing : land.things) {
         if (thing.kind != Thing::kHouse && thing.kind != Thing::kMill) continue;
         land.each(thing.x, thing.y, thing.wide + thing.deep, [&](int cell, double x, double y) {
-            if (std::fabs(x - thing.x) < thing.wide / 2 + 8 && y > thing.y - thing.deep - 34 && y < thing.y + 8) path[static_cast<size_t>(cell)] = 0;
+            if (std::fabs(x - thing.x) < thing.wide / 2 + 8 && y > thing.y - 38 && y < thing.y + 8) path[static_cast<size_t>(cell)] = 0;
         });
     }
     // The land has no edge that one sees: it gets dark before that.
@@ -134,6 +134,7 @@ void LandMap::make_mask(const Seen& seen) {
         }
     }
     soften(been, land.columns, land.rows, 3);
+    soften(path, land.columns, land.rows, 1);  // Its cells would be steps along its edge.
     Pixels picture{land.columns, land.rows, {}};
     for (size_t i = 0; i < land.cells(); i++) picture.rgba.insert(picture.rgba.end(), {byte(static_cast<double>(been[i])), byte(static_cast<double>(path[i])), byte(static_cast<double>(water[i])), 255});
     if (mask_) graphics_.remove_texture(mask_);

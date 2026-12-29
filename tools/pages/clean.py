@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WHITE, GOLD, GREY = (244, 240, 230), (255, 191, 104), (176, 172, 162)
 EDGE, FOOT = 27, 17  # from the left and right edge, and from the lower one to the middle of the buttons
 WORD, PITCH = 8.4, 17.5  # how high the H of a word is, and from line to line
-SMALL = 6.6  # the same H in a sentence and beside a button
+SMALL = 7.9  # the same H in a sentence and beside a button: at 640 x 480 its x is 9 pixels high, the least that Valve allows on a screen of that kind
 PAIRS = {  # headings, sentences: file, weight, how much wider than usual the letters stand
     '1-voltaire': (('Voltaire', 400, 0.02), ('CabinCond', 500, 0.01)),
     '2-grenze': (('Grenze', 480, 0.015), ('FiraCond', 400, 0.01)),
@@ -26,7 +26,7 @@ class Page:
         self.image = picture.convert('RGB')
         self.w, self.h = picture.size
         self.s = min(self.w / 400, self.h / 300)
-        self.pair, self.fonts, self.known = PAIRS[pair], fonts, {}
+        self.pair, self.fonts, self.known, self.seen = PAIRS[pair], fonts, {}, []
 
     def font(self, which, high):
         """A letter of which the H is so many pixels high."""
@@ -57,6 +57,15 @@ class Page:
         for i, sign in enumerate(text):
             draw.text((x + font.getlength(text[:i + 1]) - font.getlength(sign) + more * i, y + high / 2), sign, 255, font, anchor='ls')
         self.put(mask, colour, shade, high * 0.22)
+        self.measure(text, mask, colour, font, high)
+
+    def measure(self, text, mask, colour, font, high):
+        """How well one can read it: the contrast to the lightest part of what is right around the letters, and how high its x is."""
+        ink = np.asarray(mask)
+        around = (np.asarray(mask.filter(ImageFilter.MaxFilter(2 * max(2, round(high * 0.15)) + 1))) > 128) & (ink == 0)
+        behind = np.percentile(brightness(np.asarray(self.image)[around]), 95)
+        x = font.getbbox('x', anchor='ls')
+        self.seen.append(((brightness(np.array([colour]))[0] + 0.05) / (behind + 0.05), x[3] - x[1], text))
 
     def put(self, mask, colour, shade=0.75, soft=2.0):
         dark = mask.filter(ImageFilter.GaussianBlur(max(soft, 1)))
@@ -125,6 +134,18 @@ class Page:
             x -= 15 * s
 
 
+def brightness(colours):
+    """As WCAG has it, from 0 to 1."""
+    c = np.asarray(colours, np.float64) / 255
+    return np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) @ np.array([0.2126, 0.7152, 0.0722])
+
+
+def tell(name, page):
+    least, low = min(page.seen), min(page.seen, key=lambda one: one[1])
+    print(f'{name}: the least contrast is {least[0]:.1f} ({least[2]}), the lowest x {low[1]:.1f} pixels ({low[2]})')
+    return page.image
+
+
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -141,7 +162,7 @@ def pause(picture, pair, fonts, chosen=0):
         if i == chosen:
             page.line(EDGE * s, y + 7.6 * s, 118 * s)
     page.foot(('switch_button_b', 'Back'), [(['switch_button_a'], 'Choose')])
-    return page.image
+    return tell(f'pause {pair} {page.w}', page)
 
 
 # --- The signs of the map: flat, white, one size. Drawn here on a field of 100 x 100, on which each fills about 80. ------------------------------------------------
@@ -214,9 +235,10 @@ def land_map(picture, pair, fonts, view, places, her, name=None):
             continue
         mask = Image.new('L', page.image.size)
         mask.paste(sign(kind, side), (round(px - side / 2), round(py - side / 2)))
-        page.put(mask, WHITE, 1.0, side * 0.08)
+        page.put(mask, WHITE, 1.3, side * 0.10)
+        page.measure(kind, mask, WHITE, page.font(0, side), side * 0.5)
         if name and tuple(place) == name[0]:
-            page.text(name[1], px + side * 0.72, py, 0, SMALL * 1.12 * s)
+            page.text(name[1], px + side * 0.72, py, 0, SMALL * s, shade=1.6)
     # Taper: the only colour. The point says where she looks.
     px, py = at(her[:2])
     turn, r = math.radians(her[2]), side * 0.42
@@ -233,7 +255,7 @@ def land_map(picture, pair, fonts, view, places, her, name=None):
     page.put(large, GOLD, 1.0, side * 0.1)
     page.below()
     page.foot(('switch_button_b', 'Back'), [(['stick'], 'Move'), (['xbox_lb', 'xbox_rb'], 'Zoom')])
-    return page.image
+    return tell(f'map {pair} {page.w}', page)
 
 
 def main():

@@ -29,12 +29,13 @@ int LandView::draw_above(const Rules& state, double left, double top) {
     scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, 1);
     TiltedCamera::Shot eye;
     eye.x = look_.x, eye.y = look_.y;
-    eye.away = kFarAway, eye.tilt = 0;
+    eye.away = kFarAway, eye.tilt = 0, eye.is_map = true;
     eye.width = wide, eye.height = high;
     eye.north = top, eye.south = eye.crowns = top + high;
     scene_.camera.take(eye);
     const Atlas& atlas = scene_.atlas;
     land_.follow(state, {atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)});
+    land_.lay_trees({static_cast<float>(left), static_cast<float>(top), static_cast<float>(left + wide), static_cast<float>(top + high)});
     land_.lay(scene_, state);
     effects_.begin(steps_, scene_.camera);
     stands_.clear();
@@ -54,6 +55,9 @@ int LandView::draw_above(const Rules& state, double left, double top) {
     return canvas;
 }
 
-void LandView::end_above() { scene_.set_size(before_above_); }
+void LandView::end_above() {
+    land_.raise_trees();
+    scene_.set_size(before_above_);
+}
 
 }  // namespace reclaim
