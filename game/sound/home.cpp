@@ -104,15 +104,15 @@ Wave pour(int k) {
     };
     for (double at = kBegins; at < kFull;) {
         wobbles = wobbles * 0.985 + (rolls.part() - 0.5) * 0.10;  // It never runs evenly.
-        const double strong = runs(at) * std::clamp(0.75 + wobbles, 0.25, 1.4), radius = 0.0011 * std::pow(std::max(rolls.part(), 0.004), -0.36);  // metres
-        bubble(at, 3.26 / std::min(radius, 0.0052), strong * std::pow(radius / 0.0011, 1.1) * rolls.between(0.02, 0.10));
-        at += -std::log(std::max(rolls.part(), 1e-4)) / 420;
+        const double strong = runs(at) * std::clamp(0.75 + wobbles, 0.25, 1.4), radius = 0.0011 * std::pow(std::max(rolls.part(), 0.004), -0.30);  // metres
+        bubble(at, 3.26 / std::min(radius, 0.0036), strong * radius / 0.0011 * std::pow(rolls.between(0.25, 1), 2.5));
+        at += -std::log(std::max(rolls.part(), 1e-4)) / 170;
     }
     for (int n = 0; n < 4; n++) bubble(kFull + 0.02 + n * rolls.between(0.055, 0.085), rolls.between(1500, 2700), 0.16 / (1 + n));  // the last drops from the spout
     set_loudness(to, 0.050);
     hiss(airy, rolls);
-    shape(airy, [](double f) { return bell(f, 3600, 1.0); });
-    set_loudness(airy, 0.0035);
+    shape(airy, [](double f) { return bell(f, 5200, 0.9); });
+    set_loudness(airy, 0.0080);
     for (size_t i = 0; i < to.size(); i++) to[i] += airy[i] * static_cast<float>(runs(at_time(i)));
     close(to, 2.85, 2.95);
     return to;

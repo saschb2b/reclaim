@@ -17,7 +17,7 @@ What has a link is a finding, and I have opened that page or measured that recor
 | Sound | How it comes about | What it has to say |
 | --- | --- | --- |
 | The gate opens, and shuts | The latch jumps, and the hinge cries three times, between 780 and 1400 Hz. When it shuts it cries twice, shorter and higher, and the planks fall against the post | "Shut the gate!" One has to hear whether it is open |
-| Tea | A few hundred bubbles in a second, each with its own tone, and the air in the cup, which gets shorter | The cup is full when the tone is high. Nobody needs a sign for that |
+| Tea | About 170 bubbles in a second, each with its own tone, and the air in the cup, which gets shorter | The cup is full when the tone is high. Nobody needs a sign for that |
 | Sugar | It splits in the heat, a few times clearly, then less and less | You sit still, or you do not hear it |
 | A cup on the table | One edge first, then the whole foot | |
 | The cup breaks | One blow, thirteen shards that hop, and the largest one rocks until it lies still | It takes a second until it is quiet, and in that second nobody speaks |
@@ -34,12 +34,14 @@ The test `sound_home` holds this. **Nobody has heard it.**
 
 | What a sound has to tell | What it measures |
 | --- | --- |
-| The cup is full | Half of the sound lies below 1230 to 1350 Hz at first, and below 1700 to 2100 Hz at the end |
+| The cup is full | Half of the sound lies below about 1500 Hz at first, and below about 2100 Hz at the end |
 | The gate is open or shut | Opening has 13 dB more song than knock. The blow at the end of shutting is 21 dB louder than what was low before it |
 | It is her stick and not a foot | Half of the stick lies below 200 Hz, half of a foot on earth below 500 Hz. Above 400 Hz its knock is 23 dB louder than the wet earth that lets go of it |
 | Nobody speaks for a moment | The broken cup is quiet after 0.96 seconds |
 
 The first gate was wrong. It buzzed for a whole second on one low tone, as a motor does. Beside the recordings one could see that.
+
+The first tea was too thick: 420 bubbles in a second, and the largest gurgled at 600 Hz. In the recording one hears single drops, none below 900 Hz, and a third of the time nearly nothing. Ours now has the same third.
 
 The first stick was too deep. On a small speaker one would only have heard the mud of it.
 
