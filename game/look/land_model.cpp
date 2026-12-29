@@ -336,30 +336,28 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     Planter planter(piece.top, piece.rows * kCell);
     U(land_, *cover_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.inside).plant(planter);
     model.meadow = planter.take();
-    piece.grass = model.meadow.corners;
     const bool leaves = rooms_.has_leaves();
-
-    // Which of them wait for the water, and in which cell each stands that can burn
-    const size_t cells = static_cast<size_t>(piece.columns * piece.rows);
-    std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
-    piece.starts.assign(cells + 1, 0);
     std::vector<const Thing*> ledges;
     for (const Thing& thing : land_.things) {
         const double wide = std::fabs(thing.r) + (thing.kind == Thing::kBank ? 10 : 0);
         if ((thing.kind == Thing::kLedge || thing.kind == Thing::kBank) && thing.x + wide > piece.left && thing.x - wide < piece.left + piece.columns * kCell) ledges.push_back(&thing);
     }
+    model.meadow.take_out([&](const Corner& root) {  // Nothing grows out of a stone.
+        const double x = static_cast<double>(root.x), y = static_cast<double>(root.y);
+        return cover_->is_stone(x, y) || std::any_of(ledges.begin(), ledges.end(), [&](const Thing* ledge) { return turf_over(land_, *ledge, x, y) == -2; });
+    });
+    piece.grass = model.meadow.corners;
+
+    // Which of them wait for the water, and in which cell each stands that can burn
+    const size_t cells = static_cast<size_t>(piece.columns * piece.rows);
+    std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
+    piece.starts.assign(cells + 1, 0);
     for (size_t card = 0; card < cell_of.size(); card++) {
         Corner* const corner = &piece.grass[card * 4];
         const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
         const float grows = corner->z;
         double high = land_.height_at(at_x, at_y);
-        bool is_on_stone = false;
-        for (const Thing* const ledge : ledges) {
-            const double turf = turf_over(land_, *ledge, at_x, at_y);
-            high = std::max(high, turf), is_on_stone |= turf == -2;
-        }
-        is_on_stone |= cover_->is_stone(at_x, at_y);
-        for (int i = 1; i < 4 && is_on_stone; i++) corner[i].x = corner->x, corner[i].y = corner->y, corner[i].u = corner->u;  // Nothing grows there.
+        for (const Thing* const ledge : ledges) high = std::max(high, turf_over(land_, *ledge, at_x, at_y));
         const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
         if (grows < U::kIsDry / 2) continue;

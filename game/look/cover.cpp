@@ -157,7 +157,9 @@ Cover::Spot Cover::at(double x, double y) const {
     if (spot.inside > 0 && beside.out() < -1.5) {
         // Sand has blown over its windy edge and lies against it. The foot of the other wall is bare, and in its shade some of the night's damp is left.
         const double filled = smooth(17, 7, beside.deep), sand = smooth(-13, 7, beside.across + 13 * rag);
-        spot.carpet *= 1 - spot.inside * (1 - 0.9 * filled), spot.high *= 1 - 0.4 * spot.inside;
+        // Where it has filled up something grows again, in a few clumps, and low before the wall, so that one sees that.
+        const double before_wall = smooth(5, -7, beside.across), clump = smooth(0.46, 0.60, noise(x / 24, y / 17, 646) + 0.25 * rag - 0.12 * before_wall);
+        spot.carpet *= 1 - spot.inside * (1 - 0.9 * filled * clump), spot.high *= 1 - spot.inside * lerp(0.4, 0.85, before_wall);
         spot.sand = lerp(spot.sand, std::max(sand, filled * 0.7), spot.inside);
         spot.washed *= 1 - spot.inside;
         spot.moss = lerp(spot.moss, std::max(0.9 * smooth(0.52, 0.68, noise(x / 15, y / 11, 607)) * (1 - sand), filled * smooth(0.45, 0.6, noise(x / 19, y / 15, 608))), spot.inside);

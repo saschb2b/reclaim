@@ -48,4 +48,16 @@ Props::Range Meadow::in_row(Layer layer, int row) const {
     return {first[0], first[1] - first[0]};
 }
 
+void Meadow::take_out(const std::function<bool(const Corner&)>& is_gone) {
+    uint32_t kept = 0, next = 0;
+    const uint32_t cards = static_cast<uint32_t>(corners.size() / 4);
+    for (uint32_t card = 0; card <= cards; card++) {
+        for (; next < starts.size() && starts[next] == card; next++) starts[next] = kept;
+        if (card == cards || is_gone(corners[card * 4])) continue;
+        if (kept != card) std::copy_n(corners.begin() + card * 4, 4, corners.begin() + kept * 4);
+        kept++;
+    }
+    corners.resize(kept * 4);
+}
+
 }  // namespace beyond
