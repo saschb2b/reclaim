@@ -22,6 +22,7 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
 Builds and checks already take one of two places. Put `heavy` only before other commands. A third waits and says why. Two builds of the same checkout also wait for one another.
+What a heavy job starts shares its place.
 Closing the program gives the place back. Each build uses at most eight compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
 
 The programs in `.build/check/game` stay. Engine tests run in groups of twenty. Each group gives up its programs when it finishes, even when a test fails.
@@ -33,6 +34,8 @@ Each checkout keeps its own small object files. Ninja needs them to link the pro
 
 For an existing shared folder or several clones, set `RECLAIM_HOME` to its full path. Or run `git config --local reclaim.home "FULL PATH"` once for all worktrees of a clone.
 The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
+**Is the disk small or slow?** Set `RECLAIM_BUILD` to a folder on another one, or run `git config --local reclaim.build "FULL PATH"` once for all worktrees of a clone.
+Each new checkout then builds there, and a link stands where its `.build` would be. A `.build` that is already there stays where it is.
 On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender under Program Files. Use the Python that has NumPy for making models.
 
 ## Plays without a picture
@@ -43,6 +46,8 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
+- `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
+- `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.
 - `rules_water` waits through the first rain on dust. It crosses the lake by leaf, glide and bridge. It tries each skill with neither piece, with each alone and with both, on dry and green ground.
 - `rules_story` starts at her house with seeds 1, 2 and 3. It reads the land and uses the controls all the way. It waits for the wind, takes both pieces, puts the old one back to sleep and stays in the garden. It must be able to play on after the end.
 
@@ -60,6 +65,16 @@ A hidden window takes the same steps with a controller or keys. Each run checks 
 mkdir -p .build/shots/pad .build/shots/keys
 .build/check/game/reclaim --pad .build/shots/pad
 .build/check/game/reclaim --keys .build/shots/keys
+```
+
+## The pages
+
+The other scripts go straight into play. These two start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+
+```sh
+mkdir -p .build/shots/pages .build/shots/pages-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pages
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
 ```
 
 ## To the green garden

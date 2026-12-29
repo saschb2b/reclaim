@@ -3,12 +3,16 @@
 
 #include "draw/graphics.h"
 #include "game/play/hand.h"
+#include "game/play/pages.h"
 
 namespace reclaim {
 
 class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
+    static constexpr int kPages = 394;
+    void pages(beyond::Input& devices, bool keys);
+    bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
     void start(beyond::Input& devices, bool keys);
     bool save(const std::string& name, beyond::Graphics& graphics, int canvas, int width, int height);
     bool picture(int step, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
@@ -19,6 +23,7 @@ private:
     std::string folder_;
     bool walked_ = false, thrown_ = false, swept_ = false;
     int strokes_ = 0;
+    double paused_ = 0;
 };
 
 }  // namespace reclaim

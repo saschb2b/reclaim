@@ -352,6 +352,7 @@ void Rules::step(double dt, Input input) {
     }
     step_people(dt);
     step_wolves(dt);
+    make_room();
     step_sleepers(dt);
     step_old(dt);
     if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old(), remark("Something turned over in the lake.");

@@ -55,7 +55,7 @@ Point Rules::wind_at(double x, double y) const {
 
 // Faster than one walks. Smoke hides it, and so does water.
 void Rules::step_scent(double dt) {
-    constexpr double kOften = 0.18, kLasts = 2.9, kSwift = 2.2, kStrays = 34;
+    constexpr double kOften = 0.18, kLasts = 2.05, kSwift = 5.0, kStrays = 34;
     hero.puff -= dt;
     if (hero.puff <= 0 && !hero.sits && depth_at(hero.x, hero.y) < 0.1 && !is_home() && !cut.on()) {
         hero.puff = kOften;
