@@ -12,6 +12,7 @@ namespace reclaim {
 constexpr double kDay = 210;    // seconds from one morning to the next
 constexpr double kDeep = 0.52;  // from here on nobody can stand in the water
 constexpr int kHearts = 6;
+constexpr int kSnorer = 5;  // Beast::k of the sixth hill, last to leave and last to come home
 
 enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
 enum Piece : uint8_t { kWind, kRoot, kPieces };  // of the land, which one carries on a skill
