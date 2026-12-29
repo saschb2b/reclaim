@@ -85,7 +85,7 @@ void Rules::step_roll(double dt) {
     double distance;
     if (h.flies) {
         distance = (262 + 70 * std::max(0.0, std::cos(turn(h.dir, wind.a)))) * dt;
-        h.roll_phase = h.roll > 0 ? 0 : 1;
+        h.roll_phase += (1 - h.roll_phase) * dt / (h.roll + dt);
     } else {
         const double left = h.roll > Hero::kRise + 1e-9 ? h.roll - Hero::kRise : 0;
         const double part = left > 0 ? 0.5 * (1 - left / Hero::kTuck) : 1 - 0.5 * std::min(1.0, h.roll / Hero::kRise);
@@ -98,6 +98,7 @@ void Rules::step_roll(double dt) {
     h.moves = go(h, c * distance, s * distance, 5, h.flies ? kFlying : kAsHero);
     if (!h.flies && h.moves) {
         each_foe([&](const Beast& foe) {
+            if (!h.moves) return;
             const double r = foe.kind == Beast::kOld ? 35 : 7;
             const double before = length(foe.x - x, foe.y - y);
             if (beside(foe.x, foe.y, {x, y}, {h.x, h.y}).far < std::min(r, before) - 1e-6)
