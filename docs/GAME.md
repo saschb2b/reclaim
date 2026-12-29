@@ -154,8 +154,10 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
-| Pause or resume | Start | P |
+| Pause or resume | Start | P or Escape |
 | Change tabs in Options | Shoulders | Q and R |
+
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
 
 Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
 

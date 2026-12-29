@@ -1,5 +1,6 @@
 #include "game/play/pages.h"
 
+#include "game/look/sky.h"
 #include "game/play/shaders.h"
 
 namespace reclaim {
@@ -102,7 +103,7 @@ void Pages::paint(const Rules& rules) {
     };
 
     if (page_ == kHome) {
-        ink_.shade(px(57), py(66), 400 * s, 495 * s, 0.91);
+        ink_.shade(px(104), py(6), 300 * s, 136 * s, 0.58);
         const double title = 168 / ink_.width("Reclaim", 1);
         word("Reclaim", 34, 6, title);
         line(40, 48, 148, 0.78);
@@ -126,10 +127,20 @@ void Pages::paint(const Rules& rules) {
         line(25, 12, 350);
         for (int i = 0; i < 5; i++) item(i, labels[i], 35, 45 + 29 * i + (i >= 3 ? 14 : 0), 155);
         line(41, 124, 140);
-        word(rules.is_home() ? "Her house" : "The heath", 220, 48, 13, kGold);
-        word(std::to_string(int(rules.time / 60)) + " min", 220, 75, 9);
-        if (rules.have[kWind]) word("Wind", 220, 111, 9);
-        if (rules.have[kRoot]) word("Root", 274, 111, 9);
+        const Point at{rules.hero.x, rules.hero.y};
+        const auto near = [&](Point p, double r) { return length(p.x - at.x, p.y - at.y) < r; };
+        const char* place = rules.is_home() ? "Her house" : near(kSpring, 138) ? (rules.garden ? "The garden" : "The stone")
+                            : kIsle.inside(at.x, at.y) >= 0 ? "The island" : kLake.inside(at.x, at.y) > -60 ? "The lake"
+                            : near(kShelter, 80) ? "The shelter" : near(kFire, 180) ? "The village" : "The heath";
+        word(place, 220, 45, 13, kGold);
+        const int minutes = int(std::round(sky_of(rules).hour.clock * 60)) % 1440;
+        word(std::to_string(minutes / 60) + (minutes % 60 < 10 ? ":0" : ":") + std::to_string(minutes % 60), 220, 68, 10);
+        for (const Piece p : {kWind, kRoot}) {
+            if (!rules.have[p]) continue;
+            const double y = 100 + 26 * p;
+            word(Rules::name_of(p), 220, y, 9, kGold);
+            word(rules.on[p] < 0 ? "Free" : Rules::name_of(static_cast<Skill>(rules.on[p])), 306, y, 9);
+        }
         line(220, 162, 146);
         word(lost_ ? "Controller lost" : help[row], 220, 183, 8.5);
         strip("Choose", "Back");

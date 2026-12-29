@@ -42,7 +42,7 @@ private:
     reclaim::Screen screen_;
     reclaim::Pages pages_;
     bool still_ = false;
-    reclaim::Rules rules_;
+    reclaim::Rules rules_, poster_;
     reclaim::Hand hand_;
     Clock clock_;
     Size size_{};
@@ -100,10 +100,24 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
 bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     auto& graphics = draw_.graphics;
     if (pages_.open()) {
-        if (!still_) {
-            if (state.is_home() && !state.time) view_.look_at(303, 238);
+        const bool title = pages_.page() == reclaim::Pages::kHome;
+        if (title || !still_) {
+            if (title) {
+                if (!still_ || !poster_.is_home()) {
+                    poster_ = state;
+                    poster_.cut = {};
+                    poster_.hero.x = 301;
+                    poster_.hero.y = 248;
+                    poster_.hero.dir = 2.05;
+                    poster_.people.clear();
+                }
+                // The wind can move her coat and the meadow without starting the tale.
+                poster_.time += 1. / 60;
+                view_.step(poster_, 1. / 60);
+                view_.look_at(246, 191);
+            }
             graphics.set_target(pages_.land(size_.width, size_.height));
-            view_.draw(state, {0, 0, float(size_.width), float(size_.height)});
+            view_.draw(title ? poster_ : state, {0, 0, float(size_.width), float(size_.height)});
             graphics.reset_target();
             still_ = true;
         }
