@@ -30,3 +30,21 @@ target_link_libraries(game_look PUBLIC game_rules view system)
 add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
+
+file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png)
+set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
+add_custom_command(OUTPUT "${packed}"
+  COMMAND ${CMAKE_COMMAND} "-Dmodels=${models}" "-Dout=${packed}" -P play/models.cmake
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  DEPENDS ${models} play/models.cmake VERBATIM)
+
+file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
+add_executable(reclaim WIN32 main.cpp ${play} "${packed}")
+target_compile_options(reclaim PRIVATE ${strict})
+target_link_libraries(reclaim PRIVATE game_look)
+
+add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp)
+target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_hand PRIVATE ${strict})
+target_link_libraries(test_play_hand PRIVATE game_rules system)
+add_test(NAME play_hand COMMAND test_play_hand)
