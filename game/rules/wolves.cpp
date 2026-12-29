@@ -59,20 +59,20 @@ bool Rules::bite(Beast& beast) {
     return true;
 }
 
-void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard, bool swept) {
+void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard, bool blade) {
     const double far = length(beast.x - from_x, beast.y - from_y), away = far > 0 ? far : 1;
     const double dx = (beast.x - from_x) / away, dy = (beast.y - from_y) / away;
     if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) {
-        if (swept) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
+        if (blade) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
         return tell(Event::kDull, beast.x, beast.y, dx, dy);
     }
     if (beast.state == Beast::kSleep) much++;
     beast.hp -= much;
     const bool last = beast.hp <= 0;
     beast.hurt = 0.25;
-    if (swept) hero.hit_stop = std::max(hero.hit_stop, last ? kLastStop : kBladeStop);
-    beast.hit_stop = std::max(beast.hit_stop, swept ? (last ? kFallStop : kStruckStop) : kOtherStop);
-    beast.swept = swept;
+    if (blade) hero.hit_stop = std::max(hero.hit_stop, last ? kLastStop : kBladeStop);
+    beast.hit_stop = std::max(beast.hit_stop, blade ? (last ? kFallStop : kStruckStop) : kOtherStop);
+    beast.swept = blade;
     if (beast.kind == Beast::kOld || last) hard = 0;
     beast.push_x = dx * hard, beast.push_y = dy * hard;
     tell(Event::kHit, beast.x, beast.y, dx, dy);
