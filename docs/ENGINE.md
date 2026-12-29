@@ -99,6 +99,12 @@ What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about contr
 
 The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.
 
+## Taper's feet
+
+The rules count how far she walked after a wall or a corner had its say. Her longest stride is 28.8 pixels from one left foot to the next, as in the model. At a light push it is 20. Both her feet and the distance between sounds use the same share of a full stride. The hearing radius stays the same.
+
+When `HeroMoment::reach` is set, `HeroMotion` takes the walk from the game. It brings the legs closer to rest for a short stride and lets her lean from the waist. With no reach given the engine keeps its usual walk, including the minimum pace for running against a wall.
+
 ## The play screen
 
 The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/tree/91aa952c4653c72767c3cff2f238ce879ad25df3/game) are the reference. The port lives in `game/play` in C++. The rules give it words and times. The land gives it places in the picture.
