@@ -23,8 +23,8 @@ MATTERS = {
     **taper_gear.MATTERS,
     'lip line': (104, 40, 40), 'teeth': (250, 240, 224), 'mouth': (96, 26, 34), 'tongue in mouth': (216, 94, 84),
     'skin': (184, 118, 80), 'shade': (130, 74, 56), 'shade2': (142, 84, 60), 'blush': (196, 112, 82), 'lip': (188, 88, 74), 'white': (250, 244, 230), 'iris': (246, 178, 44), 'iris dark': (164, 84, 22), 'iris light': (255, 216, 112), 'sheen': (226, 164, 122), 'pupil': (22, 16, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 178, 70, 0, 1), 'scar': (216, 152, 118), 'brow': (36, 26, 32), 'line': (24, 16, 20),
-    'hair': (46, 38, 56), 'hair2': (60, 50, 74), 'hair3': (36, 29, 44), 'hair light': (92, 79, 114), 'streak': (232, 226, 218), 'hat': (243, 230, 192), 'pan': (208, 182, 134), 'under': (120, 82, 76), 'under2': (158, 110, 86), 'char': (50, 38, 38), 'scorch': (166, 128, 88), 'seam': (204, 188, 152), 'wax2': (188, 132, 70), 'binding': (224, 88, 20), 'hole': (26, 20, 24), 'dull': (134, 144, 160, 0.8), 'warm': (255, 208, 120, 0, 1), 'deep': (92, 100, 116, 0.8), 'straw': (190, 172, 146, 0.8), 'burnt': (116, 122, 158, 0.8), 'gold': (250, 206, 126, 0.6), 'gold2': (214, 188, 150, 0.8), 'tin': (150, 156, 160, 0.7), 'ember': (255, 128, 38, 0, 1), 'band': (240, 98, 18),
-    'wax': (238, 194, 112), 'coat': (40, 132, 104), 'coat2': (20, 82, 74), 'coat3': (76, 194, 136), 'mended': (108, 154, 112), 'stitch2': (156, 214, 156), 'enamel': (34, 58, 126), 'sash': (212, 150, 70), 'sash2': (116, 70, 42), 'lining': (246, 106, 18), 'lining2': (194, 72, 18), 'trousers': (68, 52, 94), 'trousers2': (42, 32, 60), 'boots': (76, 44, 32), 'cuff': (100, 60, 40), 'sole': (50, 38, 38), 'welt': (156, 114, 72), 'tongue': (62, 40, 34), 'lace': (240, 208, 142), 'stitch': (214, 180, 128),
+    'hair': (46, 38, 56), 'hair2': (60, 50, 74), 'hair3': (36, 29, 44), 'hair light': (92, 79, 114), 'streak': (232, 226, 218), 'hat': (243, 230, 192), 'pan': (208, 182, 134), 'under': (176, 136, 90), 'under2': (204, 164, 110), 'char': (50, 38, 38), 'scorch': (166, 128, 88), 'seam': (204, 188, 152), 'wax2': (188, 132, 70), 'binding': (224, 88, 20), 'hole': (26, 20, 24), 'dull': (134, 144, 160, 0.8), 'warm': (255, 208, 120, 0, 1), 'deep': (92, 100, 116, 0.8), 'straw': (190, 172, 146, 0.8), 'burnt': (116, 122, 158, 0.8), 'gold': (250, 206, 126, 0.6), 'gold2': (214, 188, 150, 0.8), 'tin': (150, 156, 160, 0.7), 'ember': (255, 128, 38, 0, 1), 'band': (240, 98, 18),
+    'wax': (238, 194, 112), 'coat': (40, 132, 104), 'coat2': (20, 82, 74), 'coat3': (76, 194, 136), 'mended': (108, 154, 112), 'stitch2': (156, 214, 156), 'enamel': (34, 58, 126), 'sash': (212, 150, 70), 'sash2': (116, 70, 42), 'lining': (246, 106, 18), 'lining2': (194, 72, 18), 'trousers': (68, 52, 94), 'trousers2': (42, 32, 60), 'boots': (76, 44, 32), 'cuff': (100, 60, 40), 'sole': (150, 108, 70), 'sole2': (92, 62, 46), 'welt': (156, 114, 72), 'tongue': (62, 40, 34), 'lace': (240, 208, 142), 'stitch': (214, 180, 128),
     'glove': (166, 58, 34), 'glove2': (108, 38, 28), 'brass2': (166, 114, 52), 'belt': (92, 58, 40), 'brass': (214, 164, 76, 0.7), 'iron': (84, 86, 96, 0.5), 'steel': (176, 186, 198, 0.9), 'edge': (232, 238, 244, 0.9), 'grip': (196, 178, 140),
     'mirror': (188, 158, 116, 0.6), 'glow': (244, 186, 98, 0.5), 'solder': (128, 98, 72), 'soot': (92, 74, 66), 'recess': (56, 38, 38),
     'flame': (255, 226, 120, 0, 1), 'glass': (255, 176, 66, 0, 1), 'pouch': (124, 82, 52), 'shirt': (238, 228, 206), 'shirt2': (248, 240, 222), 'linen': (206, 192, 166)}
@@ -74,11 +74,15 @@ SHARES = (.30, .22), (.38, .32)
 BOWS = 26
 
 
-def hat_at(w, load=0):
+def hat_at(w, load=0, back=0):
     """Where the rim of its crown goes round her bald skull: in front at the hairline, above the ears, and behind below the widest part of the head, so that it holds and her face stays free. It lay
     an eighth of a head higher once, and looked as if one could still pat it down."""
     at = w.head_at + w.head_ways @ vec(0, .066, .580) * w.b['head']
     ways = w.head_ways @ angles(0, -25, -7)
+    if back:  # pulled down to her neck, so many degrees around where it sits behind
+        turned = angles(0, -back, 0)
+        behind = w.head_ways @ (vec(0, .40, .02) * w.b['head'])
+        at, ways = at + behind - w.head_ways @ turned @ w.head_ways.T @ behind, w.head_ways @ turned @ w.head_ways.T @ ways
     if load:
         # She bows a little. The hat turns the rest of the way on her head until its crown lies level.
         at += load * (w.head_ways[:, 1] * .36 + vec(0, 0, .50))
@@ -390,7 +394,8 @@ def trousers_and_boots(cut, w, trunk):
         up, around = l['up'], [l['ankle'], l['knee'], l['foot'], there(0, 2.2, .5)]
         put(cut, f'boot{turned}', whole, around, 1.9, 'boots', .10)
         level = lambda low, high, there=there, up=up: (side(there(0, 0, low), -up), side(there(0, 0, high), up))
-        put(cut, f'sole{turned}', both(.01, within(.05, thicker(plan, .13), *level(.16, .38)), within(.05, thicker(plan, .13), *level(.0, .3), without(.02, side(there(0, .28, 0), ways[:, 1]))), within(.05, thicker(plan, .13), *level(.0, .3), side(there(0, .98, 0), -ways[:, 1]))), around[2:], 1.9, 'sole', .09)
+        worn = lambda q, way, foot=l['foot'], up=up: np.where((q - foot) @ up < .10, 'sole', 'sole2')  # Bright where she steps on it, and that is seen when she rolls.
+        put(cut, f'sole{turned}', both(.01, within(.05, thicker(plan, .13), *level(.16, .38)), within(.05, thicker(plan, .13), *level(.0, .3), without(.02, side(there(0, .28, 0), ways[:, 1]))), within(.05, thicker(plan, .13), *level(.0, .3), side(there(0, .98, 0), -ways[:, 1]))), around[2:], 1.9, worn, .09)
         put(cut, f'welt{turned}', within(.03, thicker(plan, .17), *level(.36, .50)), around[2:], 1.9, 'welt', .08)
         put(cut, f'cap{turned}', within(.05, thicker(whole, .08), side(there(0, 1.78, 0), -ways[:, 1]), side(there(0, 0, .46), -up)), around[2:], 1.9, 'cuff', .09)
         put(cut, f'heel{turned}', within(.05, thicker(whole, .07), side(there(0, -.62, 0), ways @ unit(vec(0, 1, .28))), side(there(0, 0, .46), -up), side(there(0, 0, 1.75), up)), around[2:], 1.9, 'cuff', .09)
@@ -502,7 +507,7 @@ RIM = {-1: 96, 1: 101}  # Where her hands hold her hat when something stands on 
 def on_rim(p, turned):
     """Her hand at the rim of her hat, wherever her head is: from below as one holds a tray, the fingers round the edge, so that they are seen from above."""
     w = Person(dict(p, right=((-5, 0, 8), (0, -1, 0), (0, 0, -1), (-1, 1, 0)), left=((5, 0, 8), (0, -1, 0), (0, 0, -1), (1, 1, 0))), BUILD)
-    at, ways = hat_at(w, p.get('load', 0))
+    at, ways = hat_at(w, p.get('load', 0), p.get('hat', 0))
     a = math.radians(RIM[turned])
     out, along = vec(turned * math.sin(a), -math.cos(a), 0), vec(turned * math.cos(a), math.sin(a), 0)
     x, y, _ = out * 8.05

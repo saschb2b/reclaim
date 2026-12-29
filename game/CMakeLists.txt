@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -38,6 +38,12 @@ target_compile_definitions(test_sound_wind PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_wind PRIVATE ${strict})
 target_link_libraries(test_sound_wind PRIVATE game_sound system)
 add_test(NAME sound_wind COMMAND test_sound_wind)
+
+add_executable(test_sound_strikes tests/sound_strikes.cpp)  # when a blow is heard, how long, and that one cannot take it for another
+target_compile_definitions(test_sound_strikes PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_strikes PRIVATE ${strict})
+target_link_libraries(test_sound_strikes PRIVATE game_sound system)
+add_test(NAME sound_strikes COMMAND test_sound_strikes)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -51,6 +57,11 @@ target_include_directories(test_look_blown PRIVATE ${PROJECT_SOURCE_DIR}/engine/
 target_compile_options(test_look_blown PRIVATE ${strict})
 target_link_libraries(test_look_blown PRIVATE game_look)
 add_test(NAME look_blown COMMAND test_look_blown)
+add_executable(test_look_hit tests/look_hit.cpp)
+target_include_directories(test_look_hit PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_hit PRIVATE ${strict})
+target_link_libraries(test_look_hit PRIVATE game_look)
+add_test(NAME look_hit COMMAND test_look_hit)
 
 add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
 target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -62,6 +73,11 @@ add_test(NAME look_bodies COMMAND test_look_bodies)
 add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
+
+add_executable(small_walk small_walk.cpp)  # a film of the small one on a walk in which nobody helps it
+target_include_directories(small_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(small_walk PRIVATE ${strict})
+target_link_libraries(small_walk PRIVATE game_look)
 
 add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})

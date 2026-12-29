@@ -167,7 +167,44 @@ void running(bool keys) {
         if (step == 32) check(h.x == start.x && std::abs(pace - 98) < 1e-8, "release during turn walks straight away");
         if (step == 34) check(start.sweep > 0 && h.roll > 0 && h.y < start.y, "dodge moves on the press during a sweep");
     }
+    state.cut.kind = Cut::kFade, state.cut.then = Cut::kToHeath, state.cut.t = 0.6;
+    state.step(1. / 60, {});
+    check(!state.is_home() && state.signs.run == 0 && state.signs.dodge == 0, "remember both moves from the yard");
     devices.stop();
+}
+
+void first_signs() {
+    using namespace reclaim;
+    using beyond::check;
+    Rules state;
+    state.start_heath();
+    const auto step = [&](Input in = {}) { state.step(1. / 60, in); };
+    step();
+    check(state.signs.run < 0 && state.signs.dodge < 0, "no lesson on arrival");
+    step({-1, 0});
+    check(state.signs.run < 0, "no run towards the edge");
+    for (int i = 0; i < 50 && state.signs.run < 0; ++i) step({1, 0});
+    check(state.signs.run > 0 && state.signs.dodge < 0, "offer a run on the open way");
+    Rules waited = state;
+    for (int i = 0; i < 240; ++i) waited.step(1. / 60, {});
+    waited.step(1. / 60, {1, 0});
+    check(waited.signs.run == 0, "even an unanswered sign comes only once");
+    Input run;
+    run.run = true;
+    step(run);
+    check(state.signs.run == 0, "the first press removes the sign");
+    state.clock = 0.75;
+    auto& hill = state.wolves.front();
+    hill.x = state.hero.x + 45, hill.y = state.hero.y;
+    hill.state = Beast::kSleep, hill.suspects = 1;
+    step();
+    check(hill.rising > 0 && state.signs.dodge > 0, "offer a dodge as the hill gets up");
+    Input dodge;
+    dodge.roll = true;
+    step(dodge);
+    check(state.signs.dodge == 0, "a dodge dismisses its sign");
+    for (int i = 0; i < 60; ++i) step({1, 0});
+    check(state.signs.run == 0 && state.signs.dodge == 0, "neither sign returns");
 }
 
 void early_dodge() {
@@ -188,7 +225,34 @@ void early_dodge() {
         const auto from = state.hero;
         state.step(1.0 / 60, press);
         beyond::check(press.roll == (step == 7), "keep six steps, answer once");
+        if (step == 1) beyond::check(state.signs.dodge == 0, "even an early tap counts on its own step");
         if (step == 7) beyond::check(state.hero.x > from.x && state.hero.y == from.y, "keep the thumb direction of the tap");
+    }
+    devices.stop();
+}
+
+void during_contact() {
+    using namespace reclaim;
+    beyond::Input devices;
+    devices.start(false);
+    devices.add_keys({press_at(Key::kSweep, 1, 2, true), press_at(Key::kRoll, 13, 14, true), press_at(Key::kStone, 22, 23, true)});
+    Hand hand;
+    Rules state;
+    state.start_heath();
+    for (int step = 0; step < 28; step++) {
+        devices.begin_step(step);
+        if (step == 1) state.hero.hit_stop = 0.13;
+        if (step == 13) state.hero.hit_stop = 0.10;
+        if (step == 22) state.hero.stumble = 4.0 / 60;
+        const Input in = hand.read(devices, state);
+        beyond::check(in.sweep == (step == 9), "keep the tap throughout a hit");
+        beyond::check(in.roll == (step == 13), "a dodge can end the pause");
+        beyond::check(in.stone == (step == 25), "throw as soon as she can stand");
+        state.step(1.0 / 60, in);
+        if (step == 13) {
+            beyond::check(state.hero.roll > 0 && !state.hero.hit_stop, "the dodge starts during the pause");
+            state.start_heath();
+        }
     }
     devices.stop();
 }
@@ -236,7 +300,9 @@ int main() {
     beside_somebody();
     running(false);
     running(true);
+    first_signs();
     early_dodge();
+    during_contact();
     try_a_piece();
     return beyond::result();
 }

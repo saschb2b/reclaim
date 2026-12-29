@@ -6,10 +6,10 @@ from ways import unit
 
 
 def chain(anchors, steps, long, weight=260.0, air=5.0, wind=(0, 0, 0), stiff=0.0, rest=None, rounds=3, floor=.5, inner=4):
-    """`anchors(t)`: where the chain hangs at each step, a list with one place for each step. `long`: the lengths of its links. `wind`: how the air moves past the figure, in units for a second.
+    """`anchors(t)`: where the chain hangs at each step, a list with one place for each step. `long`: the lengths of its links. `wind`: how the air moves past the figure, in units for a second, or a function that says so for each step.
     `rest(i)`: which way each link likes to look then, and `stiff` how much. Gives for each step the places of all nodes, the last round only."""
     n, each = len(long) + 1, 1 / 60
-    wind = np.asarray(wind, float)
+    air_at = wind if callable(wind) else lambda i, wind=np.asarray(wind, float): wind
     first = np.asarray(anchors[0], float)
     ways = rest(0) if rest else [(0, 0, -1)] * len(long)
     q = np.vstack([first, first + np.cumsum([unit(w) * l for w, l in zip(ways, long)], axis=0)])
@@ -18,6 +18,7 @@ def chain(anchors, steps, long, weight=260.0, air=5.0, wind=(0, 0, 0), stiff=0.0
     for turn in range(rounds):
         for i in range(steps):
             goal, before = np.asarray(anchors[i], float), np.asarray(anchors[i - 1], float)
+            wind = np.asarray(air_at(i), float)
             for k in range(inner):
                 h = each / inner
                 v[1:] += (np.array((0, 0, -weight)) - air * (v[1:] - wind)) * h

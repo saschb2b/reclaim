@@ -1,0 +1,1 @@
+- **One hears what the blade does:** a miss is only air, a hit is low and dry and roots snap, stone rings for a moment, and after the last blow something comes down.

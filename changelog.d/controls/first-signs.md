@@ -1,0 +1,1 @@
+- **Run and Dodge each get one sign.** Run appears on the first open way. Dodge appears when a hill wakes. Try either move first and its sign stays away.
