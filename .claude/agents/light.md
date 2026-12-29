@@ -30,3 +30,4 @@ The same three places at five hours, dry and green, once in the rain, in every q
 - Beauty never hides the hero, and nobody who wants to hurt her.
 - What stands still is worked out once, and not sixty times a second.
 - One strong light beats five weak ones.
+- Light and shade come in while a place is still grey, in [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work).

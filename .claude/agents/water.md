@@ -29,4 +29,5 @@ A film of the whole return as it is played, and the same place in pictures: befo
 - One number says how far the water has come, and every place knows when its turn is. The rules ask that number, and the picture as well.
 - Look at real ones: the first flood in a dry river, a desert after rain, a lake bed that fills.
 - What is beautiful now stays: the owner calls the land "really really beautiful, especially when the water comes in".
+- A dry bed is there before the plants, in [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work).
 - No effect for its own sake. If something sparkles, the sun does it.
