@@ -45,6 +45,11 @@ target_compile_options(test_sound_strikes PRIVATE ${strict})
 target_link_libraries(test_sound_strikes PRIVATE game_sound system)
 add_test(NAME sound_strikes COMMAND test_sound_strikes)
 
+add_executable(test_sound_home tests/sound_home.cpp)  # what the gate, the tea, the stick and the cup of the opening have to tell
+target_compile_options(test_sound_home PRIVATE ${strict})
+target_link_libraries(test_sound_home PRIVATE game_sound)
+add_test(NAME sound_home COMMAND test_sound_home)
+
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_definitions(test_look_walk PRIVATE RECLAIM_FOLDER="${PROJECT_SOURCE_DIR}")

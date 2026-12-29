@@ -27,38 +27,52 @@ void tick(Wave& in, Rolls& rolls, double at, double much, double dies) {
 void add(Wave& to, const Wave& what) { for (size_t i = 0; i < to.size(); i++) to[i] += what[i]; }
 void close(Wave& to, double from, double end) { for (size_t i = 0; i < to.size(); i++) to[i] *= static_cast<float>(1 - soft(from, end, at_time(i))); }
 
-constexpr Ring kPlanks[] = {{92, 0.055, 0.50}, {171, 0.045, 0.55}, {268, 0.034, 0.42}, {433, 0.022, 0.34}, {720, 0.013, 0.22}, {1240, 0.007, 0.13}};
+constexpr Ring kPlanks[] = {{92, 0.055, 0.50}, {171, 0.045, 0.55}, {268, 0.034, 0.46}, {433, 0.026, 0.42}, {720, 0.020, 0.34}, {1240, 0.014, 0.24}, {1810, 0.010, 0.16}, {2560, 0.007, 0.10}};
 constexpr Ring kLatch[] = {{1130, 0.016, 0.5}, {1870, 0.022, 0.6}, {3140, 0.014, 0.4}, {4900, 0.008, 0.25}};
+
+// One cry of the hinge. While the iron sticks and slips it keeps to one tone of its own, with a few above it, and sinks a little as the gate goes on.
+void cry(Wave& to, Rolls& rolls, double at, double lasts, double hertz, double much) {
+    const double sinks = rolls.between(0.02, 0.05), swells = std::min(0.05, lasts * 0.3);
+    double turn = 0, rubs = 0, holds = 0;
+    for (size_t i = static_cast<size_t>(at * kRate); i < to.size(); i++) {
+        const double since = at_time(i) - at;
+        if (since > lasts) break;
+        rubs = rubs * 0.996 + rolls.white() * 0.0011, holds = holds * 0.9992 + rolls.white() * 0.010;
+        turn += kTurn * hertz * (1 - sinks * since / lasts + rubs) / kRate;
+        const double loud = much * soft(0, swells, since) * (1 - soft(lasts - 0.03, lasts, since)) * std::clamp(0.8 + holds, 0.3, 1.2);
+        to[i] += static_cast<float>(loud * (std::sin(turn) + 0.42 * std::sin(2 * turn + 0.7) + 0.16 * std::sin(3 * turn + 1.9) + 0.06 * std::sin(4 * turn)));
+    }
+}
 }  // namespace
 
-// The iron of the hinge sticks, lets go and sticks again, a few hundred times in a second, and the planks sound with it. The faster the gate swings the higher it is.
-// Then it falls against its post, and the latch jumps.
+// Three cries with nothing between them but the wood that groans. When it shuts it swings faster: they are shorter and higher. Then it falls against its post, rebounds
+// twice, and the latch jumps.
 Wave gate(int k, bool shuts) {
     Rolls rolls(static_cast<uint32_t>((shuts ? 1320 : 1300) + k));
-    Wave to = shot(1.45), slips(to.size(), 0.0f), latch(to.size(), 0.0f);
-    const double begins = shuts ? 0.02 : 0.12, ends = shuts ? 0.62 : 1.18, low = rolls.between(205, 240);
-    double turn = 0, shakes = 0, holds = 0;
-    for (size_t i = 0; i < to.size(); i++) {
-        const double t = at_time(i), part = std::clamp((t - begins) / (ends - begins), 0.0, 1.0);
-        const double swings = shuts ? 0.55 + 0.65 * part : std::sin(kTurn / 2 * std::pow(part, 0.75));  // how fast it turns
-        if (t < begins || t > ends) continue;
-        shakes = shakes * 0.9975 + rolls.white() * 0.0042, holds = holds * 0.99985 + rolls.white() * 0.0060;
-        const double hertz = low * (0.80 + 0.55 * swings) * (1 + shakes);
-        const double before = turn;
-        turn += hertz / kRate;
-        if (static_cast<int>(turn) == static_cast<int>(before) || rolls.part() < 0.10) continue;  // Now and then it slips without a sound.
-        const double presses = std::max(0.0, 0.62 + holds) * soft(0, 0.12, part) * (1 - soft(0.86, 1, part)) * (0.35 + 0.65 * swings);  // Not all the way round it is rusty.
-        const double rough = rolls.between(0.35, 1.25);
-        for (int n = 0; n < 14 && i + static_cast<size_t>(n) < slips.size(); n++) slips[i + static_cast<size_t>(n)] += static_cast<float>(presses * rough * (1 - n / 14.0));
+    Wave to = shot(1.45), groans(to.size(), 0.0f), latch(to.size(), 0.0f), cries(to.size(), 0.0f);
+    const double begins = shuts ? 0.02 : 0.12, ends = shuts ? 0.62 : 1.22, own = rolls.between(0.95, 1.05);
+    double at = begins, turn = 0;
+    while (at < ends) {  // The iron holds, and lets go, forty times in a second and never evenly.
+        const double part = (at - begins) / (ends - begins);
+        turn = 0.35 + 0.65 * std::sin(kTurn / 2 * std::pow(part, 0.75));
+        tick(groans, rolls, at, turn * rolls.between(0.3, 1.2), 0.0014);
+        at += rolls.between(0.014, 0.034) / (shuts ? 1.4 : 1);
     }
-    const double own = rolls.between(0.95, 1.05);
-    shape(slips, [&](double f) { return (bell(f, 620 * own, 0.35) + 0.55 * bell(f, 1080 * own, 0.22) + 0.50 * bell(f, 2050 * own, 0.25) + 0.10 * bell(f, 3300, 0.5)) * above(f, 200); });
-    set_loudness(slips, shuts ? 0.022 : 0.030);
-    add(to, slips);
+    shape(groans, [&](double f) { return (bell(f, 310 * own, 0.35) + 0.6 * bell(f, 620 * own, 0.35) + 0.2 * bell(f, 1500 * own, 0.5)) * above(f, 160); });
+    set_loudness(groans, 0.009);
+    const double low = rolls.between(780, 900);
+    if (shuts) cry(cries, rolls, 0.05, rolls.between(0.10, 0.14), low * 1.52, 0.7), cry(cries, rolls, 0.27, rolls.between(0.20, 0.26), low * 1.24, 1);
+    else cry(cries, rolls, 0.16, rolls.between(0.22, 0.28), low * 1.24, 1), cry(cries, rolls, 0.52, rolls.between(0.09, 0.13), low, 0.75), cry(cries, rolls, 0.72, rolls.between(0.34, 0.42), low * 1.13, 0.6);
+    set_loudness(cries, 0.024);
+    add(to, groans), add(to, cries);
     if (shuts) {
-        strike(to, 0.64, 0.42, kPlanks, own), strike(to, 0.79, 0.12, kPlanks, own * 1.04), strike(to, 0.88, 0.05, kPlanks, own * 1.02);
-        strike(latch, 0.665, 0.16, kLatch, own), strike(latch, 0.70, 0.10, kLatch, own * 1.03), strike(latch, 0.80, 0.07, kLatch, own);
-        for (int i = 0; i < 30; i++) tick(latch, rolls, 0.64 + 0.03 * rolls.part(), 0.10 * rolls.part(), 0.002);
+        strike(to, 0.64, 0.34, kPlanks, own), strike(to, 0.83, 0.10, kPlanks, own * 1.04), strike(to, 0.98, 0.045, kPlanks, own * 1.02);
+        strike(latch, 0.665, 0.12, kLatch, own), strike(latch, 0.70, 0.08, kLatch, own * 1.03), strike(latch, 0.84, 0.05, kLatch, own);
+        Wave wood(to.size(), 0.0f);
+        for (int i = 0; i < 60; i++) tick(wood, rolls, 0.64 + 0.05 * std::pow(rolls.part(), 2), 0.3 + rolls.part(), rolls.between(0.002, 0.008));
+        shape(wood, [](double f) { return bell(f, 900, 1.2) * below(f, 3500); });
+        set_loudness(wood, 0.018);
+        add(to, wood);
     } else {
         strike(latch, 0.015, 0.14, kLatch, own), strike(latch, 0.062, 0.09, kLatch, own * 0.96), strike(to, 0.064, 0.05, kPlanks, own * 1.1);
     }
