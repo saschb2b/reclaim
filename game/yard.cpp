@@ -31,6 +31,25 @@ struct Clay {
         still = b.game;
         still.hero.x = 24, still.hero.y = 48;
         still.hearth_lit = true;
+        // The camera needs to see a little of the path outside the gate. Continue the
+        // last cell of each row for the picture alone, without moving the gate.
+        Land& land = still.land;
+        constexpr int extra = 16;
+        const auto extend = [&](auto& cells, int width) {
+            for (int end = static_cast<int>(cells.size()); end > 0; end -= width)
+                cells.insert(cells.begin() + end, extra, cells[static_cast<size_t>(end - 1)]);
+        };
+        extend(land.solid, land.columns);
+        extend(land.ground, land.columns);
+        for (auto* cells : {&land.grass, &land.full, &land.depth, &land.when, &land.reed}) extend(*cells, land.columns);
+        extend(land.high, land.columns + 1);
+        land.columns += extra;
+        land.width += extra * kCell;
+        land.mark_shelter();
+        still.fire.resize(land.cells());
+        still.ash.resize(land.cells());
+        still.tag.resize(land.cells());
+        still.seen.resize(land.cells());
         view.open({kWidth, kHeight}, beyond::Quality::kFull);
         view.begin(still);
         while (view.prepare(still)) {}
@@ -56,7 +75,7 @@ struct Clay {
         // Keep the bench in view even as she goes behind the house.
         const Hero& h = b.game.hero;
         view.step(still, 1. / 60);
-        view.look_at(plan ? 441 : clamp(h.x, 356, 442), plan ? 233 : clamp(h.y - 14, 131, 309));
+        view.look_at(plan ? 482 : clamp(h.x, 356, 482), plan ? 248 : clamp(h.y - 14, 143, 321));
         view.draw(still, {0, 0, kWidth, kHeight});
         const Land& land = b.game.land;
         for (size_t i = 0; i < land.cells(); i++) {
@@ -65,6 +84,7 @@ struct Clay {
             for (int s = 0; s < 6; s++) {
                 const double u = p.x - Bench::kSeat.x - 4 + hash(p.x, p.y, s) * 8;
                 const double v = p.y - Bench::kSeat.y - 4 + hash(p.y, p.x, s) * 8;
+                if (std::abs(u) < 20 && v > -20 && v < 1) continue;  // the top of the bench
                 line(u - 2, v, u + 2, v + 3 - 6 * hash(s, p.x), 0.7, s % 2 ? 0xffdd85 : 0xe7b344);
             }
         }
@@ -112,7 +132,11 @@ struct Clay {
             oval(x, y - 16, 6, 4, 0x91482d);
             oval(x, y - 18, 5.7, 4.2, 0xffc56b);
         } else oval(x - 1, y - 15, 5.6, 3.3, gran ? 0xe4ddbb : 0x542a22);
-        if (ear) oval(x + 6 * std::cos(dir), y - 11 + 5 * std::sin(dir), 3, 4, 0xffab7a);
+        if (ear) {
+            const double ex = x + 10 * std::cos(dir), ey = y - 11 + 6 * std::sin(dir);
+            oval(ex, ey, 3.5, 4.5, 0x7d4726);
+            oval(ex, ey, 3, 4, 0xffab7a);
+        }
     }
     void picture(const Bench& b, bool plan) {
         yard(b, plan);
@@ -129,7 +153,7 @@ struct Clay {
                 for (size_t i = 1; i < points.size(); i++) line(points[i-1].x, points[i-1].y, points[i].x, points[i].y, 2, colour);
                 for (const Point& p : points) oval(p.x, p.y, 2.2, 2.2, colour);
             };
-            route({{484, 16}, {30, 16}}, 0xff8569);
+            route({{484, 16}, {195, 16}}, 0xff8569);
             route({{494, 10}, {494, -72}, {182, -72}, {182, -26}, {-42, -26}, {-42, 0}, {-30, 0}}, 0x96fff1);
             route({{494, 22}, {494, 74}, {-42, 74}, {-42, 0}, {-30, 0}}, 0xffdd85);
             const auto label = [&](const char* title, double left, double top) {
@@ -137,6 +161,7 @@ struct Clay {
                 ink.text(title, p.x, p.y, 13);
             };
             label("With the wind", 323, 5);
+            label("Jam.", 195, 5);
             label("By the house", 335, -82);
             label("Round the straw", 260, 86);
             label("Wood pile", 70, 38);
