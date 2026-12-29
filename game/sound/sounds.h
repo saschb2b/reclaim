@@ -45,6 +45,7 @@ private:
     void blow(double seconds, const Rules& state, float gusts);
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
+    void fight(const Rules& state);
     void lay_ear(double seconds, const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
@@ -58,7 +59,7 @@ private:
     double far_[2] = {};          // of the woods beyond the hills
     Rolls rolls_{5};
     double fire_ = 0, crack_in_ = 0;
-    int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1;
+    int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1, last_blow_ = -1;
     bool left_foot_ = false;
     double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;
     double lays_ = 0;             // from 0 to 1: her ear is on the ground
