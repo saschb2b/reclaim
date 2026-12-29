@@ -15,7 +15,7 @@ A question marked C that fails is "back", unless somebody says why the number is
 The lead answers.
 
 1. **L** Would one of the answers fit another place as well?
-2. **L** Would a good player sometimes take the one way and sometimes the other? If one is simply better, it is no choice.
+2. **L** Would a good player sometimes take the one way and sometimes the other? If one is simply better, it is no choice. Where one only rests, looks or finds the way, the page names what one takes along as a thing that one can point at, and the next place on that way is not of this kind.
 3. **L** Does the painting show the law of the land without a word?
 4. **L** Is there something to do long after the water that one could not do before, or a name and a day for the answer?
 5. **L** Does each thing that must be seen, or must not be, have somebody who makes it?
@@ -25,7 +25,7 @@ The lead answers.
 
 A stranger answers. Questions 3 to 5 come before they read the page.
 
-1. **C** By day, dry: dark and light lie [inside their limits](numbers.md#the-limits). Banks, rock and clouds are enough for that. If it needs trees, the shapes are wrong.
+1. **C** By day, dry: dark and light lie [inside their limits](numbers.md#the-limits), under an empty sky and in the middle of five clouds. Banks, rock and clouds are enough for that. If it needs trees, the shapes are wrong.
 2. **C** A program gets through on each way that the page names, and not where it should not.
 3. **L** On the small grey picture: where would you go, and what do you see first?
 4. **L** What do you think one decides here?
