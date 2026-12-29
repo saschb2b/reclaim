@@ -24,7 +24,7 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Just the rules and their tests, without running them | `python3 tools/reclaim.py build rules` |
 | Build and run just the rules, all game tests or all engine tests | `python3 tools/reclaim.py check rules`, `python3 tools/reclaim.py check game` or `python3 tools/reclaim.py check engine` |
 | A single test or several names that begin alike | `python3 tools/reclaim.py check view_wind` |
-| Another heavy job, such as a picture | `python3 tools/reclaim.py heavy .build/check/game/shot .build/heath.png` |
+| One picture, trial or prebuilt test. Its own place for two minutes, shared with `cost` while it measures. | `python3 tools/reclaim.py heavy --short .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
 Builds, checks and picture timings already queue. Use `heavy` for other commands.
@@ -64,6 +64,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds the waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
+- `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the three older journeys and checks the first and last bits of the new one.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
@@ -81,17 +82,21 @@ On Windows, CTest turns off the physical joystick drivers for `system_controller
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
 
-A hidden window takes the same steps with a controller or keys. Each run checks the walk, a leaf swept off the path, a second stroke from an early tap and a stone thrown. It writes four pictures and returns 0 if all went well.
+A hidden window starts on the title. Choose Play, walk, sweep and throw. Each run checks that a second pile still lies ahead in the picture when the first clears. A second tap four steps early must still count.
+
+In the first two runs Taper sweeps before the woman speaks. The sign must never appear. The last two runs walk out of reach, wait for her to finish and come back. Check the pictures `away`, `near` and `sweep`. Only the middle one should have a sign. Add `small` for 640 by 480.
 
 ```sh
-mkdir -p .build/shots/pad .build/shots/keys
-.build/check/game/reclaim --pad .build/shots/pad
-.build/check/game/reclaim --keys .build/shots/keys
+mkdir -p .build/shots/pad .build/shots/keys .build/shots/wait-pad .build/shots/wait-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pad .build/shots/pad
+python3 tools/reclaim.py heavy .build/check/game/reclaim --keys .build/shots/keys small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-pad .build/shots/wait-pad
+python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shots/wait-keys small
 ```
 
 ## The pages
 
-The other scripts go straight into play. These two start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+These two runs start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys
