@@ -144,6 +144,13 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
         if (dice() < 0.05) planter.add_tuft(across(), down(), 1.6, 3, 3 + 3 * dice(), Planter::kStraw);
+        if (!land_.comes_slowly) return;
+        // What has lain there for years goes ahead of the water in a dark heap, and stays in two lines where that reaches the banks.
+        const double inside = inside_at(x0 + 4, y0 + 4), at_bank = 1 - smooth(1.5, 7, std::fabs(inside - 1));
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsTaken));
+        for (int n = 0; n < 5; n++) dice() < 0.4 ? planter.add_fallen(across(), down()) : planter.add_leaf(across(), down(), 0.30 * dice());
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsLeft));
+        for (int n = 0; n < 3; n++) if (dice() < 0.55 * at_bank) dice() < 0.6 ? planter.add_fallen(across(), down()) : planter.add_leaf(across(), down(), 0.35 * dice());
         return;
     }
     if (ground == Ground::kSand) {

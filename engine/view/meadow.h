@@ -44,7 +44,7 @@ struct MeadowCard {
 struct Meadow {
     // On a land of our own a card can wait for the water: it comes with that, goes with it, or is gone already. `when` is from 0 to 1.6, and all four
     // corners of the card have it. For one that burns it says how much of it has, from 0 to 1.
-    enum Growing { kAlways, kComes = 2, kGoes = 4, kGone = 6, kBurns = 8 };
+    enum Growing { kAlways, kComes = 2, kLands, kGoes, kGone = 6, kPasses, kBurns };  // The front of the water lets fall the one and takes the other along.
     static float growing(Growing how, double when, bool mirrored) { return static_cast<float>(2 * how + (mirrored ? 0 : 1) + when / 4); }
     // The same for the lighter qualities, where v also says which picture a card shows. `v` is what MeadowCard::add_to has put there.
     static float growing(Growing how, double when, float v) { return static_cast<float>(static_cast<double>(v) - 128.0 * how - when / 4); }

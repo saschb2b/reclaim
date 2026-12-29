@@ -14,6 +14,7 @@ constexpr const char* kMeadowCorner = R"(
 #ifndef BLADE_PAGE
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
+uniform float Grows;     // how long that takes
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
 #endif
@@ -88,8 +89,9 @@ vec3 unfold(vec3 up) {
         if (kind > 0.5 && kind < 6.5) wide *= 1.0 - smoothstep(0.20, 0.60, burnt);  // Flowers are gone first.
     } else if (grows > 1.5) {
         float since = Wake - when;
-        float there = grows < 3.5 ? smoothstep(0.0, 0.05, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
-        wide *= there;
+        float there = grows < 2.5 ? smoothstep(0.0, Grows, since) : grows < 3.5 ? smoothstep(0.0, 0.004, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
+        if (grows > 6.5) there = smoothstep(0.0, 0.0012, since) * (1.0 - smoothstep(0.0055, 0.0085, since));
+        wide *= Grows > 0.1 && grows < 2.5 ? smoothstep(0.0, 0.45, there) : there;
         high *= there;
     }
 #endif

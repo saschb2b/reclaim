@@ -1,5 +1,6 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
+//   days= (since the stone was lifted, where the water takes its time: a trial, game/rules/coming.h)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
 //   foe= (so far before her lies a wolf)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
@@ -24,6 +25,7 @@
 #include "core/png.h"
 #include "game/look/land_view.h"
 #include "game/rules/bank.h"
+#include "game/rules/coming.h"
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -98,6 +100,7 @@ int main(int argc, char** argv) {
     else rules.start_heath(land == "awake");
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
+    if (given.count("days")) reclaim::let_it_come_slowly(rules.land), rules.wake = number("days", 0), rules.awake = true;
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180;
     if (number("autumn", 0) > 0) rules.people.clear();
     rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
@@ -219,7 +222,7 @@ int main(int argc, char** argv) {
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;
-        if (given.count("wake") && !given.count("runs")) rules.wake = wake;
+        if ((given.count("wake") || given.count("days")) && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
         const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();
         if (is_posed) {

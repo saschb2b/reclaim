@@ -10,8 +10,8 @@ constexpr double kDeepest = 4, kHighest = 1, kAll = kDeepest + kHighest;  // as 
 constexpr uint32_t kIsThere = 0xff00ff00;                                 // the engine takes the green for that
 }  // namespace
 
-void Pool::open(double left, double top, int columns, int rows, const std::vector<float>& inside, const std::vector<float>& when) {
-    left_ = left, top_ = top, columns_ = columns, rows_ = rows, wake_ = -1;
+void Pool::open(double left, double top, int columns, int rows, const std::vector<float>& inside, const std::vector<float>& when, double rises) {
+    left_ = left, top_ = top, columns_ = columns, rows_ = rows, wake_ = -1, rises_ = rises;
     if (std::none_of(inside.begin(), inside.end(), [](float one) { return one > -4; })) return;
     const int across = columns * kCell, down = rows * kCell, corners = columns + 1;
     deep_.assign(static_cast<size_t>(across * down), 0);
@@ -47,7 +47,7 @@ void Pool::follow(double wake) {
     for (int row = 0; row < rows_; row++) {
         for (int column = 0; column < columns_; column++) {
             const double when = static_cast<double>(when_[static_cast<size_t>(row * columns_ + column)]);
-            const double before = clamp((wake_ - when) / kRises, 0, 1), now = clamp((wake - when) / kRises, 0, 1);
+            const double before = clamp((wake_ - when) / rises_, 0, 1), now = clamp((wake - when) / rises_, 0, 1);
             if (before == now) continue;
             // What will be deepest has some first.
             const int lacks = static_cast<int>(std::lround(255 * (1 - now) * (1 - 0.35 * now)));
