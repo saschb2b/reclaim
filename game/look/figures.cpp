@@ -399,7 +399,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
         stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
-        stand.touch.x = one.x, stand.touch.y = one.kind == kSmall ? one.y + 0.5 : foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
+        stand.touch.x = one.x, stand.touch.y = one.kind == kSmall ? one.y - 1.5 : foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
