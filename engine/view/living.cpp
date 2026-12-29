@@ -81,7 +81,7 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
     for (const Stand& stand : stands) {
         if (!stand.living) continue;
         const Living& living = *stand.living;
-        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? 0.0f : -1000.0f, {}, 0, 0, 0};
+        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, 0, 0, 0};
         for (size_t i = 0; i < std::min(living.gaps.size(), Living::kGaps); i++) std::copy_n(living.gaps[i].at, 3, &one.gaps[4 * i]), one.gaps[4 * i + 3] = living.gaps[i].wide;
         const HeroBody& body = living.kind->body;
         const double turned = -(living.turned + (camera.is_around() ? camera.turn() : 0)) * 3.14159265358979 / 180, level = camera.sine(), high = camera.cosine();
@@ -179,7 +179,7 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         };
         const Vector at = turned(tuft.at, true), way = turned(tuft.way, false);
         const double size = static_cast<double>(one.size);
-        if (way.y < kLeast || (one.ground > -1 && at.y < -0.5)) continue;
+        if (way.y < kLeast || (one.ground > -1 && at.y < static_cast<double>(one.ground) - 0.5)) continue;
         MeadowCard card;
         card.kind = MeadowCard::kStraw;
         card.x = stand.middle + stand.spot.aside + dot(at, one.right) * size, card.y = stand.spot.y - kFeet * camera.upright() / camera.cosine() + dot(at, south) * size, card.z = stand.spot.z + at.y * size;
@@ -192,7 +192,7 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         else if (grows == kLong) card.high *= 1.2, card.wide *= 0.85;
         else if (grows == kCoarse) card.high *= 0.9, card.wide *= 1.4;
         else if (blooms) card.count = 2, card.wide *= 0.5;
-        std::vector<MeadowCard>& to = dot(way, one.eye) < kHides || is_covered(at + way * 2.0, tuft) ? behind : before;
+        std::vector<MeadowCard>& to = dot(way, one.eye) < kHides || (one.line > 0 && is_covered(at + way * 2.0, tuft)) ? behind : before;
         to.push_back(card);
         if (!blooms) continue;
         // Bells of heather along a twig, or the pale ears of a grass

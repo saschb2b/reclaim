@@ -116,12 +116,13 @@ vec3 unfold(vec3 up) {
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
     if (kind > 4.5 && kind < 5.5) {
-        // It lies on the ground.
+        // It lies on the ground, and one does not see it through whoever lies on it.
+        bent(0.0);
         sheen = 0.0;
         spread.y = corner.y * 2.0 - 1.0;
         // Stones and moss keep their light side where it is.
         float way = shape > 3.5 ? 0.0 : number * 6.28;
-        vec2 there = vec2(spread.x * wide, spread.y * high * 0.5);
+        vec2 there = vec2(spread.x * wide, spread.y * high * 0.5) * (1.0 - covered);
         return at + vec3(there.x * cos(way) - there.y * sin(way), there.x * sin(way) + there.y * cos(way), 0.2);
     }
     if (kind > 3.5) {

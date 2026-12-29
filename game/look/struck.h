@@ -36,8 +36,9 @@ void lean(const Blow& blow, double turned, beyond::HeroPose& pose);
 // Lets it come apart into `heap`, away from the blade. `spread`: how far the heap lies on that side
 void come_apart(const Blow& blow, double turned, const beyond::HeroPose& heap, double spread, beyond::HeroPose& pose);
 
-// The middle of a new gap, where a blade from `from` goes in. It is on its skin at rest (Living::gaps), beside those that are there already.
-beyond::Living::Gap gap_at(const beyond::HeroBody& body, const Way& from, const std::vector<beyond::Living::Gap>& others);
+// The middle of a new gap, where a blade from `from` goes in. It is on its skin at rest (Living::gaps), beside those that are there already. `eye`: the side from which one looks. Where both
+// sides are as good, it is that one.
+beyond::Living::Gap gap_at(const beyond::HeroBody& body, const Way& from, const Way& eye, const std::vector<beyond::Living::Gap>& others);
 // Where that place is in this pose
 beyond::Vector gap_in(const beyond::HeroBody& body, const beyond::HeroPose& pose, const beyond::Living::Gap& gap);
 

@@ -132,14 +132,15 @@ Vector middle_of(const Bones& bones, double way) {
 
 }  // namespace
 
-Living::Gap gap_at(const HeroBody& body, const Way& from, const std::vector<Living::Gap>& others) {
+Living::Gap gap_at(const HeroBody& body, const Way& from, const Way& eye, const std::vector<Living::Gap>& others) {
     constexpr double kWide = 3.4, kStep = 0.2, kFarthest = 1.4, kMouth = 0.85;
     const double way = std::atan2(from.x, from.z);
     Vector at = middle_of(body.bones, way);
     double best = -1, own = way;
+    const double near_eye = std::remainder(std::atan2(eye.x, eye.z) - way, kTau) < 0 ? -1 : 1;
     // A second blow into the same side opens it further beside the first one. Below its mouth there is too little of it, so there it is the shoulder beside that.
     for (double aside = 0; aside <= kFarthest + 0.01 && best < kWide * 1.7; aside += kStep) {
-        for (const double sign : {1.0, -1.0}) {
+        for (const double sign : {near_eye, -near_eye}) {
             if (std::fabs(std::remainder(way + sign * aside, kTau)) < kMouth) continue;
             const Vector there = middle_of(body.bones, way + sign * aside);
             double near = 1e9;

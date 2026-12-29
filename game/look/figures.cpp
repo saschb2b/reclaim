@@ -348,7 +348,7 @@ void Figures::feel(One& one, const Beast& beast, double seconds) {
         const Way away{beast.push_x / hard, beast.push_y / hard}, from = in_body({-away.x, -away.z}, was.turned);
         one.blow = {beast.hp <= 0 ? Blow::kLast : one.shown.up > 1 ? Blow::kLeaps : Blow::kStands, 0, away, {one.speed_x, one.speed_y}, one.shown.up};
         one.held = one.now, one.held_turned = was.turned;
-        if (one.gaps.size() < Living::kGaps) one.gaps.push_back(gap_at(was.kind->body, from, one.gaps));
+        if (one.gaps.size() < Living::kGaps) one.gaps.push_back(gap_at(was.kind->body, from, in_body({0, 1}, was.turned), one.gaps));
     }
     one.hp = beast.hp;
 }
@@ -407,7 +407,7 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
             one.has_bed = true, one.torn = 0, one.bed = bed_;
             one.bed.size = is_new && one.lies == One::kAsleep ? 1.0f : 0.0f;
         }
-        one.bed_x = one.x, one.bed_y = one.y, one.bed.turned = one.living.turned;
+        one.bed_x = one.x, one.bed_y = one.y, one.bed.turned = one.living.turned, one.bed.number = one.number;
         one.torn = std::max(one.torn - seconds / kCloses, 0.0), one.bed.size = std::min(one.bed.size + static_cast<float>(seconds / kGrows), 1.0f);
     } else one.torn = std::min(one.torn + seconds / kOpens, 1.0);
     if (!one.has_bed) return;
@@ -416,6 +416,12 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
     bed_.kind->body.pose(*opens, static_cast<float>(one.torn), one.bed.pose);
     shape(one.number, one.bed.pose), lay(land, one.bed_x, one.bed_y, one.bed.turned, one.bed.pose);
     one.bed.presses = bed_.presses * static_cast<float>(smooth(0, kCracked, one.torn));
+    // The mound hides what of the sleeper is below its top, until it sinks.
+    one.living.buried = 0;
+    if (std::hypot(one.x - one.bed_x, one.y - one.bed_y) > kCovers) return;
+    float high = 0;
+    for (size_t i = 1; i <= kAround; i++) high += one.bed.pose.bones[i].at[1] / static_cast<float>(kAround);
+    one.living.buried = std::max(high, 0.0f) * one.bed.size * static_cast<float>(1 - smooth(kCracked, 0.6, one.torn));
 }
 
 void Figures::step(const Rules& state, double seconds) {

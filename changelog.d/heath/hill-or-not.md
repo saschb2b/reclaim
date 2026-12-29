@@ -1,1 +1,2 @@
-- **A hill is a hill until the ground cracks.** One that sleeps lies in the earth now, on bare ground and on a slope too, and no longer floats over its shadow. It breathes so slowly that you only see it if you stand close and wait. When it wakes the earth breaks open around it first, and then you see what is getting up.
+- **A hill is a hill until the ground cracks.** Who sleeps on the heath looks like any other hill, on bare ground and on a slope too. It breathes so slowly that you only see it if you stand close and wait. When it wakes the earth breaks open around it first, and then you see what is getting up.
+- **One of them snores.** The first one that you come near while it sleeps. The grass before it bows every time.
