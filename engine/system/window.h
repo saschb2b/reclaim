@@ -32,6 +32,7 @@ struct WindowSettings {
     bool loses = false;          // for tests: and lose_context()
     bool has_alpha = false;      // for tests: in any case. Elsewhere the driver decides: on a Radeon with Windows 11 it has one
     std::function<void()> leaves;  // called when the program is about to leave the display, as long as it still has its OpenGL context
+    std::function<void()> before_hdr;  // and before anything is made for HDR, which some driver may not survive
 };
 
 // Whether there shall be more pictures than the game has steps, for a display that can show them (view/between.h). The player chooses (NovaSmooth.gml), and
@@ -81,6 +82,12 @@ public:
     bool can_lose_context() const;
     void lose_context();  // now, for tests, and when everything has to be made anew for another reason (HdrChoice::needs_context)
     bool changes_for_hdr() const { return may_change_; }  // HDR needs another one than that of the beginning.
+    // Whether HDR goes a way here that few graphics chips have shown yet: on Windows, and with BEYOND_OPENGL=hdr. There whoever switches it on is asked whether
+    // it can stay, and what comes by itself is on trial (app/hdr_trial.h).
+    static bool has_new_hdr();
+    void begin_hdr() const {
+        if (settings_.before_hdr) settings_.before_hdr();
+    }
     // Whether the numbers of our shaders stand in the window as they are, and what was done for that.
     const WindowCurve& curve() const { return curve_; }
 
@@ -121,6 +128,7 @@ public:
     bool focused() const;
     // False while the window is minimised or the app is in the background, and as long as there is no context. Then nothing should run or draw.
     bool visible() const { return visible_ && has_context_; }
+    unsigned returns() const { return returns_; }  // one more each time the app comes back
     // Whether OpenGL may be used now to load something. iOS ends an app that does while nobody sees it.
     bool may_load() const;
     // Whether the size, the display or its rate may have changed since the last call.
@@ -199,6 +207,7 @@ private:
     TouchScreen touch_screen_;
     uint32_t next_look_ = 0;           // at the edges, in SDL's milliseconds
     bool full_screen_ = false;
+    unsigned returns_ = 0;
     bool closing_ = false, by_player_ = false, focused_ = true, visible_ = true, changed_ = true;
     uint32_t closed_ = 0;              // when the player did that, in SDL's milliseconds. 0 for never
     uint32_t lost_ = 0;                // when the focus went, in SDL's milliseconds
