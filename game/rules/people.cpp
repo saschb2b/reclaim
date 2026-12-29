@@ -14,7 +14,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"Still here? Then fetch wood."},
     },
     {
-        {"They're allowed up all night.", "I sat on one. It was warm."},
+        {"I threw a stone. They ran to it.", "One of them's up all night."},
         {"Something in there has no eyes!", "I stood still. It swam past.", "I'm not allowed on the leaves."},
         {"The island moved. I saw it!"},
     },
