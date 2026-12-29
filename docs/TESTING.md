@@ -1,11 +1,17 @@
 # What proves what
 
-`python3 tools/reclaim.py check` runs everything here that this checkout has and this computer can.
+`python3 tools/reclaim.py check` checks what changed since the branch left `origin/main`. It includes local edits and new files.
+Documents, skills, changelog entries and tools need only the host tests. These take no build place.
+A game change adds the game build and its tests. GitHub runs the engine tests before merge.
+An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
+Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Each name or prefix must match here. A missing test fails the check even when all other names pass.
+Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
 | What | How | Where it runs |
 | --- | --- | --- |
 | The tools, the documents and their links, the entries for players, the text of a request | `python3 -m unittest discover` | Everywhere, and on GitHub for every push |
-| The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
+| The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check all`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
@@ -15,6 +21,8 @@ She walks north in the village in the rain. At two joins the test looks for sky 
 
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
+When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
+Give it two programs built with the paired clock. The report gives the difference and a range for it.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
