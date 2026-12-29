@@ -626,7 +626,7 @@ double LandModel::come(const Rules& state) {
 void LandModel::follow(const Rules& state, const Rectangle& seen) {
     const double wake = come(state);
     Wake::at = static_cast<float>(wake);
-    Wake::grows = land_.comes_slowly ? 0.9f : 0.05f, Wake::brown = land_.comes_slowly ? static_cast<float>(1 - smooth(0.9, 2.1, wake)) : 0;
+    Wake::grows = land_.comes_slowly ? 2.0f : 0.05f, Wake::brown = land_.comes_slowly ? static_cast<float>(1 - smooth(0.9, 2.1, wake)) : 0;
     if (wake != wake_) {
         for (Piece& piece : pieces_) {
             if (!piece.model || land_.is_home) continue;

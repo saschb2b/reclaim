@@ -6,6 +6,7 @@
 #include "game/look/land_model.h"
 #include "game/look/things.h"
 #include "game/look/undergrowth.h"
+#include "game/rules/coming.h"
 
 namespace reclaim {
 
