@@ -265,7 +265,7 @@ Figures::Shown Figures::shown_of(One&, const SmallOne& small, const Rules& state
     shown.is_there = small.is_there && small.up > 0;
     shown.turned = degrees_of(small.dir);
     shown.half = 4;
-    shown.up = -kHigh * (1 - smooth(0, 1, small.up));  // It comes up out of the ground.
+    shown.buried = kHigh * (1 - smooth(0, 1, small.up));  // It comes up out of the ground.
     shown.line = smooth(0.4, 1, small.up);
     const bool is_out = small.does == SmallOne::kTurns && state.gust(small.x, small.y) > 0.4;
     shown.name = small.walks ? "walks" : small.does == SmallOne::kWarns ? (small.t < SmallOne::kStares ? "stares" : "hides") : small.does == SmallOne::kShows ? "shows" : is_out ? "braces" : "stands", shown.over = 0.2;
@@ -340,12 +340,13 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up + state.land.height_at(one.x, one.y);
+        stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
-        if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
+        if (one.shown.buried > 0.05) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};
+        else if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
         to.push_back(stand);
     }
 }
