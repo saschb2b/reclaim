@@ -11,6 +11,9 @@ if os.name == 'nt':
     import msvcrt
 else:
     import fcntl
+    import signal
+
+SHORT_SECONDS = 120
 
 
 def lock(path):
@@ -81,7 +84,7 @@ def place(folder, count, message):
 
 def priority(action, args):
     """Set priority in the command line process. Its children inherit it."""
-    if action == 'heavy' and any(Path(arg).name == 'reclaim.py' for arg in args[:2]):
+    if action == 'heavy' and args[:1] != ['--short'] and any(Path(arg).name == 'reclaim.py' for arg in args[:2]):
         return  # the inner command knows whether it measures the picture
     if os.name == 'nt':
         import ctypes
@@ -93,20 +96,60 @@ def priority(action, args):
 
 
 @contextlib.contextmanager
-def heavy(home):
+def heavy(home, short=False):
     if 'RECLAIM_PLACE' in os.environ:
         yield
         return
-    with place(home / 'slots', 3, 'Waiting for one of three heavy jobs to finish.'):
-        os.environ['RECLAIM_PLACE'] = 'taken'
+    with look(home) if short else place(home / 'slots', 3, 'Waiting for one of three heavy jobs to finish.'):
+        os.environ['RECLAIM_PLACE'] = 'short' if short else 'taken'
         try:
             yield
         finally:
             del os.environ['RECLAIM_PLACE']
 
 
+def look(home):
+    return place(home / 'looks', 1, 'Waiting for a short look or picture timing to finish.')
+
+
+def command(home, args):
+    short = args[:1] == ['--short']
+    if short:
+        args = args[1:]
+    if not args:
+        sys.exit('Give the command to run after heavy or heavy --short.')
+    program, *rest = args
+    if program in ('python', 'python3'):
+        program = sys.executable
+    elif program == 'blender' and os.environ.get('BLENDER'):
+        program = os.environ['BLENDER']
+    elif os.name == 'nt':
+        program = os.path.normpath(program)
+    with heavy(home, short):
+        if not short:
+            return subprocess.run([program, *rest]).returncode
+        return brief([program, *rest])
+
+
+def brief(args):
+    """Time out the whole tree, even when the command is a script."""
+    with subprocess.Popen(args, start_new_session=os.name != 'nt') as job:
+        try:
+            return job.wait(timeout=SHORT_SECONDS)
+        except subprocess.TimeoutExpired:
+            print('Stopped the short look after two minutes. Use heavy for longer work.', file=sys.stderr)
+            return 124
+        finally:
+            if job.poll() is None:
+                if os.name == 'nt':
+                    subprocess.run(['taskkill', '/pid', str(job.pid), '/t', '/f'], stdout=subprocess.DEVNULL)
+                    job.kill()
+                else:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.killpg(job.pid, signal.SIGKILL)
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     priority('heavy', args)
-    with heavy(Path(os.environ.get('RECLAIM_HOME') or Path(__file__).resolve().parents[1])):
-        sys.exit(subprocess.run(args).returncode)
+    sys.exit(command(Path(os.environ.get('RECLAIM_HOME') or Path(__file__).resolve().parents[1]), args))
