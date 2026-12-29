@@ -302,9 +302,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const std::vector<uint8_
 
     piece.dry = graphics_.add_texture(dry);
     piece.awake = graphics_.add_texture(awake);
-    piece.soot.assign(static_cast<size_t>(piece.columns * piece.rows), 0);
-    piece.ash = graphics_.add_empty_texture(piece.columns, piece.rows, false);
-    graphics_.fill_texture(piece.ash, 0, piece.rows, piece.soot.data());
+    prepare_burnt(piece);
 }
 
 // --- What grows ------------------------------------------------------------------------------------------------------
@@ -353,7 +351,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     piece.cards.resize(piece.starts[cells]);
     std::vector<uint32_t> next = piece.starts;
     for (size_t card = 0; card < cell_of.size(); card++) if (cell_of[card] != ~0u) piece.cards[next[cell_of[card]]++] = static_cast<uint32_t>(card);
-    piece.is_gone.assign(cells, 0);
+    piece.singed.assign(piece.cards.size(), 0);
     model.meadow.corners = piece.grass;
 }
 
@@ -657,31 +655,7 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
         piece.renews = 0;
         break;  // the next one in the next picture
     }
-    // What fire has taken, and what has grown again
-    for (Piece& piece : pieces_) {
-        if (!piece.model || piece.left > seen.right || piece.top > seen.bottom || piece.left + piece.columns * kCell < seen.left || piece.top + piece.rows * kCell < seen.top) continue;
-        const int left = static_cast<int>(piece.left) / kCell, top = static_cast<int>(piece.top) / kCell;
-        bool is_changed = false;
-        for (int row = 0; row < piece.rows; row++) {
-            const size_t first = static_cast<size_t>((top + row) * land_.columns + left);
-            for (int column = 0; column < piece.columns; column++) {
-                const size_t cell = first + static_cast<size_t>(column), own = static_cast<size_t>(row * piece.columns + column);
-                const uint32_t soot = static_cast<uint32_t>(clamp(static_cast<double>(state.ash[cell]), 0, 1) * 200) << 24 | 0x181c22u;
-                if (soot != piece.soot[own]) piece.soot[own] = soot, is_changed = true;
-                const uint8_t is_gone = land_.full[cell] > 0 && state.land.grass[cell] < 0.35f * land_.full[cell];
-                if (is_gone == piece.is_gone[own]) continue;
-                piece.is_gone[own] = is_gone;
-                for (uint32_t i = piece.starts[own]; i < piece.starts[own + 1]; i++) {
-                    Corner corner[4];
-                    std::copy_n(&piece.grass[piece.cards[i] * 4], 4, corner);
-                    const bool is_in_props = !piece.places.empty();
-                    if (is_gone) for (Corner& one : corner) one.v = is_in_props ? Meadow::growing(Meadow::kGone, 0, one.v) : Meadow::growing(Meadow::kGone, 0, false);
-                    graphics_.change_mesh(is_in_props ? piece.model->props_mesh : piece.model->meadow_mesh, is_in_props ? piece.places[piece.cards[i]] : piece.cards[i], corner, 1);
-                }
-            }
-        }
-        if (is_changed) graphics_.fill_texture(piece.ash, 0, piece.rows, piece.soot.data());
-    }
+    follow_fire(state, seen);
 }
 
 // --- The flat picture ------------------------------------------------------------------------------------------------
