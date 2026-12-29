@@ -22,6 +22,24 @@ void first_sound() {
     check(ear.listen({step}, sleeper, true, 0.1) == Ear::kFirst, "after the knock a new first step");
 }
 
+void boards() {
+    Play g;
+    g.start_heath();
+    g.put(698, 700);
+    const auto here = static_cast<size_t>(g.land.at(700, 700));
+    g.land.ground[here] = Ground::kBoards;
+    check(g.underfoot(700, 700) == Footing::kBoards, "a board has a sound of its own");
+    for (bool run : {false, true}) {
+        g.hero.stride = 30;
+        g.hero.run = run ? 1 : 0;
+        Input step{1, 0};
+        step.run = run;
+        g.press(step);
+        check(g.heard.size() == 1 && g.heard.front().r == (run ? 120 : 60) && !g.heard.front().knock,
+              "a foot on a board carries like straw and counts as a step");
+    }
+}
+
 void after_a_knock() {
     Play g;
     g.start_heath();
@@ -140,6 +158,7 @@ void floor(bool straw, bool round) {
 
 int main() {
     first_sound();
+    boards();
     after_a_knock();
     for (bool night : {false, true}) for (double high : {0., 0.2, 0.8}) pass(night, high);
     floor(true, false);

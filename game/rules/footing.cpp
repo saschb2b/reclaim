@@ -20,6 +20,7 @@ Footing Rules::underfoot(double x, double y) const {
     if (fallen_at(*this, x, y) >= 0.3) return Footing::kFallen;
     const size_t i = static_cast<size_t>(cell);
     switch (land.ground[i]) {
+    case Ground::kBoards: return Footing::kBoards;
     case Ground::kStraw: return Footing::kStraw;
     case Ground::kSand: return Footing::kSand;
     case Ground::kWall: case Ground::kRock: return Footing::kStone;
@@ -34,7 +35,7 @@ Footing Rules::underfoot(double x, double y) const {
 
 double carries(Footing ground) {
     switch (ground) {
-    case Footing::kStraw: case Footing::kFallen: case Footing::kHeather: return 60;
+    case Footing::kStraw: case Footing::kFallen: case Footing::kHeather: case Footing::kBoards: return 60;
     case Footing::kWater: return 84;  // A ripple.
     default: return 38;
     }

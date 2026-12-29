@@ -10,7 +10,7 @@
 
 namespace reclaim {
 
-enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather };
+enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather, kBoards };
 double carries(Footing ground);
 
 class Rules : public State {
