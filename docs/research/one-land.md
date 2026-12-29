@@ -8,9 +8,10 @@ Whatever has a link is a finding, and I have read that page. ° marks what only 
 
 A lake stood here, and at its highest it cut the long wall in the north. Then it broke out through the notch in the south and fell. Where it stood still it left a shore, so the hollow has five of them inside each other, and the wall is the oldest. In the dead bed of the river that ran out there, Taper comes in. Upstream leads to the spring, and she needs no sign for that.
 
-- **Below the wall:** the last mud (2420, 2810), an isle (2790, 2440), the camp (1500, 2300), and in the east the sand that the wind has carried out of the lake (4560, 2480).
+- **Below the wall:** the last mud (2420, 2810), a low isle (2320, 2430), the camp (1500, 2300), and in the east the sand that the wind has carried out of the lake (4560, 2480).
 - **Above it:** the high heath with the spring (3180, 770). North of the spring a low rise (3185, 590) carries the stone, the thorn tree and the six, and the mountains stand behind it.
-- **The wall** is one great drop of about 100. In some places a shelf is left below it, in others its lip has broken off, clefts cut into it, and what has fallen lies at its foot.
+- **The wall** is one great drop of about 100. In some places a shelf is left below it, in others its lip has broken off, clefts cut into it, and what has fallen lies at its foot in heaps of dark slabs.
+- **Nothing in this land has the shape of the six, except the six.** The first drawing had pale round boulders below the wall, and from the notch they looked like more hills. So what falls is broken: heaps, slabs, edges, never a single dome. The isle is flat and ragged for the same reason, and lies beside the line from the notch to the stone.
 - All steps lie north of the hollow, so each of them turns its face to the camera. In the south, where they would look away from us, the ground stays nearly flat.
 
 ## What she sees first
@@ -19,13 +20,15 @@ The opening ends with a stone, a thorn tree and six hills. That picture is the p
 
 **The rise.** Its flat top is 420 by 160, its foot 900 by 350. It stands 436 high, 72 over the bed of the spring at its south foot. The stone is 40 high and the thorn tree 88, bent to the east.
 
-**The six are the pack** (a proposal, the lead decides). They lie in an arc behind the stone, open to the south and west, each about 50 by 42 and 20 high:
+**The six are the pack, and the stone is where they sleep.** The lead has decided it. They lie in an arc behind the stone, open to the south and west, each about 50 by 42 and 20 high:
 
 | | 1 | 2 | 3 | 4 | 5, with a dip in its back | 6 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Place | 3007, 594 | 3077, 546 | 3143, 524 | 3239, 524 | 3307, 552 | 3373, 606 |
+| Place | 2985, 602 | 3059, 562 | 3131, 560 | 3241, 550 | 3313, 566 | 3381, 610 |
 
-Between two of them lie 20 to 46 of flat ground, so one can count them. Always the same six, in the same order.
+Between two of them lie 20 to 60 of flat ground, so one can count them. Always the same six, in the same order.
+
+**The further away, the paler.** A dry land is full of dust. So the mountains fade towards the colour of the sky above the horizon, and the tree and the six stay the dark things in front of them. `light` gives the colour for each hour. In the drawings it covers up to 62 % of what lies far behind the rise.
 
 **What the land had to give for it:** the rise, a saddle worn into the mountains behind it so that it stands against the sky, and an opening in the wood along each line of sight. The dry bed and the fall lead the eye there.
 
@@ -50,11 +53,51 @@ It comes by itself and ends with a new push of the stick, but not in the first s
 | G | The land of the pack, below the rise (3420, 1080) | 540 | all six, close |
 | | The top of the dry fall (3282, 1535) | 940 | all six |
 
-Whether the camera lifts its gaze at B, C, E and F when she stands still there is not decided. Without that she sees nothing of them before she is close. Before the last rise she hears one snore, slow and low, and only then sees it breathe.
+At B and E, the two far ones, the camera lifts its gaze as long as she stands still, and gives way at the first touch of the stick. The lead has decided it. At C and F she finds the dent in the ground beside her, and at D and G the six are in the usual picture or just above it. Before the last rise she hears one snore, slow and low, and only then sees it breathe.
 
-**In the east, below the step (5130, 1420),** lie their empty beds, and their trail leads to the last mud. By day one of them can be out there.
+## The day of the pack
 
-**The hour goes with the way.** By day the wind blows from the west and carries her smell from the old road to them, so by day the land of the pack is the better way. At night it is the other way round. The ground gives the night no price, though: they see less far and do not turn. That is still open.
+**By day they lie where she wants to go. At night they are where she has to walk.** By day the land is quiet and the goal is taken. At night the goal is bare, six dents and no hill against the sky, and the ways are dangerous. The owner has said yes to it. For it a day gets 480 seconds, and the pack trots at 60 pixels a second. The rule belongs to `rules`, the evening at the fire to `story` ([#151](https://github.com/saschb2b/reclaim/pull/151)).
+
+### At dusk: past the camp to the last mud
+
+They have gone the same way for hundreds of years, so it is a track that one sees by day (plum in the plan). It is **4136 pixels long, 69 seconds.**
+
+| Place | x, y | After | Height | Why there |
+| --- | --- | ---: | ---: | --- |
+| The stone | 3254, 637 | 0 s | 433 | They get up while the sun touches the horizon |
+| Over the dry brook | 3208, 851 | 5 s | 368 | its sill, the only level place |
+| The bridge over the old channel | 2200, 1030 | 24 s | 313 | The old road is their way. Whoever sits below hears six go over |
+| Over the sand | 1718, 1302 | 35 s | 301 | Here the wind has covered the channel |
+| Into the cut | 1636, 2000 | 47 s | 293 | People once cut the channel through the wall. It is the only gap on this side |
+| The step in the cut | 1600, 2075 | 48 s | 288 to 250 | 38 high. They leap down one after the other, and nobody climbs it |
+| Out, east of the camp | 1722, 2292 | 53 s | 144 | A wall of the channel has fallen |
+| Nearest to the fire (1560, 2420) | 1729, 2398 | 55 s | 118 | 170 away, at the edge of its light. At night the wind blows from them to the camp |
+| The last mud | 2420, 2810 | 69 s | 1 | They drink and find less every evening |
+
+The old road itself comes down in its bends west of the camp, on the wrong side for the wind. So at the bridge they leave it and follow the old channel.
+
+### At night: three pairs
+
+**Mine**, `rules` decides: one pair on the floor of the lake, one over the sand and up the fallen wall, one on the high heath in the west, over the bridge. **Calculated** with the numbers of the pack in `wolves.cpp`: of 40 walks straight through without any care they noticed 31 on the old road and 33 on the way over the fallen wall. Grass, stones and houses are not counted, and they hide her as well.
+
+### At first light: home along the edge
+
+They cannot climb the step again. So they come home over the crest of the sand (4400, 2536) and up the fallen wall (4609, 1505), then along the edge of the wall from (4148, 1641) to (3702, 1668), and down from the north heath to the stone. It is 6246 pixels, 104 seconds. **Measured:** along that edge they stand against the sky for 400 pixels as one sees it from the notch, for 800 from the old road (1165, 1740) and for 200 from the crest of the sand. In the evening they never do for long: that walk lives from the bridge and the fire.
+
+### Her hand on the stone by day
+
+The six have no eyes while they sleep, but noses and ears. **Calculated,** with three seconds at the stone:
+
+| The wind blows | Beside the stone, in the open | In the gully |
+| --- | --- | --- |
+| to the east, as on most days | the hill in the east smells her after 1.5 s | nobody |
+| to the west | the hill in the west does | nobody |
+| to the north | nobody there, but one of them on her way up the slope from the east | nobody |
+| to the south | nobody | nobody |
+
+1. **Wait until the wind turns to the south.**
+2. **Come up through the gully.** The spring once came out at the foot of the stone and has sunk since. Its dry head is still there, 40 wide and 24 deep, from the spring (3168, 712) to the stone (3181, 603). The usual wind blows across it and over her head. She sees nothing from down there, and there is only one way out. Its floor should be loose gravel that takes quiet feet: the next two of the six lie 66 and 80 away, and `rules` says how loud a step is.
 
 ## The ways, walking and running
 
@@ -62,14 +105,30 @@ There are two ways up, and one short way that has to be opened from above.
 
 | From the notch (2590, 3600) to the rise | Length | Walking | Running | What it has of its own |
 | --- | ---: | ---: | ---: | --- |
-| The old road, through the camp | 7600 | 78 s | 51 s | the camp and its smoke, the bends in the wall, the wood, the bridge over the old channel |
-| The land of the pack, where the wall came down | 7210 | 74 s | 48 s | the waves of sand, the empty beds in the lee of the step, the field of fallen rock, the view back |
+| The old road, through the camp | 7630 | 78 s | 51 s | the camp and its smoke, the bends in the wall, the wood, the bridge over the old channel |
+| The land of the pack, where the wall came down | 7220 | 74 s | 48 s | the waves of sand, the empty beds in the lee of the step, the field of fallen rock, the view back |
 | The dry fall, once it is open, to the spring | 3040 | 31 s | 20 s | the bed itself |
 
 - **Nobody climbs the dry fall from below.** Its lowest step at (3300, 1740) is 44 high and bare. Above it leans the trunk of a tree that the last flood left there. She pushes it from above, it slides down and stays, and from then on one can climb it. The water that comes back closes this way again, and by then the boats of the camp float.
 - **Measured:** whoever leaves both ways and runs straight over the heath still needs 44 seconds walking, 30 running, as long as the fall is closed.
-- **Measured:** with its trees each picture on the two ways has an edge or something taller than her in it, but for a few stretches. The longest is 256 pixels: 2.6 seconds walking, 1.7 running.
-- **Measured, and not good yet:** without the trees 1630 pixels of the old road above the wall (from 1330, 1100) are bare flat ground, 17 seconds. On the way of the pack it is 860 (from 3820, 1110), 9 seconds. The high heath needs a shape of its own before this plan is finished.
+- **Measured,** without counting a single tree: 99 % of the pictures on the old road and 95 % on the way of the pack have an edge or something taller than her in them. The longest stretch without is 304 pixels, 3.1 seconds, in the bed of the lake (3075, 3050).
+
+### The high heath
+
+At first it was a table: on the old road 17 seconds of bare flat ground without the trees. The lead set the measure: walking, no stretch longer than four seconds without a fold, a bank or a hollow that could hide her. Six kinds of form do it, large and few, and each has a reason in the story of the land:
+
+| Form | Where | What made it |
+| --- | --- | --- |
+| A step of rock, its face to the south | twice in the west, once in the east | a harder bed comes to the surface, and what lay on it is gone |
+| A hollow, open to the west, with a bow of sand in the east | (1290, 1215), (3990, 1020), (3470, 2900) | the wind has dug it. Such hollows are [round or long, with steep walls, and end on ground that resists](https://en.wikipedia.org/wiki/Blowout_(geomorphology)), and what they lose lies downwind |
+| A dry valley with a steep north bank | (2250 to 3120, 1200), (4180 to 3270, 1230) | water, long before the lake |
+| A worn road | (1140, 1780) to (900, 1250), (4590, 1420) to (4530, 960) | feet and carts. Such a way is ["broad and deep on the slope"](https://her.nottinghamshire.gov.uk/Monument/MNT28436) and ["disappears completely as the ground begins to level"](https://her.nottinghamshire.gov.uk/Monument/MNT28436) |
+| A lagoon behind an old bar | (1330, 2650) to (2300, 3075) | the lake, at a time when it stood still |
+| The head of the side brook | (4470, 2200) to (5000, 1690) | the brook has eaten its way back |
+
+Each of them is a place to hide in and a place to look out from. A designer who writes about hiding calls the two [refuge and prospect](https://gamedeveloper.com/design/prospect-and-refuge), and names a bowl in the ground as an example. How far apart they should lie nobody says, so the four seconds are our own measure.
+
+**Measured,** as the longest stretch on which the next form that could hide her is more than one second of walking away: 2.0 seconds on the old road, 4.0 on the way of the pack, on the floor of the lake (3988, 2788).
 
 The makers of other open lands count in the same way. In Skyrim one is ["at maximum ~60 seconds away"](https://gamedeveloper.com/design/the-importance-of-content-spacing-and-level-design-in-free-roam-games-)° from something to do, and the size of a land is ["the speed players can move through it"](https://80.lv/articles/veteran-game-world-designer-explains-why-bigger-game-worlds-aren-t-always-better)° and not its pixels.
 
@@ -117,7 +176,7 @@ It runs 2770 pixels and falls 363. The bed is cut so that a brook 28 wide and 2 
 | 9 | The bar of sand | 3015, 2480 | 2040 | 26, sill 36 | 90 | 76 s | **Waits** 18 s, the longest. The wind has laid sand across the bed. It seeps through first, then eats a gap and runs. |
 | 10 | The mud | 2420, 2810 | 2770 | 11 to 1 | 260 | 99 s | **Creeps** 25 px/s and fills the cracks before it covers the plates. |
 
-**From where one sees it best:** the foot of the rise beside the spring (3225, 720), where it begins. The top of the fall (3262, 1540), one step from the tree that holds it: this is the moment that one remembers. The bridge (3225, 1915), where it comes towards her and goes below her. The isle (2790, 2440), from where the fan, the bar and the mud lie in one round. She can walk beside it on its west bank above the fall and on its east bank below.
+**From where one sees it best:** the foot of the rise beside the spring (3225, 720), where it begins. The top of the fall (3262, 1540), one step from the tree that holds it: this is the moment that one remembers. The bridge (3225, 1915), where it comes towards her and goes below her. The isle (2320, 2430), from where the bar and the mud lie in one round. She can walk beside it on its west bank above the fall and on its east bank below.
 
 **Its line, every 80 pixels** (x, y, height of the bed, width):
 
@@ -140,6 +199,7 @@ Afterwards the lake rises to the old shores at 32, 58, 84 and 108, one with each
 People once led the water from the spring to the camp. The channel is 48 wide and 24 deep, with a floor that never rises. It is 2910 long and drops from 380 to 87.
 
 - **It opens in the east, beside the spring** (3150, 742), and its mouth lies 9 higher than the sill of the brook. So the first water goes past it, and the channel stays dry. **Mine:** somebody who closes the old gate at the sill lifts the spring by those 9, and the channel runs. That could be a deed of its own.
+- **One gets into it at four places:** at its mouth, down a slope beside the bridge (2350, 1034), out of it again further up (2520, 968), and where it lies below the sand. In the cut a step of 38 (1600, 2075) lets everybody down and nobody up.
 - **One comes upon it four times:** at its mouth. Where the old road goes over it on a small bridge (2200, 1030), and a narrow way to the rock above the spring on another (2715, 868). Where it goes below the sand and comes up again, between (1830, 1170) and (1600, 1480). And at the wall, where it goes down a stair into the camp (1600, 2060) and ends at the boats (1890, 2500).
 - It keeps the drop at the sand almost level (301), so the wind could fill it there, and nowhere else.
 
@@ -148,14 +208,8 @@ People once led the water from the spring to the camp. The channel is 48 wide an
 {1673, 1298, 301}, {1601, 1483, 301}, {1590, 1682, 301}, {1587, 1882, 295}, {1599, 2082, 255}, {1696, 2254, 151}, {1817, 2413, 91}
 ```
 
-## Who sees her
+## What is still open
 
-**Measured,** with one of them each over the old road, over the fall, over the fallen wall and at the spring, with the eyes of the pack: 110 pixels at noon, 82 at night.
-
-| Way to the spring | Seen at noon | Round their eyes | Seen at night | Round their eyes |
-| --- | ---: | ---: | ---: | ---: |
-| Old road | 2.3 s | 0.1 s, 2 s longer | 1.4 s | not at all |
-| Dry fall, open | 2.2 s | 0.1 s | 1.5 s | not at all |
-| Fallen wall | 3.5 s | 0.1 s, 1 s longer | 1.8 s | not at all |
-
-This is from before the six lay around the stone, with only one of them there. It has to be measured again with all six and with the rules of the pack, by day and at night. It counts only what the ground hides. Grass, stones and houses come on top. `rules_channel` and `rules_hours` have to run on the real ground of the channel before it goes in.
+- `rules_channel` and `rules_hours` have to run on the real ground of the channel before it goes in.
+- The camp is only drawn. Its houses, its fire and its square get their places by hand.
+- Where the table says "nothing yet", a place still needs something that calls her.
