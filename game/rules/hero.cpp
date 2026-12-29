@@ -46,10 +46,14 @@ void Rules::step_hero(double dt, const Input& input) {
     } else {
         if (much > 0 && hold <= 0) {
             h.dir = std::atan2(input.y, input.x);
-            const double speed = kPace * much * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
+            const double speed = lerp(30, kPace, much) * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
+            const Point from{h.x, h.y};
             h.moves = walk_hero(std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt);
-            h.stride += speed * dt;
-            h.walked += speed * dt;
+            // Count the ground she covered in full steps. A wall stops her boots and their sound together.
+            h.reach = lerp(20, Hero::kCycle, much) / Hero::kCycle;
+            const double walked = length(h.x - from.x, h.y - from.y) / h.reach;
+            h.stride += walked;
+            h.walked += walked;
             if (h.stride > kStep) {
                 h.stride = 0;
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);

@@ -132,9 +132,9 @@ void Sounds::listen(const Rules& state, float gusts, Ear (&to)[2]) const {
         const double dx = thing.x - her.x, dy = thing.y - her.y, far = length(dx, dy);
         if (far > 620) continue;
         const double wind = wind_there(state, thing.x, thing.y - 20, gusts);
-        const double size = (thing.r > 0 ? thing.r : 1) * (thing.kind == Thing::kBush ? 0.3 : 1), near = size * std::pow(1 + far / 130, -1.5) * carried(state, dx, dy);
-        // On the heath a tree is dead until its water comes. At home the leaves fall in the autumn.
-        const double leaves = thorn ? 0 : state.is_home() ? (state.autumn ? 0.16 : 1) : state.is_wet(state.land.at(thing.x, thing.y)) ? 1 : 0;
+        const double size = thing.kind == Thing::kBush ? 0.3 : thing.r > 0 ? thing.r : 1, near = size * std::pow(1 + far / 130, -1.5) * carried(state, dx, dy);
+        // On the heath a tree is dead until its water comes, and has few leaves where it still finds some. At home the leaves fall in the autumn.
+        const double leaves = thorn ? 0 : state.is_home() ? (state.autumn ? 0.16 : 1) : state.is_wet(state.land.at(thing.x, thing.y)) ? 0.55 : 0;
         if (leaves > 0) add(&Ear::leaves, leaves * near * std::pow(wind, kOfLeaves), dx / 170, wind);
         add(&Ear::twigs, (1 - 0.8 * leaves) * near * std::pow(wind, kOfTwigs), dx / 170, wind);
     }

@@ -49,6 +49,7 @@ Whatever has a link is a finding, and I have opened that page. **Mine** marks wh
 | The whole evening | -24 LUFS, the highest peak at -5.3 dB. The morning in autumn lies 6 dB below the evening, until she walks through the leaves |
 | Loops that never come together again | They last 7 to 25 seconds, and no two lengths have a common part. Together they repeat after years |
 | Leaves that do not crackle | One step in a thousand is 2.0 to 2.2 times as large as the noise is loud. In three recordings of trees it is 0.7 to 2.3. The first version had 3.5 to 4.3, and one jump at 27 seconds was three times as large |
+| No place where the wind drowns the rest | At six places on the heath a strong wind has -23 to -33 dB, at home -30. A walk through the numbers found that hedges at its edge counted 18 times too much there |
 | Steps in dry leaves are not steps on earth | On the path in autumn what is high in them is 8 dB louder than in the summer |
 
 - **How close to the real thing:** the octaves from 125 to 8000 Hz beside recordings of others, which we keep outside the repository. Leaves are 1 to 2 dB from two recordings of trees and up to 4 dB from two others. Steps are 3 dB from a step on dirt and from one in dry grass, 4 to 5 dB from one in wet grass.

@@ -247,6 +247,21 @@ int main() {
         check(colours[2] > colours[0] + 6 && colours[0] > colours[3] + 2, "sand hisses, earth is dull and stone is duller");
     }
     {
+        // Other things grow on the heath, and more of them. Nowhere may the wind be louder than on the last evening, or one hears nothing else.
+        Yard yard;
+        yard.rules.start_heath(true);
+        yard.rules.wolves.clear(), yard.rules.people.clear();
+        double most = -200, least = 0;
+        constexpr Point places[] = {{64, 634}, {940, 420}, {1290, 650}, {1560, 860}, {1840, 520}, {400, 1140}};
+        for (const Point& at : places) {
+            yard.rules.hero.x = at.x, yard.rules.hero.y = at.y;
+            const double loud = yard.in(0, 0.85, 6).both();
+            printf("on the heath at %4.0f %4.0f the wind has %.1f dB\n", at.x, at.y, loud);
+            most = std::max(most, loud), least = std::min(least, loud);
+        }
+        check(most < -22 && least > -36, "the wind roars nowhere on the heath, and one hears it everywhere");
+    }
+    {
         // The row in the options: at 0 there is nothing at all, and the loudest wind still fits at 10.
         Yard yard;
         double at_eight = 0, at_ten = 0;
