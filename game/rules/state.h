@@ -24,6 +24,7 @@ struct Input {
     bool up = false, down = false, left = false, right = false, back = false;
     bool run = false;
     Point dodge_dir{};  // which way the stick pointed on the press, also for an early tap
+    bool tapped_dodge = false;  // dismiss its sign even when the move must wait
 };
 
 // Whoever walks.
@@ -37,7 +38,19 @@ struct Body {
     double follow_until = 0;     // when to look for a better way
 };
 
+struct Sweep {
+    struct Touch {
+        int number;
+        double left;
+        bool asleep;
+    };
+    Point from;
+    double pause = 0;
+    std::vector<Touch> touches;
+};
+
 struct Hero : Body {
+    Sweep blade;
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
     double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
@@ -184,6 +197,7 @@ struct Event {
         kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
+    bool blade = false;     // a sweep reached this place, even if a thrown stone arrived in the same step
     bool last_hit = false;  // kHit and kDull give the direction of the blow in to_x and to_y
 };
 
@@ -278,6 +292,11 @@ struct State {
     Text saying, caption;
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
+    struct FirstSigns {
+        // Waiting below zero, seconds left above zero, finished at zero.
+        static constexpr double kLasts = 4;
+        double run = -1, dodge = -1;
+    } signs;
     double dead = 0, dark = 0;
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     double wrap = 0;             // how far she has opened her arms

@@ -139,9 +139,12 @@ void Rules::do_then(Cut::Then then, double until) {
         hero.x = 372, hero.y = 262, hero.dir = kPi, hero.young = false;
         story.at = 9, story.t = 0;
         break;
-    case Cut::kToHeath:
+    case Cut::kToHeath: {
+        const auto learned = signs;
         start_heath();
+        signs = learned;
         break;
+    }
     case Cut::kUntil:
         begin_until(until);
         break;
@@ -324,6 +327,25 @@ void Rules::step_panel(const Input& input) {
     if (row == Panel::kStay) over = true, over_t = 0;
 }
 
+// Let the way open before offering a run. A sleeping hill must get up close enough to see.
+void Rules::first_signs() {
+    if (cut.on() || dead > 0 || saying.there() || caption.there() || near.act != Act::kNone) return;
+    if (signs.dodge < 0) {
+        for (const Beast& w : wolves) {
+            if (w.state == Beast::kAlert && w.rising > 0 && length(w.x - hero.x, w.y - hero.y) < 120) {
+                signs.dodge = FirstSigns::kLasts;
+                if (signs.run > 0) signs.run = 0;
+                return;
+            }
+        }
+    }
+    if (signs.run >= 0 || signs.dodge > 0 || !hero.moves || hero.roll > 0 || awake) return;
+    const Point way{std::cos(hero.dir), std::sin(hero.dir)};
+    for (int d = 8; d <= 144; d += 8)
+        if (!fits(hero.x + d * way.x, hero.y + d * way.y, 5, kAsHero)) return;
+    signs.run = FirstSigns::kLasts;
+}
+
 // --- One step of everything -----------------------------------------------------------------------------------------
 
 void Rules::step(double dt, Input input) {
@@ -340,6 +362,9 @@ void Rules::step(double dt, Input input) {
     }
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
+    if (input.run) signs.run = 0;
+    if (input.tapped_dodge || input.roll) signs.dodge = 0;
+    for (double* left : {&signs.run, &signs.dodge}) if (*left > 0) *left = *left > dt + 1e-9 ? *left - dt : 0;
     if (dead > 0 && (dead -= dt) <= 0) come_back();
     hero.hit_stop = std::max(0.0, hero.hit_stop - dt);
     for (auto* pack : {&wolves, &sleepers, &old})
@@ -381,6 +406,7 @@ void Rules::step(double dt, Input input) {
     }
     step_people(dt);
     step_wolves(dt);
+    if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();
     step_sleepers(dt);
     step_old(dt);
