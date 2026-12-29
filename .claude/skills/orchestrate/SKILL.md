@@ -14,8 +14,10 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 | Who | What is theirs |
 | --- | --- |
 | [rules](../../agents/rules.md) | What happens and why: the law of each land, beasts and camps, skills, the steps of the story |
+| [maps](../../agents/maps.md) | The shape of a land and the place of everything in it: heights, borders, water, ways, landmarks, how far it is |
 | [land](../../agents/land.md) | How a land looks at every hour, dry and green, and what the engine needs for it |
 | [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
+| [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: who it is, its body, what it does, and what grows between the two |
 | [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, the screen, the words on it |
 | [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
 | [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
@@ -57,7 +59,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 
 ## What stays with you
 
-- **What lies between two members:** the wolf breathes in before it bites. `rules` says when, `figures` shows it, you say that it has to be seen.
+- **What lies between two members:** somebody breathes in before they bite. `rules` says when, `figures` shows it, you say that it has to be seen.
 - **What comes first,** what waits, and what is thrown away.
 - **Questions to the owner.** A new rule, the story and the controls are theirs. The work goes on with your proposal until they answer. At most three questions at a time, each with a picture and what you would do.
 - **Telling them:** short, in plain words, with pictures. First what one can see or play now, then what is weak, then the question.
