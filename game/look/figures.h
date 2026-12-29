@@ -9,6 +9,7 @@
 #include <deque>
 #include <vector>
 
+#include "game/look/struck.h"
 #include "game/rules/rules.h"
 #include "view/living.h"
 #include "view/things.h"
@@ -22,9 +23,11 @@ public:
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
     void close();
-    void begin() { all_.clear(); }                   // another land
+    void begin() { all_.clear(), snores_ = -1; }     // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
+    // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.
+    bool last_gap(int number, beyond::Vector& at) const;
 
 private:
     // How one of them moves now
@@ -43,6 +46,7 @@ private:
         double presses = 0, ahead = 0;  // so far around it the grass lies flat, and so far ahead of it the middle of that is
         double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
+        double blows = 0;     // so hard it blows on the grass ahead of it, up to 1
     };
     struct One {
         Kind kind = kWolf;
@@ -51,21 +55,30 @@ private:
         Shown shown;
         double x = 0, y = 0;
         double stride = 0, pace = 0;       // so far it has walked, and how fast it is
+        double speed_x = 0, speed_y = 0;   // and where it was going, in the last step
         double phase = 0, since = 0;       // of its movement from 0 to 1, and for how long it has that
         int state = -1;                    // of a beast, as the rules have it, and for how long it has that
         double in_state = 0;
         enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
-        bool has_bed = false;              // a ring of bare earth, there where it got up out of the ground
-        double bed_x = 0, bed_y = 0;
+        bool has_bed = false;              // the ground around it where it sleeps or has slept, and how far that is torn, from 0 to 1
+        double bed_x = 0, bed_y = 0, torn = 0;
         beyond::Living bed;
         double begins = 0;                 // how much of getting up is done before that
         bool hurries = false;              // while it gets up
         double looks = 0;                  // where its head is on its way there
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
+        int hp = -1;
+        Blow blow;                         // the last one, how it stood and where it looked when that came,
+        beyond::HeroPose held;
+        double held_turned = 0, heap = 0;  // and how far its heap lies on the side away from the blade
+        std::vector<beyond::Living::Gap> gaps;  // one for each blow that went in
         beyond::Living living;
     };
     One& find(Kind kind, int number);
+    void feel(One& one, const Beast& beast, double seconds);
+    void answer(One& one, double seconds);
+    void lay_bed(One& one, const Beast& beast, const Land& land, double seconds);
     void show(One& one, const Body& body, const Shown& what, const Land& land, double seconds);
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;
@@ -78,6 +91,7 @@ private:
     std::array<beyond::LivingKind, kKinds> kinds_;
     beyond::Living bed_;  // what all of them leave
     std::deque<One> all_;
+    int snores_ = -1;     // which one of the pack does, once she has come near a sleeper
     double time_ = 0;
 };
 

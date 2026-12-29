@@ -159,7 +159,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
-Push the stick a little to walk slowly. The pack hears fewer steps in a minute. Each step carries just as far.
+Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. Each step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
@@ -192,10 +192,12 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
 | Her house from inside | Not there. The picture goes black for a moment |
-| Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
+| Hills, and mountains that close a land in | Not there. The ground of the heath goes up and down a little |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
+| Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hump of grass, awake it goes on its rim, and beaten it lies there as a hollow. On each grows something else |
+| The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
+| The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | Not there |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

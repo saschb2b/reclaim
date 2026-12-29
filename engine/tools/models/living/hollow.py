@@ -18,9 +18,9 @@ import look
 from rig import Rig, frame, pictures, quaternion, turn, unit, vec, write, AHEAD, LEFT, UP
 
 MODELS = pathlib.Path(__file__).parents[4] / 'game/models/living'
-# Three tones of earth, what is inside, turf and its edge, roots, then what lies ever deeper, turf in the light, an old root, dry torn earth, no light at all, and dust
-PEAT, WET, DRY, INSIDE, SOD, EDGE, ROOT, BARK, DEEP, DEEPER, TURF, OLD_ROOT, PALE, PALER, VOID, DUST = range(16)
-COLOURS = [(80, 58, 45), (60, 43, 36), (100, 74, 55), (17, 12, 13), (84, 72, 42), (92, 70, 43), (130, 101, 74), (104, 79, 58), (44, 31, 28), (29, 21, 21), (93, 79, 45), (76, 57, 45), (172, 164, 140), (190, 182, 156), (5, 4, 5), (134, 124, 101)]
+# Three tones of earth, what is inside, turf, the ground of the heath, roots, then what lies ever deeper, turf in the light, an old root, dry torn earth, no light at all, and dust
+PEAT, WET, DRY, INSIDE, SOD, EARTH, ROOT, BARK, DEEP, DEEPER, TURF, OLD_ROOT, PALE, PALER, VOID, DUST = range(16)
+COLOURS = [(80, 58, 45), (60, 43, 36), (100, 74, 55), (17, 12, 13), (84, 72, 42), (66, 56, 43), (130, 101, 74), (104, 79, 58), (44, 31, 28), (29, 21, 21), (93, 79, 45), (76, 57, 45), (172, 164, 140), (190, 182, 156), (5, 4, 5), (134, 124, 101)]
 
 
 # --- Hard pieces -----------------------------------------------------------------------------------------------------------------
@@ -173,8 +173,9 @@ class Large(Body):
         more = [much[known[tuple(p)]] for p in places[len(much):].round(5)]
         return places, quads, ways, np.vstack([much, *more]) if more else much, colour
 
-    def grow(self, bone, at, way, high):
-        self.tufts.append((self.r.bones.index(bone), vec(*at), unit(vec(*way)), self.dice.uniform(1.8, 3.4), self.dice.uniform(*high), int(self.dice.integers(3, 6)), self.dice.uniform()))
+    def grow(self, bone, at, way, high, other=None, part=0.):
+        """It hangs on `bone`, and to this part on the other one."""
+        self.tufts.append((self.r.bones.index(bone), self.r.bones.index(other or bone), part, vec(*at), unit(vec(*way)), self.dice.uniform(1.8, 3.4), self.dice.uniform(*high), int(self.dice.integers(3, 6)), self.dice.uniform()))
 
     def tube(self, points, thick, colours, follows, sides=6):
         """A root along points that bends with the skin below which it runs."""
@@ -265,8 +266,11 @@ def frames(u, a, state):
     return np.stack([along, np.cross(along, out), out], axis=-1)
 
 
-def hill(wounds=()):
-    """`wounds`: where a piece is missing. Each: how high from its rim to its lip, which way, and how wide."""
+# It lies in the ground, and its turf reaches over all of its place. Its lip is shut and tucked into the earth along its front.
+ASLEEP = {**RIM, **LIP, **dict(wide=13.7, front=16.8, back=11.9, at=(0, -4.4, 0), mouth=(0, -3, 12), opens=(3.1, .4), looks=-97., high=8.2, out=1.2, neck=3.3)}
+
+
+def hill():
     b = Large(23)
     BIND = {**RIM, **LIP}
     HIGH = np.arange(UPWARDS) / (UPWARDS - 1)
@@ -319,20 +323,6 @@ def hill(wounds=()):
     fields[0], fields[1], fields[2] = np.where(b.dice.uniform(size=count) > .4, DUST, PEAT), pale(), pale()
     fields[-1], fields[-2] = pale(), pale()
     fields[3] = np.where(rough(12, 0, 1) > .55, DUST, fields[3])
-    def missing(u, a, more=0.):
-        """From 1 in the middle of a wound to 0 at its edge."""
-        much = np.zeros(np.broadcast(u, a).shape)
-        for high, way, size in wounds:
-            far = np.linalg.norm(turf(u, a, **BIND) - turf(high, way, **BIND), axis=-1) / (size + more)
-            much = np.maximum(much, np.clip(1 - far, 0, 1))
-        return much
-    if wounds:
-        dug = missing(rows[:, None], grid)
-        shell -= away * (np.clip(dug * 2.2, 0, 1) * 5)[..., None]
-        inside_, edge = missing(rows[:, None], grid + np.pi / count), missing(rows[:, None], grid + np.pi / count, 2.6)
-        for i in range(len(rows) - 1):
-            at_ = .5 * (inside_[i] + inside_[i + 1])
-            fields[i + 3] = np.where(at_ > .3, VOID, np.where(at_ > .04, WET, np.where(edge[i] > .05, pale(), fields[i + 3])))
     b.sheet(np.vstack([skirt, shell]), fields, np.vstack([follows(np.zeros((3, 1)), grid[:3]), follows(rows[:, None], grid)]))
     # Its inside, from the lip down to its floor. Above and behind there is no light at all, and a little of it falls on the lower side.
     inner = np.array((1, .94, .82, .64, .42, .2, .04))
@@ -394,14 +384,12 @@ def hill(wounds=()):
         w += .5 * np.sin(w)  # Its back is stretched most.
         if u > .70 and np.cos(w) > .1:
             continue  # There its bare edge is seen.
-        if wounds and missing(np.array(u), np.array(w), 1.4) > 0:
-            continue
-        near = np.argmin(np.abs(HIGH - u))
+        low = int(u * (UPWARDS - 1))
         k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
         p, out = turf(u, w, **BIND), frames(u, w, BIND)[..., 2]
         # Before its mouth it is short, or one would not see in.
         high_ = (2.2, 4) if u > .5 and np.cos(w) > .2 else (5, 8) if u < .2 else (3.4, 5.6) if u > .7 else (6.4, 11.5)
-        b.grow(f't{near}_{k}', p - out * .3, out * .8 + UP * (1.1 if u < .3 else .6), high_)
+        b.grow(f't{low}_{k}', p - out * .3, out * .8 + UP * (1.1 if u < .3 else .6), high_, f't{low + 1}_{k}', u * (UPWARDS - 1) - low)
 
     def stands(**s):
         out = {'floor': (vec(*s['at']) + AHEAD * (float(s['front']) - float(s['back'])) * .3 + UP * .1, np.diag((1., 1., 1.)))}
@@ -424,9 +412,7 @@ def hill(wounds=()):
             now, was = act(t), act((t - late) % 1 if loop else t - late * np.sin(np.pi * t))
             return say({**now, **{k: was[k] for k in LIP}})
         return at
-    # It lies in the ground. Its lip lies on its front, and grass hangs over it.
-    ASLEEP = state(wide=12.4, front=11, back=12, at=(0, -4.2, 0), mouth=(0, -5, 8.6), opens=(7, .9), looks=-10., high=5.2, out=2., neck=3.)
-    FULL = state(ASLEEP, at=(0, -3, 0), mouth=(0, -2.6, 9.4), opens=(7.4, 1.2), looks=-4., high=7.6, out=3.4)
+    FULL = state(ASLEEP, high=9.5, out=1.7)
     # Awake and calm: a gap, as a door that is not shut
     REST = state(wide=11.6, front=10.4, back=11.6, mouth=(0, 4.8, 8), opens=(7, 3.6), looks=34., high=8.8, out=4.6, neck=4.)
     STAND = state(REST, mouth=(0, 5.8, 7.6), opens=(7, 3.8), looks=34., high=9.)
@@ -438,17 +424,20 @@ def hill(wounds=()):
     # It has heard her: it stands across, its lip is an ear on its side, and the roots on that side are up.
     HEARS = state(wide=15.4, front=7, back=8, mouth=(-6, 9, 3.4), opens=(4.6, 7.4), looks=26., leans=-16., high=6.6, out=4., feels=(34, 0, 8, 8))
 
-    def breathes(t):
-        """Three breaths, and after the second one it lies down another way, as a sleeper does."""
-        part = t * 3
-        s = smooth(np.interp(part % 1, (0, .34, .72, 1), (0, 1, 0, 0)))
-        now = mixed(ASLEEP, FULL, s)
-        turns = smooth(np.interp(t, (.60, .67, .92, 1), (0, 1, 1, 0)))
-        jolt = np.sin(np.pi * np.clip((t - .58) / .12, 0, 1))
-        now['mouth'] = now['mouth'] + vec(2.2 * turns, 1.2 * jolt, 0)
-        now['turns'], now['leans'], now['high'] = now['turns'] + 8 * turns, now['leans'] + 6 * turns, now['high'] + 1.6 * jolt
-        return now
-    b.move('sleeps', 13.8, soft(breathes, .01), 69, True)
+    # In, out, and then a while nothing. Its lip stays shut: only who stands close and looks for a while sees that it breathes.
+    b.move('sleeps', 6.4, lambda t: say(mixed(ASLEEP, FULL, smooth(np.interp(t, (0, .36, .78, 1), (0, 1, 0, 0))))), 32, True)
+
+    def snores(t):
+        """One of them does. It draws in all the air there is, holds it, and lets it go through a lip that flaps."""
+        full = smooth(np.interp(t, (0, .05, .36, .42, .78, 1), (0, .0, 1, 1, 0, 0)))
+        shakes, flaps = np.interp(t, (.1, .3, .37), (0, 1, 0)), np.interp(t, (.42, .45, .66, .78), (0, 1, .7, 0))
+        now = mixed(ASLEEP, state(ASLEEP, at=(0, -3.6, 0), high=13., out=2.4), full)
+        now['high'] = now['high'] + .5 * shakes * wave(t, 40)
+        # Its lip lifts by a hand's width and falls again.
+        up = flaps * (.5 + .5 * wave(t, 34))
+        now['mouth'], now['opens'], now['looks'] = now['mouth'] + vec(0, 2.6 * up, .8 * up), now['opens'] + np.array((2.4, .5)) * up, now['looks'] + 45 * up
+        return say(now)
+    b.move('snores', 6.4, snores, 192, True)
 
     def swell(base, much, t):
         return {**base, 'high': base['high'] + .8 * much * wave(t), 'mouth': np.array(base['mouth'], float) + (0, .35 * much * wave(t), 0), 'opens': np.array(base['opens'], float) * (1 + .05 * much * wave(t, 1, .1))}
@@ -489,8 +478,9 @@ def hill(wounds=()):
     b.move('flees', .4, runs(state(STAND, mouth=(0, 4.4, 9)), 50), 20, True, 50)
     b.move('waits', 2.6, lambda t: say(swell(HUNT, 1.2, t)), 12, True)
     LIFTED = .24   # of getting up. figures.cpp goes on from there after `lifts`
-    LIFT = state(ASLEEP, at=(0, -2.4, 0), mouth=(0, 2.4, 8.4), opens=(7, 3.2), looks=20., high=6.4)
-    b.move('lifts', 3.2, lambda t: say({**mixed(ASLEEP, LIFT, smooth(t / .075)), 'turns': 24 * wave(t, 1.2, .1) * smooth(t / .075)}), 32)
+    LIFT = state(ASLEEP, wide=12.6, front=11.4, back=12, at=(0, -2.4, 0), mouth=(0, 2.4, 8.4), opens=(7, 3.2), looks=20., high=6.4, out=2., neck=3.)
+    HEAVES = state(ASLEEP, at=(0, -3, 0), high=9.6)   # The ground cracks around it, before one sees what is there.
+    b.move('lifts', 3.2, lambda t: say({**through(t, (0, ASLEEP), (.045, HEAVES), (.12, LIFT)), 'turns': 24 * wave(t, 1.2, .1) * smooth((t - .045) / .075)}), 64)
 
     def listens(t):
         """Its tip goes slowly over the ground, to one side and to the other, into the wind. Then it has her, and nothing of it moves any more."""
@@ -515,66 +505,6 @@ def hill(wounds=()):
     # Spent it lies flat, so that she is not behind it.
     FLAT = state(wide=13, front=9.6, back=12, mouth=(0, 3, 6.6), opens=(8, 2.8), looks=20., high=4.6, out=4.6, neck=3.)
     b.move('pants', .7, lambda t: say(through(t, (0, DOWN), (.25, FLAT), (.4, {**FLAT, 'high': 5.8}), (.55, FLAT), (1, HUNT))), 20)
-    # --- Struck. In the very first picture it has given way already, where the blade went in. What is loose on it follows: the lip last, and that goes too far.
-    def gives(t, peak, back=1.):
-        """1 at its peak. It is at half of that at once, and comes back slowly."""
-        return float(np.interp(t, (0, peak, back), (.75, 1, 0)) if t < peak else 1 - smooth((t - peak) / (back - peak)))
-
-    def dented(places, way, deep, wide=.75):
-        """Pushed in on the side from which the strike came."""
-        for i, u in enumerate(HIGH):
-            for k, w in enumerate(WAYS):
-                d = np.remainder(w - way + np.pi, 2 * np.pi) - np.pi
-                much = deep * np.exp(-(d / wide) ** 2) * (.35, 1, .8, .3)[i]
-                p, m = places[f't{i}_{k}']
-                places[f't{i}_{k}'] = p - vec(np.sin(way), .25, np.cos(way)) * much, m
-        return places
-
-    def struck(way, slack, deep=8., base=HUNT):
-        """`slack`: how its lip follows, from the state before."""
-        def at(t):
-            body, lip = gives(t, .10, .75), gives(t - .12, .22, .88) if t > .12 else .25 * t / .12
-            now = mixed(state(base), slack, lip)
-            now['at'] = now['at'] - vec(np.sin(way), 0, np.cos(way)) * 5.5 * body
-            return dented(say(now), way, deep * body)
-        return at
-    # From the front: it swallows the blow. Its mouth is driven back and up, and its front hangs in the air.
-    b.move('struck_front', .5, struck(0, state(HUNT, mouth=(0, 13, -7), opens=(9.6, 3.4), looks=72., high=5, feels=(38, 0, 0, 0), back=13)), 20)
-    # From the side: it folds over the blade, twists, and its mouth looks away over the other side.
-    b.move('struck_left', .5, struck(np.pi / 2, state(HUNT, mouth=(-15, 5, -1), opens=(4.4, 7.4), looks=4., turns=-82., leans=-30., high=8.4, wide=13.4, feels=(0, 0, 52, 0))), 20)
-    b.move('struck_right', .5, struck(-np.pi / 2, state(HUNT, mouth=(12.5, 2.6, 8.4), opens=(8.4, 4), looks=-20., turns=40., leans=44., high=9.4, wide=13, feels=(0, 0, 0, 58))), 20)
-    # From behind: its back is beaten flat, and its mouth is thrown ahead and spits earth on the ground.
-    b.move('struck_behind', .5, struck(np.pi, state(HUNT, mouth=(0, 3.4, 15), opens=(9.6, 5), looks=-24., high=3.6, front=12, back=8, feels=(0, 44, 0, 0))), 20)
-
-    def stumbles(t):
-        """Struck while it runs: its rim stays behind, all of the rest goes on over it, and it slides on its lip."""
-        ploughs = state(HUNT, wide=12.6, front=6, back=15, mouth=(2, .6, 11.5), opens=(9.4, 3.4), looks=-34., leans=12., high=11.4, out=3., feels=(0, 52, 0, 0))
-        slides = state(ploughs, back=12, mouth=(4, 2.6, 10), high=5., feels=(0, 8, 0, 0), leans=26.)
-        return dented(say(through(t, (0, mixed(HUNT, ploughs, .4)), (.22, ploughs), (.46, slides), (.66, slides), (1, HUNT))), .5, 5 * gives(t, .1, .5))
-    b.move('stumbles', .7, stumbles, 28)
-
-    def drops(t):
-        """Struck in its leap: it folds around the blade in the air, comes down as a wet cloth does, and lies flat for a moment."""
-        folds = state(HIGHEST, at=(0, 9, -2), wide=8, front=7, back=7, mouth=(0, 12, -3), opens=(5, 8), looks=60., high=3, out=1.)
-        flat = state(wide=15, front=13, back=14, at=(0, 0, -3), mouth=(1.5, 1.8, 0), opens=(10, 3.4), looks=50., high=2.2, out=5., neck=1.5)
-        up = state(flat, wide=13.6, high=4.4, mouth=(1, 3, 0))
-        return dented(say(through(t, (0, mixed({**HIGHEST, 'at': (0, 7, 1)}, folds, .55)), (.12, folds), (.36, flat), (.44, up), (.54, flat), (.7, flat), (1, REST))), 0, 6 * gives(t, .08, .32))
-    b.move('drops', .8, drops, 32)
-
-    def last(way):
-        """The last one: it gives way, stands for a moment, and then its roof comes down, first where it was struck. It does not get higher once, and nothing flies."""
-        off = vec(np.sin(way), 0, np.cos(way))
-        stays = state(HUNT, mouth=vec(0, 8.4, 3) - off * 5, high=6., leans=-14 * float(np.sin(way)), looks=48.)
-        roof = state(FALLEN_, wide=14.4, front=13, back=14, mouth=vec(0, 1.6, 0) - off * 3.4, opens=(8.4, 7.2), high=2.4, looks=80.)
-
-        def at(t):
-            s = through(t, (0, mixed(HUNT, stays, .5)), (.12, stays), (.30, stays), (.56, roof), (.64, {**roof, 'high': 3.2}), (.74, roof), (1, roof))
-            sinks = smooth((t - .3) / .22)
-            return dented(say(s), way, 6 * gives(t, .1, .3) + 4.4 * sinks, .9)
-        return at
-    FALLEN_ = state(wide=13.6, front=12.6, back=13.4, mouth=(0, 3.1, 0), opens=(10.4, 9.4), looks=84., turns=12., leans=3., high=2.6, out=1.4, neck=1.6)
-    b.move('last_left', 1.1, last(np.pi / 2), 40)
-    b.move('last_front', 1.1, last(0), 40)
     b.move('keeps_away', 3, lambda t: say(swell(state(REST, wide=12.6, front=8, back=13, mouth=(0, 2.8 + .3 * wave(t, 5), 5), looks=10., high=7.), .8, t)), 24, True)
 
     def gets_up(t, lying=ASLEEP):
@@ -591,39 +521,75 @@ def hill(wounds=()):
 
 
 def bed():
-    """Where it lay: a ring of torn bare earth in the meadow, darker and damp inside, and the ends of the roots that did not come with it."""
+    """The ground around it. As long as it sleeps that is a low bank of earth, which closes the gap to the land.
+    When it wakes a crack runs round it, from its lip to both sides, and then its place stays torn: a ring of bare earth, dark and damp inside, and the ends of the roots that did not come with it."""
     b = Large(41, 'bed')
-    count = 40
+    count, BANK, CRACK, TORN = 48, 0, 1, 2
     a = np.arange(count) * 2 * np.pi / count
-    out = np.column_stack([np.sin(a), 0 * a, np.cos(a)]) * (torn(a + .5) * (1 + .05 * np.sin(7 * a + 1)))[:, None]
-    far = np.array((14.6, 13.6, 12.2, 10.6, 8, 4.4, .05))
-    high = np.array((0, .8, 1.1, .3, .15, .1, .1))
-    uneven = b.dice.uniform(-1, 1, (len(far), count))
-    much = np.array((1.1, .7, .6, .6, .5, .3, 0))
-    rows = out[None] * (far[:, None] + uneven * much[:, None])[..., None] + UP * np.maximum(high[:, None] * (1 + .5 * b.dice.uniform(-1, 1, (len(far), count))), 0)[..., None]
+    away = lambda w: np.stack([np.sin(w), 0 * w, np.cos(w)], axis=-1)
+    # How far the sleeper comes out of the ground on each side of its middle
+    skin = turf(*np.meshgrid(np.linspace(0, 1, 160), np.linspace(0, 2 * np.pi, 360), indexing='ij'), **ASLEEP).reshape(-1, 3)
+    skin = skin[skin[:, 1] > 0]
+    sides, reach = np.arctan2(skin[:, 0], skin[:, 2]), np.hypot(skin[:, 0], skin[:, 2])
+    edge = np.array([reach[np.abs(np.remainder(sides - w + np.pi, 2 * np.pi) - np.pi) < .1].max() for w in np.arange(72) * 2 * np.pi / 72])
+    rim = lambda w: np.interp(w, np.arange(73) * 2 * np.pi / 72, np.append(edge, edge[0]))
+    # Three rings as the hill has four, so that they follow a slope and its own outline as its rim does (figures.cpp).
+    for name in 'bank', 'crack', 'torn':
+        for k, w in enumerate(WAYS):
+            b.bone(f'{name}{k}', away(w) * rim(w))
+    first = b.r.bones.index('bank0')
+
+    def on(ring, w):
+        k = np.asarray(w) / (2 * np.pi) * AROUND % AROUND
+        low, much = k.astype(int), np.zeros((*np.shape(w), len(b.r.bones)))
+        np.put_along_axis(much, (first + ring * AROUND + low % AROUND)[..., None], (1 - k + low)[..., None], axis=-1)
+        np.put_along_axis(much, (first + ring * AROUND + (low + 1) % AROUND)[..., None], (k - low)[..., None], axis=-1)
+        return much
     ends = np.cumsum(b.dice.integers(2, 6, count))
     lumps = lambda tones: b.dice.choice(tones, count)[np.searchsorted(ends, np.arange(count), side='right')]
-    fields = np.stack([lumps((DUST, PALE, DRY)), lumps((PALE, PALE, PALER, DUST)), lumps((DUST, DRY)), lumps((DRY, PEAT)), lumps((PEAT, PEAT, WET)), lumps((WET, PEAT))])
-    b.sheet(rows, fields, np.ones((len(far), count, 1)))
+    uneven = lambda rows, much: b.dice.uniform(-1, 1, (rows, count)) * np.array(much)[:, None]
+    ring = lambda far, high, fields, which: b.sheet(away(a)[None] * far[..., None] + UP * np.maximum(high, 0)[..., None], np.stack(fields), np.broadcast_to(on(which, a), (len(far), count, len(b.r.bones))))
+    ring(rim(a) + np.array((4.4, 3.2, 1.8, 0, -2.5))[:, None] + .8 * np.sin(5 * a + 1) * np.array((1, .7, .3, 0, 0))[:, None] + uneven(5, (.4, .3, .2, .1, 0)), np.array((0, .3, .7, .9, .5))[:, None] + uneven(5, (0, .1, .2, .2, .1)), [lumps((EARTH, EARTH, PEAT)) for _ in range(4)], BANK)
+    # The crack is a black seam with teeth, here wide and there narrow.
+    along, wide = rim(a) + 1.9 + uneven(1, (.9,))[0], .5 + .9 * b.dice.uniform(0, 1, count)
+    ring(np.stack([along + wide, along, along - wide]), np.stack([0 * a + .2, 0 * a + 1.9, 0 * a + .2]), [np.full(count, VOID)] * 2, CRACK)
+    ring(np.array((14.6, 13.6, 12.2, 10.6, 8, 4.4, .05))[:, None] * (rim(a) / 12)[None] + uneven(7, (1.1, .7, .6, .6, .5, .3, 0)), np.array((0, .8, 1.1, .3, .15, .1, .1))[:, None] * (1 + .5 * uneven(7, [1] * 7)),
+         [lumps((DUST, PALE, DRY)), lumps((PALE, PALE, PALER, DUST)), lumps((DUST, DRY)), lumps((DRY, PEAT)), lumps((PEAT, PEAT, WET)), lumps((WET, PEAT))], TORN)
+    for i in range(26):  # The meadow grows up to it.
+        w = 2.39996 * i % (2 * np.pi)
+        b.grow(f'bank{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * (rim(w) + b.dice.uniform(1.4, 4.2)) + UP * .2, UP, (3, 5.5))
+    bone = lambda w: f'torn{int(round(w / (2 * np.pi) * AROUND)) % AROUND}'
+
+    def root(w, points, thick):
+        for p, q, one, two in zip(points, points[1:], thick, thick[1:]):
+            b.root(bone(w), p - b.r.at[bone(w)], q - b.r.at[bone(w)], one, two, BARK, 4)
     for w, r, long, big in ((.4, 9, 5, .5), (1.3, 10, 3.4, .35), (2.3, 8, 6, .55), (3.4, 10.5, 4, .4), (4.3, 9, 5.4, .45), (5.4, 10, 3, .35)):
         way, side = vec(np.sin(w), 0, np.cos(w)), vec(np.cos(w), 0, -np.sin(w))
-        p, q = way * r + UP * .4, way * (r - long * .5) + side * long * .3 + UP * .5
-        b.root('root', p, q, big, big * .8, BARK, 4)
-        b.root('root', q, way * (r - long) + side * long * .1 + UP * .3, big * .8, big * .3, BARK, 4)
+        root(w, (way * r + UP * .4, way * (r - long * .5) + side * long * .3 + UP * .5, way * (r - long) + side * long * .1 + UP * .3), (big, big * .8, big * .3))
     for i in range(16):  # crumbs around it
-        w, r = i * 2.4, b.dice.uniform(12.6, 16.5)
+        w, r = i * 2.4 % (2 * np.pi), b.dice.uniform(12.6, 16.5)
         size = b.dice.uniform(.45, 1.1)
-        b.put('root', [*np.eye(3), *-np.eye(3), unit(vec(1, 1, 1)), unit(vec(-1, 1, -1))], np.array((1, .7, .9, 1, .5, .9, 1, 1)) * size, [DRY if i % 3 else ROOT] * 8, (np.sin(w) * r, .3, np.cos(w) * r), turn(UP, 50 * i), size * .3)
-    b.move('lies', 4, lambda t: {'root': (vec(0, 0, 0), np.eye(3))}, 1, True)
+        b.put(bone(w), [*np.eye(3), *-np.eye(3), unit(vec(1, 1, 1)), unit(vec(-1, 1, -1))], np.array((1, .7, .9, 1, .5, .9, 1, 1)) * size, [DRY if i % 3 else ROOT] * 8, vec(np.sin(w) * r, .3, np.cos(w) * r) - b.r.at[bone(w)], turn(UP, 50 * i), size * .3)
+
+    def opens(t):
+        """`t`: 1 is after 1.2 seconds. The crack is all the way round after a quarter of that."""
+        out = {}
+        for k, w in enumerate(WAYS):
+            late = .16 * (1 - abs(np.pi - w) / np.pi)  # From its lip, which is ahead, it takes so long to come round to its back.
+            crack, torn = smooth((t - late) / .09), smooth((t - .3 - late) / .5)
+            for name, up in ('bank', -1.6 * torn), ('crack', -2.4 * (1 - crack) - 1.2 * torn), ('torn', -2.2 * (1 - torn)):
+                out[f'{name}{k}'] = b.r.at[f'{name}{k}'] + UP * up, np.eye(3)
+        return out
+    b.move('opens', 1.2, opens, 24)
     return b
 
 
 def with_grass(path, tufts):
-    """Adds what grows on it to the file: for each tuft its bone, its place, which way is up there, half its width, its height, how many blades and its number."""
+    """Adds what grows on it to the file: for each tuft its bone, its place, which way is up there, half its width, its height, how many blades, its number, and the other bone and how much it follows that one."""
     data = path.read_bytes()
     long = struct.unpack_from('<I', data, 12)[0]
     doc, rest = json.loads(data[20:20 + long]), data[20 + long:]
-    doc['extras'] = dict(grass=[[bone, *[round(float(v), 3) for v in (*at, *way, wide, high)], count, round(float(number), 3)] for bone, at, way, wide, high, count, number in tufts])
+    doc['extras'] = dict(grass=[[bone, *[round(float(v), 3) for v in (*at, *way, wide, high)], count, round(float(number), 3), other, round(float(part), 3)] for bone, other, part, at, way, wide, high, count, number in tufts])
     text = json.dumps(doc, separators=(',', ':')).encode()
     text += b' ' * (-len(text) % 4)
     path.write_bytes(struct.pack('<4sII', b'glTF', 2, 20 + len(text) + len(rest)) + struct.pack('<I4s', len(text), b'JSON') + text + rest)

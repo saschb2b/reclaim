@@ -14,6 +14,7 @@ class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
     bool film = false;
+    int push = 0;  // percent of the stick for a walk
     EveningRun visit = EveningRun::kAll;
     static constexpr int kPages = 394;
     void pages(beyond::Input& devices, bool keys);
@@ -21,8 +22,8 @@ public:
     void start(beyond::Input& devices, bool keys, bool wait);
     bool save(const std::string& name, beyond::Graphics& graphics, int canvas, int width, int height);
     bool picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height);
-    bool passed() const { return walked_ && strokes_ == 2 && thrown_ && swept_; }
-    int last() const { return first_ == 13 ? 660 : first_ + 350; }
+    bool passed() const { return push ? walked_ : walked_ && strokes_ == 2 && thrown_ && swept_; }
+    int last() const { return push ? 389 : first_ == 13 ? 660 : first_ + 350; }
 
 private:
     std::string folder_;

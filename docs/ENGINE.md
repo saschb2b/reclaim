@@ -35,6 +35,9 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Rain on open ground.** The water canvas reaches a whole row if the brook comes near one end of it.
+In `relief_shaders.h` the ground above the water still takes rain. Only the water itself keeps the mud and puddles off.
+
 **Grass in Smallest and Light.** The page of grass pictures is made once. Leave `Wake` out of its shader (`BLADE_PAGE`).
 The shader that places each picture on the land still grows it as the water comes back.
 The [change in Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/192) left the page without wind and walkers. It has no clock for growth either.
@@ -95,9 +98,17 @@ pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                
 python3 tools/reclaim.py build reclaim
 ```
 
+On Windows only the [three tests of virtual controllers](TESTING.md) hide the real ones. A connected pad can otherwise take the first seat.
+
 What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about controllers, so on Windows `tools/sdl2.sh` makes the real one, the same that Beyond ships.
 
 The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.
+
+## Taper's feet
+
+The rules count how far she walked after a wall or a corner had its say. Her longest stride is 28.8 pixels from one left foot to the next, as in the model. At a light push it is 20. Both her feet and the distance between sounds use the same share of a full stride. The hearing radius stays the same.
+
+When `HeroMoment::reach` is set, `HeroMotion` takes the walk from the game. It brings the legs closer to rest for a short stride and lets her lean from the waist. With no reach given the engine keeps its usual walk, including the minimum pace for running against a wall.
 
 ## The play screen
 

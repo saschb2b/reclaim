@@ -4,6 +4,7 @@
 // All of them are drawn side by side at once, so another one costs its triangles and its place and no more.
 #pragma once
 
+#include <array>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,13 @@ struct Living {
     float ahead = 0;    // and so far ahead of it the middle of that is
     int number = 0;     // of what grows on it: each piece of the land has something else
     bool in_ground = false;  // What of it is below the ground is hidden there.
+    // Where a piece of it is missing, so that one looks inside: around this place at rest, so far, and which way that is from its middle (0 is ahead, then to its left)
+    struct Gap {
+        float at[3] = {}, wide = 0, way = 0;
+    };
+    static constexpr size_t kGaps = 3;  // The shader has room for so many (hero_shaders.h).
+    std::vector<Gap> gaps{};
+    float combs[2] = {};     // Which way the grass around it and on it is combed, to the east and to the south, up to 1
 };
 
 class LivingPage {
@@ -65,6 +73,7 @@ private:
         int left, top, width, height;  // the box around it, in whole pixels of the game from the middle of its feet
         Area cell;                     // Nothing: nobody can see it.
         float line, ground;            // below that height it is hidden
+        std::array<float, 4 * Living::kGaps> gaps;
         uint32_t first, behind, before;  // of the cards that grow on it: those behind it and those before it
     };
     void add_shaders();
