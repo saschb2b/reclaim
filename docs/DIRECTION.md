@@ -22,7 +22,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Water as the reward.** A land is beautiful from the beginning. After a few hours in it the water comes back, and with it life and green. It has to be believed: the first version "feels like a fairy is flying over the area and sprinkling some dust, and then the land gets magically green". They want it "how it would be if we really turn on the water", slower and more lifelike.
 
-**Two people one cares for.** The beginning has to "convey the relationship for the two", and we learn from others "how to write good stories, especially introduction stories". What an agent wrote first "still feels like AI slop".
+**Two people one cares for.** The beginning has to "convey the relationship for the two", and we learn from others "how to write good stories, especially introduction stories". What an agent wrote first "still feels like AI slop". Of three new ones they chose [the one in which the two play with each other](OPENING.md): "Yes, I also like the sleep one more. It's a playful twist, it's building up a relationship, it's also explaining or teaching game mechanics in a very playful way, and then it introduces the game twist, the hook, the drive to move on. And I think this is a very elegant solution that can be pushed further."
 
 **Rooms that are the opposite of outside.** "I would love to see the inner house." Beyond had "great indoors", and "I really love how indoors is a total contrast to outdoors because it's most calm and cozy and has a totally different vibe".
 
@@ -95,6 +95,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | The map is the land itself from above, as in Horizon Forbidden West, and all pages are clean |
 | | Before any direction one looks at how others have solved it, for everything in the game and not only for figures |
 | | After the first play: dodging, running and attacking each have a button of their own, and the dodge is measured by Path of Exile 2 |
+| | The opening is ["Asleep"](OPENING.md). It is Taper's grandmother who dies, and Taper brings her ashes to the stone that she told of |
 
 ## Taste
 
@@ -122,7 +123,7 @@ These come from Beyond, where the owner said them while playing. They hold here,
 
 Each has a proposal in [GAME.md](GAME.md#not-decided-yet), and the work goes on with it until there is an answer.
 
-1. Who has died, and whether they had a part in the water being gone.
+1. Whether Gran had a part in the water being gone. That it is her who has died is decided.
 2. Whether a hero who swings a knife fits a story about ashes and water.
 3. Who the sidekick is to Taper, and what becomes of it in the end.
 4. The name of the game.
