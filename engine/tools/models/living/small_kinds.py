@@ -9,7 +9,7 @@ from PIL import Image
 from rig import Rig, ball, limb, pictures, vec, write
 
 DRY, WET, STONE, BREAK, FIND, PALE, PEBBLE, GLINT = range(8)
-COLOURS = {DRY: (222, 188, 128), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128), PALE: (246, 236, 212), PEBBLE: (34, 30, 38), GLINT: (255, 255, 255)}
+COLOURS = {DRY: (222, 188, 128), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128), PALE: (246, 230, 190), PEBBLE: (34, 30, 38), GLINT: (255, 255, 255)}
 
 
 def lee():
@@ -49,12 +49,16 @@ def heap():
         r.bone(f'eye_{name}', 'root', at)
         r.lump(f'eye_{name}', ball(at, (1.1, 1.5, .7)), PEBBLE)
         r.lump(f'eye_{name}', ball((at[0] + .3, at[1] + .6, .55), (.5, .5, .35)), GLINT)
+    r.lump('foot', ball((0, .7, 0), (5.3, 1.2, 4.9)), PALE)  # Sand runs out below.
+    r.lump('top', limb((0, 5.4, 0), (0, 8, 0), 3.3, 2.3), PALE)
     for name, side in (('left', 1), ('right', -1)):  # a closed eye is a bow: upwards it is glad, downwards it sleeps
         at = (5 * side, 28, 0)
         r.bone(f'bow_{name}', 'root', at)
-        bow = [(at[0] + 1.25 * np.cos(a), at[1] - .5 + 1.1 * np.sin(a), 0) for a in np.linspace(.15, np.pi - .15, 6)]
+        bow = [(at[0] + .95 * np.cos(a), at[1] - .5 + 1.05 * np.sin(a), 0) for a in np.linspace(.15, np.pi - .15, 6)]
         for one, two in zip(bow, bow[1:]):
-            r.lump(f'bow_{name}', limb(one, two, .36), PEBBLE)
+            r.lump(f'bow_{name}', limb(one, two, .3), PEBBLE)
+    r.bone('crest', 'root', (0, 11, 0))
+    r.lump('crest', limb((0, 8.4, 0), (0, 11.6, 0), 2.1, .35), PALE)
     return r
 
 

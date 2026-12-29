@@ -55,7 +55,7 @@ struct Play {
     bool walks = false;
     std::vector<Point> steps;  // where she has gone, the newest last
 };
-constexpr double kLull = 3.6, kComes = 8.4, kFinds = 10.4, kFright = 13.6, kStands = 14.3, kCalm = 16;
+constexpr double kLull = 3.6, kComes = 8.4, kFinds = 10.4, kFright = 13.6, kStands = 13.95, kCalm = 16;
 
 class Stands {
 public:
@@ -74,9 +74,9 @@ public:
         stand.instance = 9000 + static_cast<int>(all_.size());
         stand.x = stand.start.x = stand.middle = at.x, stand.y = stand.start.y = at.y;
         stand.level = kLevelUpper;
-        stand.spot.y = stand.spot.foot = stand.spot.order = at.y;
+        stand.spot.y = stand.spot.foot = stand.spot.order = at.y + 2;
         stand.spot.z = up;
-        stand.touch.x = at.x, stand.touch.y = at.y, stand.touch.half = 4, stand.touch.air = stand.touch.parted = up;
+        stand.touch.x = at.x, stand.touch.y = at.y + 2, stand.touch.half = 4, stand.touch.air = stand.touch.parted = up;
         stand.casts = casts;
         stands.push_back(stand);
         return living;
@@ -121,13 +121,16 @@ void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
         const double back = static_cast<double>(i), sway = 0.2 * back * std::sin(how.clock * 7 - back * 1.1);
         put(3 + i, how.tail + sway * (1 - how.calm * 0.6), (3.3 + 4.1 * back) * (1 - 0.6 * how.calm) * (1 + 0.3 * how.worn), 2.1 - 0.5 * back + how.hop * 1.6 - how.flat * 1.4);
     }
+    const double blown = how.tail + 0.25 * std::sin(how.clock * 6), bends = 3.9 * (1 - 0.75 * how.calm) + 1.2 * how.worn;  // The wind bends its crest.
+    set(12, std::cos(how.look + effort) * top_out + std::cos(blown) * bends, top_up + 5.6 - 0.45 * bends - 2.8 * how.flat, std::sin(how.look + effort) * top_out + std::sin(blown) * bends);
     const double top_x = std::cos(how.look + effort) * top_out, top_z = std::sin(how.look + effort) * top_out;
     for (size_t side = 0; side < 2; side++) {
         const double s = side ? -1 : 1;
         // Its hands: at its sides, out to what it wants, or up under what it carries
-        const double reach = how.pulls > 0 || side == 0 ? how.reach : 0;  // It points with one of them, and pulls with both.
-        const double wide = how.carries ? 1.2 : 1.45 - 1.05 * reach, out = how.carries ? 3.2 : 5.3 + 3.2 * reach + 0.8 * how.flat;
-        const double up = how.carries ? top_up + 3.6 : how.cheers ? top_up + 1.6 + 1.2 * std::sin(how.clock * 9 + 1.6 * s) : top_up - 2 + 1.4 * reach - 1.4 * how.droops;
+        const bool is_near = std::cos(how.look) > 0 ? side == 1 : side == 0;  // the hand that we see
+        const double reach = how.pulls > 0 || is_near ? how.reach : 0;  // It points with one of them, and pulls with both.
+        const double wide = how.carries ? 1.2 : 1.45 - 0.75 * reach, out = how.carries ? 3.2 : 5.4 + 2.2 * reach + 0.8 * how.flat;
+        const double up = how.carries ? top_up + 4.6 : how.cheers ? top_up + 1.6 + 1.2 * std::sin(how.clock * 9 + 1.6 * s) : std::max(3.2, top_up - 2) + 0.2 * reach - 2.6 * how.flat - 1.4 * how.droops;
         set(6 + side, top_x * 0.8 + std::cos(how.look - s * wide) * out, std::max(up, 0.6), top_z * 0.8 + std::sin(how.look - s * wide) * out);
         // An eye goes higher on it when it looks away from us, so one always sees where it looks.
         const double away = std::max(0.0, -std::sin(how.eyes)), high = (32 + 26 * away + 30 * how.flat - how.low) * kPi / 180, dir = how.eyes - s * (31 + 14 * away + 14 * how.flat) * kPi / 180;
@@ -138,7 +141,7 @@ void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
             one.pose.bones[bone].turn = faces;
         };
         over(8 + side, how.eye == HeapPose::kOpen ? 2.85 + 0.45 * how.wide : 1);
-        over(10 + side, how.eye == HeapPose::kOpen ? 1 : 3.3);
+        over(10 + side, how.eye == HeapPose::kOpen ? 1 : 3.35);
         if (how.eye == HeapPose::kClosed) one.pose.bones[10 + side].turn = faces * Quaternion{0, 0, 1, 0};
     }
 }
@@ -256,7 +259,7 @@ public:
 
     // Where the thing is while it carries it
     Point at() const { return at_; }
-    double lifted() const { return 8.6 * std::min(1.0, tall_) + std::fabs(std::sin(round_ * kPi)) * 1.2; }
+    double lifted() const { return 10 * std::min(1.0, tall_) + std::fabs(std::sin(round_ * kPi)) * 1.2; }
 
 private:
     void show_heap(Stands& bodies) const {
@@ -474,7 +477,7 @@ int main(int argc, char** argv) {
     const int first = static_cast<int>(number("from", 0) * 60), last = stills.empty() ? static_cast<int>(number("to", 20.5) * 60) : stills.back();
     if (given.count("clock")) rules.clock = number("clock", 0);
     const double hour = rules.clock;
-    Point found;
+    Point found, lies;  // what it finds, and where that lay
     for (int step = 0; step <= last; step++) {
         const double t = step / 60.0;
         reclaim::Wind& wind = rules.wind;
@@ -483,12 +486,12 @@ int main(int argc, char** argv) {
         if (step == static_cast<int>(kComes * 60)) wind.phase = reclaim::Wind::kComes, wind.a = kPi, wind.t = (rules.land.width - rules.hero.x) / 300 - 0.1, wind.strong = 0.95;
         reclaim::Input pressed;
         // She walks, stops a moment when the wind has gone, goes on, and stops when somebody is missing.
-        const bool walks = given["who"] != "moods" && (t < kLull + 1 || (t > kComes + 1.3 && t < kFinds + 0.9) || (t > kFinds + 2.4 && t < kStands));
+        const bool walks = given["who"] != "moods" && (t < kLull + 1 || (t > kComes + 1.3 && t < kFinds + 0.9) || (t > kFinds + 2.6 && t < kStands));
         if (walks) pressed.x = 0.5 * std::cos(walk), pressed.y = 0.5 * std::sin(walk);
         rules.step(1.0 / 60, pressed);
         rules.clock = hour;
         rules.hero.hp = reclaim::kHearts;
-        if (step == static_cast<int>((kFinds - 0.1) * 60)) found = on(on({rules.hero.x, rules.hero.y}, walk, 48), aside, 50);
+        if (step == static_cast<int>((kFinds - 0.1) * 60)) found = on(on({rules.hero.x, rules.hero.y}, walk, 48), aside, 50), lies = found;
         if (t > kStands + 0.4) rules.hero.dir = nearer(rules.hero.dir, is_lee ? kPi * 0.86 : way(play.her, on(found, way(found, play.her), 22)), 0.08);
         play.t = t, play.her = {rules.hero.x, rules.hero.y}, play.wind = wind.a, play.strong = rules.gust(rules.hero.x, rules.hero.y), play.walks = walks;
         play.dir = walk, play.thing = t < kFinds - 0.1 ? on(on({rules.hero.x, rules.hero.y}, walk, 48), aside, 50) : found;
@@ -498,7 +501,7 @@ int main(int argc, char** argv) {
         reclaim::Rules shown = rules;
         if (t > kFinds - 0.2 && given["who"] != "moods") {  // What gets up is the wolf of the first sketch. The hollow has its own body on another branch.
             reclaim::Beast beast = wolf;
-            beast.x = play.thing.x + 40 * std::cos(walk * 0.5 + aside * 0.5), beast.y = play.thing.y + 34 * std::sin(walk * 0.5 + aside * 0.5), beast.under = false;
+            beast.x = lies.x + 40 * std::cos(walk * 0.5 + aside * 0.5), beast.y = lies.y + 34 * std::sin(walk * 0.5 + aside * 0.5), beast.under = false;
             beast.state = t < kFright ? reclaim::Beast::kSleep : t < kCalm + 0.6 ? reclaim::Beast::kAlert : reclaim::Beast::kRest;
             beast.dir = way({beast.x, beast.y}, play.her), beast.t = t;
             shown.wolves = {beast};
@@ -511,6 +514,7 @@ int main(int argc, char** argv) {
         }
         if (t > kFinds - 0.2 && given["who"] != "moods") {
             if (lee.holds()) found = on(lee.at(), 0, 1);
+            else if (t > kCalm + 1) found = {lee.at().x + 3, lee.at().y + 8};
             bodies.put("find", play.thing, lee.holds() ? lee.lifted() : 0).size = given["who"] == "heap" ? 0.72f : 1.0f;
         }
         view.guests = bodies.stands;
