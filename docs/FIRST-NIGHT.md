@@ -34,9 +34,9 @@ The heap of earth breathes. It snores a little.
 
 ## 3
 
-The lump lies in the open, and its eyes are shut. The wind blows across the mud, and dry crumbs come off its back. They roll away, first a few and then many. The hands on the bowl get thinner.
+The lump lies in the open, and its eyes are shut. The wind blows across the mud, and dry crumbs come off its back. They roll away, first a few and then many. The water in the bowl shivers. The hands on it get thinner.
 
-**Go to it, on the side where the wind comes from.** Taper's wrap fills and flaps. Behind it is calm. The crumbs lie still.
+**Go to it, on the side where the wind comes from.** Taper's wrap fills and flaps. Behind it is calm. The crumbs lie still, and so does the water.
 
 **One step to the side:** they fly again.
 
@@ -71,13 +71,13 @@ It thinks about it. Then it takes one hand away.
 | What you do | What happens |
 | --- | --- |
 | They smell, see or hear you | Both come. While they hunt you, nobody drinks |
-| They catch you | It gets dark. You wake up beside the fire in the same night. **The digging has stopped.** From the mud to the fire run two scrapes of heels, and beside them the paws of the dog. At the mud nobody is left. The lump lies there, and in its bowl is only a sip. Above it the clay is still wet, up to the rim |
-| You watch for a long time | The hands get tired. The digger drinks, three laps, and one hears each. Then the two trot off, and a sip is left |
+| They catch you | It gets dark. You wake up beside the fire in the same night. **The digging has stopped.** From the mud to the fire run two scrapes of heels, and beside them the paws of the dog. At the mud nobody is left. The lump lies there, and its bowl is only half full. Above the water the clay is still wet, up to the rim |
+| You watch for a long time | The hands get tired. The digger drinks, three laps, and one hears each. Then the two trot off, and half is left |
 | You throw an ember | The grass on their backs smokes, and both run away. Nobody is struck, and the water is safe. But the wind blows towards you, and so does the fire. Clay does not burn. You do |
 | You walk past it in the wind | The crumbs fly, as long as you like. It only gets as thin as at the start of part 3. It does not die |
-| You do not go there at all | One hears the digging until first light. By day it lies on the mud with a sip in its bowl, and part 3 goes the same way. The wind then comes from the other side |
+| You do not go there at all | One hears the digging until first light. By day it lies on the mud with half its water, and part 3 goes the same way. The wind then comes from the other side |
 
-**What it costs is the hand.** With a sip in its bowl it does the same as in part 4, up to the last sentence. Taper says that she is not thirsty. It thinks about it. **It keeps both hands where they are.**
+**What it costs is the hand.** With half its water it does the same as in part 4, up to the last sentence. Taper says that she is not thirsty. It thinks about it. **It keeps both hands where they are.**
 
 **One can make it good again, and it takes days.** In the morning the grass is wet for a few minutes, before the sun gets to it. The small one holds its bowl under a blade and waits for the drop. If you stand so that it has calm, it gets three. After about three mornings the bowl is full, and in the evening it takes one hand away.
 
@@ -87,11 +87,11 @@ It thinks about it. Then it takes one hand away.
 
 - **`hills`:** the late one goes to the mud with the fifth. A digger that a noise does not lure away. Three laps from a bowl. The late one runs off when it finds the other as a heap, and does not howl. The heap breathes, and gets up at first light.
 - **`maps`:** the boat west of the mud, with calm behind it, about twenty steps from the hole. The way there leads against the wind and the way back with it. The mud lies upwind of the fire at night.
-- **`sidekick`:** a lump with two hands. Eyes that open for the first time. The run round her, back into her lee, so that it walks behind her against the wind and before her with it. A bowl that is full or holds a sip. A morning with three drops.
+- **`sidekick`:** a lump with two hands. Eyes that open for the first time. The run round her, back into her lee, so that it walks behind her against the wind and before her with it. A bowl that is full or half full, and never empty before [the end](research/last-sip.md). A morning with three drops. Not there yet: eyes that open, getting up out of the mud, and a hill that drinks from it.
 - **`sound`:** the digging, so that one can walk towards it with one's eyes shut. Three laps.
 - **`rules`:** crumbs that lie still as soon as she stands between them and the wind. That is the lee that she already has.
 
-**If the owner chooses another body,** parts 1, 3 and the table stay. What the two are after changes, and with it the hands on the bowl, the mornings with the drops and what Taper says.
+**If the owner chooses another body,** the digging, the wind, the eyes and her first step stay. Straw or grass loses blades instead of crumbs. What the two are after changes, and with it the hands on the bowl, the mornings with the drops and what Taper says.
 
 ## What may go wrong with the page itself
 
