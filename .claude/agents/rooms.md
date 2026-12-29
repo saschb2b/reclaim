@@ -29,4 +29,5 @@ Pictures at full size at five hours of the day, with the fire lit and cold, in e
 - Look at real houses of people who live in much wind and little wood. They have solved this for a thousand years.
 - No lanterns and no things for decoration. Every thing was put there by somebody, for a reason.
 - What one bumps into is as large as it looks.
+- A room is a place, too, and has a page and gates in [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work).
 - One strong thing beats five weak ones, and a room needs empty floor.

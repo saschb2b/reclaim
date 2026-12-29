@@ -252,7 +252,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         const bool at_fire = trial.visit != reclaim::EveningRun::kAll && !on_heath && state.story.at >= 6;
         const bool film = trial.sound ? filmed && tape.steps() % 2 == 1 : trial.visit == reclaim::EveningRun::kStay && at_fire && step % 2 == 0;
         if (step % 12 && !choice && !frame && !film) return true;
-        const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
+        const bool day = home && state.story.at == 2 && state.story.t > 7.2 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
         show();
         const auto save = [&](const char* name) {

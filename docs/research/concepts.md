@@ -31,6 +31,11 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `sheet.py` | The page for whoever chooses, with the letters of the game |
 | `small_ones.py` | The first sheet: sixteen who could go with Taper. It takes numbers, to paint only some of them again |
 | `what_grows.py` | The second sheet, on two pages: nine trees, and nine plants that close the ground. Each dry and after the water |
+| `houses.py` | The third sheet: six houses, and six things that people have put between them |
+| `gate.py` | The fourth sheet: eight ways in which the old gate at the spring could be shut, and how each opens |
+| `evening.py` | One whole picture in coloured chalk: the six on their way to the last mud, seen from the notch in the south. The way, the heights and the place of the eye come from the plan of the land |
+
+None of them uses more than two processes, so that others can work on the same computer.
 
 `python tools/paint/three_hands.py OUT.png` shows all three hands. It needs numpy, scipy, numba and Pillow.
 
@@ -48,8 +53,53 @@ For the second sheet. The question: which ways of giving in to the wind are ther
 | A desert plant curls up into a ball. Its outer stems keep more than 99.7% of the sun from the inner ones, and it opens fast when it is wet | [Study of its stems](https://pmc.ncbi.nlm.nih.gov/articles/PMC4306918) | 13: the outside is a cage, the green is inside. 18 does the same on the ground |
 | Heather stands in bands across the wind, and the bands wander | `ground.md` of `land` | 15: grey in front, alive behind |
 
-**The rule of the page, mine:** first decide what is still alive, then draw what is dead round it. After the water only the first part changes, so the shape that the wind made stays.
+**The rule of that page, mine:** first decide what is still alive, then draw what is dead round it. After the water only the first part changes, so the shape that the wind made stays.
 
 **Not opened, only read about in a search:** the junipers that lie on the ground on El Hierro, and swollen roots with sleeping buds. 1 and 5 come from there.
+
+## How people build where one wind never stops
+
+For the third sheet. The question: what does a house look like where there is hardly any wood, and what did people do when the spring ran dry? Whatever has a link was opened. **Mine** is what I made of it, with the number on the sheet.
+
+| Who | What they did | Why | Mine |
+| --- | --- | --- | --- |
+| Hebrides, [blackhouse](https://en.wikipedia.org/wiki/Blackhouse) and its [thatch](https://thatchinginfo.com/thatching-the-inner-outer-hebrides/) | Low roofs, "elaborately roped". Walls 1.2 to 1.9 m thick, of two skins with earth between them | The wind of the Atlantic, and short driftwood for the roof, which pushes the walls apart | 1 and 4: ropes with stones. Ours have a ridge, because only those who sleep in the land have a round back |
+| The same, [Arnol](https://www.historicenvironment.scot/visit/all/blackhouse-arnol/history-and-stories/) | Animals and people under one roof | It was warmer, and fewer buildings were needed | 4: the sheep live at the end that the wind hits |
+| Iceland, [turf houses](https://en.wikipedia.org/wiki/Icelandic_turf_house) | Turf on a frame of wood. The door is often the only wood outside | A hard climate, and little to build with | 3: small houses with one wall between two, and wood only round the doors |
+| [Skara Brae](https://en.wikipedia.org/wiki/Skara_Brae) | Houses packed into old rubbish for warmth. One stands free, and has a porch and walls of over 2 m | Whoever stands alone pays for it | 5: a porch wall before the door |
+| China, [sunken courts](https://en.wikipedia.org/wiki/Yaodong) | On flat land people dig a square pit, and rooms into its sides. A slope leads down | No hill to dig into | 2: a flat lid and a way down |
+| Pantelleria, [dammuso](https://en.wikipedia.org/wiki/Dammuso) | The roof leads each drop of rain into a cistern below | No spring | 5: turned round. The whole roof falls to the middle, so one sees it from above |
+| The same, [a wall for one tree](https://en.wikipedia.org/wiki/Giardini_panteschi) | A round tower without a roof, for a single citrus tree | It keeps the wind out and the damp in | 12: a wall that goes round itself. Our wind turns at night |
+| Lanzarote, [vines in pits](https://www.fao.org/giahs/giahs-around-the-world/agricultural-systems-lanzarote-spain/en) | Half a ring of stones for each single vine | Strong wind | 7 |
+| [Nets for fog](https://en.wikipedia.org/wiki/Fog_collection) | A net on a frame, a gutter below it | Water without a spring | 9: wool instead of a net |
+| [Well with a beam](https://en.wikipedia.org/wiki/Shadoof) | A weight on the other end lifts the full pail | | 8: made longer each time the water fell |
+
+**How games do it**
+
+- **Foundation** ([its art director](https://gamedeveloper.com/art/deep-dive-the-art-of-i-foundation-i-)) looks for shape, outline, colour and light first, so that players "recognize them by their personality".
+- **Skyrim** ([its designers](http://blog.joelburgess.com/2013/04/skyrims-modular-level-design-gdc-2013.html)) builds from kits, and says what goes wrong with that: players "are bound to notice the same rock or farmhouse or tapestry used again and again". They call it art fatigue.
+- **Mine:** a kit makes houses alike because each house answers the same question. Here each one has a question of its own, so its outline comes out different. One roof seen from above has to be enough to tell which one it is.
+
+**Not found:** where the door of a real house lies towards the wind, with a source that I could open. And no maker who says how a village is told apart from above.
+
+## How people held water back by hand
+
+For the fourth sheet, the old gate at the spring. The question: with stone, wood and rope only, how does one shut a spring, and how does it open again? Whatever has a link was opened. **Mine** is what I made of it, with the number on the sheet.
+
+| What | How it works | Mine |
+| --- | --- | --- |
+| [Paddles and rymers](https://en.wikipedia.org/wiki/Flash_lock) on English rivers | Boards stand against upright timbers, and the water presses them on. One takes them out singly, "allowing a very fine adjustment" | 2: poles lean on a beam, and nothing ties them |
+| [A needle sluice](https://en.wikipedia.org/wiki/Sluice) | Thin needles against a frame, held by the water alone | 2 |
+| [A sluice below Jerusalem](https://armstronginstitute.org/744-king-hezekiahs-ingenious-sluice-gate), as its finders suppose | A wooden gate slides up between the walls on a rope of wool, pulled from a shaft above. It held the water about 1.5 m high | 4: a beam pulls the gate up. 8: a rope, and somebody pulls it |
+| [Channels in New Mexico](https://en.wikipedia.org/wiki/Acequia) | Gates lead water from a common ditch to single fields, and one person says who has it on which day | 3: five mouths, one for each part of the land |
+| [Channels in Oman](https://en.wikipedia.org/wiki/Aflaj_Irrigation_Systems_of_Oman) | Water from a spring runs by its own weight and is shared out among all | 3 |
+| [Bridges of slabs](https://en.wikipedia.org/wiki/Clapper_bridge) | Flat stones of over 4 m on piers or on the banks | 1: the gate lies down and is one |
+| [Holy wells of Sardinia](https://en.wikipedia.org/wiki/Nuragic_holy_well) | Steps lead down to the water, built with large stones | 7: turned round. The steps lead up, and the water comes down them |
+
+**The rule of that page, mine:** the gate tells a mistake that nobody has noticed, not a riddle. So each has a line that says what nobody knows, and once one has seen it open, one wonders how one could miss it.
+
+**From far away it is an outline and nothing else.** The six sleepers are round and low, so the gate is whatever is straight, tall or torn. That is why each one is painted small and in one tone as well.
+
+**Mine, without a source:** 5, a gate that turns with the wind like a vane, and 6, a tree that holds a gate shut. **Not found:** how Romans shared water between pipes, because the page is gone.
 
 **Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.
