@@ -13,7 +13,10 @@ void Rules::step_indoors(double dt) {
     const bool is_in = Indoors::has(hero.x, hero.y);
     const bool in_door = is_in && std::fabs(hero.x - kHouse.x) > Indoors::kHalf - Indoors::kThick - 6;
     if (!in_door) for (const int side : {0, 1}) Indoors::open(land, side, (side == 1) == wind.lee_is_east);
-    indoors.step(is_in, dt);
+    // The roof begins to give way while she is still on the stone before the open door, and so it is out of her way when she goes below it.
+    constexpr double kStone = 10;
+    const bool on_stone = std::fabs(std::fabs(hero.x - kHouse.x) - Indoors::kHalf) < kStone && std::fabs(hero.y - Indoors::door(0).y) < 8 && Indoors::is_open(land, hero.x > kHouse.x);
+    indoors.step(is_in || on_stone, dt);
     constexpr double kSettles = 1.2;
     for (Person& her : people) her.inside = Indoors::has(her.x, her.y);
     if (story.at == 2 && indoors.since > kSettles && people.front().inside) story.at = 3, story.t = 0;

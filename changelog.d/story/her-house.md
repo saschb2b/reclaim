@@ -1,1 +1,1 @@
-- **You can go into her house.** Walk in by the door in the lee: the roof gives way, the wind stays outside, and there is a fire. In the autumn it is still as it was.
+- **You can go into her house.** Walk in by the door in the lee whenever you like: the roof gives way, the wind stays outside, and there is a fire. In the autumn it is still as it was.

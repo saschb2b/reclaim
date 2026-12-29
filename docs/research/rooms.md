@@ -17,6 +17,18 @@ Links mark findings, and I opened each of these pages myself. **Mine** marks wha
 | The house of turf in Iceland | [A dark passage leads in. Everybody sleeps, eats and works in one lofted room, sitting on the beds.](https://daily.jstor.org/life-inside-icelandic-turf-houses/) | For centuries the only wood for building was what the sea brought. So: a few posts, and the rest is stone and turf | Damp floors and bad air. People left these houses as soon as they could | Beds are also the seats. Wood is rare, so each post is one that somebody found and kept | A room that lies under the ground. We need a window |
 | The house on a Hallig | [Its narrow end stands towards the west wind, and all its doors are in the lee.](https://en.wikipedia.org/wiki/Uthland-Frisian_house) Its posts were masts and planks from the shore. [Beds stand in the wall between two rooms](https://en.wikipedia.org/wiki/Geestharden_house) behind a curtain or a small door, 1 m by 1.7 m | The posts carry the roof by themselves, so the house stands even if a storm takes the walls. A closed bed is warm in a room with one stove | The beds were damp and had no air | Two beds in the wall, one beside the other, each a small dark room with a curtain. An empty one with an open curtain is enough for the autumn | Tiles, and everything else that was bought |
 
+## What two people leave in a small room
+
+The question: which things tell that two people live here, before anybody says so? These are real houses, no games.
+
+| Who | What they had | Why | Where it went wrong | For us | What I leave |
+| --- | --- | --- | --- | --- | --- |
+| Orkney, a chair of straw | A frame [built of driftwood from the beaches](https://www.vam.ac.uk/dundee/articles/scottish-design-icons-orkney-chair) and a back of straw. It [began as a low round stool of straw](https://www.smow.com/blog/2020/11/a-world-of-vernacular-furniture-the-orkney-chair/), and that stool turned over was a basket | There was hardly any wood. The high back keeps the draught off, and [the hood is there for warmth](https://collections.vam.ac.uk/item/O1242977/hooded-chair-david-kirkness) | It became a thing for rich houses far away | Gran's chair has its back to the door and its hood towards the fire. The child has the low stool. Both are of one rope of straw, and so is the basket | The drawer below the seat |
+| The hearth of a blackhouse | [Food, the work of the evening and talk all happened around it](https://intarch.ac.uk/journal/issue19/4/2.3.html). Old photographs show the mother or the father in a seat beside the fire, others on a bench, and somebody who spins or knits | It was the only warm and light place | | Wool with the needles still in it. Everything of the two is turned to the fire or lies near it | Sides for men and for women |
+| The fire of peat | [It seldom goes out](https://www.electricscotland.com/books/hebrides29.htm) | Lighting it again is work, and is bad luck | | In the autumn it is out, and nothing else has been touched | |
+
+**Mine: each thing twice, once large and once small.** A chair and a stool, two pairs of shoes at the door, a high peg and a low one. Nobody has to say who lived here. On the chest lies a game for two that has not been finished. In the autumn all of it is still there.
+
 ## What we do
 
 **We do it as Project Zomboid does, because it is the same house in the same place and nobody waits, and differently in that the picture comes closer and holds still as in Mortal Crux, because a house without its roof is only a house without its roof.**

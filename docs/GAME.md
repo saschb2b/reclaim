@@ -212,7 +212,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
 | [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
-| Her house from inside | A first rough version, in the same place as the house: fire, table, two beds, water, peat, a window, two doors. What tells who lives there comes with the story |
+| Her house from inside | A first rough version, in the same place as the house: fire, table, two beds, water, peat, a window, two doors, and each thing twice: a chair and a low stool, large shoes and small ones. One walks in at any hour by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |
