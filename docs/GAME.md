@@ -73,6 +73,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 - *Proposal:* **the wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after a warning. Behind a steep hill it is calm for about seven times the height of the hill, and rock stops a scent. So what is safe by day lies open at night, and one can learn it like the tides.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
@@ -112,6 +113,10 @@ Whoever lives here is modelled in Taper's way, and the land has shaped all of th
 Taper does not stay alone. On her way she comes upon a small one of the others, cute and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on. She looks after it, and it looks after her, and what is between the two grows from land to land.
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
+
+*Proposal:* **in every land it cannot bear the law of that land, and she shelters it.** On the heath the wind would carry it off, so it lives where she stands between it and the wind. That also shows at any time where the wind comes from. At the end of the land it can bear the law, and then it does for her what she did for it: it stands in the wind, and she stands behind it. So the two begin anew in each land, and it means something else each time.
+
+*Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
 
 ## Not decided yet
 
