@@ -47,7 +47,7 @@ private:
     Fires fires_;
     struct Told {                    // since the last picture
         Event event;
-        double waits = 0;            // seconds until the blade is there
+        double waits = 0;            // seconds until one sees it
     };
     struct Mark {                    // where she has swept bare ground
         double x = 0, y = 0, dir = 0, lies = 0;

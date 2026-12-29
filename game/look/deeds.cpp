@@ -49,9 +49,7 @@ void Deeds::step(const Rules& state, double seconds) {
     marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
     blown_.walk(state, seconds);
     for (const Event& event : state.events) {
-        // The rules strike at once, and one sees it when the blade is there.
-        const bool is_struck = (event.kind == Event::kHit || event.kind == Event::kDull) && stroke_ == 0;
-        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : event.kind == Event::kHurt ? kDrivenBack : 0});
+        if (events_.size() < 200) events_.push_back({event, event.kind == Event::kHurt ? kDrivenBack : 0});
         if (event.kind == Event::kSweeps) {
             stroke_ = 0, stroke_dir_ = state.hero.dir;
             if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});

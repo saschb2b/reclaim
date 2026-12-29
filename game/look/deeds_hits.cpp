@@ -23,7 +23,7 @@ float as_float(double value) { return static_cast<float>(value); }
 
 // What a blow has driven, and in which way: that of the blade as long as one swings, and away from the one who threw something otherwise.
 Vector Deeds::way_of(const Rules& state, const Event& event) const {
-    if (stroke_ >= 0 && stroke_ < Stroke::kWaits + Stroke::kLasts + 0.05) return Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).blow;
+    if (event.blade) return Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).blow;
     return {event.to_x * 170, event.to_y * 170, 150};
 }
 
