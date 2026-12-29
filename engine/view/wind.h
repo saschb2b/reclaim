@@ -9,7 +9,7 @@
 namespace beyond {
 
 struct Wind {
-    static constexpr float kAcross = -0.96f, kDown = 0.28f;  // its direction in the room, 1 long
+    inline static float across = -0.96f, down = 0.28f;     // its direction in the room, 1 long. A land of our own turns it (ShaderSet::turn_wind)
     static constexpr float kPace = 2.8f;                     // how far a gust gets in a step
 
     // How strong it is at a place, from 0 in a lull to 1 in the strongest gusts. Times the wind of a room's mood that is what moves.
@@ -19,6 +19,22 @@ struct Wind {
     static double gusts(float x, float y, double time);
     // How hard it rains there, up to 1. Rain comes with the gusts, and in curtains that follow each other.
     static float downpour(float x, float y, float time);
+};
+
+// So far the clouds have gone whose shadows lie on the ground, in parts of their picture, which is 720 pixels wide. They know one way. Over a land of our
+// own they go with its wind.
+struct Clouds {
+    struct Way {
+        float across, down;
+    };
+    inline static bool is_own = false;
+    inline static Way own = {0, 0};
+    static Way at(float time) { return is_own ? own : Way{time * 0.00031f, time * 0.00012f}; }
+};
+
+// How far the water has come that wakes a land of our own (Rules::wake in game/rules). What grows says itself when that is (Meadow::Growing).
+struct Wake {
+    inline static float at = 0;
 };
 
 }  // namespace beyond

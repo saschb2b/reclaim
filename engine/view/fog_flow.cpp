@@ -76,7 +76,7 @@ FogFlow::Air FogFlow::at(float x, float y) const {
 
 FogFlow::Way FogFlow::wind_at(float x, float y, float time) {
     const float blows = kCalm + kBlown * Wind::gust(x, y, time);
-    Way way{Wind::kAcross * blows, Wind::kDown * blows};
+    Way way{Wind::across * blows, Wind::down * blows};
     for (const Eddy& eddy : kEddies) {
         const float slope = eddy.high * std::cos(x * eddy.across + y * eddy.down + time * eddy.turns * kRound + eddy.begins);
         way.across += slope * eddy.down;

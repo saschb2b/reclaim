@@ -46,6 +46,15 @@ public:
     bool expect(World& world, const KeptFloor& kept);
     // And for the player's room in a game that has made its floor, but has not been drawn yet.
     bool expect_here();
+    // A land of our own, which no game has made: the number of its floor, for the tables of looks. All of its models come through show().
+    void settle(int floor) { own_ = floor; }
+    bool is_own() const { return own_ >= 0; }
+    void stand_at(double x, double y) { own_x_ = x, own_y_ = y; }  // where its player is
+    // All of its tiles that have water by now. Another picture of the shores belongs to them.
+    RoomModel* find_own(int index);
+    void change_water() { version_++, waters_++; }
+    void renew(RoomModel& model) { model.serial = ++serial_; }  // its heights have changed, so other shadows belong to it
+    uint32_t waters() const { return waters_; }  // another one whenever it has
     void learn(const RoomModels& other) { pictures_ = other.pictures_; }  // that has read them already
     void clear();
     // How much there is to draw of what stands in them. A change takes all models away, but where the shapes are the same the floors stay painted.
@@ -87,10 +96,10 @@ public:
     Size laid_around(int most) const;
     bool is_open_to_sky(const Level::Room& place) const;             // whether an eye that goes around sees all other rooms from there that are, too
     bool has_lava() const;                                           // whether one of them has some
-    const RoomModel* current() const { return find(level_.here()); }  // or nullptr
+    const RoomModel* current() const { return is_own() ? room_at(own_x_, own_y_) : find(level_.here()); }  // or nullptr
     const RoomModel* next() const { return find(level_.next()); }     // to which the camera is on its way, or nullptr
-    int place() const { return level_.floor() * 1000 + level_.here(); }  // another number for every room of the game
-    int floor() const { return is_expected_ ? models_.front()->floor : level_.floor(); }
+    int place() const { return is_own() ? own_ * 1000 : level_.floor() * 1000 + level_.here(); }  // another number for every room of the game
+    int floor() const { return is_own() ? own_ : is_expected_ ? models_.front()->floor : level_.floor(); }
     // A window that shows more than the game's picture shows the whole of a room that comes or goes. How much light is on what is at a place there, and how
     // much of that is to be seen at all: the game brings everybody who is in the next room when one sets out for it, and takes those away who are in the old
     // one when one has arrived, so there they come and go softly on that way. On the way from hall to hall they do so in every window (Passing).
@@ -252,6 +261,14 @@ public:
             const Level::Room& place = room.place;
             const int left = tiles_to(seen.left - place.x - kTile, place.columns), right = tiles_to(seen.right - place.x, place.columns);
             const int top = tiles_to(seen.top - place.y - kTile, place.rows), bottom = tiles_to(seen.bottom - place.y, place.rows);
+            for (int row = top; row < bottom && !room.wet.empty(); row++) {
+                for (int column = left; column < right; column++) {
+                    if (!room.wet[static_cast<size_t>(row * place.columns + column)]) continue;
+                    const float x = static_cast<float>(place.x + column * kTile), y = static_cast<float>(place.y + row * kTile);
+                    visit(RoomTiles::kWater, Rectangle{x, y, x + kTile, y + kTile});
+                }
+            }
+            if (is_own()) return;
             for (const int map : {RoomTiles::kWalls, RoomTiles::kWaterLower, RoomTiles::kWater, RoomTiles::kLava, RoomTiles::kFloorLower}) {
                 if (map == RoomTiles::kFloorLower && room.lava.right <= room.lava.left) continue;
                 for (int row = top; row < bottom; row++) {
@@ -383,6 +400,7 @@ private:
     std::vector<Level::Room> others_;           // in which other rooms are than those that one is in and goes to
     Mealtime mealtime_;                         // in the houses
     uint32_t changes_ = 0;                      // of all maps when the models were last compared with them
+    uint32_t waters_ = 0;
     uint32_t version_ = 0;                      // of the models,
     uint32_t olds_ = 0;                         // and of which of them are old
     // What things that stay where they are have asked for before.
@@ -424,6 +442,8 @@ private:
     bool around_ = false;                       // they are for an eye that goes around (all_around.h)
     mutable std::vector<const RoomModel*> watched_;  // by Watched
     mutable bool is_watched_ = false;
+    int own_ = -1;                              // settle()
+    double own_x_ = 0, own_y_ = 0;
     PlantSight sight_;
 };
 

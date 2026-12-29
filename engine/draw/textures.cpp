@@ -487,6 +487,26 @@ void Graphics::fill_mesh(int mesh, const Corner* corners, size_t quads) {
 
 size_t Graphics::bytes_of(int block) const { return blocks_[index(block)].bytes; }
 
+int Graphics::add_loose_mesh(const Corner* corners, size_t quads) {
+    const size_t number = new_block();
+    Block& block = blocks_[number];
+    block.quads = static_cast<int>(quads);
+    block.solid = true;
+    fill(block, corners, 4 * quads * sizeof *corners);
+    return static_cast<int>(number);
+}
+
+void Graphics::change_mesh(int mesh, size_t first_quad, const Corner* corners, size_t quads) {
+    Block& one = blocks_[index(mesh)];
+    if (!one.buffer || one.order || first_quad + quads > static_cast<size_t>(one.quads)) return;
+    if (is_waiting(mesh)) submit();
+    const size_t first = 4 * first_quad * sizeof *corners, size = 4 * quads * sizeof *corners;
+    gl_.BindBuffer(gl::kArrayBuffer, one.buffer);
+    gl_.BufferSubData(gl::kArrayBuffer, static_cast<ptrdiff_t>(first), static_cast<ptrdiff_t>(size), corners);
+    if (one.copy.size() >= first + size) std::memcpy(one.copy.data() + first, corners, size);
+    sent_.buffer = 0;
+}
+
 size_t Graphics::count_blocks() const {
     return static_cast<size_t>(std::count_if(blocks_.begin(), blocks_.end(), [](const Block& block) { return block.exists; }));
 }

@@ -107,6 +107,10 @@ public:
     // Instead of an update for a place that is no room of the game: everything is as it is given here, and the first lamps are the strongest.
     // It is so `wet`, from 0 to 1, and while it is a few clouds travel over it. So strongly `burns` the player's lamp.
     void set(const Mood& mood, float wet, const std::vector<Lamp>& lamps, int64_t time, float burns);
+    // The same for a land of our own (RoomModels::settle), whose light goes its way as that of the village does: with what is light there `at_noon`, and what time
+    // it is. Its lamps are the guests, and in his hand the player has one that burns so strongly.
+    // `x`, `y`: the upper left corner of the picture, as in every update. Lamps far outside of it need no light.
+    void set_land(const Mood& at_noon, const Hour& hour, double x, double y, int64_t time, int passed = 1, float burns = 0);
     // Lamps that are not the game's, like the flash of an explosion. Set them before every update, with names below -100.
     struct Guest {
         int name;

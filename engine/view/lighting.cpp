@@ -18,6 +18,7 @@
 #include "view/rooms.h"
 #include "view/stage.h"
 #include "view/storm_drain.h"
+#include "view/water.h"
 #include "view/wind.h"
 #include "view/window_light.h"
 #include "world/world.h"
@@ -289,6 +290,37 @@ void Lighting::set(const Mood& mood, float wet, const std::vector<Lamp>& lamps, 
     everywhere_ = {};
     for (size_t i = 0; i < lamps.size(); i++) lamps_.add(static_cast<int>(i), lamps[i], static_cast<float>(lamps.size() - i));
     lamps_.choose();
+}
+
+void Lighting::set_land(const Mood& at_noon, const Hour& hour, double x, double y, int64_t time, int passed, float burns) {
+    x_ = x, y_ = y;
+    shown_.clear();
+    hour_ = hour;
+    has_hours_ = true;
+    rain_ = false;
+    wet_ = clouds_ = 0;
+    sky_ = 1;
+    time_ = static_cast<float>(time % kTimeAround);
+    open_ = used_to_ = 1;
+    walls_ = 0;
+    sun_ = kDay;
+    rooms_.each([&](const RoomModel& model) {
+        Room room{model.index, 1, false, at_noon, false, {}, plain_tone()};
+        tell_time(room, model);
+        room.main = sun_of(model, room);
+        find_shade(room);
+        shown_.push_back(room);
+    });
+    if (!shown_.empty()) mood_ = shown_.front().mood, sun_ = shown_.front().main;
+    burning_.begin(time_, passed);
+    for (int i = 0; i < Burning::kHomes; i++) homes_[i] = 3 * (burning_.at(Burning::kBehindGlass, Burning::own_of_home(i), time_, 0, needs_lamps()).high - 1);
+    for (Worn& worn : worn_) worn.burns = worn.flame = burns;
+    patches_.clear();
+    everywhere_ = {};
+    lamps_.begin(fresh_, passed);
+    for (const Guest& guest : guests) add(guest.name, guest.lamp, guest.weight);
+    lamps_.choose();
+    fresh_ = false;
 }
 
 // The rain falls as long as the game shows the night in front of the castle. In a stroke of lightning it switches its own light off.
@@ -683,7 +715,7 @@ Lighting::Sun Lighting::sun_of(const RoomModel& model, const Room& light) const 
 }
 
 // The village lies as low as the lower floors, and cliffs go up from it.
-bool Lighting::is_outdoors(const RoomModel& model) { return model.floor == kVillage && !model.relief.indoors; }
+bool Lighting::is_outdoors(const RoomModel& model) { return (model.floor == kVillage || model.floor == kOwnLand) && !model.relief.indoors; }
 
 // The light in the open at noon, or null between walls. The way between the stars has a light as low as the village.
 const Lighting::Sun* Lighting::sky_over(const RoomModel& model) {

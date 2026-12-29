@@ -87,6 +87,7 @@ struct GroundForm {
 
     int columns = 0, rows = 0;             // tiles
     std::vector<float> heights;            // of sand at every corner of a tile, `columns` + 1 in a row. Empty: there is none
+    int around = 0;                        // so many corners more it knows on every side: there the next piece of a land goes on (RoomModels::settle)
     std::vector<uint8_t> cloth;            // which tiles lie under a carpet. Empty: there is none
     std::vector<uint8_t> spikes;           // and which have spikes
 
@@ -98,7 +99,9 @@ struct GroundForm {
         return !spikes.empty() && column >= 0 && row >= 0 && column < columns && row < rows && spikes[static_cast<size_t>(row * columns + column)];
     }
     float height(int column, int row) const {  // at a corner
-        return heights.empty() || column < 0 || row < 0 || column > columns || row > rows ? 0 : heights[static_cast<size_t>(row * (columns + 1) + column)];
+        return heights.empty() || column < -around || row < -around || column > columns + around || row > rows + around
+                   ? 0
+                   : heights[static_cast<size_t>((row + around) * (columns + 1 + 2 * around) + column + around)];
     }
     // At a place in pixels from the room's corner. The edge of a carpet is soft for feet.
     float height_at(double x, double y) const;

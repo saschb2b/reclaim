@@ -10,6 +10,7 @@
 #include "view/flora.h"
 #include "view/leaf_shade.h"
 #include "view/openings.h"
+#include "view/wind.h"
 
 namespace beyond {
 
@@ -121,6 +122,38 @@ std::vector<Habits> all_floors() {
 
 const Habits kNothing;
 
+// A land of our own while it sleeps: chaff in the wind, and a few birds. And with water: pollen, butterflies, and at night moths at its lamps
+constexpr Floating kChaff{22, false, {0.98f, 0.84f, 0.56f}, {0.80f, 0.66f, 0.44f}, 0.40f, 0.62f, 0.004f, 0, 0.12f, 0, 300, 3, 34};
+const Habits& habits_of_our_land(bool is_awake, const Hour& hour) {
+    static const Habits kDryNight = [] {
+        Habits land = habits(0.2f, {0.8f, 0.86f, 1.0f}, kChaff);
+        land.leaves = 420;
+        land.wings.moths = true;
+        return land;
+    }();
+    static const Habits kAwakeNight = [] {
+        Habits land = kDryNight;
+        land.floating = {};
+        land.leaves = 0;
+        return land;
+    }();
+    static const Habits kDry = [] {
+        Habits land = habits(0.35f, {1.0f, 0.88f, 0.62f}, kChaff);
+        land.leaves = 260;
+        land.wings = {0, true, 1500};
+        return land;
+    }();
+    static const Habits kAwake = [] {
+        Habits land = habits(0.35f, {1.0f, 0.92f, 0.66f}, kPollen);
+        land.leaves = 420;
+        land.petals = 170;
+        land.wings = {5, true, 800};
+        return land;
+    }();
+    if (hour.dark > 0.5f) return is_awake ? kAwakeNight : kDryNight;
+    return is_awake ? kAwake : kDry;
+}
+
 // How dark it is there, from 0 to 1.
 float darkness(const Life::Now& now, const Particle& place) {
     constexpr float kShade = 0.3f, kBright = 1.1f;
@@ -158,6 +191,7 @@ const Habits& Life::habits_of(const RoomModel& room, const Lighting& lighting) c
         quiet.village = true;
         return quiet;
     }();
+    if (rooms_.is_own()) return habits_of_our_land(Wake::at > 0.6f, lighting.hour());
     static const Habits kAtNight = [] {
         Habits quiet = kWinter;
         quiet.wings.moths = true;

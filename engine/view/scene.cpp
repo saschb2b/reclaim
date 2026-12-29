@@ -89,8 +89,8 @@ void Scene::open(Quality quality) {
 
 bool Scene::prepare(const Size& size) {
     if (structure_.prepare(atlas)) return true;
-    const bool is_wet = rooms_.floor() == 0;  // It only rains in front of the castle.
-    if (is_wet && rills_.prepare()) return true;
+    const bool is_wet = rooms_.floor() == 0;  // It only rains in front of the castle,
+    if ((is_wet || rooms_.is_own()) && rills_.prepare()) return true;  // and in a land of our own.
     if (is_full(quality_)) return false;
     plants_.begin();
     plants_.draw_for({density_of(camera, size), size.height, is_wet ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.level().season()});
@@ -305,6 +305,7 @@ int Scene::draw(const Contents& contents) {
 
 int Scene::draw_rooms(const Contents& contents) {
     const Graphics::Settings before = graphics_.settings();
+    shaders_.turn_wind();
     graphics_.set_colour_writes(true, true, true, true);
     graphics_.set_blending(true);
     const auto make_frame = [&](const std::vector<Stand>& stands) {

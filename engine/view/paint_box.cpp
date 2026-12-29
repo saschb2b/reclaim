@@ -46,6 +46,11 @@ static_assert(std::size(kColoursThere) == PaintBox::kTops);
 constexpr uint32_t kSecondRow[] = {0x302E20, 0x445C34, 0x564C62, 0x928A38, 0x17271A, 0x0C160E, 0xCFFFFB, 0xA5C9CC,
                                       0xDCA42A, 0x2F1C1E, 0xBB8450, 0x84393A, 0x4C302C};
 static_assert(std::size(kSecondRow) == PaintBox::kPlates - PaintBox::kOfWood);
+constexpr uint32_t kLandColours[] = {
+    0xB3A898, 0x91877A, 0x6A6158, 0xA9AA7C, 0x96836B, 0x625244, 0xB89A60, 0x84683C, 0x8F8B5E, 0xCFB791, 0x9F8564, 0x2A1E18,
+    0xBDB6A9, 0x8B857C, 0x5C5448, 0xBFF0DC, 0x6D5238, 0x8D6C49, 0xE59A4E, 0xFFF0B8, 0xAD5539, 0x7C3B2A, 0x51402F, 0xA07A4E, 0x6B4C2E, 0xC4A268,
+};
+static_assert(std::size(kLandColours) == PaintBox::kColours - PaintBox::kOfLand);
 constexpr int kWidth = PaintBox::kPerRow * PaintBox::kField, kHeight = PaintBox::kRows * PaintBox::kField;
 // No light but that of lamps gets to the tops of walls, and what a room's relief shows there is darker than its colour (relief_shaders.h).
 constexpr double kOfTops = 0.48;
@@ -103,7 +108,7 @@ Pixels PaintBox::picture() {
     for (int at = 0; at < kWidth * kHeight; at++) {
         const int which = at % kWidth / kField + at / kWidth / kField * kPerRow;
         const int tone = which - kWalls, tint = which - kOfOneStone, house = which - kOfHouses;
-        const uint32_t colour = which >= kColours ? 0 : which >= kPlates ? plate_of((which - kPlates) / 2, (which - kPlates) % 2) : which >= kOfWood ? kSecondRow[which - kOfWood] : house >= 0 ? of_house(house / (kTones + kTints), house % (kTones + kTints)) : tint >= 0 ? tint_of(tint / kTints, tint % kTints) : tone >= 0 ? wall_colour(tone / kTones, tone % kTones) : which >= kTops ? top_of(which - kTops) : colours[which];
+        const uint32_t colour = which >= kColours ? 0 : which >= kOfLand ? kLandColours[which - kOfLand] : which >= kPlates ? plate_of((which - kPlates) / 2, (which - kPlates) % 2) : which >= kOfWood ? kSecondRow[which - kOfWood] : house >= 0 ? of_house(house / (kTones + kTints), house % (kTones + kTints)) : tint >= 0 ? tint_of(tint / kTints, tint % kTints) : tone >= 0 ? wall_colour(tone / kTones, tone % kTones) : which >= kTops ? top_of(which - kTops) : colours[which];
         for (const int shift : {16, 8, 0}) picture.rgba.push_back(static_cast<uint8_t>(colour >> shift & 255));
         picture.rgba.push_back(255);
     }

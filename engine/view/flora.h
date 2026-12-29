@@ -18,7 +18,7 @@ struct Flora {
         float shades[kColoursOfPlant][3] = {};
         float width = 0;  // half that of a leaf. 0: no tint
     };
-    static constexpr int kTints = 5;
+    static constexpr int kTints = 6;
     // By the wayside: how much there is (0: nothing), and in which part of all places dry grass, green grass and moss. In the others lie stones,
     // or nothing.
     struct Wayside {

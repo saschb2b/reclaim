@@ -25,6 +25,8 @@ public:
     // Finds them for so many quads that stay where they are, or for scenery, of which some leans back, sways and turns (kBodyCorner).
     void measure(const std::vector<Corner>& corners, size_t quads);
     void measure_scenery(const std::vector<Corner>& corners);
+    // So many of these quads will be somewhere else by and by, but always in this box.
+    void let_move(size_t first, size_t quads, const Box& within);
     const std::vector<Box>& boxes() const { return boxes_; }
 
     // Calls `draw(first, last)` for all quads from one to another that a camera may show. Others come with them where not more than `worth` of them lie between two

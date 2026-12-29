@@ -49,7 +49,11 @@ public:
         kGlobeSnow, kGlobeFoot,                                     // Beside them in that row: a globe of glass that has broken (globe_shards.h) keeps the colours of its drawing.
         kPotGold, kPotNeck, kPotBelt, kPotBelly, kPotInside,        // The fields of a clay pot (painted_shaders.h) for those shaders that do not paint them,
         kPlates,                                                    // and for each kind of wall around it the plate on which it stands, with its worn edge (of_plate)
-        kColours = kPlates + 2 * (kAllWalls + 1)
+        // Of a land of our own (game/look): boulders, wood that the wind has worn, thatch, walls of clay, her stones, the pod, cloth and iron
+        kOfLand = kPlates + 2 * (kAllWalls + 1),
+        kBoulderLight = kOfLand, kBoulder, kBoulderDark, kLichen, kDrift, kDriftDark, kThatch, kThatchDark, kThatchOld, kDaub, kDaubDark, kIndoors,
+        kHerStone, kHerStoneDark, kMark, kMarkAwake, kHusk, kHuskLight, kHuskOpen, kHeart, kTent, kTentDark, kLampIron, kPlank, kPlankDark, kBlownSand,
+        kColours
     };
     // The slates of the houses and the ropes of wood around them have the colours of their tiles.
     static constexpr Colour kSteelBlue = kSlate, kDarkSteelBlue = kDarkSlate, kWineRed = kRed, kDarkWineRed = kDarkRed, kLeafGreen = kGreen, kDarkLeafGreen = kDarkGreen,

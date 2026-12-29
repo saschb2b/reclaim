@@ -75,6 +75,8 @@
 #include "view/weathercock.h"
 #include "view/wet_glass.h"
 #include "view/tall_window_shaders.h"
+#include "view/shader_tools.h"
+#include "view/wind.h"
 #include "view/window_shaders.h"
 #include "view/wood_shaders.h"
 
@@ -523,9 +525,27 @@ void ShaderSet::choose(Quality quality) {
     is_chosen_ = true;
     // What another quality has left in one that both have is not meant for this one.
     for (const int shader : all_[chosen_]) graphics_.clear_uniforms(shader);
+    across_[chosen_] = down_[chosen_] = 0;
     for (const Pattern pattern : {kNoise, kGrain, kLeaves, kBark}) {
         while (needs(quality, pattern) && !patterns_[pattern]) make_part(pattern);
     }
+}
+
+void ShaderSet::turn_wind() const {
+    if (across_[chosen_] == Wind::across && down_[chosen_] == Wind::down && wake_[chosen_] == Wake::at) return;
+    across_[chosen_] = Wind::across;
+    down_[chosen_] = Wind::down;
+    wake_[chosen_] = Wake::at;
+    const int before = graphics_.shader();
+    for (const int shader : all_[chosen_]) {
+        if (shader < 0) continue;
+        const int wind = graphics_.find_uniform(shader, "Downwind"), wake = graphics_.find_uniform(shader, "Wake");
+        if (wind < 0 && wake < 0) continue;
+        graphics_.set_shader(shader);
+        put(graphics_, "Downwind", {Wind::across, Wind::down});
+        put(graphics_, "Wake", Wake::at);
+    }
+    graphics_.set_shader(before);
 }
 
 // --- Before they are needed ------------------------------------------------------------------------------------------

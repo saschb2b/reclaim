@@ -282,7 +282,7 @@ FogFlow::Ground GroundFog::ground_at(const Asking& asking, float x, float y) con
             const float far = std::sqrt(square);
             // The larger roots stand in it like the trunk.
             if (far < wide || wood_over(trunk.wood, trunk.turned, static_cast<double>(x) - trunk.x, static_cast<double>(y) - trunk.y) > kRoot) ground.open = 0;
-            const float downwind = (beside * Wind::kAcross + below * Wind::kDown) / std::max(far, 1.0f);
+            const float downwind = (beside * Wind::across + below * Wind::down) / std::max(far, 1.0f);
             lee = std::max(lee, std::exp(-std::max(far - wide, 0.0f) / 13) * (0.55f + 0.45f * downwind));
         }
     });

@@ -297,6 +297,9 @@ public:
     // The same in space: a block of quads that never changes, of which parts can be drawn. The two triangles of a quad meet between
     // its first and its third corner. Corners that several quads have in common are sent once (shared_corners.h). remove_block takes it away again.
     int add_mesh(const Corner* corners, size_t quads, bool one_sided = false);  // so if parts of it are drawn that way
+    // The same for one of which some quads will change: every quad keeps its own corners.
+    int add_loose_mesh(const Corner* corners, size_t quads);
+    void change_mesh(int mesh, size_t first_quad, const Corner* corners, size_t quads);
     void draw_mesh(int mesh, uint32_t first_quad, uint32_t quads, int texture);
     void fill_mesh(int mesh, const Corner* corners, size_t quads);  // For one that does change: it has these from now on
     size_t bytes_of(int block) const;  // that the graphics processor keeps of it

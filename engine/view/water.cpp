@@ -33,6 +33,9 @@ constexpr LiquidLook kLair = {{0.10f, 0.21f, 0.56f, 0.10f}, {0.22f, 0.43f, 0.80f
 // in a dark room one sees it further than the rock around it, as in the game.
 constexpr LiquidLook kMine = {{0.03f, 0.31f, 0.16f, 0.035f}, {0.13f, 0.50f, 0.27f, 0.4f}, {0.34f, 0.88f, 0.50f, 0}, {0, 0.01f, 0.5f, 0.35f}, 1.9f,
     {0.075f, 0.004f, 0.035f, 2, 0.1f, 0.0053f, 0.047f, 6}, {}, {1.1f, 0.85f, 0.6f, 1.4f}};
+// The water that comes back to a land of our own: clear at the shore, deep and nearly still further out. It lies on the ground of the land (free_pools.h).
+constexpr LiquidLook kReturned = {{0.035f, 0.165f, 0.235f, 0.03f}, {0.17f, 0.40f, 0.43f, 0}, {0.92f, 0.94f, 0.82f, 0}, {0.004f, 0.022f, 0.55f, 0.42f}, 0.60f,
+    {0.085f, 0.032f, 0.022f, 3, 0.070f, 0.032f, 0.021f, 15}, {}, {1.15f, 1, 0.42f, 1.5f}};
 // The basins into which one throws gems. The game draws them unlike all other water, as a bright net over deep colour, and one knows them by that.
 constexpr LiquidLook kBlueBasin = {{0.04f, 0.15f, 0.50f, 0.10f}, {0.04f, 0.24f, 0.95f, 0}, {0.30f, 0.72f, 1.0f, 0}, {0, 0, 0.26f, 0.4f}, 1.0f,
     {0.085f, 0.034f, 0.018f, 6, 0.09f, 0.038f, 0.02f, 14}, {0.26f, 0.24f, 0.24f, 2}, {1.2f, 1.2f, 1, 0.7f}};
@@ -67,6 +70,7 @@ const LiquidLook& look_of(Liquid liquid, int floor, bool outdoors) {
         case 6: return outdoors ? kRiver : kPool;
         case 9: return kTemple;
         case 11: return kLair;
+        case kOwnLand: return kReturned;
         default: return kPool;
     }
 }
@@ -95,7 +99,8 @@ void Water::begin(const Atlas& atlas, uint32_t version) {
     version_ = version;
     if (stale_ || is_past(ahead_)) done_ = 0;  // also where somebody has turned round
     if (is_past(atlas_) && done_ == 0) stale_ = true;
-    begins_ = done_ == 0 && (stale_ || lasts() <= kSoon);
+    rises_ = rooms_.waters() != waters_there_;
+    begins_ = done_ == 0 && (stale_ || rises_ || lasts() <= kSoon);
     if (begins_) {
         // From room to room the camera surely goes on, but whoever walks may turn round. Always at even places, as the picture itself (Atlas::look_at)
         const auto begin = [](const SheetWay& way) { return way.begin(std::fabs(way.speed) > 3 ? 4 : 10); };
@@ -129,7 +134,7 @@ void Water::add_plate(bool upper, const Rectangle& place) { plates_.push_back({u
 void Water::draw(bool is_busy) {
     if (stale_ || done_ > 0 || begins_) {
         const int left = kParts - done_;
-        for (int due = stale_ || is_past(atlas_) ? left : parts_due(left, lasts(), is_busy); due > 0; due--) paint_part();
+        for (int due = stale_ || is_past(atlas_) ? left : std::max(parts_due(left, lasts(), is_busy), rises_ ? 1 : 0); due > 0; due--) paint_part();
     }
     // Only the next picture knows the tiles again.
     stale_ = !(pond_ == drawn_pond_ && plates_ == drawn_plates_);
@@ -142,6 +147,7 @@ void Water::paint_part() {
         drawn_pond_ = pond_;
         drawn_plates_ = plates_;
         rooms_there_ = rooms_in(ahead_.above);
+        waters_there_ = rooms_.waters();
         parts_ahead_ = find_parts();
         if (parts_ahead_.any()) draw_shapes();
     }

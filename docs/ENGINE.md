@@ -41,6 +41,17 @@ As little as possible, and so that it could go back to Beyond:
 - **A setting has the value of Beyond** if nobody says anything. So its own tests go on being right.
 - **What is good for Beyond, too, is offered there** as a pull request of its own, if the owner says so.
 
+**A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
+
+| What | Where |
+| --- | --- |
+| The land begins, a piece comes, its water has risen, something in it has changed | `RoomModels::settle`, `show`, `change_water`, `renew` in `view/rooms.h` |
+| The wind turns, and grass, leaves, rain, fog, sparks and the shadows of clouds with it | `Wind::across`, `Wind::down` and `Clouds::own` in `view/wind.h`, sent by `ShaderSet::turn_wind` |
+| How far the water has come. What grows says when it comes or goes | `Wake::at` in `view/wind.h`, `Meadow::Growing` in `view/meadow.h` |
+| What time it is and how wet, and light and shadows follow | `Lighting::set_land` in `view/lighting.h`, `Shower` in `view/hours.h` |
+| Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
+| One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
+
 ## Build
 
 A compiler for C++17, CMake, Ninja and SDL2 are needed:
