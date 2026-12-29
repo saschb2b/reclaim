@@ -32,3 +32,11 @@ class CostTests(unittest.TestCase):
         self.assertIn('| Rain | 1 | 2.000 | 1.000 |', table)
         self.assertIn('| Shadows | 1 | 4.000 | 2.000 |', table)
         self.assertIn('| Water | 1 | 1.000 | 0.500 |', table)
+
+    def test_driver_work_is_part_of_elapsed_time_and_arrivals_stay_out(self):
+        rows = [dict(kind='load', step=0)]
+        for n in range(3):
+            rows.append(dict(kind='stage', step=n, land='Scene', ms=100 if not n else n * 2, driver_ms=n, cpu_ms=1))
+        self.assertIn('| Scene | 3.000 | 1.500 | 1.000 |', cost.stages(rows))
+        self.assertEqual(cost.part('hero in his cell'), 'Figures')
+        self.assertEqual(cost.part('air'), 'Air and fog')

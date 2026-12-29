@@ -45,8 +45,10 @@ def part(name):
         return 'Trees and bushes'
     if name.startswith(('relief', 'storey', 'back', 'what lies around')):
         return 'Ground and walls'
-    if name in ('body', 'card') or 'figure' in name:
+    if name in ('body', 'card') or 'figure' in name or 'living' in name or name.startswith('hero'):
         return 'Figures'
+    if name in ('air', 'fog', 'mist'):
+        return 'Air and fog'
     if name == 'rain':
         return 'Rain'
     if name == 'Round':
@@ -68,6 +70,21 @@ def parts(rows):
     return '\n'.join(lines)
 
 
+def stages(rows):
+    """Keep the wait for the first picture of each land out of the cost of walking."""
+    arrivals = {r['step'] for r in rows if r['kind'] == 'load'}
+    times = defaultdict(list)
+    for r in rows:
+        if r['kind'] == 'stage' and r['step'] not in arrivals:
+            times[r['land']].append(r)
+    lines = ['| Stage | Elapsed ms | In driver calls ms | Main thread CPU ms |', '| --- | ---: | ---: | ---: |']
+    for name, group in times.items():
+        wall, driver, cpu = [statistics.mean(float(r[k]) for r in group) for k in ('ms', 'driver_ms', 'cpu_ms')]
+        use = f'{cpu:.3f}' if cpu >= 0 else 'unknown'
+        lines.append(f'| {name} | {wall:.3f} | {driver:.3f} | {use} |')
+    return '\n'.join(lines)
+
+
 def start(label, rows, began):
     loading = [float(r['time']) for r in rows if r['kind'] == 'loading']
     first = next(r for r in rows if r['kind'] == 'start')
@@ -84,11 +101,13 @@ def run(root, test, program):
     began = time.perf_counter()
     chips = set()
 
-    def measure(mode, height, stride=1, folder=out):
-        target = folder / f'{test}-{mode}-{height}.csv'
+    def measure(mode, height, stride=1, folder=out, quality=None):
+        extra = [] if quality is None else [str(quality)]
+        suffix = '' if quality is None else f'-q{quality}'
+        target = folder / f'{test}-{mode}-{height}{suffix}.csv'
         print(f'Measuring {mode} at {height or "window size"} every {stride} steps.', flush=True)
         started = time.time()
-        subprocess.run([exe, '--cost', target, str(height), str(stride), mode], check=True)
+        subprocess.run([exe, '--cost', target, str(height), str(stride), mode, *extra], check=True)
         with target.open(newline='', encoding='utf-8') as file:
             rows = list(csv.DictReader(file))
             chips.update(r['land'] for r in rows if r['kind'] == 'chip')
@@ -111,15 +130,26 @@ def run(root, test, program):
                 sys.exit('The ten minutes did not finish.')
             lines.append(summary('First minute', [r for r in pictures if float(r['time']) < first + 60]))
             lines.append(summary('Last minute', [r for r in pictures if float(r['time']) > last - 60]))
+        elif test == 'qualities':
+            details = []
+            for q, name in enumerate(('Smallest', 'Light', 'Full', 'Best')):
+                rows, _ = measure('frames', 720, 37, quality=q)
+                lines.append(summary(name, frames(rows)))
+                detail = parts(measure('parts', 720, 37, quality=q)[0])
+                details.extend(['', name, '', stages(rows), '', detail])
+            lines.extend(details)
         elif test == 'parts':
             lines = [parts(measure('parts', 1080, 37)[0])]
         else:
             loads = []
+            processor = ''
             for height in (720, 1080, 1440):
                 rows, _ = measure('frames', height, 1 if test == 'full' else 37)
                 lines.append(summary(f'{height*16//9}x{height}', frames(rows)))
+                if height == 1080:
+                    processor = stages(rows)
                 loads.append(f"{height}p " + ', '.join(f"{r['land']} {float(r['ms'])/1000:.2f} s" for r in rows if r['kind'] == 'load'))
-            lines.extend(['', *loads, '', parts(measure('parts', 1080, 37)[0])])
+            lines.extend(['', *loads, '', processor, '', parts(measure('parts', 1080, 37)[0])])
     if os.name == 'nt':
         disk = 'Program on ' + exe.resolve().drive
         if test == 'start':

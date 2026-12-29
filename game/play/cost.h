@@ -6,6 +6,7 @@
 
 #include "draw/graphics.h"
 #include "game/rules/rules.h"
+#include "view/quality.h"
 
 namespace reclaim {
 
@@ -16,6 +17,9 @@ public:
     bool ready() const { return file_ && finish_; }
     void loading();
     void begin();
+    void sent();
+    void mark(const char* name);
+    beyond::Quality quality = beyond::Quality::kFull;
     void first();
     void note(const char* kind, const Rules& state, int step, double began);
     bool saved();
@@ -28,6 +32,12 @@ private:
     double last_ = 0;
     struct Timers;
     std::unique_ptr<Timers> timers_;
+    struct Stage {
+        const char* name;
+        double wall, driver, cpu;
+    };
+    std::vector<Stage> stages_;
+    double before_ = 0, cpu_ = 0;
 };
 
 }  // namespace reclaim

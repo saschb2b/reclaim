@@ -32,7 +32,7 @@ public:
 
 private:
     void fit();
-    void show();
+    void show(reclaim::Cost* cost = nullptr);
     bool prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost = nullptr);
     bool picture(const reclaim::Rules& state, reclaim::Trial* before = nullptr);
     bool route(reclaim::Trial& trial, bool keys);
@@ -65,13 +65,15 @@ void Play::fit() {
 }
 
 // Keep the last picture. On a fast display the clock often wants to show it twice.
-void Play::show() {
+void Play::show(reclaim::Cost* cost) {
     Graphics& graphics = draw_.graphics;
     graphics.set_blending(false);
     draw_.surface(canvas_, 0, 0);
     graphics.set_blending(true);
     graphics.end_picture();
+    if (cost) cost->sent();
     window_.swap();
+    if (cost) cost->mark("Swap");
 }
 
 bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost) {
@@ -88,7 +90,7 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::
         if (first && trial && !trial->picture(-1, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return false;
         show();
         if (cost) cost->loading();
-        view_.open(size_, Quality::kFull);
+        view_.open(size_, cost ? cost->quality : Quality::kFull);
         if (first) view_.begin(state);
         first = false;
         do {
@@ -190,6 +192,7 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
         return cost.saved();
     }
     pages_.skip();
+    if (test == "frames") view_.after = [&](const char* name) { cost.mark(name); };
     bool home = true;
     const auto frame = [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
         take_events(window_, devices_);
@@ -201,13 +204,16 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
             cost.note("load", state, step, start);
             home = state.is_home();
         }
+        const bool draws = change || step % stride == 0;
         const double start = Clock::now();
+        if (draws) cost.begin();
         view_.step(state, 1. / 60);
         screen_.step(state, input);
-        if (change || step % stride == 0) {
-            cost.begin();
+        if (draws) {
+            cost.mark("View step");
             picture(state);
-            show();
+            cost.mark("Interface");
+            show(&cost);
             cost.note("frame", state, step, start);
         }
         return true;
@@ -320,7 +326,7 @@ int main(int argc, char** argv) {
     const bool pages = mode == "--pages" || mode == "--pages-keys";
     const bool keys = mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small";
-    const bool cost = mode == "--cost" && argc == 6;
+    const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool scripted = cost || ((story || keys || pages || mode == "--pad") && (argc == 3 || small));
     if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pages|--pages-keys FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
@@ -352,6 +358,11 @@ int main(int argc, char** argv) {
         reclaim::Trial trial(scripted ? argv[2] : "");
         if (cost) {
             reclaim::Cost log(argv[2], drawing.graphics, argv[5]);
+            if (argc == 7) {
+                const int quality = std::atoi(argv[6]);
+                if (quality < 0 || quality >= kQualities) return 1;
+                log.quality = static_cast<Quality>(quality);
+            }
             const int stride = std::atoi(argv[4]);
             ok = stride > 0 && (start || (window.width() == settings.width && window.height() == settings.height)) &&
                  Play(window, drawing, engine, devices).measure(log, stride, argv[5]);

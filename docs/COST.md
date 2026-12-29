@@ -9,6 +9,7 @@ It prints Markdown and leaves the tables and readings under `.build/cost`.
 | Nothing | Every 37th picture and each arrival, at three sizes. A separate walk measures the parts at 1080p. |
 | `full` | Every picture at each size. Use this to find the worst hitch. |
 | `parts` | Only the walk that times the parts of the picture. |
+| `qualities` | A short walk at 1280 by 720 at each quality, once for the processor and once for the chip. |
 | `start` | Opens the normal window three times. Measures the first loading picture and the yard on the title screen. Tries the ordinary start, then an empty file for shaders, then what the second run saved. |
 | `soak` | Ten minutes at 1080p in her yard. The game keeps running at 60 steps a second. |
 | `--program FILE` | Use a downloaded game that knows `--cost`. This works with any row. |
@@ -76,6 +77,38 @@ The times begin at launch. The last column counts what the engine could reuse fr
 | SATA / none | Normal start | 0.92 | 2.25 | 0.57 | 0 of 91 |
 | SATA / SATA | Empty | 0.43 | 1.79 | 0.66 | 0 of 91 |
 | SATA / SATA | Repeat | 0.59 | 5.51 | 3.93 | 7 of 91 |
+| NVMe / none | Normal start | 1.46 | 26.75 | 24.47 | 0 of 91 |
+| NVMe / NVMe | Empty | 0.54 | 1.79 | 0.60 | 0 of 91 |
+| NVMe / NVMe | Repeat | 0.65 | 5.51 | 4.01 | 7 of 91 |
 
 The full file made this run slower. The engine compares the two ways and gives up when the file keeps losing.
 Do not turn this file on by default for this chip.
+The NVMe test used the identical executable after moving it to drive D. The first draw stalled again.
+We changed the location and could not control the driver's cache. The difference cannot tell us which disk is faster.
+
+### The whole walk
+
+The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
+`python3 tools/reclaim.py cost full` took 356 seconds. Each row has all 13,709 pictures.
+The slowest was always the first picture of her yard at 372,292. The next worst was always step 2,754 at the hearth at 372,262.
+
+| Size | Median ms | P99 ms | First ms | Worst in play ms | Over 16.67 ms | Median MiB | Yard load s | Heath load s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1280x720 | 5.77 | 25.21 | 473.45 | 81.38 | 791 | 571 | 1.08 | 6.82 |
+| 1920x1080 | 6.50 | 27.42 | 385.76 | 67.47 | 999 | 570 | 1.03 | 5.24 |
+| 2560x1440 | 6.53 | 23.63 | 481.05 | 75.26 | 765 | 572 | 1.06 | 6.22 |
+
+At 1080p only **one** of 999 late pictures was an arrival. There were 21 at the hearth, two on the dry heath and 975 after the spring woke.
+943 came between steps 10,000 and 12,999 around the lake. There is room for 5.50 ms at the median before 12 ms, **none at P99**.
+The same places slow down at all three sizes. A smaller window alone did not fix that.
+
+The earlier short run at `a602f93` on SATA took 43 seconds. It caught 35 late pictures in 372 at 1080p.
+Only one was an arrival. The short walk is useful for comparisons. It cannot replace a full walk for counting stalls.
+
+### A handheld is a separate test
+
+We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
+Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
+Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
+Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
