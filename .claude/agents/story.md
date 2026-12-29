@@ -27,7 +27,7 @@ The owner about the first version: "It still feels like AI slop. The story isn't
 - a sentence that could hang on a wall: short, wise, and about everything;
 - a riddle that only says that there is a riddle;
 - a line that repeats what one has just seen or done;
-- a feeling that is named, and a meaning that is explained;
+- a line that tells the player what to feel, and a meaning that is explained. Somebody may well say that they were scared, if they talk about something that happened;
 - two people with one voice.
 
 ## How you prove it
