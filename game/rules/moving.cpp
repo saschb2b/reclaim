@@ -42,21 +42,21 @@ double Rules::walk_to(Body& body, double x, double y, double speed, double dt, H
     const double far = length(x - body.x, y - body.y);
     if (body.held > 0 || far < 1) return far;
     // Keep a bend for a short run. A moving trail, a turn or a rising brook can change the way.
-    if (time >= body.follow_until || length(x - body.destination.x, y - body.destination.y) > kCell ||
-        length(body.bend.x - body.x, body.bend.y - body.y) < 1) {
+    if (time >= body.follow_until || length(x - body.destination.x, y - body.destination.y) > kCell) {
         body.bend = routes.next(*this, {body.x, body.y}, {x, y}, r, how == kSwimming);
         body.destination = {x, y};
         body.follow_until = body.bend.x == x && body.bend.y == y ? 0 : time + 0.25;
     }
     const Point at = body.bend;
     const double distance = length(at.x - body.x, at.y - body.y);
-    if (distance == 0) return far;
+    if (distance < 0.001) return far;  // A dead end is worth remembering too.
     const double a = std::atan2(at.y - body.y, at.x - body.x);
     const double pace = speed * (how == kOnFoot && growth_at(Growth::kHedge, body.x, body.y) ? 0.42 : 1);
     const double step = std::min(pace * dt, distance);
     if (go(body, std::cos(a) * step, std::sin(a) * step, r, how)) {
         body.dir += turn(body.dir, a) * std::min(1.0, dt * 11);
         body.stride += step;
+        if (step == distance) body.follow_until = 0;  // At a bend, choose the next one at once.
     } else {
         body.follow_until = 0;
     }

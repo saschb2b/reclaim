@@ -94,6 +94,22 @@ void hunt(const Chase& chase) {
     check(slow == 0 && arrived == 12, std::string("round the obstacle at a run. ") + chase.name);
 }
 
+// Once they have reached the shore, looking again every step will not bring the isle any nearer.
+void shore() {
+    Play g = pack({"Shore", {1090, 584}, {1050, 784}, true}, false);
+    g.run(1);
+    int searches = 0;
+    for (int step = 0; step < 60; step++) {
+        const auto before = g.wolves;
+        g.press();
+        for (const Beast& w : g.wolves) {
+            if (w.follow_until > before.at(static_cast<size_t>(w.k)).follow_until) searches++;
+        }
+    }
+    printf("At the shore %d new plans in 360 turns\n", searches);
+    check(searches > 0 && searches <= 30, "the pack remembers that it cannot reach the isle");
+}
+
 // Time the same first second in both directions. The whole pack is still chasing.
 void cost() {
     using Clock = std::chrono::steady_clock;
@@ -130,6 +146,7 @@ void cost() {
 int main() {
     corners();
     for (const Chase& chase : kChases) hunt(chase);
+    shore();
     cost();
     return beyond::result();
 }
