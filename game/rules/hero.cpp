@@ -55,7 +55,7 @@ void Rules::step_hero(double dt, const Input& input) {
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);
                 tell(wades ? Event::kWade : Event::kFoot, h.x, h.y);
                 if (wades) ripple(h.x, h.y, 84);
-                else hear(h.x, h.y, 16);
+                else hear(h.x, h.y, 38);
             }
         }
         if (input.sweep && h.cool[kSweep] <= 0 && hold <= 0) sweep_it();

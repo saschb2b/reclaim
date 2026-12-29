@@ -62,6 +62,8 @@ struct Beast : Body {
     bool bit = false, may = false, keeps = false, drinks = false;
     double suspects = 0;         // from 0 to 1: then it is sure
     enum Why : uint8_t { kNothing, kSmelled, kSeen, kHeard } why = kNothing;
+    Why sign = kNothing;         // first visible warning, held through kAlert
+    double outside = 0;          // seconds beyond the edge of camp without a hit
     bool has_aim = false;
     Point aim, post, from, to;
     bool has_from = false;
