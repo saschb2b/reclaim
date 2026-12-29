@@ -119,7 +119,10 @@ void Undergrowth::plant(Planter& planter) const {
         }
     }
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
-    for (const Thing& thing : land_.things) if (thing.kind == Thing::kLedge) plant_brim(planter, thing);
+    for (const Thing& thing : land_.things) {
+        if (thing.kind == Thing::kLedge) plant_brim(planter, thing);
+        if (thing.kind == Thing::kBank) plant_bank(planter, thing);
+    }
     if (land_.is_home) plant_yard(planter), plant_old_yard(planter);
 }
 
@@ -330,6 +333,25 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
 }
 
 // Around a trunk it is damp and nobody walks: ferns at its sides, moss between its roots, mushrooms before them and leaves all around.
+// The turf on top of a bank. The wind goes over it all year: it is short and close, with a gap here and there, and only at the very edge it is longer.
+void Undergrowth::plant_bank(Planter& planter, const Thing& bank) const {
+    if (bank.deep < 5) return;
+    const Own own{bank.x, bank.y};
+    const double turn = (bank.look - 0.5) * kTau;
+    for (int n = 0; n < 20; n++) {
+        const double along = own(400 + 5 * n), front = turf_reach(bank, along) - 0.9, back = 11 * own(401 + 5 * n), out = front - back;
+        const double x = bank.x + along * bank.r + std::cos(turn) * out, y = bank.y + along * bank.wide + std::sin(turn) * out, much = noise(x / 9, y / 9, 82);
+        if (much < 0.12 || !is_here(x, y)) continue;
+        const double high = (2.4 + 5.5 * much * smooth(9, 0, back)) * own.between(402 + 5 * n, 0.7, 1.2);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        planter.set_hue(0.75);
+        planter.add_tuft(x, y, own.between(403 + 5 * n, 1.4, 2.8), 4, high, Planter::kStraw);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+        planter.set_hue(0.5);
+        planter.add_blades(x, y, high, 0.94);
+    }
+}
+
 // The turf over a ledge. Nobody treads there: it is thick and long, in clumps, and hides where the stone begins.
 void Undergrowth::plant_brim(Planter& planter, const Thing& ledge) const {
     if (ledge.deep < 5) return;
