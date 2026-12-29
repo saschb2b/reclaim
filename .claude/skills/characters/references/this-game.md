@@ -61,7 +61,7 @@ A law on trial, for everybody who has got up out of the ground. Who sleeps has n
 
 ### Looked up: who lies there as ground and then gets up?
 
-The question: *a piece of the land that is somebody, without being unfair and without a face.* Looked up on 2026-12-29. Where a cell says "not found", no page that we could open says it.
+The question: *a piece of the land that is somebody, without being unfair and without a face.* Looked up on 2026-12-29. Where a cell says "not found", no page that we could open says it. What nature and old stories know of it is in [life out of the ground](../../../../docs/research/life.md).
 
 | Who | What they did | What gives it away, and why | What went wrong | We take | Does not fit our camera |
 | --- | --- | --- | --- | --- | --- |
@@ -72,6 +72,8 @@ The question: *a piece of the land that is somebody, without being unfair and wi
 | [The colossi](https://glitterberri.com/extended-developer-interview/making-of-the-colossi/), Shadow of the Colossus | Neither building nor animal, so that nobody knows which | They have fur, because plain forms with details did not look large | It looked cruel when they were too much alive | Grass everywhere, or it is a shell. No part that an animal has | |
 | [Trapdoor spider](https://www.desertmuseum.org/books/nhsd_trapdoor_spider.php?print=y) | Lid of earth on a hinge. At night it waits [with the door half open](https://dlab.epfl.ch/wikispeedia/wpcd/wp/t/Trapdoor_spider.htm) and feels steps in the ground | The gap | | Its opening is its front. Awake and calm: a gap. The lid goes first, the body after it | |
 | [Stonefish](https://fishesofaustralia.net.au/Home/species/3751) and [antlion](https://en.wikipedia.org/wiki/Antlion) | One shovels the sand out from under itself and piles it around its sides. The other digs a pit, and feels with hairs from which side a step comes | The ring of loose ground around them | | A ring of bare earth around who sleeps. Roots of the rim that rise on the side of a sound | |
+
+**So we do it** as the trapdoor spider does, because its lid is its front and shows by itself where it looks, and differently in that it is not hidden to catch anybody: one can find it asleep, by its breath.
 
 **What we expect, before it is built.** In the game's picture the dark of the hole is nothing while it sleeps, a gap at rest, and at least three times as much for *seen* as for *smelled*. The dark shows within 0.2 s of getting up. From above less than a tenth of the body's upper side is without grass, in every pose.
 
