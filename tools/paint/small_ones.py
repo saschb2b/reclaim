@@ -22,15 +22,13 @@ def around(c, r, yaw, up):
     a, e = np.radians(yaw), np.radians(up); n = v3(np.sin(a)*np.cos(e), -np.cos(a)*np.cos(e), np.sin(e)); r = np.broadcast_to(np.asarray(r, float), 3); m = n/r; return np.asarray(c)+n*r, m/np.linalg.norm(m)
 
 
-def face(b, c, r, eye=.52, wide=34, up=-4, nose=None, mouth='smile', shut=False, glance=(0, 0), size=1., cheek=0xE08E72):
+def face(b, c, r, eye=.52, wide=34, up=-4, nose=None, mouth='smile', shut=False, glance=(0, 0), size=1.):
     """Eyes low and far apart, a short blunt nose, a mouth that hardly shows"""
     for s in (-1, 1): p, n = around(c, r, s*wide, up); b.eye(p, eye, n, shut, glance)
     p, n = around(c, r, 0, up-15); w = np.mean(r)
     if nose: b.ball(p, (.36*size, .26*size, .24*size), nose, group='nose')
     q = mouth and [around(c, np.asarray(r)*1.02, a, up-u)[0] for a, u in {'smile': ((-13, 27), (-6, 32), (6, 32), (13, 27)), 'flat': ((-8, 30), (0, 30.5), (8, 29)), 'worried': ((-11, 33), (-4, 29), (4, 29), (11, 33)), 'o': ((-3, 28), (0, 33), (3, 28), (0, 26))}[mouth]]
     if q: b.pen(q, .15*size)
-    if cheek:
-        for s in (-1, 1): p, n = around(c, np.asarray(r)*1.01, s*(wide+16), up-20); b.dab(p, .42*size, cheek, n, .6)
 
 
 def fur(b, c, r, rng, n, long, width, col, way=(0, 0, 0), only=None, stiff=.6):
@@ -79,7 +77,7 @@ def besom(b, m, g):
     b.limb(o+[0, 0, 1], o+[0, 0, 3.4], 1.7, .8, T, flow=(0, 0, 1), group='broom')
     for a in np.linspace(0, TAU, 30): b.hair([o+[np.cos(a)*.7, np.sin(a)*.6, 3.3], o+[np.cos(a)*1.4, np.sin(a)*1.2, 1.8], o+[np.cos(a)*2.3-.3, np.sin(a)*1.9, .1+g.random()*.6]], .24, (T, 0x8A6A48, 0x5F4336)[g.integers(3)])
     b.limb(o+[0, 0, 3.2], o+[0, 0, 3.6], 1., 1., G, flow=(1, 0, 0), group='tie'); b.tube([o+[.8, -.5, 3.4], o+[2, -.7, 3.4], o+[2.9, -.6, 3]], (.2, .16, .08), G, group='tie')
-    h = o+[0, -.1, 5.2]; b.ball(h, (2., 1.75, 1.75), F, group='head'); face(b, h, (2., 1.75, 1.75), .4, 40, -6, T, 'flat', cheek=None, glance=(.7, 0))
+    h = o+[0, -.1, 5.2]; b.ball(h, (2., 1.75, 1.75), F, group='head'); face(b, h, (2., 1.75, 1.75), .4, 40, -6, T, 'flat', glance=(.7, 0))
     for s in (-1, 1): b.tube([o+[s*.7, -.2, 3.9], o+[s*2.1, -.6, 3.7], o+[s*2.6, -.9, 4.7]], (.24, .2, .24), T, group=f'arm{s}')
     tuft(b, h+[0, .2, 1.], g, 46, 3.4, .5, H, spread=.42, lean=.8); tuft(b, h+[0, .1, 1.1], g, 14, 2.6, .24, 0x73774A, spread=.5)
 
@@ -91,7 +89,7 @@ def roller(b, m, g):
         return
     c = v3(0, 0, 3.4); b.ball(c, 3.3, L, group='ball'); fur(b, c, 3.3, g, 190, .8, .17, (0xEDEED8, 0xA9B392, 0x8D9A80), way=(.35, 0, 0), only=lambda d: not (d[1] < -.45 and abs(d[0]) < .72 and d[2] < .3))
     f = c+[0, -1.7, -.5]; b.ball(f, (2.1, 1.75, 1.75), F, group='face'); s = -1                                              # it has stopped upside down
-    for x in (-1, 1): p, n = around(f, (2.1, 1.75, 1.75), x*32, -14); b.eye(p, .54, n, glance=(0, -.6)); p, n = around(f, (2.12, 1.77, 1.77), x*46, 8); b.dab(p, .42, 0xD98468, n, .6)
+    for x in (-1, 1): p, n = around(f, (2.1, 1.75, 1.75), x*32, -14); b.eye(p, .54, n, glance=(0, -.6))
     p, n = around(f, (2.1, 1.75, 1.75), 0, 2); b.ball(p, (.36, .26, .24), R, group='nose'); b.pen([around(f, (2.14, 1.8, 1.8), a, u)[0] for a, u in ((-13, 16), (-6, 20), (6, 20), (13, 16))], .15)
     for x, t in ((-1.3, -.5), (1.4, .5)): leg(b, [c+[x, 0, 2.7], c+[x+t*.4, -.1, 4], c+[x+t*1.1, -.2, 4.9]], .3, R); foot(b, c+[x+t*1.3, -.5, 5.2], 1., R, -20*x, -60)
     for x in (-1, 1): b.tube([c+[x*2.7, -1.2, -.6], c+[x*3.6, -1.6, -1.6], c+[x*3.9, -1.9, -2.8]], (.26, .22, .3), R, group=f'arm{x}')
@@ -162,7 +160,7 @@ def root(b, m, g):
     if big: b.tube([(-6.5, .4, 9.6), (-2, .3, 10.2), (2.5, .4, 10), (7, .3, 10.8)], (.7, .6, .5, .3), (0xB7A898, 0x8C7C70, 0x54495A), n=12, group='branch'); c = v3(.9, 0, 4.4); e1, e2 = v3(-1.4, 0, 10.), v3(5.2, -.8, 6.4)
     else: c = v3(0, 0, 3.6); e1, e2 = v3(-3.4, -1.2, .7), v3(3.6, -1.2, .7)
     b.tube([c+[0, 0, 1.2], c+[0, 0, -.6], c+[.2, 0, -2.6], c+[.9, .2, -4.2 if big else -3.4]], (1.9, 1.8, .9, .12), B, n=14, flow=(1, 0, 0), group='body'); f = c+[0, -.05, .9]
-    face(b, f, (1.9, 1.9, 1.9), .5, 36, -6, None, 'smile', glance=(.5, -.4), cheek=0xDD8E6E)
+    face(b, f, (1.9, 1.9, 1.9), .5, 36, -6, None, 'smile', glance=(.5, -.4))
     for z, w in ((-1., 1.6), (-1.8, 1.2), (-2.5, .9)): b.pen([c+[-w*.5, -w*.95, z], c+[0, -w*1.08, z-.12], c+[w*.6, -w*.9, z+.05]], .09, 0x8F6C5C)
     for e, s_ in ((e1, -1), (e2, 1)): a = c+[s_*1.5, 0, .6]; q = (a+e)/2+([s_*.9, 0, .3] if big else [s_*1.2, 0, 1.9]); b.tube([a, q, e], (.42, .32, .28), B, n=9, group=f'arm{s_}'); hand_(e, (0, -.3, .35) if s_ < 0 and big else (.35, 0, .8) if big else (s_*.4, -.5, -.3), s_)
     for s_ in (-1, 1): e = c+[s_*1.5+(.6 if big else 0), -.5, -3.2]; b.tube([c+[s_*.7, 0, -1.7], c+[s_*1.4, -.2, -2.3], e], (.4, .3, .32), B, group=f'leg{s_}'); foot(b, e+[0, -.4, 0], .8, B, s_*20, 20 if big else 0)
@@ -172,7 +170,7 @@ def root(b, m, g):
 def stack(b, m, g):
     A, C, F, M = (0xD5D2CC, 0xADA9AA, 0x6B687C), (0xE4BF88, 0xC49A68, 0x7C605C), (0xF3E8D2, 0xDFCFB2, 0x9E8E84), (0x9FA85A, 0x7D8743, 0x4D5A3C)
     if m == 'asleep': b.ball((-.6, .4, 1.1), (2.6, 2.1, 1.3), A, group='1'); b.ball((3.1, -.6, .8), (1.9, 1.6, .95), C, rot=(20, 0, 8), group='2'); b.ball((-3.2, -1.5, .7), (1.4, 1.2, .8), F, rot=(0, 0, -20), group='3'); tuft(b, (-3.4, -1, 1.4), g, 12, 1., .2, (0x9FA85A, 0x7D8743), spread=.5); b.ball((1., -2.7, .35), (.8, .6, .45), A, group='4'); return
-    w = 1 if m == 'large' else .55; c = v3(0, 0, 2.5); b.ball(c, (2.8, 2.3, 2.), A, rot=(0, 0, -5*w), group='1'); face(b, c, (2.8, 2.3, 2.), .46, 34, 6, None, 'worried', cheek=None, glance=(.7, -1.1))
+    w = 1 if m == 'large' else .55; c = v3(0, 0, 2.5); b.ball(c, (2.8, 2.3, 2.), A, rot=(0, 0, -5*w), group='1'); face(b, c, (2.8, 2.3, 2.), .46, 34, 6, None, 'worried', glance=(.7, -1.1))
     b.ball((.9*w, 0, 5.1), (2.2, 1.9, .95), C, rot=(-20, 0, 14*w), group='2'); h = v3(2.6*w, -.1, 7.2); b.ball(h, (1.5, 1.35, 1.05), F, rot=(0, 0, 30*w), group='3'); b.ball(h+[-.1, .2, .95], (.8, .75, .35), M, group='moss'); tuft(b, h+[-.1, .2, 1.1], g, 14, 1.1, .16, (0x9FA85A, 0xB9774A, 0x7D8743), spread=.4)
     for s in (-1, 1): foot(b, (s*1.6, -2., .45), 1.1, C, s*14)
     b.ball((-3.6, -1, 1.4), (.7, .6, .5), C, group='h1'); b.ball((3.9, -1.1, 3.2 if w == 1 else 1.4), (.7, .6, .5), C, rot=(0, 0, 20), group='h2')      # two pebbles for hands, held out against the fall
@@ -251,7 +249,7 @@ def coil(b, m, g):
     b.tube(p, np.linspace(.8, .62, 6)*size, col, n=30, group='coil')
     for i in range(2, n-7): o = p[i]-c; o[1] = 0; o /= np.linalg.norm(o); t = v3(-o[2], 0, o[0]); [b.hair([p[i]+o*.6*size, p[i]+o*1.2*size-t*.3+[.2, s*.4, 0], p[i]+o*1.7*size-t*.9+[.5, s*.7, 0]], .26, H[int(g.integers(3))]) for s in (-1, 1)]
     if asleep: tuft(b, (2.6, .8, 0), g, 14, 5.5, .22, (0xB0652F, 0x93793F), spread=.35); return
-    h = p[-1]+[0, -.6, -.1]; b.ball(h, (1.75, 1.4, 1.6), S, group='face'); face(b, h, (1.75, 1.4, 1.6), .58, 36, 2, None, 'smile' if not big else 'o', cheek=None, glance=(0, .6 if big else -.3))
+    h = p[-1]+[0, -.6, -.1]; b.ball(h, (1.75, 1.4, 1.6), S, group='face'); face(b, h, (1.75, 1.4, 1.6), .58, 36, 2, None, 'smile' if not big else 'o', glance=(0, .6 if big else -.3))
     e = p[0]
     if big: b.tube([e, e+[-.9, 0, -1.8], e+[.6, 0, -3.2], e+[-.2, 0, -4.6]], (.75, .62, .55, .5), F, n=12, group='spring'); k = e+[-.2, 0, -4.8]; z = 30
     else: k = v3(-1.2, -.3, .5); b.tube([e, e+[-.4, 0, -1.3], k], (.75, .6, .5), F, group='spring'); z = 0
@@ -264,7 +262,7 @@ def stilts(b, m, g):
     if m == 'asleep':
         for x, y, h in ((-1.6, 1, 8), (.4, 1.6, 9.5), (2, .6, 7.4)): b.tube([(x, y, 0), (x+.6, y, h*.6), (x+2, y, h)], (.17, .13, .08), L); [b.hair([(x+1.7+i*.05, y, h-1.4+i*.12), (x+2.6+g.random(), y+g.normal()*.3, h-1+i*.12), (x+3.8+g.random(), y+g.normal()*.5, h-1.6+i*.14)], .2, plume[i % 4]) for i in range(14)]
         foot(b, (-1.4, -1.6, .4), 1., L, 0); foot(b, (.6, -2, .4), 1., L, 20); return
-    c = v3(0, 0, 7.6 if m == 'large' else 7.); b.ball(c, (1.95, 1.7, 1.75), R, group='body'); b.ball(c+[0, -.55, -.15], (1.75, 1.4, 1.45), F, group='face'); face(b, c+[0, -.5, -.1], (1.8, 1.45, 1.5), .46, 40, -4, 0xC98A5E, 'worried', cheek=None, glance=(0, .9))
+    c = v3(0, 0, 7.6 if m == 'large' else 7.); b.ball(c, (1.95, 1.7, 1.75), R, group='body'); b.ball(c+[0, -.55, -.15], (1.75, 1.4, 1.45), F, group='face'); face(b, c+[0, -.5, -.1], (1.8, 1.45, 1.5), .46, 40, -4, 0xC98A5E, 'worried', glance=(0, .9))
     tuft(b, c+[0, .2, 1.3], g, 46, 3., .28, plume, spread=.34, lean=1.1)
     for i, (x, y, kx) in enumerate(((-2.7, -.6, -2.4), (1., -1.5, 2.2), (3.2, 1.4, 1.2)) if m == 'large' else ((-1.9, -.7, -1.6), (.8, -1.4, 1.2), (2.2, 1.2, 1.5))): e = v3(x, y, .4); k = v3(kx, y*.6, 4.3+i*.3); leg(b, [c+[(-1, .2, .9)[i], (0, -.4, .5)[i], -1.3], k, e], (.24, .3, .2), L); b.ball(k, .36, L, group=f'knee{i}'); foot(b, e+[0, -.5, 0], 1.15, L, x*8)
 

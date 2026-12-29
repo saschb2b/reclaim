@@ -33,13 +33,13 @@ def sheet(path, title, line, cells, columns, tone=0xEFE4CC, gap=36, size=30, top
 MARK = 0xC4571C
 
 
-def page(path, title, line, cells, columns, tone, wide=930):
+def page(path, title, line, cells, columns, tone, wide=930, before='afraid: '):
     """Several pictures of each: (number, (name, what it is, all day, when afraid, why I would keep it), [large, small, asleep]). They lie on one paper, without frames"""
     big = max(c[2][0].shape[0] for c in cells); say = 40; tall = big+90+say*3+66; rows = -(-len(cells)//columns); W, H = 60+columns*wide, 190+rows*tall+20; p = Paper(W, H, tone, 9); words = [(60, 74, title, 78, True, INK), (62, 142, line, 36, False, INK)]
     for i, (n, (name, what, day, fear, why), (a, b, c)) in enumerate(cells):
         x, y = 60+i % columns*wide, 190+i//columns*tall
         for r, X, Y in ((a, x, y), (b, x+a.shape[1]+6, y+20), (c, x+a.shape[1]+6, y+big-c.shape[0]-10)): p.im[Y:Y+r.shape[0], X:X+r.shape[1]] *= r
-        words += [(x, y+big+40, str(n), 96, True, INK), (x+(64 if n < 10 else 104), y+big+46, name, 56, True, INK)]; words += [(x+2, y+big+104+j*say, t, 34, False, INK) for j, t in enumerate((what, day, 'afraid: '+fear))]
+        words += [(x, y+big+40, str(n), 96, True, INK), (x+(64 if n < 10 else 104), y+big+46, name, 56, True, INK)]; words += [(x+2, y+big+104+j*say, t, 34, False, INK) for j, t in enumerate((what, day, before+fear))]
         if why: words.append((x+2, y+big+104+3*say, '\u2605'+why, 32, False, MARK))
     im = Image.fromarray((np.clip(p.im, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im)
     for x, y, t, s, head, c in words:

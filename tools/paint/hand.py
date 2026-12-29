@@ -110,11 +110,20 @@ def _is_leaf(v, i): return v.b.stuff[i-1][1] == 'leaf'
 def _is_soft(v, i): return v.b.stuff[i-1][1] in ('face', 'belly', 'f1', 'f2', 'fluff')      # a face runs into the head it is on, and gets no rim
 
 
+def _seen_part(v, p, by):
+    """A long hair ends where it goes behind somebody"""
+    if np.linalg.norm(p[-1]-p[0]) < 5: return p
+    t = np.linspace(0, len(p)-1, 12); q = np.array([[np.interp(a, range(len(p)), p[:, i]) for i in range(3)] for a in t]); ok = [v.free(a, by) for a in q]; best = (0, 0); at = 0
+    for i, o in enumerate(ok+[False]):
+        if not o: best = max(best, (i-at, at)); at = i+1
+    n, at = best; return p if n == 12 else q[at:at+n] if n > 2 else None
+
+
 def _things(v, what):
     """Hairs or dabs that one can see"""
     if what == 'hairs':
         eyes = [(np.array(v.on(p)[:2]), r*v.k*1.25) for p, r, *_ in v.b.eyes]; clear = lambda q: all(np.hypot(*(q[0]+(q[-1]-q[0])*t-e)) > r for e, r in eyes for t in (0, .25, .5, .75, 1))      # nothing hangs over an eye
-        return [(q, w*v.k, c, np.array(p)) for p, w, c in v.b.hairs if v.free(p[0], v.b.deep) or v.free(p[-1], min(.8, v.b.deep)) for q in [np.array([v.on(a)[:2] for a in p])] if clear(q)]
+        return [(q, w*v.k, c, np.array(p)) for p, w, c in v.b.hairs if v.free(p[0], v.b.deep) or v.free(p[-1], min(.8, v.b.deep)) for p in [_seen_part(v, p, v.b.deep)] if p is not None for q in [np.array([v.on(a)[:2] for a in p])] if clear(q)]
     out = []
     for p, w, c, n, long in v.b.dabs:
         if v.free(p, .9) and (n is None or (v.B@n)[2] > .08): x, y, _ = v.on(p); out.append((x, y, w*v.k, c, long))
@@ -150,7 +159,7 @@ def gouache(paper, v, ground=(0xCDB077, 0xB8935A, 0xE0C891), shade=0x6F6470, bla
     # The ground: a few broad pulls that run out into the paper
     on = v.what == 0; flat = np.zeros_like(v.way); sway = (noise((v.H, v.W), 34*k, r)-.5)*1.1; a = np.arctan2(-v.wind[1]*np.sin(np.radians(v.pitch)), v.wind[0]+1e-9)+sway*np.sin(np.radians(v.pitch)); flat[..., 0] = np.cos(a); flat[..., 1] = np.sin(a)
     if sky is not None:
-        body = gaussian_filter((v.what > 0).astype(np.float32), 9*k); f = (body/(body.max()+1e-6)+.5*(noise((v.H, v.W), 26*k, r)-.5) > .3) & ~v.land
+        body = gaussian_filter((v.what > 0).astype(np.float32), 9*k); f = (body/(body.max()+1e-6)+.5*(noise((v.H, v.W), 26*k, r)-.5) > .3) & (np.cumsum(v.land, 0) == 0)
         for p, b in pulls(f, flat, r, least=6*k, most=17*k, long=6, enough=.93, over=.8): paper.stroke(p+r.normal(size=(1, 2))*k, b, mixed(sky, 0xF2E8D2, .35*r.random()), dry=r.uniform(.5, 1.1), tooth=.45, streak=.06, pick=.15)
     if on.any():
         d = np.hypot((v.gx-0)/(v.gx[on].max()+1e-6), (np.arange(v.H)[:, None]-v.H*.56)/(v.H*.44)); lost = noise((v.H, v.W), v.W/7, r); m = (d+.55*(lost-.5) < .92) & v.land

@@ -30,9 +30,26 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `trees.py`, `people.py` | Limbs that grow in the wind, and Taper as a rough shape for the size |
 | `sheet.py` | The page for whoever chooses, with the letters of the game |
 | `small_ones.py` | The first sheet: sixteen who could go with Taper. It takes numbers, to paint only some of them again |
+| `what_grows.py` | The second sheet, on two pages: nine trees, and nine plants that close the ground. Each dry and after the water |
 
 `python tools/paint/three_hands.py OUT.png` shows all three hands. It needs numpy, scipy, numba and Pillow.
 
 **What went wrong on the way:** paper left bare for the light made a hat with spots, a toadstool. A foot full of small strokes made ruffles, so what is small gets one touch now. Strokes for the ground that followed the tree above it drew a halo. A rim drawn where a face meets its own head became a visor, and somebody sweet looked angry: a face gets no rim there, and no hair lies over an eye.
+
+## What one wind does to a plant
+
+For the second sheet. The question: which ways of giving in to the wind are there, and where does such a plant stay alive? Whatever has a link was opened. **Mine** is what I made of it.
+
+| What happens | Where from | Mine |
+| --- | --- | --- |
+| Boughs on the wind side die or grow crooked, and the tree looks like a flag | [Krummholz](https://en.wikipedia.org/wiki/Krummholz) | 2 |
+| Of a very old pine often only a narrow strip of living bark joins the root to a few boughs | [Pinus longaeva](https://en.wikipedia.org/wiki/Pinus_longaeva), [NOVA](https://www.pbs.org/wgbh/nova/methuselah/long2.html) | 2 and 5: the dead wood stays silver, and green comes only where the strip leads |
+| Sand gathers round a shrub until only its tips look out. If the hill lifts it too far from the water, it dies | [Nabkha](https://en.wikipedia.org/wiki/Nabkha) | 7: water saves it, and the hill holds |
+| A desert plant curls up into a ball. Its outer stems keep more than 99.7% of the sun from the inner ones, and it opens fast when it is wet | [Study of its stems](https://pmc.ncbi.nlm.nih.gov/articles/PMC4306918) | 13: the outside is a cage, the green is inside. 18 does the same on the ground |
+| Heather stands in bands across the wind, and the bands wander | `ground.md` of `land` | 15: grey in front, alive behind |
+
+**The rule of the page, mine:** first decide what is still alive, then draw what is dead round it. After the water only the first part changes, so the shape that the wind made stays.
+
+**Not opened, only read about in a search:** the junipers that lie on the ground on El Hierro, and swollen roots with sleeping buds. 1 and 5 come from there.
 
 **Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.
