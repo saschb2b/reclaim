@@ -1,4 +1,4 @@
-// Which one of the pack snores, and how far its breath is. Picture and sound each ask one of these in every step, and since it only looks at the rules both get the same answer.
+// Which one of the pack snores, and how far its breath is. The view counts it (LandView::snorer), and the sound listens to that one, so that one hears the breath that one sees.
 #pragma once
 
 #include "game/rules/rules.h"

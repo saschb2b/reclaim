@@ -402,6 +402,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     }
     if (!trial || trial->sound) sounds_.make();
     sounds_.set_volume(options.sound);
+    sounds_.seen = &view_.snorer();
     if (trial && trial->buttons) rules_.start_heath();
     else if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);

@@ -32,6 +32,7 @@ public:
     void set_volume(int tenths);  // from 0 to 10, as in the options
 
     beyond::Mixer mixer;
+    const Snorer* seen = nullptr;  // that of the view, whose step comes before this one (look/land_view.h)
 
     // For the tests: how strong the wind is that each ear hears, and how much of a gust there is
     struct Ear {
@@ -71,7 +72,8 @@ private:
     int breath_[2] = {-1, -1};
     Point laid_at_;
     int snores_[2] = {-1, -1}, last_snore_ = -1;
-    Snorer snorer_;
+    int snored_ = -1;             // Beast::k of the one whose breath that is
+    Snorer own_;                  // where nobody sees anything
     double shown_ = 0;            // how much of the world there is, while the picture is dark
 };
 

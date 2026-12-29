@@ -299,13 +299,14 @@ void Sounds::lay_ear(double seconds, const Rules& state) {
 // One of the pack snores. The wind bends sound: to whoever stands where it blows it carries far, and the other way it goes up over their head. So who comes against the
 // wind hears a hill breathe long before it could smell them, and who comes with it does not. When something disturbs it the next breath does not come.
 void Sounds::sleep(double seconds, const Rules& state) {
-    const int was = snorer_.number;
-    snorer_.step(state, seconds);
+    if (!seen) own_.step(state, seconds);
+    const Snorer& snorer = seen ? *seen : own_;
     const Beast* one = nullptr;
-    for (const Beast& beast : state.wolves) if (beast.k == snorer_.number) one = &beast;
-    if (!one || was != snorer_.number) for (int& voice : snores_) if (voice >= 0) mixer.set_gain(voice, 0, 90), voice = -1;  // awake
+    for (const Beast& beast : state.wolves) if (beast.k == snorer.number) one = &beast;
+    if (!one || snored_ != snorer.number) for (int& voice : snores_) if (voice >= 0) mixer.set_gain(voice, 0, 90), voice = -1;  // awake
+    snored_ = snorer.number;
     if (!one) return;
-    if (snorer_.begins) {
+    if (snorer.begins) {
         const int which = one_of(kSnores, kSnoreEnd, last_snore_);
         const double pitch = rolls_.between(0.97, 1.03);
         for (const int side : {0, 1}) snores_[side] = mixer.play(which, 85, false, 0, 0, pitch, side ? 1 : -1);
