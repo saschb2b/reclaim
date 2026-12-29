@@ -6,6 +6,7 @@ reclaim.py build TARGET …                 builds only shot, reclaim, trace, ru
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one separate place for a look of at most two minutes
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
+reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
@@ -96,6 +97,11 @@ def arguments():
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
+    sheet = does.add_parser('sheet')
+    sheet.add_argument('--quick', action='store_true')
+    sheet.add_argument('--pictures', action='store_true')
+    sheet.add_argument('out', type=Path)
+    sheet.add_argument('words', nargs='+')
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
     cost.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
@@ -130,6 +136,10 @@ def main(words=None):
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
+        if given.does == 'sheet':
+            import sheet
+            os.environ.update(work.environment(ROOT, common, home))
+            return sheet.main(given.out, given.words, home, given.pictures, given.quick)
         if given.does == 'cost':
             return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)

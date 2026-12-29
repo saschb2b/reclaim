@@ -2,7 +2,7 @@
 
 29 December 2026. How do those who make the best places get from nothing to a finished one, in which order, and by what do they know that it is good enough or has to go?
 
-What a good ground, light, map or water looks like stands on other pages. This one is about the way there, for the skill `environments`. Nothing here is kept up to date.
+What a good ground, light, map or water looks like stands on other pages. This one is about the way there, for the skill [environments](../../.claude/skills/environments/SKILL.md). Nothing here is kept up to date.
 
 Whatever has a link is a finding from a page that was opened. **Mine** marks the rest. The last column is always mine.
 
@@ -63,37 +63,7 @@ Missing from the seven were **what one decides here** and **the open ground that
 
 ## What can be counted
 
-**Mine,** a first try. Ten pictures of play that the owner has shown, without the signs and bars at their edges, against four of our heath by day.
-
-| | The ten | Ours, dry: a way, the old channel | Ours, with water: the same two |
-| --- | --- | --- | --- |
-| Share of the picture that is dark | 0.32 to 0.77 | 0.11, 0.07 | 0.21, 0.15 |
-| How light the darkest tenth is, of 100 | 2 to 24 | 30, 38 | 21, 28 |
-| How far light and dark lie apart in the large | 14.1 to 26.3 | 11.4, 12.9 | 12.1, 13.4 |
-| How strong the colours are | 7.5 to 26.2 | 30.3, 29.1 | 32.5, 31.1 |
-| How busy the ground is in the small | 4.9 to 11.9 | 6.7, 5.9 | 5.8, 5.4 |
-| The middle against the edge, in the small | 0.89 to 1.88 | 1.31, 1.15 | 1.29, 1.42 |
-
-Dark means less than half as light as the light parts, on a copy of 64 by 36.
-
-- **Dark, contrast and colour tell ours from theirs.** Our heath is too even and too loud. Contrast and colour do so only just, dark by far.
-- **Two ideas fail.** How busy the ground is does not tell them apart. In Path of Exile 2 the middle is even busier than the edge, since the edge is black. So "calm where one fights" cannot be counted like this. We count how clearly the hero stands out from what is round them, or somebody has to look.
-- Ten pictures by three makers are few. Each number stays a guard against the bare heath and is no aim. A black blot would pass it, too.
-
-## The skill in ten lines
-
-*Proposal.* It waits for the lead's yes and goes from here when the skill is written.
-
-1. **What it is.** A place is a rule that one can see, and it makes one decide something. Read by whoever makes or judges one.
-2. **What it consists of.** One table: what one decides, light and dark, relief, what is older, larger plants, carpet, edges and tracks, open ground. For each what is good, and which member makes it.
-3. **The page before anybody builds.** Seven questions: what does one decide here? Which law does one see? What was here first, and what came after? What does one see first? What stays quiet? What is different when the water is back? What is the one thing that only this place has?
-4. **Step 1, the page and rough pictures.** `maps` writes, `concepts` paints, the lead chooses one. Not yet: anything in the game.
-5. **Step 2, grey and whole.** `maps`, `light` and `rules` make the large shapes, light and dark, and a program or a person plays it. Not yet: plants, colour, small things.
-6. **Step 3, what was here first, then what grew.** `land`, `water` and `rooms` go through the steps of the table above, over the whole place and not one corner. Not yet: joys, and costly models of single things.
-7. **Step 4, edges, tracks and joys.** `moments` and `keeper` come in, and it is played again. The finished picture is laid beside the grey one.
-8. **A gate after each step.** At most seven questions, each marked "counted" or "looked at", answered by somebody who did not build it. Three answers: on, back to a named step, or away: smaller, another use, cut.
-9. **What may never be, and "It looks off".** Few lines, each with its reason, then a table from what somebody says about a place to what it was, out of the owner's words and our own mistakes.
-10. **Pages behind it:** the empty page to fill in with one filled example, our numbers with where each was measured, and the commands. One program makes the sheet: hours, dry and with water, two sizes, grey copies, counts and cost.
+Two things tell the pictures that the owner loves from our bare heath: how much of a picture is dark, and how much of it is light. The limits, how they were measured, and five ideas that failed stand on [the page of our numbers](../../.claude/skills/environments/references/numbers.md).
 
 ## What I could not find
 
