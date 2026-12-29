@@ -514,6 +514,10 @@ def hill():
     # Spent it lies flat, so that she is not behind it.
     FLAT = state(wide=13, front=9.6, back=12, mouth=(0, 3, 6.6), opens=(8, 2.8), looks=20., high=4.6, out=4.6, neck=3.)
     b.move('pants', .7, lambda t: say(through(t, (0, DOWN), (.25, FLAT), (.4, {**FLAT, 'high': 5.8}), (.55, FLAT), (1, HUNT))), 20)
+    # Its mouth is at her and its back low behind that, so that one sees who is bitten. It snaps shut and lets go.
+    BITE = state(wide=12, front=9, back=13, mouth=(0, 5.6, 12.4), opens=(9.6, 7), looks=14., high=4.8, out=6., neck=2.4)
+    SHUT = state(BITE, mouth=(0, 3.6, 14), opens=(9.8, 1.8), looks=-6., high=6.4)
+    b.move('bites', .75, lambda t: say(through(t, (0, BITE), (.14, SHUT), (.34, SHUT), (.6, FLAT), (1, HUNT))), 24)
     b.move('keeps_away', 3, lambda t: say(swell(state(REST, wide=12.6, front=8, back=13, mouth=(0, 2.8 + .3 * wave(t, 5), 5), looks=10., high=7.), .8, t)), 24, True)
 
     def gets_up(t, lying=ASLEEP):

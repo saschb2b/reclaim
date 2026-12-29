@@ -103,7 +103,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kLongPresses = 19, kLongAhead = 6;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kBites = 0.75, kPresses = 16, kLongPresses = 19, kLongAhead = 6;
     constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);
@@ -112,8 +112,14 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     const bool goes = one.pace > 4;
     const auto is = [&](const char* name, double over = 0.16) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double part, double over = 0.05) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(part, 0.0, 1.0), shown.over = over; };
+    // Its mouth comes to her and not its back over her, or one would not see her when it bites.
+    const auto stays_off = [&] {
+        constexpr double kMouth = 23, kMost = 12;
+        const double x = state.hero.x - beast.x, y = state.hero.y - beast.y;
+        return x * std::cos(beast.dir) + y * std::sin(beast.dir) < 0 ? 0 : clamp(kMouth - std::hypot(x, y), 0.0, kMost);
+    };
     if (beast.state == Beast::kBeaten || beast.under) {  // It stays where it fell.
-        if (one.lies != One::kInPieces) one.lies = One::kInPieces, one.fell_x = beast.x, one.fell_y = beast.y, one.in_state = 0;
+        if (one.lies != One::kInPieces) one.lies = One::kInPieces, one.fell_x = one.is_known ? one.x : beast.x, one.fell_y = one.is_known ? one.y : beast.y, one.in_state = 0;
         if (one.blow.how == Blow::kLast) {  // It comes apart in its own time (struck.h).
             is("lies", 0);
             shown.turned = one.held_turned, shown.half = 13;
@@ -173,8 +179,16 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     case Beast::kChase:
     case Beast::kBank: is(one.pace > 70 ? "runs" : goes ? "stalks" : "waits", 0.25); break;
     case Beast::kCrouch: once("crouches", 0.42, beast.t / 0.42, 0.1); break;
-    case Beast::kLeap: once("leaps", 0.26, beast.t / 0.26, 0.03), shown.up = kLeaps * std::sin(3.14159 * shown.part); break;
-    case Beast::kPant: once("pants", 0.7, beast.t / 0.7); break;
+    case Beast::kLeap:
+        once("leaps", 0.26, beast.t / 0.26, 0.03), shown.up = kLeaps * std::sin(3.14159 * shown.part);
+        if (beast.bit) once("bites", kBites, one.bites / kBites, 0.02), shown.up = 0;
+        shown.back = stays_off();
+        break;
+    case Beast::kPant:
+        once("pants", 0.7, beast.t / 0.7);
+        if (beast.bit) once("bites", kBites, one.bites / kBites, 0.02);
+        shown.back = stays_off();
+        break;
     case Beast::kFlee: is("flees", 0.15); break;
     case Beast::kWary: is(goes ? "walks" : "keeps_away", 0.4); break;
     default: is(goes ? "walks" : "stands", 0.35); break;
@@ -332,7 +346,10 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.since += seconds;
     one.shown = what, one.is_known = true;
     if (is_struck && one.blow.how == Blow::kLeaps) one.shown.up = one.blow.high();
-    one.x = one.lies == One::kInPieces ? one.fell_x : body.x, one.y = one.lies == One::kInPieces ? one.fell_y : body.y;
+    one.was_x = body.x, one.was_y = body.y;
+    one.back += (what.back - one.back) * (is_new ? 1 : std::min(1.0, seconds * 30));
+    const double facing = what.turned * kPi / 180;
+    one.x = one.lies == One::kInPieces ? one.fell_x : body.x - one.back * std::sin(facing), one.y = one.lies == One::kInPieces ? one.fell_y : body.y - one.back * std::cos(facing);
     const HeroBody::Movement* const movement = kind.body.movement(what.name);
     if (!movement) return;
     if (what.lasts > 0) one.phase = std::min(what.part, 1.0);
@@ -412,11 +429,6 @@ bool Figures::last_gap(int number, Vector& at) const {
     return false;
 }
 
-Figures::Snore Figures::snore() const {
-    for (const One& one : all_) if (one.kind == kWolf && one.number == snores_ && one.is_known && std::strcmp(one.shown.name, "snores") == 0) return {snores_, one.phase};
-    return {};
-}
-
 // The ground around one that sleeps. When it wakes that cracks, and stays torn until it lies down again.
 void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double seconds) {
     constexpr double kOpens = 1.2, kCloses = 2, kGrows = 1.5, kCovers = 14, kCracked = 0.3;
@@ -452,15 +464,15 @@ void Figures::step(const Rules& state, double seconds) {
     time_ += seconds;
     const auto go = [&](Kind kind, int number, const Body& body, const auto& who, const auto&... more) {
         One& one = find(kind, number);
-        const double went = one.is_known ? std::hypot(body.x - one.x, body.y - one.y) / std::max(seconds, 1e-6) : 0;
-        if (kind == kWolf) one.speed_x = one.is_known ? (body.x - one.x) / std::max(seconds, 1e-6) : 0, one.speed_y = one.is_known ? (body.y - one.y) / std::max(seconds, 1e-6) : 0;
+        const double went = one.is_known ? std::hypot(body.x - one.was_x, body.y - one.was_y) / std::max(seconds, 1e-6) : 0;
+        if (kind == kWolf) one.speed_x = one.is_known ? (body.x - one.was_x) / std::max(seconds, 1e-6) : 0, one.speed_y = one.is_known ? (body.y - one.was_y) / std::max(seconds, 1e-6) : 0;
         one.pace += (std::min(went, 400.0) - one.pace) * std::min(1.0, seconds * 16);
         show(one, body, shown_of(one, who, more...), state.land, seconds);
     };
     const auto go_beast = [&](Kind kind, int number, const Beast& beast) {
         One& one = find(kind, number);
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
-        if (kind == kWolf) feel(one, beast, state, seconds);
+        if (kind == kWolf) one.bites = !beast.bit || (beast.state != Beast::kLeap && beast.state != Beast::kPant) ? 0 : one.bites + (beast.hit_stop > 0 ? 0 : seconds), feel(one, beast, state, seconds);
         go(kind, number, beast, beast, state);
         if (kind == kWolf) answer(one, seconds);
         one.in_state += seconds, one.rose += seconds;

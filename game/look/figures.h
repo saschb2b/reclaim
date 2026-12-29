@@ -29,12 +29,6 @@ public:
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
     // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.
     bool last_gap(int number, beyond::Vector& at) const;
-    // Which one of the pack snores, by its number in the rules, and how much of this breath is over, from 0 to 1. It draws in until 0.36, holds it until 0.42, and lets it go until 0.78 (hollow.py).
-    struct Snore {
-        int number = -1;  // Nobody does.
-        double part = 0;
-    };
-    Snore snore() const;
 
 private:
     // How one of them moves now
@@ -46,6 +40,7 @@ private:
         double turned = 0;    // in degrees, 0 to the south and 90 to the east
         double up = 0;        // so high in the air it is,
         double sunk = 0;      // and so deep in the water
+        double back = 0;      // so far behind its place in the rules it is seen
         double buried = 0;    // or in loose ground, which hides that part of it
         double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
@@ -61,7 +56,8 @@ private:
         int number = 0;       // of all of them
         bool is_known = false;
         Shown shown;
-        double x = 0, y = 0;
+        double x = 0, y = 0;               // where one sees it,
+        double was_x = 0, was_y = 0;       // and where the rules have it
         double stride = 0, pace = 0;       // so far it has walked, and how fast it is
         double speed_x = 0, speed_y = 0;   // and where it was going, in the last step
         double phase = 0, since = 0;       // of its movement from 0 to 1, and for how long it has that
@@ -77,6 +73,7 @@ private:
         double looks = 0;                  // where its head is on its way there
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         int hp = -1;
+        double bites = 0, back = 0;        // since when it has bitten her, and how far behind its place it is seen for that
         Blow blow;                         // the last one, how it stood and where it looked when that came,
         beyond::HeroPose held;
         double held_turned = 0, heap = 0;  // and how far its heap lies on the side away from the blade
