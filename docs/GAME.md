@@ -136,7 +136,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 ## Playing
 
-*Proposal.* Start `reclaim` and walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+*Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
@@ -146,6 +146,10 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
+| Pause or resume | Start | P |
+| Change tabs in Options | Shoulders | Q and R |
+
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
