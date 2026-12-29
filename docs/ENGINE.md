@@ -35,6 +35,10 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Grass in Smallest and Light.** The page of grass pictures is made once. Leave `Wake` out of its shader (`BLADE_PAGE`).
+The shader that places each picture on the land still grows it as the water comes back.
+The [change in Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/192) left the page without wind and walkers. It has no clock for growth either.
+
 **Time on the chip.** `Graphics::on_draw` tells the measuring run which shader is about to draw. It is empty in play.
 The test in `draw_graphics.cpp` checks that the name comes when the command goes out.
 
@@ -72,6 +76,8 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
 | Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
+| One fire along a line, and not many flames side by side: the front of one in the grass | `FireLine` in `view/fire_line.h`, handed over with `OwnEffects::fire`. In the game `Fires` in `game/look/fires.h` makes it of the cells that burn, with its light and its smoke. `Fires::hearth` is a small one with a number for how high it burns |
+| Grass that burns, tuft by tuft, from brown over black to nothing | `Meadow::kBurns` in `view/meadow.h`. In the game `game/look/land_burnt.cpp` says how far each tuft is, and paints the soot |
 | Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
 | The ground has hills. What grows on one asks for the shade up there | `GroundForm::heights` in `view/ground_form.h`, `rooted` in `view/meadow_shaders.h` |
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
@@ -99,6 +105,7 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 
 | Here | What came from Beyond |
 | --- | --- |
+| `stick` in `hand.cpp` | [NovaThird](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/e5ba464f1f2b7f5802b1841b13215bcfabd5b4fe/game/scripts/NovaThird.gml#L271-L286) reads both axes before the engine cuts off half of each. We use its limits for looking, 18% and 96%, on the reach of the thumb. Walking and pages share one straight rise between them. |
 | `ink.cpp`, `shaders.h` | NovaUI, NovaUIText, NovaUIKerning and the shaders NovaSerif, NovaHeart and NovaGlyph. The waiting light and line follow NovaLoading. |
 | `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |

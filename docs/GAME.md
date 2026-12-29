@@ -83,6 +83,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
+- *Proposal:* **Before the flame.** Dry grass smokes for half a second before it catches. Even while it smokes, its heat travels ahead. Where the fire jumps, an ember gives the same warning in flight. Wet grass neither smokes nor passes on the heat. The pack and the sheep turn at the smoke.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
 - **After the water:** something without eyes lives in the mud and hears every wave. An old one sleeps in the lake. The tree on the isle that never opened has opened, and it holds the root.
 
@@ -140,21 +141,25 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 *Proposal.* It goes in the order of a player: the first five minutes come first. Each line says what a player gets, and the owner may put them into another order at any time. Whoever works on what right now is in [the list of requests](https://github.com/saschb2b/reclaim/pulls).
 
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
-2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
-3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
-4. **The ground is worth looking at, and light falls into it.** It has layers: soil with a relief, old stone that goes under it and comes up again, a carpet of low plants, larger ones that rise from it, pools of light. What grows stands where it would grow, more of it where it is calm or damp. Whoever looks at the plants knows where the wind and the water are.
-5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
-6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
-7. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
-8. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
-9. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-10. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
-11. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-12. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+2. **One meets her and likes her.** The woman who raised Taper has a body, a face and some minutes with us, in her yard and inside her house, which is warm and quiet. What the two say and do is written anew. Without that the ashes weigh nothing.
+3. **It feels right in the hands.** A real roll, a run, a strike that lands, each on a button of its own.
+4. **One believes the water.** It comes down the old bed, the earth gets dark, and the green follows over a day and a night.
+5. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
+6. **The ground is worth looking at, and light falls into it.** It has layers: soil with a relief, old stone that goes under it and comes up again, a carpet of low plants, larger ones that rise from it, pools of light. What grows stands where it would grow, more of it where it is calm or damp. Whoever looks at the plants knows where the wind and the water are.
+7. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
+8. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
+9. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
+10. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
+11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
+12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
+14. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
 
 ## Playing
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+
+Push the stick a little to walk slowly. The pack hears fewer steps in a minute. Each step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
@@ -185,7 +190,8 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 
 | Part | State |
 | --- | --- |
-| The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
+| The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
+| Her house from inside | Not there. The picture goes black for a moment |
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |

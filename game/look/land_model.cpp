@@ -326,9 +326,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
 
     piece.dry = graphics_.add_texture(dry);
     piece.awake = graphics_.add_texture(awake);
-    piece.soot.assign(static_cast<size_t>(piece.columns * piece.rows), 0);
-    piece.ash = graphics_.add_empty_texture(piece.columns, piece.rows, false);
-    graphics_.fill_texture(piece.ash, 0, piece.rows, piece.soot.data());
+    prepare_burnt(piece);
 }
 
 // --- What grows ------------------------------------------------------------------------------------------------------
@@ -346,7 +344,10 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
     piece.starts.assign(cells + 1, 0);
     std::vector<const Thing*> ledges;
-    for (const Thing& thing : land_.things) if (thing.kind == Thing::kLedge && thing.x + thing.r > piece.left && thing.x - thing.r < piece.left + piece.columns * kCell) ledges.push_back(&thing);
+    for (const Thing& thing : land_.things) {
+        const double wide = std::fabs(thing.r) + (thing.kind == Thing::kBank ? 10 : 0);
+        if ((thing.kind == Thing::kLedge || thing.kind == Thing::kBank) && thing.x + wide > piece.left && thing.x - wide < piece.left + piece.columns * kCell) ledges.push_back(&thing);
+    }
     for (size_t card = 0; card < cell_of.size(); card++) {
         Corner* const corner = &piece.grass[card * 4];
         const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
@@ -377,7 +378,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     piece.cards.resize(piece.starts[cells]);
     std::vector<uint32_t> next = piece.starts;
     for (size_t card = 0; card < cell_of.size(); card++) if (cell_of[card] != ~0u) piece.cards[next[cell_of[card]]++] = static_cast<uint32_t>(card);
-    piece.is_gone.assign(cells, 0);
+    piece.singed.assign(piece.cards.size(), 0);
     model.meadow.corners = piece.grass;
 }
 
@@ -476,10 +477,13 @@ void LandModel::build(size_t number) {
         const Look look = look_of(thing, first_);
         Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
-        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and would be hidden by it.
-        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : 0);
+        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them.
+        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : 0);
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
-        if (built.wide > 0) builder.add_foot(order.row, thing.x, thing.y - built.deep * 0.4, land_.height_at(thing.x, thing.y), built.wide, built.deep, 110, true);
+        if (built.wide > 0) {
+            const double turn = (thing.look - 0.5) * kTau, out = thing.kind == Thing::kBank ? 14 : 0, x = thing.x + std::cos(turn) * out, y = thing.y + std::sin(turn) * out;  // Below a bank it lies at the foot.
+            builder.add_foot(order.row, x, y - built.deep * 0.4, land_.height_at(x, y), built.wide, built.deep, 110, true);
+        }
         if (!changes(thing.kind)) {
             builder.add_body(order, built.body);
             builder.add_plant(order, built.plant);
@@ -683,31 +687,7 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
         piece.renews = 0;
         break;  // the next one in the next picture
     }
-    // What fire has taken, and what has grown again
-    for (Piece& piece : pieces_) {
-        if (!piece.model || piece.left > seen.right || piece.top > seen.bottom || piece.left + piece.columns * kCell < seen.left || piece.top + piece.rows * kCell < seen.top) continue;
-        const int left = static_cast<int>(piece.left) / kCell, top = static_cast<int>(piece.top) / kCell;
-        bool is_changed = false;
-        for (int row = 0; row < piece.rows; row++) {
-            const size_t first = static_cast<size_t>((top + row) * land_.columns + left);
-            for (int column = 0; column < piece.columns; column++) {
-                const size_t cell = first + static_cast<size_t>(column), own = static_cast<size_t>(row * piece.columns + column);
-                const uint32_t soot = static_cast<uint32_t>(clamp(static_cast<double>(state.ash[cell]), 0, 1) * 200) << 24 | 0x181c22u;
-                if (soot != piece.soot[own]) piece.soot[own] = soot, is_changed = true;
-                const uint8_t is_gone = land_.full[cell] > 0 && state.land.grass[cell] < 0.35f * land_.full[cell];
-                if (is_gone == piece.is_gone[own]) continue;
-                piece.is_gone[own] = is_gone;
-                for (uint32_t i = piece.starts[own]; i < piece.starts[own + 1]; i++) {
-                    Corner corner[4];
-                    std::copy_n(&piece.grass[piece.cards[i] * 4], 4, corner);
-                    const bool is_in_props = !piece.places.empty();
-                    if (is_gone) for (Corner& one : corner) one.v = is_in_props ? Meadow::growing(Meadow::kGone, 0, one.v) : Meadow::growing(Meadow::kGone, 0, false);
-                    graphics_.change_mesh(is_in_props ? piece.model->props_mesh : piece.model->meadow_mesh, is_in_props ? piece.places[piece.cards[i]] : piece.cards[i], corner, 1);
-                }
-            }
-        }
-        if (is_changed) graphics_.fill_texture(piece.ash, 0, piece.rows, piece.soot.data());
-    }
+    follow_fire(state, seen);
 }
 
 // --- The flat picture ------------------------------------------------------------------------------------------------

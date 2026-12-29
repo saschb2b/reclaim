@@ -47,6 +47,54 @@ void play(bool keys) {
     devices.stop();
 }
 
+void round_the_stick() {
+    using namespace reclaim;
+    using beyond::check;
+    beyond::Input devices;
+    devices.start(false);
+    auto& pad = devices.controllers;
+    pad.add_script({{0, 14, 1}});
+    devices.begin_step(0);  // take up the controller
+    Hand hand;
+    Rules game;
+    game.start_home();
+    game.cut = {};
+    const Point start{game.hero.x, game.hero.y};
+    int step = 0;
+    const auto push = [&](double x, double y) {
+        pad.push_sticks({{0, 0, x, step + 2}, {0, 1, y, step + 2}});
+        devices.begin_step(++step);
+        const auto input = hand.read(devices, game);
+        const auto map = stick(pad, 0);
+        check(length(map.x - input.x, map.y - input.y) < 1e-12, "walk and pan the map the same way");
+        game.hero.x = start.x, game.hero.y = start.y;
+        game.events.clear();
+        game.step(1.0 / 60, input);
+        return Point{game.hero.x - start.x, game.hero.y - start.y};
+    };
+    push(0, 0);
+    double worst = 0;
+    for (double radius : {0.19, 0.25, 0.5, 0.75, 0.95, 1.0}) {
+        for (int i = 0; i < 720; i++) {
+            const double angle = i * kTau / 720;
+            const Point way = push(radius * std::cos(angle), radius * std::sin(angle));
+            const double speed = 60 * length(way.x, way.y);
+            check(std::abs(speed - 98 * std::min(1.0, (radius - 0.18) / 0.78)) < 1e-8, "one speed all round");
+            worst = std::max(worst, std::abs(turn(angle, std::atan2(way.y, way.x))) * 360 / kTau);
+        }
+    }
+    printf("4320 directions and strengths, largest error %.9g degrees\n", worst);
+    check(worst < 1e-6, "her feet follow the thumb");
+    for (int percent = 0; percent <= 100; percent++) {
+        const Point way = push(percent / 100.0, 0);
+        const double speed = 60 * way.x;
+        check(std::abs(speed - 98 * clamp((percent - 18) / 78.0, 0, 1)) < 1e-8, "speed rises from rest to full pace");
+        if (percent % 10 == 0 || percent == 18 || percent == 19 || percent == 96)
+            printf("%3d%%   %5.2f pixels per second\n", percent, speed);
+    }
+    devices.stop();
+}
+
 void beside_somebody() {
     using namespace reclaim;
     using beyond::check;
@@ -114,6 +162,7 @@ void try_a_piece() {
 int main() {
     play(false);
     play(true);
+    round_the_stick();
     beside_somebody();
     try_a_piece();
     return beyond::result();

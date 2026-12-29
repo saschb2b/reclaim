@@ -127,7 +127,10 @@ void Undergrowth::plant(Planter& planter) const {
     }
     plant_groups(planter);
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
-    for (const Thing& thing : land_.things) if (thing.kind == Thing::kLedge) plant_brim(planter, thing);
+    for (const Thing& thing : land_.things) {
+        if (thing.kind == Thing::kLedge) plant_brim(planter, thing), plant_sods(planter, thing);
+        if (thing.kind == Thing::kBank) plant_bank(planter, thing);
+    }
     if (land_.is_home) plant_yard(planter), plant_old_yard(planter);
 }
 
@@ -399,6 +402,45 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
 }
 
 // Around a trunk it is damp and nobody walks: ferns at its sides, moss between its roots, mushrooms before them and leaves all around.
+// Where a ledge has broken off, some of its turf has come down with the earth. It lies there in pieces and grows on.
+void Undergrowth::plant_sods(Planter& planter, const Thing& ledge) const {
+    if (static_cast<LedgeForm>(static_cast<int>(ledge.look)) != LedgeForm::kBroken) return;
+    const Own own{ledge.x, ledge.y};
+    for (int sod = 0; sod < 8; sod++) {
+        const double down = own.between(600 + 40 * sod, -4, 48), x = ledge.x + own.between(601 + 40 * sod, -1, 1) * (12 + 0.45 * std::max(down, 0.0)), y = ledge.y + down, size = own.between(602 + 40 * sod, 0.6, 1.3);
+        if (std::min(length(x - ledge.x + 12, down - 19), length(x - ledge.x - 9, down - 23)) < 17) continue;  // There lie the two stones that broke off.
+        for (int n = 0; n < 7; n++) {
+            const double at_x = x + 5.5 * size * (own(603 + 40 * sod + 3 * n) - 0.5) * 2, at_y = y + 2.6 * size * (own(604 + 40 * sod + 3 * n) - 0.5) * 2, high = size * own.between(605 + 40 * sod + 3 * n, 3.5, 7.5);
+            if (!is_here(at_x, at_y)) continue;
+            planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+            planter.set_hue(0.75);
+            planter.add_tuft(at_x, at_y, 2.4, 4, high, Planter::kStraw);
+            planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+            planter.set_hue(0.5);
+            planter.add_blades(at_x, at_y, high, 0.94);
+        }
+    }
+}
+
+// The turf on top of a bank. The wind goes over it all year: it is short and close, with a gap here and there, and only at the very edge it is longer.
+void Undergrowth::plant_bank(Planter& planter, const Thing& bank) const {
+    if (bank.deep < 5) return;
+    const Own own{bank.x, bank.y};
+    const double turn = (bank.look - 0.5) * kTau;
+    for (int n = 0; n < 20; n++) {
+        const double along = own(400 + 5 * n), front = turf_reach(bank, along) - 0.9, back = 11 * own(401 + 5 * n), out = front - back;
+        const double x = bank.x + along * bank.r + std::cos(turn) * out, y = bank.y + along * bank.wide + std::sin(turn) * out, much = noise(x / 9, y / 9, 82);
+        if (much < 0.12 || !is_here(x, y)) continue;
+        const double high = (2.4 + 5.5 * much * smooth(9, 0, back)) * own.between(402 + 5 * n, 0.7, 1.2);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        planter.set_hue(0.75);
+        planter.add_tuft(x, y, own.between(403 + 5 * n, 1.4, 2.8), 4, high, Planter::kStraw);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+        planter.set_hue(0.5);
+        planter.add_blades(x, y, high, 0.94);
+    }
+}
+
 // The turf over a ledge. Nobody treads there: it is thick and long, in clumps, and hides where the stone begins.
 void Undergrowth::plant_brim(Planter& planter, const Thing& ledge) const {
     if (ledge.deep < 5) return;
