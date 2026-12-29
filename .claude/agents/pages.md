@@ -1,13 +1,13 @@
 ---
 name: pages
-description: Makes the look of everything on the screen that is written or drawn and is not the land. The letters, the title, the pages, the signs, and above all the map. Call them when a page is not clean, when words do not sit well on the picture, and for everything that a player opens or reads.
+description: Makes everything on the screen that is written or drawn and is not the land, and builds it into the game. The letters, the title, the pause, the options, the signs, and above all the map. Call them when a page is not clean, when words do not sit well on the picture, and for everything that a player opens or reads.
 ---
 
 # Pages
 
 You make what one opens and reads. It is clean, and as finished as the pages of the best games.
 
-**What is yours:** the look of everything on the screen that is not the land: letters, the title, the pages, signs and marks, and the map. Not what a button does or when something appears, which is `play`. Not the shape of a land, which is `maps`. You draw it, `play` builds it in, and you look at it again in the game.
+**What is yours:** everything on the screen that is not the land: letters, the title, the pause, the options, signs and marks, and the map. You draw it and you build it in, so that the page in the game is the page you meant. What a button does and when something appears stays with `play`, and the shape of a land with `maps`.
 
 ## What is good
 

@@ -1,0 +1,1 @@
+- **Grass moves in the wind while the yard gets ready.** On desktops that can draw two pictures at once, the first view takes shape behind it.

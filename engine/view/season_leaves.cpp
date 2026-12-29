@@ -77,7 +77,7 @@ template <size_t kCount>
 const Autumn& one_of(const Autumn (&all)[kCount], int variant) { return all[static_cast<size_t>(variant) % kCount]; }
 
 const Autumn& autumn_of(const Tree& tree, int variant) {
-    if (!tree.blooms) return one_of(kOfLeaves, variant);
+    if (!tree.blooms) return one_of(kOfLeaves, tree.turns < 0 ? variant : tree.turns);
     return tree.blossoms == kRedColours ? one_of(kOfRed, variant) : tree.blossoms == kYellowColours ? one_of(kOfYellow, variant) : one_of(kOfPink, variant);
 }
 
@@ -128,6 +128,12 @@ SeasonLeaf SeasonCrown::leaf(double early, double chance) const {
     if (next(std::clamp(green_ * (1.5 - early), 0.0, 1.0))) return {SeasonLeaf::kGreen, tree_.kind == Tree::kLobed ? tree_.colours : kLateLeaves};
     if (next(of_first_)) return {SeasonLeaf::kGreen, first_};
     return {SeasonLeaf::kGreen, next(of_second_ / std::max(1 - of_first_, 1e-6)) ? second_ : third_};
+}
+
+int turns_in_our_land(const Tree& tree, int variant) {
+    constexpr int kGold = 0, kRust = 2, kLate = 3, kCopper = 4;  // of kOfLeaves
+    if (tree.kind == Tree::kOak) return kCopper;
+    return tree.kind == Tree::kLime ? (variant % 2 ? kRust : kGold) : kLate;
 }
 
 double season_patch_at(double x, double y) {

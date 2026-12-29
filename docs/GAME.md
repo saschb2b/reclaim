@@ -58,7 +58,7 @@ The garden around the stone shows how far you have come in the second game. It g
 
 *Proposal:* on the heath the lake comes back shore by shore. Its old shores lie around the empty bed, one above the other. With what you do in the second game the water climbs to the next of them. Ways drown, others open, and the hill in the middle becomes an isle. So the land itself shows how far you have come.
 
-*Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it can be a way below the wind, where nobody smells her or sees her. Later it carries leaves, and whoever stands on one.
+*Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it hides her from eyes on the bank. A crosswind goes overhead. A wind along the floor carries her scent out to the pack at the mouth. When water returns it carries leaves, and whoever stands on one.
 
 A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
 
@@ -70,7 +70,7 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
 
-*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. The first step closes it, and then it is autumn. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
+*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. Once it is open for a second, the first step closes it and then it is autumn. Move sooner and she tries again when Taper stops. If Taper keeps running, the woman stays by the fire and watches the smoke. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
 
 Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
 
@@ -172,7 +172,7 @@ Options opens from the title or while paused. Go up or down to a row and left or
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
-Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back.
+Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
 
 When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Keep it with the bottom button or E. At rest, go up or down to a piece to move it.
 

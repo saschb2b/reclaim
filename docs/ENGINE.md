@@ -44,6 +44,22 @@ As little as possible, and so that it could go back to Beyond:
 - **A setting has the value of Beyond** if nobody says anything. So its own tests go on being right.
 - **What is good for Beyond, too, is offered there** as a pull request of its own, if the owner says so.
 
+**The first picture.** `while_loading` lends the game's OpenGL context to a worker.
+It prepares the land and draws the title background off screen. Only the window takes events and shows pictures.
+If the driver refuses the second context, load on the window thread as before.
+
+The wind asks only the shaders that can take it. Asking the driver about every shader made the yard wait for 91 programs.
+Now 32 are ready by the time the title appears. A shader that comes later can still cost time on its first draw.
+
+Even a second context can wait for the first one. On Windows the Radeon driver stopped both for over a second at a time.
+So the processor moves the grass on a small patch. `LoadingPanel` shows it through Windows, without asking OpenGL.
+The game's own letters are drawn once before that. On Linux the window shows the same patch through OpenGL.
+
+The line about the first start appears only if drawing the first view takes over a second.
+Loading the land does not count. We saw 0.22 seconds for a warm draw and over nine seconds in a new folder.
+We cannot ask the driver what it kept. A very slow repeat can show the line too.
+Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new-downloads).
+
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 
 | What | Where |
@@ -57,6 +73,9 @@ As little as possible, and so that it could go back to Beyond:
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
 | Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
 | Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
+| A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
+| In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
+| Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
@@ -104,5 +123,7 @@ The rules build the fixed ground again. The file keeps the changed ground, grass
 Journey 2 adds the weather seed after the notes. A journey from version 1 keeps its wind and uses the old single seed for future weather.
 
 Journey 3 adds the time left to stand up for each wolf, sleeper and old one, then the time left to run for each sheep. The counts come from their lists. The new timers start at zero on older journeys.
+
+Journey 4 adds one bit per cell of the current land, in row order. The first cell takes the low bit of the first byte. What Taper has seen stays known when the water comes. Older journeys know only the view around her saved position. The yard and the heath start separately.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.
