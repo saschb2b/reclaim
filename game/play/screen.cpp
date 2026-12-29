@@ -15,6 +15,16 @@ const char* speaker(const Rules& state, int who) {
 }
 }  // namespace
 
+void Screen::resume(const Rules& state) {
+    hp_ = health_ = state.hero.hp;
+    caption_ = state.caption.there();
+    voice_ = caption_ ? state.caption : state.saying;
+    if (caption_ && state.saying.there()) {
+        waiting_ = state.saying;
+        waiting_.t = 0;
+    }
+}
+
 void Screen::step(const Rules& state, const Input& input) {
     step_++;
     if (hidden_) hidden_--;
