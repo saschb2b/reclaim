@@ -118,18 +118,23 @@ struct Garden : Play {
         return {0.8 * side, (606 - hero.y) * 0.05};
     }
 
+    // The fight can end on the isle. Pass the tree before gliding north, even with eight-way keys.
+    void leave_isle() {
+        if (kIsle.inside(hero.x, hero.y) <= -20) return;
+        walk(1010, 736);
+        for (int i = 0; i < 8 * 60 && hero.y >= 606 && dead <= 0; i++) {
+            Input in = to(980, 590);
+            in.roll = hero.cool[kRoll] <= 0;
+            press(in);
+        }
+    }
+
     bool lake() {
         run(3);
         if (old.empty()) return false;
         for (int tries = 0; tries < 5 && !old_rests(); tries++) {
             if (dead > 0) run(3);
-            if (kIsle.inside(hero.x, hero.y) > -20) {
-                for (int i = 0; i < 8 * 60 && hero.y >= 606 && dead <= 0; i++) {
-                    Input in = to(980, 590);
-                    in.roll = hero.cool[kRoll] <= 0;
-                    press(in);
-                }
-            }
+            leave_isle();
             if (dead > 0) continue;
             walk(850, 606);
             int side = 1;
@@ -140,6 +145,7 @@ struct Garden : Play {
 
     bool stay() {
         run(1);
+        leave_isle();
         walk(1264, 350);
         if (dead > 0) {
             run(3);
