@@ -76,7 +76,7 @@ void spark(Play g, LineReached& up, LineReached& down) {
     g.put(600, 508);
     check(g.kindle(1020, 508, 3, 0) == 1, "one spark in the middle of the slope");
     int first_up = 300, first_down = 300;
-    for (int step = 1; step < 300 && !g.burning.empty() && (first_up == 300 || first_down == 300); step++) {
+    for (int step = 1; step < 300 && (!g.burning.empty() || !g.smoke.empty() || !g.embers.empty()) && (first_up == 300 || first_down == 300); step++) {
         g.press();
         for (const int cell : g.burning) {
             const double x = g.land.middle(cell).x;
