@@ -296,8 +296,8 @@ def heap(flat=1., breath=0.):
 
 
 def ruin():
-    """Beaten: the same clods, but each where it fell, and many with their dark side up."""
-    lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(x, y, z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
+    """Beaten: the same clods, but each where it fell, and many with their dark side up. They lie close and half in the ground: the meadow stands before all of it or behind it, not between."""
+    lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(.7 * x, y - 2.4, .66 * z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
     return dict(t0=lies(-6, 1.6, -18, 14, 0, 40), t1=lies(7, 2.6, -12, 152, 0, -30), t2=lies(-6, 3.0, -6, -24, 8, 50), t3=lies(4, 3.4, 1, 38, 10, -20),
                 neck=lies(-11, 2.6, 9, 50, 20, 10), head=lies(-4, 3.8, 11, 24, -66, 60), lid=lies(9, 1.2, 15, 172, 0, 100), l0=lies(15, 3.2, 1, -70, 0, 20), l1=lies(18, 2.8, -7, 80, 0, 60), l2=lies(16, 2.4, 9, 0, 40, -50),
                 r0=lies(-11, 1.6, 4, 86, 0, -30), r1=lies(-17, 1, -3, 84, 0, 70), c0=lies(12, 1.6, -17, 60), c1=lies(-14, 1.6, -11, 0, 80), c2=lies(-12, 1.4, 14, 50), c3=lies(1, 1.2, -23, 0, 40))
