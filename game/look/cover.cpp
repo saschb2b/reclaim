@@ -78,27 +78,27 @@ double Cover::trodden_at(double x, double y) const {
 
 // The wind takes the soil of an edge, so the grass is thin and short there. Behind it, where the soil stays, it is high. Below it lies what has come down.
 void Cover::lay_bank(double x, double y, double rag, double fine, Spot& spot, double& kinds) const {
-    double nearest = 1e9, high = 0, least = 1e9;
+    double lip = 0, behind = 0, foot = 0, sand = 0;
     for (const Bank& bank : banks_) {
-        const double past = std::max(std::fabs(x - bank.x) - bank.half - 1.5, 0.0);  // It does not end like a wall.
-        if (past > 34 || past > least) continue;
-        const double south = y - bank.y - bank.slope * clamp(x - bank.x, -bank.half, bank.half);
-        if (past < least || std::fabs(south) < std::fabs(nearest)) nearest = south, high = bank.high * smooth(34, 4, past + 22 * rag), least = past;
+        const double past = std::max(std::fabs(x - bank.x) - bank.half - 1.5, 0.0);
+        if (past > 44) continue;
+        const double south = y - bank.y - bank.slope * clamp(x - bank.x, -bank.half, bank.half), north = -south + 9 * rag;
+        if (south < -84 || south > 34) continue;
+        // None of them ends like a wall: what grows behind it reaches further than the edge itself.
+        const double much = smooth(5, 13, bank.high), close = much * smooth(9, 1, past + 5 * rag), far = much * smooth(40, 6, past + 26 * rag);
+        if (south < 0) {
+            lip = std::max(lip, close * smooth(19, 12, north)), behind = std::max(behind, far * smooth(13, 21, north) * smooth(70, 40, north + 24 * rag));
+        } else {
+            foot = std::max(foot, close * smooth(15, 5, south + 6 * rag)), sand = std::max(sand, close * smooth(4, 8, south) * smooth(25, 14, south + 12 * rag));
+        }
     }
-    const double much = smooth(5, 13, high);
-    if (much <= 0 || nearest < -74 || nearest > 34) return;
-    if (nearest < 0) {
-        const double north = -nearest + 9 * rag, lip = much * smooth(19, 12, north), behind = much * smooth(13, 21, north) * smooth(70, 40, north + 24 * rag);
-        spot.washed *= 1 - lip, spot.moss *= 1 - lip, spot.sand *= 1 - lip;
-        spot.carpet = lerp(spot.carpet, smooth(-0.10, 0.12, rag + 0.4 * fine), lip), spot.high = lerp(spot.high, 0.10, lip);
-        if (behind > spot.carpet) spot.carpet = behind;
-        spot.high = std::max(spot.high, 0.95 * behind);
-        if (std::max(lip, behind) > 0.5) kinds = 1;
-        return;
-    }
-    spot.foot = much * smooth(15, 5, nearest + 6 * rag);
-    spot.sand = std::max(spot.sand, much * smooth(4, 8, nearest) * smooth(25, 14, nearest + 12 * rag) * smooth(0.42, 0.52, noise(x / 17, 5, 645)));
-    spot.foot *= 1 - 0.6 * spot.sand, spot.carpet *= 1 - spot.foot, spot.moss *= 1 - spot.foot;
+    spot.washed *= 1 - lip, spot.moss *= 1 - lip, spot.sand *= 1 - lip;
+    spot.carpet = lerp(spot.carpet, smooth(-0.10, 0.12, rag + 0.4 * fine), lip), spot.high = lerp(spot.high, 0.10, lip);
+    spot.carpet = std::max(spot.carpet, behind), spot.high = std::max(spot.high, 0.95 * behind);
+    if (std::max(lip, behind) > 0.5) kinds = 1;
+    if (foot <= 0 && sand <= 0) return;
+    spot.sand = std::max(spot.sand, sand * smooth(0.42, 0.52, noise(x / 17, 5, 645)));
+    spot.foot = foot * (1 - 0.6 * spot.sand), spot.carpet *= 1 - spot.foot, spot.moss *= 1 - spot.foot;
 }
 
 Cover::Spot Cover::at(double x, double y) const {
