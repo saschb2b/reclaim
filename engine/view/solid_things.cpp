@@ -193,8 +193,7 @@ void SolidThings::add_order(Model& model, const Turn& turn) const {
         std::swap(shape.seen[i + 2], shape.seen[i + 3]);  // around the face
         if (model.is_painted) std::swap(shape.seen[i + 1], shape.seen[i + 3]);
     }
-    model.turned_faces = static_cast<uint32_t>(shape.seen.size() / 4);
-    mesh = graphics_.add_mesh(shape.seen.data(), model.turned_faces, model.is_painted);
+    mesh = graphics_.add_mesh(shape.seen.data(), shape.seen.size() / 4, model.is_painted);
 }
 
 // The one of an open chest is also that from which its lid comes back, and those between have their way in the middle of what they stand for.
@@ -273,6 +272,36 @@ void SolidThings::add_faces(std::vector<Corner>& corners, const ShapeFaces& shap
     for (size_t i = 0; i + 3 < corners.size(); i += 4) std::swap(corners[i + 2], corners[i + 3]);
     const bool one_sided = model.is_painted || is_one_sided(model.chest);
     for (size_t i = 0; one_sided && i + 3 < corners.size(); i += 4) std::swap(corners[i + 1], corners[i + 3]);
+    model.crystal = 0;
+    model.has_window = model.has_pool = false;
+    bool has_box = false;
+    for (const Corner& corner : corners) {
+        if (!has_box) {
+            model.low[0] = model.high[0] = corner.x;
+            model.low[1] = model.high[1] = corner.y;
+            model.low[2] = model.high[2] = corner.z;
+            has_box = true;
+        } else {
+            model.low[0] = std::min(model.low[0], corner.x);
+            model.low[1] = std::min(model.low[1], corner.y);
+            model.low[2] = std::min(model.low[2], corner.z);
+            model.high[0] = std::max(model.high[0], corner.x);
+            model.high[1] = std::max(model.high[1], corner.y);
+            model.high[2] = std::max(model.high[2], corner.z);
+        }
+        const uint32_t flags = (corner.colour >> 24) & 255u;
+        const uint32_t kind = flags & 31u;
+        if (kind == Matter::kCrystal) model.crystal = std::max<uint8_t>(model.crystal, (flags & 0xc0u) == 0x80u ? 2 : 1);
+        else if (kind == Matter::kWet && flags >= 128u) model.has_pool = true;
+        if (corner.u >= 98304.0f) {
+            float v = corner.v;
+            if (v >= 32768.0f) {
+                v -= 65536.0f;
+                if (v >= 65536.0f) v -= std::floor(v / 65536.0f) * 65536.0f;
+            }
+            if (v >= static_cast<float>(Atlas::kPaints) - 0.5f && v <= static_cast<float>(Atlas::kPaints) + 2.5f) model.has_window = true;
+        }
+    }
     model.mesh = graphics_.add_mesh(corners.data(), quads, one_sided);  // Its two triangles go around it the same way.
     // Of a machine with other faces for its shadow the first ones are only a part of it: too little for whoever goes around it (Thinning).
     model.hull = hull_of(corners, around_ || model.is_painted ? model.solid_from : 0, model.solid, false);
@@ -414,6 +443,22 @@ Vector SolidThings::corner_of(const Stand& stand, const TiltedCamera& camera, Ho
     return at + middle - turned(middle, stand.turn);
 }
 
+void SolidThings::bounds(const Stand& stand, const TiltedCamera& camera, bool mirrored, float (&low)[3], float (&high)[3]) const {
+    const Model& model = models_[static_cast<size_t>(stand.model)];
+    const Vector at = corner_of(stand, camera, kSeen);
+    const float pad = is_fair(model.form.shape) ? 10.0f : 3.0f;
+    low[0] = static_cast<float>(at.x) + model.low[0] - pad;
+    low[1] = static_cast<float>(at.y) + model.low[1] - pad;
+    low[2] = static_cast<float>(at.z) + model.low[2] - pad;
+    high[0] = static_cast<float>(at.x) + model.high[0] + pad;
+    high[1] = static_cast<float>(at.y) + model.high[1] + pad;
+    high[2] = static_cast<float>(at.z) + model.high[2] + pad;
+    if (mirrored) {
+        const float floor = stand.low ? static_cast<float>(kLowerFloor) : 0.0f;
+        low[2] = std::min(low[2], 2.0f * floor - high[2]);
+    }
+}
+
 // The flakes in its ball, and for an eye that goes around the light on it. Each globe is somewhere else on the way.
 void SolidThings::draw_globe(const Model& model, const Stand& stand, const TiltedCamera& camera, const Vector& at, int flat) const {
     constexpr int kPace = 5, kApart = 17;
@@ -470,19 +515,24 @@ void SolidThings::draw(const Stand& stand, const TiltedCamera& camera, int flat,
     }
     const bool is_long = model.form.shape == ThingShape::kSwitchWall;
     if (is_long) put(graphics_, "LentFrom", {static_cast<float>(stand.left), static_cast<float>(stand.top)});
+    const bool has_flags = model.crystal || model.has_window || model.has_pool;
+    if (has_flags) put(graphics_, "BodyFlags", {static_cast<float>(model.crystal), model.has_window ? 1.0f : 0.0f, model.has_pool ? 1.0f : 0.0f});
     // Its shadow is that of the model. Nobody sees there how the hasp swings.
     const bool opens = model.chest >= 0 && stand.opened > 0 && stand.opened < kChestCalm;
     const uint32_t depth = graphics_.depth();
     if (how == kSeen && (model.is_painted || is_one_sided(model.chest))) graphics_.set_depth(depth | Graphics::kOneSided);
     if (model.is_painted) {
-        put(graphics_, "Phase", static_cast<float>(8.0 * pot_of(stand).turned / PotForm::kSides));
+        // The hero is already painted into a cell. Let the rolled edge of the crown hide the foot of the pot.
+        constexpr float kFold = 1.32f;
+        put(graphics_, "Phase", {static_cast<float>(8.0 * pot_of(stand).turned / PotForm::kSides) + stand.spun, stand.on_hat ? kFold : 0.0f});
         put(graphics_, "Middle", {static_cast<float>(kPotX), static_cast<float>(kPotY), static_cast<float>(PotLine::profile().middle)});
     }
     if (opens && how != kShaded) {
         draw_chest(model, stand, at, flat, how == kMirrored ? kForMirror : how == kSoft ? kForSoft : kForSeen);
     } else if (how == kSeen || how == kSoft) {
         const uint32_t from = how == kSoft ? model.soft_from : 0;
-        if (order) graphics_.draw_mesh(order, 0, model.turned_faces, flat);
+        // Each way of looking at a pot has its own number of faces. The last ones close the lip over its dark inside.
+        if (order) graphics_.draw_block(order, flat);
         else if (model.seen > from) graphics_.draw_mesh(model.mesh, from, model.seen - from, flat);
         if (model.flakes_from && (how == kSoft || !around_)) draw_globe(model, stand, camera, at, flat);
     } else if (how == kShaded) graphics_.draw_mesh(model.mesh, model.solid_from, model.solid, flat);
@@ -490,6 +540,7 @@ void SolidThings::draw(const Stand& stand, const TiltedCamera& camera, int flat,
     if (graphics_.depth() != depth) graphics_.set_depth(depth);
     if (is_turned) put_turn(graphics_, {}, false);
     if (fair) put(graphics_, "Vane", {0, 0, 0, 0});
+    if (has_flags) put(graphics_, "BodyFlags", {0, 0, 0});
     if (is_long) put(graphics_, "LentFrom", {0, 0});
 }
 

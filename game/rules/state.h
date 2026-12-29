@@ -127,6 +127,22 @@ struct Spark {
     double x, y, t = 2.6, next = 0;
     uint8_t tag = 0;
 };
+constexpr uint8_t kSmoking = 4;  // State::tag
+constexpr double kFireWarning = 0.5;
+struct Smoke {
+    int cell;
+    double left = kFireWarning;
+};
+struct Ember {
+    Point from, to;
+    double radius = 0;  // zero for one cell, more for the wind piece
+    uint8_t tag = 0;
+    double left = kFireWarning;
+    Point at() const {
+        const double t = 1 - left / kFireWarning;
+        return {lerp(from.x, to.x, t), lerp(from.y, to.y, t)};
+    }
+};
 struct Growth {
     enum Kind : uint8_t { kHedge, kThorn, kLily, kRaft } kind;  // hides and slows, holds, heals, carries
     double x, y, r, t, lasts;
@@ -227,9 +243,11 @@ struct State {
     std::vector<Ring> rings;
     std::vector<Noise> heard, ripples;  // in this step
     std::vector<Event> events;
+    std::vector<Smoke> smoke;
+    std::vector<Ember> embers;
     std::vector<int> burning;
     std::vector<float> fire, ash;       // of every cell
-    std::vector<uint8_t> tag;           // 1: the wind was put on that fire, 2: the root
+    std::vector<uint8_t> tag;           // 1: the wind was put on that fire, 2: the root, 4: still smoking
     double spread = 0;
     size_t sweep_at = 0;
     bool awake = false;          // the heath

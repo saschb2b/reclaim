@@ -17,21 +17,25 @@ enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand };
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
-    double wide = 0, deep = 0;  // of a house. A ledge is as high as `deep`, and `wide` is how far it goes to the south for each pixel to the east
+    double wide = 0, deep = 0;  // of a house. A ledge is as high as `deep`, and `wide` is how far it goes to the south for each pixel to the east.
+                                // A piece of a bank begins at its foot and goes on by `r` to the east and `wide` to the south. Its `look` is the way down from it, as a part of a whole turn
     double look = 0;            // from 0 to 1, or which house it is, or what kind of tree: willow, oak, lime, fir or another one
 };
 
 // How a piece of an edge looks: turf hangs over the stone, one long slab stands out, or it has broken off and earth is there. It is the whole part of its `look`.
 enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 
+// What ends the way in a cell. `kSheer`: only the ground itself, and nothing stands there.
+enum Block : uint8_t { kFree, kThere, kSheer };
+
 struct Land {
     bool is_home = false;
     int width = 0, height = 0, columns = 0, rows = 0;
-    std::vector<uint8_t> solid, shelter;  // how far the wind drops behind each obstacle
+    std::vector<uint8_t> solid, shelter;  // what ends the way there, a `Block`, and how far the wind drops behind it
     std::vector<Ground> ground;
     std::vector<float> grass, full;  // how high it is now, and once it has grown again
     std::vector<float> depth, when;  // of the water that comes, and when that or the green gets there. The spring is 0
@@ -45,6 +49,11 @@ struct Land {
     int at(double x, double y) const {  // -1: outside
         const double column = std::floor(x / kCell), row = std::floor(y / kCell);
         return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : static_cast<int>(row) * columns + static_cast<int>(column);
+    }
+    // Nobody walks there, but only because the ground is too steep. It is no wall: what it hides, its height tells.
+    bool steep_at(double x, double y) const {
+        const int cell = at(x, y);
+        return cell >= 0 && solid[static_cast<size_t>(cell)] == kSheer;
     }
     double height_at(double x, double y) const;  // of the ground there, in pixels. Whoever wants to know asks here, the picture too
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }

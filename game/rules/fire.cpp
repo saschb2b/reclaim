@@ -4,16 +4,21 @@
 namespace reclaim {
 
 namespace {
-constexpr uint8_t kFedByWind = 1, kRooted = 2;  // Rules::tag
+constexpr uint8_t kRooted = 2;  // Rules::tag
 }
 
-bool Rules::ignite(int cell, uint8_t given) {
+bool Rules::ignite(int cell, uint8_t given, bool warn) {
     if (cell < 0 || static_cast<size_t>(cell) >= land.cells()) return false;
     const size_t i = static_cast<size_t>(cell);
-    if (fire[i] > 0 || land.solid[i]) return false;
+    if (fire[i] > 0 || (warn && (tag[i] & kSmoking)) || land.solid[i]) return false;
     const bool damp = is_wet(cell), reed = damp && land.reed[i] > 0.3f;
     if (static_cast<double>(land.grass[i]) < 0.16 && !reed) return false;
     if (depth_of(cell) > 0.05 && !reed) return false;
+    if (warn && !damp) {
+        tag[i] = given | kSmoking;
+        smoke.push_back({cell});
+        return true;
+    }
     fire[i] = static_cast<float>((damp ? 0.5 : 0.9) + dice.roll() * 0.8);
     tag[i] = given;
     burning.push_back(cell);
@@ -36,35 +41,70 @@ void Rules::burn_out(int cell) {
     grow(Growth::kLily, at.x, at.y, 9, 16);
 }
 
+void Rules::fly_ember(Point from, Point to, double radius, uint8_t given) {
+    embers.push_back({from, to, radius, given});
+    tell(Event::kSparks, from.x, from.y, to.x, to.y);
+}
+
+void Rules::step_embers(double dt) {
+    // Count only time after the first picture of the warning.
+    for (Smoke& one : smoke) {
+        uint8_t& seed = tag[static_cast<size_t>(one.cell)];
+        const bool out = rain > 0.4 || is_wet(one.cell);
+        one.left -= dt;
+        if (!out && one.left > 1e-9) continue;
+        one.left = 0;
+        seed = static_cast<uint8_t>(seed & ~kSmoking);
+        if (!out) ignite(one.cell, seed);
+    }
+
+    for (Ember& one : embers) {
+        one.left -= dt;
+        if (one.left > 1e-9 || rain > 0.4) continue;
+        if (one.radius > 0) kindle(one.to.x, one.to.y, one.radius, one.tag);
+        else ignite(land.at(one.to.x, one.to.y), one.tag);
+    }
+    // A coal can land in grass which has just begun to smoke. Its own warning came first.
+    smoke.erase(std::remove_if(smoke.begin(), smoke.end(), [&](const Smoke& one) {
+        return one.left <= 0 || fire[static_cast<size_t>(one.cell)] > 0;
+    }), smoke.end());
+    embers.erase(std::remove_if(embers.begin(), embers.end(), [](const Ember& one) { return one.left <= 1e-9; }), embers.end());
+}
+
 void Rules::step_fire(double dt) {
+    step_embers(dt);
     constexpr int kAround[8][2] = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
     const double c = std::cos(wind.a), s = std::sin(wind.a);
     const int columns = land.columns;
     spread += dt;
     if (spread > 0.1) {
         spread -= 0.1;
-        for (size_t k = 0, many = burning.size(); k < many; k++) {
-            const int cell = burning[k];
+        // The heat moves on while the grass smokes and as long as it burns.
+        // Take both sizes first. The new smoke waits for the next step of the front.
+        const size_t flames = burning.size(), hot = flames + smoke.size();
+        for (size_t k = 0; k < hot; k++) {
+            const int cell = k < flames ? burning[k] : smoke[k - flames].cell;
             const size_t i = static_cast<size_t>(cell);
-            const bool damp = is_wet(cell);
-            const uint8_t given = tag[i];
-            if (fire[i] <= 0 || rain > 0.4 || (damp && !(given & kFedByWind))) continue;
+            if ((k < flames && fire[i] <= 0) || rain > 0.4 || is_wet(cell)) continue;
+            const uint8_t given = static_cast<uint8_t>(tag[i] & ~kSmoking);
             const Point at = land.middle(cell);
             const double g = gust(at.x, at.y), here = land.height_at(at.x, at.y);
             for (const auto& [across, down] : kAround) {
                 const double far = length(across, down), along = std::max(0.0, across / far * c + down / far * s);
-                double chance = (0.022 + 0.5 * along * along * g) * (across && down ? 0.75 : 1) * (damp ? 0.3 : 1);
+                double chance = (0.022 + 0.5 * along * along * g) * (across && down ? 0.75 : 1);
                 if (!land.high.empty()) {
                     const double rise = land.height_at(at.x + across * kCell, at.y + down * kCell) - here;
                     // Twice as likely up a one in four slope. A spark can still catch downhill.
                     chance *= 1 + clamp(4 * rise / (far * kCell), -0.75, 1);
                 }
                 const int column = cell % columns + across;
-                if (column >= 0 && column < columns && dice.roll() < chance) ignite(cell + across + down * columns, given);
+                if (column < 0 || column >= columns || dice.roll() >= chance) continue;
+                const int next = cell + across + down * columns;
+                if (next >= 0 && static_cast<size_t>(next) < land.cells() && !is_wet(next)) ignite(next, given, true);
             }
             if (dice.roll() < 0.018 * g) {  // It jumps.
                 const double x = at.x + c * (24 + dice.roll() * 24), y = at.y + s * (24 + dice.roll() * 24);
-                ignite(land.at(x, y), given);
+                fly_ember(at, {x, y}, 0, given);
             }
         }
     }
@@ -91,11 +131,13 @@ void Rules::step_fire(double dt) {
 
 bool Rules::nearest_fire(double x, double y, double r, Point& at) const {
     bool found = false;
-    for (const int cell : burning) {
+    const auto consider = [&](int cell) {
         const Point place = land.middle(cell);
         const double far = length(place.x - x, place.y - y);
         if (far < r) r = far, at = place, found = true;
-    }
+    };
+    for (const int cell : burning) consider(cell);
+    for (const Smoke& one : smoke) consider(one.cell);
     return found;
 }
 

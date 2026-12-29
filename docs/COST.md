@@ -117,6 +117,43 @@ The driver can still stop when something else first appears in play. These figur
 | [Microsoft](https://devblogs.microsoft.com/directx/advanced-shader-delivery-whats-new-at-gdc-2026/) | Delivering shaders compiled for the device saves work at launch. | Let the driver keep what it can use again. | We ship one file for many cards and drivers. This delivery system is for DirectX. |
 | [Khronos](https://registry.khronos.org/OpenGL/extensions/OES/OES_get_program_binary.txt) | An optional extension lets OpenGL ES 2 load a program again. | Keep the source in the game. | A driver change can invalidate a binary. Our test file also made repeats slower here. |
 
+### Beyond at 24e09752
+
+We compared `f2be5db` with `1bd3df7` on the same PC. Both include the last evening. Full quality, programs on NVMe.
+We left the driver's cache alone. Each copy started in a new folder, without a shader file.
+
+| From launch | Before, two copies | After, two copies |
+| --- | ---: | ---: |
+| Second moving picture, s | 1.24 / 1.19 | 1.38 / 1.21 |
+| Title, s | 12.26 / 11.48 | 11.54 / 11.82 |
+| Longest gap, ms | 58.2 / 65.7 | 53.2 / 56.4 |
+| Title on the next launch, s | 1.81 / 2.07 | 1.87 / 2.12 |
+
+Both prepared 32 programs. For a separate trial we summed wall time inside `Shader::prepare` through the first title.
+The first draw ran from setting `drawing` in `Play::first_picture` through reading back one pixel. These times overlap.
+We ran old, new, new, old, each in another fresh folder. A separate set of still pictures was drawing too.
+
+| Work | Before, s | After, s |
+| --- | ---: | ---: |
+| Shader preparation | 5.65 / 6.10 | 5.60 / 6.11 |
+| First draw | 9.60 / 10.51 | 10.30 / 10.54 |
+
+There is no clear gain for Full. [Beyond's shorter shader texts](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/192) mainly help the lower qualities.
+[Beyond tested this Radeon](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/171). Its OpenGL ES context did not offer parallel compilation. A second context made the longest pauses worse.
+
+The walk below drew every step at 1920 by 1080 (`reclaim --cost walk.csv 1080 1 frames`). The lake is steps 10,000 through 12,999.
+The separate walk starts without drawing the title first. Its first yard picture was the slowest in both runs.
+
+| Part | Frames | Median ms | P99 ms | Worst ms | Over 16.67 ms | Median MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Walk before | 15,382 | 5.09 | 18.05 | 7858.58 | 309 | 676.0 |
+| Walk after | 15,382 | 5.43 | 16.95 | 9191.47 | 192 | 690.5 |
+| Lake before | 3,000 | 5.37 | 17.98 | 21.83 | 49 | 673.5 |
+| Lake after | 3,000 | 6.20 | 16.42 | 25.05 | 21 | 689.4 |
+
+Both lake runs were slowest at step 11,617 near 879,582. Fewer pictures missed their turn, but the median and memory rose.
+These are single walks on a shared machine. We cannot assign that difference to the new engine alone.
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
