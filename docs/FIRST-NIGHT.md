@@ -34,9 +34,9 @@ The heap of earth breathes. It snores a little.
 
 ## 3
 
-The lump lies in the open, and its eyes are shut. The wind blows across the mud, and dry crumbs come off its back. They roll away, first a few and then many. The water in the bowl shivers. The hands on it get thinner.
+The lump lies in the open, and its eyes are shut. The wind blows across the mud, and dry crumbs come off its back. They roll away, first a few and then many. Between the two hands the water shivers.
 
-**Go to it, on the side where the wind comes from.** Taper's wrap fills and flaps. Behind it is calm. The crumbs lie still, and so does the water.
+**Go to it, on the side where the wind comes from.** Taper's wrap fills and flaps. Behind it is calm. At once the crumbs lie still, and so does the water.
 
 **One step to the side:** they fly again.
 
@@ -62,7 +62,7 @@ Under the boat it is calm. The small one looks in there. Then it comes back and 
 
 > **Taper:** I'm not thirsty.
 
-It thinks about it. Then it takes one hand away.
+It thinks about it. Then it takes one hand away, and one sees the water.
 
 ## If it goes wrong
 
@@ -79,15 +79,15 @@ It thinks about it. Then it takes one hand away.
 
 **What it costs is the hand.** With half its water it does the same as in part 4, up to the last sentence. Taper says that she is not thirsty. It thinks about it. **It keeps both hands where they are.**
 
-**One can make it good again, and it takes days.** In the morning the grass is wet for a few minutes, before the sun gets to it. The small one holds its bowl under a blade and waits for the drop. If you stand so that it has calm, it gets three. After about three mornings the bowl is full, and in the evening it takes one hand away.
+**One can make it good again, and it takes days.** In the morning the grass is wet for a few minutes, before the sun gets to it. The small one holds its bowl under a blade and waits for the drop. If you stand so that it has calm, it gets three. After the second morning the bowl is full, and in the evening it takes one hand away.
 
 **Who cannot fight gets through as well.** Being caught is even the shortest way, and that is all right: both hills are well, the small one comes along, and it does not trust you yet.
 
 ## What it needs
 
 - **`hills`:** the late one goes to the mud with the fifth. A digger that a noise does not lure away. Three laps from a bowl. The late one runs off when it finds the other as a heap, and does not howl. The heap breathes, and gets up at first light. *Of this only the last is there.* Today both follow a noise, a blow calls the other one to help, a hill that has fallen apart is not to be seen, and nobody moves away from a bowl when she wakes at the fire.
-- **`maps`:** the boat west of the mud, with calm behind it, about twenty steps from the hole. The way there leads against the wind and the way back with it. The mud lies upwind of the fire at night.
-- **`sidekick`:** a lump with two hands. Eyes that open for the first time. The run round her, back into her lee, so that it walks behind her against the wind and before her with it. A bowl that is full or half full, and never empty before [the end](research/last-sip.md). A morning with three drops. Not there yet: eyes that open, getting up out of the mud, and a hill that drinks from it.
+- **`maps`:** the boat west of the mud, with calm behind it, about twenty steps from the hole. The way there leads against the wind and the way back with it. The fire lies west of the mud, so she sits sideways to the camera and one sees the small one between her boots. The mud lies upwind of the fire at night.
+- **`sidekick`:** a lump with two hands. Eyes that open for the first time. The run round her, back into her lee, so that it walks behind her against the wind and before her with it. When she runs with the wind it falls back and catches up, so that she never runs over it: this needs a trial. Two hands that hide half of the water, so that one sees something when one of them goes. A bowl that is full or half full, and never empty before [the end](research/last-sip.md). A morning with three drops. Not there yet: eyes that open, getting up out of the mud, and a hill that drinks from it.
 - **`sound`:** the digging, so that one can walk towards it with one's eyes shut. Three laps.
 - **`rules`:** crumbs that lie still as soon as she stands between them and the wind. That is the lee that she already has.
 
@@ -96,7 +96,7 @@ It thinks about it. Then it takes one hand away.
 ## What may go wrong with the page itself
 
 - **It is the first fight of the game.** If more than half are caught, the late one should lie down after drinking and sleep. It is the one that snores.
-- **Is the dew too kind?** If a full bowl comes back, the first night costs three mornings. If it never does, people load the game. Both strangers would have.
+- **Is the dew too kind?** If a full bowl comes back, the first night costs two mornings. If it never does, people load the game. Both strangers would have.
 - **A few drops of dew against six thirsty hills:** nobody may ask why they do not lick the grass. They are asleep by then.
 - **Whoever does not stand still never sees the eyes.** I guess that three seconds are enough. If fewer than half of the people stop by themselves, more has to fly off it.
 - **The night is dark and the lump is small.** The water in the bowl has to be the brightest thing in the picture.
