@@ -99,8 +99,10 @@ As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is R
 
 `game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
 
-Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 1) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
+Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 2) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
 The rules build the fixed ground again. The file keeps the changed ground, grass, water, fire, people, animals, pieces, the hour and weather, the tale and the seed for the next roll. A search, a sound or a button press from the last step has no place there. The rules find what is near again on the next step.
+
+Journey 2 adds the weather seed after the notes. A journey from version 1 keeps its wind and uses the old single seed for future weather.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.
