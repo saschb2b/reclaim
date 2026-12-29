@@ -18,7 +18,6 @@ void Rules::step_indoors(double dt) {
     if (!in_door) for (const int side : {0, 1}) Indoors::open(land, side, (is_in || may_enter()) && (side == 1) == wind.lee_is_east);
     indoors.step(is_in, dt);
     constexpr double kSettles = 1.2;
-    if (autumn && indoors.since > kSettles) remark("It is quiet in there.", true);
     if (story.at == 2 && indoors.since > kSettles) story.at = 3, story.t = 0;
     if (story.at == 3 && !is_in && indoors.much == 0) fade("", Cut::kInside);  // It has got late.
 }

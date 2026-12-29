@@ -235,12 +235,6 @@ void Undergrowth::plant_old_yard(Planter& planter) const {
         else if (own(3) < 0.95) planter.add_blade(side, y, 6 + 7 * (1 - back), (own(4) - 0.5) * 7, 0.8, Planter::kStraw, 0.55);
         else planter.add_flower(side, y, 8, 0.1, 2.0);
     }
-    // The wind lays leaves down along its front.
-    for (int n = 0; n < 60; n++) {
-        const Own own{n * 5.7 + 3, 933};
-        const double x = left - 10 + (kHouse.wide + 20) * own(0), y = Indoors::kFront + 2 + 9 * own(1) * own(1);
-        if (is_here(x, y) && std::fabs(x - kHouse.x) > 9) add_turned(planter, x, y, own(2));
-    }
 }
 
 // --- With water ------------------------------------------------------------------------------------------------------
