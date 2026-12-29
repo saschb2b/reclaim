@@ -2,6 +2,15 @@
 
 namespace reclaim {
 
+Point stick(const beyond::Controllers& pad, int slot) {
+    constexpr double middle = 0.18, rim = 0.96;
+    const auto [x, y] = pad.left_stick(slot);
+    const double far = length(x, y);
+    if (far <= middle) return {};
+    const double scale = std::min(1.0, (far - middle) / (rim - middle)) / far;
+    return {x * scale, y * scale};
+}
+
 Piece choosing(const Panel& panel) {
     if (!panel.open() || panel.rows.empty()) return kPieces;
     const auto row = panel.rows[static_cast<size_t>(panel.row)];
@@ -24,8 +33,9 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
     Input input;
     const int x = (held(15, 'D') || keys.down(39)) - (held(14, 'A') || keys.down(37));
     const int y = (held(13, 'S') || keys.down(40)) - (held(12, 'W') || keys.down(38));
-    input.x = x || y ? x : pad.axis(slot, Pad::kFirstAxis);
-    input.y = x || y ? y : pad.axis(slot, Pad::kFirstAxis + 1);
+    const Point tilt = stick(pad, slot);
+    input.x = x || y ? x : tilt.x;
+    input.y = x || y ? y : tilt.y;
     const double size = length(input.x, input.y);
     if (size > 1) input.x /= size, input.y /= size;
 

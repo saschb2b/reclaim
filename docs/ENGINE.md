@@ -99,6 +99,7 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 
 | Here | What came from Beyond |
 | --- | --- |
+| `stick` in `hand.cpp` | [NovaThird](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/e5ba464f1f2b7f5802b1841b13215bcfabd5b4fe/game/scripts/NovaThird.gml#L271-L286) reads both axes before the engine cuts off half of each. We use its limits for looking, 18% and 96%, on the reach of the thumb. Walking and pages share one straight rise between them. |
 | `ink.cpp`, `shaders.h` | NovaUI, NovaUIText, NovaUIKerning and the shaders NovaSerif, NovaHeart and NovaGlyph. The waiting light and line follow NovaLoading. |
 | `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |

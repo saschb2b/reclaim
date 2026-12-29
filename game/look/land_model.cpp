@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "game/look/hearths.h"
+#include "game/look/trees.h"
 #include "game/look/undergrowth.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
@@ -569,13 +570,40 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
 }
 
 void LandModel::put(Slot& slot, const Look& look) {
-    RoomModel& model = *pieces_[slot.piece].model;
     Built built = built_on(land_, slot.thing, look, rooms_.has_leaves());
     go_around(built.body);
+    slot.shown = look;
+    fill(slot, std::move(built));
+}
+
+void LandModel::lay_trees(const Rectangle& seen) {
+    if (!rooms_.has_leaves()) return;
+    constexpr float kFar = 90;  // so far its shadow reaches
+    for (Slot& slot : slots_) {
+        const float x = static_cast<float>(slot.thing.x), y = static_cast<float>(slot.thing.y);
+        if (slot.is_laid || slot.thing.kind != Thing::kTree || x < seen.left - kFar || x > seen.right + kFar || y < seen.top - kFar || y > seen.bottom + kFar) continue;
+        Built built;
+        Season season;
+        if (slot.shown.autumn) season = late_autumn();
+        add_tree_from_above(slot.thing, slot.shown.awake, season, built.plant);
+        const float ground = static_cast<float>(foot_of(land_, slot.thing));
+        for (Corner& corner : built.plant) corner.z += ground;
+        // Those further below come first, and nobody misses them.
+        if (built.plant.size() > slot.plants * 4) built.plant.erase(built.plant.begin(), built.plant.end() - static_cast<ptrdiff_t>(slot.plants * 4));
+        fill(slot, std::move(built));
+        slot.is_laid = true;
+    }
+}
+
+void LandModel::raise_trees() {
+    for (Slot& slot : slots_) if (std::exchange(slot.is_laid, false)) put(slot, slot.shown);
+}
+
+void LandModel::fill(const Slot& slot, Built built) {
+    RoomModel& model = *pieces_[slot.piece].model;
     const Corner nowhere{static_cast<float>(slot.thing.x), static_cast<float>(slot.thing.y), 0, 0, 0, 0};
     built.body.resize(slot.bodies * 4, nowhere);
     built.plant.resize(slot.plants * 4, nowhere);
-    slot.shown = look;
     const std::pair<const Corners*, uint32_t> parts[] = {{&built.body, slot.body}, {&built.plant, slot.plant}};
     for (const auto& [corners, first] : parts) {
         if (corners->empty()) continue;
