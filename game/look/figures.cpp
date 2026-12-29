@@ -59,7 +59,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.6, kGathers = 2.6;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55;
     Shown shown;
     shown.turned = degrees_of(beast.dir);
     shown.up = beast.z;
@@ -88,17 +88,17 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         shown.line = 0, shown.half = 11;
         return shown;
     }
-    if (one.lies == One::kAsleep && beast.state == Beast::kAlert && !goes) {  // First only its lid comes up. It gets up to go and look.
-        is("lifts", 0.2);
-        shown.line = 0.8 * smooth(0, 0.5, one.in_state), shown.half = 11;
+    if (one.lies == One::kAsleep && beast.state == Beast::kAlert && !goes && one.in_state < kLifts) {  // First only its lid comes up out of the grass, and there is something dark below it.
+        once("lifts", 3.2, one.in_state / 3.2, 0.1);
+        shown.line = 0.5 * smooth(0, kLifts, one.in_state), shown.half = 11;
         return shown;
     }
-    if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts());
+    if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts() || beast.state == Beast::kAlert);
     const bool gathers = one.lies == One::kInPieces || (one.rose > 0 && std::strcmp(one.shown.name, "gathers") == 0);
     one.lies = One::kUp;
     if (const double lasts = gathers ? kGathers : one.hurries ? kHurries : kRises; one.rose < lasts) {
         once(gathers ? "gathers" : "gets_up", lasts, one.rose / lasts, 0.1);
-        shown.line = smooth(0.2, 0.8, shown.part);
+        shown.line = std::max(smooth(0.2, 0.8, shown.part), one.hurries ? 0.5 : 0.0);
         return shown;
     }
     switch (beast.state) {
@@ -107,7 +107,9 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         else is(beast.drinks && state.awake && state.clock > 0.4 && state.clock < 0.6 ? "drinks" : "rests", 0.6);
         break;
     case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
-    case Beast::kAlert: is(goes ? "stalks" : "listens", 0.35); break;
+    case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
+        is(goes ? "stalks" : beast.sign == Beast::kSeen ? "watches" : beast.sign == Beast::kHeard ? "hears" : "listens", 0.3);
+        break;
     case Beast::kListen: once("seeks", 3.75, beast.t / 3.75, 0.2); break;
     case Beast::kChase:
     case Beast::kBank: is(one.pace > 70 ? "runs" : goes ? "stalks" : "waits", 0.25); break;

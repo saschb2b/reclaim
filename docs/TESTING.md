@@ -88,6 +88,7 @@ export RECLAIM_FILES=$PWD/game
 
 ```sh
 .build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on, apart= and rows= give them more room
+.build/check/game/shot OUT.png q=3 land=dry x=640 y=600 look_x=700 look_y=600 play=2:2:0:60,1.6:3:0:60:1,4:4:60 steps=1 more=200 every=2   # one of the pack as an actor: seconds, state, speed, way and what it has noticed
 .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
 

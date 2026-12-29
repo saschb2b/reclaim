@@ -50,12 +50,14 @@ This is the first rough one. The owner may still choose another of the [six](#co
 
 - **Grass means calm, dark means you.** From far away one sees its grass while nothing is the matter. When it smells something it turns its dark hollow to it.
 - **It smells with its hollow,** so one sees it smell: up into the wind when it listens, at you when it knows.
+- **Clods and no skin.** Its body is stiff pieces with a few large planes that slide in each other, and roots hold them together. So it moves like something heavy, and it can fall apart and get up again.
+- **Three signs before it hunts,** each with a black shape of its own. It *smells* somebody: as tall as it can, with its hollow in the wind. It *sees* somebody: it stands still and only its neck is stretched out after them. It *hears* something: it bends down and lays its hollow on the ground.
 - **Each carries the piece of heath that it got up from.** One body, six different pieces. The one that always walks is worn bald.
 - **Where it got up, something is missing in the ground.** Whoever finds an empty bed knows that somebody is about.
 
 ### The line is life
 
-A law on trial, for everybody who has got up out of the ground. Who sleeps has no line, and what grows on them is the meadow's own: as high, in the same light, moved by the same wind. The line comes while they get up, and goes out when they fall apart. So one sees from far away who is awake.
+A law on trial, for everybody who has got up out of the ground. Who sleeps has no line, and what grows on them is the meadow's own: as high, in the same light, moved by the same wind. The engine draws it as a part of the meadow (`HeroBody::Tuft`, `Living::line`). The line comes while they get up, and goes out when they fall apart. So one sees from far away who is awake.
 
 ### Ideas for later
 
@@ -90,7 +92,8 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 
 | What for | Command |
 | --- | --- |
-| The clay of the whole cast, or of some, right into the game | `python clay.py wolf sheep` |
+| The clay of the whole cast, or of some, right into the game | `python clay.py mud sheep` |
+| The pack: its body, all of its movements and what grows on it, right into the game, and sheets of its states in a folder | `python hollow.py FOLDER` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
 | What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 

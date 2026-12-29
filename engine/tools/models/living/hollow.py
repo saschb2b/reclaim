@@ -88,7 +88,8 @@ def ways_around(count, dice, much=.35):
 
 class Body:
     def __init__(self, seed=4):
-        self.r, self.dice, self.pieces, self.tufts = Rig('wolf'), np.random.default_rng(seed), [], []
+        self.r, self.seed, self.pieces, self.tufts = Rig('wolf'), seed, [], []
+        self.dice = np.random.default_rng(seed)
         self.r.bone('root', None, (0, 0, 0))
 
     def bone(self, name, at):
@@ -101,10 +102,13 @@ class Body:
         colours = np.array(colours)
         self.pieces.append((self.r.bones.index(bone), places @ turned.T + at, quads, ways @ turned.T, np.array([min((colours[f] for f in planes), key=lambda c: sum(COLOURS[c])) for planes in whose])))
 
-    def clod(self, bone, radii, at=(0, 0, 0), count=11, turned=np.eye(3), flat=None, tones=(PEAT, PEAT, WET, DRY), round_=.7):
+    def clod(self, bone, radii, at=(0, 0, 0), count=7, turned=np.eye(3), flat=None, tones=(PEAT, PEAT, WET, DRY), round_=.7):
         """`flat`: it is cut off above there, where the sod lies on it."""
-        ways = ways_around(count, self.dice)
-        far = np.linalg.norm(ways * np.array(radii, float), axis=1) * self.dice.uniform(.84, 1.02, count)
+        self.dice = np.random.default_rng([self.seed, *bone.encode()])  # Each keeps its shape when another one is added.
+        # Without the last six a clod with few planes could have a point like a thorn.
+        ways = np.vstack([ways_around(count, self.dice), np.eye(3), -np.eye(3)])
+        far = np.linalg.norm(ways * np.array(radii, float), axis=1) * np.append(self.dice.uniform(.84, 1.02, count), [1.04] * 6)
+        count = len(ways)
         colours = self.dice.choice(tones, count)
         colours[ways[:, 1] > .5] = DRY if DRY in tones else tones[0]
         colours[ways[:, 1] < -.4] = WET if WET in tones else tones[0]
@@ -175,6 +179,7 @@ def build():
     b = Body()
     for name, at in TRUNK.items():
         b.bone(name, at)
+    b.bone('neck', (0, 11.4, 4.6))
     b.bone('head', (0, 11, 8))
     b.bone('lid', (0, 16.6, 6.4))
     for s in 'lr':
@@ -184,38 +189,39 @@ def build():
     for i in range(4):  # what hangs on it loosely
         b.bone(f'c{i}', ((5, 7, -7), (-5.4, 7.4, -9), (-6.4, 9, -1), (5.4, 4.4, -14))[i])
 
-    b.clod('t0', (3.4, 2.4, 5), count=9, flat=1.6)
+    b.clod('t0', (3.4, 2.4, 5), count=5, flat=1.6)
     b.sod('t0', (3.4, 4.6), (0, 1.8, 0), tufts=4, high=(5, 8.5))
     b.clod('t1', (5, 4, 5.4), flat=2.8)
     b.sod('t1', (5.6, 5.4), (.5, 3.1, 0), turn(AHEAD, -6), tufts=7)
     b.clod('t2', (6, 5.2, 5.4), flat=3.9)
     b.sod('t2', (6.8, 5.6), (-.6, 4.3, 0), turn(AHEAD, 5) @ turn(LEFT, -5), tufts=9)
-    b.clod('t3', (7.2, 6.2, 5.6), count=12, flat=4.4)
+    b.clod('t3', (7.2, 6.2, 5.6), count=8, flat=4.4)
     b.sod('t3', (7.4, 5.2), (.4, 4.9, -.6), turn(AHEAD, -4), tufts=9)
 
+    b.clod('neck', (4.6, 4.2, 4.6), count=6, tones=(PEAT, WET))
     # The ring around the hollow. No two of its clods reach equally far.
     count = 7
     for i in range(count):
         a = 2 * np.pi * (i + .5) / count + b.dice.uniform(-.1, .1)
         out, on = vec(np.sin(a), np.cos(a), 0), vec(np.cos(a), -np.sin(a), 0)
         ahead = 4.6 + (1.6, -.6, .8, -1.2, 1.2, -.2, .5)[i]
-        half = 3.5
+        half = 4
         ways = [out, unit(out + .8 * on), unit(out - .8 * on), unit(on - .12 * out), unit(-on - .12 * out), unit(-out * 1 - .30 * AHEAD), unit(AHEAD + .35 * out * (1 if i % 2 else -.4)), unit(-AHEAD + .5 * out)]
-        far = [6.9, 7.2, 7.2, half, half, -4.0, ahead + 1.4, 6.2]
+        far = [7.8, 8.1, 8.1, half, half, -4.7, ahead + 1.4, 6.2]
         b.put('head', ways, far, [(PEAT, WET, DRY)[i % 3], DRY, WET, PEAT, WET, INSIDE, INSIDE, PEAT], round_=.4)
-    b.put('head', [*[unit(vec(np.sin(a), np.cos(a), -.2)) for a in np.arange(6) * np.pi / 3], AHEAD, -AHEAD], [5.6] * 6 + [-2.4, 6.4], [PEAT] * 6 + [INSIDE, WET], round_=.4)
-    b.sod('head', (6.4, 5), (0, 6.2, -1.4), turn(LEFT, -8), tufts=6)
+    b.put('head', [*[unit(vec(np.sin(a), np.cos(a), -.2)) for a in np.arange(6) * np.pi / 3], AHEAD, -AHEAD], [6.3] * 6 + [-2.4, 6.4], [PEAT] * 6 + [INSIDE, WET], round_=.4)
+    b.sod('head', (7, 3.6), (0, 7, -1.6), turn(LEFT, -6), tufts=0)
     for x, z, long in ((-3.4, 4.6, 4.4), (1.2, 5.4, 3), (4, 4.2, 5)):  # roots that hang out of it below
         b.root('head', (x, -5.6, z - 1), (x * 1.15, -5.6 - long, z + .6), .7, .25)
     # The lid hangs on the upper edge of the hollow. At rest it reaches down over it.
-    b.clod('lid', (6.2, 1.6, 5.4), (0, -.2, 5), count=9, flat=.5, tones=(INSIDE,), round_=.4)
-    b.sod('lid', (7, 5.8), (0, .8, 4.8), tufts=8, high=(6.4, 10))
+    b.clod('lid', (7, 1.6, 6), (0, -.2, 5), count=5, flat=.5, tones=(INSIDE,), round_=.4)
+    b.sod('lid', (7.8, 6.2), (0, .8, 5.2), tufts=11, high=(6.4, 10.5))
     for x, long in ((-4, 3.6), (.6, 5), (3.8, 3)):
         b.root('lid', (x, -.2, 9), (x * 1.1, -.8, 9.6 + long), .6, .22)
 
     b.clod('l0', (4.6, 6.4, 4.8), (0, -3.6, 0), flat=None)
-    b.clod('l1', (4, 5.6, 4.2), (0, -3.6, 0), count=9)
-    b.clod('l2', (4.9, 3.5, 5.2), (0, -.4, .8), count=10)
+    b.clod('l1', (4, 5.6, 4.2), (0, -3.6, 0), count=6)
+    b.clod('l2', (4.9, 3.5, 5.2), (0, -.4, .8), count=6)
     b.sod('l0', (4.4, 4), (.6, 2.2, 0), turn(AHEAD, -24), tufts=4, high=(5, 8))
     b.root('r0', (0, .6, 0), (0, -THIN, 0), 2, 1.25)
     b.root('r0', (0, -3, 0), (-3.4, -6.4, -2.4), .8, .25)
@@ -223,13 +229,13 @@ def build():
     for x, z in ((2.4, 3), (-2.9, 2.4), (.2, -3.2)):
         b.root('r1', (0, -SHIN + 2, 0), (x, -SHIN + .1, z), .85, .3)
     for i, size in enumerate((2.9, 3.1, 2.4, 2.2)):
-        b.clod(f'c{i}', (size, size * .8, size * 1.1), count=8, round_=.5)
+        b.clod(f'c{i}', (size, size * .8, size * 1.1), count=5, round_=.5)
     return b
 
 
 # --- How it lies, stands and goes --------------------------------------------------------------------------------------------
 
-BONES = [*TRUNK, 'head', 'lid', 'l0', 'l1', 'l2', 'r0', 'r1', 'c0', 'c1', 'c2', 'c3']
+BONES = [*TRUNK, 'neck', 'head', 'lid', 'l0', 'l1', 'l2', 'r0', 'r1', 'c0', 'c1', 'c2', 'c3']
 
 
 def smooth(t):
@@ -267,7 +273,8 @@ def stands(hip=(0, 4, -18), chest=(0, 11.6, 0), pitch=0, yaw=0, roll=0, head=(0,
     neck = chest + body @ vec(*head)
     face = turn(UP, yaw + look_) @ turn(AHEAD, tilt) @ turn(LEFT, nod)
     out['head'] = neck, face
-    out['lid'] = neck + face @ vec(0, 5.6, -1.6 + 1.6 * (1 - lid)), face @ turn(LEFT, 78 - 150 * lid)
+    out['neck'] = chest * .5 + neck * .5 - UP * .6, blend((chest, body), (neck, face), .5)[1]
+    out['lid'] = neck + face @ vec(0, 6.8, 3), face @ turn(LEFT, 78 - 150 * lid)
     left, right = chest + body @ SHOULDER['l'], chest + body @ SHOULDER['r']
     elbow, hand, a, c = arm(left, vec(*l) + (0, .4, 0), UPPER, LOWER, vec(*l_out))
     out['l0'], out['l1'], out['l2'] = (left, a), (elbow, c), (hand, turn(UP, yaw + 12) @ turn(LEFT, fist))
@@ -284,7 +291,7 @@ def heap(flat=1., breath=0.):
     up = .9 * breath
     lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(x, y * flat - 1.6, z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
     return dict(t0=lies(-3, -1, -14, 6, -10, 14), t1=lies(3.4, -1.2 + .5 * up, -8.6, -9, -8, -16), t2=lies(-3.4, -1.5 + up, -2.4, 7, -3, 24), t3=lies(1.6, -1.9 + up, 3.4, -3, 5, -8),
-                head=lies(-.4, -4.6 + .7 * up, 8.6, 0, 14, 4), lid=lies(-1, 1.1 + .7 * up, 10.6, 0, 22, 6), l0=lies(9.6, -1.6 + .5 * up, 3, -14, 4, 30), l1=lies(8, -4.6, -3), l2=lies(9, -3.4, 8.6, 0, 0, 30),
+                neck=lies(.6, -4, 6), head=lies(-.4, -4.6 + .7 * up, 8.6, 0, 14, 4), lid=lies(-1, 1.1 + .7 * up, 10.6, 0, 22, 6), l0=lies(9.6, -1.6 + .5 * up, 3, -14, 4, 30), l1=lies(8, -4.6, -3), l2=lies(9, -3.4, 8.6, 0, 0, 30),
                 r0=lies(-8, 1.4, 2, 78, 0, 10), r1=lies(-13, -.6, 5, 70, 0, 50), c0=lies(8.4, -1.4, -9), c1=lies(-9.4, -1, -5), c2=lies(-7.6, -1.4, 6), c3=lies(4.6, -2, -14))
 
 
@@ -292,7 +299,7 @@ def ruin():
     """Beaten: the same clods, but each where it fell, and many with their dark side up."""
     lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(x, y, z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
     return dict(t0=lies(-6, 1.6, -18, 14, 0, 40), t1=lies(7, 2.6, -12, 152, 0, -30), t2=lies(-6, 3.0, -6, -24, 8, 50), t3=lies(4, 3.4, 1, 38, 10, -20),
-                head=lies(-4, 3.8, 11, 24, -66, 60), lid=lies(9, 1.2, 15, 172, 0, 100), l0=lies(15, 3.2, 1, -70, 0, 20), l1=lies(18, 2.8, -7, 80, 0, 60), l2=lies(16, 2.4, 9, 0, 40, -50),
+                neck=lies(-11, 2.6, 9, 50, 20, 10), head=lies(-4, 3.8, 11, 24, -66, 60), lid=lies(9, 1.2, 15, 172, 0, 100), l0=lies(15, 3.2, 1, -70, 0, 20), l1=lies(18, 2.8, -7, 80, 0, 60), l2=lies(16, 2.4, 9, 0, 40, -50),
                 r0=lies(-11, 1.6, 4, 86, 0, -30), r1=lies(-17, 1, -3, 84, 0, 70), c0=lies(12, 1.6, -17, 60), c1=lies(-14, 1.6, -11, 0, 80), c2=lies(-12, 1.4, 14, 50), c3=lies(1, 1.2, -23, 0, 40))
 
 
@@ -332,11 +339,11 @@ import inspect
 DEFAULT = {k: v.default for k, v in inspect.signature(stands).parameters.items()}
 
 # Calm: it hangs its head, the lid is shut, the grass is up. It leans on the heavy arm.
-REST = dict(hip=(0, 3, -13), chest=(1, 9.6, -1), pitch=12, roll=-4, head=(-.6, -3.4, 5.4), nod=42, lid=0, l=(9.4, 2.6, 4), r=(-8, .2, 4.6), arch=3)
+REST = dict(hip=(0, 3, -13), chest=(1, 9.6, -1), pitch=12, roll=-4, head=(-.6, -3.4, 5.4), nod=42, lid=.42, l=(13, 2.4, 1.6), r=(-8, .2, 4.6), arch=3)
 # It gets as tall as it can and turns its hollow to the wind.
-TALL = dict(hip=(0, 3.4, -9.6), chest=(0, 19.4, -4), pitch=-34, head=(0, 5, 6.2), nod=-46, lid=1.0, l=(9.4, 4.4, 4), r=(-8.6, 3, 4.4), arch=0)
+TALL = dict(hip=(0, 3.4, -9.6), chest=(0, 21, -4.6), pitch=-34, head=(0, 6.4, 6.4), nod=-46, lid=1.0, l=(9.4, 4.4, 4), r=(-8.6, 3, 4.4), arch=0)
 # It knows where somebody is: long and low, both arms far out, and the hollow straight at them.
-LOW = dict(hip=(0, 2.6, -24), chest=(0, 7.6, -2), pitch=0, head=(0, .4, 11.4), nod=-20, lid=1.05, l=(19, 2.4, 5), r=(-19.4, .2, 5), arch=.6, l_out=(.7, 1, -.5), r_out=(-.8, .55, -.5))
+LOW = dict(hip=(0, 2.6, -23), chest=(0, 8.8, -3), pitch=0, head=(0, 2.4, 11.6), nod=-26, lid=1.3, l=(19, 2.4, 5), r=(-19.4, .2, 5), arch=.6, l_out=(.7, 1, -.5), r_out=(-.8, .55, -.5))
 
 
 def step(t, long, stance, high, late=0.):
@@ -408,15 +415,15 @@ def moves(b):
     wave = lambda t, k=1, late=0.: np.sin(2 * np.pi * (k * t - late))
     first = heap()
     move('sleeps', 5.6, lambda t: heap(breath=.5 - .5 * np.cos(2 * np.pi * t)), 12, True)
-    move('waits', 2.6, lambda t: stands(**{**LOW, 'chest': (0, 7.6 + .5 * wave(t), -2 + .6 * wave(t, 1, .2)), 'nod': LOW['nod'] + 2 * wave(t, 1, .1)}), 10, True)
-    move('rests', 4.6, lambda t: stands(**{**REST, 'chest': (1, 9.6 + .5 * wave(t), -1), 'nod': 42 + 2 * wave(t, 1, .15), 'lid': .03 + .03 * wave(t, 1, .2), 'arch': 3 + .5 * wave(t, 1, .1)}), 12, True)
-    move('stands', 4.6, lambda t: stands(**{**REST, 'chest': (.6, 11 + .4 * wave(t), -1), 'nod': 20 + 2 * wave(t, 1, .15), 'lid': .10 + .03 * wave(t, 1, .2)}), 12, True)
+    move('waits', 2.6, lambda t: stands(**{**LOW, 'chest': (0, 8.8 + .5 * wave(t), -3 + .6 * wave(t, 1, .2)), 'nod': LOW['nod'] + 2 * wave(t, 1, .1)}), 10, True)
+    move('rests', 4.6, lambda t: stands(**{**REST, 'chest': (1, 9.6 + .5 * wave(t), -1), 'nod': 42 + 2 * wave(t, 1, .15), 'lid': .42 + .03 * wave(t, 1, .2), 'arch': 3 + .5 * wave(t, 1, .1)}), 12, True)
+    move('stands', 4.6, lambda t: stands(**{**REST, 'chest': (.6, 11 + .4 * wave(t), -1), 'nod': 20 + 2 * wave(t, 1, .15), 'lid': .42 + .03 * wave(t, 1, .2)}), 12, True)
     move('drinks', 2.4, lambda t: stands(**{**REST, 'chest': (0, 6.6 + .4 * wave(t), 0), 'pitch': 20, 'head': (0, -1.6, 7.6), 'nod': 56 + 3 * wave(t), 'lid': .5, 'l': (13, 2.4, 5), 'r': (-12, .2, 6)}), 10, True)
-    CALM = {**REST, 'chest': (.6, 11, -1), 'nod': 24, 'lid': .05, 'l': (9.4, 2.4, 3), 'r': (-9.2, .2, 3)}
+    CALM = {**REST, 'chest': (.6, 11, -1), 'nod': 24, 'lid': .4, 'l': (12.4, 2.4, 2), 'r': (-9.2, .2, 3)}
     move('walks', 1, goes(CALM, 30, .6, 4, 1.7, 1.5), 20, True, 30)
     move('stalks', 1, goes({**LOW, 'l': (14, 2.4, 3), 'r': (-13.6, .2, 3)}, 28, .62, 3, 1.1, 1.2), 20, True, 28)
     move('runs', .5, runs({**LOW, 'chest': (0, 9.6, -2)}, 56), 20, True, 56)
-    move('flees', .4, runs({**LOW, 'chest': (0, 9.6, -2), 'nod': 26, 'lid': .06}, 50), 20, True, 50)
+    move('flees', .4, runs({**LOW, 'chest': (0, 9.6, -2), 'nod': 26, 'lid': .3}, 50), 20, True, 50)
 
     # First only its lid comes up out of the grass, and below it is something dark.
     def lifts(t):
@@ -424,38 +431,38 @@ def moves(b):
         p, m = now['head']
         now['head'] = p + UP * 5.4 * s, turn(UP, 16 * wave(t, 1, .1) * s) @ turn(LEFT, -20 * s) @ m
         p, m = now['head']
-        now['lid'] = blend(now['lid'], (p + m @ vec(0, 5.8, -1), m @ turn(LEFT, -28 - 6 * wave(t, 3))), s)
+        now['lid'] = blend(now['lid'], (p + m @ vec(0, 6.8, 2.6), m @ turn(LEFT, -28 - 6 * wave(t, 3))), s)
         now['t3'] = now['t3'][0] + UP * 1.6 * s, now['t3'][1]
         return now
     move('lifts', 3.2, lifts, 24)
 
-    def listens(t):  # It stops between two turns: then it holds its breath.
-        turned = np.interp(t, (0, .10, .32, .42, .66, .76, 1), (0, 1, 1, -1, -1, 0, 0))
-        turned = np.sign(turned) * smooth(abs(turned))
-        return stands(**{**TALL, 'look_': 26 * turned, 'yaw': 10 * turned, 'chest': (-1.2 * turned, 19.4 + .35 * wave(t, 2), -4), 'lid': .92 + .03 * wave(t, 7)})
-    move('listens', 4.2, listens, 36, True)
+    # It tests the wind: up, in, and a little down again. The rules turn all of it to and fro.
+    def listens(t):
+        draws = max(0, wave(t, 3)) ** .6
+        return stands(**{**TALL, 'look_': 9 * wave(t), 'chest': (0, 20 + 1.6 * draws, -4.6), 'nod': -40 - 10 * draws, 'lid': .84 + .22 * draws})
+    move('listens', 2.4, listens, 36, True)
     # It has seen somebody: all of it stands still and only the hollow follows, far ahead of it on its neck.
-    AIMS = {**REST, 'hip': (0, 3.4, -15), 'chest': (0, 13.4, -3), 'pitch': -12, 'roll': 0, 'head': (0, 2.6, 11), 'nod': -14, 'lid': 1, 'l': (10, 2.4, 5), 'r': (-9.6, .2, 4), 'arch': 0}
-    move('watches', 3, lambda t: stands(**{**AIMS, 'chest': (0, 13.4 + .25 * wave(t), -3), 'lid': 1 + .02 * wave(t, 6)}), 12, True)
+    AIMS = {**REST, 'hip': (0, 3.4, -15), 'chest': (0, 13, -4), 'pitch': -16, 'roll': 0, 'head': (0, 6.4, 13.6), 'nod': -10, 'lid': 1.2, 'l': (10, 2.4, 5), 'r': (-9.6, .2, 4), 'arch': 0}
+    move('watches', 3, lambda t: stands(**{**AIMS, 'chest': (0, 13 + .25 * wave(t), -4), 'lid': 1.2 + .02 * wave(t, 6)}), 12, True)
     # It has heard something: it lays its hollow on the ground and listens there, with its back up.
-    BOWS = {**REST, 'hip': (0, 9, -13), 'chest': (0, 8.4, -1), 'pitch': 30, 'roll': 0, 'head': (0, -2.2, 8.4), 'nod': 74, 'lid': .62, 'l': (14, 2.4, 6), 'r': (-13.4, .2, 7), 'arch': 5}
+    BOWS = {**REST, 'hip': (0, 14, -13), 'chest': (0, 9.4, -2), 'pitch': 34, 'roll': 0, 'head': (0, -1.6, 9.4), 'nod': 78, 'lid': .62, 'l': (14, 2.4, 6), 'r': (-13.4, .2, 7), 'arch': 5}
     move('hears', 3, lambda t: stands(**{**BOWS, 'look_': 5 * wave(t), 'arch': 5 + .3 * wave(t, 2)}), 12, True)
     # The trail is gone. It gets up even taller, and then nothing of it moves.
-    LOST = {**TALL, 'chest': (0, 21, -4.6), 'nod': -58, 'lid': 1.1, 'l': (6.8, 9, 3.6), 'r': (-7, 8, 4.4), 'hip': (0, 3.4, -8)}
-    move('seeks', 3.75, lambda t: stands(**keys(t, (0, LOW), (.13, {**LOST, 'chest': (0, 22, -5)}), (.18, LOST), (.42, {'look_': 0}), (.50, {'look_': 34, 'tilt': -8}), (.68, {}), (.76, {'look_': -30, 'tilt': 8}), (.92, {}), (1, {**TALL, 'look_': 0, 'tilt': 0, 'lid': .5, 'nod': 0}))), 60)
+    LOST = {**TALL, 'chest': (0, 22.6, -5), 'nod': -58, 'lid': 1.1, 'l': (6.8, 9, 3.6), 'r': (-7, 8, 4.4), 'hip': (0, 3.4, -8)}
+    move('seeks', 3.75, lambda t: stands(**keys(t, (0, LOW), (.13, {**LOST, 'chest': (0, 24, -5.4)}), (.18, LOST), (.42, {'look_': 0}), (.50, {'look_': 34, 'tilt': -8}), (.68, {}), (.76, {'look_': -30, 'tilt': 8}), (.92, {}), (1, {**TALL, 'look_': 0, 'tilt': 0, 'lid': .5, 'nod': 0}))), 60)
     # It gathers itself behind its arms, and the hollow stays where it was.
     BACK = {**LOW, 'hip': (0, 3, -19), 'chest': (0, 7.4, -9), 'pitch': -14, 'arch': 3.4, 'nod': -6, 'head': (0, -.6, 8), 'l': (12, 2.4, 1), 'r': (-12.4, .2, 1)}
     move('crouches', .42, lambda t: stands(**keys(t, (0, LOW), (.55, BACK), (1, {**BACK, 'chest': (0, 6.6, -10.6)}))), 10)
-    FLY = {**LOW, 'hip': (0, 6, -17), 'chest': (0, 13, 0), 'pitch': -14, 'arch': 0, 'nod': -10, 'lid': 1.05, 'l': (11, 15, 13), 'r': (-12, 14, 12)}
+    FLY = {**LOW, 'hip': (0, 6, -17), 'chest': (0, 13, 0), 'pitch': -14, 'arch': 0, 'nod': -10, 'lid': 1.3, 'l': (11, 15, 13), 'r': (-12, 14, 12)}
     HIT = {**LOW, 'hip': (0, 5, -18), 'chest': (0, 7, 1), 'pitch': 14, 'nod': 14, 'l': (12, 2.4, 10), 'r': (-13, .2, 8), 'loose': .8}
     move('leaps', .26, lambda t: stands(**keys(t, (0, {**BACK, 'chest': (0, 6.6, -10.6)}), (.5, FLY), (1, HIT))), 10)
     # It fell on its own weight. All clods run into each other, and it has to push itself up again.
     move('pants', .7, lambda t: stands(**keys(t, (0, HIT), (.16, {**HIT, 'chest': (0, 5, 1), 'nod': 30, 'hip': (0, 3, -16), 'lid': .6, 'loose': 1.4}), (.45, {'chest': (0, 5.6, 0)}), (1, {**LOW, 'loose': 0, 'lid': .9}))), 14)
     # Fire: it holds the heavy arm before the hollow.
-    move('keeps_away', 3, lambda t: stands(**{**REST, 'hip': (0, 3, -15), 'chest': (-1.6, 11 + .4 * wave(t), -5), 'pitch': -10, 'yaw': -14, 'nod': 16, 'lid': .05 + .04 * wave(t, 5), 'l': (3.6, 11 + .6 * wave(t, 1, .2), 14), 'r': (-12, .2, -1), 'fist': 60, 'l_out': (1, .6, 0)}), 16, True)
+    move('keeps_away', 3, lambda t: stands(**{**REST, 'hip': (0, 3, -15), 'chest': (-1.6, 11 + .4 * wave(t), -5), 'pitch': -10, 'yaw': -14, 'nod': 16, 'lid': .36 + .04 * wave(t, 5), 'l': (3.6, 11 + .6 * wave(t, 1, .2), 14), 'r': (-12, .2, -1), 'fist': 60, 'l_out': (1, .6, 0)}), 16, True)
 
     # Up: the heavy arm comes out of the ground first and is put down. On it all the rest pulls itself up, and at last what lay around it follows.
-    up = dict(l0=(.0, .5), l1=(.0, .42), l2=(.0, .34), t3=(.16, .72), t2=(.22, .80), head=(.20, .78), lid=(.24, .80), r0=(.34, .74), r1=(.38, .72), t1=(.32, .88), t0=(.42, .94), c0=(.52, .92), c1=(.48, .9), c2=(.40, .84), c3=(.6, 1))
+    up = dict(l0=(.0, .5), l1=(.0, .42), l2=(.0, .34), t3=(.16, .72), t2=(.22, .80), neck=(.18, .75), head=(.20, .78), lid=(.24, .80), r0=(.34, .74), r1=(.38, .72), t1=(.32, .88), t0=(.42, .94), c0=(.52, .92), c1=(.48, .9), c2=(.40, .84), c3=(.6, 1))
     def gets_up(t, lying=first):
         s = stands(**keys(t, (0, {**REST, 'chest': (3, 5, 0), 'l': (11, 2.4, 7), 'nod': 50, 'pitch': 14}), (.40, {}), (.66, {'chest': (2, 12.6, -1), 'nod': 30, 'pitch': 0}), (.78, {}), (1, REST)))
         now = between(lying, s, t, up)
@@ -475,7 +482,7 @@ def moves(b):
 
     # Down: whatever held it together lets go. Each clod falls as things fall, those below give way last.
     start = stands(**LOW)
-    order = dict(head=.10, lid=.02, l0=.10, l1=.18, l2=.26, r0=.16, r1=.24, t3=.14, t2=.2, t1=.26, t0=.3, c0=.04, c1=0, c2=.06, c3=.1)
+    order = dict(neck=.12, head=.10, lid=.02, l0=.10, l1=.18, l2=.26, r0=.16, r1=.24, t3=.14, t2=.2, t1=.26, t0=.3, c0=.04, c1=0, c2=.06, c3=.1)
     def falls(t):
         out = {}
         for name in BONES:
