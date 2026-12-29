@@ -169,9 +169,9 @@ bool Cost::saved() {
     return !std::ferror(file_) && std::fflush(file_) == 0;
 }
 
-void Cost::loading() {
+void Cost::loading(bool notice) {
     const double now = beyond::Clock::now();
-    std::fprintf(file_, "loading,,,,,,%.6f,%.3f,\n", wall(), last_ ? (now - last_) * 1000 : 0);
+    std::fprintf(file_, "loading,,%s,,,,%.6f,%.3f,\n", notice ? "notice" : "", wall(), last_ ? (now - last_) * 1000 : 0);
     last_ = now;
 }
 

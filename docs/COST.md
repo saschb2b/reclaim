@@ -11,6 +11,7 @@ It prints Markdown and leaves the tables and readings under `.build/cost`.
 | `parts` | Only the walk that times the parts of the picture. |
 | `qualities` | A short walk at 1280 by 720 at each quality, once for the processor and once for the chip. |
 | `start` | Opens the normal window three times. Measures the first loading picture and the yard on the title screen. Tries the ordinary start, then an empty file for shaders, then what the second run saved. |
+| `fresh` | Copies the game into two new folders in turn. Starts each copy twice. Leaves the driver's cache alone. |
 | `soak` | Ten minutes at 1080p in her yard. The game keeps running at 60 steps a second. |
 | `--program FILE` | Use a downloaded game that knows `--cost`. This works with any row. |
 

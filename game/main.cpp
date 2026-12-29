@@ -211,9 +211,12 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     if (!cost.ready() || !screen_.ink.open()) return false;
     rules_.start_home();
     const double began = Clock::now();
-    if (!prepare(nullptr, rules_, &cost)) return false;
+    const bool launch = test == "start" || test == "kept";
+    const bool behind = launch && first_picture(cost.quality, [&](bool notice) { cost.loading(notice); });
+    if (!behind && !prepare(nullptr, rules_, &cost)) return false;
+    if (window_.closing()) return false;
     cost.note("load", rules_, 0, began);
-    if (test == "start" || test == "kept") {
+    if (launch) {
         const double start = Clock::now();
         devices_.begin_step(0);
         pages_.step(0, false);
