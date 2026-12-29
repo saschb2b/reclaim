@@ -13,6 +13,7 @@ namespace beyond {
 constexpr const char* kMeadowCorner = R"(
 #ifndef BLADE_PAGE
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
+uniform vec3 Heavy[16];   // what lies on the grass and presses it down, and how far around it (living.h). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
 uniform float Grows;     // how long that takes
 #ifdef FULL
@@ -23,6 +24,7 @@ vec4 spread = vec4(0.0); // across a card and up, both in its own measure, and i
 vec4 sizes = vec4(0.0);  // half its width and its length in pixels, how far its tip is aside, and its kind with its count of blades
 float kind = 0.0, count = 0.0, number = 0.0, sheen = 0.0;
 float hangs = 0.0;       // 1 for ivy on a wall
+float covered = 0.0;     // 1 for what is right below somebody who lies on it. One sees none of that
 vec2 corner = vec2(0.0); // from -1 to 1 across, and from 0 to 1 up
 // How far its tip is from the place above its root
 vec2 bent(float lean) {
@@ -61,6 +63,14 @@ vec2 bent(float lean) {
         vec2 way = root - Walkers[i].xy;
         float near = (1.0 - smoothstep(5.0, 13.0, length(way * vec2(1.0, 1.7)))) * (Walkers[i].z * (1.0 - hangs));
         to += vec2(clamp(way.x * 0.4, -1.0, 1.0) * 0.5, 0.17) * (high * near);
+    }
+    // What lies on it presses it down, away from itself, so that one sees where that ends.
+    for (int i = 0; i < 16; i++) {
+        if (Heavy[i].z <= 0.0) break;
+        vec2 way = root - Heavy[i].xy;
+        float far = length(way), under = (1.0 - smoothstep(Heavy[i].z - 2.0, Heavy[i].z + 3.0, far)) * (1.0 - hangs);
+        covered = max(covered, (1.0 - smoothstep(Heavy[i].z - 7.0, Heavy[i].z - 3.0, far)) * (1.0 - hangs));
+        to = mix(to, way / max(far, 0.1) * high * 0.9, under);
     }
     float far = length(to), most = high * 0.93;
     return far > most ? to * (most / far) : to;
@@ -126,7 +136,9 @@ vec3 unfold(vec3 up) {
         up = -up;
     }
     float lean = (floor(in_Colour.b * 255.0 + 0.5) - 128.0) / 16.0;
-    vec2 to = bent(lean);
+    vec2 to = bent(lean) * (1.0 - covered);
+    wide *= 1.0 - covered;
+    high *= 1.0 - covered;
     float stands = sqrt(max(high * high - dot(to, to), 0.0));
     if (kind > 0.5 && kind < 2.5) {
         // On top of its stem
@@ -529,6 +541,7 @@ varying vec4 air;
 varying float rooted;
 uniform float Level;     // whether it grows on a level floor, and not on top of a wall
 uniform vec4 SunFall;    // the last: how much a shadow takes of the main light
+uniform float OnBody;    // whether it grows on somebody: the shadow of others does not reach far up on them, as on their skin
 uniform sampler2D Shadow;
 uniform sampler2D Noise;
 uniform float Time;
@@ -547,7 +560,7 @@ void main() {
     float up = clamp(on.y, 0.0, 1.0);
     vec3 colour = toned(seen.rgb, vec3(1.0 - 0.75 * keeps, 1.0, 1.0)) * (1.0 + 0.20 * air.y * up);
     float level = card.w > 24.5 && card.w < 31.5 ? 0.0 : Level;  // ivy has its root in the wall
-    vec4 dark = texture2D(Shadow, ground.xy) * level;
+    vec4 dark = texture2D(Shadow, ground.xy) * (level * (1.0 - 0.7 * OnBody));
 #ifndef CORNERS_READ
     vec2 reach = still_over(air.zw, max(34.0 - 34.0 * level, rooted), (1.5 - 1.5 * level) * LowSun.x);
 #endif
