@@ -62,7 +62,9 @@ public:
         if (home && r.story.at < 9 && r.people.empty()) return false;
         if (r.hint < -1 || r.hint >= kSkills || h.hp < 0 || h.hp > kHearts || p.kind > Panel::kResting ||
             (p.open() && (p.row < 0 || size_t(p.row) >= p.rows.size())) || r.old.size() > 1) return false;
-        for (auto row : p.rows) if (row > Panel::kUp) return false;
+        for (auto row : p.rows) {
+            if (row > Panel::kUp || (row == Panel::kWindRow && !r.have[kWind]) || (row == Panel::kRootRow && !r.have[kRoot])) return false;
+        }
         for (int i = 0; i < kPieces; i++) if (r.on[i] < (r.have[i] ? 0 : -1) || r.on[i] >= kSkills) return false;
         for (int cell : r.burning) if (cell < 0 || size_t(cell) >= m.cells()) return false;
         for (const auto& person : r.people) if (person.kind > Person::kJelle) return false;

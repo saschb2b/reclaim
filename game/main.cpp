@@ -132,7 +132,7 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     still_ = false;
     graphics.set_target(canvas_);
     graphics.clear(0xff000000);
-    view_.draw(state, {0, 0, static_cast<float>(size_.width), static_cast<float>(size_.height)});
+    view_.draw(screen_.meadow.shown(state), {0, 0, static_cast<float>(size_.width), static_cast<float>(size_.height)});
     const bool saved = !before || before->save("before", graphics, canvas_, size_.width, size_.height);
     screen_.draw(state, view_, size_);
     graphics.reset_target();
@@ -147,9 +147,10 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         if (window_.closing()) return false;
         if (home != state.is_home() && !prepare(nullptr, state)) return false;
         home = state.is_home();
-        view_.step(state, 1. / 60);
         screen_.step(state, input);
-        if (step % 12 && !state.panel.open()) return true;
+        view_.step(screen_.meadow.shown(state), 1. / 60);
+        const bool choice = state.panel.kind == reclaim::Panel::kBind && screen_.meadow.age() == 16;
+        if (step % 12 && !choice) return true;
         const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
         show();
@@ -166,11 +167,15 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         if (state.hero.hp < reclaim::kHearts && !save("hurt")) return false;
         if (home && state.hold > 0.5) return save("step");
         if (!home && state.hold > 1.3) return save("stone");
-        if (state.panel.kind == reclaim::Panel::kBind) return save(state.have[reclaim::kRoot] ? "root" : "wind");
+        if (choice) {
+            const auto piece = reclaim::choosing(state.panel);
+            constexpr const char* names[][4] = {{"wind", "rider", "sparks", "glide"}, {"thicket", "root", "lilies", "bridge"}};
+            return save(names[piece][static_cast<reclaim::Skill>(state.on[piece])]);
+        }
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
     });
-    return passed && seen.size() == 10 + seen.count("hurt");
+    return passed && seen.size() == 16 + seen.count("hurt");
 }
 
 bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume) {
@@ -266,7 +271,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             screen_.step(rules_, input);
             if (pages_.vibrates()) hand_.feel(devices_, rules_);
             if (home != rules_.is_home() && !prepare(trial, rules_)) return !trial && window_.closing();
-            view_.step(rules_, kStep);
+            view_.step(screen_.meadow.shown(rules_), kStep);
             step++;
             changed = true;
             if (home != rules_.is_home()) break;

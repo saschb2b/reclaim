@@ -57,9 +57,10 @@ uniform vec2 u_Edge;  // pixels of the screen from the smallest to the largest d
 void main() {
     float distance = texture2D(gm_BaseTexture, v_Place).r;
     float letter = clamp((distance - 0.5) * u_Edge.x + 0.5 + u_Edge.y, 0.0, 1.0);
-    float shade = clamp(distance * 1.7, 0.0, 1.0);
+    // Keep the shade against the stroke, even when the words lie on sunlit grass.
+    float shade = smoothstep(0.0, 0.42, distance);
     bool dark = v_Colour.r + v_Colour.g + v_Colour.b < 0.15;
-    gl_FragColor = vec4(v_Colour.rgb, v_Colour.a * (dark ? shade * shade : letter));
+    gl_FragColor = vec4(v_Colour.rgb, v_Colour.a * (dark ? shade : letter));
 })";
 
 inline constexpr char kGlyph[] = R"(precision mediump float;

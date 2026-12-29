@@ -283,7 +283,10 @@ void Rules::step_panel(const Input& input) {
     if (input.down) panel.row = (panel.row + 1) % many;
     if (input.up) panel.row = (panel.row + many - 1) % many;
     const bool is_piece = row == Panel::kWindRow || row == Panel::kRootRow;
-    if (is_piece && (input.left || input.right)) {
+    if (is_piece && (input.sweep || input.stone || input.ember || input.roll)) {
+        on[row == Panel::kWindRow ? kWind : kRoot] = input.sweep ? kSweep : input.stone ? kThrow : input.ember ? kEmber : kRoll;
+        tell(Event::kTick, hero.x, hero.y);
+    } else if (is_piece && (input.left || input.right)) {
         int8_t& skill = on[row == Panel::kWindRow ? kWind : kRoot];
         skill = static_cast<int8_t>((std::max<int>(skill, kSweep) + (input.right ? 1 : 3)) % 4);
         tell(Event::kTick, hero.x, hero.y);

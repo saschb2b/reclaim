@@ -26,6 +26,7 @@ void Screen::resume(const Rules& state) {
 }
 
 void Screen::step(const Rules& state, const Input& input) {
+    meadow.step(state, input);
     step_++;
     if (hidden_) hidden_--;
     if (recent_) recent_--;
@@ -151,7 +152,6 @@ void Screen::passage(const std::string& text, double y, double high, double alph
     const auto rows = lines(text, high, std::min(w_ * 0.86, 220 * s_));
     y -= (double(rows.size()) - 1) * high;
     for (const auto& row : rows) {
-        ink.shade(w_ / 2, y, ink.width(row, high) * 2.3, high * 5, alpha * 0.55);
         ink.text(row, w_ / 2, y, high, kCream, alpha);
         y += high * 2;
     }
@@ -189,7 +189,6 @@ void Screen::words(const Rules& state, const LandView& view) {
         const double x = (w_ - wide) / 2;
         const auto row = [&](const std::string& text, double centre, double size, unsigned colour, double shown) {
             const double span = ink.width(text, size);
-            ink.shade(x + span / 2, centre, span * 2 + 4 * size, size * 5, 0.6 * alpha);
             ink.text(text, x + span / 2, centre, size, colour, alpha, shown);
         };
         const auto* name = speaker(state, say.who);
@@ -223,8 +222,38 @@ void Screen::hearts(const Rules& state, const LandView& view) {
     }
 }
 
+void Screen::piece(const Rules& state, Piece which) {
+    const auto skill = static_cast<Skill>(state.on[which]);
+    const double mid = w_ / 2;
+    ink.text(Rules::name_of(which), mid, h_ * 0.067, 8 * s_, kGold);
+    if (const auto* made = state.made(skill)) {
+        ink.text(made->name, mid, h_ * 0.145, 15 * s_);
+        std::string_view words = made->text;
+        const auto end = words.find(". ");
+        if (end != words.npos) words = words.substr(0, end + 1);
+        const double high = std::min(8 * s_, w_ * 0.9 / ink.width(words, 1));
+        ink.text(words, mid, h_ * 0.78, high);
+    }
+
+    const double high = 8.5 * s_, y = h_ * 0.855;
+    double widths[kSkills], total = 0;
+    for (int i = 0; i < kSkills; i++) {
+        widths[i] = ink.hint(kKey[i], Rules::name_of(static_cast<Skill>(i)), high);
+        total += widths[i];
+    }
+    const double gap = std::min(26 * s_, (w_ * 0.94 - total) / (kSkills - 1));
+    double x = mid - (total + (kSkills - 1) * gap) / 2;
+    for (int i = 0; i < kSkills; i++) {
+        ink.hint(kKey[i], Rules::name_of(static_cast<Skill>(i)), x + widths[i] / 2, y, high, 1, 0, i == skill ? kGold : kCream);
+        if (i == skill) ink.block(x, y + high, widths[i], s_, kGold, 1);
+        x += widths[i] + gap;
+    }
+    ink.hint(Key::kUse, "Keep", mid, h_ * 0.946, high, 1);
+}
+
 void Screen::panel(const Rules& state) {
     const Panel& p = state.panel;
+    if (const auto which = choosing(p); which != kPieces) return piece(state, which);
     constexpr const char* labels[] = {"Until morning", "Until night", "The wind", "The root", "Stay", "Get up"};
     const double mid = w_ / 2;
     double y = h_ * 0.38 - (double(p.rows.size()) - 1) * 11 * s_;
@@ -235,11 +264,7 @@ void Screen::panel(const Rules& state) {
         std::string label = labels[row];
         if (row == Panel::kWindRow || row == Panel::kRootRow) {
             const auto skill = static_cast<Skill>(state.on[row == Panel::kWindRow ? kWind : kRoot]);
-            label += "    <  " + std::string(Rules::name_of(skill)) + "  >";
-            if (selected) if (const auto* made = state.made(skill)) {
-                ink.text(made->name, mid, h_ * 0.64, 10 * s_, kGold);
-                passage(made->text, h_ * 0.745, 8 * s_, 1);
-            }
+            label += "    " + std::string(Rules::name_of(skill));
         }
         ink.text(label, mid, y, 10 * s_, selected ? kGold : kCream, selected ? 1 : 0.72);
         y += 22 * s_;
