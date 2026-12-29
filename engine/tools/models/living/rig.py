@@ -66,7 +66,13 @@ def skin(shape, low, high, each):
     low = vec(*low)
     size = np.ceil((vec(*high) - low) / each).astype(int) + 2
     axes = [low[i] + (np.arange(size[i]) - .5) * each for i in range(3)]
-    grid = shape(np.stack(np.meshgrid(*axes, indexing='ij'), axis=-1).reshape(-1, 3)).reshape(size)
+    # Most of the room is far from any surface. One place in each block of 6 says so, and only the others are looked at one by one.
+    block = 6
+    middle = [np.arange(0, n, block) for n in size]
+    rough = shape(np.stack(np.meshgrid(*[low[i] + (middle[i] + (block - 1) / 2) * each for i in range(3)], indexing='ij'), axis=-1).reshape(-1, 3)).reshape([len(m) for m in middle])
+    grid = rough.repeat(block, 0).repeat(block, 1).repeat(block, 2)[:size[0], :size[1], :size[2]].copy()
+    near = np.argwhere(np.abs(grid) < block * each * 2.2)
+    grid[tuple(near.T)] = shape(np.column_stack([axes[i][near[:, i]] for i in range(3)]))
     # Where the edges of each cell are crossed, on average
     total, count = np.zeros((*(size - 1), 3)), np.zeros(size - 1)
     corner = np.stack(np.meshgrid(*[np.arange(n - 1) for n in size], indexing='ij'), axis=-1)
