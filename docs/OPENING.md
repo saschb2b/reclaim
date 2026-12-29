@@ -103,7 +103,7 @@ Harm picks up a stone, throws it onto the wood pile and grins.
 
 > **Gran:** Get off my wood!
 
-Gran turns her head to the pile. He goes out of the gate and waits on the path. You can creep up on her or go after him. Now you have stones, too.
+The hat is over her eyes, so she cannot see him. But now she listens to the pile, and for as long as she does she does not hear your steps. He goes out of the gate and waits on the path. You can creep up on her or go after him. Now you have stones, too.
 
 *You win.* This time she does not say that it doesn't count.
 
@@ -128,7 +128,7 @@ Gran does not say that she is asleep. She says nothing. You walk up to her, and 
 > **Taper:** Just got here.
 > **Gran:** It was the ugly one anyway.
 
-*You go back and make a noise:* with the broom, with a stone, or by running into the wood pile.
+*You go back and make a noise:* with the broom, with a stone, or by running into the wood pile. It has to be loud.
 
 > **Gran:** Ha! Jam!
 > **Taper:** Not again.
@@ -157,7 +157,7 @@ After the fifth time, or as soon as you leave her alone for long enough, there i
 > **Gran:** Got you.
 > **Taper:** Doesn't count. I was asleep.
 
-Gran sits down. She opens her wrap and puts it round both of them. They sit. Your next step ends the evening, or it gets dark by itself after ten seconds.
+Gran sits down. She opens her wrap and puts it round both of them. They sit. For two seconds nothing that you do ends it. After that a new push of the stick does, or it gets dark by itself after ten.
 
 ### 5:00 Autumn
 
@@ -165,9 +165,9 @@ Some weeks later, in the morning. It has not rained since. Taper sits on the sam
 
 You can push up the hat and turn round, as often as you like. Nobody says anything.
 
-When you get up, the broom leans at the wood pile. If you sweep the leaves you find prints in the dry mud. They come from the gate: step, stick, step. **For each time that you turned round there is one single foot.** They end behind the bench. In front of it two people go to the house, side by side. If you do not sweep, the wind uncovers the first of them.
+When you get up, the broom leans at the wood pile. If you sweep the leaves you find prints in the dry mud. The leaves came down in the night after that evening, and nobody has swept since. Gran's go away from the bench in a wide bend and come back to it: step, stick, step. **For each time that you turned round there is one single foot.** They end behind the bench. In front of it two people go to the house, side by side. If you do not sweep, the wind uncovers the first of them.
 
-In the house one bed has no blanket. On the table stand one cup, or two if you did not break one, and a jar. Nothing glows in the hearth until you go near it. Then Taper pushes the ash aside, takes out an ember and puts it into a small pot. The sign beside the jar says:
+In the house one bed has no blanket. On the table stand one cup, or two if you did not break one, and a jar with a lid, tied up in a strip of her wrap. Nothing glows in the hearth until you go near it. Then Taper pushes the ash aside, takes out an ember and puts it into a small pot. The sign beside the jar says:
 
 > *Take Gran*
 
@@ -180,14 +180,14 @@ At the gate stands Harm, who has grown a beard, with something wrapped in a clot
 He looks at the jar.
 
 > **Harm:** Is that her?
-> **Taper:** She wants to see that stone.
+> **Taper:** She wants to go again.
 > **Harm:** It's just hills up there.
 
 He steps aside. You go through the gate.
 
 ### 6:15 The heath
 
-She comes in through a gap in the bank, and the picture opens by itself. Small and far away, against the sky, stand a thorn tree and a stone, and round them lie six hills with grass on them. Nothing gives them away. Whoever plays should look and agree with Harm. Nobody says anything, and neither the jar nor the hat does anything. A new push of the stick ends it.
+She comes in through a gap in the bank, and the picture opens by itself. Small and far away, against the sky, stand a thorn tree and a stone, and round them lie six hills with grass on them. Nothing in the picture gives them away. Harm would say that he told us so. Nobody says anything, and neither the jar nor the hat does anything. A new push of the stick ends it.
 
 On the way she finds them again, each time larger, always the same six in the same order. Once there are only five, and a bare dent where the sixth lay. Before the last rise one hears something slow and low, and only then sees one of them breathe. `maps` draws it.
 
@@ -202,8 +202,8 @@ Gran has the nose and the ears of the pack, by the same rules. Whatever works on
 | You step near her, on straw | "That goat has small feet." | It turns its head to a sound and listens |
 | You step again before she has settled | Taper giggles. "Goats don't giggle." You are caught | It comes |
 | You sweep | "What are you doing?" — "Sweeping." — "Since when?" | It hears the broom as far as a step. So one sweeps once, waits, and goes the clean way |
-| You run | "That goat's in a hurry." | More steps, more noise |
-| Something falls on the wood pile, from twelve on | "Get off my wood!" The next time she only looks | It goes and looks at the stone and not at you |
+| You run | "That's no goat. That's a cow." | More steps, more noise |
+| Something falls on the wood pile, from twelve on | "Get off my wood!" The next time she only turns her ear there | It goes to the stone and not to you |
 | You leave by the gate | "I can smell you leaving." | A scent goes on when you do not mean anybody |
 | It is quite still, and then the wind turns | "Jam! My hat!" | A way that was right a moment ago is wrong |
 
@@ -227,6 +227,7 @@ It is about six minutes and a quarter now, by my count. Nobody has played it. In
 - **Whoever breaks the cup** gets two lines that nobody else hears, and finds one cup on the table in the autumn. Nothing is taken from them, and nobody blames them. It hurts because Gran makes light of it.
 - The empty yard waits for the player. The prints have to begin where one looks, or somebody thinks that the game has stopped.
 - The prints have to be readable: one line that stands clear, with the holes of the stick and the single feet.
+- The wind turns just when you take the way that worked. That is the law of the heath, and somebody may call it cheating. The five still seconds before it have to be long enough to wait instead of going on.
 - Going round means that one creeps up to Gran's face. It only works as long as the hat is over her eyes, and one has to see that it is.
 - Somebody may take the hat as a sign with a meaning. It is a hat. Nobody speaks of it.
 
