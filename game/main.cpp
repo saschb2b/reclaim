@@ -194,6 +194,10 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#ifdef RECLAIM_COMMIT
+    if (argc == 2 && std::string(argv[1]) == "--version") return puts(RECLAIM_COMMIT) < 0 ? 1 : 0;
+#endif
+
     const std::string mode = argc > 1 ? argv[1] : "";
     const bool story = mode == "--story-pad" || mode == "--story-keys";
     const bool keys = mode == "--keys" || mode == "--story-keys";
