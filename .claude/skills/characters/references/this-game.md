@@ -59,6 +59,24 @@ This is the first rough one. The owner may still choose another of the [six](#co
 
 A law on trial, for everybody who has got up out of the ground. Who sleeps has no line, and what grows on them is the meadow's own: as high, in the same light, moved by the same wind. The engine draws it as a part of the meadow (`HeroBody::Tuft`, `Living::line`). The line comes while they get up, and goes out when they fall apart. So one sees from far away who is awake.
 
+### Looked up: who lies there as ground and then gets up?
+
+The question: *a piece of the land that is somebody, without being unfair and without a face.* Looked up on 2026-12-29. Where a cell says "not found", no page that we could open says it.
+
+| Who | What they did | What gives it away, and why | What went wrong | We take | Does not fit our camera |
+| --- | --- | --- | --- | --- | --- |
+| [Stone Talus](https://zeldawiki.wiki/wiki/Stone_Talus), Breath of the Wild | A heap of boulders that puts itself together when one comes near. Slow; one is safe behind it | The ore on it, which is also the place to hit. How long it takes to get up: not found | With two arms it is a golem | Slow and heavy, and its back is the safe side | Arms. One has to climb it to see its place |
+| [Evermean](https://zeldawiki.wiki/wiki/Evermean), Tears of the Kingdom | A tree that jumps out of the ground and walks on its roots. It has no eyes and no ears, and still sees and hears | It fidgets now and then | [Kotaku](https://kotaku.com/tears-of-the-kingdom-totk-horror-depths-gloom-switch-1850562373) calls it a jump scare; [a guide](https://gamerguides.com/the-legend-of-zelda-tears-of-the-kingdom/database/enemies/monsters/evermean) writes "you'd never guess" | It needs no face. It moves a little in its sleep | The jump out of the ground. Roots as legs: from above they are a spider |
+| [Wood Wraith](https://diablo4.wiki.fextralife.com/Wood+Wraith), Diablo | A tree that stands still until one is near, then walks slowly and hits hard | Not found. Diablo's artists say what holds for all of theirs: [legible before anything else](https://gameranx.com/features/id/5666/article/gdc-2012-the-art-of-diablo-iii/), and [the ground dimmed, the strong contrast kept for who acts](https://gamedeveloper.com/design/gdc-2012-diablo-iii-s-art-director-shows-off-design-process) | Depth was hard to see from above, until they gave it more contrast | The hole is the strongest contrast on the body, and the only one. Large forms, little detail | Nothing: it is our camera |
+| [Mimic](https://www.avclub.com/the-four-habits-of-highly-effective-mimics-1798247722), Dark Souls | A chest that is somebody | It breathes, and it lies askew | "Opening 10 is kind of a bore." [PC Gamer](https://www.pcgamer.com/games/rpg/after-playing-last-year-s-soulslikes-shadow-of-the-erdtree-reminded-me-that-no-one-knows-how-to-use-ambushes-like-fromsoftware) on ambushes: they work once, and need suspense before them | Two signs that one can learn. The pack is no trap: one can find it asleep | A chain that hangs wrong is too small for us |
+| [The colossi](https://glitterberri.com/extended-developer-interview/making-of-the-colossi/), Shadow of the Colossus | Neither building nor animal, so that nobody knows which | They have fur, because plain forms with details did not look large | It looked cruel when they were too much alive | Grass everywhere, or it is a shell. No part that an animal has | |
+| [Trapdoor spider](https://www.desertmuseum.org/books/nhsd_trapdoor_spider.php?print=y) | Lid of earth on a hinge. At night it waits [with the door half open](https://dlab.epfl.ch/wikispeedia/wpcd/wp/t/Trapdoor_spider.htm) and feels steps in the ground | The gap | | Its opening is its front. Awake and calm: a gap. The lid goes first, the body after it | |
+| [Stonefish](https://fishesofaustralia.net.au/home/species/3751) and [antlion](https://en.wikipedia.org/wiki/Antlion) | One shovels the sand out from under itself and piles it around its sides. The other digs a pit, and feels with hairs from which side a step comes | The ring of loose ground around them | | A ring of bare earth around who sleeps. Roots of the rim that rise on the side of a sound | |
+
+**What we expect, before it is built.** In the game's picture the dark of the hole is nothing while it sleeps, a gap at rest, and at least three times as much for *seen* as for *smelled*. The dark shows within 0.2 s of getting up. From above less than a tenth of the body's upper side is without grass, in every pose.
+
+**Not known:** how many seconds the makers let theirs get up. No page says it, and we did not measure it in films. So our 1.5 s stay a guess of our own.
+
 ### Ideas for later
 
 **Shards** belong to the bed of the lake. In the dry land they are plates that lift off the cracked ground. After the water the same ones are soft, and they are what lives in the mud. So the second game of the land changes who lives there.
