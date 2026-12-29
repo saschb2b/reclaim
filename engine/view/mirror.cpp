@@ -232,7 +232,6 @@ void Mirror::draw_scenery(const Frame& frame, bool upper, double from, double to
 // The walls at water and at a floor that carries light. What they look like is read from the picture before this one, which has all that hangs and burns on them.
 void Mirror::draw_walls(const Frame& frame, bool upper) {
     if (!frame.last || !shaders_.has(ShaderSet::kWallMirrored)) return;
-    if (rooms_.is_own()) return;  // Its ground is no wall. Where it goes down below the water it would stand on its head over it.
     constexpr double kAbove = 96, kBelow = 32;
     const double north = std::max(frame.camera.north(), is_around_ ? north_ : -HUGE_VAL), south = std::min(frame.camera.south(), is_around_ ? south_ : HUGE_VAL);
     constexpr float kHigh = 44;  // so far up polished stone shows something of them
