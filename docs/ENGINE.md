@@ -95,6 +95,8 @@ pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                
 python3 tools/reclaim.py build reclaim
 ```
 
+On Windows only the [three tests of virtual controllers](TESTING.md) hide the real ones. A connected pad can otherwise take the first seat.
+
 What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about controllers, so on Windows `tools/sdl2.sh` makes the real one, the same that Beyond ships.
 
 The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.
