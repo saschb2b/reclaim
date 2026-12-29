@@ -13,6 +13,8 @@ HOURS = {'morning': 0.02, 'day': 0.3, 'dusk': 0.55, 'night': 0.75}
 # name: (which way is good, the limit, what it says). The limits lie between the owner's pictures and our bare heath
 LIMITS = {'dark': ('at least', 0.30, 'less than half as light as the light parts'), 'light': ('at most', 0.40, 'three quarters as light as the light parts, or more')}
 HINT = 'bare: lit, and nothing on it. No limit, because sky and mist count, too. Path of Exile 2 has 0.00 to 0.03'
+# The same for how much of somebody stands out. One of the pack asleep is a hill, awake one sees it at once
+FIGURES = {'Taper': ('at least', 0.30, 1), 'asleep': ('at most', 0.25, 3), 'awake': ('at least', 0.35, 3)}
 ASLEEP, AWAKE = 2, 4  # Beast::kSleep and Beast::kChase
 
 
@@ -39,9 +41,9 @@ def count(picture):
 
 
 def is_good(name, share):
-    if name not in LIMITS:
+    if name not in LIMITS | FIGURES:
         return True
-    way, limit, _ = LIMITS[name]
+    way, limit, _ = (LIMITS | FIGURES)[name]
     return share >= limit if way == 'at least' else share <= limit
 
 
@@ -67,13 +69,14 @@ def spots(changed, cell=8):
     return sorted(found, key=lambda mask: -mask.sum())
 
 
-def stands_out(with_it, without, most=3, turned=False):
+def stands_out(with_it, without, most=3, turned=False, but=None):
     """How much of a thing is lighter or darker than nine tenths of the ground around it, one number for each thing. The second picture is the same place without them.
-    If somebody has only turned round in it, all of the spot is theirs and not just what differs."""
+    If somebody has only turned round in it, all of the spot is theirs and not just what differs. A spot on the mask `but` is somebody else."""
     import numpy as np
     seen, ground = lightness(with_it), lightness(without)
     shares = []
-    for mask in spots(np.abs(seen - ground) > 6)[:most]:
+    others = [mask for mask in spots(np.abs(seen - ground) > 6) if but is None or not (mask & but).any()]
+    for mask in others[:most]:
         rows, columns = np.nonzero(mask)
         part = slice(max(rows.min() - 40, 0), rows.max() + 40), slice(max(columns.min() - 40, 0), columns.max() + 40)
         around = seen[part][~mask[part]]
@@ -81,6 +84,23 @@ def stands_out(with_it, without, most=3, turned=False):
         own = seen[part][mask[part] & (turned | (np.abs(seen - ground)[part] > 6))]
         shares.append(float(((own < low) | (own > high)).mean()))
     return shares
+
+
+def figures(opened, key):
+    """How much of Taper and of three of the pack stands out in one state, as a line each. Whoever is behind something is not found, and awake that is a fault."""
+    import numpy as np
+    alone, turned = opened[f'{key}-alone'], opened[f'{key}-turned']
+    hers = spots(np.abs(lightness(alone) - lightness(turned)) > 6)[:1]
+    found = {'Taper': stands_out(alone, turned, most=1, turned=True)}
+    found |= {name: stands_out(opened[f'{key}-{name}'], alone, but=hers[0] if hers else None) for name in ('asleep', 'awake')}
+    lines = []
+    for name, shares in found.items():
+        way, limit, many = FIGURES[name]
+        hidden = many - len(shares)
+        is_fine = all(is_good(name, share) for share in shares) and not (hidden and way == 'at least')
+        said = ' '.join(f'{share:.2f}' for share in shares) + (f' and {hidden} of {many} not found' if hidden else '')
+        lines.append((f'{name} stands out {said.strip().removeprefix("and ")}, {way} {limit:.2f}', is_fine))
+    return lines
 
 
 def words_of(rest):
@@ -111,11 +131,11 @@ def pictures_of_place(folder, given, quick):
 def take(program, wanted, home, folder, quick):
     """Makes the pictures in the shared queue, a quick look in the short lane. Gives the milliseconds of one picture for each file."""
     import places
-    env = {'RECLAIM_FILES': str(ROOT / 'game'), 'RECLAIM_KEPT': str(folder / 'kept.bin'), **os.environ}
+    env = {'RECLAIM_FILES': str(ROOT / 'game'), 'RECLAIM_KEPT': str(folder.parent / 'kept.bin'), **os.environ}
     cost = {}
     with places.heavy(home, quick):
         for path, words in wanted:
-            done = subprocess.run([str(program), str(path), *words], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env, timeout=120)
+            done = subprocess.run([str(program), str(path), *words], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env, timeout=400)
             if done.returncode or not path.is_file():
                 sys.exit(f'shot did not make {path.name}. {done.stdout.strip()[-300:]}')
             found = re.search(r'half of them below ([\d.]+)', done.stdout)
@@ -218,11 +238,10 @@ def main(out, rest, home, pictures=False, quick=False, program=None):
                     wrong += sum(not is_good(*share) for share in shares.items())
                 print(name, *(f'{what} {share:.2f}' for what, share in shares.items()), f'{cost[name]:.1f} ms')
             if f'{key}-alone' in opened:
-                alone = opened[f'{key}-alone']
-                found = {'Taper': stands_out(alone, opened[f'{key}-turned'], most=1, turned=True), 'asleep': stands_out(opened[f'{key}-asleep'], alone), 'awake': stands_out(opened[f'{key}-awake'], alone)}
-                line = f'{state}, how much of them stands out: ' + ', '.join(f'{who} {" ".join(f"{share:.2f}" for share in shares) or "not seen"}' for who, shares in found.items())
-                foot.append((line, True))
-                print(line)
+                for line, is_fine in figures(opened, key):
+                    foot.append((f'{state}, by day: {line}', is_fine))
+                    wrong += not is_fine
+                    print(f'{state}: {line}', '' if is_fine else 'OUTSIDE')
     sheet.save(out, foot)
     print(out)
     return min(wrong, 1)

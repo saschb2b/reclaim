@@ -60,6 +60,14 @@ class CountTests(unittest.TestCase):
         self.assertEqual([round(share, 1) for share in sheet.stands_out(hidden, ground)], [0])
         self.assertEqual([round(share, 1) for share in sheet.stands_out(seen, ground)], [1])
 
+    def test_one_of_the_pack_behind_a_tree_is_a_fault_only_when_awake(self):
+        her, black = (300, 60, 332, 108), (20, 20, 20)
+        alone = self.picture((black, her))
+        two = self.picture((black, her), (black, (100, 200, 148, 248)), (black, (300, 200, 348, 248)))
+        opened = {'dry-alone': alone, 'dry-turned': self.picture(((90, 40, 160), her)), 'dry-asleep': alone, 'dry-awake': two}
+        self.assertEqual([is_fine for _, is_fine in sheet.figures(opened, 'dry')], [True, True, False])
+        self.assertIn('1 of 3 not found', sheet.figures(opened, 'dry')[2][0])
+
     def test_a_cut_keeps_only_that_part(self):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
