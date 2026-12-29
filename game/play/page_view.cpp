@@ -168,7 +168,7 @@ void Pages::paint(const Rules& rules) {
     sign(Key::kNext, "", 364, 12.5);
     ink_.text("Picture, sound", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
     ink_.text("Controls", px(248), py(12.5), 10 * s, picture ? kCream : kGold);
-    line(picture ? 125 : 217, 24, picture ? 54 : 62, 1);
+    line(picture ? 106 : 217, 24, picture ? 92 : 62, 1);
     const auto choice = [&](int i, const char* label, const char* value) {
         const double y = 52 + i * 27;
         item(i, label, 33, y, 198);
@@ -192,7 +192,7 @@ void Pages::paint(const Rules& rules) {
         sign(Key::kRoll, "Roll", 307, 139);
     }
     line(25, 170, 350);
-    const char* tip = picture ? (row == 2 ? "How loud the wind and all else is." : row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
+    const char* tip = picture ? (row == 2 ? "How loud everything is." : row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
                               : (row ? "Feel hits through the controller." : "Match the signs to your controller.");
     word(tip, 33, 192, 9);
     strip("Change", "Back");

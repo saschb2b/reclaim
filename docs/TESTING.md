@@ -139,7 +139,7 @@ None of this says whether it sounds good. Only somebody with ears does.
 
 ## The pages
 
-These two runs start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+These two runs start on the title. They visit both tabs, change the signs, vibration and how loud it is, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and six pages. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys
