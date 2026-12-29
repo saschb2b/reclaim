@@ -11,7 +11,7 @@
 namespace reclaim {
 
 constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68;
-enum class Key { kUse, kBack, kSweep, kStone, kEmber, kRoll };
+enum class Key { kUse, kBack, kSweep, kStone, kEmber, kRoll, kPrevious, kNext };
 
 class Ink {
 public:

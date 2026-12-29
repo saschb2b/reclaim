@@ -14,7 +14,7 @@ namespace reclaim {
 using Corners = std::vector<beyond::Corner>;
 
 // One that a tree has lost. `look` from 0 to 1 says which colour it has and how it has curled.
-void add_fallen(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);
+void add_fallen(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, bool autumn, Corners& to);
 void add_pebble(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);
 void add_coal(const beyond::Vector& at, const beyond::Turn& turn, double size, Corners& to);  // that glows
 
