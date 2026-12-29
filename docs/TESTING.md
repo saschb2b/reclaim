@@ -13,6 +13,21 @@
 
 The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs every test, and builds nothing if a request changes neither the engine nor the game.
 
+## Pictures of the game
+
+`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py check` builds it into `.build/check/game/`.
+
+```sh
+export RECLAIM_FILES=$PWD/game
+.build/check/game/shot OUT.png q=3 land=dry x=1190 y=360 clock=0.72                    # the stone at night
+.build/check/game/shot OUT.png q=1 land=awake x=300 y=985 clock=0.35 rain=1 wet=1 wide=640 high=480
+.build/check/game/shot OUT.png land=home x=330 y=262 steps=200 walk=0 more=8 every=6   # Taper walks to the east, nine pictures
+```
+
+`q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
+
+## What only a person can say
+
 What a program cannot prove: whether it is fun, whether one understands it without words, and how it feels in the hand. Only somebody who plays says that. As long as nobody has, a request says so under **Open**.
 
 ## Releases

@@ -1,0 +1,127 @@
+#include "game/look/taper.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace reclaim {
+
+using namespace beyond;
+
+namespace {
+
+using Moment = HeroMoment;
+
+// How many pictures the engine knows of each, and how many of them go by in a second
+struct Pictures {
+    int count;
+    double each_second;
+};
+Pictures pictures_of(Moment::Act act) {
+    switch (act) {
+        case Moment::kWalk: return {8, 25};
+        case Moment::kSword: return {14, 60};
+        case Moment::kSwordSpin: return {13, 32};
+        case Moment::kPush: return {3, 8};
+        case Moment::kPickUp: return {3, 16};
+        case Moment::kBoomerang: return {3, 8};
+        case Moment::kRod: return {4, 16};
+        case Moment::kPowder: return {5, 12};
+        case Moment::kDead: return {3, 12};
+        case Moment::kFalling: return {6, 6};
+        default: return {1, 1};
+    }
+}
+double length_of(Moment::Act act) {
+    const Pictures all = pictures_of(act);
+    return all.count / all.each_second;
+}
+
+ThingType make_type() {
+    ThingType type;
+    type.armed = type.casts = type.sorted = type.hero = true;
+    return type;
+}
+
+}  // namespace
+
+void Taper::step(const Rules& state, double seconds) {
+    t_ += seconds;
+    if (t_ >= lasts_) act_ = Moment::kNone;
+    for (const Event& event : state.events) {
+        const bool is_here = length(event.x - state.hero.x, event.y - state.hero.y) < 24;
+        switch (event.kind) {
+            case Event::kSweeps: begin(Moment::kSword, length_of(Moment::kSword)); break;
+            case Event::kThrows: {
+                const bool is_ember = !state.shots.empty() && state.shots.back().kind == kEmber;
+                begin(is_ember ? Moment::kRod : Moment::kBoomerang, is_ember ? 0.25 : 0.375);
+                break;
+            }
+            case Event::kHurt: begin(Moment::kHurt, 0.3); break;
+            case Event::kGain: if (is_here) begin(Moment::kHoldingItem, 1.8); break;
+            default: break;
+        }
+    }
+    const double high = state.hero.flies ? 13 * smooth(0, 0.12, state.hero.roll) : 0;
+    lift_ += (high - lift_) * std::min(1.0, seconds * 14);
+}
+
+Moment Taper::moment(const Rules& state) const {
+    const Hero& hero = state.hero;
+    Moment shown;
+    shown.x = hero.x, shown.y = hero.y;
+    const double turned = 90 - hero.dir * 180 / kPi;  // 0 to the south, 90 to the east
+    shown.turned = turned;
+    const double across = std::cos(hero.dir), down = std::sin(hero.dir);
+    shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
+    shown.gear.is_lit = burns(state) > 0.05;
+    shown.is_weak = hero.hp <= 1;
+    shown.listens = state.saying.there() || state.caption.there();
+    double part = 0;  // of what she does
+    if (state.dead > 0) {
+        shown.act = Moment::kDead, part = std::min((2.2 - state.dead) / 0.6, 1.0);
+    } else if (hero.flies) {
+        shown.act = Moment::kHoldingItem2;  // Her coat is a sail, which she holds up with both hands.
+    } else if (hero.roll > 0) {
+        shown.act = Moment::kWalk, part = std::fmod(hero.walked / 28.8 + (0.4 - hero.roll) * 7, 1);
+    } else if (act_ != Moment::kNone) {
+        shown.act = act_, part = lasts_ > 0 ? t_ / lasts_ : 0;
+    } else if (hero.laid > 0) {
+        shown.act = Moment::kPowder, part = std::fmod(state.time / length_of(Moment::kPowder), 1);
+    } else if (state.hold > 0) {
+        shown.act = Moment::kPush, part = std::fmod(state.time / length_of(Moment::kPush), 1);
+    } else if (hero.sits) {
+        shown.act = Moment::kPickUp;  // down on her knees, at the fire
+    } else if (hero.moves) {
+        shown.act = Moment::kWalk, part = std::fmod(hero.walked / 28.8, 1);  // so far she comes with both feet once
+    } else {
+        shown.act = Moment::kStand;
+    }
+    const Pictures all = pictures_of(shown.act);
+    shown.pictures = all.count;
+    shown.picture = static_cast<float>(std::min(part * all.count, all.count - 0.001));
+    return shown;
+}
+
+Stand Taper::stand(const Rules& state) const {
+    static const ThingType kType = make_type();
+    constexpr double kFeet = 2, kDeepest = 12;  // The middle between her feet is so far over the foot of the picture (figure_page.cpp).
+    const Hero& hero = state.hero;
+    Stand stand;
+    stand.type = &kType;
+    stand.instance = 1;
+    stand.hero = 0;
+    stand.x = stand.start.x = stand.middle = hero.x, stand.y = stand.start.y = hero.y;
+    stand.level = kLevelUpper;
+    const double foot = hero.y + kFeet;
+    stand.spot.y = stand.spot.foot = stand.spot.order = foot;
+    stand.spot.z = lift_;
+    stand.touch.x = hero.x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
+    stand.casts = true;
+    stand.blinks = hero.immune > 0 && state.dead <= 0 && std::fmod(state.time, 0.14) < 0.05;
+    const double deep = hero.roll > 0 || state.is_carried(hero.x, hero.y) ? 0 : state.depth_at(hero.x, hero.y);
+    if (deep > 0.05) stand.wading = {std::min(deep * 15, kDeepest), hero.x, 8, Liquid::kBlue};
+    stand.shown = moment(state);
+    return stand;
+}
+
+}  // namespace reclaim

@@ -1,0 +1,68 @@
+// The land as one sees it. Everything in this picture is the engine's (view/scene.h): this holds its parts together for a place that no game has made, as the title does
+// (view/vista.h), gives them the model of the land, the hour, the wind and whoever is there, and lets the camera go with the hero.
+#pragma once
+
+#include <vector>
+
+#include "game/look/land_model.h"
+#include "game/look/taper.h"
+#include "view/effects.h"
+#include "view/fitting.h"
+#include "view/lens.h"
+#include "view/lighting.h"
+#include "view/scene.h"
+
+namespace reclaim {
+
+class LandView {
+public:
+    LandView(beyond::World& world, beyond::Drawing& drawing, beyond::ShaderSet& shaders);
+    ~LandView() { close(); }
+    LandView(const LandView&) = delete;
+    LandView& operator=(const LandView&) = delete;
+
+    // For a place of this size in the window. What was there before goes with another quality.
+    void open(const beyond::Size& shown, beyond::Quality quality);
+    void close();
+    // Another land, or the same one anew
+    void begin(const Rules& state);
+    // A portion of what is needed before anybody sees it. False if nothing was left to do.
+    bool prepare(const Rules& state);
+    double done() const { return 0.9 * land_.done() + (is_ready_ ? 0.1 : 0); }
+
+    // After every step of the rules, so that nothing of what happens in it is lost
+    void step(const Rules& state, double seconds);
+    // The picture, into a part of what is being drawn now
+    void draw(const Rules& state, const beyond::Rectangle& to);
+    const beyond::TiltedCamera& camera() const { return scene_.camera; }
+    // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
+    beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
+    void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
+    beyond::Quality quality() const { return quality_; }
+
+private:
+    void follow(const Rules& state, int passed);
+    void light(const Rules& state, int passed);
+    void set_stands(const Rules& state);
+
+    beyond::Graphics& graphics_;
+    beyond::ShaderSet& shaders_;
+    beyond::RoomModels rooms_;
+    beyond::Lighting lighting_;
+    beyond::Effects effects_;
+    beyond::Scene scene_;
+    beyond::Lens lens_;
+    LandModel land_;
+    Taper taper_;
+    beyond::Quality quality_ = beyond::Quality::kFull;
+    beyond::Size shown_;
+    bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    Point look_{};                          // what lies in the middle of the picture
+    int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
+    int64_t drawn_ = 0;
+    std::vector<beyond::Stand> stands_;
+    const std::vector<beyond::Fall> falls_;
+    beyond::Stage stage_;
+};
+
+}  // namespace reclaim

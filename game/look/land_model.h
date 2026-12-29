@@ -1,0 +1,90 @@
+// A land as the engine shows it: pieces of 64 x 64 cells, each with its ground, what grows and stands on it, and the shape of its water.
+//
+// All of it is there twice, dry and awake. What the water changes knows when that comes to its place (Land::when), so one number says how far it is.
+#pragma once
+
+#include <memory>
+#include <vector>
+
+#include "draw/graphics.h"
+#include "game/look/pools.h"
+#include "game/look/things.h"
+#include "game/rules/rules.h"
+#include "view/rooms.h"
+#include "view/scene.h"
+
+namespace reclaim {
+
+class LandModel {
+public:
+    LandModel(beyond::Graphics& graphics, beyond::RoomModels& rooms) : graphics_(graphics), rooms_(rooms) {}
+    ~LandModel() { clear(); }
+    LandModel(const LandModel&) = delete;
+    LandModel& operator=(const LandModel&) = delete;
+
+    void begin(const Rules& state);  // what was there before goes
+    bool step();                     // builds a portion. False if all is there
+    double done() const { return pieces_.empty() ? 0 : static_cast<double>(built_) / static_cast<double>(pieces_.size()); }
+    void clear();
+
+    // Before every picture: what has changed since the last one, for the part of the land that somebody sees
+    void follow(const Rules& state, const beyond::Rectangle& seen);
+    // The floor on the flat picture of the scene, and the shape of the water
+    void lay(beyond::Scene& scene, const Rules& state);
+
+private:
+    static constexpr int kSide = 64;  // cells
+    struct Piece {
+        double left = 0, top = 0;
+        int columns = 0, rows = 0;
+        beyond::RoomModel* model = nullptr;
+        int dry = 0, awake = 0, ash = 0;          // textures
+        std::vector<beyond::Corner> grass;        // a copy of its meadow,
+        std::vector<uint32_t> starts, cards;      // the cards of each cell in it, those that can burn
+        std::vector<uint8_t> is_gone;             // and whether they have, cell by cell
+        std::vector<uint32_t> soot;               // the picture of its ash
+        std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells
+        std::unique_ptr<Pool> pool;
+        uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
+    };
+    // Something that looks different from time to time, with its places in the mesh of its piece
+    struct Slot {
+        Thing thing;
+        size_t piece = 0;
+        uint32_t body = 0, bodies = 0, plant = 0, plants = 0;  // quads
+        Look shown;
+        double turned = 0;
+        bool has_shade = false;  // of its leaves
+    };
+    void read(Piece& piece) const;
+    // A piece knows how high everything is that stands in it, and so where shadows fall. What reaches over its border counts in the next one, too, and a tree
+    // that gets its leaves throws another shadow than before.
+    void join();
+    void spread(const std::vector<beyond::Corner>& corners, bool are_plants, const Piece* except);
+    void grow_shade(Slot& slot);
+    // How much of each kind of ground is around a place, with a ragged border. About one half is where it begins.
+    struct Share {
+        double path, bare, rock, sand;
+    };
+    Share share_at(double x, double y) const;
+    double shore_at(const Piece& piece, double x, double y) const;  // how far inside the water it will be, likewise
+    void paint(Piece& piece, const beyond::Pixels& base, const std::vector<uint8_t>& kinds);
+    void plant(Piece& piece, beyond::RoomModel& model);
+    void build(size_t number);
+    void put(Slot& slot, const Look& look);
+    static Look look_of(const Thing& thing, const Rules& state);
+    double at_corner(const std::vector<float>& of, const Piece& piece, double x, double y) const;
+
+    beyond::Graphics& graphics_;
+    beyond::RoomModels& rooms_;
+    Land land_;
+    std::vector<Piece> pieces_;
+    std::vector<Slot> slots_;
+    Rules first_;                                 // how it is when it is built
+    size_t built_ = 0;
+    bool is_joined_ = false;
+    double wake_ = -1;                            // up to here the picture knows
+    uint32_t pictures_ = 0;
+};
+
+}  // namespace reclaim

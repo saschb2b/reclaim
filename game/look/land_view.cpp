@@ -1,0 +1,182 @@
+#include "game/look/land_view.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "game/look/sky.h"
+#include "view/wind.h"
+
+namespace reclaim {
+
+using namespace beyond;
+
+namespace {
+
+constexpr double kStepsEachSecond = 60;
+constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h)
+
+}  // namespace
+
+LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
+    : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
+      scene_(drawing.graphics, shaders, rooms_), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_) {}
+
+void LandView::open(const Size& shown, Quality quality) {
+    if (is_open_ && shown == shown_ && quality == quality_) return;
+    const bool is_other = !is_open_ || quality != quality_;
+    if (is_other) {
+        close();
+        quality_ = quality;
+        shaders_.choose(quality);
+        rooms_.use({is_full(quality), is_full(quality), quality == Quality::kSmallest});
+    }
+    shown_ = shown;
+    // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
+    const double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
+    const Size own{static_cast<int>(std::lround(Scene::kWidth * part)), static_cast<int>(std::lround(Scene::kHeight * part))};
+    const Fitting fitting = fit_to(own, quality, steps_in(own));
+    const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
+    const TiltedCamera::Sides more = sides_of(placing, fitting.scene);
+    scene_.camera.show_beside(more);
+    scene_.atlas.show_beside(more);
+    rooms_.see_beside(more);
+    if (is_other) {
+        scene_.open(quality);
+        effects_.open(quality, shaders_.noise());
+    } else {
+        scene_.fit_flat();
+        lens_.close();
+    }
+    const auto pixels = [](double all, int of, double game) { return static_cast<int>(std::lround(all * of / game)); };
+    scene_.set_size({pixels(scene_.camera.width(), fitting.scene.width, Scene::kWidth), pixels(scene_.camera.height(), fitting.scene.height, Scene::kHeight)});
+    lens_.open(static_cast<int>(std::lround(scene_.camera.width())), static_cast<int>(std::lround(scene_.camera.height())));
+    scene_.choose_hero(0, Taper::kName);
+    is_open_ = true;
+}
+
+void LandView::close() {
+    if (!is_open_) return;
+    land_.clear();
+    lighting_.clear();
+    effects_.clear();
+    scene_.close();
+    lens_.close();
+    is_open_ = is_ready_ = false;
+}
+
+void LandView::begin(const Rules& state) {
+    lighting_.clear();
+    effects_.clear();
+    scene_.shades().close();
+    land_.begin(state);
+    taper_.begin();
+    is_ready_ = false, is_new_ = true;
+    drawn_ = steps_;
+}
+
+bool LandView::prepare(const Rules& state) {
+    if (land_.step()) return true;
+    if (is_ready_) return false;
+    rooms_.stand_at(state.hero.x, state.hero.y);
+    light(state, 1);
+    if (scene_.shades().prepare(lighting_) || scene_.prepare(scene_.size())) return true;
+    is_ready_ = true;
+    return false;
+}
+
+TiltedCamera::Point LandView::seen(double x, double y, double z) const {
+    TiltedCamera::Point at = scene_.camera.project(x, y, z);
+    at.x /= scene_.camera.width(), at.y /= scene_.camera.height();
+    return at;
+}
+
+// --- What goes on --------------------------------------------------------------------------------------------------------
+
+void LandView::step(const Rules& state, double seconds) {
+    steps_++;
+    taper_.step(state, seconds);
+    // The shadows of the clouds go with the wind that everything else goes with.
+    const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
+    Clouds::is_own = true;
+    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kAsLargeAsClouds);
+    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 1.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 1.0f);
+    beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
+}
+
+// She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.
+void LandView::follow(const Rules& state, int passed) {
+    constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12;
+    const TiltedCamera& camera = scene_.camera;
+    Point to{state.hero.x, state.hero.y - 10};
+    if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
+    else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
+    const TiltedCamera::Sides& more = camera.sides();
+    const double wide = Scene::kWidth / 2 + more.left + kRim, high = Scene::kHeight / 2 + more.top;
+    const auto within = [](double at, double least, double most) { return least > most ? (least + most) / 2 : clamp(at, least, most); };
+    to.x = within(to.x, wide, state.land.width - wide), to.y = within(to.y, high + kRim, state.land.height - high - kRim / 2);
+    if (is_new_) look_ = to;
+    is_new_ = false;
+    const double much = 1 - std::pow(1 - (state.hero.moves || state.hero.roll > 0 || state.cut.on() ? kSoft : kSoft - kStill), passed);
+    look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
+}
+
+void LandView::light(const Rules& state, int passed) {
+    const Sky sky = sky_of(state);
+    lighting_.guests = effects_.lamps();
+    const double burns = Taper::burns(state);
+    if (burns > 0.02) {
+        Lamp lamp;
+        lamp.x = static_cast<float>(state.hero.x), lamp.y = static_cast<float>(state.hero.y + 4), lamp.z = static_cast<float>(12 + taper_.lift());
+        lamp.reach = 74, lamp.colour = {1.05f, 0.62f, 0.26f};
+        lamp.worn = 0, lamp.casts = true;
+        lamp.colour = lamp.colour * static_cast<float>(0.8 * burns);
+        lighting_.guests.push_back({-101, lamp, static_cast<float>(3 * burns)});
+    }
+    Heroes heroes;
+    heroes.add(0, state.hero.x, state.hero.y);
+    lighting_.heroes = heroes;
+    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed, static_cast<float>(burns));
+}
+
+void LandView::set_stands(const Rules& state) {
+    stands_.clear();
+    stands_.push_back(taper_.stand(state));
+    std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
+}
+
+// --- The picture ---------------------------------------------------------------------------------------------------------
+
+void LandView::draw(const Rules& state, const Rectangle& to) {
+    if (!is_open_) return;
+    const Graphics::Settings before = graphics_.settings();
+    const int passed = static_cast<int>(std::clamp<int64_t>(steps_ - drawn_, 0, 30));
+    drawn_ = steps_;
+    follow(state, passed);
+    rooms_.stand_at(state.hero.x, state.hero.y);
+    scene_.camera.aim(0);
+    scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    const Atlas& atlas = scene_.atlas;
+    const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
+    land_.follow(state, seen);
+    land_.lay(scene_, state);
+    effects_.begin(steps_, scene_.camera);
+    set_stands(state);
+    effects_.end(stands_, lighting_.heroes, steps_);
+    light(state, passed);
+    scene_.shades().look_at_rooms(lighting_, passed);
+    if (steps_ % 2 == 0) scene_.shades().prepare(lighting_);  // those of the land around it, and of trees that have got their leaves
+    constexpr float kShades = 900;  // thousandths of a millisecond on a PC. Our day is short, so its shadows turn fast.
+    scene_.shades().follow(kShades, false);
+    Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
+    contents.last = lens_.blurred();
+    const int canvas = scene_.draw(contents);
+    graphics_.set_settings(before);
+    lens_.focus_on({0.22, 0.86, 0.34});
+    Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
+    from.is_whole = true;
+    lens_.draw(from, to);
+    graphics_.set_settings(before);
+    graphics_.release_recordings();
+}
+
+}  // namespace reclaim
