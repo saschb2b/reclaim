@@ -162,7 +162,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Throw an ember | Top face button | I |
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
-| Go back in a panel | Right face button | Escape |
+| Go back outside a piece choice | Right face button | Escape |
 | Pause or resume | Start | P or Escape |
 | Change tabs in Options | Shoulders | Q and R |
 
@@ -172,7 +172,9 @@ Options opens from the title or while paused. Go up or down to a row and left or
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
-Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+
+When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Keep it with the bottom button or E. At rest, go up or down to a piece to move it.
 
 ## Going on later
 

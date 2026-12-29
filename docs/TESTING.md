@@ -109,13 +109,23 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/l
 
 ## To the green garden
 
-The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and every step of a panel. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
 
 ```sh
 mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
 .build/check/game/reclaim --story-pad .build/shots/pad-story
 .build/check/game/reclaim --story-pad .build/shots/pad-small small
 .build/check/game/reclaim --story-keys .build/shots/keys-story small
+```
+
+For films, give each skill two and a half seconds on the same controller run. Each piece gives 300 pictures at 30 a second.
+
+```sh
+mkdir -p .build/shots/pieces
+.build/check/game/reclaim --pieces .build/shots/pieces
+for piece in wind root; do
+    ffmpeg -framerate 30 -i ".build/shots/pieces/$piece-%03d.png" -c:v libx264 -pix_fmt yuv420p ".build/shots/pieces/$piece.mp4"
+done
 ```
 
 ## Pictures of the game
