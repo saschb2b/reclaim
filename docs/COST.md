@@ -227,7 +227,7 @@ Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,7
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
 Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
-If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ãƒâ€” 2.3 / (8 Ãƒâ€” 1.6), or 17.25.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
 
