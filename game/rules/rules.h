@@ -21,7 +21,8 @@ public:
     // --- What one may ask ------------------------------------------------------------------------------------------
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    bool is_night() const { return clock > 0.56 && clock < 0.94; }
+    static constexpr double kDawn = 0.94;
+    bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
     double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
@@ -52,17 +53,15 @@ public:
     bool hurt_hero(int much, double x, double y);
     void ripple(double x, double y, double r);
     Dice dice;
+    Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
 
 private:
     void new_game(bool home);
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 
     // wind.cpp, fire.cpp
-    Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
     void plan_wind();
     void step_wind(double dt);
-    std::vector<uint8_t> shelter;
-    void mark_shelter();
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
@@ -116,6 +115,8 @@ private:
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();
     void step_wolf(Beast& wolf, double dt);
+    void raise_pack();
+    void rise(Beast& w);
     void begin_morning();
     void make_sleepers();
     bool feel(Beast& beast, double ears);

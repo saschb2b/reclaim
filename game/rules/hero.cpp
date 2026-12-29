@@ -99,7 +99,7 @@ void Rules::come_back() {
     puffs.clear();
     hold = 0;
     for (Beast& wolf : wolves) {
-        if (wolf.hp <= 0 || wolf.under) continue;
+        if (wolf.hp <= 0 || wolf.under || wolf.rising > 0) continue;
         wolf.hp = 4;
         lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;

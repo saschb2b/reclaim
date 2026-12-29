@@ -107,6 +107,7 @@ Two kinds of life share this world, and nobody in it finds that strange.
 - **Asleep they are the land again:** a hump in the grass that breathes. The oldest have slept for so long that a hill has grown over them.
 - **They drink and do not eat.** When the lake is back, the pack stands beside Taper at the shore in the evening.
 - **They do not die.** Whoever is beaten falls apart into the ground, and gets up again on another day. So a hero with a long knife takes nobody's life.
+- *Proposal:* A heap lies where it fell. At dawn the pack gets up there and walks home. Sheep run from a burning meadow. They go with the wind, and the fire goes after them.
 - **Only the born do not come back.** Everybody here has seen things get up again. She does not.
 
 Whoever lives here is modelled in Taper's way, and the land has shaped all of them, the born as well: on the heath everybody knows the wind better than their neighbours. [The cast](../.claude/skills/characters/references/this-game.md#who-lives-here) says what it has made of each of them.
@@ -127,7 +128,6 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 - *Proposal:* it is a grandmother. The owner said grandma or grandpa.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
-- *Proposal:* the map is hers. She made it when there still was water, so in a dry land it is wrong: a lake where one stands on cracked mud, a brook where stones lie. It becomes true again when the water comes back. What Taper sees with her own eyes she adds with her own hand.
 - *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
@@ -142,7 +142,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 4. **The ground is worth looking at, and light falls into it.** It has layers: soil with a relief, old stone that goes under it and comes up again, a carpet of low plants, larger ones that rise from it, pools of light. What grows stands where it would grow, more of it where it is calm or damp. Whoever looks at the plants knows where the wind and the water are.
 5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
 6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
-7. **One unfolds a map** and sees where one has been, and that something about it is not true any more.
+7. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
 8. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
 9. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
 10. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.

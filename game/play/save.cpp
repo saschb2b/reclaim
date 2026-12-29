@@ -19,7 +19,7 @@ Save::Save(std::string path) : folder_(std::move(path)) {
     if (!folder_.empty() && folder_.back() != '/' && folder_.back() != '\\') folder_ += '/';
 }
 
-Read Save::read(const char* name, std::vector<uint8_t>& data) const {
+Read Save::read(const char* name, std::vector<uint8_t>& data, uint8_t latest) const {
     if (folder_.empty()) return Read::kDamaged;
     const auto path = folder_ + name;
     beyond::FileReader in;
@@ -35,7 +35,7 @@ Read Save::read(const char* name, std::vector<uint8_t>& data) const {
     const size_t end = data.size() - 4;
     if (beyond::crc32(file.part(0, end)) != file.u32(end)) return Read::kDamaged;
     data.resize(end);
-    return data[4] == 1 ? Read::kReady : Read::kUnknown;
+    return data[4] >= 1 && data[4] <= latest ? Read::kReady : Read::kUnknown;
 }
 
 bool Save::put(const char* name, std::vector<uint8_t>& data) {
