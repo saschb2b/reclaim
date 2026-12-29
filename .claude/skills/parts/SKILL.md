@@ -11,6 +11,11 @@ The lead decides what is made and looks at it. You make it, and you bring it in.
 - **The rules and the picture are two topics.** The rules can be proven without a picture, and the picture only shows them.
 - **If you have a file in `.claude/agents/`,** it says who you are. Read it as your order.
 
+## On a shared computer
+
+Use [the shared queue](../../../docs/TESTING.md#working-together) for every build, check and heavy command. For a picture, `python3 tools/reclaim.py build shot` is enough.
+Before the last proof run the whole check. Never clean another checkout.
+
 ## Every piece is a pull request
 
 From its first commit, in the shape of [docs/PULL-REQUESTS.md](../../../docs/PULL-REQUESTS.md#from-the-first-commit-to-the-merge). There is no other list of what is open. In Beyond three hundred branches once lay on one PC, with finished work forgotten on some.

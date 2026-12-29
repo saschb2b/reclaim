@@ -8,6 +8,33 @@
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
+## Working together
+
+From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
+
+| What you need | Command |
+| --- | --- |
+| The picture tool, the game or the trace | `python3 tools/reclaim.py build shot`, `python3 tools/reclaim.py build reclaim` or `python3 tools/reclaim.py build trace` |
+| Just the rules and their tests, without running them | `python3 tools/reclaim.py build rules` |
+| Build and run just the rules, all game tests or all engine tests | `python3 tools/reclaim.py check rules`, `python3 tools/reclaim.py check game` or `python3 tools/reclaim.py check engine` |
+| A single test or several names that begin alike | `python3 tools/reclaim.py check view_wind` |
+| Another heavy job, such as a picture | `python3 tools/reclaim.py heavy .build/check/game/shot .build/heath.png` |
+| Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
+
+Builds and checks already take one of two places. Put `heavy` only before other commands. A third waits and says why. Two builds of the same checkout also wait for one another.
+Closing the program gives the place back. Each build uses at most eight compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
+
+The programs in `.build/check/game` stay. Engine tests run in groups of twenty. Each group gives up its programs when it finishes, even when a test fails.
+The next build also clears any left behind. `clean` does just that, only here. It keeps objects, pictures, saves, the cache and other checkouts.
+To repeat an engine test, use `check` with its name so the program is linked again.
+
+Worktrees share the main checkout's SDL2 and a folder called `.build/team` there. It holds the two places and, if ccache is on the path, up to 3 GB of compiled work.
+Each checkout keeps its own small object files. Ninja needs them to link the programs. A cache hit supplies the object without another compile.
+
+For an existing shared folder or several clones, set `RECLAIM_HOME` to its full path. Or run `git config --local reclaim.home "FULL PATH"` once for all worktrees of a clone.
+The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
+On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender under Program Files. Use the Python that has NumPy for making models.
+
 ## Plays without a picture
 
 Run `ctest --test-dir .build/check -V -R rules` after the build to see the counts and where each play got to.
@@ -21,7 +48,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
 
-The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs every test, and builds nothing if a request changes neither the engine nor the game.
+The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
 
 ## The first steps at home
 
@@ -58,6 +85,23 @@ export RECLAIM_FILES=$PWD/game
 ## What only a person can say
 
 What a program cannot prove: whether it is fun, whether one understands it without words, and how it feels in the hand. Only somebody who plays says that. As long as nobody has, a request says so under **Open**.
+
+## Downloads
+
+Each merge and each run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days. The checks run on the same files before upload.
+A request that changes how they are made runs both builds too. The rules run on both systems. Each starts the program alone in a folder and asks for its commit with `--version`.
+Before upload, Linux plays [the first steps](#the-first-steps-at-home) with Mesa and keeps the pictures separately. The Windows runner lacks the OpenGL driver for this.
+Start its download with `--pad` and an empty folder on a PC with graphics and look at Taper.
+
+To make the same file at home, get the [build tools](ENGINE.md#build). Run `sh tools/sdl2.sh` on either system, then:
+
+```sh
+cmake -S . -B .build/download -G Ninja -DRECLAIM_COMMIT="$(git rev-parse HEAD)"
+cmake --build .build/download --target reclaim
+```
+
+Copy just `reclaim` or `reclaim.exe` from `.build/download/game` into an empty folder. It has SDL2 and the models inside.
+The Linux sound test needs shared SDL2 as well. The same script builds it for the tests.
 
 ## Releases
 
