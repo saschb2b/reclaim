@@ -1,0 +1,14 @@
+#pragma once
+
+#include <atomic>
+#include <functional>
+
+#include "game/play/ink.h"
+#include "system/window.h"
+
+namespace reclaim {
+
+bool first_view(beyond::Window& window, beyond::Input& devices, beyond::Graphics& graphics, Ink& ink,
+                const std::function<void(const std::atomic<bool>&)>& work, const std::function<void()>& shown);
+
+}  // namespace reclaim

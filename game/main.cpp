@@ -11,7 +11,7 @@
 #include "game/play/pages.h"
 #include "system/clock.h"
 #include "system/window.h"
-#include "system/while_loading.h"
+#include "game/play/first.h"
 #include "view/hero_body.h"
 
 bool read_model(const std::string& path, std::vector<uint8_t>& to);
@@ -103,43 +103,18 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
 // Even after linking, the driver can stop for seconds on the first draw.
 bool Play::first_picture(Quality quality, const std::function<void()>& shown) {
     fit();
-    std::atomic<int> progress{0};
-    std::atomic<bool> stop{false};
-    const auto work = [&] {
+    const auto work = [&](const std::atomic<bool>& stop) {
         view_.open(size_, quality);
         view_.begin(rules_);
-        while (!stop && view_.prepare(rules_)) progress = static_cast<int>(90 * view_.done());
+        while (!stop && view_.prepare(rules_)) {}
         if (stop) return;
-        progress = 90;
         page_land(rules_, true);
         draw_.graphics.end_picture();
         uint8_t pixel[4];
         draw_.graphics.read(pages_.land(size_.width, size_.height), {0, 0, 1, 1}, pixel);
         first_ready_ = true;
     };
-    return while_loading(window_, work, [&](const std::atomic<bool>& done) {
-        Graphics graphics;
-        std::string error;
-        if (!graphics.start(Window::find_function, error)) return;
-        reclaim::Ink ink(graphics, devices_);
-        const double began = Clock::now();
-        if (ink.open()) do {
-            const double now = Clock::now();
-            take_events(window_, devices_);
-            if (window_.closing()) {
-                stop = true;
-                break;
-            }
-            const int w = std::max(1, window_.width()), h = std::max(1, window_.height());
-            graphics.set_window(w, h);
-            ink.loading(w, h, now - began, progress / 100.);
-            graphics.end_picture();
-            window_.swap();
-            if (shown) shown();
-            Clock::sleep(now + 1. / 60 - Clock::now());
-        } while (!done);
-        graphics.stop();
-    });
+    return reclaim::first_view(window_, devices_, draw_.graphics, screen_.ink, work, shown);
 }
 
 void Play::page_land(const reclaim::Rules& state, bool title) {
