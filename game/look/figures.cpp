@@ -299,7 +299,7 @@ Figures::Shown Figures::shown_of(One&, const SmallOne& small, const Rules& state
     shown.line = smooth(0.4, 1, small.up);
     shown.presses = 8 * smooth(0, 0.3, small.up);  // It is so low that a tuft right before it hides half of it.
     const bool is_out = small.does == SmallOne::kTurns && state.gust(small.x, small.y) > 0.4;
-    shown.name = small.walks ? "walks" : small.does == SmallOne::kWarns ? (small.t < SmallOne::kStares ? "stares" : "hides") : small.does == SmallOne::kShows ? "shows" : is_out ? "braces" : "stands", shown.over = 0.2;
+    shown.name = small.walks ? "walks" : small.does == SmallOne::kWarns ? (small.t < SmallOne::kStares ? "stares" : "hides") : small.does == SmallOne::kShows ? "shows" : is_out ? "braces" : "stands", shown.over = small.does == SmallOne::kShows ? 1.2 : 0.2;
     return shown;
 }
 
@@ -335,7 +335,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     // The grass does not jump.
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || one.kind == kSmall};
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || (one.kind == kSmall && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
 }
 
 void Figures::step(const Rules& state, double seconds) {
@@ -399,11 +399,11 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
         stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
-        stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
+        stand.touch.x = one.x, stand.touch.y = one.kind == kSmall ? one.y + 0.5 : foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
-        if (one.shown.buried > 0.05) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};
+        if (one.shown.buried > 0.05 && one.kind != kSmall) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};
         else if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
         to.push_back(stand);
     }
