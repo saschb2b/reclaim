@@ -1,7 +1,6 @@
 #include "game/sound/passing.h"
 
 #include <initializer_list>
-#include <tuple>
 
 #include "game/sound/tools.h"
 
@@ -44,20 +43,17 @@ Wave hill_step(int k, bool hurries) {
     return to;
 }
 
-// Boards with nothing below them. They bend when its front comes onto them, and strike once more, lighter and a little higher, when its end leaves them. The loose one jumps against the next.
-Wave hill_boards(int k, double pace) {
-    constexpr double kLong = 46;  // pixels, of a hill
-    Rolls rolls(static_cast<uint32_t>(1540 + k));
-    Wave to = shot(1.45), scrapes(to.size(), 0.0f);
-    const double own = rolls.between(0.97, 1.03), off = 0.02 + kLong / pace;
-    for (const auto& [at, much, tune] : {std::tuple{0.02, 0.36, own}, std::tuple{off, 0.20, own * 1.09}}) {
-        strike(to, at, much, {{98, 0.075, 0.55}, {176, 0.070, 0.90}, {262, 0.052, 0.75}, {418, 0.046, 0.75}, {655, 0.034, 0.62}, {1130, 0.018, 0.34}, {1730, 0.010, 0.16}}, tune, 0.002);
-        strike(to, at + 0.021, 0.4 * much, {{310, 0.020, 0.6}, {780, 0.012, 0.5}, {1420, 0.007, 0.3}}, tune, 0.001);
-    }
-    for (int i = 0; i < 80; i++) grind(scrapes, rolls, rolls.between(0.05, off), rolls.part(), rolls.between(0.001, 0.005));
+// Boards with nothing below them. They bend when its front feet step on them, and strike once more, lighter and a little higher, when the hind feet leave them. The loose one jumps against the next.
+Wave hill_boards(int k, bool leaves) {
+    Rolls rolls(static_cast<uint32_t>((leaves ? 1550 : 1540) + k));
+    Wave to = shot(0.7), scrapes(to.size(), 0.0f);
+    const double much = leaves ? 0.20 : 0.36, tune = rolls.between(0.97, 1.03) * (leaves ? 1.09 : 1);
+    strike(to, 0.004, much, {{98, 0.075, 0.55}, {176, 0.070, 0.90}, {262, 0.052, 0.75}, {418, 0.046, 0.75}, {655, 0.034, 0.62}, {1130, 0.018, 0.34}, {1730, 0.010, 0.16}}, tune, 0.002);
+    strike(to, 0.025, 0.4 * much, {{310, 0.020, 0.6}, {780, 0.012, 0.5}, {1420, 0.007, 0.3}}, tune, 0.001);
+    for (int i = 0; i < 40; i++) grind(scrapes, rolls, rolls.between(0.05, 0.45), rolls.part(), rolls.between(0.001, 0.005));
     shape(scrapes, [](double f) { return bell(f, 700, 1); });
     set_loudness(scrapes, 0.006);
-    lay_under(to, scrapes, 1.20, 1.42);
+    lay_under(to, scrapes, 0.50, 0.66);
     return to;
 }
 
