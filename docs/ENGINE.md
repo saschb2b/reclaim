@@ -35,6 +35,11 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**The first picture.** `while_loading` lends the game's OpenGL context to a worker.
+It can prepare the land and draw off screen. The window has its own temporary context.
+Only the window takes events and swaps pictures. If a driver refuses the second context, load on the window thread as before.
+The wind asks for only the shaders that can take it. Asking every shader for a uniform made the yard wait for 91 programs.
+
 As little as possible, and so that it could go back to Beyond:
 
 - **New things go into new files,** or into `game/`, which only we have. In a file of theirs we add a few lines, a setting or a door, and we do not tidy it up.

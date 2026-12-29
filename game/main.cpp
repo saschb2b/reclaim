@@ -11,6 +11,7 @@
 #include "game/play/pages.h"
 #include "system/clock.h"
 #include "system/window.h"
+#include "system/while_loading.h"
 #include "view/hero_body.h"
 
 bool read_model(const std::string& path, std::vector<uint8_t>& to);
@@ -28,6 +29,8 @@ public:
     bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume);
 
 private:
+    bool first_picture(Quality quality, const std::function<void()>& shown);
+    void page_land(const reclaim::Rules& state, bool title);
     void fit();
     void show();
     bool prepare(reclaim::Trial* trial, const reclaim::Rules& state);
@@ -41,7 +44,7 @@ private:
     reclaim::LandView view_;
     reclaim::Screen screen_;
     reclaim::Pages pages_;
-    bool still_ = false;
+    bool still_ = false, first_ready_ = false;
     reclaim::Rules rules_, poster_;
     reclaim::Hand hand_;
     Clock clock_;
@@ -97,34 +100,79 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
     }
 }
 
+// Even after linking, the driver can stop for seconds on the first draw.
+bool Play::first_picture(Quality quality, const std::function<void()>& shown) {
+    fit();
+    std::atomic<int> progress{0};
+    std::atomic<bool> stop{false};
+    const auto work = [&] {
+        view_.open(size_, quality);
+        view_.begin(rules_);
+        while (!stop && view_.prepare(rules_)) progress = static_cast<int>(90 * view_.done());
+        if (stop) return;
+        progress = 90;
+        page_land(rules_, true);
+        draw_.graphics.end_picture();
+        uint8_t pixel[4];
+        draw_.graphics.read(pages_.land(size_.width, size_.height), {0, 0, 1, 1}, pixel);
+        first_ready_ = true;
+    };
+    return while_loading(window_, work, [&](const std::atomic<bool>& done) {
+        Graphics graphics;
+        std::string error;
+        if (!graphics.start(Window::find_function, error)) return;
+        reclaim::Ink ink(graphics, devices_);
+        const double began = Clock::now();
+        if (ink.open()) do {
+            const double now = Clock::now();
+            take_events(window_, devices_);
+            if (window_.closing()) {
+                stop = true;
+                break;
+            }
+            const int w = std::max(1, window_.width()), h = std::max(1, window_.height());
+            graphics.set_window(w, h);
+            ink.loading(w, h, now - began, progress / 100.);
+            graphics.end_picture();
+            window_.swap();
+            if (shown) shown();
+            Clock::sleep(now + 1. / 60 - Clock::now());
+        } while (!done);
+        graphics.stop();
+    });
+}
+
+void Play::page_land(const reclaim::Rules& state, bool title) {
+    if (title && pages_.continuing) {
+        view_.step(state, 1. / 60);
+        view_.look_at(reclaim::clamp(state.hero.x - 62, 215, state.land.width - 215),
+                      reclaim::clamp(state.hero.y - 20, 130, state.land.height - 130));
+    } else if (title) {
+        if (!still_ || !poster_.is_home()) {
+            poster_ = state;
+            poster_.cut = {};
+            poster_.hero.x = 301;
+            poster_.hero.y = 248;
+            poster_.hero.dir = 2.05;
+            poster_.people.clear();
+        }
+        // The wind can move her coat and the meadow without starting the tale.
+        poster_.time += 1. / 60;
+        view_.step(poster_, 1. / 60);
+        view_.look_at(246, 191);
+    }
+    draw_.graphics.set_target(pages_.land(size_.width, size_.height));
+    view_.draw(title && !pages_.continuing ? poster_ : state, {0, 0, float(size_.width), float(size_.height)});
+    draw_.graphics.reset_target();
+    still_ = true;
+}
+
 bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     auto& graphics = draw_.graphics;
     if (pages_.open()) {
         const bool title = pages_.page() == reclaim::Pages::kHome;
-        if (title || !still_) {
-            if (title && pages_.continuing) {
-                view_.step(state, 1. / 60);
-                view_.look_at(reclaim::clamp(state.hero.x - 62, 215, state.land.width - 215),
-                              reclaim::clamp(state.hero.y - 20, 130, state.land.height - 130));
-            } else if (title) {
-                if (!still_ || !poster_.is_home()) {
-                    poster_ = state;
-                    poster_.cut = {};
-                    poster_.hero.x = 301;
-                    poster_.hero.y = 248;
-                    poster_.hero.dir = 2.05;
-                    poster_.people.clear();
-                }
-                // The wind can move her coat and the meadow without starting the tale.
-                poster_.time += 1. / 60;
-                view_.step(poster_, 1. / 60);
-                view_.look_at(246, 191);
-            }
-            graphics.set_target(pages_.land(size_.width, size_.height));
-            view_.draw(title && !pages_.continuing ? poster_ : state, {0, 0, float(size_.width), float(size_.height)});
-            graphics.reset_target();
-            still_ = true;
-        }
+        if ((title && !first_ready_) || !still_) page_land(state, title);
+        first_ready_ = false;
         pages_.draw(canvas_, state);
         return true;
     }
@@ -194,7 +242,10 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
     const auto keep = [&] {
         if (!trial && playing) pages_.unsaved = !save.write(rules_);
     };
-    if (!prepare(trial, rules_)) return !trial && window_.closing();
+    if (!trial && first_picture(Quality::kFull, {})) {
+        if (window_.closing()) return true;
+        clock_.interrupt();
+    } else if (!prepare(trial, rules_)) return !trial && window_.closing();
     if (trial && !pages) pages_.skip();
     if (story) return route(*trial, keys);
     int step = 0;
