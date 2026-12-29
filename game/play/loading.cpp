@@ -68,13 +68,13 @@ void grass(beyond::Pixels& patch, double seconds) {
     for (int i = 0; i < 26; i++) {
         const double x = 81 + i * 3.3;
         const double height = (14 + (i * 13 % 25)) * (1 - std::abs(x - 123) / 78);
-        blade(x, height, std::sin(i * 5.) * 10, i % 2 ? 0x52654b : 0x84945e, false);
+        blade(x, height, std::sin(i * 5.) * 10, i % 2 ? 0x80552f : 0xb28347, false);
     }
     blade(103, 53, -12, 0xcd9e56, true);
     blade(121, 71, -4, 0xf0c579, true);
     blade(141, 54, 7, 0xe4b662, true);
     for (int i = 0; i < 15; i++)
-        blade(86 + 5.2 * i, 9 + (i * 19 % 20), std::sin(i * 3.9) * 12, i % 3 ? 0x99a76a : 0xd5b76d, false);
+        blade(86 + 5.2 * i, 9 + (i * 19 % 20), std::sin(i * 3.9) * 12, i % 3 ? 0xbc8546 : 0xd7ac61, false);
 }
 
 }  // namespace reclaim

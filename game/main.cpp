@@ -29,7 +29,7 @@ public:
     bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume);
 
 private:
-    bool first_picture(Quality quality, const std::function<void()>& shown);
+    bool first_picture(Quality quality, const std::function<void(bool)>& shown);
     void page_land(const reclaim::Rules& state, bool title);
     void fit();
     void show();
@@ -102,13 +102,14 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
 }
 
 // Even after linking, the driver can stop for seconds on the first draw.
-bool Play::first_picture(Quality quality, const std::function<void()>& shown) {
+bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown) {
     fit();
-    const auto work = [&](const std::atomic<bool>& stop) {
+    const auto work = [&](const std::atomic<bool>& stop, std::atomic<bool>& drawing) {
         view_.open(size_, quality);
         view_.begin(rules_);
         while (!stop && view_.prepare(rules_)) {}
         if (stop) return;
+        drawing = true;
         page_land(rules_, true);
         const auto before = draw_.graphics.settings();
         pages_.prepare_background(canvas_);

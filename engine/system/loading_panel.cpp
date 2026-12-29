@@ -23,6 +23,7 @@ bool LoadingPanel::show(const Pixels& patch) {
     const HWND child = static_cast<HWND>(child_);
     RECT area{};
     if (!child || !GetClientRect(GetParent(child), &area) || patch.width <= 0 || patch.height <= 0) return false;
+    if (patch.rgba.size() < size_t(patch.width) * size_t(patch.height) * 4) return false;
     const int w = area.right, h = area.bottom;
     RECT before{};
     GetClientRect(child, &before);

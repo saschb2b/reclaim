@@ -14,14 +14,15 @@ using namespace beyond;
 namespace {
 
 // Keep the game's letters while the game itself has no time for them.
-Pixels words(Graphics& graphics, Ink& ink) {
+Pixels words(Graphics& graphics, Ink& ink, bool first) {
     Pixels patch{256, 144, {}};
     patch.rgba.resize(256 * 144 * 4);
     const int surface = graphics.add_surface(patch.width, patch.height);
     graphics.set_target(surface);
     graphics.clear(0xff100c09);
     graphics.set_filter(true);
-    ink.text("Getting ready", 128, 120, 12, kCream, 0.85);
+    ink.text("Getting ready", 128, 115, 12, kCream, 0.85);
+    if (first) ink.text("The first start takes a little longer", 128, 135, 9, kCream, 0.74);
     graphics.set_filter(false);
     graphics.reset_target();
     graphics.read(surface, {0, 0, patch.width, patch.height}, patch.rgba.data());
@@ -44,7 +45,7 @@ void draw(Graphics& graphics, int w, int h, int texture, const Pixels& patch) {
 }  // namespace
 
 void first_still(Graphics& graphics, Ink& ink, int width, int height) {
-    Pixels patch = words(graphics, ink);
+    Pixels patch = words(graphics, ink, true);
     grass(patch, 0);
     const int texture = graphics.add_empty_texture(patch.width, patch.height, false);
     draw(graphics, width, height, texture, patch);
@@ -52,16 +53,17 @@ void first_still(Graphics& graphics, Ink& ink, int width, int height) {
 }
 
 bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
-                const std::function<void(const std::atomic<bool>&)>& work, const std::function<void()>& shown) {
-    const Pixels still = words(graphics, ink);
-    std::atomic<bool> stop{false};
-    return while_loading(window, [&] { work(stop); }, [&](const std::atomic<bool>& done) {
+                const std::function<void(const std::atomic<bool>&, std::atomic<bool>&)>& work, const std::function<void(bool)>& shown) {
+    const Pixels still = words(graphics, ink, false), slow = words(graphics, ink, true);
+    std::atomic<bool> stop{false}, drawing{false};
+    return while_loading(window, [&] { work(stop, drawing); }, [&](const std::atomic<bool>& done) {
         LoadingPanel panel(window);
         Graphics other;
         std::string error;
         if (!panel.open() && !other.start(Window::find_function, error)) return;
         const int texture = panel.open() ? 0 : other.add_empty_texture(still.width, still.height, false);
         const double began = Clock::now();
+        double started = 0;
         Pixels patch;
         do {
             const double now = Clock::now();
@@ -70,7 +72,10 @@ bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
                 stop = true;
                 break;
             }
-            patch = still;
+            // A new folder or driver can make the first draw slow again. Loading the land does not count.
+            if (!started && drawing) started = now;
+            const bool notice = started && now - started >= 1;
+            patch = notice ? slow : still;
             grass(patch, now - began);
             if (panel.open()) panel.show(patch);
             else {
@@ -80,7 +85,7 @@ bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
                 other.end_picture();
                 window.swap();
             }
-            if (shown) shown();
+            if (shown) shown(notice);
             Clock::sleep(now + 1. / 60 - Clock::now());
         } while (!done);
         if (!panel.open()) other.stop();
