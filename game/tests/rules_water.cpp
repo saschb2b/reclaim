@@ -51,7 +51,7 @@ void sleepers() {
     for (int seed : {1, 2, 3}) {
         Play g = green(seed);
         g.blow(0);
-        g.put(900, 520);
+        g.put(908, 484);  // throw east across the bank, just short of the ford
         g.press(button(&Input::stone));
         bool heard = false;
         g.wait(5, [&] {
@@ -60,6 +60,7 @@ void sleepers() {
         });
         stranded += heard && g.sleepers.at(1).state == Beast::kStuck;
     }
+    printf("A stone drew the sleeper onto land %d/3 times\n", stranded);
     check(stranded >= 2, "a stone in the brook draws a sleeper onto land");
 }
 

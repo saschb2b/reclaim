@@ -74,7 +74,7 @@ struct Story : Play {
             const auto ready = [&] {
                 return wind.phase != Wind::kLull && std::fabs(turn(wind.a, wolves.at(2).wind)) >= 1.2 && wind.t < wind.next - 14;
             };
-            while (clock < 0.85 && is_night() && !ready()) run(4);
+            for (int i = 0; i < 16 && clock < 0.85 && is_night() && !ready(); i++) run(4);
             if (!is_night() || !ready()) continue;
             const double c = std::cos(wind.a), s = std::sin(wind.a);
             walk(clamp(kSpring.x + c * 330, 900, 1560), clamp(kSpring.y + s * 260, 120, 620), true, true);
