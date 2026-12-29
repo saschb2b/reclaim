@@ -55,21 +55,21 @@ void whole_bank() {
     LooseBodies::Block block;
     std::vector<Growth> plants;
     for (int i = 0; i < 27; i++) plants.push_back({Growth::kRaft, 300. + i * 12., 200, 15, 5, 14, 0, i / 93.});
-    for (int frame = 1; frame <= 3; frame++) {
+    for (int frame = 1; frame <= 6; frame++) {
         const auto begin = std::chrono::steady_clock::now();
         const bool changed = shapes.follow(plants, floor_at, nullptr);
         block.clear();
         shapes.lay(block);
         const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
         std::printf("bank %d, built %zu, %.2f ms with the copy\n", frame, shapes.built(), ms);
-        check(changed && shapes.built() == 9 && block.bodies.size() == static_cast<size_t>(frame * 9), "each gets a turn");
+        check(changed && shapes.built() <= 5 && block.bodies.size() == static_cast<size_t>(std::min(frame * 5, 27)), "each gets a turn");
     }
     check(!shapes.follow(plants, floor_at, nullptr), "the bank is ready");
     for (Growth& plant : plants) plant.t = 0.45;
     shapes.follow(plants, floor_at, nullptr);
     for (Growth& plant : plants) plant.t = 0.1;
     shapes.follow(plants, floor_at, nullptr);
-    check(shapes.amount(9) < 0.1 && shapes.amount(18) == 1, "the next takes its size of today");
+    check(shapes.amount(5) < 0.1 && shapes.amount(10) == 1, "the next takes its size of today");
     plants.clear();
     check(shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "none left to build");
 }

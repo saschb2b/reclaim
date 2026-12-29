@@ -171,7 +171,9 @@ They still go into one block in the same order. Leaves that land can change the 
 
 A test on this PC built 27 rafts together in 25.28 ms. Changing one of them then took 1.29 ms, including the copy.
 Eight rafts took 7.12 ms and eight thorn patches took 14.10 ms. These are times on the processor alone.
-So we build at most nine shapes per picture. A thorn counts twice. We start the next picture with the first that did not fit.
+Up to nine shapes change together on a roll. Nine new rafts took 11.20 ms on the busy PC.
+When more than nine need work together we take five per picture until we catch up. A thorn counts twice.
+We start the next picture with the first that did not fit.
 The rules keep running. Each plant takes its size at that moment.
 Run `python3 tools/reclaim.py check look_growing` to check the work and the order. The test prints times and never fails because the PC was busy.
 

@@ -21,7 +21,7 @@ public:
 private:
     struct Shape {
         Growth plant;
-        double z, there = 0;
+        double z, there = 0, wanted = 0;
         std::vector<beyond::Corner> corners;
     };
     std::vector<Shape> shapes_;
