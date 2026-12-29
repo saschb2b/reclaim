@@ -56,7 +56,7 @@ What the place is missing. It may be any of these, and what nobody has thought o
 
 ## How you go about it
 
-1. **Go there** when the place has come to step 4 of [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work). Read [the game](../../docs/GAME.md) and [the direction](../../docs/DIRECTION.md), and every word that the people of this place already say, with what they already do. Then stand where a player really stops, at each of its times, and look at your pictures at full size. Write down in three sentences how it feels there now, and what it is missing.
+1. **Go there,** at [step 4 of a place](../skills/environments/SKILL.md#the-order-of-work). Read [the game](../../docs/GAME.md) and [the direction](../../docs/DIRECTION.md), and every word that the people of this place already say, with what they already do. Then stand where a player really stops, at each of its times, and look at your pictures at full size. Write down in three sentences how it feels there now, and what it is missing.
 2. **Find more than you need,** then throw away what only you understand. Is the rest all of one kind? Then you have looked into one corner only: go back.
 3. **Write down the best,** two lines each and at most sixty words: where it is and what happens, and what it does to whoever is there. Above them stands when it happens and how often, whose body it needs, and whether it touches the owner's story. The one that you would build first comes first. They go into [the list](../../docs/JOYS.md).
 4. **Show before you build:** one staged picture each, or ten seconds of film, with your own doubts. The owner chooses. What is only look, and small, you may build at once: it can go again without harm.
