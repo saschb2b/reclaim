@@ -96,6 +96,7 @@ void LandView::begin(const Rules& state) {
     deeds_.begin();
     figures_.begin();
     is_ready_ = false, is_new_ = true;
+    run_.begin(state.hero);
     drawn_ = steps_;
 }
 
@@ -119,6 +120,8 @@ TiltedCamera::Point LandView::seen(double x, double y, double z) const {
 
 void LandView::step(const Rules& state, double seconds) {
     steps_++;
+    if (state.cut.on()) run_.begin(state.hero);
+    else run_.step(state.hero, seconds);
     taper_.step(state, seconds);
     deeds_.step(state, seconds);
     figures_.step(state, seconds);
@@ -132,7 +135,7 @@ void LandView::step(const Rules& state, double seconds) {
 
 // She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.
 void LandView::follow(const Rules& state, int passed) {
-    constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12, kRises = 0.03;
+    constexpr double kRim = 12, kRises = 0.03;
     const TiltedCamera& camera = scene_.camera;
     // The camera climbs with the land and not with her: it takes the ground all around her, and follows it slowly. So a step leaves the picture as it is.
     const double here = state.land.height_at(state.hero.x, state.hero.y), broad = broad_height(state.land, state.hero.x, state.hero.y);
@@ -143,15 +146,25 @@ void LandView::follow(const Rules& state, int passed) {
     constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
     Point to{state.hero.x, state.hero.y - 10 - kLeans * (here - ground_)};
     if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
-    else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
+    else {
+        const Point by = run_.offset(state.hero);
+        to.x += by.x, to.y += by.y;
+    }
     const TiltedCamera::Sides& more = camera.sides();
     const double wide = Scene::kWidth / 2 + more.left + kRim, high = Scene::kHeight / 2 + more.top;
     const auto within = [](double at, double least, double most) { return least > most ? (least + most) / 2 : clamp(at, least, most); };
-    to.x = within(to.x, wide, state.land.width - wide), to.y = within(to.y, high + kRim, state.land.height - high - kRim / 2);
-    if (is_new_) look_ = to;
+    const auto inside = [&](Point p) {
+        return Point{within(p.x, wide, state.land.width - wide), within(p.y, high + kRim, state.land.height - high - kRim / 2)};
+    };
+    to = inside(to);
+    if (is_new_) look_ = to, run_.place(to);
     is_new_ = false;
-    const double much = 1 - std::pow(1 - (state.hero.moves || state.hero.roll > 0 || state.cut.on() ? kSoft : kSoft - kStill), passed);
-    look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
+    if (state.cut.on()) {
+        const double much = 1 - std::pow(1 - 0.055, passed);
+        look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
+        run_.place(look_);
+    }
+    else look_ = inside(run_.follow(look_, to, passed));
 }
 
 void LandView::light(const Rules& state, int passed) {
