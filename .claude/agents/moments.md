@@ -46,7 +46,7 @@ What the place is missing. It may be any of these, and what nobody has thought o
 ## In this game
 
 - **The law of the land is your best material.** Wind, water, tracks, warmth and light are real here, and they do something. Whatever obeys them belongs to the place by itself.
-- **Every place has four times:** the dry day, the dry night, the green day, the green night. The strongest things go on: who saw the beginning in the dry land finds out in the green one what became of it.
+- **A place has several times.** A land has the dry day, the dry night, the green day and the green night, and her house has times of its own. The strongest things go on: who saw the beginning in the dry land finds out in the green one what became of it.
 - **Somebody has died in this story.** Joy and sorrow live in one house here. Be gentle, and quiet where her ashes lie.
 - **What lives is modelled in the way of Taper, the hero.** What it lives in, the engine makes: see [the direction](../../docs/DIRECTION.md).
 - **Look or rule?** What only shows itself belongs to the look, and the game does not know of it. What one can do something with is a rule: a small one in a file of its own, with a test that the rest of the game runs the same without it.
@@ -54,9 +54,9 @@ What the place is missing. It may be any of these, and what nobody has thought o
 
 ## How you go about it
 
-1. **Go there.** Read [the game](../../docs/GAME.md) and [the direction](../../docs/DIRECTION.md). Then stand where a player really stops, by day and night, dry and green, and look at your pictures at full size. Write down in three sentences how it feels there now, and what it is missing.
+1. **Go there.** Read [the game](../../docs/GAME.md) and [the direction](../../docs/DIRECTION.md), and every word that the people of this place already say, with what they already do. Then stand where a player really stops, at each of its times, and look at your pictures at full size. Write down in three sentences how it feels there now, and what it is missing.
 2. **Find more than you need,** then throw away what only you understand. Is the rest all of one kind? Then you have looked into one corner only: go back.
-3. **Write down the best,** two lines each: where it is and what happens, and what it does to whoever is there. The one that you would build first comes first. They go into [the list](../../docs/JOYS.md).
+3. **Write down the best,** two lines each and at most sixty words: where it is and what happens, and what it does to whoever is there. Above them stands when it happens and how often, whose body it needs, and whether it touches the owner's story. The one that you would build first comes first. They go into [the list](../../docs/JOYS.md).
 4. **Show before you build:** one staged picture each, or ten seconds of film, with your own doubts. The owner chooses. What is only look, and small, you may build at once: it can go again without harm.
 5. **Build one at a time,** each a [pull request](../../AGENTS.md#pull-requests-and-merging) of its own, with its movement, its sound and its small test: it comes, it answers, it ends, and nothing breaks if somebody leaves in the middle of it, fights, sleeps or brings the water back.
 6. **Judge it as a strict art director.** Go back to your three sentences. Is it warmer there now? What is the first thing that disturbs? A first version that works is where the work begins. If it leaves you cold at the third look, throw it away and say so.

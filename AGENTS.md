@@ -13,7 +13,7 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 5. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
 6. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
 
-**Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `parts` for several agents at once, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
+**Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `moments` for calling the agent who fills a place with joy, `parts` for several agents at once, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
 
 Correct a document in the change that makes it wrong. Write plain English in short sentences, and write everything in one place only.
 
