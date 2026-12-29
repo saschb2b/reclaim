@@ -1,4 +1,4 @@
-// Journeys 1 and 2. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 3. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 2;
+constexpr uint8_t kJourney = 3;
 
 class Record {
 public:
@@ -64,6 +64,10 @@ public:
         int weather = read_ ? seed : r.breezes.seed();
         if (file_[4] >= 2) field(weather);
         if (read_) r.breezes = Dice(weather);
+        if (file_[4] >= 3) {
+            for (auto* pack : {&r.wolves, &r.sleepers, &r.old}) for (auto& beast : *pack) field(beast.rising);
+            for (auto& sheep : r.sheep) field(sheep.bolt);
+        }
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (home && r.story.at < 9 && r.people.empty()) return false;
         if (r.hint < -1 || r.hint >= kSkills || h.hp < 0 || h.hp > kHearts || p.kind > Panel::kResting ||
