@@ -1,0 +1,1 @@
+- **Continue where you stopped.** The game saves one journey on its own. It remembers your picture and controls too.

@@ -27,8 +27,8 @@ public:
         : window_(window), draw_(drawing), devices_(devices), shaders_(drawing.graphics), view_(engine.world, drawing, shaders_), screen_(drawing.graphics, devices),
           pages_(window, drawing, devices, screen_.ink) {}
 
-    bool run(reclaim::Trial* trial, bool story, bool keys, bool pages);
     bool measure(reclaim::Cost& cost, int stride, const std::string& test);
+    bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume);
 
 private:
     void fit();
@@ -108,7 +108,11 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     if (pages_.open()) {
         const bool title = pages_.page() == reclaim::Pages::kHome;
         if (title || !still_) {
-            if (title) {
+            if (title && pages_.continuing) {
+                view_.step(state, 1. / 60);
+                view_.look_at(reclaim::clamp(state.hero.x - 62, 215, state.land.width - 215),
+                              reclaim::clamp(state.hero.y - 20, 130, state.land.height - 130));
+            } else if (title) {
                 if (!still_ || !poster_.is_home()) {
                     poster_ = state;
                     poster_.cut = {};
@@ -123,7 +127,7 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
                 view_.look_at(246, 191);
             }
             graphics.set_target(pages_.land(size_.width, size_.height));
-            view_.draw(title ? poster_ : state, {0, 0, float(size_.width), float(size_.height)});
+            view_.draw(title && !pages_.continuing ? poster_ : state, {0, 0, float(size_.width), float(size_.height)});
             graphics.reset_target();
             still_ = true;
         }
@@ -230,10 +234,27 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     return cost.saved();
 }
 
-bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages) {
+bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume) {
     if (!screen_.ink.open()) return false;
     constexpr double kStep = 1.0 / 60;
-    rules_.start_home();
+    reclaim::Save save(trial ? resume : reclaim::Save::folder());
+    reclaim::Options options;
+    if (!trial || !resume.empty()) {
+        using reclaim::Read;
+        const auto read = save.options(options);
+        pages_.settings_failed = read != Read::kEmpty && read != Read::kReady;
+        if (trial) options.full = false;
+        if (read == Read::kReady) pages_.apply(options);
+        pages_.journey = save.load(rules_);
+        pages_.continuing = pages_.journey == Read::kReady;
+        pages_.unsaved = save.blocked();
+    }
+    if (!pages_.continuing) rules_.start_home();
+    else screen_.resume(rules_);
+    bool playing = false;
+    const auto keep = [&] {
+        if (!trial && playing) pages_.unsaved = !save.write(rules_);
+    };
     if (!prepare(trial, rules_)) return !trial && window_.closing();
     if (trial && !pages) pages_.skip();
     if (story) return route(*trial, keys);
@@ -241,7 +262,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages) {
     for (;;) {
         take_events(window_, devices_);
         if (window_.closing()) {
-            if (trial || !window_.closed_by_player() || !rules_.time) return !trial;
+            keep();
+            if (trial || !window_.closed_by_player() || !playing) return !trial;
             window_.stay();
             pages_.ask();
         }
@@ -275,13 +297,20 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages) {
             const bool was_open = pages_.open();
             if (!trial || pages) {
                 const auto action = pages_.step(step, rules_.panel.open());
+                if (!trial && !(options == pages_.options())) {
+                    options = pages_.options();
+                    pages_.settings_failed = !save.write(options);
+                }
+                if (!was_open && pages_.open()) keep();
+                if (was_open && !pages_.open()) {
+                    if (!playing && pages_.continuing) view_.look_at(rules_.hero.x, rules_.hero.y - 10);
+                    playing = true;
+                }
                 if (action == reclaim::Pages::kQuit) return !trial;
-                if (action == reclaim::Pages::kBegin) {
-                    rules_ = reclaim::Rules();
-                    rules_.start_home();
+                if (action == reclaim::Pages::kTitle) {
+                    playing = false;
                     still_ = false;
-                    screen_.reset();
-                    if (!prepare(nullptr, rules_)) return window_.closing();
+                    rules_.events.clear();
                 }
             }
             if (was_open || pages_.open()) {
@@ -294,6 +323,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages) {
             rules_.events.clear();
             const auto input = hand_.read(devices_, rules_);
             rules_.step(kStep, input);
+            if (!trial && save.due(rules_)) keep();
             screen_.step(rules_, input);
             if (pages_.vibrates()) hand_.feel(devices_, rules_);
             if (home != rules_.is_home() && !prepare(trial, rules_)) return !trial && window_.closing();
@@ -305,6 +335,14 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages) {
         if (!changed) continue;
         if (!picture(rules_)) return false;
         if (pages) {
+            if (!resume.empty()) {
+                if (!pages_.continuing) return false;
+                if (step == 10 && !trial->save("continue", draw_.graphics, canvas_, size_.width, size_.height)) return false;
+                if (step == 50) return pages_.page() == reclaim::Pages::kPause &&
+                    trial->save("resumed", draw_.graphics, canvas_, size_.width, size_.height);
+                show();
+                continue;
+            }
             if (step == 10 && !trial->save("yard", draw_.graphics, pages_.land(size_.width, size_.height), size_.width, size_.height)) return false;
             if (!trial->page(step - 1, pages_, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return false;
             if (step > trial->kPages) return !pages_.open();
@@ -323,12 +361,13 @@ int main(int argc, char** argv) {
 
     const std::string mode = argc > 1 ? argv[1] : "";
     const bool story = mode == "--story-pad" || mode == "--story-keys";
-    const bool pages = mode == "--pages" || mode == "--pages-keys";
+    const bool resume = mode == "--resume";
+    const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool keys = mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small";
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool scripted = cost || ((story || keys || pages || mode == "--pad") && (argc == 3 || small));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pages|--pages-keys FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pages|--pages-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -367,9 +406,10 @@ int main(int argc, char** argv) {
             ok = stride > 0 && (start || (window.width() == settings.width && window.height() == settings.height)) &&
                  Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
         } else {
-            if (pages) trial.pages(devices, keys);
+            if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
+            else if (pages) trial.pages(devices, keys);
             else if (scripted && !story) trial.start(devices, keys);
-            ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages);
+            ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, resume ? argv[2] : "");
         }
         devices.stop();
         drawing.stop();

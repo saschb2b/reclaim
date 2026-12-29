@@ -88,6 +88,8 @@ private:
     void begin_meadow(Groups groups);
     bool has_meadow(const Frame& frame, RoomModels::Which which, double to) const;  // whether there is some up to a row that is not drawn yet
     void draw_meadow(const Frame& frame, RoomModels::Which which, double to);
+    void use_meadow(const Frame& frame, const RoomModel& room, float light, bool upper, bool on_walls);
+    void draw_grass_on(const Frame& frame, const Stand& stand, uint32_t first, uint32_t count);  // what grows on somebody, in the light of the meadow
     void draw_kind(const Frame& frame, RoomModels::Which which, Props::Group group, Props::Kind kind, double from, double to);
     void draw_at_once(const Frame& frame, Props::Group group, Props::Kind kind);
     void put_kind(const Frame& frame, const RoomModel& room, Props::Group group, Props::Kind kind, double from, double to, float light = 1);

@@ -75,7 +75,11 @@ void listen() {
         g.press();
         check(w.state == Beast::kListen && w.aim.y == 702, "at the last mark a house hides her");
         if (scent) {
-            check(g.wait(1.6, [&] { return w.state == Beast::kChase; }) && w.why == Beast::kSmelled, "a fresh scent starts the hunt again");
+            g.run(1.5);
+            check(w.state == Beast::kListen, "a wall stops even a scent blowing straight at them");
+            g.blow(kPi);
+            g.put(408, 696);  // Upwind, clear of the house and too far away to see.
+            check(g.wait(2, [&] { return w.state == Beast::kChase; }) && w.why == Beast::kSmelled, "a fresh scent starts the hunt again");
         } else {
             g.run(3.6);
             check(w.state == Beast::kListen && w.y == 696, "still listening after three and a half seconds");

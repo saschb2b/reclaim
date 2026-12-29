@@ -2,6 +2,15 @@
 
 namespace reclaim {
 
+void Pages::apply(const Options& values) {
+    sync_ = values.sync;
+    rumble_ = values.rumble;
+    family_ = values.family;
+    if (values.full != window_.full_screen()) window_.set_full_screen(values.full);
+    window_.set_waiting(sync_);
+    devices_.controllers.choose(signs(), true);
+}
+
 void Pages::go(Page page) {
     changed_ = true;
     const bool restart = page == kHome && page_ == kLeave && !desktop_;
@@ -68,7 +77,8 @@ Pages::Action Pages::step(int step, bool panel) {
         else if (yes) {
             if (desktop_) return kQuit;
             go(kHome);
-            return kBegin;
+            continuing = true;
+            return kTitle;
         }
     } else if (page_ == kPicture || page_ == kControls) {
         if (back) go(parent_);
