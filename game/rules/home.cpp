@@ -96,6 +96,11 @@ void Rules::step_evening(double dt) {
     auto& her = people.front();
     auto& phase = story.phase;
     if (phase == Story::kComes && story.t < kGetsUp) return;  // She rises at the step.
+    // At the step she kneels closer to the wall than she can walk. Take one short step out first.
+    if (!fits(her.x, her.y, 6, kOnFoot)) {
+        walk_to(her, her.x, kHouse.step.y + 16, 27, dt, kOnFoot, 3);
+        return;
+    }
     if (phase == Story::kAfter) {
         if (story.t >= 0.65) {
             story.at++, story.t = 0;

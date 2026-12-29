@@ -19,7 +19,8 @@ bool evening(Garden& g, EveningRun visit) {
             g.press(run);
             if (g.wrap || !g.hero.moves) return false;
         }
-        if (!g.cut.on()) return false;
+        const auto& her = g.people.front();
+        if (!g.cut.on() || length(her.x - kHouse.hearth.x, her.y - kHouse.hearth.y) > 20 || her.dir != g.wind.a) return false;
     } else {
         if (visit == EveningRun::kTwitch) {
             if (!g.wait(8, [&] { return g.wrap >= 0.5; })) return false;
