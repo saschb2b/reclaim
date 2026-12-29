@@ -29,7 +29,9 @@ struct Body {
     double x = 0, y = 0, dir = 0;
     double stride = 0;           // so far it has walked, for the picture
     double held = 0;             // so long thorns hold it
-    int side = 1;                // on which it goes around things
+    int side = 1;                // on which it circles
+    Point bend, destination;     // the next bend and where the trail led when we chose it
+    double follow_until = 0;     // when to look for a better way
 };
 
 struct Hero : Body {
