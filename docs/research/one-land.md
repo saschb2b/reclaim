@@ -19,7 +19,7 @@ The opening ends with a stone, a thorn tree and six hills. That picture is the p
 
 **The rise.** Its flat top is 420 by 160, its foot 900 by 350. It stands 436 high, 72 over the bed of the spring at its south foot. The stone is 40 high and the thorn tree 88, bent to the east.
 
-**The six are the pack.** They lie in an arc behind the stone, open to the south and west, each about 50 by 42 and 20 high:
+**The six are the pack** (a proposal, the lead decides). They lie in an arc behind the stone, open to the south and west, each about 50 by 42 and 20 high:
 
 | | 1 | 2 | 3 | 4 | 5, with a dip in its back | 6 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ There are two ways up, and one short way that has to be opened from above.
 | From the notch (2590, 3600) to the rise | Length | Walking | Running | What it has of its own |
 | --- | ---: | ---: | ---: | --- |
 | The old road, through the camp | 7600 | 78 s | 51 s | the camp and its smoke, the bends in the wall, the wood, the bridge over the old channel |
-| The land of the pack, where the wall came down | 7210 | 74 s | 48 s | the waves of sand, the pack in the lee of its step, the field of fallen rock, the view back |
+| The land of the pack, where the wall came down | 7210 | 74 s | 48 s | the waves of sand, the empty beds in the lee of the step, the field of fallen rock, the view back |
 | The dry fall, once it is open, to the spring | 3040 | 31 s | 20 s | the bed itself |
 
 - **Nobody climbs the dry fall from below.** Its lowest step at (3300, 1740) is 44 high and bare. Above it leans the trunk of a tree that the last flood left there. She pushes it from above, it slides down and stays, and from then on one can climb it. The water that comes back closes this way again, and by then the boats of the camp float.
