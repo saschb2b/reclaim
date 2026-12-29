@@ -61,20 +61,20 @@ void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
 void add_thorns(const Growth& one, double there, double z, Corners& to) {
     const size_t first = to.size();
     Modeller at(space_at({one.x, one.y, z}), true, to);
-    const int canes = 4 + static_cast<int>(one.r / 4);
-    const Paint bark = painted(Box::kDriftDark, Matter::kWood, 0.95, 0.7, kGrownUp), hook = painted(Box::kThatch, Matter::kBone, 1.1, 1);
+    const int canes = 6 + static_cast<int>(one.r / 3);
+    const Paint bark = painted(Box::kUmber, Matter::kWood, 0.8, 0.8, kGrownUp), hook = painted(Box::kThatch, Matter::kBone, 1.1, 1);
     for (int i = 0; i < canes; i++) {
         const auto own = [&](int which) { return hash(one.x * 3 + i, one.y * 3 + which, 301); };
         // Those behind come first.
-        const double y = one.r * 0.72 * ((i + 0.5) / canes * 2 - 1), half = std::sqrt(std::max(one.r * one.r - y * y / 0.52, 9.0)) * (0.65 + 0.35 * own(1)), high = (5 + 6 * own(2)) * there;
+        const double y = one.r * 0.72 * ((i + 0.5) / canes * 2 - 1), half = std::sqrt(std::max(one.r * one.r - y * y / 0.52, 9.0)) * (0.65 + 0.35 * own(1)), high = (9 + 8 * own(2)) * there;
         const double lean = (own(3) - 0.5) * 7, x = (own(4) - 0.5) * one.r * 0.7, side = own(5) > 0.5 ? 1 : -1;
         std::vector<Modeller::Knot> cane;
         const auto place = [&](double part) { return Vector{x + side * half * (part * 2 - 1) * there, y + lean * std::sin(kPi * part), high * std::sin(kPi * std::pow(part, 0.8)) + 0.1}; };
-        for (int k = 0; k <= 7; k++) cane.push_back({place(k / 7.0), (1.05 - 0.6 * k / 7.0) * (0.4 + 0.6 * there)});
+        for (int k = 0; k <= 7; k++) cane.push_back({place(k / 7.0), (1.5 - 0.8 * k / 7.0) * (0.4 + 0.6 * there)});
         for (int k = 1; k < 7; k++) {
             const Vector from = place(k / 7.0 + 0.04 * own(10 + k));
             const double way = k % 2 ? 1 : -1;
-            at.rod({{from, 0.5 * there}, {from + Vector{side * 0.9, way * 0.7, 2.6} * there, 0.07}}, hook);
+            at.rod({{from, 0.75 * there}, {from + Vector{side * 1.2, way * 0.9, 3.4} * there, 0.08}}, hook);
         }
         at.rod(cane, bark);
     }
@@ -130,24 +130,25 @@ void add_round_leaf(Modeller& to, double x, double y, double r, double turned, d
 void add_pad(const Leaf& leaf, double turned, Corners& to) {
     const size_t first = to.size();
     Modeller at(space_at({leaf.x, leaf.y, 0}), true, to);
-    constexpr Box::Colour kGreens[] = {Box::kGreen, Box::kLeaf, Box::kMossStone};
+    constexpr Box::Colour kGreens[] = {Box::kGreen, Box::kMossStone, Box::kGreen};
     const Box::Colour green = kGreens[static_cast<size_t>(leaf.look) % 3];
-    add_round_leaf(at, 0, 0, leaf.r, turned, 0.5, 2.0, painted(green, Matter::kLeaves, green == Box::kLeaf ? 0.62 : 0.86, 0.9), painted(Box::kPaleMossStone, Matter::kLeaves, 0.9, 1));
+    add_round_leaf(at, 0, 0, leaf.r, turned, 0.5, 2.0, painted(green, Matter::kLeaves, 0.50, 0.7), painted(Box::kPaleMossStone, Matter::kLeaves, 0.62, 1));
     go_around(to, first);
 }
 
 void add_raft(const Growth& one, double there, Corners& to) {
     const size_t first = to.size();
     Modeller at(space_at({one.x, one.y, 0}), true, to);
-    const Paint root = painted(Box::kDrift, Matter::kWood, 0.9, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.9, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.9, 1);
-    for (int i = 0; i < 6; i++) {
+    const Paint root = painted(Box::kDriftDark, Matter::kWood, 0.8, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.62, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.66, 1);
+    // Roots that cross each other below the leaves, each its own way
+    for (int i = 0; i < 4; i++) {
         const auto own = [&](int which) { return hash(one.x + i * 7, one.y + which, 311); };
-        const double y = one.r * 0.62 * ((i + 0.5) / 6 * 2 - 1), half = one.r * 1.05 * there * std::sqrt(std::max(1 - y * y / (one.r * one.r) * 1.2, 0.1));
-        at.rod({{{-half, y + 3 * own(1), 0.2}, 0.5}, {{-half * 0.3, y - 2 * own(2), 1.1}, 1.2}, {{half * 0.4, y + 2 * own(3), 0.9}, 1.1}, {{half, y - 3 * own(4), 0.2}, 0.4}}, root);
+        const double angle = kPi * (i + own(1)) / 4, half = one.r * (0.8 + 0.3 * own(2)) * there, across = std::cos(angle) * half, down = std::sin(angle) * half * 0.75, bent = 4 * (own(3) - 0.5);
+        at.rod({{{-across, -down, 0.1}, 0.4}, {{-across * 0.35 + bent, -down * 0.35, 0.8}, 0.95}, {{across * 0.4 - bent, down * 0.4, 0.7}, 0.85}, {{across, down, 0.1}, 0.3}}, root);
     }
     for (int i = 0; i < 4; i++) {
         const double angle = one.look * 9 + i * 1.7, far = one.r * 0.46;
-        add_round_leaf(at, std::cos(angle) * far, std::sin(angle) * far * 0.7, one.r * (0.34 + 0.14 * hash(one.x, one.y, 320 + i)) * there, angle, 1.5, 0.5, green, vein);
+        add_round_leaf(at, std::cos(angle) * far, std::sin(angle) * far * 0.7, one.r * (0.40 + 0.18 * hash(one.x, one.y, 320 + i)) * there, angle, 1.5, 0.5, green, vein);
     }
     go_around(to, first);
 }

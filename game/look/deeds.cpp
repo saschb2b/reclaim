@@ -14,7 +14,7 @@ namespace {
 
 constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWarm{1.0f, 0.50f, 0.16f};
 constexpr Colour kSteel{0.98f, 0.96f, 0.86f}, kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
-constexpr double kStoneSize = 2.3;
+constexpr double kStoneSize = 2.7;
 enum Own { kStroke = 1, kEmbers = 100 };  // bands and lamps
 
 float as_float(double value) { return static_cast<float>(value); }
@@ -224,7 +224,7 @@ void Deeds::show_shots(const Rules& state, Fx& fx) {
         if (shot.kind == kEmber) {
             fx.glow(middle, 8, kFlames, 0.55f);
             fx.lamp(kEmbers + number, middle, 62, kWarm, 1.5f);
-            for (int i = 0; i < fx.passed(); i++) fx.ember(middle, kFlames, 0.25f);
+            if (fx.passed() && fx.chance() < 0.45f) fx.ember(middle, kFlames, 0.5f);
         }
         if (!shot.wind || fx.passed() == 0) continue;
         // The wind has it: threads of air run beside it and dust rolls below it.
@@ -273,9 +273,9 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
             Particle thread = fx.at(x, y, 3 + 7 * static_cast<double>(fx.chance()), 4);
             thread.shape = Particle::kStreak, thread.light = Particle::kShines;
             thread.across = as_float(gust.across / 60), thread.down = as_float(gust.down / 60);
-            thread.size = 0.3f, thread.life = 16, thread.opens = 3, thread.fades = 0.7f, thread.strength = 0.5f;
-            thread.colour = thread.last = {0.92f, 0.92f, 0.82f};
-            fx.add(thread, 0.7f);
+            thread.size = 0.22f, thread.life = 16, thread.opens = 5, thread.fades = 0.9f, thread.strength = 0.2f;
+            thread.colour = thread.last = {0.80f, 0.76f, 0.64f};
+            if (i == 1) fx.add(thread, 0.5f);
         }
         Stir air;
         air.kind = Stir::kBlows;

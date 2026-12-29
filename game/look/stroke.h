@@ -7,8 +7,8 @@
 namespace reclaim {
 
 struct Stroke {
-    static constexpr double kReach = 32, kHalf = 1.25, kLasts = 0.15, kWaits = 0.03;  // pixels, radians to each side, and seconds
-    static constexpr double kSide = 1;  // She is left-handed: it goes from her left to her right, as the hands of a clock do.
+    static constexpr double kReach = 32, kHalf = 1.25, kLasts = 0.16, kWaits = 0.03;  // pixels, radians to each side, and seconds
+    static constexpr double kSide = -1;  // She is left-handed, and draws it from her right to her left.
     // Where it points after so many seconds, from the way that she looks
     static double angle(double after) { return kSide * kHalf * (2 * smooth(0, 1, (after - kWaits) / kLasts) - 1); }
     struct Meets {
