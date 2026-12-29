@@ -1,0 +1,1 @@
+- **A bite stops at a wall.** Taper can be knocked back one body length at most. A close bite can no longer throw her through stone or across deep water.
