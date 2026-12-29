@@ -191,7 +191,7 @@ double earth_at(double x, double below) {  // above 0: it lies there
 void raise(Land& land) {
     constexpr double kTooSteep = 0.62;  // pixels up for each pixel ahead
     const int wide = land.columns + 1;
-    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell)));
+    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell) - ditch_at(column * kCell, row * kCell).deep));
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++) {
             const Point here = land.middle(row * land.columns + column);
@@ -209,6 +209,26 @@ void raise(Land& land) {
             land.full[i] = land.reed[i] = 0, land.ground[i] = Ground::kRock;
         }
     }
+}
+
+// The old ditch beside the camp, and the boards over it
+void dig(Land& land) {
+    for (size_t i = 0; i < land.cells(); i++) {
+        const Point here = land.middle(static_cast<int>(i));
+        const Ditch ditch = ditch_at(here.x, here.y);
+        const bool is_board = kBoards.carry(here.x, here.y);
+        if ((ditch.inside < -3 && !is_board) || land.solid[i]) continue;
+        land.full[i] = land.reed[i] = 0;
+        if (is_board) {
+            land.ground[i] = Ground::kBoards, land.depth[i] = 0;
+            continue;
+        }
+        land.ground[i] = Ground::kBed;
+        const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
+        if (land.depth[i] < deep) land.depth[i] = deep, land.when[i] = static_cast<float>(ditch.when);
+    }
+    land.boards = kBoards;
+    land.things.push_back({Thing::kBoards, kBoards.x, kBoards.y, 0, kBoards.wide, kBoards.deep, 0});
 }
 
 Land build_heath() {
@@ -247,6 +267,7 @@ Land build_heath() {
         }
     }
     raise(land);
+    dig(land);
     land.grass = land.full;
     add_ledges(land);
     for (const Stone& stone : kRocks) if (const Edge edge = edge_at(stone.x); edge.high <= 0 || std::fabs(stone.y - edge.y) > 60) add_rock(land, stone);
@@ -302,7 +323,9 @@ double dune_at(double x, double y) {
     return wave * (2.2 + 4.0 * noise(x / 95, y / 70, 15)) * smooth(-14, 34, sand_at(x, y));
 }
 
-double Land::height_at(double x, double y) const {
+double Land::height_at(double x, double y) const { return std::max(ground_at(x, y), boards.lift(x, y)); }
+
+double Land::ground_at(double x, double y) const {
     if (high.empty()) return 0;
     const double across = clamp(x / kCell, 0, columns - 0.001), down = clamp(y / kCell, 0, rows - 0.001);
     const int column = static_cast<int>(across), row = static_cast<int>(down);
