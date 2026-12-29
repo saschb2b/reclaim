@@ -205,7 +205,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         if (trial.film && state.panel.kind == reclaim::Panel::kBind && (input.sweep || input.stone || input.ember || input.roll)) left = kHold;
         const bool frame = left > 0 && left-- % 2 == 0;
         const bool at_fire = trial.visit != reclaim::EveningRun::kAll && state.story.at >= 6;
-        const bool film = trial.visit == reclaim::EveningRun::kStay && (trial.sound ? filmed && tape.steps() % 2 == 1 : at_fire && step % 2 == 0);
+        const bool film = trial.sound ? filmed && tape.steps() % 2 == 1 : trial.visit == reclaim::EveningRun::kStay && at_fire && step % 2 == 0;
         if (step % 12 && !choice && !frame && !film) return true;
         const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
@@ -454,7 +454,7 @@ int main(int argc, char** argv) {
 
     const std::string mode = argc > 1 ? argv[1] : "";
     using reclaim::EveningRun;
-    const auto visit = mode == "--stay" || mode == "--heard" ? EveningRun::kStay : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
+    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
     const bool story = visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;

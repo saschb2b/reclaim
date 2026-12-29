@@ -7,7 +7,7 @@
 
 namespace reclaim {
 
-enum class EveningRun { kAll, kStay, kRun, kTwitch };
+enum class EveningRun { kAll, kStay, kRun, kTwitch, kMorning };  // kMorning stays by the fire and then in the autumn
 
 // Each step goes through Hand. What the screen sees is exactly what the player sees after that step.
 using Picture = std::function<bool(const Rules&, const Input&, int)>;

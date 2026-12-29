@@ -10,7 +10,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 0.95, kMeadow = 0.42, kTwig = 0.50, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.85, kEarth = 0.42, kGrass = 0.62;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -28,7 +28,7 @@ void sides(double across, double& left, double& right) {
 // Wind at a place, from 0 to about 1. The rules say how strong it is there, and the gusts are those that one sees in the grass.
 double wind_there(const Rules& state, double x, double y, float gusts) {
     const double seen = static_cast<double>(beyond::Wind::gust(static_cast<float>(x), static_cast<float>(y), gusts));
-    return state.gust(x, y) * (0.62 + 0.95 * seen);
+    return state.gust(x, y) * (0.40 + 1.28 * seen);
 }
 
 // The wind carries every noise. What lies in it is heard better than what lies behind her.
@@ -121,17 +121,17 @@ void Sounds::listen(const Rules& state, float gusts, Ear (&to)[2]) const {
             }
         }
         const double wind = wind_there(state, x, y, gusts);
-        add(&Ear::blades, 0.52 * std::sqrt(grows) * std::pow(wind, kOfLeaves) * carried(state, place.x, place.y), place.x / 84, wind);
+        add(&Ear::blades, (state.autumn ? 0.2 : 0.52) * std::sqrt(grows) * std::pow(wind, kOfLeaves) * carried(state, place.x, place.y), place.x / 84, wind);
     }
 
-    // Every crown that is not too far
+    // Every crown that is not too far. If the far ones counted for more, all of them together would rush without a pause.
     for (const Thing& thing : state.land.things) {
         const bool thorn = thing.kind == Thing::kThorn;
         if (!thorn && thing.kind != Thing::kTree && thing.kind != Thing::kBush) continue;
         const double dx = thing.x - her.x, dy = thing.y - her.y, far = length(dx, dy);
         if (far > 620) continue;
         const double wind = wind_there(state, thing.x, thing.y - 20, gusts);
-        const double size = (thing.r > 0 ? thing.r : 1) * (thing.kind == Thing::kBush ? 0.3 : 1), near = size / (1 + far / 105) * carried(state, dx, dy);
+        const double size = (thing.r > 0 ? thing.r : 1) * (thing.kind == Thing::kBush ? 0.3 : 1), near = size * std::pow(1 + far / 130, -1.5) * carried(state, dx, dy);
         // On the heath a tree is dead until its water comes. At home the leaves fall in the autumn.
         const double leaves = thorn ? 0 : state.is_home() ? (state.autumn ? 0.16 : 1) : state.is_wet(state.land.at(thing.x, thing.y)) ? 1 : 0;
         if (leaves > 0) add(&Ear::leaves, leaves * near * std::pow(wind, kOfLeaves), dx / 170, wind);
@@ -139,10 +139,10 @@ void Sounds::listen(const Rules& state, float gusts, Ear (&to)[2]) const {
     }
 
     // The ear that stands in the wind has it for itself.
-    const double here = wind_there(state, her.x, her.y, gusts), from_west = std::cos(state.wind.a);
+    const double here = wind_there(state, her.x, her.y, gusts), from_west = std::cos(state.wind.a);  // of a still morning little is left
     for (const int side : {0, 1}) {
         const double in_wind = 0.58 + (side ? -0.42 : 0.42) * from_west;
-        to[side].air = in_wind * std::pow(here, kOfAir);
+        to[side].air = (state.autumn ? 0.5 : 1) * in_wind * std::pow(here, kOfAir);
         to[side].leaves = std::sqrt(sum[side].leaves), to[side].blades = std::sqrt(sum[side].blades), to[side].twigs = std::sqrt(sum[side].twigs);
         to[side].bright = all[side] > 1e-9 ? bright[side] / all[side] : 0;
     }

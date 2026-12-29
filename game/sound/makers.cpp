@@ -174,11 +174,11 @@ Wave earth_step(int k) {
         const double dies = rolls.between(0.0012, 0.0045);
         for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < grit.size(); n++, place++) grit[place] += rolls.white() * static_cast<float>(much * std::exp(-n / (dies * kRate)));
     }
-    shape(grit, [](double f) { return (bell(f, 750, 0.9) + 0.10 * bell(f, 3600, 1.3)) * above(f, 200); });
+    shape(grit, [](double f) { return (bell(f, 650, 0.9) + 0.045 * bell(f, 3600, 1.3)) * above(f, 200); });
     set_loudness(grit, 0.055);
     struct Knock { double hertz, dies, much; };
     const double own = rolls.between(0.90, 1.12);
-    const Knock knocks[] = {{128 * own, 0.030, 0.30}, {262 * own, 0.020, 0.34}, {455 * own, 0.012, 0.26}, {690 * own, 0.007, 0.10}};
+    const Knock knocks[] = {{128 * own, 0.030, 0.12}, {262 * own, 0.020, 0.25}, {455 * own, 0.016, 0.40}, {690 * own, 0.009, 0.16}};
     for (size_t i = 0; i < to.size(); i++) {
         const double t = at_time(i);
         double sum = 0;
@@ -205,7 +205,7 @@ Wave grass_step(int k) {
         const double dies = rolls.between(0.0010, 0.0060);
         for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < to.size(); n++, place++) to[place] += rolls.white() * static_cast<float>(much * std::exp(-n / (dies * kRate)));
     }
-    shape(to, [](double f) { return (bell(f, 6800, 1.1) + 0.05 * std::pow(f / 1000, -1)) * above(f, 220); });
+    shape(to, [](double f) { return (bell(f, 6800, 1.1) + 0.22 * std::pow(f / 1000, -0.6)) * above(f, 220); });
     set_loudness(to, 0.055);
     const double own = rolls.between(0.9, 1.1);
     for (size_t i = 0; i < to.size(); i++) {
@@ -218,11 +218,12 @@ Wave grass_step(int k) {
 
 }  // namespace
 
-Wave make_sound(int which) {
+namespace {
+Wave made(int which) {
     switch (which) {
-    case kLeavesSoft: return leaves(11, 320, 0.42, 3600, 500, 1.6);
+    case kLeavesSoft: return leaves(11, 800, 0.36, 3600, 500, 1.6);
     case kLeavesHard: return leaves(13, 2600, 0.30, 4500, 932, 1.3);
-    case kBladesSoft: return leaves(17, 700, 0.36, 5200, 260, 1.1);
+    case kBladesSoft: return leaves(17, 1500, 0.30, 5200, 260, 1.1);
     case kBladesHard: return leaves(19, 5200, 0.22, 6400, 420, 1.1);
     case kTwigs: return twigs();
     case kAir: return air();
@@ -236,6 +237,18 @@ Wave make_sound(int which) {
     if (which < kCracksEnd) return crack(which - kCracks);
     if (which < kEarthEnd) return earth_step(which - kEarthSteps);
     return grass_step(which - kGrassSteps);
+}
+}  // namespace
+
+// What would go over the top is pressed down, gently, instead of being cut off.
+Wave make_sound(int which) {
+    constexpr float kFree = 0.45f, kMost = 0.85f;
+    Wave to = made(which);
+    for (float& one : to) {
+        const float much = std::fabs(one);
+        if (much > kFree) one = std::copysign(kFree + (kMost - kFree) * std::tanh((much - kFree) / (kMost - kFree)), one);
+    }
+    return to;
 }
 
 const char* name_of_sound(int which) {

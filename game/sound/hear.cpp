@@ -40,7 +40,7 @@ int each(const std::string& folder) {
 int main(int argc, char** argv) {
     if (argc == 2) return each(argv[1]);
     if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch\n"), 1;
-    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : EveningRun::kStay;
+    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : EveningRun::kMorning;
     beyond::Input devices;
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
