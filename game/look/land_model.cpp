@@ -116,6 +116,15 @@ bool is_same(const Look& a, const Look& b) {
 // What stands there stands on the ground.
 Built built_on(const Land& land, const Thing& thing, const Look& look, bool leaves) {
     Built built = build(thing, look, leaves);
+    // A ledge that no other one goes on from ends in broken rock.
+    for (const int side : {-1, 1}) {
+        if (thing.kind != Thing::kLedge || thing.look >= 2 || thing.deep < 9) break;
+        const double end_x = thing.x + side * thing.r, end_y = thing.y + side * thing.r * thing.wide;
+        const bool goes_on = std::any_of(land.things.begin(), land.things.end(), [&](const Thing& other) {
+            return other.kind == Thing::kLedge && std::fabs(other.x - side * other.r - end_x) < 6 && std::fabs(other.y - side * other.r * other.wide - end_y) < 9 && other.deep > 0.5 * thing.deep;
+        });
+        if (!goes_on) add_ledge_end(thing, side, built.body);
+    }
     const float ground = static_cast<float>(foot_of(land, thing));
     for (Corners* const corners : {&built.body, &built.plant}) for (Corner& corner : *corners) corner.z += ground;
     return built;
@@ -344,6 +353,9 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         const double wide = std::fabs(thing.r) + (thing.kind == Thing::kBank ? 10 : 0);
         if ((thing.kind == Thing::kLedge || thing.kind == Thing::kBank) && thing.x + wide > piece.left && thing.x - wide < piece.left + piece.columns * kCell) ledges.push_back(&thing);
     }
+    // The ground is raised a little where something grows, and all of it stands on that.
+    piece.raised.clear();
+    for (int row = 0; row <= piece.rows; row++) for (int column = 0; column <= piece.columns; column++) piece.raised.push_back(static_cast<float>(cover_->raises(cover_->at(piece.left + column * kCell, piece.top + row * kCell))));
     model.meadow.take_out([&](const Corner& root) {  // Nothing grows out of a stone.
         const double x = static_cast<double>(root.x), y = static_cast<double>(root.y);
         return cover_->is_stone(x, y) || std::any_of(ledges.begin(), ledges.end(), [&](const Thing* ledge) { return turf_over(land_, *ledge, x, y) == -2; });
@@ -358,7 +370,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         Corner* const corner = &piece.grass[card * 4];
         const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
         const float grows = corner->z;
-        double high = land_.height_at(at_x, at_y);
+        double high = land_.height_at(at_x, at_y) + at_corner(piece.raised, piece, at_x, at_y);
         for (const Thing* const ledge : ledges) high = std::max(high, turf_over(land_, *ledge, at_x, at_y));
         const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
@@ -497,7 +509,7 @@ void LandModel::build(size_t number) {
         for (int i = 0; i < 12 && thing.kind != Thing::kTree; i++) {
             Look other;
             other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
-            const Built that = reclaim::build(thing, other, leaves);
+            const Built that = built_on(land_, thing, other, leaves);
             most[0] = std::max(most[0], that.body.size()), most[1] = std::max(most[1], that.plant.size());
         }
         const float mark = static_cast<float>(-5000.0 - static_cast<double>(slots_.size()));

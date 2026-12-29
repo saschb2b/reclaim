@@ -125,7 +125,7 @@ void Undergrowth::plant(Planter& planter) const {
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
         }
     }
-    plant_groups(planter);
+    plant_groups(planter), plant_joints(planter);
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kLedge) plant_brim(planter, thing), plant_sods(planter, thing);
@@ -204,30 +204,45 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
 void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
     const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
     planter.set_hue(0.75);
-    constexpr int kParts = 6;
+    // First what closes the carpet: broad low cards in rows, so near to each other that no earth is seen between them. Each stands for many small twigs.
+    constexpr int kRows = 3;
+    for (int n = 0; n < kRows; n++) {
+        const Own own{x0 + n * 2.13, y0 + n * 1.31};
+        const double x = x0 + kCell * own(41), y = y0 + kCell * (n + 0.15 + 0.7 * own(42)) / kRows;
+        const Cover::Spot spot = cover_.at(x, y);
+        if (0.25 + 0.6 * own(43) > spot.carpet) continue;
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        const bool is_grass = spot.grass > 0.5;
+        MeadowCard card;
+        card.kind = is_grass || own(44) < 0.24 ? MeadowCard::kStraw : MeadowCard::kBlades;
+        card.x = x, card.y = y, card.count = 8, card.wide = own.between(45, 4.6, 6.2);
+        card.high = (is_grass ? 2.6 + 4.4 * spot.high : 2.4 + 3.4 * spot.high) * own.between(46, 0.85, 1.2) * (0.6 + 0.4 * spot.carpet);
+        card.lean = 0.5 + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : own.between(48, 0.72, 0.95);
+        card.light = is_grass ? own.between(49, 0.62, 0.86) : own.between(49, 0.30, 0.50);
+        planter.add(card);
+    }
+    constexpr int kParts = 3;
     for (int n = 0; n < kParts; n++) {
         const Own own{x0 + n * 1.37, y0 + n * 0.71};
         const double x = x0 + kCell * own(1), y = y0 + 0.4 + (kCell - 0.8) * own(2);
         const Cover::Spot spot = cover_.at(x, y);
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
         if (own(3) < spot.carpet) {
-            if (spot.grass > 0.5) {
-                if (n > 2) continue;
-                const double high = 2.0 + 11.0 * spot.high * own.between(4, 0.75, 1.1);
+            if (spot.grass > 0.5) {  // Tufts rise out of it where it is calm.
+                if (own(15) > 0.25 + 0.9 * spot.high) continue;
+                const double high = 2.6 + 11.0 * spot.high * own.between(4, 0.75, 1.1);
                 planter.add_tuft(x, y, own.between(5, 1.6, 3.0), 4, high, Planter::kStraw);
-                planter.add_blade(x + 1, y + 0.1, high * 1.15, 1.2 + 2.6 * spot.high, 0.8, Planter::kStraw, 0.9);
                 continue;
             }
-            // Heather: old wood where it is clipped, shoots with bells in the lee
-            const double high = 1.9 + 5.4 * spot.high * own.between(4, 0.75, 1.15), leans = 0.4 + 1.8 * own(5);
-            planter.add_blade(x, y, high, leans, 0.9, own(40) < 0.45 + 0.4 * spot.high ? Planter::kGreen : Planter::kStraw, 0.36 + 0.14 * spot.high);
-            const int bells = spot.high > 0.35 ? 3 : own(6) < 0.4 ? 1 : 0;
-            for (int bell = 0; bell < bells; bell++) {
-                const double part = 1 - 0.22 * bell;
+            // Shoots with bells in the lee, and a few of these where the wind clips it
+            if (own(6) > 0.22 + 1.1 * spot.high) continue;
+            const double high = 3.0 + 4.8 * spot.high * own.between(4, 0.75, 1.15), leans = 0.4 + 1.8 * own(5);
+            for (int bell = 0; bell < 2; bell++) {
+                const double part = 1 - 0.24 * bell;
                 MeadowCard bloom;
                 bloom.kind = MeadowCard::kPetals;
-                bloom.x = x + leans * part * part + (own(20 + bell) - 0.5) * 1.1, bloom.y = y + 0.1, bloom.wide = own.between(24 + bell, 0.45, 0.70), bloom.high = high * part;
-                bloom.number = own(28 + bell), bloom.hue = own.between(32, 0.60, 0.80), bloom.light = 0.64 + 0.10 * bell;
+                bloom.x = x + leans * part * part + (own(20 + bell) - 0.5) * 1.6, bloom.y = y + 0.1, bloom.wide = own.between(24 + bell, 0.55, 0.85), bloom.high = high * part;
+                bloom.number = own(28 + bell), bloom.hue = own.between(32, 0.60, 0.80), bloom.light = 0.62 + 0.12 * bell;
                 planter.add(bloom);
             }
             continue;
@@ -243,6 +258,21 @@ void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
         else if (own(9) < 0.12 * spot.sand * (1 - spot.inside)) planter.add_tuft(x, y, 1.5, 4, own.between(10, 3.2, 5.4), Planter::kStraw);  // the first that settles on sand
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
         if (own(11) < 0.02 + 0.30 * spot.washed) planter.add_pebble(x, y, own.between(12, 0.7, 1.9), own(13) < 0.6 ? Planter::kOchre : Planter::kGrey);
+    }
+}
+
+// Where two stones meet earth has gathered, and at their foot what the wind has brought. There it begins to grow, dry and green.
+void Undergrowth::plant_joints(Planter& planter) const {
+    for (const OldWorks::Joint& joint : cover_.works().joints()) {
+        const Own own{joint.at.x, joint.at.y};
+        if (!is_here(joint.at.x, joint.at.y) || own(50) > (joint.is_foot ? 0.62 : 0.45)) continue;
+        const double x = joint.at.x, y = joint.at.y, high = joint.is_foot ? own.between(51, 2.0, 3.8) : own.between(51, 2.6, 4.8);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
+        if (own(52) < 0.5) planter.add_moss(x + own(53) - 0.5, y - 0.3, own.between(54, 1.2, 2.6), own(55) < 0.5 ? MeadowCard::kDry : MeadowCard::kDeep);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        planter.add_tuft(x, y, own.between(56, 1.2, 2.2), 5, high, Planter::kStraw);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+        planter.add_tuft(x, y, own.between(56, 1.2, 2.2), 5, high * 1.1, Planter::kGreen);
     }
 }
 

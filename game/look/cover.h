@@ -28,9 +28,10 @@ public:
         double foot = 0;             // below an edge, where it is in the shade all day
         double root = 0;             // between the roots of a tree
         double wall = 0;             // in the shade at the foot of its far wall
+        double drift = 0;            // what has come to lie against the stones of its edge and over them
     };
     Spot at(double x, double y) const;
-    double raises(const Spot& spot) const { return 2.4 * spot.carpet * (0.4 + 0.6 * spot.high) + 1.5 * spot.sand + 0.5 * spot.moss - 1.1 * spot.washed; }  // the ground, in pixels
+    double raises(const Spot& spot) const { return 2.4 * spot.carpet * (0.4 + 0.6 * spot.high) + 1.5 * spot.sand + 0.5 * spot.moss - 1.1 * spot.washed + 3.6 * spot.drift; }  // the ground, in pixels
 
     // The colours of the ground there. `own` is a number of the slab that lies there, from 0 to 1, or less if there is none.
     bool is_stone(double x, double y) const;  // Nothing grows there, only in the joints and at the foot.
@@ -41,6 +42,7 @@ public:
         double x, y, wide, own;
     };
     const std::vector<Group>& groups() const { return groups_; }
+    const OldWorks& works() const { return works_; }
 
 private:
     struct Hold {                    // what holds up the wind: a clump, or a stone

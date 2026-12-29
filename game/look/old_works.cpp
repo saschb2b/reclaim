@@ -94,6 +94,18 @@ bool OldWorks::is_stone(double x, double y) const {
     return std::fabs(here.across) < 31 && (std::fabs(here.along - bridge_from_ + 4) < 5 || std::fabs(here.along - bridge_to_ - 5) < 6);
 }
 
+std::vector<OldWorks::Joint> OldWorks::joints() const {
+    std::vector<Joint> all;
+    for (const Kerb& kerb : kerbs_) {
+        const Point across{-kerb.way.y, kerb.way.x};
+        for (const double part : {-0.4, 0.4}) all.push_back({{kerb.at.x + kerb.way.x * (kerb.half + 0.1) + across.x * part * kKerb, kerb.at.y + kerb.way.y * (kerb.half + 0.1) + across.y * part * kKerb}, false});
+        // Behind the edge, on the side of the land
+        const double out = kerb.side * (kKerb / 2 + (kerb.side * across.y > 0 ? 3.2 : 0.8));
+        for (double along = -kerb.half + 2; along < kerb.half; along += 4.5) all.push_back({{kerb.at.x + kerb.way.x * along + across.x * out, kerb.at.y + kerb.way.y * along + across.y * out}, true});
+    }
+    return all;
+}
+
 double OldWorks::water_in(double x, double y) const {
     const Beside here = beside(x, y);
     if (here.along <= 0 || here.along >= begins_.back() || (here.along > bridge_from_ && here.along < bridge_to_)) return -999;

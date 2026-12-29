@@ -499,6 +499,16 @@ bool changes(Thing::Kind kind) {
         kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge || kind == Thing::kBank;
 }
 
+void add_ledge_end(const Thing& ledge, int side, Corners& to) {
+    Modeller there(space_at(ledge.x, ledge.y), true, to);
+    struct Rubble { double out, down, size, part; };
+    constexpr Rubble kBlocks[] = {{14, -9, 6.0, 0.42}, {4, -5, 8.5, 0.92}, {21, -3, 4.2, 0.20}, {11, -1, 7.0, 0.55}, {-2, 3, 6.0, 0.62}, {17, 5, 4.6, 0.24}, {6, 6, 5.4, 0.36}, {-5, 10, 3.6, 0.20}, {11, 12, 3.0, 0.12}};
+    for (const Rubble& one : kBlocks) {
+        const double own = hash(ledge.x + one.out, side, 101), x = side * (ledge.r + one.out), size = one.size * (0.85 + 0.3 * own);
+        add_boulder(there, x, ledge.wide * x + one.down, size, std::max(ledge.deep * one.part, size * 0.5), own * 9, stone(own < 0.6 ? Box::kBoulderLight : Box::kBoulder, 0.88 + 0.14 * own));
+    }
+}
+
 double foot_of(const Land& land, const Thing& thing) { 
     if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
     if (thing.kind != Thing::kBank) return land.height_at(thing.x, thing.y);
