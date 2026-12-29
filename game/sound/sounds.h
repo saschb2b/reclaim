@@ -9,6 +9,7 @@
 #include <thread>
 #include <vector>
 
+#include "game/look/snorer.h"
 #include "game/rules/rules.h"
 #include "game/sound/makers.h"
 #include "sound/mixer.h"
@@ -70,7 +71,7 @@ private:
     int breath_[2] = {-1, -1};
     Point laid_at_;
     int snores_[2] = {-1, -1}, last_snore_ = -1;
-    double snore_in_ = 2;         // seconds until the next breath of the one that snores
+    Snorer snorer_;
     double shown_ = 0;            // how much of the world there is, while the picture is dark
 };
 

@@ -5,15 +5,15 @@
 namespace reclaim {
 
 // Air is drawn through something loose, and that closes and opens again: with a man 40 times in a second, with somebody as large as a hill so slowly that one hears
-// each beat. Behind it lies a hollow of peat, and each beat makes it sound. At the end it catches. Then the breath goes out through the straw, soft and without a beat.
+// each beat. Behind it lies a hollow of peat, and each beat makes it sound. At the end it catches. Then the breath goes out through the straw, soft, and a lip flaps in it.
 Wave snore(int k) {
     constexpr int kSlow = 11025;  // It has next to nothing above 3000 Hz.
     Rolls rolls(static_cast<uint32_t>(1200 + k));
     Wave to = shot(kSnoreLasts, kSlow), drawn = to, given = to, straw = to;
     const auto time = [](size_t i) { return static_cast<double>(i) / kSlow; };
-    const double begins = rolls.between(0.15, 0.35), ends = rolls.between(2.45, 2.70), top = rolls.between(17.5, 20.5), own = rolls.between(0.95, 1.06);
+    const double begins = rolls.between(0.22, 0.35), ends = rolls.between(2.26, 2.42), top = rolls.between(17.5, 20.5), own = rolls.between(0.95, 1.06);
     const auto draws = [&](double t) { return soft(begins, begins + 1.1, t) * (1 - soft(ends - 0.10, ends + 0.05, t)); };
-    const auto gives = [&](double t) { return soft(ends + 0.30, ends + 0.75, t) * std::pow(1 - soft(ends + 0.6, kSnoreLasts - 0.1, t), 1.5); };
+    const auto gives = [&](double t) { return soft(ends + 0.30, ends + 0.75, t) * std::pow(1 - soft(ends + 0.6, kSnoreLasts - 0.1, t), 1.5) * (0.72 + 0.28 * std::cos(kTurn * 5 * (t - ends))); };  // Its lip flaps.
 
     struct Hollow { double hertz, dies, much; };
     const Hollow hollows[] = {{74 * own, 0.030, 0.75}, {148 * own, 0.024, 1.00}, {291 * own, 0.017, 0.90}, {515 * own, 0.012, 0.52}, {930 * own, 0.006, 0.09}};

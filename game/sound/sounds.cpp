@@ -300,23 +300,19 @@ void Sounds::lay_ear(double seconds, const Rules& state) {
 // One of the pack snores. The wind bends sound: to whoever stands where it blows it carries far, and the other way it goes up over their head. So who comes against the
 // wind hears a hill breathe long before it could smell them, and who comes with it does not. When something disturbs it the next breath does not come.
 void Sounds::sleep(double seconds, const Rules& state) {
+    const int was = snorer_.number;
+    snorer_.step(state, seconds);
     const Beast* one = nullptr;
-    for (const Beast& beast : state.wolves) if (beast.state == Beast::kSleep && !beast.under && beast.hp > 0 && (!one || beast.k < one->k)) one = &beast;
-    snore_in_ -= seconds;
-    if (!one || one->rising > 0) {  // awake
-        for (int& voice : snores_) if (voice >= 0) mixer.set_gain(voice, 0, 90), voice = -1;
-        snore_in_ = std::max(snore_in_, 2.0);
-        return;
-    }
-    if (one->suspects > 0.25) snore_in_ = std::max(snore_in_, 1.6);  // It holds its breath and listens.
-    if (snore_in_ <= 0) {
+    for (const Beast& beast : state.wolves) if (beast.k == snorer_.number) one = &beast;
+    if (!one || was != snorer_.number) for (int& voice : snores_) if (voice >= 0) mixer.set_gain(voice, 0, 90), voice = -1;  // awake
+    if (!one) return;
+    if (snorer_.begins) {
         const int which = one_of(kSnores, kSnoreEnd, last_snore_);
         const double pitch = rolls_.between(0.97, 1.03);
         for (const int side : {0, 1}) snores_[side] = mixer.play(which, 85, false, 0, 0, pitch, side ? 1 : -1);
-        snore_in_ = kSnoreLasts + rolls_.between(1.4, 3.0);  // Never so long that the calm between two winds passes without a breath.
     }
     const double dx = one->x - state.hero.x, dy = one->y - state.hero.y, far = length(dx, dy);
-    const double wind = carried(state, dx, dy), near = std::pow(wind, 1 + (wind < 1 ? 7 : 2) * std::min(1.0, far / 350)) / (1 + far / 110);
+    const double wind = carried(state, dx, dy), near = std::pow(wind, 1 + (wind < 1 ? 8 : 2) * std::min(1.0, far / 350)) / (1 + far / 110);
     double part[2];
     sides(dx / 260, part[0], part[1]);
     for (const int side : {0, 1}) if (snores_[side] >= 0) mixer.set_gain(snores_[side], loud::kSnore * near * part[side], 1000 * seconds);
