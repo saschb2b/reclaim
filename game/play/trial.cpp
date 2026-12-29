@@ -17,20 +17,30 @@ void Trial::start(beyond::Input& devices, bool keys, bool wait) {
             taps.push_back({195, 'D', 255});
             taps.push_back({640, 'A', 700});
         }
-        taps.insert(taps.end(), {{t + 178, 'A', t + 188}, {t + 191, 'J', t + 194}, {t + 213, 'J', t + 214}, {t + 234, 'K', t + 238}});
+        taps.insert(taps.end(), {{t + 178, 'A', t + 188}, {t + 191, 'J', t + 194}, {t + 213, 'J', t + 214}, {t + 234, 'K', t + 238},
+                                 {t + 300, 'A', t + 328}});
         devices.add_keys(taps);
     } else {
         devices.controllers.add_script({{12, 0, 14}, {t + 191, beyond::kRightButton, t + 194},
             {t + 213, beyond::kRightButton, t + 214}, {t + 234, beyond::kLeftButton, t + 238}}, beyond::ControllerKind::kXbox);
-        if (wait) devices.controllers.push_sticks({{195, 0, 1, 255}, {640, 0, -1, 700}, {t + 178, 0, -1, t + 188}});
-        else devices.controllers.push_sticks({{t + 178, 0, -1, t + 188}});
+        std::vector<beyond::ScriptedPush> walk;
+        if (wait) walk = {{195, 0, 1, 255}, {640, 0, -1, 700}};
+        walk.insert(walk.end(), {{t + 178, 0, -1, t + 188}, {t + 300, 0, -1, t + 328}});
+        devices.controllers.push_sticks(walk);
     }
 }
 
 bool Trial::picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height) {
     if (step == 9) return state.time == 0 && save("title", graphics, canvas, width, height);
     if (sweep_sign && (first_ == 13 || step <= 630 || step > first_ + 207)) return false;
-    if (step == 630) return save(first_ == 13 ? "quiet" : "away", graphics, canvas, width, height);
+    if (step == last()) {
+        for (const Swept& leaf : state.swept) {
+            if (!leaf.gone && length(leaf.x - state.hero.x, leaf.y - state.hero.y) < 40)
+                return save("quiet", graphics, canvas, width, height);
+        }
+        return false;
+    }
+    if (step == 630 && first_ > 13) return save("away", graphics, canvas, width, height);
     if (step == 718) return sweep_sign && save("near", graphics, canvas, width, height);
     if (step < first_) return true;
     step -= first_;
@@ -54,7 +64,7 @@ bool Trial::picture(int step, const State& state, const LandView& view, bool swe
             thrown_ = !state.shots.empty() && state.shots.back().kind == kThrow;
         }
     }
-    const char* name = step == 184 ? "walk" : step == 197 ? "sweep" : step == 243 ? "stone" : nullptr;
+    const char* name = step == 184 ? "walk" : step == 201 ? "sweep" : step == 243 ? "stone" : nullptr;
     return !name || save(name, graphics, canvas, width, height);
 }
 
