@@ -14,7 +14,7 @@ void Trial::start(beyond::Input& devices, bool keys, bool wait) {
     std::vector<beyond::ScriptedPress> taps;
     const auto tap = [&](Key action, int start, int end) {
         const auto& b = binding(action);
-        taps.push_back({start, keys ? b.key : b.pad, end});
+        taps.push_back({start, keys ? b.script_key() : b.pad, end});
     };
     tap(Key::kUse, 12, 14);
     if (!push) {
@@ -101,7 +101,7 @@ void Trial::pages(beyond::Input& devices, bool keys) {
     std::vector<beyond::ScriptedPress> presses;
     const auto tap = [&](int step, Key action) {
         const auto& b = binding(action);
-        presses.push_back({step, keys ? b.key : b.pad, step + 2});
+        presses.push_back({step, keys ? b.script_key() : b.pad, step + 2});
     };
     tap(12, Key::kDown);
     tap(17, Key::kUse);

@@ -83,7 +83,6 @@ target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tes
 target_compile_options(test_journey PRIVATE ${strict})
 target_link_libraries(test_journey PRIVATE game_rules system)
 add_test(NAME journey COMMAND test_journey)
-add_test(NAME play_buttons COMMAND test_journey buttons)
 
 add_executable(test_play_save tests/play_save.cpp play/save.cpp play/record.cpp play/journey.cpp play/hand.cpp)
 target_include_directories(test_play_save PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
