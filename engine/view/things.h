@@ -112,6 +112,9 @@ struct Stand {
     } lifting;
     HeroMoment shown;          // of the player: what the game shows of him
     const Living* living = nullptr;  // somebody else who is drawn in 3D (living.h), or nobody
+    struct Grass {
+        uint32_t first = 0, behind = 0, before = 0;
+    } grass;                         // and what grows on that one: the first of its cards, how many are drawn before its body and how many after it
     int8_t in_fist = -1;       // Which player has it in his hand. That of a hero of ours is a little elsewhere than where the game draws it (HeroFigure::off).
     // In the way through a wall, how deep in there, and through which door.
     double inside = 0;

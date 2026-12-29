@@ -1,0 +1,3 @@
+- **What hunts you has got up out of the heath.** Asleep it is a hump in the grass, and nothing gives it away but its breath. As long as you see its grass it is calm. The dark side means you.
+- **You can see what the pack has noticed.** It gets up tall to smell you, stretches out after you when it sees you, and bends down to the ground when it hears you.
+- **Whoever is beaten falls apart.** What is left of them stays where it fell.

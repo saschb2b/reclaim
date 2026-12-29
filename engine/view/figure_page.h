@@ -45,6 +45,7 @@ public:
 
     int colours() const { return canvases_[kColours]; }
     int shapes() const { return canvases_[kShapes]; }  // or 0
+    int grass() const { return living_.grass(); }      // LivingPage::grass
     int width() const { return wide_; }  // of both
     int height() const { return tall_; }
     // The part of the page with this figure, from 0 to 1, and where that lies in the flat picture.
