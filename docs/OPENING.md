@@ -12,9 +12,9 @@ Everybody who plays knows that a kind old woman in the first minutes will die. E
 
 You walk towards her. The wind blows from you to her. Halfway there she says, without turning round: "Jam." She has smelled it on your fingers. Taper runs back to the gate by herself, and you try again. This time you go all the way round, until you stand in front of her and the wind comes from her to you. She cannot see you, because of the hat. But straw lies there, and it rustles. "The goat has very small feet today." So you sweep the straw away. "What are you doing?" "Sweeping." "Since when do you sweep?" You reach her and touch her. "Got you!" "That doesn't count. I was asleep."
 
-**1:40** In the house, at the table. Whoever wins gets the big piece of sugar. Gran pours tea, and when the cup is empty she pours again. She goes on until you put the spoon into the cup. After the third cup a sign shows the button. Meanwhile she talks. Up on the heath stands a stone beside a thorn tree, with six wolves asleep around it, and she walked up and put her hand on it. "You did not." "This hand. And when I'm dead I'll go again." "How?" "You'll carry me. You're getting strong."
+**1:40** In the house, at the table. Whoever wins gets the big piece of sugar. Gran pours tea, and when the cup is empty she pours again. She goes on until you put the spoon into the cup. After the third cup a sign shows the button. Meanwhile she talks. Up on the heath stands a stone beside a thorn tree, and around it lie six hills. They were asleep, she says, so she walked in between them and put her hand on the stone. "How do you know they were asleep?" "One of them snored." "You did not go there." "With this hand. And when I'm dead I'll go again." "How?" "You'll carry me. You're getting strong."
 
-**2:40** Taper is twelve. At the gate stands the carter's boy, who has come for her. "A stone with wolves? My uncle drives past there every week. There's sheep." Taper looks at Gran. "Say something." "His uncle is an idiot." "So is it true?" Gran pulls the hat over her eyes. "I'm asleep."
+**2:40** Taper is twelve. At the gate stands the carter's boy, who has come for her. "Hills that sleep? My uncle drives past there every week. They're hills. They've got grass on." Taper looks at Gran. "Say something." "His uncle is an idiot." "So is it true?" Gran pulls the hat over her eyes. "I'm asleep."
 
 She has put straw all round the bench, more than anybody can sweep. You can creep up on her all the same. A stone thrown at the wood pile makes her look the other way: "That goat!" Then you win, and she does not say that it doesn't count. Or you go out of the gate with the boy. Then you hear behind you: "I can smell you leaving." The game lets you do either and never comes back to it.
 
@@ -28,9 +28,9 @@ You can touch her. She jumps, and her cup breaks on the ground. Or you go back a
 
 In the house one bed has no blanket. Under the ash the hearth still glows, and Taper takes an ember along in a small pot. On the table stands a jar. The sign beside it says: "Take Gran."
 
-At the gate stands the carter's boy, who is a man now, with a piece of butter for you. "Where are you going?" "To the stone." "There's sheep up there," he says.
+At the gate stands the carter's boy, who is a man now, with a piece of butter for you. "Where are you going?" "To the stone." "It's only hills up there," he says.
 
-**7:30** The heath.
+**7:30** The heath. A stone, a thorn tree, and six hills.
 
 | | |
 | --- | --- |
@@ -40,8 +40,8 @@ At the gate stands the carter's boy, who is a man now, with a piece of butter fo
 | What goes wrong | A boy calls her a liar, and Taper is not sure. Later the cup. Whether she ever let you win, you do not find out |
 | What the hand notices | It has learned to come against the wind. In the evening it does everything wrong, and it works |
 | The last thing together | They swap places |
-| Why she goes | Gran said that Taper would carry her there. And somebody has to find out about those wolves |
-| What helps on the heath | Everything. There are wolves, six of them. Whoever could reach the bench can reach the stone |
+| Why she goes | Gran said that Taper would carry her there. And somebody has to find out about those hills |
+| What helps on the heath | Everything. There are six hills, and they breathe. Whoever could reach the bench can reach the stone |
 
 **My doubts**
 
@@ -56,19 +56,19 @@ At the gate stands the carter's boy, who is a man now, with a piece of butter fo
 
 ## 2. Further than last year
 
-**0:00** Rain on the roof. The table in the house. Taper is six. Gran puts the sugar bowl in the middle: "That's the stone." She throws crumbs around it: "Those are the wolves." She holds up a spoon: "And this is me." "That's a spoon." "It was a hard winter."
+**0:00** Rain on the roof. The table in the house. Taper is six. Gran puts the sugar bowl in the middle: "That's the stone." She throws crumbs around it: "Those are the hills." She holds up a spoon: "And this is me." "That's a spoon." "It was a hard winter."
 
-You move the spoon. When it comes too near, Gran's finger pushes the crumbs at it. "Eaten." Flick a pea across the table and the crumbs run after it. Now the spoon gets to the sugar bowl. "How many wolves were there?" "Nine." "Last time there were six." "They've had children."
+You move the spoon. When it comes too near, Gran's finger pushes the crumbs at it. "Flat." Flick a pea across the table and the crumbs run after it. Now the spoon gets to the sugar bowl. "How many hills were there?" "Nine." "Last time there were six." "They've had children."
 
 **1:30** Spring. Gran has packed a bag, and today they go to see the stone. You walk side by side out of the gate. She is faster than you and does not stop talking. At the birch she stands still. "I've left the milk on." They turn round.
 
-**2:20** Another spring, and Taper is taller. The same way. Gran is slower and tells the same story, but now there are twelve wolves. They do not get as far as the birch. "My shoe."
+**2:20** Another spring, and Taper is taller. The same way. Gran is slower and tells the same story, but now there are twelve hills. They do not get as far as the birch. "My shoe."
 
 **3:00** Taper is grown. It is spring, the bag stands packed by the door, and nobody picks it up. At the table Gran reaches for the sugar bowl. "You've never been anywhere," says Taper. Gran puts her spoon into her cup. She has had enough. After that nobody says anything until you go to bed.
 
 **3:50** Night. Taper wakes up. The bed beside hers is empty and the door on the windy side stands open. You take the pot with the embers for a light and go out. It is dark, and the wind pushes you along from behind. At the gate lies her hat. You go past the birch, further than ever before. There she sits on the bag, with her shoes on the wrong feet. "It's further than I said."
 
-**5:00** The way home. She goes at your side, very slowly. Now the wind is against her, and she stops and cannot go on. When you walk in front of her, on the windy side, she can. You find that out by yourself. It takes a good minute. She says that it was fourteen wolves, and Taper says: "Fourteen."
+**5:00** The way home. She goes at your side, very slowly. Now the wind is against her, and she stops and cannot go on. When you walk in front of her, on the windy side, she can. You find that out by yourself. It takes a good minute. She says that it was fourteen hills, and Taper says: "Fourteen."
 
 **6:20** Autumn. The house is quiet. The bag still stands by the door. You open it: two cups, two spoons, sugar. On the table stands the jar with her ashes. You put it into the bag, and go out of the gate and past the birch.
 
@@ -78,12 +78,12 @@ You move the spoon. When it comes too near, Gran's finger pushes the crumbs at i
 | --- | --- |
 | Who they are | Gran tells tall stories and is afraid that somebody will check. Taper has stopped believing them |
 | What is between them | A trip that gets shorter each year, and one sentence that Taper cannot take back |
-| One laughs at | "That's a spoon", the wolves that become more, the milk |
+| One laughs at | "That's a spoon", the hills that have children, the milk |
 | What goes wrong | "You've never been anywhere." Nobody takes it back, and in the night Gran goes alone |
 | What the hand notices | She used to be too fast for you. Now you have to hold the stick back |
 | The last thing together | The way home, with you between her and the wind |
 | Why she goes | Nobody asks her to. She takes Gran to the stone, because they never got there |
-| What helps on the heath | The table was a map, and most of it is right. Things that fall draw the wolves away. Somebody can walk in your lee |
+| What helps on the heath | The table was a map, and most of it is right. Things that fall draw the hills away. Somebody can walk in your lee |
 
 **My doubts**
 
