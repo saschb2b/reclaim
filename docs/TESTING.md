@@ -6,12 +6,32 @@
 | --- | --- | --- |
 | The tools, the documents and their links, the entries for players, the text of a request | `python3 -m unittest discover` | Everywhere, and on GitHub for every push |
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
-
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
+
+## Plays without a picture
+
+Run `ctest --test-dir .build/check -V -R rules` after the build to see the counts and where each play got to.
+
+- `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
+- `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand.
+- `rules_water` waits through the first rain on dust. It crosses the lake by leaf, glide and bridge. It tries each skill with neither piece, with each alone and with both, on dry and green ground.
+- `rules_story` starts at her house with seeds 1, 2 and 3. It reads the land and uses the controls all the way. It waits for the wind, takes both pieces, puts the old one back to sleep and stays in the garden. It must be able to play on after the end.
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
 
 The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs every test, and builds nothing if a request changes neither the engine nor the game.
+
+## The first steps at home
+
+After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
+
+A hidden window takes the same steps with a controller or keys. Each run checks the walk, a leaf swept off the path, a second stroke from an early tap and a stone thrown. It writes four pictures and returns 0 if all went well.
+
+```sh
+mkdir -p .build/shots/pad .build/shots/keys
+.build/check/game/reclaim --pad .build/shots/pad
+.build/check/game/reclaim --keys .build/shots/keys
+```
 
 ## Pictures of the game
 

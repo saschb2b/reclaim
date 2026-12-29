@@ -1,0 +1,31 @@
+// The people wait for morning to follow a turn of the wind.
+#include "play.h"
+
+using namespace reclaim;
+using beyond::check;
+
+int main() {
+    for (bool green : {false, true}) {
+        Play g(3);
+        g.start_heath(green);
+        g.clock = 0.65;
+        g.blow(kPi);
+        const auto before = g.people;
+        bool still = true;
+        for (int i = 0; i < 12 * 60; i++) {
+            g.press();
+            for (size_t j = 0; j < before.size(); j++) {
+                const Person& p = g.people.at(j);
+                if (p.walks || p.x != before[j].x || p.y != before[j].y || p.is_east != before[j].is_east) still = false;
+            }
+        }
+        check(still, green ? "all stay at night on the green heath" : "all stay at night on the dry heath");
+        g.clock = 0.94;
+        g.run(12);
+        for (const Person& p : g.people) {
+            const Point at = p.seat ? p.east : p.west;
+            check(!p.is_east && !p.walks && length(p.x - at.x, p.y - at.y) < 12, "in the morning each reaches the other side");
+        }
+    }
+    return beyond::result();
+}
