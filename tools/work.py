@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from places import command, heavy, place
+from places import command, heavy, look, place
 
 if os.name == 'nt':
     import _winapi
@@ -146,5 +146,6 @@ def run(root, common, home, action, names):
             test, program = names
             if not program and build(root, 'build', ['reclaim']):
                 return 1
-            return cost.run(root, test, program)
+            with look(home):
+                return cost.run(root, test, program)
         return build(root, action, names)

@@ -109,7 +109,7 @@ def heavy(home, short=False):
 
 
 def look(home):
-    return place(home / 'looks', 1, 'Waiting for the short look to finish.')
+    return place(home / 'looks', 1, 'Waiting for a short look or picture timing to finish.')
 
 
 def command(home, args):

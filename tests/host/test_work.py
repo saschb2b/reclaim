@@ -83,6 +83,21 @@ class SharedTests(unittest.TestCase):
         with patch.dict(os.environ, RECLAIM_PLACE='short'), patch('work.build'), self.assertRaisesRegex(SystemExit, 'short'):
             work.run(self.root, self.root, self.home, 'build', ['shot'])
 
+    def test_only_the_measurement_holds_the_short_place(self):
+        def free():
+            handle = places.lock(self.home / 'looks' / '1')
+            if handle:
+                handle.close()
+            return bool(handle)
+
+        with places.look(self.home):
+            self.assertFalse(free())
+        with patch('work.build', side_effect=lambda *args: self.assertTrue(free())), \
+                patch('cost.run', side_effect=lambda *args: self.assertFalse(free())) as measured:
+            work.run(self.root, self.root, self.home, 'cost', ['quick', None])
+            measured.assert_called_once()
+        self.assertTrue(free())
+
     def test_priority_reaches_the_child(self):
         if os.name == 'nt':
             read = 'import ctypes; print(ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)))'
