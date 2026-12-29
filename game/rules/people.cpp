@@ -19,7 +19,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"The island moved. I saw it!"},
     },
     {
-        {"No fire here. We had a barn.", "Don't feed the dog."},
+        {"Mind the sparks. We had a barn.", "Don't feed the dog."},
         {"Those six drink here at dusk.", "I need a fence."},
         {"Who keeps feeding the dog?"},
     },
