@@ -39,7 +39,8 @@ void Rules::step_home(double dt) {
     if (cut.on()) return;
     enum Told : uint32_t { kPath = 1, kUnder = 2, kLull = 4, kTurns = 8, kEar = 16, kBelow = 32 };
     constexpr int kHer = 0;
-    story.t += dt;
+    // The twelve seconds run only while she is neither opening nor holding.
+    if (story.at != 7 || story.phase != Story::kAround) story.t += dt;
     const auto next = [&] { story.at++, story.t = 0; };
     const auto once = [&](Told what, double after) {
         if (story.told & what || story.t <= after) return false;
@@ -77,11 +78,7 @@ void Rules::step_home(double dt) {
             break;
         }
         break;
-    case 7:
-        // She follows the smoke with her eyes.
-        people[kHer].dir = wind.a;
-        if (story.t > 3.2) next(), fade("She died in the autumn.", Cut::kAutumn);
-        break;
+    case 7: step_evening(dt); break;
     default:
         break;
     }
@@ -91,6 +88,67 @@ void Rules::step_home(double dt) {
         else if (hero.x > 738) hero.x = 736, remark("Not without her.");
     } else if (hero.x > 700) {
         hero.x = 700;
+    }
+}
+
+// The hand is always free. The first second under her wrap gives a restless thumb another chance.
+void Rules::step_evening(double dt) {
+    auto& her = people.front();
+    auto& phase = story.phase;
+    if (phase == Story::kComes && story.t < kGetsUp) return;  // She rises at the step.
+    // At the step she kneels closer to the wall than she can walk. Take one short step out first.
+    if (!fits(her.x, her.y, 6, kOnFoot)) {
+        walk_to(her, her.x, kHouse.step.y + 16, 27, dt, kOnFoot, 3);
+        return;
+    }
+    if (phase == Story::kAfter) {
+        if (story.t >= 0.65) {
+            story.at++, story.t = 0;
+            fade("She died in the autumn.", Cut::kAutumn);
+        }
+        return;
+    }
+    if (phase == Story::kAround) {
+        if (hero.still == 0 || story.held >= 25) {
+            phase = story.held >= 1 ? Story::kLeaves : Story::kAgain;
+            story.held = 0;
+        } else {
+            if (wrap < 1) wrap = std::min(1.0, wrap + dt / 1.3);
+            else story.held += dt;
+            return;
+        }
+    }
+    if (phase == Story::kAgain || phase == Story::kLeaves) {
+        wrap = std::max(0.0, wrap - dt);
+        if (wrap > 0) return;
+        if (phase == Story::kLeaves) {
+            phase = Story::kAfter, story.t = 0;
+            return;
+        }
+        phase = Story::kComes;
+    }
+    if (story.t >= 12) {
+        her.dir = wind.a;
+        story.at++, story.t = 0;
+        fade("She died in the autumn.", Cut::kAutumn);
+        return;
+    }
+    if (hero.still < 0.7) {
+        if (hero.still > 0) return;
+        // Wait at the fire for a runner. Do not follow her round the yard.
+        if (walk_to(her, kHouse.hearth.x - 16, kHouse.hearth.y - 5, 27, dt) < 2) her.dir = wind.a;
+        return;
+    }
+    // Leave room for Taper on her left. At a wall she can turn to either side.
+    for (double angle : {-0.09, 0.6, 1.06, 2.15, kPi}) {
+        const double x = hero.x - 11 * std::cos(angle), y = hero.y - 11 * std::sin(angle);
+        if (!fits(x, y, 6, kOnFoot)) continue;
+        if (walk_to(her, x, y, 27, dt) < 1.5) {
+            // Taper is 61 degrees to her left under the wrap. Keep this turn while it closes.
+            her.dir = std::atan2(hero.y - her.y, hero.x - her.x) + 61 * kPi / 180;
+            phase = Story::kAround;
+        }
+        return;
     }
 }
 

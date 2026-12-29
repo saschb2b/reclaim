@@ -89,6 +89,7 @@ void hours() {
 void shelter() {
     Play g(1);
     g.start_heath();
+    g.land.high.clear();  // This one lies on level ground. The edge of the heath would shelter it from the north.
     cut(g, {{640, 400, 48, 0, 4}, {640, 472, 48, 24, 3}, {640, 672, 48, 24, 1}, {640, 744, 48, 0, 0}});
     g.put(640, 576);
     g.wolves.resize(1);

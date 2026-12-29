@@ -92,10 +92,21 @@ double Rules::walk_to(Body& body, double x, double y, double speed, double dt, H
 }
 
 bool Rules::is_in_view(const Body& from, const Body& to) const {
+    // Trace the very same line from either end, even along the edge of a cell.
+    if (from.x > to.x || (from.x == to.x && from.y > to.y)) return is_in_view(to, from);
     const double far = length(to.x - from.x, to.y - from.y);
     const bool below = land.channel.at(from.x, from.y).low() && depth_at(from.x, from.y) <= kDeep;
     if (below != (land.channel.at(to.x, to.y).low() && depth_at(to.x, to.y) <= kDeep)) return false;
     if (below && far > 96) return false;
+    // A lip above the line between their eyes hides them from each other.
+    if (!land.high.empty()) {
+        const double a = land.height_at(from.x, from.y) + 12, b = land.height_at(to.x, to.y) + 12;
+        const double steps = std::ceil(far / (kCell * 0.5));
+        for (double i = 1; i < steps; i++) {
+            const double t = i / steps;
+            if (land.height_at(lerp(from.x, to.x, t), lerp(from.y, to.y, t)) >= lerp(a, b, t)) return false;
+        }
+    }
     const double many = std::ceil(far / kCell);
     for (double k = 1; k < many; k++) {
         const int cell = land.at(lerp(from.x, to.x, k / many), lerp(from.y, to.y, k / many));
