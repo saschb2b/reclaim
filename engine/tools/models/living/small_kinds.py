@@ -32,7 +32,7 @@ def heap():
     """The same law in a small body that one likes at once: a heap of pale sand from the bottom of the lake, not as high as her knee. Its eyes are two wet pebbles. They lie apart from it here, because they slide over it to wherever it looks."""
     r = Rig('heap')
     r.bone('root', None, (0, 0, 0))
-    lumps = (('foot', (0, 2.1, 0), 3.7), ('top', (0, 5.4, 0), 3.3), ('tail0', (0, 2.2, -4), 2.3), ('tail1', (0, 1.7, -7), 1.5), ('tail2', (0, 1.2, -10), .4))
+    lumps = (('foot', (0, 2.1, 0), 3.7), ('top', (0, 5.4, 0), 3.3), ('tail0', (0, 1.9, -4), 2.2), ('tail1', (0, 1.5, -8), 1.3), ('tail2', (0, 1.1, -12), .3))
     for name, at, _ in lumps:
         r.bone(name, 'root', at)
     for one, two in ((0, 1), (0, 2), (2, 3), (3, 4)):
@@ -47,8 +47,14 @@ def heap():
     for name, side in (('left', 1), ('right', -1)):
         at = (5 * side, 20, 0)
         r.bone(f'eye_{name}', 'root', at)
-        r.lump(f'eye_{name}', ball(at, (1.3, 1.75, .75)), PEBBLE)
-        r.lump(f'eye_{name}', ball((at[0] + .35, at[1] + .75, .6), (.5, .5, .35)), GLINT)
+        r.lump(f'eye_{name}', ball(at, (1.1, 1.5, .7)), PEBBLE)
+        r.lump(f'eye_{name}', ball((at[0] + .3, at[1] + .6, .55), (.5, .5, .35)), GLINT)
+    for name, side in (('left', 1), ('right', -1)):  # a closed eye is a bow: upwards it is glad, downwards it sleeps
+        at = (5 * side, 28, 0)
+        r.bone(f'bow_{name}', 'root', at)
+        bow = [(at[0] + 1.25 * np.cos(a), at[1] - .5 + 1.1 * np.sin(a), 0) for a in np.linspace(.15, np.pi - .15, 6)]
+        for one, two in zip(bow, bow[1:]):
+            r.lump(f'bow_{name}', limb(one, two, .36), PEBBLE)
     return r
 
 
@@ -91,6 +97,13 @@ def find():
     return r
 
 
+def pebble():
+    r = Rig('pebble')
+    r.bone('root', None, (0, 0, 0))
+    r.lump('root', ball((0, .9, 0), (1.5, 1.15, 1.25)), STONE)
+    return r
+
+
 def grain():
     r = Rig('grain')
     r.bone('root', None, (0, 0, 0))
@@ -102,7 +115,7 @@ if __name__ == '__main__':
     folder = pathlib.Path(sys.argv[1]) / 'models/living'
     folder.mkdir(parents=True, exist_ok=True)
     stone = ball((0, 4.4, 0), (7.6, 5.4, 6.6))
-    kinds = [lee(), heap(), find(), grain()] + [Piece(f'few{i}', i, SEEDS, stone) for i in range(len(SEEDS))]
+    kinds = [lee(), heap(), find(), grain(), pebble()] + [Piece(f'few{i}', i, SEEDS, stone) for i in range(len(SEEDS))]
     for rig in kinds:
         while len(rig.bones) < 3:  # rig.py gives each corner three of them
             rig.bone(f'more{len(rig.bones)}', 'root', (0, 0, 0))

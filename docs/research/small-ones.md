@@ -6,11 +6,13 @@ Three things hold for all four. Where it stands to Taper is its largest sign. It
 
 ## The one in the lee
 
-**Who it is.** A drift of dry sand, as high as her knee. What it wants for itself is to stay together. It has one wet place, and that is what holds it. The wet place is dark and wanders over it to whatever it looks at. So it has no face and no head, and still one sees from above what it is busy with.
+**Who it is.** A small heap of pale sand from the bottom of the lake, not as high as her knee. Its eyes are two wet pebbles. They slide over it to whatever it looks at, so it needs no head, and one sees from above what it is busy with. The eyes go first and the rest follows.
 
-**What it is made of.** The wind draws a tail out of it and wears it down. In her lee it gathers again. Rain makes it dark and firm. Beside a fire the wet place gets small, so it sits behind her there as well.
+**What it wants for itself** is a lee of its own. Wherever she stops, it begins to build one: a wall of pebbles, as high as its hands reach, against the wind that is there now. Then the wind turns, and the wall stands on the wrong side. The walls stay. Whoever comes back finds them at every place where the two have rested, and with the hours they get better.
 
-**How they meet.** She comes upon a heap of sand that runs away in the wind, with something dark in it that is nearly dry. Whoever stops to look stands between it and the wind, and it stops running. If she stays, it gets up. If she goes on, it lies down again, and the next time she passes it is still there. Nobody has to say anything, and the player did it by standing still.
+**What it is made of.** The wind draws a tail out of it and wears it down, so whoever looks at it knows where the wind comes from. In her lee it gathers again. Rain makes it dark and firm. Beside a fire its sand runs, so it sits behind her there as well. Flat on the ground it is sand, and two pebbles look at you.
+
+**How they meet.** She comes upon a heap of sand that runs away in the wind. Two pebbles in it look at her. Whoever stops to look stands between it and the wind, and it stops running. If she stays, it gets up. If she goes on, it lies down again, and the next time she passes it is still there. Nobody has to say anything, and the player did it by standing still.
 
 **What it says.**
 
@@ -19,10 +21,10 @@ Three things hold for all four. Where it stands to Taper is its largest sign. It
 | I go with you | It is in her lee, and its tail lies downwind |
 | There | It goes out of the lee against the wind, makes itself as long as an arrow, looks back once, and looks there again |
 | The wind will turn | It stands up straight, looks to where nothing blows yet, and changes to her other side |
-| Something is wrong | It falls flat. Only the wet place is left |
-| I am glad | No tail, as high as it can, once around her |
+| Something is wrong | It falls flat. Only the two eyes are left, and they are wide open |
+| I am glad | Its hands go up, and its sand pushes its eyes up from below |
 
-**What it does in the only seconds in which it is free.** While the wind sleeps it goes where it never can. It runs ahead, goes around her, and climbs on something. It feels the wind come before she does, and is on the right side a second before the first grass bends. A player who watches it is never surprised by the wind again.
+**What it does in the only seconds in which it is free.** While the wind sleeps it leaves her side, fetches pebbles and builds. It feels the wind come before she does, and is on the right side a second before the first grass bends. A player who watches it is never surprised by the wind again.
 
 **Against the wind it is loud.** With the wind its shape says nothing new. Against it, everything about it is long, and grains fly off. Each time it shows her something, it costs it a little of itself. That is why it comes back by itself, and why it does not show a thing twice.
 
@@ -32,13 +34,15 @@ Three things hold for all four. Where it stands to Taper is its largest sign. It
 
 **What one can do with it.** Its piece is the wind: what she sends out goes with it. While it learns, she has its lee only where it stands. When the land is awake, she has it as the piece, everywhere.
 
-**In a land of snow** it is a small warm hollow that the cold wants to close, and she keeps it open by going first, until in the end it walks ahead and her feet find open ground. **In an old forest where light is food** it cannot bear the shade, so she carries it from one patch of light to the next, until in the end it has light of its own to give and lies down where hers has run out.
+**In a land of snow** it is of the same sand and has two warm pebbles that the snow wants to cover. She treads the way for it, until in the end it goes ahead and treads one for her. **In an old forest where light is food** it cannot bear the shade, so she carries it from one patch of light to the next, until in the end it has light of its own to give and lies down where hers has run out.
 
 **What one would miss.** One would no longer know where the wind is. And one would stand in the wind, and nobody would be behind one.
 
-**What is weak.** It is sand on sand, so its line and its wet place have to carry it. In the yard and in houses there is no wind, and it needs something to do there. It may look like obedience, always at the same place. So it has to leave its place by itself about once a minute.
+**What is weak.** It is sand on sand, so it is much paler than any ground there. In the yard and in houses there is no wind, and it needs something to do there. It may look like obedience, always at the same place. So it has to leave its place by itself about once a minute.
 
 ## The few
+
+*Kept for later:* somebody who lives in the bed of the lake. The film shows that one admires them, but would hardly miss them.
 
 **Who they are.** Five pieces of one stone. They want to be whole, and they want to go and look at things, and they cannot have both. Each looks with the side on which it broke, because that is where the others belong.
 
@@ -107,6 +111,6 @@ This is the new one.
 
 ## Which one I would make
 
-**The one in the lee.** It is the only one whose place, shape and use come from the law of the land, and not from an idea that is put on top. The player shelters it without a button, and at the end the two change places. That needs no word and no scene, and it is true for each new land. The few are second. They are the best joke, and "somebody is missing" is stronger than anything the lee can say. If the owner takes them, they need one among the five who is somebody.
+**The one in the lee.** It is the only one whose place, shape and use come from the law of the land, and not from an idea that is put on top. The player shelters it without a button, and at the end the two change places. That needs no word and no scene, and it is true for each new land. And its tail says at any moment where the wind comes from, so the game needs no sign for that.
 
-From the coil I would take one thing for the lee: that it can carry an ember in its hollow. That is for later.
+The few have one thing that the lee has not: "somebody is missing". From the coil I would take one thing later: that it can carry an ember in its hollow.
