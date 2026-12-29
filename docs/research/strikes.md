@@ -13,9 +13,9 @@ What has a link is a finding, and I have opened that page. **Mine** is what I th
 
 ## What we do
 
-1. **It begins in the very step of the touch and goes on through the halt.** The halt is 70 to 130 ms. The blow is over in 95. So the two bodies stand still exactly as long as one hears it, and that is what makes it heavy. If the sound waited until they move again, it would belong to the next movement.
+1. **It begins in the very step of the touch and goes on through the halt.** The halt that `rules` proposes is 70 ms for her and 100 for whom she hits. Nine tenths of a blow are in its first 45 to 87 ms, and after 127 it is 20 dB down. So the two bodies stand still about as long as one hears it, and only the last torn root is later. If the sound waited until they move again, it would belong to the next movement.
 2. **A blade that hits does not swish.** It has stopped. Only a miss goes on through the air.
-3. **Low, short and dry.** Below 180 Hz lies half of it. No echo and no ring, because peat swallows.
+3. **Low, short and dry.** Half of it lies below 200 Hz. No echo and no ring, because peat swallows.
 4. **The last hit** is a third of an octave lower and holds longer. The clods come down after 0.14 seconds, when the halt is over and the body falls.
 5. **A stroke through several** is one blow with a little more in it.
 
