@@ -4,7 +4,7 @@
 
 **Nobody says a kind word about her.** Each of them has something open with her: a goat, a barn, a sack of flour. At the fire stands a stool that nobody sits on, and nobody says whose it is. That is all the camp ever says about missing her.
 
-Each talk comes once, when you go to somebody and press the button. After it they say what they say today. Whoever talks to nobody misses nothing that they need.
+Each talk comes once, when you go to somebody and press the button. After it they say what they say today, and only two of them need something new until the water comes. Okka: "The beans aren't for the dog." and "Sit down. You make a draught." Tjark: "If you feed him once, he..." and "Not so near the fire, or..." Whoever talks to nobody misses nothing that they need.
 
 ## How one knows them without a name
 
