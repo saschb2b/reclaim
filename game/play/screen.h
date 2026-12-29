@@ -10,15 +10,7 @@ class Screen {
 public:
     Screen(beyond::Graphics& graphics, const beyond::Input& devices) : ink(graphics, devices), g_(graphics), devices_(devices) {}
     Ink ink;
-    void reset() {
-        voice_ = waiting_ = {};
-        pause_ = recent_ = hidden_ = 0;
-        hp_ = health_ = kHearts;
-        flash_ = shine_ = visibility_ = 0;
-        near_ = Act::kNone;
-        hops_ = was_hold_ = false;
-        now_ = {};
-    }
+    void resume(const Rules& state);
     void step(const Rules& state, const Input& input);
     void draw(const Rules& state, const LandView& view, beyond::Size size);
     bool speaking() const { return voice_.there() && !caption_ && voice_.t > 0.5; }

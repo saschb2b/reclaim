@@ -1,0 +1,42 @@
+// The game writes only in its own folder. Hidden plays use no files unless given a test folder.
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "game/rules/rules.h"
+
+namespace reclaim {
+
+struct Options {
+    bool full = false, sync = true, rumble = true;
+    int family = 0;
+    bool operator==(const Options& other) const {
+        return full == other.full && sync == other.sync && rumble == other.rumble && family == other.family;
+    }
+};
+
+enum class Read { kEmpty, kReady, kUnknown, kDamaged };
+
+class Save {
+public:
+    explicit Save(std::string folder);
+    static std::string folder();
+    Read options(Options& into);
+    bool write(const Options& options);
+    Read load(Rules& into);
+    bool write(Rules& state);
+    bool due(const Rules& state);
+    bool blocked() const { return locked_; }
+
+private:
+    Read read(const char* name, std::vector<uint8_t>& data) const;
+    bool put(const char* name, std::vector<uint8_t>& data);
+    std::string folder_;
+    bool locked_ = true, options_locked_ = true;
+    int steps_ = 0, rests_ = 0;
+    double dark_ = 0;
+    bool home_ = true, awake_ = false, autumn_ = false, panel_ = false, sitting_ = false;
+};
+
+}  // namespace reclaim
