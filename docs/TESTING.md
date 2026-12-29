@@ -36,6 +36,9 @@ For an existing shared folder or several clones, set `RECLAIM_HOME` to its full 
 The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
 **Is the disk small or slow?** Set `RECLAIM_BUILD` to a folder on another one, or run `git config --local reclaim.build "FULL PATH"` once for all worktrees of a clone.
 Each new checkout then builds there, and a link stands where its `.build` would be. A `.build` that is already there stays where it is.
+With that setting, builds, checks and heavy commands also use `tmp` in the same shared folder for temporary files.
+GCC can finish its work before the assembler starts. This keeps both from needing memory at once.
+Without that setting the system chooses as before.
 On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender under Program Files. Use the Python that has NumPy for making models.
 
 ## Plays without a picture
