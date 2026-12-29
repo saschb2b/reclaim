@@ -1,0 +1,1 @@
+- **A blow shows what somebody is made of.** Dry crumbs and dust fly on the heath, and wet lumps after the rain.

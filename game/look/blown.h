@@ -22,6 +22,7 @@ public:
     void sweep(double x, double y, double dir, double reach);
     void push(double x, double y, double r, double across, double down);  // air that goes by
     void build(const Rules& state, beyond::LooseBodies& to, double (*floor)(const void* self, double x, double y), const void* self) const;
+    void walk(const Rules& state, double seconds);  // Feet go through them, too.
     size_t count() const { return all_.size(); }
 
 private:
@@ -30,6 +31,7 @@ private:
         beyond::Turn turn;
         beyond::Vector spins;          // around which way, and how fast
         double size = 2, look = 0;
+        double sinks = 1;              // how fast it falls, beside others
         double waits = -1;             // seconds until the blade meets it. Below 0: it does not
         beyond::Vector blow;           // that it gets then
         int heap = -1;                 // The rules still have it on the path.
@@ -38,10 +40,14 @@ private:
         bool rests = true;
     };
     void heap_up(const Rules& state);
+    void strew(const Rules& state);                 // a few that lie about
+    void bring(const Rules& state, double seconds);  // and what the wind brings
+    void lift(One& one, const beyond::Vector& blow);
     void fly(const Rules& state, One& one, double dt);
 
     std::vector<One> all_;
     size_t heaps_ = 0;
+    double comes_ = 0;                 // seconds until the wind brings the next one
     beyond::Dice dice_;
 };
 
