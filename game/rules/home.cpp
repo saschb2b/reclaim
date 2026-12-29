@@ -144,7 +144,8 @@ void Rules::step_evening(double dt) {
         const double x = hero.x - 11 * std::cos(angle), y = hero.y - 11 * std::sin(angle);
         if (!fits(x, y, 6, kOnFoot)) continue;
         if (walk_to(her, x, y, 27, dt) < 1.5) {
-            her.dir = std::atan2(hero.y - her.y, hero.x - her.x) - 1.06;
+            // Taper is 61 degrees to her left under the wrap. Keep this turn while it closes.
+            her.dir = std::atan2(hero.y - her.y, hero.x - her.x) + 61 * kPi / 180;
             phase = Story::kAround;
         }
         return;

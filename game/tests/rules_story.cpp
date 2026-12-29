@@ -34,6 +34,9 @@ struct Story : Garden {
         if (std::none_of(land.things.begin(), land.things.end(), [&](const Thing& t) { return t.kind == Thing::kFire && at_fire(t); })) return false;
         if (std::none_of(events.begin(), events.end(), [&](const Event& e) { return e.kind == Event::kKindle && at_fire(e); })) return false;
         if (!wait(6, [&] { return wrap == 1; }) || !hearth_lit || !burning.empty()) return false;
+        const auto& her = people.front();
+        const double towards = std::atan2(hero.y - her.y, hero.x - her.x);
+        if (std::abs(turn(her.dir, towards) + 61 * kPi / 180) > 0.01) return false;
         // A step before a whole second under the wrap is still a real step.
         const double before = hero.x;
         run(0.5);
