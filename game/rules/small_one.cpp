@@ -159,7 +159,7 @@ bool SmallOne::finds(const Rules& game) {
         const Point foot{things[i].x, things[i].y};
         const double far = length(foot.x - game.hero.x, foot.y - game.hero.y);
         if (!is_liked(things[i]) || far > least || far < things[i].r + 26) continue;
-        if (game.hero.moves && std::cos(turn(game.hero.dir, std::atan2(foot.y - game.hero.y, foot.x - game.hero.x))) < 0.2) continue;  // She has passed it.
+        if (game.hero.still < 0.5 && (far > 70 || std::cos(turn(game.hero.dir, std::atan2(foot.y - game.hero.y, foot.x - game.hero.x))) < 0.8)) continue;  // She would run past it.
         if (std::find(seen_.begin(), seen_.end(), static_cast<int>(i)) != seen_.end()) continue;
         best = static_cast<int>(i), least = far;
     }

@@ -1,6 +1,6 @@
 // A film of a walk with the small one, from the camera of the game. She goes from place to place, and what the small one does comes from its rules alone:
-//   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  pace= (0-1)
-//   clock= (the hour, 0-1)  land=dry|awake  seed=  seconds=  wide= high=  alone=1 (without the small one)  only=1 (it says what happens, and there is no picture)
+//   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  or wander=SEED (dice say it)  pace= (0-1)
+//   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  only=1 (it says what happens, and there is no picture)
 //   still=2,6.5 (pictures of these seconds as OUT-2.0.png, and no film)
 // ffmpeg has to be there for a film. RECLAIM_FILES can be a copy of game/ with other bodies.
 #include <cstdio>
@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
     }
     const bool is_told = given.count("only");
     const double pace = number("pace", 1);
-    const int last = static_cast<int>(number("seconds", 60) * 60);
+    const int first = static_cast<int>(number("from", 0) * 60), last = first + static_cast<int>(number("seconds", 60) * 60);
 
     reclaim::Play play(static_cast<int32_t>(number("seed", 7)));
     play.start_heath(given["land"] == "awake");
@@ -125,24 +125,27 @@ int main(int argc, char** argv) {
     play.put_near(play.hero.x, play.hero.y);
     reclaim::SmallOne small;
     Showing stage;
-    if (!is_told && !stage.open(size, play)) return 1;
-    if (!is_told && !given.count("alone")) stage.view->go_with(&small);
     FILE* const film = is_told || !stills.empty() ? nullptr : open_film(out, size);
     constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground"};
     int step = 0, told = -1;
-    bool is_calm = false;
+    bool is_calm = false, is_open = false;
     play.drive = [&](reclaim::Input input) {
         if (step > last) return;
         input.x *= pace, input.y *= pace;
         play.events.clear();
         play.step(1.0 / 60, input);
         small.step(play, 1.0 / 60);
-        const double t = step / 60.0;
-        if (small.does != told) printf("%5.1f s: %s\n", t, kNames[told = small.does]);
+        const double t = (step - first) / 60.0;
+        if (small.does != told) printf("%5.1f s: %s, she is at %.0f %.0f, clock %.2f\n", t, kNames[told = small.does], play.hero.x, play.hero.y, play.clock);
         if (is_calm != (play.wind.phase == reclaim::Wind::kLull)) is_calm = !is_calm, printf("%5.1f s: the wind %s\n", t, is_calm ? "falls asleep" : "comes from the other side");
-        if (!is_told) {
+        if (!is_told && step >= first - 60) {
+            if (!is_open) {
+                if (!stage.open(size, play)) std::exit(1);
+                if (!given.count("alone")) stage.view->go_with(&small);
+                is_open = true;
+            }
             stage.view->step(play, 1.0 / 60);
-            const bool is_wanted = film ? step % 2 == 0 : std::find(stills.begin(), stills.end(), step) != stills.end();
+            const bool is_wanted = step >= first && (film ? step % 2 == 0 : std::find(stills.begin(), stills.end(), step - first) != stills.end());
             if (is_wanted || step % 10 == 0) stage.draw(play);  // The camera and the shadows want to keep up.
             if (is_wanted) stage.read();
             if (is_wanted && film) std::fwrite(stage.picture.rgba.data(), 1, stage.picture.rgba.size(), film);
@@ -160,6 +163,18 @@ int main(int argc, char** argv) {
         double x = 0, y = 0, waits = 0;
         if (std::sscanf(left.c_str(), "%lf:%lf:%lf", &x, &y, &waits) >= 2) play.walk(x, y, false, false, 60), play.run(waits);
         left = end == std::string::npos ? "" : left.substr(end + 1);
+    }
+    if (given.count("wander")) {
+        uint32_t r = static_cast<uint32_t>(number("wander", 1)) * 7919u;
+        const auto dice = [&] { r = r * 1103515245u + 12345u; return r / 4294967296.0; };
+        while (step <= last) {
+            const double a = dice() * reclaim::kTau, far = 90 + 200 * dice(), x = play.hero.x + std::cos(a) * far, y = play.hero.y + std::sin(a) * far, waits = 2 + 5 * dice();
+            if (!play.fits(x, y, 8, reclaim::Rules::kAsHero)) {
+                play.press();
+                continue;
+            }
+            play.walk(x, y, true, false, 8), play.run(waits);
+        }
     }
     while (step <= last) play.press();
     if (film) close_film(film);
