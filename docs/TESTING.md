@@ -39,6 +39,7 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
 Builds and checks queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
+Draw the pictures inside the queue, then leave it and encode the film with four threads.
 `cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
 
 Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
@@ -92,7 +93,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
 
-The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
+The tests of the engine are those of Beyond that need nothing of its game. On Windows some are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
 
 On Windows, CTest turns off the physical joystick drivers for `system_controller_letters`, `system_controllers` and `system_seats` alone. Leave your controller connected. Run `python3 tools/reclaim.py check system_controller system_seats` to check the virtual ones.
 
@@ -107,7 +108,7 @@ On Windows, CTest turns off the physical joystick drivers for `system_controller
 ```sh
 mkdir -p .build/shots/buttons
 python3 tools/reclaim.py heavy .build/check/game/reclaim --buttons .build/shots/buttons
-python3 tools/reclaim.py heavy ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/buttons/run.mp4
+ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -threads 4 -pix_fmt yuv420p .build/shots/buttons/run.mp4
 ```
 
 Only the film shows the presses at the top. `play_hand` checks the same turn and release on a pad and the keys. It tests a dodge during a sweep and one six steps early with a change of direction. `look_walk` follows both soles through a run as well as a walk.
@@ -143,7 +144,7 @@ for way in stay run twitch; do
     mkdir -p .build/shots/$way
     python3 tools/reclaim.py heavy .build/check/game/reclaim --$way .build/shots/$way
 done
-ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/stay/evening.mp4
+ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -threads 4 -pix_fmt yuv420p .build/shots/stay/evening.mp4
 ```
 
 `rules_story` stays until the wrap closes on its own. `play_save` reloads the journey part way through the opening.
@@ -165,7 +166,7 @@ The film of the last evening has its sound with it. Pictures and sound come from
 mkdir -p .build/shots/heard
 python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/heard
 # --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav
-ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
+ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -threads 4 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
 ```
 
 `sound_wind` puts her into the yard and lets the wind of the rules rise, fall and turn. The numbers of both ears must follow, the front of the new wind must reach one ear first, and each half minute needs a quiet moment. In the calm before it turns something far away must still be there. It also checks the seam, the peak and the length of each loop, that no leaf ticks louder than in recordings, that dry leaves rustle under her, and what a step of the game costs.
@@ -219,36 +220,36 @@ The longer run uses the same hidden window. It steers by the ground, the wind an
 
 ```sh
 mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
-.build/check/game/reclaim --story-pad .build/shots/pad-story
-.build/check/game/reclaim --story-pad .build/shots/pad-small small
-.build/check/game/reclaim --story-keys .build/shots/keys-story small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --story-pad .build/shots/pad-story
+python3 tools/reclaim.py heavy .build/check/game/reclaim --story-pad .build/shots/pad-small small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --story-keys .build/shots/keys-story small
 ```
 
 For films, give each skill two and a half seconds on the same controller run. Each piece gives 300 pictures at 30 a second.
 
 ```sh
 mkdir -p .build/shots/pieces
-.build/check/game/reclaim --pieces .build/shots/pieces
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pieces .build/shots/pieces
 for piece in wind root; do
-    ffmpeg -framerate 30 -i ".build/shots/pieces/$piece-%03d.png" -c:v libx264 -pix_fmt yuv420p ".build/shots/pieces/$piece.mp4"
+    ffmpeg -framerate 30 -i ".build/shots/pieces/$piece-%03d.png" -c:v libx264 -threads 4 -pix_fmt yuv420p ".build/shots/pieces/$piece.mp4"
 done
 ```
 
 ## Pictures of the game
 
-`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py check` builds it into `.build/check/game/`.
+`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py build shot` builds it into `.build/check/game/`.
 
 ```sh
 export RECLAIM_FILES=$PWD/game
-.build/check/game/shot OUT.png q=3 land=dry x=1190 y=360 clock=0.72                    # the stone at night
-.build/check/game/shot OUT.png q=1 land=awake x=300 y=985 clock=0.35 rain=1 wet=1 wide=640 high=480
-.build/check/game/shot OUT.png land=home x=330 y=262 steps=200 walk=0 more=8 every=6   # Taper walks to the east, nine pictures
+python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png q=3 land=dry x=1190 y=360 clock=0.72                    # the stone at night
+python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png q=1 land=awake x=300 y=985 clock=0.35 rain=1 wet=1 wide=640 high=480
+python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png land=home x=330 y=262 steps=200 walk=0 more=8 every=6   # Taper walks to the east, nine pictures
 ```
 
 ```sh
-.build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on, apart= and rows= give them more room
-.build/check/game/shot OUT.png q=3 land=dry x=640 y=600 look_x=700 look_y=600 play=2:2:0:60,1.6:3:0:60:1,4:4:60 steps=1 more=200 every=2   # one of the pack as an actor: seconds, state, speed, way and what it has noticed
-.build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
+python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on, apart= and rows= give them more room
+python3 tools/reclaim.py heavy .build/check/game/shot OUT.png q=3 land=dry x=640 y=600 look_x=700 look_y=600 play=2:2:0:60,1.6:3:0:60:1,4:4:60 steps=1 more=200 every=2   # one of the pack as an actor: seconds, state, speed, way and what it has noticed
+python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
 
 **Set `RECLAIM_KEPT` to a file in `.build/`,** and a picture takes ten seconds instead of forty: the driver's work on the shaders stays there. One file for each quality.
