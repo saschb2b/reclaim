@@ -23,9 +23,9 @@ For a stone that is lifted in the afternoon. The first number is in days of ours
 | 0.01, 2 s | The first drops make dark spots in the dust | The same | Fires go out, nobody hears a step |
 | 0.04, 8 s | The spring runs over. A dark tongue with leaves and sticks before it. The camera shows it for a few seconds and gives her back | | Go beside it, run ahead, wait at a hollow |
 | 0.06 to 0.13, 13 to 28 s | It passes, 27 pixels a second. It stops for 3 s and for 4 s. Two lines of leaves stay at the banks | It comes out of the mouth and runs down to the lowest place | Wade behind it. The upper ford stays one |
-| 0.2, evening | Brown and quick, up to both banks. The straw stands dark in the wet | A fifth of the bed is under water, in the lowest lines | Swim there, sail on the first big leaves |
+| 0.2, evening | Brown and quick, up to both banks. The evening sky lies on it. All the ground is dark from the rain and dries from its high places down | A fifth of the bed is under water, in the lowest lines, with a wide dark rim of wet clay | **No task.** One after the other the people of the camp come to the brook and stand there |
 | 0.36 to 0.7, night | The first shoots, too dark to see | It rises, half full at 0.35, full at 0.7 | What sleeps in the mud begins to hear |
-| 0.6, **first morning** | A haze of shoots in low light, brown water, the straw still there | Nearly full, still and brown, a thin green rim | The isle is an isle. The pod has opened |
+| 0.6, **first morning** | Cold low light and mist over the water, so one sees at once that a night has passed. Shoots on the bare wet earth between the straw and along the two lines of leaves, none in the water | Nearly full, still and brown, a thin green rim | The isle is an isle. The pod has opened |
 | 0.85 to 1, second morning hours | The spring runs clear | It runs over. **The lower brook begins**, past the people at the dry ford | Cross the lower ford before it is wet. At 0.95 the wheel turns |
 | 1 to 1.6, second day | Young grass overtakes the straw, clover and ferns come | Green goes up the shore. The water begins to clear | The camp has a mill that turns |
 | 1.9, **third day** | Grass nearly as high as today with the last straw in it, the trees in leaf, the first flowers | Clear at the shore, one sees the bed | |
@@ -75,7 +75,7 @@ Everything that asks for `awake` or `wake`, and when one can see why it starts. 
 | Light and haze of the green land (`sky.cpp`) | 0.1 to 1.3 | Damp mist from the first evening, the light with the green |
 | Butterflies and birds (`life.cpp`, own land) | 0.6 | Birds at the water on the first morning, butterflies with the first flowers |
 | The map | By `when` of each cell | Right by itself. The green on it by the other clock |
-| Trees, bushes, moss, the roof of the houses | 0.22 after their place | Leaves from 0.5 to 1.5 days after the green begins there. A tree that is half grown looks broken when one can look at it for a day: bare wood in squares, black discs |
+| Trees, bushes, moss, the roof of the houses | 0.22 after their place | Leaves from 0.5 to 1.5 days after the green begins there. **Some of the trees are dead and stay dead**, white in the green land: the large one at the old bridge, and about four in ten of those that stand neither by the water nor around her garden. No moss, ferns or leaves lie below them. **The others only sleep**, and one sees that before the water comes: they have their bark and a few leaves of the last year |
 | Which cards burn (`land_burnt.cpp`) | By `when` | By the clock of the green |
 | Shores, brook and wheel in the ear | By the water around her | The front needs a voice of its own: where it is, and how strong. For `sound` |
 
@@ -87,6 +87,8 @@ Everything that asks for `awake` or `wake`, and when one can see why it starts. 
 
 ## What changes for the one who plays
 
-1. **The first evening is new.** There is water in the lake, but one can still walk to much of it, and the root is not to be had yet. Is that a quiet evening, or does she need something to do? The camp could come to look.
-2. **The root comes later,** in the first night at the soonest. Today it can be taken a minute after the stone.
-3. **She can cross the dry lower brook once more** and be cut off by it. Both fords stay fords, so nobody is ever shut in.
+Decided:
+
+1. **The first evening is a feast and has no task.** She stands at the first water of her land, and the people of the camp come to it, too.
+2. **The root comes later.** The pod opens when the isle is an isle, in the first night. Then one needs a leaf and the wind to get there. Today it can be taken a minute after the stone, on foot.
+3. **She can cross the dry lower brook once more** until the second day, and be cut off by it. Both fords stay fords, so nobody is ever shut in.
