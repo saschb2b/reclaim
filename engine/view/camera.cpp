@@ -44,6 +44,7 @@ void TiltedCamera::take(const Shot& shot) {
     more_ = Sides();
     off_x_ = west_ = east_ = 0;
     low_ = 1;
+    is_map_ = shot.is_map;
     width_ = shot.width;
     height_ = shot.height;
     off_y_ = -2 * shot.up / height_;
@@ -452,6 +453,7 @@ TiltedCamera::Rows TiltedCamera::rows() const {
 }
 
 TiltedCamera::Way TiltedCamera::lean() const {
+    if (is_map_) return {0, -0.34f, 1};  // The foot of a tree lies a third of its height south of its trunk.
     return {static_cast<float>(turned_sine_ * cosine_ * upright_), static_cast<float>(-turned_cosine_ * cosine_ * upright_), static_cast<float>(sine_ * upright_)};
 }
 

@@ -323,7 +323,7 @@ int Scene::draw_rooms(const Contents& contents) {
     glows_.begin(is_full(quality_) ? &shadows_ : nullptr);
     if (light_map_.canvas()) light_map_.draw(frame, shadows_, water);
     // In the light quality puddles only show the far castle, and none of them while one sees the real one.
-    if (mirror_.canvas() && (is_full(quality_) ? has_mirrors(contents.lighting) : contents.stage.castle > 0 && camera.low() < 0.5) && mirror_.finds_water(frame)) mirror_.draw(frame, camera.is_around() ? &thinning_ : nullptr);
+    if (mirror_.canvas() && !camera.is_map() && (is_full(quality_) ? has_mirrors(contents.lighting) : contents.stage.castle > 0 && camera.low() < 0.5) && mirror_.finds_water(frame)) mirror_.draw(frame, camera.is_around() ? &thinning_ : nullptr);
     else mirror_.leave();
 
     const std::vector<Particle>& particles = contents.flying ? *contents.flying : contents.effects.particles();
