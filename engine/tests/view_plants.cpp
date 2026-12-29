@@ -416,6 +416,7 @@ void test_nets() {
     };
     std::vector<Tree> all = all_trees(0);
     for (int floor = 1; floor <= 13; floor++) all.push_back(flora_of(floor).bush);
+    for (const Tree& tree : all_trees(kOwnLand)) all.push_back(tree);  // with its dead ones
     const std::vector<Tree> summer = all;
     for (Tree tree : summer) {
         tree.snows = true;
@@ -446,8 +447,8 @@ void test_nets() {
     check(hedges, "so do those of hedges");
     for (const PlantCell& cell : kPlantCells) {
         const int right = cell.left + cell.width * cell.variants, bottom = cell.top + cell.height;
-        const bool of_forest = &cell >= &kPlantCells[kOakCrown];  // below the meadow
-        there = there && right <= kPlantCanvasWidth && bottom <= (of_forest ? kForestCanvasBottom : kPlantCanvasBottom) && (!of_forest || cell.top >= kForestCanvasTop);
+        const bool of_land = &cell >= &kPlantCells[kDeadCrown], of_forest = !of_land && &cell >= &kPlantCells[kOakCrown];  // below the meadow, and below those the dead ones of a land of our own
+        there = there && right <= kPlantCanvasWidth && bottom <= (of_land ? kOwnCanvasBottom : of_forest ? kForestCanvasBottom : kPlantCanvasBottom) && (!of_forest || cell.top >= kForestCanvasTop) && (!of_land || cell.top >= kForestCanvasBottom);
         for (const PlantCell& other : kPlantCells) {
             if (&other == &cell) continue;
             apart = apart && (other.left >= right || other.left + other.width * other.variants <= cell.left || other.top >= bottom || other.top + other.height <= cell.top);

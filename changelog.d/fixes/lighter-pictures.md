@@ -1,0 +1,1 @@
+- **The two lighter pictures show the whole land.** On weaker computers and handhelds the grass was missing, and trees lay on the ground as rings of flowers. Now meadows, reed, trees, dead wood and cactuses stand there as they do in the full picture, and they wake with the water.
