@@ -30,14 +30,20 @@ bool evening(Garden& g, EveningRun visit) {
             if (!g.wait(2, [&] { return !g.wrap; })) return false;
         }
         if (!g.wait(8, [&] { return g.wrap == 1; })) return false;
-        g.run(visit == EveningRun::kStay ? 6 : 1.2);
+        g.run(visit == EveningRun::kTwitch ? 1.2 : 6);
         if (g.wrap != 1 || g.cut.on()) return false;
         g.press(g.to(g.hero.x + 10, g.hero.y));
         if (!g.hero.moves || g.wrap >= 1 || g.cut.on()) return false;
         g.run(0.7, g.to(g.hero.x + 10, g.hero.y));
         if (!g.wait(2, [&] { return g.cut.on(); }) || g.wrap) return false;
     }
-    return g.wait(10, [&] { return g.autumn && !g.cut.on(); });
+    if (!g.wait(10, [&] { return g.autumn && !g.cut.on(); })) return false;
+    if (visit == EveningRun::kMorning) {  // long enough to hear what is gone
+        g.run(8);
+        if (!g.walk(420, 279) || !g.walk(600, 296)) return false;  // on the path, through all the leaves that nobody has swept
+        g.run(1.5);
+    }
+    return true;
 }
 
 // Wait for her to speak. First stand low enough that the words must go above us.

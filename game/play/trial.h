@@ -15,6 +15,8 @@ class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
     bool film = false, buttons = false;
+    bool sound = false;  // of the last evening, into a file beside its pictures
+    std::string path(const char* name) const { return folder_ + "/" + name; }
     int push = 0;  // percent of the stick for a walk
     EveningRun visit = EveningRun::kAll;
     static constexpr int kPages = 394;
