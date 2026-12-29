@@ -105,6 +105,21 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 7. **One wants to stay in the green heath.** The second game there gets as much to do as the first one.
 8. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
 
+## Playing
+
+*Proposal.* Start `reclaim` and walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+
+| What | Controller | Keyboard |
+| --- | --- | --- |
+| Sweep | Right face button | J |
+| Throw a stone | Left face button | K |
+| Throw an ember | Top face button | I |
+| Roll | Right shoulder | Space |
+| Use what is near, or choose | Bottom face button | E |
+| Go back in a panel | Right face button | Escape |
+
+The bottom button rolls when nothing is near. While wolves hunt her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
+
 ## What is there
 
 | Part | State |
@@ -113,5 +128,5 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | Effects, words on the screen, sound | Not there |
-| A program that one can play | Not there |
+| A program that one can play | The first steps at home. No words on the screen or saves yet |
 | Levels and ranks of skills | Not there |

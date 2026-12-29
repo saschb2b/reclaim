@@ -21,6 +21,18 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs every test, and builds nothing if a request changes neither the engine nor the game.
 
+## The first steps at home
+
+After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
+
+A hidden window takes the same steps with a controller or keys. Each run checks the walk, a leaf swept off the path, a second stroke from an early tap and a stone thrown. It writes four pictures and returns 0 if all went well.
+
+```sh
+mkdir -p .build/shots/pad .build/shots/keys
+.build/check/game/reclaim --pad .build/shots/pad
+.build/check/game/reclaim --keys .build/shots/keys
+```
+
 ## Pictures of the game
 
 `shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py check` builds it into `.build/check/game/`.

@@ -1,0 +1,23 @@
+// The same short walk with two pairs of hands. Count what the rules did and keep the pictures that a player saw.
+#pragma once
+
+#include "draw/graphics.h"
+#include "game/play/hand.h"
+
+namespace reclaim {
+
+class Trial {
+public:
+    explicit Trial(const std::string& folder) : folder_(folder) {}
+    void start(beyond::Input& devices, bool keys);
+    bool picture(int step, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
+    bool passed() const { return walked_ && strokes_ == 2 && thrown_ && swept_; }
+    static constexpr int kLast = 248;
+
+private:
+    std::string folder_;
+    bool walked_ = false, thrown_ = false, swept_ = false;
+    int strokes_ = 0;
+};
+
+}  // namespace reclaim
