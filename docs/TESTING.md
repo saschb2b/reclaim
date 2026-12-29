@@ -36,6 +36,9 @@ For an existing shared folder or several clones, set `RECLAIM_HOME` to its full 
 The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
 **Is the disk small or slow?** Set `RECLAIM_BUILD` to a folder on another one, or run `git config --local reclaim.build "FULL PATH"` once for all worktrees of a clone.
 Each new checkout then builds there, and a link stands where its `.build` would be. A `.build` that is already there stays where it is.
+With that setting, builds, checks and heavy commands also use `tmp` in the same shared folder for temporary files.
+GCC can finish its work before the assembler starts. This keeps both from needing memory at once.
+Without that setting the system chooses as before.
 On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender under Program Files. Use the Python that has NumPy for making models.
 
 ## Plays without a picture
@@ -44,6 +47,8 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 - `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand.
+- `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
+- `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
@@ -54,6 +59,8 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
 
 The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
+
+On Windows, CTest turns off the physical joystick drivers for `system_controller_letters` and `system_controllers` alone. Leave your controller connected. Run `python3 tools/reclaim.py check system_controller` to check the virtual ones.
 
 ## The first steps at home
 
@@ -75,6 +82,18 @@ The other scripts go straight into play. These two start on the title. They visi
 mkdir -p .build/shots/pages .build/shots/pages-keys
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pages
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
+```
+
+## Going on later
+
+`play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write.
+
+For a picture of Continue, give the test a new empty folder. This leaves a journey in the garden. A separate hidden run reads only from there. It chooses Continue and pauses. Neither program touches the player's folder.
+
+```sh
+mkdir -p .build/shots/load
+python3 tools/reclaim.py heavy .build/check/game/test_play_save .build/shots/load
+python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/load small
 ```
 
 ## To the green garden
@@ -101,6 +120,7 @@ export RECLAIM_FILES=$PWD/game
 
 ```sh
 .build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on, apart= and rows= give them more room
+.build/check/game/shot OUT.png q=3 land=dry x=640 y=600 look_x=700 look_y=600 play=2:2:0:60,1.6:3:0:60:1,4:4:60 steps=1 more=200 every=2   # one of the pack as an actor: seconds, state, speed, way and what it has noticed
 .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
 

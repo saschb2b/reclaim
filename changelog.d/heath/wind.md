@@ -1,0 +1,1 @@
+- **The wind turns at dusk and dawn.** It usually blows from the west by day and the east by night. A rock or a wall stops your scent. In the calm behind it your scent hangs in the air.

@@ -25,6 +25,7 @@ So a land has more to offer than another set of enemies. It has a question of it
 | What it does against you | They smell you |
 | What night changes | Those in the camps sleep, and nobody moves when the wind turns |
 | How it is thirsty, in its own way | Pale grass, dead trees, a lake bed with cracks, sand that has come in from the south |
+| What its people once built for the water | *Proposal:* a channel of stone from the spring to the lake, and small bridges over it |
 | Its second face, in its own way | Rain on dust, then a lake with leaves that sail, and the sand is in bloom |
 | The place for the ashes | A stone at the thorn tree, on top of the spring |
 | The piece | The wind |
@@ -57,6 +58,8 @@ The garden around the stone shows how far you have come in the second game. It g
 
 *Proposal:* on the heath the lake comes back shore by shore. Its old shores lie around the empty bed, one above the other. With what you do in the second game the water climbs to the next of them. Ways drown, others open, and the hill in the middle becomes an isle. So the land itself shows how far you have come.
 
+*Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it can be a way below the wind, where nobody smells her or sees her. Later it carries leaves, and whoever stands on one.
+
 A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
 
 ## Day and night
@@ -71,7 +74,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 ## The first land: the heath
 
-- *Proposal:* **the wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after a warning. Behind a steep hill it is calm for about seven times the height of the hill, and rock stops a scent. So what is safe by day lies open at night, and one can learn it like the tides.
+- *Proposal:* **The wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after five quiet seconds. Behind a steep back it is calm for about seven times its height. A house or a rock gives a much shorter stretch of calm. Both stop a scent. In still air a scent hangs twice as long.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
 - *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
@@ -135,13 +138,15 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
 2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
 3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
-4. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
-5. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
-6. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
-7. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-8. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
-9. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-10. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+4. **The ground is worth looking at, and light falls into it.** It has layers: soil with a relief, old stone that goes under it and comes up again, a carpet of low plants, larger ones that rise from it, pools of light. What grows stands where it would grow, more of it where it is calm or damp. Whoever looks at the plants knows where the wind and the water are.
+5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
+6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
+7. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
+8. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
+9. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
+10. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+11. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
+12. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
 
 ## Playing
 
@@ -160,11 +165,15 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
 
-Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
 Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+
+## Going on later
+
+The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
@@ -177,5 +186,5 @@ Words stay clear of the two who speak. The woman at home has no name on the scre
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | Not there |
-| A program that one can play | From her house to the green garden with a controller or keys. No saves yet |
+| A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |
 | Levels and ranks of skills | Not there |

@@ -42,6 +42,7 @@ void Rules::fade(const std::string& text, Cut::Then then) {
 void Rules::start_heath(bool is_awake) {
     new_game(false);
     clock = 0.1;
+    plan_wind();
     rest = {64, 634};
     make_wolves();
     const struct {
@@ -244,6 +245,7 @@ void Rules::begin_until(double until) {
     std::fill(fire.begin(), fire.end(), 0.0f);
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;
+    wind = {};  // They lay down in the last wind of the day.
     for (Beast& wolf : wolves) {
         if (wolf.under) continue;
         wolf.hp = 4, wolf.suspects = 0, wolf.t = 0;
@@ -252,7 +254,9 @@ void Rules::begin_until(double until) {
         wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
-    if (wind.phase == Wind::kBlows) wind.t = wind.next - 9;  // It will have turned soon.
+    // At night the wind has turned while she slept. The pack still lies in the old lee.
+    if (is_night()) wind.a = kPi, wind.lee_is_east = false;
+    plan_wind();
 }
 
 // --- Panels: resting, and putting a piece on a skill ----------------------------------------------------------------

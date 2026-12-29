@@ -1,0 +1,183 @@
+// Journeys 1 and 2. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+#include "game/play/save.h"
+
+#include <cstring>
+#include <type_traits>
+
+namespace reclaim {
+namespace {
+
+static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
+
+constexpr uint8_t kJourney = 2;
+
+class Record {
+public:
+    Record(std::vector<uint8_t>& file, bool read) : file_(file), read_(read) {}
+
+    bool journey(Rules& r) {
+        bool home = r.is_home();
+        int seed = r.dice.seed();
+        fields(home, seed);
+        if (read_) {
+            r.dice = Dice(seed);
+            r.land = home ? make_home() : make_heath();
+        }
+        auto& m = r.land;
+        int width = m.width, height = m.height;
+        fields(width, height);
+        if (!ok_ || width != m.width || height != m.height) return false;
+        // The grass can burn and grow back. Even the bed of the lake can become an island.
+        cells(m.grass, m.cells());
+        cells(m.full, m.cells());
+        cells(m.ground, m.cells());
+        cells(m.depth, m.cells());
+        cells(m.reed, m.cells());
+        cells(r.fire, m.cells());
+        cells(r.ash, m.cells());
+        cells(r.tag, m.cells());
+        auto& w = r.wind;
+        fields(r.time, r.clock, w.a, w.to, w.strong, w.t, w.next, w.phase, w.lee_is_east);
+        auto& h = r.hero;
+        body(h);
+        fields(h.hp, h.roll, h.sweep, h.throwing, h.immune, h.walked, h.wet, h.hidden, h.still, h.laid, h.puff, h.sown);
+        for (auto& t : h.cool) field(t);
+        fields(h.flies, h.moves, h.sits, h.sails, h.young, h.jar, h.safe);
+        fields(r.wolves, r.sleepers, r.old, r.people);
+        auto& d = r.dog;
+        body(d);
+        fields(d.home, d.state, d.t, d.knows, d.nose, d.there);
+        fields(r.sheep, r.puffs, r.shots, r.gusts, r.sparks, r.growth, r.leaves, r.rings, r.burning);
+        uint32_t sweep = static_cast<uint32_t>(r.sweep_at);
+        fields(r.spread, sweep, r.awake, r.wake, r.clouds, r.rain, r.wet, r.pours, r.garden);
+        if (read_) r.sweep_at = sweep;
+        fields(r.have[0], r.have[1], r.on[0], r.on[1], r.hold);
+        // The rules find what is near again on the next step. A hint may use that hold right away.
+        auto& p = r.panel;
+        auto& c = r.cut;
+        fields(p.kind, p.place, p.row, p.rows, c.kind, c.then, c.t, c.hold, c.end, c.x, c.y, c.until, c.text);
+        fields(r.saying, r.caption, r.hint, r.hint_t, r.dead, r.dark, r.story.at, r.story.t, r.story.told, r.told);
+        fields(r.autumn, r.hearth_lit, r.over, r.over_t, r.swept, r.places, r.rest, r.wakes_old);
+        auto& n = r.notes;
+        fields(n.smelled, n.seen, n.heard, n.fires, n.rests, n.fell, n.dry, n.green);
+        // Keep version 1 whole. Its single die gives the first weather after the saved wind.
+        int weather = read_ ? seed : r.breezes.seed();
+        if (file_[4] >= 2) field(weather);
+        if (read_) r.breezes = Dice(weather);
+        if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
+        if (home && r.story.at < 9 && r.people.empty()) return false;
+        if (r.hint < -1 || r.hint >= kSkills || h.hp < 0 || h.hp > kHearts || p.kind > Panel::kResting ||
+            (p.open() && (p.row < 0 || size_t(p.row) >= p.rows.size())) || r.old.size() > 1) return false;
+        for (auto row : p.rows) if (row > Panel::kUp) return false;
+        for (int i = 0; i < kPieces; i++) if (r.on[i] < (r.have[i] ? 0 : -1) || r.on[i] >= kSkills) return false;
+        for (int cell : r.burning) if (cell < 0 || size_t(cell) >= m.cells()) return false;
+        for (const auto& person : r.people) if (person.kind > Person::kJelle) return false;
+        for (const auto& one : r.shots) if (one.kind >= kSkills) return false;
+        for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
+            for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
+        return true;
+    }
+
+private:
+    void bytes(void* from, size_t count) {
+        if (!ok_ || !count) return;
+        if (read_) {
+            if (count > file_.size() - at_) { ok_ = false; return; }
+            std::memcpy(from, file_.data() + at_, count);
+        } else {
+            auto* p = static_cast<uint8_t*>(from);
+            file_.insert(file_.end(), p, p + count);
+        }
+        at_ += count;
+    }
+
+    template<class T>
+    void field(T& n) {
+        static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>);
+        bytes(&n, sizeof n);
+        if constexpr (std::is_floating_point_v<T>) {
+            if (!std::isfinite(n)) ok_ = false;
+        }
+    }
+    void field(bool& b) {
+        uint8_t n = b;
+        field(n);
+        if (n > 1) ok_ = false;
+        if (read_) b = n != 0;
+    }
+    template<class... T>
+    void fields(T&... v) { (field(v), ...); }
+
+    template<class T>
+    void cells(std::vector<T>& v, size_t count) {
+        if (read_) v.resize(count);
+        if (v.size() != count) { ok_ = false; return; }
+        bytes(v.data(), count * sizeof(T));
+        if constexpr (std::is_floating_point_v<T>) {
+            if (read_) for (auto n : v) if (!std::isfinite(n)) ok_ = false;
+        }
+    }
+    template<class T>
+    bool count(T& v, size_t most) {
+        auto n = static_cast<uint32_t>(v.size());
+        field(n);
+        if (!ok_ || n > most || (read_ && n > file_.size() - at_)) return ok_ = false;
+        if (read_) v.resize(n);
+        return true;
+    }
+    template<class T>
+    void field(std::vector<T>& v) {
+        if (count(v, std::is_same_v<T, int> ? 100000 : 8192))
+            for (auto& one : v) field(one);
+    }
+    void field(std::string& v) { if (count(v, 65536)) bytes(v.data(), v.size()); }
+    void field(Point& v) { fields(v.x, v.y); }
+    void body(Body& v) { fields(v.x, v.y, v.dir, v.stride, v.held, v.side, v.bend, v.destination, v.follow_until); }
+    void field(Beast& v) {
+        body(v);
+        fields(v.kind, v.state, v.number, v.k, v.hp, v.t, v.cool, v.hurt, v.push_x, v.push_y, v.under, v.bit, v.may, v.keeps, v.drinks);
+        fields(v.suspects, v.why, v.sign, v.outside, v.has_aim, v.aim, v.post, v.from, v.to, v.has_from, v.wind, v.lost, v.look, v.near, v.fresh, v.speed, v.z, v.start);
+    }
+    void field(Person& v) {
+        body(v);
+        fields(v.kind, v.west, v.east, v.is_east, v.seat, v.small, v.walks, v.inside, v.wait, v.long_way, v.talks, v.stage);
+    }
+    void field(Sheep& v) { body(v); fields(v.home, v.to, v.goes, v.t, v.look); }
+    void field(Puff& v) { fields(v.x, v.y, v.from_x, v.from_y, v.t, v.r, v.strong); }
+    void field(Shot& v) { fields(v.kind, v.x, v.y, v.across, v.down, v.t, v.lasts, v.wind, v.root, v.over, v.sown, v.hit); }
+    void field(Gust& v) { fields(v.x, v.y, v.across, v.down, v.r, v.t, v.root, v.over, v.sown, v.hit); }
+    void field(Spark& v) { fields(v.x, v.y, v.t, v.next, v.tag); }
+    void field(Growth& v) { fields(v.kind, v.x, v.y, v.r, v.t, v.lasts, v.held, v.look); }
+    void field(Leaf& v) { fields(v.x, v.y, v.across, v.down, v.r, v.look); }
+    void field(Ring& v) { fields(v.x, v.y, v.t, v.lasts, v.r, v.hard); }
+    void field(Swept& v) { fields(v.x, v.y, v.gone, v.dir); }
+    void field(Place& v) { fields(v.x, v.y, v.seat, v.kind); }
+    void field(Text& v) { fields(v.text, v.t, v.lasts, v.who, v.at); }
+
+    std::vector<uint8_t>& file_;
+    bool read_, ok_ = true;
+    size_t at_ = 5;
+};
+
+}  // namespace
+
+Read Save::load(Rules& into) {
+    std::vector<uint8_t> data;
+    Read result = read("journey", data, kJourney);
+    if (result == Read::kReady) {
+        Rules candidate;
+        if (std::memcmp(data.data(), "RCLJ", 4) != 0 || !Record(data, true).journey(candidate)) result = Read::kDamaged;
+        else into = std::move(candidate);
+    }
+    locked_ = result != Read::kEmpty && result != Read::kReady;
+    return result;
+}
+
+bool Save::write(Rules& state) {
+    if (locked_) return false;
+    std::vector<uint8_t> data{'R','C','L','J',kJourney};
+    data.reserve(state.land.cells() * 26 + 16384);
+    return Record(data, false).journey(state) && put("journey", data);
+}
+
+}  // namespace reclaim

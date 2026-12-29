@@ -19,6 +19,7 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 | [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
 | [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: who it is, its body, what it does, and what grows between the two |
 | [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, the screen, the words on it |
+| [pages](../../agents/pages.md) | How everything looks that one opens and reads: letters, the title, the pages, and the map |
 | [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
 | [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
 
@@ -39,6 +40,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 - **Who:** "You are `land`. Read AGENTS.md, your file and the skill `parts` first." Never a shorter version of the file.
 - **What a player gets,** and why now.
 - **The owner's words,** quoted, and what they have refused. Your reading of them is not enough: things have been built wrong that way.
+- **What they have shown.** If there is a picture, the first try does what that picture does, and as well. An idea of ours stands beside it and never in its place.
 - **What is weak,** the worst first, with the command that shows it.
 - **The aim, and no example.** An example is what you get back, in five variations. Say what it should do to somebody who plays.
 - **What is not theirs,** who works beside them, and on which files.

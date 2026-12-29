@@ -181,6 +181,7 @@ Land build_heath() {
     block(land, 1052, 750, 8);
     add_sands(land);
     add_trees(land);
+    land.mark_shelter();
     return land;
 }
 
@@ -206,6 +207,16 @@ double dune_at(double x, double y) {
     const double way = (x + 34 * noise(x / 120, y / 60, 13) + 12 * noise(x / 40, y / 30, 14)) / kLong, part = way - std::floor(way);
     const double wave = part < kCrest ? smooth(0, kCrest, part) : 1 - smooth(kCrest, 1, part);
     return wave * (2.2 + 4.0 * noise(x / 95, y / 70, 15)) * smooth(-14, 34, sand_at(x, y));
+}
+
+double Land::height_at(double x, double y) const {
+    if (high.empty()) return 0;
+    const double across = clamp(x / kCell, 0, columns - 0.001), down = clamp(y / kCell, 0, rows - 0.001);
+    const int column = static_cast<int>(across), row = static_cast<int>(down);
+    const float* const at = &high[static_cast<size_t>(row * (columns + 1) + column)];
+    const double north = lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column);
+    const double south = lerp(static_cast<double>(at[columns + 1]), static_cast<double>(at[columns + 2]), across - column);
+    return lerp(north, south, down - row);
 }
 
 Land make_heath() {
@@ -239,6 +250,7 @@ Land make_home() {
     land.things.push_back({Thing::kBench, kHouse.bench.x, kHouse.bench.y, 0, 0, 0, 0});
     block(land, kHouse.hearth.x, kHouse.hearth.y - 2, 8);
     block(land, kHouse.bench.x, kHouse.bench.y - 4, 10);
+    land.mark_shelter();
     return land;
 }
 

@@ -28,18 +28,21 @@ struct Thing {
 struct Land {
     bool is_home = false;
     int width = 0, height = 0, columns = 0, rows = 0;
-    std::vector<uint8_t> solid;
+    std::vector<uint8_t> solid, shelter;  // how far the wind drops behind each obstacle
     std::vector<Ground> ground;
     std::vector<float> grass, full;  // how high it is now, and once it has grown again
     std::vector<float> depth, when;  // of the water that comes, and when that or the green gets there. The spring is 0
     std::vector<float> reed;
+    std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
 
+    void mark_shelter();
     size_t cells() const { return solid.size(); }
     int at(double x, double y) const {  // -1: outside
         const double column = std::floor(x / kCell), row = std::floor(y / kCell);
         return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : static_cast<int>(row) * columns + static_cast<int>(column);
     }
+    double height_at(double x, double y) const;  // of the ground there, in pixels. Whoever wants to know asks here, the picture too
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }
     // All cells whose middle is so close to a place: act(cell, x, y)
     template <typename Act>

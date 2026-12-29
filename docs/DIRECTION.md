@@ -32,9 +32,17 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **And ordinary life beside it.** People have to eat, and "they can't fully live on just vegetables". So it is a mixture: "normal things like fish and rabbits", and the others "from this unknown realm", some "living in peace and harmony with us", some that one has to fight off.
 
-**A sidekick.** "A cute, dependable sidekick made out of the clay-like structure that we are establishing." We come upon it on the way, "maybe we protect it from an attack", and then it is bound to us and comes along. It is "quite alive, but he cannot speak", so it tells in other ways and points to what it has discovered. We protect it, and what is between the two grows with the journey until it "feels like a relationship and care for each other".
+**A sidekick.** "A cute, dependable sidekick made out of the clay-like structure that we are establishing." We come upon it on the way, "maybe we protect it from an attack", and then it is bound to us and comes along. It is "quite alive, but he cannot speak", so it tells in other ways and points to what it has discovered. We protect it, and what is between the two grows with the journey until it "feels like a relationship and care for each other". Of the little ones in Kena they say: "Maybe that's cool inspiration."
 
 **Maps that are believable and alive.** No landscape is "a fully plain thing". There are "elevations here and there", and "outer mountains that limit where you can go", as in Path of Exile and Diablo. The great model for imagery and for the design of a map is the Horizon series, without its camera behind the hero. A map has to "feel cohesive and natural and believable".
+
+**As lush and as well lit as Kena and Horizon.** The owner has shown pictures of [Kena: Bridge of Spirits](https://store.steampowered.com/app/1954200/) and [Horizon Forbidden West](https://store.steampowered.com/app/2420110/) for the "visual fidelity I want to achieve here". They mean "the greenery that was put in there, the art styling, the layouting, how something like a forest or vegetation is laid out", and "the lighting and shadow usage that was implemented in that game was really fantastic". What one sees there: each plant covers a patch of its own and grows at something, a stone, a trunk, the water. Dark masses stand at the edges, and the middle is light. The sun falls in pools into a cool shade. The air is paler the further one looks. One loud colour in a picture is enough. We learn how it is done and take no place, figure or sign from them.
+
+**Ground that is alive and layered.** The owner has shown [Path of Exile 2](https://store.steampowered.com/app/2694490/) "for our ground, for our vegetation, for our relics that we may want to place somewhere and to be overgrown with greenery". They like "how it's feeling alive and very layered instead of having barebone ground and placing a few things on it". What one sees there: the soil has a relief of its own. Something older lies in it, and its lines go under the ground and come up again further on. Earth and moss climb over every edge, so nothing stands on the ground and everything stands in it. A closed carpet of low leaves comes out of the shade and stops where feet go, and larger plants rise from it in groups. The light falls in pools onto the open ground in the middle, where one walks and fights.
+
+**A clean map.** The world is large and will grow, so "a good map is essential". The model is the one in Horizon, "a very clean, polished map approach": the land itself from above, a little darker than the game, with pale paths, small flat signs, and black where nobody has been. Ours shows the land as it is now, so the lake is on it when the water is back. It says nothing about where to go.
+
+**Clean pages.** Title, pause, options and saves are "clean overall in the gaming sense", as in Horizon: the picture of the game, white words, one thin line under the chosen one, and the buttons at the edge.
 
 **What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
 
@@ -47,6 +55,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 - **Lanterns everywhere, and belts full of things.** "This seems like an AI-driven thing." A lantern stands somewhere "only if it's really natural in the habitat" and it is dark. "A character is not defined by a lantern."
 - **Real animals as enemies,** and beasts that come ready-made out of a book of fantasy.
 - **Plain land,** where the ground is flat and nothing closes it in.
+- **Bare ground with a few things placed on it.**
+- **Pages out of a material.** A map sewn into cloth, wiped into soot or pressed into clay, and a pause with a hem: "This is just extra fluff. It needs to be clean."
 - **Beginning from scratch.** A first try in a browser went into the bin for it, although its rules worked. We build on what is there.
 - **Knowledge in one place that others do not have:** in the memory of an agent, or on one computer.
 - **Lands that differ only in colour** and in how much their enemies can take.
@@ -69,6 +79,9 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Taper gets [a sidekick](GAME.md#the-sidekick) of the same kind |
 | | A land has heights, and mountains that close it in |
 | | Hints, messages, dialogue, menus and options are those of Beyond, in our design |
+| | Greenery, light and shade are measured by Kena and Horizon Forbidden West |
+| | The ground is measured by Path of Exile 2: it has layers, and old things lie in it, overgrown |
+| | The map is the land itself from above, as in Horizon Forbidden West, and all pages are clean |
 
 ## Taste
 

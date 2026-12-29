@@ -1,0 +1,121 @@
+// Repeat the real hand from the first save onwards. After each rest let a new game take over.
+#include <cstdio>
+#include <filesystem>
+
+#include "game/play/journey.h"
+#include "game/play/save.h"
+#include "core/zip.h"
+#include "system/real_files.h"
+
+namespace {
+using namespace reclaim;
+namespace fs = std::filesystem;
+
+bool plays(const std::string& path, bool keys) {
+    Save save(path);
+    Rules from_disk;
+    if (save.load(from_disk) != Read::kEmpty) return false;
+    beyond::Input devices;
+    devices.start(false);
+    devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
+    int saves = 0, rests = 0;
+    bool ashes = false, arrived = false, garden = false;
+    const auto step = [&](const Rules& original, const Input& input, int at) {
+        if (at) {
+            from_disk.events.clear();
+            from_disk.step(1. / 60, input);
+        }
+        const bool due = save.due(original);
+        if (!due && at) return true;
+        Rules state = original;
+        if (!save.write(state)) return false;
+        if (at) {
+            // Compare all persistent fields after playing on independently from the previous save.
+            std::vector<uint8_t> wanted, got;
+            if (!beyond::read_file(path + "/journey", wanted) || !save.write(from_disk) ||
+                !beyond::read_file(path + "/journey", got) || wanted != got) {
+                std::printf("different at step %d\n", at);
+                return false;
+            }
+        }
+        if (Save(path).load(from_disk) != Read::kReady) return false;
+        saves++;
+        if (original.notes.rests > rests) rests++;
+        if (original.awake && original.wake == 0) ashes = true;
+        if (!original.is_home() && original.time < 1) arrived = true;
+        if (original.garden == 3) garden = true;
+        return true;
+    };
+    const bool ok = journey(devices, keys, 7, step);
+    devices.stop();
+    std::printf("%d saves, %d rests, ashes %d, arrival %d, garden %d\n", saves, rests, ashes, arrived, garden);
+    return ok && rests && ashes && arrived && garden;
+}
+
+bool older(const std::string& path) {
+    Rules r(19), loaded;
+    r.start_heath(true);
+    r.on[kWind] = kRoll;
+    r.breezes = Dice(81);
+    Save save(path);
+    if (save.load(loaded) != Read::kReady || !save.write(r) || save.load(loaded) != Read::kReady ||
+        loaded.breezes.seed() != 81) return false;
+
+    // Version 1 ends at the notes. Restore that ending and its checksum.
+    std::vector<uint8_t> file;
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 2) return false;
+    file[4] = 1;
+    file.resize(file.size() - 8);
+    const auto sum = beyond::crc32({file.data(), file.size()});
+    for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
+    std::string error;
+    if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+    return loaded.breezes.seed() == r.dice.seed() && loaded.wind.a == r.wind.a && save.write(loaded) && save.load(loaded) == Read::kReady;
+}
+
+bool damaged(const std::string& path) {
+    const std::string name = path + "/journey";
+    std::vector<uint8_t> data;
+    if (!beyond::read_file(name, data) || data.size() < 128) return false;
+    const auto reject = [&](Read why) {
+        std::string error;
+        if (!beyond::write_file(name, {data.data(), data.size()}, error)) return false;
+        Save saved(path);
+        Rules r;
+        r.start_home();
+        std::vector<uint8_t> kept;
+        return saved.load(r) == why && r.is_home() && !saved.write(r) && beyond::read_file(name, kept) && data == kept;
+    };
+    data[8] ^= 1;
+    if (!reject(Read::kDamaged)) return false;
+    data.resize(100);
+    const auto sum = [&] {
+        const auto crc = beyond::crc32({data.data(), data.size() - 4});
+        std::memcpy(data.data() + data.size() - 4, &crc, 4);
+    };
+    sum();
+    if (!reject(Read::kDamaged)) return false;
+    data[4] = 0;
+    sum();
+    return reject(Read::kUnknown);
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc == 2) return plays(argv[1], false) ? 0 : 1;
+    std::error_code error;
+    const auto root = fs::current_path(error) / "save-test";
+    if (error || !fs::create_directory(root, error)) return 1;
+    bool ok = true;
+    for (bool keys : {false, true}) {
+        const std::string path = (root / (keys ? "keys" : "pad")).u8string();
+        if (!fs::create_directory(fs::u8path(path), error)) return 1;
+        Options before{true, false, false, 3}, after;
+        Save saved(path);
+        ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
+              Save(path).options(after) == Read::kReady && before == after;
+        ok &= plays(path, keys) && older(path) && damaged(path);
+    }
+    fs::remove_all(root, error);
+    return ok && !error ? 0 : 1;
+}

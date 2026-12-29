@@ -52,13 +52,17 @@ public:
     bool hurt_hero(int much, double x, double y);
     void ripple(double x, double y, double r);
     Dice dice;
+    Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
 
 private:
     void new_game(bool home);
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 
     // wind.cpp, fire.cpp
+    void plan_wind();
     void step_wind(double dt);
+    double lee(double x, double y, double c, double s) const;
+    bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
     void step_scent(double dt);
     bool ignite(int cell, uint8_t given = 0);
