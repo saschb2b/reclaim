@@ -132,10 +132,12 @@ struct Stand {
     // Where it touches the floor, or would if it came down: the middle in the flat picture, half its width, and how far below it that is.
     struct Touch {
         double x = 0, y = 0, half = 7, air = 0;
+        double deep = 0;        // How far it reaches up and down there. 0: half as far as to its sides, as somebody on two feet
         double to_come = 0;     // of that in a picture between two steps (between.h)
         double parted = 0;      // and how high it is for its shadows, which leave it slowly (leaps.h)
         bool on_own = true, on_other = false;  // of the two floors: which show the mark of what is in the air
         // So high it is for where they lie: at most twice that, or they would be far away before anybody has seen them go.
+        double reaches() const { return deep > 0 ? deep : std::clamp(half * 0.5, 2.0, 9.0); }
         double apart() const { return std::min(air - to_come, 2 * parted); }
     } touch;
     bool casts = false;        // a shadow there, or if it shines at least a mark while it is in the air

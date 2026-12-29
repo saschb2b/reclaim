@@ -82,31 +82,87 @@ bool yard(Garden& g, EveningRun visit) {
 void press(beyond::Input& devices, bool keys, Input in) {
     auto& pad = devices.controllers;
     auto& board = devices.keyboard;
+    const auto set = [&](Key key, bool held) {
+        if (keys) board.set(binding(key).script_key(), held);
+        else pad.hold_script_button(0, beyond::Controllers::kFirstButton + binding(key).pad, held);
+    };
     if (keys) {
         const double threshold = 0.4142 * std::max(std::abs(in.x), std::abs(in.y));
-        board.set('A', in.x < -threshold);
-        board.set('D', in.x > threshold);
-        board.set('W', in.y < -threshold);
-        board.set('S', in.y > threshold);
-        board.set('E', in.hold);
-    } else {
-        pad.hold_script_button(0, beyond::Controllers::kFirstButton + beyond::kLowerButton, in.hold);
-        pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
-    }
-    const auto tap = [&](int place, int key) {
-        if (keys) board.tap(key);
-        else pad.tap(0, beyond::Controllers::kFirstButton + place);
+        set(Key::kLeft, in.x < -threshold);
+        set(Key::kRight, in.x > threshold);
+        set(Key::kUp, in.y < -threshold);
+        set(Key::kDown, in.y > threshold);
+    } else pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
+    set(Key::kUse, in.hold);
+    set(Key::kRun, in.run);
+    const auto tap = [&](Key key) {
+        if (keys) board.tap(binding(key).key);
+        else pad.tap(0, beyond::Controllers::kFirstButton + binding(key).pad);
     };
-    if (in.act) tap(0, 'E');
-    if (in.sweep) tap(1, 'J');
-    if (in.stone) tap(2, 'K');
-    if (in.ember) tap(3, 'I');
-    if (in.roll) tap(5, 32);
-    if (in.down) tap(13, 40);
-    if (in.right) tap(15, 39);
+    if (in.act) tap(Key::kUse);
+    if (in.sweep) tap(Key::kSweep);
+    if (in.stone) tap(Key::kStone);
+    if (in.ember) tap(Key::kEmber);
+    if (in.roll) tap(Key::kRoll);
+    if (in.down) tap(Key::kDown);
+    if (in.right) tap(Key::kRight);
 }
 
 }  // namespace
+
+// A real press and release for each move, including a press in the open that must do nothing.
+bool run_to_fenna(beyond::Input& devices, Rules& state, const Picture& picture) {
+    constexpr int start = 40, dodge = 148;
+    devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    // Take up the pad as on the title. Measure in play, after the device change.
+    devices.controllers.tap(0, beyond::Controllers::kFirstButton + binding(Key::kUse).pad);
+    devices.begin_step(0);
+    devices.begin_step(1);
+    Hand hand;
+    int strike = -1, stop = -1;
+    bool struck = false, spoke = false;
+    for (int step = 0; step < 500; ++step) {
+        const Hero& h = state.hero;
+        const Person& fenna = state.people[1];
+        const double dx = fenna.x - h.x, dy = fenna.y - h.y, far = length(dx, dy);
+        Input press_now;
+        if (step >= start && stop < 0) {
+            if (far < 24 && struck) stop = step;
+            else if (step < dodge) press_now.x = 1;
+            else press_now.x = dx / far, press_now.y = dy / far;
+        }
+        press_now.run = step >= start && step <= dodge;
+        press_now.roll = step == dodge;
+        press_now.act = step == 12 || (stop >= 0 && step == stop + 38);
+        if (step > dodge && strike < 0 && h.roll > 0 && h.roll <= 4.0 / 60) strike = step, press_now.sweep = true;
+        press(devices, false, press_now);
+        devices.begin_step(step + 2);
+        const Input buttons = hand.read(devices, state);
+        const Point before{h.x, h.y};
+        const bool free = h.roll <= 0;
+        state.events.clear();
+        state.step(1.0 / 60, buttons);
+        const double gone = length(h.x - before.x, h.y - before.y);
+        if (buttons.roll != press_now.roll || buttons.act != press_now.act) return false;
+        if (step == start && (!h.moves || h.run <= 0 || !gone)) return false;
+        if (step == dodge && (!h.roll || !gone)) return false;
+        if (buttons.sweep) {
+            if (struck || strike < 0 || step - strike > 6 || !free || h.sweep <= 0) return false;
+            struck = true;
+            printf("sweep pressed %d, first free step %d, wait %d steps\n", strike, step, step - strike);
+        }
+        if (step == 12 && (h.roll > 0 || gone > 0)) return false;
+        if (stop >= 0 && press_now.act) {
+            spoke = state.saying.there() && state.saying.who == 1 && h.roll <= 0;
+            if (!spoke) return false;
+        }
+        if (step % 60 == 0 || press_now.roll || press_now.act || step == start || step == stop)
+            printf("step %d at %.1f %.1f moved %.3f run %.2f dodge %.2f talk %d\n", step, h.x, h.y, gone, h.run, h.roll, spoke);
+        if (picture && !picture(state, press_now, step)) return false;
+        if (spoke && step >= stop + 182) return struck;
+    }
+    return false;
+}
 
 bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture, int hold_skill, EveningRun visit) {
     Garden g(seed);

@@ -25,7 +25,7 @@ bool AirMarks::find(const SolidThings& bodies, const Stand& stand, Mark& mark) {
     mark.x = touch.x + stand.spot.aside;
     mark.y = stand.spot.y + touch.y - stand.spot.foot;
     mark.half = touch.half;
-    mark.deep = std::clamp(touch.half * 0.5, 2.0, 9.0);
+    mark.deep = touch.reaches();
     if (stand.form) {
         const SolidThings::Hull& hull = bodies.hull(stand);
         if (hull.tall <= 0) return false;

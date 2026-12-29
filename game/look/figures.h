@@ -17,7 +17,7 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
@@ -40,6 +40,8 @@ private:
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.
         double half = 7;      // of what it touches of the ground
+        double presses = 0, ahead = 0;  // so far around it the grass lies flat, and so far ahead of it the middle of that is
+        double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
     };
     struct One {
@@ -54,13 +56,17 @@ private:
         double in_state = 0;
         enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
+        bool has_bed = false;              // a ring of bare earth, there where it got up out of the ground
+        double bed_x = 0, bed_y = 0;
+        beyond::Living bed;
+        double begins = 0;                 // how much of getting up is done before that
         bool hurries = false;              // while it gets up
         double looks = 0;                  // where its head is on its way there
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         beyond::Living living;
     };
     One& find(Kind kind, int number);
-    void show(One& one, const Body& body, const Shown& what, double seconds);
+    void show(One& one, const Body& body, const Shown& what, const Land& land, double seconds);
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of(One& one, const Person& person, const Rules& state) const;
@@ -70,6 +76,7 @@ private:
 
     beyond::Graphics& graphics_;
     std::array<beyond::LivingKind, kKinds> kinds_;
+    beyond::Living bed_;  // what all of them leave
     std::deque<One> all_;
     double time_ = 0;
 };
