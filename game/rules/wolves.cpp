@@ -137,7 +137,9 @@ bool Rules::sense(Beast& wolf, double dt) {
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
     const auto sound = wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
-    if (!sure && sound != Ear::kQuiet) {
+    // A first footstep can interrupt a walk, but it takes two to replace a place it already knows.
+    const bool listening = sound == Ear::kFirst && wolf.state == Beast::kAlert;
+    if (!sure && !listening && sound != Ear::kQuiet) {
         wolf.suspects = std::max(wolf.suspects, 0.7), wolf.has_aim = true, wolf.aim = wolf.ear.at, wolf.why = Beast::kHeard;
     }
     if (dead > 0 || hero.sits) return false;
