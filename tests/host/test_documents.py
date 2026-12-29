@@ -88,6 +88,36 @@ class DocumentTests(unittest.TestCase):
                     self.assertLess(len(text(name).split()), 1300, 'whoever reads it has other things to read, too')
 
 
+def wide_and_high(data):
+    """The size of a JPEG, or None if it is none"""
+    at = 2
+    while data[:2] == b'\xff\xd8' and at + 9 < len(data) and data[at] == 0xFF:
+        if data[at + 1] in range(0xC0, 0xD0) and data[at + 1] not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(data[at + 7:at + 9], 'big'), int.from_bytes(data[at + 5:at + 7], 'big')
+        at += 2 + int.from_bytes(data[at + 2:at + 4], 'big')
+    return None
+
+
+class ConceptTests(unittest.TestCase):
+    """docs/CONCEPTS.md collects the good ideas, from the first paint to the game"""
+    lie = {name for name in FILES if name.startswith('docs/concepts/')}
+    shown = re.findall(r'<img[^>]*\ssrc="([^"]*)"|!\[[^\]]*\]\(<?([^)\s>]+)', text('docs/CONCEPTS.md'))
+
+    def test_the_page_shows_every_picture_once_and_none_from_elsewhere(self):
+        self.assertTrue(self.lie)
+        self.assertEqual(sorted('docs/' + (one or other) for one, other in self.shown), sorted(self.lie))
+
+    def test_each_says_which_step_it_is_and_none_is_too_large(self):
+        for name in self.lie:
+            with self.subTest(name):
+                self.assertRegex(name, r'^docs/concepts/[a-z]+(-[a-z]+)*-[1-9]-(painted|model|game)\.jpg$')
+                data = (ROOT / name).read_bytes()
+                size = wide_and_high(data)
+                self.assertIsNotNone(size, 'a JPEG')
+                self.assertLessEqual(max(size), 1600)
+                self.assertLessEqual(len(data), 600_000)
+
+
 class PublicTests(unittest.TestCase):
     def test_nothing_of_one_computer_or_one_person(self):
         wrong = {'a path of somebody': r'[A-Za-z]:[\\/]+Users[\\/]+\w|/(?:home|Users)/(?!runner\b)\w', 'an address in a network': r'\b(?:192\.168|10\.\d{1,3}|100\.\d{2,3})\.\d{1,3}\.\d{1,3}\b',

@@ -103,3 +103,42 @@ For the fourth sheet, the old gate at the spring. The question: with stone, wood
 **Mine, without a source:** 5, a gate that turns with the wind like a vane, and 6, a tree that holds a gate shut. **Not found:** how Romans shared water between pipes, because the page is gone.
 
 **Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.
+
+## What was there and is not wanted
+
+One line each, so that nobody paints it twice. What was chosen stands in [the collection](../CONCEPTS.md). The lead's reason for the plants and the houses: they could stand in any land.
+
+**Plants**, on the sheets with [trees](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/grows-trees.jpg) and with [what grows low](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/grows-ground.jpg):
+
+- 1, Lies down: a tree that fell over and grew on along the ground.
+- 2, Flag: a tree with boughs on one side only. From above one cannot count such trees.
+- 3, Ramp: a thicket that the wind has cut off like a roof.
+- 5, Only the root: a dead trunk with young rods round its foot.
+- 6, Ring: a shrub whose middle has died.
+- 7, Up to its neck: a shrub in a hill of sand. That is a round back with green on it, and only the sleepers have one.
+- 8, Went on: a fallen tree whose boughs became a row of trees. From above one cannot count them.
+- 10, Shoulder: a shrub, bare towards the wind and thick behind.
+- 11, Candle: one tall dry stalk with cups that rattle.
+- 12, Over the stone: a mat that climbs a stone from behind.
+- 15, Heather in waves: rows that die in front and grow on behind.
+- 16, Cushions: hard round cushions with tails of sand.
+- 17, Thatch: old grass combed flat, with green below it.
+
+**Houses and things**, on the sheets with [houses](https://raw.githubusercontent.com/saschb2b/reclaim/aa8856fb9fb7de670e54a2c29b86b32d7fc068c5/prs/concepts/houses/houses-houses.jpg) and with [what stands between them](https://raw.githubusercontent.com/saschb2b/reclaim/aa8856fb9fb7de670e54a2c29b86b32d7fc068c5/prs/concepts/houses/houses-between.jpg):
+
+- 3, Hand in hand: three houses wall to wall, the smallest towards the wind.
+- 4, The sheep first: a bent house with the sheep at the end that has the wind.
+- 7, Scales: a small wall for each single plant.
+- 8, Always longer: a well whose beam and rope were made longer again and again.
+- 10, Let it in: a rack without walls, for hay and peat, later for fish.
+
+**Gates**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0003e42c9b0795d73060a6374dc460955475226a/prs/concepts/gate/gate.jpg):
+
+- 1, It lies down: a slab between two stones that becomes a bridge.
+- 2, One by one: fifteen poles that lean on a beam.
+- 3, Hand: five mouths, each with a stone in it.
+- 4, A stone each: a beam under a pile that everybody added to. Without the gate it may come back as a pile for luck beside a road.
+- 7, Up to it: a wide stair with a lid, and the water comes down it.
+- 8, The small part: a huge leaning stone with a small plug.
+
+**The small ones**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/small.jpg): three of the sixteen are still in the race, 6, 7 and 12.

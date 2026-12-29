@@ -43,6 +43,7 @@ public:
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
+    bool is_hunted() const;
     struct Made {
         const char *name, *text;
     };
