@@ -100,6 +100,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Before any direction one looks at how others have solved it, for everything in the game and not only for figures |
 | | After the first play: dodging, running and attacking each have a button of their own, and the dodge is measured by Path of Exile 2 |
 | | The opening is ["Asleep"](OPENING.md). It is Taper's grandmother who dies, and Taper brings her ashes to the stone that she told of |
+| | The six hills of the heath [sleep by day and hunt at night](GAME.md#the-first-land-the-heath) |
+| | Which of the painted plants and houses get built, the lead chooses: "You decide what's matching the best vibe here for our game." The owner may still say no to any of them |
 
 ## Taste
 
