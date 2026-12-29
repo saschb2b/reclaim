@@ -38,7 +38,7 @@ Taper unwraps what Harm gave her: bread and butter. The wind takes the smell alo
 
 > **Taper:** Fine. Have it.
 
-It eats all of it. Then it sniffs at the hat, for much longer than at the bread. It goes ahead of you to the camp, where Tjark says already: "Don't feed the dog."
+It eats all of it. Then it sniffs at the hat, for much longer than at the bread. It goes ahead of you to the camp, where Tjark says already: "If you feed him once, he..."
 
 - **What one knows now:** somebody here remembers the smell of that hat.
 - **What the hand does:** little. One sees the wind carry a smell to somebody who is glad of it.

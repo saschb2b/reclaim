@@ -6,6 +6,17 @@
 
 Each talk comes once, when you go to somebody and press the button. After it they say what they say today. Whoever talks to nobody misses nothing that they need.
 
+## How one knows them without a name
+
+| Who | How they speak |
+| --- | --- |
+| **Okka** | As Gran did. The two were girls together, and for a moment she is back. Nobody else may do it |
+| **Fenna** | She only asks |
+| **Tjark** | He never gets to the end of a sentence. What is missing one sees, or knows |
+| **Jelle** | He always comes round to what something costs |
+
+It holds for every line that they have, before the water and after it. Nobody in the game says a word about it.
+
 ## Okka
 
 > **Okka:** Where did you get that hat?
@@ -18,7 +29,7 @@ Taper puts the jar down between them.
 
 —
 
-Okka looks at the jar. It takes a while.
+Okka knocks on the lid with one knuckle.
 
 > **Okka:** And the goat?
 > **Taper:** It ate the curtains.
@@ -35,14 +46,17 @@ She pushes the empty stool towards Taper with her foot. The dog under it has to 
 
 ## Tjark
 
-What he says first comes into the game with the evening at the camp:
+What he says first is in the game:
 
-> **Tjark:** Mind the sparks. We had a barn.
+> **Tjark:** Mind the sparks. The barn...
 
-*You go to him again:*
+*You go to him again.* Taper looks round. There is no barn.
 
-> **Taper:** What happened to it?
-> **Tjark:** Rike came by.
+> **Taper:** What barn?
+> **Tjark:** Well. Rike came by, and...
+
+A spark lands on his sleeve. He beats it out.
+
 > **Taper:** Who's Rike?
 
 Tjark looks at the hat.
@@ -51,9 +65,7 @@ Tjark looks at the hat.
 
 > **Jelle:** She was going to pay on Monday.
 
-—
-
-> **Jelle:** Want to buy a mill?
+The mill he offers only when you go to him again, as he does today.
 
 ## Fenna
 
@@ -61,6 +73,9 @@ She has never met her. She walks once round the jar.
 
 > **Fenna:** Is she all in there?
 > **Taper:** Not the hat.
+> **Fenna:** Does she snore?
+
+Taper has no answer to that.
 
 ## What it does
 

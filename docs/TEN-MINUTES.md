@@ -136,7 +136,7 @@ Gran sits down and puts her wrap round both of them. It gets dark.
 
 Morning. Leaves all over the yard. Taper sits on the bench with the hat over her eyes. The place beside her is empty. **Look round,** as often as you like. Nobody is behind her.
 
-**Get up. Take the broom, sweep.** Under the leaves are prints in dry mud: step, stick, step. Here and there one single foot, deep, with nothing beside it. They lead to the back of the bench and round it. From there two people went to the house, side by side.
+**Get up. Take the broom, sweep.** A few strokes are enough. Under the leaves are prints in dry mud: step, stick, step. Here and there one single foot, deep, with nothing beside it. They lead to the back of the bench and round it. From there two people went to the house, side by side.
 
 In the house, on the table, stands a jar with a lid, tied up in a strip of Gran's wrap.
 
@@ -154,7 +154,11 @@ He lets it out again.
 
 He looks at the jar. Then he steps aside and lets you through.
 
-You go through a gap in a bank. Behind it lies wide dry land. Far away, against the sky, a thorn tree, a stone, and round it six hills with grass on them. A dry river bed leads there.
+The way is long. It is late in the afternoon when you go through a gap in a bank. Behind it lies wide dry land. Far away, against the sky, a thorn tree, a stone, and round it six hills with grass on them. A dry river bed leads there.
+
+The wind comes from the stone. It brings one sound, once: somebody snores.
+
+Then it drops. When it comes back, it comes from the side.
 
 ## 5
 
@@ -172,10 +176,59 @@ Taper puts the jar down.
 
 > **Taper:** She's in here.
 
-Okka looks at the jar for a long time.
+Okka knocks on the lid with one knuckle.
 
 > **Okka:** And the goat?
 > **Taper:** It ate the curtains.
 > **Okka:** Good.
 
 With her foot she pushes a stool over to Taper. The dog under it has to get up.
+
+## 6
+
+The sun is low, and the light is yellow. **Go to the others,** or do not.
+
+The child walks once round the jar.
+
+> **Fenna:** Is she all in there?
+> **Taper:** Not the hat.
+> **Fenna:** Does she snore?
+
+One of the men puts wood on the fire and holds his arm in front of his face.
+
+> **Tjark:** Mind the sparks. The barn...
+
+**Button, once more.** Taper looks round. There is no barn.
+
+> **Taper:** What barn?
+> **Tjark:** Well. Rike came by, and...
+
+A spark lands on his sleeve. He beats it out.
+
+> **Taper:** Who's Rike?
+
+Tjark looks at the hat.
+
+The other man looks at the jar.
+
+> **Jelle:** She was going to pay on Monday.
+
+The light goes. The smoke stands up straight, and then it leans the other way. All four get up, carry their stools round the fire and sit down again, with their backs to the wind. Nobody goes to bed. The pot is empty, and Okka scrapes it out all the same. **Button:** Taper sits down on the fifth stool, with her back to the wind like the others.
+
+The scraping stops.
+
+Something heavy walks past behind you. It sounds as if somebody pushed a cupboard across dry ground, a little at a time. Then a second one, and a third. At the edge of the picture hills go by in the dusk, one behind the other, with grass on their backs. Nobody at the fire turns round. **You can,** or you get up and look. Nobody stops you. Fenna holds on to her stool with both hands. Her lips move.
+
+The fourth. The fifth.
+
+Then nothing. Tjark looks at Okka.
+
+> **Okka:** That was five.
+
+Nobody gets up. Jelle's head sinks, and Tjark pushes him with his elbow. The way is empty.
+
+Then somebody comes who is late: quick, uneven steps, a stumble, a snort. The sixth hill trots by. The grass on its back is flat on one side.
+
+When one cannot hear it any more, all four get up at once. Fenna is carried. Three doors shut. Okka is the last one, with a small flame in her hand, and then her light stands at her door.
+
+You are alone with the dog and the fire. The dog lifts its head. The wind brings a sound from far out in the dark: somebody is digging.
