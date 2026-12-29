@@ -168,6 +168,24 @@ void tells_the_turn() {
     check(g.small.x < g.hero.x - 8 && g.small.does == SmallOne::kKeeps && g.small.said[SmallOne::kTurns] == 1, "and is right, and says it once");
 }
 
+void keeps_up() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(900, 680);
+    g.run(6);
+    double farthest = 0;
+    for (int i = 0; i < 9 * 60; i++) {
+        Input in{i / 90 % 2 ? -1.0 : 1.0, 0};
+        in.run = true;
+        g.press(in);
+        farthest = std::max(farthest, length(g.small.x - g.hero.x, g.small.y - g.hero.y));
+    }
+    printf("She runs to and fro, and it is %.0f from her at most\n", farthest);
+    check(farthest < 60 && g.small.up >= 1, "it keeps up with her when she runs");
+}
+
 void warns_once() {
     Walk g(1);
     g.start_heath();
@@ -196,6 +214,7 @@ void warns_once() {
 int main() {
     leaves_all_as_it_is();
     tells_the_turn();
+    keeps_up();
     warns_once();
     an_hour(false);
     an_hour(true);

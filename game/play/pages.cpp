@@ -47,26 +47,23 @@ Pages::Action Pages::step(int step, bool panel) {
     if (fade_) fade_--;
     const int slot = devices_.shows_controller() ? devices_.controller_in_hand() : -1;
     const auto& pad = devices_.controllers;
-    const auto& board = devices_.keyboard;
-    const auto tap = [&](int place) { return pad.pressed(slot, beyond::Controllers::kFirstButton + place); };
-    const bool pause = tap(9) || board.pressed('P');
-    const bool escape = board.pressed(27);
+    const auto tap = [&](Key key) { return binding(key).pressed(devices_, slot); };
+    const bool pause = tap(Key::kPause);
+    const bool escape = devices_.keyboard.pressed(binding(Key::kBack).key);
     lost_ = devices_.lost_controller() != 0;
     if (!open()) {
         if (pause || (escape && !panel) || lost_) go(kPause);
         return kNone;
     }
-    const bool yes = tap(0) || board.pressed('E') || board.pressed(13);
-    const bool back = tap(1) || escape;
-    const auto down = [&](int place, int key, int arrow) {
-        return pad.down(slot, beyond::Controllers::kFirstButton + place) || board.down(key) || board.down(arrow);
-    };
-    const int dx = down(15, 'D', 39) - down(14, 'A', 37), dy = down(13, 'S', 40) - down(12, 'W', 38);
+    const bool yes = tap(Key::kUse) || devices_.keyboard.pressed(13);
+    const bool back = tap(Key::kBack);
+    const auto down = [&](Key key) { return binding(key).down(devices_, slot); };
+    const int dx = down(Key::kRight) - down(Key::kLeft), dy = down(Key::kDown) - down(Key::kUp);
     const Point tilt = stick(pad, slot);
     const double x = dx || dy ? dx : tilt.x;
     const double y = dx || dy ? dy : tilt.y;
-    const bool new_x = tap(14) || tap(15) || board.pressed('A') || board.pressed('D') || board.pressed(37) || board.pressed(39);
-    const bool new_y = tap(12) || tap(13) || board.pressed('W') || board.pressed('S') || board.pressed(38) || board.pressed(40);
+    const bool new_x = tap(Key::kLeft) || tap(Key::kRight);
+    const bool new_y = tap(Key::kDown) || tap(Key::kUp);
     const auto way = way_.ask(step, {x, y, new_x, new_y, yes || back}, false);
     using To = beyond::PageWay::To;
     const int across = (way == To::kRight) - (way == To::kLeft);
@@ -85,7 +82,7 @@ Pages::Action Pages::step(int step, bool panel) {
         }
     } else if (page_ == kPicture || page_ == kControls) {
         if (back) go(parent_);
-        else if (tap(4) || tap(5) || board.pressed('Q') || board.pressed('R'))
+        else if (tap(Key::kPrevious) || tap(Key::kNext))
             go(page_ == kPicture ? kControls : kPicture);
         else if (across || yes) option(across ? across : 1);
     } else if (page_ == kPause && (pause || back || (yes && !row))) {
