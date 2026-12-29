@@ -13,6 +13,7 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 
 | Who | What is theirs |
 | --- | --- |
+| [concepts](../../agents/concepts.md) | Rough paintings of what could be, many, before anybody builds |
 | [story](../../agents/story.md) | What happens between people, and every word they say |
 | [rules](../../agents/rules.md) | What happens and why: the law of each land, beasts and camps, skills, the steps of the story |
 | [maps](../../agents/maps.md) | The shape of a land and the place of everything in it: heights, borders, water, ways, landmarks, distances |
@@ -21,9 +22,9 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 | [water](../../agents/water.md) | Rain, wet earth, the bed that runs again, and how the land wakes up after it |
 | [rooms](../../agents/rooms.md) | Every place with a roof |
 | [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
-| [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: its body, what it does, and what grows between the two |
+| [sidekick](../../agents/sidekick.md) | The small one that goes with Taper, and what grows between the two |
 | [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, when a sign comes and goes, what a button does |
-| [pages](../../agents/pages.md) | Everything one opens and reads, drawn and built in: letters, title, pause, options, and the map |
+| [pages](../../agents/pages.md) | Everything one opens and reads: letters, title, pause, options, the map |
 | [sound](../../agents/sound.md) | What one hears: the wind, steps, fire, water, whoever listens, and the quiet |
 | [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
 | [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
@@ -75,9 +76,9 @@ One page. What everybody has to know stands in this repository, and the brief li
 ## Limits
 
 - **Three heavy jobs at once** (a whole build, all tests). Twenty-four sessions once ran a computer out of memory.
-- `python3 tools/reclaim.py heavy --short COMMAND` gives one picture, trial or prebuilt test two minutes. It waits for `cost`.
-- **They wait inside their turn** for what they have started themselves. Whoever ends a turn while a job runs is not woken by it.
-- **You do not poll.** They report, and you look when they do.
+- `python3 tools/reclaim.py heavy --short COMMAND` allows four looks, two minutes each. `cost` and `time COMMAND` measure alone.
+- **They wait inside their turn** for what they have started. Nobody wakes them when it ends.
+- **You do not poll.** They report.
 - **Stop whoever goes in circles** or is no longer needed.
 - **The owner pays for every word.** Fewer members with better briefs, spread over all allowances.
 - **Leave nothing lying around:** branches, checkouts, build folders.

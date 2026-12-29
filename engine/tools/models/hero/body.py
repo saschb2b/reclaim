@@ -119,10 +119,11 @@ class Person(Body):
             hip = self.places[0] + low @ vec(turned * b['joint'], .10, -.35)
             way = unit(toes)
             up = unit(vec(0, 0, 1) - way * way[2]) if abs(way[2]) < .95 else vec(0, -1, 0)
-            foot = vec(*foot) + vec(0, 0, max(0, -.05 - foot[2] - min(way[2] * TOE, -way[2] * HEEL)))  # Neither end of a boot goes into the floor
+            is_over = 'tumble' in pose  # Then the floor is somewhere else, and the movement keeps her off it.
+            foot = vec(*foot) + vec(0, 0, 0 if is_over else max(0, -.05 - foot[2] - min(way[2] * TOE, -way[2] * HEEL)))  # Neither end of a boot goes into the floor
             ankle = vec(*foot) + up * 1.55 + way * -.05
             knee, ankle = reach(hip, ankle, *b['leg'], pole)
-            if knee[2] < KNEE:
+            if knee[2] < KNEE and not is_over:
                 knee = knee_up(hip, knee, ankle, KNEE)
                 pole = knee - (hip + ankle) / 2
             self.legs[turned] = dict(hip=hip, knee=knee, ankle=ankle, way=way, up=up, foot=ankle - up * 1.55 + way * .05, pole=unit(pole))
