@@ -13,7 +13,7 @@ struct Boards {
     // Earth has been trodden up against both of their ends, so nobody has to climb.
     double lift(double at_x, double at_y) const { return wide > 0 && std::fabs(at_x - x) < wide / 2 ? high * smooth(-6, 1, deep / 2 - std::fabs(at_y - y)) : 0; }
 };
-constexpr Boards kBoards{484, 800, 48, 36, 2.8};
+constexpr Boards kCrossing{484, 800, 48, 36, 2.8};
 
 struct Ditch {
     double inside = -1e9;  // how far from its nearer bank, below 0 outside of it

@@ -216,7 +216,7 @@ void dig(Land& land) {
     for (size_t i = 0; i < land.cells(); i++) {
         const Point here = land.middle(static_cast<int>(i));
         const Ditch ditch = ditch_at(here.x, here.y);
-        const bool is_board = kBoards.carry(here.x, here.y);
+        const bool is_board = kCrossing.carry(here.x, here.y);
         if ((ditch.inside < -3 && !is_board) || land.solid[i]) continue;
         land.full[i] = land.reed[i] = 0;
         if (is_board) {
@@ -227,8 +227,8 @@ void dig(Land& land) {
         const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
         if (land.depth[i] < deep) land.depth[i] = deep, land.when[i] = static_cast<float>(ditch.when);
     }
-    land.boards = kBoards;
-    land.things.push_back({Thing::kBoards, kBoards.x, kBoards.y, 0, kBoards.wide, kBoards.deep, 0});
+    land.boards = kCrossing;
+    land.things.push_back({Thing::kBoards, kCrossing.x, kCrossing.y, 0, kCrossing.wide, kCrossing.deep, 0});
 }
 
 Land build_heath() {

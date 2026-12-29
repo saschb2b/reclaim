@@ -21,7 +21,7 @@ struct Plank {
     double x, y, half, long_, turn, own, tips;  // its middle, half as wide, half as long, and so much its south end hangs lower than its north end
 };
 void add_plank(const Plank& one, Modeller& to) {
-    const double top = kBoards.high - 0.5 * hash(one.own, 1, 621), worn = 0.9 + 0.5 * hash(one.own, 2, 621), round = 0.55;
+    const double top = kCrossing.high - 0.5 * hash(one.own, 1, 621), worn = 0.9 + 0.5 * hash(one.own, 2, 621), round = 0.55;
     const Box::Colour colour = one.own < 0.2 ? Box::kGreyWood : one.own < 0.75 ? Box::kDrift : Box::kDriftDark;
     const Paint side = painted(colour, Matter::kWood, 0.62, 1, kLies | kGrownUp), face = painted(colour, Matter::kWood, 0.88 + 0.16 * hash(one.own, 3, 621), 1, kLies | kGrownUp);
     const auto at = [&](double across, double along, double z) {  // across and along from -1 to 1
