@@ -63,9 +63,9 @@ A compiler for C++17, CMake, Ninja and SDL2 are needed:
 ```sh
 sudo apt-get install g++ cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
 pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
-cmake -S . -B .build/check -G Ninja && ninja -C .build/check
+python3 tools/reclaim.py build reclaim
 ```
 
 What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about controllers, so on Windows `tools/sdl2.sh` makes the real one, the same that Beyond ships.
 
-All of it has about 1,300 files, so the first time takes some minutes. After that only what has changed is built.
+The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.

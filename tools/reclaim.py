@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """The one door to what one does here.
 
-reclaim.py check [NAME …]                 runs everything that can be proven on this computer. With names only those tests of the engine and the game
+reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
+reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
+reclaim.py heavy COMMAND …                waits for one of two places before running a command
+reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
 import os
@@ -81,38 +84,13 @@ def media(topic, pictures):
         print(f'![What one sees](https://raw.githubusercontent.com/{place()}/{commit}/prs/{topic}/{picture.name})')
 
 
-def build(*targets):
-    """Builds these into .build/check. Gives that folder, or None if this computer lacks something for it."""
-    folder = ROOT / '.build/check'
-    lacks = [name for name in ('cmake', 'ninja', 'ctest') if not shutil.which(name)] + ([] if any(map(shutil.which, ('c++', 'g++', 'clang++'))) else ['a C++ compiler'])
-    if lacks:
-        return print(f'NOT BUILT: {" and ".join(lacks)} missing here. docs/ENGINE.md says what is needed.')
-    jobs = os.environ.get('CMAKE_BUILD_PARALLEL_LEVEL') or str(max((os.cpu_count() or 2) * 2 // 3, 1))  # and somebody can still work beside it
-    if not (folder / 'build.ninja').exists():
-        subprocess.run(['cmake', '-S', str(ROOT), '-B', str(folder), '-G', 'Ninja'], check=True)
-    if subprocess.run(['ninja', '-C', str(folder), '-j', jobs, *targets]).returncode:
-        sys.exit('It cannot be built.')
-    return folder
-
-
-def check(names):
-    """The answer is 0 if everything is right."""
-    wrong = 0
-    if not names:
-        print('The tools and the documents', flush=True)
-        wrong = subprocess.run([sys.executable, '-m', 'unittest', 'discover'], cwd=ROOT).returncode
-    print('The engine and the game', flush=True)
-    folder = build('all', 'engine_tests')
-    if folder:
-        only = ['-R', f'^({"|".join(names)})'] if names else []
-        wrong |= subprocess.run(['ctest', '--test-dir', str(folder), '--output-on-failure', '--no-tests=error', '--timeout', '600', '-j', '6', *only]).returncode
-    return wrong
-
-
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
+    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'reclaim', 'trace', 'rules'])
+    does.add_parser('heavy').add_argument('names', nargs=argparse.REMAINDER)
+    does.add_parser('clean').set_defaults(names=[])
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -120,10 +98,22 @@ def arguments():
 
 
 def main(words=None):
+    import work
     given = arguments().parse_args(words)
-    if given.does == 'media':
-        return media(given.topic, given.pictures)
-    return check(given.names)
+    common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
+    setting = os.environ.get('RECLAIM_HOME') or git('config', '--local', '--get', 'reclaim.home', may_fail=True)
+    home = Path(setting).expanduser() if setting else common / '.build/team'
+    if not home.is_absolute():
+        sys.exit('Give the whole path of the shared folder so every checkout finds it.')
+    try:
+        if given.does == 'media':
+            os.environ.update(work.environment(ROOT, common, home))
+            return media(given.topic, given.pictures)
+        return work.run(ROOT, common, home, given.does, given.names)
+    except subprocess.CalledProcessError as error:
+        sys.exit(f'{error.cmd[0]} failed. See the messages above.')
+    except OSError as error:
+        sys.exit(str(error))
 
 
 if __name__ == '__main__':
