@@ -561,7 +561,7 @@ void main() {
     vec2 reach = still_over(air.zw, max(34.0 - 34.0 * level, rooted), (1.5 - 1.5 * level) * LowSun.x);
 #endif
     dark.a = 1.0 - reach.x * (1.0 - dark.a);
-    sunned = 1.0 - SunFall.w * dark.a;
+    sunned = 1.0 - SunFall.w * left_by_clouds(air.zw, Ways.x) * dark.a;
     find_sky(1.0, reach.y);
     vec3 key = key_there() * (let_through(shed.a, air.zw, Time) * moonlight(air.zw)), sky = Ambient * (air.x * (1.0 - 0.30 * Rain * dark.a)), lamps = shed.rgb * (1.0 - dot(ground.zw, dark.gb));
     vec3 much = sky * (skyed * reach.y) + key * sunned;

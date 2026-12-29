@@ -373,10 +373,9 @@ float net_at(vec2 at) {
     return smoothstep(0.30, 0.72, min(one.b, other.b)) * (0.35 + 0.65 * smoothstep(0.38, 0.62, other.r));
 }
 #endif
-uniform vec2 CloudsAt;      // so far these have gone (Clouds in wind.h)
 // How much of the main light the clouds let through.
 float let_through(float key, vec2 from, float time) {
-    if (Ways.x > 0.0) key *= 1.0 - Ways.x * smoothstep(0.45, 0.70, noise(from / 720.0 + CloudsAt).g);
+    if (Ways.x > 0.0) key *= 1.0 - Ways.x * cover_at(from);
     return key;
 }
 )";
@@ -560,7 +559,7 @@ void main() {
         dark.a = min(dark.a, below.a);
         if (roof) dark.r = mark_on_top(below.r) * smoothstep(0.3, 0.6, normal.z);
     }
-    sunned = 1.0 - SunFall.w * (1.0 - reach.x * (1.0 - dark.a));
+    sunned = 1.0 - SunFall.w * left_by_clouds(world.xy, Ways.x) * (1.0 - reach.x * (1.0 - dark.a));
     // The fish cuts off light from the glass roof as well. Use its soft outline on the shadow map. Lamps still reach the carpet.
     if (Swimming.z > 0.0 && dark.a > 0.0) {
         float near = 1.0 - smoothstep(0.7, 1.1, distance(world.xy, Swimming.xy) / Swimming.w);
@@ -1244,7 +1243,7 @@ void main() {
         slope *= bare;
     }
     float storms = step(0.001, Night.z);  // storm_shade.h
-    sunned = 1.0 - SunFall.w * dark.a;
+    sunned = 1.0 - SunFall.w * left_by_clouds(world.xy, Ways.x) * dark.a;
     find_sky(face.z, 1.0);
     float open = shade.x * (1.0 - 0.25 * storms * dark.r), key = let_through(mix(open, 1.0, 0.5), world.xy, Time) * moonlight(world.xy);
     float gloss = matter.x * smoothstep(0.02, 0.14, max(pixel.r, max(pixel.g, pixel.b))) * (1.0 - deep), sharpness = matter.y;

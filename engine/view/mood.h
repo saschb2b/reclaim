@@ -39,6 +39,10 @@ struct Mood {
     // Under the open sky:
     Colour ground = {};          // comes back from there onto what stands upright
     Colour shade = {1, 1, 1};    // has what is left of the light without the main one, for the lighter qualities, which only darken there
+    // Shadows of clouds: how wide their picture lies on the ground in pixels, from where to where in it they get dense, and how much they do that in
+    // two steps with an edge instead of softly. And how light level ground looks in the shade of something, beside what lies in the sun.
+    float clouds_wide = 720, clouds_from = 0.45f, clouds_till = 0.70f, clouds_steps = 0;
+    float in_shade = 0.54f;
 };
 
 const Mood& mood_of(int floor);   // the game's number, 0 to 13

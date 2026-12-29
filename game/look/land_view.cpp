@@ -14,7 +14,6 @@ using namespace beyond;
 namespace {
 
 constexpr double kStepsEachSecond = 60;
-constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h)
 
 }  // namespace
 
@@ -107,7 +106,7 @@ void LandView::step(const Rules& state, double seconds) {
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
-    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kAsLargeAsClouds);
+    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kCloudsWide);
     Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 1.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 1.0f);
     beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
 }
