@@ -9,6 +9,7 @@
 #include "game/look/hearths.h"
 #include "game/look/trees.h"
 #include "game/look/undergrowth.h"
+#include "game/look/ways.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
 #include "view/planter.h"
@@ -122,6 +123,7 @@ void LandModel::begin(const Rules& state) {
     clear();
     rooms_.settle(kOwnLand);
     land_ = state.land;
+    let_ways_run_out(land_);
     first_ = state;
     for (int top = 0; top < land_.rows; top += kSide) {
         for (int left = 0; left < land_.columns; left += kSide) {

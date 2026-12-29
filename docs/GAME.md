@@ -174,7 +174,7 @@ Push the stick a little to walk slowly. The pack hears fewer steps in a minute. 
 
 The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
 
-Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. "Picture, sound" has full screen, vertical sync and how loud everything is, from 10 down to nothing. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
