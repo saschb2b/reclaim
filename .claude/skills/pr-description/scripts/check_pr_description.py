@@ -28,7 +28,7 @@ WHOLE = 220, 300  # words: what is good to read, and what is too much
 PARAGRAPH = 60
 POINTS = 6
 # What a player sees. The rest needs no picture
-SEEN = ('engine/view/*', 'engine/draw/*', 'game/look/*', 'game/models/*')
+SEEN = ('engine/view/*', 'engine/draw/*', 'game/look/*', 'game/models/*', 'game/interface/*', 'game/play/ink.*', 'game/play/screen.*')
 TEXTS = ('*.md', 'docs/*', 'LICENSE', '.github/ISSUE_TEMPLATE/*')  # who only corrects these needs no proof
 RULES = ('game/rules/*',)
 
@@ -187,7 +187,13 @@ def about_pictures(request, lines):
 
 def about_proof(request, part):
     everything, seen = read(request.text), seen_by_players(request.files)
-    if part and seen_in(part) or request.files and len(matching(request.files, TEXTS)) == len(request.files):
+    if part and seen_in(part):
+        proof = '\n'.join(PICTURE.sub('', line) for line, _ in part)
+        if seen and not behind(everything, 'Looks the same') and not re.search(r'\bms\b|\dms\b', proof, re.I):
+            yield Point('Picture time', 'Run `python3 tools/reclaim.py cost` before and after. Give the chip, size, median and P99 in ms beside the pictures.',
+                        'At 1080p on …, median … to … ms, P99 … to … ms.')
+        return
+    if request.files and len(matching(request.files, TEXTS)) == len(request.files):
         return
     if part is None and seen_in(everything):
         yield Point('Proof', 'Your pictures belong under a heading of their own, so that everybody finds them at once.', '## Proof')

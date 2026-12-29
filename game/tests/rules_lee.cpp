@@ -27,6 +27,16 @@ void hill() {
     check(g.gust(672, 780) > 0.5, "no long calm on an easy slope");
 }
 
+// A saved journey starts with a bare map. Nobody calls start_heath or start_home.
+void loaded() {
+    Play g(1);
+    g.blow(0);
+    g.land = make_home();
+    check(g.gust(396, 176) < 0.1, "the house shelters the yard after loading");
+    g.land = make_heath();
+    check(g.gust(856, 330) < 0.1, "rocks still shelter the heath after loading");
+}
+
 void walls() {
     Play g(1);
     g.start_heath();
@@ -88,6 +98,7 @@ void turns() {
 
 int main() {
     hill();
+    loaded();
     walls();
     turns();
     return beyond::result();

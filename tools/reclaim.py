@@ -4,6 +4,7 @@
 reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
 reclaim.py heavy COMMAND …                waits for one of two places before running a command
+reclaim.py cost [quick|full|start|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
@@ -92,6 +93,9 @@ def arguments():
     does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'reclaim', 'trace', 'rules', 'small_one'])
     does.add_parser('heavy').add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
+    cost = does.add_parser('cost')
+    cost.add_argument('test', choices=['quick', 'full', 'start', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
+    cost.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -118,6 +122,8 @@ def main(words=None):
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
+        if given.does == 'cost':
+            return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)
     except subprocess.CalledProcessError as error:
         sys.exit(f'{error.cmd[0]} failed. See the messages above.')

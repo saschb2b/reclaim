@@ -1,4 +1,4 @@
-// Journey 1. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 3. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -8,6 +8,8 @@ namespace reclaim {
 namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
+
+constexpr uint8_t kJourney = 3;
 
 class Record {
 public:
@@ -58,6 +60,14 @@ public:
         fields(r.autumn, r.hearth_lit, r.over, r.over_t, r.swept, r.places, r.rest, r.wakes_old);
         auto& n = r.notes;
         fields(n.smelled, n.seen, n.heard, n.fires, n.rests, n.fell, n.dry, n.green);
+        // Keep version 1 whole. Its single die gives the first weather after the saved wind.
+        int weather = read_ ? seed : r.breezes.seed();
+        if (file_[4] >= 2) field(weather);
+        if (read_) r.breezes = Dice(weather);
+        if (file_[4] >= 3) {
+            for (auto* pack : {&r.wolves, &r.sleepers, &r.old}) for (auto& beast : *pack) field(beast.rising);
+            for (auto& sheep : r.sheep) field(sheep.bolt);
+        }
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (home && r.story.at < 9 && r.people.empty()) return false;
         if (r.hint < -1 || r.hint >= kSkills || h.hp < 0 || h.hp > kHearts || p.kind > Panel::kResting ||
@@ -157,7 +167,7 @@ private:
 
 Read Save::load(Rules& into) {
     std::vector<uint8_t> data;
-    Read result = read("journey", data);
+    Read result = read("journey", data, kJourney);
     if (result == Read::kReady) {
         Rules candidate;
         if (std::memcmp(data.data(), "RCLJ", 4) != 0 || !Record(data, true).journey(candidate)) result = Read::kDamaged;
@@ -169,7 +179,7 @@ Read Save::load(Rules& into) {
 
 bool Save::write(Rules& state) {
     if (locked_) return false;
-    std::vector<uint8_t> data{'R','C','L','J',1};
+    std::vector<uint8_t> data{'R','C','L','J',kJourney};
     data.reserve(state.land.cells() * 26 + 16384);
     return Record(data, false).journey(state) && put("journey", data);
 }
