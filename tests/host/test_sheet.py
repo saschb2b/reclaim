@@ -50,6 +50,10 @@ class CountTests(unittest.TestCase):
         self.assertAlmostEqual(shares['dark'], .5, places=2)
         self.assertAlmostEqual(shares['light'], .5, places=2)
 
+    def test_one_cloud_does_not_decide(self):
+        counted = [{'dark': dark, 'light': .5} for dark in (.1, .7, .12, .11, .3)]
+        self.assertEqual(sheet.middle_of(counted), ({'dark': .12, 'light': .5}, 2))
+
     def test_who_is_behind_a_tree_is_not_in_sight(self):
         alone, black = self.picture(), (20, 20, 20)
         seen = [(black, (x, 200, x + 60, 260)) for x in (100, 300, 500)]

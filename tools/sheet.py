@@ -10,8 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATES = {'dry': ['land=dry'], 'the water comes': ['land=awake', 'wake=0.3', 'rain=1', 'wet=1'], 'long after': ['land=awake', 'wake=1.5']}
 HOURS = {'morning': 0.02, 'day': 0.3, 'dusk': 0.55, 'night': 0.75}
-# name: (which way is good, the limit, what it says). The limits lie between the owner's pictures and our bare heath
-LIMITS = {'dark': ('at least', 0.30, 'less than half as light as the light parts'), 'light': ('at most', 0.40, 'three quarters as light as the light parts, or more')}
+PASSAGE = [(0, 0), (0.2, 0.4), (0.4, 0.8), (0.6, 0.2), (0.8, 0.6)]  # so far have the clouds gone in five pictures, spread over the whole sky. The middle one counts, or a single cloud would decide
+# name: (which way is good, the limit under a sky with clouds, the limit under an empty one, what it says)
+LIMITS = {'dark': ('at least', 0.30, 0.15, 'less than half as light as the light parts'), 'light': ('at most', 0.40, 0.50, 'three quarters as light as the light parts, or more')}
 HINT = 'bare: lit, and nothing on it. No limit, because sky and mist count, too. Path of Exile 2 has 0.00 to 0.03'
 # One of the pack that hunts is in sight if so much of the picture is theirs. In the open it was 0.013 to 0.023, behind leaves 0.006 at most
 IN_SIGHT, PACK = 0.009, 3
@@ -40,10 +41,10 @@ def count(picture):
     return {'dark': float((small < top / 2).mean()), 'light': float((small > top * .75).mean()), 'bare': float((lit & (spread < 3)).sum() / max(1, lit.sum()))}
 
 
-def is_good(name, share):
+def is_good(name, share, empty=False):
     if name not in LIMITS:
         return True
-    way, limit, _ = LIMITS[name]
+    way, limit = LIMITS[name][0], LIMITS[name][1 + empty]
     return share >= limit if way == 'at least' else share <= limit
 
 
@@ -85,15 +86,17 @@ def words_of(rest):
 
 
 def pictures_of_place(folder, given, quick):
-    """What shot has to make: file name and words. A quick look is one picture by day of each state, and nothing else."""
+    """What shot has to make: file name and words. A quick look is one picture by day of each state under an empty sky, and nothing else."""
     where = {'q': '3', 'look_x': given['x'], 'look_y': given['y'], **given}
     made_of = []
     for state, words in STATES.items():
         hours = {'day': HOURS['day']} if quick else HOURS
-        made = [(f'{state}-{hour}', where, [*words, f'clock={clock}']) for hour, clock in hours.items()]
-        day = [*words, f'clock={HOURS["day"]}']
+        day = [*words, f'clock={HOURS["day"]}', 'clouds=0']
+        made = [(f'{state}-{hour}', where, day if hour == 'day' else [*words, f'clock={clock}']) for hour, clock in hours.items()]
         if not quick:
             made.append((f'{state}-small', where, [*day, 'wide=640', 'high=480']))
+        if not quick and state != 'the water comes':  # in the rain the sky is closed
+            made += [(f'{state}-clouds-{at + 1}', where, [*words, f'clock={HOURS["day"]}', f'clouds_x={across}', f'clouds_y={down}']) for at, (across, down) in enumerate(PASSAGE)]
         if not quick and state != 'the water comes':
             made.append((f'{state}-alone', where, [*day, 'alone=1', 'looks=90']))
             made += [(f'{state}-{name}', where, [*day, 'looks=90', f'pack={beast},{beast},{beast}', 'apart=70']) for name, beast in (('asleep', ASLEEP), ('awake', AWAKE))]
@@ -169,11 +172,17 @@ class Sheet:
         page.save(path)
 
 
-def lines_of(shares, by_day=True):
+def middle_of(counted):
+    """The middle share of each kind out of several pictures, and which picture is nearest to them all."""
+    middle = {name: sorted(shares[name] for shares in counted)[len(counted) // 2] for name in counted[0]}
+    return middle, min(range(len(counted)), key=lambda at: sum(abs(counted[at][name] - middle[name]) for name in LIMITS))
+
+
+def lines_of(shares, by_day=True, empty=False):
     lines = []
     for name, share in shares.items():
-        is_fine = not by_day or is_good(name, share)
-        lines.append((f'{name} {share:.2f}' + ('' if is_fine else f', {LIMITS[name][0]} {LIMITS[name][1]:.2f}'), is_fine))
+        is_fine = not by_day or is_good(name, share, empty)
+        lines.append((f'{name} {share:.2f}' + ('' if is_fine else f', {LIMITS[name][0]} {LIMITS[name][1 + empty]:.2f}'), is_fine))
     return lines
 
 
@@ -185,7 +194,7 @@ def main(out, rest, home, pictures=False, quick=False, program=None):
     except ImportError:
         sys.exit('The sheet needs Pillow and NumPy: python3 -m pip install pillow numpy')
     out = Path(out)
-    wrong, foot = 0, [(f'{name}: {limit[2]}, {limit[0]} {limit[1]:.2f} by day', True) for name, limit in LIMITS.items()] + [(HINT, True)]
+    wrong, foot = 0, [(f'{name}: {limit[3]}. By day {limit[0]} {limit[1]:.2f}, under an empty sky {limit[0]} {limit[2]:.2f}', True) for name, limit in LIMITS.items()] + [(HINT, True)]
     if pictures:
         sheet = Sheet(min(4, len(rest)))
         for word in rest:
@@ -204,16 +213,24 @@ def main(out, rest, home, pictures=False, quick=False, program=None):
         wanted = pictures_of_place(folder, words_of(rest), quick)
         cost = take(program, wanted, home, folder, quick)
         opened = {path.stem: Image.open(path).convert('RGB') for path, _ in wanted}
-        sheet = Sheet(3 if quick else 5)
+        sheet = Sheet(3 if quick else 6)
         for state in STATES:
             key = state.replace(' ', '-')
-            for hour in ['day'] if quick else [*HOURS, 'small']:
-                name = f'{key}-{hour}'
-                shares = count(opened[name])
-                by_day = hour in ('day', 'small')
-                sheet.add(f'{state}, {"640x480" if hour == "small" else hour}{cost[name]}', opened[name], lines_of(shares, by_day))
-                if hour == 'day':
-                    wrong += sum(not is_good(*share) for share in shares.items())
+            for hour in ['day'] if quick else ['morning', 'day', 'clouds', 'dusk', 'night', 'small']:
+                name, empty = f'{key}-{hour}', hour in ('day', 'small')
+                if hour == 'clouds':
+                    passing = [f'{name}-{at + 1}' for at in range(len(PASSAGE))]
+                    if passing[0] not in opened:
+                        sheet.add(f'{state}, the sky is closed', None)
+                        continue
+                    shares, at = middle_of([count(opened[one]) for one in passing])
+                    name = passing[at]
+                else:
+                    shares = count(opened[name])
+                said = {'day': 'day, empty sky', 'clouds': 'day, the middle of five clouds', 'small': '640x480, empty sky'}.get(hour, hour)
+                sheet.add(f'{state}, {said}{cost[name]}', opened[name], lines_of(shares, empty or hour == 'clouds', empty))
+                if hour in ('day', 'clouds'):
+                    wrong += sum(not is_good(*share, empty) for share in shares.items())
                 print(name, *(f'{what} {share:.2f}' for what, share in shares.items()), cost[name].strip(' ,'))
         for state in STATES if not quick else []:
             key = state.replace(' ', '-')
