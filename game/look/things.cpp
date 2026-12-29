@@ -19,7 +19,11 @@ namespace {
 using Box = PaintBox;
 using Paint = Modeller::Paint;
 
-ModelSpace space_at(double x, double y, double z = 0) { return {{x, y, z}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; }
+ModelSpace space_at(double x, double y, double z = 0) {
+    ModelSpace space;
+    space.corner = {x, y, z}, space.right = {1, 0, 0}, space.down = {0, 1, 0}, space.out = {0, 0, 1};
+    return space;
+}
 
 Paint stone(Box::Colour colour, double light = 1, bool mossy = false) { return painted(colour, Matter::kRough, light, 0.62, mossy ? kMossy : 0); }
 Paint wood(Box::Colour colour, double light = 1, bool upright = false) { return painted(colour, Matter::kWood, light, 0.75, upright ? kGrownUp : 0); }
