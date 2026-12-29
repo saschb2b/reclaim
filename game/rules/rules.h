@@ -97,10 +97,13 @@ private:
     void step_sparks(double dt);
     void roll_it();
 
-    // wolves.cpp, sleepers.cpp
+    // camp.cpp, wolves.cpp, sleepers.cpp
     void push(Beast& beast, double dt, How how, double r);
     void strike(Beast& beast, int much, double from_x, double from_y, double hard);
     void hold_in_thorns(Beast& beast);
+    void call_pack(const Beast& caller, bool hit);
+    void answer_hit(Beast& wolf);
+    bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
     void step_wolves(double dt);

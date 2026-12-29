@@ -73,6 +73,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 - *Proposal:* **the wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after a warning. Behind a steep hill it is calm for about seven times the height of the hill, and rock stops a scent. So what is safe by day lies open at night, and one can learn it like the tides.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
@@ -144,7 +145,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 ## Playing
 
-*Proposal.* Start `reclaim` and walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+*Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
@@ -154,6 +155,12 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
+| Pause or resume | Start | P or Escape |
+| Change tabs in Options | Shoulders | Q and R |
+
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
+
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
