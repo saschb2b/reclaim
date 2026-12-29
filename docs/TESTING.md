@@ -8,6 +8,12 @@
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
+## Picture time
+
+Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
+Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
+See [the measurements](COST.md) for what the numbers mean.
+
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
@@ -52,6 +58,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_channel` tries the times of `rules_hours` from the lake. It copies each hour before walking via the same bend to the stone. The first count is how many reached the stone before a hunt. The next three count who laid the ashes on day one, on day two and on both. The trial compares open ground, a cut with two ramps, sand across its floor, a surviving wall to the east of the upper ramp and shelter all the way to the stone. Only this test cuts a channel. It also turns back from a sentry and rides a leaf into the lake against the wind.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
+- `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
 - `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.

@@ -23,6 +23,34 @@ bool Rules::go(Body& body, double across, double down, double r, How how) {
     return went;
 }
 
+// A straight walk may miss a corner by half a cell. Spend the step getting clear first.
+// Rolls, shoves and anyone following a route keep their own direction.
+bool Rules::walk_hero(double dx, double dy) {
+    constexpr double r = 5;
+    const bool across = std::abs(dx) > std::abs(dy);
+    const double step = std::abs(across ? dx : dy);
+    if (std::abs(across ? dy : dx) > step * 0.1 || fits(hero.x + dx, hero.y + dy, r, kAsHero))
+        return go(hero, dx, dy, r, kAsHero);
+    if (fits(hero.x + dx, hero.y + dy, r, kFlying)) return false;  // Stop at the water.
+
+    const auto safe = [&](double x, double y) {
+        return fits(x, y, r, kAsHero) && depth_at(x, y) <= kDeep && fire[static_cast<size_t>(land.at(x, y))] <= 0;
+    };
+    // How far must the trailing edge of her footprint go to clear the cell?
+    for (int side : {-1, 1}) {
+        const double edge = across ? hero.y + dy - side * r * 0.6 : hero.x + dx - side * r;
+        const double in = std::fmod(edge, kCell);
+        const double d = side > 0 ? kCell - in : in + 1e-6;  // A cell includes its left and top edges.
+        if (d > kCell / 2) continue;
+        const double x = across ? 0 : side, y = across ? side : 0;
+        const double to_x = hero.x + d * x, to_y = hero.y + d * y;
+        if (!safe(to_x, to_y) || !safe(to_x + dx, to_y + dy)) continue;
+        const double move = std::min(step, d);
+        if (safe(hero.x + move * x, hero.y + move * y)) return go(hero, move * x, move * y, r, kAsHero);
+    }
+    return false;
+}
+
 // To the nearest place where one can stand, for whoever the water has surprised
 void Rules::set_free(double& x, double& y, double r, How how) const {
     if (fits(x, y, r, how)) return;

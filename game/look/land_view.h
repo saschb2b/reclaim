@@ -2,6 +2,7 @@
 // (view/vista.h), gives them the model of the land, the hour, the wind and whoever is there, and lets the camera go with the hero.
 #pragma once
 
+#include <functional>
 #include <vector>
 
 #include "game/look/deeds.h"
@@ -41,6 +42,8 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    // The timing run listens after each part of the picture.
+    std::function<void(const char*)> after;
 
 private:
     void follow(const Rules& state, int passed);
