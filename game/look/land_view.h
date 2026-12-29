@@ -13,6 +13,7 @@
 #include "game/look/run_view.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
+#include "view/first_uses.h"
 #include "view/fitting.h"
 #include "view/lens.h"
 #include "view/lighting.h"
@@ -61,12 +62,17 @@ public:
     std::function<void(const char*)> after;
 
 private:
+    bool prepare_draws(bool home);
+    void prepare_shore();
     void follow(const Rules& state, int passed);
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
 
     beyond::Graphics& graphics_;
     beyond::ShaderSet& shaders_;
+    beyond::FirstUses first_uses_{graphics_};
+    std::vector<int> first_draws_;
+    beyond::FirstUses::Place next_uses_ = beyond::FirstUses::kTitle;
     beyond::RoomModels rooms_;
     beyond::Lighting lighting_, above_lighting_;
     beyond::Effects effects_;
