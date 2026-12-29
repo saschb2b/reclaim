@@ -56,21 +56,29 @@ bool older(const std::string& path) {
     Rules r(19), loaded;
     r.start_heath(true);
     r.on[kWind] = kRoll;
+    if (r.wolves.empty() || r.sheep.empty()) return false;
     r.breezes = Dice(81);
+    r.wolves.front().rising = 0.25;
+    r.sheep.front().bolt = 0.75;
     Save save(path);
     if (save.load(loaded) != Read::kReady || !save.write(r) || save.load(loaded) != Read::kReady ||
-        loaded.breezes.seed() != 81) return false;
+        loaded.breezes.seed() != 81 || loaded.wolves.front().rising != 0.25 || loaded.sheep.front().bolt != 0.75) return false;
 
-    // Version 1 ends at the notes. Restore that ending and its checksum.
+    // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 2) return false;
-    file[4] = 1;
-    file.resize(file.size() - 8);
-    const auto sum = beyond::crc32({file.data(), file.size()});
-    for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
-    std::string error;
-    if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
-    return loaded.breezes.seed() == r.dice.seed() && loaded.wind.a == r.wind.a && save.write(loaded) && save.load(loaded) == Read::kReady;
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 3) return false;
+    file.resize(file.size() - 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size()));
+    for (uint8_t version = 2; version > 0; version--) {
+        file[4] = version;
+        file.resize(file.size() - (version == 2 ? 4 : 8));
+        const auto sum = beyond::crc32({file.data(), file.size()});
+        for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
+        std::string error;
+        if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+        if (loaded.breezes.seed() != (version == 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
+            loaded.wolves.front().rising != 0 || loaded.sheep.front().bolt != 0 || !save.write(loaded) || save.load(loaded) != Read::kReady) return false;
+    }
+    return true;
 }
 
 bool damaged(const std::string& path) {
