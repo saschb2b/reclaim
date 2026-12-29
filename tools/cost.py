@@ -2,6 +2,7 @@
 import csv
 import math
 import os
+import shutil
 import statistics
 import subprocess
 import sys
@@ -106,8 +107,10 @@ def start(label, rows, began):
     first = next(r for r in rows if r['kind'] == 'start')
     yard = float(first['time'])
     gap = max(b-a for a, b in zip(loading, loading[1:] + [yard]))
-    return (f"| {label} | {loading[0]-began:.2f} | {yard-began:.2f} | {gap:.2f} | "
-            f"{first['step']} of {first['x']} |")
+    notice = any(r.get('land') == 'notice' for r in rows if r['kind'] == 'loading')
+    second = f'{loading[1]-began:.2f}' if len(loading) > 1 else '-'
+    return (f"| {label} | {loading[0]-began:.2f} | {second} | {yard-began:.2f} | {gap*1000:.1f} | "
+            f"{first['step']} of {first['x']} | {'yes' if notice else 'no'} |")
 
 
 def run(root, test, program):
@@ -117,24 +120,33 @@ def run(root, test, program):
     began = time.perf_counter()
     chips = set()
 
-    def measure(mode, height, stride=1, folder=out, quality=None):
+    def measure(mode, height, stride=1, folder=out, quality=None, launch=exe, name=''):
         extra = [] if quality is None else [str(quality)]
         suffix = '' if quality is None else f'-q{quality}'
-        target = folder / f'{test}-{mode}-{height}{suffix}.csv'
+        target = folder / f'{test}-{mode}-{height}{suffix}{name}.csv'
         print(f'Measuring {mode} at {height or "window size"} every {stride} steps.', flush=True)
         started = time.time()
-        subprocess.run([exe, '--cost', target, str(height), str(stride), mode, *extra], check=True)
+        subprocess.run([launch, '--cost', target, str(height), str(stride), mode, *extra], check=True)
         with target.open(newline='', encoding='utf-8') as file:
             rows = list(csv.DictReader(file))
             chips.update(r['land'] for r in rows if r['kind'] == 'chip')
             return rows, started
 
-    if test == 'start':
-        lines = ['| Launch | Loading s | Yard s | Longest pause s | Shaders reused |', '| --- | ---: | ---: | ---: | ---: |']
-        with tempfile.TemporaryDirectory(dir=out) as folder:
-            for label, mode in [('As shipped', 'start'), ('Empty', 'kept'), ('Repeat', 'kept')]:
-                rows, when = measure(mode, 0, folder=Path(folder))
-                lines.append(start(label, rows, when))
+    if test in ('start', 'fresh'):
+        lines = ['| Launch | Loading s | Second picture s | Yard s | Longest pause ms | Shaders reused | First start line |',
+                 '| --- | ---: | ---: | ---: | ---: | ---: | --- |']
+        if test == 'fresh':
+            for number in (1, 2):
+                with tempfile.TemporaryDirectory(dir=out.resolve()) as folder:
+                    launch = shutil.copy2(exe, Path(folder) / exe.name)
+                    for label in ('First', 'Repeat'):
+                        rows, when = measure('start', 0, launch=launch, name=f'-{number}-{label}')
+                        lines.append(start(f'{number} {label}', rows, when))
+        else:
+            with tempfile.TemporaryDirectory(dir=out) as folder:
+                for label, mode in [('As shipped', 'start'), ('Empty', 'kept'), ('Repeat', 'kept')]:
+                    rows, when = measure(mode, 0, folder=Path(folder))
+                    lines.append(start(label, rows, when))
     else:
         lines = ['| Picture | Count | Median ms | P99 ms | Worst ms | Where | Over 1/60 s | Median MiB |',
                  '| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |']
@@ -168,7 +180,7 @@ def run(root, test, program):
                 loads.append(f"{height}p " + ', '.join(f"{r['land']} {float(r['ms'])/1000:.2f} s" for r in rows if r['kind'] == 'load'))
             lines.extend(['', *loads, '', *late, '', processor, '', parts(measure('parts', 1080, 37)[0])])
     if os.name == 'nt':
-        disk = 'Program on ' + exe.resolve().drive
+        disk = 'Program on ' + (out if test == 'fresh' else exe).resolve().drive
         if test == 'start':
             disk += ' Test shader file on ' + out.resolve().drive
         lines[:0] = [disk, '']

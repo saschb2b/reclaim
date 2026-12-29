@@ -75,6 +75,20 @@ void test_title_queue(Drawing& drawing) {
     check(test::calls["CompileShader"] > before, "without the worker the window takes over");
 }
 
+void test_wind(Drawing& drawing) {
+    ShaderSet set(drawing.graphics, false);
+    set.choose(Quality::kFull);
+    const int indoors = set[ShaderSet::kRelief];
+    set.without_windows(true);
+    set.turn_wind();
+    check(drawing.graphics.is_prepared(set[ShaderSet::kPlant]), "the plants have their wind");
+    check(!drawing.graphics.is_prepared(set[ShaderSet::kLens]), "wind leaves the lens alone");
+    check(!drawing.graphics.is_prepared(indoors), "the yard has no windows");
+    set.without_windows(false);
+    set.turn_wind();
+    check(drawing.graphics.is_prepared(indoors), "the same wind reaches the first room");
+}
+
 int drawings() { return test::calls["DrawArrays"] + test::calls["DrawElements"]; }
 
 // Mesa translates a shader once more for each way in which it draws, and needs a second for a large one. These are small, and draw in most of the ways.
@@ -133,6 +147,7 @@ int main() {
     };
     with_graphics(test_names);
     with_graphics(test_title_queue);
+    with_graphics(test_wind);
     with_graphics([](Drawing& drawing) { test_drawing(drawing, Quality::kSmallest); });
     with_graphics([](Drawing& drawing) { test_drawing(drawing, Quality::kFull); });
     test::close_context();
