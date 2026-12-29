@@ -17,11 +17,13 @@ enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
 enum Piece : uint8_t { kWind, kRoot, kPieces };  // of the land, which one carries on a skill
 constexpr int8_t kOnNothing = -1;
 
-// What is pressed in a step. All but `x`, `y` and `hold` only count in the first one.
+// Only movement, hold and run last beyond the press.
 struct Input {
     double x = 0, y = 0;
     bool sweep = false, stone = false, ember = false, roll = false, act = false, hold = false;
     bool up = false, down = false, left = false, right = false, back = false;
+    bool run = false;
+    Point dodge_dir{};  // which way the stick pointed on the press, also for an early tap
 };
 
 // Whoever walks.
@@ -37,6 +39,7 @@ struct Body {
 struct Hero : Body {
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
+    double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
     int hp = kHearts;
     double roll = 0, sweep = 0, throwing = 0, immune = 0;  // seconds left of each
     double walked = 0, wet = 0, hidden = 0, still = 0, laid = 0, puff = 0, sown = 0;

@@ -112,6 +112,10 @@ When `HeroMoment::reach` is set, `HeroMotion` takes the walk from the game. It b
 
 ## The play screen
 
+The hand, its scripted presses, the signs and Controls read `game/play/buttons.h`. The places count from the bottom face button in the engine's order. Use `python3 tools/buttons.py` after changing the rows. It writes the table in [Playing](GAME.md#playing). The host test checks it.
+
+Run is a hold. Its short build-up belongs to that press and starts again on a fresh hold after loading. Both a run and a walk take their phase from the ground she covered. The dodge keeps the direction of the press, even if she turns while waiting for it.
+
 The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/tree/91aa952c4653c72767c3cff2f238ce879ad25df3/game) are the reference. The port lives in `game/play` in C++. The rules give it words and times. The land gives it places in the picture.
 
 | Here | What came from Beyond |
