@@ -62,6 +62,17 @@ mkdir -p .build/shots/pad .build/shots/keys
 .build/check/game/reclaim --keys .build/shots/keys
 ```
 
+## To the green garden
+
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and every step of a panel. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
+
+```sh
+mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
+.build/check/game/reclaim --story-pad .build/shots/pad-story
+.build/check/game/reclaim --story-pad .build/shots/pad-small small
+.build/check/game/reclaim --story-keys .build/shots/keys-story small
+```
+
 ## Pictures of the game
 
 `shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py check` builds it into `.build/check/game/`.
@@ -74,7 +85,7 @@ export RECLAIM_FILES=$PWD/game
 ```
 
 ```sh
-.build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on
+.build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on, apart= and rows= give them more room
 .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
 

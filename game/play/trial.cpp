@@ -29,8 +29,11 @@ bool Trial::picture(int step, const State& state, beyond::Graphics& graphics, in
             thrown_ = !state.shots.empty() && state.shots.back().kind == kThrow;
         }
     }
-    const char* name = step < 0 ? "wick" : step == 184 ? "walk" : step == 197 ? "sweep" : step == 243 ? "stone" : nullptr;
-    if (!name) return true;
+    const char* name = step < 0 ? "loading" : step == 184 ? "walk" : step == 197 ? "sweep" : step == 243 ? "stone" : nullptr;
+    return !name || save(name, graphics, canvas, width, height);
+}
+
+bool Trial::save(const std::string& name, beyond::Graphics& graphics, int canvas, int width, int height) {
     beyond::Pixels picture{width, height, std::vector<uint8_t>(static_cast<size_t>(width * height * 4))};
     graphics.read(canvas, {0, 0, width, height}, picture.rgba.data());
     for (size_t i = 3; i < picture.rgba.size(); i += 4) picture.rgba[i] = 255;

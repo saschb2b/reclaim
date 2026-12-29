@@ -6,6 +6,8 @@
 
 namespace reclaim {
 
+bool hunted_talk(const State& state);
+
 class Hand {
 public:
     Input read(const beyond::Input& devices, const State& state);
