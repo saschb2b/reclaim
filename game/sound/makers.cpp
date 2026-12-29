@@ -186,13 +186,17 @@ double presses(double t, double heel, double ball) {
     return std::exp(-std::pow((t - heel) / 0.022, 2)) + 0.75 * std::exp(-std::pow((t - ball) / 0.040, 2));
 }
 
+// Whoever runs comes down with the whole foot in one blow and is gone again sooner. In a recording of one person on sand a run is there after 50 ms and a walk
+// after 85, and it lasts 160 ms instead of 220.
+double strikes(double t, double at) { return std::exp(-std::pow((t - at) / (t < at ? 0.012 : 0.042), 2)); }
+
 // The ground gives a dull knock, and what lies loose on it grinds while the foot rolls over it.
-Wave earth_step(int k) {
-    Rolls rolls(static_cast<uint32_t>(200 + k));
+Wave earth_step(int k, bool runs) {
+    Rolls rolls(static_cast<uint32_t>((runs ? 260 : 200) + k));
     Wave grit = shot(0.35), to = grit;
-    const double ball = rolls.between(0.095, 0.125);
+    const double ball = runs ? rolls.between(0.040, 0.055) : rolls.between(0.095, 0.125);
     for (int i = 0; i < 90; i++) {
-        const double at = rolls.between(0.012, 0.24), much = presses(at, 0.028, ball) * std::pow(std::max(rolls.part(), 0.01), -0.45);
+        const double at = rolls.between(0.012, runs ? 0.17 : 0.24), much = (runs ? strikes(at, 0.030) + 0.25 * strikes(at, 0.10) : presses(at, 0.028, ball)) * std::pow(std::max(rolls.part(), 0.01), -0.45);
         size_t place = static_cast<size_t>(at * kRate);
         const double dies = rolls.between(0.0012, 0.0045);
         for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < grit.size(); n++, place++) grit[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-n / (dies * kRate)));
@@ -206,7 +210,7 @@ Wave earth_step(int k) {
         const double t = at_time(i);
         double sum = 0;
         for (const Knock& one : knocks) {
-            for (const auto& [from, part] : {std::pair{0.018, 1.0}, std::pair{ball - 0.02, 0.42}}) {
+            for (const auto& [from, part] : {std::pair{0.018, 1.0}, std::pair{ball - 0.02, runs ? 0.70 : 0.42}}) {
                 const double since = t - from;
                 if (since > 0) sum += part * one.much * std::sin(kTurn * one.hertz * since) * std::min(1.0, since / 0.0025) * std::exp(-since / one.dies);
             }
@@ -217,13 +221,13 @@ Wave earth_step(int k) {
 }
 
 // Blades are pushed down, bend under the foot and brush it again as it leaves. The turf below takes the knock away.
-Wave grass_step(int k) {
-    Rolls rolls(static_cast<uint32_t>(300 + k));
+Wave grass_step(int k, bool runs) {
+    Rolls rolls(static_cast<uint32_t>((runs ? 360 : 300) + k));
     Wave to = shot(0.6);
-    const double ball = rolls.between(0.10, 0.13), leaves_at = rolls.between(0.23, 0.28);
+    const double ball = rolls.between(0.10, 0.13), leaves_at = runs ? rolls.between(0.15, 0.18) : rolls.between(0.23, 0.28);
     for (int i = 0; i < 420; i++) {
-        const double at = rolls.between(0, 0.46);
-        const double much = (presses(at, 0.035, ball) + 0.55 * std::exp(-std::pow((at - leaves_at) / 0.060, 2))) * std::pow(std::max(rolls.part(), 0.01), -0.38);
+        const double at = rolls.between(0, runs ? 0.30 : 0.46);
+        const double much = ((runs ? strikes(at, 0.035) : presses(at, 0.035, ball)) + 0.55 * std::exp(-std::pow((at - leaves_at) / 0.060, 2))) * std::pow(std::max(rolls.part(), 0.01), -0.38);
         size_t place = static_cast<size_t>(at * kRate);
         const double dies = rolls.between(0.0010, 0.0060);
         for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < to.size(); n++, place++) to[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-n / (dies * kRate)));
@@ -233,7 +237,7 @@ Wave grass_step(int k) {
     const double own = rolls.between(0.9, 1.1);
     for (size_t i = 0; i < to.size(); i++) {
         const double t = at_time(i), since = t - 0.02;
-        const double knock = since > 0 ? 0.10 * std::sin(kTurn * 150 * own * since) * std::min(1.0, since / 0.006) * std::exp(-since / 0.028) : 0;
+        const double knock = since > 0 ? (runs ? 0.17 : 0.10) * std::sin(kTurn * 150 * own * since) * std::min(1.0, since / 0.006) * std::exp(-since / 0.028) : 0;
         to[i] = static_cast<float>((static_cast<double>(to[i]) + knock) * (1 - soft(0.44, 0.52, t)));
     }
     return to;
@@ -267,6 +271,91 @@ Wave leaf_step(int k) {
     return to;
 }
 
+// Sand gives way and swallows the knock. What is left are thousands of grains that slide over each other, so even that it nearly hisses, while the foot sinks in
+// and once more when it pushes off.
+Wave sand_step(int k, bool runs) {
+    Rolls rolls(static_cast<uint32_t>((runs ? 560 : 500) + k));
+    Wave to = shot(0.45);
+    const double ball = rolls.between(0.13, 0.16), off = runs ? rolls.between(0.12, 0.15) : rolls.between(0.23, 0.27);
+    const auto foot = [&](double t) {
+        const double sinks = runs ? strikes(t, 0.045) : std::exp(-std::pow((t - 0.060) / 0.030, 2)) + 0.80 * std::exp(-std::pow((t - ball) / 0.050, 2));
+        return sinks + 0.35 * std::exp(-std::pow((t - off) / 0.035, 2));
+    };
+    for (int i = 0; i < 2600; i++) {
+        const double at = rolls.between(0.002, 0.34), much = foot(at) * std::pow(std::max(rolls.part(), 0.02), -0.25);
+        if (much < 0.02) continue;
+        size_t place = static_cast<size_t>(at * kRate);
+        const double dies = rolls.between(0.0004, 0.0020);
+        for (int n = 0; n < static_cast<int>(dies * 5 * kRate) && place < to.size(); n++, place++) to[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 8.0) * std::exp(-n / (dies * kRate)));
+    }
+    shape(to, [&](double f) { return (bell(f, runs ? 4900 : 4300, 1.30) + 1.3 * bell(f, 1000, 1.1)) * above(f, 260) * below(f, 11000); });
+    set_loudness(to, 0.055);
+    for (size_t i = 0; i < to.size(); i++) {
+        const double t = at_time(i), since = t - 0.02;
+        const double sags = since > 0 ? (runs ? 0.024 : 0.012) * std::sin(kTurn * 95 * since) * std::min(1.0, since / 0.012) * std::exp(-since / 0.030) : 0;
+        to[i] = static_cast<float>((static_cast<double>(to[i]) + sags) * soft(0, 0.006, t) * (1 - soft(0.34, 0.42, t)));
+    }
+    return to;
+}
+
+// Stone does not give way at all: the sole is what sounds, short and hard, heel and ball apart. A little grit grinds below it.
+Wave stone_step(int k, bool runs) {
+    Rolls rolls(static_cast<uint32_t>((runs ? 660 : 600) + k));
+    Wave grit = shot(0.35), to = grit;
+    const double ball = runs ? rolls.between(0.030, 0.045) : rolls.between(0.085, 0.115);
+    for (int i = 0; i < 60; i++) {
+        const double at = rolls.between(0.006, runs ? 0.12 : 0.18), much = (runs ? strikes(at, 0.022) : presses(at, 0.020, ball)) * std::pow(std::max(rolls.part(), 0.01), -0.45);
+        size_t place = static_cast<size_t>(at * kRate);
+        const double dies = rolls.between(0.0005, 0.0025);
+        for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < grit.size(); n++, place++) grit[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-n / (dies * kRate)));
+    }
+    shape(grit, [](double f) { return bell(f, 1300, 1.0) + 0.10 * bell(f, 4200, 1.0); });
+    set_loudness(grit, 0.017);
+    struct Knock { double hertz, dies, much; };
+    const double own = rolls.between(0.92, 1.10);
+    const Knock knocks[] = {{92 * own, 0.022, 0.13}, {215 * own, 0.024, 0.24}, {390 * own, 0.017, 0.29}, {610 * own, 0.010, 0.22}, {1150 * own, 0.0035, 0.13}};
+    for (size_t i = 0; i < to.size(); i++) {
+        const double t = at_time(i);
+        double sum = 0;
+        for (const Knock& one : knocks) {
+            for (const auto& [from, part] : {std::pair{0.012, 1.0}, std::pair{ball, runs ? 0.75 : 0.50}}) {
+                const double since = t - from;
+                if (since > 0) sum += part * one.much * std::sin(kTurn * one.hertz * since) * std::min(1.0, since / 0.0015) * std::exp(-since / one.dies);
+            }
+        }
+        to[i] = static_cast<float>((sum + static_cast<double>(grit[i])) * (1 - soft(0.24, 0.32, t)));
+    }
+    return to;
+}
+
+// A foot goes into shallow water: it slaps, throws drops, and the air it took along rises in bubbles. A bubble sings at 3.26 metres a second through its radius
+// (Minnaert), and higher as it comes near the surface.
+Wave wade_step(int k) {
+    Rolls rolls(static_cast<uint32_t>(700 + k));
+    Wave wash = shot(0.7), to = wash;
+    const double out = rolls.between(0.30, 0.36);
+    hiss(wash, rolls);
+    shape(wash, [](double f) { return (bell(f, 900, 1.5) + 0.30 * bell(f, 4500, 1.2)) * above(f, 200); });
+    set_loudness(wash, 0.16);
+    for (size_t i = 0; i < to.size(); i++) {
+        const double t = at_time(i);
+        to[i] = wash[i] * static_cast<float>(std::exp(-std::pow((t - 0.045) / (t < 0.045 ? 0.016 : 0.085), 2)) + 0.45 * std::exp(-std::pow((t - out) / 0.075, 2)));
+    }
+    for (int i = 0; i < 70; i++) {
+        const double at = i % 3 ? 0.04 + 0.16 * std::pow(rolls.part(), 1.6) : out - 0.05 + rolls.between(0, 0.22), big = 0.0012 * std::pow(std::max(rolls.part(), 0.02), -0.55);
+        const double hertz = 3.26 / big, dies = 0.13 / hertz + 0.0072 * std::pow(hertz, -0.5) * 20, much = 0.055 * std::pow(rolls.part(), 1.5) * std::min(1.0, big / 0.002), rises = rolls.between(0, 3);
+        double turn = 0;
+        for (size_t place = static_cast<size_t>(at * kRate); place < to.size(); place++) {
+            const double since = at_time(place) - at;
+            if (since > dies * 6) break;
+            turn += kTurn * hertz * (1 + rises * since) / kRate;
+            to[place] += static_cast<float>(much * std::sin(turn) * std::min(1.0, since / 0.0010) * std::exp(-since / dies));
+        }
+    }
+    for (size_t i = 0; i < to.size(); i++) to[i] *= static_cast<float>(1 - soft(0.56, 0.70, at_time(i)));
+    return to;
+}
+
 }  // namespace
 
 namespace {
@@ -287,9 +376,13 @@ Wave made(int which) {
     default: break;
     }
     if (which < kCracksEnd) return crack(which - kCracks);
-    if (which < kEarthEnd) return earth_step(which - kEarthSteps);
-    if (which < kGrassEnd) return grass_step(which - kGrassSteps);
-    return leaf_step(which - kLeafSteps);
+    if (which < kLeafSteps) return which < kEarthEnd ? earth_step(which - kEarthSteps, false) : grass_step(which - kGrassSteps, false);
+    if (which < kLeafEnd) return leaf_step(which - kLeafSteps);
+    if (which < kStoneSteps) return sand_step(which - kSandSteps, false);
+    if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
+    if (which < kWadeEnd) return wade_step(which - kWadeSteps);
+    const int run = which - kRuns, k = run % kRunsOfEach;
+    return run < kRunsOfEach ? earth_step(k, true) : run < 2 * kRunsOfEach ? grass_step(k, true) : run < 3 * kRunsOfEach ? sand_step(k, true) : stone_step(k, true);
 }
 }  // namespace
 
@@ -307,7 +400,10 @@ Wave make_sound(int which) {
 const char* name_of_sound(int which) {
     constexpr const char* kNames[] = {"leaves-soft", "leaves-hard", "blades-soft", "blades-hard", "twigs", "air", "flames", "glow", "far", "catches", "deep-left", "deep-right"};
     if (which < kCracks) return kNames[which];
-    return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
+    if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
+    if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    constexpr const char* kRunNames[] = {"step-earth-run", "step-grass-run", "step-sand-run", "step-stone-run"};
+    return kRunNames[(which - kRuns) / kRunsOfEach];
 }
 
 }  // namespace reclaim
