@@ -1,0 +1,1 @@
+- **Draw the heath on Windows or Linux.** Each merge brings a download with the land and Taper inside. You can make a picture before there is a game to play.
