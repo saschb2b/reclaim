@@ -97,26 +97,47 @@ void Rules::hold_in_thorns(Beast& beast) {
     strike(beast, 1, beast.x, beast.y, 0);
 }
 
-bool Rules::sense(Beast& wolf, double dt) {
-    const bool is_asleep = wolf.state == Beast::kSleep;
-    const double far = length(hero.x - wolf.x, hero.y - wolf.y);
-    double smell = 0;
+Ear::Heard Ear::listen(const std::vector<Noise>& sounds, const Body& who, bool asleep, double dt) {
+    left = std::max(0., left - dt);
+    if (!left) drawn = follows = false;
+    const Noise* pick = nullptr;
+    for (const Noise& one : sounds) {
+        if (length(who.x - one.x, who.y - one.y) > one.r * (asleep ? kSleeping : 1)) continue;
+        if (one.knock || !pick) pick = &one;
+    }
+    if (!pick || (drawn && !pick->knock)) return kQuiet;
+    at = {pick->x, pick->y};
+    drawn = pick->knock;
+    follows = drawn || left > 0;
+    left = kSpell;
+    return drawn ? kKnock : follows ? kFound : kFirst;
+}
+
+const Puff* Rules::scent_at(const Body& wolf, double& smell) const {
+    smell = 0;
     const Puff* from = nullptr;
-    bool sure = false;
     for (const Puff& puff : puffs) {
         if (std::fabs(puff.x - wolf.x) > 44 || length(puff.x - wolf.x, puff.y - wolf.y) > puff.r + 12) continue;
         if (stops_scent(puff.x, puff.y, wolf.x, wolf.y)) continue;
         smell += puff.strong;
         if (!from || puff.t < from->t) from = &puff;
     }
+    return from;
+}
+
+bool Rules::sense(Beast& wolf, double dt) {
+    const bool is_asleep = wolf.state == Beast::kSleep;
+    const double far = length(hero.x - wolf.x, hero.y - wolf.y);
+    double smell = 0;
+    const Puff* from = scent_at(wolf, smell);
+    bool sure = false;
     if (from) {
         wolf.suspects += std::min(1.6, smell) * dt * (is_asleep ? 0.72 : 0.95);
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
-    for (const Noise& noise : heard) {
-        if (sure) break;
-        if (length(noise.x - wolf.x, noise.y - wolf.y) > noise.r * (is_asleep ? 0.6 : 1)) continue;
-        wolf.suspects = std::max(wolf.suspects, 0.7), wolf.has_aim = true, wolf.aim = {noise.x, noise.y}, wolf.why = Beast::kHeard;
+    const auto sound = wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
+    if (!sure && sound != Ear::kQuiet) {
+        wolf.suspects = std::max(wolf.suspects, 0.7), wolf.has_aim = true, wolf.aim = wolf.ear.at, wolf.why = Beast::kHeard;
     }
     if (dead > 0 || hero.sits) return false;
     const double range = std::max(18.0, lerp(wolf.hunts() ? 138 : 110, 82, night()) * (1 - 0.8 * hero.hidden));
@@ -246,14 +267,14 @@ void Rules::step_wolf(Beast& w, double dt) {
             const double head = sniff ? wind.a + kPi + 0.3 * std::sin(w.t * 6) * w.side : toward;
             w.dir += turn(w.dir, head) * std::min(1.0, dt * 6);
             const double pause = w.sign == Beast::kHeard ? 0.6 : kWarning;
-            if (!w.rising && w.t > pause && w.suspects > 0.42 && length(w.aim.x - w.x, w.aim.y - w.y) > 14 && home < 170) walk_to(w, w.aim.x, w.aim.y, 44, dt);
+            if ((w.sign != Beast::kHeard || w.ear.follows) && !w.rising && w.t > pause && w.suspects > 0.42 && length(w.aim.x - w.x, w.aim.y - w.y) > 14 && home < 170) walk_to(w, w.aim.x, w.aim.y, 44, dt);
         }
         if (sure && w.t >= kWarning && w.suspects >= 1) hunt(w, w.sign);
         else if (!sure && w.t >= kWarning && w.suspects < 0.1) w.state = Beast::kReturn, w.t = 0;
         break;
     case Beast::kReturn:
         if (walk_to(w, w.post.x, w.post.y, 66, dt) < 10 || w.t > 22) {
-            w.state = Beast::kRest, w.t = 0, w.suspects = 0, w.has_aim = false;
+            w.state = Beast::kRest, w.t = 0, w.suspects = 0, w.has_aim = false, w.ear = {};
         }
         break;
     case Beast::kChase:
@@ -321,7 +342,7 @@ void Rules::raise_pack() {
 
 void Rules::rise(Beast& w) {
     lie_to(w);
-    w.state = Beast::kRest, w.under = false, w.rising = 2.6;
+    w.state = Beast::kRest, w.under = false, w.rising = 2.6, w.ear = {};
     w.suspects = w.t = w.held = w.hurt = w.follow_until = 0;
     w.push_x = w.push_y = 0;
     w.has_aim = false;

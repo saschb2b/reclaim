@@ -10,7 +10,7 @@
 
 namespace reclaim {
 
-enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kLeaves, kHeather };
+enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather };
 double carries(Footing ground);
 
 class Rules : public State {
@@ -23,6 +23,7 @@ public:
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
+    const Puff* scent_at(const Body& who, double& smell) const;
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
@@ -90,7 +91,7 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r) { heard.push_back({x, y, r * (1 - 0.55 * rain)}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
