@@ -55,6 +55,8 @@ After that the law turns round. What was dry and open is water now, and the same
 
 The garden around the stone shows how far you have come in the second game. It grows in steps, with what you did there. Whoever wants to go on to the next land can do so at any time, and come back.
 
+*Proposal:* on the heath the lake comes back shore by shore. Its old shores lie around the empty bed, one above the other. With what you do in the second game the water climbs to the next of them. Ways drown, others open, and the hill in the middle becomes an isle. So the land itself shows how far you have come.
+
 A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
 
 ## Day and night
@@ -69,7 +71,10 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 ## The first land: the heath
 
+- *Proposal:* **the wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after a warning. Behind a steep hill it is calm for about seven times the height of the hill, and rock stops a scent. So what is safe by day lies open at night, and one can learn it like the tides.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
+- *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
@@ -109,6 +114,10 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 
+*Proposal:* **in every land it cannot bear the law of that land, and she shelters it.** On the heath the wind would carry it off, so it lives where she stands between it and the wind. That also shows at any time where the wind comes from. At the end of the land it can bear the law, and then it does for her what she did for it: it stands in the wind, and she stands behind it. So the two begin anew in each land, and it means something else each time.
+
+*Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
+
 ## Not decided yet
 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
@@ -125,7 +134,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
 2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
-3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on.
+3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
 4. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
 5. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
 6. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
@@ -136,7 +145,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 ## Playing
 
-*Proposal.* Start `reclaim` and walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+*Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
@@ -146,8 +155,16 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
+| Pause or resume | Start | P or Escape |
+| Change tabs in Options | Shoulders | Q and R |
+
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
+
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
+
+Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
 
 ## What is there
 
@@ -159,6 +176,6 @@ The bottom button rolls when nothing is near. While the pack hunts her it rolls 
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
-| Words on the screen, sound | Not there |
-| A program that one can play | The first steps at home. No words on the screen or saves yet |
+| Sound | Not there |
+| A program that one can play | From her house to the green garden with a controller or keys. No saves yet |
 | Levels and ranks of skills | Not there |

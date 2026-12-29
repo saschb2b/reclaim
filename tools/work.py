@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 if os.name == 'nt':
+    import _winapi
     import msvcrt
 else:
     import fcntl
@@ -41,9 +42,20 @@ def place(folder, count, message):
         time.sleep(0.25)
 
 
+def elsewhere(built, folder):
+    """Keep a folder that is not there yet in `folder`, for example on a faster disk. A link stands in its place."""
+    if os.path.lexists(built):
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    if os.name == 'nt':
+        _winapi.CreateJunction(str(folder), str(built))  # unlike a symbolic link it needs no special rights
+    else:
+        built.symlink_to(folder, target_is_directory=True)
+
+
 def clean(root, names=None):
     """Remove only the linked engine tests in this checkout. Keep their objects and all pictures."""
-    folder = root / '.build/check/engine'
+    folder = (root / '.build').resolve() / 'check/engine'  # `.build` may lead to another disk, but nothing inside it may lead away
     if not folder.is_dir():
         return
     if folder.resolve() != folder or not (folder / 'CTestTestfile.cmake').is_file():
@@ -154,7 +166,9 @@ def run(root, common, home, action, names):
             stack.enter_context(place(root / '.build/lock', 1, 'Another build uses this checkout. Waiting for it to finish.'))
         if action == 'clean':
             return build(root, action, names)
-        stack.enter_context(place(home / 'slots', 2, 'Two heavy jobs are running. Waiting for one to finish.'))
+        if 'RECLAIM_PLACE' not in os.environ:  # a job that was started by a heavy one has its place already
+            stack.enter_context(place(home / 'slots', 2, 'Two heavy jobs are running. Waiting for one to finish.'))
+            os.environ['RECLAIM_PLACE'] = 'taken'
         if action == 'heavy':
             if not names:
                 sys.exit('Give the command to run after heavy.')
