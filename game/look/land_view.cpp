@@ -141,7 +141,7 @@ void LandView::follow(const Rules& state, int passed) {
     const double here = state.land.height_at(state.hero.x, state.hero.y), broad = broad_height(state.land, state.hero.x, state.hero.y);
     if (is_new_ || is_ground_new_) ground_ = broad;
     is_ground_new_ = false;
-    ground_ += (broad - ground_) * (1 - std::pow(1 - kRises, passed));
+    ground_ += (broad - ground_) * (1 - std::pow(1 - kRises, run_.climbing_steps(passed)));
     // What stands higher than that is seen over a place further north, by as much as the eye leans.
     constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
     Point to{state.hero.x, state.hero.y - 10 - kLeans * (here - ground_)};

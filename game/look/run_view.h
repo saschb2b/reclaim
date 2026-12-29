@@ -11,6 +11,7 @@ public:
         last_ = rest_ = {h.x, h.y};
         room_ = {};
         waiting_ = true;
+        coast_ = -1;
     }
 
     void step(const Hero& h, double seconds, bool hunted = false) {
@@ -40,6 +41,14 @@ public:
     }
 
     bool waiting() const { return waiting_; }
+    // Let the climb come to rest at the same time as the view across the ground.
+    double climbing_steps(int steps) const {
+        if (!waiting_ || coast_ < 0) return steps;
+        double moving = 0;
+        for (int i = 1; i <= steps && i < coast_; ++i) moving += smooth(0, kStop, coast_ - i);
+        return moving;
+    }
+
     Point offset(const Hero& h) const {
         if (waiting_) return {rest_.x - h.x, rest_.y - h.y};
         constexpr double kAhead = 26;

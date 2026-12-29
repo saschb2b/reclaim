@@ -96,16 +96,22 @@ void camera() {
     view.begin(h);
     Point eye;
     double previous = 0;
+    double climb = 0;
     for (int step = 0; step < 240; ++step) {
         h.moves = step < 132;
         h.run = h.moves ? 1 : 0;
         if (h.moves) h.x += 2.5;
         view.step(h, 1. / 60);
         const Point by = view.offset(h);
+        if (step == 132) climb = view.climbing_steps(30);
+        if (step >= 132) climb -= view.climbing_steps(1);
         const Point next = view.follow(eye, {h.x + by.x, h.y + by.y}, 1);
         const double speed = (next.x - eye.x) * 60;
         check(std::abs(speed - previous) < 25, "change speed gently on a start and a stop");
-        if (step >= 146) check(speed == 0, "the view rests with her");
+        if (step >= 146) {
+            check(speed == 0, "the view rests with her");
+            check(view.climbing_steps(1) == 0 && std::abs(climb) < 1e-8, "the climb stops with her at any picture rate");
+        }
         if (step == 131) check(next.x - h.x > 21, "gain a quarter second over the old view");
         previous = speed;
         eye = next;
