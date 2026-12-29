@@ -10,7 +10,7 @@
 
 ## The goat
 
-The bed of the river is hard mud with sand blown over it. In the mud are prints, baked since it was last wet. They come towards you. Sweep, and there are more.
+The bed of the river is mud as hard as stone. In it are prints, so old that heather grows out of one of them. They come towards you. They lie open: one has swept for prints in the autumn, and nobody wants to do it twice.
 
 Someone walked here with long steps, one foot turned out. Beside them go four small hoofs. You walk up the river and they went down it, so you read it from its end:
 
@@ -18,14 +18,14 @@ Someone walked here with long steps, one foot turned out. Beside them go four sm
 2. There are only the feet, and they are twice as deep. Somebody is being carried.
 3. The hoofs run in a circle, the feet run after them. There is a long skid, and a wide round dent where someone sat down.
 4. Four hoofs stand side by side, dug in. In front of them two heels have ploughed the mud.
-5. On the old shore stands a post with a short end of rope. It has been cut. Behind it you see the smoke of the camp.
+5. On the old shore stands a grey post with a short end of rope. It has been cut. Behind it you see the smoke of the camp.
 
 Nobody says a word. In the camp sits Okka, and what she says is in the game already:
 
 > **Okka:** She still has my goat.
 
 - **What one knows now:** Gran was here. She was young, in a hurry, and a thief.
-- **What the hand does:** what it did in the autumn, in the yard. There it was sad, and here it is funny.
+- **What the hand does:** it walks and looks. In the autumn prints were sad, and here they are funny.
 - **It leads to the camp** without a sign, since the prints come from there.
 - **What it needs:** prints that one can read from above, and hoofs that nobody takes for a hand. Gran's foot has to turn out in the yard as well. Whoever does not notice it gets the joke from Okka all the same.
 - **Doubt:** somebody who only runs sees scratches in the mud.

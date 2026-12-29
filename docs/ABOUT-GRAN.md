@@ -24,7 +24,7 @@ Okka looks at the jar. It takes a while.
 > **Taper:** It ate the curtains.
 > **Okka:** Good.
 
-She pushes the empty stool towards Taper with her foot.
+She pushes the empty stool towards Taper with her foot. The dog under it has to get up.
 
 *You go to her again:*
 
