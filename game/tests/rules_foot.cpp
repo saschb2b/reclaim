@@ -22,6 +22,29 @@ void first_sound() {
     check(ear.listen({step}, sleeper, true, 0.1) == Ear::kFirst, "after the knock a new first step");
 }
 
+void after_a_knock() {
+    Play g;
+    g.start_heath();
+    g.blow(-kPi / 2);
+    g.land.each(700, 700, 80, [&](int cell, double, double) {
+        const size_t i = static_cast<size_t>(cell);
+        g.land.solid[i] = 0;
+        g.land.ground[i] = Ground::kStraw;
+    });
+    g.put(700, 700);
+    g.wolves.resize(1);
+    Beast& wolf = g.wolves.front();
+    wolf.x = 700, wolf.y = 744, wolf.post = {700, 744}, wolf.dir = kPi / 2;
+    wolf.state = Beast::kAlert, wolf.sign = Beast::kHeard, wolf.suspects = 0.6;
+    wolf.aim = {700, 810}, wolf.has_aim = true;
+    g.hero.stride = 30;
+    g.press({1, 0});
+    check(wolf.ear.left > 0 && wolf.aim.y == 810, "one step cannot give her place away after the knock");
+    g.hero.stride = 30;
+    g.press({1, 0});
+    check(wolf.ear.follows && wolf.aim.y == 700, "two steps bring it round");
+}
+
 // The same crossing, once in the open, once on dry stubble and once in tall cover.
 // The wind takes her scent away. Half the time she passes behind the watcher.
 void pass(bool night, double high) {
@@ -112,6 +135,7 @@ void floor(bool straw, bool round) {
 
 int main() {
     first_sound();
+    after_a_knock();
     for (bool night : {false, true}) for (double high : {0., 0.2, 0.8}) pass(night, high);
     floor(true, false);
     floor(true, true);
