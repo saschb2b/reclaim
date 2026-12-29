@@ -14,6 +14,7 @@ The coordinator cuts and reviews, the maker brings it in.
 - **The rules and the picture are two topics.** The rules come first: they can be proven without a picture, and the picture only shows them.
 - **One part keeps the whole healthy:** the tests, the cost of all topics together, the documents.
 - **The order of a player:** the first five minutes come first.
+- **A body is a topic of its own:** one figure, from its first outline to its last movement.
 
 **A brief has** what the owner wants, in their words, what is weak, the worst first, with the commands that show it, what was refused, which files are its own, who works beside it, and what finished means. What everybody has to know does not stand in a brief but in the repository, and the brief links to it.
 

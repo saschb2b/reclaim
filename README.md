@@ -1,7 +1,7 @@
 # Reclaim
 
-One hero, a jar of ashes at her belt, and lands that have lost their water. An action role-playing game in a small, lit pixel world that is played with a
-controller. *Reclaim* is a working title.
+One hero, a jar of ashes at her belt, and lands that have lost their water. An action role-playing game in a modelled world full of light, wind and water,
+seen from above and played with a controller. *Reclaim* is a working title.
 
 You carry the ashes of the woman who raised you from land to land. Every land has a law of its own. At first it works against you, then you learn to use
 it, and in the end you take a piece of it along. That piece changes what you can do everywhere else. Where a part of her has found its place the water comes
