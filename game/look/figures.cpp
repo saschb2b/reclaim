@@ -171,10 +171,9 @@ Figures::Shown Figures::shown_of(One& one, const Beast& beast, const Rules& stat
     return shown;
 }
 
-// Her eyes belong to Taper as soon as Taper is near, and to the smoke when nobody is. Whoever stands still beside her gets a hand on the shoulder, and at the fire a place under her wrap.
+// Her eyes belong to Taper as soon as Taper is near, and to the smoke when nobody is. Whoever stands still beside her gets a hand on the arm, and at the fire a place under her wrap.
 Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& state) const {
-    constexpr double kNear = 95, kBeside = 15, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
-    constexpr double kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
+    constexpr double kNear = 95, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
     constexpr double kNeck = 52;
     Shown shown;
     shown.is_there = !her.inside;
@@ -183,7 +182,6 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     const double across = state.hero.x - her.x, down = state.hero.y - her.y, far = std::hypot(across, down), there = degrees_of(std::atan2(down, across));
     const bool at_step = std::hypot(kHouse.step.x - her.x, kHouse.step.y - her.y) < 26;
     if (one.pace > 4 || her.inside) {
-        one.began = -1;
         shown.name = "walks", shown.over = 0.2;
         return shown;
     }
@@ -198,7 +196,6 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
         return shown;
     }
     if (state.hearth_lit) {
-        one.began = -1;
         if (state.wrap > 0) {
             // Keep the last turn as she closes. Taper can already be on the way out.
             shown.is_around = true;
@@ -209,12 +206,9 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
         } else shown.name = "stands";
         return shown;
     }
-    const bool is_beside = far < kBeside && state.hero.still > kWaits;
-    if (is_beside && one.began < 0) one.began = time_;
-    if (far > kBeside + 3) one.began = -1;
-    if (one.began >= 0) {
-        shown.turned = there - kAtHand;
-        shown.name = "shoulder", shown.over = 0.6;
+    if (state.at_hand) {  // Both ways one sees her face.
+        shown.name = state.at_hand > 0 ? "at_right" : "at_left", shown.over = 0.6;
+        shown.turned = state.at_hand > 0 ? -4 : 18;
         return shown;
     }
     if (far > kNear) {
