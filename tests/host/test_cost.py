@@ -21,6 +21,13 @@ class CostTests(unittest.TestCase):
         pictures = [dict(ms=str(ms), step='6', land='yard', x='3', y='4', mib='170') for ms in (16.666, 16.667, 22)]
         self.assertIn('yard 3,4 step 6 | 2 | 170.0 |', cost.summary('720p', pictures))
 
+    def test_arrivals_are_left_out_only_for_pauses_in_play(self):
+        rows = [dict(kind='frame', step=i, ms=t, land='heath', x=9, y=2) for i, t in enumerate([99, 2, 55, 24])]
+        rows += [dict(kind='load', step=0), dict(kind='load', step=2)]
+        self.assertIn('away from arrivals: 1', cost.pauses('720p', rows))
+        self.assertIn('24.00 ms', cost.pauses('720p', rows))
+        self.assertEqual(cost.distribution(cost.frames(rows))[2]['ms'], 99)
+
     def test_small_parts_add_up_and_dry_pictures_have_no_rain(self):
         def shader(step, name, ms):
             return {'kind': 'shader', 'step': step, 'land': name, 'ms': ms}
@@ -32,6 +39,9 @@ class CostTests(unittest.TestCase):
         self.assertIn('| Rain | 1 | 2.000 | 1.000 |', table)
         self.assertIn('| Shadows | 1 | 4.000 | 2.000 |', table)
         self.assertIn('| Water | 1 | 1.000 | 0.500 |', table)
+        self.assertIn('3.500 ms at the median and 6.000 ms at P99', table)
+        rows.append(dict(kind='load', step=0))
+        self.assertIn('1.000 ms at P99', cost.parts(rows))
 
     def test_driver_work_is_part_of_elapsed_time_and_arrivals_stay_out(self):
         rows = [dict(kind='load', step=0)]

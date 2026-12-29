@@ -32,6 +32,17 @@ def summary(label, pictures):
             f"{place} | {missed} | {memory:.1f} |")
 
 
+def pauses(label, rows):
+    arrivals = {r['step'] for r in rows if r['kind'] == 'load'}
+    play = [r for r in frames(rows) if r['step'] not in arrivals]
+    if not play:
+        return f'{label} has no pictures between loads.'
+    worst = max(play, key=lambda r: float(r['ms']))
+    late = sum(float(r['ms']) > 1000/60 for r in play)
+    return (f"{label} late pictures away from arrivals: {late}. Worst was {float(worst['ms']):.2f} ms "
+            f"in {worst['land']} at {worst['x']},{worst['y']} on step {worst['step']}.")
+
+
 def part(name):
     if name.startswith(('shade', 'shadow')):
         return 'Shadows'
@@ -67,6 +78,11 @@ def parts(rows):
     for name in sorted({key for picture in times.values() for key in picture}):
         used = [picture[name] for picture in times.values() if name in picture]
         lines.append(f'| {name} | {len(used)} | {statistics.mean(used):.3f} | {sum(used)/len(times):.3f} |')
+    arrivals = {r['step'] for r in rows if r['kind'] == 'load'}
+    play = [dict(ms=sum(group.values())) for step, group in times.items() if step not in arrivals]
+    if play:
+        median, slow, _ = distribution(play)
+        lines.extend(['', f'Chip time between arrivals was {median:.3f} ms at the median and {slow:.3f} ms at P99.'])
     return '\n'.join(lines)
 
 
@@ -141,15 +157,16 @@ def run(root, test, program):
         elif test == 'parts':
             lines = [parts(measure('parts', 1080, 37)[0])]
         else:
-            loads = []
+            loads, late = [], []
             processor = ''
             for height in (720, 1080, 1440):
                 rows, _ = measure('frames', height, 1 if test == 'full' else 37)
                 lines.append(summary(f'{height*16//9}x{height}', frames(rows)))
+                late.append(pauses(f'{height}p', rows))
                 if height == 1080:
                     processor = stages(rows)
                 loads.append(f"{height}p " + ', '.join(f"{r['land']} {float(r['ms'])/1000:.2f} s" for r in rows if r['kind'] == 'load'))
-            lines.extend(['', *loads, '', processor, '', parts(measure('parts', 1080, 37)[0])])
+            lines.extend(['', *loads, '', *late, '', processor, '', parts(measure('parts', 1080, 37)[0])])
     if os.name == 'nt':
         disk = 'Program on ' + exe.resolve().drive
         if test == 'start':

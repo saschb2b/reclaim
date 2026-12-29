@@ -105,6 +105,24 @@ The same places slow down at all three sizes. A smaller window alone did not fix
 The earlier short run at `a602f93` on SATA took 43 seconds. It caught 35 late pictures in 372 at 1080p.
 Only one was an arrival. The short walk is useful for comparisons. It cannot replace a full walk for counting stalls.
 
+### Where eight milliseconds go
+
+A second full walk at 1080p on `5a0fe14` with the clocks added took 7.94 ms on average between arrivals.
+The three biggest jobs on the main thread were figures and effects, drawing the scene, then light and shadows.
+
+| Work | Mean elapsed ms | Mean CPU ms on the main thread |
+| --- | ---: | ---: |
+| Figures and effects | 1.69 | 1.28 |
+| Scene | 1.27 | 1.19 |
+| Light and shadows | 0.81 | 0.77 |
+| Sending the picture | 0.33 | 0.30 |
+| View, land, camera, lens, interface and swap | 0.47 | 0.35 |
+| Waiting for the chip and driver after the swap | 3.36 | 1.59 |
+
+The clocks overlap. The wait includes work on the chip. Part of that wait also kept the processor busy.
+Windows counts CPU time in large steps, so only use averages over many pictures. This test finishes each picture before starting the next.
+Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,754 to 2,774 and 4.69 ms around the lake over steps 10,000 to 12,999.
+
 ### A handheld is a separate test
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
@@ -112,3 +130,38 @@ Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](
 If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
+
+The same build on D ran `python3 tools/reclaim.py cost qualities`. Each row sums the chip's times for each picture before taking P99.
+We sampled 370 pictures between arrivals per quality. A few waits can move P99 a long way.
+
+| 720p quality | Measured median ms | Measured P99 ms | Deck P99 if limited by memory, ms | Deck P99 if limited by compute, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Smallest | 0.422 | 0.650 | 6.1 | 11.2 |
+| Light | 0.487 | 0.852 | 8.0 | 14.7 |
+| Full | 1.719 | 4.028 | 37.8 | 69.5 |
+| Best | 2.574 | 3.423 | 32.1 | 59.1 |
+
+Smallest and Light could fit 16.67 ms on the chip in both cases. Only Smallest fits 12 ms in both.
+That leaves just 0.8 ms there, or 0.046 ms on this card at the larger multiplier.
+No quality has proved 60 pictures a second on a handheld. Even this PC missed that deadline in play.
+Measure on the player's own machine before choosing a quality.
+
+Here is the mean over the 372 samples at Full, including arrivals and dry pictures. All times are in ms.
+
+| Part | RX 7900 XTX at 720p | Deck if limited by memory | Deck if limited by compute |
+| --- | ---: | ---: | ---: |
+| Ground and walls | 0.558 | 5.23 | 9.62 |
+| Plants | 0.427 | 4.00 | 7.37 |
+| Figures | 0.324 | 3.03 | 5.58 |
+| Trees and bushes | 0.097 | 0.91 | 1.68 |
+| Water | 0.089 | 0.83 | 1.53 |
+| Shadows | 0.022 | 0.21 | 0.39 |
+| Air and fog | 0.013 | 0.12 | 0.22 |
+| Light | 0.007 | 0.07 | 0.12 |
+| Rain | 0.001 | 0.01 | 0.01 |
+| Words | 0.001 | 0.01 | 0.03 |
+| Other | 0.192 | 1.80 | 3.31 |
+
+Water took 0.117 ms when present. Rain took 0.003 ms when present.
+The separate light and shadow passes are small. Ground and plant shaders also do lighting.
+At the two lighter qualities a single mesh can contain both grass and trees.
