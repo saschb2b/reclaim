@@ -4,7 +4,7 @@
 #include <cmath>
 
 #include "game/play/hand.h"
-#include "game/play/page_foot.h"
+#include "game/play/page_parts.h"
 
 namespace reclaim {
 
