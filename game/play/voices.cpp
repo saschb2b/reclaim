@@ -64,7 +64,7 @@ void Voices::draw(Ink& ink, const State& state, const LandView& view, const Page
     for (const auto& row : rows) wide = std::max(wide, ink.wide(Face::kText, row, high));
     const double tall = (static_cast<double>(rows.size()) - 1) * kRow * s + 1.5 * high;
     box_ = speech_.place(body_, others, wide, tall, page);
-    const double alpha = smooth(0, 7, now_.t * 60) * smooth(0, 5, (now_.lasts - now_.t) * 60);
+    const double alpha = speech_.there() * smooth(0, 7, now_.t * 60) * smooth(0, 5, (now_.lasts - now_.t) * 60);
     const auto line = speech_.line(box_, body_, page);
     double y = box_.top + 0.75 * high;
     const double middle = (box_.left + box_.right) / 2;

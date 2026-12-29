@@ -19,12 +19,14 @@ public:
     void begin() { is_new_ = true; }
     // `body`: from the top of the head to the feet of whoever speaks. `others`: who must not disappear behind the words.
     Box place(const Box& body, const std::vector<Box>& others, double wide, double high, const PageSize& page);
+    double there() const { return there_; }  // from 0 to 1, how much of the words one sees after they have changed sides
     // From the words to whoever speaks. Both ends are the same if they stand too close for a line.
     struct Line { Point from, to; };
     Line line(const Box& words, const Box& body, const PageSize& page) const;
 
 private:
     bool is_new_ = true, below_ = false;
+    double there_ = 1;
     double aside_ = 0;  // so much further away from the body, so that nobody is covered
 };
 

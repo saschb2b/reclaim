@@ -31,11 +31,16 @@ Box Speech::place(const Box& body, const std::vector<Box>& others, double wide, 
         return words.meets(body);
     };
     if (is_new_) {
-        is_new_ = false, aside_ = 0;
+        is_new_ = false, aside_ = 0, there_ = 1;
         const bool is_seen = body.bottom > 0 && body.top < page.h;
         below_ = is_seen && covers(at(false, 0)) && !covers(at(true, 0));
         aside_ = needs(below_);
+    } else if (at(below_, 0).meets(body) && !at(!below_, 0).meets(body)) {
+        // Whoever speaks has come to the edge of the picture, and the words cannot go any further. They fade in anew on the other side.
+        below_ = !below_, there_ = 0;
+        aside_ = needs(below_);
     } else {
+        there_ = std::min(1.0, there_ + 0.12);
         aside_ += std::max(0.0, needs(below_) - aside_) * 0.12;  // It never comes back while the words stand.
     }
     return at(below_, aside_);
