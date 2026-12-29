@@ -64,6 +64,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py wolf sheep` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
+| What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 
 `game/look/figures.cpp` says which movement goes with which thing that the rules have them do. A finished body takes the place of its clay in `game/models/living` by the same name, with the same names of movements. The test `look_bodies` says if one is missing.
 
