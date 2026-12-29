@@ -77,6 +77,24 @@ void evening(bool missing, bool trace) {
     check(last_home == kSnorer, "the snorer comes home last");
 }
 
+void on_the_boards() {
+    Play g(31);
+    g.start_heath();
+    g.clock = Rules::kSunset;
+    const auto& way = g.land.pack;
+    const Point here = way.out[size_t(way.boards)];
+    g.put(here.x, here.y);
+    int feet = 0;
+    for (int step = 0; step < 45 * 60; step++) {
+        g.press();
+        for (const Event& e : g.events) if (e.kind == Event::kPasses) {
+            check(std::abs(e.x - here.x) < 24 && std::abs(e.y - here.y) < 18, "they stay on the boards beside her");
+            feet++;
+        }
+    }
+    check(feet == 6 && g.passed == feet, "standing on the boards cannot stop the line");
+}
+
 void thirsty() {
     Play g(19);
     g.start_heath();
@@ -146,6 +164,7 @@ int main(int argc, char**) {
     evening(false, argc > 1);
     evening(true, false);
     first_day();
+    on_the_boards();
     thirsty();
     sleep();
     return beyond::result();

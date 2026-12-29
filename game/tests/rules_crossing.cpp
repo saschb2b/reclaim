@@ -86,5 +86,7 @@ int main() {
     }
     check(days[kRun].hurt >= 38, "a dash in the usual wind costs a bite before the lift");
     check(days[kListen].won >= 38, "a southerly turn opens the stone");
+    for (const Score& road : nights) check(road.won >= 38, "the old road can be crossed");
+    check(nights[kListen].hurt < nights[kWalk].hurt, "a pause and a quick crossing save bites");
     return beyond::result();
 }

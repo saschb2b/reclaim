@@ -58,7 +58,11 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
     w.state = Beast::kGuard;
     const bool out = w.trip == Beast::kOut;
     const Line& line = out ? way.out : w.trip == Beast::kIn ? way.home : way.rounds[w.k / 2];
-    const Point at = line[static_cast<size_t>(w.next)];
+    Point at = line[static_cast<size_t>(w.next)];
+    // If she stands on the boards they can still pass her on the other half.
+    if (out && w.next == way.boards && length(hero.x - at.x, hero.y - at.y) < 16) {
+        at.x += hero.x < at.x ? 17 : -17;
+    }
     const Point before{w.x, w.y};
     const double far = walk_to(w, at.x, at.y, out && w.k != kSnorer ? 60 : 80, dt);
     w.post = {w.x, w.y};  // A blow here starts a local fight. Afterwards it comes back here.

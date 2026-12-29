@@ -48,7 +48,8 @@ double first_sign(bool night, bool against) {
     const double mean = sum / std::max(1, signs);
     printf("%s %s. First sign at %.1f px. Nose %d, eye %d, ear %d, quiet %d. Shortest warning %.2f s\n",
            night ? "Night" : "Day", against ? "against" : "with", mean, nose, eye, ear, 40 - signs, shortest);
-    if (night) check(!signs, "the stone is empty while they hunt");
+    // The west approach starts by the last bend of the road. A passing pair may hear a step there.
+    if (night) check(!nose && !eye && shortest == 100, "no sentry at the stone or howl on the way in");
     else {
         check(shortest >= 1.5 && shortest < 10, "a visible warning and time to act");
         if (!against) check(nose >= 36, "the wind tells them first");
