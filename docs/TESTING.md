@@ -53,7 +53,7 @@ export RECLAIM_FILES=$PWD/game
 
 **Set `RECLAIM_KEPT` to a file in `.build/`,** and a picture takes ten seconds instead of forty: the driver's work on the shaders stays there. One file for each quality.
 
-`q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. `do=20:stone,60:sweep` does several, each in its step, and `wind_on=sweep` or `root_on=stone` puts a piece on a skill. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
+`q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. `do=20:stone,60:sweep` does several, each in its step (`90:180` lets her walk to the west from then on, `120:stand` stops her), `foe=24` lays a wolf so far before her, and `wind_on=sweep` or `root_on=stone` puts a piece on a skill. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
 
 ## What only a person can say
 

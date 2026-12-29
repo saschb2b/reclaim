@@ -1,0 +1,1 @@
+- **Sweep with the wind or against it.** With it the leaves fly far into the grass. Against it they turn round in the air and come back over your head. Feet and rolls stir them up, too, and the wind brings new ones.
