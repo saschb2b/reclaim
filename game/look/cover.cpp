@@ -8,7 +8,7 @@ namespace reclaim {
 namespace {
 
 // For now only one place is laid like this: where the way crosses the old channel.
-constexpr double kMiddleX = 640, kMiddleY = 650, kWide = 262, kDeep = 168, kFrays = 46;
+constexpr double kMiddleX = 640, kMiddleY = 630, kWide = 262, kDeep = 176, kFrays = 46;
 
 }  // namespace
 
@@ -31,6 +31,10 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
     }
     for (const Thing& thing : land.things) {
         if (there_at(thing.x, thing.y) <= 0) continue;
+        if (thing.kind == Thing::kLedge) {
+            banks_.push_back({thing.x, thing.y, thing.r, thing.wide, thing.deep});
+            continue;
+        }
         if (thing.kind == Thing::kTree) {  // Its roots lie bare: the wind has carried off what was between them.
             holds_.push_back({thing.x, thing.y + 5, 21 * thing.r, 15 * thing.r, hash(thing.x, thing.y, 601), false});
             roots_.push_back({thing.x, thing.y + 6, 21 * thing.r, 0});
@@ -63,11 +67,38 @@ double Cover::there_at(double x, double y) const {
 }
 
 double Cover::trodden_at(double x, double y) const {
-    const double across = clamp(x / kCell - 0.5, 0, land_.columns - 1.001), down = clamp(y / kCell - 0.5, 0, land_.rows - 1.001);
+    // The way is made of cells. Its edge must not show them, so it wanders.
+    const double aside = 30 * (noise(x / 31, y / 27, 661) - 0.5) + 10 * (noise(x / 9, y / 8, 662) - 0.5), beyond = 26 * (noise(x / 29, y / 33, 663) - 0.5);
+    const double across = clamp((x + aside) / kCell - 0.5, 0, land_.columns - 1.001), down = clamp((y + beyond) / kCell - 0.5, 0, land_.rows - 1.001);
     const int column = static_cast<int>(across), row = static_cast<int>(down);
     const float* const at = &trodden_[static_cast<size_t>(row * land_.columns + column)];
     const auto one = [&](int c, int r) { return static_cast<double>(at[r * land_.columns + c]); };
     return lerp(lerp(one(0, 0), one(1, 0), across - column), lerp(one(0, 1), one(1, 1), across - column), down - row);
+}
+
+// The wind takes the soil of an edge, so the grass is thin and short there. Behind it, where the soil stays, it is high. Below it lies what has come down.
+void Cover::lay_bank(double x, double y, double rag, double fine, Spot& spot, double& kinds) const {
+    double nearest = 1e9, high = 0, least = 1e9;
+    for (const Bank& bank : banks_) {
+        const double past = std::max(std::fabs(x - bank.x) - bank.half - 1.5, 0.0);  // It does not end like a wall.
+        if (past > 34 || past > least) continue;
+        const double south = y - bank.y - bank.slope * clamp(x - bank.x, -bank.half, bank.half);
+        if (past < least || std::fabs(south) < std::fabs(nearest)) nearest = south, high = bank.high * smooth(34, 4, past + 22 * rag), least = past;
+    }
+    const double much = smooth(5, 13, high);
+    if (much <= 0 || nearest < -74 || nearest > 34) return;
+    if (nearest < 0) {
+        const double north = -nearest + 9 * rag, lip = much * smooth(19, 12, north), behind = much * smooth(13, 21, north) * smooth(70, 40, north + 24 * rag);
+        spot.washed *= 1 - lip, spot.moss *= 1 - lip, spot.sand *= 1 - lip;
+        spot.carpet = lerp(spot.carpet, smooth(-0.10, 0.12, rag + 0.4 * fine), lip), spot.high = lerp(spot.high, 0.10, lip);
+        if (behind > spot.carpet) spot.carpet = behind;
+        spot.high = std::max(spot.high, 0.95 * behind);
+        if (std::max(lip, behind) > 0.5) kinds = 1;
+        return;
+    }
+    spot.foot = much * smooth(15, 5, nearest + 6 * rag);
+    spot.sand = std::max(spot.sand, much * smooth(4, 8, nearest) * smooth(25, 14, nearest + 12 * rag) * smooth(0.42, 0.52, noise(x / 17, 5, 645)));
+    spot.foot *= 1 - 0.6 * spot.sand, spot.carpet *= 1 - spot.foot, spot.moss *= 1 - spot.foot;
 }
 
 Cover::Spot Cover::at(double x, double y) const {
@@ -103,6 +134,7 @@ Cover::Spot Cover::at(double x, double y) const {
         const double bare = smooth(1.12, 0.92, length(x - root.x, (y - root.y) * 1.35) / root.wide + 0.3 * rag);
         spot.carpet *= 1 - bare, spot.root = std::max(spot.root, bare);
     }
+    lay_bank(x, y, rag, fine, spot, kinds);
     const OldWorks::Beside beside = works_.beside(x, y);
     const double out = beside.out() + 3 * rag;
     spot.inside = smooth(1.5, -1.5, out), spot.deep = beside.deep;
@@ -192,6 +224,7 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
         b = mix(b, tone(0x4B5038), 0.6 * spot.inside), b = b * (1 - 0.3 * spot.wall);
     }
     a = a * (1 - 0.30 * spot.root);
+    a = mix(a, mix(tone(0x46372A), tone(0x57452F), fine), 0.88 * spot.foot), b = mix(b, mix(tone(0x263520), tone(0x34472A), fine), 0.85 * spot.foot);
     dry = mix(dry, a, spot.there), awake = mix(awake, b, spot.there);
 }
 

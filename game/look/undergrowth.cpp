@@ -110,6 +110,7 @@ Undergrowth::Place Undergrowth::place_at(double x, double y) const {
     if (const Cover::Spot spot = cover_.at(x, y); spot.there > 0) {
         // What was calm while it was dry is thick now, and the windy side is still the thinnest.
         const double calm = std::max({spot.carpet, 0.85 * spot.moss, 0.55 * spot.sand}), bare = std::max(spot.trodden, 0.85 * spot.washed);
+        place.shade = std::max(place.shade, spot.foot);  // Below an edge it is as damp as below a tree.
         place.thick = lerp(place.thick, calm, spot.there), place.used = lerp(place.used, std::max(bare, 0.55 * (1 - calm)), spot.there), place.full = lerp(place.full, spot.carpet * (0.3 + 0.7 * spot.high), spot.there);
     }
     return place;

@@ -25,6 +25,7 @@ public:
         double trodden = 0;
         double damp = 0;
         double inside = 0, deep = 0; // in the old channel, and how deep it is there in pixels
+        double foot = 0;             // below an edge, where it is in the shade all day
         double root = 0;             // between the roots of a tree
         double wall = 0;             // in the shade at the foot of its far wall
     };
@@ -45,12 +46,17 @@ private:
         double x, y, wide, deep, own;
         bool grows;
     };
+    struct Bank {                    // an edge of the ground, higher in the north: how it runs, and how high it is
+        double x, y, half, slope, high;
+    };
+    void lay_bank(double x, double y, double rag, double fine, Spot& spot, double& kinds) const;
     double there_at(double x, double y) const;
     double trodden_at(double x, double y) const;
 
     const Land& land_;
     const OldWorks& works_;
     std::vector<Hold> holds_;
+    std::vector<Bank> banks_;
     std::vector<Group> groups_, roots_;
     std::vector<float> trodden_;     // for each cell
 };

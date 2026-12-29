@@ -84,12 +84,12 @@ void add_turf(const Thing& thing, const Look& look, Modeller& to, Modeller& roug
         Outline outline;
         for (double x = -half - 1; x <= half + 1.01; x += (2 * half + 2) / 14) outline.push_back({x, turf_front(thing, x)});
         for (double x = half + 1; x >= -half - 1.01; x -= (2 * half + 2) / 9) outline.push_back({x, thing.wide * x - 8.5 - 3 * hash(own, x, 66)});
-        to.plate(outline, {0, -5}, top - 2.2, top + 0.5, 0.8, painted(is_awake ? Box::kForest : Box::kTan, Matter::kEarth, is_awake ? 0.50 : 0.84, 0.8));
+        to.plate(outline, {0, -5}, top - 1.6, top + 0.5, 0.6, painted(is_awake ? Box::kForest : Box::kBark, Matter::kEarth, is_awake ? 0.50 : 0.80, 0.8));
     }
     const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw}, green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
-    for (double x = -half; x < half; x += 1.4 + 3.4 * hash(own, x, 68)) {
+    for (double x = -half; x < half; x += 1.0 + 2.2 * hash(own, x, 68)) {
         const double much = noise((thing.x + x) / 13, 2, 67);
-        if (much < 0.45) continue;
+        if (much < 0.30) continue;
         const double y = turf_front(thing, x), leans = 4 * (hash(own, x, 72) - 0.5);
         const int blades = 2 + static_cast<int>(5 * hash(own, x, 73));
         for (int i = 0; i < blades; i++) {
@@ -102,7 +102,33 @@ void add_turf(const Thing& thing, const Look& look, Modeller& to, Modeller& roug
     }
 }
 
-// A piece of the rock that holds the ground behind it. Its beds lie at the same height all along, whoever made the pieces: a thick one, a thin soft one that the
+// What comes out of the earth below the turf: roots of what grew up there, and with the water creepers that hang down from the edge.
+void add_hanging(const Thing& thing, const Look& look, Modeller& rough) {
+    const double half = thing.r, own = thing.look * 97, top = thing.deep;
+    if (top < 9) return;
+    for (double x = -half + 2; x < half - 1; x += 4 + 11 * hash(own, x, 81)) {
+        const double long_ = std::min(top - 2, 7 + 14 * hash(own, x, 82)), aside = 7 * (hash(own, x, 83) - 0.5), y = turf_front(thing, x), thick = 0.55 + 0.75 * hash(own, x, 84);
+        const Paint wood = painted(hash(own, x, 85) < 0.5 ? Box::kBark : Box::kGreyWood, Matter::kGrass, 0.62, 0.5);
+        rough.rod({{{x, y - 3, top - 2.5}, thick}, {{x + 0.2 * aside, y + 0.5, top - 3.5}, thick}, {{x + 0.9 * aside, y + 0.2, top - 0.6 * long_}, 0.7 * thick}, {{x + 0.6 * aside, y + 1.2, top - long_}, 0.15}}, wood);
+        if (thick > 0.8) rough.rod({{{x + 0.6 * aside, y + 0.3, top - 0.45 * long_}, 0.6 * thick}, {{x - 0.5 * aside + 2, y + 1.0, top - 0.8 * long_}, 0.12}}, wood);
+    }
+    if (look.awake < 0.3) return;
+    const Box::Colour green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
+    for (double x = -half; x < half; x += 1.7) {
+        const double much = noise((thing.x + x) / 15, 3, 86) - 0.12 * hash(own, x, 87);
+        if (much < 0.50) continue;
+        const double long_ = std::min(top - 1.5, (6 + 36 * (much - 0.5)) * (0.6 + 0.6 * hash(own, x, 88))) * smooth(0.3, 0.9, look.awake), y = turf_front(thing, x) + 1.2, aside = 3 * (hash(own, x, 89) - 0.5);
+        const auto at = [&](double part) { return Vector{x + aside * part, y + 0.8 * std::sin(part * 3), top + 0.6 - long_ * part}; };
+        rough.rod({{at(0), 0.35}, {at(0.5), 0.3}, {at(1), 0.1}}, painted(Box::kForest, Matter::kGrass, 0.5, 0.4));
+        for (double down = 0.8; down < long_; down += 1.9) {
+            const Vector from = at(down / long_);
+            const double side = hash(own + x, down, 90) < 0.5 ? -1 : 1, wide = 1.5 + 1.1 * hash(own + x, down, 91);
+            rough.rod({{from, 0.25}, {{from.x + side * 0.55 * wide, from.y + 0.7, from.z - 0.2}, 0.85}, {{from.x + side * wide, from.y + 0.8, from.z - 0.9}, 0.08}}, painted(green[static_cast<int>(3 * hash(own + x, down, 92))], Matter::kGrass, 0.60 + 0.35 * hash(own + x, down, 93), 0.6));
+        }
+    }
+}
+
+// A piece of the bank that holds the ground behind it: hard dark earth with stones in it. Its beds lie at the same height all along, whoever made the pieces: a thick one, a thin soft one that the
 // weather has eaten away, so that it lies in the dark, and a hard one on top. That one breaks at few places only.
 void add_ledge(const Thing& thing, const Look& look, Modeller& to, Modeller& rough) {
     const LedgeForm form = form_of(thing);
@@ -125,7 +151,7 @@ void add_ledge(const Thing& thing, const Look& look, Modeller& to, Modeller& rou
         return;
     }
     struct Bed { double low, top, back; Box::Colour colour; double light, longest; };
-    constexpr Bed kBeds[] = {{-3, 8.6, 0, Box::kBoulder, 0.94, 15}, {8, 12.4, 3.4, Box::kBoulderDark, 0.74, 13}, {12, 99, 0.6, Box::kBoulderLight, 0.98, 24}};
+    constexpr Bed kBeds[] = {{-3, 8.6, 0, Box::kBark, 0.60, 15}, {8, 12.4, 2.4, Box::kDark, 0.60, 13}, {12, 99, 0.6, Box::kBark, 0.68, 24}};
     const bool is_shelf = form == LedgeForm::kShelf;
     for (const Bed& bed : kBeds) {
         const double top = std::min(bed.top, brim);
@@ -141,7 +167,12 @@ void add_ledge(const Thing& thing, const Look& look, Modeller& to, Modeller& rou
         }
         if (is_last) break;
     }
-    if (brim > 4) add_turf(thing, look, to, rough);
+    if (brim > 4) add_turf(thing, look, to, rough), add_hanging(thing, look, rough);
+    for (int i = 0; i < static_cast<int>(half / 4) && brim > 9; i++) {  // Stones look out of the earth.
+        const double size = 1.0 + 2.6 * std::pow(hash(own, i, 94), 2), x = (hash(own, i, 95) * 1.8 - 0.9) * half;
+        Modeller there = to.set({0, 0, lerp(2, brim - 5, hash(own, i, 96))}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1});
+        add_boulder(there, x, slope * x - 0.2, size, size * 1.1, own + i, stone(i % 2 ? Box::kBoulder : Box::kBoulderDark, 0.9));
+    }
     // Rubble at the foot, more of it where a joint is
     const int fallen = static_cast<int>(6 * hash(own, 60));
     for (int i = 0; i < fallen && brim > 7; i++) {
