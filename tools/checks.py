@@ -30,4 +30,3 @@ def changed(root):
     paths = {name for name in committed.split('\0') if name}
     paths.update(entry[3:] for entry in local.split('\0') if entry)
     return scope(paths)
-

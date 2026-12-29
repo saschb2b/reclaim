@@ -79,4 +79,3 @@ class CheckTests(unittest.TestCase):
             self.assertIn('unittest', host.call_args_list[0].args[0])
             tests.assert_called_once_with(self.root / '.build/check', 'game', [])
             self.assertEqual(run.call_args.args[-1], ['all'])
-
