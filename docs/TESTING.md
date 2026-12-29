@@ -123,11 +123,11 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/sho
 
 ## The map
 
-These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there.
+These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there. `large` is 1920 by 1080, `small` 640 by 480.
 
 ```sh
 mkdir -p .build/shots/map .build/shots/map-keys
-python3 tools/reclaim.py heavy .build/check/game/reclaim --map .build/shots/map
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map .build/shots/map large
 python3 tools/reclaim.py heavy .build/check/game/reclaim --map-keys .build/shots/map-keys small
 ```
 

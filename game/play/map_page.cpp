@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/play/hand.h"
 #include "game/play/page_foot.h"
 
 namespace reclaim {
@@ -64,7 +65,8 @@ void MapPage::step(double seconds) {
     const int slot = devices_.shows_controller() ? devices_.controller_in_hand() : -1;
     const auto held = [&](int button, int key, int other) { return pad.down(slot, Pad::kFirstButton + button) || keys.down(key) || (other && keys.down(other)); };
     const int across = held(15, 'D', 39) - held(14, 'A', 37), along = held(13, 'S', 40) - held(12, 'W', 38);
-    double x = across || along ? across : pad.axis(slot, Pad::kFirstAxis), y = across || along ? along : pad.axis(slot, Pad::kFirstAxis + 1);
+    const Point thumb = stick(pad, slot);
+    double x = across || along ? across : thumb.x, y = across || along ? along : thumb.y;
     if (const double size = length(x, y); size > 1) x /= size, y /= size;
     const int zoom = held(5, 'R', 0) - held(4, 'Q', 0);
 

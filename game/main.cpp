@@ -489,16 +489,16 @@ int main(int argc, char** argv) {
     const bool maps = mode == "--map" || mode == "--map-keys";
     const bool wait = mode == "--wait-pad" || mode == "--wait-keys";
     const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--map-keys" || mode == "--keys" || mode == "--story-keys";
-    const bool small = argc == 4 && std::string(argv[3]) == "small";
+    const bool small = argc == 4 && std::string(argv[3]) == "small", large = argc == 4 && std::string(argv[3]) == "large";
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool scripted = cost || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    const bool scripted = cost || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small || large));
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
     const bool start = cost && (std::string(argv[5]) == "start" || std::string(argv[5]) == "kept");
     settings.hidden = scripted && !start;
-    if (settings.hidden) settings.width = small ? 640 : 1280, settings.height = small ? 480 : 720, settings.fixed = true;
+    if (settings.hidden) settings.width = small ? 640 : large ? 1920 : 1280, settings.height = small ? 480 : large ? 1080 : 720, settings.fixed = true;
     if (cost) {
         const std::string test = argv[5];
         if (test != "frames" && test != "parts" && test != "soak" && !start) return 1;
