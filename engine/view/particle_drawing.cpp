@@ -306,11 +306,12 @@ void ParticleDrawing::add_piece(const Piece& piece) {
         quad.row = -quad.far;
     }
     if (piece.runs) quad.kind = kRunning;
+    if (piece.burns) quad.kind = kFire;
     for (int i = 0; i < 4; i++) {
         const Piece::Point& point = piece.points[i];
         const TiltedCamera::Point at = frame_->camera.project(point.x, point.y, point.z);
-        const uint32_t colour = piece.runs ? packed(point.colour * kBright, point.strength) : packed(point.colour * (kBright * point.strength), piece.covers * point.strength);
-        quad.corners[i] = {static_cast<float>(at.x), static_cast<float>(at.y), colour, piece.runs ? point.u : u_, piece.runs ? point.v : v_};
+        const uint32_t colour = piece.burns ? packed(point.colour, point.strength) : piece.runs ? packed(point.colour * kBright, point.strength) : packed(point.colour * (kBright * point.strength), piece.covers * point.strength);
+        quad.corners[i] = {static_cast<float>(at.x), static_cast<float>(at.y), colour, piece.runs || piece.burns ? point.u : u_, piece.runs || piece.burns ? point.v : v_};
     }
     const Vertex (&at)[4] = quad.corners;
     if (piece.is_side && (at[2].x - at[0].x) * (at[3].y - at[1].y) <= (at[3].x - at[1].x) * (at[2].y - at[0].y)) return;
@@ -321,7 +322,7 @@ void ParticleDrawing::add_piece(const Piece& piece) {
 
 void ParticleDrawing::use_shader(const Frame& frame, Kind kind) {
     constexpr double kAnew = 64;  // beats, after which every thread begins anew (thread_shaders.h)
-    graphics_.set_shader(shaders_[kind == kSign ? ShaderSet::kSign : kind == kRunning ? ShaderSet::kThread : ShaderSet::kParticle]);
+    graphics_.set_shader(shaders_[kind == kSign ? ShaderSet::kSign : kind == kRunning ? ShaderSet::kThread : kind == kFire ? ShaderSet::kFireLine : ShaderSet::kParticle]);
     put(graphics_, "Time", frame.time);
     if (kind == kRunning) put(graphics_, "Beat", {static_cast<float>(std::fmod(frame.time * kSandBeats, kAnew)), static_cast<float>(std::fmod(frame.time * kDustBeats, kAnew))});
     put(graphics_, "Fine", 1 / std::max(frame.density.down, 1.0f));
@@ -371,7 +372,7 @@ void ParticleDrawing::draw(const Frame& frame, double until) {
     if (frame.camera.is_around()) Afloat::put(graphics_, static_cast<double>(quads_[static_cast<size_t>(order_[last - 1])].far));
     graphics_.set_blend_factors(2, 6, 1, 2);
     // Smoke and light first, sparks and splinters before them, and the signs of what happens there before all.
-    for (const Kind kind : {kSoft, kHard, kRunning, kPlain, kSign}) {
+    for (const Kind kind : {kSoft, kFire, kHard, kRunning, kPlain, kSign}) {
         bool begun = false;
         for (size_t i = at_; i < last; i++) {
             const Quad& quad = quads_[static_cast<size_t>(order_[i])];

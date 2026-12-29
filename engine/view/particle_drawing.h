@@ -31,6 +31,7 @@ public:
         Particle::Depth depth;
         float covers = 0;  // how much of what is behind it is not seen. 0 is light alone
         bool runs = false;  // sand or dust in a thread (threads.h), which has a shader of its own
+        bool burns = false;  // of a fire (fire_line.h). Its colours are numbers for its shader
         bool is_side = false;  // of a body that is closed: one only sees it from outside
     };
     static constexpr double kSandBeats = 2, kDustBeats = 0.75;  // of such a thread in a step
@@ -47,7 +48,7 @@ public:
     void draw(const Frame& frame, double until);
 
 private:
-    enum Kind : uint8_t { kSoft, kHard, kRunning, kPlain, kSign };  // plain ones are drawn without a shader, and threads and signs with their own
+    enum Kind : uint8_t { kSoft, kFire, kHard, kRunning, kPlain, kSign };  // plain ones are drawn without a shader, and fire, threads and signs with their own
     struct Quad {
         int part = 0;      // of the picture, see part_of
         float row = 0;

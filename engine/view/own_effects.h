@@ -5,6 +5,7 @@
 #pragma once
 
 #include "view/effects.h"
+#include "view/fire_line.h"
 
 namespace beyond {
 
@@ -39,6 +40,7 @@ public:
 
     // `own` tells one from the others, and `much` is how strongly it burns, from 0 to 1
     void flames(const Particle& foot, float size, const Colour& colour, float much, int own) { of_.show_flames(foot, size, colour, much, own); }
+    void fire(const FireLine& line) { add_fire(line, of_.pieces_); }  // many of them that are one
     void ember(const Particle& from, const Colour& colour, float up) { of_.add_ember(from, colour, up); }
     void smoke(const Particle& from, float size, const Colour& colour, float strength) { of_.add_smoke(from, size, colour, strength); }
     void glow(const Particle& at, float size, const Colour& colour, float strength) { of_.show_light(at, size, colour, strength); }
