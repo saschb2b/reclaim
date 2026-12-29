@@ -211,6 +211,23 @@ int main() {
         printf("the high part of her steps in the summer %.1f dB, through the leaves %.1f dB\n", loud[0], loud[1]);
         check(loud[1] > loud[0] + 6, "one hears that she walks through leaves");
     }
+    {
+        // The row in the options: at 0 there is nothing at all, and the loudest wind still fits at 10.
+        Yard yard;
+        double at_eight = 0, at_ten = 0;
+        int most = 0;
+        for (const int tenths : {0, 8, 10}) {
+            yard.sounds.set_volume(tenths);
+            const Heard heard = yard.in(0, 0.85, 4);
+            (tenths == 8 ? at_eight : at_ten) = heard.both();
+            if (!tenths) for (size_t i = yard.tape.samples().size() / 2; i < yard.tape.samples().size(); i++) most = std::max(most, std::abs(int(yard.tape.samples()[i])));
+        }
+        check(most == 0, "the options turn it down to nothing");
+        const auto& all = yard.tape.samples();
+        for (const int16_t one : all) most = std::max(most, std::abs(int(one)));
+        printf("at 8 %.1f dB, at 10 %.1f dB, the most of all %d\n", at_eight, at_ten, most);
+        check(at_ten > at_eight + 2 && most < 32000, "and nothing is cut off when they turn it up");
+    }
     printf("%d wrong\n", wrong);
     return wrong ? 1 : 0;
 }

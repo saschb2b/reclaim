@@ -332,6 +332,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
         pages_.unsaved = save.blocked();
     }
     if (!trial || trial->sound) sounds_.make();
+    sounds_.set_volume(options.sound);
     if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);
     bool playing = false;
@@ -390,6 +391,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             if (!trial && !(options == pages_.options())) {
                 options = pages_.options();
                 pages_.settings_failed = !save.write(options);
+                sounds_.set_volume(options.sound);
             }
             if (!was_open && pages_.open()) keep();
             if (was_open && !pages_.open()) {

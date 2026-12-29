@@ -62,8 +62,8 @@ void Sounds::wait() {
 }
 
 void Sounds::set_volume(int tenths) {
-    const double part = clamp(tenths, 0, 10) / 10.0;
-    mixer.set_master_gain(part * part, 60);  // half of the way sounds like half
+    const double part = clamp(tenths, 0, 10) / 8.0;  // at 8 it is as it is meant
+    mixer.set_master_gain(part * part, 60);          // and half of the way sounds like half
 }
 
 // Both ears hear the same noise from another place of its ring, so for them it is not the same.

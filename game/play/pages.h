@@ -18,7 +18,7 @@ public:
         : window_(window), draw_(draw), devices_(devices), ink_(ink) {}
     Page page() const { return page_; }
     bool open() const { return page_ != kPlay; }
-    Options options() const { return {window_.full_screen(), sync_, rumble_, family_}; }
+    Options options() const { return {window_.full_screen(), sync_, rumble_, family_, sound_}; }
     void apply(const Options& values);
     bool continuing = false, settings_failed = false, unsaved = false;
     Read journey = Read::kEmpty;
@@ -42,7 +42,7 @@ private:
     Ink& ink_;
     beyond::PageWay way_;
     Page page_ = kHome, parent_ = kHome, return_ = kHome;
-    int rows_[6]{}, family_ = 0, fade_ = 0;
+    int rows_[6]{}, family_ = 0, sound_ = Options().sound, fade_ = 0;
     bool rumble_ = true, sync_ = true, desktop_ = false, lost_ = false;
     int land_ = 0, blur_ = -1, half_ = 0, soft_ = 0, temp_ = 0, old_ = 0;
     bool changed_ = false;

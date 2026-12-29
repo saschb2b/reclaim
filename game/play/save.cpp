@@ -50,18 +50,18 @@ bool Save::put(const char* name, std::vector<uint8_t>& data) {
 
 Read Save::options(Options& into) {
     std::vector<uint8_t> data;
-    Read result = read("options", data);
+    Read result = read("options", data, 2);  // the first version knew no sound
     if (result == Read::kReady) {
-        if (data.size() != 9 || std::memcmp(data.data(), "RCLO", 4) != 0 ||
-            data[5] > 1 || data[6] > 1 || data[7] > 1 || data[8] > 4) result = Read::kDamaged;
-        else into = {bool(data[5]), bool(data[6]), bool(data[7]), data[8]};
+        if (data.size() != (data[4] > 1 ? 10u : 9u) || std::memcmp(data.data(), "RCLO", 4) != 0 ||
+            data[5] > 1 || data[6] > 1 || data[7] > 1 || data[8] > 4 || data.back() > 10) result = Read::kDamaged;
+        else into = {bool(data[5]), bool(data[6]), bool(data[7]), data[8], data[4] > 1 ? data[9] : Options().sound};
     }
     options_locked_ = result != Read::kEmpty && result != Read::kReady;
     return result;
 }
 
 bool Save::write(const Options& values) {
-    std::vector<uint8_t> data{'R','C','L','O',1,values.full,values.sync,values.rumble,static_cast<uint8_t>(values.family)};
+    std::vector<uint8_t> data{'R','C','L','O',2,values.full,values.sync,values.rumble,static_cast<uint8_t>(values.family),static_cast<uint8_t>(values.sound)};
     return !options_locked_ && put("options", data);
 }
 

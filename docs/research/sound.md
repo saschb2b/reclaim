@@ -35,18 +35,21 @@ Whatever has a link is a finding, and I have opened that page. **Mine** marks wh
 
 ## What came out
 
-29 December 2026, the first rough version, on a PC. **Nobody has heard it.** These are numbers and nothing else.
+29 December 2026, the second version, on a PC. **Nobody has heard it.** These are numbers and nothing else.
 
 | What we expected | What the test `sound_wind` measures |
 | --- | --- |
 | From calm to full wind at least 15 dB | 27 dB, and 9 dB from 0.4 to 0.85 |
 | 4 dB or more between the ears in a wind from the side | 6 dB from the west, 8 dB from the east, 1 dB from the north |
 | The front of a new wind is in one ear first | One second before the other |
-| Before it turns, nothing | 43 dB below the wind that was |
+| Before it turns nearly nothing, but not nothing | 20 dB below the wind that was. What is left are woods about a kilometre away, and one ear hears them more: the one where the new wind comes from |
 | A quiet moment in every half minute | 11 and 18 seconds that are 8 dB below the loudest |
-| A few percent of one core | 0.036 ms for each step on this PC, that is 0.2 percent. A handheld that is ten times slower would need 2 percent. **Not measured on one** |
-| No longer start | 1.35 seconds to calculate all 33 sounds, beside the game in a thread of its own, and 7 MB. The first moments on a slow handheld can be silent |
-| The whole evening | -24 LUFS, the highest peak at -4.6 dB. The morning in autumn lies 6 dB below the evening, until she walks |
+| A few percent of one core | 0.05 ms for each step on this PC, that is 0.3 percent. A handheld that is ten times slower would need 3 percent. **Not measured on one** |
+| No longer start | 1.4 seconds to calculate all 42 sounds, beside the game in a thread of its own, and 8 MB. The first moments on a slow handheld can be silent |
+| The whole evening | -24 LUFS, the highest peak at -5.3 dB. The morning in autumn lies 6 dB below the evening, until she walks through the leaves |
+| Loops that never come together again | They last 7 to 25 seconds, and no two lengths have a common part. Together they repeat after years |
+| Leaves that do not crackle | One step in a thousand is 2.0 to 2.2 times as large as the noise is loud. In three recordings of trees it is 0.7 to 2.3. The first version had 3.5 to 4.3, and one jump at 27 seconds was three times as large |
+| Steps in dry leaves are not steps on earth | On the path in autumn what is high in them is 8 dB louder than in the summer |
 
 - **How close to the real thing:** the octaves from 125 to 8000 Hz beside recordings of others, which we keep outside the repository. Leaves are 1 to 2 dB from two recordings of trees and up to 4 dB from two others. Steps are 3 dB from a step on dirt and from one in dry grass, 4 to 5 dB from one in wet grass.
 - **What we could not compare:** the recordings of grass in the wind and of bare trees are full of low noise from their own microphones, so ours are 5 to 10 dB away and we do not know which is right. We have no recording of anything that breathes below a floor.
