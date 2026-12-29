@@ -49,8 +49,10 @@ void heap(bool rest) {
     g.put(1276, 344);
     g.hero.dir = 0;
     g.press(button(&Input::sweep));
+    check(g.wait(0.25, [&] { return w.hp == 0; }), "the last blow lands");
+    const double facing = w.dir;  // It can turn towards her while the blade is on its way.
     g.run(5);
-    check(w.state == Beast::kBeaten && w.x == 1300 && w.y == 344 && w.dir == 1, "the heap stays where it fell");
+    check(w.state == Beast::kBeaten && w.x == 1300 && w.y == 344 && w.dir == facing, "the heap stays where it fell");
     g.put(700, 500);
     g.clock = 0.939;
     if (rest) {

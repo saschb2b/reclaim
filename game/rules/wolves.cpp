@@ -64,9 +64,11 @@ void Rules::strike(Beast& beast, int much, double from_x, double from_y, double 
     const double dx = (beast.x - from_x) / away, dy = (beast.y - from_y) / away;
     if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) {
         if (blade) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
-        return tell(Event::kDull, beast.x, beast.y, dx, dy);
+        tell(Event::kDull, beast.x, beast.y, dx, dy);
+        events.back().blade = blade;
+        return;
     }
-    if (beast.state == Beast::kSleep) much++;
+    if (!blade && beast.state == Beast::kSleep) much++;
     beast.hp -= much;
     const bool last = beast.hp <= 0;
     beast.hurt = 0.25;
@@ -76,6 +78,7 @@ void Rules::strike(Beast& beast, int much, double from_x, double from_y, double 
     if (beast.kind == Beast::kOld || last) hard = 0;
     beast.push_x = dx * hard, beast.push_y = dy * hard;
     tell(Event::kHit, beast.x, beast.y, dx, dy);
+    events.back().blade = blade;
     events.back().last_hit = last;
     if (beast.kind == Beast::kWolf) answer_hit(beast);
     if (beast.hp > 0) return;
