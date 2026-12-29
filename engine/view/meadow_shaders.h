@@ -21,6 +21,7 @@ vec4 spread = vec4(0.0); // across a card and up, both in its own measure, and i
 vec4 sizes = vec4(0.0);  // half its width and its length in pixels, how far its tip is aside, and its kind with its count of blades
 float kind = 0.0, count = 0.0, number = 0.0, sheen = 0.0;
 float hangs = 0.0;       // 1 for ivy on a wall
+float covered = 0.0;     // 1 for what is right below somebody who lies on it. One sees none of that
 vec2 corner = vec2(0.0); // from -1 to 1 across, and from 0 to 1 up
 // How far its tip is from the place above its root
 vec2 bent(float lean) {
@@ -61,6 +62,7 @@ vec2 bent(float lean) {
         if (Heavy[i].z <= 0.0) break;
         vec2 way = root - Heavy[i].xy;
         float far = length(way), under = (1.0 - smoothstep(Heavy[i].z - 2.0, Heavy[i].z + 3.0, far)) * (1.0 - hangs);
+        covered = max(covered, (1.0 - smoothstep(Heavy[i].z - 7.0, Heavy[i].z - 3.0, far)) * (1.0 - hangs));
         to = mix(to, way / max(far, 0.1) * high * 0.9, under);
     }
     float far = length(to), most = high * 0.93;
@@ -114,7 +116,9 @@ vec3 unfold(vec3 up) {
         up = -up;
     }
     float lean = (floor(in_Colour.b * 255.0 + 0.5) - 128.0) / 16.0;
-    vec2 to = bent(lean);
+    vec2 to = bent(lean) * (1.0 - covered);
+    wide *= 1.0 - covered;
+    high *= 1.0 - covered;
     float stands = sqrt(max(high * high - dot(to, to), 0.0));
     if (kind > 0.5 && kind < 2.5) {
         // On top of its stem

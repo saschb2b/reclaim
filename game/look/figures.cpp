@@ -50,7 +50,7 @@ void turn_head(const HeroBody& body, double degrees, HeroPose& pose) {
 
 constexpr size_t kAround = 10;  // bones of the pack in each of its rings
 
-// No two pieces of the ground are alike. One is longer, one is higher, and each has its own edge. All of its bones hang on the first one, ring above ring (pack.py).
+// No two pieces of the ground are alike. One is longer, one is higher, and each has its own edge. All of its bones hang on the first one, ring above ring (hollow.py).
 void shape(int number, HeroPose& pose) {
     const float wide = static_cast<float>(0.90 + 0.18 * hash(number, 71)), high = static_cast<float>(0.88 + 0.22 * hash(number, 72)), along = static_cast<float>(0.90 + 0.18 * hash(number, 73));
     for (size_t i = 1; i < pose.bones.size(); i++) {
@@ -105,6 +105,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
     constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 9, kPresses = 16, kCovers = 14;
+    constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);
     shown.up = beast.z;
@@ -140,11 +141,11 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         return shown;
     }
     if (one.lies == One::kAsleep) one.has_bed = true, one.bed_x = beast.x, one.bed_y = beast.y;  // The ground stays torn there.
-    if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts() || beast.state == Beast::kAlert);
+    if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts() || beast.state == Beast::kAlert), one.begins = std::strcmp(one.shown.name, "lifts") == 0 ? kLifted : 0;
     const bool gathers = one.lies == One::kInPieces || (one.rose > 0 && std::strcmp(one.shown.name, "gathers") == 0);
     one.lies = One::kUp;
     if (const double lasts = gathers ? kGathers : one.hurries ? kHurries : kRises; one.rose < lasts) {
-        once(gathers ? "gathers" : "gets_up", lasts, one.rose / lasts, 0.1);
+        once(gathers ? "gathers" : "gets_up", lasts, one.begins + (1 - one.begins) * one.rose / lasts, 0.1);
         shown.line = std::max(smooth(0.2, 0.8, shown.part), one.hurries ? 0.5 : 0.0);
         if (!gathers) shown.presses = kPresses * smooth(0, 0.6, shown.part);
         return shown;
@@ -337,6 +338,10 @@ void Figures::step(const Rules& state, double seconds) {
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
         go(kind, number, beast, beast, state);
         one.in_state += seconds, one.rose += seconds;
+        if (!one.has_bed) return;
+        // It opens while the ground around it lets go.
+        const auto open = static_cast<float>(0.6 + 0.4 * smooth(0, 0.6, one.rose));
+        one.bed = bed_, one.bed.size = one.bed.size * open, one.bed.presses = one.bed.presses * open;
     };
     for (const Beast& wolf : state.wolves) go_beast(kWolf, wolf.k, wolf);
     for (const Beast& one : state.sleepers) go_beast(kMud, one.k, one);
@@ -355,11 +360,11 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     }();
     constexpr double kFeet = 2, kDeepest = 12;  // as Taper's (taper.cpp)
     for (const One& one : all_) {
-        if (!one.has_bed || !bed_.kind) continue;
+        if (!one.has_bed || !one.bed.kind) continue;
         constexpr double kReaches = 15;  // Everybody who stands on it comes after it.
         Stand stand;
         stand.type = &kFlat;
-        stand.living = &bed_;
+        stand.living = &one.bed;
         stand.instance = kFirstNumber + 100 * kBed + one.number;
         stand.x = stand.start.x = stand.middle = one.bed_x, stand.y = stand.start.y = one.bed_y;
         stand.level = kLevelUpper;

@@ -58,6 +58,8 @@ private:
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
         bool has_bed = false;              // a ring of bare earth, there where it got up out of the ground
         double bed_x = 0, bed_y = 0;
+        beyond::Living bed;
+        double begins = 0;                 // how much of getting up is done before that
         bool hurries = false;              // while it gets up
         double began = -1;                 // when somebody came close to her
         double looks = 0;                  // where its head is on its way there
@@ -75,7 +77,7 @@ private:
 
     beyond::Graphics& graphics_;
     std::array<beyond::LivingKind, kKinds> kinds_;
-    beyond::Living bed_;  // They all leave the same one.
+    beyond::Living bed_;  // what all of them leave
     std::deque<One> all_;
     double time_ = 0;
 };

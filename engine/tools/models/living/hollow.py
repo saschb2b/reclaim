@@ -471,8 +471,9 @@ def hill():
     b.move('runs', .5, runs(HUNT, 56), 24, True, 56)
     b.move('flees', .4, runs(state(STAND, mouth=(0, 4.4, 9)), 50), 20, True, 50)
     b.move('waits', 2.6, lambda t: say(swell(HUNT, 1.2, t)), 12, True)
+    LIFTED = .24   # of getting up. figures.cpp goes on from there after `lifts`
     LIFT = state(ASLEEP, at=(0, -2.4, 0), mouth=(0, 2.4, 8.4), opens=(7, 3.2), looks=20., high=6.4)
-    b.move('lifts', 3.2, lambda t: say({**mixed(ASLEEP, LIFT, smooth(t / .16)), 'turns': 24 * wave(t, 1.2, .1) * smooth(t / .16)}), 32)
+    b.move('lifts', 3.2, lambda t: say({**mixed(ASLEEP, LIFT, smooth(t / .075)), 'turns': 24 * wave(t, 1.2, .1) * smooth(t / .075)}), 32)
 
     def listens(t):
         """Its tip goes slowly over the ground, to one side and to the other, into the wind. Then it has her, and nothing of it moves any more."""
@@ -500,7 +501,7 @@ def hill():
     def gets_up(t, lying=ASLEEP):
         """The lip first, so that one sees at once that it is dark below. Then the ground around it lets go."""
         rises = {**LIFT, 'at': (0, -.6, 0), 'mouth': (0, 6, 7), 'opens': (7.4, 4.6), 'looks': 26., 'high': 8.4}
-        return through(t, (0, lying), (.24, LIFT if lying is ASLEEP else {**lying, 'opens': (9, 7), 'mouth': (0, 4.4, 3)}), (.56, rises), (.76, {**STAND, 'high': 11.}), (1, REST))
+        return through(t, (0, lying), (LIFTED, LIFT if lying is ASLEEP else {**lying, 'opens': (9, 7), 'mouth': (0, 4.4, 3)}), (.56, rises), (.76, {**STAND, 'high': 11.}), (1, REST))
     b.move('gets_up', 1.5, soft(gets_up, .04, False), 45)
     # It falls open and lies there as what it is: a hollow in the land.
     FALLEN = state(wide=13.6, front=12.6, back=13.4, mouth=(0, 3.1, 0), opens=(10.4, 9.4), looks=84., turns=12., leans=3., high=2.6, out=1.4, neck=1.6)
