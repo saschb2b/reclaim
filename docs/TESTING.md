@@ -264,7 +264,9 @@ What a program cannot prove: whether it is fun, whether one understands it witho
 
 ## Downloads
 
-Each merge and each run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days. The checks run on the same files before upload.
+A successful build of main or a run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days.
+The checks run on the same files before upload. A build of main runs to the end. If several merges wait, only the newest stays in the queue.
+The others get no download. Runs by hand are separate.
 A request that changes how they are made runs both builds too. The rules run on both systems. Each starts the program alone in a folder and asks for its commit with `--version`.
 Before upload, Linux plays [the first steps](#the-first-steps-at-home) with Mesa and keeps the pictures separately. The Windows runner lacks the OpenGL driver for this.
 Start its download with `--pad` and an empty folder on a PC with graphics and look at Taper.
