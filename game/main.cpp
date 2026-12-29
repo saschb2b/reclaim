@@ -141,6 +141,8 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 
 bool Play::route(reclaim::Trial& trial, bool keys) {
     std::set<std::string> seen;
+    constexpr int kHold = 150;  // 2.5 seconds per move in the film
+    int frames[reclaim::kPieces] = {}, left = 0;
     bool home = true;
     const bool passed = reclaim::journey(devices_, keys, 7, [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
         take_events(window_, devices_);
@@ -150,13 +152,21 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         screen_.step(state, input);
         view_.step(screen_.meadow.shown(state), 1. / 60);
         const bool choice = state.panel.kind == reclaim::Panel::kBind && screen_.meadow.age() == 16;
-        if (step % 12 && !choice) return true;
+        if (trial.film && state.panel.kind == reclaim::Panel::kBind && (input.sweep || input.stone || input.ember || input.roll)) left = kHold;
+        const bool frame = left > 0 && left-- % 2 == 0;
+        if (step % 12 && !choice && !frame) return true;
         const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
         show();
         const auto save = [&](const char* name) {
             return !seen.insert(name).second || trial.save(name, draw_.graphics, canvas_, size_.width, size_.height);
         };
+        if (frame) {
+            const auto piece = reclaim::choosing(state.panel);
+            char name[32];
+            std::snprintf(name, sizeof name, "%s-%03d", piece == reclaim::kWind ? "wind" : "root", frames[piece]++);
+            if (!trial.save(name, draw_.graphics, canvas_, size_.width, size_.height)) return false;
+        }
         if (home && screen_.speaking()) {
             if (screen_.above() && !save("above")) return false;
             if (day && !save("day")) return false;
@@ -174,7 +184,8 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         }
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
-    });
+    }, trial.film ? kHold : 19);
+    if (trial.film) for (int count : frames) if (count != kHold * 2) return false;
     return passed && seen.size() == 16 + seen.count("hurt");
 }
 
@@ -304,13 +315,13 @@ int main(int argc, char** argv) {
 #endif
 
     const std::string mode = argc > 1 ? argv[1] : "";
-    const bool story = mode == "--story-pad" || mode == "--story-keys";
+    const bool story = mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool keys = mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small";
     const bool scripted = (story || keys || pages || mode == "--pad") && (argc == 3 || small);
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pages|--pages-keys|--resume FOLDER [small]]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pieces|--pages|--pages-keys|--resume FOLDER [small]]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -329,6 +340,7 @@ int main(int argc, char** argv) {
         devices.start(!scripted);
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
+        trial.film = mode == "--pieces";
         if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
         else if (pages) trial.pages(devices, keys);
         else if (scripted && !story) trial.start(devices, keys);

@@ -12,12 +12,13 @@ public:
     void step(const Rules& state, const Input& input);
     const Rules& shown(const Rules& state) const { return trial_ ? *trial_ : state; }
     int age() const { return age_; }
+    double sentence() const { return 1 - smooth(95, 116, reading_); }
 
 private:
     std::optional<Rules> trial_;
     Piece piece_ = kPieces;
     Skill skill_ = kSkills;
-    int age_ = 0;
+    int age_ = 0, reading_ = 0;
 };
 
 }  // namespace reclaim

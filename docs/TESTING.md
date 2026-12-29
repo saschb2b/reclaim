@@ -107,6 +107,16 @@ mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
 .build/check/game/reclaim --story-keys .build/shots/keys-story small
 ```
 
+For films, give each skill two and a half seconds on the same controller run. Each piece gives 300 pictures at 30 a second.
+
+```sh
+mkdir -p .build/shots/pieces
+.build/check/game/reclaim --pieces .build/shots/pieces
+for piece in wind root; do
+    ffmpeg -framerate 30 -i ".build/shots/pieces/$piece-%03d.png" -c:v libx264 -pix_fmt yuv420p ".build/shots/pieces/$piece.mp4"
+done
+```
+
 ## Pictures of the game
 
 `shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py check` builds it into `.build/check/game/`.

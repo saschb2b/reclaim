@@ -77,7 +77,7 @@ void press(beyond::Input& devices, bool keys, Input in, bool held) {
 
 }  // namespace
 
-bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture) {
+bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture, int hold_skill) {
     Garden g(seed);
     Hand hand;
     if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
@@ -101,7 +101,7 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
             for (int i = 0; i < kSkills; i++) {
                 step(button(moves[i]));
                 if (choosing(g.panel) != piece || g.on[piece] != i) ok = false;
-                for (int frame = 0; frame < 18; frame++) step({});
+                for (int frame = 1; frame < hold_skill; frame++) step({});
             }
             return;
         }

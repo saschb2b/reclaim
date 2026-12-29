@@ -224,33 +224,36 @@ void Screen::hearts(const Rules& state, const LandView& view) {
 
 void Screen::piece(const Rules& state, Piece which) {
     const auto skill = static_cast<Skill>(state.on[which]);
-    const double mid = w_ / 2;
-    ink.fade(0, 0, w_, h_ * 0.29, 0x0c0c11, 0.58, false);
-    ink.fade(0, h_, w_, -h_ * 0.36, 0x0c0c11, 0.76, false);
-    ink.text(Rules::name_of(which), mid, h_ * 0.067, 8 * s_, kGold);
+    const double left = w_ * 0.055;
+    ink.fade(0, h_, w_, -h_ * 0.34, 0x090b10, 0.82, false);
     if (const auto* made = state.made(skill)) {
-        ink.text(made->name, mid, h_ * 0.145, 15 * s_);
+        const double title = 11 * s_, y = h_ * 0.764;
+        const double width = ink.width(made->name, title);
+        ink.text(made->name, left + width / 2, y, title);
+        const char* from = Rules::name_of(which);
+        ink.text(from, left + width + title + ink.width(from, 7 * s_) / 2, y, 7 * s_, kGold);
         std::string_view words = made->text;
         const auto end = words.find(". ");
         if (end != words.npos) words = words.substr(0, end + 1);
-        const double high = std::min(8 * s_, w_ * 0.9 / ink.width(words, 1));
-        ink.text(words, mid, h_ * 0.78, high);
+        const double high = std::min(7.5 * s_, (w_ - 2 * left) / ink.width(words, 1));
+        ink.text(words, left + ink.width(words, high) / 2, h_ * 0.834, high, kCream, meadow.sentence());
     }
 
-    const double high = 8.5 * s_, y = h_ * 0.855;
-    double widths[kSkills], total = 0;
+    const double high = std::min(8 * s_, w_ / 45), y = h_ * 0.925;
+    const double keep = ink.hint(Key::kUse, "Keep", high);
+    double widths[kSkills], total = keep;
     for (int i = 0; i < kSkills; i++) {
         widths[i] = ink.hint(kKey[i], Rules::name_of(static_cast<Skill>(i)), high);
         total += widths[i];
     }
-    const double gap = std::min(26 * s_, (w_ * 0.94 - total) / (kSkills - 1));
-    double x = mid - (total + (kSkills - 1) * gap) / 2;
+    const double gap = std::min(22 * s_, (w_ - 2 * left - total) / kSkills);
+    double x = left;
     for (int i = 0; i < kSkills; i++) {
         ink.hint(kKey[i], Rules::name_of(static_cast<Skill>(i)), x + widths[i] / 2, y, high, 1, 0, i == skill ? kGold : kCream);
-        if (i == skill) ink.block(x, y + high, widths[i], s_, kGold, 1);
+        if (i == skill) ink.fade(x, y + high, widths[i] + gap / 2, s_, kGold, 1, true);
         x += widths[i] + gap;
     }
-    ink.hint(Key::kUse, "Keep", mid, h_ * 0.946, high, 1);
+    ink.hint(Key::kUse, "Keep", w_ - left - keep / 2, y, high, 1);
 }
 
 void Screen::panel(const Rules& state) {
