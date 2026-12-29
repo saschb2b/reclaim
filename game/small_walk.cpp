@@ -50,7 +50,7 @@ void close_film(FILE* film) {
 #endif
 }
 
-struct Stage {  // all that a picture needs
+struct Showing {  // all that a picture needs
     Window window;
     Drawing drawing;
     std::unique_ptr<Engine> engine;
@@ -117,12 +117,14 @@ int main(int argc, char** argv) {
     reclaim::Play play(static_cast<int32_t>(number("seed", 7)));
     play.start_heath(given["land"] == "awake");
     play.cut = {};
-    play.sleep_until(number("clock", 0.2));  // Wind and pack as they are at that hour
-    play.cut = {};
+    if (given.count("clock")) {  // The wind and the pack are then as they are at that hour.
+        play.sleep_until(number("clock", 0.2));
+        while (play.cut.on()) play.press();
+    }
     play.hero.x = number("x", 700), play.hero.y = number("y", 420), play.hero.sits = false;
     play.put_near(play.hero.x, play.hero.y);
     reclaim::SmallOne small;
-    Stage stage;
+    Showing stage;
     if (!is_told && !stage.open(size, play)) return 1;
     if (!is_told && !given.count("alone")) stage.view->go_with(&small);
     FILE* const film = is_told || !stills.empty() ? nullptr : open_film(out, size);
