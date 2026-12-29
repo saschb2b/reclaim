@@ -29,8 +29,9 @@ vec3 least_on(vec3 facing) { return Least.rgb * smoothstep(-0.10, 0.80, facing.z
 // How much of the main light gets through the clouds to what stands on the ground, as let_through does it for that. It needs noise() and Time.
 constexpr const char* kOvercast = R"(
 uniform float Overcast;
+uniform vec2 CloudsAt;  // so far these have gone (Clouds in wind.h)
 float through_clouds(vec2 from) {
-    return Overcast > 0.0 ? 1.0 - Overcast * smoothstep(0.45, 0.70, noise(from / 720.0 + vec2(Time * 0.00031, Time * 0.00012)).g) : 1.0;
+    return Overcast > 0.0 ? 1.0 - Overcast * smoothstep(0.45, 0.70, noise(from / 720.0 + CloudsAt).g) : 1.0;
 }
 )";
 

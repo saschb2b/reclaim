@@ -141,7 +141,7 @@ bool Particles::move(Particle& particle, const Ground& ground, const Air& air) {
     particle.turn += particle.spin;
     const float sway = particle.sways == 0 ? 0 : particle.sways * std::cos(static_cast<float>(particle.age) * 0.11f + static_cast<float>(particle.seed));
     const float blow = particle.wind * air.wind > 0 ? particle.wind * air.wind * (0.15f + 0.8f * Wind::gust(particle.x, particle.y, air.time)) : 0;
-    float x = particle.x + particle.across + sway + blow * Wind::kAcross, y = particle.y + particle.down + blow * Wind::kDown;
+    float x = particle.x + particle.across + sway + blow * Wind::across, y = particle.y + particle.down + blow * Wind::down;
     float z = particle.z + particle.up;
     if (particle.bounce >= 0 && ground.height) {
         const auto high_at = [&](float at_x, float at_y, bool& low) {

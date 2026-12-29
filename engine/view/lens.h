@@ -66,6 +66,7 @@ public:
         const Strikes* strikes = nullptr;       // what comes at the player from where such an eye does not look
         float light = 1;                 // what is left on the way through the dark between two rooms
         std::array<UpperStorey::Pillar, 2> pillars{};  // which stand before the room, and hide the light in the air behind them. Those without any height are not there
+        bool is_whole = false;           // All of the scene goes into that part, as in a land of its own (kOwnLand): in the middle of that lies no game's picture
     };
     // Draws the game's own picture into this part of the room, as the present view shows it.
     void draw(const Sources& from, const Rectangle& to);

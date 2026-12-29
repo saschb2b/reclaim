@@ -681,7 +681,7 @@ void Horizon::draw_sky(const Frame& frame) {
     put(graphics_, "Hour", {sky.day, sky.twilight, sky.evening, sky.stars});
     put(graphics_, "Weather", {sky.cover, sky.rain, sky.clearing, sky.snow});
     put(graphics_, "Drift", {sky.near_turn, sky.far_turn, sky.wisps, sky.storm});
-    put(graphics_, "Wind", {Wind::kAcross, Wind::kDown, sky.towers, sky.veil});
+    put(graphics_, "Wind", {Wind::across, Wind::down, sky.towers, sky.veil});
     put(graphics_, "BanksAt", {sky.heaps, sky.age, sky.anvil, sky.clouds * clouds_.strength()});
     put(graphics_, "Layers", {sky.flakes, sky.feathers, sky.mist});
     const double pixel = 2 * high / std::max(static_cast<double>(frame.density.down) * camera.height(), 1.0);

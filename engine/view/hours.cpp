@@ -116,9 +116,7 @@ float brightness(const Colour& colour) { return 0.30f * colour.red + 0.59f * col
 // The night in which it all begins has a storm, and everything is wet from it until the sun has been on it for a while. Later nights are dry.
 float left_from_the_storm(double hours) { return softly(1 - part_of(static_cast<float>(std::min(hours, static_cast<double>(kDay))), 5.8f, 9.6f)); }
 
-struct Weather {
-    float clouds = 0.30f, rain = 0, wet = 0;
-};
+using Weather = Shower;
 
 // One shower `since` it began. The clouds come before it, and what is wet dries in about an hour, which is six minutes.
 void add_shower(Weather& weather, double since, double lasts) {
@@ -166,18 +164,14 @@ float awake_at(float clock, float grey) {
     return std::max(all, kInClouds * softly(part_of(grey, 0.3f, 0.9f)));
 }
 
-}  // namespace
-
-Hour hour_at(double hours, double number, bool winter) {
+Hour make_hour(double hours, double number, bool winter, const Weather& weather) {
     Hour hour;
-    hours = std::max(hours, 0.0);
     hour.adventure = number;
     hour.date = std::floor(hours / kDay);
     hour.clock = static_cast<float>(std::fmod(hours, kDay));
     hour.winter = winter;
     const auto sky = find(kSky, hour.clock);
     const auto light = find(kLight, hour.clock);
-    const Weather weather = weather_at(hours, number);
     hour.clouds = weather.clouds;
     hour.rain = weather.rain;
     hour.wet = winter ? 0 : weather.wet;
@@ -213,6 +207,14 @@ Hour hour_at(double hours, double number, bool winter) {
     hour.awake = awake_at(hour.clock, grey);
     return hour;
 }
+
+}  // namespace
+
+Hour hour_at(double hours, double number, bool winter) {
+    hours = std::max(hours, 0.0);
+    return make_hour(hours, number, winter, weather_at(hours, number));
+}
+Hour hour_at(double hours, const Shower& weather) { return make_hour(std::max(hours, 0.0), 0, false, weather); }
 
 // hour_shaders.h works out the same.
 float light_behind_window(const Hour& hour, float sleeps) { return std::clamp((hour.awake * 1.01f - sleeps) * 100, 0.0f, 1.0f); }

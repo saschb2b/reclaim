@@ -101,6 +101,12 @@ bool ShadeMaps::falls_so(const RoomModel& room, const Slant& fall) const {
 ShadeMaps::Beside ShadeMaps::find_beside(const RoomModel& room) const {
     Beside beside;
     if (!room.place.is_outdoors) return beside;
+    if (rooms_.is_own()) {
+        rooms_.each_model([&](const RoomModel& other) {
+            if (&other != &room && other.left <= room.right && other.right >= room.left && other.top <= room.bottom && other.bottom >= room.top) beside.rooms.push_back(&other);
+        });
+        return beside;
+    }
     Level::Room place;
     for (int index = 0; index < rooms_.level().rooms(); index++) {
         if (index == room.index || !rooms_.level().find_room(index, place) || !place.is_outdoors) continue;

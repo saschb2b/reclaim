@@ -11,6 +11,7 @@
 #include "view/growth.h"
 #include "view/rings.h"
 #include "view/shader_tools.h"
+#include "view/water.h"
 
 namespace beyond {
 
@@ -174,8 +175,11 @@ std::vector<Rill> LowGround::connect() const {
     return rills;
 }
 
-// How much water has collected in the places of a room, where its upper floor is of bare earth that is seen.
+// How much water has collected in the places of a room, where its upper floor is of bare earth that is seen. In a land of our own it is what a shower leaves
+// (puddles_from in hours.h), and where a brook will run there are no other threads.
 std::vector<float> water_of(const RoomModel& room, const Rings& rings) {
+    const bool is_own = room.floor == kOwnLand;
+    constexpr float kLess = 0.595f - Rings::kFull;
     constexpr int kPlaces = kTile / kRillStep;  // in a tile, across and down
     const CellGrid& grid = room.grid;
     const int columns = room.props.width, rows = room.props.height;
@@ -188,12 +192,13 @@ std::vector<float> water_of(const RoomModel& room, const Rings& rings) {
             const GrowthLine* const line = line_of(here.grows);
             if (!(grid.cells[at] & kCellCover) || (grid.cells[at] & (kCellWall | kCellWay | kCellWater)) || here.prop.shape != Prop::kFlat) continue;
             if (!line && grid.matters[grid.cells.size() * CellGrid::kUpper + at] != Matter::kEarth) continue;
+            if (!room.floods.empty() && room.floods[static_cast<size_t>(row * columns + column)]) continue;
             for (int i = 0; i < kPlaces * kPlaces; i++) {
                 const int across = i % kPlaces, down = i / kPlaces;
                 const double x = (across + 0.5) * kStep, y = (down + 0.5) * kStep;
                 if (line && line->has_grass(x, y, -1)) continue;
-                water[static_cast<size_t>((row * kPlaces + down) * columns * kPlaces + column * kPlaces + across)] =
-                    rings.water_at(static_cast<float>(room.props.x + column * kTile + x), static_cast<float>(room.props.y + row * kTile + y));
+                const float at_x = static_cast<float>(room.props.x + column * kTile + x), at_y = static_cast<float>(room.props.y + row * kTile + y);
+                water[static_cast<size_t>((row * kPlaces + down) * columns * kPlaces + column * kPlaces + across)] = is_own ? std::max(rings.pool_at(at_x, at_y) - kLess, 0.0f) : rings.water_at(at_x, at_y);
             }
         }
     }
@@ -254,8 +259,8 @@ bool Rills::prepare() {
 
 const Rills::Model& Rills::model_of(const RoomModel& room) {
     if (const Model* const known = find(room)) return *known;
-    constexpr size_t kMost = 4;  // rooms
-    if (models_.size() == kMost) close();
+    const size_t most = room.floor == kOwnLand ? 16 : 4;  // rooms
+    if (models_.size() == most) close();
     Rings rings;
     rings.read(&shaders_.noise());
     Model model;
@@ -271,18 +276,21 @@ const Rills::Model& Rills::model_of(const RoomModel& room) {
 }
 
 void Rills::draw(const Frame& frame) {
-    if (!frame.lighting.rain()) return;
+    // After a shower they run for a while, and get thinner.
+    const float runs = frame.lighting.rain() ? 1 : rooms_.is_own() ? std::clamp((frame.lighting.hour().wet - 0.45f) / 0.45f, 0.0f, 1.0f) : 0;
+    if (runs <= 0) return;
     const Look look(graphics_, shaders_, frame);
     bool begun = false;
     rooms_.each([&](const RoomModel& room) {
         const Lighting::Room& light = frame.lighting.room(room.index);
-        if (!light.rain || room.props.cells.empty()) return;
+        if (!(light.rain || rooms_.is_own()) || room.props.cells.empty()) return;
         const Model& model = model_of(room);
         if (!model.mesh) return;
         if (!begun) {
             graphics_.set_shader(shaders_[ShaderSet::kRill]);
             look.put_lamps();
             look.put_wind();
+            put(graphics_, "Runs", runs);
         }
         begun = true;
         look.put_room(light, room.present);

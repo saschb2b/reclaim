@@ -12,6 +12,7 @@ namespace beyond {
 // After kGrowing
 constexpr const char* kMeadowCorner = R"(
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
+uniform float Wake;      // Meadow::Growing
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
 #endif
@@ -66,6 +67,12 @@ vec3 unfold(vec3 up) {
     float wide = take(size, 64.0) / 8.0;
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
+    float grows = floor(in_TextureCoord.y * 0.5), since = Wake - fract(in_TextureCoord.y) * 4.0;
+    if (grows > 1.5) {
+        float there = grows < 3.5 ? smoothstep(0.0, 0.05, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
+        wide *= there;
+        high *= there;
+    }
     corner = vec2(turn > 0.5 && turn < 2.5 ? 1.0 : -1.0, turn > 1.5 ? 1.0 : 0.0);
     spread = vec4(corner, in_Colour.r, number);
     // Dry grass has the shape of fresh grass, and colours of its own.

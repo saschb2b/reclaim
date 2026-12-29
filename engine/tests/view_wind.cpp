@@ -44,11 +44,11 @@ void test_ways() {
     // What blows in the east now blows in the west a moment later.
     float most = 0;
     for (float time = 0; time < 3000; time += 7) {
-        const float east = Wind::gust(kWide, 100, time), west = Wind::gust(0, 100, time + kWide * -Wind::kAcross / Wind::kPace);
+        const float east = Wind::gust(kWide, 100, time), west = Wind::gust(0, 100, time + kWide * -Wind::across / Wind::kPace);
         most = std::max(most, std::fabs(east - west));
     }
     check(most < 0.35f, "a gust crosses the picture in about a second and a half, and changes a little on its way");
-    check(std::fabs(std::hypot(Wind::kAcross, Wind::kDown) - 1) < 0.001f, "its direction is one long");
+    check(std::fabs(std::hypot(Wind::across, Wind::down) - 1) < 0.001f, "its direction is one long");
 }
 
 // What turns with the gusts has to be as fast as they are at every time, and may never jump.

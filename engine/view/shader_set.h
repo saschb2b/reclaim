@@ -110,6 +110,8 @@ public:
     };
     const Part& longest_part() const { return longest_part_; }
 
+    // Tells all that ask for them which way the wind blows and how far the water has come (wind.h), if that has changed.
+    void turn_wind() const;
     // All rooms of a picture share the uniforms that are set just once per pass. Only when none has a window may the short programs stand in.
     void without_windows(bool none) { without_windows_ = none && have_all(); }
     int operator[](Kind kind) const {
@@ -225,6 +227,7 @@ private:
     double translating_ = 0;         // and so long somebody has waited for them
     bool is_translating_ = false;    // whether the last portion was for one of these
     Part longest_part_;
+    mutable float across_[kSets] = {}, down_[kSets] = {}, wake_[kSets] = {};  // both
 };
 
 }  // namespace beyond

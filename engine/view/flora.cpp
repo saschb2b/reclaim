@@ -1,5 +1,7 @@
 #include "view/flora.h"
 
+#include "view/water.h"
+
 #include <algorithm>
 #include <iterator>
 
@@ -82,6 +84,14 @@ constexpr Flora forest() {
     return flora;
 }
 
+// A land of our own has the trees of the forest, and in its sand the cactuses of the village, which keep their green there (game/look/things.cpp).
+constexpr Flora our_land() {
+    Flora flora = forest();
+    put_tint(flora.tints[5], kHedgeColours, {{{0.060f, 0.240f, 0.120f}, {0.160f, 0.430f, 0.190f}, {0.450f, 0.640f, 0.310f}, {0.930f, 0.860f, 0.620f}}}, 2.0);
+    return flora;
+}
+constexpr Flora kOurLand = our_land();
+
 // Leaves: in the shade, in the light, at the tips, and the undersides
 constexpr Flora kFloras[] = {
     forest(),
@@ -117,6 +127,7 @@ constexpr Flora kFloras[] = {
 }  // namespace
 
 const Flora& flora_of(int floor) {
+    if (floor == kOwnLand) return kOurLand;
     constexpr int kLast = static_cast<int>(std::size(kFloras)) - 1;
     return kFloras[floor < 0 || floor > kLast + 1 ? 0 : std::min(floor, kLast)];
 }
