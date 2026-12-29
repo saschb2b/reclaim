@@ -40,6 +40,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 - **Who:** "You are `land`. Read AGENTS.md, your file and the skill `parts` first." Never a shorter version of the file.
 - **What a player gets,** and why now.
 - **The owner's words,** quoted, and what they have refused. Your reading of them is not enough: things have been built wrong that way.
+- **What they have shown.** If there is a picture, the first try does what that picture does, and as well. An idea of ours stands beside it and never in its place.
 - **What is weak,** the worst first, with the command that shows it.
 - **The aim, and no example.** An example is what you get back, in five variations. Say what it should do to somebody who plays.
 - **What is not theirs,** who works beside them, and on which files.
