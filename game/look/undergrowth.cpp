@@ -229,7 +229,7 @@ void Undergrowth::plant_old_yard(Planter& planter) const {
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
     for (int n = 0; n < 70; n++) {
         const Own own{n * 7.3 + 1, 911};
-        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 22 * back;
+        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 12 * back;  // and not before the leaf of a door
         if (!is_here(side, y)) continue;
         if (own(3) < 0.55) planter.add_tuft(side, y, 3.0, 4, 6 + 5 * (1 - back), Planter::kStraw);
         else if (own(3) < 0.95) planter.add_blade(side, y, 6 + 7 * (1 - back), (own(4) - 0.5) * 7, 0.8, Planter::kStraw, 0.55);
@@ -422,7 +422,7 @@ void Undergrowth::plant_yard(Planter& planter) const {
     // Tall ones in a bed on both sides of the house. They stand close, and the highest behind.
     for (int n = 0; n < 110; n++) {
         const Own own{n * 7.3 + 1, 911};
-        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 22 * back;
+        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 12 * back;  // and not before the leaf of a door
         if (!is_here(side, y)) continue;
         planter.set_hue(0.35);
         if (own(3) < 0.35) planter.add_tuft(side, y, 2.6, 5, 9 + 5 * (1 - back));

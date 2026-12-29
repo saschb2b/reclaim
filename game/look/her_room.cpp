@@ -108,13 +108,15 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, Modeller& 
     (void)middle;
 }
 
-// Two pegs over the peat, where wet things get dry. The high one is for a hat, and on the low one hangs the wrap of a child.
+// Two pegs on the post between the beds. The high one is for a hat, and on the low one hangs the wrap of a child, of the same wool as the large one.
 void add_pegs(Modeller& to) {
-    constexpr double kWall = In::kFace + 0.4;
-    to.block({-39.4, kWall - 0.6, 24.6}, {-32.4, kWall + 0.8, 27}, 0.4, wood(Box::kDrift, 0.95));
-    to.rod({{{-36, kWall, 25.6}, 0.7}, {{-36, kWall + 3.2, 26.6}, 0.6}}, wood(Box::kDriftDark, 1.1));
-    to.rod({{{-36, kWall, 19.4}, 0.6}, {{-36, kWall + 2.4, 20.2}, 0.5}}, wood(Box::kDriftDark, 1.1));
-    for (int i = 0; i < 4; i++) to.rod({{{-36, kWall + 1.4, 19.8}, 0.6}, {{-37.6 + 1.1 * i, kWall + 1.6, 15}, 0.8}, {{-38.4 + 1.6 * i, kWall + 1.4, 10.4}, 0.95}}, wool(Box::kDarkLeafGreen, 1.0 + 0.16 * (i % 2)));
+    constexpr double kPost = 43.6, kWall = In::kFace + 4.6;
+    for (const double z : {25.0, 17.4}) to.rod({{{kPost, kWall, z}, 0.75}, {{kPost + 0.4, kWall + 3.2, z + 1.2}, 0.65}}, wood(Box::kDrift, 1.15));
+    for (int i = 0; i < 6; i++) {
+        const double aside = i - 2.5;
+        to.rod({{{kPost + 0.3 * aside, kWall + 2.4, 18.2}, 0.9}, {{kPost + 0.95 * aside, kWall + 2.8, 13}, 1.05}, {{kPost + 1.35 * aside, kWall + 2.2, 7 + 0.5 * (i % 3)}, 1.15}}, wool(Box::kSlate, 0.92 + 0.12 * (i % 2)));
+    }
+    to.rod({{{kPost - 3.6, kWall + 2.6, 7.6}, 0.6}, {{kPost, kWall + 3.4, 7.2}, 0.6}, {{kPost + 3.6, kWall + 2.6, 7.6}, 0.6}}, wool(Box::kTent, 1));
 }
 
 // The two walls at the ends up to their doors, and the back one with all that is in it
@@ -165,7 +167,7 @@ void add_water(Modeller& to) {
 }
 
 // A rope of straw, laid round and round and sewn, which is how one makes a back where wood is dear
-Paint straw(double own, double light = 1) { return painted(hash(own, 1, 431) > 0.45 ? Box::kThatch : Box::kStraw, Matter::kSand, light * (0.86 + 0.2 * hash(own, 2, 431)), 0.8); }
+Paint straw(double own, double light = 1) { return painted(hash(own, 1, 431) > 0.25 ? Box::kThatch : Box::kStraw, Matter::kSand, light * (0.92 + 0.1 * hash(own, 2, 431)), 0.8); }
 
 // Her chair, side on and with its back to the door in the east: four boards of driftwood, and straw that goes round her shoulders and a little over her head. It keeps the draught from her
 // and the warmth of the fire with her.
@@ -179,16 +181,16 @@ void add_chair(Modeller& to) {
     }
     to.block({kLeft, kNorth, kSeat - 1.8}, {kRight, kSouth, kSeat}, 0.7, wood(Box::kPlank, 0.95));
     to.block({kLeft + 0.6, kNorth + 1.6, kSeat - 0.4}, {kRight - 1.6, kSouth - 1.6, kSeat + 2.2}, 1.4, wool(Box::kLinen, 0.95), 0.9);  // the skin of a sheep
-    constexpr int kCoils = 11;
+    constexpr int kCoils = 15;
     for (int i = 0; i < kCoils; i++) {
-        const double part = i / (kCoils - 1.0), z = kSeat + 1.4 + 1.75 * i, hood = smooth(0.62, 1, part);
+        const double part = i / (kCoils - 1.0), z = kSeat + 1.4 + 1.26 * i, hood = smooth(0.62, 1, part);
         const double reach = lerp(8.6, 10.4, part) - 5.2 * hood, in = 0.7 * part + 2.2 * hood * hood, back = kRight + 0.6 + 0.5 * part - 0.8 * hood;
-        to.rod({{{reach, kSouth - in, z}, 0.95}, {{back - 2.2, kSouth - 0.3 - in, z}, 1.05}, {{back, kSouth - 2.8 - in, z}, 1.05}, {{back + 0.2, (kNorth + kSouth) / 2, z}, 1.05}, {{back, kNorth + 2.8 + in, z}, 1.05}, {{back - 2.2, kNorth + 0.3 + in, z}, 1.05}, {{reach, kNorth + in, z}, 0.95}}, straw(i));
+        to.rod({{{reach, kSouth - in, z}, 0.72}, {{back - 2.2, kSouth - 0.3 - in, z}, 0.82}, {{back, kSouth - 2.8 - in, z}, 0.82}, {{back + 0.2, (kNorth + kSouth) / 2, z}, 0.82}, {{back, kNorth + 2.8 + in, z}, 0.82}, {{back - 2.2, kNorth + 0.3 + in, z}, 0.82}, {{reach, kNorth + in, z}, 0.72}}, straw(i));
     }
     // The last rounds close over her head.
-    for (int i = 0; i < 4; i++) {
-        const double y = kSouth - 4.0 - 1.6 * i;
-        to.rod({{{6.2, y, 27.0}, 0.95}, {{10, y, 27.7}, 1.05}, {{14, y, 26.8}, 1.0}}, straw(20 + i, 1.05));
+    for (int i = 0; i < 6; i++) {
+        const double y = kSouth - 3.4 - 1.15 * i;
+        to.rod({{{6.2, y, 26.9}, 0.72}, {{10, y, 27.5}, 0.82}, {{14, y, 26.7}, 0.8}}, straw(20 + i, 1.05));
     }
 }
 
@@ -196,7 +198,7 @@ void add_chair(Modeller& to) {
 void add_low_stool(Modeller& to) {
     constexpr double kX = -36, kY = -44;
     for (int i = 0; i < 4; i++) to.turned(kX, kY, {{3.3, 1.45 * i}, {3.9, 1.45 * i + 0.4}, {3.9, 1.45 * i + 1.1}, {3.3, 1.45 * i + 1.5}, {0, 1.45 * i + 1.5}}, straw(30 + i));
-    to.ball({kX, kY, 6}, {3.5, 3.3, 1.1}, wool(Box::kLichen, 0.95));
+    to.ball({kX, kY, 6}, {3.5, 3.3, 1.2}, wool(Box::kTentDark, 1));
 }
 
 // The long chest below the front wall. Both sit on it to take off their shoes. On its lid is a game for two that nobody has finished, and beside it wool with the needles still in it.
@@ -222,16 +224,16 @@ void add_chest(Modeller& to) {
     for (const double aside : {-1.0, 1.2}) to.rod({{{12.4 + aside, -12.4, kLid + 4}, 0.28}, {{12.8 + 3.0 * aside, -11.6, kLid + 9}, 0.24}}, wood(Box::kDrift, 1.2));
 }
 
-// Shoes of wood beside the door in the east: a pair that is large, and one that is not
+// Shoes of wood beside the door in the east, with their toes to the fire: a pair that is large, and one that is not
 void add_clogs(Modeller& to) {
     const auto pair = [&](double x, double size, Box::Colour colour) {
-        for (const double aside : {-1.5, 1.5}) {
-            const double at = x + aside * size, y = -12.6 + 0.3 * aside;
-            to.ball({at, y, 1.2 * size}, {1.15 * size, 2.7 * size, 1.25 * size}, wood(colour, 1.05));
-            to.ball({at, y - 1.0 * size, 2.0 * size}, {0.75 * size, 1.3 * size, 0.7 * size}, wood(Box::kIndoors, 0.6));  // where the foot goes in
+        for (const double aside : {-1.0, 1.0}) {
+            const double at = x + 0.5 * aside, y = -12.4 + 1.75 * size * aside;
+            to.rod({{{at + 2.6 * size, y, 1.5 * size}, 1.35 * size}, {{at, y, 1.35 * size}, 1.3 * size}, {{at - 2.4 * size, y, 1.3 * size}, 1.25 * size}, {{at - 4.0 * size, y, 2.0 * size}, 0.55 * size}}, wood(colour, 1.1));
+            to.ball({at + 1.7 * size, y, 2.65 * size}, {1.7 * size, 0.85 * size, 0.35 * size}, wood(Box::kIndoors, 0.7));  // where the foot goes in
         }
     };
-    pair(60, 1.25, Box::kPlank), pair(68, 0.8, Box::kDrift);
+    pair(54, 1.25, Box::kDrift), pair(67, 0.8, Box::kHuskLight);
 }
 
 // What one goes through: a beam over each door, and the leaf of the one that is shut
@@ -257,18 +259,18 @@ void add_doors(const Look& look, Modeller& to) {
 // The stone before each door, and the leaf of the open one, which stands out in the lee. One sees both from the yard.
 void add_porch(const Look& look, Modeller& to) {
     for (const int side : {-1, 1}) {
-        const double hinge = side * (In::kHalf + 1), end = side * (In::kHalf + 21), middle = side * (In::kHalf + 11);
+        const double hinge = side * (In::kHalf + 1), end = side * (In::kHalf + 25), middle = side * (In::kHalf + 11);
         to.plate(rounded(middle - 10, In::kDoorBack + 1, middle + 10, In::kDoorFront - 1, 4), {middle, In::kDoor}, 0, 1.2, 0.8, stone(Box::kBoulderLight, 0.9));
         // Two trunks with a third across stand clear of the eaves, so that one finds the door from the yard.
         const double clear = side * (In::kHalf + 11);
         for (const double y : {In::kDoorBack - 2.6, In::kDoorFront + 2.6}) to.rod({{{clear, y, 0}, 2.2}, {{clear - side * 0.8, y + 0.4, 14}, 1.9}, {{clear, y, 28}, 1.8}}, wood(Box::kDrift, 1.05, true));
         to.rod({{{clear, In::kDoorBack - 6, 28.4}, 1.7}, {{clear + side * 0.6, In::kDoor, 29.6}, 2.2}, {{clear, In::kDoorFront + 6, 28}, 1.9}}, wood(Box::kDrift, 1.1));
         if ((side > 0) != look.lee_is_east) continue;
-        // The leaf is of four boards with two across.
+        // The leaf is of four boards with two across, and red as nothing else out there is. It stands out where one can go in.
         const double wide = (end - hinge) / 4;
         for (int i = 0; i < 4; i++) {
             const double from = hinge + i * wide, till = from + wide;
-            to.block({std::min(from, till) + 0.15, In::kDoorBack - 1, 0.6}, {std::max(from, till) - 0.15, In::kDoorBack + 0.6, 23 + 1.2 * hash(i, side, 433)}, 0.5, wood(Box::kPlank, 0.95 + 0.16 * hash(i, side, 434), true));
+            to.block({std::min(from, till) + 0.15, In::kDoorBack - 1, 0.6}, {std::max(from, till) - 0.15, In::kDoorBack + 0.6, 23 + 1.2 * hash(i, side, 433)}, 0.5, wood(Box::kTentDark, 0.95 + 0.2 * hash(i, side, 434), true));
         }
         for (const double z : {5.0, 17.0}) to.block({std::min(hinge, end) + 0.6, In::kDoorBack + 0.4, z}, {std::max(hinge, end) - 0.6, In::kDoorBack + 1.6, z + 2.4}, 0.4, wood(Box::kDriftDark, 0.95));
         to.ball({end - side * 3, In::kDoorBack + 1.6, 12}, {0.9, 0.7, 1.1}, painted(Box::kDarkIron, Matter::kIron));
@@ -348,7 +350,7 @@ Lighting::Inside Hours::window(const Rules& state, const Hour& hour) {
     Lighting::Inside inside;
     inside.much = static_cast<float>(smooth(0.2, 1, state.indoors.much));
     if (inside.much <= 0) return inside;
-    inside.figures = static_cast<float>(lerp(1, state.autumn ? 0.72 : 0.86, inside.much));
+    inside.figures = static_cast<float>(lerp(1, state.autumn ? 0.60 : 0.86, inside.much));
     RoomWindows windows;
     RoomWindow window;
     window.style = RoomWindow::kLattice, window.side = WallFrame::kNorth, window.sunny = true;

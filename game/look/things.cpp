@@ -269,7 +269,7 @@ void add_her_doors(const Look& look, double half, Modeller& to) {
         const bool is_open = (side > 0) == look.lee_is_east;
         const auto put = [&](double from, double back, double low, double till, double front, double high, const Paint& paint) { to.block({std::min(side * from, side * till), back, low}, {std::max(side * from, side * till), front, high}, 0.6, paint); };
         put(half - 0.5, kBack - 1.6, 0, half + 1.2, kFront + 1.6, kTall + 1.6, wood(Box::kPlankDark, 1, true));
-        put(half, kBack, 0, half + 1.5, kFront, kTall, is_open ? painted(Box::kIndoors, Matter::kEarth, 0.35) : wood(Box::kPlank, 1, true));
+        put(half, kBack, 0, half + 1.5, kFront, kTall, is_open ? painted(Box::kIndoors, Matter::kEarth, 0.35) : wood(Box::kTentDark, 0.95, true));
         if (!is_open) put(half + 1.2, kBack - 1, 11, half + 2.6, kFront + 1, 13.4, wood(Box::kDrift));
     }
 }

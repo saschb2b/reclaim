@@ -50,6 +50,12 @@ void in_and_out() {
         }
         check(g.indoors.much == 0 && !g.cut.on(), "and is out again");
     }
+    // On the stone the roof opens for whoever comes, and for nobody who only stands there.
+    g.put(Indoors::door(1).x + 4, Indoors::door(1).y);
+    g.run(1);
+    check(g.indoors.much == 0, "nobody opens the roof by standing before the door");
+    g.press(west), g.press(west);
+    check(g.indoors.much > 0 && !Indoors::has(g.hero.x, g.hero.y), "it opens before one is below it");
     // With both doors open there is a way from one to the other, and she does not get caught in a door that shuts.
     g.run(0.8, west);
     g.blow(kPi);

@@ -320,9 +320,9 @@ Land make_heath() {
 
 // The feet of many years have worn a way from the yard round each end of the house to its door. It tells from afar where one gets in.
 static bool is_way_to_door(double x, double y) {
-    constexpr double kNarrow = 11;
+    constexpr double kNarrow = 16;
     for (const int side : {0, 1}) {
-        const Point door = Indoors::door(side), corner{door.x + (side ? 4 : -4), kHouse.y + kHouse.deep / 2 + 14};
+        const Point door = Indoors::door(side), corner{door.x + (side ? 8 : -8), kHouse.y + kHouse.deep / 2 + 14};
         if (std::min(beside(x, y, door, corner).far, beside(x, y, corner, {kHouse.x, corner.y + 10}).far) < kNarrow) return true;
     }
     return false;
