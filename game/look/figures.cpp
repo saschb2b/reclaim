@@ -104,7 +104,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 9, kPresses = 16, kCovers = 14;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kCovers = 14;
     constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);

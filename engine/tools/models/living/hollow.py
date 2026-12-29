@@ -492,10 +492,12 @@ def hill():
     CROUCH = state(wide=12.6, front=8, back=10, mouth=(0, 8.6, -2.6), opens=(8.4, 6.4), looks=58., high=4.4, out=8.)
     # It breaks over her like a wave, and its lip comes down ahead of her.
     HIGHEST = state(wide=10, front=10, back=8, at=(0, 1.4, 3), mouth=(0, 14.6, 11), opens=(11.4, 9), looks=8., high=9., out=1., neck=5.)
-    DOWN = state(wide=11, front=8, back=9, at=(0, 0, 3), mouth=(0, 3.6, 14), opens=(11.4, 6.4), looks=-52., high=8.4, out=3., neck=3.)
+    DOWN = state(wide=12.4, front=7, back=11, at=(0, 0, 1), mouth=(0, 1.6, 9.6), opens=(11, 4), looks=-40., high=4.2, out=4., neck=2.)
     b.move('crouches', .42, lambda t: say(through(t, (0, HUNT), (.75, CROUCH), (1, CROUCH))), 10)
     b.move('leaps', .26, lambda t: say(through(t, (0, CROUCH), (.55, HIGHEST), (1, DOWN))), 12)
-    b.move('pants', .7, lambda t: say(through(t, (0, DOWN), (.2, {**DOWN, 'mouth': (0, 2.8, 14), 'high': 7.}), (.5, {**REST, 'high': 10.4}), (1, HUNT))), 16)
+    # Spent it lies flat, so that she is not behind it.
+    FLAT = state(wide=13, front=9.6, back=12, mouth=(0, 3, 6.6), opens=(8, 2.8), looks=20., high=4.6, out=4.6, neck=3.)
+    b.move('pants', .7, lambda t: say(through(t, (0, DOWN), (.25, FLAT), (.4, {**FLAT, 'high': 5.8}), (.55, FLAT), (1, HUNT))), 20)
     b.move('keeps_away', 3, lambda t: say(swell(state(REST, wide=12.6, front=8, back=13, mouth=(0, 2.8 + .3 * wave(t, 5), 5), looks=10., high=7.), .8, t)), 24, True)
 
     def gets_up(t, lying=ASLEEP):
