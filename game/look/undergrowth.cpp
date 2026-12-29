@@ -6,6 +6,7 @@
 #include "game/look/fallen.h"
 #include "game/look/things.h"
 #include "game/look/trees.h"
+#include "game/rules/coming.h"
 
 namespace reclaim {
 
@@ -99,7 +100,7 @@ bool Undergrowth::is_brim(size_t cell) const {
 Undergrowth::Place Undergrowth::place_at(double x, double y) const {
     Place place{};
     place.inside = inside_at(x, y);
-    for (const Thing* const tree : trees_) place.shade = std::max(place.shade, tree->r * (1 - smooth(16, 50, length(x - tree->x, (y - tree->y) * 1.2))));
+    for (const Thing* const tree : trees_) if (!stays_dead(land_, *tree)) place.shade = std::max(place.shade, tree->r * (1 - smooth(16, 50, length(x - tree->x, (y - tree->y) * 1.2))));
     place.shade = std::min(place.shade, 1.0);
     place.bank = smooth(-36, -7, place.inside);
     const int c = std::clamp(static_cast<int>(std::floor(x / kCell)) - column_, 0, columns_ - 1), r = std::clamp(static_cast<int>(std::floor(y / kCell)) - row_, 0, rows_ - 1);

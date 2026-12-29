@@ -1,6 +1,7 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
 //   days= (since the stone was lifted, where the water takes its time: a trial, game/rules/coming.h)
+//   film=KEYS.txt (a film of that instead of a picture, see `Key`)  to=COMMAND (a program that reads its pictures one after the other, 30 for each second, four bytes for each point)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
 //   foe= (so far before her lies a wolf)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
@@ -21,6 +22,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <sstream>
 #include <string>
 
 #include "core/png.h"
@@ -58,6 +60,43 @@ void write_file(const std::string& path, const std::vector<uint8_t>& bytes) {
     if (!file) return void(printf("cannot write %s\n", path.c_str()));
     std::fwrite(bytes.data(), 1, bytes.size(), file);
     std::fclose(file);
+}
+
+// A line of a film: its second, and what is so then. Between two lines all of it goes on evenly, but she walks to the place of the next one. `pull` is how much the camera looks at a
+// place of its own and not at her, and `light` how much one sees of the picture.
+struct Key {
+    enum { kSecond, kDays, kClock, kRain, kWet, kClouds, kLookX, kLookY, kPull, kGoX, kGoY, kLight, kAll };
+    double is[kAll];
+};
+
+std::vector<Key> read_keys(const std::string& path) {
+    std::vector<Key> keys;
+    std::vector<uint8_t> bytes;
+    if (!read_file(path, bytes)) return keys;
+    std::istringstream lines(std::string(bytes.begin(), bytes.end()));
+    for (std::string line; std::getline(lines, line);) {
+        std::istringstream words(line.substr(0, line.find('#')));
+        Key key;
+        int count = 0;
+        while (count < Key::kAll && words >> key.is[count]) count++;
+        if (count == Key::kAll) keys.push_back(key);
+    }
+    return keys;
+}
+
+FILE* start_reader(const std::string& command) {
+#ifdef _WIN32
+    return _popen(command.c_str(), "wb");
+#else
+    return popen(command.c_str(), "w");
+#endif
+}
+int wait_for_reader(FILE* reader) {
+#ifdef _WIN32
+    return _pclose(reader);
+#else
+    return pclose(reader);
+#endif
 }
 
 }  // namespace
@@ -161,6 +200,46 @@ int main(int argc, char** argv) {
         for (size_t at = 3; at < picture.rgba.size(); at += 4) picture.rgba[at] = 255;
         write_file(path, write_png(picture));
     };
+    if (given.count("film")) {
+        const std::vector<Key> keys = read_keys(word("film", ""));
+        if (keys.size() < 2) return printf("no film in %s\n", word("film", "").c_str()), 1;
+        FILE* const reader = start_reader(word("to", ""));
+        if (!reader) return printf("nobody reads it\n"), 1;
+        std::vector<uint8_t> picture(static_cast<size_t>(size.width * size.height * 4));
+        const double first = keys.front().is[Key::kSecond], last = keys.back().is[Key::kSecond];
+        rules.hero.x = keys[0].is[Key::kGoX], rules.hero.y = keys[0].is[Key::kGoY];
+        size_t next = 1;
+        reclaim::Rules shown;
+        for (int step = 0; first + step / 60.0 < last; step++) {
+            const double second = first + step / 60.0;
+            while (next + 1 < keys.size() && second >= keys[next].is[Key::kSecond]) next++;
+            const Key &from = keys[next - 1], &to = keys[next];
+            const double part = reclaim::clamp((second - from.is[Key::kSecond]) / std::max(to.is[Key::kSecond] - from.is[Key::kSecond], 0.001), 0, 1);
+            const auto is = [&](int what) { return reclaim::lerp(from.is[what], to.is[what], part); };
+            reclaim::Input pressed;
+            const double x = to.is[Key::kGoX] - rules.hero.x, y = to.is[Key::kGoY] - rules.hero.y, far = reclaim::length(x, y);
+            if (far > 200) rules.hero.x = to.is[Key::kGoX], rules.hero.y = to.is[Key::kGoY];  // a cut
+            else if (far > 3) pressed.x = x / far, pressed.y = y / far;
+            rules.step(1.0 / 60, pressed);
+            rules.wake = is(Key::kDays), rules.clock = is(Key::kClock), rules.rain = is(Key::kRain), rules.wet = is(Key::kWet), rules.clouds = is(Key::kClouds);
+            rules.clock = std::fmod(rules.clock, 1);
+            shown = rules;
+            if (given.count("alone")) shown.wolves.clear(), shown.sleepers.clear(), shown.people.clear(), shown.sheep.clear(), shown.dog.there = false;
+            view.step(shown, 1.0 / 60);
+            rules.events.clear();
+            if (step % 2) continue;
+            const double pull = reclaim::smooth(0, 1, is(Key::kPull));
+            if (pull > 0) view.look_at(reclaim::lerp(rules.hero.x, is(Key::kLookX), pull), reclaim::lerp(rules.hero.y - 10, is(Key::kLookY), pull));
+            draw(shown);
+            graphics.read(canvas, {0, 0, size.width, size.height}, picture.data());
+            const double light = is(Key::kLight);
+            if (light < 1) for (uint8_t& one : picture) one = static_cast<uint8_t>(one * light);
+            if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
+        }
+        const int ended = wait_for_reader(reader);
+        window.close();
+        return ended;
+    }
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
     const std::string act = word("act", ""), out = argv[1];
     std::map<int, std::string> acts;

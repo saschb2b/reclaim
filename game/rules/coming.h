@@ -14,5 +14,8 @@ struct Coming {
 constexpr double kNeverComes = 3.95;  // later than all that a card of the meadow can wait for
 Coming coming_at(double x, double y);
 void let_it_come_slowly(Land& land);
+// About a third of the trees did not live until the water came. They stand white in the green land, and one remembers the drought by them. The others only sleep: they have their bark, and
+// some leaves of the last year. By the water and around her garden all of them live, and the large one at the old bridge is dead.
+bool stays_dead(const Land& land, const Thing& tree);
 
 }  // namespace reclaim

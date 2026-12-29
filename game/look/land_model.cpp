@@ -94,7 +94,7 @@ std::vector<float> light_in(const Pixels& picture, const std::vector<uint8_t>& k
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps;
 }
 
 // What stands there stands on the ground.
@@ -208,7 +208,7 @@ void LandModel::read(Piece& piece) const {
             if (land_.comes_slowly) piece.low.push_back(static_cast<float>(clamp(0.75 * smooth(-190, -12, water.inside) + 0.9 * (noise(x / 74, y / 58, 47) - 0.5) + 0.35 * (noise(x / 21, y / 17, 48) - 0.5) + 0.12, 0, 1)));
             double shade = 0;
             for (const Thing& thing : land_.things) {
-                if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
+                if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60 && !stays_dead(land_, thing)) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
             }
             piece.shade.push_back(static_cast<float>(shade));
             if (!land_.is_home) continue;
@@ -582,6 +582,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     const double when = state.land.is_home ? kNever : is_slow ? coming.green + 0.5 : std::min(water_at(thing.x, thing.y).when, kNever);
     look.awake = state.awake ? smooth(when, when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
+    if (is_slow && thing.kind == Thing::kTree) look.sleeps = !stays_dead(state.land, thing), look.awake *= look.sleeps;
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;

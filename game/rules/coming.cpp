@@ -33,7 +33,9 @@ Coming coming_at(double x, double y) {
     const Beside up = beside(x, y, kUpperBrook), low = beside(x, y, kLowerBrook), thread = beside(x, y, kThread);
     const double half = lerp(9, 25, smooth(0, 0.3, up.along)), upper = half + wobble * 0.4 - up.far, lower = 25 + wobble * 0.4 - low.far;
     const double lake = std::min(kLake.inside(x, y) + wobble, wobble * 0.3 - kIsle.inside(x, y));
-    const auto late = [](double inside, double wide) { return kMargins * std::pow(clamp(1 - inside / wide, 0, 1), 2) + std::max(0.0, -inside) * 0.3; };
+    // First there is only a thread, which looks for its way between the banks and gets wider behind its point.
+    const double strays = (noise(x / 26, y / 26, 6) - 0.5) * 1.1 + (noise(x / 9, y / 9, 7) - 0.5) * 0.35;
+    const auto late = [&](double inside, double wide) { return kMargins * std::pow(clamp(1 - inside / wide + strays * smooth(0, 0.5, inside / wide), 0, 1.3), 1.25) + std::max(0.0, -inside) * 0.3; };
     const double mouth = kRainFirst + front(1, kUpperLong, kUpperStops);
     const double by_upper = (kRainFirst + front(up.along, kUpperLong, kUpperStops) + late(upper, half)) / kDayLasts;
     const double by_lower = kNextDay + (front(low.along, kLowerLong, kLowerStops) + late(lower, 25)) / kDayLasts;
@@ -53,6 +55,14 @@ void let_it_come_slowly(Land& land) {
         const Point at = land.middle(static_cast<int>(i));
         land.when[i] = static_cast<float>(coming_at(at.x, at.y).water);
     }
+}
+
+bool stays_dead(const Land& land, const Thing& tree) {
+    constexpr Point kAtBridge{462, 590};
+    if (!land.comes_slowly || tree.kind != Thing::kTree) return false;
+    if (length(tree.x - kAtBridge.x, tree.y - kAtBridge.y) < 24) return true;
+    if (length(tree.x - kSpring.x, tree.y - kSpring.y) < 150 || water_at(tree.x, tree.y).inside > -34 || kIsle.inside(tree.x, tree.y) > -4) return false;
+    return hash(tree.x, tree.y, 77) < 0.42;
 }
 
 }  // namespace reclaim
