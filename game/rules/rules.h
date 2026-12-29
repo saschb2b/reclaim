@@ -34,6 +34,7 @@ public:
     enum How { kAsHero, kFlying, kOnFoot, kSwimming, kLeaping };
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;
+    bool is_in_view(const Body& from, const Body& to) const;
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     struct Made {
         const char *name, *text;
@@ -62,6 +63,7 @@ private:
     // wind.cpp, fire.cpp
     void plan_wind();
     void step_wind(double dt);
+    double local_wind(double x, double y, Point& direction) const;
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
@@ -79,11 +81,11 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    bool is_in_view(const Body& from, const Body& to) const;
     void hear(double x, double y, double r) { heard.push_back({x, y, r * (1 - 0.55 * rain)}); }  // Rain is louder than a step.
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
+    bool walk_hero(double dx, double dy);
     void step_hero(double dt, const Input& input);
     void fall_in();
     void come_back();
