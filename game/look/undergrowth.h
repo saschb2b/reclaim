@@ -39,6 +39,8 @@ private:
     void plant_old_yard(beyond::Planter& planter) const;  // what grows along the walls of her house, and where nobody walks
     void plant_roots(beyond::Planter& planter, const Thing& tree) const;
     void plant_brim(beyond::Planter& planter, const Thing& ledge) const;
+    void plant_sods(beyond::Planter& planter, const Thing& ledge) const;
+    void plant_bank(beyond::Planter& planter, const Thing& bank) const;
     size_t cell(int column, int row) const { return static_cast<size_t>((row_ + row) * land_.columns + column_ + column); }
 
     const Land& land_;

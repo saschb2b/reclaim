@@ -56,6 +56,19 @@ A real heath is flat. **Mine:** we take its order and not its proportions, as Ho
 - **Land that rises to the back reads better** than [land that falls](https://cartographicperspectives.org/index.php/journal/article/download/cp52-patterson/pdf/2026).
 - **Our rules know no main wind.** It comes from the west as often as from the east, nothing makes it calm, and scent goes through every rock. The drifts behind our rocks say something that is not so.
 
+## An edge that runs away from us
+
+An edge from north to south is the hardest one for our camera: it cannot see its height, only its light. But somebody who hides behind it has to see where it begins.
+
+- **Six cliffs that looked like a ditch.** The maker of a set of tiles [drew the wall again and again](https://csaf.itch.io/verdant-02-elevation/devlog/1635913/six-cliff-iterations-all-read-as-a-trench-the-fix-was-never-the-wall-it-was-the-ground-above-it), and the mend was the ground above it: another value than the ground below. "Necessary and not sufficient", they add. In their [finished set](https://csaf.itch.io/verdant-02-elevation) each side has its own light, and only the south has a real drop with a shadow.
+- **The hand turns the light.** Of people who draw mountains for maps it is told that they [turn the main light a little](https://carto.geogr.msu.ru/cmc/publications/papers/cartographica/carto_38-1_8_reliefshading.pdf) to make a ridge clear. We cannot turn our sun, but we can turn the edge.
+- **Some games have no such edge.** One maker's rule for ledges: ["down or sideways, never up, and mostly south"](https://blakecrosley.com/blog/pixel-art-elevation-ledges-bridges).
+- **Light tells on what one stands.** The makers of Sable brought it back, because it ["helps players figure out where they sit on a surface"](https://www.gamedeveloper.com/marketing/how-shedworks-refined-the-art-of-sable-in-pursuit-of-readability).
+
+I found nothing by a maker on banks of a heath, or on edges that run away in Diablo or Path of Exile.
+
+**Mine:** the edge of our bank is not straight. It has slumped, piece by piece, and each slump ends in a bite that looks south. So every few steps one sees the bare earth, its roots and how high it is, though the bank runs away from us. The grass is short on top and high at the foot, and in the evening the foot lies in the dark. On one long smooth face none of that was to be seen.
+
 ## What nobody had asked for
 
 - **The painter of the best mountain maps lied, and nobody minds.** Heinrich Berann [made Yosemite Valley more than twice as wide, turned a range by 55 degrees and drew one peak twice as large](https://cartographicperspectives.org/index.php/journal/article/download/cp36-patterson/pdf), so that one could read them. We may turn a hill until its good side looks at us.
