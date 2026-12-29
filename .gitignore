@@ -1,0 +1,12 @@
+/.build/
+/build/
+__pycache__/
+
+# Programs, packages, saves and keys
+*.exe
+*.zip
+*.apk
+*.jks
+*.keystore
+*.p12
+/saves/

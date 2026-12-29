@@ -1,0 +1,31 @@
+name: An idea
+description: Something that the game cannot do yet, or could do better. Half an idea is welcome, too.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for thinking along. Is something broken? Then take [the other form](https://github.com/saschb2b/reclaim/issues/new?template=bug.yml).
+
+        Would you like to make it yourself? Say so here, and wait for an answer before you begin. [Taking part](https://github.com/saschb2b/reclaim/blob/main/CONTRIBUTING.md#what-needs-a-word-before) says why.
+  - type: textarea
+    id: wish
+    attributes:
+      label: What do you want to do?
+      description: As a player, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose?
+      description: What one would see, do and find out. Is it a new land? Then say its law in one sentence, who lives by it, and what one takes along.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Is there something like it already?
+      description: In another game or in the real world. Describe it in words, please without files or pictures from it.
+    validations:
+      required: false

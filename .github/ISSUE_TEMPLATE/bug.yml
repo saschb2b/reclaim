@@ -1,0 +1,44 @@
+name: Something is wrong
+description: The game stops, is slow, looks wrong or does something odd. Two sentences and a picture are often enough.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for telling us. Short answers in simple English are fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: The wind turned, and she stood in the fire without a warning.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where was it, and when?
+      description: The land, dry or green, by day or at night.
+      placeholder: The dry heath, at night, beside the thorn tree
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: What do you play on, and with which controller?
+      placeholder: Windows 11, an Xbox controller
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The commit or the name of the file that you started.
+    validations:
+      required: false
+  - type: upload
+    id: picture
+    attributes:
+      label: A picture or a film
+      description: It often says more than words. A photo of the screen is fine.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm"

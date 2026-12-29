@@ -1,0 +1,72 @@
+# The direction
+
+What this game wants to be, so that whoever works on it decides as its owner would. It is made of what the owner has said, and it changes only when they say so. How the game works is in [GAME.md](GAME.md) and not repeated here.
+
+## What the owner wants
+
+**A game that scratches an itch of their own.** "I don't want really to make another clone of another clone."
+
+**Every place has a soul.** "Not like, oh, this one is green and this one is blue and the enemies are just slightly stronger." The measure is the remake of Ocarina of Time: a place of water shows how water flows, how a house survives in it, and which beasts have made their home there. Houses, people, beasts and plants have all adapted to the same thing.
+
+**A land that makes one think.** A very dynamic world that forces us "to rethink how we play every time", to adapt, and to turn its disadvantages into an advantage. So each new land brings something that no other has.
+
+**Pieces that become something else.** As in Path of Exile: one finds another piece of the puzzle, and with the ones before "it evolves into a completely different attack pattern", another spell, another buff. One did not see that combination before, because the old land did not have it.
+
+**One hero, led by hand.** With a controller, as directly as in Beyond. They grow over a long time.
+
+**Camps that live.** Enemies come or do not come, for reasons that one can see. They sleep, "because sleeping is important and they obviously do". With them come day and night.
+
+**A short and sweet story.** Somebody close has died. We carry the ashes at the belt from land to land, meet the people there, learn their habits, and leave a part of the ashes at a very special place.
+
+**Water as the reward.** A land is beautiful from the beginning. After a few hours in it the water comes back, and with it life and green.
+
+**No land is ever done.** Other games end an area with its great moment, and "it's uninteresting after that". Here it is "a new game plus for that area": another angle, another way to play, more to unlock. The place of the ashes is a part of the green. Who wants to move on moves on.
+
+**The look of Beyond, and as much of its engine as possible.** Its clouds, its light and "the lighting and shadow system that we worked really, really hard on", its water, the mud that collects the rain, the footsteps, the lush forest, the sand and the cacti.
+
+## What they have refused
+
+- **Beginning from scratch.** A first try in a browser went into the bin for it, although its rules worked. We build on what is there.
+- **Knowledge in one place that others do not have:** in the memory of an agent, or on one computer.
+- **Lands that differ only in colour** and in how much their enemies can take.
+- **An area that is dead after its finish.**
+
+## What is decided
+
+| When | What |
+| --- | --- |
+| 29 December 2026 | "The land shapes you" is the core of the game, out of [five directions](research/niche.md#five-directions). From two others it takes the camps and the water that comes back |
+| | First the home village with the beginning of the story, then the first land that forces us to adapt. Other lands follow when that one is polished |
+| | The hero is Taper |
+| | The engine is that of Beyond. Camps, ways and skills come from Open Work Work |
+| | The repository works like that of Beyond: every change is a proven pull request |
+
+## Taste
+
+These come from Beyond, where the owner said them while playing. They hold here, too. The [direction of Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/main/docs/DIRECTION.md) has all of it with examples, and whoever works on the picture reads its parts `Picture`, `Real`, `Judge` and the one of the topic.
+
+- **"We don't babysit."** Mystery and discovery are the big points of the game. We tell how to use one's hands and never where to go or what a thing means. A mystery is not a mistake.
+- **One strong thing beats five weak ones.**
+- **It could be real.** Everything comes from somewhere and goes somewhere: light, water, smoke, a path. The same cause has the same effect.
+- **Everything has a body** and stands in its own soft shadow. Nothing floats, and nothing looks like a card.
+- **Light comes from somewhere.** It is warm, and the shade is cool and never black.
+- **Even, as from one hand.** The weakest thing in a picture comes before the best one.
+- **Calm.** Nothing flickers, jumps or crawls. No effect for its own sake.
+- **One world,** and each land a place of its own in it.
+- **It is read on a small screen,** 640x480 at nine centimetres. First the hero, then whoever wants to hurt her, then what one can use.
+- **Small things for whoever looks.**
+
+## When something is finished
+
+- **A law of a land** is finished when somebody who has never seen it begins to use it without being told.
+- **A piece** is finished when it has been tried on every skill, alone and with every piece before it, and each of these is worth having.
+- **A land** is finished when it has its [two faces](GAME.md#the-same-land-twice), and one wants to stay in the second.
+- **A picture** is finished when the first thing that disturbs in it is gone, and the next one, too.
+
+## What only the owner can say
+
+Each has a proposal in [GAME.md](GAME.md#not-decided-yet), and the work goes on with it until there is an answer.
+
+1. Who has died, and whether they had a part in the water being gone.
+2. Whether a hero who swings a knife fits a story about ashes and water.
+3. The name of the game.
