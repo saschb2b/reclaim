@@ -265,7 +265,8 @@ def frames(u, a, state):
     return np.stack([along, np.cross(along, out), out], axis=-1)
 
 
-def hill():
+def hill(wounds=()):
+    """`wounds`: where a piece is missing. Each: how high from its rim to its lip, which way, and how wide."""
     b = Large(23)
     BIND = {**RIM, **LIP}
     HIGH = np.arange(UPWARDS) / (UPWARDS - 1)
@@ -318,6 +319,20 @@ def hill():
     fields[0], fields[1], fields[2] = np.where(b.dice.uniform(size=count) > .4, DUST, PEAT), pale(), pale()
     fields[-1], fields[-2] = pale(), pale()
     fields[3] = np.where(rough(12, 0, 1) > .55, DUST, fields[3])
+    def missing(u, a, more=0.):
+        """From 1 in the middle of a wound to 0 at its edge."""
+        much = np.zeros(np.broadcast(u, a).shape)
+        for high, way, size in wounds:
+            far = np.linalg.norm(turf(u, a, **BIND) - turf(high, way, **BIND), axis=-1) / (size + more)
+            much = np.maximum(much, np.clip(1 - far, 0, 1))
+        return much
+    if wounds:
+        dug = missing(rows[:, None], grid)
+        shell -= away * (np.clip(dug * 2.2, 0, 1) * 5)[..., None]
+        inside_, edge = missing(rows[:, None], grid + np.pi / count), missing(rows[:, None], grid + np.pi / count, 2.6)
+        for i in range(len(rows) - 1):
+            at_ = .5 * (inside_[i] + inside_[i + 1])
+            fields[i + 3] = np.where(at_ > .3, VOID, np.where(at_ > .04, WET, np.where(edge[i] > .05, pale(), fields[i + 3])))
     b.sheet(np.vstack([skirt, shell]), fields, np.vstack([follows(np.zeros((3, 1)), grid[:3]), follows(rows[:, None], grid)]))
     # Its inside, from the lip down to its floor. Above and behind there is no light at all, and a little of it falls on the lower side.
     inner = np.array((1, .94, .82, .64, .42, .2, .04))
@@ -379,6 +394,8 @@ def hill():
         w += .5 * np.sin(w)  # Its back is stretched most.
         if u > .70 and np.cos(w) > .1:
             continue  # There its bare edge is seen.
+        if wounds and missing(np.array(u), np.array(w), 1.4) > 0:
+            continue
         near = np.argmin(np.abs(HIGH - u))
         k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
         p, out = turf(u, w, **BIND), frames(u, w, BIND)[..., 2]
@@ -498,6 +515,66 @@ def hill():
     # Spent it lies flat, so that she is not behind it.
     FLAT = state(wide=13, front=9.6, back=12, mouth=(0, 3, 6.6), opens=(8, 2.8), looks=20., high=4.6, out=4.6, neck=3.)
     b.move('pants', .7, lambda t: say(through(t, (0, DOWN), (.25, FLAT), (.4, {**FLAT, 'high': 5.8}), (.55, FLAT), (1, HUNT))), 20)
+    # --- Struck. In the very first picture it has given way already, where the blade went in. What is loose on it follows: the lip last, and that goes too far.
+    def gives(t, peak, back=1.):
+        """1 at its peak. It is at half of that at once, and comes back slowly."""
+        return float(np.interp(t, (0, peak, back), (.75, 1, 0)) if t < peak else 1 - smooth((t - peak) / (back - peak)))
+
+    def dented(places, way, deep, wide=.75):
+        """Pushed in on the side from which the strike came."""
+        for i, u in enumerate(HIGH):
+            for k, w in enumerate(WAYS):
+                d = np.remainder(w - way + np.pi, 2 * np.pi) - np.pi
+                much = deep * np.exp(-(d / wide) ** 2) * (.35, 1, .8, .3)[i]
+                p, m = places[f't{i}_{k}']
+                places[f't{i}_{k}'] = p - vec(np.sin(way), .25, np.cos(way)) * much, m
+        return places
+
+    def struck(way, slack, deep=8., base=HUNT):
+        """`slack`: how its lip follows, from the state before."""
+        def at(t):
+            body, lip = gives(t, .10, .75), gives(t - .12, .22, .88) if t > .12 else .25 * t / .12
+            now = mixed(state(base), slack, lip)
+            now['at'] = now['at'] - vec(np.sin(way), 0, np.cos(way)) * 5.5 * body
+            return dented(say(now), way, deep * body)
+        return at
+    # From the front: it swallows the blow. Its mouth is driven back and up, and its front hangs in the air.
+    b.move('struck_front', .5, struck(0, state(HUNT, mouth=(0, 13, -7), opens=(9.6, 3.4), looks=72., high=5, feels=(38, 0, 0, 0), back=13)), 20)
+    # From the side: it folds over the blade, twists, and its mouth looks away over the other side.
+    b.move('struck_left', .5, struck(np.pi / 2, state(HUNT, mouth=(-15, 5, -1), opens=(4.4, 7.4), looks=4., turns=-82., leans=-30., high=8.4, wide=13.4, feels=(0, 0, 52, 0))), 20)
+    b.move('struck_right', .5, struck(-np.pi / 2, state(HUNT, mouth=(12.5, 2.6, 8.4), opens=(8.4, 4), looks=-20., turns=40., leans=44., high=9.4, wide=13, feels=(0, 0, 0, 58))), 20)
+    # From behind: its back is beaten flat, and its mouth is thrown ahead and spits earth on the ground.
+    b.move('struck_behind', .5, struck(np.pi, state(HUNT, mouth=(0, 3.4, 15), opens=(9.6, 5), looks=-24., high=3.6, front=12, back=8, feels=(0, 44, 0, 0))), 20)
+
+    def stumbles(t):
+        """Struck while it runs: its rim stays behind, all of the rest goes on over it, and it slides on its lip."""
+        ploughs = state(HUNT, wide=12.6, front=6, back=15, mouth=(2, .6, 11.5), opens=(9.4, 3.4), looks=-34., leans=12., high=11.4, out=3., feels=(0, 52, 0, 0))
+        slides = state(ploughs, back=12, mouth=(4, 2.6, 10), high=5., feels=(0, 8, 0, 0), leans=26.)
+        return dented(say(through(t, (0, mixed(HUNT, ploughs, .4)), (.22, ploughs), (.46, slides), (.66, slides), (1, HUNT))), .5, 5 * gives(t, .1, .5))
+    b.move('stumbles', .7, stumbles, 28)
+
+    def drops(t):
+        """Struck in its leap: it folds around the blade in the air, comes down as a wet cloth does, and lies flat for a moment."""
+        folds = state(HIGHEST, at=(0, 9, -2), wide=8, front=7, back=7, mouth=(0, 12, -3), opens=(5, 8), looks=60., high=3, out=1.)
+        flat = state(wide=15, front=13, back=14, at=(0, 0, -3), mouth=(1.5, 1.8, 0), opens=(10, 3.4), looks=50., high=2.2, out=5., neck=1.5)
+        up = state(flat, wide=13.6, high=4.4, mouth=(1, 3, 0))
+        return dented(say(through(t, (0, mixed({**HIGHEST, 'at': (0, 7, 1)}, folds, .55)), (.12, folds), (.36, flat), (.44, up), (.54, flat), (.7, flat), (1, REST))), 0, 6 * gives(t, .08, .32))
+    b.move('drops', .8, drops, 32)
+
+    def last(way):
+        """The last one: it gives way, stands for a moment, and then its roof comes down, first where it was struck. It does not get higher once, and nothing flies."""
+        off = vec(np.sin(way), 0, np.cos(way))
+        stays = state(HUNT, mouth=vec(0, 8.4, 3) - off * 5, high=6., leans=-14 * float(np.sin(way)), looks=48.)
+        roof = state(FALLEN_, wide=14.4, front=13, back=14, mouth=vec(0, 1.6, 0) - off * 3.4, opens=(8.4, 7.2), high=2.4, looks=80.)
+
+        def at(t):
+            s = through(t, (0, mixed(HUNT, stays, .5)), (.12, stays), (.30, stays), (.56, roof), (.64, {**roof, 'high': 3.2}), (.74, roof), (1, roof))
+            sinks = smooth((t - .3) / .22)
+            return dented(say(s), way, 6 * gives(t, .1, .3) + 4.4 * sinks, .9)
+        return at
+    FALLEN_ = state(wide=13.6, front=12.6, back=13.4, mouth=(0, 3.1, 0), opens=(10.4, 9.4), looks=84., turns=12., leans=3., high=2.6, out=1.4, neck=1.6)
+    b.move('last_left', 1.1, last(np.pi / 2), 40)
+    b.move('last_front', 1.1, last(0), 40)
     b.move('keeps_away', 3, lambda t: say(swell(state(REST, wide=12.6, front=8, back=13, mouth=(0, 2.8 + .3 * wave(t, 5), 5), looks=10., high=7.), .8, t)), 24, True)
 
     def gets_up(t, lying=ASLEEP):
