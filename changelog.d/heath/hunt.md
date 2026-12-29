@@ -1,0 +1,2 @@
+- **The pack can lose your trail around a corner.** Watch them stop and listen. When you sail past, they pace the bank.
+- **The people and beasts give each other room.** The guard goes around those who sleep.
