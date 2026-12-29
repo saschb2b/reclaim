@@ -1,1 +1,1 @@
-Read her words in the yard, see which button to hold at the step and take both pieces all the way to the green garden with a controller or keys.
+- **Play from her yard to the green garden.** Read her words, see which button to hold at the step and put each piece on a skill with a controller or keys.

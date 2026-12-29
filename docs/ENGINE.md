@@ -52,6 +52,9 @@ As little as possible, and so that it could go back to Beyond:
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
+| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
+| Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
+| All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
 
@@ -80,4 +83,4 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
 | `Screen::panel` | The rows and choices come from Reclaim's rules. This first list is temporary. |
 
-The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) at weight 740. The [SIL Open Font License](../game/interface/OFL.txt) stays with the font. To change the letters run `python3 tools/letters.py` with Pillow and its text layout support. As in Beyond's `engine/tools/letters.py`, each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `metrics.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.
+The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) at weight 740. The [SIL Open Font License](../game/interface/OFL.txt) stays with the font. To change the letters run `python3 tools/letters.py` with Pillow and its text layout support. As in Beyond's [letter maker](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/tools/letters.py), each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `metrics.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.

@@ -49,6 +49,8 @@ What the place is missing. It may be any of these, and what nobody has thought o
 - **A place has several times.** A land has the dry day, the dry night, the green day and the green night, and her house has times of its own. The strongest things go on: who saw the beginning in the dry land finds out in the green one what became of it.
 - **Somebody has died in this story.** Joy and sorrow live in one house here. Be gentle, and quiet where her ashes lie.
 - **What lives is modelled in the way of Taper, the hero.** What it lives in, the engine makes: see [the direction](../../docs/DIRECTION.md).
+- **Two kinds of life live side by side:** the born, and the others, who have got up out of the ground of their land ([what lives here](../../docs/GAME.md#what-lives-here)). Nobody finds that strange or explains it.
+- **No lanterns for decoration.** Light stands where somebody needs it in the dark.
 - **Look or rule?** What only shows itself belongs to the look, and the game does not know of it. What one can do something with is a rule: a small one in a file of its own, with a test that the rest of the game runs the same without it.
 - **It is made by us.** Nothing generated, nothing of others.
 
