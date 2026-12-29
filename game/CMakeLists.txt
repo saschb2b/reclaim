@@ -57,6 +57,11 @@ target_include_directories(test_look_blown PRIVATE ${PROJECT_SOURCE_DIR}/engine/
 target_compile_options(test_look_blown PRIVATE ${strict})
 target_link_libraries(test_look_blown PRIVATE game_look)
 add_test(NAME look_blown COMMAND test_look_blown)
+add_executable(test_look_hit tests/look_hit.cpp)
+target_include_directories(test_look_hit PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_hit PRIVATE ${strict})
+target_link_libraries(test_look_hit PRIVATE game_look)
+add_test(NAME look_hit COMMAND test_look_hit)
 
 add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
 target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -68,6 +73,11 @@ add_test(NAME look_bodies COMMAND test_look_bodies)
 add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
+
+add_executable(small_walk small_walk.cpp)  # a film of the small one on a walk in which nobody helps it
+target_include_directories(small_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(small_walk PRIVATE ${strict})
+target_link_libraries(small_walk PRIVATE game_look)
 
 add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})
