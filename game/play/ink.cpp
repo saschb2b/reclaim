@@ -91,8 +91,21 @@ void Ink::block(double x, double y, double wide, double high, unsigned colour, d
     quad(p.texture, x, y, wide, high, paint(colour, alpha), p.u, p.v, 0, 0);
 }
 
-void Ink::shade(double x, double y, double wide, double high, double alpha) {
-    quad(shadow_, x - wide / 2, y - high / 2, wide, high, paint(0x140e12, alpha));
+// The shade starts at an edge of the picture. Fade it out before it reaches the middle.
+void Ink::fade(double x, double y, double wide, double high, unsigned colour, double alpha, bool across) {
+    const auto p = g_.plain();
+    const auto point = [&](double t, double side) -> beyond::Vertex {
+        return {float(x + wide * (across ? t : side)), float(y + high * (across ? side : t)),
+                paint(colour, alpha * (1 - smooth(0, 1, t))), p.u, p.v};
+    };
+    for (int i = 0; i < 16; i++) {
+        const double a = i / 16., b = (i + 1) / 16.;
+        auto* out = g_.quads(1, p.texture);
+        out[0] = point(a, 0);
+        out[1] = point(b, 0);
+        out[2] = point(b, 1);
+        out[3] = point(a, 1);
+    }
 }
 
 // The same walk along the line measures it and draws it. The sheet has twenty cells across.
@@ -147,10 +160,8 @@ double Ink::hint(Key key, std::string_view word, double high) const {
     return key_width(key, high) + 3 * high / 11 + width(word, high);
 }
 
-void Ink::hint(Key key, std::string_view word, double x, double y, double high, double alpha, double hold) {
+void Ink::hint(Key key, std::string_view word, double x, double y, double high, double alpha, double hold, unsigned colour) {
     const double wide = hint(key, word, high), size = key_width(key, high), cx = x - (wide - size) / 2;
-    shade(x, y, wide * 2.4, high * 5, alpha * 0.73);
-    shade(cx, y, size * 2.6, high * 4, alpha * 0.85);
     if (devices_.shows_controller()) {
         const auto kind = devices_.controllers.kind(devices_.controller_in_hand());
         const int id = texture("buttons/" + button(key, kind));
@@ -163,7 +174,7 @@ void Ink::hint(Key key, std::string_view word, double x, double y, double high, 
     } else {
         text(key_name(key), cx, y, high * 0.86, kGold, alpha);
     }
-    text(word, x + (wide - width(word, high)) / 2, y, high, kCream, alpha);
+    text(word, x + (wide - width(word, high)) / 2, y, high, colour, alpha);
     if (hold > 0) {
         block(x - wide / 2, y + high, wide, high / 7, 0x160f12, alpha * 0.8);
         block(x - wide / 2, y + high, wide * hold, high / 7, kGold, alpha);

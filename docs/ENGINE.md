@@ -35,6 +35,9 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Time on the chip.** `Graphics::on_draw` tells the measuring run which shader is about to draw. It is empty in play.
+The test in `draw_graphics.cpp` checks that the name comes when the command goes out.
+
 As little as possible, and so that it could go back to Beyond:
 
 - **New things go into new files,** or into `game/`, which only we have. In a file of theirs we add a few lines, a setting or a door, and we do not tidy it up.
@@ -83,7 +86,7 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
 | `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. |
 | `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
-| `Screen::panel` | The rows and choices come from Reclaim's rules. This first list is temporary. |
+| `Screen::panel`, `Meadow` | The rows and choices come from Reclaim's rules. Each new press starts a copy of the same moment. Only the picture follows the copy. A fire there cannot burn the real grass. |
 | `page_way.cpp` | Beyond's [PageWay](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/library/page_way.cpp) reads the stick and cross for NovaWay. A sideways press waits up to four steps in a list. A turn up or down cancels it. |
 | `pages.cpp` | NovaPageButton, NovaList, NovaLost and NovaClose. Each page keeps its row. Losing the controller pauses play. Leaving a game takes a second press. |
 | `page_view.cpp`, `kBlur` | NovaHome, NovaPause and NovaOptions on the 400 by 300 stage of NovaMenuUI. NovaUI and NovaBlur soften the last view of the land once. Pages fade into one another over seven steps. |
@@ -96,10 +99,12 @@ As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is R
 
 `game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
 
-Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 2) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
+Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 3) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
 The rules build the fixed ground again. The file keeps the changed ground, grass, water, fire, people, animals, pieces, the hour and weather, the tale and the seed for the next roll. A search, a sound or a button press from the last step has no place there. The rules find what is near again on the next step.
 
 Journey 2 adds the weather seed after the notes. A journey from version 1 keeps its wind and uses the old single seed for future weather.
+
+Journey 3 adds the time left to stand up for each wolf, sleeper and old one, then the time left to run for each sheep. The counts come from their lists. The new timers start at zero on older journeys.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

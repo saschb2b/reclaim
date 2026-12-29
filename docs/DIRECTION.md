@@ -46,6 +46,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
 
+**Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
+
 **Joy in every place.** In Beyond an agent called Moments fills places with small things that make one stay, and the owner wants his soul here, too: "the strive to fill areas with joy and with life", so that a place goes "from a very cold place to a cozy, warm, exploration, rich area", and the finding of "niche things". Not what he made there: "It should fit our game here." The skill [moments](../.claude/skills/moments/SKILL.md) calls him "from time to time", and [the list](JOYS.md) has what he found.
 
 **No pixel art.** "In comparison to Dungeons of Infinity and Beyond, we are not having here any like retro pixel characters and whatnot." There the drawn figures of an old game walk through a modelled world. Here nothing on the screen imitates an old one.
@@ -82,6 +84,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Greenery, light and shade are measured by Kena and Horizon Forbidden West |
 | | The ground is measured by Path of Exile 2: it has layers, and old things lie in it, overgrown |
 | | The map is the land itself from above, as in Horizon Forbidden West, and all pages are clean |
+| | Before any direction one looks at how others have solved it, for everything in the game and not only for figures |
 
 ## Taste
 

@@ -87,7 +87,7 @@ def kept(cut, path, low=None):
     if low is None:
         use, matters = np.ones(len(triangles), bool), np.zeros(len(triangles), int)
     else:
-        use = np.isin(of, [cut.parts[p] for p in ('head', 'marks', 'hair', 'chest', 'dress', 'wrap', 'wrap edge')]) & (corners[triangles][..., 2].min(axis=1) > low)
+        use = np.isin(of, [cut.parts[p] for p in ('head', 'marks', 'hair', 'chest', 'dress', 'wrap', 'wrap edge', 'wrap fist', 'wrap knot')]) & (corners[triangles][..., 2].min(axis=1) > low)
     used, triangles = np.unique(triangles[use], return_inverse=True)
     places = corners[used]
     places[:, 0] -= (places[:, 0].min() + places[:, 0].max()) / 2
