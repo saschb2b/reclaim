@@ -564,8 +564,8 @@ void main() {
     sunned = 1.0 - SunFall.w * left_by_clouds(air.zw, Ways.x) * dark.a;
     find_sky(1.0, reach.y);
     // Whoever hunts keeps the light that the shade takes from the ground, or it would be gone in it. Asleep it is a piece of the land.
-    float is_one = max(OnBody - 1.0, 0.0);
-    sunned = mix(sunned, 1.0, 0.6 * is_one);
+    float is_one = 0.5 * max(OnBody - 1.0, 0.0);
+    sunned = mix(sunned, 1.0, is_one);
     vec3 key = key_there() * (mix(let_through(shed.a, air.zw, Time), shed.a, is_one) * moonlight(air.zw)), sky = Ambient * (air.x * (1.0 - 0.30 * Rain * dark.a)), lamps = shed.rgb * (1.0 - dot(ground.zw, dark.gb));
     vec3 much = sky * (skyed * reach.y) + key * sunned;
     vec3 dark_there = as_dark(much + lamps, sky + key + lamps);

@@ -9,7 +9,7 @@
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
-//   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 2 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds=0 (they throw no shadow)
+//   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
@@ -57,7 +57,7 @@ bool read_model(const std::string& path, std::vector<uint8_t>& to) {
 
 FILE* open_film(const std::string& path, const Size& size, double pictures) {
     const std::string command = "ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r " + std::to_string(pictures) +
-                                " -i - -c:v libx264 -crf 17 -preset veryfast -pix_fmt yuv420p \"" + path + "\"";
+                                " -i - -threads 4 -c:v libx264 -crf 17 -preset veryfast -pix_fmt yuv420p \"" + path + "\"";
 #ifdef _WIN32
     return _popen(command.c_str(), "wb");
 #else
@@ -295,6 +295,7 @@ int main(int argc, char** argv) {
         }
         const reclaim::Rules& shown = is_posed ? posed : rules;
         view.step(shown, 1.0 / 60);
+        if (given.count("clouds_by")) beyond::Clouds::own.across = std::fmod(beyond::Clouds::own.across + static_cast<float>(number("clouds_by", 0)), 3.0f);
         rules.events.clear();
         if (given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
         const double before = now();

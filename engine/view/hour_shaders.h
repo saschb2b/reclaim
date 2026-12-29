@@ -36,10 +36,10 @@ uniform vec3 CloudsAt;  // so far they have gone (Clouds in wind.h), and how muc
 float cover_at(vec2 from) {
     vec2 at = from * Cover.x + CloudsAt.xy;
     float dense = noise(at).g;
-    if (CloudsAt.z > 0.0) dense = mix(dense, noise(at * 0.5 + 0.23).g, CloudsAt.z);
+    if (CloudsAt.z > 0.0) dense = mix(dense, noise(at * (2.0 / 3.0) + 0.23).g, CloudsAt.z);
     float soft = smoothstep(Cover.y, Cover.z, dense);
     if (Cover.w <= 0.0) return soft;
-    dense += (noise(at * 6.0).r - 0.5) * 0.10;
+    dense += (noise(at * 9.0).r - 0.5) * 0.07;
     float first = smoothstep(Cover.y, Cover.y + 0.05, dense);
     return mix(soft, 0.66 * first + 0.34 * smoothstep(Cover.z, Cover.z + 0.05, dense) - 0.14 * smoothstep(Cover.y - 0.07, Cover.y, dense) * (1.0 - first), Cover.w);
 }

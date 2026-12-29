@@ -111,7 +111,7 @@ void LandView::step(const Rules& state, double seconds) {
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
     const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kCloudsWide);
-    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 2.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 2.0f);  // The larger of their two pictures begins again only after two of the other one.
+    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 3.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 3.0f);  // The larger of their two pictures begins again after two, and the other one after three.
     beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
 }
 
