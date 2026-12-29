@@ -90,6 +90,7 @@ public:
     void put_ways(const RoomModel& room) const;                   // what moves through the main light there,
     void put_passage(const WayLight& passage) const;  // in which the light of a room falls off
     void put_polish(const RoomModel& room, bool upper) const;     // and what one of its floors shows of what is above it (polish_shaders.h)
+    void put_heavy() const;                                       // what presses the grass down (living.h). put_wind() does so, too
     void put_wind() const;                                        // and the night, if there is one
     void put_night() const;
     void put_steps() const;                                       // where grass lies that the player has walked on

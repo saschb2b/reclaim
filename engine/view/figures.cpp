@@ -392,7 +392,9 @@ float Figures::night_around(const Frame& frame, const Stand& stand) const {
     if (night <= 0) return 0;
     const float moon = light_on(frame.lighting, frame.camera, stand.middle + stand.spot.aside, stand.spot.y, stand.spot.z, 0).no_lamp;
     const float part = std::clamp((moon - kFire) / (kNone - kFire), 0.0f, 1.0f);
-    return night * part * part;
+    // A piece of the land that sleeps has no line, not even one of the moon.
+    const float is_one = stand.living && stand.living->in_ground ? std::clamp(stand.living->line, 0.0f, 1.0f) : 1;
+    return night * part * part * is_one;
 }
 
 void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {

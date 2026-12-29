@@ -17,7 +17,7 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
@@ -40,6 +40,8 @@ private:
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.
         double half = 7;      // of what it touches of the ground
+        double presses = 0;   // so far around it the grass lies flat
+        double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
     };
     struct One {
@@ -54,6 +56,8 @@ private:
         double in_state = 0;
         enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
+        bool has_bed = false;              // a ring of bare earth, there where it got up out of the ground
+        double bed_x = 0, bed_y = 0;
         bool hurries = false;              // while it gets up
         double began = -1;                 // when somebody came close to her
         double looks = 0;                  // where its head is on its way there
@@ -71,6 +75,7 @@ private:
 
     beyond::Graphics& graphics_;
     std::array<beyond::LivingKind, kKinds> kinds_;
+    beyond::Living bed_;  // They all leave the same one.
     std::deque<One> all_;
     double time_ = 0;
 };

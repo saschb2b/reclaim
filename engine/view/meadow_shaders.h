@@ -12,6 +12,7 @@ namespace beyond {
 // After kGrowing
 constexpr const char* kMeadowCorner = R"(
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
+uniform vec3 Heavy[16];   // what lies on the grass and presses it down, and how far around it (living.h). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
@@ -54,6 +55,13 @@ vec2 bent(float lean) {
         vec2 way = root - Walkers[i].xy;
         float near = (1.0 - smoothstep(5.0, 13.0, length(way * vec2(1.0, 1.7)))) * (Walkers[i].z * (1.0 - hangs));
         to += vec2(clamp(way.x * 0.4, -1.0, 1.0) * 0.5, 0.17) * (high * near);
+    }
+    // What lies on it presses it down, away from itself, so that one sees where that ends.
+    for (int i = 0; i < 16; i++) {
+        if (Heavy[i].z <= 0.0) break;
+        vec2 way = root - Heavy[i].xy;
+        float far = length(way), under = (1.0 - smoothstep(Heavy[i].z - 2.0, Heavy[i].z + 3.0, far)) * (1.0 - hangs);
+        to = mix(to, way / max(far, 0.1) * high * 0.9, under);
     }
     float far = length(to), most = high * 0.93;
     return far > most ? to * (most / far) : to;
