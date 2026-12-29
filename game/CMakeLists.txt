@@ -55,7 +55,7 @@ add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})
 target_link_libraries(map_shot PRIVATE game_look)
 
-file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
+file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/*.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"
   COMMAND ${CMAKE_COMMAND} "-Dmodels=${models}" "-Dout=${packed}" -P play/models.cmake

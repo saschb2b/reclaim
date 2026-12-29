@@ -4,6 +4,7 @@
 #include "draw/graphics.h"
 #include "game/play/hand.h"
 #include "game/play/journey.h"
+#include "game/play/map_page.h"
 #include "game/play/pages.h"
 
 namespace reclaim {
@@ -19,6 +20,10 @@ public:
     static constexpr int kPages = 394;
     void pages(beyond::Input& devices, bool keys);
     bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
+    // Three lands from above: the dry heath with the way to the lake behind her, her home, and the heath with its water.
+    static constexpr int kHomeMap = 300, kWaterMap = 350, kMaps = 400;
+    void maps(beyond::Input& devices, bool keys);
+    bool map(int step, const Pages& menu, const MapPage& map, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
     void start(beyond::Input& devices, bool keys, bool wait);
     bool save(const std::string& name, beyond::Graphics& graphics, int canvas, int width, int height);
     bool picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height);
@@ -31,6 +36,7 @@ private:
     bool walked_ = false, thrown_ = false, swept_ = false;
     int strokes_ = 0;
     double paused_ = 0;
+    Point stood_;
 };
 
 }  // namespace reclaim

@@ -175,14 +175,15 @@ Push the stick a little and Taper takes shorter steps. On dry ground she starts 
 | Run while held | Right trigger (RT) | Shift |
 | Back outside a piece choice | Right (B) | Esc |
 | Pause or resume | Start | P or Esc |
-| Previous tab | Left shoulder (LB) | Q |
-| Next tab | Right shoulder (RB) | R |
+| Open or close the map | Select | M |
+| Map: further away | Left shoulder (LB) | Q |
+| Map: nearer | Right shoulder (RB) | R |
 | Up | Cross up | W or Up arrow |
 | Down | Cross down | S or Down arrow |
 | Left | Cross left | A or Left arrow |
 | Right | Cross right | D or Right arrow |
 
-The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses. The map shows only the land where Taper has been, from above and as it is now. The left stick or WASD moves it, the shoulder buttons or Q and R bring it nearer. Its light is always that of an afternoon. The game stands still behind it.
 
 Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 
@@ -202,7 +203,8 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
 | Her house from inside | Not there. The picture goes black for a moment |
-| Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
+| Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
+| The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
