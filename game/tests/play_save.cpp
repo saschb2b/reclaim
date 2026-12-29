@@ -75,28 +75,53 @@ bool older(const std::string& path) {
     if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.smoke.size() != 1 || loaded.embers.size() != 1 ||
         loaded.smoke.front().left != 0.25 || loaded.smoke.front().cell != r.smoke.front().cell ||
         loaded.embers.front().at().x != 730 || loaded.embers.front().radius != 9 || loaded.embers.front().tag != 3) return false;
+    r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
+    r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
+    r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
+    if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.hero.roll_phase != 0.5 ||
+        loaded.hero.hit_stop != 0.08 || loaded.hero.stumble != 0.35 || loaded.hero.shove.x != 4 ||
+        loaded.wolves.front().hit_stop != 0.1 || !loaded.wolves.front().swept) return false;
+    // Halfway through a straight roll in the old files below.
+    r.hero.roll_phase = 1, r.hero.roll = 0.135, r.hero.hit_stop = r.hero.stumble = 0, r.hero.shove = {};
+    r.wolves.front().hit_stop = 0, r.wolves.front().swept = false;
     r.smoke.clear(), r.embers.clear();
     r.tag[static_cast<size_t>(cell)] = 0;
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 6) return false;
-    for (uint8_t version = 5; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 7) return false;
+    for (uint8_t version = 6; version > 0; version--) {
         file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
-        const size_t drop = version == 5 ? 8 : version == 4 ? 17 : version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
+        const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
+        const size_t drop = version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 : version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         file.resize(file.size() - 4 - drop);
         const auto sum = beyond::crc32({file.data(), file.size()});
         for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
         std::string error;
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+        if (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll) return false;
         if (!loaded.smoke.empty() || !loaded.embers.empty() || !loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
     }
     return true;
+}
+
+// Settings from before there was any sound get it, and nothing else in them changes.
+bool older_options(const std::string& path) {
+    const std::string name = path + "/options";
+    std::vector<uint8_t> file;
+    std::string error;
+    if (!beyond::read_file(name, file) || file.size() != 14 || file[4] != 2) return false;
+    file.resize(9);
+    file[4] = 1;
+    const auto sum = beyond::crc32({file.data(), file.size()});
+    for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
+    Options after;
+    return beyond::write_file(name, {file.data(), file.size()}, error) && Save(path).options(after) == Read::kReady && after == Options{true, false, false, 3, 8};
 }
 
 bool damaged(const std::string& path) {
@@ -136,10 +161,10 @@ int main(int argc, char** argv) {
     for (bool keys : {false, true}) {
         const std::string path = (root / (keys ? "keys" : "pad")).u8string();
         if (!fs::create_directory(fs::u8path(path), error)) return 1;
-        Options before{true, false, false, 3}, after;
+        Options before{true, false, false, 3, 0}, after;
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
-              Save(path).options(after) == Read::kReady && before == after;
+              Save(path).options(after) == Read::kReady && before == after && older_options(path);
         ok &= plays(path, keys) && older(path) && damaged(path);
     }
     fs::remove_all(root, error);

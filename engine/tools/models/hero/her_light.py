@@ -85,7 +85,7 @@ def net(grid, thick, rows, columns, closed=False, lining=True, off=0):
 def wrap_net():
     grid = her.wrap_as(person(), her.POSES[POSE])
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
-    return net(grid, her.thin(r, c, .40, .14), 14, 45, off=(.42 * smooth(.66, .40, r) * smooth(.02, .12, c) * smooth(.80, .66, c))[..., None])  # over her sleeve
+    return net(grid, her.thin(r, c, .40, .14), 18, 45, off=(.42 * smooth(.66, .40, r) * smooth(.02, .12, c) * smooth(.80, .66, c))[..., None])  # over her sleeve
 
 
 def skirt_net():

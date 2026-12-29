@@ -141,6 +141,21 @@ def wavy(grid, count, deep, lead=.0, start=.25, seed=0.0):
     return grid + normal * (wave * deep * smooth(start, 1.0, r))[..., None]
 
 
+def drawn(grid, lines, deep, wide):
+    """Folds where a sheet is pulled from one place to another. `lines`: from where to where on it, down and across, from 0 to 1. Each has a sharp side and a soft one, and it ends in nothing."""
+    normal = np.cross(np.gradient(grid, axis=0), np.gradient(grid, axis=1))
+    normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-9)
+    size = vec(np.linalg.norm(np.diff(grid, axis=0), axis=2).sum(axis=0).mean(), np.linalg.norm(np.diff(grid, axis=1), axis=2).sum(axis=1).mean())
+    at = np.stack(np.meshgrid(*[np.linspace(0, 1, n) for n in grid.shape[:2]], indexing='ij'), axis=2) * size
+    high = 0
+    for one, two in lines:
+        one, way = np.array(one) * size, (np.array(two) - one) * size
+        t = (at - one) @ way / (way @ way)
+        beside = (at - one) @ vec(-way[1], way[0]) / np.linalg.norm(way) + .35 * np.sin(4 * t)
+        high = high + np.exp(-(beside / np.where(beside < 0, .7 * wide, wide)) ** 2) * smooth(-.04, .22, t) * smooth(1.04, .72, t)
+    return grid + normal * (high * deep)[..., None]
+
+
 def worn(grid, deep, seed):
     """A hem that has seen forty autumns: walked off in long bows, and torn in here and there where it once caught."""
     rows, columns = grid.shape[:2]
@@ -174,6 +189,11 @@ def wrap_as(w, p):
         [t(.35, 2.55, 21.4), t(.8, 3.95, 19.9), t(1.0, 3.60, 17.4), low(1.9, 2.95, 9.4), low(1.8, 2.75, 5.9), low(1.6, 3.5, 2.0)],
         [t(-1.35, 2.35, 20.7), t(-1.5, 3.65, 19.5), t(-1.5, 3.35, 17.3), low(-1.3, 2.90, 9.4), low(-2.0 - .5 * blow, 2.9 - .2 * blow, 5.6), low(-2.2 - 1.8 * blow, 3.7 - 1.7 * blow, 2.4 - 1.5 * blow)],
         [t(-2.15, 1.35, 19.3), t(-2.3, 2.25, 18.6), t(-2.3, 2.3, 17.1), low(-2.7 - .3 * blow, 2.1, 10.2), low(-3.1 - .6 * blow, 2.7 - .3 * blow, 7.0 - .3 * blow), low(-3.0 - 5.2 * blow, 3.6 - 1.9 * blow, 3.4 - .1 * blow)]]
+    kneels = smooth(8.6, 6.4, hips[2])
+    if kneels > 0:  # then it falls from her seat over her heels, and what is left of it lies on the ground
+        for column, x, much in zip(back, (1.7, -1.5, -3.2), (1, .9, .55)):
+            for i, (y, z) in enumerate(((2.9, 6.2), (4.9, 3.3), (7.7, .7)), 3):
+                column[i] = column[i] + (vec(hips[0] + x * (1 + .16 * (i - 3)), hips[1] + 1.2 * (much - 1) + y * much, z) - column[i]) * kneels
     over = (elbow + shoulder) / 2
     sheets = [[
             [held + vec(2.1, -.5, .0), held + vec(2.4, -.6, -1.8), held + vec(2.7, -.3, -5.0), held + vec(3.0, .3, -8.6), held + vec(3.4, .9, -12.0), held + vec(3.9, 1.5, -15.2)],
@@ -189,6 +209,7 @@ def wrap_as(w, p):
             [t(1.8, 1.75, 21.1), shoulder + vec(.35, 2.35, -.6), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 2.6, -4.8), vec(elbow[0] - .3, elbow[1] + 3.3, 2.3)]]]
     sheet = [*(np.array(sheets[0]) * opens + np.array(sheets[1]) * (1 - opens)), *np.array(back)]
     grid = finer(np.array(sheet).transpose(1, 0, 2), 46, 96)
+    grid = drawn(grid, (((.13, .55), (.52, .98)), ((.20, .50), (.72, .80)), ((.08, .70), (.30, .99))), .55, 1.3)  # from the shoulder that carries it to her free side
     grid = wavy(grid, 5.5, .80, lead=.12, start=.40, seed=.8)
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
     grid[..., 2] += smooth(.6, 1, r) * .45 * np.sin(2 * math.pi * 5.5 * c + 2.2)  # so its hem is no straight line, not even in black
@@ -320,7 +341,7 @@ def build(pose='stand', **more):
     put(cut, 'chest', within(.02, bare, side(w.on_head(0, .1, -.02), w.head_ways @ vec(0, 0, 1)), side(place(0, 0, 18.6), -w.ways(18.6)[:, 2])), spine[-12:], 3.9, 'skin', .12)
     waist = place(0, 0, 15.6), w.ways(15.6) @ vec(0, 0, 1)
     neck = lambda q: ((q - place(0, 0, 20.15)) @ w.ways(20.0)) @ vec(0, -.42, 1)
-    sleeves = [beyond(thicker(both(.30, arms[s][0], limb(w.arms[s]['shoulder'], w.arms[s]['elbow'], .8, .72)), .20 if s < 0 else .0), w.arms[s]['shoulder'] + (w.arms[s]['elbow'] - w.arms[s]['shoulder']) * 1.02, -unit(w.arms[s]['elbow'] - w.arms[s]['shoulder'])) for s in two]
+    sleeves = [beyond(thicker(both(.30, arms[s][0], limb(w.arms[s]['shoulder'], w.arms[s]['elbow'], .8, .72)), .20 if s < 0 else -.30), w.arms[s]['shoulder'] + (w.arms[s]['elbow'] - w.arms[s]['shoulder']) * 1.02, -unit(w.arms[s]['elbow'] - w.arms[s]['shoulder'])) for s in two]
     plain = within(.06, both(.35, beyond(thicker(back, .20), *waist), *sleeves), neck)
     creases = [(place(x, y, z), w.ways(z) @ unit(vec(*n)), much) for (x, y, z), n, much in (((-1.0, -2.0, 17.4), (.35, 0, 1), 1.5), ((-.6, -2.2, 16.7), (.25, 0, 1), 1.6), ((-1.7, -1.4, 18.5), (.75, 0, 1), 1.1), ((-1.9, 1.2, 17.3), (-.3, 0, 1), 1.4))]
     for s, way in ((-1, .5), (-1, .72)):  # and where her arm bends
@@ -340,7 +361,7 @@ def build(pose='stand', **more):
             lower = without(.05, lower, *[chain(between([over(.10, z), over(-.45, z * .85), over(-.85, z * .7) + a['ways'] @ vec(0, .25, 0)], 7), np.linspace(.06, .02, 7), .02) for z in (-.32, .0, .32)])
         put(cut, f'arm{s}', lower, [a['elbow'], a['wrist'], a['at']], 2.3, 'skin', .10)
         along = unit(a['elbow'] - a['shoulder'])
-        put(cut, f'roll{s}', both(.05, *[within(.10, limb(a['elbow'] - along * .55, a['elbow'] + along * .1, 1.16, 1.10), side(a['elbow'] - along * z, along), side(a['elbow'] - along * (z + .42), -along)) for z in (-.05, .38)]), [a['elbow']], 2.0, 'dress', .10)
+        put(cut, f'roll{s}', both(.05, *[within(.10, limb(a['elbow'] - along * .55, a['elbow'] + along * .1, *((1.16, 1.10) if s < 0 else (.80, .77))), side(a['elbow'] - along * z, along), side(a['elbow'] - along * (z + .42), -along)) for z in (-.05, .38)]), [a['elbow']], 2.0, 'dress', .10)
     girth = lambda q: (q - place(0, 0, 15.9)) @ w.ways(15.9)
     put(cut, 'sash', lambda q: np.maximum(back(q) - .40, np.abs(girth(q)[:, 2]) - .62), spine[4:16], 2.9, 'sash', .13)
     skirt(cut, w, p)

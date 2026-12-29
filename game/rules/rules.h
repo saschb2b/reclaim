@@ -52,7 +52,8 @@ public:
     void make_wolves();
     void lie_to(Beast& wolf);
     void sleep_until(double clock);
-    bool hurt_hero(int much, double x, double y);
+    enum Harm { kBlow, kBite, kGround };
+    bool hurt_hero(int much, double x, double y, Harm kind = kBlow);
     void ripple(double x, double y, double r);
     Dice dice;
     Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
@@ -91,6 +92,8 @@ private:
     // hero.cpp, skills.cpp
     bool walk_hero(double dx, double dy);
     void step_hero(double dt, const Input& input);
+    void step_roll(double dt);
+    void shove_back(Point step);
     void fall_in();
     void come_back();
     Leaf* leaf_below_hero();
@@ -110,7 +113,8 @@ private:
 
     // camp.cpp, wolves.cpp, sleepers.cpp
     void push(Beast& beast, double dt, How how, double r);
-    void strike(Beast& beast, int much, double from_x, double from_y, double hard);
+    void strike(Beast& beast, int much, double from_x, double from_y, double hard, bool blade = false);
+    bool bite(Beast& beast);
     void hold_in_thorns(Beast& beast);
     void call_pack(const Beast& caller, bool hit);
     void answer_hit(Beast& wolf);
@@ -140,6 +144,7 @@ private:
     bool is_swept();
     void step_home(double dt);
     void step_evening(double dt);
+    void step_beside(double dt);
     void enter(int side);
     void step_people(double dt);
     void talk(Person& person);

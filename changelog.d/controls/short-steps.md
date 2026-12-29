@@ -1,0 +1,1 @@
+- **Take shorter steps with a light push.** Taper starts at a walk and goes up to her usual full speed.

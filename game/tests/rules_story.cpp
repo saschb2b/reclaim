@@ -8,9 +8,24 @@ namespace {
 struct Story : Garden {
     using Garden::Garden;
 
+    // From every side she comes to the nearer arm and stays behind Taper, where the hat hides neither of them.
+    bool beside_her() {
+        for (const Point& from : {Point{-14, 0}, Point{14, 0}, Point{4, 14}, Point{-4, -14}}) {
+            const Person& her = people.at(0);
+            const Point at{her.x + from.x, her.y + from.y};
+            walk(at.x, at.y);
+            if (at_hand || !wait(4, [&] { return at_hand != 0; })) return false;
+            if ((at_hand > 0) != (her.x > hero.x) || her.y >= hero.y || std::abs(std::abs(her.x - hero.x) - 11.7) > 1.1) return false;
+            press(to(hero.x, hero.y + 10));
+            if (at_hand) return false;
+        }
+        return true;
+    }
+
     bool home() {
         start_home();
         settle();
+        if (!beside_her()) return false;
         for (const Point& leaf : kLeaves) {
             walk(leaf.x + 22, leaf.y);
             aim(leaf, &Input::sweep);

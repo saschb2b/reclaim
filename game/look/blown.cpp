@@ -5,6 +5,7 @@
 #include <map>
 #include <utility>
 
+#include "game/look/fallen.h"
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
 
@@ -62,12 +63,8 @@ void Blown::strew(const Rules& state) {
     for (int i = 0; i < 16000 && all_.size() < season.strays; i++) {
         const auto own = [&](int which) { return hash(i * 5, which, 343); };
         One one;
-        one.at = {205 + (autumn_ ? 560 : 300) * own(1), 188 + 140 * own(2), kLow};
-        const int cell = state.land.at(one.at.x, one.at.y);
-        if (cell < 0 || state.land.solid[static_cast<size_t>(cell)]) continue;
-        // Bare ground keeps them, where the wind has laid them down in drifts. Grass has swallowed most of its own.
-        const bool on_path = state.land.ground[static_cast<size_t>(cell)] == Ground::kPath;
-        if (own(3) > (on_path ? 0.35 + 1.1 * smooth(0.2, 0.6, noise(one.at.x / 34, one.at.y / 17, 344)) : 0.16)) continue;
+        one.at = {kStrewnX + (autumn_ ? kStrewnWide : 300) * own(1), kStrewnY + kStrewnHigh * own(2), kLow};
+        if (own(3) > strewn_at(state.land, one.at.x, one.at.y)) continue;
         one.turn = lying(kTau * own(5), 0.4 * own(6), kTau * own(7));
         one.size = season.least + season.more * own(8), one.look = own(9), one.sinks = 0.6 + 0.8 * own(10), one.at.z = low_at(state, one.at.x, one.at.y);
         all_.push_back(one);

@@ -1,3 +1,4 @@
+#include "game/look/fallen.h"
 #include "game/look/land_model.h"
 
 #include <algorithm>
@@ -11,6 +12,7 @@
 #include "game/look/tones.h"
 #include "game/look/trees.h"
 #include "game/look/undergrowth.h"
+#include "game/look/ways.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
 #include "view/planter.h"
@@ -147,6 +149,7 @@ void LandModel::begin(const Rules& state) {
     clear();
     rooms_.settle(kOwnLand);
     land_ = state.land;
+    let_ways_run_out(land_);
     first_ = state;
     works_ = std::make_unique<OldWorks>(land_);
     cover_ = std::make_unique<Cover>(land_, *works_);

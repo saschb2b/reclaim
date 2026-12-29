@@ -40,20 +40,34 @@ void Pages::backdrop(int canvas) {
     g.set_blending(true);
 }
 
-// The first blur can wait on the driver, too. Do it while the grass still moves.
-void Pages::prepare_background(int canvas) {
+bool Pages::remember(int canvas) {
     auto& g = draw_.graphics;
     const int w = g.width(canvas), h = g.height(canvas);
     const bool fresh = !old_ || w != g.width(old_) || h != g.height(old_);
     if (fresh) {
-        if (old_) g.resize_surface(old_, w, h);
+        if (old_) g.resize_surface(old_, w, h), fade_ = 0;
         else old_ = g.add_surface(w, h);
-        fade_ = 0;
     }
-    g.set_filter(true);
     if (changed_ && fade_) g.copy(old_, 0, 0, canvas, {0, 0, w, h});
-    if (fresh || (changed_ && !fade_)) backdrop(land_);
     changed_ = false;
+    return fresh;
+}
+
+void Pages::fade(int canvas) {
+    if (!fade_) return;
+    auto& g = draw_.graphics;
+    const auto before = g.settings();
+    g.set_target(canvas);
+    draw_.surface_ext(old_, 0, 0, 1, 1, 0, 0xffffff, smooth(0, 7, fade_));
+    g.reset_target();
+    g.set_settings(before);
+}
+
+// The first blur can wait on the driver, too. Do it while the grass still moves.
+void Pages::prepare_background(int canvas) {
+    draw_.graphics.set_filter(true);
+    const bool changed = changed_, fades = fade_ != 0, comes = page_ == kPause && from_map_;
+    if (remember(canvas) || comes || (changed && !fades)) backdrop(land_), from_map_ = false;
 }
 
 // Keep the land below Home sharp. On the other pages only its colours and light come through.
@@ -71,9 +85,9 @@ void Pages::draw(int canvas, const Rules& rules) {
     g.set_blending(true);
     if (page_ != kHome) ink_.block(0, 0, w, h, 0x141022, 0.53);
     paint(rules);
-    if (fade_) draw_.surface_ext(old_, 0, 0, 1, 1, 0, 0xffffff, smooth(0, 7, fade_));
     g.reset_target();
     g.set_settings(before);
+    fade(canvas);
 }
 
 void Pages::paint(const Rules& rules) {
@@ -143,7 +157,7 @@ void Pages::paint(const Rules& rules) {
     if (page_ == kPause) {
         word("Paused", 30, -12, 18);
         constexpr const char* labels[] = {"Resume", "Options", "Controls", "Back to title", "Quit"};
-        constexpr const char* help[] = {"Return to play.", "Picture and controls.", "See the buttons.", "Keep this journey.", "Keep this journey."};
+        constexpr const char* help[] = {"Return to play.", "Picture, sound and controls.", "See the buttons.", "Keep this journey.", "Keep this journey."};
         line(25, 12, 350);
         for (int i = 0; i < 5; i++) item(i, labels[i], 35, 45 + 29 * i + (i >= 3 ? 14 : 0), 155);
         line(41, 124, 140);
@@ -164,11 +178,11 @@ void Pages::paint(const Rules& rules) {
     const bool picture = page_ == kPicture;
     if (parent_ == kPause) word("Paused  /", 30, -12, 18, kCream, 0.55);
     word("Options", parent_ == kPause ? 152 : 30, -12, 18);
-    sign(Key::kPrevious, "", 36, 12.5);
-    sign(Key::kNext, "", 364, 12.5);
-    ink_.text("Picture", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
+    sign(Key::kFurther, "", 36, 12.5);
+    sign(Key::kNearer, "", 364, 12.5);
+    ink_.text("Picture, sound", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
     ink_.text("Controls", px(248), py(12.5), 10 * s, picture ? kCream : kGold);
-    line(picture ? 125 : 217, 24, picture ? 54 : 62, 1);
+    line(picture ? 106 : 217, 24, picture ? 92 : 62, 1);
     const auto choice = [&](int i, const char* label, const char* value) {
         const double y = 52 + i * 27;
         item(i, label, 33, y, 198);
@@ -179,19 +193,20 @@ void Pages::paint(const Rules& rules) {
     if (picture) {
         choice(0, "Full screen", on(window_.full_screen()));
         choice(1, "Vertical sync", on(sync_));
+        choice(2, "Sound", sound_ ? std::to_string(sound_).c_str() : "Off");
         draw_.surface_stretched(land_, px(247), py(37), 128 * s, 128 * s * draw_.graphics.height(land_) / draw_.graphics.width(land_));
     } else {
         constexpr const char* signs[] = {"Auto", "Nintendo", "Xbox", "PlayStation", "Steam"};
         choice(0, "Button signs", signs[family_]);
         choice(1, "Vibration", on(rumble_));
-        sign(Key::kUse, "Use", 307, 47);
-        sign(Key::kSweep, "Sweep", 307, 70);
-        sign(Key::kStone, "Throw", 307, 93);
-        sign(Key::kEmber, "Light", 307, 116);
-        sign(Key::kRoll, "Roll", 307, 139);
+        double y = 44;
+        for (Key key : {Key::kUse, Key::kSweep, Key::kRoll, Key::kRun, Key::kStone, Key::kEmber}) {
+            sign(key, binding(key).verb, 307, y);
+            y += 20;
+        }
     }
     line(25, 170, 350);
-    const char* tip = picture ? (row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
+    const char* tip = picture ? (row == 2 ? "How loud everything is." : row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
                               : (row ? "Feel hits through the controller." : "Match the signs to your controller.");
     word(tip, 33, 192, 9);
     strip("Change", "Back");
