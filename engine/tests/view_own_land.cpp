@@ -52,17 +52,22 @@ void test_weather() {
 }
 
 void test_plants() {
-    for (const Meadow::Growing how : {Meadow::kAlways, Meadow::kComes, Meadow::kGoes, Meadow::kGone}) {
+    for (const Meadow::Growing how : {Meadow::kAlways, Meadow::kComes, Meadow::kGoes, Meadow::kGone, Meadow::kBurns}) {
         for (const bool mirrored : {false, true}) {
             for (const double when : {0.0, 0.4, 1.0, 1.6}) {
                 // As kMeadowCorner takes it apart
                 const float packed = Meadow::growing(how, when, mirrored), grows = std::floor(packed * 0.5f), side = packed - 2 * grows, since = (packed - std::floor(packed)) * 4;
                 check(grows == static_cast<float>(how) && (side < 1) == mirrored && std::fabs(static_cast<double>(since) - when) < 1e-4, "a card knows whether and when it comes or goes");
+                float read = -1;
+                const float burnt = Meadow::changed(Meadow::kBurns, 0.5, packed);
+                check(Meadow::growing_of(packed, read) == how && std::fabs(static_cast<double>(read) - when) < 1e-4 && burnt == Meadow::growing(Meadow::kBurns, 0.5, mirrored), "and can be told to burn instead");
                 // In the lighter qualities it has a picture instead, and says both.
                 for (const int picture : {0, 7, 60}) {
                     const float card = static_cast<float>(-1 - 2 * picture - (mirrored ? 1 : 0)), both = -1 - Meadow::growing(how, when, card), whole = std::floor(both / 256) * 2, rest = std::fmod(both, 256.0f);
                     const float after = (both - std::floor(both)) * 4;
                     check(whole == static_cast<float>(how) && std::floor(rest) == -1 - card && std::fabs(static_cast<double>(after) - when) < 1e-3, "and so does one with a picture");
+                    const float other = Meadow::growing(how, when, card);
+                    check(Meadow::growing_of(other, read) == how && Meadow::changed(Meadow::kBurns, 0.5, other) == Meadow::growing(Meadow::kBurns, 0.5, card), "which can burn as well");
                 }
             }
         }
