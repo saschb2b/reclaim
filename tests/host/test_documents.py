@@ -8,10 +8,11 @@ import subprocess
 import unittest
 from pathlib import Path
 
+import engine
 import reclaim
 
 ROOT = Path(__file__).resolve().parents[2]
-OTHERS = ('engine/third_party/', 'engine/docs/', 'engine/tools/')  # come from elsewhere and are kept as they are there
+OTHERS = ('engine/third_party/', 'engine/docs/', 'engine/tools/', engine.FIGURES)  # come from elsewhere and are kept as they are there
 MADE_UP = ('engine/core/log.cpp', 'engine/tests/core_log.cpp', 'engine/tests/system_desktop_entry.cpp')  # speak of homes that nobody has
 
 
@@ -31,7 +32,7 @@ def text(name):
 
 
 FILES = files()
-PAGES = [name for name in FILES if name.endswith('.md') and not name.startswith(OTHERS)]
+PAGES = [name for name in FILES if name.endswith('.md') and (name in engine.OURS or not name.startswith(OTHERS))]
 
 
 def prose(words):

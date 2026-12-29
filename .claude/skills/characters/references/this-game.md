@@ -1,0 +1,89 @@
+# This game: who lives here, numbers, commands, limits
+
+This page is ours. The others in this folder come from Beyond as they are there and hold for any game.
+
+## What the player sees
+
+| | |
+| --- | --- |
+| Unit | 1 is one pixel of the land. x to the figure's left, it looks to -y, z up. Taper is about 22 high, a cell of the ground 8 wide |
+| The game's camera | 56 degrees down. Something 10 units high shows about 6, one that is 10 units further south about 8 |
+| True size | 5 pixels for a unit in a picture of 1280x960, so Taper is about 100 pixels high. Show a figure three times as large beside it |
+| Ground | Peat, dust, sand, mud, grass, shallow water, boards, by day, at night beside a lamp, and in the rain |
+| Light | The engine's own, in steps. No part of a figure throws a shadow on another part |
+| Line | Near-black, .34 units around and .18 inside, for everybody (`kAround` and `kInside` in `engine/view/hero_figure.cpp`) |
+
+## Taper's numbers
+
+- About three heads high, the head seven to seven and a half units. Grown up, nobody under twenty. "Not big": rather chibi, and still a badass woman.
+- Women: soft masses, sharp lines, slim neck, shoulders as wide as the head, a waist, strong thighs. Lower legs, boots, forearms and hands heavier than life. A weapon is not longer than its bearer is high.
+- `HERS` and `HIS` in `engine/tools/models/hero/body.py` are bodies to begin with, never to end with. Each figure changes them with its own `BUILD`.
+- She is left-handed. A blow goes from her right to her left and reaches about 25 units.
+
+## Who lives here
+
+What each of them does stands in the rules, and the picture has a movement for every line of it. The black shape says the state before anything else does. The names are placeholders until the story is written.
+
+| Who | What the heath has made of them | What they do |
+| --- | --- | --- |
+| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, lights the lamp |
+| **Okka**, the oldest | Sits in the lee of a wall and has done so for so long that one could take her for a part of it | Sits, turns her head, moves to the other door when the wind turns |
+| **Fenna**, a child | Everything on her that can fly away is tied up | Runs, hops, throws stones, stands still for exactly one second |
+| **Tjark**, a shepherd | Leans, even when there is no wind | Leans, walks round the house, whistles without a sound |
+| **Jelle**, the miller without water | Big hands that have had nothing to turn for years | Sits at his wheel, listens, stands up in the green land |
+| **The dog** | Knows one smell. Lies with its nose in the wind | Sleeps, lifts its nose, comes, goes home |
+| **The sheep** | Stand with their backs to the wind, all of them | Stand, chew, walk a few steps, turn when it turns |
+| **The pack** | Most of the head is nose. They lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
+| **The ones in the mud** | No eyes. Skin that feels every ring on the water | A bulge that comes closer, rise (0.55 s), leap, lie stuck and helpless, dig themselves in |
+| **The old one** | So old that things grow on its back | Bulge (0.95 s), jump, land, mouth, hop home, and lie as an island |
+
+A state that hurts somebody needs a black shape of its own for as long as it lasts in the rules, and the numbers above are those times.
+
+## Commands
+
+They are in `engine/tools/models/hero` and come from Beyond, too. They need Python with numpy and scipy, and Blender for the light model.
+
+| What for | Command |
+| --- | --- |
+| All sides on one sheet, with measures. **Before anybody sees a figure** | `python views.py OUT.png HERO stand` |
+| One view, large | `python show.py OUT.png HERO POSE above,front colour 30` |
+| Some parts alone, quick | `python part_show.py OUT.png HERO POSE boot,sole,lace front,above 40` |
+| Feelings of a face side by side | `python face_show.py OUT.png HERO rest,glad front,game 40` |
+| The head alone, or `bare` | `python head_show.py OUT.png HERO POSE above,front,profile 60` |
+| Clay with real light | `python statue.py`, then `clay.py` in Blender |
+| The light model with its pictures. Its groups stand in `HERO_light.py` | `python light.py HERO` |
+| Movements as strips, with the most stretched edge. The poses stand in `HERO_moves.py` | `python strips.py OUT.png HERO walk,blow above` |
+| The one file for the game | `python pack.py HERO` |
+| What is wrong in any step of any movement | `python audit.py` and `python joints.py` |
+
+How it is made: masses as distance functions that run into each other (`sculpt.py`), their surface as triangles, cloth as sheets and hard things as lathes, tubes and slabs (`cut.py`), folds, seams and fur laid onto the surface (`sewing.py`). Everything comes from scripts that anybody can run again.
+
+## Limits
+
+- Two bodies in one file: about 15,000 triangles, and a small one of about 2,300 for pictures of up to 540 rows. Where six stand together, each has the small one.
+- At most 44 bones, and a corner hangs on three of them at most.
+- Own characters only: no figure, costume, weapon, sign or pose of another game, film or book.
+
+## Who has which place for their things
+
+| Figure | Place |
+| --- | --- |
+| Taper, lamplighter who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
+
+## What went wrong
+
+These happened to Taper. Whoever makes the next one begins with them.
+
+| What | The view that shows it | Mended by |
+| --- | --- | --- |
+| Lower face a wedge, "like a triangle", though right from the front | The game's camera | Slices of the lower face broader and further back, face tilted up |
+| "Very static and cold" | The game's camera | Eyes turned outwards by 8 instead of 16 degrees, front of the face flatter, inner brows up, eyes a fifth larger, blood in the cheeks, a smile |
+| "The smile looks too curvy, stretched" | Large, and at true size | Narrower and flat in the middle, corners up |
+| Eyes, mouth and nose only drawn | Three quarters | Balls behind lids, lips and nose as form |
+| Neck a tube, no shoulders, then the neck of a giraffe | Clay, front and side | One form for the neck of head and body, sloping muscle, collarbones. The head set down by .7 |
+| Things at the belt like everybody else's | Black shape | One place for each character |
+| A thing on a rod, dangling | Any | Gone. What she carries is a part of her |
+| Glove a lump with a hole | Near | Three fingers, thumb across, a grip that fills it |
+| Boots like cushions | Side, near | Sole with heel, welt, flat cap, narrow ankle with folds |
+| One foot half a unit over the floor | Measured | Hips lower, stance narrower |
+| Struck with the back of the blade | The game's camera, in a blow | The blade turned over |

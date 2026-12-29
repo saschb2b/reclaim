@@ -16,6 +16,7 @@ class TakeTests(unittest.TestCase):
         for path, comes in (('engine/view/water.cpp', True), ('engine/third_party/stb_vorbis.c', True), ('engine/docs/VIEW.md', True), ('engine/docs/PARTY.md', False),
                             ('engine/CMakeLists.txt', False), ('engine/app/play.cpp', False), ('engine/net/online.cpp', False), ('engine/library/files.cpp', False),
                             ('engine/tools/models/hero/taper.py', True), ('engine/tools/check.py', False), ('game/models/heroes/taper.glb', True), ('game/models/heroes/other.glb', False),
+                            ('.claude/skills/characters/references/head.md', True), ('.claude/skills/characters/references/this-game.md', False), ('.claude/skills/characters/SKILL.md', False),
                             ('game/scripts/Nova.gml', False), ('engine/tests/view_wind.cpp', True), ('engine/tests/view_owners.cpp', False), ('engine/tests/app_first_page.cpp', False),
                             ('engine/tests/core_png.cpp', True), ('engine/tests/draw_long.cpp', False), ('engine/tests/draw_context.h', True), ('engine/tests/recordings.h', False)):
             with self.subTest(path):

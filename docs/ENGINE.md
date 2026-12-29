@@ -15,7 +15,7 @@ It is that of [Dungeons of Infinity and Beyond](https://github.com/saschb2b/The-
 | `engine/view` | The picture: ground, plants, water, weather, light and shadow, bodies, effects, one after the other in `hd_view` |
 | `engine/data`, `engine/script`, `engine/world` | What reads and runs a GameMaker game. We have none. They come along because the picture asks them about sizes and places |
 
-How a folder is built up, and the style of the code, is in [ARCHITECTURE.md](../engine/docs/ARCHITECTURE.md), how a body is made in [BODIES.md](../engine/docs/BODIES.md). The documents in `engine/docs/` come from Beyond as they are. They name files, floors and commands of that project which are not here.
+How a folder is built up, and the style of the code, is in [ARCHITECTURE.md](../engine/docs/ARCHITECTURE.md), how the body of a thing is made in [BODIES.md](../engine/docs/BODIES.md), and that of somebody who lives in the skill `characters`. The documents in `engine/docs/` and the pages of that skill come from Beyond as they are. They name files, floors and commands of that project which are not here.
 
 **What came along and is not ours to use:** in `engine/view` there are bodies that were made for the Zelda game, such as its pots, statues and furniture. The whole folder is one piece, so they are here in code, and nothing of our game shows them. They go when somebody has cut them out.
 
