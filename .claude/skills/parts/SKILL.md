@@ -8,6 +8,7 @@ description: Work on this game as one of several. Use it when a lead has started
 The lead decides what is made and looks at it. You make it, and you bring it in. How the lead does that is in the skill `orchestrate`.
 
 - **Your files are yours, those of others are theirs.** If you need something small in theirs, change little and bring it in soon. If you need something large, ask them or the lead. New things go into new files.
+- **You look first** (skill [look-first](../look-first/SKILL.md)). On a new topic your first report is what others did, why, and what it changes here. Nothing is built before that.
 - **The rules and the picture are two topics.** The rules can be proven without a picture, and the picture only shows them.
 - **If you have a file in `.claude/agents/`,** it says who you are. Read it as your order.
 
@@ -44,7 +45,7 @@ gh pr ready && gh pr merge --auto --merge --match-head-commit $(git rev-parse HE
 
 ## Report
 
-- **After the first rough version,** before you polish it, and when it is done. If you are stuck, at once.
+- **After looking, after the first rough version,** before you polish it, and when it is done. If you are stuck, at once.
 - **The result first,** in five lines or fewer: what one can see or do now, what is weak, what you did not try. Then the paths of the pictures, whole and at full size, and the link of the request.
 - **Your own doubts are worth more than praise.** The lead finds the weak place anyway.
 - **What you had to find out** and the next one would have to find out again goes into a document, not into the report.
