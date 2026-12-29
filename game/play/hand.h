@@ -7,6 +7,7 @@
 namespace reclaim {
 
 bool hunted_talk(const State& state);
+Piece choosing(const Panel& panel);
 
 class Hand {
 public:

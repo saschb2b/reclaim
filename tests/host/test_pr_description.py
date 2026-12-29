@@ -112,8 +112,10 @@ class ProofTests(unittest.TestCase):
             with self.subTest(proof=proof[:12]):
                 self.assertEqual(missing(with_proof(proof)), ['Proof'])
                 self.assertEqual(missing(with_proof(f'**Looks the same:** it is only faster.\n\n{proof}')), [] if shows_it else ['Proof'])
-        self.assertEqual(missing(with_proof(f'![The heath]({PICTURE})')), [])
-        self.assertEqual(missing(with_proof(PICTURE)), [])  # a film stands there as its bare address
+        self.assertEqual(missing(with_proof(f'![The heath]({PICTURE})')), ['Picture time'])
+        self.assertEqual(missing(with_proof(PICTURE + '\n10 to 11 ms')), [])  # a film stands there as its bare address
+        self.assertEqual(missing(with_proof(PICTURE + '\n10 to 11 ms'), files=['game/play/screen.cpp']), [])
+        self.assertEqual(missing(with_proof(PICTURE + '\n<!-- 10 ms -->'), files=['game/play/screen.cpp']), ['Picture time'])
 
     def test_the_rest_needs_numbers_or_lines_of_a_test(self):
         files = ['game/rules/wind.cpp']
@@ -144,7 +146,7 @@ class ProofTests(unittest.TestCase):
                 ('build/heath.png', False),
                 ('C:\\pots.png', False)):
             with self.subTest(address=address):
-                self.assertEqual(missing(with_proof(f'![Pots]({address})'), writer='writer', fork=True), [] if is_right else ['Pictures that stay'])
+                self.assertEqual(missing(with_proof(f'![Pots]({address})\n4 to 5 ms'), writer='writer', fork=True), [] if is_right else ['Pictures that stay'])
 
 
 class ProgramTests(unittest.TestCase):

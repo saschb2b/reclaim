@@ -49,6 +49,8 @@ public:
     // A land of our own, which no game has made: the number of its floor, for the tables of looks. All of its models come through show().
     void settle(int floor) { own_ = floor; }
     bool is_own() const { return own_ >= 0; }
+    void turn(const Season& season) { own_season_ = season; }  // What the plants of the lighter qualities show there. Single leaves know it by themselves.
+    Season season() const { return is_own() ? own_season_ : level_.season(); }
     void stand_at(double x, double y) { own_x_ = x, own_y_ = y; }  // where its player is
     // All of its tiles that have water by now. Another picture of the shores belongs to them.
     RoomModel* find_own(int index);
@@ -443,6 +445,7 @@ private:
     mutable std::vector<const RoomModel*> watched_;  // by Watched
     mutable bool is_watched_ = false;
     int own_ = -1;                              // settle()
+    Season own_season_;
     double own_x_ = 0, own_y_ = 0;
     PlantSight sight_;
 };

@@ -8,6 +8,12 @@
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
+## Picture time
+
+Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
+Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
+See [the measurements](COST.md) for what the numbers mean.
+
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
@@ -21,19 +27,25 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Another heavy job, such as a picture | `python3 tools/reclaim.py heavy .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
-Builds and checks already take one of two places. Put `heavy` only before other commands. A third waits and says why. Two builds of the same checkout also wait for one another.
-What a heavy job starts shares its place.
-Closing the program gives the place back. Each build uses at most eight compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
+Builds, checks and picture timings already queue. Use `heavy` for other commands.
+Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
+The oldest ticket goes first. Closing the program gives up its place or ticket. A job started by a heavy one shares its place.
+Two builds of the same checkout also wait for one another.
+
+Each build uses at most six compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
+Heavy work runs below normal priority so the desktop stays responsive. Run `cost` directly for normal priority.
+For a shared shell shortcut, use `python3 tools/reclaim.py heavy COMMAND`. Outside a checkout the same queue runs from a copy
+of `tools/places.py` in the shared folder as `bin/heavy.py`.
 
 The programs in `.build/check/game` stay. Engine tests run in groups of twenty. Each group gives up its programs when it finishes, even when a test fails.
 The next build also clears any left behind. `clean` does just that, only here. It keeps objects, pictures, saves, the cache and other checkouts.
 To repeat an engine test, use `check` with its name so the program is linked again.
 
-Worktrees share the main checkout's SDL2 and a folder called `.build/team` there. It holds the two places and, if ccache is on the path, up to 3 GB of compiled work.
+Worktrees share the main checkout's SDL2 and a folder called `.build/team` there. It holds the queue and, if ccache is on the path, up to 3 GB of compiled work.
 Each checkout keeps its own small object files. Ninja needs them to link the programs. A cache hit supplies the object without another compile.
 
 For an existing shared folder or several clones, set `RECLAIM_HOME` to its full path. Or run `git config --local reclaim.home "FULL PATH"` once for all worktrees of a clone.
-The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
+The folder may contain tools in `bin`, the cache in `ccache` and the tickets and locks in `slots`. An explicit `CCACHE_DIR` still wins.
 **Is the disk small or slow?** Set `RECLAIM_BUILD` to a folder on another one, or run `git config --local reclaim.build "FULL PATH"` once for all worktrees of a clone.
 Each new checkout then builds there, and a link stands where its `.build` would be. A `.build` that is already there stays where it is.
 With that setting, builds, checks and heavy commands also use `tmp` in the same shared folder for temporary files.
@@ -48,8 +60,12 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand.
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
+- `rules_waking` wakes the pack with a blow and with the rain. It watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
+- `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds the waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
+- `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the three older journeys and checks the first and last bits of the new one.
+- `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
 - `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.
@@ -66,17 +82,21 @@ On Windows, CTest turns off the physical joystick drivers for `system_controller
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
 
-A hidden window takes the same steps with a controller or keys. Each run checks the walk, a leaf swept off the path, a second stroke from an early tap and a stone thrown. It writes four pictures and returns 0 if all went well.
+A hidden window starts on the title. Choose Play, walk, sweep and throw. Each run checks that a second pile still lies ahead in the picture when the first clears. A second tap four steps early must still count.
+
+In the first two runs Taper sweeps before the woman speaks. The sign must never appear. The last two runs walk out of reach, wait for her to finish and come back. Check the pictures `away`, `near` and `sweep`. Only the middle one should have a sign. Add `small` for 640 by 480.
 
 ```sh
-mkdir -p .build/shots/pad .build/shots/keys
-.build/check/game/reclaim --pad .build/shots/pad
-.build/check/game/reclaim --keys .build/shots/keys
+mkdir -p .build/shots/pad .build/shots/keys .build/shots/wait-pad .build/shots/wait-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pad .build/shots/pad
+python3 tools/reclaim.py heavy .build/check/game/reclaim --keys .build/shots/keys small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-pad .build/shots/wait-pad
+python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shots/wait-keys small
 ```
 
 ## The pages
 
-The other scripts go straight into play. These two start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+These two runs start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys
@@ -98,13 +118,23 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/l
 
 ## To the green garden
 
-The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and every step of a panel. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
 
 ```sh
 mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
 .build/check/game/reclaim --story-pad .build/shots/pad-story
 .build/check/game/reclaim --story-pad .build/shots/pad-small small
 .build/check/game/reclaim --story-keys .build/shots/keys-story small
+```
+
+For films, give each skill two and a half seconds on the same controller run. Each piece gives 300 pictures at 30 a second.
+
+```sh
+mkdir -p .build/shots/pieces
+.build/check/game/reclaim --pieces .build/shots/pieces
+for piece in wind root; do
+    ffmpeg -framerate 30 -i ".build/shots/pieces/$piece-%03d.png" -c:v libx264 -pix_fmt yuv420p ".build/shots/pieces/$piece.mp4"
+done
 ```
 
 ## Pictures of the game

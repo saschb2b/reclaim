@@ -1,0 +1,128 @@
+"""How the woman who raised Taper moves: slowly, and nothing twice. Every movement is a function that gives her pose for each moment from 0 to 1 (her.py has the words of a pose, her_bones.py makes bones of it).
+Her wrap has the wind in it all the time. `shows`: which other face she has on, see her_bones.HIDDEN."""
+import math
+
+import numpy as np
+
+from her import POSES, STANDS
+from moves import mix, path, soft
+from ways import angles, unit, vec
+
+TAU = 2 * math.pi
+
+
+def wave(t, times=1, late=0.0):
+    return math.sin(TAU * (t * times - late))
+
+
+def more(p, **by):
+    """A pose with something added to its numbers."""
+    out = dict(p)
+    for name, much in by.items():
+        out[name] = tuple(a + b for a, b in zip(out[name], much))
+    return out
+
+
+def moved(hand, *by):
+    return tuple(a + b for a, b in zip(hand[0], by)), *hand[1:]
+
+
+def lids(t, *when, lasts=.030):
+    """Shut at these moments, for a blink."""
+    return max(float(np.clip(1.6 - abs(t - at) / lasts * 1.6, 0, 1)) for at in when)
+
+
+def alive(p, t, much=1.0):
+    """She breathes twice in one round, and her weight goes slowly from the one leg a little towards the other one."""
+    breath, sways = wave(t, 2) * much, wave(t, 1, .1) * much
+    p = more(p, hips=(.13 * sways, 0, .05 * breath), above=(0, -.9 * breath, .7 * sways), head=(1.6 * wave(t, 1, .2) * much, .9 * breath, -.8 * sways))
+    return dict(p, right=moved(p['right'], .10 * sways, .16 * wave(t, 2, .2) * much, .10 * breath), left=moved(p['left'], .06 * sways, 0, .12 * breath), gust=2 * t % 1)
+
+
+def stands(t):
+    return dict(alive(STANDS, t), shows=dict(shut=lids(t, .34, .78)))
+
+
+# She rolls from one foot to the other one: whoever has walked in the wind for a lifetime goes low and never hurries
+STEP, LIFT = 4.1, 1.05
+
+
+def foot(t, side):
+    """Where it is at this moment of the round: ahead, and back on the ground as fast as she goes, and then in the air."""
+    on = .60
+    if t < on:
+        y, z, toes = -STEP + 2 * STEP * t / on, 0, 0
+        toes = .35 * max(1 - t / .10, 0) - .55 * max((t - .46) / .14, 0)
+    else:
+        k = (t - on) / (1 - on)
+        y, z, toes = STEP - 2 * STEP * soft(k), LIFT * math.sin(math.pi * k), -.55 * (1 - k) ** 2 + .35 * k * k
+    return (side * 1.55, y * .96 + .15, z), (side * .16, -1, toes)
+
+
+def walks(t):
+    left, right = foot(t % 1, 1), foot((t + .5) % 1, -1)
+    beat, over = wave(t, 2, .02), wave(t, 1, .05)
+    p = dict(STANDS, hips=(.55 * over, -.35, -.34 + .16 * beat), below=(7 * wave(t, 1, .25), -10, -3.5 * over), above=(-6 * wave(t, 1, .25), 27, 3.5 * over), head=(-1.5 * wave(t, 1, .25), -47, 1.5 * over),
+             feet=(left[0], right[0]), toes=(left[1], right[1]), knees=((.12, -1, 0), (-.12, -1, 0)), blow=.75, gust=t)
+    swing = -math.cos(TAU * (t - .04))  # the free arm goes with the other leg
+    return dict(p, right=((-5.0 + .2 * over, -.9 + 2.0 * swing, 9.0 + .25 * abs(swing)), (.1, -1, -.1), (.02, -.1 - .35 * swing, -1), (-.6, 1, 0)), left=moved(STANDS['left'], .2 * over, 0, .18 * beat))
+
+
+def watches(t):
+    """After the smoke: it goes away with the wind, and her eyes go with it. Then she comes back a little, and the next one goes."""
+    far, up = path(((0, 6, 0), (.30, -4, -5), (.62, -13, -11), (.82, -6, -5), (1, 6, 0)), t)
+    p = more(alive(STANDS, t, .8), head=(far, -9 + up, 0), above=(far * .25, -5 + up * .3, 0), hips=(0, .25, 0))
+    return dict(p, right=moved(p['right'], .3, .3, .2), shows=dict(shut=lids(t, .90)))
+
+
+def laid(above, face, crown):
+    """How her head has to be turned on this chest so that her face and the top of her head look there."""
+    up = unit(vec(*crown))
+    y = -unit(vec(*face) - up * (vec(*face) @ up))
+    r = angles(*above).T @ np.stack([np.cross(y, up), y, up], axis=1)
+    return tuple(float(math.degrees(v)) for v in (math.atan2(-r[0, 1], r[1, 1]), math.asin(np.clip(r[2, 1], -1, 1)), math.atan2(-r[2, 0], r[2, 2])))
+
+
+KNEELS = dict(STANDS, hips=(.2, 2.0, -3.7), below=(0, 74, 0), above=(6, 112, 0), head=laid((6, 112, 0), (1, -.12, .10), (.10, -1, -.06)), neck=(0, -.55, .1), feet=((1.9, 4.6, 0), (-1.9, 4.9, 0)), toes=((.05, -.25, -1), (-.05, -.25, -1)),
+              knees=((.25, -1, -.6), (-.25, -1, -.6)), left=((4.4, -6.2, 1.7), (.6, -.75, 0), (-.2, -.5, -.8), (1, .4, .4)), right=((-3.9, -8.4, 3.0), (.8, -.45, 0), (.25, -1, -.10), (-1, .4, .5)),
+              loose=dict(right=0), fingers={1: 1.0, -1: .06}, blow=.45)
+
+
+def listens(t):
+    """On her knees, her ear on the step and her palm beside it. She breathes with what breathes down there: slower than any human being, once in a round."""
+    p = more(KNEELS, hips=(0, .05 * wave(t), .10 * wave(t)), above=(0, -1.2 * wave(t), 0), head=(0, 0, .8 * wave(t)))
+    return dict(p, gust=t, shows=dict(shut=1.0))
+
+
+REACHES = dict(STANDS, hips=(-.15, -.35, -.18), below=(-8, -14, 1), above=(-12, 25, -7), head=(-34, -36, 8), right=((-8.3, -1.5, 15.7), (.10, -1, .05), (-.92, -.12, -.34), (-.2, .8, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+
+
+def shoulder(t):
+    """Her free hand lies on Taper's shoulder, and once in a while it says so."""
+    p, pats = alive(REACHES, t, .7), max(wave(t, 3, .02), 0) * float(soft(np.clip((.34 - abs(t - .17)) / .1, 0, 1)) if t < .34 else 0)
+    return dict(p, right=moved(REACHES['right'], 0, 0, .55 * pats), shows=dict(glad=1.0))
+
+
+def to_open(k, t):
+    """k: how far her arm is up."""
+    p = mix(STANDS, POSES['opens'], k)
+    # The arm goes out before it goes up, or it would drag the felt over her own face
+    by = math.sin(math.pi * k) * (1 - k) * 1.6
+    return dict(p, left=moved(p['left'], .9 * by, -1.2 * by, -.6 * by), gust=t)
+
+
+def opens(t):
+    """She has seen it before Taper has said a word: first her head, then the arm, and the felt comes last."""
+    k, looks = soft(float(np.clip((t - .14) / .74, 0, 1))), soft(float(np.clip(t / .42, 0, 1)))
+    k += .045 * math.sin(math.pi * float(np.clip((t - .70) / .30, 0, 1)))
+    p = to_open(min(k, 1.0), t)
+    return dict(p, head=mix(STANDS['head'], POSES['opens']['head'], looks), shows=dict(glad=soft(float(np.clip((t - .30) / .12, 0, 1)))))
+
+
+def holds(t):
+    p = alive(POSES['opens'], t, .8)
+    return dict(p, shows=dict(glad=1.0))
+
+
+MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60), watches=dict(pose=watches, seconds=7.0, loop=True),
+             listens=dict(pose=listens, seconds=5.0, loop=True), shoulder=dict(pose=shoulder, seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True))

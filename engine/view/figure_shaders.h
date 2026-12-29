@@ -133,7 +133,8 @@ varying vec2 v_vTexcoord;
 varying vec4 tint;
 uniform vec3 Side;      // how far its back lies beside its front, in pixels of the page, and how dark the side is
 uniform vec4 Cell;      // its own part of the page, from the upper left to the lower right. Beside that is somebody else
-uniform vec3 Edge;      // the light of a screen behind him (screen_light.h). 0: there is none
+uniform vec3 Edge;      // the light of a screen behind him (screen_light.h) or of the moon. 0: there is none
+uniform vec2 Rim;       // of who has no side: towards which edges it falls, and so wide it is, in pixels of the page. 0: only a side has it
 uniform vec2 Grey;      // how much of his colours is gone, and of those of the light on him
 uniform vec4 Spirit;    // the light that comes out of a ghost, and how high above his lower end he is whole. 0: it is none
 vec4 front = vec4(0.0), side = vec4(0.0);
@@ -172,6 +173,7 @@ void look(float below) {
     vec4 above = behind(at - Side.xy), close = behind(at - Side.xy * 0.5);
     side = max(above, close);
     brow = front.a * (1.0 - 0.5 * (above.a + close.a)) * smoothstep(5.0, 13.0, stands.w);
+    if (Rim.y > 0.0) brow = max(brow, front.a * (1.0 - 0.5 * (behind(at - Rim).a + behind(at - Rim * 0.5).a)) * smoothstep(1.0, 6.0, stands.w));
     // Only what stands out behind the front is seen of it. The yellow line that a blade draws is light and has no side.
     side.a *= 1.0 - step(0.35 * side.a, side.r) * step(abs(side.r - side.g), 0.06 * side.r) * step(side.b, 0.42 * side.r);
     side.rgb *= Side.z / max(side.a, 0.004);

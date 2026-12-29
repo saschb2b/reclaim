@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -255,6 +256,8 @@ public:
     // The names of all shaders that somebody has used before they were prepared, so that the picture had to wait for them.
     const std::vector<std::string_view>& late_shaders() const { return late_shaders_; }
     Stopwatch late_time, driver_time;  // so long for these, and until the system had taken what was sent to it and had given pixels back
+    // For timing. Called when a draw reaches the driver, with the name of its shader. Empty for plain drawing.
+    std::function<void(std::string_view)> on_draw;
     void set_shader(int shader);  // -1 for normal drawing
     int shader() const { return state_.shader; }
     int find_uniform(int shader, std::string_view name);  // -1 if there is none

@@ -10,7 +10,7 @@ constexpr double kLull = 5, kArrives = 9;
 // Leave the hour of dusk and dawn alone. Sometimes a crosswind fits between the two.
 void Rules::plan_wind() {
     const double usual = is_night() ? kPi : 0;
-    const double until = (is_night() ? 0.94 - clock : (clock < 0.56 ? 0.56 : 1.56) - clock) * kDay;
+    const double until = (is_night() ? kDawn - clock : (clock < 0.56 ? 0.56 : 1.56) - clock) * kDay;
     if (std::fabs(turn(wind.a, usual)) > 0.3) {
         wind.to = usual;
         wind.next = 6 + breezes.roll() * 6;
@@ -58,18 +58,31 @@ void Rules::step_weather(double dt) {
     go(wet, rain > 0.25 ? 1 : 0, rain > 0.25 ? kSoaks : kDries);
 }
 
-double Rules::gust(double x, double y) const {
+double Rules::local_wind(double x, double y, Point& direction) const {
     constexpr double kFront = 300;  // pixels in a second
     const double c = std::cos(wind.a), s = std::sin(wind.a), on_way = x * c + y * s, across = y * c - x * s;
     double strong = wind.strong;
     if (wind.phase == Wind::kComes) strong = std::max(0.03, strong * smooth(0, 160, wind.t * kFront - (on_way - std::min(0.0, c * land.width) - std::min(0.0, s * land.height))));
+    direction = {c, s};
+    const auto bed = land.channel.at(x, y);
+    if (bed.low() && depth_at(x, y) <= kDeep) {
+        const double along = c * bed.down.x + s * bed.down.y;
+        direction = {bed.down.x * sign(along), bed.down.y * sign(along)};
+        strong *= std::abs(along);
+    }
     const double phase = time * 0.62 - on_way / 230 + 0.35 * std::sin(across / 90 + time * 0.23), part = phase - std::floor(phase);
-    return strong * lee(x, y, c, s) * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
+    return strong * lee(x, y, direction.x, direction.y) * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
+}
+
+double Rules::gust(double x, double y) const {
+    Point direction;
+    return local_wind(x, y, direction);
 }
 
 Point Rules::wind_at(double x, double y) const {
-    const double g = 76 * gust(x, y);
-    return {std::cos(wind.a) * g, std::sin(wind.a) * g};
+    Point direction;
+    const double g = 76 * local_wind(x, y, direction);
+    return {direction.x * g, direction.y * g};
 }
 
 // Faster than one walks. Smoke hides it, and so does water.
@@ -127,6 +140,12 @@ void Rules::step_leaves(double dt) {
         const Point way = wind_at(leaf.x, leaf.y);
         leaf.across += (way.x * kTakes - leaf.across) * dt * kSlow;
         leaf.down += (way.y * kTakes - leaf.down) * dt * kSlow;
+        const auto bed = land.channel.at(leaf.x, leaf.y, true);
+        if (bed.inside() && depth_at(leaf.x, leaf.y) > kDeep) {
+            // The thread of fast water draws a leaf round a bend, then lets it glide into the lake.
+            leaf.across = 148 * bed.down.x + 5 * (bed.centre.x - leaf.x);
+            leaf.down = 148 * bed.down.y + 5 * (bed.centre.y - leaf.y);
+        }
         const double across = leaf.across * dt, down = leaf.down * dt, x = leaf.x, y = leaf.y;
         const auto floats = [&](double at_x, double at_y) {
             if (depth_at(at_x, at_y) <= kFloats) return false;

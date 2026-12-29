@@ -10,6 +10,7 @@ constexpr Point kDoors[] = {{kHouse.x - kHouse.wide / 2 - 10, kHouse.y + 16}, {k
 void Rules::start_home() {
     new_game(true);
     hero.x = 372, hero.y = 292, hero.dir = kPi, hero.young = true;
+    remember();
     wind.a = kPi, wind.lee_is_east = false, wind.next = 1e9;
     Person her;
     her.x = 262, her.y = 262;
@@ -57,7 +58,7 @@ void Rules::step_home(double dt) {
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
         if (once(kTurns, 5)) say(kHer, "It turns. Come in. By the other door.");
-        if (story.t > 6 && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 46, dt) < 9) people[kHer].inside = true;
+        if (story.t > 6 && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
         break;
     case 4:
         if (once(kEar, 0.4)) say(kHer, "Put your ear on the step. What do you hear?");

@@ -15,8 +15,6 @@ public:
     beyond::HeroMoment moment(const Rules& state) const;
     beyond::Stand stand(const Rules& state) const;
     double lift() const { return lift_; }           // so high the wind has her
-    // How strongly her light burns, from 0 to 1. She is a lamplighter, so it burns when it gets dark.
-    static double burns(const Rules& state) { return smooth(0.35, 0.85, state.night()); }
 
 private:
     void begin(beyond::HeroMoment::Act act, double lasts) { act_ = act, t_ = 0, lasts_ = lasts; }

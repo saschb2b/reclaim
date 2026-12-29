@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/trees.h"
+#include "game/look/yard.h"
 #include "view/cactus.h"
 #include "view/flora.h"
 #include "view/paint_box.h"
@@ -236,21 +237,12 @@ void add_house(const Thing& thing, const Look& look, Modeller& to) {
         to.block({-7.4, 0.4, 9.4}, {7.4, 1.6, 18.6}, 0.3, painted(look.lit ? Box::kDimGlow : Box::kNight, look.lit ? Matter::kFire : Matter::kGlass));
         to.block({-0.8, 1.0, 9.4}, {0.8, 2.0, 18.6}, 0.3, wood(Box::kPlankDark));
         to.block({half - 24, 2, 0}, {half - 4, 13, 2.6}, 1.0, stone(Box::kHerStone));
+        add_her_things(look, half, to);
     }
     add_roof({half + out, back - out, 2.6, high - 2.5, rises, is_hers ? 15.0 : 13.0, back / 2 - 1}, look.awake > 0.5, thing.x + thing.y, to);
     const double x = half * 0.38, ridge = high - 2.5 + rises, middle = back / 2 - 1;
     to.block({x - 3.4, middle - 4, ridge - 6}, {x + 3.4, middle + 2, ridge + 8}, 1.0, stone(Box::kBoulder));
     to.block({x - 4.2, middle - 4.8, ridge + 6.4}, {x + 4.2, middle + 2.8, ridge + 8.8}, 0.8, stone(Box::kBoulderDark));
-}
-
-void add_fire(Modeller& to) {
-    for (int i = 0; i < 9; i++) {
-        const double angle = -kPi / 2 + kTau * ((i % 2 ? 9 - i / 2 - 1 : i / 2) + 0.5) / 9;  // those behind first
-        add_boulder(to, std::cos(angle) * 11, std::sin(angle) * 7 - 1, 3.4, 3.2, i, stone(i % 3 ? Box::kBoulderDark : Box::kBoulder));
-    }
-    to.rod({{{-7, -3, 1.2}, 1.7}, {{7, 0, 2.2}, 1.5}}, wood(Box::kCoal));
-    to.rod({{{-6, 1, 1.4}, 1.6}, {{6, -4, 2.6}, 1.4}}, wood(Box::kDriftDark));
-    to.rod({{{-1, 3, 1.2}, 1.5}, {{1, -5, 4.4}, 1.2}}, wood(Box::kCoal));
 }
 
 // The mill at the brook. Its wheel stands still as long as there is no water.
@@ -320,14 +312,6 @@ void add_pod(const Look& look, Modeller& to) {
         }
         if (turn == 0 && open > 0.2 && !look.taken) to.ball({0, -4, 9}, {5.5 * open, 4.4 * open, 5.5 * open}, painted(Box::kHeart, Matter::kFire));
     }
-}
-
-void add_lamp(const Look& look, Modeller& to) {
-    to.block({-2.4, -2, 0}, {2.4, 2, 3}, 0.8, stone(Box::kBoulderDark));
-    to.rod({{{0, 0, 2}, 1.5}, {{0, 0, 27}, 1.2}}, wood(Box::kDriftDark, 1, true));
-    to.tapered({-4, -3.4, 4, 3.4, 27}, {-5.2, -4.4, 5.2, 4.4, 37}, 0.8, painted(look.lit ? Box::kGlow : Box::kPaleGlass, look.lit ? Matter::kFire : Matter::kGlass));
-    for (const double x : {-4.8, 4.8}) to.rod({{{x * 0.86, 3.6, 27}, 0.6}, {{x, 4.4, 37}, 0.6}}, painted(Box::kLampIron, Matter::kIron));
-    to.tapered({-6.4, -5.4, 6.4, 5.4, 37}, {-1.4, -1.2, 1.4, 1.2, 43}, 0.8, painted(Box::kLampIron, Matter::kIron));
 }
 
 void add_bench(Modeller& to) {
@@ -436,7 +420,7 @@ Tree bush(double size, bool is_dry) {
 }
 
 bool changes(Thing::Kind kind) {
-    return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kLamp || kind == Thing::kBush || kind == Thing::kTree ||
+    return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
         kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge;
 }
 
@@ -466,7 +450,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kCrag: add_crag(thing, to), built.wide = thing.r * 1.3, built.deep = thing.r * 0.6; break;
     case Thing::kHouse: add_house(thing, look, to), built.wide = thing.wide * 0.62, built.deep = 12; break;
     case Thing::kMill: add_mill(look, to), built.wide = 16, built.deep = 6; break;
-    case Thing::kFire: add_fire(to), built.wide = 16, built.deep = 10; break;
+    case Thing::kFire: add_fireplace(look, true, to), built.wide = 16, built.deep = 10; break;
     case Thing::kThorn:
         add_thorn(look, to), built.wide = 14, built.deep = 8;
         if (look.garden > 0.05) {
@@ -490,11 +474,10 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
         break;
     case Thing::kTree: {
         Season season;
-        if (look.autumn) season.kind = Season::kAutumn;
+        if (look.autumn) season = late_autumn();
         add_tree(thing, look.awake, season, leaves, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
-    case Thing::kLamp: add_lamp(look, to), built.wide = 6, built.deep = 4; break;
     case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;

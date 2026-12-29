@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/sky.h"
+#include "game/look/trees.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -70,6 +71,7 @@ void LandView::begin(const Rules& state) {
     lighting_.clear();
     effects_.clear();
     scene_.shades().close();
+    rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
     low_air_.begin(state.land);
     taper_.begin();
@@ -132,19 +134,10 @@ void LandView::follow(const Rules& state, int passed) {
 void LandView::light(const Rules& state, int passed) {
     const Sky sky = sky_of(state);
     lighting_.guests = effects_.lamps();
-    const double burns = Taper::burns(state);
-    if (burns > 0.02) {
-        Lamp lamp;
-        lamp.x = static_cast<float>(state.hero.x), lamp.y = static_cast<float>(state.hero.y + 4), lamp.z = static_cast<float>(12 + taper_.lift() + state.land.height_at(state.hero.x, state.hero.y));
-        lamp.reach = 74, lamp.colour = {1.05f, 0.62f, 0.26f};
-        lamp.worn = 0, lamp.casts = true;
-        lamp.colour = lamp.colour * static_cast<float>(0.8 * burns);
-        lighting_.guests.push_back({-101, lamp, static_cast<float>(3 * burns)});
-    }
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
     lighting_.heroes = heroes;
-    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed, static_cast<float>(burns));
+    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
 }
 
 void LandView::set_stands(const Rules& state) {
@@ -163,25 +156,31 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     drawn_ = steps_;
     follow(state, passed);
     rooms_.stand_at(state.hero.x, state.hero.y);
+    rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
     scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
     land_.lay(scene_, state);
+    if (after) after("Land and camera");
     effects_.begin(steps_, scene_.camera);
     set_stands(state);
     deeds_.show(state, effects_);
+    hearths_.show(state, effects_);
     effects_.end(stands_, lighting_.heroes, steps_);
+    if (after) after("Figures and effects");
     light(state, passed);
     scene_.shades().look_at_rooms(lighting_, passed);
     if (steps_ % 2 == 0) scene_.shades().prepare(lighting_);  // those of the land around it, and of trees that have got their leaves
     constexpr float kShades = 900;  // thousandths of a millisecond on a PC. Our day is short, so its shadows turn fast.
     scene_.shades().follow(kShades, false);
+    if (after) after("Light and shadows");
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
     const int canvas = scene_.draw(contents);
+    if (after) after("Scene");
     graphics_.set_settings(before);
     graphics_.set_target(canvas);
     const Size size = scene_.size();
@@ -196,6 +195,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     lens_.draw(from, to);
     graphics_.set_settings(before);
     graphics_.release_recordings();
+    if (after) after("Lens");
 }
 
 }  // namespace reclaim

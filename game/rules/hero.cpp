@@ -47,7 +47,7 @@ void Rules::step_hero(double dt, const Input& input) {
         if (much > 0.15 && hold <= 0) {
             h.dir = std::atan2(input.y, input.x);
             const double speed = kPace * much * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
-            h.moves = go(h, std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt, 5, kAsHero);
+            h.moves = walk_hero(std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt);
             h.stride += speed * dt;
             h.walked += speed * dt;
             if (h.stride > kStep) {
@@ -99,7 +99,7 @@ void Rules::come_back() {
     puffs.clear();
     hold = 0;
     for (Beast& wolf : wolves) {
-        if (wolf.hp <= 0 || wolf.under) continue;
+        if (wolf.hp <= 0 || wolf.under || wolf.rising > 0) continue;
         wolf.hp = 4;
         lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;

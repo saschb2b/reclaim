@@ -9,12 +9,13 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 1. Work from this repository's root. Check `git status` before editing and preserve unrelated changes.
 2. **Everything that somebody has to know stands in this repository.** Not in the memory of an agent, not in a chat, not on one computer. Whoever comes next has a fresh clone and nothing else. A wish of the owner goes into DIRECTION.md, the game into GAME.md, how something works into the document beside it, a way of working into a skill in `.claude/skills/`. It goes there in the change that follows from it.
 3. **Never from scratch.** Light, shadow, water, rain, mud, wind, plants, steps in the sand, sound, controllers, files: [the engine](docs/ENGINE.md) very probably has it, polished for weeks. Look there first, and use as much of it as you can. For camps, ways, skills and levels look into Open Work Work.
-4. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
-5. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
-6. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
-7. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `rules`, `maps`, `land`, `figures`, `sidekick`, `play`, `pages`, `keeper` and `moments`.
+4. **Never out of one's own head.** Before a direction, a rule, a land, a body, a page or a number that a player feels, see how others have solved it, why, and where it went wrong for them. Take their reasons, and never clone. The skill `look-first` says how, and [`docs/research/`](docs/research/) has what is known already.
+5. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
+6. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
+7. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
+8. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `rules`, `maps`, `land`, `figures`, `sidekick`, `play`, `pages`, `keeper` and `moments`.
 
-**Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
+**Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `look-first` for whoever is about to decide or build something new, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
 
 Correct a document in the change that makes it wrong. Write plain English in short sentences, and write everything in one place only.
 

@@ -6,7 +6,9 @@ Small pictures get a second skin with a quarter of the triangles, on the same pi
 Writes build/hero/light/HERO.npz, HERO-small.npz, HERO-colour.png and HERO-shape.png."""
 import importlib
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -74,7 +76,7 @@ WORK = {}
 
 
 def blender(script, *more):
-    said = subprocess.run(['/snap/bin/blender', '-b', '--factory-startup', '-P', str(HERE / script), '--', *map(str, more)], capture_output=True, text=True)
+    said = subprocess.run([os.environ.get('BLENDER') or shutil.which('blender') or '/snap/bin/blender', '-b', '--factory-startup', '-P', str(HERE / script), '--', *map(str, more)], capture_output=True, text=True)
     print('\n'.join(line for line in (said.stdout + said.stderr[-3000:]).splitlines() if '->' in line or 'went below' in line or 'picture used' in line or 'Error' in line or 'error' in line or 'line ' in line))
 
 
@@ -109,7 +111,7 @@ def looked_at(i):
         open_there = np.where(under, np.where(eye | ((places - veil[1]) @ veil[2] < 0), .95, .36), open_there)
     open_there = shaded(source.cut, source.parts[t], places, open_there, normals)
     colour = flushed(source.cut, source.parts[t], source.matters[t], places, matter[:, :3] / 255, normals)
-    return (at, open_there >= 0, np.where(np.isin(name, SKIN), .27, 0), np.column_stack([colour, open_there]),
+    return (at, open_there >= 0, np.where(np.isin(name, SKIN), .27, sum((np.isin(name, [n]) * much for n, much in WORK['least'].items()), np.zeros(len(at)))), np.column_stack([colour, open_there]),
             np.column_stack([normals * .5 + .5, np.where(matter[:, 4] > 0, 1.0, matter[:, 3] * .8)]), sum((np.isin(name, d['of']) * k for k, d in enumerate(WORK['dyes'], 1)), np.zeros(len(at), int)))
 
 
@@ -117,13 +119,15 @@ def main(hero, side=1024, again=False):
     """again: only the colours are new, the form is what Blender made of it the last time."""
     started, fine = time.time(), side * 2
     settings = importlib.import_module(f'{hero}_light')
-    sources = {'figure': Source(made(hero, 'neutral')), **{name: Source(cut, False) for name, cut in settings.things().items()}}
+    sources = {'figure': Source(made(hero, getattr(settings, 'POSE', 'neutral'))), **{name: Source(cut, False) for name, cut in settings.things().items()}}
     job, groups, seen = {}, [], []
     for i, group in enumerate(settings.GROUPS):
         source = sources[group.get('of', 'figure')]
         shape = source.chosen(group, group['parts'])
         all_of_it = source.chosen({k: v for k, v in group.items() if k not in ('matters', 'without')} if group.get('bake_all') else group, group['parts'] + group.get('bake', []))
-        job[f'{i}_places'], job[f'{i}_triangles'] = group['form']() if 'form' in group else source.mesh(shape)
+        job[f'{i}_places'], job[f'{i}_triangles'], *on = group['form']() if 'form' in group else source.mesh(shape)
+        if on:  # a net that says itself how it lies on the picture
+            job[f'{i}_on'] = on[0]
         job[f'{i}_all_places'], job[f'{i}_all_triangles'] = source.mesh(all_of_it)
         job[f'{i}_all_flat'] = source.of[all_of_it] < 0
         seen.append((source, all_of_it))
@@ -148,8 +152,10 @@ def main(hero, side=1024, again=False):
     corner = light['places'][light['triangles']].astype(float)
     outward = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
     dyed = np.zeros(there.shape, np.uint8)
-    WORK.update(dyes=getattr(settings, 'DYES', []), seen=seen, of=of, found=found, where=where, which=which, outward=outward, fine=fine)
+    WORK.update(dyes=getattr(settings, 'DYES', []), least=getattr(settings, 'LEAST', {}), seen=seen, of=of, found=found, where=where, which=which, outward=outward, fine=fine)
     order = np.argsort(-np.bincount(of[of >= 0], minlength=len(seen)))  # each group by itself, the largest first
+    for openness in {id(source): source.openness for source, _ in seen}.values():
+        openness.light(28)  # once for all groups, and not by several threads at the same time, which NumPy does not outlive
     with crew(4) as pool:
         for at, *told in pool.imap_unordered(looked_at, [int(i) for i in order]):
             for to, part in zip((known, least, colour, shape, dyed), told):

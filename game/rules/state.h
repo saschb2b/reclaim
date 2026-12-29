@@ -63,6 +63,7 @@ struct Beast : Body {
     double suspects = 0;         // from 0 to 1: then it is sure
     enum Why : uint8_t { kNothing, kSmelled, kSeen, kHeard } why = kNothing;
     Why sign = kNothing;         // first visible warning, held through kAlert
+    double rising = 0;           // feet stay in place until the body is up
     double outside = 0;          // seconds beyond the edge of camp without a hit
     bool has_aim = false;
     Point aim, post, from, to;
@@ -95,6 +96,7 @@ struct Dog : Body {
 struct Sheep : Body {
     Point home, to;
     bool goes = false;
+    double bolt = 0;             // seconds left at a run
     double t = 0;
     int look = 0;
 };
@@ -203,6 +205,11 @@ struct Notes {
 
 struct State {
     Land land;
+    std::vector<uint8_t> seen;  // once per cell, even when water comes back
+    bool has_seen(double x, double y) const {
+        const int i = land.at(x, y);
+        return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
+    }
     double time = 0, clock = 0.12;
     Wind wind;
     Hero hero;

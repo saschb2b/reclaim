@@ -18,8 +18,8 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 | [land](../../agents/land.md) | How a land looks at every hour, dry and green, and what the engine needs for it |
 | [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
 | [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: who it is, its body, what it does, and what grows between the two |
-| [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, the screen, the words on it |
-| [pages](../../agents/pages.md) | How everything looks that one opens and reads: letters, the title, the pages, and the map |
+| [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, when a sign comes and goes, what a button does |
+| [pages](../../agents/pages.md) | Everything that one opens and reads, drawn and built in: letters, the title, the pause, the options, and the map |
 | [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
 | [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
 
@@ -41,12 +41,13 @@ One page. What everybody has to know stands in this repository, and the brief li
 - **What a player gets,** and why now.
 - **The owner's words,** quoted, and what they have refused. Your reading of them is not enough: things have been built wrong that way.
 - **What they have shown.** If there is a picture, the first try does what that picture does, and as well. An idea of ours stands beside it and never in its place.
+- **What to look up first,** as one question with two or three names to begin with ([look-first](../look-first/SKILL.md)). The first report is their table. You do the same before you choose a direction: an idea of yours is a guess, too.
 - **What is weak,** the worst first, with the command that shows it.
 - **The aim, and no example.** An example is what you get back, in five variations. Say what it should do to somebody who plays.
 - **What is not theirs,** who works beside them, and on which files.
 - **When it is finished,** and what proves it.
 - **How long.** When the time is over they bring in what works and say what is left.
-- **When they report:** after the first rough version, before they polish it, and when it is done.
+- **When they report:** after looking, after the first rough version, before they polish it, and when it is done.
 
 ## Looking
 
@@ -68,7 +69,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 
 ## Limits
 
-- **About six members at once,** and two heavy jobs (a whole build, all tests) on one computer. Twenty-four working sessions once ran one out of memory.
+- **About six members at once,** and three heavy jobs (a whole build, all tests) on one computer. Twenty-four working sessions once ran one out of memory.
 - **They wait inside their turn** for what they have started themselves. Whoever ends a turn while a job runs is not woken by it.
 - **You do not poll.** They report, and you look when they do.
 - **Stop whoever goes in circles,** and whoever is no longer needed.

@@ -7,6 +7,7 @@
 #include "view/chance.h"
 #include "view/leaves.h"
 #include "view/limbs.h"
+#include "view/season_leaves.h"
 #include "view/vector.h"
 
 namespace beyond {
@@ -23,7 +24,7 @@ Vector out_to(double turn) { return {std::cos(turn), std::sin(turn), 0}; }
 class Grower {
 public:
     Grower(const Tree& tree, int seed, const PlantSight& sight)
-        : tree_(tree), seed_(seed), eye_{0, sight.sine, sight.cosine}, around_(sight.around), leaves_(eye_) {}
+        : tree_(tree), seed_(seed), eye_{0, sight.sine, sight.cosine}, around_(sight.around), turned_(tree, 0), leaves_(eye_) {}
 
 protected:
     double own(int which) const { return chance(seed_, which, 611); }  // a number from 0 to 1 that stays the same
@@ -39,6 +40,17 @@ protected:
         corner.bough = bough * 5;
         corner.sway = 0.80 + 0.20 * softly(0, tree_.rise, up);
         corner.flex = tree_.soft;
+        return corner;
+    }
+    // In the autumn of a land of our own. What the light reaches turns first. They keep all of their leaves, or one would look into the dark between them.
+    void grow_old(PlantCorner& like, double early, double chance) const {
+        if (!turns()) return;
+        const SeasonLeaf leaf = turned_.leaf(early, std::clamp(chance, 0.0, 0.9999));
+        like.colours = leaf.colours;
+    }
+    PlantCorner between_leaves(double up) const {  // what one sees between its leaves
+        PlantCorner corner = start(0, up);
+        if (turns()) corner.colours = kBarkColours;
         return corner;
     }
     // Out of a plane any four corners around it, each with its place, its way and where in the shape it is
@@ -72,7 +84,11 @@ protected:
     const int seed_;
     const Vector eye_;
     const bool around_;
+    const SeasonCrown turned_;
     Leaves leaves_;
+
+private:
+    bool turns() const { return tree_.turns >= 0 && tree_.season.is(Season::kAutumn); }
 };
 
 void Grower::add_bough(const std::vector<Bend>& bends, double moss, int number, double behind) {
@@ -168,7 +184,8 @@ double OfClouds::open_at(int number, const Vector& at) const {
 void OfClouds::fill(int number, double over, double dark, double deep) {
     const Cloud& cloud = clouds_[static_cast<size_t>(number)];
     const double thick = tree_.leaf / 9.5;
-    PlantCorner inside = start(number, cloud.middle.z);
+    PlantCorner inside = between_leaves(cloud.middle.z);
+    inside.bough = number * 5;
     inside.flex = tree_.soft * 0.8;
     // Its upper edge lies further away than its middle, because it is flat.
     if (around_) leaves_.add_core(inside, cloud.middle, cloud.wide * 0.66, cloud.tall * 0.50, cloud.tall * 0.50);
@@ -213,6 +230,7 @@ void OfClouds::fill(int number, double over, double dark, double deep) {
         const bool young = chances(5) < 0.06 + 0.16 * edge * open;
         const double kind = chances(4), large = (young ? 0.66 : kind < 0.30 ? 0.80 : kind < 0.74 ? 1.0 : 1.18) * (0.92 + 0.16 * chances(6));
         like.own = young ? 0.94 : std::clamp(0.02 + 0.30 * chances(7) + 0.26 * cloud.tone + 0.62 * softly(-0.05 + 0.25 * deep * from_above, 0.90, up), 0.0, 0.94);
+        grow_old(like, 0.35 + 0.3 * up + 0.4 * cloud.tone, chances(8));
         // Those at its top lie over the middle of it, which would be a dark hole between them.
         leaves_.add({like, root - down * (tree_.leaf * large * 0.62 * softly(0.50, 0.92, up)), down, normal, tree_.leaf * large, Leaves::kWide, thick});
     }
@@ -314,7 +332,7 @@ std::vector<Corner> Lime::grow() {
     }
     for (const double up : {-0.45, 0.0, 0.42, 0.74}) {
         if (around_) break;
-        PlantCorner inside = start(0, up * tall);
+        PlantCorner inside = between_leaves(up * tall);
         inside.sway = 0.80;
         leaves_.add_dark(inside, {0, 0, up * tall}, wide * wide_at(up) * 0.88, -kFar);
     }
@@ -352,6 +370,7 @@ std::vector<Corner> Lime::grow() {
         like.beside = std::clamp(side.x, -1.0, 1.0);
         const double large = (chances(4) < 0.4 ? 0.84 : 1.0) * (0.92 + 0.20 * chances(6));
         like.own = std::clamp(0.04 + 0.28 * chances(7) + 0.30 * (1 - gap) + 0.20 * softly(-0.4, 0.9, up) + 0.30 * tone, 0.0, 0.94);
+        grow_old(like, 0.30 + 0.25 * up + 0.5 * tone, chances(12));
         leaves_.add({like, root, down, normal, tree_.leaf * large, 0.80, thick});
     }
     return leaves_.take();
@@ -404,6 +423,7 @@ void Willow::add_strand(const Head& head, int number, double turn, double from, 
         like.own = std::clamp(0.14 + 0.62 * tone + 0.14 * chance(seed_, number * 20 + i, 651), 0.0, 0.98);
         like.beside = std::clamp(std::cos(turn), -1.0, 1.0);
         like.light = (0.26 + 0.74 * softly(-0.4, 0.8, dot(facing, kPlantLight))) * (1 - 0.40 * hung) * (0.55 + 0.45 * tone);
+        grow_old(like, 0.3 + 0.5 * part, 0.55 * tone + 0.45 * chance(seed_, number, 652));
         const double flex = tree_.soft, half = wide * (after >= 1 ? 0.75 : 1);
         const Vector normal_left = facing - across * 0.5, normal_right = facing + across * 0.5;
         const Knot knots[4] = {{a - across * half, normal_left, -1, 0, 1, flex * part}, {a + across * half, normal_right, 1, 0, 1, flex * part},

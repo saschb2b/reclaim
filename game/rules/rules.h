@@ -17,11 +17,13 @@ public:
     void start_home();
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
+    void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    bool is_night() const { return clock > 0.56 && clock < 0.94; }
+    static constexpr double kDawn = 0.94;
+    bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
     double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
@@ -33,6 +35,7 @@ public:
     enum How { kAsHero, kFlying, kOnFoot, kSwimming, kLeaping };
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;
+    bool is_in_view(const Body& from, const Body& to) const;
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     struct Made {
         const char *name, *text;
@@ -56,11 +59,13 @@ public:
 
 private:
     void new_game(bool home);
+    Point last_view{-1, -1};
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 
     // wind.cpp, fire.cpp
     void plan_wind();
     void step_wind(double dt);
+    double local_wind(double x, double y, Point& direction) const;
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
@@ -78,11 +83,11 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    bool is_in_view(const Body& from, const Body& to) const;
     void hear(double x, double y, double r) { heard.push_back({x, y, r * (1 - 0.55 * rain)}); }  // Rain is louder than a step.
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
+    bool walk_hero(double dx, double dy);
     void step_hero(double dt, const Input& input);
     void fall_in();
     void come_back();
@@ -114,6 +119,8 @@ private:
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();
     void step_wolf(Beast& wolf, double dt);
+    void raise_pack();
+    void rise(Beast& w);
     void begin_morning();
     void make_sleepers();
     bool feel(Beast& beast, double ears);

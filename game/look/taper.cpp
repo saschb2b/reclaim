@@ -73,7 +73,6 @@ Moment Taper::moment(const Rules& state) const {
     shown.turned = turned;
     const double across = std::cos(hero.dir), down = std::sin(hero.dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
-    shown.gear.is_lit = burns(state) > 0.05;
     shown.is_weak = hero.hp <= 1;
     shown.listens = state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
