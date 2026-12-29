@@ -7,20 +7,23 @@
 
 namespace reclaim {
 
+class LandView;
+
 class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
     static constexpr int kPages = 394;
     void pages(beyond::Input& devices, bool keys);
     bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
-    void start(beyond::Input& devices, bool keys);
+    void start(beyond::Input& devices, bool keys, bool wait);
     bool save(const std::string& name, beyond::Graphics& graphics, int canvas, int width, int height);
-    bool picture(int step, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
+    bool picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height);
     bool passed() const { return walked_ && strokes_ == 2 && thrown_ && swept_; }
-    static constexpr int kLast = 248;
+    int last() const { return first_ == 13 ? 660 : first_ + 248; }
 
 private:
     std::string folder_;
+    int first_ = 0;
     bool walked_ = false, thrown_ = false, swept_ = false;
     int strokes_ = 0;
     double paused_ = 0;

@@ -70,7 +70,7 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
 
-*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. The first step closes it, and then it is autumn. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
+*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. Once it is open for a second, the first step closes it and then it is autumn. Move sooner and she tries again when Taper stops. If Taper keeps running, the woman stays by the fire and watches the smoke. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
 
 Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
 
@@ -172,7 +172,7 @@ Options opens from the title or while paused. Go up or down to a row and left or
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
-Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
 
 ## Going on later
 

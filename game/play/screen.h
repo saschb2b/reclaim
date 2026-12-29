@@ -15,6 +15,7 @@ public:
     void draw(const Rules& state, const LandView& view, beyond::Size size);
     bool speaking() const { return voice_.there() && !caption_ && voice_.t > 0.5; }
     bool quiet() const { return !voice_.there() && !pause_; }
+    bool sweep_sign() const { return visibility_ > 0 && now_.key == Key::kSweep; }
     bool above() const { return above_; }
 
 private:

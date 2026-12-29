@@ -86,7 +86,15 @@ void Screen::step(const Rules& state, const Input& input) {
                 const double far = length(state.hero.x - x, state.hero.y - y);
                 if (far < best) best = far, next.at = {x, y};
             };
-            if (skill == kSweep) for (const Swept& leaf : state.swept) if (!leaf.gone) nearer(leaf.x, leaf.y);
+            if (skill == kSweep) {
+                bool cleared = false;
+                for (const Swept& leaf : state.swept) {
+                    if (leaf.gone) cleared = true;
+                    else nearer(leaf.x, leaf.y);
+                }
+                // Bare ground teaches the next stroke, even if the first came before her words.
+                if (state.is_home() && (cleared || best >= 40)) next = {};
+            }
             if (skill == kEmber) for (const Thing& t : state.land.things) if (t.kind == Thing::kFire) nearer(t.x, t.y);
         }
     }
