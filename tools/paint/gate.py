@@ -52,10 +52,10 @@ def pool(b, points, z, wet, g, dry=BED):
     P = [v3(x, y, z) for x, y in points]; m = np.mean(P, 0); n = len(P); col = WATER if wet else dry
     for i in range(n): b.sheet(([P[i], P[(i+1) % n]], [m, m+[.01, 0, 0]]), col, col, flow=(1, .12, 0), group='pool')
     s = np.ptp([p[0] for p in P])*.3, np.ptp([p[1] for p in P])*.3
-    for _ in range(9 if wet else 13):
-        q = m+[g.uniform(-1, 1)*s[0], g.uniform(-1, 1)*s[1], .4]; l = g.uniform(3, 8)
-        if wet: b.pen([q, q+[l/2, .3, 0], q+[l, 0, 0]], .7, FOAM[int(g.integers(3))])
-        else: b.pen([q, q+[l*.4, g.normal()*2, 0], q+[l*.7, g.normal()*3, 0]], .5, 0x5B4742)
+    for _ in range(9 if wet else 0): q = m+[g.uniform(-1, 1)*s[0], g.uniform(-1, 1)*s[1], .4]; l = g.uniform(3, 8); b.pen([q, q+[l/2, .3, 0], q+[l, 0, 0]], .7, FOAM[int(g.integers(3))])
+    if not wet:                                                                                         # one long crack through the mud, and others that leave it
+        x = np.linspace(-1.35, 1.35, 9); c = [m+[u*s[0], g.normal()*s[1]*.22, .4] for u in x]; b.pen(c, .8, 0x5B4742)
+        for i in range(1, 8): b.pen([c[i], c[i]+[g.normal()*2, (-1)**i*s[1]*.6, 0], c[i]+[g.normal()*4+3, (-1)**i*s[1]*1.25, 0]], .55, 0x6B5348)
 
 
 def bed(b, points, wide, wet, g, edge=True, z=.35):
@@ -81,7 +81,7 @@ def fall(b, a, c, top, low, g, out=4.):
 def rim(b, points, g, high=3, r=3.): row(b, points, g, r, high, OLD, 'rim')
 
 
-def stone(b, x, y, g, h=19): slab(b, (x, y, 0), (11, 7, h), (-1.5, 0), 8, .72, OLD2, g, 'gran', 12)
+def stone(b, x, y, g, h=19): slab(b, (x, y, 0), (11, 7, h), (-1.5, 0), 8, .72, OLD2, g, 'gran', 12, (1, 0, .3))
 
 
 def green(b, places, g, n=26): [blades(b, (*p, 0), g, n, 6, BLADE, (4, 3), .6, .6) for p in places]; blooms(b, [(*p, 2) for p in places], g, 8*len(places), 4, (0xF2C84B, 0xF7F0DE, 0xE9A3C4), 1.2)
@@ -91,10 +91,10 @@ def green(b, places, g, n=26): [blades(b, (*p, 0), g, n, 6, BLADE, (4, 3), .6, .
 
 def lies_down(b, wet, g):
     thorn(b, 34, 30, wet, g, .95); stone(b, 24, 33, g)
-    P = [(-26, 4), (26, 4), (24, 34), (-24, 34)]; pool(b, P, 5 if wet else 2, wet, g); rim(b, [(-15, 3), (-28, 4), (-26, 36), (26, 36), (28, 4), (15, 3)], g); bed(b, [(0, 1), (0, -20), (-3, -38), (-9, -54)], (15, 15, 16, 18), wet, g)
+    P = [(-26, 4), (26, 4), (24, 34), (-24, 34)]; pool(b, P, 5 if wet else 2, wet, g); rim(b, [(-15, 3), (-28, 4), (-26, 36), (26, 36), (28, 4), (15, 3)], g); bed(b, [(0, 1), (0, -20), (-3, -33), (-9, -45)], (15, 15, 16, 18), wet, g)
     for s in (-1, 1): slab(b, (s*17, 0, 0), (8, 9, (36, 32)[s > 0]), (s*-.6, 0), 0, .8, OLD, g, f'post{s}', 20)
     if not wet:
-        slab(b, (0, 0, 0), (25, 4.5, 29), (0, 1), 0, .98, OLD2, g, 'leaf', 26); b.ball((-2, -7, 0), (15, 7, 4.4), SAND, flow=(1, 0, 0), group='drift')
+        slab(b, (0, 0, 0), (25, 4.5, 29), (0, 1), 0, .95, OLD2, g, 'leaf', 26, (1, 0, .22)); b.ball((-2, -7, 0), (15, 7, 4.4), SAND, flow=(1, 0, 0), group='drift')
     else:
         for x in (-12, 12): b.ball((x, -17, 2), (4, 12, 3), OLD, group='bear')
         slab(b, (0, -17, 4.2), (31, 25, 4), (0, 0), 2, .98, OLD2, g, 'leaf', 0, (1, 0, 0)); fall(b, (-12, 0), (12, 0), 5, .6, g, 3); way(b, [(-60, -22), (-38, -19), (-20, -17)], 4.5); way(b, [(20, -17), (40, -20), (60, -26)], 4.5); green(b, [(-24, -30), (18, -36), (30, -8)], g)
@@ -102,7 +102,7 @@ def lies_down(b, wet, g):
 
 def needles(b, wet, g):
     thorn(b, -36, 34, wet, g, .95); stone(b, -46, 30, g)
-    P = [(-30, 4), (30, 4), (15, 38), (-13, 38)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-32, 3), (-15, 40), (17, 40), (32, 3)], g); bed(b, [(0, 0), (1, -20), (5, -38), (12, -54)], (46, 34, 22, 18), wet, g)
+    P = [(-30, 4), (30, 4), (15, 38), (-13, 38)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-32, 3), (-15, 40), (17, 40), (32, 3)], g); bed(b, [(0, 0), (1, -20), (5, -33), (12, -45)], (46, 34, 22, 18), wet, g)
     for x in (-31, 31): slab(b, (x, 0, 0), (9, 10, 21), (0, 0), 0, .85, OLD, g, f'post{x}', 14)
     b.limb((-39, -1, 23), (40, -1, 23.6), 2.4, 2., BOARD[0], group='beam'); X = np.linspace(-24.5, 24.5, 15); keep = (0, 1, 2, 5, 9, 10, 14)
     for i, x in enumerate(X):
@@ -130,7 +130,7 @@ def hand(b, wet, g):
 
 def stone_each(b, wet, g):
     thorn(b, -34, 32, wet, g, .95); stone(b, -45, 28, g)
-    P = [(-30, 4), (14, 4), (18, 20), (6, 34), (-24, 34)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-24, 3), (-32, 4), (-26, 36), (7, 36), (20, 20), (16, 4), (4, 3)], g); bed(b, [(-10, 0), (-10, -20), (-6, -38), (2, -54)], (15, 15, 16, 18), wet, g)
+    P = [(-30, 4), (14, 4), (18, 20), (6, 34), (-24, 34)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-24, 3), (-32, 4), (-26, 36), (7, 36), (20, 20), (16, 4), (4, 3)], g); bed(b, [(-10, 0), (-10, -20), (-6, -33), (2, -45)], (15, 15, 16, 18), wet, g)
     for x in (-22, 2): slab(b, (x, 0, 0), (7, 9, 17), (0, 0), 0, .85, OLD, g, f'post{x}', 10)
     for y in (-7, 7): slab(b, (17, y-1, 0), (8, 5, 27), (0, -y*.25), 0, .7, OLD, g, f'fork{y}', 10)
     pivot = v3(17, -1, 24); a = v3(-1, 0, -.21 if not wet else .36); a /= np.linalg.norm(a); head, tail = pivot+a*32, pivot-a*56; b.tube([head, pivot, tail], (3.4, 3., 1.6), BOARD[2], n=12, group='beam'); b.limb((17, -9, 24), (17, 7, 24), 1.5, 1.5, WOOD, group='pin'); h = pivot+a*27; z = 1. if not wet else 21.
@@ -147,22 +147,23 @@ def stone_each(b, wet, g):
 
 def wind_door(b, wet, g):
     thorn(b, -34, 34, wet, g, .95); stone(b, -45, 30, g)
-    P = [(-26, 4), (26, 4), (30, 22), (0, 38), (-30, 22)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-12, 3), (-28, 4), (-32, 22), (0, 40), (32, 22), (28, 4), (12, 3)], g); bed(b, [(0, 1), (0, -20), (-4, -38), (-12, -54)], (17, 16, 16, 18), wet, g)
+    P = [(-26, 4), (26, 4), (30, 22), (0, 38), (-30, 22)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-12, 3), (-28, 4), (-32, 22), (0, 40), (32, 22), (28, 4), (12, 3)], g); bed(b, [(0, 1), (0, -20), (-4, -33), (-12, -45)], (17, 16, 16, 18), wet, g)
     for x in (-15, 15): slab(b, (x, 0, 0), (9, 10, 13), (0, 0), 0, .85, OLD, g, f'post{x}', 10)
-    d = v3(1, 0, 0) if not wet else v3(.12, -1, 0); d /= np.linalg.norm(d); b.limb((0, 0, 0), (0, 0, 60), 2.4, 1.7, BOARD[2], group='mast'); b.ball((0, 0, 61), (2.6, 2.6, 2), OLD2, group='cap')
+    d = v3(1, 0, 0) if not wet else v3(.62, -.8, 0); d /= np.linalg.norm(d); b.limb((0, 0, 0), (0, 0, 60), 2.4, 1.7, BOARD[2], group='mast'); b.ball((0, 0, 61), (2.6, 2.6, 2), OLD2, group='cap')
     for i, z in enumerate(np.arange(2.5, 12, 4.4)): board(b, d*-10.5+[0, 0, z], d*10.5+[0, 0, z], 4.3, BOARD[i % 3], group=f'l{i % 3}')      # below: the leaf that shuts the water off
-    for i, z in enumerate(np.arange(21, 57, 5.2)): l = 41-abs(z-36)*.45-(7*g.random() if i % 2 else 0); board(b, d*-7+[0, 0, z], d*l+[0, 0, z+1.2], 5 if i != 3 else 3.2, BOARD[i % 3], group=f'v{i % 3}')
-    for t in (8, 26): b.limb(d*t+v3(-d[1], d[0], 0)*-1.1+[0, 0, 18.5], d*t+v3(-d[1], d[0], 0)*-1.1+[0, 0, 57-t*.15], 1.1, 1., WOOD, group='brace')
+    for i, z in enumerate(np.arange(21, 55, 5.2)): l = (45, 43, 38, 35, 27, 22, 14)[i]-3*g.random(); board(b, d*-7+[0, 0, z], d*l+[0, 0, z+1.2], 5 if i != 3 else 3.2, BOARD[i % 3], group=f'v{i % 3}')
+    n = v3(-d[1], d[0], 0)*-1.1
+    for t, h in ((9, 51), (24, 43)): b.limb(d*t+n+[0, 0, 18.5], d*t*.8+n+[0, 0, h], 1.1, 1., WOOD, group='brace')
     b.limb(d*-9+[0, 0, 11], d*2+[0, 0, 26], 1., 1., WOOD, group='brace2')
     if not wet: b.ball((-3, -6, 0), (13, 5, 3.6), SAND, flow=(1, 0, 0), group='drift')
     else: fall(b, (-9, 0), (-2, 0), 6, .6, g, 5); fall(b, (2, 0), (9, 0), 6, .6, g, 5); green(b, [(-26, -20), (20, -32), (28, -12)], g)
 
 
 def grown(b, wet, g):
-    P = [(-24, 5), (24, 5), (28, 34), (-28, 34)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-16, 3), (-26, 4), (-31, 36), (31, 36), (26, 4), (16, 3)], g); bed(b, [(0, 0), (1, -20), (5, -38), (12, -54)], (17, 17, 17, 19), wet, g)
+    P = [(-24, 5), (24, 5), (28, 34), (-28, 34)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-16, 3), (-26, 4), (-31, 36), (31, 36), (26, 4), (16, 3)], g); bed(b, [(0, 0), (1, -20), (5, -33), (12, -45)], (17, 17, 17, 19), wet, g)
     for s in (-1, 1): slab(b, (s*16, 1, 0), (12, 11, (21, 27)[s > 0]), (s*(1.5 if not wet else 4.5), 0), 0, .86, OLD, g, f'post{s}', 18)
     top = 24 if not wet else 27; slab(b, (0, 1, 22), (52, 12, 6), (0, 0), 0, .96, OLD2, g, 'lintel', 8, (1, 0, 0)); b.put(-4, 1, top+3); thorn(b, 0, 0, wet, g, 1.05); b.back()
-    if not wet: slab(b, (0, -1, 0), (22, 4, 21), (0, 1), 0, .98, OLD2, g, 'leaf', 10)
+    if not wet: slab(b, (0, -1, 0), (22, 4, 21), (0, 1), 0, .98, OLD2, g, 'leaf', 10, (1, 0, .22))
     else:
         for s in (-1, 1): slab(b, (s*8.6, -3, 0), (8, 4, 17-3*s), (s*2.2, -2), s*24, .8, OLD2, g, f'leaf{s}', 4)      # its roots have lifted, and the slab broke in two
         b.sheet(([v3(-6, -.8, 20), v3(6, -.8, 20)], [v3(-6, -.8, 0), v3(6, -.8, 0)]), NIGHT, NIGHT, group='dark'); fall(b, (-5, -1), (5, -1), 7, .6, g, 7)
@@ -176,19 +177,19 @@ def stair(b, wet, g):
     for i, (x, w) in enumerate(S): y = -30+i*11; slab(b, (x, y+22-i*2, 0), (w*2, 44-i*4, H*(i+1)), (0, 0), 0, .985, (OLD, OLD2)[i % 2], g, f'st{i}', 8, (1, 0, 0))
     z = H*5; pool(b, [(-9, 14), (9, 14), (9, 30), (-9, 30)], z+.9, wet, g, NIGHT); y0 = 30; stone(b, -48, 26, g)
     if not wet:
-        slab(b, (0, 22, z+.6), (32, 25, 5), (0, 0), 5, .96, OLD2, g, 'lid', 10, (1, 0, 0)); [b.ball((x, y, zz), (9, 4, 1.8), SAND, flow=(1, 0, 0), group='drift') for x, y, zz in ((-24, -26, 5), (-14, -15, 10), (-15, -4, 15))]
+        slab(b, (0, 22, z+.6), (37, 25, 5.5), (0, 0), 9, .92, (0xE0D8C8, 0xB2AAA0, 0x645C66), g, 'lid', 14, (1, 0, 0)); [b.ball((x, y, zz), (9, 4, 1.8), SAND, flow=(1, 0, 0), group='drift') for x, y, zz in ((-24, -26, 5), (-14, -15, 10), (-15, -4, 15))]
         for x, y, zz in ((30, -24, 5), (18, -13, 10), (-28, -14, 10), (12, 8, 20)): blades(b, (x, y, zz), g, 9, 5, STRAW, (2, 1), .7, .5)
     else:
-        slab(b, (31, 14, 0), (30, 5, 25), (-9, 0), 74, .96, OLD2, g, 'lid', 0)                              # the lid leans beside it
+        slab(b, (31, 14, 0), (30, 5, 25), (-9, 0), 74, .96, (0xE0D8C8, 0xB2AAA0, 0x645C66), g, 'lid', 0)                              # the lid leans beside it
         for i in range(4, -1, -1): x, w = S[i]; y = -30+i*11; k = 7+(4-i)*3.6; b.sheet(([v3(x-k, y+(10 if i < 4 else 0), H*(i+1)+.6), v3(x+k, y+(10 if i < 4 else 0), H*(i+1)+.6)], [v3(x-k-1, y+.5, H*(i+1)+.6), v3(x+k+1, y+.5, H*(i+1)+.6)]), WATER, WATER, flow=(1, 0, 0), group='flat'); fall(b, (x-k-1, y), (x+k+1, y), H*(i+1)+.8, H*i+.7, g, 2.4)
-        green(b, [(-34, -38), (34, -40)], g); [blades(b, (x, y, zz), g, 12, 5, BLADE, (3, 1), .6, .5) for x, y, zz in ((30, -24, 5), (22, -13, 10), (-29, -14, 10), (-20, -3, 15), (16, 8, 20))]
-    bed(b, [(0, -33), (0, -44), (-4, -54), (-10, -64)], (44, 30, 20, 18), wet, g)
+        green(b, [(-34, -33), (34, -40)], g); [blades(b, (x, y, zz), g, 12, 5, BLADE, (3, 1), .6, .5) for x, y, zz in ((30, -24, 5), (22, -13, 10), (-29, -14, 10), (-20, -3, 15), (16, 8, 20))]
+    bed(b, [(0, -33), (0, -44), (-3, -51), (-7, -58)], (44, 30, 20, 18), wet, g)
 
 
 def too_big(b, wet, g):
     thorn(b, 32, 28, wet, g, 1.)
-    P = [(-26, 8), (18, 8), (22, 30), (0, 38), (-28, 32)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-20, 5), (-29, 8), (-31, 33), (0, 40), (24, 31), (20, 8), (14, 5)], g); bed(b, [(-3, -5), (-3, -22), (1, -38), (9, -54)], (12, 13, 15, 18), wet, g)
-    slab(b, (-3, 1, 0), (32, 13, 76), (-17, 2), 0, .58, OLD, g, 'big', 60); b.sheet(([v3(-8, -6.2, 11), v3(-3, -6.2, 13), v3(2, -6.2, 11)], [v3(-9, -6.4, 0), v3(-3, -6.4, 0), v3(3, -6.4, 0)]), NIGHT, NIGHT, group='mouth')
+    P = [(-26, 8), (18, 8), (22, 30), (0, 38), (-28, 32)]; pool(b, P, 6 if wet else 2, wet, g); rim(b, [(-20, 5), (-29, 8), (-31, 33), (0, 40), (24, 31), (20, 8), (14, 5)], g); bed(b, [(-3, -5), (-3, -22), (1, -33), (9, -45)], (12, 13, 15, 18), wet, g)
+    slab(b, (-3, 1, 0), (33, 14, 62), (-15, 2), 0, .5, OLD, g, 'big', 60, (1, 0, .35)); b.sheet(([v3(-8, -6.2, 11), v3(-3, -6.2, 13), v3(2, -6.2, 11)], [v3(-9, -6.4, 0), v3(-3, -6.4, 0), v3(3, -6.4, 0)]), NIGHT, NIGHT, group='mouth')
     peg = v3(17, -9, 19); b.limb((17, -9, 0), peg, 1.4, 1.2, WOOD, group='peg')
     if not wet: b.limb((-3, -5, 5.6), (-3, -13, 5), 4.3, 3.5, BOARD[2], group='plug'); b.tube([(-3, -12, 6), (6, -13, 5), peg], (.7,), ROPE, n=10, group='rope'); b.ball((-14, -9, 0), (9, 5, 4), SAND, flow=(1, 0, 0), group='drift')
     else:
@@ -203,10 +204,10 @@ WHO = [  # what, name, how it is shut, what nobody knows, how it opens, why I wo
     (needles, 'One by one', 'shut: fifteen poles lean on a beam', 'nobody knows: that they were never tied', 'open: as far as one likes, the rest lie on the bank', None, (-44, -28, 40)),
     (hand, 'Hand', 'shut: a stone in each of five mouths', 'nobody knows: where the five ways go', 'open: one after the other, each to its own part', None, (48, -46, -30)),
     (stone_each, 'A stone each', 'shut: by the pile. Whoever came put one on it, for luck', 'nobody knows: that their luck holds it down', 'open: take them off again, and the beam tips', 'Nobody meant harm. All of them shut it together', (34, -32, -40)),
-    (wind_door, 'It waits for a wind', 'shut: by day from one side, at night from the other', 'nobody knows: that a wind across would open it', 'open: it has turned, and the water holds it', 'Only somebody who can turn the wind can open it', (34, -32, -40)),
+    (wind_door, 'It waits for a wind', 'shut: by day from one side, at night from the other', 'nobody knows: that a wind across would open it', 'open: it has turned, and the water holds it', 'Only somebody who can turn the wind can open it', (46, -26, -40)),
     (grown, 'Grown shut', 'shut: the thorn tree stands on it and holds on', 'nobody knows: that there is a gate below the tree', 'open: the tree wakes up and lets go', 'The ashes go to the tree, and the tree does the rest', (38, -34, -40)),
     (stair, 'Up to it', 'shut: a lid on the topmost step', 'nobody knows: who needs such a wide stair', 'open: the stair was never for feet', None, (56, -40, -40)),
-    (too_big, 'The small part', 'shut: with a plug, as big as a hat', 'nobody knows: they have pushed at the large stone', 'open: one pull', None, (30, -34, -40)),
+    (too_big, 'The small part', 'shut: with a plug, as big as a hat', 'nobody knows: they all pushed at the large stone', 'open: one pull', None, (30, -34, -40)),
 ]
 
 
@@ -215,11 +216,11 @@ def far(b, _, g):
     for x, y, w, h in ((-150, 60, 30, 15), (-98, 20, 36, 19), (-60, 90, 24, 13), (74, 80, 28, 15), (112, 20, 38, 20), (164, 60, 27, 14)): b.ball((x, y, 0), (w, 20, h), OLD, group='hill')
 
 
-def picture(what): i, m = what; return paint(WHO[i][0], WHO[i][-1], m, 700+i, far)
+def picture(what): i, m = what; return paint(WHO[i][0], WHO[i][-1], m, i, 700, far)
 
 
 if __name__ == '__main__':
     pick = [int(a)-1 for a in sys.argv[2:]] or list(range(len(WHO))); todo = [(i, m) for i in pick for m in ('side', 'dry', 'wet')]
-    with cf.ProcessPoolExecutor(6) as ex: r = dict(zip(todo, ex.map(picture, todo)))
+    with cf.ProcessPoolExecutor(2) as ex: r = dict(zip(todo, ex.map(picture, todo)))
     from sheet import page
     page(sys.argv[1], 'The old gate at the spring', 'From the ground, as the game sees it, and below that after the water. Small above it: how it stands against the sky, from far away.', [(i+1, WHO[i][1:6], [r[i, m] for m in ('side', 'dry', 'wet')]) for i in pick], min(2, len(pick)), TONE, 1340, '')
