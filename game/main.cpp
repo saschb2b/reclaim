@@ -350,6 +350,12 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     if (test == "frames") view_.after = [&](const char* name) { cost.mark(name); };
     bool home = true;
     const auto frame = [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
+        // The last picture has finished on the chip. Change turns before starting the next clock.
+        if (test == "paired" && step % 180 == 0) {
+            std::printf("turn %d\n", step);
+            std::fflush(stdout);
+            if (std::getchar() != '+') return false;
+        }
         take_events(window_, devices_);
         if (window_.closing()) return false;
         const bool change = home != state.is_home();
@@ -587,7 +593,7 @@ int main(int argc, char** argv) {
     if (settings.hidden) settings.width = small ? 640 : large ? 1920 : 1280, settings.height = small ? 480 : large ? 1080 : 720, settings.fixed = true;
     if (cost) {
         const std::string test = argv[5];
-        if (test != "frames" && test != "parts" && test != "soak" && !start) return 1;
+        if (test != "frames" && test != "paired" && test != "parts" && test != "soak" && !start) return 1;
         settings.height = std::atoi(argv[3]);
         if (!start && settings.height != 720 && settings.height != 1080 && settings.height != 1440) return 1;
         if (start && settings.height != 0) return 1;
