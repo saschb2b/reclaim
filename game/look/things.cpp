@@ -5,9 +5,11 @@
 
 #include "game/look/trees.h"
 #include "view/cactus.h"
+#include "view/flora.h"
 #include "view/paint_box.h"
 #include "view/solids.h"
 #include "view/village_models.h"
+#include "view/water.h"
 #include "view/wood.h"
 
 namespace reclaim {
@@ -267,11 +269,23 @@ void add_bones(Corners& to, double x, double y) {
     bones->around(there, 3);
 }
 
+// The flower of one, for the lighter qualities: two rings of pointed petals
+void add_star(const Vector& at, PlantColours colours, Modeller& to) {
+    const Box::Colour colour = colours == kYellowColours ? Box::kCitron : colours == kWhiteColours ? Box::kSnow : Box::kPaleAmethyst;
+    for (int i = 0; i < 9; i++) {
+        const bool is_inner = i > 5;
+        const double angle = kTau * (is_inner ? (i - 6) / 3.0 + 0.08 : i / 6.0), far = is_inner ? 3.4 : 5.6;
+        const Vector tip{at.x + std::cos(angle) * far, at.y + std::sin(angle) * far, at.z + (is_inner ? 3.0 : 1.4)}, half{(at.x + tip.x) / 2, (at.y + tip.y) / 2, at.z + (is_inner ? 1.4 : 0.4)};
+        to.rod({{at, 0.5}, {half, 1.2}, {tip, 0.15}}, painted(colour, Matter::kPlaster, is_inner ? 1.1 : 0.95, 0.7));
+    }
+}
+
 // One of those in the village. When the water has come its dry star is a flower.
-void add_cactus(const Thing& thing, const Look& look, Corners& to) {
+void add_cactus(const Thing& thing, const Look& look, bool leaves, Modeller& body, Corners& to) {
     const Tree& tree = *find_tree(45, 79);
     constexpr int kVariants = 36, kShift = 27;
-    std::vector<Corner> grown = grow_cactus(tree, static_cast<int>(thing.look * kVariants));
+    const int variant = static_cast<int>(thing.look * kVariants) % (leaves ? kVariants : kPlantCells[kCactusPicture].variants);  // There are pictures of the first ones only.
+    std::vector<Corner> grown = grow_cactus(tree, variant);
     const auto colours_of = [](const Corner& corner) { return corner.colour >> kShift; };
     const auto give = [](Corner& corner, PlantColours colours) { corner.colour = (corner.colour & ((1u << kShift) - 1)) | static_cast<uint32_t>(colours) << kShift; };
     float top = 0, middle[2] = {}, count = 0;
@@ -279,6 +293,14 @@ void add_cactus(const Thing& thing, const Look& look, Corners& to) {
     const auto is_star = [&](const Corner& corner) { return !is_wood(corner) && colours_of(corner) == kDryColours && corner.z > top - 0.5f; };
     for (const Corner& corner : grown) if (is_star(corner)) middle[0] += corner.x, middle[1] += corner.y, count++;
     const PlantColours blossom = thing.look < 0.4 ? kYellowColours : thing.look < 0.7 ? kWhiteColours : kVioletColours;
+    if (!leaves) {
+        const Plant net = grow_net(tree, variant);
+        plant_there(net.crown, thing.x - tree.middle, thing.y + tree.stands, 0, false, 0, to);
+        if (count < 1) return;  // Not every one has a star.
+        // Its picture has the dry star, and the flower lies on that. A card would have the shade that its root has, on the ground behind the cactus.
+        if (look.awake > 0.4) add_star({static_cast<double>(middle[0] / count) - tree.middle, tree.stands + static_cast<double>(middle[1] / count) + 7, static_cast<double>(top) + 5}, blossom, body);
+        return;
+    }
     const float opens = static_cast<float>(1 + 0.55 * smooth(0.4, 1, look.awake));
     for (Corner& corner : grown) {
         if (is_star(corner) && look.awake > 0.4) {
@@ -291,15 +313,17 @@ void add_cactus(const Thing& thing, const Look& look, Corners& to) {
     plant_there(grown, thing.x - tree.middle, thing.y + tree.stands, 0, false, 0, to);
 }
 
-void add_leaves(const Tree& tree, int variant, double x, double y, double own, Corners& to, double open = 1) {
-    const Plant plant = grow_tree(tree, variant);
+// `size` says how much of the tree that has a picture it is.
+void add_leaves(const Tree& tree, double size, int variant, double x, double y, double own, bool leaves, Corners& to, double open = 1) {
+    const Plant plant = leaves ? grow_tree(tree, variant) : grow_net(tree, variant, {}, size);
     const int number = static_cast<int>(own * PlantCorner::kBoughs);
     const bool mirrored = own > 0.5;
     const double left = x - tree.middle;
     const size_t first = to.size();
     plant_there(plant.foot, mirrored ? x + tree.middle : left, y, 0, mirrored, number, to);
     plant_there(plant.crown, mirrored ? x + tree.middle : left, y, 0, mirrored, number, to);
-    unfold(to, first, open, x);
+    if (leaves) unfold(to, first, open, x);
+    else swell(to, first, open, x, y);
 }
 
 }  // namespace
@@ -312,7 +336,7 @@ Tree alder(double size) {
 }
 
 Tree bush(double size, bool is_dry) {
-    Tree tree = {0, 0, 8, 7, 4.2, 0.6, is_dry ? kDryColours : kBushColours, 7.0, 5.4, 4.6, {5, 0, 1}};
+    Tree tree = is_dry ? dead_bush() : flora_of(kOwnLand).bush;
     for (double* const part : {&tree.high, &tree.radius, &tree.rise, &tree.bulge}) *part *= size;
     if (size > 1.4) tree.boughs[0] = 6, tree.boughs[1] = 3;
     return tree;
@@ -323,7 +347,7 @@ bool changes(Thing::Kind kind) {
         kind == Thing::kCactus || kind == Thing::kDrift;
 }
 
-Built build(const Thing& thing, const Look& look) {
+Built build(const Thing& thing, const Look& look, bool leaves) {
     Built built;
     Modeller to(space_at(thing.x, thing.y), true, built.body);
     const double own = hash(thing.x, thing.y, 17);
@@ -337,33 +361,34 @@ Built build(const Thing& thing, const Look& look) {
     case Thing::kThorn:
         add_thorn(look, to), built.wide = 14, built.deep = 8;
         if (look.garden > 0.05) {
-            Tree crown = alder(0.62 + 0.16 * look.garden);
+            const double size = 0.62 + 0.16 * look.garden;
+            Tree crown = alder(size);
             crown.trunk = 0, crown.high *= 1.15;
-            add_leaves(crown, variant, thing.x, thing.y - 3, own, built.plant);
+            add_leaves(crown, size, variant, thing.x, thing.y - 3, own, leaves, built.plant);
         }
         break;
     case Thing::kStone: add_stone(look, to), built.wide = 14, built.deep = 8; break;
     case Thing::kPod:
-        if (look.taken) add_leaves(alder(0.72), variant, thing.x, thing.y, own, built.plant);
+        if (look.taken) add_leaves(alder(0.72), 0.72, variant, thing.x, thing.y, own, leaves, built.plant);
         else add_pod(look, to);
         built.wide = 13, built.deep = 8;
         break;
     case Thing::kBush:
         // The withered one goes while the green one comes.
-        add_leaves(bush(thing.r / 9, true), variant, thing.x, thing.y + 6, own, built.plant, 1 - smooth(0.2, 0.7, look.awake));
-        add_leaves(bush(thing.r / 9, false), variant, thing.x, thing.y + 6, own, built.plant, look.awake);
+        add_leaves(bush(thing.r / 9, true), thing.r / 9, variant, thing.x, thing.y + 6, own, leaves, built.plant, 1 - smooth(0.2, 0.7, look.awake));
+        add_leaves(bush(thing.r / 9, false), thing.r / 9, variant, thing.x, thing.y + 6, own, leaves, built.plant, look.awake);
         built.wide = thing.r, built.deep = thing.r * 0.6;
         break;
     case Thing::kTree: {
         Season season;
         if (look.autumn) season.kind = Season::kAutumn;
-        add_tree(thing, look.awake, season, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
+        add_tree(thing, look.awake, season, leaves, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
     case Thing::kLamp: add_lamp(look, to), built.wide = 6, built.deep = 4; break;
     case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
-    case Thing::kCactus: add_cactus(thing, look, built.plant), built.wide = 8, built.deep = 5; break;
+    case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
     case Thing::kDrift: add_drift(thing, look, to); break;
     }

@@ -130,8 +130,9 @@ float rained(float bare, float sunk, float time, inout vec3 colour, inout vec2 s
 // The lighter qualities do not know how deep a joint is.
 constexpr const char* kRainedPlain = R"(
 uniform vec4 LowSun;  // as in kLight
+uniform float Mud;    // as in kReliefFragment
 void rained(float bare, inout vec3 colour, inout vec4 light, inout vec3 shines) {
-    colour *= 1.0 - (0.26 + 0.22 * LowSun.z) * Soaked.x * bare;
+    colour *= 1.0 - (0.26 - 0.18 * Mud + 0.22 * LowSun.z) * Soaked.x * bare;
 #ifdef SMALL
     float pool = smoothstep(-0.02, 0.08, pool_at(world.xy) - water_from(0.80, 0.63)) * bare;
 #else
