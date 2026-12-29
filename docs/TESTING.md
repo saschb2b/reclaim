@@ -89,6 +89,18 @@ On Windows, CTest turns off the physical joystick drivers for `system_controller
 
 `reclaim --walk FOLDER 20` walks east through the yard with the stick at 20%. It keeps three seconds at 60 pictures a second. Try 50 and 100 too. The test `look_walk` measures both boots at those speeds and at 35 and 75%. It follows the middle of the sole in the pose that the model shows. While the sole stays within a quarter pixel of the ground, no two places it touches may be over one pixel apart. This is a straight walk on level ground.
 
+## Run, dodge, sweep and talk
+
+`test_journey buttons` starts on the heath. The full journey test runs it first. A scripted controller presses Use in the open, holds Run, dodges towards Fenna, taps Sweep during recovery, stops and talks. It checks which step moves her and prints the wait for the strike. The clock starts when the pad is already in her hand. It cannot measure a monitor or a physical switch.
+
+```sh
+mkdir -p .build/shots/buttons
+python3 tools/reclaim.py heavy .build/check/game/reclaim --buttons .build/shots/buttons
+python3 tools/reclaim.py heavy ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/buttons/run.mp4
+```
+
+Only the film shows the presses at the top. `play_hand` checks the same turn and release on a pad and the keys. It tests a dodge during a sweep and one six steps early with a change of direction. `look_walk` follows both soles through a run as well as a walk.
+
 ## The first steps at home
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
@@ -127,6 +139,25 @@ These two runs start on the title. They visit both tabs, change the signs and vi
 mkdir -p .build/shots/pages .build/shots/pages-keys
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pages
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
+```
+
+## The map
+
+These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there. `large` is 1920 by 1080, `small` 640 by 480.
+
+```sh
+mkdir -p .build/shots/map .build/shots/map-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map .build/shots/map large
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map-keys .build/shots/map-keys small
+```
+
+The land on the map is made of 30 tiles, and the land itself of pieces. Nobody may see where they meet. `map_shot` gives the whole sheet after some seconds of the game, and a program compares both sides of every border with the ground around it. Look at its crops, too: the wall of a house may stand on a border.
+
+```sh
+mkdir -p .build/shots/seams
+python3 tools/reclaim.py heavy .build/check/game/map_shot .build/shots/seams/dry- land=dry passes=8 view=sheet:3840:2400:960:600:2
+python3 tools/reclaim.py heavy .build/check/game/map_shot .build/shots/seams/awake- land=awake passes=8 view=sheet:3840:2400:960:600:2
+python3 tools/pages/seams.py .build/shots/seams/dry-sheet.png .build/shots/seams/awake-sheet.png crops=.build/shots/seams/crops.png
 ```
 
 ## Going on later
