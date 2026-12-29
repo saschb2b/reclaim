@@ -73,6 +73,9 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
 | Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
 | Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
+| A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
+| In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
+| Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
@@ -120,5 +123,7 @@ The rules build the fixed ground again. The file keeps the changed ground, grass
 Journey 2 adds the weather seed after the notes. A journey from version 1 keeps its wind and uses the old single seed for future weather.
 
 Journey 3 adds the time left to stand up for each wolf, sleeper and old one, then the time left to run for each sheep. The counts come from their lists. The new timers start at zero on older journeys.
+
+Journey 4 adds one bit per cell of the current land, in row order. The first cell takes the low bit of the first byte. What Taper has seen stays known when the water comes. Older journeys know only the view around her saved position. The yard and the heath start separately.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.
