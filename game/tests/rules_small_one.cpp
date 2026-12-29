@@ -80,7 +80,8 @@ struct Walk : Play {
             n.in_grass += speaks && SmallOne::grass_before(land, from.x, from.y) > 0.75;
             n.in_a_run += small.does == SmallOne::kShows && went > 70;
             if (did == SmallOne::kShows) {
-                const Point to{small.at.x - hero.x, small.at.y - hero.y};
+                const Point thing = small.showing();
+                const Point to{thing.x - hero.x, thing.y - hero.y};
                 const double off = length(to.x, to.y);
                 const bool is_turned = std::cos(turn(hero.dir, std::atan2(to.y, to.x))) > 0.6, is_danger = small.does == SmallOne::kSunk || small.does == SmallOne::kWarns;
                 n.broken_off += is_danger, n.short_ += !is_danger && !is_turned && off < (hero.still > 1 ? 150 : 480) && showed < 15;
