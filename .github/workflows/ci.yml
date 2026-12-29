@@ -133,7 +133,8 @@ jobs:
             [[ $(./shot --version) == "$GITHUB_SHA" ]]
             ldd ./shot | tee ../libraries
             if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
-            LIBGL_ALWAYS_SOFTWARE=1 ./shot ../heath.png steps=2
+            LIBGL_ALWAYS_SOFTWARE=1 ./shot
+            mv heath.png ..
             file ../heath.png | grep 'PNG image data, 1280 x 720'
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

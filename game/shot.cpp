@@ -8,6 +8,11 @@
 #include <cstdlib>
 #include <map>
 #include <string>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <sys/stat.h>
+#endif
 
 #include "core/png.h"
 #include "game/look/land_view.h"
@@ -49,6 +54,19 @@ Game make_game() {
 }
 
 double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+// A double click must not overwrite somebody's picture. Older Windows runtimes do not know fopen's x.
+FILE* new_picture(const char* path) {
+#ifdef _WIN32
+    const int fd = _open(path, _O_BINARY | _O_WRONLY | _O_CREAT | _O_EXCL, _S_IREAD | _S_IWRITE);
+    if (fd < 0) return nullptr;
+    FILE* const file = _fdopen(fd, "wb");
+    if (!file) _close(fd);
+    return file;
+#else
+    return std::fopen(path, "wbx");
+#endif
+}
 
 bool read_model(const std::string& path, std::vector<uint8_t>& to) {
 #ifdef RECLAIM_COMMIT
@@ -110,6 +128,7 @@ int main(int argc, char** argv) {
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
+    if (argc < 2) rules.hero.x = 420;  // the sample picture shows her away from the edge of the land
     rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
     if (given.count("list")) {
@@ -144,7 +163,7 @@ int main(int argc, char** argv) {
         graphics.read(canvas, {0, 0, size.width, size.height}, picture.rgba.data());
         for (size_t at = 3; at < picture.rgba.size(); at += 4) picture.rgba[at] = 255;
         const std::vector<uint8_t> png = write_png(picture);
-        FILE* const file = std::fopen(path.c_str(), argc < 2 ? "wbx" : "wb");  // a double click must not overwrite somebody's picture
+        FILE* const file = argc < 2 ? new_picture(path.c_str()) : std::fopen(path.c_str(), "wb");
         if (!file) return false;
         const bool written = std::fwrite(png.data(), 1, png.size(), file) == png.size();
         return std::fclose(file) == 0 && written;
