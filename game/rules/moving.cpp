@@ -64,10 +64,20 @@ double Rules::walk_to(Body& body, double x, double y, double speed, double dt, H
 }
 
 bool Rules::is_in_view(const Body& from, const Body& to) const {
-    const double many = std::ceil(length(to.x - from.x, to.y - from.y) / kCell);
+    const double far = length(to.x - from.x, to.y - from.y);
+    const bool below = land.channel.at(from.x, from.y).low() && depth_at(from.x, from.y) <= kDeep;
+    if (below != (land.channel.at(to.x, to.y).low() && depth_at(to.x, to.y) <= kDeep)) return false;
+    if (below && far > 96) return false;
+    const double many = std::ceil(far / kCell);
     for (double k = 1; k < many; k++) {
         const int cell = land.at(lerp(from.x, to.x, k / many), lerp(from.y, to.y, k / many));
-        if (cell >= 0 && land.solid[static_cast<size_t>(cell)]) return false;
+        if (cell < 0 || !land.solid[static_cast<size_t>(cell)]) continue;
+        if (land.ground[static_cast<size_t>(cell)] == Ground::kWall) {
+            const Point p = land.middle(cell);
+            const auto bed = land.channel.at(p.x, p.y);
+            if (bed.far < bed.width / 2 + kCell && bed.depth < Channel::kCover) continue;
+        }
+        return false;
     }
     return true;
 }

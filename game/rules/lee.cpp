@@ -51,9 +51,12 @@ double Rules::lee(double x, double y, double c, double s) const {
 
 // Check the way into a nose too. The edge of a puff can reach across a thin wall.
 bool Rules::stops_scent(double x, double y, double to_x, double to_y) const {
+    const bool low = land.channel.at(x, y).low();
     const double steps = std::max(1.0, std::ceil(length(to_x - x, to_y - y) / (kCell * 0.5)));
     for (double k = 1; k <= steps; k++) {
-        const int i = land.at(lerp(x, to_x, k / steps), lerp(y, to_y, k / steps));
+        const double px = lerp(x, to_x, k / steps), py = lerp(y, to_y, k / steps);
+        if (low != land.channel.at(px, py).low()) return true;
+        const int i = land.at(px, py);
         if (i < 0 || (land.solid[static_cast<size_t>(i)] && land.shelter[static_cast<size_t>(i)])) return true;
     }
     return false;
