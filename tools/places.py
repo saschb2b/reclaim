@@ -8,25 +8,39 @@ import sys
 import time
 
 if os.name == 'nt':
+    import ctypes
+    from ctypes import wintypes
     import msvcrt
+
+    class Overlapped(ctypes.Structure):
+        _fields_ = [('internal', ctypes.c_void_p), ('high', ctypes.c_void_p), ('offset', wintypes.DWORD),
+                    ('offset_high', wintypes.DWORD), ('event', wintypes.HANDLE)]
+
+    lock_file = ctypes.WinDLL('kernel32', use_last_error=True).LockFileEx
+    lock_file.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD,
+                          ctypes.POINTER(Overlapped)]
+    lock_file.restype = wintypes.BOOL
 else:
     import fcntl
     import signal
 
 SHORT_SECONDS = 120
+LOOKS = 4
 
 
-def lock(path):
+def lock(path, shared=False):
     handle = path.open('a+b')
     try:
         if os.name == 'nt':
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            # Fail immediately (1). Without the exclusive flag (2), pictures share the first byte.
+            if not lock_file(msvcrt.get_osfhandle(handle.fileno()), 1 if shared else 3, 0, 1, 0, ctypes.byref(Overlapped())):
+                raise ctypes.WinError(ctypes.get_last_error())
         else:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle, (fcntl.LOCK_SH if shared else fcntl.LOCK_EX) | fcntl.LOCK_NB)
     except OSError as error:
         handle.close()
-        if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+        busy = error.winerror == 33 if os.name == 'nt' else error.errno in (errno.EAGAIN, errno.EWOULDBLOCK, errno.EACCES)
+        if not busy:
             raise
         return None
     return handle
@@ -42,10 +56,10 @@ def turn(folder):
 
 
 @contextlib.contextmanager
-def place(folder, count, message):
+def place(folder, count, message, shared=False):
     """Only the first live ticket may take a place. A crash releases either lock."""
     folder.mkdir(parents=True, exist_ok=True)
-    with contextlib.ExitStack() as waiting:
+    with contextlib.ExitStack() as held, contextlib.ExitStack() as waiting:
         ticket = None
         position = None
         while True:
@@ -66,19 +80,25 @@ def place(folder, count, message):
                     waiting.enter_context(lock(ticket))
                 ahead = sum(other < number for other in line)
                 if not ahead:
-                    for index in range(1, count + 1):
-                        slot = lock(folder / str(index))
+                    # Older checkouts and timings lock 1 alone. Pictures share it and each take one numbered place.
+                    gate = lock(folder / '1', shared=True) if shared else None
+                    if not shared or gate:
+                        if gate:
+                            held.enter_context(gate)
+                        for index in range(1, count + 1):
+                            slot = lock(folder / (f'look-{index}' if shared else str(index)))
+                            if slot:
+                                held.enter_context(slot)
+                                break
                         if slot:
                             waiting.close()
                             ticket.unlink()
                             break
-                    if slot:
-                        break
+                        held.close()
             if position != ahead:
                 print(f'{message} Ticket {number}, {ahead} ahead.', flush=True)
                 position = ahead
             time.sleep(0.2)
-    with slot:
         yield
 
 
@@ -88,16 +108,16 @@ def priority(action, args):
         return  # the inner command knows whether it measures the picture
     if os.name == 'nt':
         import ctypes
-        kind = subprocess.NORMAL_PRIORITY_CLASS if action == 'cost' else subprocess.BELOW_NORMAL_PRIORITY_CLASS
+        kind = subprocess.NORMAL_PRIORITY_CLASS if action in ('cost', 'time') else subprocess.BELOW_NORMAL_PRIORITY_CLASS
         if not ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), kind):
             raise ctypes.WinError()
-    elif action != 'cost':
+    elif action not in ('cost', 'time'):
         os.nice(max(0, 5 - os.nice(0)))
 
 
 @contextlib.contextmanager
 def heavy(home, short=False):
-    if 'RECLAIM_PLACE' in os.environ:
+    if 'RECLAIM_PLACE' in os.environ or (short and 'RECLAIM_TIMING' in os.environ):
         yield
         return
     with look(home) if short else place(home / 'slots', 3, 'Waiting for one of three heavy jobs to finish.'):
@@ -109,15 +129,30 @@ def heavy(home, short=False):
 
 
 def look(home):
-    return place(home / 'looks', 1, 'Waiting for a short look or picture timing to finish.')
+    return place(home / 'looks', LOOKS, 'Waiting for a short look or picture timing to finish.', shared=True)
 
 
-def command(home, args):
-    short = args[:1] == ['--short']
+@contextlib.contextmanager
+def timing(home):
+    if os.environ.get('RECLAIM_PLACE') == 'short':
+        sys.exit('Run a timing outside a short look.')
+    if 'RECLAIM_TIMING' in os.environ:
+        yield
+        return
+    with place(home / 'looks', 1, 'Waiting for the graphics card to be free for timing.'):
+        os.environ['RECLAIM_TIMING'] = '1'
+        try:
+            yield
+        finally:
+            del os.environ['RECLAIM_TIMING']
+
+
+def command(home, args, timed=False):
+    short = not timed and args[:1] == ['--short']
     if short:
         args = args[1:]
     if not args:
-        sys.exit('Give the command to run after heavy or heavy --short.')
+        sys.exit('Give the command to run after heavy, heavy --short or time.')
     program, *rest = args
     if program in ('python', 'python3'):
         program = sys.executable
@@ -125,7 +160,7 @@ def command(home, args):
         program = os.environ['BLENDER']
     elif os.name == 'nt':
         program = os.path.normpath(program)
-    with heavy(home, short):
+    with timing(home) if timed else heavy(home, short):
         if not short:
             return subprocess.run([program, *rest]).returncode
         return brief([program, *rest])
