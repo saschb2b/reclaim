@@ -1,7 +1,7 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
-//   foe= (so far before her lies a wolf)
+//   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
@@ -110,7 +110,15 @@ int main(int argc, char** argv) {
     if (given.count("few")) rules.wolves.resize(std::min(rules.wolves.size(), static_cast<size_t>(number("few", 3))));
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0));
-    if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
+    if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
+    // Some of the pack that have seen her already, all around her
+    for (size_t i = 0; i < std::min(rules.wolves.size(), static_cast<size_t>(number("foes", 0))); i++) {
+        reclaim::Beast& wolf = rules.wolves[i];
+        const double way = rules.hero.dir + 0.5 + static_cast<double>(i) * 2.1, far = number("foe", 60) + 26 * static_cast<double>(i);
+        wolf.x = rules.hero.x + std::cos(way) * far, wolf.y = rules.hero.y + std::sin(way) * far;
+        wolf.post = {wolf.x, wolf.y}, wolf.suspects = 1, wolf.why = reclaim::Beast::kSeen;
+        wolf.state = reclaim::Beast::kChase, wolf.under = false, wolf.has_aim = true, wolf.aim = {rules.hero.x, rules.hero.y}, wolf.dir = way + reclaim::kPi;
+    }
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));

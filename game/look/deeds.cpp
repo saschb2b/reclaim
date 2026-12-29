@@ -15,6 +15,7 @@ namespace {
 constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWarm{1.0f, 0.50f, 0.16f};
 constexpr Colour kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
 constexpr double kStoneSize = 2.7;
+constexpr double kDrivenBack = 0.15;  // It drives her back for so many seconds, and her heels stir the ground up where she comes to a stop (taper.cpp).
 constexpr int kEmbers = 100;  // lamps
 constexpr int kBlade = 900;   // OwnEffects::band
 
@@ -50,7 +51,7 @@ void Deeds::step(const Rules& state, double seconds) {
     for (const Event& event : state.events) {
         // The rules strike at once, and one sees it when the blade is there.
         const bool is_struck = (event.kind == Event::kHit || event.kind == Event::kDull) && stroke_ == 0;
-        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : 0});
+        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : event.kind == Event::kHurt ? kDrivenBack : 0});
         if (event.kind == Event::kSweeps) {
             stroke_ = 0, stroke_dir_ = state.hero.dir;
             if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});

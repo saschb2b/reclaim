@@ -25,7 +25,9 @@ struct HeroMoment {
     // Its drawings, as it names them
     enum Act : int8_t {
         kNone = -1, kStand, kWalk, kSword, kSwordSpin, kSwordPoke, kStandCharged, kWalkCharged, kPush, kCarrying, kPickUp, kThrowing, kBoomerang, kBow, kHookshot, kRod, kPowder,
-        kHurt, kDead, kFalling, kShock, kStar, kHoldingItem, kHoldingItem2, kDescendingTop1, kDescendingTop2, kDescendingBottom1, kDescendingBottom2, kActs
+        kHurt, kDead, kFalling, kShock, kStar, kHoldingItem, kHoldingItem2, kDescendingTop1, kDescendingTop2, kDescendingBottom1, kDescendingBottom2,
+        kDodge,  // over one shoulder: no drawing of the game, the picture is how far it is
+        kActs
     } act = kNone;
     enum Way : int8_t { kUp = 1, kDown, kLeft, kRight } way = kDown;  // in __Header.gml
     float picture = 0;    // image_index
@@ -37,6 +39,8 @@ struct HeroMoment {
     bool is_weak = false;    // The game warns him that he has hardly a heart left.
     bool dies = false;       // He has none, turns round and round, and then he falls.
     bool listens = false;    // Somebody talks.
+    bool is_held = false;    // The picture stands still for a blow: his body with it, and what hangs on him goes on.
+    double ducks = 0;        // From 1 to 0: he keeps his head down and an arm before his face, whatever else he does
     // Where he looks if that is between two ways: 0 to the south and 90 to the east
     static constexpr double kAsWay = 1000;
     double turned = kAsWay;
@@ -106,7 +110,7 @@ private:
     void breathe(const HeroMoment& moment, bool begins, int passed);
     int by_chance(int least, int most);
     double step_like(const HeroBody& body, const HeroBody::Movement& walk);
-    void leave(double quick, double loose, bool holds_blade);
+    void leave(double quick, double loose, double with_blade);  // `with_blade`: so many steps the arm takes that has it, 0 if it is in its sheath
     void settle(int passed);
     void sway();
     void wear(const HeroBody& body, const HeroMoment& moment, int passed);
@@ -114,7 +118,11 @@ private:
     const HeroBody::Movement* now_ = nullptr;
     const HeroBody::Movement* once_ = nullptr;  // This comes between two that the game knows, as long as nothing else happens.
     bool has_blade_ = false;             // in his hand
+    bool rolls_with_it_ = false;         // It was there when he began to roll.
+    double held_ = 0;                    // So many steps is what hangs on him ahead of a body that a blow holds.
+    std::vector<int> loose_;             // the bones of that
     HeroMoment last_;
+    HeroPose loosely_;                   // as the movement has that
     HeroPose pose_, here_, shown_;       // as he moves, as the movement has him, and as he is with what he wears
     // Between two movements nothing of him jumps: what is between where a bone was and where it has to be dies away, with the speed that the bone had. What hangs on others takes longer, swings on and settles.
     struct Apart {
@@ -150,6 +158,7 @@ private:
     static constexpr int kBladeArm = 8;  // and the one that strikes
     int blade_arm_[kBladeArm] = {-1, -1, -1, -1, -1, -1, -1, -1};
     HeroPose guard_;                     // how it is held,
+    double ducks_ = 0;                   // and how far his head is down
     double guards_ = 0, strikes_ = 0;    // and how far he is in that, and with his blade in his hand
     double time_ = 0;                    // in steps
     // What he does when nobody gives him anything to do, one now and then (habit_… in his file)

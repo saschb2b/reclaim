@@ -22,10 +22,12 @@ attribute vec3 in_Position;
 attribute vec4 in_Colour;
 attribute vec2 in_TextureCoord;
 uniform mat4 gm_Matrices[5];
+varying vec3 world;
 varying vec4 rill;      // from one edge to the other from -1 to 1, along it in pixels, 0 at both ends, and a number of its own
 varying vec3 light;
 void main() {
     gl_Position = gm_Matrices[4] * vec4(in_Position, 1.0);
+    world = in_Position;
     rill = vec4(in_TextureCoord, in_Colour.rg);
     vec3 sum = dull_light(in_Position, vec3(0.0, 0.0, 1.0), 1.0, 0.7 * moonlight(in_Position.xy), 0.2);
     light = limited(max(sum, vec3(0.80, 0.92, 1.05) * Night.y));
@@ -36,7 +38,26 @@ varying vec4 rill;
 varying vec3 light;
 uniform float Time;
 uniform float Runs;     // how much water it has
+uniform vec3 EyeAt;
 void main() {
+    if (InPools > 0.0) {
+        // The banks stay put. Two little crests travel down the thread at different speeds.
+        float along = rill.y, seed = rill.w * 40.0, across = abs(rill.x);
+        float bend = sin(along * 0.43 + seed), tip = smoothstep(0.0, 0.68, rill.z);
+        float wide = (0.24 + 0.06 * bend) * tip * (0.35 + 0.65 * Runs);
+        float edge = 1.0 - smoothstep(wide * 0.34, wide + 0.08, across);
+        float water = edge * tip, bank = (1.0 - smoothstep(wide, wide + 0.22, across)) * tip * 0.35;
+        float wave = 0.65 * sin(along * 0.95 - Time * 0.10 + seed) + 0.35 * sin(along * 1.48 - Time * 0.19);
+        vec2 slope = vec2(rill.x * 0.24, wave * 0.11);
+        vec3 view = normalize(world - EyeAt);
+        vec3 sky = pool_sky(view, normalize(vec3(slope, 1.0)), slope, Time);
+        vec3 colour = sky * (0.93 + 0.23 * wave) + Horizon.rgb * (InPools * (0.15 + 0.44 * (1.0 - edge) + 0.38 * smoothstep(0.52, 1.0, wave)));
+        // As in the puddle the sky adds light to the mud. The water hides only half the ground under it.
+        vec4 thread = shown(shoulder(colour), water);
+        thread.a = mix(bank, 0.5, water);
+        gl_FragColor = thread * smoothstep(0.0, 0.4, Runs);
+        return;
+    }
     vec2 since = fract(rill.y / vec2(13.0, 31.0) - Time * vec2(0.021, 0.0110) + rill.w * vec2(3.0, 7.0));
     float waves = since.x * since.x * since.x * (1.0 - since.x) * 6.0 + since.y * since.y * since.y * since.y * (1.0 - since.y) * 7.0;
     float wide = (0.26 + 0.08 * sin(rill.y * 0.41 + rill.w * 40.0) + 0.05 * waves) * (0.35 + 0.65 * Runs), far = abs(rill.x);

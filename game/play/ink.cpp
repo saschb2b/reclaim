@@ -75,7 +75,8 @@ bool Ink::open() {
     glyph_ = g_.add_shader("Button", kVertex, kGlyph);
     glass_ = texture("heart");
     signs_ = texture("signs");
-    if (!glass_ || !signs_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
+    pad_ = texture("pad");
+    if (!glass_ || !signs_ || !pad_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
     beyond::Pixels soft{64, 64, {}};
     for (int j = 0; j < 64; j++) for (int i = 0; i < 64; i++) {
         const double r = std::hypot(i - 31.5, j - 31.5) / 32;
@@ -151,7 +152,7 @@ void Ink::text(std::string_view words, double middle, double y, double high, uns
 }
 
 void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha) {
-    if (alpha <= 0) return;
+    if (alpha <= 0 || words.empty()) return;
     const double x = std::round(left), middle = std::round(y);
     shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, 0.5 * alpha);
     g_.set_shader(type_);
@@ -176,6 +177,7 @@ void Ink::part(Sign sign, double x, double y, double side, double turn, uint32_t
 
 // Dark that nobody sees as a shape: round at both ends, and gone before its edge
 void Ink::shade(double x, double y, double wide, double high, double alpha) {
+    if (!on_land) return;
     const double end = std::min(high, wide) / 2, middle = wide - 2 * end;
     const uint32_t colour = paint(kShade, alpha);
     quad(shadow_, x - wide / 2, y - high / 2, end, high, colour, 0, 0, 0.5f, 1);
@@ -191,6 +193,22 @@ void Ink::sign(Sign sign, double x, double y, double side, double turn, unsigned
     g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
     part(sign, x, y, side, turn, paint(kShade, 0.35 * alpha));
     part(sign, x, y, side, turn, paint(colour, alpha));
+    g_.set_shader(-1);
+}
+
+void Ink::pad(double left, double top, double wide, bool stick_above) {
+    constexpr unsigned kBody = 0x1f1c19, kRim = 0x57524b, kParts = 0x6b655d;
+    const double high = wide * kPadHigh / kPadWide, field = 14 * wide / kPadWide;  // the pixels in which the distance goes from 0 to 1 (tools/letters.py)
+    g_.set_shader(type_);
+    const auto cell = [&](int which, unsigned colour, double bolder) {
+        const float edge[] = {float(field), float(bolder)};
+        g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
+        quad(pad_, left, top, wide, high, paint(colour, 1), 0, static_cast<float>(which) / 3, 1, 1.f / 3);
+        g_.submit();
+    };
+    cell(0, kRim, std::max(1.0, wide / 640));
+    cell(0, kBody, 0);
+    cell(stick_above ? 1 : 2, kParts, 0);
     g_.set_shader(-1);
 }
 
@@ -216,7 +234,8 @@ double Ink::button(Key key, double left, double y, double high, double alpha) {
         sign(Sign::kStick, left + high / 2, y, high / 0.88, 0, kWhite, alpha);
         return high;
     }
-    const double across = high * (is_shoulder(key) ? 1.25 : 1), side = high * 4 / 3;
+    // Those of the shoulders are flat, and their letters small. So they are drawn larger.
+    const double across = high * (is_shoulder(key) ? 1.5 : 1), side = high * 4 / 3 * (is_shoulder(key) ? 1.25 : 1);
     if (alpha <= 0) return across;
     const int id = texture("buttons/" + button_name(key, devices_.controllers.kind(devices_.controller_in_hand())));
     const float delta = float(0.25 / side), step[] = {delta, delta};
