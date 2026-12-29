@@ -1,7 +1,7 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act)
-//   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=
+//   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 #include <chrono>
 #include <cmath>
@@ -70,6 +70,7 @@ int main(int argc, char** argv) {
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180;
+    rules.autumn = number("autumn", 0) > 0, rules.lamp = number("lit", 0) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);

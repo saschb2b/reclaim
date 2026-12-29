@@ -14,6 +14,9 @@ namespace reclaim {
 
 // `green` says how much of its leaves is there, from 0 to 1. The middle of its trunk is where the thing stands.
 // Without `leaves` it is a few nets that show pictures of it (view/plant_page.h), as in the lighter qualities.
+// How far the leaves have turned after she has died
+inline beyond::Season late_autumn() { return {beyond::Season::kAutumn, 0.62f}; }
+
 void add_tree(const Thing& thing, double green, const beyond::Season& season, bool leaves, std::vector<beyond::Corner>& to);
 double reach_of(const Thing& thing);  // of its crown to each side
 

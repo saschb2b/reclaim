@@ -5,6 +5,7 @@
 #include <cmath>
 #include <utility>
 
+#include "game/look/hearths.h"
 #include "game/look/undergrowth.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
@@ -426,7 +427,7 @@ void LandModel::build(size_t number) {
         size_t most[2] = {built.body.size(), built.plant.size()};  // A tree has always as much.
         for (int i = 0; i < 12 && thing.kind != Thing::kTree; i++) {
             Look other;
-            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
+            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
             const Built that = reclaim::build(thing, other, leaves);
             most[0] = std::max(most[0], that.body.size()), most[1] = std::max(most[1], that.plant.size());
         }
@@ -524,7 +525,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
     if (thing.kind == Thing::kMill) look.turned = state.awake && state.wake > 0.72 ? std::fmod(state.time * 1.1, kTau) : 0.3;
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
-    look.lit = state.night() > 0.4 || state.lamp;
+    look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
     return look;
 }

@@ -48,8 +48,12 @@ Sky sky_of(const Rules& state) {
     if (state.is_home()) {
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn.
         sky.noon = kHomeNoon;
-        hours = state.autumn ? 7.6 : lerp(15.8, 21.0, clamp(state.dark / 0.8, 0, 1));
-        if (state.autumn) sky.noon.saturation -= 0.05f, sky.noon.haze_strength += 0.06f;
+        hours = state.autumn ? 9.0 : lerp(15.8, 21.0, clamp(state.dark / 0.8, 0, 1));
+        // Whoever made this place warm is gone: pale light, and only the leaves have a colour.
+        if (state.autumn) {
+            sky.noon.key = {1.16f, 1.10f, 0.98f}, sky.noon.ambient = {0.38f, 0.45f, 0.58f};
+            sky.noon.saturation -= 0.05f, sky.noon.haze_strength += 0.05f, sky.noon.haze = {0.74f, 0.79f, 0.86f};
+        }
     } else {
         const double much = state.awake ? smooth(0.1, 1.3, state.wake) : 0;
         sky.noon = mix(kDryNoon, kAwakeNoon, static_cast<float>(much));
