@@ -52,8 +52,8 @@ constexpr Order kOrders[] = {
     {15, 0.86f, 0.62f, 0.76f, 1, 0.26f, 1.12f, 0.62f, 1, 1.2f, 1},
     {16.8, 0.80f, 0.80f, 0.92f, 1, 0.20f, 1.12f, 0.56f, 1.1f, 1.6f, 0.8f},  // Late: everything that stands draws a long line over warm ground
     {18.8, 0.70f, 0.76f, 0.94f, 0.8f, 0.24f, 1.05f, 0.62f, 1.3f, 1.3f, 0.6f},
-    {19.6, 0.85f, 0.34f, 0.74f, 0.05f, 0.62f, 1.25f, 0.66f, 1.6f, 1, 0.30f}, // Dusk: no sun and no edges. What is left of the light goes from one side to the other
-    {20.4, 0.80f, 0.34f, 0.74f, 0.05f, 0.62f, 1.10f, 0.76f, 1.4f, 1, 0.35f},
+    {19.6, 0.95f, 0.30f, 0.66f, 0.15f, 0.60f, 1.70f, 0.50f, 1.4f, 1, 0.30f}, // Dusk: no sun and no edges. What is left of the light goes from one side to the other
+    {20.4, 0.90f, 0.30f, 0.66f, 0.15f, 0.60f, 1.60f, 0.62f, 1.3f, 1, 0.35f},
     {21.3, 0.90f, 0.42f, 0.54f, 1, 0.30f, 1.80f, 0.76f, 1, 1, 1},
 };
 

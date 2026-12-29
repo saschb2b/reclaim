@@ -8,6 +8,7 @@
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
+//   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1. One place of the land lies in the sun with one, and in their shade with another)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
@@ -29,6 +30,7 @@
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
+#include "view/wind.h"
 
 using namespace beyond;
 
@@ -142,6 +144,7 @@ int main(int argc, char** argv) {
     printf("opened in %.2f s\n", now() - begun);
     begun = now();
     view.begin(rules);
+    if (given.count("clouds_x")) beyond::Clouds::own = {static_cast<float>(number("clouds_x", 0)), static_cast<float>(number("clouds_y", 0))};
     int portions = 0;
     double longest = 0;
     for (double last = now(); view.prepare(rules); portions++, last = now()) longest = std::max(longest, now() - last);
