@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/dry.cpp sound/dry.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
