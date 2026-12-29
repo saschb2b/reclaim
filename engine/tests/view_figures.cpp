@@ -80,6 +80,26 @@ void test_pixels() {
     check(stay_together, "what somebody holds stays at its place in his hand");
 }
 
+// On a hill the picture is what it is on the plain.
+void test_rise() {
+    TiltedCamera plain, risen;
+    plain.aim(0), risen.aim(0);
+    risen.rise(90);
+    bool is_same = true, is_back = true;
+    for (int step = 0; step < 40; step++) {
+        const double x = step * 6.5, y = 220 - step * 5.5;
+        const TiltedCamera::Point low = plain.project(x, y, 0), high = risen.project(x, y, 90);
+        is_same = is_same && is_near(low.x, high.x, 0.01) && is_near(low.y, high.y, 0.01);
+    }
+    check(is_same, "a camera that rose shows a hill of that height as it showed the floor");
+    risen.aim(0);
+    for (int step = 0; step < 40; step++) {
+        const TiltedCamera::Point low = plain.project(step * 6.5, 100, 0), again = risen.project(step * 6.5, 100, 0);
+        is_back = is_back && is_near(low.x, again.x, 0.001) && is_near(low.y, again.y, 0.001);
+    }
+    check(is_back, "and the next aim() takes that back");
+}
+
 // --- Matter ----------------------------------------------------------------------------------------------------------
 
 Stand stand_of(const ThingType& type) {
@@ -290,6 +310,7 @@ void test_pieces() {
 int main() {
     test_ways();
     test_pixels();
+    test_rise();
     test_matter();
     test_waking();
     test_ghosts();

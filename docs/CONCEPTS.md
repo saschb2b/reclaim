@@ -38,9 +38,20 @@ The wind turns at night, so 1 and 2 have a second door on the other side. The on
 | 11 | **Hold on** | ![A way with a rope on posts, and the posts with leaves](https://raw.githubusercontent.com/saschb2b/reclaim/aa8856fb9fb7de670e54a2c29b86b32d7fc068c5/prs/concepts/houses/house-11-hold-on.jpg) | A rope along the way for days with sand. The posts were willow, and get leaves | `rooms` |
 | 12 | **Snail** | ![A wall that winds inwards](https://raw.githubusercontent.com/saschb2b/reclaim/aa8856fb9fb7de670e54a2c29b86b32d7fc068c5/prs/concepts/houses/house-12-snail.jpg) | Kept for the goat. The wind never gets in, however it turns | `rooms` |
 
+### The old gate at the spring
+
+The lead chose this one as well, from [a sheet of eight](https://raw.githubusercontent.com/saschb2b/reclaim/0003e42c9b0795d73060a6374dc460955475226a/prs/concepts/gate/gate.jpg).
+
+**Why 6:** the place of the ashes is to become the greenest of the land, and here the ashes themselves do it. They go to the tree, and the tree lets the water go. It stands on the skyline from the beginning, bare and bent, and afterwards one sees it green from everywhere. There is no machine, and no lock that somebody has to explain.
+
+| Number | Name | Picture | What it is | Who builds it |
+| --- | --- | --- | --- | --- |
+| 6 | **Grown shut** | ![A thorn tree whose roots hold a stone gate shut, and the water below it later](https://raw.githubusercontent.com/saschb2b/reclaim/0003e42c9b0795d73060a6374dc460955475226a/prs/concepts/gate/gate-6-grown-shut.jpg) | The thorn tree stands on the gate and holds on to it. When it wakes up it lets go | Not decided |
+| 5 | **It waits for a wind** | ![A gate with a vane of boards, shut and turned](https://raw.githubusercontent.com/saschb2b/reclaim/0003e42c9b0795d73060a6374dc460955475226a/prs/concepts/gate/gate-5-it-waits-for-a-wind.jpg) | Kept for the green land: a second gate further down the old channel. Both winds hold it shut, until Taper can turn the wind | Not decided |
+
 ## What was there and is not wanted
 
-One line each, so that nobody paints it twice. The lead's reason for all of them: they could stand in any land.
+One line each, so that nobody paints it twice. The lead's reason for the plants and the houses: they could stand in any land.
 
 **Plants**, on the sheets with [trees](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/grows-trees.jpg) and with [what grows low](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/grows-ground.jpg):
 
@@ -65,5 +76,14 @@ One line each, so that nobody paints it twice. The lead's reason for all of them
 - 7, Scales: a small wall for each single plant.
 - 8, Always longer: a well whose beam and rope were made longer again and again.
 - 10, Let it in: a rack without walls, for hay and peat, later for fish.
+
+**Gates**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0003e42c9b0795d73060a6374dc460955475226a/prs/concepts/gate/gate.jpg):
+
+- 1, It lies down: a slab between two stones that becomes a bridge.
+- 2, One by one: fifteen poles that lean on a beam.
+- 3, Hand: five mouths, each with a stone in it.
+- 4, A stone each: a beam under a pile that everybody added to. Without the gate it may come back as a pile for luck beside a road.
+- 7, Up to it: a wide stair with a lid, and the water comes down it.
+- 8, The small part: a huge leaning stone with a small plug.
 
 **Not decided yet:** the sixteen [small ones](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/small.jpg) who could go with Taper.
