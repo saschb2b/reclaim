@@ -18,9 +18,9 @@ const char* speaker(const Rules& state, int who) {
 void Screen::step(const Rules& state, const Input& input) {
     step_++;
     if (hidden_) hidden_--;
-    if (healed_) healed_--;
+    if (recent_) recent_--;
     if (state.hero.hp != health_) {
-        healed_ = 120;
+        recent_ = 120;
         flash_ = 16;
         shine_ = 24;
         health_ = state.hero.hp;
@@ -108,6 +108,7 @@ void Screen::prompt(const Rules& state, const LandView& view) {
     const int first = std::sin(state.hero.dir) > 0.5 ? 1 : 0;
     const auto fits = [&](int i) {
         const auto at = choices[i];
+        if ((health_ < kHearts || recent_) && at.x + half > w_ - hint_ * 12 && at.y < hint_ * 5) return false;
         if (at.x < half + hint_ || at.x > w_ - half - hint_ || at.y < hint_ || at.y > h_ - 2 * hint_) return false;
         return std::abs(at.x - hero.x * w_) > half + hint_ || std::abs(at.y - hero.y * h_) > hint_ * 2.2;
     };
@@ -194,8 +195,8 @@ void Screen::words(const Rules& state, const LandView& view) {
 }
 
 void Screen::hearts(const Rules& state, const LandView& view) {
-    if (health_ == kHearts && !healed_) return;
-    const double visible = health_ < kHearts ? 1 : smooth(0, 18, healed_);
+    if (health_ == kHearts && !recent_) return;
+    const double visible = health_ < kHearts ? 1 : smooth(0, 18, recent_);
     const double fit = stage_ / 224, status = std::max(std::min(fit, 2.), fit * 0.75);
     const double gap = std::max(17.4, 9.8 * status), side = gap + status * 0.9;
     const double left = w_ - 14 * status - kHearts * gap, y = 12 * status;
@@ -208,7 +209,7 @@ void Screen::hearts(const Rules& state, const LandView& view) {
     for (int i = 0; i < kHearts; i++) {
         const double pulse = std::sin(state.time * kPi / 0.3);
         const double glow = health_ == 1 && !i ? 0.5 * pulse * pulse : std::sin(shine_ * kPi / 24);
-        ink.heart(left + i * gap, y, side, hp_ - i, flash_ * 0.85 / 16, glow, visible * (1 - 0.8 * smooth(0, 12, hidden_)));
+        ink.heart(left + i * gap, y, side, hp_ - i, flash_ * 0.85 / 16, glow, visible * (1 - 0.8 * smooth(0, 12, hidden_) * (1 - smooth(0, 18, recent_))));
     }
 }
 

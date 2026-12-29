@@ -30,7 +30,7 @@ private:
     int health_ = kHearts, hidden_ = 0;
     Text voice_, waiting_;
     bool caption_ = false, waits_caption_ = false;
-    int pause_ = 0, healed_ = 0;
+    int pause_ = 0, recent_ = 0;
     bool above_ = false, place_ = true;
     struct Prompt {
         std::string word;
