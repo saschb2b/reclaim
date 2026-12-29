@@ -12,7 +12,6 @@ void Rules::new_game(bool home) {
     static_cast<State&>(*this) = State();
     events = std::move(kept);
     land = home ? make_home() : make_heath();
-    mark_shelter();
     hero.x = 30, hero.y = 620;
     hero.jar = !home;
     fire.assign(land.cells(), 0);
