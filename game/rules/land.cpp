@@ -162,11 +162,21 @@ void add_house(Land& land, double x, double y, double wide, double deep, int whi
     }
 }
 
+// What the people here once built for the water: from the rock below the edge down to the lake, and the way goes over it. The ground has closed over its ends, and
+// sand lies in it. A first try, for the picture only.
+const std::vector<Channel::Section> kOldChannel{{505, 577, 48, 0, -24}, {538, 594, 48, 3, -24}, {566, 609, 48, 20, -24}, {590, 622, 48, 24, -24}, {612, 634, 48, 24, -24}, {613, 634.5, 48, 0, -24}, {643, 650.5, 48, 0, -24}, {644, 651, 48, 24, -24},
+                                                {684, 673, 48, 24, -24}, {712, 688, 48, 13, -24}, {738, 702, 48, 5, -24}, {766, 717, 48, 13, -24}, {792, 732, 48, 9, -24}, {846, 762, 48, 0, -24}};
+double sunk_at(const Channel& channel, double x, double y) {
+    const Channel::Reach reach = channel.at(x, y);
+    if (reach.along <= 0 || reach.along >= 1) return 0;
+    return reach.depth * (1 - smooth(reach.width / 2 - 1, reach.width / 2 + 7, reach.far));
+}
+
 // Gives the ground its height. Where it is too steep to walk there is rock, and nothing grows.
 void raise(Land& land) {
     constexpr double kTooSteep = 0.62;  // pixels up for each pixel ahead
     const int wide = land.columns + 1;
-    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell)));
+    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell) - sunk_at(land.channel, column * kCell, row * kCell)));
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++) {
             const float* const at = &land.high[static_cast<size_t>(row * wide + column)];
@@ -213,6 +223,7 @@ Land build_heath() {
             if (x < 6) land.solid[i] = 1;
         }
     }
+    land.channel.line = kOldChannel;
     raise(land);
     land.grass = land.full;
     add_ledges(land);

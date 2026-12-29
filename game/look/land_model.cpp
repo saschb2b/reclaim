@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "game/look/hearths.h"
+#include "game/look/old_works.h"
 #include "game/look/undergrowth.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
@@ -397,6 +398,8 @@ void LandModel::build(size_t number) {
     ground.is_whole = plan.bare, ground.is_mostly = plan.most;
     ground.keeps = 0.9f;  // of the softest of it, for the prints of feet
     const bool leaves = rooms_.has_leaves();
+    const OldWorks works(land_);
+    if (works.is_there()) works.pave(plan);
     model->work = std::make_unique<GroundWork>(graphics_, rooms_.grit(), leaves);
     model->work->add(true, plan);
     while (model->work->find_form(true, ground)) {}
@@ -464,6 +467,7 @@ void LandModel::build(size_t number) {
         builder.add_plant(order, Corners(most[1], nowhere));
         slots_.push_back(slot);
     }
+    if (works.is_there()) works.build(builder, {static_cast<float>(model->left), static_cast<float>(model->top), static_cast<float>(model->right), static_cast<float>(model->bottom)}, leaves);
     plant(piece, *model);
     if (leaves) {
         builder.finish();

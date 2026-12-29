@@ -1,0 +1,39 @@
+// What the people of the heath once built for the water: a channel of stone that sinks into the ground and comes up again, and a small bridge where the way goes
+// over it. Where it runs and how deep it is there today, the land knows (rules/channel.h). Here it gets its stones.
+#pragma once
+
+#include "game/rules/land.h"
+#include "view/ground.h"
+#include "view/prop_builder.h"
+
+namespace reclaim {
+
+class OldWorks {
+public:
+    explicit OldWorks(const Land& land);
+    static constexpr double kFloor = 24, kKerb = 9;
+
+    // Where a place lies beside it: how far along, in pixels, and how far across. Below 0 that is the northern side, which one sees from the south.
+    struct Beside {
+        double along = 0, across = 1e6, half = 24, deep = 0;
+        double out() const { return std::fabs(across) - half; }  // below 0: in it
+    };
+    Beside beside(double x, double y) const;
+    bool is_there() const { return !line_.empty(); }
+    // Its slabs, as stones of the ground: the floor of the channel, the strip of paving beside it, and what lies on the bridge
+    void pave(beyond::GroundPlan& plan) const;
+    void build(beyond::PropBuilder& builder, const beyond::Rectangle& area, bool fine) const;
+
+private:
+    struct Place {
+        Point at, way;
+        double half, deep;
+        bool is_bridge;
+    };
+    Place place(double along) const;
+    const Land& land_;
+    const std::vector<Channel::Section>& line_;
+    std::vector<double> begins_;  // of each part, and at last the end
+};
+
+}  // namespace reclaim
