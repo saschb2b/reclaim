@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/fallen.h"
 #include "game/look/things.h"
 #include "game/look/trees.h"
 
@@ -46,8 +47,6 @@ void add_turned(Planter& planter, double x, double y, double own) {
 }
 
 }  // namespace
-
-double litter_at(const Thing& tree, double x, double y) { return keeps_its_leaves(tree) ? 0 : 1 - smooth(22, 92, length(x - tree.x - 8, (y - tree.y - 8) * 1.25) / clamp(tree.r, 0.7, 1.2)); }
 
 double bald_at(double x, double y) { return smooth(0.44, 0.62, noise(x / 34, y / 34, 40) + 0.2 * (noise(x / 17, y / 17, 32) - 0.5)); }
 

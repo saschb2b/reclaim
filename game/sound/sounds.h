@@ -53,12 +53,13 @@ private:
     std::atomic<bool> made_{false};
     std::vector<std::vector<uint8_t>> files_;  // the mixer plays out of them
     bool begun_ = false;
-    int loops_[kGlow + 1][2] = {};
+    int loops_[kFar + 1][2] = {};
     Ear ears_[2];
+    double far_[2] = {};          // of the woods beyond the hills
     Rolls rolls_{5};
     double pitch_ = 1;
     double fire_ = 0, crack_in_ = 0;
-    int last_crack_ = -1, last_foot_ = -1;
+    int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1;
     bool left_foot_ = false;
     double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;
     double lays_ = 0;             // from 0 to 1: her ear is on the ground

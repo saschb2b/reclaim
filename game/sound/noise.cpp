@@ -16,14 +16,14 @@ void hiss(Wave& to, Rolls& rolls) {
 
 void grains(Wave& to, Rolls& rolls, double often, double lasts, double uneven) {
     const size_t n = to.size();
-    const int count = static_cast<int>(often * static_cast<double>(n) / kRate), length = std::max(8, static_cast<int>(lasts * kRate));
+    const int count = static_cast<int>(often * static_cast<double>(n) / to.rate), length = std::max(8, static_cast<int>(lasts * to.rate)), swells = std::max(1, to.rate / 4000);
     for (int i = 0; i < count; i++) {
         size_t at = static_cast<size_t>(rolls.part() * static_cast<double>(n));
         const double much = std::pow(std::max(rolls.part(), 0.002), -uneven);
         float strong = static_cast<float>(much);
         const float dies = static_cast<float>(std::exp(-5.0 / length));
         for (int k = 0; k < length; k++) {
-            to[at] += rolls.white() * strong;
+            to[at] += rolls.white() * strong * std::min(1.0f, static_cast<float>(k + 1) / static_cast<float>(swells));
             strong *= dies;
             if (++at == n) at = 0;
         }
@@ -74,7 +74,7 @@ std::vector<uint8_t> wav(const Wave& wave) {
     const auto word = [&](const char* text) { file.insert(file.end(), text, text + 4); };
     const uint32_t size = static_cast<uint32_t>(wave.size() * 2);
     word("RIFF"), number(36 + size, 4), word("WAVE");
-    word("fmt "), number(16, 4), number(1, 2), number(1, 2), number(kRate, 4), number(kRate * 2, 4), number(2, 2), number(16, 2);
+    word("fmt "), number(16, 4), number(1, 2), number(1, 2), number(static_cast<uint32_t>(wave.rate), 4), number(static_cast<uint32_t>(wave.rate * 2), 4), number(2, 2), number(16, 2);
     word("data"), number(size, 4);
     for (const float one : wave) number(static_cast<uint16_t>(static_cast<int16_t>(std::lround(std::clamp(one, -1.0f, 1.0f) * 32767))), 2);
     return file;

@@ -10,8 +10,12 @@
 namespace reclaim {
 
 constexpr int kRate = 44100;      // frames a second, as in the engine's mixer
-constexpr int kRing = 1 << 18;    // of a loop: nearly six seconds
-using Wave = std::vector<float>;
+constexpr int kRing = 1 << 18;    // frames of a loop, or twice as many
+
+struct Wave : std::vector<float> {
+    using std::vector<float>::vector;
+    int rate = kRate;             // A loop has a rate of its own, and by it its length. The mixer plays each at its speed.
+};
 
 // Fast, and the same on every computer
 class Rolls {
@@ -25,7 +29,7 @@ private:
     uint32_t state_;
 };
 
-// Fills a ring with little bursts of noise, so many in a second. Each dies away within `lasts` seconds. Most are weak and a few are strong: `uneven` 0 makes
+// Fills a ring with little bursts of noise, so many in a second. Each swells for a moment, because nothing in the air begins at once, and dies away within `lasts` seconds. Most are weak and a few are strong: `uneven` 0 makes
 // them all alike.
 void grains(Wave& to, Rolls& rolls, double often, double lasts, double uneven);
 void hiss(Wave& to, Rolls& rolls);              // noise without a grain
@@ -46,7 +50,7 @@ void shape(Wave& ring, Power&& power) {
     std::vector<float> none(n, 0.0f);
     turn_ring(ring, none, false);
     for (size_t i = 0; i <= n / 2; i++) {
-        const double hertz = static_cast<double>(i) * kRate / static_cast<double>(n), much = i ? power(hertz) : 0;
+        const double hertz = static_cast<double>(i) * ring.rate / static_cast<double>(n), much = i ? power(hertz) : 0;
         const float by = much > 0 ? static_cast<float>(__builtin_sqrt(much)) : 0;
         ring[i] *= by, none[i] *= by;
         if (i && i < n / 2) ring[n - i] *= by, none[n - i] *= by;

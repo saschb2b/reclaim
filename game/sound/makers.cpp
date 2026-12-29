@@ -21,25 +21,32 @@ double bell(double f, double middle, double octaves) {
 double above(double f, double edge) { return 1 / (1 + std::pow(edge / f, 4)); }  // 12 dB less for each octave below the edge
 double below(double f, double edge) { return 1 / (1 + std::pow(f / edge, 4)); }
 
-Wave ring() { return Wave(static_cast<size_t>(kRing), 0.0f); }
-Wave shot(double seconds) {  // room for something short: a power of two, for the filter
+Wave ring(Sounding which, int long_as = 1) {
+    Wave to(static_cast<size_t>(kRing * long_as), 0.0f);
+    to.rate = kRing * long_as / kLoopSeconds[which];
+    return to;
+}
+Wave shot(double seconds, int rate = kRate) {  // room for something short: a power of two, for the filter
     size_t n = 1024;
-    while (static_cast<double>(n) < seconds * kRate) n *= 2;
-    return Wave(n, 0.0f);
+    while (static_cast<double>(n) < seconds * rate) n *= 2;
+    Wave to(n, 0.0f);
+    to.rate = rate;
+    return to;
 }
 double at_time(size_t i) { return static_cast<double>(i) / kRate; }
 
 // Leaves hit each other around `middle`, and below that lies a noise that falls with 1 / f (Fégeant's formula, in Bolin's thesis).
-Wave leaves(uint32_t seed, double often, double uneven, double middle, double low, double wide) {
-    Wave to = ring();
+// Thousands of them make an even noise, with hardly a tick that stands out. Above 11000 Hz there is little left in real trees.
+Wave leaves(uint32_t seed, Wave to, double often, double uneven, double middle, double low, double wide) {
     Rolls rolls(seed);
     hiss(to, rolls);
-    set_loudness(to, 0.4);
-    Wave ticks = ring();
+    set_loudness(to, 0.8);
+    Wave ticks(to.size(), 0.0f);
+    ticks.rate = to.rate;
     grains(ticks, rolls, often, 0.006, uneven);
     set_loudness(ticks, 1);
     for (size_t i = 0; i < to.size(); i++) to[i] += ticks[i];
-    shape(to, [&](double f) { return (low / f + 0.8 * std::exp(-wide * (f - middle) * (f - middle) / (middle * middle))) * above(f, 110); });
+    shape(to, [&](double f) { return (low / f + 0.8 * std::exp(-wide * (f - middle) * (f - middle) / (middle * middle))) * above(f, 110) * below(f, 11000); });
     set_loudness(to, kLoopLoud);
     return to;
 }
@@ -47,7 +54,7 @@ Wave leaves(uint32_t seed, double often, double uneven, double middle, double lo
 // Wind round something thin sings at 0.2 times its speed through the thickness. These are twigs of 7.5, 5 and 3.7 mm in ten metres a second, and the game bends
 // the pitch with the wind. The many branches in between fill it up.
 Wave twigs() {
-    Wave to = ring();
+    Wave to = ring(kTwigs);
     Rolls rolls(31);
     hiss(to, rolls);
     shape(to, [](double f) { return (bell(f, 267, 0.30) + 0.35 * bell(f, 540, 0.28) + 0.10 * bell(f, 400, 1.5)) * above(f, 90); });
@@ -57,7 +64,7 @@ Wave twigs() {
 
 // It falls by 26.7 dB from 100 to 1000 Hz. What a small speaker cannot play is not there.
 Wave air() {
-    Wave to = ring();
+    Wave to = ring(kAir);
     Rolls rolls(37);
     hiss(to, rolls);
     shape(to, [](double f) { return std::pow(std::max(f, 90.0) / 90, -2.67) * above(f, 75); });
@@ -67,7 +74,7 @@ Wave air() {
 
 // Flames puff two or three times a second, and never evenly.
 Wave flames() {
-    Wave slow = ring(), to = ring();
+    Wave slow = ring(kFlames), to = slow;
     Rolls rolls(41);
     hiss(slow, rolls);
     shape(slow, [](double f) { return bell(f, 3.2, 1.1); });
@@ -82,7 +89,7 @@ Wave flames() {
 
 // Gas that escapes from the wood. Now and then it comes strongly (Farnell's fourth power).
 Wave glow() {
-    Wave slow = ring(), to = ring();
+    Wave slow = ring(kGlow), to = slow;
     Rolls rolls(43);
     hiss(slow, rolls);
     shape(slow, [](double f) { return bell(f, 1.1, 1.4); });
@@ -95,6 +102,21 @@ Wave glow() {
         to[i] *= 0.12f + much * much * much * much;
     }
     set_loudness(to, kLoopLoud * 0.6);
+    return to;
+}
+
+// Many woods together, about a kilometre away. The air takes 5 dB of 1000 Hz on such a way and more than 20 of 4000. No gust of theirs stands out, they only swell.
+Wave far_woods() {
+    Wave slow = ring(kFar), to = slow;
+    Rolls rolls(61);
+    hiss(slow, rolls);
+    shape(slow, [](double f) { return bell(f, 0.16, 0.9); });
+    set_loudness(slow, 1);
+    hiss(to, rolls);
+    shape(to, [](double f) { return (300 / f + 0.8 * std::exp(-1.6 * (f - 3600) * (f - 3600) / (3600.0 * 3600.0))) * std::pow(10, -0.1 * 5 * std::pow(f / 1000, 1.25)) * above(f, 130); });
+    set_loudness(to, 1);
+    for (size_t i = 0; i < to.size(); i++) to[i] *= 1 + 0.22f * std::clamp(slow[i], -2.0f, 2.0f);
+    set_loudness(to, kLoopLoud);
     return to;
 }
 
@@ -142,7 +164,8 @@ Wave catches() {
 // Something large draws breath far below, in a hollow, and earth lies between. In, a rest, and out for longer. The rough part tells that it is alive and the deep
 // one how large it is.
 Wave deep(uint32_t seed) {
-    Wave in = shot(8), out = in;
+    constexpr int kSlow = 11025;  // It has nothing above 1000 Hz.
+    Wave in = shot(8, kSlow), out = in;
     Rolls rolls(seed);
     hiss(in, rolls);
     hiss(out, rolls);
@@ -151,7 +174,7 @@ Wave deep(uint32_t seed) {
     set_loudness(in, 0.17);
     set_loudness(out, 0.21);
     for (size_t i = 0; i < in.size(); i++) {
-        const double t = at_time(i), draws = soft(0, 1.5, t) * (1 - soft(1.9, 2.5, t)), gives = soft(2.9, 3.6, t) * std::pow(1 - soft(3.4, 7.2, t), 1.6);
+        const double t = static_cast<double>(i) / kSlow, draws = soft(0, 1.5, t) * (1 - soft(1.9, 2.5, t)), gives = soft(2.9, 3.6, t) * std::pow(1 - soft(3.4, 7.2, t), 1.6);
         const double rattles = 1 + 0.16 * std::sin(kTurn * 11 * t + 2 * std::sin(kTurn * 0.7 * t));  // something loose in its throat
         in[i] = static_cast<float>(static_cast<double>(in[i]) * draws + static_cast<double>(out[i]) * gives * rattles);
     }
@@ -172,7 +195,7 @@ Wave earth_step(int k) {
         const double at = rolls.between(0.012, 0.24), much = presses(at, 0.028, ball) * std::pow(std::max(rolls.part(), 0.01), -0.45);
         size_t place = static_cast<size_t>(at * kRate);
         const double dies = rolls.between(0.0012, 0.0045);
-        for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < grit.size(); n++, place++) grit[place] += rolls.white() * static_cast<float>(much * std::exp(-n / (dies * kRate)));
+        for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < grit.size(); n++, place++) grit[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-n / (dies * kRate)));
     }
     shape(grit, [](double f) { return (bell(f, 650, 0.9) + 0.045 * bell(f, 3600, 1.3)) * above(f, 200); });
     set_loudness(grit, 0.055);
@@ -203,7 +226,7 @@ Wave grass_step(int k) {
         const double much = (presses(at, 0.035, ball) + 0.55 * std::exp(-std::pow((at - leaves_at) / 0.060, 2))) * std::pow(std::max(rolls.part(), 0.01), -0.38);
         size_t place = static_cast<size_t>(at * kRate);
         const double dies = rolls.between(0.0010, 0.0060);
-        for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < to.size(); n++, place++) to[place] += rolls.white() * static_cast<float>(much * std::exp(-n / (dies * kRate)));
+        for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < to.size(); n++, place++) to[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-n / (dies * kRate)));
     }
     shape(to, [](double f) { return (bell(f, 6800, 1.1) + 0.22 * std::pow(f / 1000, -0.6)) * above(f, 220); });
     set_loudness(to, 0.055);
@@ -216,19 +239,48 @@ Wave grass_step(int k) {
     return to;
 }
 
+// Dry leaves break under the foot, each many times, and while it rolls on others are pushed along. When it lifts it takes some with it. One break is a tick of a
+// millisecond or less, most are faint, and a few are loud.
+Wave leaf_step(int k) {
+    Rolls rolls(static_cast<uint32_t>(400 + k));
+    Wave to = shot(0.7), brushed = to;
+    const double ball = rolls.between(0.12, 0.16), lifts = rolls.between(0.30, 0.38);
+    const auto foot = [&](double t) { return presses(t, 0.045, ball) + 0.30 * std::exp(-std::pow((t - lifts) / 0.070, 2)); };
+    for (int i = 0; i < 1300; i++) {
+        const double at = rolls.between(0.004, 0.56), much = foot(at) * std::pow(std::max(rolls.part(), 0.004), -0.36);
+        if (much < 0.02) continue;
+        size_t place = static_cast<size_t>(at * kRate);
+        const double dies = rolls.between(0.0003, 0.0016);
+        for (int n = 0; n < static_cast<int>(dies * 6 * kRate) && place < to.size(); n++, place++) {
+            to[place] += rolls.white() * static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-n / (dies * kRate)));
+        }
+    }
+    shape(to, [](double f) { return (bell(f, 4300, 1.15) + 0.35 * bell(f, 1300, 1.0) + 0.10 * bell(f, 420, 1.0)) * above(f, 160) * below(f, 11000); });
+    set_loudness(to, 0.06);
+    hiss(brushed, rolls);
+    shape(brushed, [](double f) { return bell(f, 5000, 1.0) * below(f, 11000); });
+    set_loudness(brushed, 0.10);
+    for (size_t i = 0; i < to.size(); i++) {
+        const double t = at_time(i);
+        to[i] = static_cast<float>((static_cast<double>(to[i]) + static_cast<double>(brushed[i]) * foot(t - 0.02)) * soft(0, 0.006, t) * (1 - soft(0.52, 0.64, t)));
+    }
+    return to;
+}
+
 }  // namespace
 
 namespace {
 Wave made(int which) {
     switch (which) {
-    case kLeavesSoft: return leaves(11, 800, 0.36, 3600, 500, 1.6);
-    case kLeavesHard: return leaves(13, 2600, 0.30, 4500, 932, 1.3);
-    case kBladesSoft: return leaves(17, 1500, 0.30, 5200, 260, 1.1);
-    case kBladesHard: return leaves(19, 5200, 0.22, 6400, 420, 1.1);
+    case kLeavesSoft: return leaves(11, ring(kLeavesSoft, 2), 3000, 0.20, 3600, 500, 1.6);
+    case kLeavesHard: return leaves(13, ring(kLeavesHard, 2), 6000, 0.16, 4400, 932, 1.3);
+    case kBladesSoft: return leaves(17, ring(kBladesSoft), 4000, 0.20, 4300, 420, 1.2);
+    case kBladesHard: return leaves(19, ring(kBladesHard, 2), 8000, 0.16, 5000, 600, 1.2);
     case kTwigs: return twigs();
     case kAir: return air();
     case kFlames: return flames();
     case kGlow: return glow();
+    case kFar: return far_woods();
     case kCatches: return catches();
     case kDeepLeft: return deep(53);
     case kDeepRight: return deep(59);
@@ -236,7 +288,8 @@ Wave made(int which) {
     }
     if (which < kCracksEnd) return crack(which - kCracks);
     if (which < kEarthEnd) return earth_step(which - kEarthSteps);
-    return grass_step(which - kGrassSteps);
+    if (which < kGrassEnd) return grass_step(which - kGrassSteps);
+    return leaf_step(which - kLeafSteps);
 }
 }  // namespace
 
@@ -252,9 +305,9 @@ Wave make_sound(int which) {
 }
 
 const char* name_of_sound(int which) {
-    constexpr const char* kNames[] = {"leaves-soft", "leaves-hard", "blades-soft", "blades-hard", "twigs", "air", "flames", "glow", "catches", "deep-left", "deep-right"};
+    constexpr const char* kNames[] = {"leaves-soft", "leaves-hard", "blades-soft", "blades-hard", "twigs", "air", "flames", "glow", "far", "catches", "deep-left", "deep-right"};
     if (which < kCracks) return kNames[which];
-    return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : "step-grass";
+    return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
 }
 
 }  // namespace reclaim

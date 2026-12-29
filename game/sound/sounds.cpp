@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "game/look/fallen.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -10,7 +11,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kLeaf = 1.0, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -78,7 +79,7 @@ void Sounds::begin() {
         mixer.load(which, {file.data(), file.size()}, 1, group(which));
     }
     for (int which = 0; is_loop(which); which++) {
-        for (const int side : {0, 1}) loops_[which][side] = mixer.play(which, 100, true, 0, 0.7 * which + 2.9 * side, 1, side ? 1 : -1);
+        for (const int side : {0, 1}) loops_[which][side] = mixer.play(which, 100, true, 0, kLoopSeconds[which] * (side ? 0.61 : 0.17), 1, side ? 1 : -1);
     }
     for (int one = kWindGroup; one < kGroups; one++) mixer.set_group_gain(one, 0);
 }
@@ -160,6 +161,10 @@ void Sounds::blow(double seconds, const Rules& state, float gusts) {
         set(kLeavesSoft, loud::kCrowns * ear.leaves * easy), set(kLeavesHard, loud::kCrowns * ear.leaves * hard);
         set(kBladesSoft, loud::kMeadow * ear.blades * easy), set(kBladesHard, loud::kMeadow * ear.blades * hard);
         set(kTwigs, loud::kTwig * ear.twigs), set(kAir, loud::kEar * ear.air);
+        // It never gets nothing. When it falls asleep here one hears that it goes on far away, and more where the new one will come from.
+        const double comes = std::cos(state.wind.to), hither = state.wind.phase == Wind::kLull ? (side ? -comes : comes) : 0;
+        far_[side] = louder(far_[side], (state.autumn ? 0.6 : 1) * (state.is_home() ? 1 : 0.6) * (1 + 0.22 * hither), seconds, 1.2, 1.6);
+        set(kFar, loud::kWoods * far_[side]);
         mixer.set_pitch(loops_[kTwigs][side], 0.45 + 0.65 * ear.bright);
         mixer.set_pitch(loops_[kLeavesHard][side], 0.92 + 0.14 * ear.bright);
     }
@@ -202,8 +207,11 @@ void Sounds::walk(const Rules& state) {
         const double loud = (0.45 + 0.55 * clamp(pace / 98, 0, 1)) * (state.hero.young ? 0.8 : 1) * rolls_.between(0.82, 1.08);
         const double pitch = rolls_.between(0.94, 1.06) * (state.hero.young ? 1.10 : 1);
         left_foot_ = !left_foot_;
+        // In the autumn nobody has swept, and there are the heaps that she sweeps herself. Leaves lie between the foot and the ground.
+        const double lie = std::sqrt(fallen_at(state, event.x, event.y));
         const int which = grass ? one_of(kGrassSteps, kGrassEnd, last_foot_) : one_of(kEarthSteps, kEarthEnd, last_foot_);
-        mixer.play(which, 60, false, loud * (grass ? loud::kGrass * (0.7 + 0.5 * static_cast<double>(state.land.grass[i])) : loud::kEarth), 0, pitch, left_foot_ ? -0.09 : 0.09);
+        mixer.play(which, 60, false, loud * (1 - 0.65 * lie) * (grass ? loud::kGrass * (0.7 + 0.5 * static_cast<double>(state.land.grass[i])) : loud::kEarth), 0, pitch, left_foot_ ? -0.09 : 0.09);
+        if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, loud * lie * loud::kLeaf, 0, pitch, left_foot_ ? -0.09 : 0.09);
         foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
     }
 }

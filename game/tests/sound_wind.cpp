@@ -1,8 +1,11 @@
 // Whether the ears follow the wind of the rules: how strong it is, from which side, and that it has turned. Nobody hears anything here.
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <numeric>
 
+#include "game/look/fallen.h"
 #include "game/sound/sounds.h"
 #include "game/sound/speaker.h"
 #include "game/sound/tape.h"
@@ -22,10 +25,10 @@ struct Heard {
     double left = 0, right = 0;  // in dB below the most
     double both() const { return 10 * std::log10((std::pow(10, left / 10) + std::pow(10, right / 10)) / 2); }
 };
-Heard loudness(const std::vector<int16_t>& of, size_t from, size_t to) {
+Heard loudness(const std::vector<int16_t>& of, size_t from, size_t to, bool only_high = false) {
     double sum[2] = {};
-    for (size_t i = from; i < to; i++) for (const size_t side : {0u, 1u}) {
-        const double one = of[2 * i + side] / 32768.0;
+    for (size_t i = std::max<size_t>(from, 1); i < to; i++) for (const size_t side : {0u, 1u}) {
+        const double one = (of[2 * i + side] - (only_high ? of[2 * i + side - 2] : 0)) / 32768.0;  // From one sample to the next there is mostly what is high.
         sum[side] += one * one;
     }
     const auto db = [&](double all) { return 10 * std::log10(all / static_cast<double>(to - from) + 1e-10); };
@@ -47,10 +50,12 @@ struct Yard {
         rules.story.at = 6;  // nothing of the tale comes in between
         rules.hero.x = 420, rules.hero.y = 330;
     }
-    void run(double seconds) {
+    void run(double seconds, double east = 0) {
+        Input walks;
+        walks.x = east;
         for (int i = 0; i < static_cast<int>(seconds * 60); i++) {
             rules.events.clear();
-            rules.step(1.0 / 60, {});
+            rules.step(1.0 / 60, walks);
             beyond::Wind::across = static_cast<float>(std::cos(rules.wind.a)), beyond::Wind::down = static_cast<float>(std::sin(rules.wind.a));
             const auto start = std::chrono::steady_clock::now();
             sounds.step(rules, 1.0 / 60, static_cast<float>(++steps));
@@ -73,7 +78,8 @@ struct Yard {
 
 // A ring has no seam: from its last frame to its first one it goes no further than elsewhere.
 void check_loops() {
-    double worst = 0;
+    double worst = 0, sharpest = 0;
+    bool again = false;
     int most = 0;
     for (int which = 0; which < kSoundings; which++) {
         const Wave wave = make_sound(which);
@@ -90,7 +96,23 @@ void check_loops() {
         const double usual = std::sqrt(sum / static_cast<double>(wave.size())), seam = std::fabs(static_cast<double>(wave.front() - wave.back())) / usual;
         printf("%-12s peak %5.1f dB, the seam is %.2f of a usual step\n", name_of_sound(which), 20 * std::log10(peak), seam);
         worst = std::max(worst, seam);
+        for (int other = 0; other < which; other++) again = again || std::gcd(kLoopSeconds[which], kLoopSeconds[other]) > 1;
+        // In recordings of trees one step in a thousand is more than 2.3 times as large as the whole is loud. Ticks that stand out further crackle.
+        if (which > kBladesHard) continue;
+        std::vector<double> steps;
+        double loud = 0;
+        for (size_t i = 1; i < wave.size(); i++) {
+            steps.push_back(std::fabs(static_cast<double>(wave[i] - wave[i - 1])) * wave.rate / kRate);
+            loud += static_cast<double>(wave[i]) * static_cast<double>(wave[i]);
+        }
+        const size_t at = steps.size() - steps.size() / 1000;
+        std::nth_element(steps.begin(), steps.begin() + static_cast<std::ptrdiff_t>(at), steps.end());
+        const double sharp = steps[at] / std::sqrt(loud / static_cast<double>(wave.size()));
+        printf("%-12s one step in a thousand is %.1f times as large as it is loud\n", name_of_sound(which), sharp);
+        sharpest = std::max(sharpest, sharp);
     }
+    check(!again, "no two loops come together again");
+    check(sharpest < 2.8, "nothing crackles in the leaves");
     check(worst < 4, "no loop has a seam");
     check(most == 0, "nothing is cut off, begins with a click or ends with one");
 }
@@ -146,6 +168,7 @@ int main() {
         const Heard before = loudness(all, start - 4 * Tape::kSpeed, start), calm = at(3.5, 4.9), after = at(7.5, 13);
         printf("before %.1f %.1f, asleep %.1f %.1f, after %.1f %.1f\n", before.left, before.right, calm.left, calm.right, after.left, after.right);
         check(before.both() - calm.both() > 15, "before it turns it is nearly silent");
+        check(calm.left > -58 && calm.right > -58, "but never nothing: far away the wind goes on");
         check(before.right > before.left + 3 && after.left > after.right + 3, "after it the wind is in the other ear");
         double comes[2] = {99, 99};
         for (double t = 4.6; t < 9; t += 0.1) {
@@ -170,6 +193,23 @@ int main() {
             printf("half a minute: at most %.1f dB, %d seconds of it calm\n", most, calm);
             check(calm >= 5, "there is calm in the wind");
         }
+    }
+    {
+        // In the autumn the path is full of leaves, and she walks through them.
+        double loud[2];
+        for (const bool autumn : {false, true}) {
+            Yard yard;
+            yard.rules.autumn = autumn, yard.rules.wind.strong = 0.03;
+            yard.rules.swept.clear();
+            yard.rules.hero.x = 330, yard.rules.hero.y = 262;
+            check((fallen_at(yard.rules, 380, 262) > 0.3) == autumn, autumn ? "leaves lie on the path" : "and none in the summer");
+            const size_t from = yard.tape.samples().size() / 2;
+            yard.run(3, 1);
+            const Heard heard = loudness(yard.tape.samples(), from, yard.tape.samples().size() / 2, true);
+            loud[autumn] = heard.both();
+        }
+        printf("the high part of her steps in the summer %.1f dB, through the leaves %.1f dB\n", loud[0], loud[1]);
+        check(loud[1] > loud[0] + 6, "one hears that she walks through leaves");
     }
     printf("%d wrong\n", wrong);
     return wrong ? 1 : 0;

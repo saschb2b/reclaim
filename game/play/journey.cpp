@@ -40,7 +40,7 @@ bool evening(Garden& g, EveningRun visit) {
     if (!g.wait(10, [&] { return g.autumn && !g.cut.on(); })) return false;
     if (visit == EveningRun::kMorning) {  // long enough to hear what is gone
         g.run(8);
-        g.run(2.5, g.to(g.hero.x + 100, g.hero.y));
+        if (!g.walk(420, 279) || !g.walk(600, 296)) return false;  // on the path, through all the leaves that nobody has swept
         g.run(1.5);
     }
     return true;
