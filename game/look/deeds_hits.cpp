@@ -61,9 +61,9 @@ void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx)
 // One piece of turf for each blow, and all that is left with the last one.
 void Deeds::tear(const Rules& state, const Event& event) {
     const Vector blow = way_of(state, event);
-    const int pieces = event.last_hit ? 4 : 1;
+    const int pieces = event.last_hit ? 4 : 1, now = static_cast<int>(state.time * 61);
     for (int i = 0; i < pieces; i++) {
-        const double look = hash(event.x + i * 7, event.y, state.time * 61), other = hash(event.y, event.x + i, state.time * 37), aside = pieces > 1 ? (i - 1.5) * 0.5 : (look - 0.5) * 0.3;
+        const double look = hash(event.x + i * 7, event.y, now), other = hash(event.y, event.x + i, now + 5), aside = pieces > 1 ? (i - 1.5) * 0.5 : (look - 0.5) * 0.3;
         const double across = blow.x * std::cos(aside) - blow.y * std::sin(aside), down = blow.x * std::sin(aside) + blow.y * std::cos(aside), hard = 0.36 + 0.14 * other;
         Sod sod;
         sod.at = {event.x - event.to_x * 6, event.y - event.to_y * 6, 11};
