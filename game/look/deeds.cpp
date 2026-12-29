@@ -16,6 +16,7 @@ constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWar
 constexpr Colour kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
 constexpr double kStoneSize = 2.7;
 constexpr int kEmbers = 100;  // lamps
+constexpr int kBlade = 900;   // OwnEffects::band
 
 float as_float(double value) { return static_cast<float>(value); }
 
@@ -167,15 +168,32 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
 
 // --- The blade -----------------------------------------------------------------------------------------------------------
 
-// One does not see the air that it moves, but all that lies there does. Dust rolls along with it and out, grass bends, and bare ground keeps the mark for a while.
+// One sees the blade itself as one sees what is fast: smeared over the way that it has come in the last few pictures, in the tone of its steel, and out to where it
+// ends. It gives no light. Then all that lies there moves: dust rolls along with it, grass bends, and bare ground keeps the line of its point for a while.
+void Deeds::show_blade(const Rules& state, double from, double to, Fx& fx) {
+    constexpr double kFine = 0.10, kFrom = 9, kHigh = 3;
+    Band& band = fx.band(kBlade);
+    // Without any lamp near, steel has as much light as the sky gives.
+    const float light = as_float(1 - 0.66 * state.night());
+    band.kind = Band::kBlade, band.colour = Colour{0.60f, 0.61f, 0.60f} * light, band.hot = Colour{0.80f, 0.81f, 0.80f} * light;
+    band.life = 11, band.strength = 1, band.covers = 0.85f;
+    const int parts = std::max(static_cast<int>(std::ceil(std::fabs(to - from) / kFine)), 1);
+    for (int i = band.nodes.empty() ? 0 : 1; i <= parts; i++) {
+        const double part = static_cast<double>(i) / parts, angle = stroke_dir_ + lerp(from, to, part);
+        const auto at = [&](double out) { return fx.at(state.hero.x + std::cos(angle) * out, state.hero.y + std::sin(angle) * out, kHigh, std::sin(angle) > 0 ? 3 : -8); };
+        if (band.nodes.empty()) band.begin(at(kFrom), at(Stroke::kReach));
+        else band.go_on(at(kFrom), at(Stroke::kReach), as_float(std::fabs(to - from) * Stroke::kReach / parts), as_float((1 - part) * fx.passed()));
+    }
+}
+
 void Deeds::show_stroke(const Rules& state, Fx& fx) {
     for (const Mark& mark : marks_) {
         constexpr int kParts = 15;
         for (int i = 0; i < kParts; i++) {
-            const double part = (i + 0.5) / kParts, angle = mark.dir - Stroke::side(mark.dir) * Stroke::kHalf * (1 - 2 * part), out = 23 + 2.5 * hash(mark.x + i, mark.y, 361);
+            const double part = (i + 0.5) / kParts, angle = mark.dir - Stroke::side(mark.dir) * Stroke::kHalf * (1 - 2 * part), out = Stroke::kReach - 3.6 - 1.2 * hash(mark.x + i, mark.y, 361);
             const double much = smooth(0, 1, (mark.lies - Stroke::kWaits - Stroke::kLasts * part) * 14) * (1 - smooth(3, 9, mark.lies)) * std::sin(kPi * (0.12 + 0.76 * part));
             const double x = mark.x + std::cos(angle) * out, y = mark.y + std::sin(angle) * out * 0.92;
-            if (much > 0 && !is_grass(state, x, y)) bodies_.shades.push_back({x, y, 5.2, 3.4, 0.10 * much});
+            if (much > 0 && !is_grass(state, x, y)) bodies_.shades.push_back({x, y, 4.4, 3.0, 0.15 * much});
         }
     }
     if (stroke_ < 0 || stroke_ > Stroke::kWaits + Stroke::kLasts + 0.03 || fx.passed() == 0) return;
@@ -183,8 +201,9 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
     const double from = Stroke::angle(stroke_dir_, std::max(stroke_ - seconds, 0.0)), to = Stroke::angle(stroke_dir_, stroke_);
     const int parts = std::max(static_cast<int>(std::ceil(std::fabs(to - from) / 0.10)), 1);
     const bool is_wet = state.wet > 0.35;
+    if (std::fabs(to - from) > 0.005) show_blade(state, from, to, fx);
     for (int i = 1; i <= parts && std::fabs(to - from) > 0.005; i++) {
-        const double angle = stroke_dir_ + lerp(from, to, static_cast<double>(i) / parts), out = 17 + 12 * static_cast<double>(fx.chance());
+        const double angle = stroke_dir_ + lerp(from, to, static_cast<double>(i) / parts), out = Stroke::kReach - 14 * static_cast<double>(fx.chance());
         const double there_x = x + std::cos(angle) * out, there_y = y + std::sin(angle) * out * 0.92, way = angle + Stroke::side(stroke_dir_) * 1.0;
         const Particle there = fx.at(there_x, there_y);
         if (fx.is_water(there_x, there_y)) {
@@ -197,7 +216,7 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
         } else if (is_wet) {
             fx.drops(there, 1, 9, 4);
         } else {
-            fx.roll_dust(there, way, 17, fx.between(1.6f, 3.0f), 0.30f);
+            fx.roll_dust(there, way, 9, fx.between(1.6f, 2.8f), 0.30f);
             Particle grain = there;
             grain.shape = Particle::kGrain, grain.size = fx.between(0.3f, 0.65f), grain.weight = 0.16f, grain.bounce = 0.3f, grain.life = 45, grain.fades = 0.3f;
             grain.across = as_float(std::cos(way)) * fx.between(0.8f, 2.0f), grain.down = as_float(std::sin(way)) * fx.between(0.7f, 1.6f), grain.up = fx.between(0.3f, 1.1f);
@@ -207,7 +226,7 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
     }
     Stir cut;
     cut.kind = Stir::kCuts;
-    cut.x = as_float(x), cut.y = as_float(y), cut.near = 5, cut.far = as_float(Stroke::kReach + 2);
+    cut.x = as_float(x), cut.y = as_float(y), cut.near = 5, cut.far = as_float(Stroke::kReach);
     cut.from = as_float(stroke_dir_ + from), cut.to = as_float(stroke_dir_ + to), cut.strength = 2.6f;
     fx.stir(cut);
 }
@@ -312,7 +331,7 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         }
         if (one.kind != Growth::kRaft) bodies_.shades.push_back({one.x + 2, one.y + 1.5, one.r * 1.1 * there + 0.5, one.r * 0.62 * there + 0.5, 0.42 * there});
     }
-    if (now == known_) return;
+    if (now == known_ && !blown_.has_changed()) return;
     known_ = now;
     bodies_.still.clear();
     Corners& to = bodies_.still.corners;
@@ -331,10 +350,11 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         }
         bodies_.still.add(body, from);
     }
+    blown_.lay(bodies_.still, floor_of, &fx);
 }
 
 void Deeds::show_leaves(const Rules& state, Fx& fx) {
-    blown_.build(state, bodies_, floor_of, &fx);
+    blown_.build(bodies_, floor_of, &fx);
     for (const Leaf& leaf : state.leaves) {
         const size_t from = bodies_.moving.corners.size();
         LooseBodies::Body body;

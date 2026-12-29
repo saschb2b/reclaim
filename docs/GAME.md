@@ -73,6 +73,8 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 - *Proposal:* **the wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after a warning. Behind a steep hill it is calm for about seven times the height of the hill, and rock stops a scent. So what is safe by day lies open at night, and one can learn it like the tides.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
+- *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
@@ -112,12 +114,17 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 
+*Proposal:* **in every land it cannot bear the law of that land, and she shelters it.** On the heath the wind would carry it off, so it lives where she stands between it and the wind. That also shows at any time where the wind comes from. At the end of the land it can bear the law, and then it does for her what she did for it: it stands in the wind, and she stands behind it. So the two begin anew in each land, and it means something else each time.
+
+*Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
+
 ## Not decided yet
 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
 - *Proposal:* it is a grandmother. The owner said grandma or grandpa.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
+- *Proposal:* the map is hers. She made it when there still was water, so in a dry land it is wrong: a lake where one stands on cracked mud, a brook where stones lie. It becomes true again when the water comes back. What Taper sees with her own eyes she adds with her own hand.
 - *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
@@ -129,17 +136,19 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
 2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
 3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
-4. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
-5. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
-6. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
-7. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-8. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
-9. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-10. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+4. **What grows stands where it would grow, and light falls into it.** Patches of one kind, more of it where it is calm or damp, and haze in the low ground. Whoever looks at the plants knows where the wind and the water are.
+5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
+6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
+7. **One unfolds a map** and sees where one has been, and that something about it is not true any more.
+8. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
+9. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
+10. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+11. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
+12. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
 
 ## Playing
 
-*Proposal.* Start `reclaim` and walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+*Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
@@ -149,6 +158,12 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
+| Pause or resume | Start | P or Escape |
+| Change tabs in Options | Shoulders | Q and R |
+
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
+
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
