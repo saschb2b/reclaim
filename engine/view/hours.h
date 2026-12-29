@@ -43,6 +43,11 @@ struct Hour {
 // So many `hours` have gone by since the midnight on which an adventure began, and `number` is which one that is: some have a shower now and then. 0 never has
 // one, and -14 has one that begins at 14:00 on every day (for tests).
 Hour hour_at(double hours, double number = 0, bool winter = false);
+// The same with a weather that somebody else makes: how much of the sky has clouds, how hard it rains and how wet all is.
+struct Shower {
+    float clouds = 0.30f, rain = 0, wet = 0;
+};
+Hour hour_at(double hours, const Shower& weather);
 
 // Whether there is a light behind a window then, from 0 to 1. Whoever `sleeps` longest, from 0 to 1, goes to bed first and lights it last (House::sleeps).
 float light_behind_window(const Hour& hour, float sleeps);

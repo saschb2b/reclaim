@@ -42,6 +42,10 @@ struct MeadowCard {
 };
 
 struct Meadow {
+    // On a land of our own a card can wait for the water: it comes with that, goes with it, or is gone already. `when` is from 0 to 1.6, and all four
+    // corners of the card have it.
+    enum Growing { kAlways, kComes = 2, kGoes = 4, kGone = 6 };
+    static float growing(Growing how, double when, bool mirrored) { return static_cast<float>(2 * how + (mirrored ? 0 : 1) + when / 4); }
     enum Layer { kOnLower, kOnUpper, kOnWalls, kLayers };
     static constexpr double kRow = 2;  // pixels from one row to the next
     // Scenery so far south of somebody's feet is still drawn behind them (each_from_the_back). What grows there is not.

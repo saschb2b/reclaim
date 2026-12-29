@@ -394,6 +394,11 @@ bool RoomModels::has_lava() const {
 
 bool RoomModels::is_in_picture(int index) const {
     const RoomModel* const model = find(index);
+    if (is_own()) {
+        constexpr double kAhead = 48;  // The camera looks a little ahead of whoever walks there.
+        const double wide = kPictureWidth / 2 + kAhead, high = kPictureHeight / 2 + kAhead;
+        return model && model->left < own_x_ + wide + reach_.right && model->right > own_x_ - wide - reach_.left && model->top < own_y_ + high + reach_.bottom && model->bottom > own_y_ - high - reach_.top;
+    }
     if (model) return is_shown(*model);
     Level::Room place;
     return index == level_.here() || index == level_.next() || (level_.find_room(index, place) && (is_near(place, 0) || sees_far(place)));
@@ -458,6 +463,7 @@ bool RoomModels::has(int floor, int index) const {
 // --- Questions -------------------------------------------------------------------------------------------------------
 
 const RoomModel* RoomModels::find(int index) const {
+    if (is_own()) return const_cast<RoomModels*>(this)->find_own(index);
     const int floor = level_.floor();
     for (const std::unique_ptr<RoomModel>& model : models_) {
         if (model->index == index && model->floor == floor) return model.get();
@@ -676,7 +682,18 @@ float RoomModels::dust_at(double x, double y, bool low) const {
     return static_cast<float>((*dust)[static_cast<size_t>(row * room->place.columns + column)]) / 255;
 }
 
+RoomModel* RoomModels::find_own(int index) {
+    const auto at = std::find_if(models_.begin(), models_.end(), [&](const std::unique_ptr<RoomModel>& model) { return model->index == index; });
+    return at == models_.end() ? nullptr : at->get();
+}
+
 Liquid RoomModels::liquid_at(double x, double y) const {
+    if (is_own()) {
+        const RoomModel* const room = room_at(x, y);
+        if (!room || room->wet.empty()) return Liquid::kNone;
+        const int column = static_cast<int>((x - room->left) / kTile), row = static_cast<int>((y - room->top) / kTile);
+        return room->wet[static_cast<size_t>(row * room->place.columns + column)] ? room->liquids[1] : Liquid::kNone;
+    }
     for (const int map : {RoomTiles::kWalls, RoomTiles::kWaterLower, RoomTiles::kWater}) {
         const Liquid liquid = Sheet::liquid(tile_at(map, x, y));
         if (liquid != Liquid::kNone) return liquid;

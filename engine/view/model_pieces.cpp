@@ -29,6 +29,14 @@ void ModelPieces::measure_scenery(const std::vector<Corner>& corners) {
     }
 }
 
+void ModelPieces::let_move(size_t first, size_t quads, const Box& within) {
+    if (quads == 0) return;
+    for (size_t i = first / kFaces; i <= (first + quads - 1) / kFaces && i < boxes_.size(); i++) {
+        boxes_[i].take(within.low[0], within.low[1], within.low[2]);
+        boxes_[i].take(within.high[0], within.high[1], within.high[2]);
+    }
+}
+
 // An eye that goes around him, or the one over the land at the title, sees more than its camera says.
 bool ModelPieces::is_shown(const TiltedCamera& camera, const Box& box) { return AllAround::is_on() || camera.is_low() || camera.may_show(box.low, box.high); }
 

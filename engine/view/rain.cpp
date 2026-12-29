@@ -65,8 +65,8 @@ void Rain::start_some(const Sky& sky) {
 void Rain::slant(const Sky& sky, Drop& drop) {
     const float blow = Wind::gust(drop.place.x, drop.place.y, sky.time + drop.left);
     const float way = sky.wind * (0.7f + 3.0f * blow) * (drop.large ? 0.85f : 1.1f) * dice_.between(0.88f, 1.12f);
-    drop.across = Wind::kAcross * way;
-    drop.down = Wind::kDown * way + dice_.around(0, 0.15f);
+    drop.across = Wind::across * way;
+    drop.down = Wind::down * way + dice_.around(0, 0.15f);
 }
 
 void Rain::aim(const Sky& sky, const Cover& place, float left, float part) {
@@ -206,8 +206,8 @@ void Rain::add_beads(const Cover& at, float count, float out, float up, float wi
         bead.x = at.x + std::cos(turn) * 0.5f;
         bead.y = at.y + std::sin(turn) * 0.5f;
         bead.z = at.z + 0.2f;
-        bead.across = std::cos(turn) * far + Wind::kAcross * out * 0.3f;
-        bead.down = std::sin(turn) * far + Wind::kDown * out * 0.3f;
+        bead.across = std::cos(turn) * far + Wind::across * out * 0.3f;
+        bead.down = std::sin(turn) * far + Wind::down * out * 0.3f;
         bead.up = up * dice_.between(0.5f, 1.2f);
         bead.floor = at.on == Cover::kLeaves || at.on == Cover::kFigure || !at.level ? at.z - 7 : at.z;
         bead.wide = wide * (0.55f + 0.8f * heavy);

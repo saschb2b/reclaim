@@ -94,6 +94,8 @@ struct RoomModel {
     ModelPieces ground_and_walls, scenery;             // of the first two of them
     GroundModel ground[2];                             // of the lower floor and of the upper one,
     std::unique_ptr<GroundWork> work;                  // and what of them is not painted yet. nullptr: they are done
+    std::vector<uint8_t> wet;                          // of a land that has no tile maps (RoomModels::settle): which of its tiles have water
+    std::vector<uint8_t> floods;                       // by now, and which of them ever will
     size_t corners = 0;                                // of its meshes, for bytes()
     std::vector<Doorway> doorways;
     RoomWindows windows, morning;                      // the second one for a house of the village: the same with the sun in the east

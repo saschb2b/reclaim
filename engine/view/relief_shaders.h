@@ -365,15 +365,17 @@ void lay_puddles(float bare, float off, vec4 eye, float time, inout vec3 colour,
 constexpr const char* kWays = R"(
 uniform vec3 Ways;          // clouds before the main light, wind, puddles, or below 0: how deep feet sink into sand or dust, and -2 in snow
 #ifdef FULL
+uniform float Mud;          // whether the ground is open land, where rain falls on dust and makes mud of it
 uniform float Nets;         // how much of the light on walls comes back from water. That draws the same bright lines on them as on its own bed
 float net_at(vec2 at) {
     vec4 one = noise(at / 104.0), other = noise((at + (one.rg - 0.5) * 15.0) / 122.0 + 0.37);
     return smoothstep(0.30, 0.72, min(one.b, other.b)) * (0.35 + 0.65 * smoothstep(0.38, 0.62, other.r));
 }
 #endif
+uniform vec2 CloudsAt;      // so far these have gone (Clouds in wind.h)
 // How much of the main light the clouds let through.
 float let_through(float key, vec2 from, float time) {
-    if (Ways.x > 0.0) key *= 1.0 - Ways.x * smoothstep(0.45, 0.70, noise(from / 720.0 + vec2(time * 0.00031, time * 0.00012)).g);
+    if (Ways.x > 0.0) key *= 1.0 - Ways.x * smoothstep(0.45, 0.70, noise(from / 720.0 + CloudsAt).g);
     return key;
 }
 )";
@@ -575,6 +577,7 @@ void main() {
     metal = mix(metal, own.y, ground);
     ridge = ground * step(0.49, skin.g) * clamp((0.6 - skin.g) * 10.0, 0.0, 1.0);
     vec2 slope = more ? vec2(0.0) : slope_there * (made.w - 10.0 * ground), print = vec2(0.0);
+    float trod = 0.0;  // how much deeper a foot has made it
 #ifdef AROUND
     // It has the form that is painted, too, and needs only half of that.
     slope = slope * (1.0 - 0.5 * own_form) + fine.rg * (CloseBy.y * near);
@@ -778,6 +781,7 @@ void main() {
         loose *= level * (1.0 - water);
         print = (foot.rg * 2.0 - 1.0) * (1.7 * loose);
         slope += print;
+        trod = (1.0 - foot.a) * loose;
         // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
         colour *= 1.0 - 0.14 * (1.0 - foot.a) * loose + 0.17 * dot(print, vec2(-0.93, 0.37));
         if (Ways.z < -1.5) {
@@ -789,7 +793,19 @@ void main() {
     }
 
     if (Soaked.x > 0.0 && lies < 0.5) {
-        pool = rained(cliff ? 0.0 : level * (1.0 - grass) * (1.0 - water), sunk, time, colour, slope, gloss, sharpness);
+        float bare = cliff ? 0.0 : level * (1.0 - grass) * (1.0 - water);
+        if (Mud * bare > 0.0) {
+            // On dust every drop leaves a dark spot, until all of them have grown together. Then it goes soft, and whatever a foot has pressed into it is full first.
+            vec2 lot = world.xy * vec2(0.36, 0.40) + 0.9 * noise(world.xy / 9.0).rg, one = floor(lot);
+            vec3 drop = fract(sin(vec3(dot(one, vec2(12.99, 78.23)), dot(one, vec2(39.35, 11.14)), dot(one, vec2(73.16, 52.24)))) * vec3(438.55, 224.63, 317.21));
+            float wide = 0.10 + 0.24 * drop.x * drop.x, came = smoothstep(0.0, 0.12, Soaked.x * 2.4 - 0.10 - 1.4 * fract(drop.x * 7.0 + drop.y));
+            float drops = came * (1.0 - smoothstep(wide, wide + 0.16, length(fract(lot) - 0.5 - (drop.yz - 0.5) * (0.86 - 2.0 * wide))));
+            float all = smoothstep(0.22, 0.58, Soaked.x + 0.40 * (0.5 - noise(world.xy / 21.0).b)), spots = max(drops * 0.62, all) * bare, soft = smoothstep(0.30, 0.85, Soaked.x) * bare;
+            colour *= mix(vec3(1.0), vec3(0.66, 0.59, 0.54), spots);
+            lay_mud(0.569 + (pool_at(world.xy) - water_from(0.76, 0.585)), soft, colour, slope, gloss, sharpness);
+            sunk = max(sunk, 1.3 * trod * soft);
+        }
+        pool = rained(bare, sunk, time, colour, slope, gloss, sharpness);
         sunk *= 1.0 - pool;
         grain *= 1.0 - pool;
     }

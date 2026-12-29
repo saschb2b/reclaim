@@ -63,6 +63,14 @@ void set_bark(std::vector<Corner>& wood, BarkSort sort) {
     }
 }
 
+void change_bark(Corner& corner, BarkSort sort, double moss) {
+    if (!is_wood(corner)) return;
+    corner.colour = (corner.colour & 0x07ffffffu) | (kBarkColours + static_cast<uint32_t>(sort) + (is_aloft(corner) ? kInCrown : 0)) << 27;
+    if (kind_of_wood(corner) != WoodKind::kBark) return;
+    const uint32_t first = static_cast<uint32_t>(corner.u), has = first >> 20 & 15;
+    corner.u = static_cast<float>(first - ((has - whole(has / 15.0 * moss, 15)) << 20));
+}
+
 // Takes away whatever quads begin with such a corner.
 template <typename Is>
 static void clear(std::vector<Corner>& wood, Is&& is_one) {
@@ -89,6 +97,17 @@ void mirror_wood(Corner& corner) {
     set_bits(corner, 1, kTurns, kTurns / 2 + kTurns - bits(corner, 1, kTurns));
     const uint32_t first = static_cast<uint32_t>(corner.u), around = first % kPlaces, whole_way = has_bark(corner) ? kPlaces / 2 : kPlaces - 1;
     corner.u = static_cast<float>(first - around + (whole_way - std::min(around, whole_way)));
+}
+
+void begin_again(std::vector<Corner>& wood) {
+    constexpr uint32_t kAround = kPlaces / 4;  // The picture is as wide as that.
+    for (size_t at = 0; at + 4 <= wood.size(); at += 4) {
+        Corner* const quad = &wood[at];
+        if (!is_wood(quad[0]) || !has_bark(quad[0])) continue;
+        uint32_t least = kPlaces;
+        for (int i = 0; i < 4; i++) least = std::min(least, static_cast<uint32_t>(quad[i].u) % kPlaces);
+        for (int i = 0; i < 4; i++) quad[i].u -= static_cast<float>(least / kAround * kAround);
+    }
 }
 
 void turn_wood(Corner& corner, double to_west) {

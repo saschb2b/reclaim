@@ -50,7 +50,9 @@ bool is_wood(const Corner& corner);
 WoodKind kind_of_wood(const Corner& corner);
 bool is_aloft(const Corner& corner);
 void set_bark(std::vector<Corner>& wood, BarkSort sort);       // of everything there that is wood
+void change_bark(Corner& corner, BarkSort sort, double moss);  // of one of them, and only so much of its moss is left
 void mirror_wood(Corner& corner);                              // from the east to the west. Its place has to be moved besides
+void begin_again(std::vector<Corner>& wood);                   // Its bark lies at the first places of the picture then, as mirror_wood needs it. It looks the same.
 void turn_wood(Corner& corner, double to_west);                // by so many degrees, as turn_plant does it
 void stretch_wood(Corner& corner, double wide, double tall);   // what was made longer by that has more of the same bark
 void number_wood(Corner& corner, int number, bool is_tall);    // of the plant: its bark begins somewhere else on the picture, that of a tall one only around it

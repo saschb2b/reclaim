@@ -13,7 +13,7 @@ float smooth(float from, float to, float x) {
 }
 
 // How long ago what is at this place now has left the east.
-float passed_at(float x, float y, float time) { return time - (x * Wind::kAcross + y * Wind::kDown) / Wind::kPace; }
+float passed_at(float x, float y, float time) { return time - (x * Wind::across + y * Wind::down) / Wind::kPace; }
 
 // One of the waves that the gusts are made of: a gust comes quickly and goes slowly, and leaves calm behind it. `turn` counts them.
 float wave(float turn) {

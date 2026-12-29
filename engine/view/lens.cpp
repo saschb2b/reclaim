@@ -104,7 +104,7 @@ void Lens::draw(const Sources& from, const Rectangle& to) {
     if (is_around) put_depths(from), put_strikes(from);
     if (is_staged) put_stage(from, softer);
     if (is_far) put_far(from);
-    const Rows rows = within(from.camera.sides(), rows_);
+    const Rows rows = from.is_whole ? rows_ : within(from.camera.sides(), rows_);
     const double softer_far = !from.camera.is_around() ? 1 : from.far.most > 0 ? 0.34 : 0.6;  // where one sees far, that has to stay something to look at
     put(graphics_, "Focus", {static_cast<float>(rows.first), static_cast<float>(rows.last), static_cast<float>(rows.way), static_cast<float>(from.blur * 1.15 * softer_far)});
     constexpr float kFrame = 0.55f;
@@ -134,7 +134,7 @@ void Lens::draw(const Sources& from, const Rectangle& to) {
 
 // The game's part of a picture, with the present shader, and after that all around it.
 void Lens::show(const Sources& from, int picture, const Rectangle& to, int cells) {
-    const Rectangle own = from.camera.own_part();
+    const Rectangle own = from.is_whole ? Rectangle{0, 0, 1, 1} : from.camera.own_part();
     put_picture(graphics_, picture, to, cells, own);
     if (!from.around || !from.around->is_there()) return;
     const Rectangle all = from.around->all();

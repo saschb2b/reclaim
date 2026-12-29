@@ -61,7 +61,8 @@ vec4 turf_at(vec2 at) { return pattern_at(at, 1.0); }
 
 // The wind of wind.h, in the same numbers. Everything that moves in it asks at its own place, so that one sees a gust come and go.
 constexpr const char* kGusts = R"(
-const vec2 kDownwind = vec2(-0.96, 0.28);
+uniform vec2 Downwind;  // ShaderSet::turn_wind
+#define kDownwind Downwind
 float gust_wave(float turn) {
     turn = fract(turn);
     return smoothstep(0.0, 0.15, turn) * (1.0 - smoothstep(0.22, 0.55, turn));

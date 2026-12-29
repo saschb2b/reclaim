@@ -14,6 +14,7 @@
 #include "view/shader_tools.h"
 #include "view/shaders.h"
 #include "view/wood_shaders.h"
+#include "view/wind.h"
 
 namespace beyond {
 
@@ -203,6 +204,7 @@ bool Grove::paint(int number_of_look, int from, int count) {
     put(graphics_, "Behind", kFromBehind);
     put(graphics_, "Eye", {0, number(sine), number(cosine)});
     put(graphics_, "Wind", {0, 0});
+    put(graphics_, "Downwind", {Wind::across, Wind::down});
     put(graphics_, "Rain", 0.0f);
     put_texture(graphics_, "Bark", shaders_.pattern(ShaderSet::kBark), Graphics::kFiltered | Graphics::kRepeated);
     const float per_pixel = number(wide / kCellWide * size);
@@ -454,6 +456,7 @@ void Grove::begin(const Frame& frame, const Colour& air) {
         look.put_lamps();
         put(graphics_, "Night", {lighting.sky(), lighting.clouds(), lighting.wet(), frame.time});
         put(graphics_, "Wind", {frame.time, mood.wind});
+        put(graphics_, "Downwind", {Wind::across, Wind::down});
         put(graphics_, "OfRooms", 1 - softly(passed(kThere, kGone)));
         put(graphics_, "KeyFrom", lighting.sun().from);
     }

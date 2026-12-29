@@ -484,6 +484,19 @@ constexpr Style make(int kind) {
             to.gloss = 0.96f;
             to.joint = {0x1b1a26, 0x272634, -0.30f, 0.05f, 0.35f, false, 0};
             return to;
+        // Their colours come from the land itself (game/look/land_model.cpp). What lies on its ways is loose, so whoever walks there leaves prints.
+        case Style::kPeat:
+            to = earth(Style::kSoil, {0x49342b, 0x7a5a4c});
+            to.outdoors = true;
+            return to;
+        case Style::kDust: case Style::kGround:
+            to = earth(Style::kPath, {0x6a5b3a, 0x968453, kind == Style::kDust ? 0.03f : 0.10f, 0, 1.2f});
+            to.outdoors = true, to.keeps = kind == Style::kDust ? 0.90f : 0.60f;
+            return to;
+        case Style::kMud:
+            to = earth(Style::kPath, {0x6a5b3a, 0x968453, 0.02f, 0, 0.5f});
+            to.outdoors = true, to.keeps = 0.55f;
+            return to;
         default:
             if (kind < Style::kCloths) return to;
             to = kind >= Style::kKerbs ? soft(Style::kKerb) : cloth(kind >= Style::kHems ? Style::kHem : Style::kCloth, kWeaves[(kind - Style::kCloths) % Style::kAreas]);

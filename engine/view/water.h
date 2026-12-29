@@ -36,6 +36,7 @@ struct LiquidLook {
 };
 // Every place has a water of its own, also that of the title, which is on no floor of the game.
 constexpr int kTitlePlace = -1;
+constexpr int kOwnLand = 40;  // RoomModels::settle
 const LiquidLook& look_of(Liquid liquid, int floor, bool outdoors);
 
 class Water {
@@ -130,6 +131,8 @@ private:
     Atlas ahead_;
     Parts parts_ahead_;
     std::vector<int> rooms_there_;  // RoomModel::serial of those on it
+    uint32_t waters_there_ = 0;     // RoomModels::waters
+    bool rises_ = false;            // in a land of our own: then a new one follows at once, a part of it in each picture
     SheetWay across_, down_;
     std::vector<Shape> shapes_;  // of this picture
     Patch pond_, drawn_pond_;

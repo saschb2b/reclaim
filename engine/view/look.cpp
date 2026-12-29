@@ -17,8 +17,10 @@
 #include "view/shader_tools.h"
 #include "view/snow.h"
 #include "view/stage.h"
+#include "view/water.h"
 #include "view/window_light.h"
 #include "view/window_uniforms.h"
+#include "view/wind.h"
 
 namespace beyond {
 
@@ -130,6 +132,8 @@ void Look::put_room(const Lighting::Room& room, float present) const {
     put(graphics_, "Soaked", {room.soaked, room.drops, room.dusk, room.awake});
     put(graphics_, "Homes", frame_.lighting.homes());
     put(graphics_, "Overcast", room.overcast);
+    const Clouds::Way clouds = Clouds::at(frame_.time);
+    put(graphics_, "CloudsAt", {clouds.across, clouds.down});
     put(graphics_, "LowSun", {room.low, room.golden, room.grey, room.moved});
     put_returned(room.index, 1);
     put_tone(room.tone);
@@ -301,6 +305,9 @@ void Look::put_ways(const RoomModel& room) const {
     const Lighting::Room& light = frame_.lighting.room(room.index);
     const Mood& mood = light.mood;
     put(graphics_, "Ways", {mood.clouds, std::min(mood.wind, 1.0f), light.rain ? 1.0f : room.snows ? -2.0f : -room.keeps()});
+    const Clouds::Way way = Clouds::at(frame_.time);
+    put(graphics_, "CloudsAt", {way.across, way.down});
+    put(graphics_, "Mud", room.floor == kOwnLand ? 1.0f : 0.0f);
 }
 
 void Look::put_passage(const WayLight& passage) const {
