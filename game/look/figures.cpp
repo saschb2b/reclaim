@@ -131,6 +131,12 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         one.lies = One::kAsleep;
         is("sleeps", 0.3);
         shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
+        if (one.number == snores_) {  // It lets its breath go from 0.42 to 0.78 (hollow.py), and the grass before it bows.
+            constexpr double kReaches = 18;
+            is("snores", 1.2);
+            if (std::strcmp(one.shown.name, "snores") == 0) shown.blows = smooth(0.42, 0.47, one.phase) * (1 - smooth(0.6, 0.8, one.phase));
+            shown.presses = 2 * shown.blows, shown.ahead = kReaches;
+        }
         return shown;
     }
     if (one.lies == One::kAsleep && beast.state == Beast::kAlert && !goes && one.in_state < kLifts) {  // First only its lid comes up out of the grass, and there is something dark below it.
@@ -318,6 +324,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf};
+    one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
 // The ground around one that sleeps. When it wakes that cracks, and stays torn until it lies down again.
@@ -330,7 +337,7 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
             one.has_bed = true, one.torn = 0, one.bed = bed_;
             one.bed.size = is_new && one.lies == One::kAsleep ? 1.0f : 0.0f;
         }
-        one.bed_x = one.x, one.bed_y = one.y, one.bed.turned = one.living.turned;
+        one.bed_x = one.x, one.bed_y = one.y, one.bed.turned = one.living.turned, one.bed.number = one.number;
         one.torn = std::max(one.torn - seconds / kCloses, 0.0), one.bed.size = std::min(one.bed.size + static_cast<float>(seconds / kGrows), 1.0f);
     } else one.torn = std::min(one.torn + seconds / kOpens, 1.0);
     if (!one.has_bed) return;
@@ -339,6 +346,12 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
     bed_.kind->body.pose(*opens, static_cast<float>(one.torn), one.bed.pose);
     shape(one.number, one.bed.pose), lay(land, one.bed_x, one.bed_y, one.bed.turned, one.bed.pose);
     one.bed.presses = bed_.presses * static_cast<float>(smooth(0, kCracked, one.torn));
+    // The mound hides what of the sleeper is below its top, until it sinks.
+    one.living.buried = 0;
+    if (std::hypot(one.x - one.bed_x, one.y - one.bed_y) > kCovers) return;
+    float high = 0;
+    for (size_t i = 1; i <= kAround; i++) high += one.bed.pose.bones[i].at[1] / static_cast<float>(kAround);
+    one.living.buried = std::max(high, 0.0f) * one.bed.size * static_cast<float>(1 - smooth(kCracked, 0.6, one.torn));
 }
 
 void Figures::step(const Rules& state, double seconds) {
@@ -356,6 +369,14 @@ void Figures::step(const Rules& state, double seconds) {
         one.in_state += seconds, one.rose += seconds;
         if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };
+    // The first sleeper that she comes near is the one that snores. No other one does.
+    constexpr double kHeard = 130;
+    const bool nobody_snores = snores_ < 0;
+    double nearest = kHeard;
+    for (const Beast& wolf : state.wolves) {
+        const double far = std::hypot(wolf.x - state.hero.x, wolf.y - state.hero.y);
+        if (nobody_snores && wolf.state == Beast::kSleep && far < nearest) nearest = far, snores_ = wolf.k;
+    }
     for (const Beast& wolf : state.wolves) go_beast(kWolf, wolf.k, wolf);
     for (const Beast& one : state.sleepers) go_beast(kMud, one.k, one);
     for (const Beast& one : state.old) go_beast(kOld, 0, one);

@@ -36,7 +36,9 @@ struct Living {
     float presses = 0;  // So far around it the grass of the meadow lies flat, away from it. 0: it stands there.
     float ahead = 0;    // and so far ahead of it the middle of that is
     int number = 0;     // of what grows on it: each piece of the land has something else
-    bool in_ground = false;  // What of it is below the ground is hidden there.
+    bool in_ground = false;  // What of it is below the ground is hidden there,
+    float buried = 0;        // and what is lower than this in the mound around it.
+    float combs[2] = {};     // Which way the grass around it and on it is combed, to the east and to the south, up to 1
 };
 
 class LivingPage {

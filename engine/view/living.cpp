@@ -81,7 +81,7 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
     for (const Stand& stand : stands) {
         if (!stand.living) continue;
         const Living& living = *stand.living;
-        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? 0.0f : -1000.0f, 0, 0, 0};
+        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, 0, 0, 0};
         const HeroBody& body = living.kind->body;
         const double turned = -(living.turned + (camera.is_around() ? camera.turn() : 0)) * 3.14159265358979 / 180, level = camera.sine(), high = camera.cosine();
         one.right = {std::cos(turned), 0, -std::sin(turned)}, one.eye = {std::sin(turned) * level, high, std::cos(turned) * level}, one.up = cross(one.eye, one.right);
@@ -148,35 +148,42 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         const auto moved = [&](int k) { return static_cast<double>(row[4 * k] * middle[0] + row[4 * k + 1] * middle[1] + row[4 * k + 2] * middle[2] + row[4 * k + 3]); };
         balls.push_back({{moved(0), moved(1), moved(2)}, static_cast<double>(wide[0] + wide[1] + wide[2]) / 3, static_cast<int>(i)});
     }
-    const auto is_covered = [&](const Vector& at, int own) {
+    const auto is_covered = [&](const Vector& at, const HeroBody::Tuft& tuft) {
         return std::any_of(balls.begin(), balls.end(), [&](const Ball& ball) {
-            if (ball.bone == own) return false;
+            if (ball.bone == tuft.bone || (tuft.part > 0 && ball.bone == tuft.other)) return false;
             const Vector way = ball.at - at;
             const double nearer = dot(way, one.eye), aside = std::hypot(dot(way, one.right), dot(way, one.up));
             return nearer > ball.half * 0.8 && aside < ball.half * 0.9;
         });
     };
+    const Vector combs{static_cast<double>(stand.living->combs[0]), 0, static_cast<double>(stand.living->combs[1])};
+    const double combed = std::min(length(combs), 1.0);
     for (const HeroBody::Tuft& tuft : body.tufts) {
-        const float* const row = &bent_[12 * static_cast<size_t>(tuft.bone)];
         const auto turned = [&](const float (&of)[3], bool moves) {
-            const auto part = [&](int k) { return static_cast<double>(row[4 * k] * of[0] + row[4 * k + 1] * of[1] + row[4 * k + 2] * of[2] + (moves ? row[4 * k + 3] : 0.0f)); };
-            return Vector{part(0), part(1), part(2)};
+            const auto by = [&](int bone) {
+                const float* const row = &bent_[12 * static_cast<size_t>(bone)];
+                const auto part = [&](int k) { return static_cast<double>(row[4 * k] * of[0] + row[4 * k + 1] * of[1] + row[4 * k + 2] * of[2] + (moves ? row[4 * k + 3] : 0.0f)); };
+                return Vector{part(0), part(1), part(2)};
+            };
+            const double other = static_cast<double>(tuft.part);
+            return tuft.part > 0 ? by(tuft.bone) * (1 - other) + by(tuft.other) * other : by(tuft.bone);
         };
         const Vector at = turned(tuft.at, true), way = turned(tuft.way, false);
         const double size = static_cast<double>(one.size);
-        if (way.y < kLeast || (one.ground > -1 && at.y < -0.5)) continue;
+        if (way.y < kLeast || (one.ground > -1 && at.y < static_cast<double>(one.ground) - 0.5)) continue;
         MeadowCard card;
         card.kind = MeadowCard::kStraw;
         card.x = stand.middle + stand.spot.aside + dot(at, one.right) * size, card.y = stand.spot.y - kFeet * camera.upright() / camera.cosine() + dot(at, south) * size, card.z = stand.spot.z + at.y * size;
         card.wide = static_cast<double>(tuft.wide), card.high = static_cast<double>(tuft.high) * std::min(1.0, 0.25 + 0.85 * way.y), card.count = tuft.count;
-        card.lean = std::clamp(dot(way, one.right) * card.high * 0.7, -MeadowCard::kFarthest, MeadowCard::kFarthest);
+        card.high *= 1 - 0.35 * combed;
+        card.lean = std::clamp(dot(way, one.right) * card.high * 0.7 + combs.x * card.high * 0.9, -MeadowCard::kFarthest, MeadowCard::kFarthest);
         card.number = static_cast<double>(tuft.number), card.hue = hue;
         const bool blooms = tufts++ % 5 < (grows == kHeather ? 3 : grows == kEars ? 1 : 0);
         if (grows == kShort) card.high *= 0.72;
         else if (grows == kLong) card.high *= 1.2, card.wide *= 0.85;
         else if (grows == kCoarse) card.high *= 0.9, card.wide *= 1.4;
         else if (blooms) card.count = 2, card.wide *= 0.5;
-        std::vector<MeadowCard>& to = dot(way, one.eye) < kHides || is_covered(at + way * 2.0, tuft.bone) ? behind : before;
+        std::vector<MeadowCard>& to = dot(way, one.eye) < kHides || (one.line > 0 && is_covered(at + way * 2.0, tuft)) ? behind : before;
         to.push_back(card);
         if (!blooms) continue;
         // Bells of heather along a twig, or the pale ears of a grass

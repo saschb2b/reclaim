@@ -22,7 +22,7 @@ public:
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
     void close();
-    void begin() { all_.clear(); }                   // another land
+    void begin() { all_.clear(), snores_ = -1; }     // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
 
@@ -43,6 +43,7 @@ private:
         double presses = 0, ahead = 0;  // so far around it the grass lies flat, and so far ahead of it the middle of that is
         double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
+        double blows = 0;     // so hard it blows on the grass ahead of it, up to 1
     };
     struct One {
         Kind kind = kWolf;
@@ -79,6 +80,7 @@ private:
     std::array<beyond::LivingKind, kKinds> kinds_;
     beyond::Living bed_;  // what all of them leave
     std::deque<One> all_;
+    int snores_ = -1;     // which one of the pack does, once she has come near a sleeper
     double time_ = 0;
 };
 
