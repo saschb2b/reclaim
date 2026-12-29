@@ -1,0 +1,57 @@
+// The small one that goes with her. It is of this ground, so the pack cannot smell it, and the wind would carry it off, so it lives in her lee.
+//
+// It only looks at the rules and never changes anything in them: whatever it does, the heath goes on as if it were not there (tests/rules_small_one.cpp).
+#pragma once
+
+#include <vector>
+
+#include "game/rules/rules.h"
+
+namespace reclaim {
+
+class SmallOne : public Body {
+public:
+    enum Does : uint8_t {
+        kKeeps,   // to her lee
+        kTurns,   // goes to where her lee will be, before the wind does
+        kShows,   // is busy with something that it has found
+        kWarns,   // hides behind her from somebody who has not noticed her yet
+        kSunk,    // is in the ground
+        kDoes
+    } does = kKeeps;
+    bool is_there = false;       // Nobody has met it at home.
+    bool walks = false;
+    double t = 0;                // in this
+    double up = 1;               // how much of it is out of the ground, from 0 to 1
+    Point at;                    // where it stands to show something, or whom it is afraid of
+    int said[kDoes] = {};        // how often it has begun each
+
+    void step(const Rules& game, double dt);
+
+private:
+    void go_on(Does what) { does = what, t = 0, said[what]++; }
+    void arrive(const Rules& game);
+    void choose(const Rules& game, double dt);
+    bool finds(const Rules& game);
+    const Beast* fears(const Rules& game);
+    Point place(const Rules& game) const;
+    Point round_her(const Hero& her, Point to) const;
+    void walk(const Rules& game, Point to, double most, bool now, double dt);
+    double blows(const Rules& game) const { return knows_ ? game.wind.to : game.wind.a; }
+
+    Routes routes_;
+    Dice dice_{23};              // of its own, so that nobody else's day changes
+    Point her_{-1e4, 0};         // where she was a step ago
+    Point find_;                 // what it shows
+    double waits_ = 0, stuck_ = 0, quiet_ = 0, since_warned_ = 99, since_shown_ = 60, there_ = 0;
+    double looks_ = 0, look_until_ = 0;
+    bool knows_ = false;         // that the wind will turn
+    struct Known {
+        int who;
+        double until;
+    };
+    std::vector<Known> known_;   // of whom it has told already
+    std::vector<int> seen_;      // of the things of the land, which it has looked at
+};
+
+}  // namespace reclaim

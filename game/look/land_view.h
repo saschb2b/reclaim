@@ -42,6 +42,7 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
 

@@ -9,7 +9,7 @@
 #include <deque>
 #include <vector>
 
-#include "game/rules/rules.h"
+#include "game/rules/small_one.h"
 #include "view/living.h"
 #include "view/things.h"
 
@@ -17,13 +17,14 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
     void close();
     void begin() { all_.clear(); }                   // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
+    const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
 
 private:
@@ -68,6 +69,7 @@ private:
     Shown shown_of_her(One& one, const Person& her, const Rules& state) const;
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
+    Shown shown_of(One& one, const SmallOne& small, const Rules& state) const;
 
     beyond::Graphics& graphics_;
     std::array<beyond::LivingKind, kKinds> kinds_;

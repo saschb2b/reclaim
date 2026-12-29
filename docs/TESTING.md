@@ -20,7 +20,7 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 
 | What you need | Command |
 | --- | --- |
-| The picture tool, the game or the trace | `python3 tools/reclaim.py build shot`, `python3 tools/reclaim.py build reclaim` or `python3 tools/reclaim.py build trace` |
+| The picture tool, the film of [the small one](GAME.md#the-sidekick), the game or the trace | `python3 tools/reclaim.py build shot`, `python3 tools/reclaim.py build small_walk`, `python3 tools/reclaim.py build reclaim` or `python3 tools/reclaim.py build trace` |
 | Just the rules and their tests, without running them | `python3 tools/reclaim.py build rules` |
 | Build and run just the rules, all game tests or all engine tests | `python3 tools/reclaim.py check rules`, `python3 tools/reclaim.py check game` or `python3 tools/reclaim.py check engine` |
 | A single test or several names that begin alike | `python3 tools/reclaim.py check view_wind` |

@@ -46,6 +46,8 @@ private:
     reclaim::Pages pages_;
     bool still_ = false;
     reclaim::Rules rules_, poster_;
+    reclaim::SmallOne small_;
+    const bool goes_along_ = std::getenv("RECLAIM_SMALL_ONE") != nullptr;  // A lump to try out. Without that word it is not there.
     reclaim::Hand hand_;
     Clock clock_;
     Size size_{};
@@ -267,6 +269,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
     }
     if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);
+    if (goes_along_) view_.go_with(&small_);
     bool playing = false;
     const auto keep = [&] {
         if (!trial && playing) pages_.unsaved = !save.write(rules_);
@@ -339,6 +342,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             rules_.events.clear();
             const auto input = hand_.read(devices_, rules_);
             rules_.step(kStep, input);
+            if (goes_along_) small_.step(rules_, kStep);
             if (!trial && save.due(rules_)) keep();
             screen_.step(rules_, input);
             if (pages_.vibrates()) hand_.feel(devices_, rules_);

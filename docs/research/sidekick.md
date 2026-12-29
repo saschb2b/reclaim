@@ -85,7 +85,7 @@ Looked up on 29 December 2026, before anything walks in the game. The question: 
 1. **The body does not grow.** What has to stand above the grass is the dust, and not the head.
 2. **It treads its own place.** Where it sits, the grass lies down. So one sees it best when it rests, which is when a bell is silent.
 3. **It is no obstacle,** neither for her nor for anybody else.
-4. **What it says is counted from the first day.** At most one thing in a minute, and in an hour in which nothing happens almost nothing.
+4. **What it says is counted from the first day,** by `rules_small_one`, for an hour through every pack and for one in which nobody is there.
 
 What I expect, at 640x480: in high grass at dusk one finds it within a second in nine of ten pictures. Without dust and trodden grass I expect fewer than five.
 

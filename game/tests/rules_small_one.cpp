@@ -1,0 +1,179 @@
+// The small one walks with her for an hour, and nobody helps it. The rest of the heath must not notice that it is there.
+#include <string>
+
+#include "game/rules/small_one.h"
+#include "play.h"
+
+using namespace reclaim;
+using beyond::check;
+
+namespace {
+
+// All of a moment that a player could notice, and the dice, which remember everything else.
+bool is_same(const Rules& a, const Rules& b) {
+    const auto body = [](const Body& one, const Body& two) { return one.x == two.x && one.y == two.y && one.dir == two.dir; };
+    const auto all = [&](const auto& ones, const auto& twos) { return std::equal(ones.begin(), ones.end(), twos.begin(), twos.end(), body); };
+    return body(a.hero, b.hero) && a.hero.hp == b.hero.hp && a.dice.seed() == b.dice.seed() && a.breezes.seed() == b.breezes.seed() && a.wind.a == b.wind.a && a.wind.strong == b.wind.strong &&
+           a.puffs.size() == b.puffs.size() && a.burning == b.burning && a.land.grass == b.land.grass && a.events.size() == b.events.size() && all(a.wolves, b.wolves) && all(a.sleepers, b.sleepers) &&
+           all(a.people, b.people) && all(a.sheep, b.sheep) && body(a.dog, b.dog) && a.clock == b.clock && a.saying.text == b.saying.text;
+}
+
+// Anything is pressed at any time, once with it and once without.
+void leaves_all_as_it_is() {
+    int steps = 0, there = 0;
+    for (int seed = 1; seed <= 6; seed++) {
+        Rules with(seed), without(seed);
+        with.start_heath(seed % 2 == 0), without.start_heath(seed % 2 == 0);
+        SmallOne small;
+        uint32_t r = static_cast<uint32_t>(seed) * 7919u;
+        const auto dice = [&] { r = r * 1103515245u + 12345u; return r / 4294967296.0; };
+        double dir = 0;
+        bool same = true;
+        for (int k = 0; k < 90 * 60 && same; k++, steps++) {
+            if (dice() < 0.02) dir = dice() * kTau;
+            Input in;
+            in.x = std::cos(dir), in.y = std::sin(dir);
+            in.sweep = dice() < 0.04, in.stone = dice() < 0.03, in.ember = dice() < 0.01, in.roll = dice() < 0.02, in.act = dice() < 0.03, in.hold = dice() < 0.5;
+            with.events.clear(), without.events.clear();
+            with.step(1.0 / 60, in), without.step(1.0 / 60, in);
+            small.step(with, 1.0 / 60);
+            there += small.is_there;
+            same = is_same(with, without);
+        }
+        check(same, "the heath goes on as if it were not there, seed " + std::to_string(seed));
+    }
+    check(there == steps, "and it was there all the time");
+    printf("The same with it and without it in %d of %d steps\n", there, steps);
+}
+
+struct Counted {
+    double all = 0, stands = 0, lee = 0, exposed = 0, blocks = 0, in_her = 0, longest_block = 0, far = 0, longest_far = 0, sunk = 0, still = 0, rests = 0;
+    int bad = 0;
+};
+
+// She goes from place to place, waits, sweeps, and never looks after it.
+struct Walk : Play {
+    using Play::Play;
+    SmallOne small;
+    Counted n;
+    double blocks = 0, far = 0;
+
+    void begin() {
+        drive = [this](Input in) {
+            events.clear();
+            step(1.0 / 60, in);
+            small.step(*this, 1.0 / 60);
+            count();
+        };
+    }
+    void count() {
+        constexpr double dt = 1.0 / 60;
+        if (panel.open() || cut.on() || dead > 0) return;
+        n.all += dt;
+        if (small.does == SmallOne::kSunk) {
+            n.sunk += dt, blocks = far = 0;
+            return;
+        }
+        const double across = small.x - hero.x, down = small.y - hero.y, away = length(across, down);
+        const double ahead = across * std::cos(hero.dir) + down * std::sin(hero.dir), aside = std::fabs(down * std::cos(hero.dir) - across * std::sin(hero.dir));
+        const bool is_before = (hero.moves || hero.sweep > 0) && ahead > 0 && ahead < 26 && aside < 8;
+        blocks = is_before ? blocks + dt : 0, n.blocks += is_before ? dt : 0, n.longest_block = std::max(n.longest_block, blocks);
+        n.in_her += away < 7 ? dt : 0;
+        far = away > 60 && small.does != SmallOne::kShows ? far + dt : 0, n.far += far > 0 ? dt : 0, n.longest_far = std::max(n.longest_far, far);
+        if (hero.still > 2) {
+            n.rests += dt, n.still += small.walks ? 0 : dt;
+            if (small.does == SmallOne::kKeeps && wind.phase == Wind::kBlows && wind.strong > 0.5 && gust(hero.x, hero.y) > 0.3) {
+                n.exposed += dt;
+                n.lee += std::fabs(turn(std::atan2(down, across), wind.a)) < 0.8 && away < 30 ? dt : 0;
+            }
+        }
+        if (!fits(small.x, small.y, 2, kOnFoot) || !std::isfinite(small.x)) n.bad++;
+    }
+};
+
+void an_hour(bool is_quiet) {
+    Walk g(5);
+    g.start_heath(true);
+    g.begin();
+    if (is_quiet) g.wolves.clear(), g.sleepers.clear();
+    uint32_t r = 77;
+    const auto dice = [&] { r = r * 1103515245u + 12345u; return r / 4294967296.0; };
+    int ways = 0;
+    while (g.n.all < 3600 && ways < 400) {
+        const double x = 120 + dice() * 1680, y = 120 + dice() * 900;
+        if (!g.fits(x, y, 8, Rules::kAsHero)) continue;
+        ways++;
+        g.walk(x, y, true, false, 14);
+        if (dice() < 0.3) g.press(button(&Input::sweep));
+        g.run(2 + 9 * dice());
+    }
+    const Counted& n = g.n;
+    const auto part = [](double a, double b) { return b > 0 ? 100 * a / b : 0; };
+    printf("An hour %s, %d ways: in her lee %.0f%% of the time that she stands in the wind, still %.0f%% of the time that she stands\n", is_quiet ? "without the pack" : "through every pack", ways, part(n.lee, n.exposed), part(n.still, n.rests));
+    printf("Before her feet %.1f s in all, %.2f s at the longest. Inside her %.1f s. Too far away %.1f s, %.1f s at the longest. In the ground %.0f s, %d times\n", n.blocks, n.longest_block, n.in_her, n.far, n.longest_far, n.sunk, g.small.said[SmallOne::kSunk]);
+    printf("It said: the wind will turn %d, there %d, something is wrong %d\n", g.small.said[SmallOne::kTurns], g.small.said[SmallOne::kShows], g.small.said[SmallOne::kWarns]);
+    check(n.bad == 0, "it always stands somewhere, bad " + std::to_string(n.bad));
+    check(part(n.lee, n.exposed) > 85, "it keeps to her lee");
+    check(part(n.still, n.rests) > 60, "it rests when she rests");
+    check(n.longest_block < 0.5, "it gets out of her way");
+    check(n.longest_far < 4, "it finds back");
+    const int told = g.small.said[SmallOne::kShows] + g.small.said[SmallOne::kWarns];
+    check(told <= (is_quiet ? 40 : 100), "it does not talk all the time, " + std::to_string(told));
+    check(!is_quiet || (g.small.said[SmallOne::kSunk] < 12 && !g.small.said[SmallOne::kWarns]), "nothing is wrong when nobody is there");
+}
+
+// The wind has not turned yet, and it stands there already.
+void tells_the_turn() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(700, 1000);
+    g.blow(0);
+    g.run(6);
+    check(g.small.x > g.hero.x + 8, "west wind: it sits to the east of her");
+    g.wind.to = kPi, g.wind.next = g.wind.t + 9;
+    double early = 0;
+    for (int i = 0; i < 30 * 60 && g.wind.a == 0; i++) {
+        g.press();
+        if (g.small.x < g.hero.x - 8 && !g.small.walks) early += 1.0 / 60;
+    }
+    printf("It is on the other side %.1f s before the wind\n", early);
+    check(early > 8, "it says so before the lull");
+    g.run(7);
+    check(g.small.x < g.hero.x - 8 && g.small.does == SmallOne::kKeeps && g.small.said[SmallOne::kTurns] == 1, "and is right, and says it once");
+}
+
+void warns_once() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.sleepers.clear();
+    g.wolves.resize(1);
+    Beast& wolf = g.wolves[0];
+    g.put(700, 1000);
+    g.blow(kPi / 2);
+    g.run(3);
+    wolf.x = wolf.post.x = 860, wolf.y = wolf.post.y = 1000, wolf.wind = g.wind.a, wolf.dir = 0, wolf.state = Beast::kRest;
+    g.run(2);
+    check(g.small.said[SmallOne::kWarns] == 1 && g.small.x < g.hero.x - 5, "it hides behind her from somebody she may not have seen");
+    g.run(20);
+    check(g.small.said[SmallOne::kWarns] == 1, "once");
+    wolf.state = Beast::kChase, wolf.has_aim = true, wolf.aim = {700, 1000}, wolf.suspects = 1.2;
+    g.run(1);
+    check(g.small.does == SmallOne::kSunk && g.small.up <= 0, "in a hunt it is gone");
+    g.wolves.clear();
+    g.run(6);
+    check(g.small.does != SmallOne::kSunk && g.small.up == 1 && length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 90, "and then it is there again");
+}
+
+}  // namespace
+
+int main() {
+    leaves_all_as_it_is();
+    tells_the_turn();
+    warns_once();
+    an_hour(false);
+    an_hour(true);
+    return beyond::result();
+}
