@@ -33,6 +33,13 @@ You go up to her, and halfway there she has you:
 
 Taper turns round and runs back to the gate by herself. That takes two seconds, and then you have her again. The second time it is "Still jam." The third time Gran says nothing. She licks a finger and holds it up into the wind.
 
+*On the way back* you can look over your shoulder: push the stick towards Gran. She has the hat up on one finger and is watching you run. It drops at once.
+
+> **Taper:** You looked!
+> **Gran:** I'm asleep.
+
+That is said once. Whoever looks again sees the hat drop again, a little later each time, and nobody says anything.
+
 Go round her, and the wind comes from Gran to you. Now you stand in front of her. She cannot see you, because of the hat, and she cannot smell you, but she can hear you. Straw lies on that side, and the broom leans at the house. What she says while you try stands [below](#her-nose-and-her-ears). You touch her with the button that uses things.
 
 > **Taper:** Got you!
@@ -219,13 +226,31 @@ Gran has the nose and the ears of the pack, by the same rules. Whatever works on
 
 **What does not fit yet.** The pack hears a step on every ground, for 38 pixels. Then straw and swept earth are the same, and sweeping teaches something wrong. So a step on straw, dry leaves and heather will be heard further than one on bare earth, for Gran and for the pack. `rules` makes it.
 
+## When she wins, and you catch her all the same
+
+`rules` found it in the games that children play: one goes again if one has caught her at something, even though she has won. So she has two things to hide, and both are there to be seen before anybody says a word.
+
+| When she has you | What you catch her at | What is said, once |
+| --- | --- | --- |
+| At six, and you look back while you run to the gate | She has lifted the hat and is watching you | "You looked!" — "I'm asleep." |
+| At six, in front of her, by her ears | One cheek is round. She has a piece of the sugar in it | "What's in your mouth?" — "Teeth." |
+| From twelve on, by a stone on the wood pile | She listens the wrong way while you stand beside her | Nothing. She turns her ear back slowly |
+| Later, when the two have swapped | One foot in the air | [The tree](#400-the-other-way-round) |
+
+- **She looks only while you run back,** when the round is over. While you creep the hat stays down, or nobody believes in her nose any more.
+- **Never two in one round,** and never once the next try has begun.
+- **Mostly she says nothing.** With all of these she has two lines more, and a player who only wants to win hears neither.
+- The sugar is the same that lies on the table afterwards. Nobody speaks of it there.
+- When Taper is grown there is nothing to catch her at. She hides nothing any more.
+
 ## What I would cut if it drags
 
 It is about six minutes now, by my count. Nobody has played it. In this order:
 
-1. "Fast asleep", "Still jam" and the finger in the wind, if people go round by themselves.
-2. The sugar, and the two lines about it.
-3. The second round at six, with the hat. It costs half a minute. It is the first laugh and the only time that the wind turns, so I would do it with a heavy heart.
+1. "Teeth" and the round cheek, if nobody sees the cheek from above.
+2. "Fast asleep", "Still jam" and the finger in the wind, if people go round by themselves.
+3. The sugar, and the two lines about it.
+4. The second round at six, with the hat. It costs half a minute. It is the first laugh and the only time that the wind turns, so I would do it with a heavy heart.
 
 **Never:** "One of them snored", and everything from "When I'm dead" to "You're heavy". The silence when Taper is grown, the tree, the prints.
 
