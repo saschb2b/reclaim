@@ -49,7 +49,7 @@ def her(area, line, ring):
     """Taper. The point says where she looks: to the right, before the game turns it."""
     r = 36
     ring(50, 50, r)
-    area([(50 + 1.5 * r, 50)] + [(50 + r * math.cos(b), 50 + r * math.sin(b)) for b in (0.98, -0.98)])
+    area([(50 + 1.68 * r, 50)] + [(50 + r * math.cos(b), 50 + r * math.sin(b)) for b in (0.98, -0.98)])
 
 
 def stick(area, line, ring):
