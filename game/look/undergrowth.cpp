@@ -1,0 +1,277 @@
+#include "game/look/undergrowth.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace reclaim {
+
+using namespace beyond;
+
+namespace {
+
+// Numbers from 0 to 1 that belong to a place
+struct Own {
+    double x, y;
+    double operator()(int which) const { return hash(x, y, 400 + which); }
+    double between(int which, double least, double most) const { return lerp(least, most, (*this)(which)); }
+};
+
+// In patches about so large
+double patch(double x, double y, double size, double from, double to, int salt) { return smooth(from, to, noise(x / size, y / size, salt)); }
+
+// Broad leaves or small round ones, close to the ground
+void add_low(Planter& planter, double x, double y, MeadowCard::Fallen kind, double wide) {
+    const Own own{x, y};
+    MeadowCard card;
+    card.kind = MeadowCard::kLying;
+    card.count = kind;
+    card.x = x, card.y = y;
+    card.wide = std::min(wide, MeadowCard::kWidest);
+    card.high = card.wide * own.between(191, 1.7, 2.0);
+    card.number = own(192), card.hue = own(193), card.light = own.between(194, 0.85, 1.0);
+    planter.add(card);
+}
+
+}  // namespace
+
+double bald_at(double x, double y) { return smooth(0.44, 0.62, noise(x / 34, y / 34, 40) + 0.2 * (noise(x / 17, y / 17, 32) - 0.5)); }
+
+Undergrowth::Undergrowth(const Land& land, int column, int row, int columns, int rows, const std::vector<float>& inside)
+    : land_(land), column_(column), row_(row), columns_(columns), rows_(rows), inside_(inside) {
+    constexpr double kFar = 60;
+    const double left = column * kCell - kFar, top = row * kCell - kFar, right = (column + columns) * kCell + kFar, bottom = (row + rows) * kCell + kFar;
+    for (const Thing& thing : land.things) {
+        if (thing.kind == Thing::kTree && thing.x > left && thing.x < right && thing.y > top && thing.y < bottom) trees_.push_back(&thing);
+    }
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < columns; c++) {
+            double most = 0;
+            for (int down = -3; down <= 3; down++) {
+                for (int across = -3; across <= 3; across++) {
+                    const int at_c = column + c + across, at_r = row + r + down;
+                    if (at_c < 0 || at_r < 0 || at_c >= land.columns || at_r >= land.rows) continue;
+                    const Ground ground = land.ground[static_cast<size_t>(at_r * land.columns + at_c)];
+                    if (ground == Ground::kPath || ground == Ground::kBare) most = std::max(most, 1 - smooth(0.5, 3.4, length(across, down)));
+                }
+            }
+            const bool is_sand = land.ground[static_cast<size_t>((row + r) * land.columns + column + c)] == Ground::kSand;
+            if (is_sand) most = std::max(most, 0.20 + 0.72 * bald_at((column + c + 0.5) * kCell, (row + r + 0.5) * kCell));
+            used_.push_back(static_cast<float>(most));
+        }
+    }
+}
+
+double Undergrowth::inside_at(double x, double y) const {
+    const double across = clamp(x / kCell - column_, 0, columns_ - 0.001), down = clamp(y / kCell - row_, 0, rows_ - 0.001);
+    const int c = static_cast<int>(across), r = static_cast<int>(down), wide = columns_ + 1;
+    const float* const at = &inside_[static_cast<size_t>(r * wide + c)];
+    return lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - c), lerp(static_cast<double>(at[wide]), static_cast<double>(at[wide + 1]), across - c), down - r);
+}
+
+bool Undergrowth::is_free(double x, double y) const {
+    const int c = static_cast<int>(std::floor(x / kCell)) - column_, r = static_cast<int>(std::floor(y / kCell)) - row_;
+    if (c < 0 || r < 0 || c >= columns_ || r >= rows_) return false;
+    return (land_.ground[cell(c, r)] == Ground::kGrass || land_.ground[cell(c, r)] == Ground::kSand) && (!land_.solid[cell(c, r)] || land_.is_home) && inside_at(x, y) < -4;
+}
+
+Undergrowth::Place Undergrowth::place_at(double x, double y) const {
+    Place place{};
+    place.inside = inside_at(x, y);
+    for (const Thing* const tree : trees_) place.shade = std::max(place.shade, tree->r * (1 - smooth(16, 50, length(x - tree->x, (y - tree->y) * 1.2))));
+    place.shade = std::min(place.shade, 1.0);
+    place.bank = smooth(-36, -7, place.inside);
+    const int c = std::clamp(static_cast<int>(std::floor(x / kCell)) - column_, 0, columns_ - 1), r = std::clamp(static_cast<int>(std::floor(y / kCell)) - row_, 0, rows_ - 1);
+    place.used = static_cast<double>(used_[static_cast<size_t>(r * columns_ + c)]);
+    place.thick = patch(x, y, 46, 0.40, 0.62, 41);
+    place.full = static_cast<double>(land_.full[cell(c, r)]);
+    return place;
+}
+
+void Undergrowth::plant(Planter& planter) const {
+    for (int row = 0; row < rows_; row++) {
+        for (int column = 0; column < columns_; column++) {
+            plant_dry(planter, column, row);
+            if (!land_.is_home) plant_green(planter, column, row);
+            if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
+        }
+    }
+    for (const Thing* const tree : trees_) plant_roots(planter, *tree);
+}
+
+// --- While it is dry -------------------------------------------------------------------------------------------------
+
+void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
+    const size_t i = cell(column, row);
+    int salt = 0;
+    const auto dice = [&] { return hash(x0, y0, 200 + salt++); };
+    const auto across = [&] { return x0 + kCell * dice(); };
+    const auto down = [&] { return y0 + 0.5 + (kCell - 1) * dice(); };
+    const Ground ground = land_.ground[i];
+    const double full = static_cast<double>(land_.full[i]);
+    if (land_.solid[i] && !land_.is_home) return;
+    if (ground == Ground::kBed) {
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
+        if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
+        if (dice() < 0.05) planter.add_tuft(across(), down(), 1.6, 3, 3 + 3 * dice(), Planter::kStraw);
+        return;
+    }
+    if (ground == Ground::kSand) {
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        const double rim = 1 - smooth(0, 26, sand_at(x0 + 4, y0 + 4));
+        if (dice() < 0.02 + 0.30 * rim) planter.add_tuft(across(), down(), 1.8, 4 + static_cast<int>(3 * dice()), 5 + 6 * dice(), Planter::kStraw);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
+        if (dice() < 0.03) planter.add_pebble(across(), down(), 0.7 + 1.4 * dice(), Planter::kOchre);
+        return;
+    }
+    if (ground != Ground::kGrass || full <= 0) {
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
+        if (dice() < 0.10) planter.add_pebble(across(), down(), 0.7 + 1.2 * dice(), Planter::kOchre);
+        return;
+    }
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+    planter.set_hue(0.75);
+    const double heather = smooth(0.52, 0.66, noise(x0 / 110, y0 / 110, 35) + (noise(x0 / 17, y0 / 17, 32) - 0.5) * 0.24);
+    const bool is_heather = dice() < heather;
+    const int tufts = is_heather ? 1 : 1 + static_cast<int>(full * 1.8 + dice());
+    for (int n = 0; n < tufts; n++) planter.add_tuft(across(), down(), 1.6 + 1.6 * dice(), 3 + static_cast<int>(3 * dice()), 2.6 + 11.5 * full * (0.65 + 0.45 * dice()), Planter::kStraw);
+    if (is_heather) {  // small bells along each twig
+        for (int n = 0; n < 4; n++) {
+            const double x = across(), y = down(), high = 3.4 + 3.6 * dice(), leans = (dice() - 0.5) * 2, hue = 0.60 + 0.22 * dice();
+            planter.add_blade(x, y, high, leans, 0.7, Planter::kGreen, 0.55);
+            for (int bell = 0; bell < 3; bell++) {
+                const double part = 1 - 0.24 * bell;
+                MeadowCard bloom;
+                bloom.kind = MeadowCard::kPetals;
+                bloom.x = x + leans * part * part + (dice() - 0.5) * 0.9, bloom.y = y + 0.1, bloom.wide = 0.50 + 0.22 * dice(), bloom.high = high * part;
+                bloom.number = dice(), bloom.hue = hue, bloom.light = 0.80 + 0.08 * bell;
+                planter.add(bloom);
+            }
+        }
+    }
+    const Place here = place_at(x0 + 4, y0 + 4);
+    if (dice() < 0.02 + 0.30 * here.shade) planter.add_leaf(across(), down(), 0.45 * dice());  // the last ones that a tree has lost
+    if (!land_.is_home) return;
+    if (dice() < 0.10) planter.add_flower(across(), down(), 4 + 3 * dice(), dice(), 2.0);
+    planter.set_hue(0.62);
+    if (dice() < 0.8) planter.add_blades(across(), down(), 2.2 + 3.0 * full * (0.6 + 0.6 * dice()), 0.92);
+}
+
+// --- With water ------------------------------------------------------------------------------------------------------
+
+void Undergrowth::plant_green(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
+    const size_t i = cell(column, row);
+    const Ground ground = land_.ground[i];
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    planter.set_hue(0.20 + 0.62 * noise(x0 / 85, y0 / 85, 31));
+    const Own cell_own{x0, y0};
+    if (ground != Ground::kGrass && ground != Ground::kSand) {  // a few blades on the ways, and moss where it is wet
+        if (ground == Ground::kBed || land_.solid[i]) return;
+        if (cell_own(0) < 0.20) planter.add_blades(x0 + kCell * cell_own(1), y0 + 1 + 6 * cell_own(2), 3 + 1.8 * cell_own(3), 0.9);
+        const Place here = place_at(x0 + 4, y0 + 4);
+        if (cell_own(4) < 0.10 + 0.30 * here.shade) planter.add_fallen(x0 + 8 * cell_own(5), y0 + 1 + 6 * cell_own(6));
+        if (cell_own(7) < 0.05 + 0.18 * here.bank) planter.add_moss(x0 + 8 * cell_own(8), y0 + 1 + 6 * cell_own(9), cell_own.between(10, 1.0, 2.4), MeadowCard::kFresh);
+        return;
+    }
+    if (land_.solid[i]) return;
+    constexpr int kAcross = 3;
+    constexpr double kPart = static_cast<double>(kCell) / kAcross;
+    for (int n = 0; n < kAcross * kAcross; n++) {
+        const double from_x = x0 + n % kAcross * kPart, from_y = y0 + n / kAcross * kPart;
+        const Own own{from_x, from_y};
+        // Nobody sees where one cell ends: some of it leans out over the next one.
+        const double x = from_x + own(0) * kPart + (own(20) - 0.5) * 6, y = clamp(from_y + own(1) * kPart + (own(21) - 0.5) * 5, row_ * kCell + 0.3, (row_ + rows_) * kCell - 0.3);
+        const Place here = place_at(x, y);
+        if (here.inside > -3) continue;
+        const double wild = std::max({here.shade, 0.75 * here.bank, 0.8 * here.full}), used = here.used;
+        const double much = std::max(wild * (0.45 + 0.55 * here.thick), 0.86 * here.thick) * (1 - 0.72 * used);
+        const double bare = (1 - here.thick) * (1 - wild) * (1 - used);
+        const double mats = std::max(patch(x, y, 40, 0.57, 0.68, 42), 0.8 * bare * patch(x, y, 22, 0.50, 0.62, 43)) * (1 - used);
+        if (own(15) < 0.30 * mats) add_low(planter, x, y, MeadowCard::kMat, own.between(16, 4.8, 7.6));
+        if (own(17) < 0.62 * mats) continue;
+        if (own(9) < 0.88 * much + 0.05 * (1 - used)) {
+            const double high = std::min(3.0 + 1.8 * much * own(2) + 1.6 * here.thick * own(3) + wild * wild * own.between(5, 0.4, 5.0), 9.0);
+            planter.add_blades(x, y, high, 1 - 0.30 * here.shade);
+            if (own(6) < 0.34 * much) planter.add_blade(x + (own(7) - 0.5) * 4, y, high * own.between(8, 1.25, 1.9) + 0.6, (own(10) - 0.5) * 7, 0.8);
+        } else if (own(11) < 0.060 * here.thick * (1 - used)) {
+            planter.add_tuft(x, y, own.between(12, 2.0, 3.8), 5 + static_cast<int>(3 * own(13)), own.between(14, 5.5, 11.5));
+        } else if (used < 0.6 && own(11) > 1 - 0.40 * patch(x, y, 40, 0.60, 0.70, 44)) {
+            planter.add_clover(x, y);
+        }
+    }
+    // What stands by itself: ferns in the shade and at the banks, broad leaves, and flowers, a few of one kind close together
+    const double x = x0 + 1 + 6 * cell_own(4), y = y0 + 1 + 6 * cell_own(5);
+    const Place here = place_at(x, y);
+    if (here.inside > -5) return;
+    const double damp = std::max(here.shade, here.bank * patch(x, y, 52, 0.42, 0.62, 45));
+    if (cell_own(6) < 0.15 * damp * (1 - here.used)) planter.add_fern(x, y, cell_own.between(7, 7.5, 14.0));
+    if (cell_own(8) < 0.05 + 0.10 * damp) add_low(planter, x0 + 8 * cell_own(9), y0 + 1 + 6 * cell_own(10), MeadowCard::kRosette, cell_own.between(11, 4.8, 7.6));
+    if (cell_own(12) < 0.022 * damp) planter.add_mushroom(x, y);
+    if (cell_own(13) < 0.16 * here.shade) planter.add_fallen(x0 + 8 * cell_own(14), y0 + 1 + 6 * cell_own(15));
+    if (ground == Ground::kSand) {
+        // Seeds have waited in there for years. After rain a desert blooms all at once, each kind of flowers in fields of its own.
+        const double field = noise(x0 / 52, y0 / 52, 47), kind = noise(x0 / 105, y0 / 105, 48) + 0.12 * (cell_own(60) - 0.5);
+        for (int n = field > 0.40 ? static_cast<int>(3.4 * smooth(0.40, 0.62, field) + cell_own(61)) : 0; n > 0; n--) {
+            const double at_x = x0 + 8 * cell_own(62 + n), at_y = y0 + 0.5 + 7 * cell_own(66 + n), high = cell_own.between(70 + n, 4.0, 8.0);
+            if (kind < 0.44) planter.add_bloom(at_x, at_y, high, MeadowCard::kPoppy, 2.5);
+            else if (kind < 0.56) planter.add_bloom(at_x, at_y, high * 0.8, MeadowCard::kPrimrose, 2.2);
+            else planter.add_flower(at_x, at_y, high, cell_own.between(74 + n, 0.7, 1.0), 1.7);
+        }
+        return;
+    }
+    const double meadow = noise(x0 / 64, y0 / 64, 37) - 0.30 * here.shade;
+    if (meadow > 0.50 && cell_own(16) < 0.50) {
+        const double hue = clamp(noise(x0 / 90, y0 / 90, 38) * 1.3 - 0.1, 0, 1);
+        for (int n = 1 + static_cast<int>(3 * cell_own(17)); n > 0; n--) {
+            planter.add_flower(x + (cell_own(20 + n) - 0.5) * 7, clamp(y + (cell_own(30 + n) - 0.5) * 5, y0 + 0.5, y0 + kCell - 0.5), 3.5 + 5 * here.full * cell_own.between(40 + n, 0.6, 1.1), hue, cell_own.between(50 + n, 1.1, 1.8));
+        }
+    } else if (cell_own(18) < 0.012) {
+        planter.add_bloom(x, y, cell_own.between(19, 6.5, 9.5), cell_own(21) < 0.5 ? MeadowCard::kPoppy : MeadowCard::kCornflower, 2.6);
+    }
+}
+
+void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, much = static_cast<double>(land_.reed[cell(column, row)]);
+    const Own own{x0 + 3, y0 + 5};
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+    for (int n = 0; n < 2; n++) planter.add_tuft(x0 + 8 * own(n), y0 + 0.5 + 7 * own(10 + n), 1.8, 4, 9 + 6 * own(20 + n) * much, Planter::kStraw);
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    planter.set_hue(0.2);
+    for (int n = 0; n < 3; n++) planter.add_tuft(x0 + 8 * own(30 + n), y0 + 0.5 + 7 * own(40 + n), 1.9, 5, 11 + 4.8 * own(50 + n) * much, Planter::kGreen);
+}
+
+// Around a trunk it is damp and nobody walks: ferns at its sides, moss between its roots, mushrooms before them and leaves all around.
+void Undergrowth::plant_roots(Planter& planter, const Thing& tree) const {
+    const Own own{tree.x, tree.y};
+    const double wide = 11 * tree.r;
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(land_.is_home ? kStays : kIsAwake));
+    for (int n = 0; n < 8; n++) {
+        const double x = tree.x + (n % 2 ? 1 : -1) * wide * own.between(40 + n, 1.4, 3.2), y = tree.y + wide * own.between(50 + n, -0.9, 1.7);
+        if (own(60 + n) < 0.72 && is_free(x, y)) planter.add_fern(x, y, own.between(70 + n, 7.0, 13.5));
+    }
+    for (int n = 0; n < 4; n++) {
+        const double turn = own(220 + n) * kPi, far = own.between(230 + n, 1.6, 2.7) * wide, x = tree.x + std::cos(turn) * far, y = tree.y + std::sin(turn) * far * 0.8;
+        if (is_free(x, y)) add_low(planter, x, y, MeadowCard::kRosette, own.between(250 + n, 5.2, 7.8));
+    }
+    for (int n = 0; n < 9; n++) {
+        const double turn = own.between(100 + n, -0.1, 1.1) * kPi, far = own.between(110 + n, 1.3, 2.5) * wide, x = tree.x + std::cos(turn) * far, y = tree.y + 5 + std::sin(turn) * far * 0.85;
+        if (is_free(x, y)) planter.add_moss(x, y, own.between(120 + n, 1.2, 3.0), own(130 + n) < 0.6 ? MeadowCard::kDeep : MeadowCard::kFresh);
+    }
+    // Some of them have a little light of their own, which one only sees at night.
+    if (own(150) < 0.5) {
+        const bool glows = own(149) < 0.45;
+        for (int n = 0; n < 4; n++) {
+            const double x = tree.x + (own(151) - 0.5) * wide * 2.6 + (n - 1.5) * 3.1, y = tree.y + wide * 1.7 + (own(152 + n) - 0.5) * 3;
+            if (!is_free(x, y) || own(156 + n) > 0.8) continue;
+            if (glows) planter.add_mushroom(x, y, own.between(160 + n, 1.2, 2.0), own.between(164 + n, 2.4, 4.4), MeadowCard::kTeal);
+            else planter.add_mushroom(x, y);
+        }
+    }
+    for (int n = 0; n < 12; n++) {
+        const double turn = own(180 + n) * kTau, far = own.between(200 + n, 1.4, 4.2) * wide, x = tree.x + std::cos(turn) * far, y = tree.y + std::sin(turn) * far * 0.8;
+        if (is_free(x, y)) planter.add_fallen(x, y);
+    }
+}
+
+}  // namespace reclaim

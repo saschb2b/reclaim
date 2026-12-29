@@ -20,3 +20,13 @@ endforeach()
 add_executable(trace tests/trace.cpp)  # what happens in a play, line by line, to compare two states of the rules
 target_compile_options(trace PRIVATE ${strict})
 target_link_libraries(trace PRIVATE game_rules)
+
+# The picture of the land. It asks the rules and the engine, and nobody asks it.
+file(GLOB look CONFIGURE_DEPENDS look/*.cpp look/*.h)
+add_library(game_look STATIC ${look})
+target_compile_options(game_look PRIVATE ${strict})
+target_link_libraries(game_look PUBLIC game_rules view system)
+
+add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
+target_compile_options(shot PRIVATE ${strict})
+target_link_libraries(shot PRIVATE game_look)

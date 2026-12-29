@@ -1,0 +1,66 @@
+#include "game/look/sky.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace reclaim {
+
+using namespace beyond;
+
+namespace {
+
+// Noon, in the order of the members of Mood (view/mood.cpp). On the open heath nothing keeps the light away, so the sun is not as strong as in the village.
+constexpr Mood kDryNoon = {{0.35f, 0.44f, 0.60f}, {1.60f, 1.44f, 1.12f},
+    {0.10f, 0.08f, 0.07f}, {0.11f, 0.11f, 0.16f},
+    {0.80f, 0.78f, 0.70f}, 0.09f, {1.00f, 0.90f, 0.66f}, 0.08f,
+    {0.96f, 0.98f, 1.06f}, {1.06f, 1.00f, 0.93f},
+    1.02f, 0.60f, 0, 0, 0.24f, 0, 1, 0, 0.88f, 0.32f, 1.04f, 0.6f, 0, 0.5f, 0.5f, 1, 0, {1, 1, 1}, {1.06f, 0.92f, 1.18f}, 1, {0.42f, 0.43f, 0.37f}};
+// With water the air is clear, and the green throws some of its light back.
+constexpr Mood kAwakeNoon = {{0.32f, 0.44f, 0.58f}, {1.70f, 1.52f, 1.10f},
+    {0.10f, 0.09f, 0.08f}, {0.10f, 0.12f, 0.15f},
+    {0.76f, 0.82f, 0.72f}, 0.07f, {1.00f, 0.92f, 0.62f}, 0.14f,
+    {0.95f, 0.98f, 1.05f}, {1.06f, 1.01f, 0.91f},
+    1.03f, 0.75f, 0, 0, 0.26f, 0, 1, 0, 0.92f, 0.32f, 1.10f, 0.6f, 0, 0.5f, 0.5f, 1, 0, {1, 1, 1}, {1.02f, 0.96f, 1.16f}, 1, {0.36f, 0.46f, 0.33f}};
+constexpr Mood kHomeNoon = {{0.36f, 0.42f, 0.56f}, {1.52f, 1.30f, 0.96f},
+    {0.10f, 0.08f, 0.07f}, {0.12f, 0.10f, 0.14f},
+    {0.82f, 0.74f, 0.64f}, 0.11f, {1.00f, 0.86f, 0.60f}, 0.10f,
+    {0.96f, 0.98f, 1.06f}, {1.06f, 1.00f, 0.93f},
+    1.02f, 0.55f, 0, 0, 0.18f, 0, 1, 0, 0.88f, 0.34f, 1.00f, 0.6f, 0, 0.5f, 0.5f, 1, 0, {1, 1, 1}, {1.04f, 0.94f, 1.14f}, 1, {0.40f, 0.38f, 0.33f}};
+
+// The clock of the rules, and what time that is. Its night is from 0.49 to 1, and nobody waits half an hour for the evening.
+constexpr struct {
+    double clock, hours;
+} kHours[] = {{0, 6.25}, {0.05, 7.6}, {0.25, 12}, {0.40, 16.6}, {0.49, 19.0}, {0.55, 20.3}, {0.60, 21.3}, {0.90, 27.9}, {0.95, 29.2}, {1, 30.25}};
+
+}  // namespace
+
+double hours_of(double clock) {
+    clock = clamp(clock, 0, 1);
+    for (size_t i = 1; i < std::size(kHours); i++) {
+        if (clock <= kHours[i].clock) return lerp(kHours[i - 1].hours, kHours[i].hours, (clock - kHours[i - 1].clock) / (kHours[i].clock - kHours[i - 1].clock));
+    }
+    return kHours[0].hours;
+}
+
+Sky sky_of(const Rules& state) {
+    Sky sky;
+    double hours;
+    if (state.is_home()) {
+        // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn.
+        sky.noon = kHomeNoon;
+        hours = state.autumn ? 7.6 : lerp(15.8, 21.0, clamp(state.dark / 0.8, 0, 1));
+        if (state.autumn) sky.noon.saturation -= 0.05f, sky.noon.haze_strength += 0.06f;
+    } else {
+        const double much = state.awake ? smooth(0.1, 1.3, state.wake) : 0;
+        sky.noon = mix(kDryNoon, kAwakeNoon, static_cast<float>(much));
+        hours = hours_of(state.clock);
+        const double from_noon = std::fabs(std::fmod(hours, 24) - 13);
+        // In the first and in the last light it lies between the plants (view/ground_fog.h). While the land is dry there is none to rise.
+        sky.noon.mist = static_cast<float>(much * smooth(5.2, 7.2, from_noon) * (1 - state.rain));
+    }
+    sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
+    sky.hour = hour_at(hours, Shower{static_cast<float>(state.clouds), static_cast<float>(state.rain), static_cast<float>(state.wet)});
+    return sky;
+}
+
+}  // namespace reclaim
