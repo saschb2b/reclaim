@@ -1,0 +1,3 @@
+- **The evening in her yard.** A fire burns beside the house, and its smoke goes with the wind. Taper carries no light any more. At night the moon shows all who live.
+- **Autumn.** The trees are gold, rust and copper, leaves fall and lie below them, and the morning is clear and cold.
+- **A fire in the camp.** It burns high in the evening, everybody has a long shadow, and only embers are left when all sleep.

@@ -191,6 +191,13 @@ const Habits& Life::habits_of(const RoomModel& room, const Lighting& lighting) c
         quiet.village = true;
         return quiet;
     }();
+    static const Habits kOwnAutumn = [] {  // Its trees lose their leaves, and no butterfly is left.
+        Habits late = habits(0.35f, {1.0f, 0.92f, 0.80f}, {});
+        late.leaves = 70;
+        late.wings = {0, true, 900};
+        return late;
+    }();
+    if (rooms_.is_own() && rooms_.season().is(Season::kAutumn)) return kOwnAutumn;
     if (rooms_.is_own()) return habits_of_our_land(Wake::at > 0.6f, lighting.hour());
     static const Habits kAtNight = [] {
         Habits quiet = kWinter;
