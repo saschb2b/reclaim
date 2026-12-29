@@ -56,42 +56,96 @@ void add_crag(const Thing& thing, Modeller& to) {
     add_boulder(to, r * 0.35, -r * 0.4, r * 0.86, r * (1.2 + 0.5 * thing.look), own + 1, stone(Box::kBoulder, 1, thing.look > 0.5));
 }
 
-// A piece of the rock that holds the ground behind it: flat courses, one on the other, each further back than the one below it. No joint lies over another one.
-// Those on top are the broadest, and they stand out over what is below them. What has come off lies at the foot.
-void add_ledge(const Thing& thing, Modeller& to) {
-    const double half = thing.r, own = thing.look * 97;
-    const int courses = thing.deep > 15 ? 4 : thing.deep > 9 ? 3 : 2;
-    // Its corners are broken off, and no side is straight.
-    const auto slab = [&](double x, double y, double wide, double deep, double low, double top, double salt, const Paint& paint) {
-        Outline outline;
-        constexpr struct { double x, y; } kAround[] = {{-0.55, -1}, {0.10, -1}, {0.70, -0.94}, {1, -0.45}, {0.98, 0.40}, {0.62, 0.92}, {0.12, 1.04}, {-0.42, 0.90}, {-0.95, 0.62}, {-1, -0.35}};
-        int i = 0;
-        for (const auto& at : kAround) {
-            const double out = 0.88 + 0.24 * hash(salt, i++, 46), aside = at.x * wide * (0.94 + 0.12 * hash(salt, i, 47));
-            outline.push_back({x + aside, y + at.y * deep * out + thing.wide * (x + aside)});
+// A slab whose corners are broken off, and no side of which is straight. It goes along an edge that runs `slope` pixels down for each one to the right.
+struct Slab {
+    double x, y, half, deep, low, top, slope;
+};
+void add_slab(Modeller& to, const Slab& slab, double own, const Paint& paint) {
+    // Two halves of its outline: along the front from the left to the right, and back again behind
+    Outline outline;
+    const int many = std::max(5, static_cast<int>(slab.half / 4));
+    for (const double side : {1.0, -1.0}) {
+        for (int i = 0; i <= many; i++) {
+            const double across = side * (-1 + 2.0 * i / many), corner = std::fabs(across) > 0.99 ? 0.30 : i == 1 || i == many - 1 ? 0.55 + 0.4 * hash(own, i + 40 * side, 45) : 1, out = 0.74 + 0.42 * hash(own, i + 40 * side, 46);
+            outline.push_back({slab.x + across * slab.half * (0.97 + 0.05 * hash(own, i, 47)), slab.y - side * slab.deep * corner * out + slab.slope * (slab.x + across * slab.half)});
         }
-        to.plate(outline, {x, y + thing.wide * x}, low, top, std::min(1.1, (top - low) * 0.22), paint, 0.5);
-    };
-    double low = -2;
-    for (int course = 0; course < courses; course++) {
-        const bool is_top = course == courses - 1;
-        const double high = thing.deep * (course + 1) / courses + (is_top ? 1.2 : 1.6 * (hash(own, course, 48) - 0.5)), back = -2 - 3.1 * course + (is_top ? 2.6 : 0);
-        const double deep = is_top ? 9.5 : 7;
-        // From the left to the right, and a little over both ends
-        for (double x = -half - 5 * hash(own, course, 49); x < half - 3;) {
-            const double long_ = (is_top ? 9 : 7) + 8 * hash(own + x, course, 50), middle = x + long_;
-            const double tone = 0.86 + 0.26 * hash(own + x, course, 51), out = 2.6 * (hash(own + x, course, 52) - 0.5);
-            const bool mossy = is_top && hash(own + x, 9, 53) > 0.62;
-            slab(middle, back - deep + out, long_ * 1.05, deep, low - 1, high + (is_top ? 1.6 * (hash(own + x, 3, 54) - 0.4) : 0), own + x * 7 + course,
-                 stone(is_top ? Box::kBoulderLight : course % 2 ? Box::kBoulder : Box::kBoulderDark, tone, mossy));
-            x += 2 * long_ - 0.5;
-        }
-        low = high;
     }
-    const int fallen = static_cast<int>(5.5 * hash(own, 60));
-    for (int i = 0; i < fallen; i++) {
-        const double size = 1.4 + 4.6 * std::pow(hash(own, i, 61), 2), x = (hash(own, i, 62) * 2 - 1) * half, y = 1 + size * 0.7 + 7 * std::pow(hash(own, i, 63), 2);
-        add_boulder(to, x, y + thing.wide * x, size, size * 0.85, own + i, stone(i % 2 ? Box::kBoulderLight : Box::kBoulder));
+    to.plate(outline, {slab.x, slab.y + slab.slope * slab.x}, slab.low, slab.top, std::min(1.1, (slab.top - slab.low) * 0.22), paint, 0.4);
+}
+
+LedgeForm form_of(const Thing& ledge) { return static_cast<LedgeForm>(static_cast<int>(ledge.look)); }
+
+// The turf that lies over the stone: earth, and what hangs down from it, here much and there none. Dry it is straw, and it gets green with the water.
+void add_turf(const Thing& thing, const Look& look, Modeller& to, Modeller& rough) {
+    const double half = thing.r, own = thing.look * 97, top = thing.deep;
+    const bool is_awake = look.awake > 0.5;
+    if (form_of(thing) != LedgeForm::kBroken) {
+        Outline outline;
+        for (double x = -half - 1; x <= half + 1.01; x += (2 * half + 2) / 14) outline.push_back({x, turf_front(thing, x)});
+        for (double x = half + 1; x >= -half - 1.01; x -= (2 * half + 2) / 9) outline.push_back({x, thing.wide * x - 8.5 - 3 * hash(own, x, 66)});
+        to.plate(outline, {0, -5}, top - 2.2, top + 0.5, 0.8, painted(is_awake ? Box::kForest : Box::kTan, Matter::kEarth, is_awake ? 0.50 : 0.84, 0.8));
+    }
+    const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw}, green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
+    for (double x = -half; x < half; x += 1.4 + 3.4 * hash(own, x, 68)) {
+        const double much = noise((thing.x + x) / 13, 2, 67);
+        if (much < 0.45) continue;
+        const double y = turf_front(thing, x), leans = 4 * (hash(own, x, 72) - 0.5);
+        const int blades = 2 + static_cast<int>(5 * hash(own, x, 73));
+        for (int i = 0; i < blades; i++) {
+            const double one = x * 9 + i, long_ = (1 + 6 * much) * (0.3 + 0.8 * hash(own, one, 71)), aside = leans + 6 * (hash(own, one, 74) - 0.5), out = 0.8 + 1.8 * hash(own, one, 75);
+            const int tone = static_cast<int>(3 * hash(own, one, 69));
+            const bool is_green = hash(own, one, 70) < look.awake;
+            rough.rod({{{x + 0.3 * aside, y - 2, top}, 0.4}, {{x + 0.6 * aside, y + 0.4 * out, top + 0.9}, 0.45}, {{x + aside, y + out, top - 0.5 * long_}, 0.32}, {{x + 1.2 * aside, y + 0.9 * out, top - long_}, 0.06}},
+                      painted(is_green ? green[tone] : dry[tone], Matter::kGrass, (is_green ? 0.62 : 0.66) + 0.30 * hash(own, one, 76), 0.6));
+        }
+    }
+}
+
+// A piece of the rock that holds the ground behind it. Its beds lie at the same height all along, whoever made the pieces: a thick one, a thin soft one that the
+// weather has eaten away, so that it lies in the dark, and a hard one on top. That one breaks at few places only.
+void add_ledge(const Thing& thing, const Look& look, Modeller& to, Modeller& rough) {
+    const LedgeForm form = form_of(thing);
+    const double half = thing.r, own = thing.look * 97, slope = thing.wide, brim = thing.deep - 1.6;
+    if (form == LedgeForm::kBroken) {
+        // What has fallen lies below, the largest next to where it was. Stones look out of the earth.
+        struct Fallen { double x, y, half, deep, thick, turned, tilted; };
+        const auto on_earth = [&](double y) { return thing.deep * smooth(-17, 17, -2 - y); };
+        for (const Fallen& one : {Fallen{-12, 21, 12, 7, 6.5, 0.35, -0.30}, {11, 27, 9.5, 5.5, 6, -0.45, 0.24}, {-1, 37, 5, 3.6, 4, 0.8, 0.15}}) {
+            const double across = std::cos(one.turned), down = std::sin(one.turned), flat = std::cos(one.tilted), up = std::sin(one.tilted);
+            Modeller there = to.set({one.x, one.y, on_earth(one.y)}, {across * flat, down * flat, up}, {-down, across, 0}, {-across * up, -down * up, flat});
+            add_slab(there, {0, 0, one.half, one.deep, -3, one.thick, 0}, own + one.half, stone(Box::kBoulderLight, 0.90 + 0.1 * hash(own, one.half, 77), one.half > 10));
+        }
+        for (int i = 0; i < 16; i++) {
+            const double x = (hash(own, i, 78) * 2 - 1) * half * 0.9, y = lerp(-20, 10, hash(own, i, 79)), size = 1 + 3.4 * std::pow(hash(own, i, 80), 2);
+            Modeller there = to.set({0, 0, on_earth(y)}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1});
+            add_boulder(there, x, y + slope * x, size, size * 0.8, own + i, stone(i % 3 ? Box::kBoulder : Box::kBoulderLight, 0.95));
+        }
+        add_turf(thing, look, to, rough);
+        return;
+    }
+    struct Bed { double low, top, back; Box::Colour colour; double light, longest; };
+    constexpr Bed kBeds[] = {{-3, 8.6, 0, Box::kBoulder, 0.94, 15}, {8, 12.4, 3.4, Box::kBoulderDark, 0.74, 13}, {12, 99, 0.6, Box::kBoulderLight, 0.98, 24}};
+    const bool is_shelf = form == LedgeForm::kShelf;
+    for (const Bed& bed : kBeds) {
+        const double top = std::min(bed.top, brim);
+        if (top < bed.low + 1.5) break;
+        const bool is_last = top == brim;
+        const double deep = 4.6, front = is_last && is_shelf ? 7 : 0;
+        for (double x = -half; x < half - 2;) {
+            // A shelf has a single crack. Every other bed has its joints where it likes.
+            const double left = half - x, long_ = is_last && is_shelf ? (x < -half + 1 ? 0.64 : 0.36) * half : std::min(left / 2, bed.longest * (0.55 + 0.45 * hash(own + x, bed.low, 50))), middle = x + long_;
+            const double out = (is_last && is_shelf ? 3 : 1.8) * (hash(own + x, bed.low, 52) - 0.5);
+            add_slab(to, {middle, -deep - bed.back + out + front / 2, long_ + 0.7, deep + front / 2, bed.low, top, slope}, own + x * 7 + bed.low, stone(bed.colour, bed.light + 0.14 * (hash(own + x, bed.low, 51) - 0.5), is_last && hash(own + x, 9, 53) > 0.5));
+            x += 2 * long_ + (left / 2 <= long_ ? 1 : 0);
+        }
+        if (is_last) break;
+    }
+    if (brim > 4) add_turf(thing, look, to, rough);
+    // Rubble at the foot, more of it where a joint is
+    const int fallen = static_cast<int>(6 * hash(own, 60));
+    for (int i = 0; i < fallen && brim > 7; i++) {
+        const double size = 1.2 + 4 * std::pow(hash(own, i, 61), 2), x = (hash(own, i, 62) * 2 - 1) * half, y = 1 + size * 0.7 + 8 * std::pow(hash(own, i, 63), 2);
+        add_boulder(to, x, y + slope * x, size, size * 0.8, own + i, stone(i % 2 ? Box::kBoulderLight : Box::kBoulder));
     }
 }
 
@@ -383,12 +437,28 @@ Tree bush(double size, bool is_dry) {
 
 bool changes(Thing::Kind kind) {
     return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kLamp || kind == Thing::kBush || kind == Thing::kTree ||
-        kind == Thing::kCactus || kind == Thing::kDrift;
+        kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge;
+}
+
+double foot_of(const Land& land, const Thing& thing) { return thing.kind == Thing::kLedge ? land.height_at(thing.x, thing.y - 16) - thing.deep : land.height_at(thing.x, thing.y); }
+
+double turf_front(const Thing& ledge, double x) {
+    const LedgeForm form = form_of(ledge);
+    const double at = (ledge.x + x) / 10, ragged = noise(at, 1, 65) + 0.4 * noise(at * 2.7, 4, 65) - 0.7;
+    return ledge.wide * x + (form == LedgeForm::kShelf ? 0.5 + 9 * ragged : form == LedgeForm::kBroken ? -18 + 13 * (x / ledge.r) * (x / ledge.r) + 5 * ragged : 2.6 + 3 * ragged);
+}
+
+double turf_over(const Land& land, const Thing& ledge, double x, double y) {
+    const double across = x - ledge.x, down = y - ledge.y;
+    if (std::fabs(across) > ledge.r + 1 || form_of(ledge) == LedgeForm::kBroken || ledge.deep < 5 || down < ledge.wide * across - 13 || down > ledge.wide * across + (form_of(ledge) == LedgeForm::kShelf ? 8 : 1)) return -1;
+    if (down > turf_front(ledge, across)) return -2;
+    return foot_of(land, ledge) + ledge.deep + 0.5;
 }
 
 Built build(const Thing& thing, const Look& look, bool leaves) {
     Built built;
     Modeller to(space_at(thing.x, thing.y), true, built.body);
+    Modeller rough(space_at(thing.x, thing.y), false, built.body);  // for what is small and many
     const double own = hash(thing.x, thing.y, 17);
     const int variant = static_cast<int>(hash(thing.x, thing.y, 18) * kTreeVariants);
     switch (thing.kind) {
@@ -430,7 +500,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
     case Thing::kDrift: add_drift(thing, look, to); break;
-    case Thing::kLedge: add_ledge(thing, to), built.wide = thing.r * 1.25, built.deep = 11; break;
+    case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
     }
     return built;
 }

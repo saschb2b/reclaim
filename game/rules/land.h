@@ -25,6 +25,9 @@ struct Thing {
     double look = 0;            // from 0 to 1, or which house it is, or what kind of tree: willow, oak, lime, fir or another one
 };
 
+// How a piece of an edge looks: turf hangs over the stone, one long slab stands out, or it has broken off and earth is there. It is the whole part of its `look`.
+enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
+
 struct Land {
     bool is_home = false;
     int width = 0, height = 0, columns = 0, rows = 0;

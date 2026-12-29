@@ -62,11 +62,12 @@ void add_sands(Land& land) {
     block(land, kBones.x, kBones.y - 4, 8);
 }
 
-// One step in the heath, as high as Taper: rock in the south, with a gentle back, and the way to the spring goes up through it. Where its edge runs, how high it
-// is there, and how much of the way there is, from 0 to 1
+// One step in the heath, as high as Taper: rock in the south, with a gentle back, and the way to the spring goes up beside it. Where its edge runs and how high
+// it is there. At one place it has broken off, and one sees the earth.
+constexpr double kBreak[] = {522, 566}, kShelf[] = {566, 640};
+double broken_at(double x) { return smooth(kBreak[0], kBreak[0] + 12, x) * (1 - smooth(kBreak[1] - 12, kBreak[1], x)); }
 struct Edge {
     double y, high;
-    double way(double x) const { return 1 - smooth(24, 95, beside(x, y, kPaths[1]).far); }
 };
 Edge edge_at(double x) {
     constexpr double kHigh = 24;
@@ -78,28 +79,34 @@ Edge edge_at(double x) {
     return {y + 26 * (noise(x / 44, 3, 71) - 0.5) + 10 * (noise(x / 15, 5, 72) - 0.5), kHigh * smooth(430, 520, x) * (1 - smooth(780, 930, x))};
 }
 double step_at(double x, double y) {
-    constexpr double kSteep = 12, kRamp = 170, kBack = 330;
+    constexpr double kSteep = 12, kRamp = 170, kBack = 330, kOver = 5;  // So far the turf reaches out over the stone.
     const Edge edge = edge_at(x);
     if (edge.high <= 0) return 0;
-    const double north = edge.y - y, way = 1 - smooth(17, 84, beside(x, y, kPaths[1]).far), deep = lerp(kSteep, kRamp, way);
+    const double north = edge.y - y + kOver, way = 1 - smooth(17, 84, beside(x, y, kPaths[1]).far), deep = std::max(lerp(kSteep, kRamp, way), lerp(kSteep, 34, broken_at(x)));
     return edge.high * smooth(-deep / 2, deep / 2, north) * (1 - smooth(40, kBack, north));
 }
 
-// Rock all along it, in pieces that lie against each other. Each knows how the edge runs there. Beside the way it gets lower and goes into the ground.
+// Rock all along it, in pieces that lie against each other. Each knows how the edge runs there. At both ends it gets lower and goes into the ground.
 void add_ledges(Land& land) {
-    constexpr double kLeast = 9;  // Where it is lower it is only a bank of grass.
-    for (double x = 440; x < 920;) {
-        const double half = 15 + 9 * hash(x, 73), middle = x + half;
+    constexpr double kLeast = 3.5, kInTheWay = 9;  // What is lower than the second is only a stone in the grass, and one walks over it.
+    for (double x = 436; x < 920;) {
+        const bool is_shelf = x >= kShelf[0] && x < kShelf[1], is_broken = x >= kBreak[0] && x < kBreak[1];
+        const double half = is_shelf ? (kShelf[1] - kShelf[0]) / 2 : is_broken ? (kBreak[1] - kBreak[0]) / 2 : std::min(14 + 7 * hash(x, 73), x < kBreak[0] ? (kBreak[0] - x) / 2 : 99), middle = x + half;
         const Edge edge = edge_at(middle);
-        x += 2 * half;
-        const double high = edge.high * (1 - smooth(0.3, 1.05, edge.way(middle)));
-        if (high < kLeast) continue;
+        x += std::max(2 * half, 4.0);
+        const double high = is_broken ? edge.high : step_at(middle, edge.y - 8) - step_at(middle, edge.y + 14);  // of what one sees of it
+        if (high < kLeast || half < 5 || beside(middle, edge.y, kPaths[1]).far < 34) continue;
         const double runs = (edge_at(middle + half).y - edge_at(middle - half).y) / (2 * half);
-        land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, high, hash(x, 75)});
-        for (double at = -half; at <= half + 8; at += 6) {
-            block(land, middle + at, edge.y + runs * at + 1, 9);
-            land.each(middle + at, edge.y + runs * at - 7, 11, [&](int cell, double, double) { land.grass[static_cast<size_t>(cell)] = land.full[static_cast<size_t>(cell)] = 0; });  // It would grow out of the stone.
+        const LedgeForm form = is_shelf ? LedgeForm::kShelf : is_broken ? LedgeForm::kBroken : LedgeForm::kTurf;
+        land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, high, static_cast<double>(form) + 0.99 * hash(x, 75)});
+        if (is_broken) {
+            for (const Point& at : {Point{-12, 26}, {9, 30}}) {  // What lies below. No grass grows through it.
+                block(land, middle + at.x, edge.y + at.y, 6);
+                land.each(middle + at.x, edge.y + at.y, 15, [&](int cell, double, double) { land.grass[static_cast<size_t>(cell)] = land.full[static_cast<size_t>(cell)] = 0; });
+            }
+            continue;
         }
+        for (double at = -half; at <= half && high > kInTheWay; at += 6) block(land, middle + at, edge.y + runs * at + 1, 8);
     }
 }
 
@@ -169,11 +176,21 @@ void raise(Land& land) {
     for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell)));
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++) {
+            // Where it has broken off, the earth has run down and lies below as a fan.
+            const Point here = land.middle(row * land.columns + column);
+            const Edge edge = edge_at(here.x);
+            const double below = here.y - edge.y, spread = 11 + 0.6 * std::max(0.0, below + 15);  // narrow where it came from
+            if (length((here.x - (kBreak[0] + kBreak[1]) / 2) / spread, (below - 11) / 27) + 0.7 * (noise(here.x / 11, here.y / 11, 78) - 0.5) < 1) {
+                const size_t i = static_cast<size_t>(row * land.columns + column);
+                land.full[i] = land.reed[i] = 0, land.ground[i] = Ground::kBare;
+            }
             const float* const at = &land.high[static_cast<size_t>(row * wide + column)];
             const double across = static_cast<double>(at[1] + at[wide + 1] - at[0] - at[wide]) / (2 * kCell), down = static_cast<double>(at[wide] + at[wide + 1] - at[0] - at[1]) / (2 * kCell);
             if (length(across, down) < kTooSteep) continue;
             const size_t i = static_cast<size_t>(row * land.columns + column);
-            land.solid[i] = 1, land.full[i] = land.reed[i] = 0, land.ground[i] = Ground::kRock;
+            land.solid[i] = 1;
+            if (step_at(here.x, here.y) > 0.75 * edge.high || land.ground[i] == Ground::kBare) continue;  // The turf goes on up to the very edge.
+            land.full[i] = land.reed[i] = 0, land.ground[i] = Ground::kRock;
         }
     }
 }

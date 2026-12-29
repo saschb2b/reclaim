@@ -96,7 +96,7 @@ bool is_same(const Look& a, const Look& b) {
 // What stands there stands on the ground.
 Built built_on(const Land& land, const Thing& thing, const Look& look, bool leaves) {
     Built built = build(thing, look, leaves);
-    const float ground = static_cast<float>(land.height_at(thing.x, thing.y));
+    const float ground = static_cast<float>(foot_of(land, thing));
     for (Corners* const corners : {&built.body, &built.plant}) for (Corner& corner : *corners) corner.z += ground;
     return built;
 }
@@ -303,9 +303,20 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     const size_t cells = static_cast<size_t>(piece.columns * piece.rows);
     std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
     piece.starts.assign(cells + 1, 0);
+    std::vector<const Thing*> ledges;
+    for (const Thing& thing : land_.things) if (thing.kind == Thing::kLedge && thing.x + thing.r > piece.left && thing.x - thing.r < piece.left + piece.columns * kCell) ledges.push_back(&thing);
     for (size_t card = 0; card < cell_of.size(); card++) {
         Corner* const corner = &piece.grass[card * 4];
-        const float grows = corner->z, ground = static_cast<float>(land_.height_at(static_cast<double>(corner->x), static_cast<double>(corner->y)));
+        const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
+        const float grows = corner->z;
+        double high = land_.height_at(at_x, at_y);
+        bool is_on_stone = false;
+        for (const Thing* const ledge : ledges) {
+            const double turf = turf_over(land_, *ledge, at_x, at_y);
+            high = std::max(high, turf), is_on_stone |= turf == -2;
+        }
+        for (int i = 1; i < 4 && is_on_stone; i++) corner[i].x = corner->x, corner[i].y = corner->y, corner[i].u = corner->u;  // Nothing grows there.
+        const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
         if (grows < U::kIsDry / 2) continue;
         const bool is_awake = grows > (U::kIsDry + U::kIsAwake) / 2;
@@ -422,7 +433,8 @@ void LandModel::build(size_t number) {
         const Look look = look_of(thing, first_);
         Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
-        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : 0);  // A tree is where the middle of its trunk is.
+        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and would be hidden by it.
+        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : 0);
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
         if (built.wide > 0) builder.add_foot(order.row, thing.x, thing.y - built.deep * 0.4, land_.height_at(thing.x, thing.y), built.wide, built.deep, 110, true);
         if (!changes(thing.kind)) {
