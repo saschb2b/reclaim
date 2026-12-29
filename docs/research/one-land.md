@@ -19,15 +19,31 @@ There are two ways up, and one short way that has to be opened from above.
 
 | From the notch (2590, 3600) to the spring | Length | Walking | Running | What it has of its own |
 | --- | ---: | ---: | ---: | --- |
-| The old road, through the camp | 7450 | 76 s | 50 s | the camp and its smoke, the bends in the wall, the wood, two bridges over the old channel |
-| The land of the pack, where the wall came down | 6960 | 71 s | 46 s | the waves of sand, the pack in the lee of its step, the field of fallen rock, the view back |
+| The old road, through the camp | 7330 | 75 s | 49 s | the camp and its smoke, the bends in the wall, the wood, the bridge over the old channel |
+| The land of the pack, where the wall came down | 6930 | 71 s | 46 s | the waves of sand, the pack in the lee of its step, the field of fallen rock, the view back |
 | The dry fall, once it is open | 3040 | 31 s | 20 s | the bed itself |
 
 - **Nobody climbs the dry fall from below.** Its lowest step at (3300, 1740) is 44 high and bare. Above it leans the trunk of a tree that the last flood left there. She pushes it from above, it slides down and stays, and from then on one can climb it. The water that comes back closes this way again, and by then the boats of the camp float.
 - **Measured:** whoever leaves both ways and runs straight over the heath still needs 44 seconds walking, 30 running, as long as the fall is closed.
-- **Measured:** on every way each picture has an edge or something taller than her in it, but for a few short stretches. The longest is 112 pixels: 1.1 seconds walking, 0.7 running.
+- **Measured:** on every way each picture has an edge or something taller than her in it, but for a few short stretches. The longest is 96 pixels: 1.0 second walking, 0.6 running.
 
 The makers of other open lands count in the same way. In Skyrim one is ["at maximum ~60 seconds away"](https://gamedeveloper.com/design/the-importance-of-content-spacing-and-level-design-in-free-roam-games-)° from something to do, and the size of a land is ["the speed players can move through it"](https://80.lv/articles/veteran-game-world-designer-explains-why-bigger-game-worlds-aren-t-always-better)° and not its pixels.
+
+## From where one sees each place
+
+**Measured:** our picture reaches about 140 pixels ahead of her to the north, and 190 to the sides. So whoever goes straight to a place sees it two seconds before at the most, and 1.4 from below. A way that bends gives more. Nothing in this land can call from far away by its shape alone. Whatever has to draw her on needs something that comes closer than its place: smoke, a trail, water that runs, birds, a sound, or the view from a height.
+
+| Place | From where | Dry | Green | At night |
+| --- | --- | --- | --- | --- |
+| The way in | the notch (2590, 3440) | the dead bed goes on ahead, with a bank on both sides | the bed runs | the pale mud between dark banks |
+| The camp | the west shore (1330, 2420), 3.4 s before | smoke that leans over the shore with the wind | the same, and boats that float | the light of its fire |
+| The old road | below it (1190, 2100), 3.7 s before | the bends, light in the dark wall | the same | nothing yet: a lamp of the camp could hang there |
+| The channel | the old road, at the bridge (2200, 950), 0.8 s before | its light rim | water in it | nothing yet |
+| Where the wall came down | the way of the pack (4880, 1660), 2 s before | a gap in the wall, and rubble | the same | the pack sings there |
+| The dry fall | the bridge (3278, 2036) and its foot (3288, 1784), 2.4 s before | a pale streak in the dark wall, and the trunk above it | white water, and one hears it | one hears it |
+| The spring | from below (3160, 890), 1.3 s before | the thorn tree beside the stone | light on the water | the stone shines |
+
+What is empty there is still to be made: "nothing yet" means that this place is not finished.
 
 ## The way of the first water
 
@@ -72,14 +88,14 @@ It runs 2770 pixels and falls 363. The bed is cut so that a brook 28 wide and 2 
 
 The banks stand 12 over the bed. The speeds come from its slope and its width with one simple rule. They say how the bed is meant, and how fast it feels is for `water` to try.
 
-Afterwards the lake rises to the old shores at 32, 58, 84 and 108, one with each deed. At 84 the boats float.
+Afterwards the lake rises to the old shores at 32, 58, 84 and 108, one with each deed. At 84 the boats float. Only when it is full does it run over the sill in the notch (2590, 3440), which lies at 100. So whoever stands there on the morning after the first water still stands before a dry bed.
 
 ## The old channel
 
 People once led the water from the spring to the camp. The channel is 48 wide and 24 deep, with a floor that never rises. It is 2910 long and drops from 380 to 87.
 
 - **It opens in the east, beside the spring** (3150, 742), and its mouth lies 9 higher than the sill of the brook. So the first water goes past it, and the channel stays dry. **Mine:** somebody who closes the old gate at the sill lifts the spring by those 9, and the channel runs. That could be a deed of its own.
-- **One comes upon it four times:** at its mouth. Where the old road goes over it on two small bridges, (2715, 868) and (2200, 1030). Where it goes below the sand and comes up again, between (1830, 1170) and (1600, 1480). And at the wall, where it goes down a stair into the camp (1600, 2060) and ends at the boats (1890, 2500).
+- **One comes upon it four times:** at its mouth. Where the old road goes over it on a small bridge (2200, 1030), and a narrow way to the rock above the spring on another (2715, 868). Where it goes below the sand and comes up again, between (1830, 1170) and (1600, 1480). And at the wall, where it goes down a stair into the camp (1600, 2060) and ends at the boats (1890, 2500).
 - It keeps the drop at the sand almost level (301), so the wind could fill it there, and nowhere else.
 
 ```
