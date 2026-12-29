@@ -1,0 +1,1 @@
+- **You can go on playing beside a rock after loading.** The land remembers where the wind drops.
