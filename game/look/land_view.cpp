@@ -70,6 +70,7 @@ void LandView::begin(const Rules& state) {
     scene_.shades().close();
     land_.begin(state);
     taper_.begin();
+    deeds_.begin();
     is_ready_ = false, is_new_ = true;
     drawn_ = steps_;
 }
@@ -95,6 +96,7 @@ TiltedCamera::Point LandView::seen(double x, double y, double z) const {
 void LandView::step(const Rules& state, double seconds) {
     steps_++;
     taper_.step(state, seconds);
+    deeds_.step(state, seconds);
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
@@ -161,6 +163,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     land_.lay(scene_, state);
     effects_.begin(steps_, scene_.camera);
     set_stands(state);
+    deeds_.show(state, effects_);
     effects_.end(stands_, lighting_.heroes, steps_);
     light(state, passed);
     scene_.shades().look_at_rooms(lighting_, passed);
@@ -169,6 +172,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     scene_.shades().follow(kShades, false);
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
+    contents.loose = &deeds_.bodies();
     const int canvas = scene_.draw(contents);
     graphics_.set_settings(before);
     lens_.focus_on({0.22, 0.86, 0.34});

@@ -1,0 +1,165 @@
+#include "game/look/small_things.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "game/look/things.h"
+#include "game/look/trees.h"
+#include "view/loose_bodies.h"
+#include "view/modeller.h"
+#include "view/paint_box.h"
+#include "view/solids.h"
+
+namespace reclaim {
+
+using namespace beyond;
+
+namespace {
+
+using Box = PaintBox;
+using Paint = Modeller::Paint;
+
+ModelSpace space_at(const Vector& at, const Turn& turn = {}, double size = 1) {
+    ModelSpace space;
+    space.corner = at, space.right = turned(Vector{size, 0, 0}, turn), space.down = turned(Vector{0, size, 0}, turn), space.out = turned(Vector{0, 0, size}, turn);
+    space.whole = true;
+    return space;
+}
+
+}  // namespace
+
+void add_fallen(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
+    constexpr Box::Colour kColours[] = {Box::kAmber, Box::kPumpkin, Box::kHuskOpen, Box::kPumpkinShade, Box::kOchre, Box::kCrust, Box::kDeepPumpkin};
+    const size_t first = to.size();
+    Modeller leaf(space_at(at, turn, size), true, to);
+    const double curl = 0.10 + 0.34 * look, bent = 0.22 * std::sin(look * 40);
+    const Box::Colour colour = kColours[static_cast<size_t>(look * 6.99)];
+    // Along its rib from the stalk to the tip. Both halves rise from that, and its tip bends up.
+    leaf.surface(2, 4, painted(colour, Matter::kLeaves, 1.05, 1), [&](double across, double along) {
+        const double side = across * 2 - 1, wide = 0.58 * std::pow(std::sin(kPi * std::pow(along * 0.94 + 0.03, 0.8)), 0.8);
+        return Vector{side * wide + bent * along * along, along * 2 - 1, curl * (std::fabs(side) * wide * 1.3 + (along - 0.4) * (along - 0.4) * 1.5)};
+    });
+    leaf.rod({{{0, -0.9, curl * 0.3}, 0.07}, {{0.12, -1.5, curl * 0.6}, 0.05}}, painted(Box::kUmber, Matter::kWood));
+    go_around(to, first);
+}
+
+void add_pebble(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
+    const size_t first = to.size();
+    Modeller stone(space_at(at, turn, size), true, to);
+    stone.ball({0, 0, 0}, {1.0, 0.84, 0.66 + 0.2 * look}, painted(look > 0.5 ? Box::kBoulder : Box::kBoulderLight, Matter::kRough, 1, 0.8));
+    go_around(to, first);
+}
+
+void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
+    const size_t first = to.size();
+    Modeller coal(space_at(at, turn, size), true, to);
+    coal.ball({0, 0, 0}, {1, 0.8, 0.8}, painted(Box::kHottestGlow, Matter::kFire, 1, 1));
+    go_around(to, first);
+}
+
+// Bent canes that go into the ground again, with hooks as long as a finger.
+void add_thorns(const Growth& one, double there, double z, Corners& to) {
+    const size_t first = to.size();
+    Modeller at(space_at({one.x, one.y, z}), true, to);
+    const int canes = 4 + static_cast<int>(one.r / 4);
+    const Paint bark = painted(Box::kDriftDark, Matter::kWood, 0.95, 0.7, kGrownUp), hook = painted(Box::kThatch, Matter::kBone, 1.1, 1);
+    for (int i = 0; i < canes; i++) {
+        const auto own = [&](int which) { return hash(one.x * 3 + i, one.y * 3 + which, 301); };
+        // Those behind come first.
+        const double y = one.r * 0.72 * ((i + 0.5) / canes * 2 - 1), half = std::sqrt(std::max(one.r * one.r - y * y / 0.52, 9.0)) * (0.65 + 0.35 * own(1)), high = (5 + 6 * own(2)) * there;
+        const double lean = (own(3) - 0.5) * 7, x = (own(4) - 0.5) * one.r * 0.7, side = own(5) > 0.5 ? 1 : -1;
+        std::vector<Modeller::Knot> cane;
+        const auto place = [&](double part) { return Vector{x + side * half * (part * 2 - 1) * there, y + lean * std::sin(kPi * part), high * std::sin(kPi * std::pow(part, 0.8)) + 0.1}; };
+        for (int k = 0; k <= 7; k++) cane.push_back({place(k / 7.0), (1.05 - 0.6 * k / 7.0) * (0.4 + 0.6 * there)});
+        for (int k = 1; k < 7; k++) {
+            const Vector from = place(k / 7.0 + 0.04 * own(10 + k));
+            const double way = k % 2 ? 1 : -1;
+            at.rod({{from, 0.5 * there}, {from + Vector{side * 0.9, way * 0.7, 2.6} * there, 0.07}}, hook);
+        }
+        at.rod(cane, bark);
+    }
+    go_around(to, first);
+}
+
+// Six pale petals out of the ash, and a heart that glows.
+void add_lily(const Growth& one, double there, double z, Corners& to) {
+    const size_t first = to.size();
+    Modeller at(space_at({one.x, one.y, z}, {}, 0.55 + 0.45 * there), true, to);
+    const double open = smooth(0.35, 1, there), high = 8.5 * there;
+    const Paint green = painted(Box::kLeaf, Matter::kLeaves, 0.72, 0.6), pale = painted(Box::kLinen, Matter::kLeaves, 1.1, 0.95), blush = painted(Box::kPaleAmethyst, Matter::kLeaves, 1.05, 0.95);
+    for (int i = 0; i < 4; i++) {
+        const double angle = -kPi / 2 + kTau * (i + 0.5) / 4 + one.look, across = std::cos(angle), down = std::sin(angle);
+        at.surface(2, 4, green, [&](double side, double along) {
+            const double wide = 1.5 * std::sin(kPi * (0.12 + 0.85 * along)), far = 7.5 * along * there;
+            return Vector{across * far - down * (side * 2 - 1) * wide, (down * far + across * (side * 2 - 1) * wide) * 0.8, 4.2 * std::sin(kPi * along * 0.75) * there + 0.2};
+        });
+    }
+    at.rod({{{0, 0, 0}, 0.8}, {{0.5, 0, high * 0.6}, 0.65}, {{0, 0, high}, 0.7}}, green);
+    for (const bool is_front : {false, true}) {
+        for (int i = 0; i < 6; i++) {
+            const double angle = -kPi / 2 + kTau * i / 6 + one.look * 6, across = std::cos(angle), down = std::sin(angle);
+            if ((down > 0) != is_front) continue;
+            at.surface(2, 4, i % 2 ? pale : blush, [&](double side, double along) {
+                const double wide = 2.0 * std::sin(kPi * (0.08 + 0.9 * std::pow(along, 0.8))), far = (1.5 + 5.0 * open) * along;
+                return Vector{across * far - down * (side * 2 - 1) * wide, (down * far + across * (side * 2 - 1) * wide) * 0.85, high + (6.4 - 3.2 * open) * std::sin(kPi * along * 0.6)};
+            });
+        }
+        if (!is_front) at.ball({0, 0.2, high + 1.6}, {1.5, 1.4, 1.5}, painted(Box::kGlow, Matter::kFire));
+    }
+    go_around(to, first);
+}
+
+namespace {
+
+// A round leaf on the water with a cut to its middle, and a rim that stands up. `up`: how high it lies
+void add_round_leaf(Modeller& to, double x, double y, double r, double turned, double up, double rim, const Paint& paint, const Paint& vein) {
+    constexpr double kCut = 0.34;
+    const auto place = [&](double around, double out) {
+        const double angle = turned + kCut / 2 + (kTau - kCut) * around, wavy = 1 + 0.035 * std::sin(angle * 5 + turned * 3), far = r * out * wavy;
+        return Vector{x + std::cos(angle) * far, y + std::sin(angle) * far / 1.3, up + 0.25 * std::sin(out * kPi) + rim * smooth(0.86, 1, out)};
+    };
+    to.surface(24, 5, paint, [&](double across, double below) { return place(across, 1 - below * 0.999); });
+    for (int i = 0; i < 9; i++) {
+        const double around = (i + 0.5) / 9;
+        to.rod({{place(around, 0.05) + Vector{0, 0, 0.1}, r * 0.030}, {place(around, 0.5) + Vector{0, 0, 0.1}, r * 0.022}, {place(around, 0.88) + Vector{0, 0, 0.05}, r * 0.008}}, vein);
+    }
+}
+
+}  // namespace
+
+void add_pad(const Leaf& leaf, double turned, Corners& to) {
+    const size_t first = to.size();
+    Modeller at(space_at({leaf.x, leaf.y, 0}), true, to);
+    constexpr Box::Colour kGreens[] = {Box::kGreen, Box::kLeaf, Box::kMossStone};
+    const Box::Colour green = kGreens[static_cast<size_t>(leaf.look) % 3];
+    add_round_leaf(at, 0, 0, leaf.r, turned, 0.5, 2.0, painted(green, Matter::kLeaves, green == Box::kLeaf ? 0.62 : 0.86, 0.9), painted(Box::kPaleMossStone, Matter::kLeaves, 0.9, 1));
+    go_around(to, first);
+}
+
+void add_raft(const Growth& one, double there, Corners& to) {
+    const size_t first = to.size();
+    Modeller at(space_at({one.x, one.y, 0}), true, to);
+    const Paint root = painted(Box::kDrift, Matter::kWood, 0.9, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.9, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.9, 1);
+    for (int i = 0; i < 6; i++) {
+        const auto own = [&](int which) { return hash(one.x + i * 7, one.y + which, 311); };
+        const double y = one.r * 0.62 * ((i + 0.5) / 6 * 2 - 1), half = one.r * 1.05 * there * std::sqrt(std::max(1 - y * y / (one.r * one.r) * 1.2, 0.1));
+        at.rod({{{-half, y + 3 * own(1), 0.2}, 0.5}, {{-half * 0.3, y - 2 * own(2), 1.1}, 1.2}, {{half * 0.4, y + 2 * own(3), 0.9}, 1.1}, {{half, y - 3 * own(4), 0.2}, 0.4}}, root);
+    }
+    for (int i = 0; i < 4; i++) {
+        const double angle = one.look * 9 + i * 1.7, far = one.r * 0.46;
+        add_round_leaf(at, std::cos(angle) * far, std::sin(angle) * far * 0.7, one.r * (0.34 + 0.14 * hash(one.x, one.y, 320 + i)) * there, angle, 1.5, 0.5, green, vein);
+    }
+    go_around(to, first);
+}
+
+void add_hedge(const Growth& one, double there, double z, Corners& to) {
+    const Tree tree = bush(one.r / 9.5, false);
+    const Plant plant = grow_tree(tree, static_cast<int>(one.look * kTreeVariants) % kTreeVariants);
+    const size_t first = to.size();
+    const int number = static_cast<int>(one.look * PlantCorner::kBoughs) % PlantCorner::kBoughs;
+    plant_there(plant.foot, one.x - tree.middle, one.y + 4, z, false, number, to);
+    plant_there(plant.crown, one.x - tree.middle, one.y + 4, z, false, number, to);
+    unfold(to, first, there, one.look * 50);
+}
+
+}  // namespace reclaim

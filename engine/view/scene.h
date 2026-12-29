@@ -187,6 +187,7 @@ public:
         int last = 0;                // the picture before this one, blurred (Lens::blurred)
         RoomSlide slide = {};
         const BrokenThings* broken = nullptr;  // what has broken in the rooms
+        const LooseBodies* loose = nullptr;    // and what belongs to none of them (loose_bodies.h)
     };
     // Draws all of it. Gives the canvas with the scene.
     int draw(const Contents& contents);
