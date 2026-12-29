@@ -79,6 +79,8 @@ The tests of the engine are those of Beyond that need nothing of its game. On Wi
 
 On Windows, CTest turns off the physical joystick drivers for `system_controller_letters` and `system_controllers` alone. Leave your controller connected. Run `python3 tools/reclaim.py check system_controller` to check the virtual ones.
 
+`play_hand` turns the stick half a degree at a time at six strengths. It measures the direction and speed of one step on dry ground in the yard. Then it pushes from rest to the rim in steps of one percent. The journey uses the same stick and buttons. Only the script knows the route and when to press.
+
 ## The first steps at home
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
@@ -143,7 +145,7 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/l
 
 ## To the green garden
 
-The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing, from seeds 1, 3, 7, 11 and 42. For one run give `test_journey` a seed and optionally 0 for the pad or 1 for keys. To reach the root it walks round to the east bank and waits for a strong wind towards the west. Even the keys can then take her straight across below the tree. A diagonal from the north-west bank used to fall short, and the walker mistook shallows around the isle for a place to start.
 
 ```sh
 mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story

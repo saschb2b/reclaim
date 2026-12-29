@@ -79,7 +79,7 @@ bool yard(Garden& g, EveningRun visit) {
 }
 
 // A stick can point anywhere. Keys can only point eight ways.
-void press(beyond::Input& devices, bool keys, Input in, bool held) {
+void press(beyond::Input& devices, bool keys, Input in) {
     auto& pad = devices.controllers;
     auto& board = devices.keyboard;
     if (keys) {
@@ -90,11 +90,7 @@ void press(beyond::Input& devices, bool keys, Input in, bool held) {
         board.set('S', in.y > threshold);
         board.set('E', in.hold);
     } else {
-        if (held != in.hold) {
-            if (in.hold) pad.add_script({{0, 0, 1000000}}, beyond::ControllerKind::kXbox);
-            else pad.add_script({}, beyond::ControllerKind::kXbox);
-        }
-        pad.set_dead_zone(0, 0);
+        pad.hold_script_button(0, beyond::Controllers::kFirstButton + beyond::kLowerButton, in.hold);
         pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
     }
     const auto tap = [&](int place, int key) {
@@ -117,10 +113,9 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
     Hand hand;
     if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
     int steps = 0;
-    bool held = false, ok = true;
+    bool ok = true;
     const auto step = [&](Input in) {
-        press(devices, keys, in, held);
-        held = in.hold;
+        press(devices, keys, in);
         devices.begin_step(steps);
         const Input buttons = hand.read(devices, g);
         g.events.clear();
