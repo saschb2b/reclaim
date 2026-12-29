@@ -61,8 +61,8 @@ void Rules::step_hero(double dt, const Input& input) {
                 h.stride = 0;
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);
                 tell(wades ? Event::kWade : Event::kFoot, h.x, h.y);
-                if (wades) ripple(h.x, h.y, 84);
-                else hear(h.x, h.y, 38 * (1 + h.run));
+                if (wades) ripple(h.x, h.y, carries(Footing::kWater));
+                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run));
             }
         }
         if (!h.blade.touches.empty()) step_blade(dt);

@@ -70,7 +70,23 @@ struct Hero : Body {
     Point safe{30, 620};         // where there was firm ground last
 };
 
+struct Noise {
+    double x, y, r;
+    bool knock = false;
+};
+
+// One step to listen. Two to know where. A stone holds the ear, never the nose or the eye.
+struct Ear {
+    enum Heard : uint8_t { kQuiet, kFirst, kFound, kKnock };
+    static constexpr double kSpell = 1.55, kSleeping = 0.6;
+    double left = 0;
+    bool drawn = false, follows = false;
+    Point at;
+    Heard listen(const std::vector<Noise>& sounds, const Body& who, bool asleep, double dt);
+};
+
 struct Beast : Body {
+    Ear ear;
     enum Kind : uint8_t { kWolf, kMud, kOld } kind = kWolf;
     enum State : uint8_t {
         kRest, kGuard, kSleep, kAlert, kChase, kCrouch, kLeap, kPant, kFlee, kWary, kReturn, kBeaten,  // of wolves
@@ -182,9 +198,6 @@ struct Leaf {  // of the lake, which the wind drives
 struct Ring {
     double x, y, t, lasts, r;
     bool hard = false;
-};
-struct Noise {
-    double x, y, r;
 };
 struct Swept {  // a leaf on the path at home
     double x, y, gone = 0, dir = 0;
