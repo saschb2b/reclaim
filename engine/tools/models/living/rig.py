@@ -277,7 +277,7 @@ def write(rig, path, picture, **how):
     parts = np.take_along_axis(much, order, axis=1)
     whole = np.floor(parts / parts.sum(axis=1, keepdims=True) * 255 + .5).astype(int)
     whole[:, 0] += 255 - whole.sum(axis=1)
-    order, whole = (np.column_stack([a, np.zeros(len(a), int)]) for a in (np.where(whole > 0, order, 0), whole))
+    order, whole = (np.column_stack([a, np.zeros((len(a), 4 - a.shape[1]), int)]) for a in (np.where(whole > 0, order, 0), whole))
     # A quad with corners of two colours is all of its first one, for which that corner is there twice.
     corners, which = np.unique(np.column_stack([quads.reshape(-1), np.repeat(colour[quads[:, 0]], 4)]), axis=0, return_inverse=True)
     own, quads = corners[:, 0], which.reshape(-1, 4)

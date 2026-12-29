@@ -36,11 +36,13 @@ int main() {
         {"old", {"swims", "jumps", "lies", "gapes", "tired"}},
         {"dog", {"sleeps", "lifts", "stands", "walks", "runs"}},
         {"sheep", {"stands", "grazes", "walks"}},
-        {"her", {"stands", "walks", "watches", "listens", "shoulder", "opens", "holds"}},
+        {"bed", {"lies"}},
+        {"her", {"stands", "walks", "watches", "listens", "gets_up", "at_right", "at_left", "opens", "holds"}},
         {"okka", {"sits", "walks"}},
         {"fenna", {"stands", "walks"}},
         {"tjark", {"stands", "walks"}},
         {"jelle", {"sits", "stands", "walks"}},
+        {"small", {"stands", "walks", "braces", "shows", "stares", "hides"}},
     };
     for (const Who& who : all) {
         std::vector<uint8_t> file;

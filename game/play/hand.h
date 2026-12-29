@@ -2,11 +2,11 @@
 #pragma once
 
 #include "game/rules/state.h"
-#include "system/input.h"
+#include "game/play/buttons.h"
 
 namespace reclaim {
 
-bool hunted_talk(const State& state);
+Point stick(const beyond::Controllers& pad, int slot);
 Piece choosing(const Panel& panel);
 
 class Hand {
@@ -16,6 +16,7 @@ public:
 
 private:
     int left_[kSkills]{};
+    Point dodge_dir_;
     int direction_ = 0;
 };
 

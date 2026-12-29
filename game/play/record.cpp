@@ -1,4 +1,4 @@
-// Journeys 1 to 4. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 9. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 4;
+constexpr uint8_t kJourney = 9;
 
 class Record {
 public:
@@ -81,6 +81,47 @@ public:
                 if (!read_) field(bits);
             }
         }
+        if (file_[4] >= 5) fields(r.story.phase, r.wrap, r.story.held);
+        if (file_[4] >= 6) fields(r.smoke, r.embers);
+        if (file_[4] >= 7) {
+            fields(h.roll_phase, h.stumble, h.hit_stop, h.shove);
+            if (h.roll_phase < 0 || h.roll_phase > 1 || h.stumble < 0 || h.stumble > 1 || h.hit_stop < 0 || h.hit_stop > 1 ||
+                length(h.shove.x, h.shove.y) > 4.001) return false;
+            for (auto* pack : {&r.wolves, &r.sleepers, &r.old}) for (auto& beast : *pack) {
+                fields(beast.hit_stop, beast.swept);
+                if (beast.hit_stop < 0 || beast.hit_stop > 1) return false;
+            }
+        } else if (read_ && h.roll > 0 && !h.flies) {
+            // Resume an old straight roll at the same share of the distance.
+            const double moved = clamp(1 - h.roll / 0.27, 0, 1);
+            h.roll_phase = moved < 0.75 ? moved / 1.5 : 2 * moved - 1;
+            h.roll = h.roll_phase < 0.5 ? Hero::kDodge - 2 * h.roll_phase * Hero::kTuck : 2 * (1 - h.roll_phase) * Hero::kRise;
+            h.cool[kRoll] = h.roll;
+        }
+        if (file_[4] >= 8) {
+            fields(r.signs.run, r.signs.dodge);
+            for (double left : {r.signs.run, r.signs.dodge}) if (left != -1 && (left < 0 || left > State::FirstSigns::kLasts)) return false;
+        }
+        if (file_[4] >= 9) {
+            fields(h.blade.from, h.blade.pause);
+            if (h.blade.pause < 0 || h.blade.pause > 1 || !count(h.blade.touches, 32)) return false;
+            uint32_t seen = 0;
+            for (auto& touch : h.blade.touches) {
+                fields(touch.number, touch.left, touch.asleep);
+                if (!ok_ || touch.number < 0 || touch.number >= 32 || touch.left <= 0 || touch.left > 1) return false;
+                const uint32_t bit = 1u << touch.number;
+                if (seen & bit) return false;
+                seen |= bit;
+            }
+        }
+        for (const Smoke& one : r.smoke) {
+            if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
+            if (one.left <= 0 || one.left > kFireWarning) return false;
+        }
+        for (const Ember& one : r.embers) {
+            if (one.left <= 0 || one.left > kFireWarning || one.radius < 0 || one.radius > 9 || one.tag > 3) return false;
+        }
+        if (r.story.phase > State::Story::kAfter || r.wrap < 0 || r.wrap > 1 || r.story.held < 0 || r.story.held > 26) return false;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();
         if (home && r.story.at < 9 && r.people.empty()) return false;
@@ -166,6 +207,8 @@ private:
     void field(Puff& v) { fields(v.x, v.y, v.from_x, v.from_y, v.t, v.r, v.strong); }
     void field(Shot& v) { fields(v.kind, v.x, v.y, v.across, v.down, v.t, v.lasts, v.wind, v.root, v.over, v.sown, v.hit); }
     void field(Gust& v) { fields(v.x, v.y, v.across, v.down, v.r, v.t, v.root, v.over, v.sown, v.hit); }
+    void field(Smoke& v) { fields(v.cell, v.left); }
+    void field(Ember& v) { fields(v.from, v.to, v.radius, v.tag, v.left); }
     void field(Spark& v) { fields(v.x, v.y, v.t, v.next, v.tag); }
     void field(Growth& v) { fields(v.kind, v.x, v.y, v.r, v.t, v.lasts, v.held, v.look); }
     void field(Leaf& v) { fields(v.x, v.y, v.across, v.down, v.r, v.look); }

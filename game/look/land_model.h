@@ -7,9 +7,11 @@
 #include <vector>
 
 #include "draw/graphics.h"
+#include "game/look/cover.h"
 #include "game/look/pools.h"
 #include "game/look/things.h"
 #include "game/rules/rules.h"
+#include "view/ground.h"
 #include "view/rooms.h"
 #include "view/scene.h"
 
@@ -29,11 +31,15 @@ public:
 
     // Before every picture: what has changed since the last one, for the part of the land that somebody sees
     void follow(const Rules& state, const beyond::Rectangle& seen);
+    // For the map: each tree here as one sees it from straight above. They stay like that until all of them are as before.
+    void lay_trees(const beyond::Rectangle& seen);
+    void raise_trees();
     // The floor on the flat picture of the scene, and the shape of the water
     void lay(beyond::Scene& scene, const Rules& state);
 
 private:
     static constexpr int kSide = 64;  // cells
+    static constexpr int kFine = 4;
     struct Piece {
         double left = 0, top = 0;
         int columns = 0, rows = 0;
@@ -42,9 +48,12 @@ private:
         std::vector<beyond::Corner> grass;        // a copy of its meadow,
         std::vector<uint32_t> starts, cards;      // the cards of each cell in it, those that can burn
         std::vector<uint32_t> places;             // where each card lies in the mesh of what stands there, if it is in that one (the lighter qualities)
-        std::vector<uint8_t> is_gone;             // and whether they have, cell by cell
-        std::vector<uint32_t> soot;               // the picture of its ash
+        std::vector<uint8_t> singed;              // in which step of burning each of those is (land_burnt.cpp),
+        std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
+        std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
+        std::vector<uint8_t> grain;               // and the grain of the ground there
         std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells,
+        std::vector<float> raised;                // how much the ground is raised there by what covers it (cover.h),
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
@@ -57,7 +66,20 @@ private:
         Look shown;
         double turned = 0;
         bool has_shade = false;  // of its leaves
+        bool is_laid = false;    // It is as the map shows it.
     };
+    // What fire has of a cell, from 0 to 1
+    struct Burnt {
+        double soot = 0, grass = 0;
+        bool is_fresh = false, has_grass = false;
+    };
+    Burnt burnt_at(const Rules& state, int column, int row) const;
+    int burnt_step(const Rules& state, const beyond::Corner& root) const;
+    void prepare_burnt(Piece& piece);
+    void blacken(const Rules& state, Piece& piece, int column, int row);  // the ground of a cell of a piece,
+    void singe(const Rules& state, Piece& piece, int column, int row);    // and what grows there
+    void follow_fire(const Rules& state, const beyond::Rectangle& seen);
+
     void read(Piece& piece) const;
     // A piece knows how high everything is that stands in it, and so where shadows fall. What reaches over its border counts in the next one, too, and a tree
     // that gets its leaves throws another shadow than before.
@@ -71,16 +93,19 @@ private:
     };
     Share share_at(double x, double y) const;
     double shore_at(const Piece& piece, double x, double y) const;  // how far inside the water it will be, likewise
-    void paint(Piece& piece, const beyond::Pixels& base, const std::vector<uint8_t>& kinds);
+    void paint(Piece& piece, const beyond::Pixels& base, const beyond::GroundPlan& plan);
     void plant(Piece& piece, beyond::RoomModel& model);
     void build(size_t number);
     void put(Slot& slot, const Look& look);
+    void fill(const Slot& slot, Built built);
     static Look look_of(const Thing& thing, const Rules& state);
     double at_corner(const std::vector<float>& of, const Piece& piece, double x, double y) const;
 
     beyond::Graphics& graphics_;
     beyond::RoomModels& rooms_;
     Land land_;
+    std::unique_ptr<OldWorks> works_;             // what stands in it from before,
+    std::unique_ptr<Cover> cover_;                // and what the wind has made of the ground
     std::vector<Piece> pieces_;
     std::vector<Slot> slots_;
     Rules first_;                                 // how it is when it is built
@@ -88,6 +113,7 @@ private:
     bool is_joined_ = false;
     double wake_ = -1;                            // up to here the picture knows
     uint32_t pictures_ = 0;
+    std::vector<uint8_t> changed_;                // the cells of a piece that fire has changed in this picture
 };
 
 }  // namespace reclaim

@@ -178,6 +178,14 @@ void open_page(const std::string& address) {
     if (address.compare(0, 8, "https://") == 0) SDL_OpenURL(address.c_str());
 }
 
+bool open_app_settings() {
+#ifdef __IPHONEOS__
+    return SDL_OpenURL("app-settings:") == 0;
+#else
+    return false;
+#endif
+}
+
 std::string host_of_page() {
 #if defined(__EMSCRIPTEN__)
     uint8_t text[200];
@@ -297,7 +305,8 @@ bool has_windows() {
 
 #if !defined(__IPHONEOS__)  // ios.mm
 
-void look_at_screen([[maybe_unused]] TouchScreen& screen) {
+void look_at_screen(TouchScreen& screen) {
+    screen.still = (calm_picture() & 1) != 0;
 #if defined(__ANDROID__)
     const Activity activity;
     const jmethodID method = activity.find("safeInsets", "()[I");
@@ -310,7 +319,6 @@ void look_at_screen([[maybe_unused]] TouchScreen& screen) {
 #elif defined(__EMSCRIPTEN__)
     const auto pixels = [&](const char* side) { return static_cast<int>(std::lround(covered_edge(side) * screen.density)); };
     screen.left = pixels("left"), screen.top = pixels("top"), screen.right = pixels("right"), screen.bottom = pixels("bottom");
-    screen.still = matches("(prefers-reduced-motion: reduce)") != 0;
 #endif
 }
 

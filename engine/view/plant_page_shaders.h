@@ -39,9 +39,11 @@ void show_card() {
     // All pictures of grass have the same green, also those of dry grass.
     if (spread.z > 1.5) tint *= mix(Hues[2], Hues[3], in_Colour.r);
     else if (kind < 0.5 || (kind > 2.5 && kind < 3.5)) tint *= mix(Hues[0], Hues[1], in_Colour.r);
+    if (spread.z > 3.5) tint *= mix(mix(vec3(1.0), vec3(0.64, 0.40, 0.26), smoothstep(4.0, 4.4, spread.z)), vec3(0.11, 0.10, 0.16), smoothstep(4.35, 4.8, spread.z));  // as in colour_of
 #ifndef SMALL
     // Where a room is dark, only the picture of a floor knows how far its light reaches. There a card finds that of the lamps itself.
-    ground = vec3(OnFloor.xy + root.xy * OnFloor.zw, Level * step(0.5, Strength.z));
+    // So does one that grows on a rock (Meadow::kOnRock). Below it that picture shows the dark inside of the stone.
+    ground = vec3(OnFloor.xy + root.xy * OnFloor.zw, Level * step(0.5, Strength.z) * step(-4096.0, in_TextureCoord.y));
     shed = tint * (2.5 * open);
     moonlit = vec3(0.0);
     if (Night.z > 0.0) {

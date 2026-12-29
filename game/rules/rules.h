@@ -53,7 +53,8 @@ public:
     void make_wolves();
     void lie_to(Beast& wolf);
     void sleep_until(double clock);
-    bool hurt_hero(int much, double x, double y);
+    enum Harm { kBlow, kBite, kGround };
+    bool hurt_hero(int much, double x, double y, Harm kind = kBlow);
     void ripple(double x, double y, double r);
     Dice dice;
     Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
@@ -71,7 +72,9 @@ private:
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
     void step_scent(double dt);
-    bool ignite(int cell, uint8_t given = 0);
+    bool ignite(int cell, uint8_t given = 0, bool warn = false);
+    void fly_ember(Point from, Point to, double radius, uint8_t given);
+    void step_embers(double dt);
     void burn_out(int cell);
     void step_fire(double dt);
     bool nearest_fire(double x, double y, double r, Point& at) const;
@@ -90,6 +93,8 @@ private:
     // hero.cpp, skills.cpp
     bool walk_hero(double dx, double dy);
     void step_hero(double dt, const Input& input);
+    void step_roll(double dt);
+    void shove_back(Point step);
     void fall_in();
     void come_back();
     Leaf* leaf_below_hero();
@@ -101,6 +106,7 @@ private:
     }
     static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
     void sweep_it();
+    void step_blade(double dt);
     void step_gusts(double dt);
     void step_shots(double dt);
     void land_it(const Shot& shot);
@@ -109,7 +115,8 @@ private:
 
     // camp.cpp, wolves.cpp, sleepers.cpp
     void push(Beast& beast, double dt, How how, double r);
-    void strike(Beast& beast, int much, double from_x, double from_y, double hard);
+    void strike(Beast& beast, int much, double from_x, double from_y, double hard, bool blade = false);
+    bool bite(Beast& beast);
     void hold_in_thorns(Beast& beast);
     void call_pack(const Beast& caller, bool hit);
     void answer_hit(Beast& wolf);
@@ -133,11 +140,14 @@ private:
     void say(int who, const std::string& text);
     void remark(const std::string& text, bool once = false);
     void show_hint(Skill skill) { hint = static_cast<int8_t>(skill); hint_t = 0; }
+    void first_signs();
     void fade(const std::string& text, Cut::Then then);
     void step_cut(double dt);
     void do_then(Cut::Then then, double until);
     bool is_swept();
     void step_home(double dt);
+    void step_evening(double dt);
+    void step_beside(double dt);
     void enter(int side);
     void step_people(double dt);
     void talk(Person& person);

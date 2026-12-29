@@ -13,7 +13,7 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 5. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
 6. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
 7. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
-8. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `rules`, `maps`, `land`, `figures`, `sidekick`, `play`, `pages`, `sound`, `keeper` and `moments`.
+8. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `concepts`, `story`, `rules`, `maps`, `land`, `light`, `water`, `rooms`, `figures`, `sidekick`, `play`, `pages`, `sound`, `keeper` and `moments`.
 
 **Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `look-first` for whoever is about to decide or build something new, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
 

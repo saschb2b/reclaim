@@ -63,35 +63,19 @@ struct Garden : Play {
         return has(piece, kRoll) && !panel.open();
     }
 
-    // Find a shore from which the wind will carry her to the isle.
-    bool glide() {
-        if (!wait(80, [&] { return wind.phase == Wind::kBlows && wind.t < wind.next - 16; })) return false;
-        const double a = wind.a;
-        Point shore;
-        double best = 1e9;
-        for (int k = -24; k < 24; k++) for (int r = 90; r < 260; r += 6) {
-            const double x = kIsle.x - std::cos(a + k / 40.0) * r, y = kIsle.y - std::sin(a + k / 40.0) * r;
-            const double cost = std::abs(k) + r / 9.0;
-            if (cost < best && depth_at(x, y) < 0.45 && fits(x, y, 6, kAsHero)) best = cost, shore = {x, y};
-        }
-        if (best == 1e9 || !walk(shore.x, shore.y)) {
-            run(dead > 0 ? 3 : 20);
-            return false;
-        }
-        if (std::fabs(turn(a, wind.a)) > 0.3 || wind.phase != Wind::kBlows) return false;
-        aim({kIsle.x, kIsle.y}, &Input::roll);
-        run(1.5);
-        return kIsle.inside(hero.x, hero.y) > -10;
-    }
-
+    // The east bank gives even eight-way keys a straight crossing below the tree.
+    // Wait on land until the grass bends west. The shallows around the isle look like a shore too.
     bool isle() {
-        for (int tries = 0; tries < 10; tries++) {
-            if (!glide()) continue;
-            walk(kPod.x, kPod.y + 20);
-            wait(1.2, [&] { return panel.open(); }, button(&Input::hold));
-            return bind_roll(kRoot);
-        }
-        return false;
+        const double y = kPod.y + 20;
+        if (!walk(kLake.x + kLake.wide + kCell, y)) return false;
+        if (!wait(kDay, [&] { return wind_at(hero.x, hero.y).x < -60; })) return false;
+        Input west{-1, 0};
+        west.roll = true;
+        press(west);
+        run(1.5);
+        if (kIsle.inside(hero.x, hero.y) <= -10 || !walk(kPod.x, y)) return false;
+        wait(1.2, [&] { return panel.open(); }, button(&Input::hold));
+        return bind_roll(kRoot);
     }
 
     // Make noise on the north shore. Dodge the jump and strike while the old one is stuck.
@@ -101,7 +85,7 @@ struct Garden : Play {
         const bool roll = hero.cool[kRoll] <= 0;
         if (one.state == Beast::kStuck) {
             if (length(one.x - hero.x, one.y - hero.y) > 58) return toward;
-            return {toward.x * 0.2, toward.y * 0.2, hero.cool[kSweep] <= 0};
+            return hero.cool[kSweep] <= 0 ? Input{toward.x, toward.y, true} : Input{};
         }
         if (one.state == Beast::kJump && one.t > 0.42 && roll && length(one.to.x - hero.x, one.to.y - hero.y) < 80) {
             Input dodge{0.3 * side, -1};
@@ -118,9 +102,9 @@ struct Garden : Play {
         return {0.8 * side, (606 - hero.y) * 0.05};
     }
 
-    // The fight can end on the isle. Pass the tree before gliding north, even with eight-way keys.
+    // The fight can end on the isle or in the shallows around it, with no way on foot to the shore. Pass the tree before gliding north, even with eight-way keys.
     void leave_isle() {
-        if (kIsle.inside(hero.x, hero.y) <= -20) return;
+        if (!way(850, 606, false).empty()) return;
         walk(1010, 736);
         for (int i = 0; i < 8 * 60 && hero.y >= 606 && dead <= 0; i++) {
             Input in = to(980, 590);
@@ -146,10 +130,11 @@ struct Garden : Play {
     bool stay() {
         run(1);
         leave_isle();
-        walk(1264, 350);
-        if (dead > 0) {
-            run(3);
-            walk(1264, 350);
+        // A bridge of leaves can fade under her on the way back. Look for the shore again.
+        if (!walk(1264, 350)) {
+            if (dead > 0) run(3);
+            leave_isle();
+            if (!walk(1264, 350)) return false;
         }
         act();
         if (panel.kind != Panel::kResting || panel.place != Place::kAtGarden) return false;

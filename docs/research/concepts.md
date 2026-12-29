@@ -1,0 +1,81 @@
+# Painting what could be
+
+Written on 29 December 2026 for `concepts`. The question: how do people paint ideas for a game in the first ten minutes, what do those who choose look at, and how can a program put down strokes that look as if a hand had pulled them? Nothing here is kept up to date.
+
+Whatever has a link is a finding, and somebody has opened that page. **Mine** marks what the agent that wrote this thinks.
+
+**We do it as a painter does who always takes the largest brush that still fits, because equal strokes are what makes a program look like one. And differently in one thing: what we paint first stands there as a rough body, because our camera looks down at 56 degrees and nobody can guess what a tree looks like from there.**
+
+| Who | What they do | Why | What goes wrong | What we take, and what not |
+| --- | --- | --- | --- | --- |
+| [The art department of ILM](https://www.creativebloq.com/art/digital-art/ilm-art-director-shares-his-concept-art-tips) | "You might have a page of 20 silhouettes", and that page goes to whoever decides | Many can be judged at one glance | "The majority of their work will never see the light of day" | One page, many, far apart, with numbers |
+| [A guide to thumbnails](https://conceptartempire.com/intro-to-thumbnail-sketching/) | 3 to 10 minutes for each, in a few greys | Few greys leave the outline and nothing to hide behind | "Iterating on the same idea over and over" brings nothing | A picture takes minutes. Another idea each time, never another version |
+| [Lucas Staniec](https://80.lv/articles/how-do-you-create-concept-art-for-video-games/), concept artist | First the composition and the light in only two values, colour comes later. Three shapes that he likes, and then a couple more | With two values "you have to make some decisions" | Most drawings that help are ugly, "but as long as they answer a specific question, it's okay" | Light and shade are two flat pieces before anything else. Each picture answers one question |
+| [Diablo III](https://gamedeveloper.com/design/gdc-2012-diablo-iii-s-art-director-shows-off-design-process), seen from above like ours | Strong outlines and bold colour. 50 or 60 versions of most large enemies | One has to read them in a fight | Giants had no depth from up there, until they got more contrast. Early pictures were cluttered | Paint it from the game's camera as well, and strongly light against dark |
+| [Harold Speed](https://gurneyjourney.blogspot.com/2016/05/harold-speed-talks-brushes.html), as James Gurney reads him | "Always work with the biggest brush that will do what you want." Then the next larger one | The shape is said in few strokes | | The program looks again and again for the largest stroke that fits into what is still bare |
+| [Speed on edges](https://gurneyjourney.blogspot.com/2016/03/harold-speed-on-flat-and-gradated-tones.html), and [Zhaoming Wu](https://gurneyjourney.blogspot.com/2013/04/zhaoming-wu-demo.html) | Some edges are lost and found again | Lost edges are gracious, hard ones are forceful | All of them hard: cut out of paper | Our line goes out on the side of the light. A stroke runs a little over its edge, and dries out |
+| [James Gurney](https://gurneyjourney.blogspot.com/2008/01/stroke-module.html) | Small strokes where one looks, broad ones everywhere else | Our eyes see like that | The same care everywhere takes the life out of it | The ground is a few broad pulls that run out into the paper |
+| [Aaron Hertzmann](https://www.cs.princeton.edu/courses/archive/fall00/cs597b/papers/hertzmann98.pdf), a program that paints | Several brushes, the largest first, and long curved strokes | Strokes "of equal size and shape" look "mechanical in comparison to hand-made work" | It paints over a finished picture, so it is a filter | The order and the curved strokes. No picture below: our strokes follow the body itself, along a branch, round a belly, down a coat |
+| [Tyler Hobbs](https://www.tylerxhobbs.com/words/a-guide-to-simulating-watercolor-paint-with-generative-art), thin colour by a program | Many pale layers whose edges differ, sharp in some places and soft in others | "The essence of it", not the physics | | A rim where it has dried, pools, and one side that bleeds |
+
+## What it has made of our brush
+
+*Mine.* A picture of 900 by 750 has 550 to 700 strokes and takes under ten seconds. Setting up the body takes a few minutes and is the real work. The tools are in `tools/paint/`:
+
+| File | What it is |
+| --- | --- |
+| `brush.py` | Paper, a brush with bristles that runs dry, a wash, ink, chalk. One mark each |
+| `shape.py` | Rough bodies out of balls, limbs, sheets and hairs, seen from any height, with one light |
+| `hand.py` | Which strokes: `ink`, `gouache`, `chalk`, and grass and leaves in the wind |
+| `trees.py`, `people.py` | Limbs that grow in the wind, and Taper as a rough shape for the size |
+| `sheet.py` | The page for whoever chooses, with the letters of the game |
+| `small_ones.py` | The first sheet: sixteen who could go with Taper. It takes numbers, to paint only some of them again |
+| `what_grows.py` | The second sheet, on two pages: nine trees, and nine plants that close the ground. Each dry and after the water |
+| `houses.py` | The third sheet: six houses, and six things that people have put between them |
+
+`python tools/paint/three_hands.py OUT.png` shows all three hands. It needs numpy, scipy, numba and Pillow.
+
+**What went wrong on the way:** paper left bare for the light made a hat with spots, a toadstool. A foot full of small strokes made ruffles, so what is small gets one touch now. Strokes for the ground that followed the tree above it drew a halo. A rim drawn where a face meets its own head became a visor, and somebody sweet looked angry: a face gets no rim there, and no hair lies over an eye.
+
+## What one wind does to a plant
+
+For the second sheet. The question: which ways of giving in to the wind are there, and where does such a plant stay alive? Whatever has a link was opened. **Mine** is what I made of it.
+
+| What happens | Where from | Mine |
+| --- | --- | --- |
+| Boughs on the wind side die or grow crooked, and the tree looks like a flag | [Krummholz](https://en.wikipedia.org/wiki/Krummholz) | 2 |
+| Of a very old pine often only a narrow strip of living bark joins the root to a few boughs | [Pinus longaeva](https://en.wikipedia.org/wiki/Pinus_longaeva), [NOVA](https://www.pbs.org/wgbh/nova/methuselah/long2.html) | 2 and 5: the dead wood stays silver, and green comes only where the strip leads |
+| Sand gathers round a shrub until only its tips look out. If the hill lifts it too far from the water, it dies | [Nabkha](https://en.wikipedia.org/wiki/Nabkha) | 7: water saves it, and the hill holds |
+| A desert plant curls up into a ball. Its outer stems keep more than 99.7% of the sun from the inner ones, and it opens fast when it is wet | [Study of its stems](https://pmc.ncbi.nlm.nih.gov/articles/PMC4306918) | 13: the outside is a cage, the green is inside. 18 does the same on the ground |
+| Heather stands in bands across the wind, and the bands wander | `ground.md` of `land` | 15: grey in front, alive behind |
+
+**The rule of that page, mine:** first decide what is still alive, then draw what is dead round it. After the water only the first part changes, so the shape that the wind made stays.
+
+**Not opened, only read about in a search:** the junipers that lie on the ground on El Hierro, and swollen roots with sleeping buds. 1 and 5 come from there.
+
+## How people build where one wind never stops
+
+For the third sheet. The question: what does a house look like where there is hardly any wood, and what did people do when the spring ran dry? Whatever has a link was opened. **Mine** is what I made of it, with the number on the sheet.
+
+| Who | What they did | Why | Mine |
+| --- | --- | --- | --- |
+| Hebrides, [blackhouse](https://en.wikipedia.org/wiki/Blackhouse) and its [thatch](https://thatchinginfo.com/thatching-the-inner-outer-hebrides/) | Low roofs, "elaborately roped". Walls 1.2 to 1.9 m thick, of two skins with earth between them | The wind of the Atlantic, and short driftwood for the roof, which pushes the walls apart | 1 and 4: ropes with stones. Ours have a ridge, because only those who sleep in the land have a round back |
+| The same, [Arnol](https://www.historicenvironment.scot/visit/all/blackhouse-arnol/history-and-stories/) | Animals and people under one roof | It was warmer, and fewer buildings were needed | 4: the sheep live at the end that the wind hits |
+| Iceland, [turf houses](https://en.wikipedia.org/wiki/Icelandic_turf_house) | Turf on a frame of wood. The door is often the only wood outside | A hard climate, and little to build with | 3: small houses with one wall between two, and wood only round the doors |
+| [Skara Brae](https://en.wikipedia.org/wiki/Skara_Brae) | Houses packed into old rubbish for warmth. One stands free, and has a porch and walls of over 2 m | Whoever stands alone pays for it | 5: a porch wall before the door |
+| China, [sunken courts](https://en.wikipedia.org/wiki/Yaodong) | On flat land people dig a square pit, and rooms into its sides. A slope leads down | No hill to dig into | 2: a flat lid and a way down |
+| Pantelleria, [dammuso](https://en.wikipedia.org/wiki/Dammuso) | The roof leads each drop of rain into a cistern below | No spring | 5: turned round. The whole roof falls to the middle, so one sees it from above |
+| The same, [a wall for one tree](https://en.wikipedia.org/wiki/Giardini_panteschi) | A round tower without a roof, for a single citrus tree | It keeps the wind out and the damp in | 12: a wall that goes round itself. Our wind turns at night |
+| Lanzarote, [vines in pits](https://www.fao.org/giahs/giahs-around-the-world/agricultural-systems-lanzarote-spain/en) | Half a ring of stones for each single vine | Strong wind | 7 |
+| [Nets for fog](https://en.wikipedia.org/wiki/Fog_collection) | A net on a frame, a gutter below it | Water without a spring | 9: wool instead of a net |
+| [Well with a beam](https://en.wikipedia.org/wiki/Shadoof) | A weight on the other end lifts the full pail | | 8: made longer each time the water fell |
+
+**How games do it**
+
+- **Foundation** ([its art director](https://gamedeveloper.com/art/deep-dive-the-art-of-i-foundation-i-)) looks for shape, outline, colour and light first, so that players "recognize them by their personality".
+- **Skyrim** ([its designers](http://blog.joelburgess.com/2013/04/skyrims-modular-level-design-gdc-2013.html)) builds from kits, and says what goes wrong with that: players "are bound to notice the same rock or farmhouse or tapestry used again and again". They call it art fatigue.
+- **Mine:** a kit makes houses alike because each house answers the same question. Here each one has a question of its own, so its outline comes out different. One roof seen from above has to be enough to tell which one it is.
+
+**Not found:** where the door of a real house lies towards the wind, with a source that I could open. And no maker who says how a village is told apart from above.
+
+**Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.

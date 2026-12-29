@@ -392,7 +392,9 @@ float Figures::night_around(const Frame& frame, const Stand& stand) const {
     if (night <= 0) return 0;
     const float moon = light_on(frame.lighting, frame.camera, stand.middle + stand.spot.aside, stand.spot.y, stand.spot.z, 0).no_lamp;
     const float part = std::clamp((moon - kFire) / (kNone - kFire), 0.0f, 1.0f);
-    return night * part * part;
+    // A piece of the land that sleeps has no line, not even one of the moon.
+    const float is_one = stand.living && stand.living->in_ground ? std::clamp(stand.living->line, 0.0f, 1.0f) : 1;
+    return night * part * part * is_one;
 }
 
 void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {
@@ -406,7 +408,7 @@ void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {
         put_ice(frame, stand, matter.in_ice);
         put_glass(graphics_, frame, stand, !plain && !shines && is_on_floor(stand));
         const double x = stand.middle + stand.spot.aside;
-        put(graphics_, "Edge", plain || shines ? Colour{} : kMoonlit * (night_around(frame, stand) * frame.lighting.moonlight(x, stand.spot.y)) + frame.lighting.screens.on(x, stand.spot.y) * kEdge + frame.lighting.behind_figure(x, stand.spot.y, stand.spot.z, frame.shades.comes_in(x, stand.spot.y, stand.low, Lighting::kShoulders)));
+        put(graphics_, "Edge", plain || shines ? Colour{} : kMoonlit * (night_around(frame, stand) * frame.lighting.moonlight(x, stand.spot.y)) + (frame.lighting.screens.on(x, stand.spot.y) + frame.lighting.spots.on(x, stand.spot.y)) * kEdge + frame.lighting.behind_figure(x, stand.spot.y, stand.spot.z, frame.shades.comes_in(x, stand.spot.y, stand.low, Lighting::kShoulders)));
     }
     // The flame at the player's belt burns as his light does. Turned down it only has its own colours.
     const float burns = stand.type->lantern ? frame.lighting.player_burns(stand.hero) : 1;

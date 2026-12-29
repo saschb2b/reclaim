@@ -26,6 +26,8 @@ class Kinds;
 class LampShade;
 struct LooseBodies;
 class PlantPage;
+class PoolGame;
+struct IceGame;
 class ReturnedLight;
 class ShadeMaps;
 class Shadows;
@@ -55,6 +57,8 @@ struct Frame {
     const Falls* falls = nullptr;      // water that stands among the things, if there is any
     int last = 0;                      // the picture before this one, blurred. 0: there is none
     const BrokenThings* broken = nullptr;  // what lies there in pieces, if anything can
+    const PoolGame* pool = nullptr;    // and what somebody plays at the table of the pub
+    const IceGame* ice = nullptr;
     const LooseBodies* loose = nullptr;    // and bodies that somebody hands over for this picture alone
     // Whether the scene has only one pixel for each of the game (kCoarseSteps).
     bool is_coarse() const { return density.across <= 1 && !camera.is_low(); }
@@ -90,6 +94,7 @@ public:
     void put_ways(const RoomModel& room) const;                   // what moves through the main light there,
     void put_passage(const WayLight& passage) const;  // in which the light of a room falls off
     void put_polish(const RoomModel& room, bool upper) const;     // and what one of its floors shows of what is above it (polish_shaders.h)
+    void put_heavy() const;                                       // what presses the grass down (living.h). put_wind() does so, too
     void put_wind() const;                                        // and the night, if there is one
     void put_night() const;
     void put_steps() const;                                       // where grass lies that the player has walked on

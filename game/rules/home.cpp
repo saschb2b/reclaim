@@ -16,7 +16,7 @@ void Rules::start_home() {
     her.x = 262, her.y = 262;
     people = {her};
     for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
-    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 2.2, cut.text = "Her house. A long time ago.";
+    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 1;
 }
 
 // Whether no leaf is left on the path
@@ -39,33 +39,37 @@ void Rules::step_home(double dt) {
     if (cut.on()) return;
     enum Told : uint32_t { kPath = 1, kUnder = 2, kLull = 4, kTurns = 8, kEar = 16, kBelow = 32 };
     constexpr int kHer = 0;
-    story.t += dt;
+    // The twelve seconds run only while she is neither opening nor holding.
+    if (story.at != 7 || story.phase != Story::kAround) story.t += dt;
     const auto next = [&] { story.at++, story.t = 0; };
     const auto once = [&](Told what, double after) {
         if (story.told & what || story.t <= after) return false;
         story.told |= what;
         return true;
     };
+    const bool goes_in = story.at == 2 && story.t > 6;
+    if (story.at < 3 && !goes_in) step_beside(dt);
+    else at_hand = 0;
     switch (story.at) {
     case 0:
-        if (once(kPath, 3.2)) say(kHer, "The path first. Every day."), show_hint(kSweep);
+        if (once(kPath, 3.2)) say(kHer, "Sweep the path first."), show_hint(kSweep);
         if (is_swept()) next();
         break;
     case 1:
-        if (once(kUnder, 0.7)) say(kHer, "And underneath? Dry?");
-        if (story.t > 3.6) say(kHer, "Dry. Then all is well."), next();
+        if (once(kUnder, 0.7)) say(kHer, "That'll do.");
+        if (story.t > 3.6) next();
         break;
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
-        if (once(kTurns, 5)) say(kHer, "It turns. Come in. By the other door.");
-        if (story.t > 6 && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
+        if (once(kTurns, 5)) say(kHer, "Take the other door!");
+        if (goes_in && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
         break;
     case 4:
-        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step. What do you hear?");
+        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step.");
         break;
     case 5:
-        if (once(kBelow, 0.2)) remark("Far below, something breathes.");
-        if (story.t > 3.4) say(kHer, "Slow? Then it sleeps. Now the fire."), show_hint(kEmber), next();
+        if (once(kBelow, 0.2)) remark("It's breathing.");
+        if (story.t > 3.4) say(kHer, "Still asleep? Light the fire."), show_hint(kEmber), next();
         break;
     case 6:
         for (auto shot = shots.begin(); shot != shots.end(); ++shot) {
@@ -77,26 +81,101 @@ void Rules::step_home(double dt) {
             break;
         }
         break;
-    case 7:
-        // She follows the smoke with her eyes.
-        people[kHer].dir = wind.a;
-        if (story.t > 3.2) next(), fade("She died in the autumn.", Cut::kAutumn);
-        break;
+    case 7: step_evening(dt); break;
     default:
         break;
     }
     if (story.at >= 9) {
-        if (is_swept()) remark("Dry.", true);
-        if (hero.jar && hero.x > 738) fade("Her first stone lies on the heath, where the wind lives.", Cut::kToHeath);
-        else if (hero.x > 738) hero.x = 736, remark("Not without her.");
+        if (hero.jar && hero.x > 738) fade("", Cut::kToHeath), cut.hold = 1.4;
+        else if (hero.x > 738) hero.x = 736, remark("I forgot Gran.");
     } else if (hero.x > 700) {
         hero.x = 700;
     }
 }
 
+// Whoever stops near her gets a hand on the arm. She comes to the nearer side and a little behind, so that the hat hides neither her face nor her arm.
+void Rules::step_beside(double dt) {
+    constexpr double kNear = 20, kAside = 11.7, kBehind = 2.5;
+    auto& her = people.front();
+    const double far = length(hero.x - her.x, hero.y - her.y);
+    if (her.inside || hero.still < 0.7 || far > kNear) {
+        at_hand = 0;
+        return;
+    }
+    if (at_hand) return;
+    const int nearer = her.x >= hero.x ? 1 : -1;
+    for (const int side : {nearer, -nearer}) {
+        const double x = hero.x + side * kAside, y = hero.y - kBehind;
+        if (!fits(x, y, 6, kOnFoot)) continue;
+        if (walk_to(her, x, y, 27, dt) < 1) at_hand = side, her.dir = kPi / 2;
+        return;
+    }
+}
+
+// The hand is always free. The first second under her wrap gives a restless thumb another chance.
+void Rules::step_evening(double dt) {
+    auto& her = people.front();
+    auto& phase = story.phase;
+    if (phase == Story::kComes && story.t < kGetsUp) return;  // She rises at the step.
+    // At the step she kneels closer to the wall than she can walk. Take one short step out first.
+    if (!fits(her.x, her.y, 6, kOnFoot)) {
+        walk_to(her, her.x, kHouse.step.y + 16, 27, dt, kOnFoot, 3);
+        return;
+    }
+    if (phase == Story::kAfter) {
+        if (story.t >= 0.65) {
+            story.at++, story.t = 0;
+            fade("", Cut::kAutumn), cut.hold = 1.4;
+        }
+        return;
+    }
+    if (phase == Story::kAround) {
+        if (hero.still == 0 || story.held >= 25) {
+            phase = story.held >= 1 ? Story::kLeaves : Story::kAgain;
+            story.held = 0;
+        } else {
+            if (wrap < 1) wrap = std::min(1.0, wrap + dt / 1.3);
+            else story.held += dt;
+            return;
+        }
+    }
+    if (phase == Story::kAgain || phase == Story::kLeaves) {
+        wrap = std::max(0.0, wrap - dt);
+        if (wrap > 0) return;
+        if (phase == Story::kLeaves) {
+            phase = Story::kAfter, story.t = 0;
+            return;
+        }
+        phase = Story::kComes;
+    }
+    if (story.t >= 12) {
+        her.dir = wind.a;
+        story.at++, story.t = 0;
+        fade("", Cut::kAutumn), cut.hold = 1.4;
+        return;
+    }
+    if (hero.still < 0.7) {
+        if (hero.still > 0) return;
+        // Wait at the fire for a runner. Do not follow her round the yard.
+        if (walk_to(her, kHouse.hearth.x - 16, kHouse.hearth.y - 5, 27, dt) < 2) her.dir = wind.a;
+        return;
+    }
+    // Leave room for Taper on her left. At a wall she can turn to either side.
+    for (double angle : {-0.09, 0.6, 1.06, 2.15, kPi}) {
+        const double x = hero.x - 11 * std::cos(angle), y = hero.y - 11 * std::sin(angle);
+        if (!fits(x, y, 6, kOnFoot)) continue;
+        if (walk_to(her, x, y, 27, dt) < 1.5) {
+            // Taper is 61 degrees to her left under the wrap. Keep this turn while it closes.
+            her.dir = std::atan2(hero.y - her.y, hero.x - her.x) + 61 * kPi / 180;
+            phase = Story::kAround;
+        }
+        return;
+    }
+}
+
 void Rules::enter(int side) {
-    if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "It is quiet in there." : "Later.");
-    if ((side == 1) != wind.lee_is_east) return say(-1, "Shut. The wind stands on it.");
+    if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "Not yet." : "Later.");
+    if ((side == 1) != wind.lee_is_east) return say(-1, "The wind's holding it.");
     story.at = 3;
     fade("", Cut::kInside);
 }

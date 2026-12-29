@@ -27,9 +27,12 @@ class Lighting;
 
 class ShadeMaps {
 public:
-    ShadeMaps(Graphics& graphics, const RoomModels& rooms) : graphics_(graphics), rooms_(rooms) {}
+    // Where a scene has two sets of them, each counts its maps from somewhere else (number_of).
+    ShadeMaps(Graphics& graphics, const RoomModels& rooms, int first = 0) : graphics_(graphics), rooms_(rooms), last_(first) {}
 
     void close();
+    // For the same rooms in another light: the scene shows those of the other one until they change places again.
+    void change_places(ShadeMaps& other);
     void begin(bool are_hidden) { are_hidden_ = are_hidden; }  // before a picture: whether it shows none of the rooms
 
     // --- For the workshop --------------------------------------------------------------------------------------------
@@ -117,7 +120,7 @@ private:
     Slant noon_in(const RoomModel& room) const;  // and at noon
     static float cliffs_of(const RoomModel& room, const HeightMap& heights);  // how high they are over that floor. 0: there are none
     bool falls_so(const RoomModel& room, const Slant& fall) const;  // nearly, where it turns all the time
-    static int beside_of(const Slant& fall);
+    int beside_of(const Slant& fall) const;
     static HeightMap with_beside(const HeightMap& own, int far);
     bool is_right(const Map& map, const RoomModel& room) const;
     // The rooms that touch one in the open and have a shape by now, and whether that is all of them, and all of those in the picture

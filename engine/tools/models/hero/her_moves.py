@@ -94,13 +94,46 @@ def listens(t):
     return dict(p, gust=t, shows=dict(shut=1.0))
 
 
-REACHES = dict(STANDS, hips=(-.15, -.35, -.18), below=(-8, -14, 1), above=(-12, 25, -7), head=(-34, -36, 8), right=((-8.3, -1.5, 15.7), (.10, -1, .05), (-.92, -.12, -.34), (-.2, .8, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+# Up from there as an old woman does it: she pushes herself off the step, brings one foot ahead, and then a hand on that knee has to help. Her back is the last that comes up.
+PUSHES = dict(KNEELS, hips=(.3, 1.9, -3.5), below=(0, 50, 0), above=(3, 78, -3), head=(-6, -38, 0), neck=(0, -1.2, -.1))
+HALFWAY = dict(STANDS, hips=(-.2, 1.5, -3.3), below=(2, 12, -4), above=(0, 46, -4), head=(4, -36, 2), right=((-2.6, -3.3, 5.6), (.15, -.9, -.45), (.05, -.45, -.9), (-1, .5, .2)), left=((4.9, -4.2, 7.4), *STANDS['left'][1:]), loose=dict(right=0), fingers={1: 1.0, -1: .12}, blow=.6)
+RISES = dict(HALFWAY, hips=(-.35, .2, -1.35), below=(1, 10, -2), above=(2, 48, -6), head=(0, -44, 4), right=((-3.0, -3.0, 7.2), *HALFWAY['right'][1:]), left=((4.8, -4.4, 9.2), *STANDS['left'][1:]))
+RISING = ((0, KNEELS), (.22, PUSHES), (.52, HALFWAY), (.78, RISES), (1, STANDS))
 
 
-def shoulder(t):
-    """Her free hand lies on Taper's shoulder, and once in a while it says so."""
-    p, pats = alive(REACHES, t, .7), max(wave(t, 3, .02), 0) * float(soft(np.clip((.34 - abs(t - .17)) / .1, 0, 1)) if t < .34 else 0)
-    return dict(p, right=moved(REACHES['right'], 0, 0, .55 * pats), shows=dict(glad=1.0))
+def through(rows, t):
+    """Whatever a pose says in numbers, on a smooth line through its moments."""
+    first = rows[0][1]
+    if isinstance(first, dict):
+        return {name: through([(at, p.get(name, first[name])) for at, p in rows], t) for name in first}
+    if isinstance(first, tuple):
+        return tuple(through([(at, p[i]) for at, p in rows], t) for i in range(len(first)))
+    if isinstance(first, str):
+        return rows[0][1]
+    return float(path([(-.2, first), *rows, (1.2, rows[-1][1])], t, loop=False)[0])
+
+
+def gets_up(t):
+    p, ahead, after = through(RISING, t), soft(float(np.clip((t - .26) / .22, 0, 1))), soft(float(np.clip((t - .62) / .26, 0, 1)))
+    # A foot stands or it goes, and nothing in between.
+    left, right = (tuple(mix(KNEELS['feet'][i], STANDS['feet'][i], k) for k in (much,))[0] for i, much in ((0, after), (1, ahead)))
+    feet = (left[0], left[1], left[2] + .7 * math.sin(math.pi * after)), (right[0], right[1], right[2] + 1.3 * math.sin(math.pi * ahead))
+    toes, knees = ((mix(KNEELS[name][0], STANDS[name][0], after), mix(KNEELS[name][1], STANDS[name][1], ahead)) for name in ('toes', 'knees'))
+    high = 1.1 * math.sin(math.pi * float(np.clip((t - .12) / .60, 0, 1)))  # Her thigh is level then, and its knee has to look up, or the leg turns over.
+    knees = more(dict(at=knees[0]), at=(0, 0, .4 * high))['at'], more(dict(at=knees[1]), at=(0, 0, high))['at']
+    return dict(p, feet=feet, toes=toes, knees=knees, gust=t, shows=dict(shut=float(t < .10)))
+
+
+# Whoever touches Taper stands behind her, or the engine shows Taper through the arm (Standing::draw_hidden). So the hand lies at the outside of her arm, below the hat, where one sees it. She
+# stands 11.7 beside Taper and 2.5 further back (home.cpp): with Taper to her right the arm hangs down to Taper, and with Taper to her left it comes across her felt.
+AT_RIGHT = dict(STANDS, hips=(-.10, -.35, -.20), below=(-6, -13, 2), above=(-14, 23, -1), head=(-18, -42, 6), right=((-7.2, -4.0, 10.6), (.25, -.65, .70), (-.85, -.50, -.15), (-.5, .7, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+AT_LEFT = dict(STANDS, hips=(.10, -.45, -.25), below=(16, -13, -3), above=(38, 27, -2), head=(-14, -44, 2), right=((5.3, -5.4, 11.0), (.10, -.25, 1), (.88, -.45, -.10), (-1, -.3, -.8)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+
+
+def touches(at, t):
+    """Her free hand lies on Taper's arm, and once in a while it says so."""
+    p, pats = alive(at, t, .7), max(wave(t, 3, .02), 0) * float(soft(np.clip((.34 - abs(t - .17)) / .1, 0, 1)) if t < .34 else 0)
+    return dict(p, right=moved(at['right'], .25 * pats, 0, .55 * pats), shows=dict(glad=1.0))
 
 
 def to_open(k, t):
@@ -125,4 +158,5 @@ def holds(t):
 
 
 MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60), watches=dict(pose=watches, seconds=7.0, loop=True),
-             listens=dict(pose=listens, seconds=5.0, loop=True), shoulder=dict(pose=shoulder, seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True))
+             listens=dict(pose=listens, seconds=5.0, loop=True), at_right=dict(pose=lambda t: touches(AT_RIGHT, t), seconds=5.4, loop=True), at_left=dict(pose=lambda t: touches(AT_LEFT, t), seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
+             gets_up=dict(pose=gets_up, seconds=2.2))

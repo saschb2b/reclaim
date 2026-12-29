@@ -8,9 +8,24 @@ namespace {
 struct Story : Garden {
     using Garden::Garden;
 
+    // From every side she comes to the nearer arm and stays behind Taper, where the hat hides neither of them.
+    bool beside_her() {
+        for (const Point& from : {Point{-14, 0}, Point{14, 0}, Point{4, 14}, Point{-4, -14}}) {
+            const Person& her = people.at(0);
+            const Point at{her.x + from.x, her.y + from.y};
+            walk(at.x, at.y);
+            if (at_hand || !wait(4, [&] { return at_hand != 0; })) return false;
+            if ((at_hand > 0) != (her.x > hero.x) || her.y >= hero.y || std::abs(std::abs(her.x - hero.x) - 11.7) > 1.1) return false;
+            press(to(hero.x, hero.y + 10));
+            if (at_hand) return false;
+        }
+        return true;
+    }
+
     bool home() {
         start_home();
         settle();
+        if (!beside_her()) return false;
         for (const Point& leaf : kLeaves) {
             walk(leaf.x + 22, leaf.y);
             aim(leaf, &Input::sweep);
@@ -33,9 +48,21 @@ struct Story : Garden {
         const auto at_fire = [](const auto& one) { return one.x == kHouse.hearth.x && one.y == kHouse.hearth.y; };
         if (std::none_of(land.things.begin(), land.things.end(), [&](const Thing& t) { return t.kind == Thing::kFire && at_fire(t); })) return false;
         if (std::none_of(events.begin(), events.end(), [&](const Event& e) { return e.kind == Event::kKindle && at_fire(e); })) return false;
-        run(1);
-        if (!hearth_lit || !burning.empty() || people.at(0).dir != wind.a) return false;
-        if (!wait(12, [&] { return autumn && story.at == 9 && !cut.on(); })) return false;
+        if (!wait(6, [&] { return wrap == 1; }) || !hearth_lit || !burning.empty()) return false;
+        const auto& her = people.front();
+        const double towards = std::atan2(hero.y - her.y, hero.x - her.x);
+        if (std::abs(turn(her.dir, towards) + 61 * kPi / 180) > 0.01) return false;
+        // A step before a whole second under the wrap is still a real step.
+        const double before = hero.x;
+        run(0.5);
+        press(to(before + 10, hero.y));
+        if (hero.x <= before || wrap >= 1 || cut.on()) return false;
+        if (!wait(2, [&] { return wrap == 0; }) || !wait(3, [&] { return wrap == 1; })) return false;
+        // A long wait must leave the clock of the other route alone.
+        run(24.9);
+        if (wrap != 1 || cut.on()) return false;
+        if (!wait(1.3, [&] { return wrap == 0; }) || cut.on()) return false;
+        if (!wait(10, [&] { return autumn && story.at == 9 && !cut.on(); })) return false;
         if (hearth_lit || !burning.empty()) return false;
         walk(kHouse.bench.x + 8, kHouse.bench.y + 22);
         act();

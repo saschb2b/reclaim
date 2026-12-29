@@ -44,6 +44,7 @@ void TiltedCamera::take(const Shot& shot) {
     more_ = Sides();
     off_x_ = west_ = east_ = 0;
     low_ = 1;
+    is_map_ = shot.is_map;
     width_ = shot.width;
     height_ = shot.height;
     off_y_ = -2 * shot.up / height_;
@@ -352,6 +353,11 @@ void TiltedCamera::come_near(const Point& around, double size) {
     near_y_ = around.y * 2 / height_ - 1;
 }
 
+void TiltedCamera::go_before(double at_x, double at_y, double part) {
+    off_x_ += ((at_x - x) * 2 / width_ - 1 - off_x_) * part;
+    off_y_ += ((at_y - y) * 2 / height_ - 1 - off_y_) * part;
+}
+
 Matrix TiltedCamera::projection() const {
     if (is_around()) {
         const double far = (kEnds + kBegins) / (kEnds - kBegins), from = -2 * kEnds * kBegins / (kEnds - kBegins);
@@ -447,6 +453,7 @@ TiltedCamera::Rows TiltedCamera::rows() const {
 }
 
 TiltedCamera::Way TiltedCamera::lean() const {
+    if (is_map_) return {0, -0.34f, 1};  // The foot of a tree lies a third of its height south of its trunk.
     return {static_cast<float>(turned_sine_ * cosine_ * upright_), static_cast<float>(-turned_cosine_ * cosine_ * upright_), static_cast<float>(sine_ * upright_)};
 }
 
@@ -524,11 +531,12 @@ TiltedCamera::Point TiltedCamera::in_game(double camera_x, double camera_y, doub
 }
 
 bool TiltedCamera::may_show(const float (&low)[3], const float (&high)[3]) const {
-    constexpr double kMore = 2;  // Its lens takes what is close to an edge, too.
+    // Its lens takes what is close to an edge, too. On a map a tree lies on its back, but what asks knows only how it stands.
+    const double more = is_map_ ? 96 : 2;
     int left = 0, above = 0, right = 0, below = 0;
     for (int i = 0; i < 8; i++) {
         const Point at = project(static_cast<double>(i & 1 ? high[0] : low[0]), static_cast<double>(i & 2 ? high[1] : low[1]), static_cast<double>(i & 4 ? high[2] : low[2]));
-        left += at.x < -kMore, above += at.y < -kMore, right += at.x > width_ + kMore, below += at.y > height_ + kMore;
+        left += at.x < -more, above += at.y < -more, right += at.x > width_ + more, below += at.y > height_ + more;
     }
     return std::max({left, above, right, below}) < 8;
 }

@@ -1,9 +1,24 @@
+#include "game/look/sky.h"
+#include "game/play/page_parts.h"
 #include "game/play/pages.h"
 
-#include "game/look/sky.h"
-#include "game/play/shaders.h"
-
 namespace reclaim {
+
+namespace {
+
+constexpr double kHeading = 29;  // from the upper edge to the middle of the word that says which page it is
+
+std::string place_and_hour(const Rules& rules) {
+    const Point at{rules.hero.x, rules.hero.y};
+    const auto near = [&](Point p, double r) { return length(p.x - at.x, p.y - at.y) < r; };
+    const char* place = rules.is_home() ? "Her house" : near(kSpring, 138) ? (rules.garden ? "The garden" : "The stone")
+                        : kIsle.inside(at.x, at.y) >= 0 ? "The island" : kLake.inside(at.x, at.y) > -60 ? "The lake"
+                        : near(kShelter, 80) ? "The shelter" : near(kFire, 180) ? "The village" : "The heath";
+    const int minutes = int(std::round(sky_of(rules).hour.clock * 60)) % 1440;
+    return std::string(place) + ", " + std::to_string(minutes / 60) + (minutes % 60 < 10 ? ":0" : ":") + std::to_string(minutes % 60);
+}
+
+}  // namespace
 
 int Pages::land(int w, int h) {
     auto& g = draw_.graphics;
@@ -12,189 +27,176 @@ int Pages::land(int w, int h) {
     return land_;
 }
 
-// NovaUI_MakeBackdrop. Make the soft picture just once, from the last view of the land.
-void Pages::backdrop(int canvas) {
-    auto& g = draw_.graphics;
-    if (!half_) {
-        half_ = g.add_surface(512, 384);
-        soft_ = g.add_surface(160, 120);
-        temp_ = g.add_surface(160, 120);
-        blur_ = g.add_shader("Soft land", kVertex, kBlur);
-    }
-    const auto pass = [&](int from, int to, float dx, float dy) {
-        g.set_target(to);
-        const float delta[] = {dx, dy};
-        g.set_uniform(g.find_uniform(blur_, "u_Step"), delta, 2);
-        draw_.surface_stretched(from, 0, 0, g.width(to), g.height(to));
-        g.reset_target();
-    };
-    g.set_blending(false);
-    g.set_shader(blur_);
-    pass(canvas, half_, 1.f / float(g.width(canvas)), 0);
-    pass(half_, soft_, 1.f / 512, 1.f / 384);
-    for (int i = 0; i < 3; i++) {
-        pass(soft_, temp_, 1.f / 160, 0);
-        pass(temp_, soft_, 0, 1.f / 120);
-    }
-    g.set_shader(-1);
-    g.set_blending(true);
-}
-
-// The first blur can wait on the driver, too. Do it while the grass still moves.
-void Pages::prepare_background(int canvas) {
+void Pages::remember(int canvas) {
     auto& g = draw_.graphics;
     const int w = g.width(canvas), h = g.height(canvas);
-    const bool fresh = !old_ || w != g.width(old_) || h != g.height(old_);
-    if (fresh) {
-        if (old_) g.resize_surface(old_, w, h);
-        else old_ = g.add_surface(w, h);
-        fade_ = 0;
-    }
-    g.set_filter(true);
+    if (!old_) old_ = g.add_surface(w, h);
+    else if (w != g.width(old_) || h != g.height(old_)) g.resize_surface(old_, w, h), fade_ = 0;
     if (changed_ && fade_) g.copy(old_, 0, 0, canvas, {0, 0, w, h});
-    if (fresh || (changed_ && !fade_)) backdrop(land_);
     changed_ = false;
 }
 
-// Keep the land below Home sharp. On the other pages only its colours and light come through.
-void Pages::draw(int canvas, const Rules& rules) {
+void Pages::fade(int canvas) {
+    if (!fade_) return;
     auto& g = draw_.graphics;
     const auto before = g.settings();
-    const int w = g.width(canvas), h = g.height(canvas);
-    prepare_background(canvas);
-    s_ = std::min(w / 400., h / 300.);
-    x_ = w / 2. - 200 * s_;
-    y_ = h / 2. - 112 * s_;
     g.set_target(canvas);
-    g.set_blending(false);
-    draw_.surface_stretched(page_ == kHome ? land_ : soft_, 0, 0, w, h);
-    g.set_blending(true);
-    if (page_ != kHome) ink_.block(0, 0, w, h, 0x141022, 0.53);
-    paint(rules);
-    if (fade_) draw_.surface_ext(old_, 0, 0, 1, 1, 0, 0xffffff, smooth(0, 7, fade_));
+    draw_.surface_ext(old_, 0, 0, 1, 1, 0, 0xffffff, smooth(0, 7, fade_));
     g.reset_target();
     g.set_settings(before);
 }
 
-void Pages::paint(const Rules& rules) {
-    const double s = s_;
-    const auto px = [&](double x) { return x_ + x * s; };
-    const auto py = [&](double y) { return y_ + y * s; };
-    const auto word = [&](std::string_view text, double x, double y, double high, unsigned colour = kCream, double alpha = 1.) {
-        ink_.text(text, px(x) + ink_.width(text, high * s) / 2, py(y), high * s, colour, alpha);
-    };
-    const auto line = [&](double x, double y, double w, double alpha = 0.5) {
-        ink_.block(px(x), py(y), w * s, std::max(1., 0.55 * s), kGold, alpha);
-    };
-    const auto sign = [&](Key key, std::string_view verb, double x, double y) {
-        ink_.hint(key, verb, px(x), py(y), 9 * s, 1);
-    };
-    const auto strip = [&](std::string_view verb, std::string_view back) {
-        double right = 375;
-        const auto add = [&](Key key, std::string_view label) {
-            if (label.empty()) return;
-            const double wide = ink_.hint(key, label, 9 * s) / s;
-            sign(key, label, right - wide / 2, 241);
-            right -= wide + 16;
-        };
-        add(Key::kBack, back);
-        add(Key::kUse, verb);
-    };
-    const int row = rows_[page_];
-    const auto item = [&](int index, std::string_view label, double x, double y, double w) {
-        if (row == index) {
-            ink_.fade(px(x + 9), py(y + 9), w * s, std::max(1., 0.65 * s), kGold, 1, true);
-        }
-        word(label, x + 9, y, 10.5, row == index ? kGold : kCream);
-    };
-
-    const Point at{rules.hero.x, rules.hero.y};
-    const auto near = [&](Point p, double r) { return length(p.x - at.x, p.y - at.y) < r; };
-    const char* place = rules.is_home() ? "Her house" : near(kSpring, 138) ? (rules.garden ? "The garden" : "The stone")
-                        : kIsle.inside(at.x, at.y) >= 0 ? "The island" : kLake.inside(at.x, at.y) > -60 ? "The lake"
-                        : near(kShelter, 80) ? "The shelter" : near(kFire, 180) ? "The village" : "The heath";
-    const int minutes = int(std::round(sky_of(rules).hour.clock * 60)) % 1440;
-    const std::string hour = std::to_string(minutes / 60) + (minutes % 60 < 10 ? ":0" : ":") + std::to_string(minutes % 60);
-    if (page_ == kHome) {
-        const double title = 168 / ink_.width("Reclaim", 1);
-        word("Reclaim", 34, 6, title);
-        line(40, 48, 148, 0.78);
-        const char* labels[] = {continuing ? "Continue" : unsaved ? "Play unsaved" : "Play", "Options", "Quit"};
-        if (continuing) {
-            word(std::string(place) + "   " + hour, 42, 63, 9);
-        }
-        if (unsaved || settings_failed) {
-            word(journey == Read::kUnknown ? "Unknown save version. File kept." :
-                 journey == Read::kDamaged ? "Cannot read journey. File kept." :
-                 unsaved ? "Journey not saved." : "Settings not saved.", 40, 206, 9, kGold);
-        }
-        for (int i = 0; i < 3; i++) item(i, labels[i], 40, 93.5 + 26 * i, 148);
-        strip("Choose", "");
-        return;
-    }
-    if (page_ == kLeave) {
-        ink_.text(desktop_ ? "Quit Reclaim?" : "Return to the title?", px(200), py(65), 17 * s);
-        ink_.text(unsaved ? "Could not save. Leave anyway?" : "Continue here next time.", px(200), py(103), 10 * s, kGold);
-        item(0, "Stay", 114, 151, 75);
-        item(1, desktop_ ? "Quit" : "Leave", 218, 151, 75);
-        strip("Choose", "Back");
-        return;
-    }
-    if (page_ == kPause) {
-        word("Paused", 30, -12, 18);
-        constexpr const char* labels[] = {"Resume", "Options", "Controls", "Back to title", "Quit"};
-        constexpr const char* help[] = {"Return to play.", "Picture and controls.", "See the buttons.", "Keep this journey.", "Keep this journey."};
-        line(25, 12, 350);
-        for (int i = 0; i < 5; i++) item(i, labels[i], 35, 45 + 29 * i + (i >= 3 ? 14 : 0), 155);
-        line(41, 124, 140);
-        word(place, 220, 45, 13, kGold);
-        word(hour, 220, 68, 10);
-        for (const Piece p : {kWind, kRoot}) {
-            if (!rules.have[p]) continue;
-            const double y = 100 + 26 * p;
-            word(Rules::name_of(p), 220, y, 9, kGold);
-            word(rules.on[p] < 0 ? "Free" : Rules::name_of(static_cast<Skill>(rules.on[p])), 306, y, 9);
-        }
-        line(220, 162, 146);
-        word(unsaved ? "Journey not saved." : settings_failed ? "Settings not saved." : lost_ ? "Controller lost" : help[row], 220, 183, 8.5);
-        strip("Choose", "Back");
-        return;
-    }
-
-    const bool picture = page_ == kPicture;
-    if (parent_ == kPause) word("Paused  /", 30, -12, 18, kCream, 0.55);
-    word("Options", parent_ == kPause ? 152 : 30, -12, 18);
-    sign(Key::kPrevious, "", 36, 12.5);
-    sign(Key::kNext, "", 364, 12.5);
-    ink_.text("Picture", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
-    ink_.text("Controls", px(248), py(12.5), 10 * s, picture ? kCream : kGold);
-    line(picture ? 125 : 217, 24, picture ? 54 : 62, 1);
-    const auto choice = [&](int i, const char* label, const char* value) {
-        const double y = 52 + i * 27;
-        item(i, label, 33, y, 198);
-        const std::string text = std::string("<  ") + value + "  >";
-        ink_.text(text, px(188), py(y), 8.5 * s, i == row ? kGold : kCream);
-    };
-    const auto on = [](bool yes) { return yes ? "On" : "Off"; };
-    if (picture) {
-        choice(0, "Full screen", on(window_.full_screen()));
-        choice(1, "Vertical sync", on(sync_));
-        draw_.surface_stretched(land_, px(247), py(37), 128 * s, 128 * s * draw_.graphics.height(land_) / draw_.graphics.width(land_));
+void Pages::draw(int canvas, const Rules& rules) {
+    auto& g = draw_.graphics;
+    const auto before = g.settings();
+    const int w = g.width(canvas), h = g.height(canvas);
+    remember(canvas);
+    g.set_filter(true);
+    g.set_target(canvas);
+    const PageSize page(w, h);
+    if (page_ == kOptions || page_ == kControls) {
+        g.clear(0xff0a0b0c);
+        ink_.on_land = false;
+        ink_.write(Face::kHead, page_ == kOptions ? "Options" : "Controls", kEdge * page.s, kHeading * page.s, kWord * page.s, kWhite, 0.6);
+        if (page_ == kOptions) draw_options(page);
+        else draw_controls(page);
+        ink_.on_land = true;
     } else {
-        constexpr const char* signs[] = {"Auto", "Nintendo", "Xbox", "PlayStation", "Steam"};
-        choice(0, "Button signs", signs[family_]);
-        choice(1, "Vibration", on(rumble_));
-        sign(Key::kUse, "Use", 307, 47);
-        sign(Key::kSweep, "Sweep", 307, 70);
-        sign(Key::kStone, "Throw", 307, 93);
-        sign(Key::kEmber, "Light", 307, 116);
-        sign(Key::kRoll, "Roll", 307, 139);
+        g.set_blending(false);
+        draw_.surface_stretched(land_, 0, 0, w, h);
+        g.set_blending(true);
+        draw_beside(page, rules);
     }
-    line(25, 170, 350);
-    const char* tip = picture ? (row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
-                              : (row ? "Feel hits through the controller." : "Match the signs to your controller.");
-    word(tip, 33, 192, 9);
-    strip("Change", "Back");
+    g.reset_target();
+    g.set_settings(before);
+    fade(canvas);
+}
+
+std::string_view Pages::name(Word word) const {
+    switch (word) {
+    case Word::kPlay: return page_ == kPause ? "Resume" : continuing ? "Continue" : unsaved ? "Play unsaved" : "Play";
+    case Word::kMap: return "Map";
+    case Word::kOptions: return "Options";
+    case Word::kControls: return "Controls";
+    case Word::kTitle: return "Back to title";
+    case Word::kQuit: return "Quit";
+    case Word::kStay: return "Stay";
+    default: return "Leave";
+    }
+}
+
+std::string_view Pages::trouble() const {
+    if (page_ == kHome && journey == Read::kUnknown) return "Unknown save version. File kept.";
+    if (page_ == kHome && journey == Read::kDamaged) return "Cannot read journey. File kept.";
+    if (page_ == kPause && lost_) return "Controller lost.";
+    return unsaved ? "Journey not saved." : settings_failed ? "Settings not saved." : "";
+}
+
+// The title, pause and the question before one leaves: the game stays sharp, and the words stand low on the left.
+void Pages::draw_beside(const PageSize& page, const Rules& rules) {
+    const double s = page.s, left = kEdge * s;
+    darken_aside(ink_, page);
+    if (page_ != kHome) draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Choose"}});
+    else draw_foot(ink_, page, {{}, ""}, {{{Key::kUse}, "Choose"}});
+    std::vector<std::string_view> names;
+    for (const Word word : words()) names.push_back(name(word));
+    const double first = draw_words(ink_, page, names, rows_[page_]);
+    std::string small(trouble());
+    if (page_ == kHome) {
+        if (small.empty() && continuing) small = place_and_hour(rules);
+        ink_.write(Face::kHead, "Reclaim", left, first - (small.empty() ? 38 : 53) * s, 27 * s);
+    } else if (page_ == kLeave) {
+        ink_.write(Face::kHead, desktop_ ? "Quit Reclaim?" : "Back to the title?", left, first - 45 * s, 13 * s);
+        small = unsaved ? "Could not save. Leave anyway?" : "Your journey is kept.";
+    }
+    ink_.write(Face::kText, small, left, first - 23 * s, kSmall * s);
+}
+
+void Pages::draw_options(const PageSize& page) {
+    constexpr const char* kFamilies[] = {"Automatic", "Nintendo", "Xbox", "PlayStation", "Steam"};
+    constexpr double kTop = 60, kHigh = 20, kNext = 22;
+    const double s = page.s, left = kEdge * s, wide = 0.47 * page.w - left, inside = 7 * s;
+    const auto on = [](bool yes) { return yes ? "On" : "Off"; };
+    const double beside = left + wide + 24 * s, room = page.w - kEdge * s - beside;
+    double y = kTop * s;
+    int at = 0;
+    for (const Row row : kRows) {
+        const char *name = "", *says = "";
+        std::string value;
+        switch (row) {
+        case Row::kFull: name = "Full screen", value = on(window_.full_screen()), says = "Fill the screen, or play in a window."; break;
+        case Row::kSync: name = "Vertical sync", value = on(sync_), says = "Wait for the screen, so that no picture is torn."; break;
+        case Row::kSound: name = "Sound", value = sound_ ? std::to_string(sound_) : "Off", says = "How loud everything is."; break;
+        case Row::kSigns: name = "Button signs", value = kFamilies[family_], says = "The signs as they are on your controller."; break;
+        case Row::kRumble: name = "Vibration", value = on(rumble_), says = "Feel a hit in your hands."; break;
+        }
+        const bool is_it = at++ == rows_[page_];
+        const double middle = y + kHigh * s / 2, end = left + wide - inside;
+        ink_.block(left, std::round(y), wide, std::round(kHigh * s), kWhite, is_it ? 0.1 : 0.04);
+        if (is_it) draw_line(ink_, page, left, y + kHigh * s, wide);
+        ink_.write(Face::kText, name, left + inside, middle, kSmall * s, is_it ? kGold : kWhite);
+        ink_.write(Face::kText, value, end - ink_.wide(Face::kText, value, kSmall * s), middle, kSmall * s, is_it ? kGold : kWhite, is_it ? 1 : 0.75);
+        if (row == Row::kSound) {
+            const double bar = 46 * s, from = end - 20 * s - bar, thick = std::max(2.0, std::round(0.8 * s)), at_y = std::round(middle - thick / 2);
+            ink_.block(from, at_y, bar, thick, kWhite, 0.2);
+            ink_.block(from, at_y, bar * sound_ / 10, thick, is_it ? kGold : kWhite, is_it ? 1 : 0.75);
+        }
+        if (is_it) {
+            ink_.write(Face::kHead, name, beside, kTop * s + kHigh * s / 2, 1.2 * kWord * s);
+            const double under = draw_sentence(ink_, page, says, beside, kTop * s + 33 * s, room);
+            double x = beside;
+            if (row == Row::kSigns) for (const Key key : {Key::kUse, Key::kRoll, Key::kSweep, Key::kEmber}) x += ink_.button(key, x, under + 12 * s, 19 * s) + 7 * s;
+        }
+        y += kNext * s;
+    }
+    draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Change"}});
+}
+
+// What the thumbs and the fingers lie on. The picture of the controller is from tools/pages/pad.py, and so are the places on it.
+void Pages::draw_controls(const PageSize& page) {
+    const double s = page.s, high = kSmall * s;
+    const auto wide_of = [&](std::string_view word) { return ink_.wide(Face::kText, word, high); };
+    if (devices_.shows_controller()) {
+        struct Spot { Key key; double x, y, says_at; };
+        constexpr double kEnd = 494, kAbove = -9;
+        constexpr Spot kSpots[] = {{Key::kRun, 364, 23, 23}, {Key::kStone, 364, 57, 57}, {Key::kEmber, 364, 97, 97},
+                                   {Key::kRoll, 395, 128, 128}, {Key::kUse, 364, 159, 159}, {Key::kSweep, 333, 128, 190}};
+        const double wide = std::min(0.64 * page.w, 300 * s), one = wide / Ink::kPadWide, left = (page.w - wide) / 2, top = 65 * s, gap = 5 * s;
+        const double thick = std::max(1.0, std::round(0.3 * s));
+        const bool stick_above = family_of(devices_.controllers.kind(devices_.controller_in_hand())) != beyond::ControllerFamily::kPlayStation;
+        const auto across = [&](double from, double to, double y) { ink_.block(left + from * one, std::round(top + y * one), (to - from) * one, thick, kWhite, 0.45); };
+        const auto along = [&](double x, double from, double to) { ink_.block(std::round(left + x * one), top + from * one, thick, (to - from) * one, kWhite, 0.45); };
+        ink_.pad(left, top, wide, stick_above);
+        for (const Spot& at : kSpots) {
+            if (at.says_at > at.y) along(at.x, at.y, at.says_at);
+            across(at.x, kEnd, at.says_at);
+        }
+        for (const Spot& at : kSpots) {
+            const double big = (binding(at.key).pad < 4 ? 27 : 22) * one, size = ink_.button(at.key, 0, 0, big, 0);
+            ink_.button(at.key, left + at.x * one - size / 2, top + at.y * one, big);
+            ink_.write(Face::kText, binding(at.key).verb, left + kEnd * one + gap, top + at.says_at * one, high);
+        }
+        // The left stick, and the two small buttons in the middle, whose words stand above the controller.
+        const double stick_x = stick_above ? 148 : 212, stick_y = stick_above ? 128 : 184;
+        const double begin = Ink::kPadWide - kEnd;
+        across(begin, stick_x - 27, stick_y);
+        ink_.write(Face::kText, "Walk", left + begin * one - gap - wide_of("Walk"), top + stick_y * one, high);
+        for (const double x : {232., 280.}) along(x, kAbove + 14, 112);
+        const std::string_view map = binding(Key::kMap).verb;
+        ink_.write(Face::kText, map, left + 241 * one - wide_of(map), top + kAbove * one, high);
+        ink_.write(Face::kText, binding(Key::kPause).verb, left + 271 * one, top + kAbove * one, high);
+    } else {
+        constexpr Key kKeys[] = {Key::kUse, Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll, Key::kRun, Key::kMove, Key::kMap, Key::kPause};
+        const double big = 25 * s, words = 35 * s, apart = 118 * s, left = (page.w - 2 * apart - words - wide_of("Pause")) / 2;
+        int i = 0;
+        for (const Key key : kKeys) {
+            const double x = left + (i / 3) * apart + words, y = (105 + 40 * (i % 3)) * s;
+            ink_.button(key, x - 9 * s - ink_.button(key, 0, 0, big, 0), y, big);
+            ink_.write(Face::kText, key == Key::kMove ? "Walk" : binding(key).verb, x, y, high);
+            i++;
+        }
+    }
+    draw_foot(ink_, page, {{Key::kBack}, "Back"}, {});
 }
 
 }  // namespace reclaim

@@ -91,7 +91,6 @@ void Rules::place_ashes() {
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
-    remark("I left a part of her there.");
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
@@ -140,9 +139,12 @@ void Rules::do_then(Cut::Then then, double until) {
         hero.x = 372, hero.y = 262, hero.dir = kPi, hero.young = false;
         story.at = 9, story.t = 0;
         break;
-    case Cut::kToHeath:
+    case Cut::kToHeath: {
+        const auto learned = signs;
         start_heath();
+        signs = learned;
         break;
+    }
     case Cut::kUntil:
         begin_until(until);
         break;
@@ -179,7 +181,6 @@ void Rules::step_cut(double dt) {
     cut = {};
     pours = 26;
     garden = 1, have[kWind] = true, hero.safe = {hero.x, hero.y};
-    remark("A part of the land came with me.");
     open_panel(Panel::kBind, kWind, Place::kAtFire);
 }
 
@@ -197,7 +198,7 @@ Near Rules::reach() const {
             if (story.at < 4 || story.at >= 9) add(kHouse.x + (side ? 1 : -1) * (kHouse.wide / 2 + 10), kHouse.y + 16, 24, "Open", Act::kOpen, side);
         }
         if (story.at == 4 || story.at == 9) add(kHouse.step.x, kHouse.step.y + 6, 34, "Listen", Act::kListen, 0, 1.1);
-        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take", Act::kTake);
+        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
     for (size_t i = 0; i < people.size(); i++) if (!people[i].walks) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
@@ -216,24 +217,23 @@ void Rules::do_near(const Near& what) {
         hero.laid = 1.6;
         tell(Event::kBreath, hero.x, hero.y);
         if (story.at == 4) story.at = 5, story.t = 0;
-        else remark("It still breathes.");
+        else remark("Still there.");
         return;
     case Act::kTake:
         hero.jar = true;
-        return remark("Her writing. \"Take me back to my stones. A little of me at each.\"");
+        return remark("To the thorn tree, then.");
     case Act::kTalk: return talk(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
     case Act::kReach:
-        if (!awake) return remark("Hard as stone. Something rattles inside."), tell(Event::kKnock, kPod.x, kPod.y);
+        if (!awake) return remark("It rattles."), tell(Event::kKnock, kPod.x, kPod.y);
         have[kRoot] = true;
         garden = std::max(garden, 2);
         tell(Event::kGain, kPod.x, kPod.y);
-        remark("It takes root wherever I let it.");
         open_panel(Panel::kBind, kRoot, Place::kAtFire);
         wakes_old = 1.2;
         return;
-    case Act::kRead: return remark("The next land is not built yet. The heath goes on, though.");
+    case Act::kRead: return remark("No way on yet.");
     case Act::kNone: return;
     }
 }
@@ -256,7 +256,8 @@ void Rules::begin_until(double until) {
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
     puffs.clear();
-    burning.clear();
+    burning.clear(), smoke.clear(), embers.clear(), sparks.clear();
+    std::fill(tag.begin(), tag.end(), 0);
     std::fill(fire.begin(), fire.end(), 0.0f);
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;
@@ -326,6 +327,25 @@ void Rules::step_panel(const Input& input) {
     if (row == Panel::kStay) over = true, over_t = 0;
 }
 
+// Let the way open before offering a run. A sleeping hill must get up close enough to see.
+void Rules::first_signs() {
+    if (cut.on() || dead > 0 || saying.there() || caption.there() || near.act != Act::kNone) return;
+    if (signs.dodge < 0) {
+        for (const Beast& w : wolves) {
+            if (w.state == Beast::kAlert && w.rising > 0 && length(w.x - hero.x, w.y - hero.y) < 120) {
+                signs.dodge = FirstSigns::kLasts;
+                if (signs.run > 0) signs.run = 0;
+                return;
+            }
+        }
+    }
+    if (signs.run >= 0 || signs.dodge > 0 || !hero.moves || hero.roll > 0 || awake) return;
+    const Point way{std::cos(hero.dir), std::sin(hero.dir)};
+    for (int d = 8; d <= 144; d += 8)
+        if (!fits(hero.x + d * way.x, hero.y + d * way.y, 5, kAsHero)) return;
+    signs.run = FirstSigns::kLasts;
+}
+
 // --- One step of everything -----------------------------------------------------------------------------------------
 
 void Rules::step(double dt, Input input) {
@@ -342,7 +362,13 @@ void Rules::step(double dt, Input input) {
     }
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
+    if (input.run) signs.run = 0;
+    if (input.tapped_dodge || input.roll) signs.dodge = 0;
+    for (double* left : {&signs.run, &signs.dodge}) if (*left > 0) *left = *left > dt + 1e-9 ? *left - dt : 0;
     if (dead > 0 && (dead -= dt) <= 0) come_back();
+    hero.hit_stop = std::max(0.0, hero.hit_stop - dt);
+    for (auto* pack : {&wolves, &sleepers, &old})
+        for (Beast& one : *pack) one.hit_stop = std::max(0.0, one.hit_stop - dt);
     step_wind(dt);
     step_weather(dt);
     step_fire(dt);
@@ -353,7 +379,7 @@ void Rules::step(double dt, Input input) {
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
-    near = cut.on() || dead > 0 || hero.roll > 0 ? Near() : reach();
+    near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;
@@ -380,12 +406,13 @@ void Rules::step(double dt, Input input) {
     }
     step_people(dt);
     step_wolves(dt);
+    if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();
     step_sleepers(dt);
     step_old(dt);
-    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old(), remark("Something turned over in the lake.");
-    if (old_rests() && garden < 3) garden = 3, remark("It sleeps again. This time in the water.");
-    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("Not yet. I have not found her stone.");
+    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old();
+    if (old_rests() && garden < 3) garden = 3;
+    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("The thorn tree's the other way.");
     if (hero.x < 14) hero.x = 14;
     remember();
 }

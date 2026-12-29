@@ -102,6 +102,10 @@ struct Stand {
     Turn turn;               // a body that he carries or has thrown does not stand upright (tossing.h),
     bool rocks = false;      // nor does one that rocks on its foot (rocking.h), and that does not turn around its middle
     double in_hands = 0;     // How much of its place is one in his drawing: 1 as long as he has it, less on its way there and from there.
+    float riding = 0;       // how far above the floor a friend is carried or thrown
+    int carries = 0;        // the instance in her hands, which can also be another player
+    float spun = 0;         // how many eighths of a turn the teeth of a pot have gone with its bearer
+    bool on_hat = false;     // Its foot lies inside the hollow of the crown.
     bool behind_him = false;  // And that drawing hides it.
     // What the player does with his hands right now: he lifts something or puts it down.
     struct Lifting {
@@ -128,10 +132,12 @@ struct Stand {
     // Where it touches the floor, or would if it came down: the middle in the flat picture, half its width, and how far below it that is.
     struct Touch {
         double x = 0, y = 0, half = 7, air = 0;
+        double deep = 0;        // How far it reaches up and down there. 0: half as far as to its sides, as somebody on two feet
         double to_come = 0;     // of that in a picture between two steps (between.h)
         double parted = 0;      // and how high it is for its shadows, which leave it slowly (leaps.h)
         bool on_own = true, on_other = false;  // of the two floors: which show the mark of what is in the air
         // So high it is for where they lie: at most twice that, or they would be far away before anybody has seen them go.
+        double reaches() const { return deep > 0 ? deep : std::clamp(half * 0.5, 2.0, 9.0); }
         double apart() const { return std::min(air - to_come, 2 * parted); }
     } touch;
     bool casts = false;        // a shadow there, or if it shines at least a mark while it is in the air
@@ -344,7 +350,7 @@ private:
     struct Known {  // the game's own variables
         explicit Known(Names& names);
         Name foot, width, height, floor, state, colour, lit, lighting, which, shows_price, price, player, player_foot, pusher, leaves, load, ring,
-            screen, front, prizes, timer, blinks, shield, rod, facing, picked_up, spawns, high, holds, thrown, cape, sits, moved, up, drawn_at, flashes, stopped, stoned;
+            screen, front, prizes, timer, blinks, shield, rod, facing, picked_up, spawns, high, holds, thrown, cape, sits, moved, up, drawn_at, flashes, stopped, stoned, party_act;
     };
     const Known known_;
     const SwitchRing low_walls_;

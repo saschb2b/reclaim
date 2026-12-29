@@ -7,9 +7,11 @@ namespace beyond {
 constexpr const char* kSoaked = "uniform vec4 Soaked;\n";
 constexpr const char* kLitWindows = R"(
 uniform vec4 Homes[2];  // so much brighter than usual burns each of the eight lamps behind them at this moment (Burning::home_of)
+uniform vec3 BodyFlags; // x: 0 none / 1 crystal / 2 globe; y: 1 if mesh has of_window(); z: 1 if mesh has wet pool film
 // How bright a window is, or the light around it, beside what it is by day: `most` as long as somebody has a lamp there, and it breathes as that does. One knows by
 // the place in the field of its colour who sleeps behind it, and which light is only there at night (of_window in paint_box.h).
 float lit_there(vec2 at, float most) {
+    if (BodyFlags.y <= 0.0) return 1.0;
     float part_y = at.y - PAINTS;
     if (part_y > 2.0 || part_y < 0.0) return 1.0;
     float day = step(1.0, part_y), sleeps = mod(at.x, 4.0) - 1.5, home = mod(floor(sleeps * 16.0), 8.0);
@@ -53,6 +55,11 @@ vec3 stars_in(vec3 way, vec2 stir, float time) {
     vec2 off = (on - cell - 0.2 - 0.6 * own.xy) * 22.0;
     float bright = step(0.80, own.w) * (0.30 + 0.50 * own.z * own.z) * (0.7 + 0.3 * sin(time * 0.09 + own.x * 40.0));
     return mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.86, 0.66), step(0.8, own.y)) * (exp(-1.7 * dot(off, off)) * bright);
+}
+// The same sky in a puddle and in the water that runs out of it.
+vec3 pool_sky(vec3 view, vec3 normal, vec2 slope, float time) {
+    float cloud = smoothstep(0.30, 0.72, noise((world.xy + slope * 2.0) / vec2(150.0, 80.0) + vec2(time * 0.0004, 0.0)).g);
+    return sky_in_pool(reflect(view, normal)) * (InPools * (0.70 + 0.60 * cloud)) + stars_in(vec3(view.xy, -view.z), slope * 2.0, time) * (0.8 * Zenith.a);
 }
 // The moon lies in it as a path of small strokes: there is one wherever a wave turns just so far, and the further that has to be the fewer waves do (C. Cox and
 // W. Munk, Measurement of the Roughness of the Sea Surface from Photographs of the Sun's Glitter, 1954).

@@ -85,9 +85,9 @@ Looked up on 29 December 2026, before anything walks in the game. The question: 
 1. **The body does not grow.** What has to stand above the grass is the dust, and not the head.
 2. **It treads its own place.** Where it sits, the grass lies down. So one sees it best when it rests, which is when a bell is silent.
 3. **It is no obstacle,** neither for her nor for anybody else.
-4. **What it says is counted from the first day.** At most one thing in a minute, and in an hour in which nothing happens almost nothing.
+4. **What it says is counted from the first day,** by `rules_small_one`, for an hour through every pack and for one in which nobody is there.
 
-What I expect, at 640x480: in high grass at dusk one finds it within a second in nine of ten pictures. Without dust and trodden grass I expect fewer than five.
+What I expect, at 640x480: in high grass at dusk one finds it within a second in nine of ten pictures. Without dust and trodden grass I expect fewer than five. **The first trial says I was too dark about it:** the plain lump, without dust and trodden grass, shows in nine of ten pictures from dusk into the night, because it stands beside her and she is what one finds first. In the tenth a dead tree hides both. I knew where to look, so somebody who does not has to try it.
 
 **Not found:** a maker who tells how a companion stays visible in high grass from above. Most speak of the hero, or of enemies. Not opened: the interview about Faie itself, whose page refuses programs. I have read it as others quote it.
 
@@ -108,6 +108,141 @@ What I expect, at 640x480: in high grass at dusk one finds it within a second in
 - **Failing is warm.** ["A dog that struggles to figure out how to open a cabinet but ultimately fails"](https://alumni.media.mit.edu/~benres/verbiage/CDGC97.html) is loved more than one that can do it at once.
 - **One can miss somebody who was a nuisance.** Floyd the robot (1983) annoyed many players, and then ["his absence created a void"](https://electronicbookreview.com/publications/the-creation-of-floyd-the-robot-in-planetfall/). *Mine:* that proves how strong company is. It is no reason to kill it for tears.
 - **Cute on purpose looks wrong.** The makers of Grogu: ["when he looked too cute, he didn't look right"](https://www.slashfilm.com/1238416/jon-favreau-knew-the-mandalorians-grogu-had-to-be-kind-of-ugly).
+
+## What makes somebody small sweet
+
+Looked up on 29 December 2026, after the owner had seen a heap of sand and asked for somebody "more cute", "like a little toddler chick". The question: what makes somebody small so cute that one wants it on one's shoulder, seen from above at twenty pixels, and still loves it after ten hours?
+
+| Who | What they did | Why | What went wrong | What we take, and what we leave |
+| --- | --- | --- | --- | --- |
+| [The chocobo](https://www.thrillingtalesofoldvideogames.com/blog/chocobo-origin-kyorochan-pyoro-horseclaws-nausicaa) | Its maker had a chick as a child, with a little cardboard house. When it was grown, it was given away while he was at school | He wanted a partner for the hero, more "than a pet" | Another designer tried [a sharper beak "like a dinosaur"](https://nintendoeverything.com/square-enix-designer-on-where-the-idea-for-chocobos-came-from-and-more/), and versions like a chick. When it became pixels, it got rounder | **The smaller the picture, the rounder.** We leave the long neck, the yellow and the ride |
+| [BD-1](https://www.gameinformer.com/exclusive/2019/06/15/exclusive-in-depth-profile-on-star-wars-jedi-fallen-orders-new-droid-bd-1) in Jedi: Fallen Order, who travels on the hero's back | "A big head, like a bird, and two legs, like a bird, but the emotion of a dog" | They began with what it does, and the body came after. It has no moving face, so all of it is in the body and in two antennas used like the ears of a dog | The first sketches were too close to a known round one | "Cute wasn't the pillar, but it helps". What they name first is that it is **brave**. We leave the machine |
+| [The Rot](https://80.lv/articles/ember-lab-on-art-animation-behind-kena-bridge-of-spirits/) in Kena | When the hero sits down, one jumps from her leg to her hand, to her shoulder, to her head | To touch gives them "believability and warmth" | [Above](#how-it-does-not-get-on-ones-nerves): the same scene too often | **It climbs onto her when she rests.** We leave the look, and that there are many |
+| [Grogu](https://collider.com/the-mandalorian-grogu-black-eyes/), who needs no words | Black eyes with a tiny bit of white, as in a puppy | With human eyes he looked "creepy and psychotic" | "When he looked too cute, [he didn't look right](https://www.slashfilm.com/1238416/jon-favreau-knew-the-mandalorians-grogu-had-to-be-kind-of-ugly)" | Dark eyes with one point of light, and one thing on it that is a little wrong |
+| [The porgs](https://www.slashfilm.com/554933/porgs-interview-neal-scanlan/), birds in a film | A long potato on two short legs, with two big eyes | A child can draw it | They knew of "a fine line" between too cute and not cute enough | An outline that a child can draw |
+| **The thing itself:** [chicks of the red grouse](https://www.countrylife.co.uk/country-life/the-secret-life-of-grouse-6084), on a heath like ours | Large white feathered feet from the first day. They spread far, and the old ones keep calling. In danger they freeze and creep into the plants | What is left of the yolk feeds them for 24 hours, and then they have to follow and find their own food | Long rain kills them | **Feet too large for it, and busy from the first hour.** In danger it hides, as our lump does |
+| [Chicks of the lapwing](https://www.bto.org/our-work/science/research-areas/breeding-waders/wader-hub/wader-survey-behaviour-guide) | A white neck that one notices when they move | | | One pale patch that shows when it runs, and that is gone when it sits |
+
+**We do it as the chick does, because it has everything that studies call sweet and lives on a heath, and differently in what it is made of and in what it is like:** it has got up out of the sand and the straw of this land, and it is braver than somebody so small should be.
+
+### In numbers that one can build with
+
+| Of | What is known | For ours, 8 units high (*mine*) |
+| --- | --- | --- |
+| Head | A larger head was rated [cuter on a child's face, and it counted most when only the outline was seen](https://pmc.ncbi.nlm.nih.gov/articles/PMC10813407) | Half of the height, as wide as the body: 4 high, 4.4 wide. That is 10 pixels on the small screen |
+| Forehead | In babies [1.3 times as high as the face from the eyes down](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and more is cuter | The eyes sit below the middle of the head, and the head is tilted up. From our camera one sees none of the face otherwise |
+| Eyes | Each [18.5% of the width of the face](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535). 15% smaller is [clearly less cute, and 15% larger is hardly cuter](https://pmc.ncbi.nlm.nih.gov/articles/PMC8786738/) than as in life | A quarter, 1.1 wide. As in life it would be less than 2 pixels on the small screen |
+| Nose, for us the beak | [15% of the length of the head](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and less is cuter | 0.7 long, broad and blunt |
+| Animals | The same measures work [on dogs and cats, and for children, too](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884) | |
+| Who needs help | Young that need care were rated [cuter than young that manage alone](https://phys.org/news/2015-06-infant-animals-cute.html), birds as well. A small study | It looks as if the wind could carry it off, and it can |
+| Walk | Dots that walk like a baby look clumsy, and [the clumsier, the more people want to help](https://www.researchsquare.com/article/rs-6320584/v1). They looked cute, too, but that was weak. Not yet checked by others | Short steps, a body that rolls from side to side, and a stumble now and then |
+| Sleep | On its first day a chick rests [60% of the time under the hen, and 10% from day 13](https://agris.fao.org/search/en/records/65de17506eef00c2ce9fb23f) | When she stands for long, it creeps under her cloak. Late in the game it does so less often. That shows how it grows, with the same body |
+| Voice | Two calls: [twitters when all is well, and peeps when it is alone](https://journalpub.escholarship.org/uclapsych_ijcp/article/5097/galley/2976/download). It peeps [with its head up and twitters with its head down](https://vtechworks.lib.vt.edu/bitstreams/5ca99565-1554-45bf-a713-bfe7821eeabb/download) | **Head up and still: something is wrong. Head down and busy: all is well.** Without a sound, and it can be seen from above |
+
+### What wears out, and what does not
+
+- **Sweet looks last for minutes.** Nobody in our tables says of the look that it held for ten hours. What they name is that it [answers](#ten-findings-that-change-most), that it touches, that it is brave, and that one has brought it up oneself. One player on the dog in Metal Gear Solid V: taking it in as a pup was ["the effective first step in a 100-hour long bond"](https://gamesbeat.com/metal-gear-solid-vs-dd-is-the-best-friend-a-big-boss-can-ever-have/).
+- **Players want somebody with a will of its own.** A researcher on companions: people prefer those who ["have their own head and objectives"](https://www.theringer.com/2020/6/30/21307939/last-of-us-part-ii-ai-sidekicks-non-player-characters). How useful one is counts for less.
+- **They ask for the toy of whoever comforts.** Players wanted [a plush of Esquie](https://www.gfinityesports.com/article/clair-obscurs-most-loved-character-might-be-getting-an-official-plush-soon) in Clair Obscur because he brings warmth into a dark game. *Mine:* ours is a journey with ashes in a jar. Somebody has to be silly in it.
+
+**What I expect:** of ten strangers who see one picture at 640x480, eight say "chick" or "bird" within three words, none says "ghost", "lump" or "potato", and seven would take it along. If fewer than seven say chick, the head is too small or the face looks down.
+
+**Not found:** a study on beaks, legs and bellies of birds, how large the head of a real chick is, why the chick in Final Fantasy XIII sits in its friend's hair, and any maker who says how he made somebody sweet from far above.
+
+## Tips that one is glad of
+
+Looked up on 29 December 2026. The owner wants it to hop onto her shoulder at times and give "some tips or whatever". Two of [our findings](#ten-findings-that-change-most) warn of that. So: when were players glad to be told?
+
+| Who | What they did | Why | What went wrong | What we take, and what we leave |
+| --- | --- | --- | --- | --- |
+| [The Palico](https://www.gamesradar.com/games/monster-hunter/after-20-years-monster-hunters-beloved-cat-companions-speak-in-wilds-because-theres-so-much-going-on-but-dont-worry-you-can-make-them-go-meow-meow-meow-if-youd-prefer) in Monster Hunter Wilds | "There's a storm incoming!", in case one does not look at the sky | So much happens at once that nobody sees all of it | One can switch it back to meowing, "not everyone" wants it | **It says what is happening where one does not look.** We leave the words, and then it needs no switch |
+| [Quill](https://blog.playstation.com/archive/2018/02/12/how-moss-developer-polyarc-connects-you-to-quill-the-world-and-more) in Moss | She speaks with her hands, and kicks a thing that the player is annoyed with | As a friend "might communicate with you" | At first she only made gestures, and [nobody understood her](https://techraptor.net/content/of-mice-and-movement-an-interview-with-moss-animation-director-richard-lico) | She is on one's side. A sign that somebody has to guess is none |
+| [God of War Ragnarök](https://www.gamesradar.com/one-of-god-of-war-ragnaroks-most-annoying-features-was-a-total-oversight) | Friends tell how a puzzle is solved | A line of speech is the cheapest help for whoever is stuck | It came too soon. No test had shown it, and one of the writers was annoyed himself when he played at home | **Never the answer.** And ask strangers just this |
+| [Morgana](https://www.gameinformer.com/2019/08/06/persona-5-royals-morgana-will-tell-you-to-go-to-sleep-less-often) in Persona 5, a cat that goes everywhere with the hero | "Maybe you should go to sleep", and then one has to | It ends the evening when the story needs it | It "took away agency". The next version does it less often | It never decides, and it is never the voice of a rule |
+| [The paper clip in Office](https://hardcoresoftware.learningbyshipping.com/042-clippy-the-fcking-clown), 1996 | It guessed what one was doing and offered help | People asked a friend who knew computers, and he looked over their shoulder | It could not tell when: "Too little help and the product remains frustrating. Too much help", and one would rather hand it the keyboard | Cute and useful is not enough. **A wrong moment weighs more than a right tip** |
+| [Navi](#how-it-shows-and-does-not-order) and the fox in RiME | They call until one comes | | Hated for it | Once, and then nothing |
+
+**One is glad to be told what is, and never what to do.** That is the whole difference between those who were loved for it and those who were hated. "The wind will turn" is a gift. "Go to the weir" is an order, even from a chick.
+
+**We do it as the Palico does, because the most important thing here cannot be seen, and differently in the voice:** no word, only where it is and where it looks.
+
+So there are three kinds of tips, and each of them is something that it does for itself (*mine*):
+
+1. **It feels what she cannot feel yet.** The wind will turn, something is wrong. The lump does this already, and `rules_small_one` counts it: 68 times and 51 times in an hour through every pack.
+2. **It has found something that it likes.** It shows it once. Sometimes it is of use to her, and sometimes it is a beetle.
+3. **She asks.** She stands still, it hops up onto her, and for a few seconds one sees what it sees from up there: it turns its head to whatever is nearest and has not been found. Whoever does not want tips does not stand still. **This is the shoulder of the owner, and it is new.**
+
+**What I expect:** a stranger who has played for twenty minutes can say one thing that it has told them, and nobody says that it told them where to go. If one in ten wants it to be quiet, it says too much.
+
+## If it can be taken
+
+Looked up on 29 December 2026, for the hunt. The question: how does one protect somebody without having to watch them?
+
+| Who | What they did | Why | What went wrong | What we take, and what we leave |
+| --- | --- | --- | --- | --- |
+| [Ico](https://en.wikipedia.org/wiki/Ico) | Shadows drag the girl into a hole if he leaves her for long. He can pull her out. Whoever is too late begins again at the last bench | Its maker wanted two who [touch each other instead of fighting](https://gamedeveloper.com/design/-i-ico-i-creator-ueda-on-his-design-ethos-and-development-style) | The fights are ["not fun in any traditional sense"](https://www.avclub.com/ico-influence-on-games), and one loses her in the chaos. She can never be left | They want *it*, and there is time to come back. We leave the end of the game, and that nobody may go away from it |
+| [Shelter](https://www.gamedeveloper.com/audio/shelter-a-post-mortem), a badger with her young | A bird takes a cub that is out in the open for too long | One should feel "insecure, not knowing if the bird would show up" | The bird came less and less often in the making, since fear did more than "repetitively putting them in actual real danger". Almost everybody lost a cub in the second level, before they knew that one can | **Rare, and nobody gets a "game over":** "we keep on going". The first time has to be one where it can be learned |
+| [Yoshi's Island](https://www.gamesradar.com/making-of-super-mario-world-2-yoshis-island) | Whoever is hit loses the child, and has a short time to fetch it. Then that time is whole again | One may be hit without end | It cries. People took care not to be hit ["just to make sure that we didn't hear it"](https://www.gamesradar.com/making-of-super-mario-world-2-yoshis-island). A later game of the series [has no child](https://www.nintendolife.com/news/2015/11/yoshis_woolly_world_developers_on_baby_marios_exclusion_and_creating_the_yoshi_designs), for another reason, and readers there were glad | Seconds, and never a sum that runs out. We leave the alarm and the clock on the screen |
+| The Last of Us and Resident Evil 4 | [Above](#when-the-pack-comes): to save somebody again and again was tedious, and whoever is in no danger is forgotten | | | Once or twice in an hour |
+| [Birds that breed on the ground](https://web.stanford.edu/group/stanfordbirds/text/essays/Distraction_Displays.html) | The old one drags a wing and leads the fox away from the nest | The young sit still, and nobody can carry them off in time | It needs fear: tame birds do not do it. No page says how often it works | **To lead away is as good as to fight.** Here a stone that falls does it |
+
+**We do it as Ico does,** because the wish of the enemy is what makes somebody worth protecting, **and differently in what it costs:** nobody begins again. It runs off and waits at the next fire, and until then nobody tells her that the wind will turn.
+
+**Tried with a program** on 29 December 2026. It is not in the game. 36 walks of 20 minutes each, once with a player who never helps and once with one who goes back as soon as they dig, until a stone reaches the place:
+
+| In an hour | Nobody helps | She goes back |
+| --- | --- | --- |
+| The pack begins to dig | 2.4 times | 2.7 times |
+| It is dug up | 1.7 times | 0.4 times |
+| It is away from her | 19% of the time | 4% of the time |
+| What it costs her | nothing | 2.0 s, 1.9 times |
+
+The pack does not smell it, since it smells of this ground. It **hears** it: a wolf that has lost her trail stands and listens, and digs if it is nearer than 70 pixels to that place. After 9 seconds of digging it is out. Whoever has been drawn off leaves the place alone for 8 seconds. Without that pause wolves dug again and again beside her feet.
+
+**Not found:** a maker who says why the girl in Ico is taken and not the boy, and how long a wolf digs.
+
+## When two meet
+
+Looked up on 29 December 2026. The question: how do others let two meet so that one wants to stay together, and where did it fail?
+
+| Who | What they did | Why | What went wrong | What we take, and what we leave |
+| --- | --- | --- | --- | --- |
+| [The Last Guardian](https://blog.playstation.com/2016/06/21/the-last-guardian-5-storytelling-secrets/) | The first thing that one does is to pull two spears out of a hurt giant. It [knocks one down for it](https://www.gamespot.com/reviews/the-last-guardian-review/1900-6416583/) | One does it a kindness before one knows "if Trico will be a friend or foe" | Later it did not do as it was told, and to some that ["feels like the controls aren't working"](https://gameinformer.com/games/the_last_guardian/b/playstation4/archive/2016/12/05/the-last-guardian-review-game-informer) | **She does something for it with her own hands, and it does not say thank you.** We leave the wound |
+| [Ico](https://www.giantbomb.com/ico/3030-9638/user-reviews/2200-3019/) | He lets a girl out of a cage. She says something that he does not understand, and at once shadows want to drag her off | In one minute one knows what she will need from then on | She only gets saved. Some feel it as a burden | The danger of later is there in the first minute, small. We leave that one of them can do nothing |
+| [Journey](https://adventuregamers.com/article/designing_journey?cp=2) | Two strangers meet by chance and cannot speak. Being close fills the strength of both | At first two could push each other, ["maybe push each other against the wind"](https://shacknews.com/article/75483/interview-jenova-chen-looks-back-at-journey), so that they feel trust | They pushed each other into pits. And as long as there was something to collect, one was afraid that the other "is going to steal my cloths" | **Being near is good for both, and there is nothing to quarrel about.** She can do nothing to it that hurts, not even by mistake |
+| [The Black Stallion](https://www.tcm.com/articles/962202/behind-the-camera-the-black-stallion), a film | A boy holds out seaweed to a wild horse. Not a word is said. Then ["they start following each other back and forth"](https://horseillustrated.com/horse-news-2014-11-life-on-the-set-of-the-black-stallion/amp) | They took a horse of an "independent nature", which "made his approaches and retreats very believable" | Nothing found | **It comes, goes, and comes again.** The last step is always its own |
+| A fox and an octopus | [Above](#how-something-grows): both came by themselves, to somebody who did nothing | Whoever is small decides how near it comes | It took days and weeks | Standing still is the deed |
+| [A ewe and a lamb that is not hers](https://extension.oregonstate.edu/catalog/em-9704-how-get-ewes-adopt-orphan-lambs) | A shepherd puts the coat of her own lamb on it | She knows her own by the smell in the end | Without that nearly every ewe pushes it away | They know each other by something that is not for the eye. Here that is the lee: it knows her by the calm behind her |
+| Kena | [Above](#how-it-does-not-get-on-ones-nerves): the same scene for each small one that joins | | It became a burden | Once in a game, and no scene that takes the controller away |
+
+**We do it as The Last Guardian does,** because one loves whom one has helped, **and differently in what helps:** she can drive the pack off with her blade, but what the wind does to it afterwards no blade can stop. Only standing still can.
+
+**The two ideas** (*proposal, the story is the owner's*):
+
+1. **Dug up.** The pack digs for something. She drives it off and finds a heap that the wind carries away, grain by grain, until she stands still between the two.
+2. **Something in her lee.** Nobody is in danger. Whenever she rests out there, the wind leaves a little sand behind her, a bit more each time, and one day it gets up and comes along.
+
+**The lead has taken the first:** the owner wished for an attack, and it teaches both what threatens it and what holds it together. The second needs hours until something happens. It may come before the first, as a sign that something has been there all the time.
+
+A third idea is off: that the small one knows [the game of the opening](../OPENING.md#c-the-small-one-is-a-stone), too. What was good in it stays without the game. It comes for the calm behind her, and it lies down because it is frightened.
+
+**What I expect:** of ten people who are told nothing, seven stand still before the heap for three seconds, because something moves there. If fewer than five do, the wind has to pull harder at it.
+
+### Why it stays with her
+
+Looked up on 29 December 2026, after the lead had seen the film: the reason has to be seen in one second. Everybody knows that a chick follows the first one it sees. How does that really go?
+
+| What is known | What it means here |
+| --- | --- |
+| It is strongest [on the first day and over by the fourth](https://pmc.ncbi.nlm.nih.gov/articles/PMC8965712) | It has to be the first time that it opens its eyes. Somebody who has been about for a week would not do it |
+| It is not one look. Ducklings had [about half an hour](https://pmc.ncbi.nlm.nih.gov/articles/PMC6558373) with a thing that moved | We show the first second of it. What comes after is the walk home, and there it may still lag behind and be unsure |
+| They go to [what moves](https://pmc.ncbi.nlm.nih.gov/articles/PMC8965712), and follow it | **She stands still to shelter it, so nothing moves. Her first step is the moment,** and it is the player who makes it |
+| They look for [a head and a neck](https://pmc.ncbi.nlm.nih.gov/articles/PMC6558373). A stuffed duck will do, and even a stuffed polecat, who eats them | It looks up, into her face under the hat. And if the wolf had been the first, it would have gone with the wolf. Nobody says so |
+| [Neither food nor warmth](https://www.scientificamerican.com/article/strange-but-true-newborns-can-bond-to-mother-from-different-species/) is needed | She gives it nothing. That fits: it does not say thank you either |
+
+**Does it explain too much?** *Mine:* no, as long as three things hold. There is no egg and no shell, only sand that the wind takes off it. Nobody in the game says a word about it. And one sees *that* it opens its eyes for the first time, not why it lay there. What it does tell is new: those who get up out of the ground have a first day. And it tells something about Taper without a word, since she was brought up by somebody who was not her mother, either.
+
+So the second in the film goes like this: eyes shut in her lee, the sand runs off, the eyes open, the head goes up to her face and stays there. Then nothing, until she takes a step.
 
 ## What does not fit together, and what is missing
 

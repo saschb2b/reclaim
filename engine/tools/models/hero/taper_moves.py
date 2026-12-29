@@ -5,10 +5,11 @@ import math
 import numpy as np
 
 import taper
+from body import Person
 from bones import hero_pose
 from moves import keys as through, mix, path, soft, worn
 from taper import POSES
-from ways import unit, vec
+from ways import turn, unit, vec
 
 REST, SWING, STAND = POSES['rest'], POSES['swing'], POSES['stand']
 two = 2 * math.pi
@@ -252,36 +253,71 @@ def push(t):
                 right=palm(-1, (-2.9, -7.9, 11.4), (0, -1, 0), (-.25, 0, 1), (-1, .5, -.5)), left=palm(1, (2.9, -7.9, 11.4), (0, -1, 0), (.25, 0, 1), (1, .5, -.5)), fingers={-1: .03, 1: .03}, shrug={-1: (9 + 4 * sway, 12 - 5 * sway), 1: (9 - 4 * sway, 12 + 5 * sway)}, loose=dict(right=0.0, left=0.0), wind=(0, .7, .1), wick=(0, .8, 0))
 
 
-# A load rests on the crown of her hat, both hands hold it there by the brim
-LOADED = dict(REST, fingers={-1: .5, 1: .5}, shrug={-1: (9, 0), 1: (9, 0)}, hips=(0, 0, -.5), below=(0, 1, 0), above=(0, 1, 0), head=(0, -9, 0), feet=((1.7, -.4, 0), (-1.7, .4, 0)), toes=((.25, -1, 0), (-.25, -1, 0)), knees=((.2, -1, 0), (-.2, -1, 0)),
-              right=((-5.2, -2.6, 17.7), (-.25, -.90, .30), (-.80, .2, .55), (-1, .3, -.7)), left=((5.2, -2.6, 17.7), (.25, -.90, .30), (.80, .2, .55), (1, .3, -.7)), knife='hip')
+# A load stands on the crown of her hat, as porters and water carriers have it. She sets it down there with both hands at the rim (LOADED), lets go and balances it: below it all is upright and calm,
+# and her arms are out at her sides, palms down, to set right what tips.
+LOADED = dict(REST, load=1, fingers={-1: .55, 1: .55}, shrug={-1: (4, 0), 1: (4, 0)}, hips=(0, 0, -.45), below=(0, 0, 0), above=(0, -1, 0), head=(0, 6, 2), feet=((1.7, -.4, 0), (-1.7, .4, 0)), toes=((.25, -1, 0), (-.25, -1, 0)), knees=((.2, -1, 0), (-.2, -1, 0)),
+              right='rim', left='rim', knife='hip')
+
+
+def out(s, aside=6.3, ahead=.9, high=9.9):
+    """An open hand beside her, its palm to the floor, which weighs against the load."""
+    return palm(s, (s * aside, -ahead, high), (s * .12, 0, -1), (s * .8, -.55, .18), (s, .7, -.25))
+
+
+BALANCES = dict(LOADED, right=out(-1), left=out(1, 6.1, .5, 10.5), fingers={-1: .06, 1: .06}, shrug={-1: (1, -3), 1: (2, -3)}, hips=(0, 0, -.35), above=(0, -3, 0))
 
 
 def carry(t):
-    b = math.sin(two * t * 2)
-    return dict(LOADED, hips=(.08 * math.sin(two * t), 0, -.5 + .05 * b), wind=(0, .3 + .15 * b, 0))
+    """She stands under it as still as she can. It tips a little, she sets that right with her hips and her arms, and once she looks with one hand whether it is still there."""
+    b, tips = math.sin(two * t * 3), .30 * math.sin(two * t * 2) + .9 * bump(t, .22, .34) - .6 * bump(t, .32, .42)
+    p = dict(BALANCES, hips=(.42 * tips, 0, -.35 + .04 * b), below=(0, 0, -2.2 * tips), above=(0, -3 - .8 * b, 2.6 * tips), head=(0, 7 + .4 * b, 2), right=out(-1, 6.3, .9, 9.9 + 1.15 * tips), left=out(1, 6.1, .5, 10.5 - 1.15 * tips), wind=(-.5 * tips, .3 + .15 * b, 0))
+    feels = leaves(t, .56, .64, .74, .83)
+    if feels > 0:
+        there = taper.on_rim(p, 1)
+        p['left'] = tuple(tuple(q) for q in mix(p['left'], tuple(map(tuple, there)), feels))
+        p['fingers'] = {-1: .06, 1: .06 + .49 * feels}
+    return p
 
 
 def carry_walk(t):
+    """Quick feet, hips that give way under it, and all above her waist glides: whoever carries on the head keeps the load level. Her arms swing a little and hold the balance."""
     p = run(t, .80)
-    bounce, turn = math.cos(two * 2 * (t - .16)), math.cos(two * t)
-    rise = -.45 * bounce
-    hand = lambda s: ((s * 5.2, -3.0, 17.0 + rise), (s * .25, -.90, .30), (s * .80, .2, .55), (s, .3, -.7))
-    return dict(p, hips=(p['hips'][0], -.1, -.95 + rise), below=(-8 * turn, 7, 2.5 * math.cos(two * (t - .16))), above=(5 * turn, 7 + bounce, -1.5 * math.cos(two * (t - .16))), head=(-4 * turn, -16 - bounce, math.cos(two * (t - .16))),
-                right=hand(-1), left=hand(1), fingers={-1: .5, 1: .5}, shrug={-1: (9 + 3 * bounce, 0), 1: (9 + 3 * bounce, 0)}, loose=dict(right=0.0, left=0.0), wind=(0, 2.2, .8), wick=(0, 5, 3))
+    bounce, turn, sway = math.cos(two * 2 * (t - .16)), math.cos(two * t), math.cos(two * (t - .16))
+    late = math.cos(two * (t - .24))
+    return dict(p, load=1, hips=(p['hips'][0] * 1.5, -.1, -.80 - .22 * bounce), below=(-7 * turn, 4, 4.5 * sway), above=(5 * turn, 1 + .5 * bounce, -4.0 * sway), head=(-1.5 * turn, 3 - .5 * bounce, 2 + .4 * sway),
+                right=out(-1, 6.2, 1.0 + 1.3 * turn, 10.0 - .75 * late), left=out(1, 6.0, .7 - 1.3 * turn, 10.5 + .75 * late), fingers={-1: .08, 1: .08}, shrug={-1: (1 + 2 * bounce, -3 + 3 * turn), 1: (2 + 2 * bounce, -3 - 3 * turn)},
+                loose=dict(right=0.0, left=0.0), wind=(0, 2.2, .8), wick=(0, 5, 3))
 
 
 # Up from the floor, and backwards down again
-GRASPS = dict(REST, shrug={-1: (-3, 16), 1: (-3, 16)}, hips=(0, 1.0, -3.4), below=(0, 34, 0), above=(0, 50, 0), head=(0, -44, 0), feet=((2.1, .6, 0), (-2.0, -1.4, 0)), toes=((.4, -1, 0), (-.3, -1, 0)), knees=((.7, -1, 0), (-.6, -1, 0)),
+GRASPS = dict(REST, load=0, shrug={-1: (-3, 16), 1: (-3, 16)}, hips=(0, 1.0, -3.4), below=(0, 34, 0), above=(0, 50, 0), head=(0, -44, 0), feet=((2.1, .6, 0), (-2.0, -1.4, 0)), toes=((.4, -1, 0), (-.3, -1, 0)), knees=((.7, -1, 0), (-.6, -1, 0)),
               right=palm(-1, (-3.9, -7.6, 4.3), (1, 0, .1), (.2, -1, -.3), (-1, .2, .4)), left=palm(1, (3.9, -7.6, 4.3), (-1, 0, .1), (-.2, -1, -.3), (1, .2, .4)), fingers={-1: .2, 1: .2}, knife='hip', wind=(0, .8, .4), wick=(0, 1.5, .5))
-RAISES = dict(LOADED, shrug={-1: (8, 8), 1: (8, 8)}, hips=(0, -.2, -1.4), below=(0, 10, 0), above=(0, 14, 0), head=(0, -24, 0), feet=GRASPS['feet'], right=palm(-1, (-3.9, -6.8, 12.4), (.8, 0, .6), (.1, -.8, .6), (-1, .5, -.5)), left=palm(1, (3.9, -6.8, 12.4), (-.8, 0, .6), (-.1, -.8, .6), (1, .5, -.5)), fingers={-1: .2, 1: .2})
-lift = keys(((0, GRASPS), (.30, mix(GRASPS, RAISES, .35), fast_in), (.66, RAISES, straight), (1, LOADED, fast_out)))
-FLINGS = dict(REST, shrug={-1: (10, 14), 1: (10, 14)}, loose=dict(right=.6, left=.6), hips=(0, -1.8, -1.5), below=(0, 14, 0), above=(0, 28, 0), head=(0, -44, 0), feet=((1.8, 3.6, 1.0), (-1.6, -3.8, 0)), toes=((.3, -.8, -.5), (-.1, -1, 0)), knees=((.3, -.9, 0), (-.1, -1, .1)),
-              right=palm(-1, (-2.9, -7.6, 13.6), (.3, -.9, .3), (-.1, -.3, 1), (-1, .5, -.5)), left=palm(1, (2.9, -7.6, 13.6), (-.3, -.9, .3), (.1, -.3, 1), (1, .5, -.5)), fingers={-1: -.1, 1: -.1}, knife='hip', wind=(0, 3.4, 1.8), wick=(0, 5, 3))
+RAISES = dict(LOADED, load=0, shrug={-1: (8, 8), 1: (8, 8)}, hips=(0, -.2, -1.4), below=(0, 10, 0), above=(0, 14, 0), head=(0, -24, 0), feet=GRASPS['feet'], right=palm(-1, (-3.9, -6.8, 12.4), (.8, 0, .6), (.1, -.8, .6), (-1, .5, -.5)), left=palm(1, (3.9, -6.8, 12.4), (-.8, 0, .6), (-.1, -.8, .6), (1, .5, -.5)), fingers={-1: .2, 1: .2})
+# The game shows five of its six pictures, so it ends at .83. She heaves the pot up in six steps (tossing.cpp) and brings it across the brim. Then it lands on her: she sinks in her knees, and
+# stands up under it (`carry_first`).
+SINKS = dict(mix(GRASPS, RAISES, .55), hips=(0, .6, -2.7), below=(0, 20, 0), above=(0, 30, 0), head=(0, -34, 0))
+HEAVES = dict(RAISES, load=.20, shrug={-1: (10, 8), 1: (10, 8)}, hips=(0, -.3, -.7), below=(0, 4, 0), above=(0, 4, 0), head=(0, -20, 0),
+              right=palm(-1, (-4.4, -6.6, 13.8), (.7, .1, .7), (-.1, -.7, .7), (-1, .5, -.6)), left=palm(1, (4.4, -6.6, 13.8), (-.7, .1, .7), (.1, -.7, .7), (1, .5, -.6)), fingers={-1: .15, 1: .15})
+LANDS = dict(LOADED, hips=(0, .3, -1.9), below=(0, 4, 0), above=(0, 3, 0), head=(0, 2, 2))
+lift = keys(((0, GRASPS), (.17, GRASPS), (.27, mix(GRASPS, RAISES, .35), fast_out), (.44, SINKS), (.55, HEAVES, fast_in), (.71, dict(LOADED, hips=(0, 0, .1), above=(0, -4, 0), head=(0, 9, 2)), straight), (.83, LANDS), (1, LANDS)))
+STANDS_UP = dict(LOADED, hips=(0, 0, -.2), above=(0, -3, 0))
+carry_first = keys(((0, LANDS), (.24, STANDS_UP), (.44, STANDS_UP), (.72, dict(STANDS_UP, right=out(-1, 6.5, .9, 10.8), fingers={-1: 0, 1: .3}, shrug=BALANCES['shrug'])), (1, BALANCES)))
+FLINGS = dict(REST, load=0, shrug={-1: (10, 14), 1: (10, 14)}, loose=dict(right=.6, left=.6), hips=(0, -1.8, -1.5), below=(0, 14, 0), above=(0, 28, 0), head=(0, -44, 0), feet=((1.8, 3.6, 1.0), (-1.6, -3.8, 0)), toes=((.3, -.8, -.5), (-.1, -1, 0)), knees=((.3, -.9, 0), (-.1, -1, .1)),
+              right=palm(-1, (-4.2, -8.7, 17.0), (.3, -.9, .3), (-.1, -.3, 1), (-1, .5, -.5)), left=palm(1, (4.2, -8.7, 17.0), (-.3, -.9, .3), (.1, -.3, 1), (1, .5, -.5)), fingers={-1: -.1, 1: -.1}, knife='hip', wind=(0, 3.4, 1.8), wick=(0, 5, 3))
 # It leaves her hands in the first picture, so all her strength is in what comes after: she snaps through, and goes on over her front foot until she catches herself.
 FOLLOWS = dict(FLINGS, fingers={-1: .15, 1: .15}, shrug={-1: (-3, 20), 1: (-3, 18)}, loose=dict(right=1.0, left=1.0), hips=(.2, -2.6, -2.1), below=(4, 24, 2), above=(10, 44, 4), head=(-6, -56, -2), feet=((1.9, -3.9, 0), (-1.5, 4.6, 2.9)), toes=((.2, -1, 0), (-.1, -.75, -.9)), knees=((.3, -1, 0), (-.15, -1, .1)),
                right=((-3.4, -7.8, 7.6), (-.1, -.6, -.6), (-.5, -.6, .4), (-1, .4, .2)), left=((3.8, -6.6, 8.2), (.1, -.6, -.6), (.5, -.6, .4), (1, .4, .2)), wind=(0, 1.8, 3.4), wick=(0, 2, 5))
-throw = keys(((0, dict(LOADED, hips=(0, .5, -.9), below=(0, -8, 0), above=(0, -13, 0), head=(0, -10, 0))), (.20, FLINGS, fast_out), (.45, mix(FLINGS, FOLLOWS, .25), straight), (1, FOLLOWS, fast_out)))
+# Her hands come up to it from her sides while it already goes: the game lets it fly at once.
+SHOVES = dict(LOADED, hips=(0, .2, -.9), below=(0, -4, 0), above=(0, -4, 0), head=(0, 6, 1), shrug={-1: (16, 8), 1: (16, 8)}, fingers={-1: 0, 1: 0},
+              right=palm(-1, (-7.5, -2.8, 18.4), (.25, -.8, .5), (-.15, -.2, 1), (-1, .4, -.6)), left=palm(1, (7.5, -2.8, 18.4), (-.25, -.8, .5), (.15, -.2, 1), (1, .4, -.6)))
+throw_arms = keys(((0, SHOVES), (.065, SHOVES), (.23, FLINGS, fast_out), (.45, mix(FLINGS, FOLLOWS, .25), straight), (1, FOLLOWS, fast_out)))
+
+
+def throw(t):
+    # The clay leaves at once. The folded crown takes another few pictures to draw in.
+    return dict(throw_arms(t), fold=1 - soft(min(t / .42, 1)))
+
+
 CATCHES = dict(REST, fingers={-1: .3, 1: .3}, shrug={-1: (6, -10), 1: (6, -8)}, loose=dict(right=1.0, left=1.0), hips=(.3, -1.5, -2.2), below=(0, 12, 0), above=(-6, 16, 0), head=(4, -36, 0), feet=((2.0, -3.8, 0), (-2.0, 1.2, 0)), toes=((.3, -1, 0), (-.4, -1, 0)), knees=((.4, -1, 0), (-.4, -1, 0)),
                right=((-6.6, 1.8, 9.0), (-.2, .3, -.9), (-.8, .4, 0), (-.6, 1, .2)), left=((6.4, 1.6, 9.4), (.2, .3, -.9), (.8, .4, 0), (.6, 1, .2)), knife='hip', wind=(0, -1.6, .8), wick=(0, -1.5, 1))
 TALL = dict(REST, shrug={-1: (-4, -8), 1: (-3, -6)}, hips=(0, .1, -.3), below=(0, -2, 0), above=(-8, -7, 3), head=(6, -14, -5), wind=(0, .8, .2))
@@ -531,6 +567,120 @@ GUARD = dict(REST, fingers={1: .95}, left=('worn', (1.5, -4.3, 17.0), (-.43, .57
 GUARD_SIDE = dict(REST, fingers={1: .95}, left=('worn', (4.4, -2.6, 17.2), (-.69, .14, .71), (-.20, -.98, 0), (1, .9, -.3)))
 
 # ahead: pixels in a second that she goes in it. look: how far she may turn her face to who plays (0 to 1; the hat would hide it from the side).
+# The dodge: a roll over one shoulder. It goes by its phase, 0 when she leaves the ground and 1 when she walks again (`Hero::roll_phase`), so seconds and pixels stay with the rules. Until TOUCHES she is
+# over and nothing hurts her; there her feet are down again, and from there on she already walks, only low.
+# She goes over the shoulder on her knife's side and comes down on the other hip: so the knife never lies below her. It trails level behind her, and she turns beside it like a wheel beside its shaft.
+# The hand that works holds the hat by its brim. If it still has the knife from a blow, it holds that out on its side in the same way, the other hand takes the hat, and the knife goes home while she is low.
+TOUCHES, OVER, AFTER = .5, 54.0, 18.0  # and so many pixels she goes before and after that
+# Phase, how far over, how far on one side (her knife's shoulder lower, then the other hip), and where the middle of her back is: behind, and high
+OVERS = ((-.07, 8, 0, -.4, 11.0), (0, 24, 2, -1.4, 10.0), (.07, 52, 8, -2.6, 8.8), (.14, 84, 18, -2.6, 7.0), (.20, 118, 30, -1.6, 5.8), (.27, 166, 34, -.4, 5.1), (.34, 216, 12, .2, 4.5), (.41, 264, -14, .5, 4.4), (.47, 308, -14, .7, 5.1), (.52, 334, -8, .6, 6.2),
+         (.60, 352, -3, .2, 7.4), (.70, 360, 0, 0, 8.6), (.85, 360, 0, 0, 9), (1, 360, 0, 0, 9), (1.1, 360, 0, 0, 9))
+# Phase, and how much higher all of that is, so that neither the brim nor a hand goes into the ground. She keeps the brim wide and flies over it.
+LIFTS = ((-.07, 0), (0, 0), (.06, .4), (.11, 1.6), (.16, 3.8), (.21, 6.1), (.26, 6.4), (.31, 5.0), (.36, 3.0), (.42, 2.6), (.48, 1.8), (.54, .6), (1, 0), (1.1, 0))
+# Phase, how far hips, chest and head are bent, and how small her legs are: 0 stretched, 1 her knees at her chest
+CURLS = ((-.07, 8, 16, -24, .2), (0, 6, 14, -30, .15), (.07, 0, 2, -30, 0), (.14, 2, 8, -8, .05), (.20, 12, 46, 26, .35), (.27, 20, 74, 34, .8), (.34, 22, 80, 32, 1), (.41, 22, 74, 22, 1), (.47, 30, 72, -20, .9), (.53, 40, 78, -66, .8), (.62, 44, 80, -88, .5), (.70, 42, 78, -88, .3),
+         (.86, 24, 44, -60, .1), (1, 13, 21, -37, 0), (1.1, 13, 21, -37, 0))
+LOW, LEANS, PULLED = (0, 2.4, -5.4), 22, 30  # where her hips are while she is low, and how far she leans on the hand that is on the ground: from behind, her hat hides all the rest
+
+
+def ramp(t, start, end):
+    return soft(min(max((t - start) / (end - start), 0), 1))
+
+
+def dodge(t, drawn=False):
+    fi, cant, y, z = path(OVERS, t, False)
+    z += path(LIFTS, t, False)[0]
+    bends, high, chin, small = path(CURLS, t, False)
+    at = (TOUCHES * 28.8 + AFTER * (t - TOUCHES) / (1 - TOUCHES)) / 28.8  # of the walk
+    walks = run(at)
+    up = ramp(t, .70, 1)  # out of the crouch
+    low = ramp(t, .42, .54) * (1 - up)
+    p = dict(walks, below=(walks['below'][0] * up, bends, walks['below'][2] * up + LEANS * .4 * low), above=(-14 * (1 - up) + walks['above'][0] * up, high, walks['above'][2] * up + LEANS * low), head=(12 * (1 - up) + walks['head'][0] * up, chin, walks['head'][2] * up + LEANS * low),
+             hips=tuple(a * up + b * (1 - up) for a, b in zip(walks['hips'], LOW)))
+    stands = ramp(t, .54, .66)
+    over = turn((0, 1, 0), cant) @ turn((1, 0, 0), fi) if stands < 1 else np.eye(3)
+    free = {n: ((s * 5, 0, 8), (0, -1, 0), (0, 0, -1), (s, 1, 0)) for n, s in (('right', -1), ('left', 1))}
+    w = Person(dict(p, tumble=(over, vec(0, 0, 0)), **free), taper.BUILD)
+    middle = (w.places[0] + w.places[-1]) / 2
+    there = (vec(0, y, z) - over @ middle) * (1 - stands)
+    inside = lambda q: over.T @ (vec(*q) - there)  # from the ground to her own measures
+    # Her legs: she pushes off, they fly after her, and the one she has tucked under comes down first
+    feet, toes, knees = [], [], []
+    for i, s in enumerate((1, -1)):
+        tucked = vec(s * 1.5, -2.4 - .5 * s, 4.0 + .4 * s) + p['hips']
+        long = vec(s * 1.1, 1.3 + .5 * s, 1.0) + p['hips']
+        air = long + (tucked - long) * small
+        way = unit(vec(s * .1, -.35 - .5 * small, -1 + .6 * small))
+        push = 1 - ramp(t, .02, .08)
+        down = ramp(t, .42 if s < 0 else .45, .50 if s < 0 else .53)
+        onto = inside(walks['feet'][i])
+        start = inside((s * 1.2, (-1.5 if s > 0 else 3.0) + OVER / TOUCHES * max(t, 0), 2.0 if s > 0 else 2.6))
+        foot = air + (onto - air) * down + (start - air) * push
+        feet.append(tuple(foot))
+        toes.append(tuple(unit(way * (1 - down) * (1 - push) + over.T @ unit(vec(*walks['toes'][i])) * down + over.T @ vec(0, -.8, -.6) * push)))
+        # A knee points to what is before its leg, wherever that leg goes, or it would turn round where both are one line
+        goes = foot + vec(0, 0, 1.55) - (w.places[0] + w.frames[0] @ vec(s * taper.BUILD['joint'], .10, -.35))
+        knees.append(tuple(unit(np.cross(goes, (1, 0, 0))) + vec(s * (.35 - .2 * up), 0, 0)))
+    p['hat'] = PULLED * low
+    p.update(tumble=(over, there), feet=tuple(feet), toes=tuple(toes), knees=tuple(knees))
+    # The sheath
+    trails = ramp(t, 0, .12) * (1 - ramp(t, .74, .98))
+    _, hangs, back = taper.sheath_of(dict(p, **free))
+    p['sheath'] = tuple(unit(hangs * (1 - trails) + over.T @ unit(vec(.42, .88, .16)) * trails)), tuple(unit(back * (1 - trails) + over.T @ vec(.1, -.15, -1) * trails))
+    # The hand at her hat, and the other one: down before her, folded in below her, and back to her knife
+    numbers_ = worn(taper, dict(walks, tumble=(np.eye(3), vec(0, 0, 0)), below=p['below'], above=p['above'], hips=p['hips']))
+    grip = hero_pose(taper, dict(p, right=free['right'], left='grip'))['left']
+    between_ = lambda a, b, k: [np.asarray(u, float) * (1 - k) + np.asarray(v, float) * k for u, v in zip(a, b)]
+    if drawn:
+        holds = ramp(t, 0, .09) * (1 - ramp(t, .60, .80))
+        p['left'] = tuple(map(tuple, between_(grip, taper.on_rim(dict(p, **free), 1), holds)))
+        p.update(draws(p, t, over, w))
+        p['fingers'], p['loose'], p['shrug'] = {-1: .9, 1: .62}, dict(right=0, left=1 - holds), {-1: (4, 0), 1: (8 * holds, 6 * holds)}
+    else:
+        holds = ramp(t, -.02, .05) * (1 - ramp(t, .74, .97))
+        p['right'] = tuple(map(tuple, between_(numbers_['right'], taper.on_rim(dict(p, **free), -1), holds)))
+        fold = (vec(1.6, -4.4, 13.6), unit(vec(-1, -.2, .3)), unit(vec(-.6, -.3, -.8)), vec(1, -.3, -.4))
+        floor = (inside((3.4, -8.6 + OVER / TOUCHES * (t - .10), 1.8)), over.T @ vec(-1, 0, 0), over.T @ unit(vec(0, -.8, -.5)), over.T @ vec(1, .1, .5))
+        lean = (inside((9.4, -4.5 + AFTER / (1 - TOUCHES) * (t - .50), 1.2)), over.T @ vec(-1, -.2, 0), over.T @ unit(vec(0, -.8, -.5)), over.T @ vec(1, .3, .5))  # and it stays there while she goes on
+        reaches, folds, lands, home = ramp(t, 0, .09), ramp(t, .15, .22), ramp(t, .40, .48), ramp(t, .62, .84)
+        p['left'] = tuple(map(tuple, between_(between_(between_(between_(grip, floor, reaches), fold, folds), lean, lands), grip, home)))
+        p['fingers'], p['loose'] = {-1: .62, 1: .3 + .3 * home}, dict(right=1 - holds, left=folds * (1 - lands))
+        p['shrug'] = {-1: (8 * holds, 6 * holds), 1: (6 * folds * (1 - home), 14 * folds * (1 - home))}
+    p['lays'] = low
+    p['wind'] = tuple(over.T @ vec(0, 3.0, 1.2))
+    p['wick'] = tuple(over.T @ vec(0, 6.0, 2.5))
+    if stands >= 1:  # The floor is below her again.
+        del p['tumble']
+    return p
+
+
+def draws(p, t, over, w):
+    """The knife in her hand while she rolls: held out on that side, level and behind her. Then its point goes round her in front, and it slides home."""
+    HOME, IN_IT = .84, .94
+    if t >= IN_IT:
+        k = ramp(t, IN_IT, 1)
+        out = worn(taper, dict(p, right=run(1.125)['right']))['right']
+        mouth, along, back = hero_pose(taper, dict(p, right=((-5, 0, 8), (0, -1, 0), (0, 0, -1), (-1, 1, 0))))['sheath']
+        at = mouth - along * 2.9 * taper.STOWED
+        return dict(right=tuple(tuple(np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k) for a, b in zip((at, along, -back, (-.9, -.3, .2)), out)), knife='hip')
+    mouth, along, back = hero_pose(taper, dict(p, right=((-5, 0, 8), (0, -1, 0), (0, 0, -1), (-1, 1, 0))))['sheath']
+    pulled = 8.5 * (1 - ramp(t, HOME, IN_IT))
+    large = taper.STOWED + (1.06 - taper.STOWED) * min(pulled / 5, 1)
+    side = w.arms[-1]['shoulder'] + over.T @ vec(-4.0, -1.0 + 2.0 * ramp(t, 0, .2), -1.2)
+    before = w.places[0] + vec(-1.0, -6.6, 4.4)
+    home = mouth - along * (2.9 * large + pulled)
+    a, b = ramp(t, .54, .70), ramp(t, .66, HOME)
+    at = (side * (1 - a) + before * a) * (1 - b) + home * b
+    # Its point, as an angle round her: behind on its side, ahead, and behind on the side of the sheath
+    ends = over @ along
+    to = math.degrees(math.atan2(ends[0], -ends[1])) % 360
+    angle = -150 + (to + 150) * ramp(t, .54, HOME)
+    r, down = math.radians(angle), float(ends[2]) * b + .10 * (1 - b)
+    way = over.T @ (vec(math.sin(r), -math.cos(r), 0) * math.sqrt(1 - down * down) + vec(0, 0, down))
+    flat = unit(np.asarray(over.T @ vec(0, 0, 1)) * (1 - b) + -back * b)
+    return dict(right=(tuple(at), tuple(way), tuple(flat), tuple(over.T @ vec(-1, .2, -.4) * (1 - b) + vec(-.9, -.3, .2) * b)), knife='hand', large=large)
+
+
 MOVES = {
     'stand': dict(pose=idle, seconds=9.6, loop=True),
     'habit_light': dict(pose=after_light, seconds=3.7, look=.15, faces=((0, 'open', 'open', 'small'), (.08, 'raised', 'open', 'oh'), (.20, 'right', 'right', 'oh'), (.40, 'left', 'left', 'oh'), (.62, 'firm', 'firm', 'pressed'), (.83, 'half', 'half', 'small'), (.93, 'open', 'glad', 'smirk'))),
@@ -540,6 +690,8 @@ MOVES = {
     'wary': dict(pose=wary, seconds=1.7, loop=True, look=.8),
     'weary': dict(pose=weary, seconds=2.6, loop=True),
     'walk': dict(pose=run, seconds=.32, loop=True, ahead=90),
+    **{name: dict(pose=lambda t, drawn=drawn: dodge(t, drawn), seconds=.6, cloth=True, air=lambda t: 110 if t < TOUCHES else 40, look=0, faces=((0, 'squint', 'firm', 'pressed'), (.45, 'firm', 'firm', 'pressed'), (.86, 'open', 'raised', 'smirk')))
+       for name, drawn in (('dodge', False), ('dodge_drawn', True))},
     'blow': dict(pose=led(blow, 14), seconds=14 / 60),
     'blow_right': dict(pose=led(blow_right, 14), seconds=14 / 60),
     'blow_after': dict(pose=blow_after, seconds=42 / 60),
@@ -552,9 +704,10 @@ MOVES = {
     'poke': dict(pose=led(poke, 11), seconds=3 / 16),
     'push': dict(pose=push, seconds=.72, loop=True, ahead=0),
     'walk_after': dict(pose=walk_after, seconds=12 / 60),
-    'carry': dict(pose=carry, seconds=2.4, loop=True),
-    'carry_walk': dict(pose=carry_walk, seconds=.36, loop=True, ahead=75),
-    'lift': dict(pose=led(lift, 11), seconds=3 / 16),
+    'carry': dict(pose=carry, seconds=6.4, loop=True, holds=1),
+    'carry_first': dict(pose=carry_first, seconds=.95, holds=1),
+    'carry_walk': dict(pose=carry_walk, seconds=.36, loop=True, ahead=75, holds=1),
+    'lift': dict(pose=led(lift, 11), seconds=3 / 16, holds=1),
     'throw': dict(pose=led(throw, 15), seconds=3 / 12),
     'throw_after': dict(pose=throw_after, seconds=28 / 60),
     **{name: dict(pose=led(fling(at), 22), seconds=3 / 8) for name, at in FLINGS_TO.items()},
