@@ -428,7 +428,7 @@ void HeroMotion::sway() {
 void HeroMotion::wear(const HeroBody& body, const HeroMoment& moment, int passed) {
     const Plan& plan = kPlans[moment.act];
     const auto nearer = [&](double from, bool on, double steps) { return std::clamp(from + (on ? passed : -passed) / steps, 0.0, 1.0); };
-    const HeroBody::Movement* const guard = moment.gear.shield >= 0 && plan.shield && !is_loaded(moment) && !moment.dies ? body.movement(plan.shield) : nullptr;
+    const HeroBody::Movement* const guard = (moment.gear.shield >= 0 || moment.ducks > 0.5) && plan.shield && !is_loaded(moment) && !moment.dies ? body.movement(plan.shield) : nullptr;
     if (guard) {  // from one way of holding it to the other
         body.pose(*guard, 0, here_);
         const auto much = static_cast<float>(guards_ > 0 ? 1 - std::pow(0.72, passed) : 1);
@@ -451,12 +451,14 @@ void HeroMotion::wear(const HeroBody& body, const HeroMoment& moment, int passed
         if (bone >= 0) shown_.bones[static_cast<size_t>(bone)].turn = turn_of(axis) * shown_.bones[static_cast<size_t>(bone)].turn;
     };
     // His shoulders have a part of what his head is ahead.
-    constexpr double kShoulders = 0.4;
+    constexpr double kShoulders = 0.4, kDucks = 24;
     turn(chest_, 0, leads_ * kShoulders, 0);
     // Breath fills the chest and lifts the shoulders, and the head stays where it was.
     const double in = std::sin(breath_) * tired_ * pants_, late = std::sin(breath_ - 0.8) * tired_ * pants_;
     turn(chest_, -6 * in, 0, 0), turn(head_, 4.4 * late, 0, 0), turn(collars_[0], 0, 0, 12 * in), turn(collars_[1], 0, 0, -12 * in);
     if (chest_ >= 0) shown_.bones[static_cast<size_t>(chest_)].at[1] += static_cast<float>(0.8 * in);
+    ducks_ += std::clamp(moment.ducks - ducks_, -0.14 * passed, 0.34 * passed);
+    if (ducks_ > 0) turn(chest_, kDucks * ducks_, 0, 0), turn(head_, 0.5 * kDucks * ducks_, 0, 0), turn(collars_[0], 0, 0, 10 * ducks_), turn(collars_[1], 0, 0, -10 * ducks_);
     // All of him leans, about where he stands: ahead of him, and to his left.
     const double way = turned_ * kDegree, ahead = (leans_.x * std::sin(way) + leans_.y * std::cos(way)) * can_lean_, aside = (leans_.x * std::cos(way) - leans_.y * std::sin(way)) * can_lean_;
     turn(root_, ahead, 0, -aside);

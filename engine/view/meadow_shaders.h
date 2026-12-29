@@ -52,7 +52,7 @@ vec2 bent(float lean) {
     for (int i = 0; i < 4; i++) {
         if (Walkers[i].z <= 0.0) break;
         vec2 way = root - Walkers[i].xy;
-        float near = (1.0 - smoothstep(5.0, 13.0, length(way * vec2(1.0, 1.7)))) * (Walkers[i].z * (1.0 - hangs));
+        float near = (1.0 - smoothstep(5.0, 13.0, length(way * vec2(1.0, 1.7)) / max(Walkers[i].z, 1.0))) * (min(Walkers[i].z, 1.0) * (1.0 - hangs));
         to += vec2(clamp(way.x * 0.4, -1.0, 1.0) * 0.5, 0.17) * (high * near);
     }
     float far = length(to), most = high * 0.93;

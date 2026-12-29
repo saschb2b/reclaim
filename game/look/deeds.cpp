@@ -1,4 +1,5 @@
 #include "game/look/deeds.h"
+#include "game/look/taper.h"
 
 #include <algorithm>
 #include <cmath>
@@ -105,6 +106,15 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_growth(state, fx);
     show_leaves(state, fx);
     fires_.show(state, fx);
+    // The air goes round her as long as nothing can hurt her.
+    if (const double safe = Taper::is_safe(state); try_is('b') && safe > 0.3 && fx.every(2)) {
+        const double angle = state.time * 9, far = 15;
+        for (const double turn : {0.0, 2.1, 4.2}) {
+            const double a = angle + turn;
+            Particle puff = fx.at(state.hero.x + std::cos(a) * far, state.hero.y + std::sin(a) * far * 0.7, 1);
+            fx.roll_dust(puff, a + 1.57, 7, 1.7f, as_float(0.5 * safe));
+        }
+    }
 }
 
 // --- What has just happened --------------------------------------------------------------------------------------------

@@ -331,7 +331,7 @@ void Look::put_wind() const {
     put(graphics_, "Wind", {frame_.time, frame_.lighting.mood().wind});
     float walkers[3 * Heroes::kMost] = {}, *to = walkers;
     for (const Heroes::Place& hero : frame_.heroes) {
-        for (const float value : {static_cast<float>(hero.seen_x), static_cast<float>(hero.seen_y), 1.0f}) *to++ = value;
+        for (const float value : {static_cast<float>(hero.seen_x), static_cast<float>(hero.seen_y), static_cast<float>(hero.wide)}) *to++ = value;
     }
     put(graphics_, "Walkers", walkers);
 }

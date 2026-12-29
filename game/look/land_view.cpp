@@ -133,6 +133,7 @@ void LandView::light(const Rules& state, int passed) {
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
+    if (try_is('b')) heroes.begin()->wide = 1 + 1.3 * Taper::is_safe(state);
     lighting_.heroes = heroes;
     lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
 }

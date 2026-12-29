@@ -13,11 +13,12 @@ public:
     struct Place {
         int hero = 0;                   // which one of them (world/party.h)
         double x = 0, y = 0;            // where he walks,
+        double wide = 1;                // so much further than usual the grass gives way to him
         double seen_x = 0, seen_y = 0;  // and where he is seen, which is the same but for a picture between two steps (between.h)
     };
     // The one whose picture it is comes first.
     void add(int hero, double x, double y) {
-        if (count_ < kMost) places_[static_cast<size_t>(count_++)] = {hero, x, y, x, y};
+        if (count_ < kMost) places_[static_cast<size_t>(count_++)] = {hero, x, y, 1, x, y};
     }
     bool empty() const { return count_ == 0; }
     const Place* begin() const { return places_.data(); }
