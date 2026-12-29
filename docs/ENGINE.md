@@ -35,6 +35,18 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
+The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
+
+| Who | What they saw | What we use |
+| --- | --- | --- |
+| [Lagarde in the rain](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/) | One sees the surface of water and the ground underneath together. | Let the mud show through at the edge. |
+| [Lagarde on puddles](https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/) | Water gathers in low places first. A hard threshold gives a sudden edge. | Thin the thread and fade it into the puddle. |
+| [Valve on flowing water](https://advances.realtimerendering.com/s2010/index.html) | A map gives the direction and speed at every point. | Our path already has a direction. Send the glint along it. |
+| [Chaikin in PostGIS](https://postgis.net/docs/ST_ChaikinSmoothing.html) | Cutting corners doubles the points on each pass. | Stop after two passes. Keep both ends in the water. |
+
+`python3 tools/reclaim.py check view_rills` checks that the bends are soft and that both ends still lie in water.
+
 **Rain on open ground.** The water canvas reaches a whole row if the brook comes near one end of it.
 In `relief_shaders.h` the ground above the water still takes rain. Only the water itself keeps the mud and puddles off.
 

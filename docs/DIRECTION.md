@@ -22,7 +22,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Water as the reward.** A land is beautiful from the beginning. After a few hours in it the water comes back, and with it life and green. It has to be believed: the first version "feels like a fairy is flying over the area and sprinkling some dust, and then the land gets magically green". They want it "how it would be if we really turn on the water", slower and more lifelike.
 
-**Two people one cares for.** The beginning has to "convey the relationship for the two", and we learn from others "how to write good stories, especially introduction stories". What an agent wrote first "still feels like AI slop".
+**Two people one cares for.** The beginning has to "convey the relationship for the two", and we learn from others "how to write good stories, especially introduction stories". What an agent wrote first "still feels like AI slop". Of three new ones they chose [the one in which the two play with each other](OPENING.md): "Yes, I also like the sleep one more. It's a playful twist, it's building up a relationship, it's also explaining or teaching game mechanics in a very playful way, and then it introduces the game twist, the hook, the drive to move on. And I think this is a very elegant solution that can be pushed further."
 
 **Rooms that are the opposite of outside.** "I would love to see the inner house." Beyond had "great indoors", and "I really love how indoors is a total contrast to outdoors because it's most calm and cozy and has a totally different vibe".
 
@@ -53,6 +53,10 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 **What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
+
+**Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them, and [the list](CONCEPTS.md) has those that were kept.
+
+**A way to make good places that does not get lost.** After the layers of Path of Exile 2 the owner wanted a skill "that clarifies and persists how good environments could and should be designed, so that we have the structure, the workflow, the guardrails, quality gates".
 
 **Joy in every place.** In Beyond an agent called Moments fills places with small things that make one stay, and the owner wants his soul here, too: "the strive to fill areas with joy and with life", so that a place goes "from a very cold place to a cozy, warm, exploration, rich area", and the finding of "niche things". Not what he made there: "It should fit our game here." The skill [moments](../.claude/skills/moments/SKILL.md) calls him "from time to time", and [the list](JOYS.md) has what he found.
 
@@ -95,6 +99,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | The map is the land itself from above, as in Horizon Forbidden West, and all pages are clean |
 | | Before any direction one looks at how others have solved it, for everything in the game and not only for figures |
 | | After the first play: dodging, running and attacking each have a button of their own, and the dodge is measured by Path of Exile 2 |
+| | The opening is ["Asleep"](OPENING.md). It is Taper's grandmother who dies, and Taper brings her ashes to the stone that she told of |
 
 ## Taste
 
@@ -122,7 +127,7 @@ These come from Beyond, where the owner said them while playing. They hold here,
 
 Each has a proposal in [GAME.md](GAME.md#not-decided-yet), and the work goes on with it until there is an answer.
 
-1. Who has died, and whether they had a part in the water being gone.
+1. Whether Gran had a part in the water being gone. That it is her who has died is decided.
 2. Whether a hero who swings a knife fits a story about ashes and water.
 3. Who the sidekick is to Taper, and what becomes of it in the end.
 4. The name of the game.

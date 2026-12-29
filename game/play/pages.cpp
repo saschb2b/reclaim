@@ -1,5 +1,7 @@
 #include "game/play/pages.h"
 
+#include <algorithm>
+
 #include "game/play/hand.h"
 
 namespace reclaim {
@@ -8,6 +10,7 @@ void Pages::apply(const Options& values) {
     sync_ = values.sync;
     rumble_ = values.rumble;
     family_ = values.family;
+    sound_ = values.sound;
     if (values.full != window_.full_screen()) window_.set_full_screen(values.full);
     window_.set_waiting(sync_);
     devices_.controllers.choose(signs(), true);
@@ -34,7 +37,8 @@ void Pages::ask() {
 void Pages::option(int change) {
     if (page_ == kPicture) {
         if (!rows_[page_]) window_.set_full_screen(!window_.full_screen());
-        else window_.set_waiting(sync_ = !sync_);
+        else if (rows_[page_] == 1) window_.set_waiting(sync_ = !sync_);
+        else sound_ = std::clamp(sound_ + change, 0, 10);
     } else if (!rows_[page_]) {
         family_ = (family_ + change + 5) % 5;
         devices_.controllers.choose(signs(), true);
@@ -78,7 +82,7 @@ Pages::Action Pages::step(int step, bool panel) {
     const int across = (way == To::kRight) - (way == To::kLeft);
     const int along = (way == To::kDown) - (way == To::kUp);
     int& row = rows_[page_];
-    const int count = page_ == kHome ? 3 : page_ == kPause ? 5 : 2;
+    const int count = page_ == kHome ? 3 : page_ == kPause ? 5 : page_ == kPicture ? 3 : 2;
     row = (row + along + count) % count;
     if (page_ == kLeave) {
         if (across) row = 1 - row;

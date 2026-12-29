@@ -1,0 +1,1 @@
+- **Sound can be turned up and down in the options,** from 10 to nothing at all. One hears the change at once, because the wind goes on behind the page.

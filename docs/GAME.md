@@ -72,11 +72,11 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 ## Home
 
-The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute.
 
-*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. Once it is open for a second, the first step closes it and then it is autumn. Move sooner and she tries again when Taper stops. If Taper keeps running, the woman stays by the fire and watches the smoke. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
+**The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
-Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
+**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name.
 
 ## The first land: the heath
 
@@ -95,7 +95,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed, dry and quick.
 
-*Proposal:* the hat belonged to the woman who raised her, and the embers that Taper throws come from the hearth of that house. She keeps them alive on her way, as people once did. She glides because she has that coat. Plait and coat tails show where the wind goes.
+The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. *Proposal:* she glides because she has that coat. Plait and coat tails show where the wind goes.
 
 ## What lives here
 
@@ -133,7 +133,6 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 ## Not decided yet
 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
-- *Proposal:* it is a grandmother. The owner said grandma or grandpa.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
 - *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
@@ -144,8 +143,8 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 *Proposal.* It goes in the order of a player: the first five minutes come first. Each line says what a player gets, and the owner may put them into another order at any time. Whoever works on what right now is in [the list of requests](https://github.com/saschb2b/reclaim/pulls).
 
-1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
-2. **One meets her and likes her.** The woman who raised Taper has a body, a face and some minutes with us, in her yard and inside her house, which is warm and quiet. What the two say and do is written anew. Without that the ashes weigh nothing.
+1. **One can play it.** One file to start, a controller in the hands, and the way from Gran's yard to the green garden.
+2. **One meets her and likes her.** The woman who raised Taper has a body, a face and some minutes with us, in her yard and inside her house, which is warm and quiet. They [play a game with each other](OPENING.md) at three ages. Without that the ashes weigh nothing.
 3. **It feels right in the hands.** A real roll, a run, a strike that lands, each on a button of its own.
 4. **One believes the water.** It comes down the old bed, the earth gets dark, and the green follows over a day and a night.
 5. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
@@ -185,7 +184,7 @@ Push the stick a little and Taper takes shorter steps. On dry ground she starts 
 
 The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses. The map shows only the land where Taper has been, from above and as it is now. The left stick or WASD moves it, the shoulder buttons or Q and R bring it nearer. Its light is always that of an afternoon. The game stands still behind it.
 
-Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. "Picture, sound" has full screen, vertical sync and how loud everything is, from 10 down to nothing. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
@@ -204,6 +203,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
+| [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
 | Her house from inside | Not there. The picture goes black for a moment |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
@@ -211,6 +211,6 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
-| Sound | Not there |
+| Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |
 | Levels and ranks of skills | Not there |
