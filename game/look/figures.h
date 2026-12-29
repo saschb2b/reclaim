@@ -36,7 +36,9 @@ private:
         double turned = 0;    // in degrees, 0 to the south and 90 to the east
         double up = 0;        // so high in the air it is,
         double sunk = 0;      // and so deep in the water
+        double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
+        bool is_around = false;  // She holds her wrap open around Taper.
         double half = 7;      // of what it touches of the ground
         double line = 1;      // Who is awake has one (LivingPage)
     };
@@ -53,6 +55,8 @@ private:
         enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
         bool hurries = false;              // while it gets up
+        double began = -1;                 // when somebody came close to her
+        double looks = 0;                  // where its head is on its way there
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         beyond::Living living;
     };
@@ -61,6 +65,7 @@ private:
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of(One& one, const Person& person, const Rules& state) const;
+    Shown shown_of_her(One& one, const Person& her, const Rules& state) const;
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
 

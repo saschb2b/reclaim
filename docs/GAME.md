@@ -70,6 +70,8 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
 
+*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. The first step closes it, and then it is autumn. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
+
 Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
 
 ## The first land: the heath
@@ -184,7 +186,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | Not there |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

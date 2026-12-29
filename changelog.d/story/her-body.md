@@ -1,0 +1,1 @@
+- **The woman who raised Taper is there.** She looks at you when you are near and after the smoke when you are not. Stand still beside her, and by the fire.
