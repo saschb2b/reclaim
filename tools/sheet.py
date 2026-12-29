@@ -129,17 +129,22 @@ def pictures_of_place(folder, given, quick):
 
 
 def take(program, wanted, home, folder, quick):
-    """Makes the pictures in the shared queue, a quick look in the short lane. Gives the milliseconds of one picture for each file."""
+    """Makes the pictures in the shared queue, a quick look in the short lane. Gives what one picture costs for each file, in words."""
     import places
     env = {'RECLAIM_FILES': str(ROOT / 'game'), 'RECLAIM_KEPT': str(folder.parent / 'kept.bin'), **os.environ}
     cost = {}
     with places.heavy(home, quick):
         for path, words in wanted:
-            done = subprocess.run([str(program), str(path), *words], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env, timeout=400)
-            if done.returncode or not path.is_file():
-                sys.exit(f'shot did not make {path.name}. {done.stdout.strip()[-300:]}')
+            path.unlink(missing_ok=True)
+            for is_last in (False, True):  # another program that takes the graphics card can stop one, and that is no reason to lose all the others
+                done = subprocess.run([str(program), str(path), *words], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env, timeout=400)
+                if not done.returncode and path.is_file():
+                    break
+                print(f'shot ended with {done.returncode} at {path.name}. {(done.stdout + done.stderr).strip()[-300:]}', file=sys.stderr, flush=True)
+                if is_last:
+                    sys.exit(f'shot did not make {path.name} twice, so there is no sheet. Its words: {" ".join(words)}')
             found = re.search(r'half of them below ([\d.]+)', done.stdout)
-            cost[path.stem] = float(found[1]) if found else 0.0
+            cost[path.stem] = f', {float(found[1]):.1f} ms' if found else ''
             print(path.stem, flush=True)
     return cost
 
@@ -233,10 +238,10 @@ def main(out, rest, home, pictures=False, quick=False, program=None):
                 name = f'{key}-{hour}'
                 shares = count(opened[name])
                 by_day = hour in ('day', 'small')
-                sheet.add(f'{state}, {"640x480" if hour == "small" else hour}, {cost[name]:.1f} ms', opened[name], lines_of(shares, by_day))
+                sheet.add(f'{state}, {"640x480" if hour == "small" else hour}{cost[name]}', opened[name], lines_of(shares, by_day))
                 if hour == 'day':
                     wrong += sum(not is_good(*share) for share in shares.items())
-                print(name, *(f'{what} {share:.2f}' for what, share in shares.items()), f'{cost[name]:.1f} ms')
+                print(name, *(f'{what} {share:.2f}' for what, share in shares.items()), cost[name].strip(' ,'))
             if f'{key}-alone' in opened:
                 for line, is_fine in figures(opened, key):
                     foot.append((f'{state}, by day: {line}', is_fine))

@@ -37,14 +37,14 @@ All ten pass both. Of our heath nine pictures were taken, six dry and three gree
 
 From two pictures, with somebody and without: the share of them that is lighter or darker than nine tenths of the ground around them. Ground on ground would have 0.10. The full sheet counts it by day, dry and long after the water, with Taper where you put her and three of the pack south of her.
 
-| Who | Limit | Dry, on the open heath | Green, among trees | What it says |
-| --- | --- | --- | --- | --- |
-| **Taper** | at least 0.30 | 0.39 | 0.33 | One finds her without looking for her |
-| **Pack, asleep** | at most 0.25 | 0.12, 0.16, 0.17 | not found | It is a hill and nothing else |
-| **Pack, awake** | at least 0.35, all three found | 0.39, 0.43, 0.54 | **0.01, 0.07, 0.21** | One sees at once who hunts |
+| Who | Limit | Open heath, dry | Open heath, green | Green, among trees | What it says |
+| --- | --- | --- | --- | --- | --- |
+| **Taper** | at least 0.30 | 0.40 | 0.35 | 0.33 | One finds her without looking for her |
+| **Pack, asleep** | at most 0.25 | 0.13 to 0.15 | 0.18 to 0.21 | not found | It is a hill and nothing else |
+| **Pack, awake** | at least 0.35, all three found | 0.38 to 0.54 | 0.45 to 0.51 | **0.01 to 0.21** | One sees at once who hunts |
 
-- **Awake and not found, or far below the limit,** mostly means that something stands in front of them. On the green heath three hunt her, and all of them are behind trees and bushes. The number is right there and the place is wrong.
-- **Two places are few.** The limits lie between what one sees well and what one does not see. Correct them when a third place says something else, and write down why.
+- **Awake and not found, or far below the limit,** mostly means that something stands in front of them. Among the trees three hunt her, and all of them are behind leaves. The number is right there and the place is wrong.
+- **Two places are few.** The limits lie between what one sees well and what one does not see. Correct them when another place says something else, and write down why.
 - A way, a door and something one can take are judged by eye, at 640x480.
 
 ## What cannot be counted
