@@ -9,23 +9,22 @@ from PIL import Image
 from rig import Rig, ball, limb, pictures, vec, write
 
 DRY, WET, STONE, BREAK, FIND = range(5)
-COLOURS = {DRY: (222, 188, 128), WET: (74, 50, 38), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128)}
+COLOURS = {DRY: (222, 188, 128), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128)}
 
 
 def lee():
-    """A drift of sand: a foot, a top, and a tail that the wind draws out of it. What is wet of it is dark, and that is the side with which it looks. Each lump has a bone of its own under one root, and the film puts them where it likes."""
+    """A drift of sand: a foot, a crest that ends in a point, and a tail that the wind draws out of it. The point is wet and dark, as that of a brush, and it goes to whatever this one looks at. Each lump has a bone of its own under one root, and the film puts them where it likes."""
     r = Rig('lee')
     r.bone('root', None, (0, 0, 0))
-    chain = (('foot', (0, 3, 0), 4.4), ('waist', (0, 6, 0), 3.9), ('top', (0, 9, 0), 3.2), ('tail0', (0, 2.6, -5), 3.1), ('tail1', (0, 1.9, -9), 2.3), ('tail2', (0, 1.3, -13), 1.5), ('tail3', (0, .8, -17), .7))
-    for name, at, thick in chain:
+    up = (('foot', (0, 3, 0), 4.9), ('waist', (0, 6.4, 0), 3.7), ('top', (0, 9.4, 0), 2.5))
+    back = (('tail0', (0, 2.4, -5), 3.5), ('tail1', (0, 1.8, -9), 2.5), ('tail2', (0, 1.2, -13), 1.5), ('tail3', (0, .6, -17), .5))
+    tip = ('tip', (0, 12.6, 0), .55)
+    for name, at, _ in (*up, *back, tip):
         r.bone(name, 'root', at)
-        r.lump(name, ball(at, thick), DRY)
-    for (a, p, t), (b, q, u) in ((chain[0], chain[1]), (chain[1], chain[2]), (chain[0], chain[3]), (chain[3], chain[4]), (chain[4], chain[5]), (chain[5], chain[6])):
-        middle = (vec(*p) + vec(*q)) / 2
-        r.lump(a, limb(p, middle, t, (t + u) / 2), DRY)
-        r.lump(b, limb(middle, q, (t + u) / 2, u), DRY)
-    r.bone('wet', 'root', (0, 24, 0))  # far from the others, so that it stays a piece of its own that wanders through them
-    r.lump('wet', ball((0, 24, 0), 3.1), WET)
+    for (a, p, t), (b, q, u) in ((up[0], up[1]), (up[1], up[2]), (up[0], back[0]), *zip(back, back[1:]), (up[2], tip)):
+        middle, ink = (vec(*p) + vec(*q)) / 2, WET if b == 'tip' else DRY
+        r.lump(a, limb(p, middle, t, (t + u) / 2), ink)
+        r.lump(b, limb(middle, q, (t + u) / 2, u), ink)
     return r
 
 
@@ -71,7 +70,7 @@ def find():
 def grain():
     r = Rig('grain')
     r.bone('root', None, (0, 0, 0))
-    r.lump('root', ball((0, .8, 0), .8), DRY)
+    r.lump('root', ball((0, .5, 0), .5), DRY)
     return r
 
 

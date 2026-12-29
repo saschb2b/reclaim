@@ -50,7 +50,7 @@ Quaternion about_x(double degrees) { const double h = degrees * kPi / 360; retur
 struct Play {
     double t = 0;
     Point her, thing;
-    double wind = 0, strong = 0;
+    double wind = 0, strong = 0, dir = 0;  // dir: which way she goes
     bool walks = false;
     std::vector<Point> steps;  // where she has gone, the newest last
 };
@@ -100,7 +100,7 @@ public:
         const double calm = 1 - std::clamp(play.strong * 1.6, 0.0, 1.0);
         const Point lee = on(play.her, play.wind, 14);
         Point to = lee;
-        double look = play.walks ? kPi / 2 : way(at_, play.her), swift = 9, tall = 0.85, flat = 0, most = 150;
+        double look = play.walks ? play.dir : way(at_, play.her), swift = 9, tall = 0.85, flat = 0, most = 150;
         if (!is_there_) at_ = lee, is_there_ = true, look_ = look;
         if (t > kLull + 0.9 && t < kComes - 1.5) {  // Nobody blows. It goes where it never could: once around her, and far ahead.
             const double part = (t - kLull - 0.9) / (kComes - 2.4 - kLull), round = part * 2 * kPi * 1.25;
@@ -153,23 +153,20 @@ public:
             to.at[0] = static_cast<float>(std::cos(dir) * out), to.at[1] = static_cast<float>(up), to.at[2] = static_cast<float>(std::sin(dir) * out);
         };
         // Towards what it wants it leans, and flat it runs out to all sides.
-        const double lean = 1.2 + 6.5 * points_ + 1.5 * std::min(1.0, pace_ / 90);
-        const double down = flat_ * 5.6;
-        put(1, look_, 1.5 * points_, 3 + hop * 2.4 - flat_ * 3.4);
-        put(2, look_, lean * 0.55 + 1.6 * flat_, 6 * tall + hop * 2.4 - down - points_ * 1.6);
-        put(3, look_, lean * 1.3 + 3.4 * flat_, 9 * tall + hop * 2.6 - down * 1.55 - points_ * 3);
-        const double head_x = std::cos(look_) * lean * 1.3 + std::cos(look_) * 3.4 * flat_, head_z = std::sin(look_) * lean * 1.3 + std::sin(look_) * 3.4 * flat_;
-        const double head_up = 9 * tall + hop * 2.6 - down * 1.55 - points_ * 3;
+        const double lean = 0.8 + 4.5 * points_ + 1.5 * std::min(1.0, pace_ / 90), down = flat_ * 5.6;
+        const double top_out = lean * 1.3 + 4.2 * flat_, top_up = 9.4 * tall + hop * 2.6 - down * 1.5 - points_ * 3;
+        put(1, look_, 1.5 * points_, 3 + hop * 2.4 - flat_ * 3.6);
+        put(2, look_, lean * 0.55 + 1.8 * flat_, 6.4 * tall + hop * 2.4 - down - points_ * 1.6);
+        put(3, look_, top_out, top_up);
+        // How far the point is bent towards what it looks at, from the upright
+        const double bent = (38 - 26 * calm_ * (1 - points_) * std::min(1.0, tall_) + 46 * points_ + 42 * flat_) * kPi / 180, long_ = 3.8 + 1.8 * points_;
+        put(8, look_, top_out + std::sin(bent) * long_, top_up + std::cos(bent) * long_);
         // The tail lies downwind, and without a wind it is drawn in and follows.
         const double drawn = 1 - 0.55 * calm_, behind = calm_ > 0.5 && pace_ > 20 ? look_ + kPi : tail_;
         for (size_t i = 0; i < 4; i++) {
             const double out = (3.6 + 4.1 * static_cast<double>(i)) * drawn * (1 + 0.25 * points_ + 0.2 * worn_), sway = 0.16 * static_cast<double>(i) * std::sin(clock_() * 7 - static_cast<double>(i) * 1.1);
             put(4 + i, behind + sway * (1 - calm_ * 0.6), out, 2.5 - 0.55 * static_cast<double>(i) + hop - flat_ * 2);
         }
-        // The wet cap: the ball of its head once more, a little towards what it looks at
-        const double up = 0.62 + 0.25 * flat_, side = std::sqrt(1 - up * up), push = 1.15;
-        HeroPose::Bone& wet = one.pose.bones[8];
-        wet.at[0] = static_cast<float>(head_x + std::cos(look_) * side * push), wet.at[1] = static_cast<float>(head_up + up * push), wet.at[2] = static_cast<float>(head_z + std::sin(look_) * side * push);
         for (const Grain& grain : grains_) bodies.put("grain", grain.at, grain.up, false).size = static_cast<float>(1.05 * (1 - grain.t / 0.9));
         ticks_++;
     }
@@ -198,7 +195,7 @@ public:
         const double t = play.t;
         const int least = 4;  // the smallest
         if (!is_there_) {
-            for (int i = 0; i < kAll; i++) at_[i] = print(play, i), look_[i] = kPi / 2;
+            for (int i = 0; i < kAll; i++) at_[i] = print(play, i), look_[i] = play.dir;
             is_there_ = true;
         }
         const Point heap = on(play.thing, way(play.thing, play.her), 22);
@@ -333,10 +330,11 @@ int main(int argc, char** argv) {
     Graphics& graphics = drawing.graphics;
     HeroBody::set_files(read_model);
 
+    const double walk = number("walk", 90) * kPi / 180, aside = walk + number("aside", -90) * kPi / 180;  // Which way she goes, and on which side of it something lies
     reclaim::Rules rules;
     rules.start_heath(false);
     rules.cut = {};
-    rules.hero.x = number("x", 700), rules.hero.y = number("y", 420), rules.hero.dir = kPi / 2;
+    rules.hero.x = number("x", 700), rules.hero.y = number("y", 420), rules.hero.dir = walk;
     rules.wind.a = rules.wind.to = 0, rules.wind.next = 1e9;
     const reclaim::Beast wolf = rules.wolves.empty() ? reclaim::Beast{} : rules.wolves.front();
     rules.wolves.clear(), rules.sleepers.clear(), rules.people.clear(), rules.sheep.clear(), rules.dog.there = false;
@@ -352,7 +350,7 @@ int main(int argc, char** argv) {
     Lee lee;
     Few few;
     // She has already come some way, so there are prints behind her.
-    for (int i = 40; i >= 0; i--) play.steps.push_back({rules.hero.x, rules.hero.y - 2.0 * i});
+    for (int i = 40; i >= 0; i--) play.steps.push_back(on({rules.hero.x, rules.hero.y}, walk, -2.0 * i));
     FILE* const film = stills.empty() ? open_film(out, size) : nullptr;
     Pixels picture{size.width, size.height, std::vector<uint8_t>(static_cast<size_t>(size.width * size.height * 4))};
     const int first = static_cast<int>(number("from", 0) * 60), last = stills.empty() ? static_cast<int>(number("to", 20.5) * 60) : stills.back();
@@ -367,28 +365,28 @@ int main(int argc, char** argv) {
         reclaim::Input pressed;
         // She walks, stops a moment when the wind has gone, goes on, and stops when somebody is missing.
         const bool walks = t < kLull + 1 || (t > kComes + 1.3 && t < kFinds + 0.9) || (t > kFinds + 2.4 && t < kStands);
-        if (walks) pressed.y = 0.5;
+        if (walks) pressed.x = 0.5 * std::cos(walk), pressed.y = 0.5 * std::sin(walk);
         rules.step(1.0 / 60, pressed);
         rules.clock = hour;
         rules.hero.hp = reclaim::kHearts;
-        if (step == static_cast<int>((kFinds - 0.1) * 60)) found = {rules.hero.x + 52, rules.hero.y + 44};
-        if (t > kStands + 0.4) rules.hero.dir = nearer(rules.hero.dir, is_lee ? kPi * 0.86 : kPi * 0.35, 0.08);
+        if (step == static_cast<int>((kFinds - 0.1) * 60)) found = on(on({rules.hero.x, rules.hero.y}, walk, 48), aside, 50);
+        if (t > kStands + 0.4) rules.hero.dir = nearer(rules.hero.dir, is_lee ? kPi * 0.86 : way(play.her, on(found, way(found, play.her), 22)), 0.08);
         play.t = t, play.her = {rules.hero.x, rules.hero.y}, play.wind = wind.a, play.strong = rules.gust(rules.hero.x, rules.hero.y), play.walks = walks;
-        play.thing = t < kFinds - 0.1 ? Point{rules.hero.x + 52, rules.hero.y + 60} : found;
+        play.dir = walk, play.thing = t < kFinds - 0.1 ? on(on({rules.hero.x, rules.hero.y}, walk, 48), aside, 50) : found;
         if (far(play.steps.back(), play.her) > 1.5) play.steps.push_back(play.her);
         is_lee ? lee.step(play, 1.0 / 60) : few.step(play, 1.0 / 60);
 
         reclaim::Rules shown = rules;
-        if (t > kFinds - 1.5) {  // What gets up is the wolf of the first sketch. The hollow has its own body on another branch.
+        if (t > kFinds - 0.2) {  // What gets up is the wolf of the first sketch. The hollow has its own body on another branch.
             reclaim::Beast beast = wolf;
-            beast.x = play.thing.x + 34, beast.y = play.thing.y + 14, beast.under = false;
+            beast.x = play.thing.x + 40 * std::cos(walk * 0.5 + aside * 0.5), beast.y = play.thing.y + 34 * std::sin(walk * 0.5 + aside * 0.5), beast.under = false;
             beast.state = t < kFright ? reclaim::Beast::kSleep : t < kCalm + 0.6 ? reclaim::Beast::kAlert : reclaim::Beast::kRest;
-            beast.dir = kPi, beast.t = t;
+            beast.dir = way({beast.x, beast.y}, play.her), beast.t = t;
             shown.wolves = {beast};
         }
         bodies.begin();
         is_lee ? lee.show(bodies) : few.show(bodies);
-        if (t > kFinds - 1.5) bodies.put("find", play.thing);
+        if (t > kFinds - 0.2) bodies.put("find", play.thing);
         view.guests = bodies.stands;
         view.step(shown, 1.0 / 60);
         rules.events.clear();
