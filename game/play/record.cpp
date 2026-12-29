@@ -1,4 +1,4 @@
-// Journeys 1 to 6. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 8. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 6;
+constexpr uint8_t kJourney = 8;
 
 class Record {
 public:
@@ -83,6 +83,25 @@ public:
         }
         if (file_[4] >= 5) fields(r.story.phase, r.wrap, r.story.held);
         if (file_[4] >= 6) fields(r.smoke, r.embers);
+        if (file_[4] >= 7) {
+            fields(h.roll_phase, h.stumble, h.hit_stop, h.shove);
+            if (h.roll_phase < 0 || h.roll_phase > 1 || h.stumble < 0 || h.stumble > 1 || h.hit_stop < 0 || h.hit_stop > 1 ||
+                length(h.shove.x, h.shove.y) > 4.001) return false;
+            for (auto* pack : {&r.wolves, &r.sleepers, &r.old}) for (auto& beast : *pack) {
+                fields(beast.hit_stop, beast.swept);
+                if (beast.hit_stop < 0 || beast.hit_stop > 1) return false;
+            }
+        } else if (read_ && h.roll > 0 && !h.flies) {
+            // Resume an old straight roll at the same share of the distance.
+            const double moved = clamp(1 - h.roll / 0.27, 0, 1);
+            h.roll_phase = moved < 0.75 ? moved / 1.5 : 2 * moved - 1;
+            h.roll = h.roll_phase < 0.5 ? Hero::kDodge - 2 * h.roll_phase * Hero::kTuck : 2 * (1 - h.roll_phase) * Hero::kRise;
+            h.cool[kRoll] = h.roll;
+        }
+        if (file_[4] >= 8) {
+            fields(r.signs.run, r.signs.dodge);
+            for (double left : {r.signs.run, r.signs.dodge}) if (left != -1 && (left < 0 || left > State::FirstSigns::kLasts)) return false;
+        }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
             if (one.left <= 0 || one.left > kFireWarning) return false;

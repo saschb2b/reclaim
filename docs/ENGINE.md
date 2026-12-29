@@ -35,6 +35,18 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
+The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
+
+| Who | What they saw | What we use |
+| --- | --- | --- |
+| [Lagarde in the rain](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/) | One sees the surface of water and the ground underneath together. | Let the mud show through at the edge. |
+| [Lagarde on puddles](https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/) | Water gathers in low places first. A hard threshold gives a sudden edge. | Thin the thread and fade it into the puddle. |
+| [Valve on flowing water](https://advances.realtimerendering.com/s2010/index.html) | A map gives the direction and speed at every point. | Our path already has a direction. Send the glint along it. |
+| [Chaikin in PostGIS](https://postgis.net/docs/ST_ChaikinSmoothing.html) | Cutting corners doubles the points on each pass. | Stop after two passes. Keep both ends in the water. |
+
+`python3 tools/reclaim.py check view_rills` checks that the bends are soft and that both ends still lie in water.
+
 **Rain on open ground.** The water canvas reaches a whole row if the brook comes near one end of it.
 In `relief_shaders.h` the ground above the water still takes rain. Only the water itself keeps the mud and puddles off.
 
@@ -125,7 +137,7 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | `ink.cpp`, `shaders.h` | NovaUI, NovaUIText, NovaUIKerning and the shaders NovaSerif, NovaHeart and NovaGlyph. The waiting light and line follow NovaLoading. |
 | `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
-| `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. |
+| `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. Run and Dodge each get one chance per journey. |
 | `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
 | `Screen::panel`, `Meadow` | The rows and choices come from Reclaim's rules. Each new press starts a copy of the same moment. Only the picture follows the copy. A fire there cannot burn the real grass. |
 | `page_way.cpp` | Beyond's [PageWay](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/library/page_way.cpp) reads the stick and cross for NovaWay. A sideways press waits up to four steps in a list. A turn up or down cancels it. |
@@ -141,7 +153,7 @@ As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is R
 
 `game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
 
-Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 5) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
+Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 8) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
 The rules build the fixed ground again. The file keeps the changed ground, grass, water, fire, people, animals, pieces, the hour and weather, the tale and the seed for the next roll. A search, a sound or a button press from the last step has no place there. The rules find what is near again on the next step.
 
@@ -152,5 +164,11 @@ Journey 3 adds the time left to stand up for each wolf, sleeper and old one, the
 Journey 4 adds one bit per cell of the current land, in row order. The first cell takes the low bit of the first byte. What Taper has seen stays known when the water comes. Older journeys know only the view around her saved position. The yard and the heath start separately.
 
 Journey 5 adds the phase of the last evening, how far the wrap has opened and how long it has been open. An older save at the fire starts with her arms closed. It keeps the time already spent there.
+
+Journey 6 adds the smoking cells and the embers in flight. Both lists are empty on older journeys.
+
+Journey 7 keeps the phase of a dodge, the stumble and pause after a bite and the step she will be pushed. Each beast keeps its pause and whether a blade pushed it. A straight roll in an older journey resumes at the same share of the distance. Running starts from a walk after loading.
+
+Journey 8 keeps the time left for the first Run and Dodge signs, in seconds. A negative one means the chance has yet to come. Zero means the sign is gone for good. Older journeys wait for the first chance after loading.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

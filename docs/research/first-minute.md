@@ -48,3 +48,7 @@ Links mark findings. **Mine** marks my choices. A player account describes one r
 ### What I could not verify about the evening
 
 The NME review did not open. I could verify the choice to set off in Spiritfarer. I could not verify who sets the length of its last hug. None of these sources gives us a right length in seconds for our evening.
+
+## Two more signs on the heath
+
+**Mine.** Use the moment of need from Portal and the first approach from Super Mario Bros. above. Give the player time to try alone as in the yard. An open way means 144 clear pixels ahead, about a second at a run. Show Dodge only when a nearby sleeping member of the pack stirs. Neither sign returns after a press. Test the same two early presses on pad and keys, then carry them through the change of place and a save.
