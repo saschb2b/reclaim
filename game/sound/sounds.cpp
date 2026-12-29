@@ -11,7 +11,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -197,35 +197,41 @@ void Sounds::burn(double seconds, const Rules& state) {
 }
 
 // What the pack can hear is as loud for whoever plays: the rules say how far a step carries, and twice as far is 6 dB more. What it falls on gives it only its colour.
+// The rules also say what lies under the foot, so nobody hears straw where the pack hears earth.
 void Sounds::walk(const Rules& state) {
-    constexpr double kCarries = 38;  // a step at her usual pace
+    constexpr double kCarries = 38;  // a step at her usual pace on what is quiet
     for (const Event& event : state.events) {
         const bool wades = event.kind == Event::kWade;
         if (event.kind != Event::kFoot && !wades) continue;
-        double carries = kCarries, dry = kCarries;
-        if (!wades) for (const Noise& one : state.heard) if (length(one.x - event.x, one.y - event.y) < 0.01) carries = one.r, dry = one.r / (1 - 0.55 * state.rain);
-        const bool runs = dry > 1.4 * kCarries || state.hero.run > 0.5;
+        const Footing under = wades ? Footing::kWater : state.underfoot(event.x, event.y);
+        double far = kCarries, dry = 0;
+        if (!wades) for (const Noise& one : state.heard) if (length(one.x - event.x, one.y - event.y) < 0.01) far = one.r, dry = one.r / (1 - 0.55 * state.rain);
+        const bool runs = dry > 1.4 * carries(under) || state.hero.run > 0.5;
         const int cell = state.land.at(event.x, event.y);
-        const auto i = static_cast<size_t>(std::max(cell, 0));
-        const Ground ground = cell >= 0 ? state.land.ground[i] : Ground::kPath;
-        const double blades = cell >= 0 ? static_cast<double>(state.land.grass[i]) : 0;
-        const bool floats = !wades && state.depth_at(event.x, event.y) > 0.05;  // on a leaf of the lake
-        int from = kEarthSteps, to = kEarthEnd, run = 0;
-        double much = loud::kEarth;
-        if (wades) from = kWadeSteps, to = kWadeEnd, much = loud::kWade;
-        else if (floats || (ground == Ground::kGrass && blades > 0.08)) from = kGrassSteps, to = kGrassEnd, run = 1, much = loud::kGrass * (0.7 + 0.5 * std::min(blades, 1.0));
-        else if (ground == Ground::kSand) from = kSandSteps, to = kSandEnd, run = 2, much = loud::kSand;
-        else if (ground == Ground::kRock || ground == Ground::kWall) from = kStoneSteps, to = kStoneEnd, run = 3, much = loud::kStone;
-        if (runs && !wades) from = kRuns + run * kRunsOfEach, to = from + kRunsOfEach;
+        const double blades = cell >= 0 ? static_cast<double>(state.land.grass[static_cast<size_t>(cell)]) : 0;
+        struct Kind { int walks, end, runs; double much; };
+        const auto kind = [&]() -> Kind {
+            switch (under) {
+            case Footing::kWater: return {kWadeSteps, kWadeEnd, -1, loud::kWade};
+            case Footing::kGrass: return {kGrassSteps, kGrassEnd, kRuns + kRunsOfEach, loud::kGrass * (0.7 + 0.5 * std::min(blades, 1.0))};
+            case Footing::kSand: return {kSandSteps, kSandEnd, kRuns + 2 * kRunsOfEach, loud::kSand};
+            case Footing::kStone: return {kStoneSteps, kStoneEnd, kRuns + 3 * kRunsOfEach, loud::kStone};
+            case Footing::kStraw: return {kStrawSteps, kStrawEnd, kStrawRuns, loud::kStraw};
+            case Footing::kHeather: return {kHeatherSteps, kHeatherEnd, kHeatherRuns, loud::kHeather};
+            default: return {kEarthSteps, kEarthEnd, kRuns, loud::kEarth};
+            }
+        }();
+        const bool hurries = runs && kind.runs >= 0;
+        const int from = hurries ? kind.runs : kind.walks, to = hurries ? from + kRunsOfEach : kind.end;
 
         // Whoever goes slowly rolls the foot down: it takes longer and is a little darker. She was a child on the last evening.
         const double pace = since_foot_ > 0 ? length(event.x - foot_x_, event.y - foot_y_) / since_foot_ : 98;
-        const double loud = carries / kCarries * (state.hero.young ? 0.8 : 1) * rolls_.between(0.85, 1.06);
+        const double loud = far / kCarries * (state.hero.young ? 0.8 : 1) * rolls_.between(0.85, 1.06);
         const double pitch = rolls_.between(0.94, 1.06) * (state.hero.young ? 1.10 : 1) * lerp(0.88, 1, clamp(pace / 98, 0, 1));
         left_foot_ = !left_foot_;
         // In the autumn nobody has swept, and there are the heaps that she sweeps herself. Leaves lie between the foot and the ground.
         const double lie = wades ? 0 : std::sqrt(fallen_at(state, event.x, event.y));
-        mixer.play(one_of(from, to, last_foot_), 60, false, loud * (1 - 0.65 * lie) * much, 0, pitch, left_foot_ ? -0.09 : 0.09);
+        mixer.play(one_of(from, to, last_foot_), 60, false, loud * (1 - 0.65 * lie) * kind.much, 0, pitch, left_foot_ ? -0.09 : 0.09);
         if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, loud * lie * loud::kLeaf, 0, pitch * (runs ? 1.12 : 1), left_foot_ ? -0.09 : 0.09);
         foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
     }

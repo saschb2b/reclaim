@@ -44,6 +44,11 @@ target_compile_definitions(test_sound_strikes PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_strikes PRIVATE ${strict})
 target_link_libraries(test_sound_strikes PRIVATE game_sound system)
 add_test(NAME sound_strikes COMMAND test_sound_strikes)
+add_executable(test_sound_ground tests/sound_ground.cpp)  # that straw, leaves and heather are louder than earth, on a small speaker, too
+target_compile_definitions(test_sound_ground PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_ground PRIVATE ${strict})
+target_link_libraries(test_sound_ground PRIVATE game_sound system)
+add_test(NAME sound_ground COMMAND test_sound_ground)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
