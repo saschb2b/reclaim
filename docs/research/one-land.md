@@ -41,6 +41,8 @@ Between two of them lie 20 to 60 of flat ground, so one can count them. Always t
 
 It comes by itself and ends with a new push of the stick, but not in the first second and a half. The usual camera reaches 140 ahead, so she loses the picture with her first step.
 
+**For that one moment the wind blows from the stone to her** and brings one snore. Then it drops, and the usual wind comes over the land from the west. She stands there late in the afternoon. It is also the wind in which she can touch the stone by day.
+
 **Then she finds them again, three times on each way.** The letters stand in the plan.
 
 | | From where | Away | What she sees |
@@ -72,14 +74,23 @@ They have gone the same way for hundreds of years, so it is a track that one see
 | Into the cut | 1636, 2000 | 47 s | 293 | People once cut the channel through the wall. It is the only gap on this side |
 | The step in the cut | 1600, 2075 | 48 s | 288 to 250 | 38 high. They leap down one after the other, and nobody climbs it |
 | Out, east of the camp | 1722, 2292 | 53 s | 144 | A wall of the channel has fallen |
-| Nearest to the fire (1560, 2420) | 1729, 2398 | 55 s | 118 | 170 away, at the edge of its light. At night the wind blows from them to the camp |
+| Over the boards, nearest to the fire (1560, 2420) | 1729, 2398 | 55 s | 118 | 170 away, at the edge of its light. At night the wind blows from them to the camp, and on old boards one can count six by ear ([#164](https://github.com/saschb2b/reclaim/pull/164)) |
 | The last mud | 2420, 2810 | 69 s | 1 | They drink and find less every evening |
 
 The old road itself comes down in its bends west of the camp, on the wrong side for the wind. So at the bridge they leave it and follow the old channel.
 
+**The ditch below the boards** once brought water from the old channel to the beans of the camp, and does so again when the channel runs. It leaves where the wall of the channel has fallen, falls all the way, and crosses the walk of the pack only once: {1748, 2326, 120}, {1742, 2362, 117}, {1729, 2398, 114}, {1690, 2420, 80}, {1640, 2440, 68}, {1600, 2470, 60}. The last number is the height of its floor. The boards are 48 wide and lie from north to south.
+
 ### At night: three pairs
 
 **Mine**, `rules` decides: one pair on the floor of the lake, one over the sand and up the fallen wall, one on the high heath in the west, over the bridge. **Calculated** with the numbers of the pack in `wolves.cpp`: of 40 walks straight through without any care they noticed 31 on the old road and 33 on the way over the fallen wall. Grass, stones and houses are not counted, and they hide her as well.
+
+### The first night at the last mud
+
+A pair digs there for the small one. **Measured:** the way from the fire is 952 pixels, 10 seconds walking, downhill without a steep place. From the fire one does not see it, because an old shore lies between. But the usual night wind blows from the mud to the fire and brings the digging with it. So **the mud stays upwind of the fire**, whatever else moves.
+
+- She comes from the west, against the wind, so they do not smell her.
+- The ground around the mud is bare for 230 pixels. So one boat lies there on its side (2335, 2845), 92 from the mud and 55 beside the walk of the pack: something to creep behind, a lee, and an edge that one sees from the way. When the lake fell, somebody dragged it after the water. Its furrow comes from the old shore of the camp (1890, 2500) and ends at the boat. It has no name and no oars, and nobody speaks of it.
 
 ### At first light: home along the edge
 
@@ -109,7 +120,7 @@ There are two ways up, and one short way that has to be opened from above.
 | The land of the pack, where the wall came down | 7220 | 74 s | 48 s | the waves of sand, the empty beds in the lee of the step, the field of fallen rock, the view back |
 | The dry fall, once it is open, to the spring | 3040 | 31 s | 20 s | the bed itself |
 
-- **Nobody climbs the dry fall from below.** Its lowest step at (3300, 1740) is 44 high and bare. Above it leans the trunk of a tree that the last flood left there. She pushes it from above, it slides down and stays, and from then on one can climb it. The water that comes back closes this way again, and by then the boats of the camp float.
+- **Nobody climbs the dry fall from below.** Its lowest step at (3300, 1740) is 44 high and bare. Above it, at (3282, 1535), a long pale trunk leans out over the edge, left there by the last flood. She pushes it from above, it slides down and stays, and from then on one can climb it. The water that comes back closes this way again, and by then the boats of the camp float.
 - **Measured:** whoever leaves both ways and runs straight over the heath still needs 44 seconds walking, 30 running, as long as the fall is closed.
 - **Measured,** without counting a single tree: 99 % of the pictures on the old road and 95 % on the way of the pack have an edge or something taller than her in them. The longest stretch without is 304 pixels, 3.1 seconds, in the bed of the lake (3075, 3050).
 
@@ -168,7 +179,7 @@ It runs 2770 pixels and falls 363. The bed is cut so that a brook 28 wide and 2 
 | 1 | The spring | 3180, 770 | 0 | 364 | 74 | 0 s | It wells up below the rise with the stone and waits 3 s behind its sill (371). |
 | 2 | First bend | 3105, 1000 | 280 | 343 | 28 | 7 s | **Rushes** between banks, 65 px/s, higher on the outside of each bend. |
 | 3 | Old ford | 3195, 1270 | 610 | 324 | 120 | 15 s | **Spreads** thin over gravel, 30 px/s, in threads that find each other. |
-| 4 | The fallen tree | 3207, 1545 | 930 | 303, sill 315 | 66 | 31 s | **Waits** 7 s behind a tree and what hangs in it. The pool rises, the first drops come through, then it breaks. |
+| 4 | The dam: a root plate in the bed | 3207, 1545 | 930 | 303, sill 315 | 66 | 31 s | **Waits** 7 s behind the roots and what hangs in them. The pool rises, the first drops come through, then it breaks. It is not the trunk that she pushes, so it waits in any case. |
 | 5 | The fall | 3195, 1602 | 985 | 298 to 124 | 30 | 31 s | Falls 174 in three steps, in one second. |
 | 6 | The pool below it | 3198, 1705 | 1090 | 124, sill 140 | 84 | 33 s | **Waits** 7 s until the pool is full. She has time to come down. |
 | 7 | The cuts in the shores | 3225, 1915 | 1330 | 113 | 27 | 44 s | **Rushes** below the bridge and through each old shore, 75 px/s. |
@@ -176,7 +187,7 @@ It runs 2770 pixels and falls 363. The bed is cut so that a brook 28 wide and 2 
 | 9 | The bar of sand | 3015, 2480 | 2040 | 26, sill 36 | 90 | 76 s | **Waits** 18 s, the longest. The wind has laid sand across the bed. It seeps through first, then eats a gap and runs. |
 | 10 | The mud | 2420, 2810 | 2770 | 11 to 1 | 260 | 99 s | **Creeps** 25 px/s and fills the cracks before it covers the plates. |
 
-**From where one sees it best:** the foot of the rise beside the spring (3225, 720), where it begins. The top of the fall (3262, 1540), one step from the tree that holds it: this is the moment that one remembers. The bridge (3225, 1915), where it comes towards her and goes below her. The isle (2320, 2430), from where the bar and the mud lie in one round. She can walk beside it on its west bank above the fall and on its east bank below.
+**From where one sees it best:** the foot of the rise beside the spring (3225, 720), where it begins. The top of the fall (3262, 1540), one step from the roots that hold it: this is the moment that one remembers. The bridge (3225, 1915), where it comes towards her and goes below her. The isle (2320, 2430), from where the bar and the mud lie in one round. She can walk beside it on its west bank above the fall and on its east bank below.
 
 **Its line, every 80 pixels** (x, y, height of the bed, width):
 
@@ -212,4 +223,5 @@ People once led the water from the spring to the camp. The channel is 48 wide an
 
 - `rules_channel` and `rules_hours` have to run on the real ground of the channel before it goes in.
 - The camp is only drawn. Its houses, its fire and its square get their places by hand.
+- Once the fall runs, the short way is closed and nothing takes its place. **Mine,** and `environments` takes it too: from then on she can leap from the edge into the pool, so the way leads only down. `rules` has to say whether the six leap after her.
 - Where the table says "nothing yet", a place still needs something that calls her.
