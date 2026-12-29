@@ -53,3 +53,20 @@ The script then had a sixth part, from the stool to the sixth hill, and the snor
 3. **The table.** The impatient one would have pressed through it, and would cut most of the tea.
 4. **The ember.** Neither knows what it is for, since the camp has a fire.
 5. **The prints in the river.** Both understood them, and both think that a player would run across them. And both doubt that prints last so long, as one of the first three did.
+
+## The first night
+
+Two programs that knew nothing read the first ten minutes and then [the first night](../FIRST-NIGHT.md). One was told to be impatient, the other to be bad at fights. **They are no players.** What was mended after them nobody new has read.
+
+| What they said | What we did |
+| --- | --- |
+| Both: "Sweep with what?" | She takes the long knife from beside the door, and the page calls it a knife |
+| Both were sorry for the late hill: "The flat one was the hill I liked best." | It runs off. The other one is a heap that snores |
+| Both: on the way back the wind comes from behind, so its place is in front of her | It walks before her and looks over its shoulder |
+| Both: the slow look up and the fall on the nose are known from *The Mandalorian*, one also names Baby Groot | It opens its eyes and looks at her. It does not fall |
+| Both do not believe that no drop is lost | One is lost, and it gurgles |
+| Both: "nothing happens" and "nothing moves" is one wait too many | One wait |
+| Both: "room for ten of them" nudges the reader | Gone |
+| Both would let themselves be caught, or load the game, because the loss was for ever and hardly to be seen | The cost is the hand, and one can make it good |
+
+**What held them:** the impatient one wanted to protect it when one step to the side made the crumbs fly again. The other when the hands covered the bowl. Both keep "I'm not thirsty." Asked why it follows her, both said: because she keeps the wind off it.
