@@ -339,6 +339,7 @@ void Undergrowth::plant_sods(Planter& planter, const Thing& ledge) const {
     const Own own{ledge.x, ledge.y};
     for (int sod = 0; sod < 8; sod++) {
         const double down = own.between(600 + 40 * sod, -4, 48), x = ledge.x + own.between(601 + 40 * sod, -1, 1) * (12 + 0.45 * std::max(down, 0.0)), y = ledge.y + down, size = own.between(602 + 40 * sod, 0.6, 1.3);
+        if (std::min(length(x - ledge.x + 12, down - 19), length(x - ledge.x - 9, down - 23)) < 17) continue;  // There lie the two stones that broke off.
         for (int n = 0; n < 7; n++) {
             const double at_x = x + 5.5 * size * (own(603 + 40 * sod + 3 * n) - 0.5) * 2, at_y = y + 2.6 * size * (own(604 + 40 * sod + 3 * n) - 0.5) * 2, high = size * own.between(605 + 40 * sod + 3 * n, 3.5, 7.5);
             if (!is_here(at_x, at_y)) continue;
