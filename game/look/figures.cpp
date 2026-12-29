@@ -314,7 +314,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up;
+        stand.spot.z = one.shown.up + state.land.height_at(one.x, one.y);
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
