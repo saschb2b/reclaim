@@ -134,14 +134,6 @@ def build(root, action, names):
 def run(root, common, home, action, names):
     os.environ.update(environment(root, common, home))
     if action == 'heavy':
-        index = int(names[:1] == ['--short'])
-        if len(names) > index:
-            if names[index] in ('python', 'python3'):
-                names[index] = sys.executable
-            elif names[index] == 'blender' and os.environ.get('BLENDER'):
-                names[index] = os.environ['BLENDER']
-            elif os.name == 'nt':
-                names[index] = os.path.normpath(names[index])
         return command(home, names)
     if os.environ.get('RECLAIM_PLACE') == 'short':
         sys.exit('Use a short look only for a program that is already built.')

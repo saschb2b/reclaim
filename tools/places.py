@@ -118,23 +118,35 @@ def command(home, args):
         args = args[1:]
     if not args:
         sys.exit('Give the command to run after heavy or heavy --short.')
+    program, *rest = args
+    if program in ('python', 'python3'):
+        program = sys.executable
+    elif program == 'blender' and os.environ.get('BLENDER'):
+        program = os.environ['BLENDER']
+    elif os.name == 'nt':
+        program = os.path.normpath(program)
     with heavy(home, short):
         if not short:
-            return subprocess.run(args).returncode
-        with subprocess.Popen(args, start_new_session=os.name != 'nt') as job:
-            try:
-                return job.wait(timeout=SHORT_SECONDS)
-            except subprocess.TimeoutExpired:
-                print('Stopped the short look after two minutes. Use heavy for longer work.', file=sys.stderr)
-                return 124
-            finally:
-                if job.poll() is None:
-                    if os.name == 'nt':
-                        subprocess.run(['taskkill', '/pid', str(job.pid), '/t', '/f'], stdout=subprocess.DEVNULL)
-                        job.kill()
-                    else:
-                        with contextlib.suppress(ProcessLookupError):
-                            os.killpg(job.pid, signal.SIGKILL)
+            return subprocess.run([program, *rest]).returncode
+        return brief([program, *rest])
+
+
+def brief(args):
+    """Time out the whole tree, even when the command is a script."""
+    with subprocess.Popen(args, start_new_session=os.name != 'nt') as job:
+        try:
+            return job.wait(timeout=SHORT_SECONDS)
+        except subprocess.TimeoutExpired:
+            print('Stopped the short look after two minutes. Use heavy for longer work.', file=sys.stderr)
+            return 124
+        finally:
+            if job.poll() is None:
+                if os.name == 'nt':
+                    subprocess.run(['taskkill', '/pid', str(job.pid), '/t', '/f'], stdout=subprocess.DEVNULL)
+                    job.kill()
+                else:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.killpg(job.pid, signal.SIGKILL)
 
 
 if __name__ == '__main__':
