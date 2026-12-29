@@ -55,7 +55,6 @@ private:
         enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
         bool hurries = false;              // while it gets up
-        double began = -1;                 // when somebody came close to her
         double looks = 0;                  // where its head is on its way there
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         beyond::Living living;
