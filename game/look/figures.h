@@ -23,12 +23,18 @@ public:
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
     void close();
-    void begin() { all_.clear(), snores_ = -1; }     // another land
+    void begin() { all_.clear(), snores_ = -1, has_met_snorer_ = false; }  // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
     // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.
     bool last_gap(int number, beyond::Vector& at) const;
+    // Which one of the pack snores, by its number in the rules, and how much of this breath is over, from 0 to 1. It draws in until 0.36, holds it until 0.42, and lets it go until 0.78 (hollow.py).
+    struct Snore {
+        int number = -1;  // Nobody does.
+        double part = 0;
+    };
+    Snore snore() const;
 
 private:
     // How one of them moves now
@@ -94,7 +100,8 @@ private:
     std::array<beyond::LivingKind, kKinds> kinds_;
     beyond::Living bed_;  // what all of them leave
     std::deque<One> all_;
-    int snores_ = -1;     // which one of the pack does, once she has come near a sleeper
+    int snores_ = -1;     // which one of the pack does,
+    bool has_met_snorer_ = false;  // and whether she has come near it, so that it stays the one
     double time_ = 0;
 };
 
