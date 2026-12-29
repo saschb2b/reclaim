@@ -73,7 +73,11 @@ void Rules::step_hero(double dt, const Input& input) {
     if (fire[static_cast<size_t>(land.at(h.x, h.y))] > 0) hurt_hero(1, h.x, h.y, kGround);
     if (h.roll > 0) return;
     if (depth_at(h.x, h.y) > kDeep && !is_carried(h.x, h.y)) fall_in();
-    else if (depth_at(h.x, h.y) < 0.3 && fire[static_cast<size_t>(land.at(h.x, h.y))] <= 0 && fits(h.x, h.y, 5, kAsHero)) h.safe = {h.x, h.y};
+    else if (depth_at(h.x, h.y) <= kDeep) {
+        // The last leaf can go while one foot still needs it. Set both feet on the bank.
+        if (depth_at(h.x, h.y) > 0) set_free(h.x, h.y, 5, kAsHero);
+        if (depth_at(h.x, h.y) < 0.3 && fire[static_cast<size_t>(land.at(h.x, h.y))] <= 0 && fits(h.x, h.y, 5, kOnFoot)) h.safe = {h.x, h.y};
+    }
 }
 
 // The roll is small between bodies. Against stone or water it always has her full footprint.
