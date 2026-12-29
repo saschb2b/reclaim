@@ -96,6 +96,16 @@ class SharedTests(unittest.TestCase):
             work.clean(there, ['one'])
         self.assertTrue(programs[1].exists())
 
+    def test_build_drive_gets_the_compilers_temporary_files(self):
+        disk = self.root / 'build drive'
+        with patch.dict(os.environ, RECLAIM_BUILD=str(disk), TEMP='old', TMP='old', TMPDIR='old'):
+            with patch.object(reclaim, 'ROOT', self.root), patch('reclaim.git', return_value=str(self.root / '.git')):
+                with patch('work.run') as run:
+                    run.side_effect = lambda *args: [os.environ[key] for key in ('TMPDIR', 'TMP', 'TEMP')]
+                    folders = reclaim.main(['build', 'shot'])
+        self.assertEqual(folders, [str(disk / 'tmp')] * 3)
+        self.assertTrue((disk / 'tmp').is_dir())
+
     def test_every_engine_test_goes_once(self):
         names = list(range(166))
         groups = list(work.batches(names))
