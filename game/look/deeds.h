@@ -25,6 +25,7 @@ private:
     using Fx = beyond::OwnEffects;
     void answer(const Rules& state, const Event& event, Fx& fx);
     void show_stroke(const Rules& state, Fx& fx);
+    void show_blade(const Rules& state, double from, double to, Fx& fx);
     void show_shots(const Rules& state, Fx& fx);
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);

@@ -1,1 +1,2 @@
 - **Sweep with the wind or against it.** With it the leaves fly far into the grass. Against it they turn round in the air and come back over your head. Feet and rolls stir them up, too, and the wind brings new ones.
+- **See how far your blade reaches.** It smears over its way for a moment, out to its point, and bare ground keeps that line for some seconds.
