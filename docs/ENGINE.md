@@ -124,4 +124,6 @@ Journey 2 adds the weather seed after the notes. A journey from version 1 keeps 
 
 Journey 3 adds the time left to stand up for each wolf, sleeper and old one, then the time left to run for each sheep. The counts come from their lists. The new timers start at zero on older journeys.
 
+Journey 4 adds one bit per cell of the current land, in row order. The first cell takes the low bit of the first byte. What Taper has seen stays known when the water comes. Older journeys know only the view around her saved position. The yard and the heath start separately.
+
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.
