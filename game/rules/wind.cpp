@@ -3,25 +3,44 @@
 
 namespace reclaim {
 
-// It blows, falls asleep for some seconds, and comes back from somewhere else. One sees the front of it cross the land.
+namespace {
+constexpr double kLull = 5, kArrives = 9;
+}  // namespace
+
+// Leave the hour of dusk and dawn alone. Sometimes a crosswind fits between the two.
+void Rules::plan_wind() {
+    const double usual = is_night() ? kPi : 0;
+    const double until = (is_night() ? 0.94 - clock : (clock < 0.56 ? 0.56 : 1.56) - clock) * kDay;
+    if (std::fabs(turn(wind.a, usual)) > 0.3) {
+        wind.to = usual;
+        wind.next = 6 + breezes.roll() * 6;
+    } else if (until > 64 && breezes.roll() < (is_night() ? 0.3 : 0.7)) {
+        wind.to = usual + (breezes.roll() < 0.5 ? -1 : 1) * kPi / 2;
+        wind.next = until - 46 - breezes.roll() * 14;
+    } else {
+        wind.to = is_night() ? 0 : kPi;
+        wind.next = until - kLull;
+    }
+}
+
+// One sees the front of it cross the land. In her yard the story alone calls the lull.
 void Rules::step_wind(double dt) {
-    constexpr double kMean = 0.85, kStill = 0.03, kLulls = 5, kArrives = 9, kLeastTurn = 1.3;
-    constexpr double kWays[] = {0, 0.6, -0.6, kPi, kPi - 0.6, 0.6 - kPi, kPi / 2, -kPi / 2};
+    constexpr double kMean = 0.85, kStill = 0.03;
+    if (!is_home() && cut.on()) return;
     wind.t += dt;
     if (wind.phase == Wind::kBlows) {
         wind.strong += (kMean - wind.strong) * std::min(1.0, dt);
-        if (wind.t <= wind.next) return;
+        if (is_home() || wind.t < wind.next) return;
         wind.phase = Wind::kLull, wind.t = 0;
-        do wind.to = kWays[static_cast<int>(dice.roll() * 8)];
-        while (std::fabs(turn(wind.a, wind.to)) < kLeastTurn);
         tell(Event::kLull, 0, 0);
     } else if (wind.phase == Wind::kLull) {
         wind.strong += (kStill - wind.strong) * std::min(1.0, dt * 1.6);
-        if (wind.t <= kLulls) return;
+        if (wind.t < kLull) return;
         wind.phase = Wind::kComes, wind.t = 0, wind.a = wind.to, wind.strong = 0.95;
         if (std::fabs(std::cos(wind.a)) > 0.3) wind.lee_is_east = std::cos(wind.a) > 0;
-    } else if (wind.t > kArrives) {
-        wind.phase = Wind::kBlows, wind.t = 0, wind.next = 32 + dice.roll() * 20;
+    } else if (wind.t >= kArrives) {
+        wind.phase = Wind::kBlows, wind.t = 0;
+        if (!is_home()) plan_wind();
     }
 }
 
@@ -45,7 +64,7 @@ double Rules::gust(double x, double y) const {
     double strong = wind.strong;
     if (wind.phase == Wind::kComes) strong = std::max(0.03, strong * smooth(0, 160, wind.t * kFront - (on_way - std::min(0.0, c * land.width) - std::min(0.0, s * land.height))));
     const double phase = time * 0.62 - on_way / 230 + 0.35 * std::sin(across / 90 + time * 0.23), part = phase - std::floor(phase);
-    return strong * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
+    return strong * lee(x, y, c, s) * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
 }
 
 Point Rules::wind_at(double x, double y) const {
@@ -64,9 +83,13 @@ void Rules::step_scent(double dt) {
     for (Puff& puff : puffs) {
         const Point way = wind_at(puff.x, puff.y);
         const double aside = (dice.roll() - 0.5) * kStrays, along = (dice.roll() - 0.5) * kStrays;
-        puff.x += (way.x * kSwift + aside) * dt;
-        puff.y += (way.y * kSwift + along) * dt;
-        puff.t += dt;
+        const double x = puff.x + (way.x * kSwift + aside) * dt, y = puff.y + (way.y * kSwift + along) * dt;
+        if (stops_scent(puff.x, puff.y, x, y)) {
+            puff.strong = 0;
+            continue;
+        }
+        puff.x = x, puff.y = y;
+        puff.t += length(way.x, way.y) < 10 ? dt * 0.5 : dt;  // In still air a scent hangs twice as long.
         puff.r = 6 + puff.t * 6;
         puff.strong = 1 - puff.t / kLasts;
         const int cell = land.at(puff.x, puff.y);

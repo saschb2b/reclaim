@@ -81,6 +81,7 @@ bool Rules::sense(Beast& wolf, double dt) {
     bool sure = false;
     for (const Puff& puff : puffs) {
         if (std::fabs(puff.x - wolf.x) > 44 || length(puff.x - wolf.x, puff.y - wolf.y) > puff.r + 12) continue;
+        if (stops_scent(puff.x, puff.y, wolf.x, wolf.y)) continue;
         smell += puff.strong;
         if (!from || puff.t < from->t) from = &puff;
     }
@@ -185,7 +186,7 @@ void Rules::step_wolf(Beast& w, double dt) {
             w.state = Beast::kSleep, w.suspects = 0;
             return;
         }
-        if (!awake && w.wind != wind.a && wind.phase != Wind::kLull && w.t > 1.5 + w.k * 0.6) lie_to(w);
+        if (!awake && !is_night() && w.wind != wind.a && wind.phase != Wind::kLull && w.t > 1.5 + w.k * 0.6) lie_to(w);
         if (w.keeps && !awake) {  // One of them always walks round the stone.
             const double a = std::atan2(w.y - kSpring.y, w.x - kSpring.x) + 0.3;
             w.state = Beast::kGuard;
