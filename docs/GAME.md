@@ -48,6 +48,10 @@ Two rules on one skill make a third thing by themselves. Nobody has written a li
 
 With two pieces these are 12 things to do, with three they are 28, with four 60. Each new land makes everything before it new, and that is how the game grows. It also means that a piece is not finished when it works alone.
 
+*Proposal:* **Dodge a bite, watch the landing.** She can leave a sweep at once. A blow already dealt stays dealt. She fits between two of the pack if there is a gap. As soon as her feet take her weight, a bite can reach her. Grass that smokes gives her a moment to get through. Flame burns her even in a roll.
+
+*Proposal:* **Running has a price.** At full speed her boots carry twice as far. A bite makes her stumble. She can move again before the next bite can hurt her.
+
 ## The same land twice
 
 When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the springs run, the lake fills, and the green follows the water.
@@ -201,7 +205,8 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Her house from inside | Not there. The picture goes black for a moment |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
-| Rabbits, fish and what one eats. The sidekick | Not there |
+| Rabbits, fish and what one eats | Not there |
+| The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
