@@ -19,8 +19,10 @@ void Pages::apply(const Options& values) {
 void Pages::go(Page page) {
     changed_ = true;
     const bool restart = page == kHome && page_ == kLeave && !desktop_;
-    fade_ = page_ == kPlay || page == kPlay || restart ? 0 : 7;
+    const bool map = page == kMap || page_ == kMap;
+    fade_ = (page_ == kPlay || page == kPlay || restart) && !map ? 0 : 7;
     const bool reset = page_ == kPlay || page == kLeave || restart;
+    from_map_ = page_ == kMap && page == kPause;
     page_ = page;
     if (reset) rows_[page] = 0;
 }
@@ -55,8 +57,15 @@ Pages::Action Pages::step(int step, bool panel) {
     const bool pause = tap(Key::kPause);
     const bool escape = devices_.keyboard.pressed(binding(Key::kBack).key);
     lost_ = devices_.lost_controller() != 0;
+    const bool map = tap(Key::kMap);
     if (!open()) {
         if (pause || (escape && !panel) || lost_) go(kPause);
+        else if (map && !panel) go(kMap);
+        return kNone;
+    }
+    if (page_ == kMap) {  // The same button closes it. The stick and the shoulders belong to the map.
+        if (pause || lost_) go(kPause);
+        else if (map || tap(Key::kBack)) go(kPlay);
         return kNone;
     }
     const bool yes = tap(Key::kUse) || devices_.keyboard.pressed(13);
@@ -86,7 +95,7 @@ Pages::Action Pages::step(int step, bool panel) {
         }
     } else if (page_ == kPicture || page_ == kControls) {
         if (back) go(parent_);
-        else if (tap(Key::kPrevious) || tap(Key::kNext))
+        else if (tap(Key::kFurther) || tap(Key::kNearer))
             go(page_ == kPicture ? kControls : kPicture);
         else if (across || yes) option(across ? across : 1);
     } else if (page_ == kPause && (pause || back || (yes && !row))) {

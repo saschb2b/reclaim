@@ -105,7 +105,7 @@ void Trial::pages(beyond::Input& devices, bool keys) {
     };
     tap(12, Key::kDown);
     tap(17, Key::kUse);
-    tap(30, Key::kNext);
+    tap(30, Key::kNearer);
     tap(42, Key::kRight);
     tap(51, Key::kLeft);
     tap(62, Key::kDown);
@@ -149,6 +149,55 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     case 330: return take(Pages::kPause, "pause");
     case 351: return menu.options().sound == Options().sound - 1 && take(Pages::kPicture, "sound");
     case 379: return take(Pages::kLeave, "leave");
+    default: return true;
+    }
+}
+
+void Trial::maps(beyond::Input& devices, bool keys) {
+    std::vector<beyond::ScriptedPress> presses;
+    const auto hold = [&](int step, Key action, int end) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, end}); };
+    const auto tap = [&](int step, Key action) { hold(step, action, step + 2); };
+    tap(12, Key::kUse);
+    tap(40, Key::kMap);
+    hold(130, Key::kNearer, 165);
+    hold(175, Key::kFurther, 255);
+    tap(262, Key::kMap);
+    tap(276, Key::kMap);
+    tap(288, Key::kBack);
+    for (const int land : {kHomeMap, kWaterMap}) {
+        tap(land + 10, Key::kMap);
+        tap(land + 40, Key::kMap);
+    }
+    if (keys) {
+        hold(70, Key::kLeft, 115);
+        hold(70, Key::kDown, 94);
+        devices.add_keys(presses);
+    } else {
+        devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
+        devices.controllers.push_sticks({{70, 0, -1, 114}, {92, 1, 1, 113}});
+    }
+}
+
+bool Trial::map(int step, const Pages& menu, const MapPage& map, const State& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    const bool shown = menu.page() == Pages::kMap;
+    if (step == 40) paused_ = state.time, stood_ = {state.hero.x, state.hero.y};
+    // The game stands still behind it, and her feet feel nothing of what moves the map.
+    if (step >= 40 && step < 262 && (!shown || state.time != paused_ || state.hero.x != stood_.x || state.hero.y != stood_.y)) return false;
+    if (step == 262 || step == 288) return !menu.open();  // in the step of the press
+    if (step == 276 || step == kHomeMap + 10 || step == kWaterMap + 10) return shown;
+    const auto take = [&](bool is_right, const char* name) {
+        if (!is_right) printf("step %d: the map is not as it has to be for %s: at %.0f, %.0f, %.2f near, \"%s\"\n", step, name, map.middle().x, map.middle().y, map.near(), map.named());
+        return is_right && save(name, graphics, canvas, width, height);
+    };
+    switch (step) {
+    case 43: return take(true, "fades");
+    case 60: return take(length(map.middle().x - stood_.x, map.middle().y - stood_.y) < 1, "opens");
+    case 128: return take(std::string(map.named()) == "The village", "village");
+    case 170: return take(map.near() > 0.5, "near");
+    case 258: return take(map.near() < 0.3, "far");
+    case 272: return take(!shown && state.time > paused_, "back");
+    case kHomeMap + 30: return take(shown, "home");
+    case kWaterMap + 30: return take(shown, "water");
     default: return true;
     }
 }
