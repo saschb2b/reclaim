@@ -4,6 +4,7 @@
 reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
+reclaim.py heavy --short COMMAND …        one separate place for a look of at most two minutes
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
@@ -91,7 +92,9 @@ def arguments():
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
     does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules'])
-    does.add_parser('heavy').add_argument('names', nargs=argparse.REMAINDER)
+    heavy = does.add_parser('heavy')
+    heavy.add_argument('--short', action='store_true')
+    heavy.add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
@@ -105,6 +108,8 @@ def arguments():
 def main(words=None):
     import work
     given = arguments().parse_args(words)
+    if given.does == 'heavy' and given.short:
+        given.names.insert(0, '--short')
     if words is None and given.does in ('build', 'check', 'cost', 'heavy'):
         import places
         places.priority(given.does, getattr(given, 'names', []))
