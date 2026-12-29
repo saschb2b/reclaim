@@ -124,7 +124,7 @@ void sleeping() {
     Play g(5);
     g.start_heath();
     g.blow(0);
-    g.clock = 0.65;
+    g.clock = 0.20;
     g.run(10);
     const auto before = g.wolves;
     double nearest = 1e9;
@@ -134,12 +134,12 @@ void sleeping() {
             if (w.k < b.k) nearest = std::min(nearest, length(w.x - b.x, w.y - b.y));
         }
     }
-    for (const Beast& w : g.wolves) if (!w.keeps) {
+    for (const Beast& w : g.wolves) {
         const Beast& start = before.at(static_cast<size_t>(w.k));
-        check(w.state == Beast::kSleep && length(w.x - start.x, w.y - start.y) < 1, "the guard leaves a sleeper in peace");
+        check(w.state == Beast::kSleep && length(w.x - start.x, w.y - start.y) < 1, "each sleeper stays in its own bed");
     }
-    printf("At night the closest pair stood %.1f apart\n", nearest);
-    check(nearest >= 12, "room between sleepers and the guard");
+    printf("By day the closest pair lay %.1f apart\n", nearest);
+    check(nearest >= 12, "room between the sleepers");
 }
 
 void bank() {

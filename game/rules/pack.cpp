@@ -1,0 +1,74 @@
+// The pack's day. The land chooses the bends. Only reaching one counts, even when a fight breaks the line.
+#include "game/rules/rules.h"
+
+namespace reclaim {
+namespace {
+
+double distance(Point a, Point b) { return length(a.x - b.x, a.y - b.y); }
+
+// They leave different beds. Space their arrivals on the road, and let the sixth make up time on the way.
+double leave(const Land::PackWay& way, int k) {
+    constexpr double kGap = 3, kLate = 8;
+    const double lead = distance(way.beds.front(), way.out.front()) / 60;
+    const double own = distance(way.beds[static_cast<size_t>(k)], way.out.front());
+    if (k != kSnorer) return k * kGap + lead - own / 60;
+    double road = 0;
+    for (int i = 1; i <= way.boards; i++) road += distance(way.out[size_t(i - 1)], way.out[size_t(i)]);
+    return (kSnorer - 1) * kGap + kLate + lead + road / 60 - (road + own) / 80;
+}
+
+}  // namespace
+
+void Rules::pack_day(Beast& w, double dt) {
+    const auto& way = land.pack;
+    const double since = (clock - kSunset) * kDay;
+    if (w.trip == Beast::kBed) {
+        if (w.state != Beast::kSleep || since < 0 || clock >= kHomeward || since < leave(way, w.k)) return;
+        w.rising = 1.5, w.trip = Beast::kOut, w.next = 0;
+        w.state = Beast::kGuard, w.t = 0, w.suspects = 0, w.ear = {};
+        return;
+    }
+    if (w.trip != Beast::kIn && (clock < kSunset || clock >= kHomeward + w.k * 1.6 / kDay)) {
+        w.trip = Beast::kIn, w.next = 0, w.drinks = false;
+    }
+    if (w.drinks) {
+        if (w.t < 3) return;
+        w.drinks = false, w.trip = Beast::kRange, w.next = 0;
+    }
+    w.state = Beast::kGuard;
+    const bool out = w.trip == Beast::kOut;
+    const Line& line = out ? way.out : w.trip == Beast::kIn ? way.home : way.rounds[w.k / 2];
+    const Point at = line[static_cast<size_t>(w.next)];
+    const Point before{w.x, w.y};
+    const double far = walk_to(w, at.x, at.y, out && w.k != kSnorer ? 60 : 80, dt);
+    w.post = {w.x, w.y};  // A blow here starts a local fight. Afterwards it comes back here.
+    if (out && w.near < 85 && is_in_view(w, hero)) {
+        w.dir += turn(w.dir, std::atan2(hero.y - w.y, hero.x - w.x)) * std::min(1.0, dt * 12);
+    }
+    if (out && w.boards > 0) {
+        w.boards = std::max(0., w.boards - distance(before, w.post));
+        if (!w.boards && !cut.on()) {
+            const Point there = way.out[size_t(way.boards)];
+            tell(Event::kLeavesBoards, there.x, there.y);
+            events.back().k = w.k;
+        }
+    }
+    if (far > 3) return;
+    if (out && w.next == way.boards) {
+        passed++, quiet = 0, w.boards = 46;
+        if (!cut.on()) {
+            tell(Event::kPasses, at.x, at.y);
+            events.back().k = w.k;
+        }
+    }
+    if (++w.next < static_cast<int>(line.size())) return;
+    w.next = 0;
+    if (out) {
+        w.state = Beast::kRest, w.drinks = true, w.t = 0;
+    } else if (w.trip == Beast::kIn) {
+        lie_to(w);
+        w.state = Beast::kReturn, w.t = 0;
+    }
+}
+
+}  // namespace reclaim

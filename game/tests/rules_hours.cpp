@@ -24,7 +24,7 @@ bool pass(Play g, Point side, int way) {
         if (g.hunted() || !g.walk(x + side.x * 115 + side.y * cross, y + side.y * 115 - side.x * cross, false, true, 8)) return false;
     }
     if (!g.walk(x, y, false, true, 10)) return false;
-    g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+    g.wait(4.5, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
     return g.awake;
 }
 

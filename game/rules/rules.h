@@ -10,6 +10,9 @@
 
 namespace reclaim {
 
+enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather };
+double carries(Footing ground);
+
 class Rules : public State {
 public:
     explicit Rules(int32_t seed = 7) : dice(seed) {}
@@ -20,9 +23,11 @@ public:
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
+    const Puff* scent_at(const Body& who, double& smell) const;
+    Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    static constexpr double kDawn = 0.94;
+    static constexpr double kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
@@ -86,7 +91,7 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r) { heard.push_back({x, y, r * (1 - 0.55 * rain)}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
@@ -122,6 +127,7 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
+    void pack_day(Beast& wolf, double dt);
     void step_wolves(double dt);
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();

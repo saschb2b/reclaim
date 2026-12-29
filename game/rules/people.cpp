@@ -14,12 +14,12 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"Still here? Then fetch wood."},
     },
     {
-        {"I threw a stone. They ran to it.", "One of them's up all night."},
+        {"I threw a stone. They ran to it.", "One of them snores."},
         {"Something in there has no eyes!", "I stood still. It swam past.", "I'm not allowed on the leaves."},
         {"The island moved. I saw it!"},
     },
     {
-        {"No fire here. We had a barn.", "Don't feed the dog."},
+        {"Mind the sparks. We had a barn.", "Don't feed the dog."},
         {"Those six drink here at dusk.", "I need a fence."},
         {"Who keeps feeding the dog?"},
     },
@@ -35,6 +35,21 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
+        if (!awake && clock >= kSunset && clock < kDawn) {
+            constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            const bool bed = passed == 6 && quiet >= 2.5;
+            const Point at = bed ? one.west : seats[one.kind - Person::kOkka];
+            one.wait = one.long_way = 0;
+            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
+            one.seat = !bed && !one.walks;
+            if (one.seat) one.dir = kPi;
+            one.inside = bed && !one.walks;
+            number++;
+            continue;
+        }
+        if (one.inside || (one.seat && one.kind != Person::kOkka)) {
+            one.inside = false, one.walks = true, one.seat = one.kind == Person::kOkka;
+        }
         // Finish a walk begun by day. A turn at night can wait until morning.
         if (is_night()) one.wait = 0;
         else if (one.is_east != wind.lee_is_east && wind.phase != Wind::kLull) {
@@ -96,6 +111,7 @@ void Rules::step_people(double dt) {
 }
 
 void Rules::talk(Person& person) {
+    if (person.kind == Person::kOkka) waits_for_okka = false;
     const int stage = old_rests() ? 2 : awake ? 1 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];

@@ -67,7 +67,7 @@ int stone(bool thrown, bool north) {
         g.run(1.3);
         if (!g.hunted()) g.walk(kSpring.x + side * 115, north ? 270 : 408, false, true);
         if (!g.hunted() && g.walk(kSpring.x, 345, false, true)) {
-            g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+            g.wait(4.5, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
         }
         laid += g.awake;
         east += g.awake && side == 1;
@@ -100,7 +100,7 @@ void sentry() {
     Play g = camp(0, true);
     g.wolves.resize(4);
     for (Beast& w : g.wolves) {
-        w.keeps = false, w.state = Beast::kSleep;
+        w.state = Beast::kSleep;
         w.x = 1300 + w.k * 80, w.y = 344, w.post = {w.x, w.y};
     }
     // A howl carries further than the sound of a blow, but only to those whose posts are near.

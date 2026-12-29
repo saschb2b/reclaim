@@ -10,11 +10,11 @@ void wake() {
     Play g(1);
     g.start_heath();
     g.blow(0);
-    g.clock = 0.75;
+    g.clock = 0.25;
     g.wolves.resize(2);
     for (Beast& w : g.wolves) {
         w.x = 1300 + w.k * 60, w.y = 344, w.post = {w.x, w.y};
-        w.state = Beast::kSleep, w.keeps = false;
+        w.state = Beast::kSleep;
     }
     g.put(1276, 344);
     g.hero.dir = 0;
@@ -54,7 +54,7 @@ void heap(bool rest) {
     g.run(5);
     check(w.state == Beast::kBeaten && w.x == 1300 && w.y == 344 && w.dir == facing, "the heap stays where it fell");
     g.put(700, 500);
-    g.clock = 0.939;
+    g.clock = Rules::kDawn - 0.2 / kDay;
     if (rest) {
         g.sleep_until(0.04);
         g.run(1);

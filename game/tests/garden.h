@@ -50,7 +50,7 @@ struct Garden : Play {
             walk(clamp(kSpring.x + c * 330, 900, 1560), clamp(kSpring.y + s * 260, 120, 620), true, true);
             const auto alarm = [&] { return dead > 0 || hunted(); };
             if (!alarm()) walk(kSpring.x + c * 14, 346, false, true);
-            if (!alarm()) wait(3, [&] { return awake || alarm(); }, button(&Input::hold));
+            if (!alarm()) wait(4.5, [&] { return awake || alarm(); }, button(&Input::hold));
             if (!awake) for (int i = 0; i < 12 * 60 && dead <= 0; i++) press(to(700, 600));
         }
         return awake && wait(30, [&] { return panel.open(); }) && bind_roll(kWind);
