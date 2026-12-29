@@ -11,6 +11,7 @@ Here, one or two sentences: what was wrong or missing, and what one sees now. Is
 ## Proof
 
 <!-- Something one sees: whole pictures of the game, before and after, or a film of what moves. Drag the files in here. No table of words for it.
+Give the chip, size, median and P99 in ms before and after with `python3 tools/reclaim.py cost`.
 A rule: three to five lines of what a play without a player says, as a block of code. Speed or memory: a table with numbers.
 A file of the picture has changed, but nothing looks different? **Looks the same:** and why. Only words in documents? Take this part out -->
 | Before | After |
