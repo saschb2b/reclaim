@@ -85,56 +85,62 @@ bool yard(Garden& g, EveningRun visit) {
 }
 
 // Two strokes into the air, one wolf until it falls apart, and the old one: soft while it is stuck, and like stone when it is not. It is staged: nobody walks far.
+// It watches and does not count: she strikes when somebody is near enough, and she goes on when the blade has got there.
 bool blows(Garden& g) {
+    constexpr double kNear = 38, kNearOld = 60, kBetween = 0.45, kPatience = 30;  // seconds from one blow to the next, and until the script gives up
     g.start_heath(true);
     const Beast one = g.wolves.front();
     g.wolves.clear();
     g.put_near(1010, 372);
     g.run(1.2);
-    int hits = 0, dull = 0, last = 0;
-    const auto look = [&] {
-        for (const Event& event : g.events) hits += event.kind == Event::kHit, dull += event.kind == Event::kDull, last += event.kind == Event::kYelp || event.kind == Event::kTires;
-    };
-    const auto fight = [&](const std::vector<Beast>& foes, double seconds, double waits, const auto& stop) {
-        double since = 1;
-        for (int i = 0; i < seconds * 60 && !stop(); i++, since += 1. / 60) {
-            Input in;
-            if (!foes.empty()) {
-                const Beast& foe = foes.front();
-                const double far = length(foe.x - g.hero.x, foe.y - g.hero.y);
-                if (since >= waits && foe.state != Beast::kBeaten && far < (foe.kind == Beast::kOld ? 60 : 38)) in = g.to(foe.x, foe.y), in.sweep = true, since = 0;
-            }
-            g.press(in);
-            look();
+    int hits = 0, dull = 0, last = 0, landed = 0;
+    Beast::State stays = Beast::kUnder;
+    const auto press = [&](const Input& in) {
+        if (!g.old.empty() && last < 2) g.old.front().state = stays, g.old.front().t = 0;  // It waits until she is through with it.
+        g.press(in);
+        for (const Event& event : g.events) {
+            hits += event.kind == Event::kHit, dull += event.kind == Event::kDull, last += event.kind == Event::kYelp || event.kind == Event::kTires;
+            landed += event.blade;
         }
     };
-    for (int k = 0; k < 2; k++) {
-        Input in = g.to(g.hero.x + 10, g.hero.y);
+    const auto strike = [&](double x, double y) {
+        const int before = landed;
+        Input in = g.to(x, y);
         in.sweep = true;
-        g.press(in);
-        look();
-        g.run(0.8);
-    }
-    if (hits) return false;
+        press(in);
+        const auto is_on_its_way = [&] { return landed == before && g.hero.sweep > 0; };
+        if (g.hero.sweep <= 0) return false;
+        for (int i = 0; i < kPatience * 60 && is_on_its_way(); i++) press({});
+        const bool has_hit = landed > before;
+        for (int i = 0; i < kBetween * 60 || g.hero.cool[kSweep] > 0; i++) press({});
+        return has_hit;
+    };
+    const auto fight = [&](const std::vector<Beast>& foes, const auto& stop) {
+        for (int i = 0; i < kPatience * 60 && !stop(); i++) {
+            const Beast& foe = foes.front();
+            if (length(foe.x - g.hero.x, foe.y - g.hero.y) >= (foe.kind == Beast::kOld ? kNearOld : kNear)) press({});
+            else if (!strike(foe.x, foe.y)) return false;
+        }
+        return stop();
+    };
+    for (int k = 0; k < 2; k++) if (strike(g.hero.x + 10, g.hero.y)) return false;  // Nobody is there.
     g.wolves.push_back(one);
     Beast& wolf = g.wolves.front();
     wolf.x = g.hero.x + 110, wolf.y = g.hero.y + 4, wolf.state = Beast::kChase, wolf.t = 0, wolf.has_aim = true, wolf.aim = wolf.post = {g.hero.x, g.hero.y}, wolf.suspects = 1, wolf.fresh = 0;
-    fight(g.wolves, 14, 0.7, [&] { return last > 0; });
-    if (!last) return false;
+    if (!fight(g.wolves, [&] { return last > 0; })) return false;
     g.run(1.8);
     g.wake_old();
     Beast& old = g.old.front();
-    old.x = g.hero.x - 48, old.y = g.hero.y + 20, old.state = Beast::kStuck, old.t = 0.6, old.under = false, old.hp = 3;
-    old.has_aim = false;
+    old.x = g.hero.x - 48, old.y = g.hero.y + 20, old.under = false, old.hp = 3, old.has_aim = false;
     const int before = hits;
-    fight(g.old, 1.6, 0.75, [&] { return hits == before + 2; });
-    if (!g.wait(3, [&] { return old.state != Beast::kStuck; })) return false;
-    fight(g.old, 4, 0.55, [&] { return dull >= 2 || g.old.front().state == Beast::kUnder; });
-    if (hits != before + 2 || !dull) return false;
-    old.state = Beast::kStuck, old.t = 0;
-    fight(g.old, 2, 0.9, [&] { return last > 1; });
+    stays = Beast::kStuck;
+    if (!fight(g.old, [&] { return hits == before + 2; }) || dull) return false;
+    stays = Beast::kMouth;
+    if (!fight(g.old, [&] { return dull == 2; }) || hits != before + 2) return false;
+    stays = Beast::kStuck;
+    if (!fight(g.old, [&] { return last > 1; })) return false;
     g.run(2);
-    return last > 1;
+    return true;
 }
 
 // At night against the wind up to the pack, until one hears that a hill is asleep. Then it gets calm, the wind turns, and they have her in the nose.
