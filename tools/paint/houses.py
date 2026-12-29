@@ -67,6 +67,14 @@ def door(b, p, along, out, high=24., wide=11., leaf=True, dark=NIGHT):
     b.ball(q+o*6+[0, 0, .4], (5.5, 4.5, 1.), WALL, group='step')
 
 
+def shut(b, p, along, out, high=16., wide=10.):
+    """The other door, on the side where the wind is now: boards, a bar, and a stone that leans on them. At night the wind turns, and so do the two"""
+    p, a, o = v3(*p), v3(*along, 0), v3(*out, 0); a /= np.linalg.norm(a); o /= np.linalg.norm(o); q = p+o*.9
+    for i in range(4): x = (i-1.5)/4*wide; h = high*(1, .94, .98, .9)[i]; b.sheet(([q+a*(x-wide/9)+[0, 0, h], q+a*(x+wide/9)+[0, 0, h]], [q+a*(x-wide/9), q+a*(x+wide/9)]), ((0xC4A67C, 0x957658, 0x54423F), (0xAE8D68, 0x7D604C, 0x46373C))[i % 2], flow=(0, 0, 1), group=f'board{i % 2}')
+    for s in (-1, 1): b.limb(q+a*s*wide*.62, q+a*s*wide*.62+[0, 0, high], 1.2, 1.1, WOOD, group=f'post{s}')
+    b.limb(q-a*wide*.75+[0, 0, high+.6], q+a*wide*.75+[0, 0, high+.6], 1.4, 1.3, WOOD, group='lintel'); b.limb(q-a*wide*.6+o*.7+[0, 0, high*.55], q+a*wide*.6+o*.7+[0, 0, high*.6], .9, .9, WOOD, group='bar'); b.ball(q+o*2.6+a*1.5+[0, 0, 3], (3.6, 2.4, 4.2), WALL, group='leans')
+
+
 def way(b, points, w=5., col=PATHWAY):
     """Where people walk it is worn and pale"""
     for p, q in zip(points[:-1], points[1:]):
@@ -94,7 +102,8 @@ def prow(b, wet, g):
     if not wet: b.ball((-44, 3, -2), (20, 17, 8), SAND, flow=(1, 0, 0), group='drift')                 # sand up to the roof
     H = House(b, [(-46, 0), (36, 0)], w, h, R, TURF if not wet else LAWN, slant=.7); H.stones(g, 80); H.crest(g)
     H.grass(g, 150 if not wet else 340, 5, STRAW if not wet else BLADE); H.smoke(.62); f = H.on(1, -.05)*[1, 1, 0]; along = (H.on(1, 1)-H.on(1, -1))[:2]; out = v3(along[1], -along[0], 0)[:2]; door(b, f, along, out)
-    way(b, [(f[0]+5, f[1]-6), (56, -26), (74, -34)])
+    q = (H.foot(.36, -1)*.9+H.on(.36, -1)*.1)*[1, 1, 0]; shut(b, q, H.along[9], -H.side[9], 13, 9)
+    row(b, [(50+np.cos(a)*17, 8+np.sin(a)*21) for a in np.linspace(-.35, 1.25, 9)], g, 3., 4); way(b, [(f[0]+5, f[1]-6), (52, -28), (72, -36)])
     if not wet: H.rope(g, (.3, .48, .66, .84))
     else: blooms(b, [H.on(a, v, 1) for a in np.linspace(.2, .95, 9) for v in (-.8, -.4)], g, 110, 2.4, (0xF2C84B, 0xF7F0DE, 0xC98BC0), 1.4); [beans(b, H.foot(a, -1)-[0, 2, 0], g, 12, 3) for a in (.45, .6, .75)]
 
@@ -108,7 +117,10 @@ def steps(b, wet, g):
     for i in range(7): x = 37+4.3*i; k = i/6; c = [int(255*(z_*k+d*(1-k))) for z_, d in zip((.86, .76, .58), (.20, .16, .18))]; col = (c[0] << 16)+(c[1] << 8)+c[2]; b.sheet(([v3(x, -7.4-i*.35, .35), v3(x, 7.4+i*.35, .35)], [v3(x+4.3, -7.6-i*.35, .35), v3(x+4.3, 7.6+i*.35, .35)]), col if not (wet and i < 4) else WATER, flow=(0, 1, 0), group=f'step{i}')
     for s in (-1, 1): row(b, [(37, s*9.6), (68, s*11.5)], g, 2.7, 2 if s > 0 else 1)
     b.sheet(([v3(36.4, -7, 9.6), v3(36.4, 7, 9.6)], [v3(37.4, -7, 0), v3(37.4, 7, 0)]), NIGHT, NIGHT, group='mouth'); b.limb((37, -10, 10.4), (37, 10, 10.4), 1.6, 1.6, WOOD, group='lintel'); [b.limb((37, s*8.4, 0), (37, s*8.4, 10), 1.3, 1.3, WOOD, group='post') for s in (-1, 1)]; p = q(-6, 6); b.limb(p, p+[0, 0, 3.4], 3, 2.6, WALL, group='chimney'); b.ball(p+[0, 0, 3.8], (2, 1.9, .8), NIGHT, group='hole'); way(b, [(70, 0), (88, -8)])
-    if not wet: b.ball((-44, 0, -2), (15, 26, 6), SAND, flow=(1, 0, 0), group='drift'); [b.hair([p+[0, 0, 4], p+[5+i, 0, 8], p+[14+2*i, g.normal()*2, 9+g.random()*2], p+[24+2*i, g.normal()*3, 10+g.random()*3]], g.uniform(.8, 1.6), (0xF3EBDC, 0xD8D0C8, 0xBDB6B4)[i % 3]) for i in range(6)]
+    for s in (-1, 1): row(b, [(-37, s*9), (-58, s*9)], g, 2.4)
+    for i, x in enumerate(np.linspace(-57, -41, 5)): b.sheet(([v3(x, -7.6, 1.6), v3(x, 7.6, 1.6)], [v3(x+3.6, -7.6, 1.8), v3(x+3.6, 7.6, 1.8)]), ((0xC4A67C, 0x957658, 0x54423F), (0xAE8D68, 0x7D604C, 0x46373C))[i % 2], flow=(0, 1, 0), group=f'board{i % 2}')
+    for x, y in ((-52, -4), (-46, 4)): b.ball((x, y, 3), (3, 2.6, 2.2), WALL, group='onboard')
+    if not wet: b.ball((-48, 24, -2), (15, 12, 5), SAND, flow=(1, 0, 0), group='drift'); [b.hair([p+[0, 0, 4], p+[5+i, 0, 8], p+[14+2*i, g.normal()*2, 9+g.random()*2], p+[24+2*i, g.normal()*3, 10+g.random()*3]], g.uniform(.8, 1.6), (0xF3EBDC, 0xD8D0C8, 0xBDB6B4)[i % 3]) for i in range(6)]
     else:                                                                                               # the lower room has water, and they live on top of it
         P = [(-24, -16), (6, -16), (-24, 12), (6, 12)]; [b.limb(q(x, y), v3(x, y, 31), 1.1, .9, WOOD, group='pole') for x, y in P]
         for k, (y0, z0, y1, z1) in enumerate(((-19, 29, -2, 35), (-2, 35, 15, 29))): b.sheet(([v3(-28, y1, z1), v3(11, y1, z1)], [v3(-28, y0, z0), v3(11, y0, z0)]), (0xE98A45, 0xC96430, 0x8A4634), flow=(0, 1, 0), group=f'sail{k}'); [b.pen([v3(x, y0, z0+.6), v3(x, (y0+y1)/2, (z0+z1)/2+.6), v3(x, y1, z1+.6)], 1.7, 0xF2E8D4) for x in (-22, -12, -2, 7)]
@@ -116,15 +128,16 @@ def steps(b, wet, g):
 
 
 def hand_in_hand(b, wet, g):
-    for i, (x, w, r, l) in enumerate(((-41, 13, 19, 25), (-13, 16, 30, 30), (21, 19, 40, 35))):
+    for i, (x, w, r, l) in enumerate(((-46, 12, 17, 24), (-15, 14.5, 29, 31), (22, 18, 43, 38))):
         t = np.linspace(0, 1, 6); H = House(b, [(x, l), (x, -l)], [w*.3, w*.8, w, w, w, w], [5+i*4]*6, [8+i*4, r*.8, r, r, r, r], (TURF, (0xCBB57E, 0xA6905F, 0x64574C), (0xB9A66E, 0x8D7D52, 0x544B47))[i] if not wet else LAWN, name=f'h{i}', p=1.02, n=16); H.crest(g, .1); H.grass(g, 90 if not wet else 170, 4.5, STRAW if not wet else BLADE); H.smoke(.5, -.3) if i == 2 or wet else None
         for a in (.35, .72) if not wet else (): H.rope(g, (a,))
-        hh = (15, 22, 24)[i]; door(b, (x+(1.5 if i else 0), -l, 0), (1, 0), (0, -1), hh, (8, 10, 11)[i], leaf=i == 2)
-        for _ in range(26): q = v3(x+g.uniform(-.9, .9)*w, -l-.6, g.uniform(1, 9+i*4)); abs(q[0]-x-1.5) > 8 and b.dab(q, g.uniform(1.2, 2.2), (0xDDD3C2, 0x7C7278, 0xB5A999)[int(g.integers(3))], v3(0, -1, 0), .8)
-    if not wet: b.ball((-60, 2, -2), (17, 26, 9), SAND, flow=(1, 0, 0), group='drift')
-    way(b, [(-40, -34), (-12, -42), (24, -45), (62, -52)])
+        hh = (15, 22, 24)[i]; door(b, (x+0, -l, 0), (1, 0), (0, -1), hh, (8, 10, 11)[i], leaf=i == 2)
+        for _ in range(26): q = v3(x+g.uniform(-.9, .9)*w, -l-.6, g.uniform(1, 9+i*4)); abs(q[0]-x) > 8 and b.dab(q, g.uniform(1.2, 2.2), (0xDDD3C2, 0x7C7278, 0xB5A999)[int(g.integers(3))], v3(0, -1, 0), .8)
+    for x, h, l in ((-31.5, 7, 25), (1.2, 10, 32)): b.sheet(([v3(x-2.8, l, h), v3(x+2.8, l, h)], [v3(x-2.8, -l, h), v3(x+2.8, -l, h)]), (0xD2C9BC, 0xA9A09C, 0x6F6670), flow=(0, 1, 0), group='walltop'); b.sheet(([v3(x-2.8, -l, h), v3(x+2.8, -l, h)], [v3(x-3, -l-1, 0), v3(x+3, -l-1, 0)]), WALL, WALL, flow=(1, 0, 0), group='wallface')
+    if not wet: b.ball((-63, 2, -2), (15, 24, 9), SAND, flow=(1, 0, 0), group='drift')
+    way(b, [(-45, -33), (-14, -42), (24, -48), (62, -54)])
     if wet:
-        for x, y, h in ((-28, -27, 15), (4, -33, 22), (42, -34, 25)): beans(b, (x, y, 0), g, h, 3.4)
+        for x, y, h in ((-31, -28, 12), (1.5, -35, 17), (43, -38, 25)): beans(b, (x, y, 0), g, h, 3.4)
         for x in (-56, -50, -44): blades(b, (x, -30, 0), g, 12, 7, BLADE, (2, 3), .5, .7)
 
 
@@ -132,6 +145,7 @@ def sheep(b, wet, g):
     a = np.radians(np.linspace(102, 262, 20)); path = np.c_[np.cos(a)*40, np.sin(a)*38]; k = np.linspace(0, 1, 20); wide = np.interp(k, (0, .08, .3, .55, .66, .8, 1), (3, 12, 17, 18, 13, 15, 15)); ridge = np.interp(k, (0, .1, .3, .52, .66, .8, 1), (8, 17, 23, 24, 19, 32, 33)); wall = np.interp(k, (0, .6, .75, 1), (5, 6, 11, 12))
     H = House(b, path*.88, wide*.9, wall, ridge, TURF if not wet else LAWN, n=34); H.crest(g, .06); H.stones(g, 120); H.grass(g, 230 if not wet else 420, 5, STRAW if not wet else BLADE); H.smoke(.86, .1); f = H.on(1, .0)*[1, 1, 0]; al = (H.on(1, 1)-H.on(1, -1))[:2]; door(b, f, al, (-al[1]*-1, al[0]*-1) if al[1] < 0 else (al[1], -al[0]))
     if not wet: H.rope(g, (.12, .26, .4, .54, .7, .84))
+    i = 24; shut(b, H.foot(H.t[i], -1), H.along[i], -H.side[i], 15, 10)
     q = H.on(.42, 1)*[1, 1, 0]; b.ball((q[0]+1.6, q[1], 3), (3.4, 7, 9), NIGHT, group='hatch'); row(b, [(np.cos(t)*34+20, np.sin(t)*30) for t in np.linspace(1.35, -.95, 12)], g, 2.8, 2); way(b, [(6, -44), (34, -50), (60, -48)])
     P = ((-2, 6), (6, -7), (12, 10), (-6, -8), (18, 0)) if not wet else ((8, 2), (62, 12), (70, -8), (52, -16), (76, 20))      # after the water they are outside, and their end is empty
     for x, y in P: b.ball((x, y, 4.6), (5.2, 3.6, 3.7), WOOL, group='wool'); s = 1 if g.random() < .6 else -1; b.ball((x+s*5, y-1.4, 5.4), (1.9, 1.5, 1.7), NIGHT, group='head'); [b.limb((x+i, y+j, 2), (x+i, y+j, 0), .6, .5, NIGHT, group='leg') for i in (-2.6, 2.6) for j in (-1.4, 1.4)]
@@ -140,12 +154,12 @@ def sheep(b, wet, g):
 
 def bowl(b, wet, g):
     A = np.linspace(0, TAU, 41); R = lambda r, z: [v3(np.cos(a)*r, np.sin(a)*r*.96, z) for a in A]; roof = TURF if not wet else LAWN; O, I = 46, 10
-    b.sheet((R(O, 27), R(O+7, 0)), WALL, WALL, flow=(0, 0, 1), group='wall')
+    [b.sheet((R(O+7-7*z1/27, z1), R(O+7-7*z0/27, z0)), WALL, WALL, flow=(1, 0, 0), group=f'wall{i % 2}') for i, (z0, z1) in enumerate(((0, 9), (9, 18), (18, 27)))]
     for r0, z0, r1, z1, i in ((O+1.5, 27, 35, 22, 0), (35, 22, 23, 16.5, 1), (23, 16.5, I, 11, 2)): b.sheet((R(r0, z0), R(r1, z1)), (roof, (0xCDB97F, 0xA58F5E, 0x63564C) if not wet else (0xC3CD72, 0x95AB52, 0x54704A), roof)[i], group=f'roof{i}')      # it falls to the middle: whatever comes down runs together there
     b.sheet((R(I, 11), R(.4, 9)), NIGHT if not wet else WATER, group='eye'); row(b, [(np.cos(a)*(I+1), np.sin(a)*(I+1)) for a in A], g, .1)
     for a in A[:-1:2]: p, q = v3(np.cos(a)*(I+.5), np.sin(a)*(I+.5)*.96, 12), v3(np.cos(a)*(O+1), np.sin(a)*(O+1)*.96, 28); b.limb(p, q, .75, .9, WOOD, group='spoke'); b.ball(q+[np.cos(a)*1.5, np.sin(a)*1.5, -.4], (2.6, 2.4, 2.2), WALL, group='cap')
     for a in A[:-1]: b.ball((np.cos(a)*(I+1), np.sin(a)*(I+1)*.96, 11.6), (1.9, 1.7, 1.4), WALL, group='lip')
-    for _ in range(150): a, z = g.uniform(np.pi, TAU), g.uniform(1, 25); r = O+7-7*z/27; b.dab((np.cos(a)*(r+.5), np.sin(a)*(r+.5)*.96, z), g.uniform(1.3, 2.4), (0xDDD3C2, 0x7C7278, 0xB5A999)[int(g.integers(3))], v3(np.cos(a), np.sin(a), .2), .8)
+    for _ in range(260): a, z = g.uniform(np.pi, TAU), g.uniform(1, 25); r = O+7-7*z/27; b.dab((np.cos(a)*(r+.5), np.sin(a)*(r+.5)*.96, z), g.uniform(1.3, 2.4), (0xDDD3C2, 0x7C7278, 0xB5A999)[int(g.integers(3))], v3(np.cos(a), np.sin(a), .2), .8)
     d = np.radians(-38); o = v3(np.cos(d), np.sin(d), 0); e = v3(-o[1], o[0], 0); p = o*(O+7); door(b, p+o*1.5, e[:2], o[:2], 24, 14); row(b, [p-e*14+o*2, p-e*15+o*16, p-e*8+o*27], g, 2.8, 4); way(b, [tuple((p+o*9)[:2]), tuple((p+o*26+e*8)[:2]), tuple((p+o*48+e*20)[:2])], 6)
     if not wet: b.ball((-56, 4, -2), (18, 30, 11), SAND, flow=(1, 0, 0), group='drift')
     else:
@@ -207,19 +221,19 @@ def harp(b, wet, g):
 
 def rack(b, wet, g):
     for x in (-30, -10, 10, 30):
-        for y in (-12, 12): b.limb((x, y, 0), (x+1.5, y, 29 if y < 0 else 31), 1.5, 1.2, WOOD, group='pole')
-    H = House(b, [(-39, 0), (41, 0)], [16.5]*4, [29.4]*4, [41]*4, TURF if not wet else LAWN, stone=NIGHT, p=1.35, n=14) if False else None
-    V = np.linspace(-1, 1, 11); z = lambda v: 30+11*(1-abs(v)**1.35); [b.sheet(([v3(x0, v*17, z(v)) for v in V], [v3(x0+14, v*17, z(v)) for v in V]), TURF if not wet else LAWN, TURF if not wet else LAWN, flow=(.2, -.8, 0), group='roof') for x0 in range(-41, 43, 14)]
-    for _ in range(130 if not wet else 260): x, v = g.uniform(-40, 42), g.uniform(-1, 1); q = v3(x, v*17, z(v)); l = g.uniform(3, 5); b.hair([q, q+[l*.3, 0, l*.5], q+[l, g.normal(), l*.5]], .5, (STRAW if not wet else BLADE)[int(g.integers(4))])
-    for x in (-25, 0, 25): b.tube([v3(x, v*17.4, z(v)+.5) for v in V], (.6,), ROPE, n=14, group='rope'); [b.ball((x, s*18.6, 25.6), (2.4, 2.2, 3), WALL, group='weight') for s in (-1, 1)]
-    for zz in (12, 21): [b.limb((-31, y, zz), (32, y, zz), .7, .7, WOOD, group='bar') for y in (-12, 12)]
-    for y in (-12, 11):
-        for zz in (12, 21):
-            for x in np.arange(-28, 30, 3.7):
-                if not wet: twigs(b, (x, y-.8, zz), (.55, 0, -1), g, 7, 7, (0xB59A5E, 0x8F8A56, 0x9C7488, 0xC9B074), .55, .16)                            # bundles of heather and grass
-                else: q = v3(x, y-.8, zz); b.limb(q, q+[2, 0, -5.4], 1.1, 1.6, (0xDCE3E0, 0xA3B5BB, 0x5E7480), group='fish'); b.limb(q+[2, 0, -5.4], q+[2.7, 0, -7.4], .5, 1.4, (0xC3D0D0, 0x8197A0, 0x4F6370), group='tail')
+        for y in (-9, 9): b.limb((x, y, 0), (x+1.5, y, 35), 1.5, 1.2, WOOD, group='pole')
+        b.limb((x+1, -25, 25), (x+1, 25, 25), 1.1, 1.1, WOOD, group='arm')
+    roof = TURF if not wet else LAWN; z = lambda v: 34+8*(1-abs(v))
+    for x0 in range(-37, 38, 25): b.sheet(([v3(x0, 11, 34), v3(x0+25, 11, 34)], [v3(x0, 0, 42), v3(x0+25, 0, 42)]), roof, roof, flow=(.2, -.8, 0), group='roof'); b.sheet(([v3(x0, 0, 42), v3(x0+25, 0, 42)], [v3(x0, -11, 34), v3(x0+25, -11, 34)]), roof, roof, flow=(.2, -.8, 0), group='roof')
+    for x in np.arange(-36, 38, 3.8): b.ball((x, 0, 42.4), (2.1, 1.5, 1.2), WALL, group='crest')
+    for _ in range(90 if not wet else 190): x, v = g.uniform(-36, 37), g.uniform(-1, 1); q = v3(x, v*11, z(v)); l = g.uniform(3, 5); b.hair([q, q+[l*.3, 0, l*.5], q+[l, g.normal(), l*.5]], .5, (STRAW if not wet else BLADE)[int(g.integers(4))])
+    for y in (-24, -17, 17, 24):
+        b.limb((-34, y, 25), (36, y, 25), .8, .8, WOOD, group='bar')
+        for x in np.arange(-31, 34, 3.6):
+            if not wet: twigs(b, (x, y-.8, 25), (.7, 0, -1), g, 8, 10, (0xD8BC70, 0x8F8A56, 0xA8789A, 0xE6D294), .6, .16); b.ball((x, y, 24.6), (1.2, 1.1, 1.3), ROPE, group='tie')      # bundles of heather and grass, and the wind lifts them
+            else: q = v3(x, y-.8, 24.6); b.limb(q, q+[3, 0, -7], 1.2, 1.8, (0xE6ECE8, 0xAFC2C8, 0x5E7480), group='fish'); b.limb(q+[3, 0, -7], q+[4, 0, -9.6], .5, 1.6, (0xC3D0D0, 0x8197A0, 0x4F6370), group='tail')
     if not wet: [b.ball((x, y, 1.6+k*2.8), (3.6, 2.2, 1.5), (0x7C5E4C, 0x553F3B, 0x342A30), group=f'peat{(i+k) % 2}') for k in range(3) for i, x in enumerate(np.arange(-24+k*2, 26-k*2, 7)) for y in (-3, 3)]
-    way(b, [(44, -14), (60, -28), (76, -34)], 4)
+    way(b, [(44, -18), (60, -30), (76, -36)], 4)
 
 
 def rope_way(b, wet, g):
@@ -244,16 +258,16 @@ def snail(b, wet, g):
 
 
 WHO = [  # what, name, where the wind goes, what they did when it got dry, what they change when the water is back, why I would keep it, where Taper stands and looks
-    (prow, 'Prow', 'wind: a point splits it, the door is at the wide end', 'dry: the turf died, so ropes and stones hold it down', 'wet: the roof is a garden, the ropes are gone', 'An arrow. From above one sees at once where the wind is', (54, -34, -30)),
-    (steps, 'Down the steps', 'wind: runs up a flat lid and goes over it', 'dry: they dug, always after the damp', 'wet: water in the lower room, so they live on the roof', 'What was a refuge is a well, and the roof becomes a house', (64, -20, -40)),
-    (hand_in_hand, 'Hand in hand', 'wind: the smallest goes first, each shelters the next', 'dry: moved together, one fire is enough for all', 'wet: each has its own smoke again', None, (52, -46, -30)),
-    (sheep, 'The sheep first', 'wind: hits the end where the sheep are', 'dry: no wood to burn, the sheep are the stove', 'wet: the sheep are out, their yard is a meadow', None, (44, -44, -30)),
+    (prow, 'Prow', 'wind: a point splits it. At night the wide end needs a wall', 'dry: the turf died, so ropes and stones hold it down', 'wet: the roof is a garden, the ropes are gone', 'An arrow. From above one sees at once where the wind is', (54, -34, -30)),
+    (steps, 'Down the steps', 'wind: over a flat lid. The way down on that side lies under boards', 'dry: they dug, always after the damp', 'wet: water in the lower room, so they live on the roof', 'What was a refuge is a well, and the roof becomes a house', (64, -20, -40)),
+    (hand_in_hand, 'Hand in hand', 'wind: the smallest goes first, each shelters the next', 'dry: moved together, one fire is enough for all', 'wet: each has its own smoke again', None, (54, -50, -30)),
+    (sheep, 'The sheep first', 'wind: hits the end where the sheep are, one door is always shut', 'dry: no wood to burn, the sheep are the stove', 'wet: the sheep are out, their yard is a meadow', None, (44, -44, -30)),
     (bowl, 'The bowl', 'for everybody. Wind: slides over a flat rim', 'dry: the roof falls to the middle, for one drop of rain', 'wet: the middle is full, and shines', 'A house that waits for rain, and one sees it from above', (70, -50, -30)),
     (works, 'Under the channel', 'wind: goes through the open arches', 'dry: no water came, so people moved in', 'wet: it runs over their heads again, and they stay', None, (46, -56, -30)),
     (scales, 'Scales', 'wind: one wall for each plant', 'dry: water only for what is worth a wall', 'wet: the beans are higher than their walls', None, (62, -34, -30)),
     (well, 'Always longer', 'wind: the old earth lies round it like a wall', 'dry: a longer beam, a longer rope, still too short', 'wet: the beam bows again', None, (62, -34, -30)),
     (harp, 'Harp', 'wind: goes through, and leaves its dew on the wool', 'dry: some drops each morning, into two jars', 'wet: beans climb up the threads', 'It turns the wind into water, and one could hear it', (56, -26, -30)),
-    (rack, 'Let it in', 'wind: the only house that has no walls', 'dry: grass, heather and peat for the winter', 'wet: fish', None, (62, -34, -30)),
+    (rack, 'Let it in', 'wind: may come in, there are no walls', 'dry: grass, heather and peat for the winter', 'wet: fish', None, (62, -34, -30)),
     (rope_way, 'Hold on', 'wind: here nobody is out of it, so there is a rope', 'dry: on days with sand one sees only the rope', 'wet: the posts were willow, and have leaves', 'The way itself wakes up. One has held on to it all the time', (14, -24, 30)),
     (snail, 'Snail', 'wind: may turn as it likes, it never gets in', 'dry: for the goat, because she is the last that gives milk', 'wet: the wall is a hedge', None, (62, -36, -30)),
 ]
