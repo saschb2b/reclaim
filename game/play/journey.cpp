@@ -122,10 +122,9 @@ bool blows(Garden& g) {
     fight(g.wolves, 14, 0.7, [&] { return last > 0; });
     if (!last) return false;
     g.run(1.8);
-    g.wolves.clear();
     g.wake_old();
     Beast& old = g.old.front();
-    old.x = g.hero.x + 52, old.y = g.hero.y, old.state = Beast::kStuck, old.t = 0.6, old.under = false, old.hp = 3;
+    old.x = g.hero.x - 48, old.y = g.hero.y + 20, old.state = Beast::kStuck, old.t = 0.6, old.under = false, old.hp = 3;
     old.has_aim = false;
     const int before = hits;
     fight(g.old, 1.6, 0.75, [&] { return hits == before + 2; });

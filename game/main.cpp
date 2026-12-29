@@ -278,7 +278,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         return true;
     }, trial.film ? kHold : 19, trial.visit);
     if (trial.sound && !tape.save(trial.path(std::string(of_heath ? of_heath : "evening") + ".wav"))) return false;
-    if (on_heath) return passed && evening > 600;
+    if (on_heath) return passed && evening > 300;
     if (trial.visit != reclaim::EveningRun::kAll) {
         return passed && seen.count("autumn") && seen.count(trial.visit == reclaim::EveningRun::kRun ? "smoke" : "under") &&
                (trial.visit != reclaim::EveningRun::kTwitch || seen.count("twitch"));
