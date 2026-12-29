@@ -1,5 +1,4 @@
 """Build and test in one checkout while others work beside it."""
-import contextlib
 import json
 import os
 import re
@@ -8,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from places import command, heavy, look, place
+from places import command, heavy, place, timing
 
 if os.name == 'nt':
     import _winapi
@@ -133,19 +132,21 @@ def build(root, action, names):
 
 def run(root, common, home, action, names):
     os.environ.update(environment(root, common, home))
-    if action == 'heavy':
-        return command(home, names)
+    if action in ('heavy', 'time'):
+        return command(home, names, timed=action == 'time')
     if os.environ.get('RECLAIM_PLACE') == 'short':
         sys.exit('Use a short look only for a program that is already built.')
-    with contextlib.ExitStack() as stack:
-        if action != 'clean':
-            stack.enter_context(heavy(home))
-        stack.enter_context(place(root / '.build/lock', 1, 'Another build uses this checkout.'))
-        if action == 'cost':
-            import cost
-            test, program = names
-            if not program and build(root, 'build', ['reclaim']):
-                return 1
-            with look(home):
-                return cost.run(root, test, program)
-        return build(root, action, names)
+    with place(root / '.build/lock', 1, 'Another build uses this checkout.'):
+        if action == 'clean':
+            return build(root, action, names)
+        if action != 'cost':
+            with heavy(home):
+                return build(root, action, names)
+        import cost
+        test, program = names
+        if not program:
+            with heavy(home):
+                if build(root, 'build', ['reclaim']):
+                    return 1
+        with timing(home):
+            return cost.run(root, test, program)
