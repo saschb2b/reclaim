@@ -208,17 +208,17 @@ void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
     constexpr int kRows = 3;
     for (int n = 0; n < kRows; n++) {
         const Own own{x0 + n * 2.13, y0 + n * 1.31};
-        const double x = x0 + kCell * own(41), y = y0 + kCell * (n + 0.15 + 0.7 * own(42)) / kRows;
+        const double x = x0 + kCell * own(41), y = y0 + kCell * (n - 0.6 + 2.2 * own(42)) / kRows;
         const Cover::Spot spot = cover_.at(x, y);
         if (0.25 + 0.6 * own(43) > spot.carpet) continue;
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
         const bool is_grass = spot.grass > 0.5;
         MeadowCard card;
-        card.kind = is_grass || own(44) < 0.24 ? MeadowCard::kStraw : MeadowCard::kBlades;
-        card.x = x, card.y = y, card.count = 8, card.wide = own.between(45, 4.6, 6.2);
-        card.high = (is_grass ? 2.6 + 4.4 * spot.high : 2.4 + 3.4 * spot.high) * own.between(46, 0.85, 1.2) * (0.6 + 0.4 * spot.carpet);
-        card.lean = 0.5 + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : own.between(48, 0.72, 0.95);
-        card.light = is_grass ? own.between(49, 0.62, 0.86) : own.between(49, 0.30, 0.50);
+        card.kind = is_grass || own(44) < 0.66 ? MeadowCard::kStraw : MeadowCard::kBlades;
+        card.x = x, card.y = y, card.count = 5 + static_cast<int>(3.99 * own(57)), card.wide = 0.72 * card.count * own.between(45, 0.85, 1.1);
+        card.high = (is_grass ? 2.6 + 4.4 * spot.high : 3.3 + 3.2 * spot.high) * own.between(46, 0.65, 1.45) * (0.6 + 0.4 * spot.carpet);
+        card.lean = own.between(58, 0.2, 1.4) + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : own.between(48, 0.72, 0.95);
+        card.light = is_grass ? own.between(49, 0.62, 0.86) : own.between(49, card.kind == MeadowCard::kStraw ? 0.42 : 0.30, card.kind == MeadowCard::kStraw ? 0.60 : 0.42);
         planter.add(card);
     }
     constexpr int kParts = 3;
@@ -235,7 +235,7 @@ void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
                 continue;
             }
             // Shoots with bells in the lee, and a few of these where the wind clips it
-            if (own(6) > 0.22 + 1.1 * spot.high) continue;
+            if (own(6) > 0.30 + 1.2 * spot.high) continue;
             const double high = 3.0 + 4.8 * spot.high * own.between(4, 0.75, 1.15), leans = 0.4 + 1.8 * own(5);
             for (int bell = 0; bell < 2; bell++) {
                 const double part = 1 - 0.24 * bell;

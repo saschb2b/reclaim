@@ -518,6 +518,14 @@ void LandModel::build(size_t number) {
         slots_.push_back(slot);
     }
     if (works_->is_there()) works_->build(builder, {static_cast<float>(model->left), static_cast<float>(model->top), static_cast<float>(model->right), static_cast<float>(model->bottom)}, leaves);
+    for (const Cover::Loose& one : cover_->loose()) {
+        if (one.x < model->left || one.x >= model->right || one.y < model->top || one.y >= model->bottom) continue;
+        PropBuilder::Order order;
+        order.group = Props::kOnUpper, order.row = builder.row_of(one.y), order.y = one.y, order.x = one.x;
+        Corners corners;
+        add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
+        builder.add_body(order, corners);
+    }
     plant(piece, *model);
     if (leaves) {
         builder.finish();

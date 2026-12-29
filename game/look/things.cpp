@@ -509,6 +509,13 @@ void add_ledge_end(const Thing& ledge, int side, Corners& to) {
     }
 }
 
+void add_loose(double x, double y, double z, double r, double own, Corners& to) {
+    ModelSpace space = space_at(x, y);
+    space.corner.z = z - 0.2 * r;
+    Modeller there(space, true, to);
+    add_boulder(there, 0, 0, r, r * (0.75 + 0.3 * own), own * 9, stone(own < 0.5 ? Box::kBoulderLight : Box::kBoulder, 0.86 + 0.16 * own));
+}
+
 double foot_of(const Land& land, const Thing& thing) { 
     if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
     if (thing.kind != Thing::kBank) return land.height_at(thing.x, thing.y);
