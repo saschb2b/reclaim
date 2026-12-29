@@ -219,11 +219,14 @@ void show_wood() {
     vec3 at = EyeAt - toward;
     float reach = still_at(at.xy, max(at.z - Floor, 0.0) + 14.0).x;
 #endif
+    // A fire behind it has no part of what faces us, but it gets around the edge on its side, and some of it comes back from the ground.
+    float behind = smoothstep(-0.1, 0.6, -dot(eye, way)), aside = 1.0 - max(dot(eye, even), 0.0);
+    float edge = behind * (4.0 * aside * smoothstep(-0.75, 0.35, dot(even, way)) + 0.30);
     sunned = 1.0 - SunFall.w * (1.0 - reach * (1.0 - Shaded.x));
     find_sky(0.8, 1.0);
     find_whole(even);
     // What is turned up has most of the light of the sky, so that each root stands out from the dark between two of them.
-    dull = around(open * Strength.z * (0.62 + 0.62 * grain.z + 0.96 * max(even.z, 0.0))) + key_there() * (by_key(grain) * key) + warm * ((max((dot(grain, way) + 0.12) / 1.12, 0.0) * 0.94 + 0.06) * mix(open, 1.0, 0.30)) + Least.a * cleft;
+    dull = around(open * Strength.z * (0.62 + 0.62 * grain.z + 0.96 * max(even.z, 0.0))) + key_there() * (by_key(grain) * key) + warm * ((max((dot(grain, way) + 0.12) / 1.12, 0.0) * 0.94 + 0.06) * mix(open, 1.0, 0.30)) + lamps * (edge * mix(open, 1.0, 0.5)) + Least.a * cleft;
     // Wet bark glints in small spots. A broad light on it would make it brass.
     shine = Key * (narrow(dot(back, KeyShine), 22.0) * key * sunned * on_whole()) + warm * (mix(0.6, 0.22, soaked) * narrow(dot(back, way), 14.0) * mix(open, 1.0, 0.3));
     if (soaked > 0.0) shine += (Key * (2.2 * narrow(dot(back, KeyShine), 200.0) * key) + warm * (1.7 * narrow(dot(back, way), 140.0))) * (soaked * cleft);
