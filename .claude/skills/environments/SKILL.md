@@ -58,7 +58,7 @@ Work stops there. [The questions](references/gates.md), at most seven for each g
 - **Back,** with one cause and the step that it comes from. A second "back" at the same gate goes to the lead.
 - **Away:** the place gets smaller, gets another use, or is cut. That is a result. One line on its page says why.
 
-[One program](references/numbers.md) makes the sheet and counts. It finds bare and noisy places. It does not find good ones.
+[One program](references/numbers.md) makes the sheet and counts. It finds places that are equally light everywhere, and says who stands out. It does not find good ones.
 
 ## What may never be
 
