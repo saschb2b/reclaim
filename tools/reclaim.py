@@ -4,7 +4,8 @@
 reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
-reclaim.py heavy --short COMMAND …        one separate place for a look of at most two minutes
+reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
+reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
@@ -95,6 +96,7 @@ def arguments():
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
+    does.add_parser('time').add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
@@ -110,7 +112,7 @@ def main(words=None):
     given = arguments().parse_args(words)
     if given.does == 'heavy' and given.short:
         given.names.insert(0, '--short')
-    if words is None and given.does in ('build', 'check', 'cost', 'heavy'):
+    if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time'):
         import places
         places.priority(given.does, getattr(given, 'names', []))
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
