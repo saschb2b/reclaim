@@ -33,7 +33,7 @@ enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 enum Block : uint8_t { kFree, kThere, kSheer };
 
 struct Land {
-    bool is_home = false;
+    bool is_home = false, comes_slowly = false;  // the second: a trial (coming.h)
     int width = 0, height = 0, columns = 0, rows = 0;
     std::vector<uint8_t> solid, shelter;  // what ends the way there, a `Block`, and how far the wind drops behind it
     std::vector<Ground> ground;

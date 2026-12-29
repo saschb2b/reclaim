@@ -22,6 +22,7 @@ struct Look {
     bool taken = false;      // the pod has given what was in it
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
+    bool sleeps = false;     // a tree without leaves has its bark, and is not dead
 };
 
 // The bodies of a thing, and what it has of plants. `change` is true for what looks different from time to time: it has a place of its own in the mesh.

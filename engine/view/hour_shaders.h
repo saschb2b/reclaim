@@ -81,21 +81,31 @@ float moon_in(vec3 view, vec2 lean, float time) {
 // On open water, whose waves lean like this and are so far turned to the sky. The smallest quality has no mist over it, so all of its gold has to come from here.
 // It never lies on all of it: a river is blue at every hour, and one sees the net of light on its bed.
 constexpr const char* kSkyOnWater = R"(
+uniform float Earthy;    // how much earth the first water of a dry land has in it (Wake::brown). Nobody sees into that, and so all the more of the sky lies on it.
+vec3 sky_on_earthy(vec2 lean, float time) {
+    // The light parts of the sky and the dark ones are broad and have no edge. Only the small waves break them.
+    vec4 small = noise(world.xy / vec2(118.0, 41.0) + vec2(time * 0.0011, time * -0.0005));
+    float cloud = smoothstep(0.16, 0.84, noise((world.xy + (small.rg - 0.5) * 22.0) / vec2(520.0, 230.0) + vec2(time * 0.0002, time * 0.0001)).g);
+    float ripples = (small.r - 0.5) * 0.45 + (noise(world.xy / vec2(74.0, 19.0) - vec2(time * 0.0013, time * 0.0004)).g - 0.5) * 0.65;
+    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * 0.5, 1.0)));
+    return mix(sky_in_pool(way), Horizon.rgb, 0.30 * cloud) * (Earthy * InPools * (0.62 + 0.42 * cloud) * clamp(1.0 + ripples, 0.6, 1.5));
+}
 vec3 sky_on_water(vec2 lean, float fold, float time) {
-    if (Horizon.a + Zenith.a + Moon.a <= 0.0) return vec3(0.0);
+    vec3 first = Earthy > 0.0 ? sky_on_earthy(lean, time) : vec3(0.0);
+    if (Horizon.a + Zenith.a + Moon.a <= 0.0) return first;
     // It comes in long soft shapes, as clouds do.
     float wide = noise(world.xy / vec2(760.0, 330.0) + vec2(time * 0.00016, 0.43)).r;
 #ifdef SMALL
     // The waves are broad here, and the bed is dark already where they lean away. More of the sky lies there, or one would see holes and no water.
     float much = clamp(0.04 + 0.38 * wide - 0.40 * fold, 0.04, 0.40);
-    return sky_in(vec3(0.0, 0.0, 0.72)) * (Horizon.a * much) + Zenith.rgb * (Zenith.a * 0.5 * much);
+    return first + sky_in(vec3(0.0, 0.0, 0.72)) * (Horizon.a * much) + Zenith.rgb * (Zenith.a * 0.5 * much);
 #else
 #ifdef FULL
     float much = clamp(0.12 + 0.60 * fold, 0.03, 0.32) * smoothstep(0.42, 0.66, wide);
 #else
     float much = clamp(0.18 + 0.20 * fold, 0.06, 0.30) * smoothstep(0.38, 0.66, wide);
 #endif
-    vec3 view = normalize(world - EyeAt), all = sky_in(reflect(view, normalize(vec3(lean * 0.5, 1.0)))) * (Horizon.a * much);
+    vec3 view = normalize(world - EyeAt), all = first + sky_in(reflect(view, normalize(vec3(lean * 0.5, 1.0)))) * (Horizon.a * much);
     if (Zenith.a > 0.0) all += stars_in(reflect(view, vec3(0.0, 0.0, 1.0)), lean * 0.35, time) * Zenith.a;
     if (Moon.a > 0.0) all += vec3(0.80, 0.90, 1.0) * moon_in(view, lean, time);
     return all;
