@@ -74,7 +74,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 ## The first land: the heath
 
-- *Proposal:* **the wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after a warning. Behind a steep hill it is calm for about seven times the height of the hill, and rock stops a scent. So what is safe by day lies open at night, and one can learn it like the tides.
+- *Proposal:* **The wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after five quiet seconds. Behind a steep back it is calm for about seven times its height. A house or a rock gives a much shorter stretch of calm. Both stop a scent. In still air a scent hangs twice as long.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
 - *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
@@ -127,7 +127,6 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 - *Proposal:* it is a grandmother. The owner said grandma or grandpa.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
-- *Proposal:* the map is hers. She made it when there still was water, so in a dry land it is wrong: a lake where one stands on cracked mud, a brook where stones lie. It becomes true again when the water comes back. What Taper sees with her own eyes she adds with her own hand.
 - *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
@@ -142,7 +141,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 4. **The ground is worth looking at, and light falls into it.** It has layers: soil with a relief, old stone that goes under it and comes up again, a carpet of low plants, larger ones that rise from it, pools of light. What grows stands where it would grow, more of it where it is calm or damp. Whoever looks at the plants knows where the wind and the water are.
 5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
 6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
-7. **One unfolds a map** and sees where one has been, and that something about it is not true any more.
+7. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
 8. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
 9. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
 10. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
@@ -166,11 +165,15 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
 
-Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The choices last until you quit.
+Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
 Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+
+## Going on later
+
+The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
@@ -183,5 +186,5 @@ Words stay clear of the two who speak. The woman at home has no name on the scre
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | Not there |
-| A program that one can play | From her house to the green garden with a controller or keys. No saves yet |
+| A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |
 | Levels and ranks of skills | Not there |
