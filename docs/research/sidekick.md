@@ -87,7 +87,7 @@ Looked up on 29 December 2026, before anything walks in the game. The question: 
 3. **It is no obstacle,** neither for her nor for anybody else.
 4. **What it says is counted from the first day,** by `rules_small_one`, for an hour through every pack and for one in which nobody is there.
 
-What I expect, at 640x480: in high grass at dusk one finds it within a second in nine of ten pictures. Without dust and trodden grass I expect fewer than five.
+What I expect, at 640x480: in high grass at dusk one finds it within a second in nine of ten pictures. Without dust and trodden grass I expect fewer than five. **The first trial says I was too dark about it:** the plain lump, without dust and trodden grass, shows in nine of ten pictures from dusk into the night, because it stands beside her and she is what one finds first. In the tenth a dead tree hides both. I knew where to look, so somebody who does not has to try it.
 
 **Not found:** a maker who tells how a companion stays visible in high grass from above. Most speak of the hero, or of enemies. Not opened: the interview about Faie itself, whose page refuses programs. I have read it as others quote it.
 
