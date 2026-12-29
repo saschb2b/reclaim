@@ -352,8 +352,9 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             const int kind = static_cast<int>(corner->colour >> 24 & 7);
             const double own = hash(x, y, 44), water = at_corner(piece.when, piece, x, y), green = at_corner(piece.green, piece, x, y);
             // One kind after the other: grass, what lies low, clover, ferns, and flowers at last
-            constexpr struct { double from, over; } kTurn[] = {{0, 0.30}, {1.75, 0.9}, {0.5, 0.6}, {0.7, 0.7}, {1.7, 0.8}, {0.35, 0.7}, {0, 0}, {0, 0.55}};
-            if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
+            constexpr struct { double from, over; } kTurn[] = {{0.30, 0.45}, {1.75, 0.9}, {0.5, 0.6}, {0.7, 0.7}, {1.7, 0.8}, {0.35, 0.7}, {0, 0}, {0, 0.55}};
+            if (grows > (U::kIsTaken + U::kIsShoot) / 2) how = Meadow::kComes, when = green + 0.12 * own;
+            else if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
             else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
             else if (is_awake) when = green + kTurn[kind].from + kTurn[kind].over * own + (at_corner(piece.inside, piece, x, y) > 0 ? 1.1 : 0);  // Reed has to come up from below the water.
             else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
@@ -746,7 +747,7 @@ void LandModel::lay(Scene& scene, const Rules& state) {
         by_cells(false, [&](const Piece& piece, size_t at) {
             const double low = static_cast<double>(piece.low[at]), inside = static_cast<double>(piece.inside[at]), dries = 0.16 + 0.42 * low;
             const double from_rain = 0.40 * fell * (1 - smooth(dries, dries + 0.16, wake));
-            const double takes = clamp((wake - static_cast<double>(piece.when[at])) * 22, 0, 1), wide = 24 + 34 * low;
+            const double takes = fell * clamp((wake + 0.09 - static_cast<double>(piece.when[at])) * 9, 0, 1), wide = 24 + 34 * low;
             const double from_water = 0.62 * takes * (0.45 * smooth(-wide, -wide * 0.35, inside) + 0.55 * smooth(-wide * 0.45, -2, inside));
             return std::max(from_rain, from_water);
         }, 0x1c130b);

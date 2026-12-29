@@ -78,10 +78,10 @@ float moon_in(vec3 view, vec2 lean, float time) {
 constexpr const char* kSkyOnWater = R"(
 uniform float Earthy;    // how much earth the first water of a dry land has in it (Wake::brown). Nobody sees into that, and so all the more of the sky lies on it.
 vec3 sky_on_earthy(vec2 lean, float time) {
-    // The light parts of the sky and the dark ones, in shapes that the current draws out and the waves tear at their edges
-    float cloud = smoothstep(0.30, 0.72, noise((world.xy + lean * 60.0) / vec2(230.0, 105.0) + vec2(time * 0.0003, time * 0.0001)).g);
-    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * 1.2, 1.0)));
-    return mix(sky_in_pool(way), Horizon.rgb, 0.45 * cloud) * (Earthy * InPools * (0.55 + 0.75 * cloud));
+    // The light parts of the sky and the dark ones are broad and have no edge. Only the small waves break them.
+    float cloud = smoothstep(0.16, 0.84, noise((world.xy + lean * 14.0) / vec2(520.0, 230.0) + vec2(time * 0.0002, time * 0.0001)).g);
+    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * 0.8, 1.0)));
+    return mix(sky_in_pool(way), Horizon.rgb, 0.30 * cloud) * (Earthy * InPools * (0.62 + 0.42 * cloud) * clamp(1.0 + 7.0 * lean.y, 0.55, 1.5));
 }
 vec3 sky_on_water(vec2 lean, float fold, float time) {
     vec3 first = Earthy > 0.0 ? sky_on_earthy(lean, time) : vec3(0.0);

@@ -10,6 +10,7 @@ constexpr double kDayLasts = 210, kRuns = 27;  // seconds, and pixels of the fro
 constexpr double kRainFirst = 8;               // seconds before the spring runs over
 constexpr double kBrim = 0.55;                 // days until the lake is full
 constexpr double kNextDay = 0.85;              // when it runs over: in the morning after
+constexpr double kSeeps = 2.1;                 // seconds for each pixel beyond its banks, or the lake would have its water from the brook, through dry land
 constexpr double kFirstShoots = 0.36;          // They come in the first night, and nobody sees the first of them before it gets light.
 
 // The front stands still where it has to fill a hollow first. `at` is a part of the way.
@@ -35,7 +36,7 @@ Coming coming_at(double x, double y) {
     const double lake = std::min(kLake.inside(x, y) + wobble, wobble * 0.3 - kIsle.inside(x, y));
     // First there is only a thread, which looks for its way between the banks and gets wider behind its point.
     const double strays = (noise(x / 26, y / 26, 6) - 0.5) * 1.1 + (noise(x / 9, y / 9, 7) - 0.5) * 0.35;
-    const auto late = [&](double inside, double wide) { return kMargins * std::pow(clamp(1 - inside / wide + strays * smooth(0, 0.5, inside / wide), 0, 1.3), 1.25) + std::max(0.0, -inside) * 0.3; };
+    const auto late = [&](double inside, double wide) { return kMargins * std::pow(clamp(1 - inside / wide + strays * smooth(0, 0.5, inside / wide), 0, 1.3), 1.25) + std::max(0.0, -inside) * kSeeps; };
     const double mouth = kRainFirst + front(1, kUpperLong, kUpperStops);
     const double by_upper = (kRainFirst + front(up.along, kUpperLong, kUpperStops) + late(upper, half)) / kDayLasts;
     const double by_lower = kNextDay + (front(low.along, kLowerLong, kLowerStops) + late(lower, 25)) / kDayLasts;

@@ -347,12 +347,12 @@ void Undergrowth::plant_shoots(Planter& planter, int column, int row) const {
     if (inside > 0.5 || inside < -64 || land_.solid[cell(column, row)] || land_.ground[cell(column, row)] == Ground::kPath) return;
     const Own own{x0 + 1, y0 + 7};
     const double at_line = 1 - smooth(4, 16, -inside), group = patch(x0, y0, 21, 0.44, 0.66, 49);
-    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsShoot));
     planter.set_hue(0.9);
     for (int n = 0; n < 5; n++) {
         const double x = x0 + 8 * own(n), y = y0 + 0.5 + 7 * own(10 + n);
-        if (own(20 + n) > group * (0.16 + 0.62 * at_line) || inside_at(x, y) > -1.2) continue;
-        planter.add_tuft(x, y, own.between(30 + n, 0.9, 1.5), 3, own.between(40 + n, 1.8, 3.6), Planter::kGreen);
+        if (own(20 + n) > group * (0.12 + 0.62 * at_line) || inside_at(x, y) > -1.2) continue;
+        planter.add_tuft(x, y, own.between(30 + n, 1.3, 2.1), 4, own.between(40 + n, 3.2, 6.0), Planter::kGreen);
     }
 }
 

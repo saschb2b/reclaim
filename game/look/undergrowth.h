@@ -16,7 +16,7 @@ double bald_at(double x, double y);  // how much of the sand stays bare when eve
 class Undergrowth {
 public:
     // How the planter is told what a card is: by its height over the ground, which nothing else needs.
-    static constexpr float kStays = 0, kIsDry = 0.02f, kIsAwake = 0.04f, kIsLeft = 0.06f, kIsTaken = 0.08f;  // the last two by the front of the water
+    static constexpr float kStays = 0, kIsDry = 0.02f, kIsAwake = 0.04f, kIsLeft = 0.06f, kIsTaken = 0.08f, kIsShoot = 0.10f;  // the first two of the last three by the front of the water
 
     // For a part of the land that begins at this cell. `inside` says for the corners of its cells how far they will lie in the water.
     Undergrowth(const Land& land, int column, int row, int columns, int rows, const std::vector<float>& inside);

@@ -109,7 +109,7 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
             continue;
         }
         for (int i = 0; i < 4; i++) {
-            change_bark(quad[i], much < 0.5 ? BarkSort::kBare : bark, much * moss);
+            change_bark(quad[i], sleeps ? (much < 0.8 ? BarkSort::kFurrowed : bark) : much < 0.5 ? BarkSort::kBare : bark, much * moss);
             shade_wood(quad[i], 1 - (at >= boughs ? 0.75 : 0.35) * green);  // by the leaves above it
         }
     }
@@ -199,6 +199,17 @@ void unfold(std::vector<Corner>& of, size_t first, double much, double own) {
     }
 }
 
+// Slowly enough to look at it: every leaf is a bud first and grows for long. The dark inside of a crown comes last, or it would hang there as a black disc.
+void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double own) {
+    if (much >= 1) return;
+    for (size_t at = first; at < of.size(); at += 4) {
+        const uint32_t colour = of[at].colour;
+        const bool is_inside = static_cast<PlantShape>(colour >> 24 & 7) == PlantShape::kHollow;
+        const double dark = is_inside ? 1 : 1 - smooth(0.25, 0.60, (colour >> 16 & 255) / 255.0), number = hash(static_cast<double>(at - first), own, 74), when = lerp(0.42 * number, 0.72 + 0.08 * number, dark);
+        fold(&of[at], smooth(when, lerp(when + 0.55, 1, dark), much));
+    }
+}
+
 void swell(std::vector<Corner>& of, size_t first, double much, double x, double y) {
     if (much >= 1) return;
     const float part = static_cast<float>(much), at_x = static_cast<float>(x), at_y = static_cast<float>(y);
@@ -245,7 +256,7 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green, season.is(Season::kAutumn) ? 0.35 : 0.8, sleeps);
     const size_t first = to.size();
     plant_there(parts.crown, left, foot, 0, mirrored, number, to);
-    unfold(to, first, green, thing.x);
+    sleeps ? come_into_leaf(to, first, green, thing.x) : unfold(to, first, green, thing.x);
 }
 
 }  // namespace reclaim
