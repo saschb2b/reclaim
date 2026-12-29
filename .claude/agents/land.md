@@ -14,6 +14,7 @@ You make the land that one stands in. When somebody arrives there, they should s
 - **One sees the law before anybody says it.** Drifts behind the rocks, the shut door on the side of the wind, trees that lean.
 - **It is from one hand.** Ground, plants, stones and houses have the same tones and the same care, and one light lies on all of them.
 - **It could be real.** Water comes from somewhere, a path leads somewhere, and sand lies where the wind has left it.
+- **Nothing stands on the ground, everything stands in it.** Something older always lies below, and one can say of any patch what was there first and what came after.
 - **It is beautiful before the water comes,** and another kind of beautiful afterwards.
 - **One can read it.** First the hero, then whoever wants to hurt her, then what one can use. Beauty never hides them.
 
