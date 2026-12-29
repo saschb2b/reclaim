@@ -142,6 +142,7 @@ void check_axes(Program& program) {
     device->axis(0, -32768);
     program.step();
     check(pads.axis(slot, 32785) == 0, "the first push of another device shows one step later, see system_input.cpp");
+    check(pads.left_stick(slot).first == 0, "taking up a controller hides the whole stick for the same step");
     for (int axis = 0; axis < 4; axis++) {
         const std::string name = "axis " + std::to_string(32785 + axis);
         for (const int value : {-32768, -16384, 0, 16384, 32767}) {
@@ -162,6 +163,13 @@ void check_axes(Program& program) {
         program.step();
         check(close(pads.axis(slot, 32785), expected), "dead zone at " + std::to_string(value));
     }
+    pads.set_dead_zone(slot, 0.5);
+    device->axis(0, -30473);
+    device->axis(1, 11796);
+    program.step();
+    const auto [x, y] = pads.left_stick(slot);
+    check(close(x, -0.93) && close(y, 0.36) && pads.axis(slot, 32786) == 0, "both axes before the cut");
+    device->axis(1, 0);
     device->axis(0, 0);
 
     // A trigger rests at one end.
