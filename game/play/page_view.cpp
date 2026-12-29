@@ -102,19 +102,36 @@ void Pages::paint(const Rules& rules) {
         word(label, x + 9, y, 10.5, row == index ? kGold : kCream);
     };
 
+    const Point at{rules.hero.x, rules.hero.y};
+    const auto near = [&](Point p, double r) { return length(p.x - at.x, p.y - at.y) < r; };
+    const char* place = rules.is_home() ? "Her house" : near(kSpring, 138) ? (rules.garden ? "The garden" : "The stone")
+                        : kIsle.inside(at.x, at.y) >= 0 ? "The island" : kLake.inside(at.x, at.y) > -60 ? "The lake"
+                        : near(kShelter, 80) ? "The shelter" : near(kFire, 180) ? "The village" : "The heath";
+    const int minutes = int(std::round(sky_of(rules).hour.clock * 60)) % 1440;
+    const std::string hour = std::to_string(minutes / 60) + (minutes % 60 < 10 ? ":0" : ":") + std::to_string(minutes % 60);
     if (page_ == kHome) {
         ink_.shade(px(104), py(6), 300 * s, 136 * s, 0.58);
         const double title = 168 / ink_.width("Reclaim", 1);
         word("Reclaim", 34, 6, title);
         line(40, 48, 148, 0.78);
-        constexpr const char* labels[] = {"Play", "Options", "Quit"};
+        const char* labels[] = {continuing ? "Continue" : unsaved ? "Play unsaved" : "Play", "Options", "Quit"};
+        if (continuing) {
+            ink_.shade(px(113), py(63), 280 * s, 56 * s, 0.9);
+            word(std::string(place) + "   " + hour, 42, 63, 9);
+        }
+        if (unsaved || settings_failed) {
+            ink_.shade(px(140), py(206), 410 * s, 72 * s, 0.95);
+            word(journey == Read::kUnknown ? "Unknown save version. File kept." :
+                 journey == Read::kDamaged ? "Cannot read journey. File kept." :
+                 unsaved ? "Journey not saved." : "Settings not saved.", 40, 206, 9, kGold);
+        }
         for (int i = 0; i < 3; i++) item(i, labels[i], 40, 93.5 + 26 * i, 148);
         strip("Choose", "");
         return;
     }
     if (page_ == kLeave) {
         ink_.text(desktop_ ? "Quit Reclaim?" : "Return to the title?", px(200), py(65), 17 * s);
-        ink_.text("Your progress will be lost.", px(200), py(103), 10 * s, kGold);
+        ink_.text(unsaved ? "Could not save. Leave anyway?" : "Continue here next time.", px(200), py(103), 10 * s, kGold);
         item(0, "Stay", 114, 151, 75);
         item(1, desktop_ ? "Quit" : "Leave", 218, 151, 75);
         strip("Choose", "Back");
@@ -123,18 +140,12 @@ void Pages::paint(const Rules& rules) {
     if (page_ == kPause) {
         word("Paused", 30, -12, 18);
         constexpr const char* labels[] = {"Resume", "Options", "Controls", "Back to title", "Quit"};
-        constexpr const char* help[] = {"Return to play.", "Picture and controls.", "See the buttons.", "Progress will be lost.", "Progress will be lost."};
+        constexpr const char* help[] = {"Return to play.", "Picture and controls.", "See the buttons.", "Keep this journey.", "Keep this journey."};
         line(25, 12, 350);
         for (int i = 0; i < 5; i++) item(i, labels[i], 35, 45 + 29 * i + (i >= 3 ? 14 : 0), 155);
         line(41, 124, 140);
-        const Point at{rules.hero.x, rules.hero.y};
-        const auto near = [&](Point p, double r) { return length(p.x - at.x, p.y - at.y) < r; };
-        const char* place = rules.is_home() ? "Her house" : near(kSpring, 138) ? (rules.garden ? "The garden" : "The stone")
-                            : kIsle.inside(at.x, at.y) >= 0 ? "The island" : kLake.inside(at.x, at.y) > -60 ? "The lake"
-                            : near(kShelter, 80) ? "The shelter" : near(kFire, 180) ? "The village" : "The heath";
         word(place, 220, 45, 13, kGold);
-        const int minutes = int(std::round(sky_of(rules).hour.clock * 60)) % 1440;
-        word(std::to_string(minutes / 60) + (minutes % 60 < 10 ? ":0" : ":") + std::to_string(minutes % 60), 220, 68, 10);
+        word(hour, 220, 68, 10);
         for (const Piece p : {kWind, kRoot}) {
             if (!rules.have[p]) continue;
             const double y = 100 + 26 * p;
@@ -142,7 +153,7 @@ void Pages::paint(const Rules& rules) {
             word(rules.on[p] < 0 ? "Free" : Rules::name_of(static_cast<Skill>(rules.on[p])), 306, y, 9);
         }
         line(220, 162, 146);
-        word(lost_ ? "Controller lost" : help[row], 220, 183, 8.5);
+        word(unsaved ? "Journey not saved." : settings_failed ? "Settings not saved." : lost_ ? "Controller lost" : help[row], 220, 183, 8.5);
         strip("Choose", "Back");
         return;
     }
