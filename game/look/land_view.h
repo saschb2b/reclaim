@@ -8,6 +8,7 @@
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
 #include "game/look/lookout.h"
+#include "game/look/low_air.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/fitting.h"
@@ -42,6 +43,7 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     void look_out(const Gaze& gaze) { gaze_ = gaze; }  // for the next picture, and all after it
 
 private:
@@ -63,6 +65,8 @@ private:
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    LowAir low_air_;
+    double much_air_ = 0.34;
     Gaze gaze_;
     beyond::TiltedCamera usual_;            // the camera without that
     bool looks_out_ = false;                // whether the last picture was one of those

@@ -35,6 +35,7 @@ struct Land {
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
+    std::vector<Point> lookouts;     // Whoever stands still there sees far over the land
 
     size_t cells() const { return solid.size(); }
     int at(double x, double y) const {  // -1: outside

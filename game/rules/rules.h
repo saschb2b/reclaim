@@ -30,6 +30,7 @@ public:
     Point wind_at(double x, double y) const;         // and how far it carries something in a second
     const Growth* growth_at(Growth::Kind kind, double x, double y) const;
     bool is_carried(double x, double y) const;       // by a leaf or a path on the water
+    bool looks_out() const;                          // She stands still at a lookout, and nobody is after her.
     enum How { kAsHero, kFlying, kOnFoot, kSwimming, kLeaping };
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;

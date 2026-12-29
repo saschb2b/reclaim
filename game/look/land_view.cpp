@@ -71,6 +71,7 @@ void LandView::begin(const Rules& state) {
     effects_.clear();
     scene_.shades().close();
     land_.begin(state);
+    low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
     figures_.begin();
@@ -101,6 +102,9 @@ void LandView::step(const Rules& state, double seconds) {
     taper_.step(state, seconds);
     deeds_.step(state, seconds);
     figures_.step(state, seconds);
+    // The camera takes its time, but her first step has it back at once.
+    constexpr double kRises = 2.8, kFalls = 0.45;
+    gaze_.part = std::clamp(gaze_.part + (state.looks_out() ? seconds / kRises : -seconds / kFalls), 0.0, 1.0);
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
@@ -199,6 +203,13 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
         draw_far_land(all.view.graphics_, all.view.scene_.camera, all.hour, all.state.land.width, all.state.land.height, all.state.awake);
     }};
     const int canvas = scene_.draw(contents);
+    graphics_.set_settings(before);
+    graphics_.set_target(canvas);
+    const Size size = scene_.size();
+    graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
+    graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
+    low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    graphics_.reset_target();
     graphics_.set_settings(before);
     if (looks_out_) lens_.focus_on({0, 1, 0.34});
     else lens_.focus_on({0.22, 0.86, 0.34});

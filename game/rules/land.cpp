@@ -85,16 +85,17 @@ double step_at(double x, double y) {
     return edge.high * smooth(-deep / 2, deep / 2, north) * (1 - smooth(40, kBack, north));
 }
 
-// Rock all along it, in pieces that lie against each other. Each knows how the edge runs there.
+// Rock all along it, in pieces that lie against each other. Each knows how the edge runs there. Beside the way it gets lower and goes into the ground.
 void add_ledges(Land& land) {
     constexpr double kLeast = 6;  // Where it is lower it is only a bank of grass.
     for (double x = 440; x < 920;) {
         const double half = 15 + 9 * hash(x, 73), middle = x + half;
         const Edge edge = edge_at(middle);
         x += 2 * half;
-        if (edge.high < kLeast || edge.way(middle) > 0.45) continue;
+        const double high = edge.high * (1 - smooth(0.05, 0.7, edge.way(middle)));
+        if (high < kLeast) continue;
         const double runs = (edge_at(middle + half).y - edge_at(middle - half).y) / (2 * half);
-        land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, edge.high, hash(x, 75)});
+        land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, high, hash(x, 75)});
         for (double at = -half; at <= half; at += 6) block(land, middle + at, edge.y + runs * at + 1, 9);
     }
 }
@@ -212,7 +213,7 @@ Land build_heath() {
     raise(land);
     land.grass = land.full;
     add_ledges(land);
-    for (const Stone& stone : kRocks) add_rock(land, stone);
+    for (const Stone& stone : kRocks) if (const Edge edge = edge_at(stone.x); edge.high <= 0 || std::fabs(stone.y - edge.y) > 60) add_rock(land, stone);
     for (double x = 20; x < land.width; x += 38 + 22 * hash(x, 1)) land.things.push_back({Thing::kCrag, x, 34 + 26 * noise(x / 60, 0, 3), 22 + 14 * hash(x, 2), 0, 0, hash(x, 3)});
     for (double y = 80; y < land.height; y += 44) {
         if (std::fabs(y - 620) > 50) land.things.push_back({Thing::kBush, 4, y, 18, 0, 0, hash(1, y)});
@@ -237,6 +238,7 @@ Land build_heath() {
     block(land, 1052, 750, 8);
     add_sands(land);
     add_trees(land);
+    land.lookouts.push_back({612, 664});  // on the way out of the camp, where the step and the mountains lie before her
     return land;
 }
 

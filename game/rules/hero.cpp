@@ -63,7 +63,8 @@ void Rules::step_hero(double dt, const Input& input) {
         if (input.ember && h.cool[kEmber] <= 0 && hold <= 0) throw_it(kEmber);
         if (input.roll && !(input.act && near.act != Act::kNone) && h.cool[kRoll] <= 0 && hold <= 0) roll_it();
     }
-    h.still = h.moves || h.roll > 0 ? 0 : h.still + dt;
+    h.still = h.moves || h.roll > 0 || h.sweep > 0 || h.throwing > 0 ? 0 : h.still + dt;
+    if (looks_out()) h.dir += turn(h.dir, -kPi / 2) * std::min(1.0, 5 * dt);  // to where there is something to see
     if (fire[static_cast<size_t>(land.at(h.x, h.y))] > 0) hurt_hero(1, h.x, h.y);
     if (h.roll > 0) return;
     if (depth_at(h.x, h.y) > kDeep && !is_carried(h.x, h.y)) fall_in();
@@ -112,6 +113,13 @@ void Rules::come_back() {
     for (Beast& one : old) {
         if (one.state != Beast::kRests) one.hp = std::min(22, one.hp + 5), one.state = Beast::kUnder, one.t = 0;
     }
+}
+
+bool Rules::looks_out() const {
+    constexpr double kNear = 26, kWaits = 0.9;
+    if (hero.still < kWaits || cut.on()) return false;
+    if (std::none_of(land.lookouts.begin(), land.lookouts.end(), [&](const Point& at) { return length(at.x - hero.x, at.y - hero.y) < kNear; })) return false;
+    return std::none_of(wolves.begin(), wolves.end(), [](const Beast& one) { return one.hunts(); });
 }
 
 }  // namespace reclaim
