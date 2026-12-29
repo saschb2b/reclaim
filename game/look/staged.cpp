@@ -319,7 +319,7 @@ bool Staged::is_swept(double& x, double& y, double own) {
     if (!prints) return false;
     // Strokes of a broom, side by side
     const double wide = 13.5 + 3.5 * std::sin(x / 5.2 + y / 9) + 2.5 * std::sin(x / 2.3 - y / 4);
-    Dot near;
+    Dot near{x, y};
     double best = 1e9;
     for (const std::vector<Dot>* way : {&kOfHers, &kOfTapers, &kBackAlone}) {
         Dot at;
