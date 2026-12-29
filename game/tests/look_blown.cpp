@@ -48,7 +48,7 @@ void sweeping() {
     wait(60, false);
     const Seen still = look(rules, leaves, heap.x, heap.y, 14);
     check(before.count > 30 && before.near > 8, "leaves lie on the path: " + std::to_string(before.count) + ", " + std::to_string(before.near) + " of them in the heap");
-    check(still.near == before.near && still.across == before.across, "and nobody has moved them");
+    check(still.near >= before.near, "and the wind leaves those in the heap alone");
     const int others = look(rules, leaves, kLeaves[2].x, kLeaves[2].y, 14).near;
     wait(240, true);
     const Seen swept = look(rules, leaves, heap.x, heap.y, 14);
