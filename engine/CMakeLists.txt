@@ -78,3 +78,5 @@ folder(view world script draw data core)
 if(MINGW)  # GCC 16 takes the last wave of Water::follow for one beyond the array
   set_source_files_properties(view/water.cpp PROPERTIES COMPILE_OPTIONS -Wno-error=array-bounds)
 endif()
+
+message(FATAL_ERROR "Intentional failure to test the CI gate. Never merge this trial.")
