@@ -107,6 +107,7 @@ Two kinds of life share this world, and nobody in it finds that strange.
 - **Asleep they are the land again:** a hump in the grass that breathes. The oldest have slept for so long that a hill has grown over them.
 - **They drink and do not eat.** When the lake is back, the pack stands beside Taper at the shore in the evening.
 - **They do not die.** Whoever is beaten falls apart into the ground, and gets up again on another day. So a hero with a long knife takes nobody's life.
+- *Proposal:* A heap lies where it fell. At dawn the pack gets up there and walks home. Sheep run from a burning meadow. They go with the wind, and the fire goes after them.
 - **Only the born do not come back.** Everybody here has seen things get up again. She does not.
 
 Whoever lives here is modelled in Taper's way, and the land has shaped all of them, the born as well: on the heath everybody knows the wind better than their neighbours. [The cast](../.claude/skills/characters/references/this-game.md#who-lives-here) says what it has made of each of them.
