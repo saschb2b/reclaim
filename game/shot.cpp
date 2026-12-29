@@ -1,6 +1,7 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act)
+//   foe= (so far before her lies a wolf)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 #include <chrono>
@@ -75,6 +76,7 @@ int main(int argc, char** argv) {
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
     rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
+    if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));

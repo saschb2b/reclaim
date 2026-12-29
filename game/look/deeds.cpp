@@ -147,20 +147,9 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         for (int i = 0; i < 6; i++) fx.petal(at, 1.7f, {1.0f, 0.92f, 0.98f});
         break;
     }
-    case Event::kHit:
-    case Event::kDull: {
-        Particle at = here;
-        at.z += 8, at.depth.row = 6;
-        fx.sparks(at, event.kind == Event::kHit ? 9 : 4, 1.8f, {1.25f, 0.95f, 0.60f});
-        break;
-    }
-    case Event::kHurt: {
-        Particle at = here;
-        at.z += 10, at.depth.row = 6;
-        fx.flash(at, 13, 7, {1.25f, 0.46f, 0.36f}, 0.28f);
-        fx.sparks(at, 9, 1.8f, {1.25f, 0.80f, 0.52f});
-        break;
-    }
+    case Event::kHit: crumble(state, event, 1, fx); break;
+    case Event::kDull: crumble(state, event, 0.4, fx); break;
+    case Event::kHurt: crumble(state, event, 0.8, fx); break;
     case Event::kThud: fx.splash(here, 18); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;

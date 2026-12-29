@@ -29,6 +29,7 @@ private:
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
+    void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
     // deeds_fire.cpp
     void show_fire(const Rules& state, Fx& fx);
 
