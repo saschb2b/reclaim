@@ -77,7 +77,7 @@ vec2 bent(float lean) {
 #endif
 }
 // How much of its height it has, so many days of ours after it began: a fifth soon, half before the first day is over, all of it after two
-float grown(float days) { return 0.56 * sqrt(clamp(days / 0.7, 0.0, 1.0)) + 0.44 * smoothstep(0.45, 2.0, days); }
+float grown(float days) { return 0.56 * pow(clamp(days / 0.7, 0.0, 1.0), 0.38) + 0.44 * smoothstep(0.45, 2.0, days); }
 // The place of this corner. `up` is what a pixel of height adds to it.
 vec3 unfold(vec3 up) {
     float shape = floor(in_Colour.a * 255.0 + 0.5), size = in_TextureCoord.x;
@@ -108,7 +108,7 @@ vec3 unfold(vec3 up) {
         if (Grows > 0.1 && grows < 2.5) young = 1.0 - smoothstep(0.10, 1.75, since);
         if (Grows > 0.1 && grows > 3.5 && grows < 5.5) {
             // Old straw drinks the first rain and gets dark. Then it is grey, sinks, and lies down when the green is higher.
-            sodden = smoothstep(0.004, 0.05, Wake) * (1.0 - 0.35 * smoothstep(0.35, 0.75, Wake));
+            sodden = smoothstep(0.004, 0.05, Wake) * (1.0 - 0.50 * smoothstep(0.35, 0.75, Wake));
             high *= 1.0 - 0.45 * smoothstep(-0.9, 0.0, since);
         }
     }
@@ -263,9 +263,10 @@ vec3 colour_of(vec3 seen, float hue) {
         root = mix(vec3(0.24, 0.19, 0.09), vec3(0.30, 0.27, 0.11), hue - 2.0);
         tip = mix(vec3(0.80, 0.66, 0.36), vec3(0.78, 0.78, 0.40), hue - 2.0);
     }
-    // A shoot is pale and yellow, because it has no strength yet. Wet straw is as dark as earth.
-    root = mix(root, mix(vec3(0.34, 0.42, 0.15), vec3(0.17, 0.12, 0.07), wet), aged);
-    tip = mix(tip, mix(vec3(0.80, 0.93, 0.40), vec3(0.42, 0.31, 0.18), wet), aged * (1.0 - 0.18 * wet));
+    // A shoot is pale and yellow, because it has no strength yet. Wet straw is as dark as earth, and grey when it has dried again.
+    float soaked = smoothstep(0.5, 1.0, aged), old = smoothstep(0.0, 0.5, aged);
+    root = mix(root, vec3(0.36, 0.46, 0.15), aged * (1.0 - wet)), tip = mix(tip, vec3(0.86, 0.98, 0.42), aged * (1.0 - wet));
+    root = mix(root, mix(vec3(0.24, 0.20, 0.13), vec3(0.15, 0.11, 0.07), soaked), old * wet), tip = mix(tip, mix(vec3(0.60, 0.54, 0.39), vec3(0.36, 0.28, 0.18), soaked), old * wet);
     float up = seen.x;
     // It is folded along its middle, and one half lies in the light.
     return mix(root, tip, up * (0.45 + 0.55 * up)) * ((0.86 + 0.26 * seen.z) * (1.0 + 0.13 * clamp(seen.y * -4.0, -1.0, 1.0)));
