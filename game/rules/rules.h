@@ -84,6 +84,7 @@ private:
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
+    bool walk_hero(double dx, double dy);
     void step_hero(double dt, const Input& input);
     void fall_in();
     void come_back();

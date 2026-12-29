@@ -1,6 +1,8 @@
 # A corner, a shortcut and the wind
 
-The linked columns report what makers, reviewers and players said. A player's account is evidence of what they noticed. It cannot prove how the game works inside. The last two columns and the trial below are my proposals.
+29 December 2026. Can a player trust a straight walk past a rock, yet still have to read the wind to choose a way past the pack?
+
+The linked columns report what makers, reviewers and players said. A player's account is evidence of what they noticed. It cannot prove how the game works inside. **Mine** covers the last two columns and the trial below.
 
 | Who | What they did | Why | What went wrong or limits it | What I would take | What I would leave |
 | --- | --- | --- | --- | --- | --- |
@@ -14,7 +16,14 @@ The linked columns report what makers, reviewers and players said. A player's ac
 | [Red Dead Redemption 2 guide](https://www.supercheats.com/red-dead-redemption-2/walkthrough/how-to-hunt) | Eagle Eye shows the direction of scent. | Choose how to approach. | [Players question whether wind matters](https://www.reddit.com/r/RDR2/comments/1xcxogk/always_downwind_of_animals_youre_hunting/). Some can shoot from farther away. | Test the same approach in opposite winds. | A separate vision mode. |
 | [Capcom, Monster Hunter: World](https://news.capcomusa.com/lets/browse/15-tips-on-playing-the-monster-hunter-world-beta) | Scoutflies find tracks by smell. They retreat from danger. This is tracking, with no wind claim. | Point out things beyond sight. | [Some players value the help. Others lose sight of the scene](https://steamcommunity.com/app/582010/discussions/0/1735462352460291002/). | Show the moment a creature notices. | A bright line to follow. |
 | [WolfQuest, Learn to Hunt](https://support.wolfquest.org/help/main-quest-learn-to-hunt) | Airborne traces drift towards the wolf. Follow them back upwind. | Find prey or competitors. | The guide cautions that the source may be far away. | A guard at the open end can smell what it cannot see. | Colour codes for each scent. |
+| [Scottish air quality assessment, p. 94](https://www.scottishairquality.scot/sites/default/files/orig/publications/2006-updating_%26_screening_assessment.pdf#page=94) | The study compares wind along a street with wind across the roofs. | To understand where air carries pollution. | Walls guide a parallel wind. A strong crosswind can stir eddies below the roofs. | Let scent leave at the open end. | Simulating eddies. Still air across the cut is a simplification. |
 
-## One trial before deciding
+## Mine, one trial before deciding
+
+Use the small correction of the first Zelda only where a foot catches, since a player here must be able to hold a line in the open. Let the cut block sight but carry scent out at the mouth, since the pack should still live by the wind.
 
 Keep the same pack and hours. Run the last stretch east to west below the stone. Let air and scent pass out of the open end. Across the walls they stay apart. Compare the walk with the open approaches for twenty beginnings on two days. Look for an hour near 35 in 40 and another near zero, with a better way outside at that hour. If the choice of hour still makes little difference, keep only the ride.
+
+## What I could not find
+
+I found no measurement of scent at a broken stone waterway this size. The street studies describe air, not a hunting distance. Capcom's manual did not open, so I used its own guide. I found no evidence there for wind driving the Scoutflies.
