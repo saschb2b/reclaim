@@ -99,7 +99,8 @@ void Rules::hold_in_thorns(Beast& beast) {
 
 Ear::Heard Ear::listen(const std::vector<Noise>& sounds, const Body& who, bool asleep, double dt) {
     left = std::max(0., left - dt);
-    if (!left) drawn = follows = false;
+    // Once it knows where to look, it can finish walking there even after its ear is free.
+    if (!left) drawn = false;
     const Noise* pick = nullptr;
     for (const Noise& one : sounds) {
         if (length(who.x - one.x, who.y - one.y) > one.r * (asleep ? kSleeping : 1)) continue;
