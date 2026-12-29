@@ -10,6 +10,7 @@
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
 #include "game/look/low_air.h"
+#include "game/look/run_view.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/fitting.h"
@@ -51,7 +52,7 @@ public:
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
-    void look_at(double x, double y) { look_ = {x, y}, is_new_ = false, is_ground_new_ = true; }
+    void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
@@ -82,6 +83,7 @@ private:
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
     LowAir low_air_;
     double much_air_ = 0.34;
+    RunView run_;
     Point look_{};                          // what lies in the middle of the picture
     double ground_ = 0;                     // and how high the camera takes the land to be there
     bool is_ground_new_ = true;

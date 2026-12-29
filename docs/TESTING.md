@@ -113,6 +113,12 @@ ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -thre
 
 Only the film shows the presses at the top. `play_hand` checks the same turn and release on a pad and the keys. It tests a dodge during a sweep and one six steps early with a change of direction. `look_walk` follows both soles through a run as well as a walk.
 
+## The view on a run
+
+`reclaim --turns FOLDER` drives a hidden pad for ten seconds on the heath. Each line starting with `turn` gives the step, Taper's x and y, facing, stride, seconds left in a dodge and the picture centre in land pixels. The two dodges start on steps 132 and 314. The four short taps at rest start on step 432. Compare the first six numbers of each line before comparing the two views. Taper must take the same steps in both.
+
+`reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
+
 ## The first steps at home
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
@@ -256,6 +262,8 @@ python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png land=dry x
 python3 tools/reclaim.py heavy .build/check/game/shot OUT.png q=3 land=dry x=640 y=600 look_x=700 look_y=600 play=2:2:0:60,1.6:3:0:60:1,4:4:60 steps=1 more=200 every=2   # one of the pack as an actor: seconds, state, speed, way and what it has noticed
 python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
+
+**To judge a place, make a sheet.** `python3 tools/reclaim.py sheet .build/sheets/stone.png x=1190 y=360` puts its hours, dry and with water, beside small grey copies and counts what can be counted. [How one reads it](../.claude/skills/environments/references/numbers.md).
 
 **Set `RECLAIM_KEPT` to a file in `.build/`,** and a picture takes ten seconds instead of forty: the driver's work on the shaders stays there. One file for each quality.
 
