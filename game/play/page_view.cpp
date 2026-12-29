@@ -56,9 +56,11 @@ void Pages::draw(int canvas, const Rules& rules) {
     const PageSize page(w, h);
     if (page_ == kOptions || page_ == kControls) {
         g.clear(0xff0a0b0c);
+        ink_.on_land = false;
         ink_.write(Face::kHead, page_ == kOptions ? "Options" : "Controls", kEdge * page.s, kHeading * page.s, kWord * page.s, kWhite, 0.6);
         if (page_ == kOptions) draw_options(page);
         else draw_controls(page);
+        ink_.on_land = true;
     } else {
         g.set_blending(false);
         draw_.surface_stretched(land_, 0, 0, w, h);
@@ -94,8 +96,7 @@ std::string_view Pages::trouble() const {
 void Pages::draw_beside(const PageSize& page, const Rules& rules) {
     const double s = page.s, left = kEdge * s;
     darken_aside(ink_, page);
-    if (page_ == kLeave) draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Choose"}});
-    else if (page_ == kPause) draw_foot(ink_, page, {{Key::kBack}, "Resume"}, {{{Key::kUse}, "Choose"}});
+    if (page_ != kHome) draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Choose"}});
     else draw_foot(ink_, page, {{}, ""}, {{{Key::kUse}, "Choose"}});
     std::vector<std::string_view> names;
     for (const Word word : words()) names.push_back(name(word));
@@ -150,7 +151,7 @@ void Pages::draw_controls(const PageSize& page) {
     if (devices_.shows_controller()) {
         struct Spot { Key key; double x, y, says_at; };
         constexpr double kEnd = 494;
-        constexpr Spot kSpots[] = {{Key::kRun, 364, 20, 20}, {Key::kStone, 364, 53, 53}, {Key::kEmber, 364, 97, 97},
+        constexpr Spot kSpots[] = {{Key::kRun, 364, 23, 23}, {Key::kStone, 364, 57, 57}, {Key::kEmber, 364, 97, 97},
                                      {Key::kRoll, 395, 128, 128}, {Key::kUse, 364, 159, 159}, {Key::kSweep, 333, 128, 190}};
         const double wide = std::min(0.64 * page.w, 300 * s), one = wide / Ink::kPadWide, words = ink_.wide(Face::kText, "Sweep", high);
         const double left = (page.w - kEnd * one - 5 * s - words) / 2, top = 58 * s;
@@ -163,7 +164,7 @@ void Pages::draw_controls(const PageSize& page) {
             ink_.block(x, under, to - x, thick, kWhite, 0.45);
         }
         for (const Spot& at : kSpots) {
-            const double big = 27 * one, across = ink_.button(at.key, 0, 0, big, 0);
+            const double big = (binding(at.key).pad < 4 ? 27 : 22) * one, across = ink_.button(at.key, 0, 0, big, 0);
             ink_.button(at.key, left + at.x * one - across / 2, top + at.y * one, big);
             ink_.write(Face::kText, binding(at.key).verb, left + kEnd * one + 5 * s, top + at.says_at * one, high);
         }

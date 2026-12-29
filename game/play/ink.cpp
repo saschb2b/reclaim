@@ -177,6 +177,7 @@ void Ink::part(Sign sign, double x, double y, double side, double turn, uint32_t
 
 // Dark that nobody sees as a shape: round at both ends, and gone before its edge
 void Ink::shade(double x, double y, double wide, double high, double alpha) {
+    if (!on_land) return;
     const double end = std::min(high, wide) / 2, middle = wide - 2 * end;
     const uint32_t colour = paint(kShade, alpha);
     quad(shadow_, x - wide / 2, y - high / 2, end, high, colour, 0, 0, 0.5f, 1);

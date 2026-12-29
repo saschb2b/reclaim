@@ -6,23 +6,36 @@ import math
 
 from PIL import Image, ImageDraw
 
-from pages.signs import curve
 
 WIDE, HIGH = 512, 300
 FACE, APART = (364, 128), 31          # the middle of the four buttons, and how far each is from there
-SHOULDER, TRIGGER = (364, 53), (364, 20)
+SHOULDER, TRIGGER = (364, 57), (364, 23)
+GAP = 4
 HALF = [(256, 80), (300, 80), (330, 76), (372, 72), (412, 82), (442, 112), (460, 162), (472, 214), (474, 258), (458, 284), (430, 280), (404, 252), (372, 224), (330, 216), (256, 216)]
 
 
+def smooth(points):
+    """A line without a kink that goes past the points, not through them."""
+    n, out = len(points), []
+    for i in range(n):
+        a, b, c, d = (points[(i + j) % n] for j in range(4))
+        for step in range(12):
+            t = step / 12
+            out.append(tuple(((1 - t) ** 3 * a[k] + (3 * t ** 3 - 6 * t * t + 4) * b[k] + (-3 * t ** 3 + 3 * t * t + 3 * t + 1) * c[k] + t ** 3 * d[k]) / 6 for k in (0, 1)))
+    return out
+
+
 def body(draw, much):
-    right = HALF
-    left = [(WIDE - x, y) for x, y in reversed(HALF[1:-1])]
-    draw.polygon([(x * much, y * much) for x, y in curve(right + left)], fill=255)
-    for middle in (SHOULDER[0], WIDE - SHOULDER[0]):
-        side = 1 if middle > WIDE / 2 else -1
-        for y, high, inside, outside in ((SHOULDER[1], 25, 56, 50), (TRIGGER[1], 29, 34, 36)):
+    """From the back to the front: the triggers, the shoulder buttons, the body. Each cuts a gap of one width out of what lies behind it."""
+    whole = [(x * much, y * much) for x, y in smooth(HALF + [(WIDE - x, y) for x, y in reversed(HALF[1:-1])])]
+    for y, high, low, inside, outside in ((TRIGGER[1], 30, 30, 34, 38), (SHOULDER[1], 25, 40, 58, 54)):
+        for side in (1, -1):
+            middle = WIDE / 2 + side * (SHOULDER[0] - WIDE / 2)
             x0, x1 = sorted((middle - side * inside, middle + side * outside))
-            draw.rounded_rectangle([x0 * much, (y - high / 2) * much, x1 * much, (y + high / 2) * much], high * 0.42 * much, fill=255)
+            for more, light in ((GAP, 0), (0, 255)):
+                draw.rounded_rectangle([(x0 - more) * much, (y - high / 2 - more) * much, (x1 + more) * much, (y - high / 2 + low + 14 + more) * much], (12 + more) * much, fill=light)
+    draw.line(whole + whole[:2], fill=0, width=round(2 * GAP * much), joint='curve')
+    draw.polygon(whole, fill=255)
 
 
 def details(draw, much, is_even):

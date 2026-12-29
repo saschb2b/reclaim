@@ -27,6 +27,7 @@ public:
     double hint(Key key, std::string_view word, double high) const;
     void hint(Key key, std::string_view word, double x, double y, double high, double alpha, double hold = 0, unsigned colour = kCream);
     // For the pages. Words begin at `left`, with the middle of an H at y. Below words and signs lies a soft shade, so that they stand on the land without a rim.
+    bool on_land = true;  // a page with a dark ground needs none
     double wide(Face face, std::string_view words, double high) const { return line(letters(face), words, high, 0, 0, 0, 0); }
     void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1);
     void sign(Sign sign, double x, double y, double side, double turn = 0, unsigned colour = kWhite, double alpha = 1);

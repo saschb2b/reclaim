@@ -125,11 +125,15 @@ void Trial::pages(beyond::Input& devices, bool keys) {
     tap(378, Key::kBack);
     tap(388, Key::kDown);
     tap(393, Key::kUse);  // Options
-    tap(406, Key::kBack);
-    tap(413, Key::kDown);
-    tap(418, Key::kDown);
-    tap(423, Key::kUse);  // Back to title
-    tap(437, Key::kBack);
+    tap(400, Key::kUp);
+    for (const int step : {406, 412, 418}) tap(step, Key::kRight);  // the signs of the PlayStation
+    tap(426, Key::kBack);
+    tap(432, Key::kDown);
+    tap(437, Key::kUse);  // Controls
+    tap(452, Key::kBack);
+    tap(458, Key::kDown);
+    tap(463, Key::kUse);  // Back to title
+    tap(478, Key::kBack);
     tap(kGoesOn, Key::kPause);
     if (keys) devices.add_keys(presses);
     else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
@@ -159,7 +163,9 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     case 374: return take(Pages::kMap, "map");
     case 386: return shown == Pages::kPause;
     case 403: return shown == Pages::kOptions;
-    case 433: return take(Pages::kLeave, "leave");
+    case 424: return menu.signs() == beyond::ControllerFamily::kPlayStation;
+    case 448: return take(Pages::kControls, "playstation");
+    case 474: return take(Pages::kLeave, "leave");
     default: return true;
     }
 }
