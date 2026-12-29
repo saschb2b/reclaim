@@ -1,4 +1,5 @@
 """Build and test in one checkout while others work beside it."""
+import contextlib
 import json
 import os
 import re
@@ -136,16 +137,22 @@ def run(root, common, home, action, names):
         return command(home, names, timed=action == 'time')
     if os.environ.get('RECLAIM_PLACE') == 'short':
         sys.exit('Use a short look only for a program that is already built.')
-    with place(root / '.build/lock', 1, 'Another build uses this checkout.'):
-        if action == 'clean':
+    # A nested build may already hold a heavy place. Take it before the checkout lock in either case.
+    local = place(root / '.build/lock', 1, 'Another build uses this checkout.')
+    if action == 'clean':
+        with local:
             return build(root, action, names)
-        if action != 'cost':
+    if action != 'cost':
+        with heavy(home), local:
+            return build(root, action, names)
+    import cost
+    test, program = names
+    with contextlib.ExitStack() as checkout:
+        if program:
+            checkout.enter_context(local)
+        else:
             with heavy(home):
-                return build(root, action, names)
-        import cost
-        test, program = names
-        if not program:
-            with heavy(home):
+                checkout.enter_context(local)
                 if build(root, 'build', ['reclaim']):
                     return 1
         with timing(home):

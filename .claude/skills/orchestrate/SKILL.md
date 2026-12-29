@@ -76,7 +76,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 ## Limits
 
 - **Three heavy jobs at once** (a whole build, all tests). Twenty-four sessions once ran a computer out of memory.
-- `python3 tools/reclaim.py heavy --short COMMAND` gives one picture, trial or prebuilt test two minutes. Four may run together. They wait for `cost` or `python3 tools/reclaim.py time COMMAND` measuring a ready program.
+- `python3 tools/reclaim.py heavy --short COMMAND` allows four looks, two minutes each. `cost` and `time COMMAND` measure alone.
 - **They wait inside their turn** for what they have started. Nobody wakes them when it ends.
 - **You do not poll.** They report.
 - **Stop whoever goes in circles** or is no longer needed.
