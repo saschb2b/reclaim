@@ -43,6 +43,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
+- `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.
 - `rules_water` waits through the first rain on dust. It crosses the lake by leaf, glide and bridge. It tries each skill with neither piece, with each alone and with both, on dry and green ground.
 - `rules_story` starts at her house with seeds 1, 2 and 3. It reads the land and uses the controls all the way. It waits for the wind, takes both pieces, puts the old one back to sleep and stays in the garden. It must be able to play on after the end.
 
@@ -60,6 +61,17 @@ A hidden window takes the same steps with a controller or keys. Each run checks 
 mkdir -p .build/shots/pad .build/shots/keys
 .build/check/game/reclaim --pad .build/shots/pad
 .build/check/game/reclaim --keys .build/shots/keys
+```
+
+## To the green garden
+
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and every step of a panel. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
+
+```sh
+mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
+.build/check/game/reclaim --story-pad .build/shots/pad-story
+.build/check/game/reclaim --story-pad .build/shots/pad-small small
+.build/check/game/reclaim --story-keys .build/shots/keys-story small
 ```
 
 ## Pictures of the game

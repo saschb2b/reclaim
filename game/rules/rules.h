@@ -104,6 +104,8 @@ private:
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
     void step_wolves(double dt);
+    void pace_bank(Beast& wolf, double ahead, double dt);
+    void make_room();
     void step_wolf(Beast& wolf, double dt);
     void begin_morning();
     void make_sleepers();

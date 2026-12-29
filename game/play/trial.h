@@ -10,6 +10,7 @@ class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
     void start(beyond::Input& devices, bool keys);
+    bool save(const std::string& name, beyond::Graphics& graphics, int canvas, int width, int height);
     bool picture(int step, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
     bool passed() const { return walked_ && strokes_ == 2 && thrown_ && swept_; }
     static constexpr int kLast = 248;
