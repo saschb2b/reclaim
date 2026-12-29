@@ -75,6 +75,10 @@ The question: *a piece of the land that is somebody, without being unfair and wi
 
 **What we expect, before it is built.** In the game's picture the dark of the hole is nothing while it sleeps, a gap at rest, and at least three times as much for *seen* as for *smelled*. The dark shows within 0.2 s of getting up. From above less than a tenth of the body's upper side is without grass, in every pose.
 
+**What came of it.** In the picture at 1280x720, on bare ground and turned to the eye, dark pixels with the line around it: asleep 8, at rest 607, *smelled* 636, *heard* 1393, *seen* 3128, beaten 1534. So *seen* is five times *smelled*, but *smelled* is hardly more than calm: there only the long, low form tells it, and that is not enough yet. The ring of bare earth is not built. The 0.2 s and the bare tenth are not measured.
+
+**How it is built.** Turf between two rings: a torn rim on the ground, and a lip. Every state is where the lip is, how wide it opens and where it looks (`turf()` in `pack.py`). So it has no crown that could tear, it needs no arms, and it falls open without turning over.
+
 **Not known:** how many seconds the makers let theirs get up. No page says it, and we did not measure it in films. So our 1.5 s stay a guess of our own.
 
 ### Ideas for later
@@ -113,7 +117,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py mud sheep` |
 | The pack: its body, all of its movements and what grows on it, right into the game, and sheets of its states in a folder | `python hollow.py FOLDER` |
-| Two rough bodies that could take its place, each of one large form: a torn sod that bends, and a hollow hill that tips its opening up. `RECLAIM_FILES=FOLDER/sod shot …` shows one in the game | `python pack.py FOLDER sod,hill` |
+| A rough body that could take its place: a piece of the ground that is hollow. `RECLAIM_FILES=FOLDER/hill shot …` shows it in the game, and `few=3 meets=330` lets three of them hunt by the rules while she strikes back | `python pack.py FOLDER --sheet` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
 | What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 

@@ -487,6 +487,7 @@ varying vec4 shed;
 varying vec4 air;
 uniform float Level;     // whether it grows on a level floor, and not on top of a wall
 uniform vec4 SunFall;    // the last: how much a shadow takes of the main light
+uniform float OnBody;    // whether it grows on somebody: the shadow of others does not reach far up on them, as on their skin
 uniform sampler2D Shadow;
 uniform sampler2D Noise;
 uniform float Time;
@@ -505,7 +506,7 @@ void main() {
     float up = clamp(on.y, 0.0, 1.0);
     vec3 colour = toned(seen.rgb, vec3(1.0 - 0.75 * keeps, 1.0, 1.0)) * (1.0 + 0.20 * air.y * up);
     float level = card.w > 24.5 && card.w < 31.5 ? 0.0 : Level;  // ivy has its root in the wall
-    vec4 dark = texture2D(Shadow, ground.xy) * level;
+    vec4 dark = texture2D(Shadow, ground.xy) * (level * (1.0 - 0.7 * OnBody));
 #ifndef CORNERS_READ
     vec2 reach = still_over(air.zw, 34.0 - 34.0 * level, (1.5 - 1.5 * level) * LowSun.x);
 #endif
