@@ -39,6 +39,7 @@ private:
         double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.
+        bool is_over = false;    // She bends over beside Taper, and her face is before Taper's hat.
         double half = 7;      // of what it touches of the ground
         double line = 1;      // Who is awake has one (LivingPage)
     };

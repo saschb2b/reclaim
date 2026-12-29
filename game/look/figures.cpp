@@ -175,7 +175,7 @@ Figures::Shown Figures::shown_of(One& one, const Beast& beast, const Rules& stat
 Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& state) const {
     constexpr double kNear = 95, kBeside = 15, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
     constexpr double kUnder = 61, kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
-    constexpr double kNeck = 52;
+    constexpr double kNeck = 52, kBefore = 9;                               // Further to the south Taper is before her.
     Shown shown;
     shown.is_there = !her.inside;
     shown.half = 6;
@@ -201,6 +201,7 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
         const bool is_seen = std::fabs(std::remainder(there - kUnder, 360.0)) < 78, opens = state.hearth_lit && is_seen;
         shown.turned = there - (opens ? kUnder : kAtHand);
         shown.is_around = opens;
+        shown.is_over = !opens && down < kBefore;
         if (!opens) shown.name = "shoulder", shown.over = 0.6;
         else if (t < kOpens) shown.name = "opens", shown.lasts = kOpens, shown.part = t / kOpens, shown.over = 0.25;
         else shown.name = "holds", shown.over = 0.3;
@@ -318,6 +319,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
+        if (one.shown.is_over) stand.spot.order = std::max(foot, state.hero.y + kFeet + 1);
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up > 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
         if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
         to.push_back(stand);
