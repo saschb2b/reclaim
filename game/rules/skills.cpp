@@ -23,7 +23,7 @@ void Rules::sweep_it() {
     }
     each_foe([&](Beast& foe) {
         const double far = length(foe.x - h.x, foe.y - h.y);
-        if (far < 32 + size_of(foe) && (far < 14 || std::fabs(turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x))) < 1.1)) strike(foe, 1, h.x, h.y, 110);
+        if (far < 32 + size_of(foe) && (far < 14 || std::fabs(turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x))) < 1.1)) strike(foe, 1, h.x, h.y, 240, true);
     });
     land.each(h.x + std::cos(h.dir) * 18, h.y + std::sin(h.dir) * 18, 20, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
@@ -142,8 +142,9 @@ void Rules::roll_it() {
     const bool by_wind = has(kWind, kRoll);
     const double tail = std::max(0.0, std::cos(turn(hero.dir, wind.a))) * std::min(1.0, gust(hero.x, hero.y) * 1.25);
     hero.flies = by_wind;
-    hero.roll = by_wind ? 0.2 + 0.62 * tail : 0.27;
-    hero.cool[kRoll] = hero.roll + 0.3;
+    hero.roll = by_wind ? 0.2 + 0.62 * tail : Hero::kDodge;
+    hero.cool[kRoll] = hero.roll + (by_wind ? 0.3 : 0);
+    hero.roll_phase = hero.hit_stop = hero.sweep = hero.throwing = 0;
     hero.sown = 0;
     tell(by_wind ? Event::kGlides : Event::kRolls, hero.x, hero.y);
     hear(hero.x, hero.y, 34);
