@@ -11,6 +11,7 @@ python3 tools/reclaim.py sheet --pictures .build/sheets/both.png ours.png "their
 
 - `x` and `y` say where Taper stands. All other words go to [`shot`](../../../../docs/TESTING.md#pictures-of-the-game) as they are.
 - The full sheet has morning, day, dusk and night, dry, on the day when the water comes and long after it, and each state at 640x480. Beside each stands a small grey copy with its numbers and its picture time. The single pictures lie in a folder with the name of the sheet.
+- `--program FILE` takes the pictures with a `shot` of another state. Set `RECLAIM_FILES` to the folder `game` of that state.
 - `--pictures` takes files. After `@` come left, top, right and bottom as shares, so that signs, bars and panels stay out. Pictures of other games stay on your own computer and never come into this repository.
 - What lies outside of a limit by day is red, and the command ends with 1.
 - It needs Pillow and NumPy.

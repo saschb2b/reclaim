@@ -179,7 +179,7 @@ def lines_of(shares, by_day=True):
     return lines
 
 
-def main(out, rest, home, pictures=False, quick=False):
+def main(out, rest, home, pictures=False, quick=False, program=None):
     """Makes the sheet and prints what was counted. Gives 1 if something by day lies outside of its limit."""
     try:
         from PIL import Image
@@ -198,7 +198,7 @@ def main(out, rest, home, pictures=False, quick=False):
             wrong += sum(not is_good(*share) for share in shares.items())
             print(name, *(f'{key} {share:.2f}' for key, share in shares.items()))
     else:
-        program = ROOT / '.build/check/game' / ('shot.exe' if os.name == 'nt' else 'shot')
+        program = program or ROOT / '.build/check/game' / ('shot.exe' if os.name == 'nt' else 'shot')
         if not program.is_file():
             sys.exit('First build the program that makes pictures: python3 tools/reclaim.py build shot')
         folder = out.parent / out.stem

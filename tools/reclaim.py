@@ -100,6 +100,7 @@ def arguments():
     sheet = does.add_parser('sheet')
     sheet.add_argument('--quick', action='store_true')
     sheet.add_argument('--pictures', action='store_true')
+    sheet.add_argument('--program', type=Path, help='take the pictures with a shot that was built elsewhere')
     sheet.add_argument('out', type=Path)
     sheet.add_argument('words', nargs='+')
     cost = does.add_parser('cost')
@@ -139,7 +140,7 @@ def main(words=None):
         if given.does == 'sheet':
             import sheet
             os.environ.update(work.environment(ROOT, common, home))
-            return sheet.main(given.out, given.words, home, given.pictures, given.quick)
+            return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
         if given.does == 'cost':
             return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)
