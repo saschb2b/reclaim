@@ -115,7 +115,7 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kInside: {
         dark = 0.8;
         Person& her = people[0];
-        her.inside = false, her.x = 434, her.y = 206, her.dir = kPi;
+        her.inside = false, her.x = 386, her.y = 218, her.dir = kPi;  // her ear reaches the step from here
         hero.x = 412, hero.y = 238, hero.dir = -kPi / 2;
         story.at = 4, story.t = 0;
         break;

@@ -35,6 +35,9 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Time on the chip.** `Graphics::on_draw` tells the measuring run which shader is about to draw. It is empty in play.
+The test in `draw_graphics.cpp` checks that the name comes when the command goes out.
+
 As little as possible, and so that it could go back to Beyond:
 
 - **New things go into new files,** or into `game/`, which only we have. In a file of theirs we add a few lines, a setting or a door, and we do not tidy it up.
