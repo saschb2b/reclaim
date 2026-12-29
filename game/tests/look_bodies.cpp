@@ -37,7 +37,7 @@ int main() {
         {"dog", {"sleeps", "lifts", "stands", "walks", "runs"}},
         {"sheep", {"stands", "grazes", "walks"}},
         {"bed", {"lies"}},
-        {"her", {"stands", "walks", "watches", "listens", "gets_up", "shoulder", "opens", "holds"}},
+        {"her", {"stands", "walks", "watches", "listens", "gets_up", "at_right", "at_left", "opens", "holds"}},
         {"okka", {"sits", "walks"}},
         {"fenna", {"stands", "walks"}},
         {"tjark", {"stands", "walks"}},

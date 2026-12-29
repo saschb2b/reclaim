@@ -12,13 +12,19 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Pieces that become something else.** As in Path of Exile: one finds another piece of the puzzle, and with the ones before "it evolves into a completely different attack pattern", another spell, another buff. One did not see that combination before, because the old land did not have it.
 
-**One hero, led by hand.** With a controller, as directly as in Beyond. They grow over a long time.
+**One hero, led by hand.** With a controller, as directly as in Beyond. They grow over a long time. Of the first version they say: "Just walking feels very very good." She "reacts very good to movement of the stick", also to its speed, and "the swing itself does also feel really good".
+
+**A real dodge, and hits that land.** "Take Path of Exile 2 as a good reference": it is "more of a dodge system" and never "just a dash". "One button for dodging, one button for running, and one button for attacking", and the others for what else she can do. The impact of a hit has to be thought through.
 
 **Camps that live.** Enemies come or do not come, for reasons that one can see. They sleep, "because sleeping is important and they obviously do". With them come day and night.
 
 **A short and sweet story.** Somebody close has died. We carry the ashes at the belt from land to land, meet the people there, learn their habits, and leave a part of the ashes at a very special place.
 
-**Water as the reward.** A land is beautiful from the beginning. After a few hours in it the water comes back, and with it life and green.
+**Water as the reward.** A land is beautiful from the beginning. After a few hours in it the water comes back, and with it life and green. It has to be believed: the first version "feels like a fairy is flying over the area and sprinkling some dust, and then the land gets magically green". They want it "how it would be if we really turn on the water", slower and more lifelike.
+
+**Two people one cares for.** The beginning has to "convey the relationship for the two", and we learn from others "how to write good stories, especially introduction stories". What an agent wrote first "still feels like AI slop".
+
+**Rooms that are the opposite of outside.** "I would love to see the inner house." Beyond had "great indoors", and "I really love how indoors is a total contrast to outdoors because it's most calm and cozy and has a totally different vibe".
 
 **No land is ever done.** Other games end an area with its great moment, and "it's uninteresting after that". Here it is "a new game plus for that area": another angle, another way to play, more to unlock. The place of the ashes is a part of the green. Who wants to move on moves on.
 
@@ -63,6 +69,9 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 - **Knowledge in one place that others do not have:** in the memory of an agent, or on one computer.
 - **Lands that differ only in colour** and in how much their enemies can take.
 - **An area that is dead after its finish.**
+- **A dash instead of a roll,** and a button that does a second thing nobody has asked for.
+- **Words that sound written by an AI:** short wise sentences, and riddles that only say that they are riddles.
+- **Green by magic.**
 - **Retro pixel figures,** and every word that lets somebody expect them.
 
 ## What is decided
@@ -85,6 +94,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | The ground is measured by Path of Exile 2: it has layers, and old things lie in it, overgrown |
 | | The map is the land itself from above, as in Horizon Forbidden West, and all pages are clean |
 | | Before any direction one looks at how others have solved it, for everything in the game and not only for figures |
+| | After the first play: dodging, running and attacking each have a button of their own, and the dodge is measured by Path of Exile 2 |
 
 ## Taste
 

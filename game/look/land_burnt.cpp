@@ -28,7 +28,7 @@ uint32_t blend(uint32_t a, uint32_t b, double part) {
 LandModel::Burnt LandModel::burnt_at(const Rules& state, int column, int row) const {
     if (column < 0 || row < 0 || column >= land_.columns || row >= land_.rows) return {};
     const size_t cell = static_cast<size_t>(row * land_.columns + column);
-    const double burns = static_cast<double>(state.fire[cell]), ash = static_cast<double>(state.ash[cell]), full = static_cast<double>(land_.full[cell]), grass = static_cast<double>(state.land.grass[cell]);
+    const double burns = static_cast<double>(state.fire[cell]), ash = static_cast<double>(state.ash[cell]), full = static_cast<double>(first_.land.full[cell]), grass = static_cast<double>(state.land.grass[cell]);
     Burnt burnt;
     burnt.is_fresh = burns > 0 || ash > kFresh;
     burnt.has_grass = full > 0;
