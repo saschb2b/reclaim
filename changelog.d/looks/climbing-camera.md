@@ -1,0 +1,1 @@
+- **The picture climbs with the land.** On high ground it shows as much around her as on low ground. It follows the land all around her and not her feet, so a single step leaves it still.
