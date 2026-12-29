@@ -13,7 +13,7 @@ public:
         waiting_ = true;
     }
 
-    void step(const Hero& h, double seconds) {
+    void step(const Hero& h, double seconds, bool hunted = false) {
         const Point travel{h.x - last_.x, h.y - last_.y};
         last_ = {h.x, h.y};
         // She can make a small correction at rest without pulling the view from side to side.
@@ -31,7 +31,7 @@ public:
             room_ = {};
             return;
         }
-        const double scale = 54 * smooth(98, 150, far / seconds) / far;
+        const double scale = (hunted ? 27 : 54) * smooth(98, 150, far / seconds) / far;
         // Give back the old lead twice as fast as she earns a new one.
         const double seconds_to_turn = travel.x * room_.x + travel.y * room_.y < 0 ? 0.08 : 0.16;
         const double part = 1 - std::exp(-seconds / seconds_to_turn);

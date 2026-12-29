@@ -1,1 +1,1 @@
-- **Room ahead on a run.** Taper sees further along the way. A small correction at rest leaves the view still.
+- **Room ahead on a run.** Taper sees further along the way. During a hunt she keeps more of the ground behind her in sight. The view rests when she stops.

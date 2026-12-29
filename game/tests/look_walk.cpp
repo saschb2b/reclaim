@@ -4,6 +4,7 @@
 #include "game/play/hand.h"
 #include "system/real_files.h"
 #include "system_checks.h"
+#include "view/camera.h"
 
 namespace {
 
@@ -116,6 +117,29 @@ void camera() {
     check(view.follow(eye, {h.x + view.offset(h).x, h.y}, 1).x < eye.x, "follow the first steps back");
 }
 
+void hunted() {
+    Rules game;
+    Hero& h = game.hero;
+    h.dir = -kPi / 2, h.moves = true, h.run = 1;
+    Beast& wolf = game.wolves.emplace_back();
+    wolf.state = Beast::kChase;
+    RunView view;
+    view.begin(h);
+    Point eye{0, -10};
+    for (int step = 0; step < 180; ++step) {
+        h.y -= 2.5;
+        wolf.y = h.y + 100;
+        view.step(h, 1. / 60, game.is_hunted());
+        const Point by = view.offset(h);
+        eye = view.follow(eye, {h.x + by.x, h.y - 10 + by.y}, 1);
+    }
+    beyond::TiltedCamera lens;
+    lens.aim(0);
+    lens.look_at(eye.x - 128, eye.y - 112);
+    const double row = lens.project(wolf.x, wolf.y, 0).y / lens.height();
+    check(row > 0.85 && row < 0.96, "a hunter 100 pixels behind is still in the picture");
+}
+
 void corrections() {
     Hero h;
     RunView view;
@@ -144,5 +168,6 @@ int main() {
     walk(body, 100, true);
     corrections();
     camera();
+    hunted();
     return beyond::result();
 }

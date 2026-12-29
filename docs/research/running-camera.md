@@ -35,3 +35,9 @@ The gain on the straights is 0.27 s east and 0.25 s west. The first try lost 168
 I tried bringing the picture back to her and leaving it where it stopped. Coming back took the hut past her a second time. Even with the return limited to 18 px/s the picture travelled 11.84 pixels after it came to rest. On the second stop it reached 16.6 px/s. With the view left where it stopped I measured zero movement at both stops, including the four taps. I chose that one. A dodge or six pixels of travel start the view again.
 
 There is a price for the softer turn. On the way back she gets up to 45 px west of the centre before the view catches up. I have yet to feel that turn on a real stick.
+
+## What follows her
+
+A hunter can still see her 100 px ahead in daylight. A steady run north is the hard case. At 640 by 480 on level ground I worked out where its feet would be. With the full lead they are at row 523. Even a point 24 px above them is off the screen. Half the extra lead puts the feet at row 447.
+
+Give her that half in a hunt. Use the same test as the little one that goes underground when the pack comes. The view takes the change gradually, as it does on a turn. This leaves more of the way behind her in sight. A hunter far enough behind can still leave the picture.
