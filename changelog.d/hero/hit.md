@@ -1,0 +1,1 @@
+- **You never lose Taper in a crowd.** A hit drives her back, and she looks at whoever has done it. She no longer blinks away. While nothing can hurt her she keeps her head down behind her arm, and when she stands up straight it is over.
