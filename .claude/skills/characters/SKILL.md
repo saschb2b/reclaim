@@ -28,7 +28,7 @@ Before the first line, ask what the law of this land has done to this body in a 
 Two kinds of life share this world ([what is known about them](../../../docs/GAME.md#what-lives-here)), and one tells them apart at once.
 
 - **The born:** people, rabbits, fish, birds. They are as in life, and one may eat the smaller ones.
-- **The others** have got up out of the ground of their land. One sees out of which, and what it can do: peat, sand and mud break, hold and move differently. Ask what got up here and what it wants, and never which animal it should be. If somebody has a name for it, animal or fable, begin again. No runes, no glowing core, no limbs that jerk.
+- **The others** have got up out of the ground of their land. One sees out of which, and what it can do: peat, sand and mud break, hold and move differently. Ask what got up here and what it wants, and never which animal it should be. If somebody has a name for it, animal or fable, begin again. Only the sidekick may look like a young animal, because the owner has named a chick. No runes, no glowing core, no limbs that jerk.
 
 ## Whoever can hurt somebody
 
