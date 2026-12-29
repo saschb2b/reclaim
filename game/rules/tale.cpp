@@ -344,6 +344,9 @@ void Rules::step(double dt, Input input) {
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
     if (dead > 0 && (dead -= dt) <= 0) come_back();
+    hero.hit_stop = std::max(0.0, hero.hit_stop - dt);
+    for (auto* pack : {&wolves, &sleepers, &old})
+        for (Beast& one : *pack) one.hit_stop = std::max(0.0, one.hit_stop - dt);
     step_wind(dt);
     step_weather(dt);
     step_fire(dt);
@@ -354,7 +357,7 @@ void Rules::step(double dt, Input input) {
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
-    near = cut.on() || dead > 0 || hero.roll > 0 ? Near() : reach();
+    near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;

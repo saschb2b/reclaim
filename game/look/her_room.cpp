@@ -75,7 +75,6 @@ void add_hearth(const Look& look, Modeller& to) {
         if (look.autumn) to.block({x - 1.4, face - 6 - i % 2, 2.4}, {x + 1.8, face - 3 - i % 2, 4.2}, 0.8, peat);
         else to.rod({{{x, face - 4.5, 2.4}, 1.5}, {{x + lean, face - 6, 7.4}, 1.2}}, peat);
     }
-    if (look.autumn) to.plate(oval({kMouth + 2, face - 2.8}, 1.5, 0.7, 8), {kMouth + 2, face - 2.8}, 2.8, 3.2, 0.2, painted(Box::kGlow, Matter::kFire, 0.55));  // Under the ash it still glows.
     if (!look.autumn) to.plate(oval({kMouth, face - 4.6}, 6.0, 3.0, 14), {kMouth, face - 4.6}, 2.6, 3.4, 0.4, painted(Box::kEmber, Matter::kFire, 0.9));
     // A kettle on a hook, over the fire and to the side of its light
     to.rod({{{kMouth + 6, face - 7, 24}, 0.4}, {{kMouth + 6, face - 7, 17}, 0.4}}, painted(Box::kDarkIron, Matter::kIron));

@@ -1,0 +1,1 @@
+- **One hears on what Taper walks:** earth, grass, sand, stone or shallow water. What the pack can hear is as loud for you.

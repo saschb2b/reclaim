@@ -20,8 +20,8 @@ constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h
 }  // namespace
 
 LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
-    : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
-      scene_(drawing.graphics, shaders, rooms_), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
+    : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), above_lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
+      scene_(drawing.graphics, shaders, rooms_), above_shades_(drawing.graphics, rooms_, 1 << 28), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
 
 void LandView::open(const Size& shown, Quality quality) {
     if (is_open_ && shown == shown_ && quality == quality_) return;
@@ -62,6 +62,8 @@ void LandView::close() {
     land_.clear();
     figures_.close();
     lighting_.clear();
+    above_lighting_.clear();
+    above_shades_.close();
     effects_.clear();
     scene_.close();
     lens_.close();
@@ -70,8 +72,10 @@ void LandView::close() {
 
 void LandView::begin(const Rules& state) {
     lighting_.clear();
+    above_lighting_.clear();
     effects_.clear();
     scene_.shades().close();
+    above_shades_.close();
     rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
     low_air_.begin(state.land);
@@ -87,7 +91,7 @@ bool LandView::prepare(const Rules& state) {
     if (is_ready_) return false;
     rooms_.stand_at(state.hero.x, state.hero.y);
     light(state, 1);
-    if (scene_.shades().prepare(lighting_) || scene_.prepare(scene_.size())) return true;
+    if (scene_.shades().prepare(lighting_) || prepare_above(state) || scene_.prepare(scene_.size())) return true;
     is_ready_ = true;
     return false;
 }
@@ -168,6 +172,7 @@ void LandView::light(const Rules& state, int passed) {
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
+    if (const SmallOne* const small = figures_.small_one; small && small->is_there && small->up > 0.5) heroes.add(1, small->x, small->y);  // The grass gives way to it as to her.
     lighting_.heroes = heroes;
     lighting_.inside = Hours::window(state, sky.hour);
     lighting_.set_land(sky.noon, sky.hour, middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, steps_, passed);
@@ -208,6 +213,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     light(state, passed);
     scene_.shades().look_at_rooms(lighting_, passed);
     if (steps_ % 2 == 0) scene_.shades().prepare(lighting_);  // those of the land around it, and of trees that have got their leaves
+    else prepare_above(state);
     constexpr float kShades = 900;  // thousandths of a millisecond on a PC. Our day is short, so its shadows turn fast.
     scene_.shades().follow(kShades, false);
     if (after) after("Light and shadows");

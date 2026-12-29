@@ -1,0 +1,278 @@
+#include "game/sound/sounds.h"
+
+#include <cmath>
+
+#include "game/look/fallen.h"
+#include "view/wind.h"
+
+namespace reclaim {
+
+namespace {
+
+// So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
+namespace loud {
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kWoods = 0.044;
+}
+enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
+
+// Loudness follows a power of the wind: 1.8 for leaves (measured), 3 for what sings round a twig, 2 for the ear itself.
+constexpr double kOfLeaves = 1.8, kOfTwigs = 3, kOfAir = 2;
+
+double louder(double was, double to, double seconds, double up, double down) { return was + (to - was) * (1 - std::exp(-seconds / (to > was ? up : down))); }
+
+// How much of something at this side reaches each ear. Even from far on one side the other ear hears some of it.
+void sides(double across, double& left, double& right) {
+    const double to_right = clamp(across, -1, 1), angle = (to_right * 0.86 + 1) * kPi / 4;
+    left = std::cos(angle), right = std::sin(angle);
+}
+
+// Wind at a place, from 0 to about 1. The rules say how strong it is there, and the gusts are those that one sees in the grass.
+double wind_there(const Rules& state, double x, double y, float gusts) {
+    const double seen = static_cast<double>(beyond::Wind::gust(static_cast<float>(x), static_cast<float>(y), gusts));
+    return state.gust(x, y) * (0.40 + 1.28 * seen);
+}
+
+// The wind carries every noise. What lies in it is heard better than what lies behind her.
+double carried(const Rules& state, double dx, double dy) {
+    const double far = length(dx, dy);
+    if (far < 1) return 1;
+    const double against = -(dx * std::cos(state.wind.a) + dy * std::sin(state.wind.a)) / far;  // 1: it lies where the wind comes from
+    return 1 + 0.40 * against * std::min(1.0, state.wind.strong * 1.6);
+}
+
+}  // namespace
+
+Sounds::~Sounds() {
+    if (maker_.joinable()) maker_.join();
+}
+
+void Sounds::make() {
+    if (maker_.joinable() || made_) return;
+    maker_ = std::thread([this] {
+        std::vector<std::vector<uint8_t>> files;
+        for (int which = 0; which < kSoundings; which++) files.push_back(wav(make_sound(which)));
+        files_ = std::move(files);
+        made_.store(true, std::memory_order_release);
+    });
+}
+
+void Sounds::wait() {
+    make();
+    if (maker_.joinable()) maker_.join();
+}
+
+void Sounds::set_volume(int tenths) {
+    const double part = clamp(tenths, 0, 10) / 8.0;  // at 8 it is as it is meant
+    mixer.set_master_gain(part * part, 60);          // and half of the way sounds like half
+}
+
+// Both ears hear the same noise from another place of its ring, so for them it is not the same.
+void Sounds::begin() {
+    begun_ = true;
+    const auto group = [](int which) {
+        if (which == kFlames || which == kGlow || which == kCatches || (which >= kCracks && which < kCracksEnd)) return kFireGroup;
+        if (which == kDeepLeft || which == kDeepRight) return kDeepGroup;
+        return is_loop(which) ? kWindGroup : kStepGroup;
+    };
+    for (int which = 0; which < kSoundings; which++) {
+        const auto& file = files_[static_cast<size_t>(which)];
+        mixer.load(which, {file.data(), file.size()}, 1, group(which));
+    }
+    for (int which = 0; is_loop(which); which++) {
+        for (const int side : {0, 1}) loops_[which][side] = mixer.play(which, 100, true, 0, kLoopSeconds[which] * (side ? 0.61 : 0.17), 1, side ? 1 : -1);
+    }
+    for (int one = kWindGroup; one < kGroups; one++) mixer.set_group_gain(one, 0);
+}
+
+int Sounds::one_of(int from, int to, int& last) {
+    int which = from + static_cast<int>(rolls_.part() * (to - from));
+    if (which == last) which = from + (which - from + 1) % (to - from);
+    return last = which;
+}
+
+void Sounds::shot(int which, double loud, double x, double y, const Rules& state, double pitch) {
+    const double dx = x - state.hero.x, dy = y - state.hero.y;
+    const double near = 1 / (1 + length(dx, dy) / 85) * carried(state, dx, dy);
+    mixer.play(which, 50, false, loud * near, 0, pitch, clamp(dx / 190, -0.8, 0.8));
+}
+
+void Sounds::listen(const Rules& state, float gusts, Ear (&to)[2]) const {
+    const Hero& her = state.hero;
+    Ear sum[2];
+    double bright[2] = {}, all[2] = {};
+    const auto add = [&](double Ear::*what, double loud, double across, double wind) {
+        double part[2];
+        sides(across, part[0], part[1]);
+        for (const int side : {0, 1}) {
+            const double much = loud * loud * part[side] * part[side];
+            sum[side].*what += much;
+            bright[side] += much * wind, all[side] += much;
+        }
+    };
+
+    // The meadow around her. Two places at her sides are far enough apart that a gust is first at one and then at the other.
+    constexpr struct { double x, y; } kPlaces[] = {{-84, 0}, {-34, 0}, {0, -62}, {0, 46}, {34, 0}, {84, 0}};
+    for (const auto& place : kPlaces) {
+        const double x = her.x + place.x, y = her.y + place.y;
+        double grows = 0;
+        for (const double dx : {-16, 0, 16}) {
+            for (const double dy : {-12, 0, 12}) {
+                const int cell = state.land.at(x + dx, y + dy);
+                if (cell >= 0) grows += static_cast<double>(state.land.grass[static_cast<size_t>(cell)]) / 9;
+            }
+        }
+        const double wind = wind_there(state, x, y, gusts);
+        add(&Ear::blades, (state.autumn ? 0.2 : 0.52) * std::sqrt(grows) * std::pow(wind, kOfLeaves) * carried(state, place.x, place.y), place.x / 84, wind);
+    }
+
+    // Every crown that is not too far. If the far ones counted for more, all of them together would rush without a pause.
+    for (const Thing& thing : state.land.things) {
+        const bool thorn = thing.kind == Thing::kThorn;
+        if (!thorn && thing.kind != Thing::kTree && thing.kind != Thing::kBush) continue;
+        const double dx = thing.x - her.x, dy = thing.y - her.y, far = length(dx, dy);
+        if (far > 620) continue;
+        const double wind = wind_there(state, thing.x, thing.y - 20, gusts);
+        const double size = thing.kind == Thing::kBush ? 0.3 : thing.r > 0 ? thing.r : 1, near = size * std::pow(1 + far / 130, -1.5) * carried(state, dx, dy);
+        // On the heath a tree is dead until its water comes, and has few leaves where it still finds some. At home the leaves fall in the autumn.
+        const double leaves = thorn ? 0 : state.is_home() ? (state.autumn ? 0.16 : 1) : state.is_wet(state.land.at(thing.x, thing.y)) ? 0.55 : 0;
+        if (leaves > 0) add(&Ear::leaves, leaves * near * std::pow(wind, kOfLeaves), dx / 170, wind);
+        add(&Ear::twigs, (1 - 0.8 * leaves) * near * std::pow(wind, kOfTwigs), dx / 170, wind);
+    }
+
+    // The ear that stands in the wind has it for itself.
+    const double here = wind_there(state, her.x, her.y, gusts), from_west = std::cos(state.wind.a);  // of a still morning little is left
+    for (const int side : {0, 1}) {
+        const double in_wind = 0.58 + (side ? -0.42 : 0.42) * from_west;
+        to[side].air = (state.autumn ? 0.5 : 1) * in_wind * std::pow(here, kOfAir);
+        to[side].leaves = std::sqrt(sum[side].leaves), to[side].blades = std::sqrt(sum[side].blades), to[side].twigs = std::sqrt(sum[side].twigs);
+        to[side].bright = all[side] > 1e-9 ? bright[side] / all[side] : 0;
+    }
+}
+
+void Sounds::blow(double seconds, const Rules& state, float gusts) {
+    Ear now[2];
+    listen(state, gusts, now);
+    constexpr double kUp = 0.22, kDown = 0.70;  // leaves go on for a moment
+    for (const int side : {0, 1}) {
+        Ear& ear = ears_[side];
+        for (double Ear::*what : {&Ear::leaves, &Ear::blades, &Ear::twigs, &Ear::air, &Ear::bright}) ear.*what = louder(ear.*what, now[side].*what, seconds, kUp, kDown);
+        const double hard = smooth(0.30, 0.95, ear.bright), easy = std::sqrt(1 - hard * hard);
+        const auto set = [&](int which, double gain) { mixer.set_gain(loops_[which][side], gain, 1000 * seconds); };
+        set(kLeavesSoft, loud::kCrowns * ear.leaves * easy), set(kLeavesHard, loud::kCrowns * ear.leaves * hard);
+        set(kBladesSoft, loud::kMeadow * ear.blades * easy), set(kBladesHard, loud::kMeadow * ear.blades * hard);
+        set(kTwigs, loud::kTwig * ear.twigs), set(kAir, loud::kEar * ear.air);
+        // It never gets nothing. When it falls asleep here one hears that it goes on far away, and more where the new one will come from.
+        const double comes = std::cos(state.wind.to), hither = state.wind.phase == Wind::kLull ? (side ? -comes : comes) : 0;
+        far_[side] = louder(far_[side], (state.autumn ? 0.6 : 1) * (state.is_home() ? 1 : 0.6) * (1 + 0.22 * hither), seconds, 1.2, 1.6);
+        set(kFar, loud::kWoods * far_[side]);
+        mixer.set_pitch(loops_[kTwigs][side], 0.45 + 0.65 * ear.bright);
+        mixer.set_pitch(loops_[kLeavesHard][side], 0.92 + 0.14 * ear.bright);
+    }
+}
+
+// It takes hold within a few seconds, tears most while the wood is new, and flutters in the wind.
+void Sounds::burn(double seconds, const Rules& state) {
+    if (!state.is_home()) fire_ = 0;
+    const Point at = kHouse.hearth;
+    for (const Event& event : state.events) {
+        if (event.kind == Event::kKindle && state.is_home() && length(event.x - at.x, event.y - at.y) < 4) shot(kCatches, loud::kCatch, at.x, at.y, state), crack_in_ = 0.35;
+    }
+    const bool lit = state.is_home() && state.hearth_lit;
+    fire_ = lit ? std::min(1.0, fire_ + seconds / 5) : 0;
+    const double dx = at.x - state.hero.x, dy = at.y - state.hero.y, near = 1 / (1 + length(dx, dy) / 85) * carried(state, dx, dy);
+    double part[2];
+    sides(dx / 190, part[0], part[1]);
+    const double wind = lit ? state.gust(at.x, at.y) : 0;
+    for (const int side : {0, 1}) {
+        mixer.set_gain(loops_[kFlames][side], loud::kFlutter * smooth(0, 1, fire_) * near * part[side] * (0.75 + 0.6 * wind), 1000 * seconds);
+        mixer.set_gain(loops_[kGlow][side], loud::kHiss * smooth(0, 0.35, fire_) * near * part[side], 1000 * seconds);
+        mixer.set_pitch(loops_[kFlames][side], 0.92 + 0.22 * wind);
+    }
+    if (!lit || (crack_in_ -= seconds) > 0) return;
+    const double often = 11 - 6.5 * fire_ + 3 * wind;
+    crack_in_ = -std::log(std::max(rolls_.part(), 0.001)) / often;
+    const double strong = std::pow(std::max(rolls_.part(), 0.012), -0.62) / 15.5;  // many ticks, and now and then one that makes you look
+    const int which = strong > 0.35 ? one_of(kCracks + 5, kCracksEnd, last_crack_) : one_of(kCracks, kCracks + 7, last_crack_);
+    shot(which, loud::kCrackles * strong * 2.2, at.x, at.y, state, rolls_.between(0.85, 1.2));
+}
+
+// What the pack can hear is as loud for whoever plays: the rules say how far a step carries, and twice as far is 6 dB more. What it falls on gives it only its colour.
+void Sounds::walk(const Rules& state) {
+    constexpr double kCarries = 38;  // a step at her usual pace
+    for (const Event& event : state.events) {
+        const bool wades = event.kind == Event::kWade;
+        if (event.kind != Event::kFoot && !wades) continue;
+        double carries = kCarries, dry = kCarries;
+        if (!wades) for (const Noise& one : state.heard) if (length(one.x - event.x, one.y - event.y) < 0.01) carries = one.r, dry = one.r / (1 - 0.55 * state.rain);
+        const bool runs = dry > 1.4 * kCarries || state.hero.run > 0.5;
+        const int cell = state.land.at(event.x, event.y);
+        const auto i = static_cast<size_t>(std::max(cell, 0));
+        const Ground ground = cell >= 0 ? state.land.ground[i] : Ground::kPath;
+        const double blades = cell >= 0 ? static_cast<double>(state.land.grass[i]) : 0;
+        const bool floats = !wades && state.depth_at(event.x, event.y) > 0.05;  // on a leaf of the lake
+        int from = kEarthSteps, to = kEarthEnd, run = 0;
+        double much = loud::kEarth;
+        if (wades) from = kWadeSteps, to = kWadeEnd, much = loud::kWade;
+        else if (floats || (ground == Ground::kGrass && blades > 0.08)) from = kGrassSteps, to = kGrassEnd, run = 1, much = loud::kGrass * (0.7 + 0.5 * std::min(blades, 1.0));
+        else if (ground == Ground::kSand) from = kSandSteps, to = kSandEnd, run = 2, much = loud::kSand;
+        else if (ground == Ground::kRock || ground == Ground::kWall) from = kStoneSteps, to = kStoneEnd, run = 3, much = loud::kStone;
+        if (runs && !wades) from = kRuns + run * kRunsOfEach, to = from + kRunsOfEach;
+
+        // Whoever goes slowly rolls the foot down: it takes longer and is a little darker. She was a child on the last evening.
+        const double pace = since_foot_ > 0 ? length(event.x - foot_x_, event.y - foot_y_) / since_foot_ : 98;
+        const double loud = carries / kCarries * (state.hero.young ? 0.8 : 1) * rolls_.between(0.85, 1.06);
+        const double pitch = rolls_.between(0.94, 1.06) * (state.hero.young ? 1.10 : 1) * lerp(0.88, 1, clamp(pace / 98, 0, 1));
+        left_foot_ = !left_foot_;
+        // In the autumn nobody has swept, and there are the heaps that she sweeps herself. Leaves lie between the foot and the ground.
+        const double lie = wades ? 0 : std::sqrt(fallen_at(state, event.x, event.y));
+        mixer.play(one_of(from, to, last_foot_), 60, false, loud * (1 - 0.65 * lie) * much, 0, pitch, left_foot_ ? -0.09 : 0.09);
+        if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, loud * lie * loud::kLeaf, 0, pitch * (runs ? 1.12 : 1), left_foot_ ? -0.09 : 0.09);
+        foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
+    }
+}
+
+// With her ear on the step the wind steps back, and what is below comes up. When she gets up it is gone, although it breathes on.
+void Sounds::lay_ear(double seconds, const Rules& state) {
+    const bool lies = (state.hold > 0 && state.near.act == Act::kListen) || state.hero.laid > 0;
+    for (const Event& event : state.events) {
+        if (event.kind != Event::kBreath) continue;
+        for (const int side : {0, 1}) breath_[side] = mixer.play(side ? kDeepRight : kDeepLeft, 90, false, loud::kBreath, 0, 1, side ? 1 : -1);
+        breathes_ = 7.4, laid_at_ = {state.hero.x, state.hero.y};
+    }
+    if (breathes_ > 0) {
+        breathes_ -= seconds;
+        if (length(state.hero.x - laid_at_.x, state.hero.y - laid_at_.y) > 9) {
+            for (const int voice : breath_) mixer.set_gain(voice, 0, 700);
+            breathes_ = 0;
+        }
+    }
+    lays_ = louder(lays_, lies || breathes_ > 0.8 ? 1 : 0, seconds, 0.45, 1.1);
+}
+
+void Sounds::step(const Rules& state, double seconds, float gusts) {
+    if (!made_.load(std::memory_order_acquire)) return;
+    if (!begun_) begin();
+    since_foot_ += seconds;
+    blow(seconds, state, gusts);
+    burn(seconds, state);
+    walk(state);
+    lay_ear(seconds, state);
+
+    // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
+    double dark = 0;
+    if (state.cut.kind == Cut::kFade) dark = clamp(std::min(state.cut.t, state.cut.hold + 1.2 - state.cut.t) / 0.6, 0, 1);
+    const double least = state.story.at >= 8 ? 0 : 0.30;
+    shown_ = louder(shown_, lerp(1, least, dark), seconds, state.autumn && state.cut.on() ? 0.9 : 0.45, 0.16);
+    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_), 1000 * seconds);
+    mixer.set_group_gain(kFireGroup, shown_ * (1 - 0.74 * lays_), 1000 * seconds);
+    mixer.set_group_gain(kStepGroup, shown_, 1000 * seconds);
+    mixer.set_group_gain(kDeepGroup, shown_, 1000 * seconds);
+}
+
+void Sounds::rest(double seconds) {
+    if (!begun_) return;
+    shown_ = louder(shown_, 0.35, seconds, 0.2, 0.2);  // still there behind the page, so one hears what one sets in the options
+    for (int one = kWindGroup; one < kGroups; one++) mixer.set_group_gain(one, shown_, 1000 * seconds);
+}
+
+}  // namespace reclaim

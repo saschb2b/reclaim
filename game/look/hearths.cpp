@@ -59,7 +59,12 @@ void Hearths::show_inside(const Rules& state, Fx& fx) {
     // The day lies on the boards at the open door.
     const double door = (state.wind.lee_is_east ? 1 : -1) * (Indoors::kHalf - 14);
     fx.pool(fx.at(kHouse.x + door, Indoors::kFront + Indoors::kDoor), 22, Colour{0.62f, 0.74f, 0.95f}, static_cast<float>(0.22 * (1 - clamp(night, 0, 1)) * much));
-    if (state.autumn) return;
+    if (state.autumn) {  // The hearth is grey. Under the ash it still glows, and nobody sees that before they stand at it.
+        const double near = (1 - smooth(20, 38, length(state.hero.x - kHearth.x, state.hero.y - kHearth.y))) * much * restless;
+        fx.glow(fx.at(kHearth.x + 2, kHearth.y + 1, 3, 4), 6, kGlows, static_cast<float>(0.60 * near));
+        fx.lamp(kFires - 1, fx.at(kHearth.x + 2, kHearth.y + 6, 7), 46, kGlows * static_cast<float>(0.55 * near), 3);
+        return;
+    }
     Fires::hearth(state, fx.at(kHearth.x, kHearth.y + 1, 3, 6), kOwn, 0.8 * much, fx);
     const Particle lamp = fx.at(kHearth.x, kHearth.y + 13, 15);
     fx.lamp(kFires - 1, lamp, static_cast<float>(lerp(140, 170, night)), kWarm * static_cast<float>(lerp(1.2, 1.7, night) * much * restless), 9);

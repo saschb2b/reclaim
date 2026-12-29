@@ -1,0 +1,1 @@
+- **One hears the wind at home.** It rushes in the trees and the grass, comes from its own side and falls quiet before it turns. Taper's steps, the fire on the last evening and something under the doorstep can be heard as well.
