@@ -10,7 +10,7 @@ python3 tools/reclaim.py sheet --pictures .build/sheets/both.png ours.png "their
 ```
 
 - `x` and `y` say where Taper stands. All other words go to [`shot`](../../../../docs/TESTING.md#pictures-of-the-game) as they are.
-- The full sheet has morning, day, dusk and night, dry, on the day when the water comes and long after it, and each state at 640x480. The last row shows three of the pack, asleep and hunting. That is 21 pictures and takes about four minutes once it has its turn. Beside each stands a small grey copy with its numbers and its picture time. The single pictures lie in a folder with the name of the sheet.
+- The full sheet has morning, day, dusk and night, dry, on the day when the water comes and long after it, and each state at 640x480. The last row shows three of the pack, asleep and hunting. By day there are two pictures, one under an empty sky and one with clouds. That makes 31 pictures and takes about six minutes once it has its turn. Beside each stands a small grey copy with its numbers and its picture time. The single pictures lie in a folder with the name of the sheet.
 - `--program FILE` takes the pictures with a `shot` of another state. Set `RECLAIM_FILES` to the folder `game` of that state.
 - `--pictures` takes files. After `@` come left, top, right and bottom as shares, so that signs, bars and panels stay out. Pictures of other games stay on your own computer and never come into this repository.
 - What lies outside of a limit by day is red, and the command ends with 1.
@@ -22,13 +22,27 @@ python3 tools/reclaim.py sheet --pictures .build/sheets/both.png ours.png "their
 
 Measured on 29 December 2026. The pictures of play are ten that the owner has shown: three of Path of Exile 2, two of Kena and five of Horizon Forbidden West, without their signs and bars.
 
-| By day | Limit | The ten | Our heath, dry | Our heath, green | What it says |
-| --- | --- | --- | --- | --- | --- |
-| **dark** | at least 0.30 | 0.32 to 0.77 | 0.03 to 0.16 | 0.05 to 0.23 | Share that is less than half as light as the light parts |
-| **light** | at most 0.40 | 0.15 to 0.39 | 0.53 to 0.77 | 0.43 to 0.77 | Share that is at least three quarters as light as the light parts |
+| By day | What it says | Under the sky of the land | Under an empty sky |
+| --- | --- | --- | --- |
+| **dark** | Share that is less than half as light as the light parts | at least 0.30 | at least 0.15 |
+| **light** | Share that is at least three quarters as light as the light parts | at most 0.40 | at most 0.55 |
 
-All ten pass both. Of our heath fifteen pictures were taken at six spots, nine dry and six green, and each fails at both. The light parts are the lightest tenth. For this the picture is made 64 by 36 large.
+The light parts are the lightest tenth. For this the picture is made 64 by 36 large.
 
+**A cloud does not decide.** The sheet counts by day twice. Under an empty sky one sees what the place gives by itself. Under the sky of the land it takes five moments of one passage of the clouds, and the middle one counts. The bare stone passes at one of its five moments and fails at the four others.
+
+| Dark / light | Empty sky | Five moments, the middle one | |
+| --- | --- | --- | --- |
+| Open heath, dry | 0.03 / 0.71 | 0.09 / 0.61 | fails |
+| Open heath, green | 0.11 / 0.57 | 0.24 / 0.42 | fails |
+| Stone, dry | 0.04 / 0.80 | 0.19 / 0.61 | fails |
+| Fire of the people, dry | 0.07 / 0.76 | 0.20 / 0.60 | fails |
+| Old channel, dry | 0.09 / 0.55 | 0.15 / 0.46 | fails |
+| Old channel, green | 0.19 / 0.53 | 0.37 / 0.38 | passes |
+
+- **Where the limits under the sky come from:** the ten pictures of play have 0.32 to 0.77 dark and 0.15 to 0.39 light, and all pass. Fifteen older pictures of our heath, at six spots and without these clouds, have 0.03 to 0.23 and 0.43 to 0.77, and all fail.
+- **Where the limits under an empty sky come from:** they lie between our bare spots and the green channel, the only place that passes. That is one place, so correct them when a second one is good.
+- **The clouds are part of [#118](https://github.com/saschb2b/reclaim/pull/118).** Until it is in `main`, take the pictures with `--program` from there. An older `shot` does not know the words for the clouds and makes the same picture six times.
 - **They are guards and no aim.** A black blot would pass. So one always looks at the grey copy as well.
 - **Speckles count as well.** Wet ground full of small puddles gets darker by the number and stays an even mush for the eye.
 - **By day only.** At night and at dusk the numbers stand on the sheet and judge nothing.

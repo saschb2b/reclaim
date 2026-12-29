@@ -12,7 +12,7 @@ STATES = {'dry': ['land=dry'], 'the water comes': ['land=awake', 'wake=0.3', 'ra
 HOURS = {'morning': 0.02, 'day': 0.3, 'dusk': 0.55, 'night': 0.75}
 PASSAGE = [(0, 0), (0.2, 0.4), (0.4, 0.8), (0.6, 0.2), (0.8, 0.6)]  # so far have the clouds gone in five pictures, spread over the whole sky. The middle one counts, or a single cloud would decide
 # name: (which way is good, the limit under a sky with clouds, the limit under an empty one, what it says)
-LIMITS = {'dark': ('at least', 0.30, 0.15, 'less than half as light as the light parts'), 'light': ('at most', 0.40, 0.50, 'three quarters as light as the light parts, or more')}
+LIMITS = {'dark': ('at least', 0.30, 0.15, 'less than half as light as the light parts'), 'light': ('at most', 0.40, 0.55, 'three quarters as light as the light parts, or more')}
 HINT = 'bare: lit, and nothing on it. No limit, because sky and mist count, too. Path of Exile 2 has 0.00 to 0.03'
 # One of the pack that hunts is in sight if so much of the picture is theirs. In the open it was 0.013 to 0.023, behind leaves 0.006 at most
 IN_SIGHT, PACK = 0.009, 3
@@ -45,6 +45,7 @@ def is_good(name, share, empty=False):
     if name not in LIMITS:
         return True
     way, limit = LIMITS[name][0], LIMITS[name][1 + empty]
+    share = round(share, 2)  # as it stands on the sheet
     return share >= limit if way == 'at least' else share <= limit
 
 
