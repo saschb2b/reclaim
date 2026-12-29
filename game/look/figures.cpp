@@ -134,6 +134,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         return shown;
     }
     shown.is_danger = beast.state != Beast::kSleep;
+    if (beast.hunts()) shown.back = stays_off();
     if (beast.state == Beast::kSleep) {
         if (one.lies != One::kAsleep && one.is_known && one.in_state < kSettles) {
             once("gets_up", kSettles, 1 - one.in_state / kSettles, 0.4);
@@ -182,12 +183,10 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     case Beast::kLeap:
         once("leaps", 0.26, beast.t / 0.26, 0.03), shown.up = kLeaps * std::sin(3.14159 * shown.part);
         if (beast.bit) once("bites", kBites, one.bites / kBites, 0.02), shown.up = 0;
-        shown.back = stays_off();
         break;
     case Beast::kPant:
         once("pants", 0.7, beast.t / 0.7);
         if (beast.bit) once("bites", kBites, one.bites / kBites, 0.02);
-        shown.back = stays_off();
         break;
     case Beast::kFlee: is("flees", 0.15); break;
     case Beast::kWary: is(goes ? "walks" : "keeps_away", 0.4); break;
