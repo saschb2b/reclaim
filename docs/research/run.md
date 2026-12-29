@@ -20,7 +20,11 @@ Whatever has a link is a finding. **Mine** marks what I think, and so are the la
 
 1. **The first number.** Her walk makes 3.4 double steps in a second. With the same steps a run would make 5.2, or ten feet on the ground in a second. Now a step is half as long again at full speed, and her legs go as quickly as before. That is why it looks like the walk's sister.
 2. **The hat has to say it, again.** In the first try she leaned and her legs flew, and from behind she still looked as if she walked: there one sees a hat and a coat. So the air has to be seen on these two. It tips the hat to the back of her head, and one side of the coat after the other opens.
-3. **It must not go too far.** At forty degrees one looked into the crown and saw that nothing is in it. At twenty-four her face is free, which it never is in a walk.
+3. **It must not go too far.** At forty degrees one looked into the crown and saw that nothing is in it. Now it stays below thirty-five, and her face is free, which it never is in a walk.
+4. **The wind has a say.** Against it the hat goes to the back of her head and the coat stands out straight. With it both sit closer.
+5. **From behind it takes three more things.** The hat rocks from side to side, the heel that kicks up opens its side of the coat, and one sees the sole between the two tails.
+6. **She changes in the air.** The first change let a foot slide by 2.7 pixels, because a standing foot of the walk became a flying one of the run. Now she waits for the moment in which no foot is on the ground, a tenth of a second at most. Under 0.7 pixels are left.
+7. **She has to stop, too.** The rules stop her in one step. At first she hung in the air for four pictures and then stood. Now she puts a foot ahead and sinks into it, and hat and coat go on past her.
 
 ## What we expect
 
