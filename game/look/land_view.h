@@ -39,6 +39,12 @@ public:
     void step(const Rules& state, double seconds);
     // The picture, into a part of what is being drawn now
     void draw(const Rules& state, const beyond::Rectangle& to);
+    // For the map (land_map.h): a tile of the land from straight above, with nobody in it. Gives the canvas, whose colours are those of the scene. All tiles are drawn
+    // between the first two, and the third says how much of the land each of them shows.
+    void begin_above(const beyond::Size& pixels);
+    int draw_above(const Rules& state, double left, double top);
+    beyond::Rectangle above() const;
+    void end_above();
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
@@ -76,6 +82,7 @@ private:
     std::vector<beyond::Stand> stands_;
     const std::vector<beyond::Fall> falls_;
     beyond::Stage stage_;
+    beyond::Size before_above_{};
 };
 
 }  // namespace reclaim

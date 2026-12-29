@@ -44,7 +44,7 @@ void Rules::step_hero(double dt, const Input& input) {
             h.flies = false;
         }
     } else {
-        if (much > 0.15 && hold <= 0) {
+        if (much > 0 && hold <= 0) {
             h.dir = std::atan2(input.y, input.x);
             const double speed = kPace * much * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
             h.moves = walk_hero(std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt);
