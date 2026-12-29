@@ -66,7 +66,7 @@ void Rules::strike(Beast& beast, int much, double from_x, double from_y, double 
         if (blade) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
         return tell(Event::kDull, beast.x, beast.y, dx, dy);
     }
-    if (beast.state == Beast::kSleep) much++;
+    if (!blade && beast.state == Beast::kSleep) much++;
     beast.hp -= much;
     const bool last = beast.hp <= 0;
     beast.hurt = 0.25;

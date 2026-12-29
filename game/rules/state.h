@@ -38,7 +38,19 @@ struct Body {
     double follow_until = 0;     // when to look for a better way
 };
 
+struct Sweep {
+    struct Touch {
+        int number;
+        double left;
+        bool asleep;
+    };
+    Point from;
+    double pause = 0;
+    std::vector<Touch> touches;
+};
+
 struct Hero : Body {
+    Sweep blade;
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
     double run = 0;    // how far she has come up to speed on this hold, from 0 to 1

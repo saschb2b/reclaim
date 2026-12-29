@@ -1,5 +1,6 @@
 // The same crossing by four players. Only one waits to see a leap.
 #include "play.h"
+#include "game/rules/blade.h"
 
 using namespace reclaim;
 using beyond::check;
@@ -196,12 +197,18 @@ void contact() {
     hunter(g, 508, 720, Beast::kChase);
     hunter(g, 620, 700, Beast::kChase);
     g.press(button(&Input::sweep));
-    check(g.hero.hit_stop == 0.07 && g.wolves[0].hit_stop == 0.10 && g.wolves[1].hit_stop == 0.10, "two hits take one pause");
-    const double by = g.wolves[2].x;
+    check(!g.hero.hit_stop && g.wolves[0].hp == 4 && g.wolves[1].hp == 4, "nothing is struck at the press");
+    check(g.wait(0.25, [&] { return g.hero.hit_stop > 0; }), "the edge meets the first");
+    check(g.hero.hit_stop == 0.07 && g.wolves[0].hit_stop == 0.10 && !g.wolves[1].hit_stop, "the second still waits");
+    const double by = g.wolves[2].x, held = g.wolves[0].t;
+    Play through = g;
     g.press({0, 1});
-    check(g.hero.y == 700 && g.wolves[0].x == 506 && !g.wolves[0].t && g.wolves[2].x < by, "only those in contact stop");
+    check(g.hero.y == 700 && g.wolves[0].x == 506 && g.wolves[0].t == held && g.wolves[2].x < by, "only those in contact stop");
     g.press(button(&Input::roll));
-    check(g.hero.roll > 0 && !g.hero.hit_stop && g.wolves[0].hp == 3 && !g.wolves[0].t, "dodge leaves the blow and the other pause alone");
+    check(g.hero.roll > 0 && !g.hero.hit_stop && g.wolves[0].hp == 3 && g.wolves[0].t == held, "dodge leaves the blow and the other pause alone");
+    g.run(0.3);
+    check(g.wolves[1].hp == 4, "the dodge cancels the rest of the swing");
+    check(through.wait(0.3, [&] { return through.wolves[1].hit_stop > 0; }) && !through.hero.hit_stop, "two hits take one pause");
 
     g = grass();
     hunter(g, 490, 700, Beast::kLeap);
@@ -227,6 +234,42 @@ void contact() {
     }
 }
 
+void blade() {
+    int blows = 0;
+    for (int i = 0; i < 40; i++) {
+        Play g = grass();
+        const double aside = (i % 20 - 9.5) / 10;
+        g.hero.dir = i < 20 ? 0 : kPi;
+        const double a = g.hero.dir + aside;
+        hunter(g, 480 + 26 * std::cos(a), 700 + 26 * std::sin(a), Beast::kPant);
+        Beast& w = g.wolves.front();
+        const double x = w.x, y = w.y;
+        const bool last = i % 2;
+        if (last) w.hp = 1;
+        g.press(button(&Input::sweep));
+        for (int step = 1; step <= 15; step++) {
+            const bool before = (Blade::angle(g.hero.dir, step / 60.0) - aside) * Blade::side(g.hero.dir) < 0;
+            g.press();
+            const auto hit = std::find_if(g.events.begin(), g.events.end(), [](const Event& e) { return e.kind == Event::kHit; });
+            if (before) {
+                check(hit == g.events.end() && !w.hurt && !w.hit_stop && w.x == x && w.y == y, "the blade is still on its way");
+                continue;
+            }
+            if (hit != g.events.end() && hit->last_hit == last && std::abs(hit->to_x - std::cos(a)) < 1e-6 &&
+                std::abs(hit->to_y - std::sin(a)) < 1e-6 && w.hurt > 0 && w.hp == (last ? 0 : 3) &&
+                g.hero.hit_stop == (last ? 0.10 : 0.07) && w.hit_stop == (last ? 0.13 : 0.10) && w.x == x && w.y == y) blows++;
+            g.run(0.08);
+            check(w.x == x && w.y == y, "the shove waits");
+            g.run(0.17);
+            const double moved = length(w.x - x, w.y - y);
+            check(last ? moved == 0 : moved > 14 && moved < 17, "a short push, none for the last blow");
+            break;
+        }
+    }
+    printf("Blade, blow and pause together %d/40.\n", blows);
+    check(blows == 40, "everything in the step of contact");
+}
+
 void flame() {
     for (bool live : {true, false}) {
         Play g = grass();
@@ -249,6 +292,7 @@ int main() {
     obstacles();
     flame();
     contact();
+    blade();
     between_two();
     surrounded(false);
     surrounded(true);
