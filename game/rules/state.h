@@ -35,6 +35,8 @@ struct Body {
 };
 
 struct Hero : Body {
+    static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
+    double reach = 1;  // share of that step on this frame
     int hp = kHearts;
     double roll = 0, sweep = 0, throwing = 0, immune = 0;  // seconds left of each
     double walked = 0, wet = 0, hidden = 0, still = 0, laid = 0, puff = 0, sown = 0;
