@@ -1,4 +1,4 @@
-"""Grey clay in Blender: blender -b --factory-startup -P clay.py -- IN.npz OUT.png [WIDE] [colour]. One light from the upper left; from the front, half turned, side, behind, and from the game's height."""
+"""Grey clay in Blender: blender -b --factory-startup -P clay.py -- IN.npz OUT.png [WIDE] [colour]. One light from the upper left; from the front, half turned, side, behind, and from the game's height. `close`: a face alone."""
 import math
 import sys
 
@@ -10,7 +10,7 @@ words = sys.argv[sys.argv.index('--') + 1:]
 data = np.load(words[0])
 wide = int(words[2]) if len(words) > 2 else 1500
 colour = 'colour' in words
-VIEWS = ((0, 2), (-38, 5), (-90, 0), (180, 2), (0, 56)) if 'close' not in words else ((0, 2), (-38, 5), (-90, 0))
+VIEWS = ((0, 2), (-38, 5), (-90, 0), (180, 2), (0, 56)) if 'close' not in words else ((0, 2), (0, 56), (-38, 25), (-90, 0))
 scene = bpy.context.scene
 for thing in list(scene.objects):
     bpy.data.objects.remove(thing)

@@ -108,9 +108,13 @@ def main(words=None):
     disk = Path(disk).expanduser() if disk else None
     if not home.is_absolute() or disk and not disk.is_absolute():
         sys.exit('Give the whole path of the shared folder so every checkout finds it.')
-    if disk:
-        work.elsewhere(ROOT / '.build', disk / f'{ROOT.name}-{hashlib.sha1(str(ROOT).encode()).hexdigest()[:8]}')
     try:
+        if disk:
+            work.elsewhere(ROOT / '.build', disk / f'{ROOT.name}-{hashlib.sha1(str(ROOT).encode()).hexdigest()[:8]}')
+            if given.does not in ('clean', 'media'):
+                scratch = disk / 'tmp'
+                scratch.mkdir(exist_ok=True, parents=True)
+                os.environ.update(TMPDIR=str(scratch), TMP=str(scratch), TEMP=str(scratch))
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
