@@ -77,7 +77,7 @@ void press(beyond::Input& devices, bool keys, Input in, bool held) {
 
 }  // namespace
 
-bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture) {
+bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture, int hold_skill) {
     Garden g(seed);
     Hand hand;
     if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
@@ -95,6 +95,16 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
     };
     g.drive = [&](Input in) {
         if (g.panel.open()) step({});  // let the cross or stick come back to the middle
+        if (g.panel.kind == Panel::kBind && in.right) {
+            const Piece piece = choosing(g.panel);
+            constexpr bool Input::*moves[] = {&Input::sweep, &Input::stone, &Input::ember, &Input::roll};
+            for (int i = 0; i < kSkills; i++) {
+                step(button(moves[i]));
+                if (choosing(g.panel) != piece || g.on[piece] != i) ok = false;
+                for (int frame = 1; frame < hold_skill; frame++) step({});
+            }
+            return;
+        }
         step(in);
     };
     const auto reached = [&](bool passed, const char* place) {
