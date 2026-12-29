@@ -118,6 +118,7 @@ void sentry() {
     g.put(1276, 344);
     g.hero.dir = 0;
     g.press(button(&Input::sweep));
+    g.wait(0.25, [&] { return g.wolves.front().hurt > 0; });
     check(g.wolves[0].hunts() && g.wolves[1].hunts(), "a blow wakes the nearby sleeper");
     check(g.wolves[2].state == Beast::kSleep && g.wolves[3].state == Beast::kSleep, "no chain of calls");
 
@@ -130,6 +131,7 @@ void sentry() {
         back.put(1324, 344);
         back.hero.dir = kPi;
         back.press(button(&Input::sweep));
+        back.wait(0.25, [&] { return w.hurt > 0; });
         check(w.hurt > 0 && w.hunts() != far, "a hit only draws it back inside the limit");
     }
 }
