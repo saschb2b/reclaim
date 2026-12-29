@@ -124,6 +124,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 - *Proposal:* it is a grandmother. The owner said grandma or grandpa.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
+- *Proposal:* the map is hers. She made it when there still was water, so in a dry land it is wrong: a lake where one stands on cracked mud, a brook where stones lie. It becomes true again when the water comes back. What Taper sees with her own eyes she adds with her own hand.
 - *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
@@ -135,13 +136,15 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
 2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
 3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
-4. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
-5. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
-6. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
-7. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-8. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
-9. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-10. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+4. **What grows stands where it would grow, and light falls into it.** Patches of one kind, more of it where it is calm or damp, and haze in the low ground. Whoever looks at the plants knows where the wind and the water are.
+5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
+6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
+7. **One unfolds a map** and sees where one has been, and that something about it is not true any more.
+8. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
+9. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
+10. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+11. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
+12. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
 
 ## Playing
 
