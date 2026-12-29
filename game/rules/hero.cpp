@@ -4,12 +4,13 @@
 namespace reclaim {
 
 void Rules::step_hero(double dt, const Input& input) {
-    constexpr double kPace = 98, kRolls = 250, kGlides = 262, kStep = 30;
+    constexpr double kPace = 98, kRun = 150, kRolls = 250, kGlides = 262, kStep = 30;
     Hero& h = hero;
     for (double& left : h.cool) left = std::max(0.0, left - dt);
     for (double* const left : {&h.immune, &h.sweep, &h.throwing, &h.laid}) *left = std::max(0.0, *left - dt);
     h.moves = false;
     const double much = std::min(1.0, length(input.x, input.y));
+    if (!input.run || !much || hold > 0 || h.sits || h.roll > 0) h.run = 0;
     if (h.sits) {
         if (much > 0.5) h.sits = false;
         return;
@@ -21,6 +22,12 @@ void Rules::step_hero(double dt, const Input& input) {
     const bool hedge = growth_at(Growth::kHedge, h.x, h.y), reed = !hedge && is_wet(here) && static_cast<double>(land.reed[i]) > 0.35 && fire[i] <= 0;
     h.hidden = hedge ? 1 : reed ? 0.9 : static_cast<double>(land.grass[i]) > 0.6 && !is_wet(here) ? 0.45 : 0;
 
+    if (input.roll && h.roll <= 0 && h.cool[kRoll] <= 0 && hold <= 0) {
+        h.run = 0;
+        if (input.dodge_dir.x || input.dodge_dir.y) h.dir = std::atan2(input.dodge_dir.y, input.dodge_dir.x);
+        else if (much > 0) h.dir = std::atan2(input.y, input.x);
+        roll_it();
+    }
     if (h.roll > 0) {
         h.roll -= dt;
         const double speed = h.flies ? kGlides + 70 * std::max(0.0, std::cos(turn(h.dir, wind.a))) : kRolls, x = h.x, y = h.y;
@@ -45,10 +52,18 @@ void Rules::step_hero(double dt, const Input& input) {
         }
     } else {
         if (much > 0 && hold <= 0) {
-            h.dir = std::atan2(input.y, input.x);
-            const double speed = lerp(30, kPace, much) * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
+            const double aim = std::atan2(input.y, input.x);
+            // A quarter turn takes an eighth of a second at full speed. A step and a strike aim at once.
+            if (h.run > 0 && !input.sweep && !input.stone && !input.ember) {
+                const double arc = 2 * kTau * dt / (h.run * much);
+                h.dir += clamp(turn(h.dir, aim), -arc, arc);
+            } else h.dir = aim;
+            if (input.run) h.run = std::min(1.0, h.run + dt / 0.35);
+            const double pace = lerp(kPace, kRun, smooth(0, 1, h.run));
+            const double speed = lerp(30, pace, much) * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
             const Point from{h.x, h.y};
             h.moves = walk_hero(std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt);
+            if (!h.moves) h.run = 0;
             // Count the ground she covered in full steps. A wall stops her boots and their sound together.
             h.reach = lerp(20, Hero::kCycle, much) / Hero::kCycle;
             const double walked = length(h.x - from.x, h.y - from.y) / h.reach;
@@ -65,7 +80,6 @@ void Rules::step_hero(double dt, const Input& input) {
         if (input.sweep && h.cool[kSweep] <= 0 && hold <= 0) sweep_it();
         if (input.stone && h.cool[kThrow] <= 0 && hold <= 0) throw_it(kThrow);
         if (input.ember && h.cool[kEmber] <= 0 && hold <= 0) throw_it(kEmber);
-        if (input.roll && !(input.act && near.act != Act::kNone) && h.cool[kRoll] <= 0 && hold <= 0) roll_it();
     }
     h.still = h.moves || h.roll > 0 ? 0 : h.still + dt;
     if (fire[static_cast<size_t>(land.at(h.x, h.y))] > 0) hurt_hero(1, h.x, h.y);

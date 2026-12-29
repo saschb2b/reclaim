@@ -5,7 +5,6 @@
 namespace reclaim {
 
 namespace {
-constexpr Key kKey[] = {Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll};
 
 const char* speaker(const Rules& state, int who) {
     constexpr const char* names[] = {"", "Okka", "Fenna", "Tjark", "Jelle"};
@@ -75,13 +74,12 @@ void Screen::step(const Rules& state, const Input& input) {
     Prompt next;
     if (quiet() && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
         const double still = state.hero.still * 60;
-        if (near_ != Act::kNone && !(pad && hunted_talk(state))) {
+        if (near_ != Act::kNone) {
             if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
                 next = {near_ == Act::kLift ? "Lift" : state.near.word, Key::kUse, {state.near.x, state.near.y}, was_hold_ ? state.hold / state.near.hold : 0};
         } else if (state.hint >= 0 && !(state.is_home() && state.hearth_lit) && (used[state.hint] < 2 || still >= 240)) {
             const auto skill = static_cast<Skill>(state.hint);
-            constexpr const char* verbs[] = {"Sweep", "Throw", "Light", "Roll"};
-            next = {verbs[skill], kKey[skill], {state.hero.x, state.hero.y}};
+            next = {binding(kSkillKeys[skill]).verb, kSkillKeys[skill], {state.hero.x, state.hero.y}};
             double best = 1e9;
             const auto nearer = [&](double x, double y) {
                 const double far = length(state.hero.x - x, state.hero.y - y);
@@ -251,13 +249,13 @@ void Screen::piece(const Rules& state, Piece which) {
     const double keep = ink.hint(Key::kUse, "Keep", high);
     double widths[kSkills], total = keep;
     for (int i = 0; i < kSkills; i++) {
-        widths[i] = ink.hint(kKey[i], Rules::name_of(static_cast<Skill>(i)), high);
+        widths[i] = ink.hint(kSkillKeys[i], binding(kSkillKeys[i]).verb, high);
         total += widths[i];
     }
     const double gap = std::min(22 * s_, (w_ - 2 * left - total) / kSkills);
     double x = left;
     for (int i = 0; i < kSkills; i++) {
-        ink.hint(kKey[i], Rules::name_of(static_cast<Skill>(i)), x + widths[i] / 2, y, high, 1, 0, i == skill ? kGold : kCream);
+        ink.hint(kSkillKeys[i], binding(kSkillKeys[i]).verb, x + widths[i] / 2, y, high, 1, 0, i == skill ? kGold : kCream);
         if (i == skill) ink.fade(x, y + high, widths[i] + gap / 2, s_, kGold, 1, true);
         x += widths[i] + gap;
     }

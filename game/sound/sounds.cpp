@@ -204,7 +204,7 @@ void Sounds::walk(const Rules& state) {
         if (event.kind != Event::kFoot && !wades) continue;
         double carries = kCarries, dry = kCarries;
         if (!wades) for (const Noise& one : state.heard) if (length(one.x - event.x, one.y - event.y) < 0.01) carries = one.r, dry = one.r / (1 - 0.55 * state.rain);
-        const bool runs = dry > 1.4 * kCarries;
+        const bool runs = dry > 1.4 * kCarries || state.hero.run > 0.5;
         const int cell = state.land.at(event.x, event.y);
         const auto i = static_cast<size_t>(std::max(cell, 0));
         const Ground ground = cell >= 0 ? state.land.ground[i] : Ground::kPath;
