@@ -9,18 +9,17 @@ back, the land turns green, and a second game begins in it.
 
 **It is at its very beginning.** What is there and what is not is listed in [the design](docs/GAME.md#what-is-there).
 
-## See the heath
+## Try the game
 
-You can draw a picture of the land before there is a game to play. Sign in to GitHub and open the newest green
+Sign in to GitHub and open the newest green
 [run on main](https://github.com/saschb2b/reclaim/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess).
 Under **Artifacts**, download **Reclaim-Windows** or **Reclaim-Linux** for a 64-bit PC and unpack the zip in a fresh folder.
-The number after the system is the commit. The same run has the picture that Linux drew, under **heath**.
+The number after the system is the commit. The same run has pictures of Taper's first steps under **pictures**.
 
-- **Windows** — Double-click `shot.exe`.
-- **Linux** — Open a terminal in the folder and run `chmod +x shot && ./shot`. Use a recent distribution such as Ubuntu 24.04.
+- **Windows** — Double-click `reclaim.exe`.
+- **Linux** — Open a terminal in the folder and run `chmod +x reclaim && ./reclaim`. Use a recent distribution such as Ubuntu 24.04.
 
-Open `heath.png` in that folder. There is no game window yet. To make another picture, give it another name.
-Try `./shot green.png land=awake rain=1` in a terminal, or `.\shot.exe green.png land=awake rain=1` in PowerShell.
+Taper starts at home. See [how to play](docs/GAME.md#playing) for the buttons and keys.
 
 ## Read on
 

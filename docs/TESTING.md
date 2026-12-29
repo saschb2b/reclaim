@@ -52,19 +52,20 @@ What a program cannot prove: whether it is fun, whether one understands it witho
 
 ## Downloads
 
-Each merge and each run by hand makes the [two downloads](../README.md#see-the-heath). GitHub keeps them for 14 days. The checks run on the same files before upload.
+Each merge and each run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days. The checks run on the same files before upload.
 A request that changes how they are made runs both builds too. The rules run on both systems. Each starts the program alone in a folder and asks for its commit with `--version`.
-Linux draws the heath with Mesa and checks the size of the picture. The Windows runner lacks the OpenGL driver for this. Start its download on a PC with graphics and look at Taper.
+Before upload, Linux plays [the first steps](#the-first-steps-at-home) with Mesa and keeps the pictures separately. The Windows runner lacks the OpenGL driver for this.
+Start its download with `--pad` and an empty folder on a PC with graphics and look at Taper.
 
-To make the same file at home, get the [build tools](ENGINE.md#build) and Python 3. Run `sh tools/sdl2.sh` on either system, then:
+To make the same file at home, get the [build tools](ENGINE.md#build). Run `sh tools/sdl2.sh` on either system, then:
 
 ```sh
 cmake -S . -B .build/download -G Ninja -DRECLAIM_COMMIT="$(git rev-parse HEAD)"
-cmake --build .build/download --target shot
+cmake --build .build/download --target reclaim
 ```
 
-Copy just `shot` or `shot.exe` from `.build/download/game` into an empty folder. It has SDL2 and the models inside. For a test of the models,
-draw the same moment there and with an ordinary build from the root of the checkout. Compare both pictures on one PC.
+Copy just `reclaim` or `reclaim.exe` from `.build/download/game` into an empty folder. It has SDL2 and the models inside.
+The Linux sound test needs shared SDL2 as well. The same script builds it for the tests.
 
 ## Releases
 
