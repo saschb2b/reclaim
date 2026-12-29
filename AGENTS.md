@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Reclaim is an action role-playing game about one hero who carries ashes through lands that have lost their water. Each land has a law of its own that changes how one has to play, and gives a piece of itself that changes what one can do anywhere. It is played with a controller. Its picture is the **HD-2D view** of the engine that was made for [Dungeons of Infinity and Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond), here "Beyond" for short.
+Reclaim is an action role-playing game about one hero who carries ashes through lands that have lost their water. Each land has a law of its own that changes how one has to play, and gives a piece of itself that changes what one can do anywhere. It is played with a controller. Its picture is that of the engine that was made for [Dungeons of Infinity and Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond), here "Beyond" for short. There it shows drawn pixel figures in a modelled world. Here **everything is modelled, the figures as well**.
 
 What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, what they refused and what they have decided stands in [docs/DIRECTION.md](docs/DIRECTION.md). Decide by these two, and by their examples when they are silent.
 
@@ -21,7 +21,8 @@ Correct a document in the change that makes it wrong. Write plain English in sho
 - **Nothing of the other game.** The engine and Taper are the owner's own and come along. The scripts, rooms, figures, sounds, music, words and names of the Zelda game do not, and neither does anything of Blizzard's: no names, no data, no numbers of theirs.
 - **Clean room.** The engine is our own from the first line. Whoever works on it does not read the source of other players or editors for GameMaker games, not here, not on the web and not from memory.
 - **No new dependencies.** SDL2 and one small decoder for sound are the only ones.
-- **Pictures and sounds are our own.** Nothing generated, nothing of others. What stands in for a figure until somebody has drawn it is made by code in this repository and is named in [the design](docs/GAME.md#what-is-there).
+- **No pixel figures.** Whoever lives in this world has a body in the way of Taper, made by our own scripts, and its light, shadow and wind are those of everything else. The same goes for things, letters and signs on the screen.
+- **Pictures and sounds are our own.** Nothing generated, nothing of others. What stands in for a figure until it has its body is made by code in this repository, too, and is named in [the design](docs/GAME.md#what-is-there).
 - **Others' work keeps its notice.** What is adapted from Open Work Work (MIT) says so at the head of its file, with the copyright line.
 - **The story is the owner's.** What an agent proposes is marked as a proposal until the owner has taken it. Texts in the game are placeholders until they are written.
 - **Never in a commit:** programs, saves, credentials, device logs, addresses and paths of somebody's computer. This repository is public.
