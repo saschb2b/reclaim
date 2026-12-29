@@ -38,6 +38,8 @@ struct HeroMoment {
     bool dies = false;       // He has none, turns round and round, and then he falls.
     bool listens = false;    // Somebody talks.
     double ducks = 0;        // From 1 to 0: he keeps his head down and an arm before his face, whatever else he does
+    bool at_once = false;      // This begins with no passage from what he did before: a blow is there at once.
+    bool holds_still = false;  // He stays as he is, in what he does already.
     // Where he looks if that is between two ways: 0 to the south and 90 to the east
     static constexpr double kAsWay = 1000;
     double turned = kAsWay;

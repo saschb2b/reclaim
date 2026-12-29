@@ -31,6 +31,10 @@ private:
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
+    beyond::Vector way_of(const Rules& state, const Event& event) const;
+    void tear(const Rules& state, const Event& event);
+    void step_sods(const Rules& state, double seconds);
+    void show_sods(const Rules& state, Fx& fx);
     void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
 
     static double lift_of(const Shot& shot);
@@ -52,6 +56,11 @@ private:
     std::vector<Mark> marks_;
     std::vector<Ring> rings_;        // and those that are new
     std::vector<Fallen> stones_;
+    struct Sod {                     // what a blow has torn out of somebody who is made of the land
+        beyond::Vector at, goes, axis;
+        double size = 0, look = 0, turned = 0, spins = 0, lies = 0;
+    };
+    std::vector<Sod> sods_;
     std::vector<Shot> last_shots_;
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
     std::vector<double> known_;      // of the growth that is built: where, how old and how much of it

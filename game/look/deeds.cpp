@@ -43,7 +43,7 @@ double Deeds::lift_of(const Shot& shot) {
 }
 
 void Deeds::step(const Rules& state, double seconds) {
-    if (stroke_ >= 0 && (stroke_ += seconds) > 0.6) stroke_ = -1;
+    if (stroke_ >= 0 && state.hero.hit_stop <= 0 && (stroke_ += seconds) > 0.6) stroke_ = -1;
     for (Told& told : events_) told.waits -= seconds;
     for (Mark& mark : marks_) mark.lies += seconds;
     marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
@@ -72,6 +72,7 @@ void Deeds::step(const Rules& state, double seconds) {
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
     fires_.step(state, seconds);
+    step_sods(state, seconds);
     for (Fallen& stone : stones_) {
         stone.lies += seconds;
         if (stone.goes.z == 0 && stone.at.z <= 0) continue;
@@ -102,6 +103,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     rings_.clear();
     show_stroke(state, fx);
     show_shots(state, fx);
+    show_sods(state, fx);
     show_gusts(state, fx);
     show_growth(state, fx);
     show_leaves(state, fx);
@@ -158,8 +160,8 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         for (int i = 0; i < 6; i++) fx.petal(at, 1.7f, {1.0f, 0.92f, 0.98f});
         break;
     }
-    case Event::kHit: crumble(state, event, 1, fx); break;
-    case Event::kDull: crumble(state, event, 0.4, fx); break;
+    case Event::kHit: crumble(state, event, event.last_hit ? 1.6 : 1, fx), tear(state, event); break;
+    case Event::kDull: crumble(state, event, 1, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
     case Event::kThud: fx.splash(here, 18); break;
     case Event::kDigsIn:

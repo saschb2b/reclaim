@@ -64,6 +64,28 @@ void add_pebble(const Vector& at, const Turn& turn, double size, double look, Co
     go_around(to, first);
 }
 
+void add_sod(const Vector& at, const Turn& turn, double size, double look, bool green, Corners& to) {
+    const size_t first = to.size();
+    const auto own = [&](int which) { return hash(look * 97, which, 613); };
+    Modeller sod(space_at(at, turn, size), false, to);
+    const Paint earth = painted(Box::kBark, Matter::kRough, 0.62, 0.8), root = painted(Box::kThatch, Matter::kWood, 0.9, 0.9);
+    const Paint turf = painted(green ? Box::kDarkReed : Box::kThatchDark, Matter::kLeaves, 0.9, 0.8), blade = painted(green ? Box::kReed : Box::kThatch, Matter::kLeaves, 1.05, 0.7);
+    for (int i = 0; i < 4; i++) {
+        const double way = kTau * (i + own(i)) / 4, far = 0.35 + 0.3 * own(10 + i);
+        sod.rod({{{std::cos(way) * far, std::sin(way) * far * 0.8, -0.35}, 0.09}, {{std::cos(way) * far * 1.7, std::sin(way) * far * 1.3, -0.85 - 0.5 * own(20 + i)}, 0.03}}, root);
+    }
+    sod.ball({0, 0, -0.12}, {1, 0.8, 0.52}, earth);
+    sod.ball({0.05, 0, 0.18}, {0.9, 0.72, 0.30}, turf);
+    for (int i = 0; i < 11; i++) {
+        const double way = kTau * own(30 + i), far = 0.7 * std::sqrt(own(50 + i)), x = std::cos(way) * far, y = std::sin(way) * far * 0.8, high = 0.75 + 0.6 * own(70 + i), out = 0.35 + 0.4 * own(90 + i);
+        sod.surface(1, 2, blade, [&](double side, double along) {
+            const double wide = 0.13 * (1 - 0.8 * along) * (side * 2 - 1);
+            return Vector{x + std::cos(way) * out * along * along - std::sin(way) * wide, y + std::sin(way) * out * along * along + std::cos(way) * wide, 0.3 + high * along * (1 - 0.25 * along)};
+        });
+    }
+    go_around(to, first);
+}
+
 void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
     const size_t first = to.size();
     Modeller coal(space_at(at, turn, size), true, to);

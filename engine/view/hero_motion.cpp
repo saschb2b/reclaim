@@ -254,6 +254,7 @@ const HeroBody::Movement* HeroMotion::next_of(const HeroBody& body, const HeroMo
 
 void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed) {
     if (moment.act == HeroMoment::kNone || (passed == 0 && has_begun_)) return;
+    if (moment.holds_still && has_begun_ && moment.act == last_.act) return;
     const Plan& plan = kPlans[moment.act];
     const HeroBody::Movement* const next = next_of(body, moment, passed);
     if (!next) return;
@@ -304,13 +305,14 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
 
     // Whatever has to be at a place of the game's is there sooner, and the blade stays in his hand.
     constexpr double kOnce = 5, kHalf = 0.5;
-    if (changes) leave(once_ ? std::min(plan.quick, kOnce) : plan.quick, plan.exact ? kHalf : 1, plan.blade || has_blade_);
+    if (changes && moment.at_once) longest_ = 0;
+    else if (changes) leave(once_ ? std::min(plan.quick, kOnce) : plan.quick, plan.exact ? kHalf : 1, plan.blade || has_blade_);
     before_ = pose_, gap_ = std::max(passed, 1);
     settle(std::max(passed, 1));
 
     constexpr double kTurning = 0.26, kAtOnce = 0.62;  // of what is left, in a step
     const double apart = nearest(wanted - turned_), before = turned_;
-    turned_ = is_new ? wanted : nearest(turned_ + apart * (1 - std::pow(1 - (plan.exact ? kAtOnce : kTurning), std::max(passed, 1))));
+    turned_ = is_new || (changes && moment.at_once) ? wanted : nearest(turned_ + apart * (1 - std::pow(1 - (plan.exact ? kAtOnce : kTurning), std::max(passed, 1))));
     const double turning = is_new ? 0 : nearest(turned_ - before);
     if (is_new) near_ = light_ = {};
     near_.go(turning, 0.05, 0.17, std::max(passed, 1)), light_.go(turning, 0.026, 0.11, std::max(passed, 1));

@@ -48,7 +48,8 @@ ThingType make_type() {
 }  // namespace
 
 void Taper::step(const Rules& state, double seconds) {
-    t_ += seconds;
+    is_still_ = state.hero.hit_stop > 0;
+    if (!is_still_) t_ += seconds;
     slides_.x *= std::exp(-kSlides * seconds), slides_.y *= std::exp(-kSlides * seconds);
     if (t_ >= lasts_) act_ = Moment::kNone;
     for (const Event& event : state.events) {
@@ -79,14 +80,15 @@ Moment Taper::moment(const Rules& state) const {
     const Hero& hero = state.hero;
     Moment shown;
     shown.x = hero.x + slides_.x, shown.y = hero.y + slides_.y;
-    // Whoever is bitten looks at what has done it.
-    const double dir = act_ == Moment::kHurt && is_driven_ ? bitten_ : hero.dir;
+    // Whoever is bitten looks at what has done it, and is driven away from it when the two let go of each other.
+    const double dir = act_ != Moment::kHurt ? hero.dir : is_driven_ ? bitten_ : hero.shove.x || hero.shove.y ? std::atan2(-hero.shove.y, -hero.shove.x) : hero.dir;
     const double turned = 90 - dir * 180 / kPi;  // 0 to the south, 90 to the east
     shown.turned = turned;
     const double across = std::cos(dir), down = std::sin(dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
     shown.is_weak = hero.hp <= 1;
     shown.ducks = is_safe(state);
+    shown.at_once = act_ == Moment::kHurt, shown.holds_still = is_still_;
     shown.listens = state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
     if (state.dead > 0) {
