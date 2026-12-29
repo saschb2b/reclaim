@@ -74,7 +74,7 @@ It thinks about it. Then it takes one hand away, and one sees the water.
 | They catch you | It gets dark. You wake up beside the fire in the same night. **The digging has stopped.** From the mud to the fire run two scrapes of heels, and beside them the paws of the dog. At the mud nobody is left. The lump lies there, and its bowl is only half full. Above the water the clay is still wet, up to the rim |
 | You watch for a long time | The hands get tired. The digger drinks, three laps, and one hears each. Then the two trot off, and half is left |
 | You throw an ember | The grass on their backs smokes, and both run away. Nobody is struck, and the water is safe. But the wind blows towards you, and so does the fire. Clay does not burn. You do |
-| You walk past it in the wind | The crumbs fly, as long as you like. It only gets as thin as at the start of part 3. It does not die |
+| You walk past it in the wind | The crumbs fly, as long as you like. It gets no smaller, and it does not die |
 | You do not go there at all | One hears the digging until first light. By day it lies on the mud with half its water, and part 3 goes the same way. The wind then comes from the other side |
 
 **What it costs is the hand.** With half its water it does the same as in part 4, up to the last sentence. Taper says that she is not thirsty. It thinks about it. **It keeps both hands where they are.**
