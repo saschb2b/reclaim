@@ -284,3 +284,5 @@ The Linux sound test needs shared SDL2 as well. The same script builds it for th
 ## Releases
 
 There has been none. A release needs the word of the owner, and so does everything else that is published outside of this repository's requests.
+
+This sentence tests a change to the guide alone.
