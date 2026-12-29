@@ -247,7 +247,8 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
     }
     std::set<std::string> seen;
     int evening = 0;
-    const bool on_heath = trial.visit == reclaim::EveningRun::kGrounds;
+    const char* const of_heath = trial.visit == reclaim::EveningRun::kGrounds ? "heath" : trial.visit == reclaim::EveningRun::kBlows ? "blows" : nullptr;
+    const bool on_heath = of_heath;
     bool filmed = false;
     reclaim::Tape tape;
     if (trial.sound) sounds_.wait();
@@ -282,7 +283,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         };
         if (film) {
             char name[32];
-            std::snprintf(name, sizeof name, "%s-%04d", on_heath ? "heath" : "evening", evening++);
+            std::snprintf(name, sizeof name, "%s-%04d", of_heath ? of_heath : "evening", evening++);
             if (!trial.save(name, draw_.graphics, canvas_, size_.width, size_.height)) return false;
         }
         if (at_fire) {
@@ -316,7 +317,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
     }, trial.film ? kHold : 19, trial.visit);
-    if (trial.sound && !tape.save(trial.path(on_heath ? "heath.wav" : "evening.wav"))) return false;
+    if (trial.sound && !tape.save(trial.path(std::string(of_heath ? of_heath : "evening") + ".wav"))) return false;
     if (on_heath) return passed && evening > 300;
     if (trial.visit != reclaim::EveningRun::kAll) {
         return passed && seen.count("autumn") && seen.count(trial.visit == reclaim::EveningRun::kRun ? "smoke" : "under") &&
@@ -564,7 +565,7 @@ int main(int argc, char** argv) {
 
     const std::string mode = argc > 1 ? argv[1] : "";
     using reclaim::EveningRun;
-    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
+    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--heard-blows" ? EveningRun::kBlows : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
     const bool turns = mode == "--turns" || mode == "--turn-film";
     const bool story = turns || mode == "--buttons" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
@@ -577,7 +578,7 @@ int main(int argc, char** argv) {
     const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool scripted = cost || walk || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small || large));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--stay|--run|--twitch|--heard|--heard-heath|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -606,7 +607,7 @@ int main(int argc, char** argv) {
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
         trial.film = mode == "--pieces" || mode == "--turn-film";
-        trial.sound = mode == "--heard" || mode == "--heard-heath";
+        trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows";
         trial.buttons = mode == "--buttons";
         trial.turns = turns;
         trial.push = push;
