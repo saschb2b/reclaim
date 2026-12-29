@@ -20,7 +20,7 @@ from rig import Rig, frame, pictures, quaternion, turn, unit, vec, write, AHEAD,
 MODELS = pathlib.Path(__file__).parents[4] / 'game/models/living'
 # Three tones of peat, so that its planes differ even in the shade, what is inside, its sod above and at the edge, and roots
 PEAT, WET, DRY, INSIDE, SOD, EDGE, ROOT, BARK = range(8)
-COLOURS = [(74, 54, 43), (56, 41, 35), (96, 71, 54), (15, 11, 12), (128, 112, 54), (88, 68, 42), (122, 95, 70), (98, 74, 56)]
+COLOURS = [(74, 54, 43), (56, 41, 35), (96, 71, 54), (15, 11, 12), (88, 84, 40), (88, 68, 42), (122, 95, 70), (98, 74, 56)]
 
 
 # --- Clods -----------------------------------------------------------------------------------------------------------------
