@@ -1,0 +1,1 @@
+- **Walk where you point.** A light push walks slowly. A slant stays a slant, even close to straight ahead.
