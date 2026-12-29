@@ -3,7 +3,7 @@
 
 reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
-reclaim.py heavy COMMAND …                waits for one of two places before running a command
+reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py cost [quick|full|start|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
@@ -105,6 +105,9 @@ def arguments():
 def main(words=None):
     import work
     given = arguments().parse_args(words)
+    if words is None and given.does in ('build', 'check', 'cost', 'heavy'):
+        import places
+        places.priority(given.does, getattr(given, 'names', []))
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
     setting = os.environ.get('RECLAIM_HOME') or git('config', '--local', '--get', 'reclaim.home', may_fail=True)
     home = Path(setting).expanduser() if setting else common / '.build/team'
