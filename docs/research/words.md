@@ -2,18 +2,19 @@
 
 Written on 29 December 2026. The question: how does a short line stand in the middle of the game, so that one reads it out of the corner of the eye, knows at once who speaks, and never takes the hands off? The game has no voices, so the letters are all there is.
 
-*Proposal:* **what a person says stands above their head, what a button does stands below Taper's feet, and what the land says stands low on the left, at the edge of the pages.** Then the place says who speaks, and nobody has to read a name. Nothing of this is in the game yet. The rough pictures come from `tools/pages/words.py`.
+**What a person says stands above their head, what a button does stands at her feet or at the thing, and the name of a place stands low on the left.** Then the place says who speaks, and nobody has to read a name. The way above the head was chosen from [three](#three-ways-for-what-somebody-says) in pictures of the yard.
 
 ## The three kinds
 
 | What | Where | How |
 | --- | --- | --- |
-| Somebody speaks | Above their head | Fira, white, one line, with a thin line down to the head |
-| What a button does here | Below her feet | The sign of the button and one word, in the letters of the pages |
+| Somebody speaks | Above their head | Fira, white, with a thin line down to the head |
+| What a button does here | Below her feet, or at the thing | The sign of the button and one word, in the letters of the pages |
 | The name of a place | Low on the left | Grenze, with the gold line below it |
-| What Taper notices | Low on the left | Fira, without a line |
 
-None of them has a box, a frame or a portrait. Behind the letters it gets a little darker, without an edge that one could see.
+None of them has a box, a frame or a portrait. Behind the letters it gets a little darker, without an edge that one could see. For the name of a place the corner of the picture does that.
+
+**There is no fourth kind.** Nobody tells what one can see: if the smoke goes straight up, it goes straight up. What Taper notices she says herself, above her head, or nobody says it.
 
 ## Three ways for what somebody says
 
@@ -23,14 +24,14 @@ None of them has a box, a frame or a portrait. Behind the letters it gets a litt
 | **B. Low in the middle, with the name in gold** | Always the same place. Known from every film | The eye leaves Taper while she creeps. "Gran Jam." reads like one name |
 | **C. Low in the middle, and a gold line above whoever speaks** | The same place, without a name | One looks at two places for one line |
 
-## The rules for A
+## The rules
 
-- One line at a time, 32 letters at the most, as [the script](../OPENING.md) has them.
+- One line at a time, 32 letters at the most, as [the script](../OPENING.md) has them. A longer one breaks into two lines, never into pages.
 - The H is 8.8 high on a page of 400 x 300. That makes whole letters of 46 pixels at 1080p.
-- It fades in where it stands and goes with the head, but never slides from one person to another. A quarter of a second lies between two lines.
-- It stays inside the edge of the pages. The thin line still leads to the head then.
-- Whoever is outside the picture says nothing that one needs.
-- Contrast to the lightest part right around the letters: 4.5 or more, as on the pages.
+- The words go with the head, and never slide from one person to another. 0.3 seconds lie between two voices.
+- They cover nobody. If somebody stands right behind whoever speaks, they stand below the feet. If somebody walks behind them, they give way slowly and do not come back.
+- **Outside of the picture:** they stay at the edge on that side, 27 from it like all pages, and the thin line points out.
+- Contrast to the lightest part right around the letters: 4.5 or more, as on the pages. `tools/pages/contrast.py` measures it in pictures of the game.
 
 ## What others did
 
@@ -52,11 +53,6 @@ Whatever has a link is a finding. ° marks a page that only a helper has read. *
 
 **Not found:** anything by the makers of Hades, Kena, Horizon, Tunic, Zelda or Hollow Knight about words while one plays, and a number for a sofa three metres away. The 46 pixels come from guidelines for games.
 
-## Measured in the rough pictures
+## Measured in the game
 
-| Size | Least contrast of white words | Height of the x in a line |
-| --- | --- | --- |
-| 1920x1080 | 5.6 (A), 7.1 (C) | 24 pixels |
-| 640x480 | 6.0 (A), 7.3 (C) | 11 pixels |
-
-The gold name in B has 4.7. All of it was measured in the yard in the afternoon. Night, rain and pale ground are open.
+MEASURED
