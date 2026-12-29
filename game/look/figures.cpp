@@ -81,7 +81,6 @@ void Figures::open(int rows) {
     if (const LivingKind& kind = kinds_[kBed]; kind.is_there()) {
         constexpr float kPresses = 12;
         bed_ = {&kind, {}, 0, 1, 0, kPresses, 0, 0, true};
-        if (const HeroBody::Movement* const lies = kind.body.movement("lies")) kind.body.pose(*lies, 0, bed_.pose);
     }
 }
 
@@ -104,7 +103,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kLongPresses = 19, kLongAhead = 6, kCovers = 14;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kLongPresses = 19, kLongAhead = 6;
     constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);
@@ -130,7 +129,6 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
             return shown;
         }
         one.lies = One::kAsleep;
-        if (std::hypot(beast.x - one.bed_x, beast.y - one.bed_y) < kCovers) one.has_bed = false;
         is("sleeps", 0.3);
         shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
         return shown;
@@ -140,7 +138,6 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         shown.line = 0.5 * smooth(0, kLifts, one.in_state), shown.half = 11, shown.deep = 0, shown.presses = 0;
         return shown;
     }
-    if (one.lies == One::kAsleep) one.has_bed = true, one.bed_x = beast.x, one.bed_y = beast.y;  // The ground stays torn there.
     if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts() || beast.state == Beast::kAlert), one.begins = std::strcmp(one.shown.name, "lifts") == 0 ? kLifted : 0;
     const bool gathers = one.lies == One::kInPieces || (one.rose > 0 && std::strcmp(one.shown.name, "gathers") == 0);
     one.lies = One::kUp;
@@ -323,6 +320,27 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf};
 }
 
+// The ground around one that sleeps. When it wakes that cracks, and stays torn until it lies down again.
+void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double seconds) {
+    constexpr double kOpens = 1.2, kCloses = 2, kGrows = 1.5, kCovers = 14, kCracked = 0.3;
+    if (!bed_.kind || !one.is_known) return;
+    if (beast.state == Beast::kSleep) {
+        const bool is_new = !one.has_bed;
+        if (is_new || std::hypot(one.x - one.bed_x, one.y - one.bed_y) > kCovers) {
+            one.has_bed = true, one.torn = 0, one.bed = bed_;
+            one.bed.size = is_new && one.lies == One::kAsleep ? 1.0f : 0.0f;
+        }
+        one.bed_x = one.x, one.bed_y = one.y, one.bed.turned = one.living.turned;
+        one.torn = std::max(one.torn - seconds / kCloses, 0.0), one.bed.size = std::min(one.bed.size + static_cast<float>(seconds / kGrows), 1.0f);
+    } else one.torn = std::min(one.torn + seconds / kOpens, 1.0);
+    if (!one.has_bed) return;
+    const HeroBody::Movement* const opens = bed_.kind->body.movement("opens");
+    if (!opens) return;
+    bed_.kind->body.pose(*opens, static_cast<float>(one.torn), one.bed.pose);
+    shape(one.number, one.bed.pose), lay(land, one.bed_x, one.bed_y, one.bed.turned, one.bed.pose);
+    one.bed.presses = bed_.presses * static_cast<float>(smooth(0, kCracked, one.torn));
+}
+
 void Figures::step(const Rules& state, double seconds) {
     time_ += seconds;
     const auto go = [&](Kind kind, int number, const Body& body, const auto& who, const auto&... more) {
@@ -336,10 +354,7 @@ void Figures::step(const Rules& state, double seconds) {
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
         go(kind, number, beast, beast, state);
         one.in_state += seconds, one.rose += seconds;
-        if (!one.has_bed) return;
-        // It opens while the ground around it lets go.
-        const auto open = static_cast<float>(0.6 + 0.4 * smooth(0, 0.6, one.rose));
-        one.bed = bed_, one.bed.size = one.bed.size * open, one.bed.presses = one.bed.presses * open;
+        if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };
     for (const Beast& wolf : state.wolves) go_beast(kWolf, wolf.k, wolf);
     for (const Beast& one : state.sleepers) go_beast(kMud, one.k, one);

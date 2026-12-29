@@ -1,0 +1,1 @@
+- **A hill is a hill until the ground cracks.** One that sleeps lies in the earth now, on bare ground and on a slope too, and no longer floats over its shadow. It breathes so slowly that you only see it if you stand close and wait. When it wakes the earth breaks open around it first, and then you see what is getting up.

@@ -56,8 +56,8 @@ private:
         double in_state = 0;
         enum Lies : uint8_t { kUp, kAsleep, kInPieces } lies = kUp;  // one of the pack, as a part of the ground
         double rose = 9, fell_x = 0, fell_y = 0;  // since when it gets up, and where it fell apart
-        bool has_bed = false;              // a ring of bare earth, there where it got up out of the ground
-        double bed_x = 0, bed_y = 0;
+        bool has_bed = false;              // the ground around it where it sleeps or has slept, and how far that is torn, from 0 to 1
+        double bed_x = 0, bed_y = 0, torn = 0;
         beyond::Living bed;
         double begins = 0;                 // how much of getting up is done before that
         bool hurries = false;              // while it gets up
@@ -66,6 +66,7 @@ private:
         beyond::Living living;
     };
     One& find(Kind kind, int number);
+    void lay_bed(One& one, const Beast& beast, const Land& land, double seconds);
     void show(One& one, const Body& body, const Shown& what, const Land& land, double seconds);
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;

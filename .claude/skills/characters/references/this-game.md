@@ -51,6 +51,8 @@ A state that hurts somebody needs a black shape of its own for as long as it las
 - **Three signs before it hunts,** each with a black shape of its own. It *smells* somebody: long and flat, and its tip goes slowly over the ground to one side and to the other, until it stops. It *sees* somebody: all of it is one opening. It *hears* something: it stands across, and its hollow is an ear on its side.
 - **It has no legs.** Its rim goes in waves. Roots hang out of it in uneven bunches and never in pairs, and a few long ones trail behind.
 - **No two are alike.** One body, but each is longer, higher or rounder than the others (`shape()` in `game/look/figures.cpp`), and something else grows on it: grass, heather, short, long or coarse grass, or grass with ears.
+- **Asleep it lies in the ground, and not on it.** A low bank of earth runs around it and closes the gap to the land, also on bare ground and on a slope. It has no shadow of its own until it has its line, or it would float. It breathes in 6.4 s by less than a tenth of its height, and its lip stays shut. One sees that from close by, if one looks for a while.
+- **It wakes in two steps.** First the ground cracks around it, from its lip to both sides, and the grass there gives way. Only then its lid opens. So one sees that something begins before one sees what.
 - **Where it got up, something is missing in the ground.** A ring of torn earth stays there until it lies down on it again. Whoever finds an empty bed knows that somebody is about.
 
 ### The line is life
