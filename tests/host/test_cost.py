@@ -1,0 +1,30 @@
+"""What the player's waits and the chip's timestamps mean."""
+import unittest
+
+import cost
+
+
+class CostTests(unittest.TestCase):
+    def test_p99_is_the_first_value_covering_99_percent(self):
+        pictures = [{'kind': 'frame', 'ms': str(n), 'step': str(101 - n)} for n in range(1, 101)]
+        rows = [{'kind': 'load', 'ms': '8000'}, *reversed(pictures), {'kind': 'shader', 'ms': '200'}]
+        middle, slow, worst = cost.distribution(cost.frames(rows))
+        self.assertEqual((middle, slow, worst['step']), (50.5, 99, '1'))
+        self.assertEqual(cost.distribution(pictures[:2])[1], 2)
+
+    def test_the_first_draw_can_freeze_the_last_loading_picture(self):
+        rows = [{'kind': 'loading', 'time': 100.5}, {'kind': 'loading', 'time': 101},
+                {'kind': 'start', 'time': 131, 'step': '7', 'x': '10'}]
+        self.assertEqual(cost.start('Warm', rows, 100), '| Warm | 0.50 | 31.00 | 30.00 | 7 of 10 |')
+
+    def test_small_parts_add_up_and_dry_pictures_have_no_rain(self):
+        def shader(step, name, ms):
+            return {'kind': 'shader', 'step': step, 'land': name, 'ms': ms}
+        rows = [{'kind': 'frame', 'step': n} for n in range(2)]
+        rows += [shader(0, 'rain', 2), shader(0, 'shade of plants', 1), shader(0, 'shade of walls', 3)]
+        self.assertIn('did not give', cost.parts(rows))
+        rows.append(shader(1, 'lake', 1))
+        table = cost.parts(rows)
+        self.assertIn('| Rain | 1 | 2.000 | 1.000 |', table)
+        self.assertIn('| Shadows | 1 | 4.000 | 2.000 |', table)
+        self.assertIn('| Water | 1 | 1.000 | 0.500 |', table)

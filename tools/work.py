@@ -155,6 +155,12 @@ def run(root, common, home, action, names):
         if action == 'clean':
             return build(root, action, names)
         stack.enter_context(place(home / 'slots', 2, 'Two heavy jobs are running. Waiting for one to finish.'))
+        if action == 'cost':
+            import cost
+            test, program = names
+            if not program and build(root, 'build', ['reclaim']):
+                return 1
+            return cost.run(root, test, program)
         if action == 'heavy':
             if not names:
                 sys.exit('Give the command to run after heavy.')
