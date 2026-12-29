@@ -8,6 +8,7 @@ reclaim.py heavy --short COMMAND …        one of four looks of at most two min
 reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
 reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
+reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
@@ -99,6 +100,12 @@ def arguments():
     heavy.add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('time').add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
+    sheet = does.add_parser('sheet')
+    sheet.add_argument('--quick', action='store_true')
+    sheet.add_argument('--pictures', action='store_true')
+    sheet.add_argument('--program', type=Path, help='take the pictures with a shot that was built elsewhere')
+    sheet.add_argument('out', type=Path)
+    sheet.add_argument('words', nargs='+')
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
     programs = cost.add_mutually_exclusive_group()
@@ -135,6 +142,10 @@ def main(words=None):
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
+        if given.does == 'sheet':
+            import sheet
+            os.environ.update(work.environment(ROOT, common, home))
+            return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
         if given.does == 'cost':
             if given.compare:
                 if given.test != 'quick':

@@ -8,6 +8,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 import hand
 from brush import Paper
@@ -275,22 +276,37 @@ PAGES = (('Houses that have learned the wind', range(0, 6), 'houses'), ('What pe
 TONE = 0xEADFC6
 
 
-def picture(what):
-    i, m = what; f, *_, T = WHO[i]; b = Bodies(); b.deep = 2.4; f(b, m == 'wet', np.random.default_rng(500+i)); big = m == 'side'
-    W, H, pitch = (680, 660, 13) if big else (1200, 680, 56); c, n = np.cos(np.radians(pitch)), np.sin(np.radians(pitch)); d = Bodies(); f(d, False, np.random.default_rng(500+i))
+def against_the_sky(p, f, far, dice, k=1.75, tall=150):
+    """One tone, no light: whatever cannot be read here is lost from far away"""
+    W = p.im.shape[1]; b = Bodies(); g = np.random.default_rng(dice); f(b, False, g); far(b, None, g); v = Seen(b, (W, tall), k, (.5, .86), 4, far=400, near=0); m = gaussian_filter((v.what > 0).astype(np.float32), .7); y = 26; low = int(tall*.86)
+    for q in range(6): x = np.linspace(40+30*(q % 3), W-60-40*(q % 2), 12); p.stroke(np.c_[x, np.full(12, y+18+q*20.)], 13., (0xC9D3CF, 0xD9DCD2)[q % 2], dry=.9, tooth=.5, streak=.06, pick=.2)
+    for h in b.hairs:
+        q = np.array([v.on(a)[:2] for a in h[0]]); p.stroke(q+[0, y], max(h[1]*k*.5, .9), 0x5E5560, dry=.1, tooth=.05)
+    c = hand.rgb(0x5E5560)*(1+.06*(p.rng.random((tall, W, 1))-.5)); m[low:] = 0; p.im[y:y+tall] = p.im[y:y+tall]*(1-m[..., None])+c*m[..., None]
+    p.stroke(np.c_[np.linspace(30, W-30, 14), y+low+p.rng.normal(size=14)*.8], 2.6, 0x5E5560, dry=.7, tooth=.4)
+
+
+def paint(f, T, m, i, dice=500, far=None):
+    """f puts it there, T is where Taper stands and looks, m is side, dry or wet. far: whatever else stands against the sky when one is still a long way off, small above the picture from the side"""
+    b = Bodies(); b.deep = 2.4; f(b, m == 'wet', np.random.default_rng(dice+i)); big = m == 'side'
+    W, H, pitch = (680, 660, 13) if big else (1200, 680, 56); c, n = np.cos(np.radians(pitch)), np.sin(np.radians(pitch)); d = Bodies(); f(d, False, np.random.default_rng(dice+i))
     if not big: taper(b, T[0], T[1], looks=T[2]); taper(d, T[0], T[1], looks=T[2])
     P = np.array([(p[0]+s*r, -(p[1]*n+p[2]*c)+s*min(r, 14)) for p, _, r, k, _ in d.balls for s in (-1, 1) if d.stuff[k-1][1] not in ('way', 'drift')]+[(p[0], -(p[1]*n+p[2]*c)) for o in d.limbs for p in o[:2]]+[(p[0], -(p[1]*n+p[2]*c)) for h in d.hairs for p in h[0]]+[(p[0], -(p[1]*n+p[2]*c)) for o in d.sheets for p in o[:3]])
-    lo, hi = P.min(0), P.max(0); k = min((W-90)/(hi[0]-lo[0]), (H-110)/(hi[1]-lo[1]), 11); at = (.5-(lo[0]+hi[0])/2*k/W, (.5 if not big else .55)-(lo[1]+hi[1])/2*k/H)
-    p = Paper(W, H, TONE, 70+i); v = Seen(b, (W, H), k, at, pitch, far=150 if not big else 70, near=150, light=(-.5, -.5, .72)); wet = m == 'wet'
+    lo, hi = P.min(0), P.max(0); k = min((W-90)/(hi[0]-lo[0]), (H-110-(190 if far and big else 0))/(hi[1]-lo[1]), 11); at = (.5-(lo[0]+hi[0])/2*k/W, (.5 if not big else .55 if far is None else .6)-(lo[1]+hi[1])/2*k/H)
+    p = Paper(W, H, TONE, 70+i+dice-500); v = Seen(b, (W, H), k, at, pitch, far=150 if not big else 70, near=150, light=(-.5, -.5, .72)); wet = m == 'wet'
     s = hand.shorn(v, hand.grass(v, p.rng, 260, tall=6.5, near=70, far=80, wide=110, where=lambda x, y: .95 if np.sin(x*.06+y*.08+i) > -.05 else .12))
     hand.gouache(p, v, stalks=s, sky=0xB9C6C4 if big else None, blades=(0xB99A4E, 0xD9BE74, 0x8F7A46) if not wet else (0x8FA64C, 0xB4C065, 0x6E8A45), ground=(0xCDB077, 0xB8935A, 0xE0C891) if not wet else (0xA9AE68, 0x8A8F56, 0xC6C184))
+    if far and big: against_the_sky(p, f, far, dice+i)
     r = np.clip(p.im/p.bare, 0, 1.16); yy, xx = np.mgrid[0:H, 0:W]; q = np.clip(np.minimum.reduce([xx, yy, W-1-xx, H-1-yy])/40, 0, 1); r = 1+(r-1)*(q*q*(3-2*q))[..., None]
     return r if big else np.asarray(Image.fromarray((r*200).astype(np.uint8)).resize((W//2, H//2), Image.LANCZOS)).astype(np.float32)/200
 
 
+def picture(what): i, m = what; return paint(WHO[i][0], WHO[i][-1], m, i)
+
+
 if __name__ == '__main__':
     pick = [int(a)-1 for a in sys.argv[2:]] or list(range(len(WHO))); todo = [(i, m) for i in pick for m in ('side', 'dry', 'wet')]
-    with cf.ProcessPoolExecutor(6) as ex: r = dict(zip(todo, ex.map(picture, todo)))
+    with cf.ProcessPoolExecutor(2) as ex: r = dict(zip(todo, ex.map(picture, todo)))
     from sheet import page
     for title, who, end in PAGES:
         cells = [(i+1, WHO[i][1:6], [r[i, m] for m in ('side', 'dry', 'wet')]) for i in who if i in pick]
