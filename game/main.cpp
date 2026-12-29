@@ -129,9 +129,7 @@ bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown
         if (stop) return;
         drawing = true;
         page_land(rules_, true);
-        const auto before = draw_.graphics.settings();
-        pages_.prepare_background(canvas_);
-        draw_.graphics.set_settings(before);
+        pages_.remember(canvas_);
         draw_.graphics.end_picture();
         uint8_t pixel[4];
         draw_.graphics.read(pages_.land(size_.width, size_.height), {0, 0, 1, 1}, pixel);
