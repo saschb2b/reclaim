@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "game/rules/numbers.h"
+#include "game/rules/channel.h"
 
 namespace reclaim {
 
@@ -35,6 +35,7 @@ struct Land {
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
+    Channel channel;
 
     void mark_shelter();
     size_t cells() const { return solid.size(); }
