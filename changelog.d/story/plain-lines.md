@@ -1,0 +1,1 @@
+- **Everybody says less, and about their own things.** Somebody misses a goat, somebody wants to sell a mill, and somebody had a barn.

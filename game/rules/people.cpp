@@ -9,24 +9,24 @@ constexpr int kStages = 3, kMostLines = 3;  // before the water, with it, and on
 constexpr const char* kLines[][kStages][kMostLines] = {
     {},  // her
     {
-        {"That is her hat.", "She left in the night the brook stopped. Nobody here ever asked.", "Her stone is up there, by the thorn tree. We do not go there. They do."},
-        {"She made us promise never to lift it.", "Well. Now it runs.", "My mother had a tale about the lake. I thought it was only to make us sleep."},
-        {"So it was not only a tale.", "You can go on. You can also stay for a while. She never knew how to do that."},
+        {"Where did you get that hat?", "She still has my goat."},
+        {"I had beans down there."},
+        {"Still here? Then fetch wood."},
     },
     {
-        {"They lie where the wind does not reach them. Like us!", "At night they sleep. All but one.", "I threw a stone once. They all went to look. Not at me. At the stone."},
-        {"There is something in the water. It has no eyes!", "If you stand still, it does not hear you.", "The big leaves go where the wind goes. I am not allowed."},
-        {"We have an island now. It breathes!"},
+        {"I threw a stone. They ran to it.", "One of them's up all night."},
+        {"Something in there has no eyes!", "I stood still. It swam past.", "I'm not allowed on the leaves."},
+        {"The island moved. I saw it!"},
     },
     {
-        {"If he can smell you, so can they.", "We walk round the house when it turns. At night we do not. Nobody does.", "Dry grass, a spark, and the wind on the right side. We lost a barn that way."},
-        {"They moved up to the ridge. They come down to drink at dusk, like everybody.", "My sheep have never seen so much green. They do not trust it yet."},
-        {"He sleeps on the shore now, the dog. Next to it. As if they knew each other."},
+        {"No fire here. We had a barn.", "Don't feed the dog."},
+        {"Those six drink here at dusk.", "I need a fence."},
+        {"Who keeps feeding the dog?"},
     },
     {
-        {"The water used to turn it. I only grew old beside it.", "What lies in the old lake bed? A tree that never opens. My father tried an axe."},
-        {"Do you hear that? It turns!", "The tree on the isle has opened. You would need the wind to get there.", "Something bit my wheel."},
-        {"It turns, it turns. I had forgotten how little I sleep when it does."},
+        {"Want to buy a mill?", "The tree out there broke my axe."},
+        {"Not for sale any more.", "Something bit my wheel."},
+        {"Can you stop my wheel at night?"},
     },
 };
 
@@ -46,7 +46,6 @@ void Rules::step_people(double dt) {
         const Point& at = one.is_east != one.seat ? one.east : one.west;  // Who sits at the fire sits on its other side.
         if (walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4 && (one.long_way += dt) <= 14) continue;
         one.walks = false, one.long_way = 0, one.dir = kPi / 2;
-        remark("The other door. Here, too, everybody takes the other door.", true);
     }
     if (dog.there) {
         dog.t += dt;
@@ -56,7 +55,7 @@ void Rules::step_people(double dt) {
                 dog.state = Dog::kComes, dog.t = 0;
                 tell(Event::kBark, dog.x, dog.y);
                 for (size_t i = 0; i < people.size(); i++) {
-                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "He never gets up. He only knew one smell like that.");
+                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "Did you feed him?");
                 }
                 dog.knows++;
             }
