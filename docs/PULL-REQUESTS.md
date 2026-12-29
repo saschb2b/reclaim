@@ -21,6 +21,7 @@ python3 .claude/skills/pr-description/scripts/check_pr_description.py DRAFT.md -
    | --- | --- |
    | Something one sees | Whole [pictures](#pictures) of the game, before and after. Include the [cost](TESTING.md#picture-time) of both in ms |
    | Something that moves | A film |
+   | An idea from [the collection](CONCEPTS.md) that is there now | Its picture [in its row](#a-concept-that-becomes-real) |
    | A rule of the game | What a play without a player says: three to five lines of a test, or how often something worked in how many tries |
    | Speed or memory | A table with the numbers before and after, on which PC, and the command that measures them |
    | A file of the picture, but nothing looks different | `**Looks the same:**` and why, with numbers or the lines of a test |
@@ -97,6 +98,14 @@ Five seconds without wind before each turn: is that long enough to notice? The o
 ```sh
 python3 tools/reclaim.py media AREA/topic PICTURE.png …   # makes small JPEGs of them, pushes them and prints the lines for the text
 ```
+
+### A concept that becomes real
+
+[The collection](CONCEPTS.md) shows how each good idea went from paint to the game. Whoever takes one a step further adds one picture to its row in the same request, with the date below it.
+
+- **It lies in `docs/concepts/`** as `NAME-1-painted.jpg`, `NAME-2-model.jpg` or `NAME-3-game.jpg`. No picture is ever written over. If the game shows it better one day, that is `NAME-4-game.jpg`, beside the one before.
+- **A JPEG, at most 1600 pixels wide and high.** About 300 KB are enough, and 600 KB are the limit.
+- **Only what is in the game with this request.** What is not there yet stays empty.
 
 ## Commits
 
