@@ -156,8 +156,9 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
             return nearer > ball.half * 0.8 && aside < ball.half * 0.9;
         });
     };
-    const Vector combs{static_cast<double>(stand.living->combs[0]), 0, static_cast<double>(stand.living->combs[1])};
-    const double combed = std::min(length(combs), 1.0);
+    // It is combed in the same place as the meadow around it (Heavy in meadow_shaders.h).
+    const Living& living = *stand.living;
+    const auto combs = [&](const Vector& at) { return std::clamp((static_cast<double>(living.presses) + 12 - std::hypot(at.x, at.z - static_cast<double>(living.ahead))) / 10, 0.0, 1.0); };
     for (const HeroBody::Tuft& tuft : body.tufts) {
         const auto turned = [&](const float (&of)[3], bool moves) {
             const auto by = [&](int bone) {
@@ -170,13 +171,14 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         };
         const Vector at = turned(tuft.at, true), way = turned(tuft.way, false);
         const double size = static_cast<double>(one.size);
+        const double combed = combs(at * size), east = static_cast<double>(living.combs[0]) * combed, much = std::hypot(east, static_cast<double>(living.combs[1]) * combed);
         if (way.y < kLeast || (one.ground > -1 && at.y < static_cast<double>(one.ground) - 0.5)) continue;
         MeadowCard card;
         card.kind = MeadowCard::kStraw;
         card.x = stand.middle + stand.spot.aside + dot(at, one.right) * size, card.y = stand.spot.y - kFeet * camera.upright() / camera.cosine() + dot(at, south) * size, card.z = stand.spot.z + at.y * size;
         card.wide = static_cast<double>(tuft.wide), card.high = static_cast<double>(tuft.high) * std::min(1.0, 0.25 + 0.85 * way.y), card.count = tuft.count;
-        card.high *= 1 - 0.35 * combed;
-        card.lean = std::clamp(dot(way, one.right) * card.high * 0.7 + combs.x * card.high * 0.9, -MeadowCard::kFarthest, MeadowCard::kFarthest);
+        card.high *= 1 - 0.35 * std::min(much, 1.0);
+        card.lean = std::clamp(dot(way, one.right) * card.high * 0.7 + east * card.high * 0.9, -MeadowCard::kFarthest, MeadowCard::kFarthest);
         card.number = static_cast<double>(tuft.number), card.hue = hue;
         const bool blooms = tufts++ % 5 < (grows == kHeather ? 3 : grows == kEars ? 1 : 0);
         if (grows == kShort) card.high *= 0.72;

@@ -38,7 +38,7 @@ struct Living {
     int number = 0;     // of what grows on it: each piece of the land has something else
     bool in_ground = false;  // What of it is below the ground is hidden there,
     float buried = 0;        // and what is lower than this in the mound around it.
-    float combs[2] = {};     // Which way the grass around it and on it is combed, to the east and to the south, up to 1
+    float combs[2] = {};     // Which way the grass there is combed, on it too, to the east and to the south, up to 1
 };
 
 class LivingPage {

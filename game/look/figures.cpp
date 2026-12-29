@@ -361,6 +361,10 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
     bed_.kind->body.pose(*opens, static_cast<float>(one.torn), one.bed.pose);
     shape(one.number, one.bed.pose), lay(land, one.bed_x, one.bed_y, one.bed.turned, one.bed.pose);
     one.bed.presses = bed_.presses * static_cast<float>(smooth(0, kCracked, one.torn));
+    // Its breath goes through the grass on the mound as well.
+    const bool is_blown = one.lies == One::kAsleep && one.torn <= 0;
+    one.bed.ahead = is_blown ? one.living.ahead : bed_.ahead;
+    std::copy_n(is_blown ? one.living.combs : bed_.combs, 2, one.bed.combs);
     // The mound hides what of the sleeper is below its top, until it sinks.
     one.living.buried = 0;
     if (std::hypot(one.x - one.bed_x, one.y - one.bed_y) > kCovers) return;

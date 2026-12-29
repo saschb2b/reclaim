@@ -391,6 +391,14 @@ def hill():
         # Before its mouth it is short, or one would not see in.
         high_ = (2.2, 4) if u > .5 and np.cos(w) > .2 else (5, 8) if u < .2 else (3.4, 5.6) if u > .7 else (6.4, 11.5)
         b.grow(f't{low}_{k}', p - out * .3, out * .8 + UP * (1.1 if u < .3 else .6), high_, f't{low + 1}_{k}', u * (UPWARDS - 1) - low)
+    # And where it comes out of its mound when it sleeps, so that no seam shows there.
+    for w in (np.arange(54) + .5) * 2 * np.pi / 54:
+        up = np.linspace(0, .7, 71)
+        u = up[np.argmax(turf(up, w, **ASLEEP)[:, 1] > MOUND + .1)]
+        low = int(u * (UPWARDS - 1))
+        k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
+        if u > .02:
+            b.grow(f't{low}_{k}', turf(u, w, **BIND) - frames(u, w, BIND)[..., 2] * .3, frames(u, w, BIND)[..., 2] * .5 + UP, (3.6, 6) if np.cos(w) > .2 else (5, 8), f't{low + 1}_{k}', u * (UPWARDS - 1) - low)
 
     def stands(**s):
         out = {'floor': (vec(*s['at']) + AHEAD * (float(s['front']) - float(s['back'])) * .3 + UP * .1, np.diag((1., 1., 1.)))}
@@ -557,7 +565,7 @@ def bed():
     parts = np.array((0, .12, .3, .5, .75, 1))
     outer = rim(a) + (foot(a) - rim(a)) * (1 - parts[:, None]) + uneven(6, (.6, .5, .4, .4, .3, .2))
     grass = lambda: np.where(b.dice.uniform(size=count // 4).repeat(4) > .62, TURF, SOD)
-    ring(np.vstack([outer, rim(a) - 2.5, rim(a) - 3.5]), np.vstack([np.broadcast_to(slope(parts)[:, None], (6, count)) + uneven(6, (0, .1, .2, .2, .2, .1)), 0 * a + MOUND - .3, 0 * a]),
+    ring(np.vstack([outer, rim(a) - 2.5, rim(a) * .3]), np.vstack([np.broadcast_to(slope(parts)[:, None], (6, count)) + uneven(6, (0, .1, .2, .2, .2, .1)), 0 * a + MOUND - .3, 0 * a + MOUND - 1.2]),
          [lumps((EARTH, EARTH, PEAT)), *[grass() for _ in range(4)], lumps((EARTH, PEAT)), lumps((WET, PEAT))], BANK)
     # The crack is a black seam with teeth, here wide and there narrow.
     along, wide = rim(a) + 1.5 + uneven(1, (.6,))[0], 1.1 + .9 * b.dice.uniform(0, 1, count)
@@ -567,7 +575,7 @@ def bed():
     for i in range(300):
         s, w = .02 + .98 * ((i + .5) * .754877 % 1), 2 * np.pi * ((i + .5) * .569840 % 1)
         out = rim(w) + (foot(w) - rim(w)) * (1 - s)
-        b.grow(f'bank{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * out + UP * (slope(s) - .3), away(w) * .5 + UP, (3, 5) if s < .15 or s > .75 and np.cos(w) > -.3 else (6, 11))
+        b.grow(f'bank{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * out + UP * (slope(s) - .3), away(w) * .5 + UP, (3, 5) if s < .15 or s > .75 and np.cos(w) > .3 else (6, 11))
     bone = lambda w: f'torn{int(round(w / (2 * np.pi) * AROUND)) % AROUND}'
 
     def root(w, points, thick):
