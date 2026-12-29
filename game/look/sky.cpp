@@ -27,6 +27,8 @@ constexpr Mood kHomeNoon = {{0.36f, 0.42f, 0.56f}, {1.52f, 1.30f, 0.96f},
     {0.96f, 0.98f, 1.06f}, {1.06f, 1.00f, 0.93f},
     1.02f, 0.55f, 0, 0, 0.18f, 0, 1, 0, 0.88f, 0.34f, 1.00f, 0.6f, 0, 0.5f, 0.5f, 1, 0, {1, 1, 1}, {1.04f, 0.94f, 1.14f}, 1, {0.40f, 0.38f, 0.33f}};
 
+Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part) + b * part; }
+
 // The clock of the rules, and what time that is. Its night is from 0.49 to 1, and nobody waits half an hour for the evening.
 constexpr struct {
     double clock, hours;
@@ -48,8 +50,21 @@ Sky sky_of(const Rules& state) {
     if (state.is_home()) {
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn.
         sky.noon = kHomeNoon;
-        hours = state.autumn ? 7.6 : lerp(15.8, 21.0, clamp(state.dark / 0.8, 0, 1));
-        if (state.autumn) sky.noon.saturation -= 0.05f, sky.noon.haze_strength += 0.06f;
+        hours = state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(state.dark / 0.8, 0, 1));
+        if (state.autumn) {
+            // Clear, cold and early, the most beautiful morning of the year. The sun has just come over the hills, the shade is blue, and a little mist lies in the grass.
+            sky.noon.key = {1.20f, 1.42f, 1.36f}, sky.noon.ambient = {0.32f, 0.48f, 0.82f};
+            sky.noon.haze_strength = 0.06f, sky.noon.haze = {0.55f, 0.80f, 1.15f}, sky.noon.mist = 0.34f;
+            sky.noon.brighter = {1.00f, 1.00f, 1.00f};
+        } else {
+            // In the evening the sun is warm and the shade is cool, or a fire could not stand out from it.
+            const float late = static_cast<float>(smooth(0.15, 0.5, state.dark));
+            sky.noon.ambient = tint(sky.noon.ambient, Colour{0.38f, 0.56f, 1.00f}, late);
+            sky.noon.key = tint(sky.noon.key, Colour{0.80f, 0.84f, 0.90f}, late);
+            sky.noon.haze = tint(sky.noon.haze, Colour{0.55f, 0.74f, 1.10f}, late);
+            sky.noon.haze_strength *= 1 - 0.4f * late;
+            sky.noon.brighter = tint(sky.noon.brighter, Colour{1.00f, 1.00f, 1.02f}, late);
+        }
     } else {
         const double much = state.awake ? smooth(0.1, 1.3, state.wake) : 0;
         sky.noon = mix(kDryNoon, kAwakeNoon, static_cast<float>(much));

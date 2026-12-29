@@ -29,6 +29,9 @@ public:
 
     // Before every picture: what has changed since the last one, for the part of the land that somebody sees
     void follow(const Rules& state, const beyond::Rectangle& seen);
+    // For the map: each tree here as one sees it from straight above. They stay like that until all of them are as before.
+    void lay_trees(const beyond::Rectangle& seen);
+    void raise_trees();
     // The floor on the flat picture of the scene, and the shape of the water
     void lay(beyond::Scene& scene, const Rules& state);
 
@@ -44,7 +47,8 @@ private:
         std::vector<uint32_t> places;             // where each card lies in the mesh of what stands there, if it is in that one (the lighter qualities)
         std::vector<uint8_t> is_gone;             // and whether they have, cell by cell
         std::vector<uint32_t> soot;               // the picture of its ash
-        std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells
+        std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells,
+        std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
     };
@@ -56,11 +60,13 @@ private:
         Look shown;
         double turned = 0;
         bool has_shade = false;  // of its leaves
+        bool is_laid = false;    // It is as the map shows it.
     };
     void read(Piece& piece) const;
     // A piece knows how high everything is that stands in it, and so where shadows fall. What reaches over its border counts in the next one, too, and a tree
     // that gets its leaves throws another shadow than before.
     void join();
+    static double come(const Rules& state);
     void spread(const std::vector<beyond::Corner>& corners, bool are_plants, const Piece* except);
     void grow_shade(Slot& slot);
     // How much of each kind of ground is around a place, with a ragged border. About one half is where it begins.
@@ -73,6 +79,7 @@ private:
     void plant(Piece& piece, beyond::RoomModel& model);
     void build(size_t number);
     void put(Slot& slot, const Look& look);
+    void fill(const Slot& slot, Built built);
     static Look look_of(const Thing& thing, const Rules& state);
     double at_corner(const std::vector<float>& of, const Piece& piece, double x, double y) const;
 

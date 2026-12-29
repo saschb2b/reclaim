@@ -1,4 +1,4 @@
-// Journeys 1 to 3. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 5. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 3;
+constexpr uint8_t kJourney = 5;
 
 class Record {
 public:
@@ -68,11 +68,29 @@ public:
             for (auto* pack : {&r.wolves, &r.sleepers, &r.old}) for (auto& beast : *pack) field(beast.rising);
             for (auto& sheep : r.sheep) field(sheep.bolt);
         }
+        if (file_[4] >= 4) {
+            if (read_) r.seen.resize(m.cells());
+            if (r.seen.size() != m.cells()) return false;
+            for (size_t i = 0; i < m.cells(); i += 8) {
+                uint8_t bits = 0;
+                if (read_) field(bits);
+                for (size_t j = 0; j < 8 && i + j < m.cells(); j++) {
+                    if (read_) r.seen[i + j] = (bits >> j) & 1;
+                    else if (r.seen[i + j]) bits |= static_cast<uint8_t>(1u << j);
+                }
+                if (!read_) field(bits);
+            }
+        }
+        if (file_[4] >= 5) fields(r.story.phase, r.wrap, r.story.held);
+        if (r.story.phase > State::Story::kAfter || r.wrap < 0 || r.wrap > 1 || r.story.held < 0 || r.story.held > 26) return false;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
+        if (read_ && file_[4] < 4) r.remember();
         if (home && r.story.at < 9 && r.people.empty()) return false;
         if (r.hint < -1 || r.hint >= kSkills || h.hp < 0 || h.hp > kHearts || p.kind > Panel::kResting ||
             (p.open() && (p.row < 0 || size_t(p.row) >= p.rows.size())) || r.old.size() > 1) return false;
-        for (auto row : p.rows) if (row > Panel::kUp) return false;
+        for (auto row : p.rows) {
+            if (row > Panel::kUp || (row == Panel::kWindRow && !r.have[kWind]) || (row == Panel::kRootRow && !r.have[kRoot])) return false;
+        }
         for (int i = 0; i < kPieces; i++) if (r.on[i] < (r.have[i] ? 0 : -1) || r.on[i] >= kSkills) return false;
         for (int cell : r.burning) if (cell < 0 || size_t(cell) >= m.cells()) return false;
         for (const auto& person : r.people) if (person.kind > Person::kJelle) return false;

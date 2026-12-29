@@ -14,16 +14,17 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 | Who | What is theirs |
 | --- | --- |
 | [rules](../../agents/rules.md) | What happens and why: the law of each land, beasts and camps, skills, the steps of the story |
-| [maps](../../agents/maps.md) | The shape of a land and the place of everything in it: heights, borders, water, ways, landmarks, how far it is |
+| [maps](../../agents/maps.md) | The shape of a land and the place of everything in it: heights, borders, water, ways, landmarks, distances |
 | [land](../../agents/land.md) | How a land looks at every hour, dry and green, and what the engine needs for it |
 | [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
-| [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: who it is, its body, what it does, and what grows between the two |
-| [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, the screen, the words on it |
-| [pages](../../agents/pages.md) | How everything looks that one opens and reads: letters, the title, the pages, and the map |
+| [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: its body, what it does, and what grows between the two |
+| [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, when a sign comes and goes, what a button does |
+| [pages](../../agents/pages.md) | Everything one opens and reads, drawn and built in: letters, title, pause, options, and the map |
+| [sound](../../agents/sound.md) | What one hears: the wind, steps, fire, water, whoever listens, and the quiet |
 | [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
 | [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
 
-A member is a session of its own that lives long and remembers. Start it once, then write to it. Its file says who it is, a brief says what it does now. If a domain has nobody yet, such as sound, write the file first and give it a row here.
+A member is a session of its own that lives long and remembers. Start it once, then write to it. Its file says who it is, a brief says what it does now. If a domain has nobody yet, write the file first and give it a row here.
 
 ## A round
 
@@ -69,11 +70,12 @@ One page. What everybody has to know stands in this repository, and the brief li
 
 ## Limits
 
-- **About six members at once,** and two heavy jobs (a whole build, all tests) on one computer. Twenty-four working sessions once ran one out of memory.
+- **About six members at once,** and three heavy jobs (a whole build, all tests) on one computer. Twenty-four working sessions once ran one out of memory.
+- `python3 tools/reclaim.py heavy --short COMMAND` gives one picture, trial or prebuilt test two minutes. It waits for `cost`.
 - **They wait inside their turn** for what they have started themselves. Whoever ends a turn while a job runs is not woken by it.
 - **You do not poll.** They report, and you look when they do.
 - **Stop whoever goes in circles,** and whoever is no longer needed.
-- **The owner pays for every word.** Fewer members with better briefs. If there are several allowances, spread the work over them.
+- **The owner pays for every word.** Fewer members with better briefs, spread over all allowances.
 - **Afterwards nothing is left lying around:** branches, checkouts, build folders.
 
 ## Handing over

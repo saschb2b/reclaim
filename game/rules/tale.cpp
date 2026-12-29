@@ -7,6 +7,17 @@ namespace {
 constexpr Point kPads[] = {{868, 668}, {800, 760}, {930, 850}, {1100, 672}, {1196, 790}, {1066, 862}, {1010, 664}, {1210, 730}};
 }
 
+// Keep the same oval as the map study on every screen. Only her feet move it.
+void Rules::remember() {
+    if (seen.empty()) seen.resize(land.cells());
+    else if (last_view.x == hero.x && last_view.y == hero.y) return;
+    last_view = {hero.x, hero.y};
+    constexpr double kAcross = 210, kDown = 135;
+    land.each(hero.x, hero.y, kAcross, [&](int cell, double x, double y) {
+        if (length((x - hero.x) / kAcross, (y - hero.y) / kDown) < 1) seen[static_cast<size_t>(cell)] = 1;
+    });
+}
+
 void Rules::new_game(bool home) {
     std::vector<Event> kept = std::move(events);
     static_cast<State&>(*this) = State();
@@ -65,12 +76,13 @@ void Rules::start_heath(bool is_awake) {
     dog.home = {292, 868};
     dog.x = dog.home.x, dog.y = dog.home.y;
     places = {{kFire.x, kFire.y, {300, 848}, Place::kAtFire}, {kShelter.x, kShelter.y, {kShelter.x + 4, kShelter.y + 20}, Place::kAtShelter}};
-    if (!is_awake) return;
+    if (!is_awake) return remember();
     awake = true, wake = 1.5, garden = 1, have[kWind] = true, hero.jar = false;
     let_water_come();
     hero.x = kSpring.x + 44, hero.y = kSpring.y + 20;
     rest = {hero.x, hero.y};
     make_wolves();
+    remember();
 }
 
 // The ashes go into the ground, and the water comes back.
@@ -286,7 +298,10 @@ void Rules::step_panel(const Input& input) {
     if (input.down) panel.row = (panel.row + 1) % many;
     if (input.up) panel.row = (panel.row + many - 1) % many;
     const bool is_piece = row == Panel::kWindRow || row == Panel::kRootRow;
-    if (is_piece && (input.left || input.right)) {
+    if (is_piece && (input.sweep || input.stone || input.ember || input.roll)) {
+        on[row == Panel::kWindRow ? kWind : kRoot] = input.sweep ? kSweep : input.stone ? kThrow : input.ember ? kEmber : kRoll;
+        tell(Event::kTick, hero.x, hero.y);
+    } else if (is_piece && (input.left || input.right)) {
         int8_t& skill = on[row == Panel::kWindRow ? kWind : kRoot];
         skill = static_cast<int8_t>((std::max<int>(skill, kSweep) + (input.right ? 1 : 3)) % 4);
         tell(Event::kTick, hero.x, hero.y);
@@ -352,7 +367,10 @@ void Rules::step(double dt, Input input) {
     }
     for (Ring& ring : rings) ring.t += dt;
     rings.erase(std::remove_if(rings.begin(), rings.end(), [](const Ring& ring) { return ring.t >= ring.lasts; }), rings.end());
-    if (is_home()) return step_home(dt);
+    if (is_home()) {
+        step_home(dt);
+        return remember();
+    }
     if (!cut.on()) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
@@ -369,6 +387,7 @@ void Rules::step(double dt, Input input) {
     if (old_rests() && garden < 3) garden = 3, remark("It sleeps again. This time in the water.");
     if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("Not yet. I have not found her stone.");
     if (hero.x < 14) hero.x = 14;
+    remember();
 }
 
 }  // namespace reclaim

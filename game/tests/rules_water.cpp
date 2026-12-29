@@ -33,6 +33,8 @@ void water() {
     check(g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero), "the brook leaves her on firm ground");
     g.press(button(&Input::right));
     check(g.has(kWind, kThrow), "the wind can go on a stone");
+    g.press(button(&Input::roll));
+    check(g.has(kWind, kRoll) && g.panel.open(), "the roll button puts the wind on the roll at once");
     g.press(button(&Input::act));
     check(!g.panel.open(), "she can carry on");
 }

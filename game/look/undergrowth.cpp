@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/things.h"
+#include "game/look/trees.h"
+
 namespace reclaim {
 
 using namespace beyond;
@@ -32,7 +35,19 @@ void add_low(Planter& planter, double x, double y, MeadowCard::Fallen kind, doub
     planter.add(card);
 }
 
+// A leaf that has fallen from a tree, larger than those of every day
+void add_turned(Planter& planter, double x, double y, double own) {
+    MeadowCard card;
+    card.kind = MeadowCard::kLying, card.count = MeadowCard::kLeaf;
+    card.x = x, card.y = y;
+    card.wide = 1.3 + 0.9 * hash(x, y, 470), card.high = card.wide * 2.4;
+    card.number = hash(x, y, 471), card.hue = own < 0.1 ? 0.8 : 0.66 * std::sqrt(own), card.light = 1.05;
+    planter.add(card);
+}
+
 }  // namespace
+
+double litter_at(const Thing& tree, double x, double y) { return keeps_its_leaves(tree) ? 0 : 1 - smooth(22, 92, length(x - tree.x - 8, (y - tree.y - 8) * 1.25) / clamp(tree.r, 0.7, 1.2)); }
 
 double bald_at(double x, double y) { return smooth(0.44, 0.62, noise(x / 34, y / 34, 40) + 0.2 * (noise(x / 17, y / 17, 32) - 0.5)); }
 
@@ -68,10 +83,18 @@ double Undergrowth::inside_at(double x, double y) const {
     return lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - c), lerp(static_cast<double>(at[wide]), static_cast<double>(at[wide + 1]), across - c), down - r);
 }
 
+bool Undergrowth::is_here(double x, double y) const { return x >= column_ * kCell && x < (column_ + columns_) * kCell && y >= row_ * kCell && y < (row_ + rows_) * kCell; }
+
 bool Undergrowth::is_free(double x, double y) const {
     const int c = static_cast<int>(std::floor(x / kCell)) - column_, r = static_cast<int>(std::floor(y / kCell)) - row_;
     if (c < 0 || r < 0 || c >= columns_ || r >= rows_) return false;
     return (land_.ground[cell(c, r)] == Ground::kGrass || land_.ground[cell(c, r)] == Ground::kSand) && (!land_.solid[cell(c, r)] || land_.is_home) && inside_at(x, y) < -4;
+}
+
+bool Undergrowth::is_brim(size_t cell) const {
+    if (!land_.solid[cell] || land_.ground[cell] != Ground::kGrass || land_.high.empty()) return false;
+    const size_t columns = static_cast<size_t>(land_.columns), row = cell / columns, at = row * (columns + 1) + cell % columns;
+    return land_.high[at] - land_.high[at + columns + 1] > 2;
 }
 
 Undergrowth::Place Undergrowth::place_at(double x, double y) const {
@@ -91,11 +114,13 @@ void Undergrowth::plant(Planter& planter) const {
     for (int row = 0; row < rows_; row++) {
         for (int column = 0; column < columns_; column++) {
             plant_dry(planter, column, row);
-            if (!land_.is_home) plant_green(planter, column, row);
+            land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
         }
     }
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
+    for (const Thing& thing : land_.things) if (thing.kind == Thing::kLedge) plant_brim(planter, thing);
+    if (land_.is_home) plant_yard(planter), plant_old_yard(planter);
 }
 
 // --- While it is dry -------------------------------------------------------------------------------------------------
@@ -109,7 +134,9 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     const auto down = [&] { return y0 + 0.5 + (kCell - 1) * dice(); };
     const Ground ground = land_.ground[i];
     const double full = static_cast<double>(land_.full[i]);
-    if (land_.solid[i] && !land_.is_home) return;
+    const bool brim = is_brim(i);
+    if (land_.solid[i] && !land_.is_home && !brim) return;
+    if (land_.is_home && length(x0 + 4 - kHouse.hearth.x, (y0 + 4 - kHouse.hearth.y) * 1.3) < 25) return;  // Nothing grows beside a fire.
     if (ground == Ground::kBed) {
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
@@ -131,6 +158,11 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     }
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
     planter.set_hue(0.75);
+    if (brim) {  // Nobody treads here, and the sheep do not dare to: it is thick and long, in clumps, and hides where the stone begins.
+        const double much = noise(x0 / 19, 4, 81);
+        for (int n = 3 + static_cast<int>(6 * much); n > 0; n--) planter.add_tuft(across(), down(), 1.8 + 2.2 * dice(), 4 + static_cast<int>(3 * dice()), 3.5 + 7 * much * (0.5 + 0.7 * dice()), Planter::kStraw);
+        return;
+    }
     const double heather = smooth(0.52, 0.66, noise(x0 / 110, y0 / 110, 35) + (noise(x0 / 17, y0 / 17, 32) - 0.5) * 0.24);
     const bool is_heather = dice() < heather;
     const int tufts = is_heather ? 1 : 1 + static_cast<int>(full * 1.8 + dice());
@@ -157,6 +189,57 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     if (dice() < 0.8) planter.add_blades(across(), down(), 2.2 + 3.0 * full * (0.6 + 0.6 * dice()), 0.92);
 }
 
+// The autumn after her: the grass has gone pale and lies, the bells of the heather are brown, one or two flowers are late, and every tree stands in its own leaves.
+void Undergrowth::plant_autumn(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
+    const size_t i = cell(column, row);
+    const Own own{x0 + 2, y0 + 9};
+    const Ground ground = land_.ground[i];
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    const auto across = [&](int n) { return x0 + kCell * own(n); };
+    const auto down = [&](int n) { return y0 + 0.5 + (kCell - 1) * own(n); };
+    // Leaves: a carpet below the crowns that gets thinner outwards, more of them where the wind has laid them down
+    double below = 0;
+    for (const Thing* const tree : trees_) below = std::max(below, litter_at(*tree, x0 + 4, y0 + 4));
+    const double heap = smooth(0.34, 0.66, noise(x0 / 19, y0 / 15, 65)), many = 11 * below * (0.40 + 0.60 * heap) + 0.40 * heap;
+    for (int n = 0; n < static_cast<int>(many + own(1)); n++) add_turned(planter, across(100 + n), down(120 + n), own(140 + n));
+    if (ground != Ground::kGrass || length(x0 + 4 - kHouse.hearth.x, (y0 + 4 - kHouse.hearth.y) * 1.3) < 25) return;
+    const double full = static_cast<double>(land_.full[i]), heather = smooth(0.52, 0.66, noise(x0 / 110, y0 / 110, 35) + (noise(x0 / 17, y0 / 17, 32) - 0.5) * 0.24);
+    const bool is_heather = own(2) < heather;
+    const int tufts = is_heather ? 2 : 2 + static_cast<int>(full * 1.6 + own(3));
+    for (int n = 0; n < tufts; n++) planter.add_tuft(across(50 + n), down(54 + n), own.between(58 + n, 1.8, 3.4), 3 + static_cast<int>(3 * own(62 + n)), 2.4 + 9.0 * full * own.between(66 + n, 0.6, 1.1), Planter::kStraw);
+    if (is_heather) {
+        for (int n = 0; n < 3; n++) {
+            const double x = across(70 + n), y = down(74 + n), high = own.between(78 + n, 3.2, 6.2), leans = (own(82 + n) - 0.5) * 2.4;
+            planter.add_blade(x, y, high, leans, 0.7, Planter::kStraw, 0.50);
+        }
+    }
+    planter.set_hue(1);
+    if (own(4) < 0.34) planter.add_blades(across(5), down(6), 2.0 + 2.2 * full * own(7), 0.72);
+    if (own(8) < 0.0015) planter.add_flower(across(5), down(6), 5, 0.1, 1.8);
+    if (own(9) < 0.012 * below) planter.add_mushroom(across(90), down(91));
+}
+
+// What is left of the beds beside the house: brown stalks, and a last flower
+void Undergrowth::plant_old_yard(Planter& planter) const {
+    const double left = kHouse.x - kHouse.wide / 2, right = kHouse.x + kHouse.wide / 2;
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    for (int n = 0; n < 70; n++) {
+        const Own own{n * 7.3 + 1, 911};
+        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 22 * back;
+        if (!is_here(side, y)) continue;
+        if (own(3) < 0.55) planter.add_tuft(side, y, 3.0, 4, 6 + 5 * (1 - back), Planter::kStraw);
+        else if (own(3) < 0.95) planter.add_blade(side, y, 6 + 7 * (1 - back), (own(4) - 0.5) * 7, 0.8, Planter::kStraw, 0.55);
+        else planter.add_flower(side, y, 8, 0.1, 2.0);
+    }
+    // The wind lays leaves down along its front.
+    for (int n = 0; n < 60; n++) {
+        const Own own{n * 5.7 + 3, 933};
+        const double x = left - 10 + (kHouse.wide + 20) * own(0), y = kHouse.y + 2 + 9 * own(1) * own(1);
+        if (is_here(x, y) && std::fabs(x - kHouse.x) > 9) add_turned(planter, x, y, own(2));
+    }
+}
+
 // --- With water ------------------------------------------------------------------------------------------------------
 
 void Undergrowth::plant_green(Planter& planter, int column, int row) const {
@@ -172,6 +255,11 @@ void Undergrowth::plant_green(Planter& planter, int column, int row) const {
         const Place here = place_at(x0 + 4, y0 + 4);
         if (cell_own(4) < 0.10 + 0.30 * here.shade) planter.add_fallen(x0 + 8 * cell_own(5), y0 + 1 + 6 * cell_own(6));
         if (cell_own(7) < 0.05 + 0.18 * here.bank) planter.add_moss(x0 + 8 * cell_own(8), y0 + 1 + 6 * cell_own(9), cell_own.between(10, 1.0, 2.4), MeadowCard::kFresh);
+        return;
+    }
+    if (is_brim(i)) {
+        const double much = noise(x0 / 19, 4, 81);
+        for (int n = 0; n < 12; n++) planter.add_blades(x0 + kCell * cell_own(100 + n), y0 + 0.5 + 7 * cell_own(120 + n), 3 + 6 * much * cell_own.between(140 + n, 0.5, 1.2), 0.92);
         return;
     }
     if (land_.solid[i]) return;
@@ -242,10 +330,28 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
 }
 
 // Around a trunk it is damp and nobody walks: ferns at its sides, moss between its roots, mushrooms before them and leaves all around.
+// The turf over a ledge. Nobody treads there: it is thick and long, in clumps, and hides where the stone begins.
+void Undergrowth::plant_brim(Planter& planter, const Thing& ledge) const {
+    if (ledge.deep < 5) return;
+    const Own own{ledge.x, ledge.y};
+    const int many = static_cast<int>(ledge.r * 2 * 2.6);
+    for (int n = 0; n < many; n++) {
+        const double across = own.between(300 + 5 * n, -1, 1) * ledge.r, x = ledge.x + across, y = ledge.y + turf_front(ledge, across) - 0.4 - 11 * std::pow(own(301 + 5 * n), 1.3);
+        const double cell_x = std::floor(x / kCell) - column_, cell_y = std::floor(y / kCell) - row_, much = 0.3 + 0.7 * noise(x / 15, y / 30, 81);
+        if (cell_x < 0 || cell_y < 0 || cell_x >= columns_ || cell_y >= rows_) continue;
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        planter.set_hue(0.75);
+        planter.add_tuft(x, y, own.between(302 + 5 * n, 1.6, 3.4), 4 + static_cast<int>(3 * own(303 + 5 * n)), 2.5 + 9 * much * own.between(304 + 5 * n, 0.5, 1.1), Planter::kStraw);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+        planter.set_hue(0.5);
+        planter.add_blades(x, y, 2.5 + 7 * much * own.between(304 + 5 * n, 0.5, 1.1), 0.94);
+    }
+}
+
 void Undergrowth::plant_roots(Planter& planter, const Thing& tree) const {
     const Own own{tree.x, tree.y};
     const double wide = 11 * tree.r;
-    planter.go_to(Meadow::kOnUpper, static_cast<double>(land_.is_home ? kStays : kIsAwake));
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(land_.is_home ? kIsDry : kIsAwake));
     for (int n = 0; n < 8; n++) {
         const double x = tree.x + (n % 2 ? 1 : -1) * wide * own.between(40 + n, 1.4, 3.2), y = tree.y + wide * own.between(50 + n, -0.9, 1.7);
         if (own(60 + n) < 0.72 && is_free(x, y)) planter.add_fern(x, y, own.between(70 + n, 7.0, 13.5));
@@ -271,6 +377,35 @@ void Undergrowth::plant_roots(Planter& planter, const Thing& tree) const {
     for (int n = 0; n < 12; n++) {
         const double turn = own(180 + n) * kTau, far = own.between(200 + n, 1.4, 4.2) * wide, x = tree.x + std::cos(turn) * far, y = tree.y + std::sin(turn) * far * 0.8;
         if (is_free(x, y)) planter.add_fallen(x, y);
+    }
+}
+
+void Undergrowth::plant_yard(Planter& planter) const {
+    const double left = kHouse.x - kHouse.wide / 2, right = kHouse.x + kHouse.wide / 2;
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+    // Tall ones in a bed on both sides of the house. They stand close, and the highest behind.
+    for (int n = 0; n < 110; n++) {
+        const Own own{n * 7.3 + 1, 911};
+        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 22 * back;
+        if (!is_here(side, y)) continue;
+        planter.set_hue(0.35);
+        if (own(3) < 0.35) planter.add_tuft(side, y, 2.6, 5, 9 + 5 * (1 - back));
+        else if (own(3) < 0.80) planter.add_flower(side, y, 7 + 9 * (1 - back) * own.between(4, 0.6, 1), own(5), own.between(6, 1.7, 2.5));
+        else planter.add_bloom(side, y, 6 + 7 * (1 - back), own(5) < 0.6 ? MeadowCard::kPoppy : MeadowCard::kCornflower, 2.6);
+    }
+    // Low green where the yard is not trodden: more of it, the further one is from the way between the doors, the fire and the path.
+    for (int n = 0; n < 900; n++) {
+        const Own own{n * 3.1 + 5, 977};
+        const double x = kHouse.x + (own(0) - 0.5) * 250, y = kHouse.y + 2 + 96 * own(1);
+        if (!is_here(x, y) || is_free(x, y)) continue;
+        const double from_way = std::min({length(x - 372, y - 214) - 26, std::fabs(y - (208 + 0.12 * (x - 275))) - 9, length(x - kHouse.hearth.x, y - kHouse.hearth.y) - 24, std::fabs(y - 283 - 0.12 * (x - 400)) - 10});
+        if (y < kHouse.y + 9 && std::fabs(x - kHouse.x) < kHouse.wide / 2) continue;
+        if (own(2) > 0.62 * smooth(0, 22, from_way) * smooth(0.36, 0.58, noise(x / 26, y / 26, 61))) continue;
+        planter.set_hue(0.75 + 0.25 * own(3));
+        if (own(4) < 0.62) planter.add_tuft(x, y, own.between(5, 1.4, 2.4), 4, own.between(6, 2.6, 5.4), Planter::kStraw);
+        else if (own(4) < 0.82) planter.add_blades(x, y, own.between(5, 2.4, 4.0), 0.85);
+        else if (own(4) < 0.90) planter.add_flower(x, y, own.between(5, 2.4, 4.2), 0.1, 1.5);
+        else planter.add_clover(x, y);
     }
 }
 

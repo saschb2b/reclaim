@@ -74,14 +74,26 @@ jobs:
         if: steps.engine.outputs.changed && runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ccache ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
       - name: Use MinGW on Windows
         if: steps.engine.outputs.changed && runner.os == 'Windows'
         run: |
-          choco install ccache -y --no-progress
           echo CC=gcc >> "$GITHUB_ENV"
           echo CXX=g++ >> "$GITHUB_ENV"
           g++ --version
+      - name: Try the compiler cache twice
+        id: compiler
+        if: steps.engine.outputs.changed
+        run: |
+          install_cache=(sudo apt-get install -y --no-install-recommends ccache)
+          if [[ $RUNNER_OS == Windows ]]; then install_cache=(choco install ccache -y --no-progress); fi
+          for attempt in 1 2; do
+            if "${install_cache[@]}" && ccache --version; then
+              echo launcher=ccache >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::warning::Could not install ccache. Building without it."
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: sdl
         if: steps.engine.outputs.changed
@@ -93,7 +105,7 @@ jobs:
         run: sh tools/sdl2.sh
       # What main has compiled already is taken from there, so a small change is not a build of everything
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.engine.outputs.changed
+        if: steps.compiler.outputs.launcher
         with:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}
@@ -101,14 +113,15 @@ jobs:
       - name: Build
         if: steps.engine.outputs.changed
         run: |
-          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$GITHUB_SHA" -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          ccache --zero-stats
+          launcher="${{ steps.compiler.outputs.launcher }}"
+          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$GITHUB_SHA" -DCMAKE_CXX_COMPILER_LAUNCHER="$launcher"
+          if [[ $launcher ]]; then ccache --zero-stats || echo "::warning::Could not reset cache statistics."; fi
           targets=(all)
           if [[ $RUNNER_OS == Linux ]]; then targets+=(engine_tests); fi
           ninja -C .build/check -k 0 "${targets[@]}"
-          ccache --show-stats
+          if [[ $launcher ]]; then ccache --show-stats || echo "::warning::Could not read cache statistics."; fi
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.engine.outputs.changed && github.ref == 'refs/heads/main'
+        if: steps.compiler.outputs.launcher && github.ref == 'refs/heads/main'
         with:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}

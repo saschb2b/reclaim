@@ -73,7 +73,6 @@ Moment Taper::moment(const Rules& state) const {
     shown.turned = turned;
     const double across = std::cos(hero.dir), down = std::sin(hero.dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
-    shown.gear.is_lit = burns(state) > 0.05;
     shown.is_weak = hero.hp <= 1;
     shown.listens = state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
@@ -114,7 +113,7 @@ Stand Taper::stand(const Rules& state) const {
     stand.level = kLevelUpper;
     const double foot = hero.y + kFeet;
     stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-    stand.spot.z = lift_;
+    stand.spot.z = lift_ + state.land.height_at(hero.x, hero.y);
     stand.touch.x = hero.x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
     stand.casts = true;
     stand.blinks = hero.immune > 0 && state.dead <= 0 && std::fmod(state.time, 0.14) < 0.05;

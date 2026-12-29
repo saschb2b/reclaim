@@ -58,7 +58,7 @@ The garden around the stone shows how far you have come in the second game. It g
 
 *Proposal:* on the heath the lake comes back shore by shore. Its old shores lie around the empty bed, one above the other. With what you do in the second game the water climbs to the next of them. Ways drown, others open, and the hill in the middle becomes an isle. So the land itself shows how far you have come.
 
-*Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it can be a way below the wind, where nobody smells her or sees her. Later it carries leaves, and whoever stands on one.
+*Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it hides her from eyes on the bank. A crosswind goes overhead. A wind along the floor carries her scent out to the pack at the mouth. When water returns it carries leaves, and whoever stands on one.
 
 A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
 
@@ -70,11 +70,14 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
 
+*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. Once it is open for a second, the first step closes it and then it is autumn. Move sooner and she tries again when Taper stops. If Taper keeps running, the woman stays by the fire and watches the smoke. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
+
 Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
 
 ## The first land: the heath
 
 - *Proposal:* **The wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after five quiet seconds. Behind a steep back it is calm for about seven times its height. A house or a rock gives a much shorter stretch of calm. Both stop a scent. In still air a scent hangs twice as long.
+- *Proposal:* **Over a rise.** A crest can hide her and the pack from each other. A sound can cross it, and so can a scent if the wind takes it there. In the same dry grass a fire runs uphill faster than it runs down.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
 - *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
@@ -160,7 +163,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Throw an ember | Top face button | I |
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
-| Go back in a panel | Right face button | Escape |
+| Go back outside a piece choice | Right face button | Escape |
 | Pause or resume | Start | P or Escape |
 | Change tabs in Options | Shoulders | Q and R |
 
@@ -170,7 +173,9 @@ Options opens from the title or while paused. Go up or down to a row and left or
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
-Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+
+When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Keep it with the bottom button or E. At rest, go up or down to a piece to move it.
 
 ## Going on later
 
@@ -184,7 +189,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | Not there |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

@@ -93,12 +93,12 @@ bool Scene::prepare(const Size& size) {
     if ((is_wet || rooms_.is_own()) && rills_.prepare()) return true;  // and in a land of our own.
     if (is_full(quality_)) return false;
     plants_.begin();
-    plants_.draw_for({density_of(camera, size), size.height, is_wet ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.level().season()});
+    plants_.draw_for({density_of(camera, size), size.height, is_wet ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.season()});
     return plants_.prepare(kAllPlants);
 }
 
 void Scene::draw_plants_for(bool rain) {
-    if (!is_full(quality_)) plants_.draw_for({density_of(camera, size_), size_.height, rain ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.level().season()});
+    if (!is_full(quality_)) plants_.draw_for({density_of(camera, size_), size_.height, rain ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.season()});
 }
 
 // Which pictures of them it shows. The forest around the title has all of them.
@@ -280,7 +280,7 @@ void Scene::lay(const Frame& frame, const Contents& contents) {
     ground_fog_.step(frame, contents.time, passed_, contents.effects.stirs());
     // A picture that stays does not keep the light of lightning.
     if (!is_full(quality_)) {
-        plants_.draw_for({frame.density, contents.rows > 0 ? contents.rows : size_.height, contents.lighting.wet(), rooms_.floor(), contents.lighting.snows(), contents.lighting.season()});
+        plants_.draw_for({frame.density, contents.rows > 0 ? contents.rows : size_.height, contents.lighting.wet(), rooms_.floor(), contents.lighting.snows(), rooms_.season()});
         plants_.draw(plants_in(contents));
     }
     falls_.update(contents.falls);
@@ -323,7 +323,7 @@ int Scene::draw_rooms(const Contents& contents) {
     glows_.begin(is_full(quality_) ? &shadows_ : nullptr);
     if (light_map_.canvas()) light_map_.draw(frame, shadows_, water);
     // In the light quality puddles only show the far castle, and none of them while one sees the real one.
-    if (mirror_.canvas() && (is_full(quality_) ? has_mirrors(contents.lighting) : contents.stage.castle > 0 && camera.low() < 0.5) && mirror_.finds_water(frame)) mirror_.draw(frame, camera.is_around() ? &thinning_ : nullptr);
+    if (mirror_.canvas() && !camera.is_map() && (is_full(quality_) ? has_mirrors(contents.lighting) : contents.stage.castle > 0 && camera.low() < 0.5) && mirror_.finds_water(frame)) mirror_.draw(frame, camera.is_around() ? &thinning_ : nullptr);
     else mirror_.leave();
 
     const std::vector<Particle>& particles = contents.flying ? *contents.flying : contents.effects.particles();

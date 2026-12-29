@@ -48,6 +48,10 @@ add_executable(small_one small_one.cpp)  # films of the small one that is being 
 target_compile_options(small_one PRIVATE ${strict})
 target_link_libraries(small_one PRIVATE game_look)
 
+add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
+target_compile_options(map_shot PRIVATE ${strict})
+target_link_libraries(map_shot PRIVATE game_look)
+
 file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"
@@ -64,7 +68,7 @@ if(RECLAIM_COMMIT)
   target_link_options(reclaim PRIVATE -s -static-libstdc++ -static-libgcc)
 endif()
 
-add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp)
+add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp play/meadow.cpp)
 target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)

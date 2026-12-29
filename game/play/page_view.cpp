@@ -40,10 +40,9 @@ void Pages::backdrop(int canvas) {
     g.set_blending(true);
 }
 
-// Keep the land below Home sharp. On the other pages only its colours and light come through.
-void Pages::draw(int canvas, const Rules& rules) {
+// The first blur can wait on the driver, too. Do it while the grass still moves.
+void Pages::prepare_background(int canvas) {
     auto& g = draw_.graphics;
-    const auto before = g.settings();
     const int w = g.width(canvas), h = g.height(canvas);
     const bool fresh = !old_ || w != g.width(old_) || h != g.height(old_);
     if (fresh) {
@@ -55,6 +54,14 @@ void Pages::draw(int canvas, const Rules& rules) {
     if (changed_ && fade_) g.copy(old_, 0, 0, canvas, {0, 0, w, h});
     if (fresh || (changed_ && !fade_)) backdrop(land_);
     changed_ = false;
+}
+
+// Keep the land below Home sharp. On the other pages only its colours and light come through.
+void Pages::draw(int canvas, const Rules& rules) {
+    auto& g = draw_.graphics;
+    const auto before = g.settings();
+    const int w = g.width(canvas), h = g.height(canvas);
+    prepare_background(canvas);
     s_ = std::min(w / 400., h / 300.);
     x_ = w / 2. - 200 * s_;
     y_ = h / 2. - 112 * s_;
@@ -96,8 +103,7 @@ void Pages::paint(const Rules& rules) {
     const int row = rows_[page_];
     const auto item = [&](int index, std::string_view label, double x, double y, double w) {
         if (row == index) {
-            ink_.shade(px(x + w * 0.42), py(y), w * s * 1.65, 50 * s, 0.6);
-            ink_.block(px(x), py(y - 6), 1.6 * s, 12 * s, kGold, 1);
+            ink_.fade(px(x + 9), py(y + 9), w * s, std::max(1., 0.65 * s), kGold, 1, true);
         }
         word(label, x + 9, y, 10.5, row == index ? kGold : kCream);
     };
@@ -110,17 +116,14 @@ void Pages::paint(const Rules& rules) {
     const int minutes = int(std::round(sky_of(rules).hour.clock * 60)) % 1440;
     const std::string hour = std::to_string(minutes / 60) + (minutes % 60 < 10 ? ":0" : ":") + std::to_string(minutes % 60);
     if (page_ == kHome) {
-        ink_.shade(px(104), py(6), 300 * s, 136 * s, 0.58);
         const double title = 168 / ink_.width("Reclaim", 1);
         word("Reclaim", 34, 6, title);
         line(40, 48, 148, 0.78);
         const char* labels[] = {continuing ? "Continue" : unsaved ? "Play unsaved" : "Play", "Options", "Quit"};
         if (continuing) {
-            ink_.shade(px(113), py(63), 280 * s, 56 * s, 0.9);
             word(std::string(place) + "   " + hour, 42, 63, 9);
         }
         if (unsaved || settings_failed) {
-            ink_.shade(px(140), py(206), 410 * s, 72 * s, 0.95);
             word(journey == Read::kUnknown ? "Unknown save version. File kept." :
                  journey == Read::kDamaged ? "Cannot read journey. File kept." :
                  unsaved ? "Journey not saved." : "Settings not saved.", 40, 206, 9, kGold);

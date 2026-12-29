@@ -9,8 +9,39 @@ namespace reclaim {
 
 namespace {
 
+// Leave after six seconds, run by the fire, or lose one step to a twitch.
+bool evening(Garden& g, EveningRun visit) {
+    if (!g.wait(2, [&] { return g.hearth_lit; })) return false;
+    if (visit == EveningRun::kRun) {
+        for (int i = 0; i < 13 * 60 && !g.cut.on(); i++) {
+            Input run;
+            run.x = i / 60 % 2 ? 1 : -1;
+            g.press(run);
+            if (g.wrap || !g.hero.moves) return false;
+        }
+        const auto& her = g.people.front();
+        if (!g.cut.on() || length(her.x - kHouse.hearth.x, her.y - kHouse.hearth.y) > 20 || her.dir != g.wind.a) return false;
+    } else {
+        if (visit == EveningRun::kTwitch) {
+            if (!g.wait(8, [&] { return g.wrap >= 0.5; })) return false;
+            const double before = g.wrap;
+            g.press(g.to(g.hero.x + 10, g.hero.y));
+            if (!g.hero.moves || g.wrap <= 0 || g.wrap >= before) return false;
+            if (!g.wait(2, [&] { return !g.wrap; })) return false;
+        }
+        if (!g.wait(8, [&] { return g.wrap == 1; })) return false;
+        g.run(visit == EveningRun::kStay ? 6 : 1.2);
+        if (g.wrap != 1 || g.cut.on()) return false;
+        g.press(g.to(g.hero.x + 10, g.hero.y));
+        if (!g.hero.moves || g.wrap >= 1 || g.cut.on()) return false;
+        g.run(0.7, g.to(g.hero.x + 10, g.hero.y));
+        if (!g.wait(2, [&] { return g.cut.on(); }) || g.wrap) return false;
+    }
+    return g.wait(10, [&] { return g.autumn && !g.cut.on(); });
+}
+
 // Wait for her to speak. First stand low enough that the words must go above us.
-bool yard(Garden& g) {
+bool yard(Garden& g, EveningRun visit) {
     g.start_home();
     g.settle();
     g.walk(366, 409);
@@ -35,7 +66,11 @@ bool yard(Garden& g) {
     g.wait(6, [&] { return !g.saying.there(); });
     g.run(2.2);
     g.aim(kHouse.hearth, &Input::ember);
-    if (!g.wait(14, [&] { return g.autumn && !g.cut.on(); })) return false;
+    if (!evening(g, visit)) return false;
+    if (visit != EveningRun::kAll) {
+        g.run(1);
+        return true;
+    }
     g.walk(kHouse.bench.x + 8, kHouse.bench.y + 22);
     g.act();
     if (!g.hero.jar) return false;
@@ -77,7 +112,7 @@ void press(beyond::Input& devices, bool keys, Input in, bool held) {
 
 }  // namespace
 
-bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture) {
+bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture, int hold_skill, EveningRun visit) {
     Garden g(seed);
     Hand hand;
     if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
@@ -95,6 +130,16 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
     };
     g.drive = [&](Input in) {
         if (g.panel.open()) step({});  // let the cross or stick come back to the middle
+        if (g.panel.kind == Panel::kBind && in.right) {
+            const Piece piece = choosing(g.panel);
+            constexpr bool Input::*moves[] = {&Input::sweep, &Input::stone, &Input::ember, &Input::roll};
+            for (int i = 0; i < kSkills; i++) {
+                step(button(moves[i]));
+                if (choosing(g.panel) != piece || g.on[piece] != i) ok = false;
+                for (int frame = 1; frame < hold_skill; frame++) step({});
+            }
+            return;
+        }
         step(in);
     };
     const auto reached = [&](bool passed, const char* place) {
@@ -102,7 +147,8 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
                place, passed ? "yes" : "no", steps, g.hero.x, g.hero.y, g.story.at, g.garden, g.notes.fell);
         return ok && passed;
     };
-    return reached(yard(g), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
+    if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
+    return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");
 }
 
