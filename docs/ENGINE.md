@@ -55,6 +55,11 @@ Even a second context can wait for the first one. On Windows the Radeon driver s
 So the processor moves the grass on a small patch. `LoadingPanel` shows it through Windows, without asking OpenGL.
 The game's own letters are drawn once before that. On Linux the window shows the same patch through OpenGL.
 
+The line about the first start appears only if drawing the first view takes over a second.
+Loading the land does not count. We saw 0.22 seconds for a warm draw and over nine seconds in a new folder.
+We cannot ask the driver what it kept. A very slow repeat can show the line too.
+Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new-downloads).
+
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 
 | What | Where |

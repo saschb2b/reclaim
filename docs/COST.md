@@ -87,6 +87,34 @@ Do not turn this file on by default for this chip.
 The NVMe test used the identical executable after moving it to drive D. The first draw stalled again.
 We changed the location and could not control the driver's cache. The difference cannot tell us which disk is faster.
 
+### Two new downloads
+
+We wanted the player to see movement within two seconds and no gap longer than 100 ms after that.
+The first draw includes work the driver puts off until it actually needs the program.
+On the Radeon even a separate OpenGL context stopped for 1,228 ms. On Windows we now move the grass without calling OpenGL.
+
+We copied the release build to two new folders on NVMe and started each twice at 1920 by 1044.
+The old build used `57d0102` with the clock added. The new one used `9640880`.
+Neither used an extra shader file. We did not empty the driver's cache. A new folder was enough to reproduce the long wait here.
+
+| Start | Loading s | Yard s | Longest gap ms | Extra line |
+| --- | ---: | ---: | ---: | --- |
+| Before, first | 1.24 / 1.23 | 25.85 / 21.57 | 23509 / 19421 | No |
+| Before, repeat | 0.64 / 0.56 | 2.04 / 1.93 | 672 / 668 | No |
+| Now, first | 1.57 / 1.20 | 12.84 / 11.81 | 57.6 / 54.1 | Yes |
+| Now, repeat | 0.63 / 0.67 | 1.99 / 2.01 | 40.4 / 39.8 | No |
+
+The first column of times ends when the program sends the first loading picture. The screen may show it a little later.
+The gaps include the handover to the title. The yard used to prepare 91 shaders and now prepares 32.
+The driver can still stop when something else first appears in play. These figures say nothing about that.
+
+| Who | Why | What we take | What costs too much here |
+| --- | --- | --- | --- |
+| [Guerrilla and players](https://www.reddit.com/r/horizon/comments/jnuv1q/) | Horizon Zero Dawn let the menu open while shaders compiled. | Let the player see movement. Some who skipped the wait reported stutters. | Some players also disliked waiting again at each start. Tell them when we see a long draw. |
+| [Epic](https://www.unrealengine.com/tech-blog/game-engines-and-shader-stuttering-unreal-engines-solution-to-the-problem) | Recording a playthrough finds pipelines before they can interrupt play. | Draw the real title view before showing it. | A list can miss new content. The game changes daily. |
+| [Microsoft](https://devblogs.microsoft.com/directx/advanced-shader-delivery-whats-new-at-gdc-2026/) | Delivering shaders compiled for the device saves work at launch. | Let the driver keep what it can use again. | We ship one file for many cards and drivers. This delivery system is for DirectX. |
+| [Khronos](https://registry.khronos.org/OpenGL/extensions/OES/OES_get_program_binary.txt) | An optional extension lets OpenGL ES 2 load a program again. | Keep the source in the game. | A driver change can invalidate a binary. Our test file also made repeats slower here. |
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
