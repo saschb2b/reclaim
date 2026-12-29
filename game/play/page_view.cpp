@@ -157,7 +157,7 @@ void Pages::paint(const Rules& rules) {
     if (page_ == kPause) {
         word("Paused", 30, -12, 18);
         constexpr const char* labels[] = {"Resume", "Options", "Controls", "Back to title", "Quit"};
-        constexpr const char* help[] = {"Return to play.", "Picture and controls.", "See the buttons.", "Keep this journey.", "Keep this journey."};
+        constexpr const char* help[] = {"Return to play.", "Picture, sound and controls.", "See the buttons.", "Keep this journey.", "Keep this journey."};
         line(25, 12, 350);
         for (int i = 0; i < 5; i++) item(i, labels[i], 35, 45 + 29 * i + (i >= 3 ? 14 : 0), 155);
         line(41, 124, 140);
@@ -180,9 +180,9 @@ void Pages::paint(const Rules& rules) {
     word("Options", parent_ == kPause ? 152 : 30, -12, 18);
     sign(Key::kFurther, "", 36, 12.5);
     sign(Key::kNearer, "", 364, 12.5);
-    ink_.text("Picture", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
+    ink_.text("Picture, sound", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
     ink_.text("Controls", px(248), py(12.5), 10 * s, picture ? kCream : kGold);
-    line(picture ? 125 : 217, 24, picture ? 54 : 62, 1);
+    line(picture ? 106 : 217, 24, picture ? 92 : 62, 1);
     const auto choice = [&](int i, const char* label, const char* value) {
         const double y = 52 + i * 27;
         item(i, label, 33, y, 198);
@@ -193,6 +193,7 @@ void Pages::paint(const Rules& rules) {
     if (picture) {
         choice(0, "Full screen", on(window_.full_screen()));
         choice(1, "Vertical sync", on(sync_));
+        choice(2, "Sound", sound_ ? std::to_string(sound_).c_str() : "Off");
         draw_.surface_stretched(land_, px(247), py(37), 128 * s, 128 * s * draw_.graphics.height(land_) / draw_.graphics.width(land_));
     } else {
         constexpr const char* signs[] = {"Auto", "Nintendo", "Xbox", "PlayStation", "Steam"};
@@ -205,7 +206,7 @@ void Pages::paint(const Rules& rules) {
         }
     }
     line(25, 170, 350);
-    const char* tip = picture ? (row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
+    const char* tip = picture ? (row == 2 ? "How loud everything is." : row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
                               : (row ? "Feel hits through the controller." : "Match the signs to your controller.");
     word(tip, 33, 192, 9);
     strip("Change", "Back");

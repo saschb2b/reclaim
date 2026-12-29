@@ -2,7 +2,7 @@
 """The one door to what one does here.
 
 reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
-reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
+reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one separate place for a look of at most two minutes
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
@@ -91,7 +91,7 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
-    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'reclaim', 'trace', 'rules'])
+    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'reclaim', 'trace', 'rules', 'hear'])
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)

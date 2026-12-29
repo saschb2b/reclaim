@@ -11,10 +11,12 @@ You make what one hears. In this game that is not decoration. The wind carries e
 
 ## What is good
 
+- **No sound that is not true.** Something that is really there makes it, at its place and in its way. The wind is plain wind, without a flute that tells one what to feel. What a sound says about the game it says because it is so.
 - **The wind has the first voice.** With closed eyes one knows how strong it is, from where it comes, and that it has just turned. In high grass it sounds different than in a dead tree, on a ridge or behind a wall.
 - **One hears before one sees.** Something breathes, stops and listens, gets up. Whoever has ears gets a second more.
 - **Every ground has its steps,** and every way of going: creeping, walking, running.
 - **It tells the truth of the rules.** A step that the pack can hear is a loud step for the player as well. What the wind carries away becomes quieter.
+- **Calm is not nothing.** Far away something always goes on. Real silence is kept for the moment in which somebody is missing.
 - **Quiet is worth something.** A dry land is poor in sound and a green one is full of it. When the water comes back, one hears it before one sees it.
 - **Nobody notices a repetition,** a seam or a click. Nothing is there only so that something is there.
 - **It sounds right on small speakers,** with headphones and in a living room, and it never hurts.
