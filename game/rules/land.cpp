@@ -75,7 +75,7 @@ Edge edge_at(double x) {
     for (size_t i = 0; i + 1 < kEdge.size(); i++) {
         if (x >= kEdge[i].x && x < kEdge[i + 1].x) y = lerp(kEdge[i].y, kEdge[i + 1].y, (x - kEdge[i].x) / (kEdge[i + 1].x - kEdge[i].x));
     }
-    return {y + 26 * (noise(x / 44, 3, 71) - 0.5) + 10 * (noise(x / 15, 5, 72) - 0.5), kHigh * smooth(430, 520, x) * (1 - smooth(840, 930, x))};
+    return {y + 26 * (noise(x / 44, 3, 71) - 0.5) + 10 * (noise(x / 15, 5, 72) - 0.5), kHigh * smooth(430, 520, x) * (1 - smooth(780, 930, x))};
 }
 double step_at(double x, double y) {
     constexpr double kSteep = 12, kRamp = 170, kBack = 330;
