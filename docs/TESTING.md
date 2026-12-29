@@ -122,7 +122,7 @@ python3 tools/reclaim.py heavy --short .build/check/game/hear .build/sounds     
 python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run and twitch
 ```
 
-The film of the last evening has its sound with it. Pictures and sound come from the same steps and begin at the same one. The pictures need about 2 GB, so delete them afterwards.
+The film of the last evening has its sound with it. Pictures and sound come from the same steps and begin at the same one. The pictures need about 4 GB, so delete them afterwards.
 
 ```sh
 mkdir -p .build/shots/heard
