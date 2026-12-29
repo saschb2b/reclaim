@@ -19,7 +19,9 @@ public:
         double out() const { return std::fabs(across) - half; }  // below 0: in it
     };
     Beside beside(double x, double y) const;
+    double bridge_ends() const { return bridge_to_; }
     bool is_there() const { return !line_.empty(); }
+    double water_in(double x, double y) const;  // how far inside the water a place lies when it runs there again
     // Its slabs, as stones of the ground: the floor of the channel, the strip of paving beside it, and what lies on the bridge
     void pave(beyond::GroundPlan& plan) const;
     void build(beyond::PropBuilder& builder, const beyond::Rectangle& area, bool fine) const;
@@ -33,6 +35,7 @@ private:
     Place place(double along) const;
     const Land& land_;
     const std::vector<Channel::Section>& line_;
+    double bridge_from_ = -1, bridge_to_ = -1;  // along it
     std::vector<double> begins_;  // of each part, and at last the end
 };
 

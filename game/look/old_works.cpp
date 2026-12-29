@@ -15,11 +15,9 @@ using Box = PaintBox;
 using Corners = std::vector<Corner>;
 using Paint = Modeller::Paint;
 
-constexpr double kBridgeFrom = 113, kBridgeTo = 147;
-
 Paint stone(double own, double light = 1) {
     constexpr Box::Colour kTones[] = {Box::kHerStone, Box::kBoulderLight, Box::kBoulderLight, Box::kBoulder, Box::kHerStoneDark};
-    return painted(kTones[static_cast<size_t>(own * 4.99)], Matter::kRough, light, 0.70);
+    return painted(kTones[static_cast<size_t>(own * 4.99)], Matter::kRough, 0.86 * light, 0.85);
 }
 
 // Its x goes along the channel, its y across it, towards the viewer.
@@ -36,6 +34,8 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
     for (size_t i = 0; i < line_.size(); i++) {
         if (i) along += length(line_[i].x - line_[i - 1].x, line_[i].y - line_[i - 1].y);
         begins_.push_back(along);
+        // The ground goes over it where it has no depth in the middle of its way.
+        if (i > 1 && i + 1 < line_.size() && line_[i].deep <= 0 && line_[i - 1].deep <= 0) bridge_from_ = begins_[i - 1], bridge_to_ = along;
     }
 }
 
@@ -44,7 +44,7 @@ OldWorks::Place OldWorks::place(double along) const {
     while (i + 2 < begins_.size() && begins_[i + 1] <= along) i++;
     const Channel::Section &a = line_[i], &b = line_[i + 1];
     const double long_ = begins_[i + 1] - begins_[i], part = clamp((along - begins_[i]) / long_, 0, 1);
-    return {{lerp(a.x, b.x, part), lerp(a.y, b.y, part)}, {(b.x - a.x) / long_, (b.y - a.y) / long_}, lerp(a.wide, b.wide, part) / 2, lerp(a.deep, b.deep, part), along > kBridgeFrom && along < kBridgeTo};
+    return {{lerp(a.x, b.x, part), lerp(a.y, b.y, part)}, {(b.x - a.x) / long_, (b.y - a.y) / long_}, lerp(a.wide, b.wide, part) / 2, lerp(a.deep, b.deep, part), along > bridge_from_ && along < bridge_to_};
 }
 
 OldWorks::Beside OldWorks::beside(double x, double y) const {
@@ -60,13 +60,19 @@ OldWorks::Beside OldWorks::beside(double x, double y) const {
     return best;
 }
 
+double OldWorks::water_in(double x, double y) const {
+    const Beside here = beside(x, y);
+    if (here.along <= 0 || here.along >= begins_.back() || (here.along > bridge_from_ && here.along < bridge_to_)) return -999;
+    return std::min(-here.out(), (here.deep - 2) * 3);
+}
+
 void OldWorks::pave(GroundPlan& plan) const {
     const double all = begins_.back();
     const auto put = [&](double along, double across, double long_, double deep, double own) {
         const Place here = place(along);
         const Point side{-here.way.y, here.way.x};
         GroundPlan::Stone one;
-        one.ground = GroundStyle::kSunken;
+        one.ground = GroundStyle::kDoorstep;
         one.corners = 8;
         one.x = static_cast<float>(here.at.x + side.x * across - plan.left), one.y = static_cast<float>(here.at.y + side.y * across - plan.top);
         if (one.x < -20 || one.y < -20 || one.x > static_cast<float>(plan.width() + 20) || one.y > static_cast<float>(plan.height() + 20)) return;
@@ -92,10 +98,10 @@ void OldWorks::pave(GroundPlan& plan) const {
         }
     }
     // The bridge: five rows from one bank to the other
-    for (int row = 0; row < 3; row++) {
+    for (int row = 0; row < 4; row++) {
         for (double across = -34; across < 34;) {
             const double own = hash(across, row, 506), deep = 10 + 5 * own;
-            if (own < 0.80) put(kBridgeFrom + 7 + 10.5 * row, across + deep / 2, 9.8, deep - 1.2, own);
+            if (own < 0.80) put(bridge_from_ + 2 + 10.0 * row, across + deep / 2, 9.8, deep - 1.2, own);
             across += deep;
         }
     }
@@ -138,9 +144,9 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
             along += long_;
             if (here.is_bridge) continue;
             const double closed = 1 - smooth(1, 9, here.deep), lost = noise(left / 40, side * 3.0, 524);
-            if (hash(left, side, 525) < 0.10 + 0.45 * closed || lost < 0.20) continue;
+            if (hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)) continue;
             const Point at = beside_way(here, side * (here.half + kKerb / 2 - 0.5));
-            const double z = 3.4 - 3.0 * closed - 1.2 * two, tips = (hash(left, side, 526) - 0.5) * 0.10, turns = (hash(left, side, 527) - 0.5) * 0.12;
+            const double z = 2.0 - 1.7 * closed - 0.9 * two, tips = (hash(left, side, 526) - 0.5) * 0.10, turns = (hash(left, side, 527) - 0.5) * 0.12;
             const Point way{here.way.x - here.way.y * turns, here.way.y + here.way.x * turns};
             add(at, way, land_.height_at(at.x, at.y) < -2 ? 0 : 0, at.y + (side > 0 ? 4 : 2), [&](Modeller& to) {
                 to.tapered({-long_ / 2 + 0.3, -kKerb / 2, long_ / 2 - 0.3, kKerb / 2, -3}, {-long_ / 2 + 0.8, -kKerb / 2 + 0.5, long_ / 2 - 0.8, kKerb / 2 - 0.5, z + tips * 10}, 1.1, stone(two), 0.3);
@@ -157,16 +163,25 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
     }
 
     // The bridge. One sees its face where the channel goes on: an arch, and it is dark below.
-    const Place end = place(kBridgeTo + 1), begin = place(kBridgeFrom - 1);
+    const Place end = place(bridge_to_ + 5), begin = place(bridge_from_ - 4);
     const Point across{end.way.y, -end.way.x};  // from the near bank to the far one
-    add(end.at, across, 0, end.at.y + 16, [&](Modeller& to) {
-        to.block({-24, -5, -kFloor}, {24, 0, -2}, 0.5, painted(Box::kIndoors, Matter::kEarth, 0.30));
+    add(end.at, across, 0, end.at.y + 14, [&](Modeller& to) {
+        constexpr double kArch = 17, kTall = 15, kFoot = -kFloor + 1;
+        // Its stones, course by course, and in the middle the dark under it
+        for (int course = 0; course < 3; course++) {
+            for (double from = -25; from < 25;) {
+                const double own = hash(from, course, 542), till = std::min(from + 9 + 7 * own, 25.0), low = -kFloor + course * 7.6;
+                to.block({from + 0.25, -6, low}, {till - 0.25, 0.5 * own, low + 7.3}, 0.8, stone(own, 0.74 + 0.10 * course), 0);
+                from = till;
+            }
+        }
         constexpr int kParts = 9;
-        const auto at = [&](double angle, double far) { return Dot{-std::cos(angle) * 17 * far, -kFloor + 3 + std::sin(angle) * 14 * far}; };
+        const auto at = [&](double angle, double far) { return Dot{-std::cos(angle) * kArch * far, kFoot + std::sin(angle) * kTall * far}; };
         for (int i = 0; i < kParts; i++) {
             const double from = kPi * i / kParts, till = kPi * (i + 1) / kParts, own = hash(i, 7, 541);
-            const Dot a = at(from, 1), b = at(till, 1), c = at(till, 1.42), d = at(from, 1.42);
-            to.surface(1, 1, stone(own, 0.9), [&](double x, double y) { return Vector{lerp(lerp(d.x, c.x, x), lerp(a.x, b.x, x), y), 1.6 + 0.6 * own, lerp(lerp(d.y, c.y, x), lerp(a.y, b.y, x), y)}; });
+            const Dot a = at(from, 1), b = at(till, 1), c = at(till, 1.30), d = at(from, 1.30), e = at(from, 0), f = at(till, 0);
+            to.surface(1, 1, painted(Box::kIndoors, Matter::kEarth, 0.22), [&](double x, double y) { return Vector{lerp(lerp(a.x, b.x, x), lerp(e.x, f.x, x), y), 0.9, lerp(lerp(a.y, b.y, x), lerp(e.y, f.y, x), y)}; });
+            to.surface(1, 1, stone(own, 0.95), [&](double x, double y) { return Vector{lerp(lerp(d.x, c.x, x), lerp(a.x, b.x, x), y), 1.5 + 0.7 * own, lerp(lerp(d.y, c.y, x), lerp(a.y, b.y, x), y)}; });
         }
     });
     // Low stones on both of its sides, so that no cart goes over the edge

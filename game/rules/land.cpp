@@ -164,8 +164,8 @@ void add_house(Land& land, double x, double y, double wide, double deep, int whi
 
 // What the people here once built for the water: from the rock below the edge down to the lake, and the way goes over it. The ground has closed over its ends, and
 // sand lies in it. A first try, for the picture only.
-const std::vector<Channel::Section> kOldChannel{{505, 577, 48, 0, -24}, {538, 594, 48, 3, -24}, {566, 609, 48, 20, -24}, {590, 622, 48, 24, -24}, {612, 634, 48, 24, -24}, {613, 634.5, 48, 0, -24}, {643, 650.5, 48, 0, -24}, {644, 651, 48, 24, -24},
-                                                {684, 673, 48, 24, -24}, {712, 688, 48, 13, -24}, {738, 702, 48, 5, -24}, {766, 717, 48, 13, -24}, {792, 732, 48, 9, -24}, {846, 762, 48, 0, -24}};
+const std::vector<Channel::Section> kOldChannel{{498, 574, 48, 0, -24}, {526, 583, 48, 4, -24}, {556, 594, 48, 17, -24}, {582, 606, 48, 24, -24}, {604, 622, 48, 24, -24}, {617.7, 637.2, 48, 24, -24}, {618.3, 638, 48, 0, -24}, {637.7, 666, 48, 0, -24}, {638.3, 666.8, 48, 24, -24},
+                                                {650, 684, 48, 24, -24}, {670, 704, 48, 22, -24}, {698, 722, 48, 13, -24}, {730, 736, 48, 5, -24}, {764, 744, 48, 13, -24}, {800, 750, 48, 9, -24}, {850, 756, 48, 0, -24}};
 double sunk_at(const Channel& channel, double x, double y) {
     const Channel::Reach reach = channel.at(x, y);
     if (reach.along <= 0 || reach.along >= 1) return 0;

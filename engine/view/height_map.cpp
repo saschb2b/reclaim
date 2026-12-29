@@ -6,6 +6,7 @@
 
 #include "view/matter.h"
 #include "view/plants.h"
+#include "view/wood.h"
 #include "view/solids.h"
 
 namespace beyond {
@@ -64,6 +65,8 @@ void HeightMap::add(const Corner* corners, size_t quads, Sort sort, const Props*
         if (sort == kPlants && corners[0].v < 0) continue;  // a tuft of the meadow (meadow.h)
         const PlantPart part = sort == kPlants ? part_of(corners[0]) : PlantPart::kStem;
         if (part == PlantPart::kNothing) continue;
+        // A leaf that is folded away has all of its corners at one place, and throws no shade.
+        if (sort == kPlants && std::all_of(corners + 1, corners + 4, [&](const Corner& one) { return one.x == corners[0].x && one.y == corners[0].y && one.z == corners[0].z; })) continue;
         const bool is_card = sort == kBodies && (corners[0].colour >> 24 & kIsCard);
         Quad all;
         for (int i = 0; i < 4; i++) {
@@ -76,6 +79,10 @@ void HeightMap::add(const Corner* corners, size_t quads, Sort sort, const Props*
             if (part == PlantPart::kCrown) all.is_round = find_on_crown(corner, all.on[i]);
         }
         if (part == PlantPart::kCrown) all.middle = static_cast<float>(high_of(corners[0])) * kOfPlants;
+        if (part == PlantPart::kCrown && is_wood(corners[0])) {  // A bough is no round crown. Light gets below it, and it throws a line.
+            all.middle = 0;
+            all.low = std::max(std::min({all.high[0], all.high[1], all.high[2], all.high[3]}), 0.05f);
+        }
         if (part == PlantPart::kWhole) stand_up(all, static_cast<int>(corners[0].colour >> 27) == kCactusPicture);
         if (sort != kRelief) all.bits = kHasFloor | (part == PlantPart::kCrown ? kIsCrown : 0);
         if (sort == kBodies) all.least = kStands;
