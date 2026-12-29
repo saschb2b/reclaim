@@ -159,7 +159,7 @@ def movement(file, name, move, count, q, t, large, moments, names, grown):
     for bone, sizes in zip(grown, large.T):
         if np.abs(sizes - 1).max() > 1e-3:
             track(names.index(bone), 'scale', np.repeat(sizes[:, None], 3, axis=1), 'VEC3')
-    doc['animations'].append(dict(name=name, channels=channels, samplers=samplers, extras=dict(loop=bool(move.get('loop')), ahead=round(move.get('ahead', 0) * move['seconds'], 3), look=move.get('look', 1), **({'faces': move['faces']} if 'faces' in move else {}))))
+    doc['animations'].append(dict(name=name, channels=channels, samplers=samplers, extras=dict(loop=bool(move.get('loop')), ahead=round(move.get('ahead', 0) * move['seconds'], 3), look=move.get('look', 1), **({'holds': move['holds']} if 'holds' in move else {}), **({'faces': move['faces']} if 'faces' in move else {}))))
     print(f'{name}: {count} moments, {len(q)} kept, {len(channels)} tracks')
 
 
@@ -179,6 +179,8 @@ def main(hero):
     extras = dict(dyes=[[list(inks[d['base']][:3]), *map(list, d['to'])] for d in dyes])
     if hasattr(skeleton.hero, 'SHARES'):
         extras.update(shares=skeleton.hero.SHARES)
+    if hasattr(skeleton.hero, 'BOWS'):
+        extras.update(bows=skeleton.hero.BOWS)
     if hero in FACES:
         extras.update(eyes=[[round(float(v), 4) for v in (*(Y_UP @ at), *(Y_UP @ way))] for at, way in skeleton.eyes(FACES[hero])])
     file, *count = bound(hero, light, small, much, NAMES, PARENTS, skeleton.at_rest, extras)

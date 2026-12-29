@@ -33,6 +33,8 @@ python3 tools/engine.py ours --stat   # what we have changed in it
 
 Take it when it has something that we want, and at least before a land is finished. After the merge look at the pictures of a land by day and night, in all qualities: what is better for a dungeon can be wrong for a heath.
 
+**In already, ahead of its state:** [df1d60c](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/commit/df1d60cd3ef13e555b400ff2d1f5691baee3b46c), Taper from behind. The next merge of `beyond` brings the same lines once more. In `pack.py` keep ours, which has them in `main` and `movement`. Then this line can go.
+
 ## What we change in it
 
 **Time on the chip.** `Graphics::on_draw` tells the measuring run which shader is about to draw. It is empty in play.
