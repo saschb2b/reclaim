@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""The entries of the next release, one file for each pull request, as in Beyond.
+
+changelog.py                          prints what the next release holds, by area
+changelog.py check                    names every entry that CHANGELOG.md could not take as it is
+changelog.py release 0.1.0-beta.1     moves all entries into CHANGELOG.md as "## 0.1.0-beta.1 (today)" and deletes their files
+
+An entry is written as CHANGELOG.md shows it: "- **A sentence in bold that stands for itself.** One or two more for players." More lines
+of it begin with two spaces. It lies in changelog.d/AREA/TOPIC.md, and a file may hold several. If every pull request wrote into
+CHANGELOG.md, each merge would put all others into a conflict."""
+import datetime
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UNRELEASED, UNSORTED = '## Unreleased', 'Unsorted'
+VERSION = re.compile(r'\d+\.\d+\.\d+(-(beta|rc)\.\d+)?')
+# The folder of an area and its heading, in the order of a release. changelog.d/README.md says what belongs where
+AREAS = {
+    'story': 'The story',
+    'hero': 'Taper and what she can do',
+    'heath': 'The heath',
+    'looks': 'Looks and sound',
+    'controls': 'Controls and screen',
+    'platforms': 'Computers and handhelds',
+    'fixes': 'Fixes',
+}
+ENTRY = r'^- .*(?:\n  .*)*'
+
+
+def files(root=ROOT):
+    """Every file with entries, by area, then by name."""
+    order = list(AREAS)
+    found = [path for path in (root / 'changelog.d').rglob('*.md') if path.name != 'README.md']
+    return sorted(found, key=lambda path: (order.index(area(path)) if area(path) in order else len(order), path.as_posix()))
+
+
+def area(path):
+    return path.parent.name if path.parent.name != 'changelog.d' else ''
+
+
+def problems(root=ROOT):
+    log = root / 'CHANGELOG.md'
+    told = {*re.findall(ENTRY, log.read_text(encoding='utf-8'), re.M)} if log.exists() else ()
+    for path in files(root):
+        name = path.relative_to(root).as_posix()
+        if area(path) not in AREAS:
+            yield f'{name}: lies in no area. They are {", ".join(AREAS)}'
+        words = path.read_text(encoding='utf-8')
+        for entry in (entry for entry in re.findall(ENTRY, words, re.M) if entry in told):
+            yield f'{name}: a version has told this already, it is in CHANGELOG.md: {entry.partition(chr(10))[0]}'
+        lines = words.rstrip('\n').split('\n')
+        if not lines[0].startswith('- **'):
+            yield f'{name}: has to begin with "- **A sentence in bold.**"'
+        for number, line in enumerate(lines, 1):
+            if not line.startswith(('- **', '  ')):
+                yield f'{name}:{number}: ' + ('an empty line inside of an entry' if not line else 'the next line of an entry begins with two spaces')
+            elif line.startswith('- **') and not re.match(r'- \*\*[^*]+\*\*', line + ('**' if line.count('**') == 1 else '')):
+                yield f'{name}:{number}: the first sentence is not in bold'
+
+
+def section(text, version):
+    """What stands in CHANGELOG.md below the heading of a version, or None."""
+    found = re.search(rf'^## {re.escape(version)}[ (][^\n]*\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    return found and found[1].strip()
+
+
+def unreleased(root=ROOT):
+    old = re.search(rf'^{UNRELEASED}\n(.*?)(?=^## |\Z)', (root / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M | re.S)
+    groups = {}
+    for path in files(root):
+        groups.setdefault(AREAS.get(area(path), UNSORTED), []).append(path.read_text(encoding='utf-8').strip('\n'))
+    if old and old[1].strip():
+        groups.setdefault(UNSORTED, []).append(old[1].strip())
+    return '\n\n'.join(f'### {title}\n\n' + '\n'.join(groups[title]) for title in (*AREAS.values(), UNSORTED) if title in groups)
+
+
+def release(version, root=ROOT, today=None):
+    """Moves the entries into CHANGELOG.md. Gives how many files that were."""
+    wrong = list(problems(root))
+    if wrong:
+        raise SystemExit('\n'.join(wrong))
+    log, entries, gone = root / 'CHANGELOG.md', unreleased(root), files(root)
+    text = log.read_text(encoding='utf-8')
+    if not entries or section(text, version) is not None or text.count(f'\n{UNRELEASED}\n') != 1:
+        raise SystemExit(f'nothing new, {version} is already there, or CHANGELOG.md has not exactly one "{UNRELEASED}"')
+    head, rest = text.split(f'\n{UNRELEASED}\n')
+    older = re.search(r'^## ', rest, re.M)
+    text = f'{head}\n{UNRELEASED}\n\n## {version} ({today or datetime.date.today().isoformat()})\n\n{entries}\n' + ('\n' + rest[older.start():] if older else '')
+    log.write_bytes(text.encode('utf-8'))
+    for path in gone:
+        path.unlink()
+        if area(path) and not any(path.parent.iterdir()):
+            path.parent.rmdir()
+    return len(gone)
+
+
+def main(words):
+    if not words:
+        print(unreleased())
+    elif words == ['check']:
+        wrong = list(problems())
+        print('\n'.join(wrong) or f'{len(files())} files with entries, all right')
+        return bool(wrong)
+    elif len(words) == 2 and words[0] == 'release' and VERSION.fullmatch(words[1]):
+        print(f'{release(words[1])} files are now in CHANGELOG.md')
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    sys.exit(main(sys.argv[1:]))
