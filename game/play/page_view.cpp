@@ -96,7 +96,7 @@ void Pages::paint(const Rules& rules) {
     const int row = rows_[page_];
     const auto item = [&](int index, std::string_view label, double x, double y, double w) {
         if (row == index) {
-            ink_.block(px(x), py(y - 6), 1.6 * s, 12 * s, kGold, 1);
+            ink_.fade(px(x + 9), py(y + 9), w * s, std::max(1., 0.65 * s), kGold, 1, true);
         }
         word(label, x + 9, y, 10.5, row == index ? kGold : kCream);
     };

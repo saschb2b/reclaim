@@ -91,6 +91,23 @@ void Ink::block(double x, double y, double wide, double high, unsigned colour, d
     quad(p.texture, x, y, wide, high, paint(colour, alpha), p.u, p.v, 0, 0);
 }
 
+// The shade starts at an edge of the picture. Fade it out before it reaches the middle.
+void Ink::fade(double x, double y, double wide, double high, unsigned colour, double alpha, bool across) {
+    const auto p = g_.plain();
+    const auto point = [&](double t, double side) -> beyond::Vertex {
+        return {float(x + wide * (across ? t : side)), float(y + high * (across ? side : t)),
+                paint(colour, alpha * (1 - smooth(0, 1, t))), p.u, p.v};
+    };
+    for (int i = 0; i < 16; i++) {
+        const double a = i / 16., b = (i + 1) / 16.;
+        auto* out = g_.quads(1, p.texture);
+        out[0] = point(a, 0);
+        out[1] = point(b, 0);
+        out[2] = point(b, 1);
+        out[3] = point(a, 1);
+    }
+}
+
 // The same walk along the line measures it and draws it. The sheet has twenty cells across.
 double Ink::line(std::string_view words, double high, double x, double y, uint32_t colour, double reveal) const {
     const double s = high / 40;

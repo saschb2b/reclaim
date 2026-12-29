@@ -20,6 +20,7 @@ public:
     double width(std::string_view words, double high) const;
     void text(std::string_view words, double middle, double y, double high, unsigned colour = kCream, double alpha = 1, double revealed = 1);
     void block(double x, double y, double wide, double high, unsigned colour, double alpha);
+    void fade(double x, double y, double wide, double high, unsigned colour, double alpha, bool across);
     void heart(double x, double y, double size, double full, double flash, double gleam, double alpha);
     double hint(Key key, std::string_view word, double high) const;
     void hint(Key key, std::string_view word, double x, double y, double high, double alpha, double hold = 0, unsigned colour = kCream);

@@ -225,6 +225,8 @@ void Screen::hearts(const Rules& state, const LandView& view) {
 void Screen::piece(const Rules& state, Piece which) {
     const auto skill = static_cast<Skill>(state.on[which]);
     const double mid = w_ / 2;
+    ink.fade(0, 0, w_, h_ * 0.29, 0x0c0c11, 0.58, false);
+    ink.fade(0, h_, w_, -h_ * 0.36, 0x0c0c11, 0.76, false);
     ink.text(Rules::name_of(which), mid, h_ * 0.067, 8 * s_, kGold);
     if (const auto* made = state.made(skill)) {
         ink.text(made->name, mid, h_ * 0.145, 15 * s_);
