@@ -113,7 +113,8 @@ bool older(const std::string& path) {
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
         if (version < 7 && (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll)) return false;
         if (version >= 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
-        if (loaded.signs.run != -1 || loaded.signs.dodge != -1 || !loaded.smoke.empty() || !loaded.embers.empty() ||
+        if (loaded.signs.run != (version >= 8 ? 0 : -1) || loaded.signs.dodge != (version >= 8 ? 1.5 : -1)) return false;
+        if (!loaded.hero.blade.touches.empty() || !loaded.smoke.empty() || !loaded.embers.empty() ||
             !loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||
@@ -157,7 +158,7 @@ bool damaged(const std::string& path) {
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
     const double impossible = -0.5;
-    std::memcpy(data.data() + data.size() - 4 - sizeof(double), &impossible, sizeof(double));
+    std::memcpy(data.data() + data.size() - 4 - sizeof(uint32_t) - sizeof(double), &impossible, sizeof(double));
     sum();
     if (!reject(Read::kDamaged)) return false;
     data.resize(100);
