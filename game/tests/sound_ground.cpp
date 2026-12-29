@@ -26,7 +26,7 @@ Step steps_on(Sounds& sounds, Footing ground, bool runs) {
     constexpr int kSteps = 8, kBetween = 30;
     Rules rules{7};
     Tape tape;
-    if (ground == Footing::kLeaves) rules.start_home(), rules.autumn = true, rules.hero.young = false, rules.cut = {};
+    if (ground == Footing::kFallen) rules.start_home(), rules.autumn = true, rules.hero.young = false, rules.cut = {};
     else rules.start_heath(ground == Footing::kGrass);  // Where the water has come back nothing is dry.
     rules.wolves.clear(), rules.people.clear(), rules.events.clear();
     rules.wind.strong = 0;
@@ -75,7 +75,7 @@ int main() {
     sounds.wait();
     struct Ground { const char* name; Footing footing; bool is_loud; Step walks, runs; };
     Ground grounds[] = {{"earth", Footing::kEarth, false, {}, {}}, {"grass", Footing::kGrass, false, {}, {}}, {"sand", Footing::kSand, false, {}, {}}, {"stone", Footing::kStone, false, {}, {}},
-                        {"straw", Footing::kStraw, true, {}, {}}, {"leaves", Footing::kLeaves, true, {}, {}}, {"heather", Footing::kHeather, true, {}, {}}};
+                        {"straw", Footing::kStraw, true, {}, {}}, {"leaves", Footing::kFallen, true, {}, {}}, {"heather", Footing::kHeather, true, {}, {}}};
     bool all_there = true, all_run = true;
     double loudest = -99, quietest = 99, loudest_small = -99, quietest_small = 99;
     int most = 0;
