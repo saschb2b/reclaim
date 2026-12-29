@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
 #include "view/heroes.h"
 
@@ -26,7 +27,10 @@ public:
         double across = 0, down = 1;    // the way it points
         double deep = 0;                // from 1 to 0
         double water = 0;               // how much of it is full, from 0 to 1
+        double size = 1;                // beside those of the player
     };
+    // Staged: prints that somebody has left long ago, and that stay
+    static inline std::vector<Print> old;
     int count() const { return count_; }
     Print at(int which) const;          // the last one comes first
 

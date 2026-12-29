@@ -10,6 +10,7 @@
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
+//   stage=prints,jar (what Moments has put there for a picture, see game/look/staged.h)  lee=east (which door is open, and where the wind goes)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
 #include <cctype>
@@ -22,6 +23,7 @@
 
 #include "core/png.h"
 #include "game/look/land_view.h"
+#include "game/look/staged.h"
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -97,6 +99,8 @@ int main(int argc, char** argv) {
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180;
+    reclaim::Staged::choose(word("stage", ""));
+    if (given.count("lee")) rules.wind.lee_is_east = word("lee", "") == "east", rules.wind.a = rules.wind.to = rules.wind.lee_is_east ? 0 : reclaim::kPi;
     if (number("autumn", 0) > 0) rules.people.clear();
     rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);

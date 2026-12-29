@@ -500,23 +500,26 @@ void Shadows::press(const Frame& frame, const AllPrints& all, double size) {
     graphics_.clear(0xff008080);
     int count = 0;
     for (const Prints& prints : all) count += prints.count();
+    count += static_cast<int>(Prints::old.size());
     if (count == 0 || rows < prints_) return;
     graphics_.set_shader(shaders_[ShaderSet::kPrint]);
     put(graphics_, "Soft", frame.camera.is_around() ? kSoft : 0);
     graphics_.set_blend_factors(9, 3, 1, 6);  // what is one half changes nothing
     Vertex* corner = graphics_.quads(count, graphics_.plain().texture);
     const auto byte_of = [](double part) { return static_cast<uint32_t>(std::lround(std::clamp(part, 0.0, 1.0) * 255)); };
-    for (const Prints& prints : all) for (int i = 0; i < prints.count(); i++) {
-        const Prints::Print print = prints.at(i);
+    const auto lay = [&](const Prints::Print& print) {
+        const double own = size * print.size;
         const double inside = std::min({print.x - there.left, there.left + there.width - print.x, print.y - there.top, there.top + there.height - print.y});
         const double deep = frame.camera.is_around() ? print.deep * std::clamp((inside - 8) / kFades, 0.0, 1.0) : print.deep;
         const uint32_t colour = byte_of(deep) | byte_of(print.water) << 8 | byte_of(print.across * 0.5 + 0.5) << 16 | byte_of(print.down * 0.5 + 0.5) << 24;
         for (const auto& [side, end] : {std::pair(-1, -1), {1, -1}, {1, 1}, {-1, 1}}) {
             const double u_there = side * kSide, v_there = end * kAhead;
-            *corner++ = {static_cast<float>(print.x + (print.across * v_there - print.down * u_there) * size), static_cast<float>(print.y + (print.across * u_there + print.down * v_there) * size),
+            *corner++ = {static_cast<float>(print.x + (print.across * v_there - print.down * u_there) * own), static_cast<float>(print.y + (print.across * u_there + print.down * v_there) * own),
                          colour, static_cast<float>(u_there), static_cast<float>(v_there)};
         }
-    }
+    };
+    for (const Prints::Print& print : Prints::old) lay(print);
+    for (const Prints& prints : all) for (int i = 0; i < prints.count(); i++) lay(prints.at(i));
     graphics_.set_shader(-1);
     graphics_.set_blend_factors(5, 6, 2, 6);
 }

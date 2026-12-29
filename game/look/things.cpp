@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/staged.h"
 #include "game/look/trees.h"
 #include "game/look/yard.h"
 #include "view/cactus.h"
@@ -314,9 +315,10 @@ void add_pod(const Look& look, Modeller& to) {
     }
 }
 
-void add_bench(Modeller& to) {
+void add_bench(const Look& look, Modeller& to) {
     for (const double x : {-13.0, 13.0}) to.block({x - 2, -8, 0}, {x + 2, -1, 7}, 0.8, wood(Box::kDriftDark, 1, true));
     to.block({-18, -9.5, 7}, {18, 0.5, 9.6}, 0.9, wood(Box::kDrift));
+    if (Staged::jar && look.autumn) add_jar(-9, -4.4, 9.6, to);
 }
 
 void add_sign(Modeller& to) {
@@ -420,7 +422,7 @@ Tree bush(double size, bool is_dry) {
 }
 
 bool changes(Thing::Kind kind) {
-    return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
+    return kind == Thing::kBench || kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
         kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge;
 }
 
@@ -478,7 +480,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
         add_tree(thing, look.awake, season, leaves, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
-    case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
+    case Thing::kBench: add_bench(look, to), built.wide = 20, built.deep = 8; break;
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
