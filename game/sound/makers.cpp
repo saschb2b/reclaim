@@ -1,39 +1,19 @@
 #include "game/sound/makers.h"
 
-#include <algorithm>
-#include <cmath>
+#include "game/sound/strikes.h"
+#include "game/sound/tools.h"
 
 namespace reclaim {
 
 namespace {
 
-constexpr double kTurn = 6.283185307179586;
 constexpr double kLoopLoud = 0.1;  // of every loop: 20 dB below the most, so that its highest peak still fits
-
-double soft(double from, double to, double x) {
-    const double part = std::clamp((x - from) / (to - from), 0.0, 1.0);
-    return part * part * (3 - 2 * part);
-}
-double bell(double f, double middle, double octaves) {
-    const double off = std::log2(f / middle) / octaves;
-    return std::exp(-off * off);
-}
-double above(double f, double edge) { return 1 / (1 + std::pow(edge / f, 4)); }  // 12 dB less for each octave below the edge
-double below(double f, double edge) { return 1 / (1 + std::pow(f / edge, 4)); }
 
 Wave ring(Sounding which, int long_as = 1) {
     Wave to(static_cast<size_t>(kRing * long_as), 0.0f);
     to.rate = kRing * long_as / kLoopSeconds[which];
     return to;
 }
-Wave shot(double seconds, int rate = kRate) {  // room for something short: a power of two, for the filter
-    size_t n = 1024;
-    while (static_cast<double>(n) < seconds * rate) n *= 2;
-    Wave to(n, 0.0f);
-    to.rate = rate;
-    return to;
-}
-double at_time(size_t i) { return static_cast<double>(i) / kRate; }
 
 // Leaves hit each other around `middle`, and below that lies a noise that falls with 1 / f (Fégeant's formula, in Bolin's thesis).
 // Thousands of them make an even noise, with hardly a tick that stands out. Above 11000 Hz there is little left in real trees.
@@ -381,6 +361,7 @@ Wave made(int which) {
     if (which < kStoneSteps) return sand_step(which - kSandSteps, false);
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
+    if (which >= kMisses) return which < kMissEnd ? miss(which - kMisses) : which < kPeatEnd ? peat(which - kPeats, false) : which < kClinkEnd ? clink(which - kClinks) : peat(which - kLasts, true);
     const int run = which - kRuns, k = run % kRunsOfEach;
     return run < kRunsOfEach ? earth_step(k, true) : run < 2 * kRunsOfEach ? grass_step(k, true) : run < 3 * kRunsOfEach ? sand_step(k, true) : stone_step(k, true);
 }
@@ -402,6 +383,7 @@ const char* name_of_sound(int which) {
     if (which < kCracks) return kNames[which];
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    if (which >= kMisses) return which < kMissEnd ? "miss" : which < kPeatEnd ? "hit" : which < kClinkEnd ? "hit-stone" : "last-hit";
     constexpr const char* kRunNames[] = {"step-earth-run", "step-grass-run", "step-sand-run", "step-stone-run"};
     return kRunNames[(which - kRuns) / kRunsOfEach];
 }

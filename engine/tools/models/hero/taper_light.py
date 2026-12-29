@@ -26,6 +26,9 @@ DYES = [dict(of=('coat', 'coat2', 'coat3', 'mended', 'stitch2'), base='coat', to
         dict(of=('glove', 'glove2'), base='glove', to=((74, 82, 106), (176, 174, 190), (224, 168, 52))),
         dict(of=('band', 'binding', 'lining', 'lining2'), base='lining', to=((116, 222, 82), (232, 44, 44), (74, 162, 255), (186, 112, 255)))]
 
+# What looks down is shut in as long as she stands. She rolls, and then all of it is seen: so light it is at least.
+LEAST = {'sole': .45, 'sole2': .30, 'boots': .22, 'cuff': .22, 'under': .45, 'under2': .45, 'lining': .45, 'lining2': .45, 'trousers': .22, 'coat': .22}
+
 
 def boot(side):
     s = str(side)
