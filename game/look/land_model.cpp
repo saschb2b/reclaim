@@ -511,7 +511,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
     if (thing.kind == Thing::kMill) look.turned = state.awake && state.wake > 0.72 ? std::fmod(state.time * 1.1, kTau) : 0.3;
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
-    look.lit = state.night() > 0.4 || state.lamp;
+    look.lit = state.is_home() ? state.hearth_lit : state.night() > 0.4;
     look.lee_is_east = state.wind.lee_is_east;
     return look;
 }

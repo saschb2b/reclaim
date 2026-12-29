@@ -43,9 +43,9 @@ The ideas for both stand in one list, and the one to build first is at the top. 
 
 ### 3. What she left undone
 
-*Proposed.* A small rule. The morning in the autumn. The leaves on the path are there already. That the lamp still burns is new, and so are the shoes.
+*Proposed.* A small rule. The morning in the autumn. The leaves on the path are there already. The hearth is cold. The shoes would be new.
 
-- Her yard, right after the words that she has died. Nobody has put out the lamp, nobody has swept, and her shoes still stand at the door that is in the wind now. Taper can put all of it right, and nobody asks for it.
+- Her yard, right after the words that she has died. Nobody has swept, and her shoes still stand at the door that is in the wind now. Taper can put all of it right, and nobody asks for it.
 - The words have said that she is dead, and here one sees it. One does her morning for her, once, or cannot bring oneself to.
 
 ### 4. Her steps in the lake bed

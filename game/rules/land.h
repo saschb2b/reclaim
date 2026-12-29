@@ -83,7 +83,7 @@ double dune_at(double x, double y);
 // And those of home
 struct House {
     double x = 330, y = 190, wide = 110, deep = 46;
-    Point step{396, 206}, lamp{448, 232}, bench{250, 250};
+    Point step{396, 206}, hearth{448, 232}, bench{250, 250};
 };
 constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};

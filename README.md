@@ -27,7 +27,7 @@ Nothing here begins from scratch.
   the light and its shadows, the water, the rain and the mud, the wind, the forest and every blade of grass. The same owner wrote it. Nothing of the game that
   it was made for comes along.
 - **The rules of camps**, how a pack guards, chases, calls for help and sleeps, are those of [Open Work Work](https://github.com/saschb2b/open-work-work).
-- **The hero is Taper**, a lamplighter. She was made for Beyond, too, and she is ours.
+- **The hero is Taper.** She was made for Beyond, too, and she is ours.
 
 ## Licence
 

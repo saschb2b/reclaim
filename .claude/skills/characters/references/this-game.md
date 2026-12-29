@@ -26,7 +26,7 @@ What each of them does stands in the rules, and the picture has a movement for e
 
 | Who | What the heath has made of them | What they do |
 | --- | --- | --- |
-| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, lights the lamp |
+| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, watches the smoke from the fire |
 | **Okka**, the oldest | Sits in the lee of a wall and has done so for so long that one could take her for a part of it | Sits, turns her head, moves to the other door when the wind turns |
 | **Fenna**, a child | Everything on her that can fly away is tied up | Runs, hops, throws stones, stands still for exactly one second |
 | **Tjark**, a shepherd | Leans, even when there is no wind | Leans, walks round the house, whistles without a sound |
@@ -70,7 +70,7 @@ How it is made: masses as distance functions that run into each other (`sculpt.p
 
 | Figure | Place |
 | --- | --- |
-| Taper, lamplighter who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
+| Taper, who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
 
 ## What went wrong
 

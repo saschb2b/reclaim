@@ -1,0 +1,1 @@
+- **At home Taper lights the fire by the house.** In the autumn the fireplace is cold.
