@@ -10,6 +10,9 @@
 
 namespace reclaim {
 
+enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kLeaves, kHeather };
+double carries(Footing ground);
+
 class Rules : public State {
 public:
     explicit Rules(int32_t seed = 7) : dice(seed) {}
@@ -20,6 +23,7 @@ public:
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
+    Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
     static constexpr double kDawn = 0.94;
@@ -138,6 +142,7 @@ private:
     void say(int who, const std::string& text);
     void remark(const std::string& text, bool once = false);
     void show_hint(Skill skill) { hint = static_cast<int8_t>(skill); hint_t = 0; }
+    void first_signs();
     void fade(const std::string& text, Cut::Then then);
     void step_cut(double dt);
     void do_then(Cut::Then then, double until);

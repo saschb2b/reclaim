@@ -222,6 +222,7 @@ void contact() {
         g = grass();
         Input in{1, 0};
         in.run = fast;
+        g.land.each(480, 700, 130, [&](int cell, double, double) { g.land.ground[static_cast<size_t>(cell)] = Ground::kPath; });
         g.run(0.4, in);
         check(g.wait(0.4, [&] { return !g.heard.empty(); }, in) && g.heard.front().r == (fast ? 76 : 38), "a run carries twice as far");
     }
