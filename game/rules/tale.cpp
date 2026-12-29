@@ -218,7 +218,7 @@ void Rules::do_near(const Near& what) {
         return;
     case Act::kTake:
         hero.jar = true;
-        return remark("To her stone, by the thorn tree.");
+        return remark("To the thorn tree, then.");
     case Act::kTalk: return talk(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
@@ -230,7 +230,7 @@ void Rules::do_near(const Near& what) {
         open_panel(Panel::kBind, kRoot, Place::kAtFire);
         wakes_old = 1.2;
         return;
-    case Act::kRead: return remark("The next land is not built yet.");
+    case Act::kRead: return remark("No way on yet.");
     case Act::kNone: return;
     }
 }
@@ -384,9 +384,9 @@ void Rules::step(double dt, Input input) {
     make_room();
     step_sleepers(dt);
     step_old(dt);
-    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old(), remark("Something moved in the lake.");
-    if (old_rests() && garden < 3) garden = 3, remark("It's asleep.");
-    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("The stone isn't this way.");
+    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old();
+    if (old_rests() && garden < 3) garden = 3;
+    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("The thorn tree's the other way.");
     if (hero.x < 14) hero.x = 14;
     remember();
 }

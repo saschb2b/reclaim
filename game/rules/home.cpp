@@ -16,7 +16,7 @@ void Rules::start_home() {
     her.x = 262, her.y = 262;
     people = {her};
     for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
-    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 2.2, cut.text = "Gran's house";
+    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 1;
 }
 
 // Whether no leaf is left on the path
@@ -68,7 +68,7 @@ void Rules::step_home(double dt) {
         if (once(kEar, 0.4)) say(kHer, "Put your ear on the step.");
         break;
     case 5:
-        if (once(kBelow, 0.2)) remark("Something breathes down there.");
+        if (once(kBelow, 0.2)) remark("It's breathing.");
         if (story.t > 3.4) say(kHer, "Still asleep? Light the fire."), show_hint(kEmber), next();
         break;
     case 6:
@@ -86,7 +86,7 @@ void Rules::step_home(double dt) {
         break;
     }
     if (story.at >= 9) {
-        if (hero.jar && hero.x > 738) fade("The heath", Cut::kToHeath);
+        if (hero.jar && hero.x > 738) fade("", Cut::kToHeath), cut.hold = 1.4;
         else if (hero.x > 738) hero.x = 736, remark("I forgot Gran.");
     } else if (hero.x > 700) {
         hero.x = 700;
@@ -125,7 +125,7 @@ void Rules::step_evening(double dt) {
     if (phase == Story::kAfter) {
         if (story.t >= 0.65) {
             story.at++, story.t = 0;
-            fade("Autumn", Cut::kAutumn);
+            fade("", Cut::kAutumn), cut.hold = 1.4;
         }
         return;
     }
@@ -151,7 +151,7 @@ void Rules::step_evening(double dt) {
     if (story.t >= 12) {
         her.dir = wind.a;
         story.at++, story.t = 0;
-        fade("Autumn", Cut::kAutumn);
+        fade("", Cut::kAutumn), cut.hold = 1.4;
         return;
     }
     if (hero.still < 0.7) {
@@ -175,7 +175,7 @@ void Rules::step_evening(double dt) {
 
 void Rules::enter(int side) {
     if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "Not yet." : "Later.");
-    if ((side == 1) != wind.lee_is_east) return say(-1, "Shut. The wind stands on it.");
+    if ((side == 1) != wind.lee_is_east) return say(-1, "The wind's holding it.");
     story.at = 3;
     fade("", Cut::kInside);
 }
