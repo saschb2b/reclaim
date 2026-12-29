@@ -16,6 +16,7 @@
 #include "view/meadow_pictures.h"
 #include "view/plants.h"
 #include "view/shader_set.h"
+#include "view/water.h"
 
 namespace beyond {
 
@@ -24,7 +25,7 @@ public:
     static constexpr int kWidth = kPlantCanvasWidth;  // in pixels of the game
     static constexpr int kMeadowBottom = kPlantCanvasBottom + (MeadowPictures::kCount + MeadowPictures::kInRow - 1) / MeadowPictures::kInRow * MeadowPictures::kHeight;
     static_assert(kMeadowBottom == kForestCanvasTop);
-    static constexpr int height(int floor) { return floor == 0 ? kForestCanvasBottom : kMeadowBottom; }
+    static constexpr int height(int floor) { return floor == kOwnLand ? kOwnCanvasBottom : floor == 0 ? kForestCanvasBottom : kMeadowBottom; }
 
     PlantPage(Graphics& graphics, const ShaderSet& shaders) : graphics_(graphics), shaders_(shaders) {}
 

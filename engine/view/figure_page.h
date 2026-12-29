@@ -17,15 +17,16 @@
 #include "view/hero_figure.h"
 #include "view/heroes.h"
 #include "view/kept_cells.h"
+#include "view/living.h"
 #include "view/things.h"
 
 namespace beyond {
 
 class FigurePage {
 public:
-    static constexpr int kWidth = 512, kHeight = 384;  // without heroes of our own, whose cells lie below that, two of them side by side.
+    static constexpr int kWidth = 512, kHeight = 384;  // without heroes of our own, whose cells lie below that, two of them side by side, and everybody else who is modelled below them (living.h).
 
-    FigurePage(Graphics& graphics, const ShaderSet& shaders) : graphics_(graphics), shaders_(shaders), own_(each_with(graphics, std::make_index_sequence<Heroes::kMost>())) {}
+    FigurePage(Graphics& graphics, const ShaderSet& shaders) : graphics_(graphics), shaders_(shaders), living_(graphics), own_(each_with(graphics, std::make_index_sequence<Heroes::kMost>())) {}
 
     void open(Quality quality);
     void close();
@@ -70,6 +71,7 @@ private:
     void cut_at_doorway(Stand& stand, bool from_behind) const;  // once he is painted
     void cut_to(Stand& stand, const Area& window) const;
     int fine_for(const std::vector<Stand>& stands, const TiltedCamera& camera, float dense);
+    int below_heroes(int fine, int count) const;  // the row in which the others begin
     void fit(int fine, int count);
     // Whether something has to be drawn there, or else its picture is there already.
     bool use_cell(const Stand& stand, uint64_t picture);
@@ -83,6 +85,7 @@ private:
     int canvases_[kCanvases] = {};
     int x_ = 0, y_ = 0, high_ = 0;  // where the next cell goes, and how high this row of them is
     KeptCells kept_;                // what lies in them
+    LivingPage living_;
     std::array<HeroFigure, Heroes::kMost> own_;
     float steep_ = 1;  // how steeply the eye looks down at them, 1 for the game's own
     int wide_ = kWidth, tall_ = kHeight, fine_ = 0;

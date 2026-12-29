@@ -1,0 +1,1 @@
+- **One sees what one does.** Leaves fly off the path and the wind takes them along, a stone lands with a puff or a ring, and an ember sets dry grass on fire.

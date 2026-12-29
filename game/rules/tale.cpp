@@ -119,7 +119,7 @@ void Rules::do_then(Cut::Then then, double until) {
     }
     case Cut::kAutumn:
         people.clear();
-        dark = 0, lamp = false, autumn = true;
+        dark = 0, hearth_lit = false, autumn = true;
         swept.clear();
         for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
         hero.x = 372, hero.y = 262, hero.dir = kPi, hero.young = false;

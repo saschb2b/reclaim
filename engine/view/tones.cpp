@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <iterator>
 
+#include "view/water.h"
+
 namespace beyond {
 
 namespace {
@@ -23,7 +25,7 @@ constexpr Tone weathered(const Fullness& full, float light, float pale, float pl
 }
 
 // White, red, green, blue, yellow, cyan and magenta. They follow from what the drawings of an area have and what its colours shall be.
-constexpr Tone kTones[] = {
+constexpr Tone kOfFloors[] = {
     kPlain,  // 0: the forest by day
     weathered({0.70f, 0.80f, 0.95f, 1.00f, 0.95f, 0.80f}, 0.95f, 0.16f),  // 1: the castle, golden sandstone, slate, and tiles like roses
     weathered({1.40f, 0.65f, 1.00f, 1.00f, 1.00f, 1.00f}, 0.95f, 0.16f),  // 2: its basement, violet stone, petrol cobbles and a row of rust red bricks
@@ -39,7 +41,7 @@ constexpr Tone kTones[] = {
     weathered({0.80f, 0.90f, 1.00f, 0.85f, 0.90f, 0.80f}, 0.95f, 0.16f),  // 12: the fortress, iron grey, wine red and slate
     weathered({0.80f, 0.90f, 1.00f, 0.85f, 0.95f, 0.85f}, 0.95f, 0.16f),  // 13: the last fight, slate and a red carpet
 };
-constexpr int kFloors = static_cast<int>(std::size(kTones)), kUnknownFloor = 2;
+constexpr int kFloors = static_cast<int>(std::size(kOfFloors)), kUnknownFloor = 2;
 constexpr float kPale = 0.42f, kWhite = 0.95f;  // between these two brightnesses something gets pale
 // Here people live and trade: golden brown boards, cream plaster or slate or wine red bricks, and lacquer.
 constexpr Tone kHouse = weathered({0.88f, 0.95f, 1.00f, 0.90f, 0.95f, 0.90f}, 0.95f, 0.16f, 1.25f);
@@ -83,7 +85,8 @@ constexpr Family kFamilies[Matter::kKinds] = {
 
 }  // namespace
 
-Tone tone_of(int floor) { return kTones[floor >= 0 && floor < kFloors ? floor : kUnknownFloor]; }
+// A land of our own has the colours that somebody gives it.
+Tone tone_of(int floor) { return floor == kOwnLand ? kPlain : kOfFloors[floor >= 0 && floor < kFloors ? floor : kUnknownFloor]; }
 Tone tone_of_a_house() { return kHouse; }
 Tone tone_of_the_winter() { return kWinter; }
 Tone tone_of_the_arcade() { return kArcade; }

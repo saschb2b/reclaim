@@ -58,6 +58,7 @@ void FigurePage::open(Quality quality) {
 
 void FigurePage::close() {
     for (HeroFigure& figure : own_) figure.close();
+    living_.close();
     wide_ = kWidth, tall_ = kHeight, fine_ = 0;
     for (int& canvas : canvases_) {
         if (canvas) graphics_.remove_texture(canvas);
@@ -80,7 +81,9 @@ Rectangle FigurePage::place_of(const Stand& stand) {
 
 void FigurePage::draw(std::vector<Stand>& stands, const TiltedCamera& camera, const Colour& light, int passed, float dense) {
     const int count = count_own();
-    fit(fine_for(stands, camera, dense), count);
+    const int fine = fine_for(stands, camera, dense);
+    living_.lay(stands, camera, fine, std::max(kWidth, (HeroFigure::kWidest * fine + kGap) * std::min(count, kAbreast)));
+    fit(fine, count);
     constexpr double kAlong = 0.28;  // An eye as low as this looks along the floor.
     steep_ = camera.is_around() ? static_cast<float>(std::clamp((camera.cosine() - kAlong) / (TiltedCamera::kCosine - kAlong), 0.0, 1.0)) : 1;
     for (const Stand& stand : stands) {
@@ -117,6 +120,7 @@ void FigurePage::draw(std::vector<Stand>& stands, const TiltedCamera& camera, co
     for (const Stand& stand : stands) {
         if (HeroFigure* const figure = count ? own_of(stand) : nullptr) figure->draw(canvases_[kColours], canvases_[kShapes], stand.figure.cell);
     }
+    living_.draw(canvases_[kColours], canvases_[kShapes], below_heroes(fine_, count));
     for (Stand& stand : stands) {
         constexpr Area kAboveSaddle{-HeroFigure::kWidest, -HeroFigure::kTallest, 2 * HeroFigure::kWidest, HeroFigure::kTallest - 6};
         if (stand.figure.own && InDoorway::is_one(stand.shown.act)) cut_at_doorway(stand, camera.is_around());
@@ -140,9 +144,11 @@ int FigurePage::fine_for(const std::vector<Stand>& stands, const TiltedCamera& c
     return std::min((static_cast<int>(std::ceil(wanted)) + kSteps - 1) / kSteps * kSteps, kFinest);
 }
 
+int FigurePage::below_heroes(int fine, int count) const { return kHeight + (HeroFigure::kTallest * fine + kGap) * ((count + kAbreast - 1) / kAbreast); }
+
 // The page grows for them, and shrinks again when they are gone.
 void FigurePage::fit(int fine, int count) {
-    const int wide = std::max(kWidth, (HeroFigure::kWidest * fine + kGap) * std::min(count, kAbreast)), tall = kHeight + (HeroFigure::kTallest * fine + kGap) * ((count + kAbreast - 1) / kAbreast);
+    const int wide = living_.width(), tall = below_heroes(fine, count) + living_.height();
     fine_ = fine;
     if (wide == wide_ && tall == tall_) return;
     wide_ = wide, tall_ = tall;
@@ -166,7 +172,7 @@ HeroFigure* FigurePage::own_of(const Stand& stand) {
 constexpr float kFeet = 2, kElsewhere = -1;
 
 float FigurePage::feet_of(const Stand& stand) const {
-    return static_cast<float>(stand.spot.foot) - (stand.type->hero ? kFeet : kElsewhere) * steep_;
+    return static_cast<float>(stand.spot.foot) - (stand.type->hero || stand.living ? kFeet : kElsewhere) * steep_;
 }
 
 void FigurePage::find_cell_of_own(Stand& stand, const HeroFigure& figure, bool from_behind) const {
@@ -233,6 +239,10 @@ void FigurePage::lay(std::vector<Stand>& stands, const TiltedCamera& camera) {
     for (Stand& stand : stands) {
         stand.figure = {};
         if (stand.form || stand.type->kind != ThingType::kStanding) continue;
+        if (stand.living) {
+            living_.give(stand, below_heroes(fine_, count_own()), feet_of(stand));
+            continue;
+        }
         const Graphics::Extent extent = graphics_.extent_of(stand.drawing, game_shader, cover);
         stand.figure.left = extent.grid_x;
         stand.figure.top = extent.grid_y;

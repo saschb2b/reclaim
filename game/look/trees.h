@@ -13,10 +13,13 @@
 namespace reclaim {
 
 // `green` says how much of its leaves is there, from 0 to 1. The middle of its trunk is where the thing stands.
-void add_tree(const Thing& thing, double green, const beyond::Season& season, std::vector<beyond::Corner>& to);
+// Without `leaves` it is a few nets that show pictures of it (view/plant_page.h), as in the lighter qualities.
+void add_tree(const Thing& thing, double green, const beyond::Season& season, bool leaves, std::vector<beyond::Corner>& to);
 double reach_of(const Thing& thing);  // of its crown to each side
 
 // Leaves from the one with this number of corners on unfold where they are, some of them long before others. `own` tells plants apart.
 void unfold(std::vector<beyond::Corner>& of, size_t first, double much, double own);
+// The same of a net, which would fall apart like that: it swells as a whole around the middle of its crown, which is over this place.
+void swell(std::vector<beyond::Corner>& of, size_t first, double much, double x, double y);
 
 }  // namespace reclaim
