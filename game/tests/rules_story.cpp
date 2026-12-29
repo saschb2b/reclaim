@@ -33,9 +33,18 @@ struct Story : Garden {
         const auto at_fire = [](const auto& one) { return one.x == kHouse.hearth.x && one.y == kHouse.hearth.y; };
         if (std::none_of(land.things.begin(), land.things.end(), [&](const Thing& t) { return t.kind == Thing::kFire && at_fire(t); })) return false;
         if (std::none_of(events.begin(), events.end(), [&](const Event& e) { return e.kind == Event::kKindle && at_fire(e); })) return false;
-        run(1);
-        if (!hearth_lit || !burning.empty() || people.at(0).dir != wind.a) return false;
-        if (!wait(12, [&] { return autumn && story.at == 9 && !cut.on(); })) return false;
+        if (!wait(6, [&] { return wrap == 1; }) || !hearth_lit || !burning.empty()) return false;
+        // A step before a whole second under the wrap is still a real step.
+        const double before = hero.x;
+        run(0.5);
+        press(to(before + 10, hero.y));
+        if (hero.x <= before || wrap >= 1 || cut.on()) return false;
+        if (!wait(2, [&] { return wrap == 0; }) || !wait(3, [&] { return wrap == 1; })) return false;
+        // A long wait must leave the clock of the other route alone.
+        run(24.9);
+        if (wrap != 1 || cut.on()) return false;
+        if (!wait(1.3, [&] { return wrap == 0; }) || cut.on()) return false;
+        if (!wait(10, [&] { return autumn && story.at == 9 && !cut.on(); })) return false;
         if (hearth_lit || !burning.empty()) return false;
         walk(kHouse.bench.x + 8, kHouse.bench.y + 22);
         act();

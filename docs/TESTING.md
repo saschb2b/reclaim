@@ -94,6 +94,20 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-pad .build/shots
 python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shots/wait-keys small
 ```
 
+## The last evening
+
+These three runs press Play on the title and stop in autumn. One stays for six seconds and walks off. One keeps moving by the fire. The third takes one step while the wrap opens, stops and gets a second chance. The first run writes 30 pictures a second from just before the fire.
+
+```sh
+for way in stay run twitch; do
+    mkdir -p .build/shots/$way
+    python3 tools/reclaim.py heavy .build/check/game/reclaim --$way .build/shots/$way
+done
+ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/stay/evening.mp4
+```
+
+`rules_story` stays until the wrap closes on its own. `play_save` reloads the journey part way through the opening.
+
 ## The pages
 
 These two runs start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.

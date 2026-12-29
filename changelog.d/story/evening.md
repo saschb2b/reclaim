@@ -1,0 +1,1 @@
+- **Stay by the fire with her.** She opens her wrap when Taper stands still. Walk on when you are ready.
