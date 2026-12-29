@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """The one door to what one does here.
 
-reclaim.py check [NAME …]                 runs everything that can be proven on this computer. With names only those tests of the engine and the game
+reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
+reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
+reclaim.py heavy COMMAND …                waits for one of two places before running a command
+reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
 import os
@@ -95,14 +98,18 @@ def arguments():
 
 
 def main(words=None):
-    given = arguments().parse_args(words)
-    if given.does == 'media':
-        return media(given.topic, given.pictures)
     import work
+    given = arguments().parse_args(words)
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
-    home = os.environ.get('RECLAIM_HOME') or git('config', '--local', '--get', 'reclaim.home', may_fail=True)
+    setting = os.environ.get('RECLAIM_HOME') or git('config', '--local', '--get', 'reclaim.home', may_fail=True)
+    home = Path(setting).expanduser() if setting else common / '.build/team'
+    if not home.is_absolute():
+        sys.exit('Give the whole path of the shared folder so every checkout finds it.')
     try:
-        return work.run(ROOT, common, Path(home).resolve() if home else common / '.build/team', given.does, given.names)
+        if given.does == 'media':
+            os.environ.update(work.environment(ROOT, common, home))
+            return media(given.topic, given.pictures)
+        return work.run(ROOT, common, home, given.does, given.names)
     except subprocess.CalledProcessError as error:
         sys.exit(f'{error.cmd[0]} failed. See the messages above.')
     except OSError as error:

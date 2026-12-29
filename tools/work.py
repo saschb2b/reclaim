@@ -71,7 +71,7 @@ def environment(root, common, home):
         blender = sorted(Path(env['PROGRAMFILES']).glob('Blender Foundation/Blender */blender.exe'))
         if blender:
             env.setdefault('BLENDER', str(blender[-1]))
-    env['PATH'] = os.pathsep.join([*(str(p) for p in paths if p.is_dir()), env['PATH']])
+    env['PATH'] = os.pathsep.join([env['PATH'], *(str(p) for p in paths if p.is_dir())])
     env.setdefault('CMAKE_BUILD_PARALLEL_LEVEL', str(min(8, max(1, (os.cpu_count() or 2) // 2))))
     env.setdefault('CMAKE_GENERATOR', 'Ninja')
     env.setdefault('CMAKE_PREFIX_PATH', str(common / '.build/sdl2'))
@@ -98,6 +98,12 @@ def tests(folder, part, names):
 def batches(names, size=20):
     for start in range(0, len(names), size):
         yield names[start:start + size]
+
+
+def run_tests(folder, ninja, group, targets):
+    subprocess.run([*ninja, *targets], check=True)
+    return subprocess.run(['ctest', '--test-dir', folder, '--output-on-failure', '--no-tests=error',
+                           '--timeout', '600', '-j', '6', '-R', '^(' + '|'.join(group) + ')$']).returncode
 
 
 def build(root, action, names):
@@ -130,15 +136,14 @@ def build(root, action, names):
     if not game and not engine:
         sys.exit('No tests match these names.')
     print(f'{len(game)} game tests and {len(engine)} engine tests.', flush=True)
-    for group in ([game] if game else []) + list(batches(engine)):
-        targets = ['all'] if group is game and not names else ['test_' + name for name in group]
+    if game:
+        targets = ['test_' + name for name in game] if names else ['all']
+        wrong |= run_tests(folder, ninja, game, targets)
+    for group in batches(engine):
         try:
-            subprocess.run([*ninja, *targets], check=True)
-            wrong |= subprocess.run(['ctest', '--test-dir', folder, '--output-on-failure', '--no-tests=error',
-                                     '--timeout', '600', '-j', '6', '-R', '^(' + '|'.join(group) + ')$']).returncode
+            wrong |= run_tests(folder, ninja, group, ['test_' + name for name in group])
         finally:
-            if group is not game:
-                clean(root, group)
+            clean(root, group)
     return wrong
 
 
@@ -155,6 +160,8 @@ def run(root, common, home, action, names):
                 sys.exit('Give the command to run after heavy.')
             if names[0] in ('python', 'python3'):
                 names[0] = sys.executable
+            elif names[0] == 'blender' and os.environ.get('BLENDER'):
+                names[0] = os.environ['BLENDER']
             elif os.name == 'nt':
                 names[0] = os.path.normpath(names[0])
             return subprocess.run(names).returncode
