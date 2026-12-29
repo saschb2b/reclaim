@@ -17,7 +17,7 @@ enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand };
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kLamp, kBench, kSign, kCactus, kBones, kDrift };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
@@ -83,7 +83,7 @@ double dune_at(double x, double y);
 // And those of home
 struct House {
     double x = 330, y = 190, wide = 110, deep = 46;
-    Point step{396, 206}, lamp{448, 232}, bench{250, 250};
+    Point step{396, 206}, hearth{448, 232}, bench{250, 250};
 };
 constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};

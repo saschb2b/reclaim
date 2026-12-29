@@ -1,0 +1,1 @@
+- **The pack finds its way around rocks and houses.** A wolf on your trail can take the ford when the brook is too deep.

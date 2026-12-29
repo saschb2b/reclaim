@@ -28,6 +28,7 @@
 namespace beyond {
 
 class World;
+struct Living;
 
 // The layers of objects from the lower floor up.
 enum ThingLevel { kLevelLower, kLevelAboveLower, kLevelUpper, kLevelAboveUpper, kLevelHighest, kLevels };
@@ -110,6 +111,7 @@ struct Stand {
                               // another one (NovaThird_Turn).
     } lifting;
     HeroMoment shown;          // of the player: what the game shows of him
+    const Living* living = nullptr;  // somebody else who is drawn in 3D (living.h), or nobody
     int8_t in_fist = -1;       // Which player has it in his hand. That of a hero of ours is a little elsewhere than where the game draws it (HeroFigure::off).
     // In the way through a wall, how deep in there, and through which door.
     double inside = 0;

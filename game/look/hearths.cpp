@@ -15,8 +15,8 @@ Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part
 }  // namespace
 
 bool Hearths::burns(const Thing& fire, const Rules& state) {
-    if (fire.kind != Thing::kFire && fire.kind != Thing::kLamp) return false;
-    return state.is_home() ? state.lamp && !state.autumn : state.night() > 0.25 && state.rain < 0.5;
+    if (fire.kind != Thing::kFire) return false;
+    return state.is_home() ? state.hearth_lit && !state.autumn : state.night() > 0.25 && state.rain < 0.5;
 }
 
 void Hearths::show(const Rules& state, Effects& effects) {

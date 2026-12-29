@@ -26,7 +26,7 @@ What each of them does stands in the rules, and the picture has a movement for e
 
 | Who | What the heath has made of them | What they do |
 | --- | --- | --- |
-| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, lights the lamp |
+| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, watches the smoke from the fire |
 | **Okka**, the oldest | Sits in the lee of a wall and has done so for so long that one could take her for a part of it | Sits, turns her head, moves to the other door when the wind turns |
 | **Fenna**, a child | Everything on her that can fly away is tied up | Runs, hops, throws stones, stands still for exactly one second |
 | **Tjark**, a shepherd | Leans, even when there is no wind | Leans, walks round the house, whistles without a sound |
@@ -58,7 +58,16 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | The one file for the game | `python pack.py HERO` |
 | What is wrong in any step of any movement | `python audit.py` and `python joints.py` |
 
-How it is made: masses as distance functions that run into each other (`sculpt.py`), their surface as triangles, cloth as sheets and hard things as lathes, tubes and slabs (`cut.py`), folds, seams and fur laid onto the surface (`sewing.py`). Everything comes from scripts that anybody can run again.
+**For everybody besides the hero** there is `engine/tools/models/living`. It needs only numpy, runs on Windows as well, and knows bodies with any number of legs.
+
+| What for | Command |
+| --- | --- |
+| The clay of the whole cast, or of some, right into the game | `python clay.py wolf sheep` |
+| One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
+
+`game/look/figures.cpp` says which movement goes with which thing that the rules have them do. A finished body takes the place of its clay in `game/models/living` by the same name, with the same names of movements. The test `look_bodies` says if one is missing.
+
+How a hero is made: masses as distance functions that run into each other (`sculpt.py`), their surface as triangles, cloth as sheets and hard things as lathes, tubes and slabs (`cut.py`), folds, seams and fur laid onto the surface (`sewing.py`). Everything comes from scripts that anybody can run again.
 
 ## Limits
 
@@ -70,7 +79,7 @@ How it is made: masses as distance functions that run into each other (`sculpt.p
 
 | Figure | Place |
 | --- | --- |
-| Taper, lamplighter who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
+| Taper, who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
 
 ## What went wrong
 
@@ -88,4 +97,6 @@ These happened to Taper. Whoever makes the next one begins with them.
 | Glove a lump with a hole | Near | Three fingers, thumb across, a grip that fills it |
 | Boots like cushions | Side, near | Sole with heel, welt, flat cap, narrow ankle with folds |
 | One foot half a unit over the floor | Measured | Hips lower, stance narrower |
+| A sleeping beast like a croissant, its feet in the hollow | The game's camera, in all six ways that it can lie | Spine and neck bent by 150 degrees together, feet under the chest, the tail round to the nose |
+| About to leap, and it looked like one at rest | The black shapes of all states beside each other | Chest down, rump and tail up: a shape that nobody has who rests |
 | Struck with the back of the blade | The game's camera, in a blow | The blade turned over |

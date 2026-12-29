@@ -14,6 +14,8 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 - `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand.
+- `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
+- `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
 - `rules_water` waits through the first rain on dust. It crosses the lake by leaf, glide and bridge. It tries each skill with neither piece, with each alone and with both, on dry and green ground.
 - `rules_story` starts at her house with seeds 1, 2 and 3. It reads the land and uses the controls all the way. It waits for the wind, takes both pieces, puts the old one back to sleep and stays in the garden. It must be able to play on after the end.
 
@@ -43,6 +45,13 @@ export RECLAIM_FILES=$PWD/game
 .build/check/game/shot OUT.png q=1 land=awake x=300 y=985 clock=0.35 rain=1 wet=1 wide=640 high=480
 .build/check/game/shot OUT.png land=home x=330 y=262 steps=200 walk=0 more=8 every=6   # Taper walks to the east, nine pictures
 ```
+
+```sh
+.build/check/game/shot OUT.png land=dry x=700 y=640 clock=0.3 steps=45 pack=2,0,3,1,9,5 face=20   # six wolves beside her: asleep, at rest, and so on
+.build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
+```
+
+**Set `RECLAIM_KEPT` to a file in `.build/`,** and a picture takes ten seconds instead of forty: the driver's work on the shaders stays there. One file for each quality.
 
 `q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
 

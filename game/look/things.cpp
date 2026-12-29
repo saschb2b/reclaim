@@ -327,7 +327,7 @@ Tree bush(double size, bool is_dry) {
 }
 
 bool changes(Thing::Kind kind) {
-    return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kLamp || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
+    return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
         kind == Thing::kCactus || kind == Thing::kDrift;
 }
 
@@ -369,7 +369,6 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
         add_tree(thing, look.awake, season, leaves, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
-    case Thing::kLamp: add_fireplace(look, true, to), built.wide = 16, built.deep = 10; break;  // where the fire of her yard is
     case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;

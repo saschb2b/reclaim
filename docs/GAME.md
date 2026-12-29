@@ -61,7 +61,7 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 ## Home
 
-The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the lamp. She does not say why.
+The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
 
 Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
 
@@ -75,9 +75,9 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 ## Taper
 
-She is a lamplighter who grinds her own blades: a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed, dry and quick.
+She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed, dry and quick.
 
-*Proposal:* the woman who raised her was the lamplighter of the home village, and the hat was hers. So the skills of the game are her trade: she throws embers because she lights lamps, she glides because she has that coat, and the first thing one learns at home is to light one. Plait and coat tails show where the wind goes.
+*Proposal:* the hat belonged to the woman who raised her. Taper glides because she has that coat. Plait and coat tails show where the wind goes.
 
 ## Whoever else lives here
 
@@ -126,7 +126,7 @@ The bottom button rolls when nothing is near. While wolves hunt her it rolls ins
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | Rules only. None of them has a body yet |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | Effects, words on the screen, sound | Not there |
 | A program that one can play | The first steps at home. No words on the screen or saves yet |
 | Levels and ranks of skills | Not there |

@@ -111,7 +111,7 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     const Ground ground = land_.ground[i];
     const double full = static_cast<double>(land_.full[i]);
     if (land_.solid[i] && !land_.is_home) return;
-    if (land_.is_home && length(x0 + 4 - kHouse.lamp.x, (y0 + 4 - kHouse.lamp.y) * 1.3) < 25) return;  // Nothing grows beside a fire.
+    if (land_.is_home && length(x0 + 4 - kHouse.hearth.x, (y0 + 4 - kHouse.hearth.y) * 1.3) < 25) return;  // Nothing grows beside a fire.
     if (ground == Ground::kBed) {
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
@@ -295,7 +295,7 @@ void Undergrowth::plant_yard(Planter& planter) const {
         const Own own{n * 3.1 + 5, 977};
         const double x = kHouse.x + (own(0) - 0.5) * 250, y = kHouse.y + 2 + 96 * own(1);
         if (!is_here(x, y) || is_free(x, y)) continue;
-        const double from_way = std::min({length(x - 372, y - 214) - 26, std::fabs(y - (208 + 0.12 * (x - 275))) - 9, length(x - kHouse.lamp.x, y - kHouse.lamp.y) - 24, std::fabs(y - 283 - 0.12 * (x - 400)) - 10});
+        const double from_way = std::min({length(x - 372, y - 214) - 26, std::fabs(y - (208 + 0.12 * (x - 275))) - 9, length(x - kHouse.hearth.x, y - kHouse.hearth.y) - 24, std::fabs(y - 283 - 0.12 * (x - 400)) - 10});
         if (y < kHouse.y + 9 && std::fabs(x - kHouse.x) < kHouse.wide / 2) continue;
         if (own(2) > 0.62 * smooth(0, 22, from_way) * smooth(0.36, 0.58, noise(x / 26, y / 26, 61))) continue;
         planter.set_hue(0.75 + 0.25 * own(3));

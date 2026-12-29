@@ -34,6 +34,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 ## What they have refused
 
+- **Lanterns everywhere.** The owner said "a character is not defined by a lantern".
 - **Beginning from scratch.** A first try in a browser went into the bin for it, although its rules worked. We build on what is there.
 - **Knowledge in one place that others do not have:** in the memory of an agent, or on one computer.
 - **Lands that differ only in colour** and in how much their enemies can take.

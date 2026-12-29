@@ -6,6 +6,7 @@
 
 #include "game/look/deeds.h"
 #include "game/look/hearths.h"
+#include "game/look/figures.h"
 #include "game/look/land_model.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
@@ -58,6 +59,7 @@ private:
     Taper taper_;
     Deeds deeds_;
     Hearths hearths_;
+    Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
