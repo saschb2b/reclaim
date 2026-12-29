@@ -109,6 +109,7 @@ private:
     }
     static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
     void sweep_it();
+    void step_blade(double dt);
     void step_gusts(double dt);
     void step_shots(double dt);
     void land_it(const Shot& shot);
