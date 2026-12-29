@@ -1,0 +1,1 @@
+- **Ways run out.** The way over the heath gets thin before the old stone and is lost in the grass, and between the houses it goes over into trodden ground. It used to stop there as if somebody had cut it off.
