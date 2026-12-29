@@ -7,6 +7,7 @@
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
+//   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
@@ -22,6 +23,7 @@
 
 #include "core/png.h"
 #include "game/look/land_view.h"
+#include "game/rules/bank.h"
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -118,6 +120,17 @@ int main(int argc, char** argv) {
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
+    if (given.count("bank")) {
+        reclaim::Land& heath = rules.land;
+        heath.high.clear(), heath.things.clear(), heath.channel.line.clear();
+        std::fill(heath.solid.begin(), heath.solid.end(), 0), std::fill(heath.ground.begin(), heath.ground.end(), reclaim::Ground::kGrass);
+        for (size_t i = 0; i < heath.cells(); i++) heath.full[i] = static_cast<float>(0.3 + 0.3 * reclaim::noise(heath.middle(static_cast<int>(i)).x / 40, heath.middle(static_cast<int>(i)).y / 40, 90)), heath.reed[i] = 0;
+        heath.grass = heath.full;
+        reclaim::Line line{{806, 330}, {796, 420}, {804, 508}, {795, 600}, {803, 700}};
+        if (given.count("bank_west")) std::reverse(line.begin(), line.end());
+        reclaim::add_bank(heath, {line, number("bank", 20)});
+        heath.mark_shelter();
+    }
     if (given.count("list")) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
         return 0;
