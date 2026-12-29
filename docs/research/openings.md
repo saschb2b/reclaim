@@ -75,7 +75,7 @@ The same article from 1915 has a woman who had to leave her home. What broke her
 
 The programs also have fewer jumps in time and heroes who are more plainly good. One of them, **Claude, is known by how little happens and how quietly it ends**. I am one, and so was whoever wrote the lines below. Professional writers who [mended such texts](https://arxiv.org/html/2409.14509) crossed out, besides awkward words, above all what was said twice and what had been heard a hundred times. They also missed detail.
 
-The fifth line goes against [our own rule](../../.claude/agents/story.md#what-goes-out) that no feeling is ever named. *Mine:* somebody may say "I was scared", if they are talking about something that happened. What goes out is a line that tells the player what to feel.
+The fifth line went against our own rule that no feeling is ever named, so [the rule](../../.claude/agents/story.md#what-goes-out) has changed. *Mine:* somebody may say "I was scared", if they are talking about something that happened. What goes out is a line that tells the player what to feel.
 
 ## Our own lines
 
