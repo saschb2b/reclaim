@@ -19,7 +19,9 @@ So a land has more to offer than another set of enemies. It has a question of it
 | | On the heath |
 | --- | --- |
 | One law | One wind carries everything: scent, sparks, sand, leaves, sound |
+| Its shape, and what closes it in | Still flat. Hills, hollows and rocks come next, and the wind has had its part in them |
 | Who lives by it | Everybody lives in the lee. Each house has two doors, and the one in the wind stays shut |
+| What has got up out of its ground | The pack out of the peat, the ones in the mud, the old one in the lake |
 | What it does against you | They smell you |
 | What night changes | Those in the camps sleep, and nobody moves when the wind turns |
 | How it is thirsty, in its own way | Pale grass, dead trees, a lake bed with cracks, sand that has come in from the south |
@@ -77,17 +79,42 @@ Then she has died. In the first land each of these habits turns out to be what k
 
 She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed, dry and quick.
 
-*Proposal:* the hat belonged to the woman who raised her. Taper glides because she has that coat. Plait and coat tails show where the wind goes.
+*Proposal:* the hat belonged to the woman who raised her, and the embers that Taper throws come from the hearth of that house. She keeps them alive on her way, as people once did. She glides because she has that coat. Plait and coat tails show where the wind goes.
 
-## Whoever else lives here
+## What lives here
 
-Villagers, beasts and enemies are modelled in her way, and the land has shaped them: on the heath everybody knows the wind better than their neighbours. [The cast](../.claude/skills/characters/references/this-game.md#who-lives-here) says what it has made of each of them.
+Two kinds of life share this world, and nobody in it finds that strange.
+
+**The born:** people, rabbits, fish, birds, bees. They come into the world small, eat, grow old and die. People hunt and fish, because nobody can live on beans alone.
+
+**The others** have got up out of the ground of their land. They have no name. Nobody in the game says how that happens, and nobody asks: it is Taper's world, and she has never known another. Some live with the people in peace, some want to be left alone, and some one has to drive away.
+
+*Proposal.* Behind the mystery stands one law, so that everything about them fits together. The game shows it and never says it. Part of it is old belief and part of it is real, see [Life out of the ground](research/life.md).
+
+> Whatever lies down here becomes land. Whatever gets up here was land.
+
+- **Each is made of the ground that it got up from:** peat, sand, mud, roots. So no land has those of another, and one sees where somebody comes from.
+- **Water makes them get up.** In the dry land only old ones are about, and they are thirsty. That is why they hunt. With the water new ones come, small and half finished, with a back that is still earth.
+- **What they are made of is a rule,** the same one as for the land. Dry peat burns, and wet peat does not. Mud hardens in the sun. Sand runs apart in the wind and holds when it is wet.
+- **Asleep they are the land again:** a hump in the grass that breathes. The oldest have slept for so long that a hill has grown over them.
+- **They drink and do not eat.** When the lake is back, the pack stands beside Taper at the shore in the evening.
+- **They do not die.** Whoever is beaten falls apart into the ground, and gets up again on another day. So a hero with a long knife takes nobody's life.
+- **Only the born do not come back.** Everybody here has seen things get up again. She does not.
+
+Whoever lives here is modelled in Taper's way, and the land has shaped all of them, the born as well: on the heath everybody knows the wind better than their neighbours. [The cast](../.claude/skills/characters/references/this-game.md#who-lives-here) says what it has made of each of them.
+
+## The sidekick
+
+Taper does not stay alone. On her way she comes upon a small one of the others, cute and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on. She looks after it, and it looks after her, and what is between the two grows from land to land.
+
+*Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 
 ## Not decided yet
 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
 - *Proposal:* it is a grandmother. The owner said grandma or grandpa.
-- *Proposal:* nobody dies. Beaten beasts run off, and the hero wakes where she rested last.
+- *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
+- *Proposal:* when Taper is beaten, she wakes where she rested last.
 - *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
@@ -98,12 +125,14 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
 2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
-3. **One sees where the wind comes from,** without a sign for it, and from far away whether the pack sleeps, listens or has smelled us.
-4. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
-5. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-6. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, and habits that one learns from them.
-7. **One wants to stay in the green heath.** The second game there gets as much to do as the first one.
-8. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on.
+4. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
+5. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
+6. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
+7. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
+8. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+9. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
+10. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
 
 ## Playing
 
@@ -118,13 +147,15 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
 
-The bottom button rolls when nothing is near. While wolves hunt her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
+The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
 ## What is there
 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
+| Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
+| Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | Effects, words on the screen, sound | Not there |

@@ -28,13 +28,25 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **The engine makes everything they live in.** "And for everything else, you already have built very good out of the engine. This will be the environment and the things they live in."
 
+**Life that comes out of a substance.** The first figures of clay gave the owner the idea: no real animals as enemies, and no "full-fledged fantasy-driven things" either, but a world of our own "where creatures and living things are coming into existence from a substance". It needs no name. "It's a mystery. So we keep a mystery around it, how life comes to be. But for her it's all natural, it's her world, she knows it just like this."
+
+**And ordinary life beside it.** People have to eat, and "they can't fully live on just vegetables". So it is a mixture: "normal things like fish and rabbits", and the others "from this unknown realm", some "living in peace and harmony with us", some that one has to fight off.
+
+**A sidekick.** "A cute, dependable sidekick made out of the clay-like structure that we are establishing." We come upon it on the way, "maybe we protect it from an attack", and then it is bound to us and comes along. It is "quite alive, but he cannot speak", so it tells in other ways and points to what it has discovered. We protect it, and what is between the two grows with the journey until it "feels like a relationship and care for each other".
+
+**Maps that are believable and alive.** No landscape is "a fully plain thing". There are "elevations here and there", and "outer mountains that limit where you can go", as in Path of Exile and Diablo. The great model for imagery and for the design of a map is the Horizon series, without its camera behind the hero. A map has to "feel cohesive and natural and believable".
+
+**What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
+
 **Joy in every place.** In Beyond an agent called Moments fills places with small things that make one stay, and the owner wants his soul here, too: "the strive to fill areas with joy and with life", so that a place goes "from a very cold place to a cozy, warm, exploration, rich area", and the finding of "niche things". Not what he made there: "It should fit our game here." The skill [moments](../.claude/skills/moments/SKILL.md) calls him "from time to time", and [the list](JOYS.md) has what he found.
 
 **No pixel art.** "In comparison to Dungeons of Infinity and Beyond, we are not having here any like retro pixel characters and whatnot." There the drawn figures of an old game walk through a modelled world. Here nothing on the screen imitates an old one.
 
 ## What they have refused
 
-- **Lanterns everywhere.** The owner said "a character is not defined by a lantern".
+- **Lanterns everywhere, and belts full of things.** "This seems like an AI-driven thing." A lantern stands somewhere "only if it's really natural in the habitat" and it is dark. "A character is not defined by a lantern."
+- **Real animals as enemies,** and beasts that come ready-made out of a book of fantasy.
+- **Plain land,** where the ground is flat and nothing closes it in.
 - **Beginning from scratch.** A first try in a browser went into the bin for it, although its rules worked. We build on what is there.
 - **Knowledge in one place that others do not have:** in the memory of an agent, or on one computer.
 - **Lands that differ only in colour** and in how much their enemies can take.
@@ -52,6 +64,11 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Everything that lives is modelled in the way of Taper, from the sheep to the boss. The world around them is that of the engine. No pixel art |
 | | The repository works like that of Beyond: every change is a proven pull request |
 | | It is made by a team, as Beyond is: one main thread leads, "and each of them has their specific domains". The skill [orchestrate](../.claude/skills/orchestrate/SKILL.md) says how |
+| | No lanterns for decoration, and nobody is somebody because of one. Taper has no such trade any more |
+| | What one fights, and what lives with the people, has [got up out of the ground of its land](GAME.md#what-lives-here). Rabbits and fish are ordinary, and one eats them |
+| | Taper gets [a sidekick](GAME.md#the-sidekick) of the same kind |
+| | A land has heights, and mountains that close it in |
+| | Hints, messages, dialogue, menus and options are those of Beyond, in our design |
 
 ## Taste
 
@@ -81,4 +98,5 @@ Each has a proposal in [GAME.md](GAME.md#not-decided-yet), and the work goes on 
 
 1. Who has died, and whether they had a part in the water being gone.
 2. Whether a hero who swings a knife fits a story about ashes and water.
-3. The name of the game.
+3. Who the sidekick is to Taper, and what becomes of it in the end.
+4. The name of the game.

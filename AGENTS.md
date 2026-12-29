@@ -12,7 +12,7 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 4. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
 5. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
 6. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
-7. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `rules`, `land`, `figures`, `play`, `keeper` and `moments`.
+7. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `rules`, `maps`, `land`, `figures`, `sidekick`, `play`, `keeper` and `moments`.
 
 **Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
 
@@ -21,10 +21,10 @@ Correct a document in the change that makes it wrong. Write plain English in sho
 ## What always holds
 
 - **From look to rule.** In Beyond the view never changes the game. Here wind, water, light, tracks and rain are rules, and that is the point of it. The rules decide and the view only shows: nothing in the rules knows of a picture, so a program can play the whole game by itself.
-- **Nothing of the other game.** The engine and Taper are the owner's own and come along. The scripts, rooms, figures, sounds, music, words and names of the Zelda game do not, and neither does anything of Blizzard's: no names, no data, no numbers of theirs.
+- **Nothing of the other game.** The engine, the hints and menus that were written for Beyond, and Taper are the owner's own and come along. The scripts, rooms, figures, sounds, music, words and names of the Zelda game do not, and neither does anything of Blizzard's: no names, no data, no numbers of theirs.
 - **Clean room.** The engine is our own from the first line. Whoever works on it does not read the source of other players or editors for GameMaker games, not here, not on the web and not from memory.
 - **No new dependencies.** SDL2 and one small decoder for sound are the only ones.
-- **Whoever lives here is modelled in the way of Taper:** villagers, friends, beasts, enemies and bosses, with her line, her tones and her care, made by our own scripts (skill `characters`). What they live in is the engine's. Nothing is pixel art, neither figures nor things nor letters, and not for a while either: until somebody has their body they are plain clay, and [the design](docs/GAME.md#what-is-there) says so.
+- **Whoever lives here is modelled in the way of Taper:** people, animals, and the others, who have [got up out of the ground of their land](docs/GAME.md#what-lives-here), with her line, her tones and her care, made by our own scripts (skill `characters`). What they live in is the engine's. Nothing is pixel art, neither figures nor things nor letters, and not for a while either: until somebody has their body they are plain clay, and [the design](docs/GAME.md#what-is-there) says so.
 - **Pictures and sounds are our own.** Nothing generated, nothing of others.
 - **Others' work keeps its notice.** What is adapted from Open Work Work (MIT) says so at the head of its file, with the copyright line.
 - **The story is the owner's.** What an agent proposes is marked as a proposal until the owner has taken it. Texts in the game are placeholders until they are written.
