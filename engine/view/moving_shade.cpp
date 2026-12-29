@@ -8,6 +8,7 @@
 #include "view/broken_things.h"
 #include "view/figure_page.h"
 #include "view/fire_shadows.h"
+#include "view/loose_bodies.h"
 #include "view/shade_maps.h"
 #include "view/shader_tools.h"
 
@@ -273,6 +274,10 @@ void MovingShade::draw_marks(const Frame& frame, bool upper) {
                 if (one.piece.is_low != upper) put_below(one.shade, one.piece.old);
             }
         });
+    }
+    if (frame.loose && upper) {
+        constexpr float kCore = 0.30f;
+        for (const LooseBodies::Shade& shade : frame.loose->shades) lay(shade.x, shade.y, shade.wide, shade.deep, static_cast<float>(shade.dark), {kCore, kCore, true});
     }
     graphics_.set_shader(-1);
 }

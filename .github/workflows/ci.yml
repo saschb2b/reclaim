@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   # main's run goes on to its end, and of a request only its newest state is checked
-  group: checks-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   # The tools, the documents and their links, the entries for players
@@ -35,9 +35,19 @@ jobs:
 
   # The engine and the game with their tests. A draft is built where it is made.
   engine:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
     if: ${{ !github.event.pull_request.draft }}
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.build/ccache
+      CCACHE_MAXSIZE: 600M
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
@@ -54,36 +64,99 @@ jobs:
           fetch-depth: 2 # the first parent of a merge is what it is merged into
       - id: engine
         run: |
-          case $GITHUB_EVENT_NAME:$GITHUB_REF in pull_request:* | push:refs/heads/*) # by hand always
-            git diff --quiet HEAD^ -- engine game CMakeLists.txt .github/workflows/ci.yml ':!engine/docs' && exit 0 ;;
-          esac
+          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
+            paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
+            if [[ $RUNNER_OS == Linux ]]; then paths+=(engine game ':!engine/docs'); fi
+            git diff --quiet HEAD^ -- "${paths[@]}" && exit 0
+          fi
           echo changed=true >> "$GITHUB_OUTPUT"
+      - name: Get the Linux build tools and software renderer
+        if: steps.engine.outputs.changed && runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ccache ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
+      - name: Use MinGW on Windows
+        if: steps.engine.outputs.changed && runner.os == 'Windows'
+        run: |
+          choco install ccache -y --no-progress
+          echo CC=gcc >> "$GITHUB_ENV"
+          echo CXX=g++ >> "$GITHUB_ENV"
+          g++ --version
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: sdl
+        if: steps.engine.outputs.changed
+        with:
+          path: .build/sdl2
+          key: sdl-${{ matrix.os }}-${{ hashFiles('tools/sdl2.sh') }}
+      - name: Build SDL2 into a static library
+        if: steps.engine.outputs.changed && steps.sdl.outputs.cache-hit != 'true'
+        run: sh tools/sdl2.sh
       # What main has compiled already is taken from there, so a small change is not a build of everything
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.engine.outputs.changed
         with:
-          path: ~/.cache/ccache
-          key: ccache-${{ github.sha }}
-          restore-keys: ccache-
+          path: .build/ccache
+          key: objects-${{ matrix.os }}-${{ github.sha }}
+          restore-keys: objects-${{ matrix.os }}-
       - name: Build
         if: steps.engine.outputs.changed
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ccache ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
-          cmake -S . -B .build/check -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$GITHUB_SHA" -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           ccache --zero-stats
-          cmake --build .build/check --target all engine_tests
+          targets=(all)
+          if [[ $RUNNER_OS == Linux ]]; then targets+=(engine_tests); fi
+          ninja -C .build/check -k 0 "${targets[@]}"
           ccache --show-stats
-        env:
-          CCACHE_MAXSIZE: 600M
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.engine.outputs.changed && github.ref == 'refs/heads/main'
         with:
-          path: ~/.cache/ccache
-          key: ccache-${{ github.sha }}
+          path: .build/ccache
+          key: objects-${{ matrix.os }}-${{ github.sha }}
       - name: Run the tests
         if: steps.engine.outputs.changed
-        run: ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4
+        run: |
+          tests=()
+          if [[ $RUNNER_OS == Windows ]]; then tests=(-R '^(rules_|play_)'); fi
+          ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4 "${tests[@]}"
+      - name: Start the download in an empty folder
+        if: steps.engine.outputs.changed
+        run: |
+          mkdir download
+          if [[ $RUNNER_OS == Windows ]]; then
+            cp .build/check/game/reclaim.exe download/
+            cd download
+            objdump -p reclaim.exe | grep 'DLL Name'
+            [[ $(PATH=/usr/bin ./reclaim.exe --version | tr -d '\r') == "$GITHUB_SHA" ]]
+          else
+            cp .build/check/game/reclaim download/
+            cd download
+            [[ $(./reclaim --version) == "$GITHUB_SHA" ]]
+            ldd ./reclaim | tee ../libraries
+            if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
+          fi
+      - name: Walk, sweep twice and throw a stone
+        if: steps.engine.outputs.changed && runner.os == 'Linux' && github.event_name != 'pull_request'
+        run: |
+          mkdir pictures
+          cd download
+          LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./reclaim --pad ../pictures
+          file ../pictures/sweep.png | grep 'PNG image data, 1280 x 720'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.engine.outputs.changed && github.event_name != 'pull_request'
+        with:
+          name: Reclaim-${{ runner.os }}-${{ github.sha }}
+          path: download
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.engine.outputs.changed && runner.os == 'Linux' && github.event_name != 'pull_request'
+        with:
+          name: pictures-${{ github.sha }}
+          path: pictures
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
 
   # The one check that `main` asks for. A draft has only the quick ones, and cannot be merged with them.
   gate:

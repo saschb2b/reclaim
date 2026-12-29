@@ -52,6 +52,9 @@ As little as possible, and so that it could go back to Beyond:
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
+| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
+| Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
+| All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
 
@@ -60,9 +63,24 @@ A compiler for C++17, CMake, Ninja and SDL2 are needed:
 ```sh
 sudo apt-get install g++ cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
 pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
-cmake -S . -B .build/check -G Ninja && ninja -C .build/check
+python3 tools/reclaim.py build reclaim
 ```
 
 What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about controllers, so on Windows `tools/sdl2.sh` makes the real one, the same that Beyond ships.
 
-All of it has about 1,300 files, so the first time takes some minutes. After that only what has changed is built.
+The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.
+
+## The play screen
+
+The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/tree/91aa952c4653c72767c3cff2f238ce879ad25df3/game) are the reference. The port lives in `game/play` in C++. The rules give it words and times. The land gives it places in the picture.
+
+| Here | What came from Beyond |
+| --- | --- |
+| `ink.cpp`, `shaders.h` | NovaUI, NovaUIText, NovaUIKerning and the shaders NovaSerif, NovaHeart and NovaGlyph. The waiting light and line follow NovaLoading. |
+| `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
+| `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
+| `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. |
+| `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
+| `Screen::panel` | The rows and choices come from Reclaim's rules. This first list is temporary. |
+
+The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) at weight 740. The [SIL Open Font License](../game/interface/OFL.txt) stays with the font. To change the letters run `python3 tools/letters.py` with Pillow and its text layout support. As in Beyond's [letter maker](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/tools/letters.py), each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `metrics.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.

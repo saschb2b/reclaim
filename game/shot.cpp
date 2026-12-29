@@ -1,11 +1,14 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
+//   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
+//   foe= (so far before her lies a wolf)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
-//   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)
+//   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -95,6 +98,10 @@ int main(int argc, char** argv) {
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
     rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
+    if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
+    const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
+    if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
+    if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
     if (given.count("list")) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
         return 0;
@@ -130,6 +137,13 @@ int main(int argc, char** argv) {
     };
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
     const std::string act = word("act", ""), out = argv[1];
+    std::map<int, std::string> acts;
+    acts[at] = act;
+    for (std::string left = word("do", ""); !left.empty();) {
+        const size_t end = left.find(','), colon = left.find(':');
+        if (colon != std::string::npos) acts[std::atoi(left.c_str())] = left.substr(colon + 1, end == std::string::npos ? end : end - colon - 1);
+        left = end == std::string::npos ? "" : left.substr(end + 1);
+    }
     const bool is_still = given.count("clock") && !given.count("runs");
     // Only the picture gets to see the wolves that way. The rules go on with their own.
     const auto put = [&](reclaim::Rules& shown, const char* key, std::vector<reclaim::Beast>& beasts, double apart, double seconds) {
@@ -141,17 +155,23 @@ int main(int argc, char** argv) {
             wolf.state = static_cast<reclaim::Beast::State>(std::atoi(all.substr(from, end - from).c_str()));
             const double lasts = wolf.state == reclaim::Beast::kCrouch ? 0.42 : wolf.state == reclaim::Beast::kLeap ? (wolf.kind == reclaim::Beast::kWolf ? 0.26 : 0.36) : wolf.state == reclaim::Beast::kRise ? 0.55 : wolf.state == reclaim::Beast::kMouth ? 1 : 1e9;
             wolf.t = std::fmod(seconds, lasts), wolf.under = false, wolf.has_aim = true, wolf.fresh = 0;
-            wolf.x = shown.hero.x + (static_cast<double>(which % 3) - 1) * apart, wolf.y = shown.hero.y + 0.65 * apart + static_cast<double>(which / 3) * 38;
+            wolf.x = shown.hero.x + (static_cast<double>(which % 3) - 1) * apart, wolf.y = shown.hero.y + 0.65 * apart + static_cast<double>(which / 3) * number("rows", 38);
             wolf.dir = (given.count("face") ? number("face", 0) : 30 + 60 * static_cast<double>(which)) * reclaim::kPi / 180;
             from = end + 1;
         }
     };
     reclaim::Rules posed;
-    double spent = 0, most = 0;
+    double spent = 0, most = 0, goes = -1;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
-        if (step == at) pressed.sweep = act == "sweep", pressed.stone = act == "stone", pressed.ember = act == "ember", pressed.roll = act == "roll";
+        if (const auto now_done = acts.find(step); now_done != acts.end()) {
+            const std::string& what = now_done->second;
+            if (what == "stand") goes = -1;
+            if (!what.empty() && std::isdigit(static_cast<unsigned char>(what[0]))) goes = std::atof(what.c_str());
+            pressed.sweep = what == "sweep", pressed.stone = what == "stone", pressed.ember = what == "ember", pressed.roll = what == "roll";
+        }
+        if (goes >= 0) pressed.x = std::cos(goes * reclaim::kPi / 180), pressed.y = std::sin(goes * reclaim::kPi / 180);
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;
@@ -162,7 +182,7 @@ int main(int argc, char** argv) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
-            put(posed, "pack", posed.wolves, 52, step / 60.0);
+            put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);
             put(posed, "mud", posed.sleepers, 44, step / 60.0);
         }
         const reclaim::Rules& shown = is_posed ? posed : rules;

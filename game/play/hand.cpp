@@ -2,6 +2,12 @@
 
 namespace reclaim {
 
+bool hunted_talk(const State& state) {
+    return state.near.act == Act::kTalk && std::any_of(state.wolves.begin(), state.wolves.end(), [](const Beast& wolf) {
+        return wolf.hp > 0 && !wolf.under && wolf.hunts();
+    });
+}
+
 Input Hand::read(const beyond::Input& devices, const State& state) {
     using Pad = beyond::Controllers;
     const auto& pad = devices.controllers;
@@ -17,10 +23,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
     const double size = length(input.x, input.y);
     if (size > 1) input.x /= size, input.y /= size;
 
-    const bool hunted = state.near.act == Act::kTalk && std::any_of(state.wolves.begin(), state.wolves.end(), [](const Beast& wolf) {
-        return wolf.hp > 0 && !wolf.under && wolf.hunts();
-    });
-    const bool rolls = !state.panel.open() && !state.over && (state.near.act == Act::kNone || hunted);
+    const bool rolls = !state.panel.open() && !state.over && (state.near.act == Act::kNone || hunted_talk(state));
     const bool lower = pad.pressed(slot, Pad::kFirstButton + beyond::kLowerButton);
     input.act = keys.pressed('E') || (lower && !rolls);
     input.hold = keys.down('E') || (!rolls && pad.down(slot, Pad::kFirstButton + beyond::kLowerButton));

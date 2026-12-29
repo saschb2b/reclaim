@@ -35,12 +35,37 @@ People, rabbits and fish were born. All others below have [got up out of the gro
 | **Jelle**, the miller without water | Big hands that have had nothing to turn for years | Sits at his wheel, listens, stands up in the green land |
 | **The small one with Tjark** | Knows one smell. Lies with its face in the wind | Sleeps, lifts its face, comes, goes home |
 | **The grazers** | Got up where the cotton grass stands. They live with the people and take the dew from the grass, with their backs to the wind, all of them | Stand, drink, walk a few steps, turn when it turns |
-| **The pack** | Out of the peat, and thirsty. They hunt by scent, and they lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
+| **The pack** | [Wet peat with a piece of the heath on its back](#the-pack), and thirsty. It goes on one heavy arm and one root, and has a dark hollow where others have a face. They hunt by scent, and they lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
 | **The ones in the mud** | Out of the bed of the lake. No eyes. Skin that feels every ring on the water | A bulge that comes closer, rise (0.55 s), leap, lie stuck and helpless, dig themselves in |
 | **The old one** | The first that got up here, so long ago that the land grows on it again | Bulge (0.95 s), jump, land, mouth, hop home, and lie as an island |
 | **Rabbits and fish** | As in life. A burrow has two doors, too, and the fish come with the water | Not in the rules yet |
 
 A state that hurts somebody needs a black shape of its own for as long as it lasts in the rules, and the numbers above are those times.
+
+### The pack
+
+![Asleep, getting up, at rest, noticing something, knowing where one is, about to leap, and beaten, beside Taper](https://raw.githubusercontent.com/saschb2b/reclaim/13afa77a793579ccf5b8fb991f503478191033f4/prs/figures/pack-outlines/idea-hollow.jpg)
+
+This is the first rough one. The owner may still choose another of the [six](#commands).
+
+- **Grass means calm, dark means you.** From far away one sees its grass while nothing is the matter. When it smells something it turns its dark hollow to it.
+- **It smells with its hollow,** so one sees it smell: up into the wind when it listens, at you when it knows.
+- **Each carries the piece of heath that it got up from.** One body, six different pieces. The one that always walks is worn bald.
+- **Where it got up, something is missing in the ground.** Whoever finds an empty bed knows that somebody is about.
+
+### The line is life
+
+A law on trial, for everybody who has got up out of the ground. Who sleeps has no line, and what grows on them is the meadow's own: as high, in the same light, moved by the same wind. The line comes while they get up, and goes out when they fall apart. So one sees from far away who is awake.
+
+### Ideas for later
+
+**Shards** belong to the bed of the lake. In the dry land they are plates that lift off the cracked ground. After the water the same ones are soft, and they are what lives in the mud. So the second game of the land changes who lives there.
+
+![Plates of dry mud: flat, getting up, as a bud, standing against the wind, as a wedge, drawn back, and scattered](https://raw.githubusercontent.com/saschb2b/reclaim/13afa77a793579ccf5b8fb991f503478191033f4/prs/figures/pack-outlines/idea-shards.jpg)
+
+**The hoop** could be somebody who lives here in peace. It rolls with the wind and lies down where the lee is, so it shows both without a sign.
+
+![A ring of heather and roots: flat, getting up, leaning, upright, rolling, drawn long, and broken open](https://raw.githubusercontent.com/saschb2b/reclaim/13afa77a793579ccf5b8fb991f503478191033f4/prs/figures/pack-outlines/idea-hoop.jpg)
 
 ## Commands
 
@@ -67,6 +92,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py wolf sheep` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
+| What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 
 `game/look/figures.cpp` says which movement goes with which thing that the rules have them do. A finished body takes the place of its clay in `game/models/living` by the same name, with the same names of movements. The test `look_bodies` says if one is missing.
 
