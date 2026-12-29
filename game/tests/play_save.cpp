@@ -55,6 +55,7 @@ bool plays(const std::string& path, bool keys) {
 bool older(const std::string& path) {
     Rules r(19), loaded;
     r.start_heath(true);
+    r.on[kWind] = kRoll;
     r.breezes = Dice(81);
     Save save(path);
     if (save.load(loaded) != Read::kReady || !save.write(r) || save.load(loaded) != Read::kReady ||
