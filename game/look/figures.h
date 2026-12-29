@@ -40,6 +40,7 @@ private:
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.
         bool is_over = false;    // She bends over beside Taper, and her face is before Taper's hat.
+        double aside_x = 0, aside_y = 0;  // so far beside its place it is drawn
         double half = 7;      // of what it touches of the ground
         double line = 1;      // Who is awake has one (LivingPage)
     };
@@ -58,6 +59,7 @@ private:
         bool hurries = false;              // while it gets up
         double began = -1;                 // when somebody came close to her
         double looks = 0;                  // where its head is on its way there
+        double aside_x = 0, aside_y = 0;   // and all of it on its way aside
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         beyond::Living living;
     };

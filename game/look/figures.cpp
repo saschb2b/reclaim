@@ -175,7 +175,7 @@ Figures::Shown Figures::shown_of(One& one, const Beast& beast, const Rules& stat
 Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& state) const {
     constexpr double kNear = 95, kBeside = 15, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
     constexpr double kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
-    constexpr double kNeck = 52, kBefore = 9;                  // Further to the south Taper is before her.
+    constexpr double kNeck = 52, kReach = 11, kBefore = 9;     // Her hand reaches so far. Further to the south Taper is before her.
     Shown shown;
     shown.is_there = !her.inside;
     shown.half = 6;
@@ -214,7 +214,8 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     if (far > kBeside + 3) one.began = -1;
     if (one.began >= 0) {
         shown.turned = there - kAtHand;
-        shown.is_over = down < kBefore;
+        shown.is_over = across < 0 && down < kBefore;
+        if (far > 0.1 && far < kReach) shown.aside_x = across - across / far * kReach, shown.aside_y = down - down / far * kReach;  // Or her hand would lie on Taper's face.
         shown.name = "shoulder", shown.over = 0.6;
         return shown;
     }
@@ -284,6 +285,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, double seconds
     else if (movement->ahead > 0) one.phase = std::fmod(one.phase + one.pace * seconds / static_cast<double>(movement->ahead), 1);
     else one.phase = std::fmod(one.phase + seconds / static_cast<double>(movement->seconds) * (0.92 + 0.16 * hash(one.number, one.kind, 62)), 1);
     kind.body.pose(*movement, static_cast<float>(one.phase), one.now);
+    one.aside_x += (what.aside_x - one.aside_x) * (is_new ? 1 : std::min(1.0, seconds * 5)), one.aside_y += (what.aside_y - one.aside_y) * (is_new ? 1 : std::min(1.0, seconds * 5));
     one.looks += (what.looks - one.looks) * (is_new ? 1 : std::min(1.0, seconds * 5));
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
@@ -322,17 +324,18 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;
         stand.living = &one.living;
         stand.instance = kFirstNumber + 100 * one.kind + one.number;
-        stand.x = stand.start.x = stand.middle = one.x, stand.y = stand.start.y = one.y;
+        const double x = one.x + one.aside_x, y = one.y + one.aside_y;
+        stand.x = stand.start.x = stand.middle = x, stand.y = stand.start.y = y;
         stand.level = kLevelUpper;
-        const double foot = one.y + kFeet;
+        const double foot = y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up + state.land.height_at(one.x, one.y);
-        stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
+        stand.spot.z = one.shown.up + state.land.height_at(x, y);
+        stand.touch.x = x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         if (one.shown.is_over) stand.spot.order = std::max(foot, state.hero.y + kFeet + 1);
-        const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up > 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
-        if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
+        const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up > 0 ? 0 : std::min(state.depth_at(x, y) * 15, one.kind == kOld ? 9.0 : kDeepest);
+        if (deep > 0.05) stand.wading = {deep, x, one.shown.half + 1, Liquid::kBlue};
         to.push_back(stand);
     }
 }
