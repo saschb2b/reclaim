@@ -68,9 +68,7 @@ void Taper::step(const Rules& state, double seconds) {
             default: break;
         }
     }
-    // The last step of a roll is this part of a walk (AFTER in taper_moves.py).
-    constexpr double kUpIn = 0.125;
-    if (state.hero.roll > 0 && !state.hero.flies) strides_ = kUpIn - state.hero.walked / Hero::kCycle;
+    stride(state.hero, seconds);
     // The rules move her away from a hit in one step, with it or right after. One sees her being driven there.
     const Point back{was_.x - state.hero.x, was_.y - state.hero.y};
     if (const double far = length(back.x, back.y); act_ == Moment::kHurt && !is_driven_ && was_.x >= 0 && far > kSteps && far < kFarthest) {
@@ -79,6 +77,26 @@ void Taper::step(const Rules& state, double seconds) {
     was_ = {state.hero.x, state.hero.y};
     const double high = state.hero.flies ? 13 * smooth(0, 0.12, state.hero.roll) : 0;
     lift_ += (high - lift_) * std::min(1.0, seconds * 14);
+}
+
+// Walk and run have a foot down at the same part of the step, but a foot that stands cannot become another one. So she only changes while she is in the air. The rules slow her down at once when the button
+// is let go. Her steps take a moment to get short again, or the foot that carries her would slide.
+void Taper::stride(const Hero& hero, double seconds) {
+    constexpr double kShortens = 2.5, kUpIn = 0.125;  // of its length in a second. The last step of a roll is that part of a walk (AFTER in taper_moves.py).
+    constexpr double kFlies = 0.34, kLeaps = 0.24;    // when a foot has left the ground, in a walk and in a run
+    const double gone = hero.walked - walked_;
+    walked_ = hero.walked;
+    if (hero.roll > 0 && !hero.flies) strides_ = kUpIn, runs_ = false;
+    if (!hero.moves) {
+        leaps_ = 1, runs_ = moved_ = false;
+        return;
+    }
+    leaps_ = std::max(hero.leap(), leaps_ - kShortens * seconds);
+    const double before = strides_;
+    if (gone > 0 && gone < Hero::kCycle) strides_ += gone / Hero::kCycle * hero.leap() / leaps_;
+    const double half = std::fmod(strides_, 0.5), from = runs_ ? kLeaps : kFlies;
+    if (const bool wants = hero.run > 0; !moved_ || (wants != runs_ && (half >= from || std::floor(2 * strides_) > std::floor(2 * before)))) runs_ = wants;
+    moved_ = true;
 }
 
 Moment Taper::moment(const Rules& state) const {
@@ -111,17 +129,13 @@ Moment Taper::moment(const Rules& state) const {
     } else if (hero.sits) {
         shown.act = Moment::kPickUp;  // down on her knees, at the fire
     } else if (hero.moves) {
-        const double strides = hero.walked / Hero::kCycle + strides_;
-        // She leans into it at once, with short steps, and they grow with her speed. Both have a foot down at the same part of the step.
-        constexpr double kRuns = 0.15;
-        const bool runs = hero.run > kRuns;
-        shown.act = runs ? Moment::kRun : Moment::kWalk, part = strides - std::floor(strides);
-        if (runs) {
+        shown.act = runs_ ? Moment::kRun : Moment::kWalk, part = strides_ - std::floor(strides_);
+        if (runs_) {
             constexpr double kStrong = 76;  // the most that wind_at gives
             const Point wind = state.wind_at(hero.x, hero.y);
             shown.lee = clamp((wind.x * std::cos(hero.dir) + wind.y * std::sin(hero.dir)) / kStrong, -1, 1);
         }
-        shown.reach = static_cast<float>(hero.reach * hero.leap() / (runs ? Hero::kLeap : 1));
+        shown.reach = static_cast<float>(hero.reach * leaps_ / (runs_ ? Hero::kLeap : 1));
         shown.rise = 0.55f * std::max(1 - shown.reach, 0.0f);  // less bend in her knees brings the hips up a little
     } else {
         shown.act = Moment::kStand;
