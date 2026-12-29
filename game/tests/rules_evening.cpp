@@ -129,6 +129,7 @@ void sleep() {
     check(!g.wait(2, [&] {
         return std::any_of(g.events.begin(), g.events.end(), [](const Event& e) { return e.kind == Event::kPasses; });
     }), "no delayed footsteps after sleep");
+    for (const Person& p : g.people) check(p.inside, "the four went to bed while she slept");
     check(g.passed == 6 && g.is_night(), "the six have already passed while she slept");
     for (const Beast& w : g.wolves) check(w.trip == Beast::kRange, "wake with the hunt under way");
     g.run(8);

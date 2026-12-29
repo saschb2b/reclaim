@@ -20,6 +20,7 @@ public:
     void start_home();
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
+    void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -127,7 +128,7 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
-    void pack_day(Beast& wolf, double dt);
+    void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();

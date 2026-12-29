@@ -19,7 +19,27 @@ double leave(const Land::PackWay& way, int k) {
 
 }  // namespace
 
-void Rules::pack_day(Beast& w, double dt) {
+// Walk the missed bends in silence. Anybody still fighting on an old journey keeps that fight.
+void Rules::place_pack() {
+    passed = 0, quiet = 0;
+    if (awake || clock < kSunset || clock >= kDawn) return;
+    const double until = clock;
+    constexpr double dt = 1.0 / 30;
+    for (clock = kSunset; clock < until; clock += dt / kDay) {
+        if (passed) quiet += dt;
+        for (Beast& w : wolves) {
+            if (w.under || (w.trip == Beast::kBed && w.state != Beast::kSleep)) continue;
+            if (w.rising > 0) w.rising = std::max(0.0, w.rising - dt);
+            else w.t += dt, pack_day(w, dt, true);
+        }
+    }
+    clock = until;
+    if (passed == 6 && quiet >= 2.5) {
+        for (Person& one : people) one.inside = true, one.walks = one.seat = false;
+    }
+}
+
+void Rules::pack_day(Beast& w, double dt, bool silent) {
     const auto& way = land.pack;
     const double since = (clock - kSunset) * kDay;
     if (w.trip == Beast::kBed) {
@@ -47,7 +67,7 @@ void Rules::pack_day(Beast& w, double dt) {
     }
     if (out && w.boards > 0) {
         w.boards = std::max(0., w.boards - distance(before, w.post));
-        if (!w.boards && !cut.on()) {
+        if (!w.boards && !silent) {
             const Point there = way.out[size_t(way.boards)];
             tell(Event::kLeavesBoards, there.x, there.y);
             events.back().k = w.k;
@@ -56,7 +76,7 @@ void Rules::pack_day(Beast& w, double dt) {
     if (far > (out ? 3 : 12)) return;
     if (out && w.next == way.boards) {
         passed++, quiet = 0, w.boards = 46;
-        if (!cut.on()) {
+        if (!silent) {
             tell(Event::kPasses, at.x, at.y);
             events.back().k = w.k;
         }

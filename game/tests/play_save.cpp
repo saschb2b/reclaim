@@ -91,12 +91,28 @@ bool older(const std::string& path) {
     gap.start_heath();
     gap.clock = 0.47, gap.waits_for_okka = true;
     if (!save.write(gap) || save.load(loaded) != Read::kReady || !loaded.waits_for_okka || loaded.clock != 0.47) return false;
-    r.passed = 5, r.quiet = 3.25;
-    r.wolves.back().trip = Beast::kOut, r.wolves.back().next = 4;
-    if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.passed != 5 || loaded.quiet != 3.25 ||
-        loaded.wolves.back().trip != Beast::kOut || loaded.wolves.back().next != 4) return false;
-    r.passed = 0, r.quiet = 0;
-    r.wolves.back().trip = Beast::kBed, r.wolves.back().next = 0;
+    gap.waits_for_okka = false, gap.clock = Rules::kSunset + 35 / kDay;
+    gap.place_pack();
+    if (gap.passed != 5 || !save.write(gap) || save.load(loaded) != Read::kReady || loaded.passed != 5 ||
+        loaded.quiet != gap.quiet || loaded.wolves.back().trip != Beast::kOut || loaded.wolves.back().next != gap.wolves.back().next) return false;
+    for (int step = 0; step < 8 * 60; step++) loaded.step(1.0 / 60, {});
+    if (loaded.passed != 6) return false;
+
+    // A night from before there was a walk opens after the six have passed.
+    Rules night;
+    night.start_heath();
+    night.clock = 0.62;
+    std::vector<uint8_t> file;
+    if (!save.write(night) || !beyond::read_file(path + "/journey", file)) return false;
+    const auto shorten = [&](uint8_t version, size_t drop) {
+        file[4] = version;
+        file.resize(file.size() - 4 - drop);
+        const auto sum = beyond::crc32({file.data(), file.size()});
+        for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
+        std::string error;
+        return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
+    };
+    if (!shorten(10, 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -111,19 +127,13 @@ bool older(const std::string& path) {
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
-    std::vector<uint8_t> file;
     if (!beyond::read_file(path + "/journey", file) || file[4] != 11) return false;
     for (uint8_t version = 10; version > 0; version--) {
-        file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
         const size_t drop = version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
-        file.resize(file.size() - 4 - drop);
-        const auto sum = beyond::crc32({file.data(), file.size()});
-        for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
-        std::string error;
-        if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+        if (!shorten(version, drop)) return false;
         if (version < 7 && (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll)) return false;
         if (version >= 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
         if (loaded.signs.run != (version >= 8 ? 0 : -1) || loaded.signs.dodge != (version >= 8 ? 1.5 : -1)) return false;
