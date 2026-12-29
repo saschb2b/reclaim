@@ -87,16 +87,16 @@ double step_at(double x, double y) {
 
 // Rock all along it, in pieces that lie against each other. Each knows how the edge runs there. Beside the way it gets lower and goes into the ground.
 void add_ledges(Land& land) {
-    constexpr double kLeast = 6;  // Where it is lower it is only a bank of grass.
+    constexpr double kLeast = 9;  // Where it is lower it is only a bank of grass.
     for (double x = 440; x < 920;) {
         const double half = 15 + 9 * hash(x, 73), middle = x + half;
         const Edge edge = edge_at(middle);
         x += 2 * half;
-        const double high = edge.high * (1 - smooth(0, 0.8, edge.way(middle)));
+        const double high = edge.high * (1 - smooth(0.3, 1.05, edge.way(middle)));
         if (high < kLeast) continue;
         const double runs = (edge_at(middle + half).y - edge_at(middle - half).y) / (2 * half);
         land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, high, hash(x, 75)});
-        for (double at = -half; at <= half; at += 6) {
+        for (double at = -half; at <= half + 8; at += 6) {
             block(land, middle + at, edge.y + runs * at + 1, 9);
             land.each(middle + at, edge.y + runs * at - 7, 11, [&](int cell, double, double) { land.grass[static_cast<size_t>(cell)] = land.full[static_cast<size_t>(cell)] = 0; });  // It would grow out of the stone.
         }
