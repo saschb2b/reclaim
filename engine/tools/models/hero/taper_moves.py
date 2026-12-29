@@ -99,8 +99,8 @@ def run(t, high=1.0):
 # and not for a third, and after each push she flies. Both arms work, her hand leaves the grip.
 # `against`: how hard the air meets her, 1 against a strong wind and 0 with it. The game has both and goes between them (`HeroMoment::lee`).
 FAST = 43.2  # pixels from one left foot to the next
-LEAP = ((0, -4.9, .10, -.10), (.08, -1.45, 0, 0), (.16, 2.0, 0, .10), (.25, 5.7, 1.0, .75), (.35, 6.3, 3.9, 1.50), (.47, 4.6, 4.3, 1.75), (.60, -.2, 3.7, 1.20), (.73, -4.4, 3.2, .45), (.88, -6.3, 1.9, -.15), (1, -4.9, .10, -.10))
-PUMPS = ((0, -1.7, -5.9, 20.6, -.7, .2, -1), (.24, -4.4, -2.4, 15.6, -.8, .7, -.3), (.5, -4.7, 3.0, 16.4, -.5, 1, .4), (.76, -4.2, -1.9, 15.4, -.6, 1, -.3), (1, -1.7, -5.9, 20.6, -.7, .2, -1))
+LEAP = ((0, -4.9, .10, -.10), (.08, -1.45, 0, 0), (.16, 2.0, 0, .10), (.25, 5.7, 1.0, .75), (.35, 6.4, 4.2, 1.55), (.47, 5.1, 4.4, 1.60), (.60, .2, 3.3, 1.30), (.73, -4.4, 3.2, .45), (.88, -6.3, 1.9, -.15), (1, -4.9, .10, -.10))
+PUMPS = ((0, -1.7, -5.9, 20.6, -.7, .2, -1), (.24, -4.4, -2.4, 15.6, -.8, .7, -.3), (.5, -6.4, 3.6, 17.4, -.9, 1, .4), (.76, -4.9, -1.9, 15.4, -.6, 1, -.3), (1, -1.7, -5.9, 20.6, -.7, .2, -1))
 
 
 def flies(t, against=1):
@@ -114,10 +114,15 @@ def flies(t, against=1):
     bounce = math.cos(two * 2 * (t - .13))  # 1: lowest, on one leg. -1: in the air
     turn = math.cos(two * t)
     p.update(feet=tuple(feet), toes=tuple(toes), knees=tuple(knees), hips=(.2 * math.cos(two * (t - .13)), -.2, -.35 - 1.30 * bounce), below=(-12 * turn, 25 + 2 * bounce, 4 * math.cos(two * (t - .13))),
-             above=(24 * math.cos(two * (t - .03)), 36 + 2 * bounce, -5 * math.cos(two * (t - .13))), head=(-12 * turn, -52 - 3 * bounce, 2 * math.cos(two * (t - .13))))
+             above=(24 * math.cos(two * (t - .03)), 36 + 2 * bounce, -9 * math.cos(two * (t - .13))), head=(-12 * turn, -52 - 3 * bounce, 9 * math.cos(two * (t - .13))))
     for name, s, at in (('right', -1, t + .03), ('left', 1, t + .53)):
         x, y, z, *elbow = path(PUMPS, at % 1)
         p[name] = 'worn', (-s * x, y, z), (-s * .10, .3, .9), (-s * .2, -.9, .1), (-s * elbow[0], *elbow[1:])
+    # From behind one sees a hat and a coat. So she rocks, and the heel that flies up takes its side of the coat along and shows its sole.
+    p['coat'] = {}
+    for s in (1, -1):
+        kicks = max(math.cos(two * (t + (0 if s > 0 else .5) - .44)), 0) ** 1.5
+        p['coat'][s] = (s * (1.2 + 4.2 * kicks), 0, 1.6 * kicks)
     p['loose'], p['fingers'] = dict(right=.3, left=.3), {-1: .8, 1: .8}
     p['shrug'] = {-1: (4 - 7 * bounce, 15 * math.cos(two * (t + .08))), 1: (4 - 7 * bounce, -15 * math.cos(two * (t + .08)))}
     p['hat'] = 13 + 17 * against + (1 + 2 * against) * math.sin(two * 2 * (t - .10))  # the air lifts it in front, and her neck stops it behind
