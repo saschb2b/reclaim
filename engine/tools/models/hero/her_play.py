@@ -52,7 +52,7 @@ def main(out, words):
         row = []
         for t in moments.split(','):
             q, turned = at(light, much, skeleton, MOVES[name]['pose'](float(t)))
-            row += [light.seen((side, down), fine, q, turned)[0] for side in sides]
+            row += [light.seen((side, down), fine, q, turned) for side in sides]
         rows.append(row)
     high = [max(p.shape[0] for p in row) for row in rows]
     lines = [np.concatenate([np.pad(p, ((h - p.shape[0], 0), (6, 6), (0, 0))) for p in row], axis=1) for row, h in zip(rows, high)]

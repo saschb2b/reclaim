@@ -165,14 +165,14 @@ def wrap_as(w, p):
     t, a, blow, opens = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow'], float(p.get('opens', 0))
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
     mid, held, hips = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0), w.places[0]
-    heel = 1.2 * max(max(l['foot'][1] + 1.6 * l['up'][1] for l in w.legs.values()) - 1.4, 0)
+    heel = 2.0 * max(max(l['foot'][1] + 1.6 * l['up'][1] for l in w.legs.values()) - 1.4, 0)
 
     def low(x, y, z):  # behind her legs: it goes with her hips, and it gets no longer when she kneels
         much = min(z / 9.6, 1)
         return vec(x + (hips[0] - .70) * much, y + (hips[1] + .60) * much + heel * (1 - much), z * min(hips[2] / 9.62, 1.02))
     back = [  # from the middle of her back to the free side
-        [t(.35, 2.55, 21.4), t(.8, 3.95, 19.9), t(1.0, 3.60, 17.4), low(1.9, 2.30, 9.4), low(1.8, 2.45, 5.9), low(1.6, 3.5, 2.0)],
-        [t(-1.35, 2.35, 20.7), t(-1.5, 3.65, 19.5), t(-1.5, 3.35, 17.3), low(-1.3, 2.30, 9.4), low(-2.0 - .5 * blow, 2.9 - .2 * blow, 5.6), low(-2.2 - 1.8 * blow, 3.7 - 1.7 * blow, 2.4 - 1.5 * blow)],
+        [t(.35, 2.55, 21.4), t(.8, 3.95, 19.9), t(1.0, 3.60, 17.4), low(1.9, 2.95, 9.4), low(1.8, 2.75, 5.9), low(1.6, 3.5, 2.0)],
+        [t(-1.35, 2.35, 20.7), t(-1.5, 3.65, 19.5), t(-1.5, 3.35, 17.3), low(-1.3, 2.90, 9.4), low(-2.0 - .5 * blow, 2.9 - .2 * blow, 5.6), low(-2.2 - 1.8 * blow, 3.7 - 1.7 * blow, 2.4 - 1.5 * blow)],
         [t(-2.15, 1.35, 19.3), t(-2.3, 2.25, 18.6), t(-2.3, 2.3, 17.1), low(-2.7 - .3 * blow, 2.1, 10.2), low(-3.1 - .6 * blow, 2.7 - .3 * blow, 7.0 - .3 * blow), low(-3.0 - 5.2 * blow, 3.6 - 1.9 * blow, 3.4 - .1 * blow)]]
     over = (elbow + shoulder) / 2
     sheets = [[
@@ -212,10 +212,10 @@ def wrap(cut, w, p):
     put(cut, 'wrap edge', chain(top, np.interp(np.linspace(0, 1, 60), (0, .3, .6, 1), (.34, .46, .44, .30)), .05), top, 1.2, 'wrap', .12)
     # What she holds of it is gathered in her fist
     g = a['grip']
-    put(cut, 'wrap edge', chain(between([a['at'] - g * 1.5 - vec(0, 0, .3), a['at'] - g * .6, a['at'] + g * .7, a['at'] + g * 1.7 - vec(0, 0, .3)], 14), np.interp(np.linspace(0, 1, 14), (0, .3, .7, 1), (.30, .46, .50, .34)), .1), [a['at'] - g, a['at'] + g], 2.0, 'wrap', .08)
+    put(cut, 'wrap fist', chain(between([a['at'] - g * 1.5 - vec(0, 0, .3), a['at'] - g * .6, a['at'] + g * .7, a['at'] + g * 1.7 - vec(0, 0, .3)], 14), np.interp(np.linspace(0, 1, 14), (0, .3, .7, 1), (.30, .46, .50, .34)), .1), [a['at'] - g, a['at'] + g], 2.0, 'wrap', .08)
     # One corner of it, twisted, goes under her free arm and holds all of it
     line = ([t(2.3, -.7, 21.1), t(1.2, -1.9, 20.0)] if opens else [grid[1, 2]]) + [t(-1.5, -1.75, 19.0), t(-2.2, -1.1, 18.2), t(-2.45, .1, 18.0), t(-2.2, 1.7, 18.4), grid[3, -3]]
-    put(cut, 'wrap edge', chain(between(line, 40), np.interp(np.linspace(0, 1, 40), (0, .5, 1), (.34, .30, .42)), .05, .7, [unit(v - w.wear(vec(0, 0, 18))) for v in between(line, 39)]), line, 1.2, 'wrap', .10)
+    put(cut, 'wrap knot', chain(between(line, 40), np.interp(np.linspace(0, 1, 40), (0, .5, 1), (.34, .30, .42)), .05, .7, [unit(v - w.wear(vec(0, 0, 18))) for v in between(line, 39)]), line, 1.2, 'wrap', .10)
 
 
 def skirt_as(w, p):

@@ -221,16 +221,14 @@ def weights(skeleton, light):
     high, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
     give(who, 'hips', high)
     out[np.ix_(who, [NAMES.index(f'skirt{i}') for i in range(ROUND)])] = ring
+    give(group('wrap fist'), 'hand_l', 1.0), give(group('wrap knot'), 'chest', 1.0)
     who = group('wrap', 'wrap edge')
     row, column, _ = nearest(q[who], skeleton.wrap)
     net = on_net(row / (skeleton.wrap.shape[0] - 1), column / (skeleton.wrap.shape[1] - 1))
-    held = (of[who] == light.names.index('wrap edge')) * smooth(2.4, 1.3, np.linalg.norm(q[who] - rest['palm_l'][0], axis=1))
-    free = (of[who] == light.names.index('wrap edge')) * smooth(.4, -1.2, (q[who] - joint('chest')) @ rest['chest'][1][:, 0])  # and what goes under her free arm stays on her
-    held, free = held * (1 - free), free
-    out[np.ix_(who, [NAMES.index(f'wrap{i}{j}') for i in range(4) for j in range(4)])] = net * (1 - held - free)[:, None]
-    give(who, 'hand_l', held), give(who, 'chest', free)
+    out[np.ix_(who, [NAMES.index(f'wrap{i}{j}') for i in range(4) for j in range(4)])] = net
     least = np.sort(out, axis=1)[:, -3][:, None]
     out = np.where(out >= least, out, 0).clip(0)
     lost = np.flatnonzero((out.sum(axis=1) < 1e-6) & (of >= 0))
     assert not len(lost), f'{len(lost)} corners without a bone'
+    out[of < 0, 0] = 1  # corners that nothing uses
     return out / np.maximum(out.sum(axis=1, keepdims=True), 1e-9)

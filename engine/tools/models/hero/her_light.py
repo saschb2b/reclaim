@@ -9,12 +9,12 @@ from body import settle
 from cut import Cut
 from faces import FACES
 from sculpt import first
-from ways import vec
+from ways import smooth, vec
 
 POSE = 'stand'
 AXIS = .02  # so far behind the middle of the head stands the line that the masks go around
 # A second face lies over the first one, for as long as she shows it (her_moves.py): how far it goes round the head to each side in degrees, from which height to which, and in how many cells
-GLAD, SHUT = (72, .055, .700, 16, 15), (64, .345, .520, 14, 5)
+GLAD, SHUT = (72, .095, .700, 16, 15), (64, .345, .520, 14, 5)
 
 
 @lru_cache
@@ -36,7 +36,8 @@ def mask(area, feeling):
     wide, low, high, across, up = area
     w = person()
     face = her.Old(**dict(FACES['her'], **her.FELT[feeling], neck_form=w.neck_in_head()))
-    round_, z = np.meshgrid(np.radians(np.linspace(-wide, wide, across + 1)), np.linspace(low, high, up + 1))
+    round_, z = np.meshgrid(np.radians(np.linspace(-1, 1, across + 1)), np.linspace(low, high, up + 1))
+    round_ = round_ * np.interp(z, (.05, .11, .20, .30), (26, 42, 60, wide)).clip(0, wide)  # narrow at the chin, or it would go on along her neck
     out = np.column_stack([np.sin(round_.ravel()), -np.cos(round_.ravel()), np.zeros(round_.size)])
     q = first(face.face, vec(0, AXIS, 0) + np.outer(z.ravel(), vec(0, 0, 1)) + out * .62, -out, .60)
     row, column = np.divmod(np.arange(len(q)), across + 1)  # Its rim goes in below the face: lying on it, it would be seen as a line
@@ -45,8 +46,8 @@ def mask(area, feeling):
     return w.head_at + (q * w.b['head']) @ w.head_ways.T, np.vstack([corners[:, [0, 1, 2]], corners[:, [0, 2, 3]]])
 
 
-def net(grid, thick, rows, columns, closed=False, lining=True):
-    """Cloth with fewer places: both of its sides, and the edge between them. Places, triangles, and where each corner lies on the picture, for it can be laid out flat."""
+def net(grid, thick, rows, columns, closed=False, lining=True, off=0):
+    """Cloth with fewer places: both of its sides, and the edge between them. `off`: so far further out than it is, for with few places it cuts its corners. Places, triangles, and where each corner lies on the picture, for it can be laid out flat."""
     count = grid.shape[1]
     across = np.roll(grid, -1, axis=1) - np.roll(grid, 1, axis=1) if closed else np.gradient(grid, axis=1)
     normal = np.cross(np.gradient(grid, axis=0), across)
@@ -54,7 +55,7 @@ def net(grid, thick, rows, columns, closed=False, lining=True):
     r = np.round(np.linspace(0, len(grid) - 1, rows)).astype(int)
     c = np.round(np.linspace(0, count, columns + 1)).astype(int) if closed else np.round(np.linspace(0, count - 1, columns)).astype(int)
     pick = lambda q: q[r][:, c % count]
-    thick = np.broadcast_to(thick, (*grid.shape[:2], 1))
+    thick, grid = np.broadcast_to(thick, (*grid.shape[:2], 1)), grid + normal * off
     out, inside = pick(grid + normal * thick / 2), pick(grid - normal * thick / 2)
     wide = np.linalg.norm(np.diff(pick(grid), axis=1), axis=2).mean(axis=0)
     high = np.linalg.norm(np.diff(pick(grid), axis=0), axis=2).mean(axis=1)
@@ -84,7 +85,7 @@ def net(grid, thick, rows, columns, closed=False, lining=True):
 def wrap_net():
     grid = her.wrap_as(person(), her.POSES[POSE])
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
-    return net(grid, her.thin(r, c, .40, .14), 13, 41)
+    return net(grid, her.thin(r, c, .40, .14), 14, 45, off=(.42 * smooth(.66, .40, r) * smooth(.02, .12, c) * smooth(.80, .66, c))[..., None])  # over her sleeve
 
 
 def skirt_net():
@@ -93,6 +94,9 @@ def skirt_net():
     return net(grid, her.thin(r, np.linspace(0, 1, grid.shape[1])[None], .26, .12, True), 10, 36, closed=True)
 
 
+# So light these are at least, for one sees them in the open as soon as she lifts her arm
+LEAST = {'wrap inside': .60, 'dress': .45, 'sash': .45, 'hair2': .60}
+
 GROUPS = [
     dict(name='face', parts=['head'], bake=['marks'], how='plain', faces=1300, small=330, sharp=1.9, out=.10, below='hair'),
     dict(name='hair', parts=['hair'], how='skin', fine=.055, faces=700, sharp=1.2, out=.2),
@@ -100,9 +104,10 @@ GROUPS = [
     dict(name='dress', parts=['dress', 'sash', 'roll*'], how='skin', fine=.08, faces=950, sharp=1.1, out=.25),
     dict(name='arm-1', parts=['arm-1'], how='plain', faces=700, out=.10), dict(name='arm1', parts=['arm1'], how='plain', faces=480, out=.10),
     *[dict(name=f'boot{s}', parts=[f'boot{s}', f'sole{s}', f'leg{s}'], how='skin', fine=.09, faces=230) for s in (1, -1)],
-    dict(name='skirt', parts=['skirt'], form=skirt_net, how='given', out=.14),
-    dict(name='wrap', parts=['wrap'], form=wrap_net, how='given', out=.14, sharp=.9),
-    dict(name='wrap edge', parts=['wrap edge'], how='skin', fine=.08, faces=620, out=.2),
+    dict(name='skirt', parts=['skirt'], form=skirt_net, how='given', small=400, out=.14),
+    dict(name='wrap', parts=['wrap'], form=wrap_net, how='given', small=560, out=.14, sharp=.9),
+    dict(name='wrap edge', parts=['wrap edge'], how='plain', faces=300, out=.2), dict(name='wrap fist', parts=['wrap fist'], how='plain', faces=90, out=.2),
+    dict(name='wrap knot', parts=['wrap knot'], how='plain', faces=220, out=.2),
     dict(name='glad', of='glad', parts=['head'], bake=['marks'], form=lambda: mask(GLAD, 'glad'), how='given', sharp=1.9, out=.30),
     dict(name='shut', of='shut', parts=['head'], bake=['marks'], form=lambda: mask(SHUT, 'shut'), how='given', sharp=1.9, out=.30)]
 

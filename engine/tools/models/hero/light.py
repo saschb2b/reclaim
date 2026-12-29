@@ -111,7 +111,7 @@ def looked_at(i):
         open_there = np.where(under, np.where(eye | ((places - veil[1]) @ veil[2] < 0), .95, .36), open_there)
     open_there = shaded(source.cut, source.parts[t], places, open_there, normals)
     colour = flushed(source.cut, source.parts[t], source.matters[t], places, matter[:, :3] / 255, normals)
-    return (at, open_there >= 0, np.where(np.isin(name, SKIN), .27, 0), np.column_stack([colour, open_there]),
+    return (at, open_there >= 0, np.where(np.isin(name, SKIN), .27, sum((np.isin(name, [n]) * much for n, much in WORK['least'].items()), np.zeros(len(at)))), np.column_stack([colour, open_there]),
             np.column_stack([normals * .5 + .5, np.where(matter[:, 4] > 0, 1.0, matter[:, 3] * .8)]), sum((np.isin(name, d['of']) * k for k, d in enumerate(WORK['dyes'], 1)), np.zeros(len(at), int)))
 
 
@@ -152,8 +152,10 @@ def main(hero, side=1024, again=False):
     corner = light['places'][light['triangles']].astype(float)
     outward = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
     dyed = np.zeros(there.shape, np.uint8)
-    WORK.update(dyes=getattr(settings, 'DYES', []), seen=seen, of=of, found=found, where=where, which=which, outward=outward, fine=fine)
+    WORK.update(dyes=getattr(settings, 'DYES', []), least=getattr(settings, 'LEAST', {}), seen=seen, of=of, found=found, where=where, which=which, outward=outward, fine=fine)
     order = np.argsort(-np.bincount(of[of >= 0], minlength=len(seen)))  # each group by itself, the largest first
+    for openness in {id(source): source.openness for source, _ in seen}.values():
+        openness.light(28)  # once for all groups, and not by several threads at the same time, which NumPy does not outlive
     with crew(4) as pool:
         for at, *told in pool.imap_unordered(looked_at, [int(i) for i in order]):
             for to, part in zip((known, least, colour, shape, dyed), told):
