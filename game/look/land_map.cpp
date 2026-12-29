@@ -28,7 +28,8 @@ void main() {
 
 constexpr char kFragment[] = R"(precision highp float;
 uniform sampler2D gm_BaseTexture;
-uniform sampler2D u_Mask;   // where she has been, paths, water
+uniform sampler2D u_Mask;   // where she has been, water
+uniform sampler2D u_Way;    // how much of the way one sees
 uniform sampler2D u_Rough;  // the edge of what she has seen
 varying vec2 v_Place;       // on the land, from 0 to 1
 
@@ -45,13 +46,14 @@ void main() {
     vec4 mask = texture2D(u_Mask, v_Place);
     float light = dot(land, vec3(0.30, 0.59, 0.11));
     // Reeds stand in the water and are not blue.
-    float water = smoothstep(0.35, 0.65, mask.b) * smoothstep(0.00, 0.05, land.b - land.r), path = smoothstep(0.36, 0.58, mask.g) * (1.0 - water);
+    float water = smoothstep(0.35, 0.65, mask.b) * smoothstep(0.00, 0.05, land.b - land.r), path = texture2D(u_Way, v_Place).r * (1.0 - water);
     // Green is loud on a whole page, so it gives up more of its colour than the rest.
     float green = smoothstep(0.0, 0.10, land.g - max(land.r, land.b));
     vec3 pale = mix(vec3(light) * vec3(1.05, 1.0, 0.90), land, mix(0.78, 0.55, green));
     // Darker than the game, with all of its shadows. What is bright gives way, so that nothing in the land is as white as a sign.
     pale *= (0.62 + 0.55 * smoothstep(0.02, 0.34, light)) * mix(0.80, 0.76, green) / (1.0 + 1.5 * max(light - 0.42, 0.0));
-    pale = mix(pale, vec3(0.98, 0.89, 0.72) * (0.46 + 0.52 * light), path * 0.80);
+    // The palest line on the land, and no paler where the ground is light itself
+    pale = mix(pale, vec3(0.98, 0.89, 0.72) * (0.50 + 0.32 * light), path * 0.80);
     vec3 wet = mix(vec3(light), land, 1.05) * vec3(0.62, 0.88, 0.84);
     pale = mix(pale, wet, water);
     // One rough edge: the brush was nearly dry there.
@@ -114,17 +116,9 @@ void Seen::look(const Land& land, Point from) {
 
 void LandMap::make_mask(const Seen& seen) {
     const Land& land = state_.land;
-    std::vector<float> been = seen.cells, path(land.cells()), water(land.cells());
+    std::vector<float> been = seen.cells, water(land.cells());
     for (size_t i = 0; i < land.cells(); i++) {
-        path[i] = land.ground[i] == Ground::kPath;
         water[i] = state_.awake && land.depth[i] > 0 && static_cast<double>(land.when[i]) <= state_.wake;
-    }
-    // A roof hides the path below it.
-    for (const Thing& thing : land.things) {
-        if (thing.kind != Thing::kHouse && thing.kind != Thing::kMill) continue;
-        land.each(thing.x, thing.y, thing.wide + thing.deep, [&](int cell, double x, double y) {
-            if (std::fabs(x - thing.x) < thing.wide / 2 + 8 && y > thing.y - 38 && y < thing.y + 8) path[static_cast<size_t>(cell)] = 0;
-        });
     }
     // The land has no edge that one sees: it gets dark before that.
     for (int row = 0; row < land.rows; row++) {
@@ -134,11 +128,55 @@ void LandMap::make_mask(const Seen& seen) {
         }
     }
     soften(been, land.columns, land.rows, 3);
-    soften(path, land.columns, land.rows, 1);  // Its cells would be steps along its edge.
     Pixels picture{land.columns, land.rows, {}};
-    for (size_t i = 0; i < land.cells(); i++) picture.rgba.insert(picture.rgba.end(), {byte(static_cast<double>(been[i])), byte(static_cast<double>(path[i])), byte(static_cast<double>(water[i])), 255});
+    for (size_t i = 0; i < land.cells(); i++) picture.rgba.insert(picture.rgba.end(), {byte(static_cast<double>(been[i])), 0, byte(static_cast<double>(water[i])), 255});
     if (mask_) graphics_.remove_texture(mask_);
     mask_ = graphics_.add_texture(picture);
+}
+
+// The rules lay a way as wide as somebody needs it, all along, and it ends as round as it is wide. Feet tread it narrower here and broader there, leave a ragged edge,
+// and where they part it gets lost in the ground.
+void LandMap::make_way() {
+    constexpr int kFine = 4;                       // times as fine as the cells
+    constexpr double kEnds = 0.15, kGoesOn = 0.25;  // so much of the ground around is a way at its end, and in its middle
+    const Land& land = state_.land;
+    std::vector<float> near(land.cells()), bare(land.cells());
+    for (size_t i = 0; i < land.cells(); i++) near[i] = land.ground[i] == Ground::kPath, bare[i] = land.ground[i] == Ground::kBare;
+    std::vector<float> far = near;
+    soften(near, land.columns, land.rows, 1);
+    soften(far, land.columns, land.rows, 5);
+    soften(bare, land.columns, land.rows, 5);
+    const auto at = [&](const std::vector<float>& of, double x, double y) {
+        const double across = clamp(x / kCell - 0.5, 0, land.columns - 1.001), down = clamp(y / kCell - 0.5, 0, land.rows - 1.001);
+        const int column = static_cast<int>(across), row = static_cast<int>(down);
+        const size_t first = static_cast<size_t>(row * land.columns + column), wide = static_cast<size_t>(land.columns);
+        return lerp(lerp(static_cast<double>(of[first]), static_cast<double>(of[first + 1]), across - column), lerp(static_cast<double>(of[first + wide]), static_cast<double>(of[first + wide + 1]), across - column), down - row);
+    };
+    Pixels picture{land.columns * kFine, land.rows * kFine, {}};
+    picture.rgba.resize(land.cells() * static_cast<size_t>(kFine * kFine * 4));
+    size_t to = 0;
+    for (int row = 0; row < picture.height; row++) {
+        for (int column = 0; column < picture.width; column++, to += 4) {
+            const double x = (column + 0.5) * kCell / kFine, y = (row + 0.5) * kCell / kFine, share = at(near, x, y);
+            if (share < 0.05) continue;
+            const double around = at(far, x, y), broad = noise(x / 46, y / 46, 61), rag = noise(x / 9, y / 9, 62), grain = noise(x / 3.2, y / 3.2, 63);
+            // Between the houses all of the ground is trodden, and no way is left to see.
+            const double goes_on = smooth(kEnds, kGoesOn, around) * (1 - smooth(0.1, 0.8, at(bare, x, y) / std::max(1 - around, 0.1)));
+            const double from = 0.55 + 0.36 * (broad - 0.5) + 0.26 * (rag - 0.5) + 0.18 * (grain - 0.5) + 0.36 * (1 - goes_on);
+            picture.rgba[to] = byte(smooth(from - 0.12, from + 0.16, share) * (0.72 + 0.28 * smooth(0.25, 0.75, rag * 0.5 + broad * 0.5)) * goes_on);
+        }
+    }
+    // A roof hides the way below it.
+    for (const Thing& thing : land.things) {
+        if (thing.kind != Thing::kHouse && thing.kind != Thing::kMill) continue;
+        const auto place = [](double way, int most) { return std::clamp(static_cast<int>(std::lround(way * kFine / kCell)), 0, most); };
+        const int left = place(thing.x - thing.wide / 2 - 4, picture.width), right = place(thing.x + thing.wide / 2 + 4, picture.width);
+        for (int row = place(thing.y - 38, picture.height); row < place(thing.y + 4, picture.height); row++) {
+            for (int column = left; column < right; column++) picture.rgba[static_cast<size_t>(row * picture.width + column) * 4] = 0;
+        }
+    }
+    if (way_) graphics_.remove_texture(way_);
+    way_ = graphics_.add_texture(picture);
 }
 
 void LandMap::begin(const Rules& state, const Seen& seen) {
@@ -150,6 +188,7 @@ void LandMap::begin(const Rules& state, const Seen& seen) {
         rough_ = graphics_.add_texture(rough_picture());
     }
     make_mask(seen);
+    make_way();
     const Rectangle part = view_.above();
     const double fine = std::min<double>(kFinest, static_cast<double>(kLargestSheet) / std::max(state.land.width, state.land.height));
     tile_ = {static_cast<int>(std::lround(static_cast<double>(part.right) * fine)), static_cast<int>(std::lround(static_cast<double>(part.bottom) * fine))};
@@ -188,6 +227,7 @@ void LandMap::draw(Point middle, double near, const Size& size) {
     graphics_.set_uniform(graphics_.find_uniform(shader_, "u_Sheet"), sheet, 2);
     graphics_.set_uniform(graphics_.find_uniform(shader_, "u_Grain"), grain, 2);
     graphics_.set_stage(graphics_.find_sampler(shader_, "u_Mask"), mask_, Graphics::kFiltered);
+    graphics_.set_stage(graphics_.find_sampler(shader_, "u_Way"), way_, Graphics::kFiltered);
     graphics_.set_stage(graphics_.find_sampler(shader_, "u_Rough"), rough_, Graphics::kFiltered | Graphics::kRepeated);
     Vertex* const corner = graphics_.quads(1, sheet_);
     const float w = static_cast<float>(size.width), h = static_cast<float>(size.height);
@@ -199,7 +239,8 @@ void LandMap::draw(Point middle, double near, const Size& size) {
 void LandMap::close() {
     if (sheet_) graphics_.remove_texture(sheet_);
     if (mask_) graphics_.remove_texture(mask_);
-    sheet_ = mask_ = 0;
+    if (way_) graphics_.remove_texture(way_);
+    sheet_ = mask_ = way_ = 0;
 }
 
 }  // namespace reclaim

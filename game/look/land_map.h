@@ -29,11 +29,12 @@ public:
 
 private:
     void make_mask(const Seen& seen);
+    void make_way();
     beyond::Graphics& graphics_;
     beyond::Drawing& drawing_;
     LandView& view_;
     Rules state_;  // as it was when the page opened, in the light of an early afternoon
-    int sheet_ = 0, mask_ = 0, rough_ = 0, shader_ = -1;
+    int sheet_ = 0, mask_ = 0, way_ = 0, rough_ = 0, shader_ = -1;
     beyond::Size tile_{};
     int columns_ = 0, rows_ = 0, next_ = 0;
     double wide_ = 0, high_ = 0;  // of the land that a tile shows
