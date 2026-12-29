@@ -35,6 +35,12 @@ struct Built {
 Built build(const Thing& thing, const Look& look, bool leaves);
 bool changes(Thing::Kind kind);
 
+// What has broken off where a ledge ends and no other one goes on: `side` is -1 for its left end. Blocks lean against it and get lower, so that it goes into the ground.
+void add_ledge_end(const Thing& ledge, int side, Corners& to);
+
+// A stone that lies loose, half sunken into what the wind has left
+void add_loose(double x, double y, double z, double r, double own, Corners& to);
+
 // How high its foot stands. A ledge and a bank are where their turf goes on behind them at the same height.
 double foot_of(const Land& land, const Thing& thing);
 // The turf over a ledge: where it ends in front, for a place so far to the right of its middle, and how high it lies at a place of the land. -1: beside it, -2: on the bare stone in front of it

@@ -51,7 +51,7 @@ public:
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
-    void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
+    void look_at(double x, double y) { look_ = {x, y}, is_new_ = false, is_ground_new_ = true; }
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
@@ -85,6 +85,8 @@ private:
     double much_air_ = 0.34;
     Point look_{};                          // what would lie in the middle of the picture out of doors,
     Point middle_{};                        // and what does
+    double ground_ = 0;                     // and how high the camera takes the land to be there
+    bool is_ground_new_ = true;
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;
     std::vector<beyond::Stand> stands_;

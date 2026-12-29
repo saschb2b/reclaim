@@ -26,6 +26,7 @@
 #include "core/png.h"
 #include "game/look/land_view.h"
 #include "game/rules/bank.h"
+#include "game/rules/waterworks.h"
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -135,6 +136,10 @@ int main(int argc, char** argv) {
         if (given.count("bank_west")) std::reverse(line.begin(), line.end());
         reclaim::add_bank(heath, {line, number("bank", 20)});
         heath.mark_shelter();
+    }
+    if (given.count("channel")) {
+        reclaim::lay_channel(rules.land, reclaim::channel_of_the_heath());
+        rules.land.mark_shelter();
     }
     if (given.count("list")) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
