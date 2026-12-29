@@ -74,6 +74,7 @@ vec3 unfold(vec3 up) {
     float wide = take(size, 64.0) / 8.0;
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
+#ifndef BLADE_PAGE
     float grows = floor(in_TextureCoord.y * 0.5), since = Wake - fract(in_TextureCoord.y) * 4.0;
     if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
         float from = -1.0 - in_TextureCoord.y;
@@ -85,6 +86,7 @@ vec3 unfold(vec3 up) {
         wide *= there;
         high *= there;
     }
+#endif
     corner = vec2(turn > 0.5 && turn < 2.5 ? 1.0 : -1.0, turn > 1.5 ? 1.0 : 0.0);
     spread = vec4(corner, in_Colour.r, number);
     // Dry grass has the shape of fresh grass, and colours of its own.
