@@ -122,6 +122,8 @@ void Rules::step_old(double dt) {
     f.under = f.state == Beast::kUnder || f.state == Beast::kBulge;
     switch (f.state) {
     case Beast::kUnder:
+        // She can fall while it lies on the shore. Its whole body needs water to swim again.
+        set_free(f.x, f.y, 9, kSwimming);
         if (f.has_aim && f.fresh < 4) {
             walk_to(f, f.aim.x, f.aim.y, 66 + 30 * wild, dt, kSwimming, 9);
             if (f.cool <= 0 && f.fresh < 1.6 && length(f.aim.x - f.x, f.aim.y - f.y) < 165) f.state = Beast::kBulge, f.t = 0, f.to = f.aim, tell(Event::kBulges, f.x, f.y);
