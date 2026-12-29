@@ -19,10 +19,14 @@ constexpr float kTakes = 0.0012f, kCrowns = 1.3f;
 }  // namespace
 
 // So far from a room stands what throws a shadow into it, at most. Between the rooms of the village there is no wall. In the light of a low sun it is further.
-int ShadeMaps::beside_of(const Slant& fall) {
-    constexpr int kBeside = 48, kFurther = 112;
+int ShadeMaps::beside_of(const Slant& fall) const {
+    constexpr int kBeside = 48, kFurther = 112, kFurthest = 160;
     constexpr float kLong = 0.9f;  // With this what is 53 pixels high reaches just so far. The sun of winter stands higher than that at noon.
-    return std::hypot(fall.across, fall.down) < kLong ? kBeside : kFurther;
+    const float far = std::hypot(fall.across, fall.down);
+    if (!rooms_.is_own()) return far < kLong ? kBeside : kFurther;
+    // In a land of its own stand trees that are twice as high.
+    constexpr float kTree = 110;
+    return far * kTree < kBeside ? kBeside : far * kTree < kFurther ? kFurther : kFurthest;
 }
 
 void ShadeMaps::remove(Map& map) {

@@ -68,6 +68,8 @@ void test_plants() {
                     check(whole == static_cast<float>(how) && std::floor(rest) == -1 - card && std::fabs(static_cast<double>(after) - when) < 1e-3, "and so does one with a picture");
                     const float other = Meadow::growing(how, when, card);
                     check(Meadow::growing_of(other, read) == how && Meadow::changed(Meadow::kBurns, 0.5, other) == Meadow::growing(Meadow::kBurns, 0.5, card), "which can burn as well");
+                    const float on_rock = other - Meadow::kOnRock;
+                    check(Meadow::growing_of(on_rock, read) == how && std::fabs(static_cast<double>(read) - when) < 3e-3 && Meadow::changed(Meadow::kBurns, 0.5, on_rock) == Meadow::growing(Meadow::kBurns, 0.5, card) - Meadow::kOnRock, "and it stays on its rock");
                 }
             }
         }
