@@ -427,7 +427,10 @@ void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {
         put(graphics_, "Clear", matter.clear);
         put(graphics_, "Weave", matter.grain);
         put(graphics_, "Facing", {static_cast<float>(frame.camera.cosine()), static_cast<float>(frame.camera.sine())});
-        put(graphics_, "Least", 0.05f + matter.glow + 0.20f * room.mood.night);
+        constexpr float kAwake = 0.35f;  // so much less a piece of the land is he who has a line
+        const float of_land = stand.living && stand.living->in_ground ? 1 - kAwake * std::clamp(stand.living->line, 0.0f, 1.0f) : 0;
+        put(graphics_, "OfLand", of_land);
+        put(graphics_, "Least", 0.05f + matter.glow + 0.20f * room.mood.night * (1 - of_land));
         put(graphics_, "Limit", clear * light_on(frame.lighting, frame.camera, stand.middle + stand.spot.aside, stand.spot.y, stand.spot.z, shade).limit);
         return;
     }

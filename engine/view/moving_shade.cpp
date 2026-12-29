@@ -33,13 +33,19 @@ double lowest_of(const Stand& stand) { return stand.wading.deep > 0 ? stand.spot
 
 bool has_side(const Slant& fall) { return fall.across != 0 || fall.down != 0; }
 
+// How far somebody has got up out of the ground. Who has no line yet is a piece of the land.
+float risen(const Stand& stand) { return stand.living && stand.living->in_ground ? std::clamp(stand.living->line, 0.0f, 1.0f) : 1; }
+
+// The grass around a hump has to have the light of the meadow.
+float shown_of(const Stand& stand) { return 0.35f + 0.65f * risen(stand); }
+
 // How much of the shadow of something is there: it goes while that leaves the floor.
-float grounded(const Stand& stand) { return 1 - part_of(static_cast<float>(stand.touch.parted), static_cast<float>(kStarts), static_cast<float>(kFades)); }
+float grounded(const Stand& stand) { return shown_of(stand) * (1 - part_of(static_cast<float>(stand.touch.parted), static_cast<float>(kStarts), static_cast<float>(kFades))); }
 
 // Below a flame it is light. So the more of all light there is its own the less it keeps from the floor.
 float kept_by(const Frame& frame, const Stand& stand) {
     constexpr float kClose = 10, kBeside = 20, kMuch = 2.5f;
-    if (!stand.type->shines()) return 1;
+    if (!stand.type->shines()) return shown_of(stand);
     const float x = static_cast<float>(stand.touch.x + stand.spot.aside), y = static_cast<float>(stand.spot.y);
     float shares[Lamps::kMost], own = 0;
     FireShadows::find_shares(frame.lighting, x, y, stand.low ? kLowerFloor : 0, shares);
@@ -76,11 +82,12 @@ bool MovingShade::body_of(const Frame& frame, const Stand& stand, Body& body) {
     body.wide = std::max(middle - place.left, place.right - middle);
     body.deep = std::clamp(half * 0.5f, 2.0f, 10.0f);
     body.feet = half;
-    body.tall = std::max(lowest - place.top, 1.0f) * kRise;
+    const float rise = kRise * (0.3f + 0.7f * risen(stand));  // What lies flat is long in its picture, and not high.
+    body.tall = std::max(lowest - place.top, 1.0f) * rise;
     body.picture[0] = part.left + (middle - place.left) * across;
     body.picture[1] = part.top + (lowest - place.top) * down;
     body.picture[2] = across;
-    body.picture[3] = down / kRise;
+    body.picture[3] = down / rise;
     body.left = part.left;
     body.right = part.right;
     body.lies = stand.type->flight > 0;

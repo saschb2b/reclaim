@@ -264,6 +264,7 @@ uniform float Least;       // light that is there even in the dark
 uniform float Limit;       // of light. One for all of him, or beside a lamp his dark side would become as light as the other one
 uniform float Clear;       // how far light goes through
 uniform float Floor;       // the height of the one below him. Above 0: he has all light
+uniform float OfLand;      // How much of him is a piece of the land: that has the colour of the hour, and nobody has to find it
 uniform float Own;         // 1: a figure of ours, whose planes have their light in steps (own_pictures.h)
 #ifdef AROUND
 uniform vec4 Turned;       // of a card that turns to its eye: the cosine less 1 and the sine, its middle, and how much more a pixel of it rises
@@ -363,7 +364,7 @@ void main() {
     float shaded = smoothstep(0.55, 0.95, most(around(open)) / max(most(dull), 0.01));
     float known = smoothstep(0.1, 0.6, 1.0 - min(colour.r, min(colour.g, colour.b)) / max(most(colour), 0.01));
     dull = mix(dull, vec3(most(dull)), Grey.y * (1.0 - 0.5 * shaded));
-    dull = max(dull, mix(vec3(mix(mix(0.88, 0.97, known), 0.50, shaded)), mix(vec3(0.84, 0.82, 0.76), vec3(0.95), known), made.z) * most(dull));
+    dull = max(dull, mix(vec3(mix(mix(0.88, 0.97, known), 0.50, shaded)), mix(vec3(0.84, 0.82, 0.76), vec3(0.95), known), made.z) * (most(dull) * (1.0 - OfLand)));
     // What is clear glows where it is thin, and there one sees a little of what is behind it.
     float thin = Clear * (1.0 - shape.b);
     colour *= 1.0 + 0.5 * thin;
