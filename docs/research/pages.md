@@ -27,7 +27,7 @@ It is the land from straight above, drawn by the engine with the same models as 
 
 - **Ground:** nearly black, the same on both, and nothing on it but rows hardly lighter than it.
 - **Options:** one list, no tabs. The chosen row says on the right what it does, in one sentence. The signs of the buttons show themselves there.
-- **Controls:** the controller that one holds, large, with the names of six buttons and nothing else. Its body is our own and like no maker's. The sticks and the signs are where they are on the real one. Somebody with keys sees six keys. All of it comes from the one table of the buttons, `game/play/buttons.h`.
+- **Controls:** the controller that one holds, large. Each of the six deeds has its name, and so have the stick that walks, the map and the pause. Nothing else. Its body is our own and like no maker's. The sticks and the signs are where they are on the real one. Somebody with keys sees the keys. All of it comes from the one table of the buttons, `game/play/buttons.h`.
 
 ## The numbers
 

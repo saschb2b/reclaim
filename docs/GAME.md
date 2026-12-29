@@ -181,7 +181,7 @@ Push the stick a little and Taper takes shorter steps. On dry ground she starts 
 
 The wind moves through the yard before Play. Pause is the game itself, sharp and still, with six words low on the left. In a panel Escape goes back and P still pauses. The map shows only the land where Taper has been, from above and as it is now. The left stick or WASD moves it, the shoulder buttons or Q and R bring it nearer. Its light is always that of an afternoon. The game stands still behind it.
 
-Options and Controls open from the title or while paused. In Options go up or down to a row and left or right to change it: full screen, vertical sync, the signs of the buttons and vibration. The game remembers each change. Controls shows the controller in your hands with the names of six buttons, or the six keys if you play with them.
+Options and Controls open from the title or while paused. In Options go up or down to a row and left or right to change it: full screen, vertical sync, the signs of the buttons and vibration. The game remembers each change. Controls shows the controller in your hands with a name for all that it does, or the keys if you play with them.
 
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 

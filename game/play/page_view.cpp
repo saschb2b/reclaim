@@ -145,37 +145,47 @@ void Pages::draw_options(const PageSize& page) {
     draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Change"}});
 }
 
-// What the thumb and the finger lie on, from the top to the bottom of the controller. Its picture is from tools/pages/pad.py.
+// What the thumbs and the fingers lie on. The picture of the controller is from tools/pages/pad.py, and so are the places on it.
 void Pages::draw_controls(const PageSize& page) {
     const double s = page.s, high = kSmall * s;
+    const auto wide_of = [&](std::string_view word) { return ink_.wide(Face::kText, word, high); };
     if (devices_.shows_controller()) {
         struct Spot { Key key; double x, y, says_at; };
-        constexpr double kEnd = 494;
+        constexpr double kEnd = 494, kAbove = -9;
         constexpr Spot kSpots[] = {{Key::kRun, 364, 23, 23}, {Key::kStone, 364, 57, 57}, {Key::kEmber, 364, 97, 97},
-                                     {Key::kRoll, 395, 128, 128}, {Key::kUse, 364, 159, 159}, {Key::kSweep, 333, 128, 190}};
-        const double wide = std::min(0.64 * page.w, 300 * s), one = wide / Ink::kPadWide, words = ink_.wide(Face::kText, "Sweep", high);
-        const double left = (page.w - kEnd * one - 5 * s - words) / 2, top = 58 * s;
-        const auto kind = devices_.controllers.kind(devices_.controller_in_hand());
-        ink_.pad(left, top, wide, family_of(kind) != beyond::ControllerFamily::kPlayStation);
+                                   {Key::kRoll, 395, 128, 128}, {Key::kUse, 364, 159, 159}, {Key::kSweep, 333, 128, 190}};
+        const double wide = std::min(0.64 * page.w, 300 * s), one = wide / Ink::kPadWide, left = (page.w - wide) / 2, top = 65 * s, gap = 5 * s;
         const double thick = std::max(1.0, std::round(0.3 * s));
+        const bool stick_above = family_of(devices_.controllers.kind(devices_.controller_in_hand())) != beyond::ControllerFamily::kPlayStation;
+        const auto across = [&](double from, double to, double y) { ink_.block(left + from * one, std::round(top + y * one), (to - from) * one, thick, kWhite, 0.45); };
+        const auto along = [&](double x, double from, double to) { ink_.block(std::round(left + x * one), top + from * one, thick, (to - from) * one, kWhite, 0.45); };
+        ink_.pad(left, top, wide, stick_above);
         for (const Spot& at : kSpots) {
-            const double x = left + at.x * one, y = top + at.y * one, to = left + kEnd * one, under = std::round(top + at.says_at * one);
-            if (at.says_at > at.y) ink_.block(std::round(x), y, thick, under - y + thick, kWhite, 0.45);
-            ink_.block(x, under, to - x, thick, kWhite, 0.45);
+            if (at.says_at > at.y) along(at.x, at.y, at.says_at);
+            across(at.x, kEnd, at.says_at);
         }
         for (const Spot& at : kSpots) {
-            const double big = (binding(at.key).pad < 4 ? 27 : 22) * one, across = ink_.button(at.key, 0, 0, big, 0);
-            ink_.button(at.key, left + at.x * one - across / 2, top + at.y * one, big);
-            ink_.write(Face::kText, binding(at.key).verb, left + kEnd * one + 5 * s, top + at.says_at * one, high);
+            const double big = (binding(at.key).pad < 4 ? 27 : 22) * one, size = ink_.button(at.key, 0, 0, big, 0);
+            ink_.button(at.key, left + at.x * one - size / 2, top + at.y * one, big);
+            ink_.write(Face::kText, binding(at.key).verb, left + kEnd * one + gap, top + at.says_at * one, high);
         }
+        // The left stick, and the two small buttons in the middle, whose words stand above the controller.
+        const double stick_x = stick_above ? 148 : 212, stick_y = stick_above ? 128 : 184;
+        const double begin = Ink::kPadWide - kEnd;
+        across(begin, stick_x - 27, stick_y);
+        ink_.write(Face::kText, "Walk", left + begin * one - gap - wide_of("Walk"), top + stick_y * one, high);
+        for (const double x : {232., 280.}) along(x, kAbove + 14, 112);
+        const std::string_view map = binding(Key::kMap).verb;
+        ink_.write(Face::kText, map, left + 241 * one - wide_of(map), top + kAbove * one, high);
+        ink_.write(Face::kText, binding(Key::kPause).verb, left + 271 * one, top + kAbove * one, high);
     } else {
-        constexpr Key kKeys[] = {Key::kUse, Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll, Key::kRun};
-        const double big = 25 * s, words = 58 * s, apart = 150 * s, left = (page.w - apart - words - ink_.wide(Face::kText, "Dodge", high)) / 2;
+        constexpr Key kKeys[] = {Key::kUse, Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll, Key::kRun, Key::kMove, Key::kMap, Key::kPause};
+        const double big = 25 * s, words = 35 * s, apart = 118 * s, left = (page.w - 2 * apart - words - wide_of("Pause")) / 2;
         int i = 0;
         for (const Key key : kKeys) {
-            const double x = left + (i / 3) * apart, y = (105 + 40 * (i % 3)) * s;
-            ink_.button(key, x + words - 9 * s - ink_.button(key, 0, 0, big, 0), y, big);
-            ink_.write(Face::kText, binding(key).verb, x + words, y, high);
+            const double x = left + (i / 3) * apart + words, y = (105 + 40 * (i % 3)) * s;
+            ink_.button(key, x - 9 * s - ink_.button(key, 0, 0, big, 0), y, big);
+            ink_.write(Face::kText, key == Key::kMove ? "Walk" : binding(key).verb, x, y, high);
             i++;
         }
     }
