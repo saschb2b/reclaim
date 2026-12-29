@@ -31,6 +31,30 @@ One picture of ours shows 398 x 224 pixels of ground. Taper is 24 high and walks
 
 I found no number of a maker for the size of a map in screens or for the height of a cliff.
 
+## Who else draws the camera away
+
+Asked on 29 December 2026, before the lookout goes on. ° marks what I know from a helper or from a search page and have not read myself.
+
+| Game | What it shows, and who starts it | How long, and the way out | What people say |
+| --- | --- | --- | --- |
+| **Hob**, seen from above | The player: ["Just sit down at one of the vista points and watch the camera pan out"](https://gamespace.com/reviews/pc-reviews/hob-review/)°. The places [are marked on its map](https://www.magicgameworld.com/?p=11142)° | Not found | "Awe inspiring" (same page). ["I love how you can find viewpoints"](https://gameinformer.com/games/hob/b/playstation4/archive/2017/10/02/hob-game-informer-review)°. But [the picture stutters "any time the game's camera pulls back"](https://kotaku.com/hob-the-kotaku-review-1818997282)° |
+| **Diablo IV**, seen from above | The game: "we play with the perspective a little bit to either show you a landmark or a vista", [says its director](https://www.wowhead.com/diablo-4/news/diablo-iv-ausgamers-interview-with-game-director-luis-barriga-and-art-director-298424)°. A town as one leaves a dungeon, [the bridge to Kor Valar](https://www.gamepressure.com/diablo-iv/can-you-zoom-out-the-camera/zd10c90)° | It lasts as long as one is there. She walks on meanwhile, and [the usual picture is back where beasts are](https://www.gamepressure.com/diablo-iv/can-you-zoom-out-the-camera/zd10c90)° | Players complain about the opposite, [says a search page](https://www.sportskeeda.com/mmo/can-zoom-out-diablo-4): that they cannot draw it back themselves |
+| **Diablo IV**, a second way | The player: marks on the ground [answer when one comes near and let one change the view](https://www.wowhead.com/diablo-4/news/a-new-perspective-unique-changes-in-scenery-showcase-art-in-diablo-iv-332366)° | Not found | "The sheer size of this location is lost on the player without the change of perspective" (same page) |
+| **Lost Ark**, seen from above | The player, at places called vistas that [fill a page of a book](https://www.thegamer.com/lost-ark-all-east-luterra-vista-locations/)°, never more than ten in one land | Not found. A search page says that it does not work in a fight; I could not check it | [Lists of where they all are](https://consolepcgaming.com/lost-ark-rethramis-vista-locations)°. So they became things to collect |
+| **Tunic**, seen from above | The game, at a cliff over a forest. The near ground keeps its flat view, and [a second camera with real depth is "glued to the end of it"](https://blog.unity.com/games/smoke-mirrors-and-scrolling-textures-behind-the-scenes-of-tunic)° | Not found | Not found |
+
+The camera maker of *Journey*, John Nesky, has collected fifty mistakes. Four of them are about us (from [this](https://habr.com/en/post/272401)° and [this](https://habr.com/en/post/272825)° list): what the player wants always wins. Whoever has a camera and loses it is confused. A camera must not start the moment one lets go of the stick, but after a pause. Fast moves and a wide view make people sick.
+
+**What we take from it:**
+
+- **It is there because one looks at the ground all the time.** The makers of Hob [spread out "enough vista points throughout, so it doesn't feel like you're always looking at the ground"](https://gamedeveloper.com/design/inside-the-ever-shifting-levels-of-runic-games-i-hob-i-).
+- **She starts it, as in Hob.** Standing still at the edge is our sitting down. It needs no sign and no button.
+- **A pause first, then slowly.** She has to stand for a moment before anything moves (Nesky).
+- **Her first step ends it, and it never begins while somebody hunts her.**
+- **It must not stutter.** That is the one thing that Hob was blamed for, and ours has its longest picture just as it begins.
+- **No list and no count of them.** In Lost Ark one goes there for the page in the book.
+- **Few of them.** Nobody else does it by standing still, as far as I found. So we have to watch whether people find it, and whether it bothers somebody who only wants to rest.
+
 ## Real heaths
 
 - **The wind digs in the west and heaps up in the east.** The largest hollow that it has blown out in Drenthe is over a kilometre wide and has [a rim in the east, up to four metres high](https://www.provincie.drenthe.nl/publish/pages/128228/def_folder_am_uitblazingskom_duunsche_landen.pdf). Dunes there are shaped like a U, [open to the wind](https://www.provincie.drenthe.nl/publish/pages/121670/def_boekje_am_dekzandrug_orvelte.pdf).

@@ -258,6 +258,7 @@ Land build_heath() {
     block(land, 1052, 750, 8);
     add_sands(land);
     add_trees(land);
+    land.lookouts.push_back({612, 664});  // on the way out of the camp, where the step and the mountains lie before her
     land.mark_shelter();
     return land;
 }

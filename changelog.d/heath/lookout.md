@@ -1,0 +1,1 @@
+- **Stand still and look.** On the way out of the camp Taper turns to the mountains, and one sees the whole land before her. Her first step ends it.

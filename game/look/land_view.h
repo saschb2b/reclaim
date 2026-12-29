@@ -9,6 +9,7 @@
 #include "game/look/hearths.h"
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
+#include "game/look/lookout.h"
 #include "game/look/low_air.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
@@ -47,6 +48,7 @@ public:
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
+    void look_out(const Gaze& gaze) { gaze_ = gaze; }  // for the next picture, and all after it
 
 private:
     void follow(const Rules& state, int passed);
@@ -70,6 +72,9 @@ private:
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
     LowAir low_air_;
     double much_air_ = 0.34;
+    Gaze gaze_;
+    beyond::TiltedCamera usual_;            // the camera without that
+    bool looks_out_ = false;                // whether the last picture was one of those
     Point look_{};                          // what lies in the middle of the picture
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;
