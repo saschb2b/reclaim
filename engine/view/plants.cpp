@@ -16,6 +16,7 @@
 #include "view/hedges.h"
 #include "view/leaves.h"
 #include "view/lobed.h"
+#include "view/water.h"
 #include "view/wood.h"
 #include "view/wood_stock.h"
 
@@ -164,6 +165,13 @@ const Tree* find_tree(int left, int top) {
 }
 
 std::vector<Tree> all_trees(int floor) {
+    if (floor == kOwnLand) {
+        Tree cactus = *find_tree(45, 79);
+        cactus.colours = kHedgeColours;  // Its own are the needles of a fir there.
+        std::vector<Tree> all{large_tree(), cactus, flora_of(floor).bush, dead_tree(), dead_bush()};
+        for (const ForestKind kind : {ForestKind::kOak, ForestKind::kLime, ForestKind::kWillow, ForestKind::kFir}) all.push_back(forest_tree(kind));
+        return all;
+    }
     std::vector<Tree> all(std::begin(kTrees), std::end(kTrees));
     all.push_back(flora_of(floor).bush);
     all.push_back(flora_of(floor).flowers);
@@ -179,6 +187,37 @@ int Tree::above(PlantPicture shown) const {
     constexpr int kFromFoot = 21;
     return shown == kBushPicture && !has_crown() ? kFromFoot : kPlantCells[shown].above;
 }
+
+// It has the boughs of the oldest tree of the forest, which has lost nearly all that grew on it. They go on where a trunk ends.
+Tree dead_tree(double radius) {
+    Tree tree = forest_tree(ForestKind::kAncient);
+    tree.radius = radius, tree.high = 15.5 + 1.20 * radius;
+    tree.picture = kDeadCrown, tree.foot = kDeadTrunk;
+    tree.is_bare = true;
+    return tree;
+}
+
+Tree dead_bush() {
+    Tree tree = flora_of(kOwnLand).bush;
+    tree.colours = kDryColours, tree.picture = kDeadBush;
+    return tree;
+}
+
+namespace {
+void make_bare(Plant& plant) {
+    for (std::vector<Corner>* const part : {&plant.foot, &plant.crown}) {
+        std::vector<Corner> wood;
+        for (size_t at = 0; at + 4 <= part->size(); at += 4) {
+            const Corner* const quad = &(*part)[at];
+            if (!is_wood(quad[0])) continue;
+            const WoodKind what = kind_of_wood(quad[0]);
+            if (what != WoodKind::kSoil && what != WoodKind::kDark && what != WoodKind::kBlade) wood.insert(wood.end(), quad, quad + 4);
+        }
+        for (Corner& corner : wood) change_bark(corner, BarkSort::kBare, 0);
+        *part = std::move(wood);
+    }
+}
+}  // namespace
 
 Plant grow_tree(const Tree& tree, int variant, const PlantSight& sight, int wood) {
     const int seed = variant * 7919 + tree.left * 131 + tree.top, other = seed + tree.kind * 577;
@@ -202,6 +241,7 @@ Plant grow_tree(const Tree& tree, int variant, const PlantSight& sight, int wood
         case Tree::kAncient: plant.crown = grow_ancient(tree, other, sight); break;
         default: plant.crown = grow_crown(tree, seed, {0, sight.sine, sight.cosine}, variant);
     }
+    if (tree.is_bare) make_bare(plant);
     return plant;
 }
 
@@ -255,7 +295,7 @@ void NetMaker::place_foot(double across, double up, PlantCorner& corner) const {
     corner.x = across;
     corner.z = std::max(up, 0.0) * kUpright * sight_.sine;
     corner.y = (sight_.sine * corner.z - up) / sight_.cosine;
-    corner.turned_y = 0.45;
+    corner.turned_y = tree_.is_bare ? 0.1 : 0.45;  // It is as pale as its boughs.
 }
 
 // A crown is half of a ball around its lowest boughs. They move the more, the closer to its edge one is.

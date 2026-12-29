@@ -68,6 +68,11 @@ vec3 unfold(vec3 up) {
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
     float grows = floor(in_TextureCoord.y * 0.5), since = Wake - fract(in_TextureCoord.y) * 4.0;
+    if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
+        float from = -1.0 - in_TextureCoord.y;
+        grows = floor(from / 256.0) * 2.0;
+        since = Wake - fract(from) * 4.0;
+    }
     if (grows > 1.5) {
         float there = grows < 3.5 ? smoothstep(0.0, 0.05, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
         wide *= there;

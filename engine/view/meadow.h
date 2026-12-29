@@ -46,6 +46,8 @@ struct Meadow {
     // corners of the card have it.
     enum Growing { kAlways, kComes = 2, kGoes = 4, kGone = 6 };
     static float growing(Growing how, double when, bool mirrored) { return static_cast<float>(2 * how + (mirrored ? 0 : 1) + when / 4); }
+    // The same for the lighter qualities, where v also says which picture a card shows. `v` is what MeadowCard::add_to has put there.
+    static float growing(Growing how, double when, float v) { return static_cast<float>(static_cast<double>(v) - 128.0 * how - when / 4); }
     enum Layer { kOnLower, kOnUpper, kOnWalls, kLayers };
     static constexpr double kRow = 2;  // pixels from one row to the next
     // Scenery so far south of somebody's feet is still drawn behind them (each_from_the_back). What grows there is not.

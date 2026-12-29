@@ -6,7 +6,7 @@ namespace beyond {
 
 // Where a corner of a net lies in the picture of its plant.
 constexpr const char* kPlantNet = R"(
-uniform vec4 Cells[19];  // of every kind: the first variant and the size of one on the canvas, from 0 to 1
+uniform vec4 Cells[22];  // of every kind: the first variant and the size of one on the canvas, from 0 to 1
 vec2 seen_at() {
     vec4 cell = Cells[int(colours + 0.5)];
     return cell.xy + vec2(floor(own * 64.0 + 0.5) + across * 0.5 + 0.5, along) * cell.zw;
@@ -31,7 +31,7 @@ varying vec3 moonlit;    // and what falls on it through the crowns, which that 
 void show_card() {
     vec3 at = unfold(Lean), root = in_Position + vec3(at.x - in_Position.x, 0.0, 2.0), tint = vec3(1.0 + 0.20 * sheen * corner.y);
     gl_Position = gm_Matrices[4] * vec4(at, 1.0);
-    float which = floor((-1.0 - in_TextureCoord.y) * 0.5), open = in_Colour.g * Strength.z;
+    float which = floor(mod(-1.0 - in_TextureCoord.y, 256.0) * 0.5), open = in_Colour.g * Strength.z;
     // In the rain flowers are half closed.
     if (kind > 0.5 && kind < 1.5 && Rain > 0.5 && count < 1.5) which += Cards[1].w;
     float row = floor((which + 0.5) / Cards[1].z);

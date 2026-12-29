@@ -108,6 +108,29 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
     }
 }
 
+// The same tree as nets. Their pictures cannot change by themselves, so the dead trunk gives way to the living one, and the crown comes out of the dead boughs.
+struct Nets {
+    std::vector<Corner> dead_foot, foot, boughs, crown;
+};
+
+const Nets& nets(ForestKind kind, int variant, int size) {
+    static std::map<std::tuple<int, int, int>, Nets> all;
+    const auto key = std::make_tuple(static_cast<int>(kind), variant, size);
+    const auto found = all.find(key);
+    if (found != all.end()) return found->second;
+    const double much = kSmallest + kStep * size;
+    Tree tree = forest_tree(kind);
+    const int trunk = trunk_for(tree, variant);
+    Nets parts;
+    parts.foot = grow_net(tree, trunk).foot;
+    parts.dead_foot = grow_net(dead_tree(), trunk).foot;
+    for (double* const part : {&tree.high, &tree.radius, &tree.rise, &tree.bulge}) *part *= much;
+    parts.crown = grow_net(tree, variant % variants_of(tree), {}, much).crown;
+    const double wide = clamp(0.95 * tree.radius, 21, 27);
+    parts.boughs = grow_net(dead_tree(wide), variant, {}, wide / dead_tree().radius).crown;
+    return all.emplace(key, std::move(parts)).first->second;
+}
+
 }  // namespace
 
 double reach_of(const Thing& thing) { return forest_tree(kind_of(thing)).radius * thing.r + 6; }
@@ -120,14 +143,35 @@ void unfold(std::vector<Corner>& of, size_t first, double much, double own) {
     }
 }
 
-void add_tree(const Thing& thing, double green, const Season& season, std::vector<Corner>& to) {
+void swell(std::vector<Corner>& of, size_t first, double much, double x, double y) {
+    if (much >= 1) return;
+    const float part = static_cast<float>(much), at_x = static_cast<float>(x), at_y = static_cast<float>(y);
+    for (size_t at = first; at < of.size(); at += 4) {
+        if (much <= 0) fold(&of[at], 0);
+        else for (size_t i = at; i < at + 4; i++) of[i].x = at_x + (of[i].x - at_x) * part, of[i].y = at_y + (of[i].y - at_y) * part, of[i].z *= part;
+    }
+}
+
+void add_tree(const Thing& thing, double green, const Season& season, bool leaves, std::vector<Corner>& to) {
     const ForestKind kind = kind_of(thing);
     const Tree& tree = forest_tree(kind);
     const int size = std::clamp(static_cast<int>(std::lround((thing.r - kSmallest) / kStep)), 0, kSizes - 1);
     const int variant = static_cast<int>(hash(thing.x, thing.y, 71) * kTreeVariants), number = static_cast<int>(hash(thing.x, thing.y, 72) * PlantCorner::kBoughs);
     const bool mirrored = hash(thing.x, thing.y, 73) > 0.5;
-    const Grown& parts = grown(kind, variant, size, season);
     const double left = mirrored ? thing.x + tree.middle : thing.x - tree.middle, foot = thing.y + tree.stands;
+    if (!leaves) {
+        const Nets& own = nets(kind, variant, size);
+        const bool lives = green > 0.45;
+        const auto add = [&](const std::vector<Corner>& part, double much) {
+            const size_t first = to.size();
+            plant_there(part, left, foot, 0, mirrored, number, to);
+            swell(to, first, much, thing.x, foot);
+        };
+        add(own.dead_foot, lives ? 0 : 1), add(own.foot, lives ? 1 : 0);
+        add(own.boughs, 1 - smooth(0.6, 0.9, green)), add(own.crown, smooth(0.05, 0.85, green));
+        return;
+    }
+    const Grown& parts = grown(kind, variant, size, season);
     const size_t wood = to.size();
     plant_there(parts.foot, left, foot, 0, mirrored, number, to);
     const size_t boughs = to.size();
