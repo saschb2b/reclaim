@@ -22,18 +22,27 @@ float as_float(double value) { return static_cast<float>(value); }
 }  // namespace
 
 // What a blow has driven, and in which way: that of the blade as long as one swings, and away from the one who threw something otherwise.
-Vector Deeds::way_of(const Rules& state, const Event& event) const {
-    if (event.blade) return Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).blow;
+Vector Deeds::way_of(const Event& event) const {
+    if (event.blade) {  // It goes on the way of the blade, out of the body and past it.
+        const double side = Stroke::side(stroke_dir_);
+        return {-event.to_y * side * 160 + event.to_x * 62, event.to_x * side * 160 + event.to_y * 62, 150};
+    }
     return {event.to_x * 170, event.to_y * 170, 150};
+}
+
+// On the side from where the blow came, and never further out than the blade gets
+Point Deeds::where_met(const Rules& state, const Event& event) const {
+    const double far = length(event.x - state.hero.x, event.y - state.hero.y), in = event.blade ? std::max(6.0, far - Stroke::kReach + 5) : 6;
+    return {event.x - event.to_x * in, event.y - event.to_y * in};
 }
 
 // `much` is how hard it was, up to 1. Something that glances off stone only knocks chips and pale dust out, and they come back to where the blow came from.
 void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx) {
     const bool is_wet = state.wet > kSoaked || state.depth_at(event.x, event.y) > 0.02, is_dull = event.kind == Event::kDull;
-    Vector blow = way_of(state, event);
+    Vector blow = way_of(event);
     if (is_dull) blow = {-event.to_x * 120, -event.to_y * 120, 120};
-    // Out of the side that the blade has met
-    const Particle from = fx.at(event.x - event.to_x * 6, event.y - event.to_y * 6, 8, 3);
+    const Point met = where_met(state, event);
+    const Particle from = fx.at(met.x, met.y, 8, 3);
     const Colour colour = is_dull ? kChips : is_wet ? kMud : kPeat;
     for (int i = fx.many(as_float((is_dull ? 12 : is_wet ? 13 : 17) * much)); i > 0; i--) {
         Particle piece = from;
@@ -60,16 +69,17 @@ void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx)
 
 // One piece of turf for each blow, and all that is left with the last one.
 void Deeds::tear(const Rules& state, const Event& event) {
-    const Vector blow = way_of(state, event);
+    const Vector blow = way_of(event);
+    const Point met = where_met(state, event);
     const int pieces = event.last_hit ? 4 : 1, now = static_cast<int>(state.time * 61);
     for (int i = 0; i < pieces; i++) {
         const double look = hash(event.x + i * 7, event.y, now), other = hash(event.y, event.x + i, now + 5), aside = pieces > 1 ? (i - 1.5) * 0.5 : (look - 0.5) * 0.3;
         const double across = blow.x * std::cos(aside) - blow.y * std::sin(aside), down = blow.x * std::sin(aside) + blow.y * std::cos(aside), hard = 0.36 + 0.14 * other;
         Sod sod;
-        sod.at = {event.x - event.to_x * 6, event.y - event.to_y * 6, 11};
+        sod.at = {met.x, met.y, 11};
         sod.goes = {across * hard, down * hard, 78 + 26 * look};
         sod.axis = unit(Vector{-down, across, 0});  // Its top goes first.
-        sod.size = pieces > 1 ? 3.4 + 1.4 * other : 4.6 + 0.6 * other, sod.look = look, sod.spins = 8 + 4 * other;
+        sod.size = pieces > 1 ? 3.6 + 1.4 * other : 4.8 + 0.6 * other, sod.look = look, sod.spins = 8 + 4 * other;
         sods_.push_back(sod);
     }
     constexpr size_t kMost = 24;

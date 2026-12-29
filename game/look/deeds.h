@@ -31,7 +31,8 @@ private:
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
-    beyond::Vector way_of(const Rules& state, const Event& event) const;
+    Point where_met(const Rules& state, const Event& event) const;
+    beyond::Vector way_of(const Event& event) const;
     void tear(const Rules& state, const Event& event);
     void step_sods(const Rules& state, double seconds);
     void show_sods(const Rules& state, Fx& fx);
