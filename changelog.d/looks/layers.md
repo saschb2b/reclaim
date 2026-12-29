@@ -1,0 +1,2 @@
+- **The middle of the heath is laid by the wind now.** Sand lies in long tails behind stones, heather and dry grass have closed where it is calm, and the ground before them is bare. Who looks at the ground knows where the wind comes from.
+- **No grass grows out of a stone any more,** and the rock of the step ends in rubble where it had ended like a cut.

@@ -13,7 +13,7 @@ constexpr double kMiddleX = 640, kMiddleY = 630, kWide = 262, kDeep = 176, kFray
 }  // namespace
 
 Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(works) {
-    if (land.is_home || !works.is_there()) return;
+    if (land.is_home) return;
     trodden_.assign(static_cast<size_t>(land.columns * land.rows), 0);
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++) {
