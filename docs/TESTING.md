@@ -44,7 +44,7 @@ export RECLAIM_FILES=$PWD/game
 .build/check/game/shot OUT.png land=home x=330 y=262 steps=200 walk=0 more=8 every=6   # Taper walks to the east, nine pictures
 ```
 
-`q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
+`q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. `do=20:stone,60:sweep` does several, each in its step, and `wind_on=sweep` or `root_on=stone` puts a piece on a skill. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
 
 ## What only a person can say
 
