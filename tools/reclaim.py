@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The one door to what one does here.
 
-reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
+reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one separate place for a look of at most two minutes

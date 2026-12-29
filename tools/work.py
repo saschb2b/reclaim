@@ -96,15 +96,12 @@ def build(root, action, names):
     if action == 'clean':
         return 0
     wrong = 0
-    if action == 'check' and not names:
-        print('The tools and the documents', flush=True)
-        wrong = subprocess.run([sys.executable, '-m', 'unittest', 'discover'], cwd=root).returncode
     lacks = [name for name in ('cmake', 'ninja', 'ctest') if not shutil.which(name)]
     if not any(map(shutil.which, ('c++', 'g++', 'clang++'))):
         lacks.append('a C++ compiler')
     if lacks:
         print(f'NOT BUILT: {" and ".join(lacks)} missing here. docs/ENGINE.md says what is needed.')
-        return 1 if names else wrong
+        return 1
 
     launchers = [f'-D{key}={os.environ.get(key, "")}' for key in ('CMAKE_C_COMPILER_LAUNCHER', 'CMAKE_CXX_COMPILER_LAUNCHER')]
     subprocess.run(['cmake', '-S', root, '-B', folder, '-G', 'Ninja', *launchers], check=True)
@@ -116,7 +113,7 @@ def build(root, action, names):
         return subprocess.run([*ninja, *targets]).returncode
 
     game = tests(folder, 'game', names)
-    engine = tests(folder, 'engine', names)
+    engine = [] if action == 'game' else tests(folder, 'engine', names)
     if not game and not engine:
         sys.exit('No tests match these names.')
     print(f'{len(game)} game tests and {len(engine)} engine tests.', flush=True)
@@ -137,6 +134,19 @@ def run(root, common, home, action, names):
         return command(home, names)
     if os.environ.get('RECLAIM_PLACE') == 'short':
         sys.exit('Use a short look only for a program that is already built.')
+    if action == 'check' and (not names or 'all' in names):
+        from checks import changed
+        if names and names != ['all']:
+            sys.exit('Use check all by itself.')
+        scope = 'all' if names else changed(root)
+        print({'host': 'Host tests only. GitHub runs the game and engine tests before merge.',
+               'game': 'Host and game tests. GitHub runs the engine tests before merge.',
+               'all': 'All checks. This includes the engine on this computer.'}[scope], flush=True)
+        wrong = subprocess.run([sys.executable, '-m', 'unittest', 'discover'], cwd=root).returncode
+        if scope == 'host':
+            return wrong
+        with heavy(home), place(root / '.build/lock', 1, 'Another build uses this checkout.'):
+            return wrong | build(root, scope, [])
     with contextlib.ExitStack() as stack:
         if action != 'clean':
             stack.enter_context(heavy(home))
