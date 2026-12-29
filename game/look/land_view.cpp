@@ -113,7 +113,9 @@ void LandView::step(const Rules& state, double seconds) {
 void LandView::follow(const Rules& state, int passed) {
     constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12;
     const TiltedCamera& camera = scene_.camera;
-    Point to{state.hero.x, state.hero.y - 10};
+    // On higher ground one looks at her over a place further north, by as much as the eye leans.
+    constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
+    Point to{state.hero.x, state.hero.y - 10 - kLeans * state.land.height_at(state.hero.x, state.hero.y)};
     if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
     else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
     const TiltedCamera::Sides& more = camera.sides();
@@ -132,7 +134,7 @@ void LandView::light(const Rules& state, int passed) {
     const double burns = Taper::burns(state);
     if (burns > 0.02) {
         Lamp lamp;
-        lamp.x = static_cast<float>(state.hero.x), lamp.y = static_cast<float>(state.hero.y + 4), lamp.z = static_cast<float>(12 + taper_.lift());
+        lamp.x = static_cast<float>(state.hero.x), lamp.y = static_cast<float>(state.hero.y + 4), lamp.z = static_cast<float>(12 + taper_.lift() + state.land.height_at(state.hero.x, state.hero.y));
         lamp.reach = 74, lamp.colour = {1.05f, 0.62f, 0.26f};
         lamp.worn = 0, lamp.casts = true;
         lamp.colour = lamp.colour * static_cast<float>(0.8 * burns);
@@ -160,8 +162,17 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     drawn_ = steps_;
     follow(state, passed);
     rooms_.stand_at(state.hero.x, state.hero.y);
+    if (looks_out_) scene_.camera = usual_;
+    if (const bool looks_out = gaze_.part > 0; looks_out != looks_out_) {
+        // The flat pictures have to show as much of the land as the far eye sees.
+        const TiltedCamera::Sides far{384, 720, 384, 0}, more = scene_.camera.sides();
+        scene_.atlas.show_beside(looks_out ? far : more);
+        rooms_.see_beside(looks_out ? far : more);
+        looks_out_ = looks_out;
+    }
     scene_.camera.aim(0);
     scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    if (looks_out_) usual_ = scene_.camera, scene_.camera = lifted(usual_, gaze_, state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
@@ -178,9 +189,19 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
+    struct Behind {
+        LandView& view;
+        const Rules& state;
+        const Hour hour;
+    } behind{*this, state, sky_of(state).hour};
+    if (looks_out_) contents.behind = {&behind, [](void* self) {
+        const Behind& all = *static_cast<Behind*>(self);
+        draw_far_land(all.view.graphics_, all.view.scene_.camera, all.hour, all.state.land.width, all.state.land.height, all.state.awake);
+    }};
     const int canvas = scene_.draw(contents);
     graphics_.set_settings(before);
-    lens_.focus_on({0.22, 0.86, 0.34});
+    if (looks_out_) lens_.focus_on({0, 1, 0.34});
+    else lens_.focus_on({0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
     from.is_whole = true;
     lens_.draw(from, to);

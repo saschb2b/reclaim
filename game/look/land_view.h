@@ -7,6 +7,7 @@
 #include "game/look/deeds.h"
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
+#include "game/look/lookout.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/fitting.h"
@@ -41,6 +42,7 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    void look_out(const Gaze& gaze) { gaze_ = gaze; }  // for the next picture, and all after it
 
 private:
     void follow(const Rules& state, int passed);
@@ -61,6 +63,9 @@ private:
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    Gaze gaze_;
+    beyond::TiltedCamera usual_;            // the camera without that
+    bool looks_out_ = false;                // whether the last picture was one of those
     Point look_{};                          // what lies in the middle of the picture
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;
