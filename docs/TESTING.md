@@ -21,7 +21,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
 
-The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs every test, and builds nothing if a request changes neither the engine nor the game.
+The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
 
 ## The first steps at home
 
@@ -58,6 +58,23 @@ export RECLAIM_FILES=$PWD/game
 ## What only a person can say
 
 What a program cannot prove: whether it is fun, whether one understands it without words, and how it feels in the hand. Only somebody who plays says that. As long as nobody has, a request says so under **Open**.
+
+## Downloads
+
+Each merge and each run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days. The checks run on the same files before upload.
+A request that changes how they are made runs both builds too. The rules run on both systems. Each starts the program alone in a folder and asks for its commit with `--version`.
+Before upload, Linux plays [the first steps](#the-first-steps-at-home) with Mesa and keeps the pictures separately. The Windows runner lacks the OpenGL driver for this.
+Start its download with `--pad` and an empty folder on a PC with graphics and look at Taper.
+
+To make the same file at home, get the [build tools](ENGINE.md#build). Run `sh tools/sdl2.sh` on either system, then:
+
+```sh
+cmake -S . -B .build/download -G Ninja -DRECLAIM_COMMIT="$(git rev-parse HEAD)"
+cmake --build .build/download --target reclaim
+```
+
+Copy just `reclaim` or `reclaim.exe` from `.build/download/game` into an empty folder. It has SDL2 and the models inside.
+The Linux sound test needs shared SDL2 as well. The same script builds it for the tests.
 
 ## Releases
 
