@@ -11,26 +11,43 @@ void Trial::start(beyond::Input& devices, bool keys, bool wait) {
     // Choose Play at 12. The second hand first walks out of reach, listens and comes back.
     first_ = wait ? 545 : 13;
     const int t = first_;
+    std::vector<beyond::ScriptedPress> taps;
+    const auto tap = [&](Key action, int start, int end) {
+        const auto& b = binding(action);
+        taps.push_back({start, keys ? b.script_key() : b.pad, end});
+    };
+    tap(Key::kUse, 12, 14);
+    if (!push) {
+        tap(Key::kSweep, t + 191, t + 194);
+        tap(Key::kSweep, t + 213, t + 214);
+        tap(Key::kStone, t + 234, t + 238);
+    }
     if (keys) {
-        std::vector<beyond::ScriptedPress> taps{{12, 'E', 14}};
         if (wait) {
-            taps.push_back({195, 'D', 255});
-            taps.push_back({640, 'A', 700});
+            tap(Key::kRight, 195, 255);
+            tap(Key::kLeft, 640, 700);
         }
-        taps.insert(taps.end(), {{t + 178, 'A', t + 188}, {t + 191, 'J', t + 194}, {t + 213, 'J', t + 214}, {t + 234, 'K', t + 238},
-                                 {t + 300, 'A', t + 328}});
+        tap(Key::kLeft, t + 178, t + 188);
+        tap(Key::kLeft, t + 300, t + 328);
         devices.add_keys(taps);
     } else {
-        devices.controllers.add_script({{12, 0, 14}, {t + 191, beyond::kRightButton, t + 194},
-            {t + 213, beyond::kRightButton, t + 214}, {t + 234, beyond::kLeftButton, t + 238}}, beyond::ControllerKind::kXbox);
+        devices.controllers.add_script(taps, beyond::ControllerKind::kXbox);
         std::vector<beyond::ScriptedPush> walk;
         if (wait) walk = {{195, 0, 1, 255}, {640, 0, -1, 700}};
-        walk.insert(walk.end(), {{t + 178, 0, -1, t + 188}, {t + 300, 0, -1, t + 328}});
+        if (push) walk = {{210, 0, push / 100.0, 390}};
+        else walk.insert(walk.end(), {{t + 178, 0, -1, t + 188}, {t + 300, 0, -1, t + 328}});
         devices.controllers.push_sticks(walk);
     }
 }
 
 bool Trial::picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height) {
+    if (push) {
+        if (step < 210) return true;
+        walked_ |= state.hero.moves;
+        char name[32];
+        std::snprintf(name, sizeof name, "walk-%03d", step - 210);
+        return save(name, graphics, canvas, width, height);
+    }
     if (step == 9) return state.time == 0 && save("title", graphics, canvas, width, height);
     if (sweep_sign && (first_ == 13 || step <= 630 || step > first_ + 207)) return false;
     if (step == last()) {
@@ -82,27 +99,38 @@ bool Trial::save(const std::string& name, beyond::Graphics& graphics, int canvas
 
 void Trial::pages(beyond::Input& devices, bool keys) {
     std::vector<beyond::ScriptedPress> presses;
-    const auto tap = [&](int step, int button, int key) { presses.push_back({step, keys ? key : button, step + 2}); };
-    tap(12, 13, 'S');
-    tap(17, 0, 'E');
-    tap(30, 5, 'R');
-    tap(42, 15, 'D');
-    tap(51, 14, 'A');
-    tap(62, 13, 'S');
-    tap(68, 0, 'E');
-    tap(77, 0, 'E');
-    tap(90, 1, 27);
-    tap(100, 12, 'W');
-    tap(110, 0, 'E');
-    tap(314, 9, 'P');
-    tap(335, 13, 'S');
-    tap(341, 0, 'E');
-    tap(352, 1, 27);
-    tap(360, 13, 'S');
-    tap(365, 13, 'S');
-    tap(370, 0, 'E');
-    tap(382, 1, 27);
-    tap(390, 9, 'P');
+    const auto tap = [&](int step, Key action) {
+        const auto& b = binding(action);
+        presses.push_back({step, keys ? b.script_key() : b.pad, step + 2});
+    };
+    tap(12, Key::kDown);
+    tap(17, Key::kUse);  // Options
+    tap(30, Key::kDown);
+    tap(35, Key::kDown);
+    tap(42, Key::kRight);
+    tap(51, Key::kLeft);
+    tap(62, Key::kDown);
+    tap(68, Key::kUse);
+    tap(77, Key::kUse);
+    tap(90, Key::kBack);
+    tap(97, Key::kDown);
+    tap(102, Key::kUse);  // Controls
+    tap(116, Key::kBack);
+    tap(123, Key::kUp);
+    tap(128, Key::kUp);
+    tap(kBegins, Key::kUse);
+    tap(kPauses, Key::kPause);
+    tap(359, Key::kDown);
+    tap(364, Key::kUse);  // Map
+    tap(378, Key::kBack);
+    tap(388, Key::kDown);
+    tap(393, Key::kUse);  // Options
+    tap(406, Key::kBack);
+    tap(413, Key::kDown);
+    tap(418, Key::kDown);
+    tap(423, Key::kUse);  // Back to title
+    tap(437, Key::kBack);
+    tap(kGoesOn, Key::kPause);
     if (keys) devices.add_keys(presses);
     else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
 }
@@ -113,43 +141,47 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     if (step == 60 && menu.signs() != beyond::ControllerFamily::kAutomatic) return false;
     if (step == 73 && menu.vibrates()) return false;
     if (step == 85 && !menu.vibrates()) return false;
-    if (step < 110 && state.time != 0) return false;
-    if (step == 314) paused_ = state.time;
-    if (step >= 314 && step < 390 && (paused_ <= 0 || state.time != paused_)) return false;
+    if (step < kBegins && state.time != 0) return false;
+    if (step == kPauses) paused_ = state.time;
+    if (step >= kPauses && step < kGoesOn && (paused_ <= 0 || state.time != paused_)) return false;
     if (step == kPages && state.time <= paused_) return false;
     const auto take = [&](Pages::Page expected, const char* name) {
         return shown == expected && save(name, graphics, canvas, width, height);
     };
     switch (step) {
     case 9: return take(Pages::kHome, "start");
-    case 26: return take(Pages::kPicture, "picture");
-    case 40: return take(Pages::kControls, "controls");
-    case 330: return take(Pages::kPause, "pause");
-    case 350: return shown == Pages::kPicture;
-    case 379: return take(Pages::kLeave, "leave");
+    case 27: return take(Pages::kOptions, "options");
+    case 49: return take(Pages::kOptions, "signs");
+    case 95: return shown == Pages::kHome;
+    case 112: return take(Pages::kControls, "controls");
+    case 341: return take(Pages::kPause, "fades");
+    case 354: return take(Pages::kPause, "pause");
+    case 374: return take(Pages::kMap, "map");
+    case 386: return shown == Pages::kPause;
+    case 403: return shown == Pages::kOptions;
+    case 433: return take(Pages::kLeave, "leave");
     default: return true;
     }
 }
 
 void Trial::maps(beyond::Input& devices, bool keys) {
     std::vector<beyond::ScriptedPress> presses;
-    const auto hold = [&](int step, int button, int key, int end) { presses.push_back({step, keys ? key : button, end}); };
-    const auto tap = [&](int step, int button, int key) { hold(step, button, key, step + 2); };
-    constexpr int kMap = beyond::Controllers::kSelect - beyond::Controllers::kFirstButton;
-    tap(12, 0, 'E');
-    tap(40, kMap, 'M');
-    hold(130, 5, 'R', 165);
-    hold(175, 4, 'Q', 255);
-    tap(262, kMap, 'M');
-    tap(276, kMap, 'M');
-    tap(288, 1, 27);
+    const auto hold = [&](int step, Key action, int end) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, end}); };
+    const auto tap = [&](int step, Key action) { hold(step, action, step + 2); };
+    tap(12, Key::kUse);
+    tap(40, Key::kMap);
+    hold(130, Key::kNearer, 165);
+    hold(175, Key::kFurther, 255);
+    tap(262, Key::kMap);
+    tap(276, Key::kMap);
+    tap(288, Key::kBack);
     for (const int land : {kHomeMap, kWaterMap}) {
-        tap(land + 10, kMap, 'M');
-        tap(land + 40, kMap, 'M');
+        tap(land + 10, Key::kMap);
+        tap(land + 40, Key::kMap);
     }
     if (keys) {
-        hold(70, 0, 'A', 115);
-        hold(70, 0, 'S', 94);
+        hold(70, Key::kLeft, 115);
+        hold(70, Key::kDown, 94);
         devices.add_keys(presses);
     } else {
         devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);

@@ -87,6 +87,20 @@ On Windows, CTest turns off the physical joystick drivers for `system_controller
 
 `play_hand` turns the stick half a degree at a time at six strengths. It measures the direction and speed of one step on dry ground in the yard. Then it pushes from rest to the rim in steps of one percent. The journey uses the same stick and buttons. Only the script knows the route and when to press.
 
+`reclaim --walk FOLDER 20` walks east through the yard with the stick at 20%. It keeps three seconds at 60 pictures a second. Try 50 and 100 too. The test `look_walk` measures both boots at those speeds and at 35 and 75%. It follows the middle of the sole in the pose that the model shows. While the sole stays within a quarter pixel of the ground, no two places it touches may be over one pixel apart. This is a straight walk on level ground.
+
+## Run, dodge, sweep and talk
+
+`test_journey buttons` starts on the heath. The full journey test runs it first. A scripted controller presses Use in the open, holds Run, dodges towards Fenna, taps Sweep during recovery, stops and talks. It checks which step moves her and prints the wait for the strike. The clock starts when the pad is already in her hand. It cannot measure a monitor or a physical switch.
+
+```sh
+mkdir -p .build/shots/buttons
+python3 tools/reclaim.py heavy .build/check/game/reclaim --buttons .build/shots/buttons
+python3 tools/reclaim.py heavy ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/buttons/run.mp4
+```
+
+Only the film shows the presses at the top. `play_hand` checks the same turn and release on a pad and the keys. It tests a dodge during a sweep and one six steps early with a change of direction. `look_walk` follows both soles through a run as well as a walk.
+
 ## The first steps at home
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
@@ -119,7 +133,7 @@ ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -pix_fmt
 
 ## The pages
 
-These two runs start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+These two runs start on the title. They open Options, change the signs and vibration, look at Controls and play. Then they pause, open the map and Options from there and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard, every page and the middle of a fade. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys

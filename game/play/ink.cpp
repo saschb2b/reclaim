@@ -22,24 +22,22 @@ uint32_t paint(unsigned rgb, double alpha) {
     return (byte(alpha) << 24) | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16);
 }
 
-const char* key_name(Key key) {
-    constexpr const char* names[] = {"E", "Esc", "J", "K", "I", "Space", "Q", "R", "WASD"};
-    return names[static_cast<int>(key)];
-}
-
-bool is_shoulder(Key key) { return key == Key::kRoll || key == Key::kPrevious || key == Key::kNext; }
+bool is_shoulder(Key key) { return key != Key::kMove && binding(key).pad >= 4 && binding(key).pad < 8; }
+const char* key_name(Key key) { return key == Key::kMove ? "WASD" : binding(key).name; }
 
 std::string button_name(Key key, beyond::ControllerKind kind) {
     using Family = beyond::ControllerFamily;
     const auto family = family_of(kind);
-    if (is_shoulder(key)) {
-        const bool left = key == Key::kPrevious;
-        if (family == Family::kPlayStation) return (left ? "playstation_trigger_l1" : "playstation_trigger_r1");
-        if (family == Family::kNintendo) return (left ? "switch_button_l" : "switch_button_r");
-        if (kind == beyond::ControllerKind::kSteamDeck || kind == beyond::ControllerKind::kSteam2026) return (left ? "steamdeck_button_l1" : "steamdeck_button_r1");
-        return family == Family::kSteam ? (left ? "steam_lb" : "steam_rb") : (left ? "xbox_lb" : "xbox_rb");
+    const int place = binding(key).pad;
+    if (place >= 4) {
+        const bool left = place == 4, trigger = place == 7;
+        if (family == Family::kPlayStation) return trigger ? "playstation_trigger_r2" : left ? "playstation_trigger_l1" : "playstation_trigger_r1";
+        if (family == Family::kNintendo) return trigger ? "switch_button_zr" : left ? "switch_button_l" : "switch_button_r";
+        if (kind == beyond::ControllerKind::kSteamDeck || kind == beyond::ControllerKind::kSteam2026)
+            return trigger ? "steamdeck_button_r2" : left ? "steamdeck_button_l1" : "steamdeck_button_r1";
+        if (family == Family::kSteam) return trigger ? "steam_rt" : left ? "steam_lb" : "steam_rb";
+        return trigger ? "xbox_rt" : left ? "xbox_lb" : "xbox_rb";
     }
-    const int place = key == Key::kUse ? 0 : key == Key::kStone ? 2 : key == Key::kEmber ? 3 : 1;
     constexpr const char* shapes[] = {"cross", "circle", "square", "triangle"};
     if (family == Family::kPlayStation) return std::string("playstation_button_") + shapes[place];
     return std::string("switch_button_") + (family == Family::kNintendo ? "bayx" : "abxy")[place];
@@ -77,7 +75,8 @@ bool Ink::open() {
     glyph_ = g_.add_shader("Button", kVertex, kGlyph);
     glass_ = texture("heart");
     signs_ = texture("signs");
-    if (!glass_ || !signs_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
+    pad_ = texture("pad");
+    if (!glass_ || !signs_ || !pad_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
     beyond::Pixels soft{64, 64, {}};
     for (int j = 0; j < 64; j++) for (int i = 0; i < 64; i++) {
         const double r = std::hypot(i - 31.5, j - 31.5) / 32;
@@ -153,7 +152,7 @@ void Ink::text(std::string_view words, double middle, double y, double high, uns
 }
 
 void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha) {
-    if (alpha <= 0) return;
+    if (alpha <= 0 || words.empty()) return;
     const double x = std::round(left), middle = std::round(y);
     shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, 0.5 * alpha);
     g_.set_shader(type_);
@@ -196,6 +195,22 @@ void Ink::sign(Sign sign, double x, double y, double side, double turn, unsigned
     g_.set_shader(-1);
 }
 
+void Ink::pad(double left, double top, double wide, bool stick_above) {
+    constexpr unsigned kBody = 0x1f1c19, kRim = 0x57524b, kParts = 0x6b655d;
+    const double high = wide * kPadHigh / kPadWide, field = 14 * wide / kPadWide;  // the pixels in which the distance goes from 0 to 1 (tools/letters.py)
+    g_.set_shader(type_);
+    const auto cell = [&](int which, unsigned colour, double bolder) {
+        const float edge[] = {float(field), float(bolder)};
+        g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
+        quad(pad_, left, top, wide, high, paint(colour, 1), 0, static_cast<float>(which) / 3, 1, 1.f / 3);
+        g_.submit();
+    };
+    cell(0, kRim, std::max(1.0, wide / 640));
+    cell(0, kBody, 0);
+    cell(stick_above ? 1 : 2, kParts, 0);
+    g_.set_shader(-1);
+}
+
 double Ink::button(Key key, double left, double y, double high, double alpha) {
     if (!devices_.shows_controller()) {
         const std::string_view name = key_name(key);
@@ -218,7 +233,8 @@ double Ink::button(Key key, double left, double y, double high, double alpha) {
         sign(Sign::kStick, left + high / 2, y, high / 0.88, 0, kWhite, alpha);
         return high;
     }
-    const double across = high * (is_shoulder(key) ? 1.25 : 1), side = high * 4 / 3;
+    // Those of the shoulders are flat, and their letters small. So they are drawn larger.
+    const double across = high * (is_shoulder(key) ? 1.5 : 1), side = high * 4 / 3 * (is_shoulder(key) ? 1.25 : 1);
     if (alpha <= 0) return across;
     const int id = texture("buttons/" + button_name(key, devices_.controllers.kind(devices_.controller_in_hand())));
     const float delta = float(0.25 / side), step[] = {delta, delta};
@@ -259,7 +275,7 @@ void Ink::hint(Key key, std::string_view word, double x, double y, double high, 
         quad(id, cx - side / 2, y - side / 2, side, side, paint(kCream, alpha));
         g_.set_shader(-1);
     } else {
-        text(key_name(key), cx, y, high * 0.86, kGold, alpha);
+        text(binding(key).name, cx, y, high * 0.86, kGold, alpha);
     }
     text(word, x + (wide - width(word, high)) / 2, y, high, colour, alpha);
     if (hold > 0) {

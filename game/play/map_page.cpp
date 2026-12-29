@@ -4,7 +4,7 @@
 #include <cmath>
 
 #include "game/play/hand.h"
-#include "game/play/page_foot.h"
+#include "game/play/page_parts.h"
 
 namespace reclaim {
 
@@ -59,16 +59,13 @@ void MapPage::open(const Rules& state) {
 }
 
 void MapPage::step(double seconds) {
-    using Pad = beyond::Controllers;
-    const auto& pad = devices_.controllers;
-    const auto& keys = devices_.keyboard;
     const int slot = devices_.shows_controller() ? devices_.controller_in_hand() : -1;
-    const auto held = [&](int button, int key, int other) { return pad.down(slot, Pad::kFirstButton + button) || keys.down(key) || (other && keys.down(other)); };
-    const int across = held(15, 'D', 39) - held(14, 'A', 37), along = held(13, 'S', 40) - held(12, 'W', 38);
-    const Point thumb = stick(pad, slot);
+    const auto held = [&](Key key) { return binding(key).down(devices_, slot); };
+    const int across = held(Key::kRight) - held(Key::kLeft), along = held(Key::kDown) - held(Key::kUp);
+    const Point thumb = stick(devices_.controllers, slot);
     double x = across || along ? across : thumb.x, y = across || along ? along : thumb.y;
     if (const double size = length(x, y); size > 1) x /= size, y /= size;
-    const int zoom = held(5, 'R', 0) - held(4, 'Q', 0);
+    const int zoom = held(Key::kNearer) - held(Key::kFurther);
 
     const double soon = 1 - std::exp(-kStarts * seconds);
     moves_x_ += (x * kPush - moves_x_) * soon, moves_y_ += (y * kPush - moves_y_) * soon, zooms_ += (zoom * kZoom - zooms_) * soon;
@@ -112,7 +109,7 @@ void MapPage::draw(const Rules& state, int width, int height) {
     // Taper is the only colour, and lies over the signs.
     const Point her = on_page({state.hero.x, state.hero.y});
     ink_.sign(Sign::kHer, her.x, her.y, side * 1.05, state.hero.dir, kGold);
-    draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kMove}, "Move"}, {{Key::kPrevious, Key::kNext}, "Zoom"}});
+    draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kMove}, "Move"}, {{Key::kFurther, Key::kNearer}, "Zoom"}});
 }
 
 }  // namespace reclaim

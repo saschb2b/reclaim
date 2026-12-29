@@ -7,12 +7,11 @@
 #include <string_view>
 
 #include "draw/graphics.h"
-#include "system/input.h"
+#include "game/play/buttons.h"
 
 namespace reclaim {
 
 constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68, kWhite = 0xf4f0e6;
-enum class Key { kUse, kBack, kSweep, kStone, kEmber, kRoll, kPrevious, kNext, kMove };
 enum class Face { kRound, kHead, kText };  // the play screen, and on a page what one chooses and what one reads. tools/letters.py says which letters these are.
 enum class Sign { kHome, kFlame, kSpiral, kSeed, kHer, kStick, kKey };  // in the order of tools/pages/signs.py
 
@@ -31,6 +30,9 @@ public:
     double wide(Face face, std::string_view words, double high) const { return line(letters(face), words, high, 0, 0, 0, 0); }
     void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1);
     void sign(Sign sign, double x, double y, double side, double turn = 0, unsigned colour = kWhite, double alpha = 1);
+    // The controller of our own on the Controls page, without its buttons (tools/pages/pad.py). `stick_above`: where the left stick is
+    static constexpr double kPadWide = 512, kPadHigh = 300;
+    void pad(double left, double top, double wide, bool stick_above);
     // What one presses, as a controller or a keyboard has it, from its left edge on. Gives how wide it is. With no alpha it is only measured.
     double button(Key key, double left, double y, double high, double alpha = 1);
     void loading(int width, int height, double seconds, double done);
@@ -55,7 +57,7 @@ private:
     std::array<Letters, 3> faces_;
     std::map<std::string, int> textures_;
     double last_ = 0, part_ = 0, there_ = 0;
-    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, glass_ = 0, shadow_ = 0;
+    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, pad_ = 0, glass_ = 0, shadow_ = 0;
 };
 
 }  // namespace reclaim
