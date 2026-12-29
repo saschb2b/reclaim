@@ -42,6 +42,7 @@ private:
         Key key = Key::kUse;
         Point at;
         double hold = 0;
+        bool below = false;
     } now_;
     double visibility_ = 0;
     bool hops_ = false;

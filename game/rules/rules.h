@@ -105,6 +105,7 @@ private:
     }
     static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
     void sweep_it();
+    void step_blade(double dt);
     void step_gusts(double dt);
     void step_shots(double dt);
     void land_it(const Shot& shot);
@@ -138,6 +139,7 @@ private:
     void say(int who, const std::string& text);
     void remark(const std::string& text, bool once = false);
     void show_hint(Skill skill) { hint = static_cast<int8_t>(skill); hint_t = 0; }
+    void first_signs();
     void fade(const std::string& text, Cut::Then then);
     void step_cut(double dt);
     void do_then(Cut::Then then, double until);
