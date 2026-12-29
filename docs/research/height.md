@@ -31,3 +31,9 @@ One test land has a bare crest, a grassy slope and a hollow. Try each change alo
 ## What I could not find
 
 I found no measured delay for this heath or player test of reading a local reversal from above. The full Val Ferret paper was not available to me. Its published abstract gives the measurements. The [leaves](../../game/look/blown.cpp) use local wind but new leaves only come in the yard. [Fire smoke](../../game/look/deeds_fire.cpp) and [mist](../../game/look/sky.cpp) give no reliable direction on a dry slope. Until a player can see the change, leave slope air out of play.
+
+## A pinch of dust
+
+The lead suggested using the dust of her own steps. It starts exactly where the scent starts. [Each dry step](../../game/look/deeds.cpp) calls [stir_up](../../engine/view/effects_dust.cpp). [One puff](../../engine/view/effects_pieces.cpp) gets a random kick and a wind weight of 0.4. [The next steps](../../engine/view/particles.cpp) move it with [the direction for the whole land](../../game/look/land_view.cpp). [Her scent](../../game/rules/wind.cpp) follows the local wind instead.
+
+My test for a second try would be to stand in shelter while the grass beyond it bends. The puff must stay by her foot there. On a slope it must drift with the scent. Until that is visible, the air trial waits. In a calm the scent still hangs twice as long.
