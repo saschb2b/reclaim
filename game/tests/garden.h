@@ -85,7 +85,7 @@ struct Garden : Play {
         const bool roll = hero.cool[kRoll] <= 0;
         if (one.state == Beast::kStuck) {
             if (length(one.x - hero.x, one.y - hero.y) > 58) return toward;
-            return {toward.x * 0.2, toward.y * 0.2, hero.cool[kSweep] <= 0};
+            return hero.cool[kSweep] <= 0 ? Input{toward.x, toward.y, true} : Input{};
         }
         if (one.state == Beast::kJump && one.t > 0.42 && roll && length(one.to.x - hero.x, one.to.y - hero.y) < 80) {
             Input dodge{0.3 * side, -1};
@@ -130,10 +130,11 @@ struct Garden : Play {
     bool stay() {
         run(1);
         leave_isle();
-        walk(1264, 350);
-        if (dead > 0) {
-            run(3);
-            walk(1264, 350);
+        // A bridge of leaves can fade under her on the way back. Look for the shore again.
+        if (!walk(1264, 350)) {
+            if (dead > 0) run(3);
+            leave_isle();
+            if (!walk(1264, 350)) return false;
         }
         act();
         if (panel.kind != Panel::kResting || panel.place != Place::kAtGarden) return false;

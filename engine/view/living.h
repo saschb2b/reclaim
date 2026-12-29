@@ -33,6 +33,9 @@ struct Living {
     double turned = 0;  // in degrees, 0 to the south and 90 to the east
     float size = 1;     // beside others of its kind
     float line = 1;     // how wide the lines around it and in it are. 0: it has none, like the land
+    float presses = 0;  // So far around it the grass of the meadow lies flat, away from it. 0: it stands there.
+    float ahead = 0;    // and so far ahead of it the middle of that is
+    int number = 0;     // of what grows on it: each piece of the land has something else
     bool in_ground = false;  // What of it is below the ground is hidden there.
 };
 

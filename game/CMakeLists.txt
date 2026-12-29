@@ -27,6 +27,13 @@ add_library(game_look STATIC ${look})
 target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
+add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
+target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_definitions(test_look_walk PRIVATE RECLAIM_FOLDER="${PROJECT_SOURCE_DIR}")
+target_compile_options(test_look_walk PRIVATE ${strict})
+target_link_libraries(test_look_walk PRIVATE game_look)
+add_test(NAME look_walk COMMAND test_look_walk)
+
 add_executable(test_look_blown tests/look_blown.cpp)
 target_include_directories(test_look_blown PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_look_blown PRIVATE ${strict})
@@ -48,7 +55,7 @@ add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})
 target_link_libraries(map_shot PRIVATE game_look)
 
-file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
+file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/*.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"
   COMMAND ${CMAKE_COMMAND} "-Dmodels=${models}" "-Dout=${packed}" -P play/models.cmake
