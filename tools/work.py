@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from places import heavy, place
+from places import command, heavy, look, place
 
 if os.name == 'nt':
     import _winapi
@@ -133,27 +133,19 @@ def build(root, action, names):
 
 def run(root, common, home, action, names):
     os.environ.update(environment(root, common, home))
+    if action == 'heavy':
+        return command(home, names)
+    if os.environ.get('RECLAIM_PLACE') == 'short':
+        sys.exit('Use a short look only for a program that is already built.')
     with contextlib.ExitStack() as stack:
         if action != 'clean':
             stack.enter_context(heavy(home))
-        if action != 'heavy':
-            stack.enter_context(place(root / '.build/lock', 1, 'Another build uses this checkout.'))
-        if action == 'clean':
-            return build(root, action, names)
+        stack.enter_context(place(root / '.build/lock', 1, 'Another build uses this checkout.'))
         if action == 'cost':
             import cost
             test, program = names
             if not program and build(root, 'build', ['reclaim']):
                 return 1
-            return cost.run(root, test, program)
-        if action == 'heavy':
-            if not names:
-                sys.exit('Give the command to run after heavy.')
-            if names[0] in ('python', 'python3'):
-                names[0] = sys.executable
-            elif names[0] == 'blender' and os.environ.get('BLENDER'):
-                names[0] = os.environ['BLENDER']
-            elif os.name == 'nt':
-                names[0] = os.path.normpath(names[0])
-            return subprocess.run(names).returncode
+            with look(home):
+                return cost.run(root, test, program)
         return build(root, action, names)

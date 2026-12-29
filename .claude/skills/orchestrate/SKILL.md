@@ -70,6 +70,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 ## Limits
 
 - **About six members at once,** and three heavy jobs (a whole build, all tests) on one computer. Twenty-four working sessions once ran one out of memory.
+- `python3 tools/reclaim.py heavy --short COMMAND` gives one picture, trial or prebuilt test two minutes. It waits for `cost`.
 - **They wait inside their turn** for what they have started themselves. Whoever ends a turn while a job runs is not woken by it.
 - **You do not poll.** They report, and you look when they do.
 - **Stop whoever goes in circles,** and whoever is no longer needed.
