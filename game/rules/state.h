@@ -247,7 +247,11 @@ struct State {
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
     double dead = 0, dark = 0;
+    static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
+    double wrap = 0;             // how far she has opened her arms
     struct Story {
+        enum Phase : uint8_t { kComes, kAround, kAgain, kLeaves, kAfter } phase = kComes;
+        double held = 0;        // seconds fully open
         int at = 0;
         double t = 0;
         uint32_t told = 0;       // a bit for each line that comes once

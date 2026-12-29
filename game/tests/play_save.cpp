@@ -19,13 +19,15 @@ bool plays(const std::string& path, bool keys) {
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
     int saves = 0, rests = 0;
+    bool under = false;
     bool ashes = false, arrived = false, garden = false;
     const auto step = [&](const Rules& original, const Input& input, int at) {
         if (at) {
             from_disk.events.clear();
             from_disk.step(1. / 60, input);
         }
-        const bool due = save.due(original);
+        bool due = save.due(original);
+        if (original.wrap > 0 && !under) due = under = true;
         if (!due && at) return true;
         Rules state = original;
         if (!save.write(state)) return false;
@@ -49,7 +51,7 @@ bool plays(const std::string& path, bool keys) {
     const bool ok = journey(devices, keys, 7, step);
     devices.stop();
     std::printf("%d saves, %d rests, ashes %d, arrival %d, garden %d\n", saves, rests, ashes, arrived, garden);
-    return ok && rests && ashes && arrived && garden;
+    return ok && under && rests && ashes && arrived && garden;
 }
 
 bool older(const std::string& path) {
@@ -67,17 +69,17 @@ bool older(const std::string& path) {
 
     // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 4) return false;
-    for (uint8_t version = 3; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 5) return false;
+    for (uint8_t version = 4; version > 0; version--) {
         file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
-        const size_t drop = version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
+        const size_t drop = version == 4 ? 17 : version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         file.resize(file.size() - 4 - drop);
         const auto sum = beyond::crc32({file.data(), file.size()});
         for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
         std::string error;
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
-        if (!loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() || loaded.seen.back() ||
+        if (!loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
