@@ -15,7 +15,7 @@ public:
     Cost(const char* path, beyond::Graphics& graphics, const std::string& mode);
     ~Cost();
     bool ready() const { return file_ && finish_; }
-    void loading();
+    void loading(bool notice = false);
     void begin();
     void sent();
     void mark(const char* name);

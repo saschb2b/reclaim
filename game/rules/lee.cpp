@@ -53,8 +53,12 @@ double Rules::lee(double x, double y, double c, double s) const {
 bool Rules::stops_scent(double x, double y, double to_x, double to_y) const {
     const double steps = std::max(1.0, std::ceil(length(to_x - x, to_y - y) / (kCell * 0.5)));
     for (double k = 1; k <= steps; k++) {
-        const int i = land.at(lerp(x, to_x, k / steps), lerp(y, to_y, k / steps));
-        if (i < 0 || (land.solid[static_cast<size_t>(i)] && land.shelter[static_cast<size_t>(i)])) return true;
+        const double px = lerp(x, to_x, k / steps), py = lerp(y, to_y, k / steps);
+        const int i = land.at(px, py);
+        if (i < 0) return true;
+        const size_t cell = static_cast<size_t>(i);
+        // The channel is open at its ends. Only a standing wall breaks the trail.
+        if (land.solid[cell] && (land.shelter[cell] || land.ground[cell] == Ground::kWall)) return true;
     }
     return false;
 }

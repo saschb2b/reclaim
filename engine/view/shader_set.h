@@ -202,6 +202,8 @@ private:
     int around_[kSets][kKinds] = {};                    // for an eye behind the player: others for the scene, and the same for all the rest
     bool added_[kSets] = {}, goes_around_[kSets] = {};  // whether these are there
     std::vector<int> all_[kSets];                       // each of them once
+    std::vector<int> wind_[kSets];                      // only those that take the wind or the return of water
+    mutable bool open_wind_[kSets] = {};
     int chosen_ = 0, told_ = -1;
     std::vector<int> outside_[kSets];  // from above, without windows
     bool without_windows_ = false, title_ = false;
