@@ -51,6 +51,8 @@ private:
     void draw_beside(const PageSize& page, const Rules& rules);
     void draw_options(const PageSize& page);
     void draw_controls(const PageSize& page);
+    void draw_controller(const PageSize& page);
+    void draw_keyboard(const PageSize& page);
     beyond::Window& window_;
     beyond::Drawing& draw_;
     beyond::Input& devices_;

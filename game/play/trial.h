@@ -22,6 +22,11 @@ public:
     static constexpr int kBegins = 134, kPauses = 338, kGoesOn = 503, kPages = 507;  // the steps of the presses
     void pages(beyond::Input& devices, bool keys);
     bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
+    // The Controls page with each of the twelve controllers in the hands, with the small ones, with buttons held down, and with keys
+    static constexpr int kFirstLook = 45, kLook = 16;
+    bool shows_controls = false;
+    void controls(beyond::Input& devices);
+    bool controls(int step, beyond::Input& devices, const Pages& menu, beyond::Graphics& graphics, int canvas, int width, int height, bool& done);
     // Three lands from above: the dry heath with the way to the lake behind her, her home, and the heath with its water.
     static constexpr int kHomeMap = 300, kWaterMap = 350, kMaps = 400;
     void maps(beyond::Input& devices, bool keys);

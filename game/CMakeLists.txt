@@ -111,6 +111,12 @@ target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)
 add_test(NAME play_hand COMMAND test_play_hand)
 
+add_executable(test_play_controllers tests/play_controllers.cpp play/controllers_drawn.cpp)
+target_include_directories(test_play_controllers PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_controllers PRIVATE ${strict})
+target_link_libraries(test_play_controllers PRIVATE game_rules system)
+add_test(NAME play_controllers COMMAND test_play_controllers)
+
 target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)
 target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
