@@ -1,5 +1,5 @@
 // Pictures of the map without a window that anybody sees: map_shot FOLDER/BEGIN key=value ...
-//   land=dry|awake  wake= (-1 to 1.5)  clock= (0-1)  been= (where she has been)  view= (pictures)
+//   land=dry|awake  passes= (seconds of the game before it opens)  wake= (-1 to 1.5)  clock= (0-1)  been= (where she has been)  view= (pictures)
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -120,6 +120,14 @@ int main(int argc, char** argv) {
     };
     play("the first");
     for (int i = 0; i < 40; i++) play("then");
+    // The day goes on, as in the game, and the shadows of each piece of the land follow it as soon as they can.
+    for (int i = 0; i < number("passes", 0) * 60; i++) {
+        rules.clock += 1.0 / 60 / reclaim::kDay;
+        view.step(rules, 1.0 / 60);
+        graphics.set_target(canvas);
+        view.draw(rules, {0, 0, static_cast<float>(size.width), static_cast<float>(size.height)});
+        graphics.reset_target();
+    }
     const std::vector<uint8_t> usual = play("before the map"), again = play("once more");
     const auto differ = [&](const std::vector<uint8_t>& one, const std::vector<uint8_t>& other) {
         size_t count = 0;

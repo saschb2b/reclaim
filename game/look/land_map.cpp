@@ -12,9 +12,7 @@ namespace {
 
 constexpr int kFinest = 2;         // pixels of the sheet for one of the land, if the land is not too large for that
 constexpr int kLargestSheet = 4096;
-// On the clock of the rules. By day the map has the light of now, for the shadows are those of now: the engine makes them long before one sees them. Early, late and
-// at night it has that of the afternoon.
-constexpr double kMorning = 0.08, kEvening = 0.42, kAfternoon = 0.33;
+constexpr int kPortions = 4;       // of the shadows that are still missing, in one step
 constexpr int kRough = 256;
 
 constexpr char kVertex[] = R"(precision highp float;
@@ -184,7 +182,6 @@ void LandMap::begin(const Rules& state, Point middle) {
     const bool is_other = !sheet_ || state.land.is_home != state_.land.is_home || state.land.cells() != state_.land.cells();
     if (is_other || state.awake != state_.awake || state.autumn != state_.autumn || (state.awake && std::fabs(state.wake - state_.wake) > 0.05)) is_whole_ = false;
     state_ = state;
-    if (state.clock < kMorning || state.clock > kEvening) state_.clock = kAfternoon;
     state_.rain = state_.wet = state_.clouds = 0;
     if (shader_ < 0) {
         shader_ = graphics_.add_shader("Map", kVertex, kFragment);
@@ -200,10 +197,27 @@ void LandMap::begin(const Rules& state, Point middle) {
     const Size sheet{columns_ * tile_.width, rows_ * tile_.height};
     if (!sheet_) sheet_ = graphics_.add_surface(sheet.width, sheet.height);
     else if (graphics_.width(sheet_) != sheet.width || graphics_.height(sheet_) != sheet.height) graphics_.resize_surface(sheet_, sheet.width, sheet.height);
+    middle_ = middle;
+    lacks_shadows_ = view_.prepare_above(state_);
+    list_tiles();
+}
+
+// From the middle outwards
+void LandMap::list_tiles() {
     left_.resize(static_cast<size_t>(columns_ * rows_));
     std::iota(left_.begin(), left_.end(), 0);
-    const auto far = [&](int tile) { return length((tile % columns_ + 0.5) * wide_ - middle.x, (tile / columns_ + 0.5) * high_ - middle.y); };
+    const auto far = [&](int tile) { return length((tile % columns_ + 0.5) * wide_ - middle_.x, (tile / columns_ + 0.5) * high_ - middle_.y); };
     std::sort(left_.begin(), left_.end(), [&](int one, int other) { return far(one) > far(other); });
+}
+
+// Whoever looks at the map while the land gets its leaves sees it at once, and then all of it again with the shadows of these.
+void LandMap::go_on() {
+    if (!lacks_shadows_) return;
+    for (int i = 0; i < kPortions; i++) {
+        if (view_.prepare_above(state_)) continue;
+        lacks_shadows_ = false;
+        return list_tiles();
+    }
 }
 
 bool LandMap::step() {
@@ -216,7 +230,8 @@ bool LandMap::step() {
     left_.pop_back();
     if (!left_.empty()) return true;
     is_whole_ = true;
-    stop();
+    if (is_drawing_) view_.end_above();
+    is_drawing_ = false;
     return false;
 }
 
@@ -224,6 +239,7 @@ void LandMap::stop() {
     if (is_drawing_) view_.end_above();
     is_drawing_ = false;
     left_.clear();
+    lacks_shadows_ = false;
 }
 
 void LandMap::draw(Point middle, double near, const Size& size) {

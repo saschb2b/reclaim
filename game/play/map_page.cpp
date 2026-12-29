@@ -94,6 +94,7 @@ void MapPage::step(double seconds) {
 }
 
 void MapPage::draw(const Rules& state, int width, int height) {
+    if (!map_.is_busy()) map_.go_on();
     for (int i = 0; i < 2; i++) map_.step();
     const PageSize page(width, height);
     const double near = near_ * page.s, side = std::max(kSignHigh * page.s, kLeastHigh);
