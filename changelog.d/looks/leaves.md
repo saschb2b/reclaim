@@ -1,0 +1,1 @@
+- **The path in the autumn.** In the dry summer only a few green leaves lie there. After her death nobody has swept, and the path is nearly gone below rust and ochre.
