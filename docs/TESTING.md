@@ -129,6 +129,17 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-pad .build/shots
 python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shots/wait-keys small
 ```
 
+## Words while one plays
+
+`play_speech` asks where a line stands: above the head, at the edge for somebody outside of the picture, and clear of whoever stands behind. `--talk` plays two scenes for a film. In the yard Gran speaks from outside of the picture, catches Taper, and both speak in turn. On the heath stand the palest sand at noon and three people close together. `--talk-night` does the same in a wet night. The run fails if a line leaves the page or covers whoever speaks. `contrast.py` measures the letters against the ground around them.
+
+```sh
+mkdir -p .build/shots/talk
+python3 tools/reclaim.py heavy .build/check/game/reclaim --talk .build/shots/talk large
+python3 tools/pages/contrast.py .build/shots/talk
+python3 tools/reclaim.py heavy ffmpeg -framerate 30 -i .build/shots/talk/yard-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/talk/yard.mp4
+```
+
 ## The last evening
 
 These three runs press Play on the title and stop in autumn. One stays for six seconds and walks off. One keeps moving by the fire. The third takes one step while the wrap opens, stops and gets a second chance. The first run writes 30 pictures a second from just before the fire.

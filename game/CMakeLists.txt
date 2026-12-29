@@ -111,6 +111,12 @@ target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)
 add_test(NAME play_hand COMMAND test_play_hand)
 
+add_executable(test_play_speech tests/play_speech.cpp play/speech.cpp)  # where the words of somebody stand
+target_include_directories(test_play_speech PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_speech PRIVATE ${strict})
+target_link_libraries(test_play_speech PRIVATE game_rules view system)
+add_test(NAME play_speech COMMAND test_play_speech)
+
 target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)
 target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
