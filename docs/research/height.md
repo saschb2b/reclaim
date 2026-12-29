@@ -37,3 +37,35 @@ I found no measured delay for this heath or player test of reading a local rever
 The lead suggested using the dust of her own steps. It starts exactly where the scent starts. [Each dry step](../../game/look/deeds.cpp) calls [stir_up](../../engine/view/effects_dust.cpp). [One puff](../../engine/view/effects_pieces.cpp) gets a random kick and a wind weight of 0.4. [The next steps](../../engine/view/particles.cpp) move it with [the direction for the whole land](../../game/look/land_view.cpp). [Her scent](../../game/rules/wind.cpp) follows the local wind instead.
 
 My test for a second try would be to stand in shelter while the grass beyond it bends. The puff must stay by her foot there. On a slope it must drift with the scent. Until that is visible, the air trial waits. In a calm the scent still hangs twice as long.
+
+## One hill, one hollow
+
+[The walk](../../game/tests/rules_hill.cpp) starts forty times. Repeat those same starts in the morning, at noon, at dusk and at night. Keep one guard awake and looking west. The wind dies across the slope. Each hour gave the same counts. These are forty trials repeated at four hours.
+
+| Where she crosses | Seen in 40 |
+| --- | ---: |
+| On level ground, as far as the hidden way | 40 |
+| On the guard's side | 40 |
+| At the top | 40 |
+| Behind the crest | 0 |
+
+The rise is 20 pixels in 32. The line joins two points 12 pixels above the ground. Its ends are always taken in the same order. Nobody gets extra reach. The guard stands 40 pixels east of the top. She crosses a strip 32 pixels west of it, give or take four. Both ways of asking agreed on every step.
+
+In a separate try the guard stands 24 pixels east of the top. Give the wind 1.9 seconds. The nose found her 40 times with wind from her to the guard and never with the wind turned round. A stone thrown from farther back landed on her side. The guard at 40 heard it every time.
+
+| Where one spark got in five seconds | Reached in 40 | Mean wait, counting a miss as five seconds |
+| --- | ---: | ---: |
+| Level, east | 26 | 3.31 s |
+| Level, west | 21 | 3.87 s |
+| Uphill, east | 29 | 2.71 s |
+| Downhill, west | 2 | 4.94 s |
+
+Both lines are 24 pixels from the spark. On the east side of the hollow the ground rises three pixels in sixteen. My first guess for a rise of one in four was twice the chance to catch. Going down it was a quarter. Those are choices for play. They do not come from the field tests. Most of the difference came from stopping the fire downhill. I would try drawing a fire up a bank to turn a hunt.
+
+## Can I see the edge?
+
+I tried [the picture of the first step](https://github.com/saschb2b/reclaim/tree/a7d6c4251627cf31c90b009774d9ce7234bd5df1) with this test hill and the same sight check. That study predates the channel. The test hill has none. For the pictures I set the guard at (840, 508) looking west. She faces west too. Look at (804, 494) after 24 steps in the lull. In order her x is 816, 800 and 768. Her y stays at 508.
+
+At noon I saw the head rise in the first two pictures. The grass hid most of the guard in the third. I could not pick out the lip itself in time to choose a side. Morning light gave no clearer edge. At 640 by 480 it looked like a darker strip of grass. I would try shorter grass on the lip, light along it and shade below.
+
+The camera still shows both bodies. The same line answers both ways in the rules. Only the guard acts on that answer today.
