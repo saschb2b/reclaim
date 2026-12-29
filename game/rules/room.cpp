@@ -12,7 +12,7 @@ void Rules::make_room() {
     std::vector<Walker> all;
     all.reserve(2 + wolves.size() + people.size() + sheep.size());
     const bool tucked = hero.roll > 0 && !hero.flies;
-    if (dead <= 0) all.push_back({&hero, tucked ? 1.0 : 5.0, 3});
+    if (dead <= 0) all.push_back({&hero, tucked ? Hero::kTucked : 5.0, 3});
     for (Person& p : people) if (!p.inside) all.push_back({&p, 5, p.walks ? 0 : 2});
     for (Sheep& s : sheep) all.push_back({&s, 5, s.goes ? 0 : 1});
     if (dog.there) all.push_back({&dog, 4, dog.state == Dog::kLies ? 1 : 0});

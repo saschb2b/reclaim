@@ -13,7 +13,7 @@ class LandView;
 class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
-    bool film = false;
+    bool film = false, buttons = false;
     int push = 0;  // percent of the stick for a walk
     EveningRun visit = EveningRun::kAll;
     static constexpr int kPages = 394;

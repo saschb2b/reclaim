@@ -11,26 +11,31 @@ void Trial::start(beyond::Input& devices, bool keys, bool wait) {
     // Choose Play at 12. The second hand first walks out of reach, listens and comes back.
     first_ = wait ? 545 : 13;
     const int t = first_;
-    if (push) {
-        devices.controllers.add_script({{12, 0, 14}}, beyond::ControllerKind::kXbox);
-        devices.controllers.push_sticks({{210, 0, push / 100.0, 390}});
-        return;
+    std::vector<beyond::ScriptedPress> taps;
+    const auto tap = [&](Key action, int start, int end) {
+        const auto& b = binding(action);
+        taps.push_back({start, keys ? b.script_key() : b.pad, end});
+    };
+    tap(Key::kUse, 12, 14);
+    if (!push) {
+        tap(Key::kSweep, t + 191, t + 194);
+        tap(Key::kSweep, t + 213, t + 214);
+        tap(Key::kStone, t + 234, t + 238);
     }
     if (keys) {
-        std::vector<beyond::ScriptedPress> taps{{12, 'E', 14}};
         if (wait) {
-            taps.push_back({195, 'D', 255});
-            taps.push_back({640, 'A', 700});
+            tap(Key::kRight, 195, 255);
+            tap(Key::kLeft, 640, 700);
         }
-        taps.insert(taps.end(), {{t + 178, 'A', t + 188}, {t + 191, 'J', t + 194}, {t + 213, 'J', t + 214}, {t + 234, 'K', t + 238},
-                                 {t + 300, 'A', t + 328}});
+        tap(Key::kLeft, t + 178, t + 188);
+        tap(Key::kLeft, t + 300, t + 328);
         devices.add_keys(taps);
     } else {
-        devices.controllers.add_script({{12, 0, 14}, {t + 191, beyond::kRightButton, t + 194},
-            {t + 213, beyond::kRightButton, t + 214}, {t + 234, beyond::kLeftButton, t + 238}}, beyond::ControllerKind::kXbox);
+        devices.controllers.add_script(taps, beyond::ControllerKind::kXbox);
         std::vector<beyond::ScriptedPush> walk;
         if (wait) walk = {{195, 0, 1, 255}, {640, 0, -1, 700}};
-        walk.insert(walk.end(), {{t + 178, 0, -1, t + 188}, {t + 300, 0, -1, t + 328}});
+        if (push) walk = {{210, 0, push / 100.0, 390}};
+        else walk.insert(walk.end(), {{t + 178, 0, -1, t + 188}, {t + 300, 0, -1, t + 328}});
         devices.controllers.push_sticks(walk);
     }
 }
@@ -94,27 +99,30 @@ bool Trial::save(const std::string& name, beyond::Graphics& graphics, int canvas
 
 void Trial::pages(beyond::Input& devices, bool keys) {
     std::vector<beyond::ScriptedPress> presses;
-    const auto tap = [&](int step, int button, int key) { presses.push_back({step, keys ? key : button, step + 2}); };
-    tap(12, 13, 'S');
-    tap(17, 0, 'E');
-    tap(30, 5, 'R');
-    tap(42, 15, 'D');
-    tap(51, 14, 'A');
-    tap(62, 13, 'S');
-    tap(68, 0, 'E');
-    tap(77, 0, 'E');
-    tap(90, 1, 27);
-    tap(100, 12, 'W');
-    tap(110, 0, 'E');
-    tap(314, 9, 'P');
-    tap(335, 13, 'S');
-    tap(341, 0, 'E');
-    tap(352, 1, 27);
-    tap(360, 13, 'S');
-    tap(365, 13, 'S');
-    tap(370, 0, 'E');
-    tap(382, 1, 27);
-    tap(390, 9, 'P');
+    const auto tap = [&](int step, Key action) {
+        const auto& b = binding(action);
+        presses.push_back({step, keys ? b.script_key() : b.pad, step + 2});
+    };
+    tap(12, Key::kDown);
+    tap(17, Key::kUse);
+    tap(30, Key::kNext);
+    tap(42, Key::kRight);
+    tap(51, Key::kLeft);
+    tap(62, Key::kDown);
+    tap(68, Key::kUse);
+    tap(77, Key::kUse);
+    tap(90, Key::kBack);
+    tap(100, Key::kUp);
+    tap(110, Key::kUse);
+    tap(314, Key::kPause);
+    tap(335, Key::kDown);
+    tap(341, Key::kUse);
+    tap(352, Key::kBack);
+    tap(360, Key::kDown);
+    tap(365, Key::kDown);
+    tap(370, Key::kUse);
+    tap(382, Key::kBack);
+    tap(390, Key::kPause);
     if (keys) devices.add_keys(presses);
     else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
 }

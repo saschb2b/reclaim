@@ -45,6 +45,7 @@ struct Hero : Body {
     static constexpr double kTuck = 0.25, kRise = 0.35, kDodge = kTuck + kRise;
     double roll_phase = 1;
     static constexpr double roll_safe_until = 0.5;
+    static constexpr double kTucked = 2;  // her radius between bodies
     double stumble = 0;
     Point shove;  // the short step away from a bite, once the pause is over
     double roll = 0, sweep = 0, throwing = 0, immune = 0;  // seconds left of each

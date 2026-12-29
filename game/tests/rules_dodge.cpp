@@ -108,15 +108,25 @@ void timing() {
 }
 
 void obstacles() {
-    for (int gap : {0, 12, 18}) {
+    for (int gap : {0, 12, 15, 18}) {
         Play g = grass();
         g.clock = 0.75;
-        hunter(g, 518, 700 - gap / 2, Beast::kSleep);
-        if (gap) hunter(g, 518, 700 + gap / 2, Beast::kSleep);
+        hunter(g, 518, 700 - gap / 2.0, Beast::kSleep);
+        if (gap) hunter(g, 518, 700 + gap / 2.0, Beast::kSleep);
         for (Beast& w : g.wolves) w.rising = 1;
         g.run(0.6, button(&Input::roll));
-        check(gap > 14 ? g.hero.x > 550 : g.hero.x < 518, "only an open gap lets her through");
+        check(gap > 16 ? g.hero.x > 550 : g.hero.x < 518, "only an open gap lets her through");
     }
+    // Six touching bodies leave no escape even when she aims between two.
+    Play ring = grass();
+    for (int i = 0; i < 6; i++) {
+        const double a = (i + 0.5) * kTau / 6;
+        hunter(ring, 480 + 15 * std::cos(a), 700 + 15 * std::sin(a), Beast::kSleep);
+        ring.wolves.back().rising = 1;
+    }
+    ring.run(0.6, button(&Input::roll));
+    check(ring.hero.x < 492, "a closed ring holds");
+
     for (bool water : {false, true}) {
         Play g = grass();
         g.awake = water, g.wake = 1.5;
