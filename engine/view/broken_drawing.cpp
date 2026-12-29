@@ -23,7 +23,7 @@ double row_of(const FlyingShard& piece, const Vector& at) {
 }  // namespace
 
 void BrokenDrawing::close() {
-    for (int* const mesh : {&lying_mesh_, &flying_mesh_}) {
+    for (int* const mesh : {&lying_mesh_, &flying_mesh_, &still_mesh_, &moving_mesh_}) {
         if (*mesh) graphics_.remove_block(*mesh);
         *mesh = 0;
     }
@@ -41,7 +41,7 @@ void BrokenDrawing::add_to(std::vector<Run>& runs, const Run& next) {
     constexpr double kAlike = 24;
     if (!runs.empty()) {
         Run& last = runs.back();
-        const bool follows = last.part == next.part && last.row == next.row && last.room == next.room && last.shows == next.shows && last.mesh == next.mesh && last.first + last.count == next.first;
+        const bool follows = last.part == next.part && last.row == next.row && last.room == next.room && last.shows == next.shows && last.grows == next.grows && last.mesh == next.mesh && last.first + last.count == next.first;
         if (follows && std::fabs(next.y - last.from) < kAlike) {
             last.count += next.count;
             last.has_glass = last.has_glass || next.has_glass;
@@ -198,21 +198,50 @@ void BrokenDrawing::let_fly(const Frame& frame, const BrokenThings& things, floa
     graphics_.fill_mesh(flying_mesh_, corners_.data(), corners_.size() / 4);
 }
 
+// --- What belongs to no room ------------------------------------------------------------------------------------------
+
+void BrokenDrawing::add_loose(const Frame& frame, const LooseBodies& loose) {
+    constexpr double kBeside = 40, kBelow = 60;
+    const auto add = [&](const LooseBodies::Block& block, int& mesh, uint32_t& known) {
+        if (block.bodies.empty()) return;
+        if (!mesh || known != block.version) {
+            if (!mesh) mesh = graphics_.add_mesh(nullptr, 0);
+            graphics_.fill_mesh(mesh, block.corners.data(), block.corners.size() / 4);
+            known = block.version;
+        }
+        for (const LooseBodies::Body& body : block.bodies) {
+            if (body.x < frame.camera.west() - kBeside || body.x > frame.camera.east() + kBeside || body.y < frame.camera.north() - kBeside || body.y > frame.camera.south() + kBelow) continue;
+            Run run;
+            run.room = rooms_.room_at(body.x, body.y);
+            if (!run.room) continue;
+            run.part = kUpper, run.lies = body.lies, run.shows = FlyingShard::kPaints, run.grows = body.grows, run.mesh = mesh;
+            run.row = turn_of(kUpper, body.lies ? -kInfinity : body.row);
+            run.x = body.x, run.y = body.y, run.first = body.first, run.count = body.count;
+            add_to(runs_, run);
+        }
+    };
+    add(loose.still, still_mesh_, still_);
+    add(loose.moving, moving_mesh_, moving_);
+}
+
 // --- One after the other ---------------------------------------------------------------------------------------------
 
 void BrokenDrawing::begin(const Frame& frame, float early) {
     runs_.clear();
     at_ = end_ = 0;
-    if (!frame.broken || frame.kinds) return;
-    if (frame.broken->rooms().empty()) return known_.clear(), lying_.clear();  // All rooms are clean, and what breaks from now on is something else.
-    lay(*frame.broken);
+    if ((!frame.broken && !frame.loose) || frame.kinds) return;
+    const bool are_clean = !frame.broken || frame.broken->rooms().empty();
+    if (are_clean) known_.clear(), lying_.clear();  // All rooms are, and what breaks from now on is something else.
+    if (are_clean && !frame.loose) return;
+    if (!are_clean) lay(*frame.broken);
     around_ = frame.camera.is_around();
     if (!around_) find_scenery(), find_things(frame);
     for (Run lies : lying_) {
         lies.row = turn_of(lies.part, lies.row);
         add_to(runs_, lies);
     }
-    let_fly(frame, *frame.broken, early);
+    if (!are_clean) let_fly(frame, *frame.broken, early);
+    if (frame.loose) add_loose(frame, *frame.loose);
     std::stable_sort(runs_.begin(), runs_.end(), [](const Run& a, const Run& b) { return a.part != b.part ? a.part < b.part : a.row < b.row; });
 }
 

@@ -14,6 +14,7 @@
 #include "view/bone_picture.h"
 #include "view/broken_things.h"
 #include "view/look.h"
+#include "view/loose_bodies.h"
 #include "view/rooms.h"
 
 namespace beyond {
@@ -38,6 +39,7 @@ public:
         bool is_low = false, lies = false;
         bool has_glass = false;          // An eye behind him sees that after all that is solid.
         FlyingShard::Shows shows = FlyingShard::kClay;
+        bool grows = false;              // It has the leaves and the wood of a plant.
         double x = 0, y = 0;             // where it is, more or less,
         double from = 0;                 // and the y of its first piece
         int mesh = 0;
@@ -78,6 +80,7 @@ private:
     bool has_scenery(int part, double from, double to) const;
     void lay(const BrokenThings& things);
     void let_fly(const Frame& frame, const BrokenThings& things, float early);
+    void add_loose(const Frame& frame, const LooseBodies& loose);
     static void add_to(std::vector<Run>& runs, const Run& next);
 
     Graphics& graphics_;
@@ -89,6 +92,8 @@ private:
     std::vector<Flying> flying_;
     std::vector<Corner> corners_;
     int lying_mesh_ = 0, flying_mesh_ = 0;  // in Graphics, and nothing before something breaks
+    int still_mesh_ = 0, moving_mesh_ = 0;  // the same for loose bodies,
+    uint32_t still_ = 0, moving_ = 0;       // and what these were made from (LooseBodies::Block::version)
     bool around_ = false;                // the eye of this picture goes around the player
     BonePicture bone_;
     size_t at_ = 0, end_ = 0;            // the present part in runs_

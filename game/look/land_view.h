@@ -4,6 +4,7 @@
 
 #include <vector>
 
+#include "game/look/deeds.h"
 #include "game/look/land_model.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
@@ -54,6 +55,7 @@ private:
     beyond::Lens lens_;
     LandModel land_;
     Taper taper_;
+    Deeds deeds_;
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;

@@ -1,0 +1,52 @@
+// What somebody does to the land, as one sees it: what a blade sweeps off a path, what flies and lands, what burns, what grows for a while, and what floats.
+//
+// The rules decide all of it. This looks at their state and at what has just happened in it (State::events), and makes light, matter and movement of that, with the
+// effects of the engine (view/own_effects.h) and with small bodies (small_things.h).
+#pragma once
+
+#include <cstdint>
+#include <vector>
+
+#include "game/look/blown.h"
+#include "game/rules/rules.h"
+#include "view/loose_bodies.h"
+#include "view/own_effects.h"
+
+namespace reclaim {
+
+class Deeds {
+public:
+    void begin();
+    void step(const Rules& state, double seconds);           // after every step of the rules, so that nothing of it is lost
+    void show(const Rules& state, beyond::Effects& effects);  // between Effects::begin and end
+    const beyond::LooseBodies& bodies() const { return bodies_; }
+
+private:
+    using Fx = beyond::OwnEffects;
+    void answer(const Rules& state, const Event& event, Fx& fx);
+    void show_stroke(const Rules& state, Fx& fx);
+    void show_shots(const Rules& state, Fx& fx);
+    void show_gusts(const Rules& state, Fx& fx);
+    void show_growth(const Rules& state, Fx& fx);
+    void show_leaves(const Rules& state, Fx& fx);
+    // deeds_fire.cpp
+    void show_fire(const Rules& state, Fx& fx);
+
+    static double lift_of(const Shot& shot);
+
+    struct Fallen {  // a stone that somebody has thrown
+        beyond::Vector at, goes;
+        double turned = 0, size = 0, lies = 0;
+    };
+    Blown blown_;
+    std::vector<Event> events_;      // since the last picture
+    std::vector<Ring> rings_;        // and those that are new
+    std::vector<Fallen> stones_;
+    std::vector<Shot> last_shots_;
+    double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
+    int strokes_ = 0;
+    std::vector<double> known_;      // of the growth that is built: where, how old and how much of it
+    beyond::LooseBodies bodies_;
+};
+
+}  // namespace reclaim
