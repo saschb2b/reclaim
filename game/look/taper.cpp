@@ -113,7 +113,7 @@ Stand Taper::stand(const Rules& state) const {
     stand.level = kLevelUpper;
     const double foot = hero.y + kFeet;
     stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-    stand.spot.z = lift_;
+    stand.spot.z = lift_ + state.land.height_at(hero.x, hero.y);
     stand.touch.x = hero.x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
     stand.casts = true;
     stand.blinks = hero.immune > 0 && state.dead <= 0 && std::fmod(state.time, 0.14) < 0.05;
