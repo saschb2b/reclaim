@@ -16,16 +16,16 @@ struct Way {
 
 struct Blow {
     enum Case : uint8_t { kNone, kStands, kLeaps, kLast } how = kNone;
-    double since = 0;          // seconds since the blade met it. As long as still() says it stands in its strongest pose.
+    double since = 0;          // seconds since the blade met it
+    double holds = 0;          // So long it stands in its strongest pose. The rules say that (Beast::hit_stop).
     Way away;                  // where the blow drives it, in the land: x to the east, z to the south
     Way speed;                 // and where it was going, in pixels a second
     double up = 0;             // how high it was in the air
 
-    double still() const { return how == kLast ? 0.13 : 0.10; }
     double lasts() const;      // until nothing of the blow can be seen in how it moves
     bool is_on() const { return how != kNone && since < lasts(); }
     double leans() const;      // from 1 to 0
-    double after() const { return since - still(); }  // below 0: it still stands
+    double after() const { return since - holds; }  // below 0: it still stands
     double high() const;       // in the air, now
 };
 

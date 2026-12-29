@@ -552,7 +552,7 @@ def bed():
     uneven = lambda rows, much: b.dice.uniform(-1, 1, (rows, count)) * np.array(much)[:, None]
     ring = lambda far, high, fields, which: b.sheet(away(a)[None] * far[..., None] + UP * np.maximum(high, 0)[..., None], np.stack(fields), np.broadcast_to(on(which, a), (len(far), count, len(b.r.bones))))
     # A mound with a flat top, on which the meadow grows as on the sleeper. Its outer edge is bare earth.
-    foot = lambda w: np.hypot(25 * np.sin(w), 22 * np.cos(w)) * (1 + .05 * np.sin(2 * w + 1.4) + .04 * np.sin(5 * w))
+    foot = lambda w: np.hypot(25 * np.sin(w), 22 * np.cos(w)) * (1 + .06 * np.sin(2 * w + 1.4) + .05 * np.sin(5 * w) + .025 * np.sin(11 * w + 2))
     slope = lambda s: MOUND * np.sin(np.pi / 2 * np.clip(s, 0, 1)) ** 1.3
     parts = np.array((0, .12, .3, .5, .75, 1))
     outer = rim(a) + (foot(a) - rim(a)) * (1 - parts[:, None]) + uneven(6, (.6, .5, .4, .4, .3, .2))
@@ -560,14 +560,14 @@ def bed():
     ring(np.vstack([outer, rim(a) - 2.5, rim(a) - 3.5]), np.vstack([np.broadcast_to(slope(parts)[:, None], (6, count)) + uneven(6, (0, .1, .2, .2, .2, .1)), 0 * a + MOUND - .3, 0 * a]),
          [lumps((EARTH, EARTH, PEAT)), *[grass() for _ in range(4)], lumps((EARTH, PEAT)), lumps((WET, PEAT))], BANK)
     # The crack is a black seam with teeth, here wide and there narrow.
-    along, wide = rim(a) + 1.2 + uneven(1, (.9,))[0], .5 + .9 * b.dice.uniform(0, 1, count)
+    along, wide = rim(a) + 1.5 + uneven(1, (.6,))[0], 1.1 + .9 * b.dice.uniform(0, 1, count)
     ring(np.stack([along + wide, along, along - wide]), MOUND - 1 + np.stack([0 * a, 0 * a + 2, 0 * a]), [np.full(count, VOID)] * 2, CRACK)
     ring(np.array((14.6, 13.6, 12.2, 10.6, 8, 4.4, .05))[:, None] * (rim(a) / 12)[None] + uneven(7, (1.1, .7, .6, .6, .5, .3, 0)), np.array((0, .8, 1.1, .3, .15, .1, .1))[:, None] * (1 + .5 * uneven(7, [1] * 7)),
          [lumps((DUST, PALE, DRY)), lumps((PALE, PALE, PALER, DUST)), lumps((DUST, DRY)), lumps((DRY, PEAT)), lumps((PEAT, PEAT, WET)), lumps((WET, PEAT))], TORN)
-    for i in range(260):
-        s, w = .06 + .94 * np.sqrt((i + .5) * .754877 % 1), 2 * np.pi * ((i + .5) * .569840 % 1)
+    for i in range(300):
+        s, w = .02 + .98 * ((i + .5) * .754877 % 1), 2 * np.pi * ((i + .5) * .569840 % 1)
         out = rim(w) + (foot(w) - rim(w)) * (1 - s)
-        b.grow(f'bank{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * out + UP * (slope(s) - .3), away(w) * .5 + UP, (3.4, 6) if s < .25 else (6, 11))
+        b.grow(f'bank{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * out + UP * (slope(s) - .3), away(w) * .5 + UP, (3, 5) if s < .15 or s > .75 and np.cos(w) > -.3 else (6, 11))
     bone = lambda w: f'torn{int(round(w / (2 * np.pi) * AROUND)) % AROUND}'
 
     def root(w, points, thick):
@@ -587,8 +587,9 @@ def bed():
         for k, w in enumerate(WAYS):
             late = .16 * (1 - abs(np.pi - w) / np.pi)  # From its lip, which is ahead, it takes so long to come round to its back.
             crack, torn = smooth((t - late) / .09), smooth((t - .3 - late) / .5)
-            for name, up in ('bank', -3.2 * torn), ('crack', -2.6 * (1 - crack) - MOUND * torn), ('torn', -2.2 * (1 - torn)):
-                out[f'{name}{k}'] = b.r.at[f'{name}{k}'] + UP * up, np.eye(3)
+            # The mound is pushed apart, and what opens between it and the sleeper is black.
+            for name, up, apart in ('bank', -.5 * crack - 2.7 * torn, 2.4 * crack), ('crack', -2.6 * (1 - crack) - MOUND * torn, 0), ('torn', -2.2 * (1 - torn), 0):
+                out[f'{name}{k}'] = b.r.at[f'{name}{k}'] + UP * up + away(w) * apart, np.eye(3)
         return out
     b.move('opens', 1.2, opens, 24)
     return b

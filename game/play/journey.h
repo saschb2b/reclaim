@@ -7,10 +7,11 @@
 
 namespace reclaim {
 
-enum class EveningRun { kAll, kStay, kRun, kTwitch };
+enum class EveningRun { kAll, kStay, kRun, kTwitch, kMorning, kGrounds };  // kMorning stays by the fire and then in the autumn, kGrounds walks over each ground of the heath
 
 // Each step goes through Hand. What the screen sees is exactly what the player sees after that step.
 using Picture = std::function<bool(const Rules&, const Input&, int)>;
+bool run_to_fenna(beyond::Input& devices, Rules& state, const Picture& picture);
 bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture, int hold_skill = 19, EveningRun visit = EveningRun::kAll);
 
 }  // namespace reclaim

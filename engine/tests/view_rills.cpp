@@ -66,6 +66,22 @@ int main() {
     }
     check(across.size() == 1 && aside > 0.5 && aside < 2.5, "it winds");
 
+    const auto soft = find_rills(beside.water, kWide, kHigh, true);
+    check(soft.size() == 1, "one thread on the heath");
+    if (soft.size() == 1 && across.size() == 1) {
+        const Rill& line = soft.front();
+        check(beside.at(line.front()) == kPuddle && beside.at(line.back()) == kPuddle, "both ends stay in their pools");
+        check(length_of(line) <= length_of(across.front()) && length_of(line) > 0.9 * length_of(across.front()), "the same way with round bends");
+        double turn = 0, bends = 0;
+        for (size_t i = 1; i + 1 < line.size(); i++) {
+            const double a = std::atan2(line[i].y - line[i - 1].y, line[i].x - line[i - 1].x);
+            const double b = std::atan2(line[i + 1].y - line[i].y, line[i + 1].x - line[i].x);
+            turn = std::max(turn, 1.0 - std::cos(a - b));
+            bends = std::max(bends, std::fabs(line[i].y - line.front().y));
+        }
+        check(turn < 0.08 && bends > 0.4, "no sharp turn and the water still winds");
+    }
+
     // A valley beside the straight way
     Ground valley = two;
     for (int row = 12; row <= 28; row++) valley.fill(34 - std::fabs(row - 20) * 1.1, row, 1.5, 0.56f);

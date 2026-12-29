@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "game/look/struck.h"
-#include "game/rules/rules.h"
+#include "game/rules/small_one.h"
 #include "view/living.h"
 #include "view/things.h"
 
@@ -18,13 +18,14 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
     void close();
     void begin() { all_.clear(), snores_ = -1; }     // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
+    const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
     // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.
     bool last_gap(int number, beyond::Vector& at) const;
@@ -39,6 +40,7 @@ private:
         double turned = 0;    // in degrees, 0 to the south and 90 to the east
         double up = 0;        // so high in the air it is,
         double sunk = 0;      // and so deep in the water
+        double buried = 0;    // or in loose ground, which hides that part of it
         double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.
@@ -76,7 +78,7 @@ private:
         beyond::Living living;
     };
     One& find(Kind kind, int number);
-    void feel(One& one, const Beast& beast, double seconds);
+    void feel(One& one, const Beast& beast, const Rules& state, double seconds);
     void answer(One& one, double seconds);
     void lay_bed(One& one, const Beast& beast, const Land& land, double seconds);
     void show(One& one, const Body& body, const Shown& what, const Land& land, double seconds);
@@ -86,6 +88,7 @@ private:
     Shown shown_of_her(One& one, const Person& her, const Rules& state) const;
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
+    Shown shown_of(One& one, const SmallOne& small, const Rules& state) const;
 
     beyond::Graphics& graphics_;
     std::array<beyond::LivingKind, kKinds> kinds_;

@@ -10,7 +10,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -297,6 +297,21 @@ Figures::Shown Figures::shown_of(One& one, const Sheep& sheep, const Rules& stat
     return shown;
 }
 
+// Only a lump so far. What it says is where it stands and where it looks.
+Figures::Shown Figures::shown_of(One&, const SmallOne& small, const Rules& state) const {
+    constexpr double kHigh = 9;
+    Shown shown;
+    shown.is_there = small.is_there && small.up > 0;
+    shown.turned = degrees_of(small.dir);
+    shown.half = 4;
+    shown.buried = kHigh * (1 - smooth(0, 1, small.up));  // It comes up out of the ground.
+    shown.line = smooth(0.4, 1, small.up);
+    shown.presses = 8 * smooth(0, 0.3, small.up);  // It is so low that a tuft right before it hides half of it.
+    const bool is_out = small.does == SmallOne::kTurns && state.gust(small.x, small.y) > 0.4;
+    shown.name = small.walks ? "walks" : small.does == SmallOne::kWarns ? (small.t < SmallOne::kStares ? "stares" : "hides") : small.does == SmallOne::kShows ? "shows" : is_out ? "braces" : "stands", shown.over = 0.2;
+    return shown;
+}
+
 // --- And how that looks ----------------------------------------------------------------------------------------------------
 
 void Figures::show(One& one, const Body& body, const Shown& what, const Land& land, double seconds) {
@@ -331,22 +346,22 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     // The grass does not jump.
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf};
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || one.kind == kSmall};
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
 // --- Struck ----------------------------------------------------------------------------------------------------------------
 
 // Whether something has hit it in this step, and from where. What burns or sticks in a thorn has no side, and nothing is missing on it.
-void Figures::feel(One& one, const Beast& beast, double seconds) {
-    constexpr double kLeast = 8;
-    one.blow.since += seconds;
-    const double hard = std::hypot(beast.push_x, beast.push_y);
+void Figures::feel(One& one, const Beast& beast, const Rules& state, double seconds) {
+    constexpr double kSame = 3;
+    one.blow.since = beast.hit_stop > 0 ? std::max(one.blow.holds - beast.hit_stop, 0.0) : std::max(one.blow.since, one.blow.holds) + seconds;
     if (beast.hp > one.hp && one.hp >= 0) one.gaps.clear(), one.blow = {};  // It has got up as a whole one.
-    if (one.is_known && beast.hp < one.hp && hard > kLeast) {
+    const auto hit = std::find_if(state.events.begin(), state.events.end(), [&](const Event& event) { return event.kind == Event::kHit && std::hypot(event.x - beast.x, event.y - beast.y) < kSame && std::hypot(event.to_x, event.to_y) > 0.5; });
+    if (one.is_known && beast.hp < one.hp && hit != state.events.end()) {
         const Living& was = one.living;
-        const Way away{beast.push_x / hard, beast.push_y / hard}, from = in_body({-away.x, -away.z}, was.turned);
-        one.blow = {beast.hp <= 0 ? Blow::kLast : one.shown.up > 1 ? Blow::kLeaps : Blow::kStands, 0, away, {one.speed_x, one.speed_y}, one.shown.up};
+        const Way away{hit->to_x, hit->to_y}, from = in_body({-away.x, -away.z}, was.turned);
+        one.blow = {beast.hp <= 0 ? Blow::kLast : one.shown.up > 1 ? Blow::kLeaps : Blow::kStands, 0, beast.hit_stop, away, {one.speed_x, one.speed_y}, one.shown.up};
         one.held = one.now, one.held_turned = was.turned;
         if (one.gaps.size() < Living::kGaps) one.gaps.push_back(gap_at(was.kind->body, from, in_body({0, 1}, was.turned), one.gaps));
     }
@@ -366,7 +381,7 @@ void Figures::answer(One& one, double seconds) {
         const double stands = 1 - smooth(0, 0.6, blow.after() / 0.35);
         if (stands > 0) {
             Blow first = blow;
-            first.since = std::min(blow.since, blow.still());
+            first.since = std::min(blow.since, blow.holds);
             lean(first, living.turned, living.pose);
         }
         come_apart(blow, living.turned, heap, one.heap, living.pose);
@@ -436,7 +451,7 @@ void Figures::step(const Rules& state, double seconds) {
     const auto go_beast = [&](Kind kind, int number, const Beast& beast) {
         One& one = find(kind, number);
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
-        if (kind == kWolf) feel(one, beast, seconds);
+        if (kind == kWolf) feel(one, beast, state, seconds);
         go(kind, number, beast, beast, state);
         if (kind == kWolf) answer(one, seconds);
         one.in_state += seconds, one.rose += seconds;
@@ -456,6 +471,7 @@ void Figures::step(const Rules& state, double seconds) {
     for (const Person& one : state.people) go(static_cast<Kind>(kHer + one.kind), 0, one, one, state);
     go(kDog, 0, state.dog, state.dog);
     for (size_t i = 0; i < state.sheep.size(); i++) go(kSheep, static_cast<int>(i), state.sheep[i], state.sheep[i], state);
+    if (small_one) go(kSmall, 0, *small_one, *small_one, state);
 }
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {
@@ -482,7 +498,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     }
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
-        if ((one.kind >= kHer && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
+        if ((one.kind >= kHer && one.kind <= kJelle && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
         Stand stand;
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;
         stand.living = &one.living;
@@ -491,7 +507,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up + state.land.height_at(one.x, one.y);
+        stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         if (one.kind == kWolf && one.blow.is_on()) {  // Its rim is off the ground on the side of the blade.
             constexpr double kAside = 5;
@@ -500,8 +516,9 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         }
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
-        const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up > 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
-        if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
+        const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
+        if (one.shown.buried > 0.05) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};
+        else if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
         to.push_back(stand);
     }
 }

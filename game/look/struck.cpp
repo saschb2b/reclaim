@@ -23,7 +23,7 @@ double back_from(double part) { return std::pow(1 - clamp(part, 0, 1), 2.4); }
 
 // How far its lip and what is loose are driven. They go on while the rest stands still, and come back too far.
 double follows(const Blow& blow) {
-    if (blow.after() < 0) return 0.6 + 0.6 * smooth(0, blow.still(), blow.since);
+    if (blow.after() < 0) return 0.6 + 0.6 * smooth(0, blow.holds, blow.since);
     const double part = clamp(blow.after() / (kSlides + kComesBack), 0, 1);
     return 1.2 * (1 - part) * std::cos(kTau * 0.75 * part);
 }
@@ -37,7 +37,7 @@ double flat(const Blow& blow) {
 
 }  // namespace
 
-double Blow::lasts() const { return how == kNone ? 0 : still() + (how == kLast ? kBreaks : how == kLeaps ? kFalls + kLands : kSlides + kComesBack); }
+double Blow::lasts() const { return how == kNone ? 0 : holds + (how == kLast ? kBreaks : how == kLeaps ? kFalls + kLands : kSlides + kComesBack); }
 
 double Blow::leans() const { return how == kNone ? 0 : after() < 0 ? 1 : back_from(after() / (kSlides + kComesBack)); }
 
