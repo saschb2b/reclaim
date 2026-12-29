@@ -40,6 +40,7 @@ struct HeroMoment {
     bool dies = false;       // He has none, turns round and round, and then he falls.
     bool listens = false;    // Somebody talks.
     bool is_held = false;    // The picture stands still for a blow: his body with it, and what hangs on him goes on.
+    double ducks = 0;        // From 1 to 0: he keeps his head down and an arm before his face, whatever else he does
     // Where he looks if that is between two ways: 0 to the south and 90 to the east
     static constexpr double kAsWay = 1000;
     double turned = kAsWay;
@@ -157,6 +158,7 @@ private:
     static constexpr int kBladeArm = 8;  // and the one that strikes
     int blade_arm_[kBladeArm] = {-1, -1, -1, -1, -1, -1, -1, -1};
     HeroPose guard_;                     // how it is held,
+    double ducks_ = 0;                   // and how far his head is down
     double guards_ = 0, strikes_ = 0;    // and how far he is in that, and with his blade in his hand
     double time_ = 0;                    // in steps
     // What he does when nobody gives him anything to do, one now and then (habit_… in his file)

@@ -24,6 +24,7 @@ struct Input {
     bool up = false, down = false, left = false, right = false, back = false;
     bool run = false;
     Point dodge_dir{};  // which way the stick pointed on the press, also for an early tap
+    bool tapped_dodge = false;  // dismiss its sign even when the move must wait
 };
 
 // Whoever walks.
@@ -278,6 +279,11 @@ struct State {
     Text saying, caption;
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
+    struct FirstSigns {
+        // Waiting below zero, seconds left above zero, finished at zero.
+        static constexpr double kLasts = 4;
+        double run = -1, dodge = -1;
+    } signs;
     double dead = 0, dark = 0;
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     double wrap = 0;             // how far she has opened her arms
