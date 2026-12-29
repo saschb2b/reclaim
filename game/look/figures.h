@@ -38,6 +38,7 @@ private:
         double sunk = 0;      // and so deep in the water
         double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
+        bool is_around = false;  // She holds her wrap open around Taper.
         double half = 7;      // of what it touches of the ground
     };
     struct One {

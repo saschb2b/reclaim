@@ -158,8 +158,11 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     if (far > kBeside + 3) one.began = -1;
     if (one.began >= 0) {
         const double t = time_ - one.began;
-        shown.turned = there - (state.hearth_lit ? kUnder : kAtHand);
-        if (!state.hearth_lit) shown.name = "shoulder", shown.over = 0.6;
+        // One looks into the wrap only if Taper is before her or to the east of her. From the west it would show nothing but her back.
+        const bool is_seen = std::fabs(std::remainder(there - kUnder, 360.0)) < 78, opens = state.hearth_lit && is_seen;
+        shown.turned = there - (opens ? kUnder : kAtHand);
+        shown.is_around = opens;
+        if (!opens) shown.name = "shoulder", shown.over = 0.6;
         else if (t < kOpens) shown.name = "opens", shown.lasts = kOpens, shown.part = t / kOpens, shown.over = 0.25;
         else shown.name = "holds", shown.over = 0.3;
         return shown;
@@ -266,6 +269,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
+        if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         stand.spot.z = one.shown.up;
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
