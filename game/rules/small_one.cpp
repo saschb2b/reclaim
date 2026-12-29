@@ -17,6 +17,8 @@ constexpr double kPatient = 15;         // and at most, if she stands there and 
 constexpr double kTwoPictures = 512;
 constexpr double kOutOfSight = 170;     // If she stands still so far away, she does not see it any more.
 constexpr double kStrolls = 60;         // As fast as that she may still look around.
+constexpr double kHighGrass = 0.7;      // Grass as high as that hides half of it.
+constexpr double kLooks = 1.5;          // seconds that it looks for lower grass before it says something
 constexpr double kSees = 85;           // how far it sees something that it likes
 constexpr double kFeels = 230, kFeelsWet = 80;  // how far it feels others of this ground: the pack, and what lies in the mud
 
@@ -63,6 +65,17 @@ bool SmallOne::is_seen(const Land& land, double x, double y, double spare) {
     const double here = land.height_at(x, y);
     for (double far = 4; far < 40; far += 4) if (land.height_at(x, y + far) - here > far * 1.48) return false;
     return true;
+}
+
+double SmallOne::grass_before(const Land& land, double x, double y) {
+    double sum = 0;
+    for (const double far : {5.0, 11.0}) {
+        for (const double aside : {-4.0, 0.0, 4.0}) {
+            const int cell = land.at(x + aside, y + far);
+            if (cell >= 0) sum += static_cast<double>(std::max(land.grass[static_cast<size_t>(cell)], land.reed[static_cast<size_t>(cell)])) / 6;
+        }
+    }
+    return sum;
 }
 
 void SmallOne::step(const Rules& game, double dt) {
@@ -147,8 +160,11 @@ void SmallOne::choose(const Rules& game, double dt) {
     // Something is wrong. Of each of them it tells once, and not again before that one has been far away for a while.
     // Whoever says something has to be seen. Until it is, it goes to such a place beside her and keeps what it has to say.
     const Beast* const beast = fears(game);
-    const bool may = may_speak(game), is_wrong = beast && does != kWarns && since_warned_ > kGap;
-    wants_ = !may && (is_wrong || (is_coming && !knows_));
+    const bool is_free = may_speak(game), is_wrong = beast && does != kWarns && since_warned_ > kGap;
+    const bool wants = is_wrong || (is_coming && !knows_);
+    const bool may = is_free && (!wants || waited_ > kLooks || grass_before(game.land, x, y) < kHighGrass);  // Lower grass would be better, but it does not look for it for long.
+    waited_ = wants ? waited_ + dt : 0;
+    wants_ = wants && !may;
     if (is_wrong && may) {
         since_warned_ = 0, at = {beast->x, beast->y};
         for (const std::vector<Beast>* const all : {&game.wolves, &game.sleepers}) {  // A pack is one thing to tell, and not six.
@@ -214,20 +230,23 @@ bool SmallOne::finds(const Rules& game) {
         best = static_cast<int>(i), least = far;
     }
     if (best < 0) return false;
-    // On the near side of it, where she can see what it does
+    // On the near side of it, where she can see what it does: where the grass is lowest
     const Thing& thing = things[static_cast<size_t>(best)];
     const double a = std::atan2(game.hero.y - thing.y, game.hero.x - thing.x);
+    double lowest = kHighGrass;
     for (double out = thing.r + 6; out < thing.r + 26; out += 4) {
         for (const double aside : {0.0, 0.5, -0.5, 1.0, -1.0}) {
             const Point spot{thing.x + std::cos(a + aside) * out, thing.y + std::sin(a + aside) * out};
             if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot) || !is_seen(game.land, spot.x, spot.y, 4)) continue;
-            seen_.push_back(best);
-            if (seen_.size() > 40) seen_.erase(seen_.begin());
-            at = spot, find_ = {thing.x, thing.y}, there_ = turned_ = 0;
-            return true;
+            const double deep = grass_before(game.land, spot.x, spot.y);
+            if (deep < lowest - 0.05) at = spot, lowest = deep;
         }
     }
-    return false;
+    if (lowest >= kHighGrass) return false;
+    seen_.push_back(best);
+    if (seen_.size() > 40) seen_.erase(seen_.begin());
+    find_ = {thing.x, thing.y}, there_ = turned_ = 0;
+    return true;
 }
 
 bool SmallOne::may_speak(const Rules& game) const { return up >= 1 && far_from(*this, {game.hero.x, game.hero.y}) < 60 && is_seen(game.land, x, y, 4); }
@@ -251,6 +270,7 @@ Point SmallOne::place(const Rules& game) const {
         const Point spot{h.x + std::cos(a) * out, h.y + std::sin(a) * out};
         if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot)) continue;
         if (!is_seen(game.land, spot.x, spot.y, 5)) cost += wants_ || does == kTurns || does == kWarns ? 4 : 0.5;
+        cost += (wants_ || does == kTurns || does == kWarns ? 8 : 2) * std::max(0.0, grass_before(game.land, spot.x, spot.y) - kHighGrass);
         if (cost < least) best = spot, least = cost;
     }
     if (h.moves) {  // where that will be in a moment

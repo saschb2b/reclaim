@@ -48,7 +48,7 @@ void leaves_all_as_it_is() {
 
 struct Counted {
     double all = 0, stands = 0, lee = 0, exposed = 0, blocks = 0, in_her = 0, longest_block = 0, far = 0, longest_far = 0, sunk = 0, still = 0, rests = 0;
-    int bad = 0, hidden = 0, short_ = 0, broken_off = 0, in_a_run = 0;
+    int bad = 0, hidden = 0, in_grass = 0, says = 0, short_ = 0, broken_off = 0, in_a_run = 0;
 };
 
 // She goes from place to place, waits, sweeps, and never looks after it.
@@ -75,7 +75,9 @@ struct Walk : Play {
         went += (length(hero.x - was.x, hero.y - was.y) / dt - went) * 0.1, was = {hero.x, hero.y};
         if (small.does != did) {
             const bool speaks = small.does == SmallOne::kTurns || small.does == SmallOne::kShows || small.does == SmallOne::kWarns;
-            n.hidden += speaks && !SmallOne::is_seen(land, small.x, small.y);
+            const Point from = small.does == SmallOne::kShows ? small.at : Point{small.x, small.y};  // It goes there first.
+            n.says += speaks, n.hidden += speaks && !SmallOne::is_seen(land, from.x, from.y);
+            n.in_grass += speaks && SmallOne::grass_before(land, from.x, from.y) > 0.75;
             n.in_a_run += small.does == SmallOne::kShows && went > 70;
             if (did == SmallOne::kShows) {
                 const Point to{small.at.x - hero.x, small.at.y - hero.y};
@@ -128,8 +130,10 @@ void an_hour(bool is_quiet) {
     printf("An hour %s, %d ways: in her lee %.0f%% of the time that she stands in the wind, still %.0f%% of the time that she stands\n", is_quiet ? "without the pack" : "through every pack", ways, part(n.lee, n.exposed), part(n.still, n.rests));
     printf("Before her feet %.1f s in all, %.2f s at the longest. Inside her %.1f s. Too far away %.1f s, %.1f s at the longest. In the ground %.0f s, %d times\n", n.blocks, n.longest_block, n.in_her, n.far, n.longest_far, n.sunk, g.small.said[SmallOne::kSunk]);
     printf("It said: the wind will turn %d, there %d, something is wrong %d\n", g.small.said[SmallOne::kTurns], g.small.said[SmallOne::kShows], g.small.said[SmallOne::kWarns]);
+    printf("Of %d sayings %d in high grass\n", n.says, n.in_grass);
     printf("Half hidden as it began to say something %d, in a run %d. \"There\" was cut short %d times, and %d times because of danger\n", n.hidden, n.in_a_run, n.short_, n.broken_off);
     check(n.hidden == 0, "whoever says something is seen");
+    check(n.in_grass * 6 < n.says, "and seldom stands in high grass");
     check(n.in_a_run == 0, "it does not begin to show something to somebody who runs");
     check(n.short_ == 0, "it shows it until she has turned to it or is far away");
     check(n.bad == 0, "it always stands somewhere, bad " + std::to_string(n.bad));

@@ -30,6 +30,8 @@ public:
     void step(const Rules& game, double dt);
     // Whether an eye that looks down from the south sees somebody so small there, and no tree, rock or lip of the ground is before it
     static bool is_seen(const Land& land, double x, double y, double spare = 0);
+    // How high the grass and the reeds right before that place are, from 0 to 1
+    static double grass_before(const Land& land, double x, double y);
 
 private:
     void go_on(Does what) { does = what, t = 0, said[what]++; }
@@ -51,6 +53,7 @@ private:
     double looks_ = 0, look_until_ = 0;
     bool knows_ = false;         // that the wind will turn
     bool wants_ = false;         // to say something, and is not where one would see it
+    double waited_ = 0;          // seconds since it wants to
     struct Known {
         int who;
         double until;
