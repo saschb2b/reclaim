@@ -8,6 +8,12 @@
 
 namespace reclaim {
 
+inline Input button(bool Input::*key) {
+    Input in;
+    in.*key = true;
+    return in;
+}
+
 struct Play : Rules {
     using Rules::Rules;
 

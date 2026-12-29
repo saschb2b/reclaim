@@ -56,9 +56,7 @@ void throw_and_run() {
     Play g = heath(1, kPi);
     g.put(960, 420);
     g.hero.dir = -0.54;
-    Input stone;
-    stone.stone = true;
-    g.press(stone);
+    g.press(button(&Input::stone));
     g.run(1.1);
     check(std::any_of(g.wolves.begin(), g.wolves.end(), [](const Beast& w) { return w.state == Beast::kAlert && w.why == Beast::kHeard; }),
           "a stone draws their attention");
@@ -75,9 +73,7 @@ void throw_and_run() {
 
     // Give each wolf one heart and finish the fight with one sweep.
     for (Beast& w : g.wolves) w.hp = 1, w.x = g.hero.x, w.y = g.hero.y;
-    Input sweep;
-    sweep.sweep = true;
-    g.press(sweep);
+    g.press(button(&Input::sweep));
     g.run(4);
     for (const Beast& w : g.wolves) check(w.under && w.hp <= 0, "a beaten wolf runs off");
     g.clock = 0.999;
@@ -112,9 +108,7 @@ void spread() {
 }
 
 int light_fire(Play& g) {
-    Input ember;
-    ember.ember = true;
-    g.press(ember);
+    g.press(button(&Input::ember));
     std::vector<bool> fled(g.wolves.size());
     int calm = 0;
     g.wait(20, [&] {
@@ -156,9 +150,8 @@ void approach(Approach how) {
         }
         const auto stop = [&] { return g.awake || g.dead > 0 || (!fire && g.hunted()); };
         g.walk(kSpring.x, 345, false, !fire, fire ? 12 : 20);
-        Input lift;
-        lift.hold = true;
-        if (!stop()) g.wait(3, stop, lift);
+        if (!stop()) g.wait(3, stop, button(&Input::hold));
+        check(stop() || fire, "the way ends at the stone or the pack finds her");
         laid += g.awake;
         smelled += g.notes.smelled;
     }
