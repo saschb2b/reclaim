@@ -44,7 +44,7 @@ add_executable(shot shot.cpp)  # pictures of any moment, without a window that a
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
 
-file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png)
+file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"
   COMMAND ${CMAKE_COMMAND} "-Dmodels=${models}" "-Dout=${packed}" -P play/models.cmake
@@ -65,3 +65,10 @@ target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/t
 target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)
 add_test(NAME play_hand COMMAND test_play_hand)
+
+target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)
+target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_journey PRIVATE ${strict})
+target_link_libraries(test_journey PRIVATE game_rules system)
+add_test(NAME journey COMMAND test_journey)

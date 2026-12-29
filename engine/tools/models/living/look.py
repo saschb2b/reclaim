@@ -32,11 +32,13 @@ def picture(places, quads, normal, colour, turned=0, large=5, size=(60, 52), fee
     tones = np.interp(n @ light, (-.1, 0, .45, .5), (.55, .74, .78, 1))
     palette = np.array([clay.COLOURS[i] for i in range(len(clay.COLOURS))], float) if palette is None else palette
     # So many points on each quad that none of the pixels below it stays empty, and the nearest one wins.
-    many = int(np.ceil(np.ptp(np.stack([x[quads], y[quads]]), axis=2).max() * 1.3)) + 1
-    s, t = (v.reshape(-1) for v in np.meshgrid(np.linspace(0, 1, many), np.linspace(0, 1, many)))
-    share = np.stack([(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t])
-    u, v, d, tone = ((values[quads] @ share).reshape(-1) for values in (x, y, z, tones))
-    ink = np.repeat(colour[quads[:, 0]], many * many)
+    found, needs = [], np.ceil(np.ptp(np.stack([x[quads], y[quads]]), axis=2).max(axis=0) * 1.3).astype(int) + 1
+    for least, many in ((0, 6), (6, 14), (14, 30), (30, max(31, needs.max()))):
+        some = quads[(needs > least) & (needs <= many)]
+        s, t = (v.reshape(-1) for v in np.meshgrid(np.linspace(0, 1, many), np.linspace(0, 1, many)))
+        share = np.stack([(1 - s) * (1 - t), s * (1 - t), s * t, (1 - s) * t])
+        found.append([*((values[some] @ share).reshape(-1) for values in (x, y, z, tones)), np.repeat(colour[some[:, 0]], many * many)])
+    u, v, d, tone, ink = (np.concatenate(all_) for all_ in zip(*found))
     u, v = np.floor(u).astype(int), np.floor(v).astype(int)
     order = np.flatnonzero((u >= 0) & (v >= 0) & (u < wide) & (v < high))
     order = order[np.argsort(d[order], kind='stable')]
