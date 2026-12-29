@@ -76,7 +76,7 @@ struct Walk : Play {
         if (small.does != did) {
             const bool speaks = small.does == SmallOne::kTurns || small.does == SmallOne::kShows || small.does == SmallOne::kWarns;
             const Point from = small.does == SmallOne::kShows ? small.at : Point{small.x, small.y};  // It goes there first.
-            n.says += speaks, n.hidden += speaks && !SmallOne::is_seen(land, from.x, from.y);
+            n.says += speaks, n.hidden += speaks && (!SmallOne::is_seen(land, from.x, from.y) || (small.does != SmallOne::kShows && SmallOne::is_behind(hero, from.x, from.y)));
             n.in_grass += speaks && SmallOne::grass_before(land, from.x, from.y) > 0.75;
             n.in_a_run += small.does == SmallOne::kShows && went > 70;
             if (did == SmallOne::kShows) {

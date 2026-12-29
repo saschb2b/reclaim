@@ -67,6 +67,8 @@ bool SmallOne::is_seen(const Land& land, double x, double y, double spare) {
     return true;
 }
 
+bool SmallOne::is_behind(const Hero& her, double x, double y) { return her.y > y && her.y - y < 34 && std::fabs(her.x - x) < 11; }
+
 double SmallOne::grass_before(const Land& land, double x, double y) {
     double sum = 0;
     for (const double far : {5.0, 11.0}) {
@@ -249,7 +251,7 @@ bool SmallOne::finds(const Rules& game) {
     return true;
 }
 
-bool SmallOne::may_speak(const Rules& game) const { return up >= 1 && far_from(*this, {game.hero.x, game.hero.y}) < 60 && is_seen(game.land, x, y, 4); }
+bool SmallOne::may_speak(const Rules& game) const { return up >= 1 && far_from(*this, {game.hero.x, game.hero.y}) < 60 && is_seen(game.land, x, y, 4) && !is_behind(game.hero, x, y); }
 
 // Where it wants to be beside her: in her lee, but never before her feet or her blade.
 Point SmallOne::place(const Rules& game) const {
@@ -269,7 +271,7 @@ Point SmallOne::place(const Rules& game) const {
         if (cost >= least) continue;
         const Point spot{h.x + std::cos(a) * out, h.y + std::sin(a) * out};
         if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot)) continue;
-        if (!is_seen(game.land, spot.x, spot.y, 5)) cost += wants_ || does == kTurns || does == kWarns ? 4 : 0.5;
+        if (!is_seen(game.land, spot.x, spot.y, 5) || is_behind(h, spot.x, spot.y)) cost += wants_ || does == kTurns || does == kWarns ? 4 : 0.5;
         cost += (wants_ || does == kTurns || does == kWarns ? 8 : 2) * std::max(0.0, grass_before(game.land, spot.x, spot.y) - kHighGrass);
         if (cost < least) best = spot, least = cost;
     }
