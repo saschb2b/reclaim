@@ -30,7 +30,7 @@ public:
     bool blocked() const { return locked_; }
 
 private:
-    Read read(const char* name, std::vector<uint8_t>& data) const;
+    Read read(const char* name, std::vector<uint8_t>& data, uint8_t latest = 1) const;
     bool put(const char* name, std::vector<uint8_t>& data);
     std::string folder_;
     bool locked_ = true, options_locked_ = true;
