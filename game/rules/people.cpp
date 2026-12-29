@@ -35,7 +35,9 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
-        if (one.is_east != wind.lee_is_east && wind.phase != Wind::kLull) {
+        // Finish a walk begun by day. A turn at night can wait until morning.
+        if (is_night()) one.wait = 0;
+        else if (one.is_east != wind.lee_is_east && wind.phase != Wind::kLull) {
             one.wait += dt;
             if (one.wait > 0.6 + number * 0.7) one.is_east = wind.lee_is_east, one.wait = 0, one.walks = true;
         }
