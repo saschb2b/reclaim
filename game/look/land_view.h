@@ -42,6 +42,9 @@ public:
     // For the map (land_map.h): a tile of the land from straight above, with nobody in it. Gives the canvas, whose colours are those of the scene. All tiles are drawn
     // between the first two, and the third says how much of the land each of them shows.
     void begin_above(const beyond::Size& pixels);
+    // It has shadows of its own, all of the same sun: those of the game follow the sun around her, and those further away stay behind. A portion of them. False if
+    // all are there.
+    bool prepare_above(const Rules& state);
     int draw_above(const Rules& state, double left, double top);
     beyond::Rectangle above() const;
     void end_above();
@@ -50,6 +53,8 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
@@ -62,9 +67,10 @@ private:
     beyond::Graphics& graphics_;
     beyond::ShaderSet& shaders_;
     beyond::RoomModels rooms_;
-    beyond::Lighting lighting_;
+    beyond::Lighting lighting_, above_lighting_;
     beyond::Effects effects_;
     beyond::Scene scene_;
+    beyond::ShadeMaps above_shades_;
     beyond::Lens lens_;
     LandModel land_;
     Taper taper_;

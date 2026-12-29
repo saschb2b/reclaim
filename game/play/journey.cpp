@@ -30,14 +30,20 @@ bool evening(Garden& g, EveningRun visit) {
             if (!g.wait(2, [&] { return !g.wrap; })) return false;
         }
         if (!g.wait(8, [&] { return g.wrap == 1; })) return false;
-        g.run(visit == EveningRun::kStay ? 6 : 1.2);
+        g.run(visit == EveningRun::kTwitch ? 1.2 : 6);
         if (g.wrap != 1 || g.cut.on()) return false;
         g.press(g.to(g.hero.x + 10, g.hero.y));
         if (!g.hero.moves || g.wrap >= 1 || g.cut.on()) return false;
         g.run(0.7, g.to(g.hero.x + 10, g.hero.y));
         if (!g.wait(2, [&] { return g.cut.on(); }) || g.wrap) return false;
     }
-    return g.wait(10, [&] { return g.autumn && !g.cut.on(); });
+    if (!g.wait(10, [&] { return g.autumn && !g.cut.on(); })) return false;
+    if (visit == EveningRun::kMorning) {  // long enough to hear what is gone
+        g.run(8);
+        if (!g.walk(420, 279) || !g.walk(600, 296)) return false;  // on the path, through all the leaves that nobody has swept
+        g.run(1.5);
+    }
+    return true;
 }
 
 // Wait for her to speak. First stand low enough that the words must go above us.
@@ -78,35 +84,113 @@ bool yard(Garden& g, EveningRun visit) {
     return g.wait(6, [&] { return !g.is_home() && !g.cut.on(); });
 }
 
+// Over earth, grass, a ford and sand: slowly, at her usual pace, and running.
+bool grounds(Garden& g) {
+    g.start_heath(true);
+    g.wolves.clear();  // nobody comes in between
+    g.put_near(1010, 372);
+    const auto goes = [&](double x, double y, double push, bool runs = false) {
+        Line path = g.way(x, y, false);
+        for (int i = 0; i < 30 * 60 && !path.empty(); i++) {
+            if (length(g.hero.x - x, g.hero.y - y) < 5) return true;
+            while (path.size() > 1 && length(path.back().x - g.hero.x, path.back().y - g.hero.y) < 7) path.pop_back();
+            Input in = g.to(path.back().x, path.back().y);
+            in.x *= push, in.y *= push, in.run = runs;
+            g.press(in);
+        }
+        return false;
+    };
+    g.run(2);
+    if (!goes(1100, 356, 0.45) || !goes(1010, 372, 1) || !goes(1100, 356, 1, true) || !goes(1096, 468, 1) || !goes(1196, 468, 1, true) || !goes(1290, 650, 1) || !goes(1400, 760, 1) || !goes(1440, 860, 0.45) || !goes(1560, 860, 1) || !goes(1440, 860, 1, true)) return false;
+    g.run(2);
+    return true;
+}
+
 // A stick can point anywhere. Keys can only point eight ways.
 void press(beyond::Input& devices, bool keys, Input in) {
     auto& pad = devices.controllers;
     auto& board = devices.keyboard;
+    const auto set = [&](Key key, bool held) {
+        if (keys) board.set(binding(key).script_key(), held);
+        else pad.hold_script_button(0, beyond::Controllers::kFirstButton + binding(key).pad, held);
+    };
     if (keys) {
         const double threshold = 0.4142 * std::max(std::abs(in.x), std::abs(in.y));
-        board.set('A', in.x < -threshold);
-        board.set('D', in.x > threshold);
-        board.set('W', in.y < -threshold);
-        board.set('S', in.y > threshold);
-        board.set('E', in.hold);
-    } else {
-        pad.hold_script_button(0, beyond::Controllers::kFirstButton + beyond::kLowerButton, in.hold);
-        pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
-    }
-    const auto tap = [&](int place, int key) {
-        if (keys) board.tap(key);
-        else pad.tap(0, beyond::Controllers::kFirstButton + place);
+        set(Key::kLeft, in.x < -threshold);
+        set(Key::kRight, in.x > threshold);
+        set(Key::kUp, in.y < -threshold);
+        set(Key::kDown, in.y > threshold);
+    } else pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
+    set(Key::kUse, in.hold);
+    set(Key::kRun, in.run);
+    const auto tap = [&](Key key) {
+        if (keys) board.tap(binding(key).key);
+        else pad.tap(0, beyond::Controllers::kFirstButton + binding(key).pad);
     };
-    if (in.act) tap(0, 'E');
-    if (in.sweep) tap(1, 'J');
-    if (in.stone) tap(2, 'K');
-    if (in.ember) tap(3, 'I');
-    if (in.roll) tap(5, 32);
-    if (in.down) tap(13, 40);
-    if (in.right) tap(15, 39);
+    if (in.act) tap(Key::kUse);
+    if (in.sweep) tap(Key::kSweep);
+    if (in.stone) tap(Key::kStone);
+    if (in.ember) tap(Key::kEmber);
+    if (in.roll) tap(Key::kRoll);
+    if (in.down) tap(Key::kDown);
+    if (in.right) tap(Key::kRight);
 }
 
 }  // namespace
+
+// A real press and release for each move, including a press in the open that must do nothing.
+bool run_to_fenna(beyond::Input& devices, Rules& state, const Picture& picture) {
+    constexpr int start = 40, dodge = 148;
+    devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    // Take up the pad as on the title. Measure in play, after the device change.
+    devices.controllers.tap(0, beyond::Controllers::kFirstButton + binding(Key::kUse).pad);
+    devices.begin_step(0);
+    devices.begin_step(1);
+    Hand hand;
+    int strike = -1, stop = -1;
+    bool struck = false, spoke = false;
+    for (int step = 0; step < 500; ++step) {
+        const Hero& h = state.hero;
+        const Person& fenna = state.people[1];
+        const double dx = fenna.x - h.x, dy = fenna.y - h.y, far = length(dx, dy);
+        Input press_now;
+        if (step >= start && stop < 0) {
+            if (far < 24 && struck) stop = step;
+            else if (step < dodge) press_now.x = 1;
+            else press_now.x = dx / far, press_now.y = dy / far;
+        }
+        press_now.run = step >= start && step <= dodge;
+        press_now.roll = step == dodge;
+        press_now.act = step == 12 || (stop >= 0 && step == stop + 38);
+        if (step > dodge && strike < 0 && h.roll > 0 && h.roll <= 4.0 / 60) strike = step, press_now.sweep = true;
+        press(devices, false, press_now);
+        devices.begin_step(step + 2);
+        const Input buttons = hand.read(devices, state);
+        const Point before{h.x, h.y};
+        const bool free = h.roll <= 0;
+        state.events.clear();
+        state.step(1.0 / 60, buttons);
+        const double gone = length(h.x - before.x, h.y - before.y);
+        if (buttons.roll != press_now.roll || buttons.act != press_now.act) return false;
+        if (step == start && (!h.moves || h.run <= 0 || !gone)) return false;
+        if (step == dodge && (!h.roll || !gone)) return false;
+        if (buttons.sweep) {
+            if (struck || strike < 0 || step - strike > 6 || !free || h.sweep <= 0) return false;
+            struck = true;
+            printf("sweep pressed %d, first free step %d, wait %d steps\n", strike, step, step - strike);
+        }
+        if (step == 12 && (h.roll > 0 || gone > 0)) return false;
+        if (stop >= 0 && press_now.act) {
+            spoke = state.saying.there() && state.saying.who == 1 && h.roll <= 0;
+            if (!spoke) return false;
+        }
+        if (step % 60 == 0 || press_now.roll || press_now.act || step == start || step == stop)
+            printf("step %d at %.1f %.1f moved %.3f run %.2f dodge %.2f talk %d\n", step, h.x, h.y, gone, h.run, h.roll, spoke);
+        if (picture && !picture(state, press_now, step)) return false;
+        if (spoke && step >= stop + 182) return struck;
+    }
+    return false;
+}
 
 bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture, int hold_skill, EveningRun visit) {
     Garden g(seed);
@@ -142,6 +226,7 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
                place, passed ? "yes" : "no", steps, g.hero.x, g.hero.y, g.story.at, g.garden, g.notes.fell);
         return ok && passed;
     };
+    if (visit == EveningRun::kGrounds) return reached(grounds(g), "grounds");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
     return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");
