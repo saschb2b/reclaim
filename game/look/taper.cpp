@@ -36,7 +36,7 @@ double length_of(Moment::Act act) {
     return all.count / all.each_second;
 }
 
-constexpr double kSlides = 17;  // of what is left of the way in a second
+constexpr double kSlides = 17, kFarthest = 72;  // of what is left of the way in a second, and a longer one is no shove: the lake has given her back
 
 ThingType make_type() {
     ThingType type;
@@ -63,7 +63,7 @@ void Taper::step(const Rules& state, double seconds) {
                 // The rules have moved her away from it in one step. One sees her being driven there.
                 const Point back{was_.x - state.hero.x, was_.y - state.hero.y};
                 const double far = length(back.x, back.y);
-                is_driven_ = was_.x >= 0 && far > 2 && far < 32;
+                is_driven_ = was_.x >= 0 && far > 2 && far < kFarthest;
                 if (is_driven_) slides_ = back, bitten_ = std::atan2(back.y, back.x);
                 begin(Moment::kHurt, 0.3);
                 break;
