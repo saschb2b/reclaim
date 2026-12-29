@@ -21,11 +21,20 @@ Whatever has a link is a finding. "Seen" means that I went through the film pict
 
 ## What it changed
 
-1. **The hat is the clock.** The question was what her hand does with it so that it is not lost. In the only example of our size it does more than stay on: it shows the turn. So her hand holds it wide open, and one sees its top, its edge, its dark inside, its edge and its top again.
+1. **The hat is the clock.** The question was what her hand does with it so that it is not lost. In the only example of our size it does more than stay on: it shows the turn. So her hand holds it wide open, and one sees its top, its edge, its inside, its edge and its top again.
 2. **The knife decided on the shoulder.** Whoever rolls on a slant lies on one shoulder and then on the other hip. If she goes over the shoulder on her knife's side, the knife never lies below her. It trails behind her, and she turns beside it like a wheel beside its shaft.
 3. **The first pictures are long and not small.** Two of the games stretch the body before they roll it up. *Mine:* a ball of twenty pixels that moves is a ball. A stretched body that becomes one is somebody who throws herself.
 4. **More than half of the time belongs to getting up.** The first plan had her turn over until 0.6. Now it is over at 0.5, a quarter of a second after the start. The low steps afterwards take longer than that. They are the pose that one reads: where she is, and that she can walk again.
 5. **The feet and the danger are one moment.** Her first foot is down when the protection ends, at half of the way (`Hero::roll_safe_until`). What one sees is what counts.
+
+## What the first pictures got wrong
+
+I drew it, and the lead looked at it before it went into the game.
+
+- **Low was not low.** Her knees were bent, but from above a wide hat hides the knees, so she looked as if she walked. It is the hat that has to come down. Now she is a quarter lower until 0.7: she leans on one hand, the hat is pulled back to her neck, and the coat lies on the ground around her.
+- **A dark hole in the middle of the turn.** Soles, trousers, the inside of the hat and the lining all came round in the same quarter of a second, and all of them were dark. On those pictures one could not see which way up she was. The soles are worn leather now, the inside of the hat is straw in shadow, the lining is lighter, and none of them may go darker than the line around her.
+- **She sank into the ground.** A turning body needs height. Now all of her rises over the brim and comes down again, up to six pixels. Her shadow stays on the ground and tells how high she is.
+- **She may start with the knife in her hand.** After a sweep it stays out and level beside her while she turns. Then its point goes round in front of her and slides into the sheath before she stands. In that case no hand is free for the ground.
 
 ## The parts
 
@@ -36,8 +45,8 @@ By phase, 0 when she leaves the ground and 1 when she is free. Seconds and pixel
 | 0 to 0.15 | Her working hand is at the brim before anything else. She pushes off and goes long, the other hand to the ground |
 | 0.15 to 0.4 | Over the shoulder. Her knees come to her chest, the lining of the coat opens |
 | 0.4 to 0.5 | One foot comes down, then the other one |
-| 0.5 to 0.8 | She is low and walks. The hand goes from the ground to the grip of her knife |
-| 0.8 to 1 | She gets up, and her hand lets go of the hat. The next step is the one that the walk would take |
+| 0.5 to 0.7 | She is low, on one hand, the hat at her neck and the coat on the ground |
+| 0.7 to 1 | She gets up, and her hand lets go of the hat. The next step is the one that the walk would take |
 
 ## What we expect
 
