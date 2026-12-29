@@ -30,7 +30,8 @@ def _limb(D, I, N, F, a, b, ra, rb, i, flow, use_flow):
     H, W = D.shape; r = max(ra, rb)+1; fx, fy = b[0]-a[0], b[1]-a[1]; l = np.sqrt(fx*fx+fy*fy)+1e-9; fx /= l; fy /= l
     for y in range(max(int(min(a[1], b[1])-r), 0), min(int(max(a[1], b[1])+r)+2, H)):
         for x in range(max(int(min(a[0], b[0])-r), 0), min(int(max(a[0], b[0])+r)+2, W)):
-            top = -1e18; tt = 0.; lo, hi, n = 0., 1., 9
+            top = -1e18; t = min(max(((x-a[0])*fx+(y-a[1])*fy)/l, 0.), 1.); tt = t; lo, hi, n = 0., 1., 9; px, py = a[0]+(b[0]-a[0])*t-x, a[1]+(b[1]-a[1])*t-y; rr = ra+(rb-ra)*t; e = rr*rr-px*px-py*py
+            if e >= 0: top = a[2]+(b[2]-a[2])*t+np.sqrt(e)
             for _ in range(3):
                 for k in range(n+1):
                     t = lo+(hi-lo)*k/n; px, py = a[0]+(b[0]-a[0])*t-x, a[1]+(b[1]-a[1])*t-y; rr = ra+(rb-ra)*t; e = rr*rr-px*px-py*py
@@ -67,7 +68,7 @@ def turn(yaw=0, pitch=0, roll=0):
 
 class Bodies:
     """What stands there. col is what it is made of: a colour, or (light, middle, shade)"""
-    def __init__(s): s.balls, s.limbs, s.sheets, s.hairs, s.dabs, s.stuff = [], [], [], [], [], []; s.at = [(np.eye(3), np.zeros(3), 1.)]
+    def __init__(s): s.balls, s.limbs, s.sheets, s.hairs, s.dabs, s.eyes, s.pens, s.stuff = [], [], [], [], [], [], [], []; s.deep = 2.2; s.at = [(np.eye(3), np.zeros(3), 1.)]
     def kind(s, col, group=None):
         k = (col, group)
         if k not in s.stuff: s.stuff.append(k)
@@ -95,6 +96,8 @@ class Bodies:
                 n = np.cross(t[1]-t[0], t[2]-t[0]); s.sheets.append((*t, n/(np.linalg.norm(n)+1e-9), i, j, b-a if f is None else f))
         return s
     def hair(s, points, width, col): s.hairs.append((np.array([s.P(p) for p in points]), width*s.at[-1][2], col)); return s
+    def eye(s, p, r, looks, shut=False, glance=(0, 0)): s.eyes.append((s.P(p), r*s.at[-1][2], s.V(looks)/np.linalg.norm(s.V(looks)), shut, glance)); return s
+    def pen(s, points, width=.12, col=0x2B221F): s.pens.append((np.array([s.P(p) for p in points]), width*s.at[-1][2], col)); return s
     def dab(s, p, width, col, looks=None, long=0): s.dabs.append((s.P(p), width*s.at[-1][2], col, s.V(looks), long)); return s
 
 

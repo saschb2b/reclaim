@@ -28,10 +28,11 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `shape.py` | Rough bodies out of balls, limbs, sheets and hairs, seen from any height, with one light |
 | `hand.py` | Which strokes: `ink`, `gouache`, `chalk`, and grass and leaves in the wind |
 | `trees.py`, `people.py` | Limbs that grow in the wind, and Taper as a rough shape for the size |
-| `sheet.py` | The page for whoever chooses |
+| `sheet.py` | The page for whoever chooses, with the letters of the game |
+| `small_ones.py` | The first sheet: sixteen who could go with Taper. It takes numbers, to paint only some of them again |
 
 `python tools/paint/three_hands.py OUT.png` shows all three hands. It needs numpy, scipy, numba and Pillow.
 
-**What went wrong on the way:** paper left bare for the light made a hat with spots, a toadstool. A foot full of small strokes made ruffles, so what is small gets one touch now. Strokes for the ground that followed the tree above it drew a halo.
+**What went wrong on the way:** paper left bare for the light made a hat with spots, a toadstool. A foot full of small strokes made ruffles, so what is small gets one touch now. Strokes for the ground that followed the tree above it drew a halo. A rim drawn where a face meets its own head became a visor, and somebody sweet looked angry: a face gets no rim there, and no hair lies over an eye.
 
 **Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.

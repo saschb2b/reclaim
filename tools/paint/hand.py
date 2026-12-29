@@ -85,6 +85,15 @@ def grass(v, rng, many, tall=4.5, where=None, near=60, far=60, wide=80, lean=.8)
     return sorted(out, key=lambda q: -q[1])
 
 
+def shorn(v, stalks):
+    """The same stalks, but each ends where it would run across somebody"""
+    out = []
+    for p, y in stalks:
+        t = np.linspace(0, 1, 14)[:, None]; q = (1-t)**2*p[0]+2*t*(1-t)*(2*p[1]-(p[0]+p[2])/2)+t*t*p[2]; a = np.clip(q.astype(int), 0, [v.W-1, v.H-1]); hit = np.nonzero(v.what[a[:, 1], a[:, 0]] > 0)[0]; n = hit[0] if len(hit) else 14
+        if n > 5: out.append((q[:n], y))
+    return out
+
+
 def leaves(v, m, rng, size, much=1.):
     """Short touches of the brush where leaves are: most of them at the rim, all combed by the wind"""
     d = distance_transform_edt(m); ys, xs = np.nonzero(m)
@@ -98,13 +107,35 @@ def leaves(v, m, rng, size, much=1.):
 def _is_leaf(v, i): return v.b.stuff[i-1][1] == 'leaf'
 
 
+def _is_soft(v, i): return v.b.stuff[i-1][1] in ('face', 'belly', 'f1', 'f2', 'fluff')      # a face runs into the head it is on, and gets no rim
+
+
 def _things(v, what):
     """Hairs or dabs that one can see"""
-    if what == 'hairs': return [(np.array([v.on(q)[:2] for q in p]), w*v.k, c, np.array(p)) for p, w, c in v.b.hairs if v.free(p[0], 2.2) or v.free(p[-1], .8)]
+    if what == 'hairs':
+        eyes = [(np.array(v.on(p)[:2]), r*v.k*1.25) for p, r, *_ in v.b.eyes]; clear = lambda q: all(np.hypot(*(q[0]+(q[-1]-q[0])*t-e)) > r for e, r in eyes for t in (0, .25, .5, .75, 1))      # nothing hangs over an eye
+        return [(q, w*v.k, c, np.array(p)) for p, w, c in v.b.hairs if v.free(p[0], v.b.deep) or v.free(p[-1], min(.8, v.b.deep)) for q in [np.array([v.on(a)[:2] for a in p])] if clear(q)]
     out = []
     for p, w, c, n, long in v.b.dabs:
         if v.free(p, .9) and (n is None or (v.B@n)[2] > .08): x, y, _ = v.on(p); out.append((x, y, w*v.k, c, long))
     return out
+
+
+def faces(paper, v):
+    """Eyes and thin lines, last of all: whether one likes somebody hangs on these"""
+    k = v.k
+    for p, w, c in v.b.pens:
+        if v.free(p[len(p)//2], .5): paper.ink(np.array([v.on(q)[:2] for q in p]), max(w*k, 1.), c, press=(.6, 1, .7), dry=.1)
+    for p, r, n, shut, glance in v.b.eyes:
+        q = v.B@n
+        if q[2] < .12 or not v.free(p, .7): continue
+        x, y, _ = v.on(p); R = r*k; m = int(R*1.7+3); yy, xx = np.mgrid[int(y)-m:int(y)+m+1, int(x)-m:int(x)+m+1].astype(float); ok = (yy.min() >= 0) and (xx.min() >= 0) and (yy.max() < v.H) and (xx.max() < v.W)
+        if not ok: continue
+        if shut: paper.ink([(x-R*.95, y-R*.1), (x-R*.4, y+R*.42), (x+R*.4, y+R*.42), (x+R*.95, y-R*.1)], max(R*.34, 1.1), LINE, press=(.6, 1, .6), dry=0); continue
+        l = np.hypot(q[0], q[1])+1e-9; ux, uy = q[0]/l, q[1]/l; f = max(q[2], .5); du, dv = ((xx-x)*ux+(yy-y)*uy)/f, -(xx-x)*uy+(yy-y)*ux; a = np.arctan2(dv, du); d = np.hypot(du, dv)/(R*(1+.03*np.sin(3*a+x))); cut = paper.im[int(y)-m:int(y)+m+1, int(x)-m:int(x)+m+1]; soft = 1.1/R
+        put = lambda al, c: cut.__setitem__(slice(None), cut*(1-al[..., None])+rgb(c)*al[..., None]); hole = smooth(1+soft, 1-soft, d); put(hole, 0x231A1C)
+        gx, gy = glance[0]*R*.25, glance[1]*R*.25; put(hole*.75*smooth(.62, .30, np.hypot(xx-x-gx*1.5-R*.1, yy-y-gy*1.5-R*.52)/R), 0x7A5136)                                      # a warm shine below
+        put(hole*smooth(.32+soft, .32-soft, np.hypot(xx-x+R*.36-gx, yy-y+R*.38-gy)/R), 0xFFFBF0); put(hole*.8*smooth(.14+soft, .14-soft, np.hypot(xx-x-R*.4-gx, yy-y-R*.2-gy)/R), 0xFFFBF0)
 
 
 def _tone_at(v, p): x, y, _ = v.on(p); return v.tone[min(max(int(y), 0), v.H-1), min(max(int(x), 0), v.W-1)]
@@ -147,6 +178,7 @@ def gouache(paper, v, ground=(0xCDB077, 0xB8935A, 0xE0C891), shade=0x6F6470, bla
     for p, w, c, q in _things(v, 'hairs'):
         light, mid, dark = three(c); t = r.random(); paper.stroke(p, max(w, 1.2), light if t > .62 else mid if t > .25 else dark, dry=.35, tooth=.1, press=(.9, .9, .3), ragged=.1, step=2, pick=.05)
     for x, y, w, c, long in _things(v, 'dabs'): _dab(paper, x, y, w, c, long)
+    faces(paper, v)
 
 
 def outline(m, least=14):
@@ -183,7 +215,7 @@ def lines(v, rng, lose=.5):
         for p in outline(m, max(int(1.2*v.k), 9)):
             p = np.c_[gaussian_filter(p[:, 0], 1.2, mode='nearest'), gaussian_filter(p[:, 1], 1.2, mode='nearest')]; t = np.gradient(p, axis=0); n = np.c_[t[:, 1], -t[:, 0]]; n /= np.hypot(*n.T)[:, None]+1e-9
             a = np.clip((p+n*2.6).astype(int), 0, [v.W-1, v.H-1]); b = np.clip((p-n*2.6).astype(int), 0, [v.W-1, v.H-1]); ia = v.what[a[:, 1], a[:, 0]] == i; s = np.where(ia.mean() > .5, -1, 1); n = n*s; o, q = (a, b) if s > 0 else (b, a)
-            front = (v.D[q[:, 1], q[:, 0]] > v.D[o[:, 1], o[:, 0]]-.2*v.k) | (v.what[o[:, 1], o[:, 0]] <= 0); dark = -(n@L); hide = gaussian_filter(rng.random(len(p)), 9); hide = (hide-hide.min())/(np.ptp(hide)+1e-9); keep = front & ~((dark < -.15) & (hide < lose)); bend = np.r_[0, abs(np.diff(np.unwrap(np.arctan2(t[:, 1], t[:, 0]))))]; cut = gaussian_filter(bend, 1.5) > .42
+            front = (v.D[q[:, 1], q[:, 0]] > v.D[o[:, 1], o[:, 0]]-.2*v.k) | (v.what[o[:, 1], o[:, 0]] <= 0); dark = -(n@L); own = v.what[o[:, 1], o[:, 0]]; near = abs(v.D[q[:, 1], q[:, 0]]-v.D[o[:, 1], o[:, 0]]) < .45*v.k; soft = np.isin(own, [j for j in range(1, len(v.b.stuff)+1) if _is_soft(v, j)]); front = front & ((own <= 0) | ((not _is_soft(v, i)) & ~(soft & near))); hide = gaussian_filter(rng.random(len(p)), 9); hide = (hide-hide.min())/(np.ptp(hide)+1e-9); keep = front & ~((dark < -.15) & (hide < lose)); bend = np.r_[0, abs(np.diff(np.unwrap(np.arctan2(t[:, 1], t[:, 0]))))]; cut = gaussian_filter(bend, 1.5) > .42
             j = 0
             while j < len(p):
                 if not keep[j]: j += 1; continue
@@ -203,13 +235,13 @@ def ink(paper, v, ground=(0xD9BE8C, 0xC9A46C), shade=0x8E8896, blades=0x5A4A34, 
         m = v.what == i; light, mid, dark = three(v.b.stuff[i-1][0]); n = m.sum(); size = np.sqrt(n)
         if n < 5: continue
         lit, low = _planes(v, m, max(size*.03, 1.2)); off = r.normal(size=2)*k*.18; mm = np.roll(m, (int(off[0]), int(off[1])), (0, 1)); paper.im[m] = paper.im[m]*.25+paper.bare[m]*.75
-        paper.wash(mm, light, .75*tint, edge=.2); paper.wash(mm & ~lit, mid, .62*tint, edge=.22, bleed=k*.5); paper.wash(low, mixed(dark, 0x6F6A88, .25), .62*tint, edge=.25, bleed=k*.6)
+        over = lambda a, b: np.clip(np.asarray(a)/(np.asarray(b)+1e-3), 0, 1); paper.wash(mm, light, tint, edge=.15, gran=.18); paper.wash(mm & ~lit, over(mid, light), .95*tint, edge=.22, bleed=k*.5); paper.wash(low, over(dark, mid), .85*tint, edge=.25, bleed=k*.6)
         if _is_leaf(v, i):
             for p, b, t in leaves(v, m, r, 1.5*k, .8):
                 if r.random() < .6: paper.stroke(p, b, mixed(dark, mid, r.random()), dry=.3, tooth=.1, press=(.7, 1, .3), multiply=True, step=2, pick=0)
                 else: paper.ink(p, max(k*.2*line, 1), LINE, press=(.4, 1, .2))
     for p, y in stalks or (): paper.ink(p, k*r.uniform(.12, .3)*line, blades, press=(1, .7, .2))
-    for p, w, c, q in _things(v, 'hairs'): paper.stroke(p, max(w, 1.2), three(c)[1], dry=.2, tooth=.1, press=(.9, .9, .3), multiply=True, step=2, pick=0); paper.ink(p, max(w*.28, 1.), LINE)
+    for p, w, c, q in _things(v, 'hairs'): paper.stroke(p, max(w, 1.2), rgb(c)*r.uniform(.86, 1.1), dry=.25, tooth=.1, press=(.9, .9, .3), step=2, pick=0); paper.ink(p, max(w*.22*line**.5, .8), mixed(c, LINE, .75)) if r.random() < .3 else None
     for p, dark, n, i in lines(v, r, lose):
         if _is_leaf(v, i) and r.random() < .55: continue
         w = k*(.20+.34*max(dark+.25, 0))*line*(1 if n > 90*k else .7); a, b = r.uniform(.2, .8), r.uniform(.1, .6); paper.ink(p+r.normal(size=(1, 2))*k*.06, max(w, 1.1), LINE, press=(a, 1, .8, b), dry=r.uniform(.1, .5))
@@ -219,6 +251,7 @@ def ink(paper, v, ground=(0xD9BE8C, 0xC9A46C), shade=0x8E8896, blades=0x5A4A34, 
         if low.sum() < 30*k: continue
         for p, b in pulls(low, v.way, r, least=k*.9, most=k*1.5, long=11, enough=.42, over=.2)[:26]: paper.ink(p, max(k*.16*line, 1), LINE, press=(.3, 1, .2), load=.9)
     for x, y, w, c, long in _things(v, 'dabs'): _dab(paper, x, y, w, c, long)
+    faces(paper, v)
 
 
 def chalk(paper, v, stalks=None, loud=(), white=0xF3E9D6, black=0x1F1B1D, strong=1.):
@@ -248,3 +281,4 @@ def chalk(paper, v, stalks=None, loud=(), white=0xF3E9D6, black=0x1F1B1D, strong
     for p, dark, n, i in lines(v, r, .7):
         if dark > .05: paper.chalk(p, max(k*.34*strong, 1.6), black, load=1.05, tooth=.6)
     for x, y, w, c, long in _things(v, 'dabs'): _dab(paper, x, y, w, c, long)
+    faces(paper, v)

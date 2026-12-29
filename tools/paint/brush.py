@@ -2,10 +2,14 @@
 
 Everything here draws one mark and knows nothing of what it means. `hand.py` decides where the marks go.
 """
+from pathlib import Path
+
 import numba as nb
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter, zoom
+
+GAME = Path(__file__).resolve().parents[2]/'game/interface'
 
 
 def rgb(h):
@@ -126,8 +130,6 @@ class Paper:
         Image.fromarray((np.clip(self.im, 0, 1)*255+.5).astype(np.uint8)).save(path)
 
 
-def letters(size, bold=False):
-    for f in (('segoeprb.ttf' if bold else 'segoepr.ttf'), 'DejaVuSans.ttf'):
-        try: return ImageFont.truetype(f, size)
-        except OSError: pass
-    return ImageFont.load_default(size)
+def letters(size, head=False):
+    """Those of the game: one for headings and names, one for the rest"""
+    f = ImageFont.truetype(str(GAME/('Grenze.ttf' if head else 'FiraSansCondensed.ttf')), size); f.set_variation_by_axes([600 if head else 400]) if head else None; return f
