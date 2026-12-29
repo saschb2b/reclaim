@@ -38,6 +38,7 @@ struct LooseBodies {
         double x = 0, y = 0, wide = 1, deep = 1, dark = 0.5;
     };
     std::vector<Shade> shades;
+    static inline bool covers_hero = false;  // Staged: something is on the player's head, so nobody is drawn once more over it
 };
 
 // The corners of whatever a Modeller has made go in rows. Here they go around each quad.

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <limits>
 
+#include "view/loose_bodies.h"
 #include "view/all_around.h"
 #include "view/drawn_again.h"
 #include "view/falls.h"
@@ -1098,6 +1099,7 @@ void Standing::draw_light_on(const Frame& frame, const Stand& stand, int flat) {
 // Drawn over itself a figure looks the same, and over what hides it only faint. Whom the flat picture hides as well stays hidden. In a dark room what hides
 // somebody is dark, too, and takes more of him away. So one sees more of him there.
 void Standing::draw_hidden(const Frame& frame) {
+    if (LooseBodies::covers_hero) return;
     constexpr float kFaint = 0.6f, kInDark = 0.8f;
     constexpr double kChest = 12, kDeep = 32;  // so far behind an edge the camera sees no floor
     const auto is_behind_edge = [&](const Stand& stand) {

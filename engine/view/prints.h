@@ -31,6 +31,7 @@ public:
     };
     // Staged: prints that somebody has left long ago, and that stay
     static inline std::vector<Print> old;
+    static inline float strength = 1;
     int count() const { return count_; }
     Print at(int which) const;          // the last one comes first
 

@@ -16,6 +16,7 @@ struct Staged {
     static inline bool jar = false;     // with what is left of her, in her wrap
     static inline bool bees = false;    // whose hives have two doors, too
     static inline bool hat = false;     // that the wind takes when it turns
+    static inline bool rest = false;    // the same hat on the bench beside the jar, in the autumn
     static inline double hives_x = 204, hives_y = 214;
     static void choose(const std::string& names);
     static void begin(Rules& rules);                        // puts into the land what stands there
