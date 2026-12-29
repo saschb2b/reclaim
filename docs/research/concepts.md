@@ -35,6 +35,7 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `gate.py` | The fourth sheet: eight ways in which the old gate at the spring could be shut, and how each opens |
 | `evening.py` | One whole picture in coloured chalk: the six on their way to the last mud, seen from the notch in the south. The way, the heights and the place of the eye come from the plan of the land |
 | `thirst.py` | How gate number 6 opens, in five moments, with its roots from the ground and its tree from far away. The wall is laid out of single stones, and the roots look for their way through its joints |
+| `hunt.py` | How the three pairs hunt at night, in chalk, one strip for each |
 
 None of them uses more than two processes, so that others can work on the same computer.
 
@@ -116,6 +117,24 @@ For the gate that has grown shut. The first picture had an octopus on a box. The
 | A birch on a rock reaches the ground "in rock cracks or down the sides" | [Yellow birches](https://www.mountaintimes.info/yellow-birches-grow-amazing-feet/) | They run on over the ground and part there |
 
 **Not found:** a page that measures how such roots lie in the joints of a wall, or what is left when they go. That they lift the stones and hold them up at the same time I only read in a search. The rest is mine, and rough.
+
+## Two who hunt are more than twice one
+
+For the three pairs at night. The question: what does a pair do that one alone cannot, and how does somebody still get out? Whatever has a link was opened.
+
+| Who | What they do | Why it works | What goes wrong | What we take |
+| --- | --- | --- | --- | --- |
+| [Wolves in a calculated model](https://phys.org/news/2011-10-wolf-strategy-simple.html) | Two rules are enough: go near until it is just still safe, then keep away from the others | They end up all round the prey without a leader and without a call. Sometimes one looks as if it lay in ambush | "Do not prove" that real wolves have no plan | The floor of the lake: each keeps 82 away from her and as far as it can from the other. So they always stand opposite each other, and nobody has to write that down |
+| [Ornstein and Smough](https://en.wikipedia.org/wiki/Ornstein_and_Smough) in Dark Souls | One is thin and fast, the other slow and large. One hides from the large one behind a pillar and fights the fast one meanwhile | One can never look at both | To watch both alone is hard. If one dies the other gets stronger | Two different tasks, never two of the same. And the place always has something that parts them. We do not make the last one stronger |
+| [The Hunters](https://www.halopedia.org/Mgalekgolo) in Halo | Two who are bound to each other, with a shield in front. If one falls, the other gets furious | One feels that they belong together | The page says little about how they work together | How the other one takes it is a question for `rules` and `figures`: ours could run to it |
+
+**Mine, one sentence for each pair:** on the bridge one drives and one drops. On the sand one shows itself, so that she walks to the one that waits. On the lake the one she does not look at comes nearer.
+
+**What holds for all three:** one sees one of them first and always early enough. The second has given itself away before it comes, by something that also belongs to the land: grit, a heap without a tail, a second track. And the way out is a law of the land and not a door: what has no legs gets up no stones, the wind carries her scent away, and soft mud carries only somebody light.
+
+**The numbers** in `hunt.py` are those of `wolves.cpp` on that day: it sees 82 far at night, gets ready within 60 for 0.42 seconds, leaps 62 far and runs at 126. Today's rules let two attack at a time and circle at 82. They know no pair, no bridge from below, no heap that waits, and no mud in which one sinks.
+
+**Not found:** how two wolves share the work, how often they succeed, and what the prey sees first. The page of the Yellowstone park and the study itself did not open.
 
 ## What was there and is not wanted
 
