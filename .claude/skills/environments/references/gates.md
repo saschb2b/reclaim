@@ -41,7 +41,7 @@ A stranger answers. Questions 2 to 4 come before they read the page.
 2. **L** Point at three things and say which was here first. How does one see it?
 3. **L** Point at three plants and say why each grows there. "It fills the space" is a no.
 4. **L** Can you find the same odd stone, tree or patch twice, a straight seam, or something that stands *on* the ground?
-5. **C and L** Whoever has to be seen stands out, and whoever must not does not ([by how much](numbers.md#who-stands-out)). The same for a way, a door and something one can take: by eye, at 640x480.
+5. **C and L** All of the pack that hunt are [in sight](numbers.md#who-is-in-sight). One that sleeps is a hill and nothing else. A way, a door and something one can take are found at once. Look at 640x480 too.
 6. **L** Beside the grey sheet of gate 2: where one could go, can one still see it?
 7. **C** One picture costs what [the limit](../../../../docs/COST.md) allows.
 
@@ -54,7 +54,7 @@ The lead answers. After this the owner sees it.
 3. **L** Does something answer when one stays, and is it something of this place only?
 4. **L** Long after the water: does one have a reason to come back?
 5. **L** All hours, all three states, the smallest quality, 640x480: which one is the worst, and is that one good enough?
-6. **C** Dark, light, who stands out, and the cost, once more.
+6. **C** Dark, light, who is in sight, and the cost, once more.
 7. **L** Is the page still true?
 
 ## The words for the stranger

@@ -10,7 +10,7 @@ python3 tools/reclaim.py sheet --pictures .build/sheets/both.png ours.png "their
 ```
 
 - `x` and `y` say where Taper stands. All other words go to [`shot`](../../../../docs/TESTING.md#pictures-of-the-game) as they are.
-- The full sheet has morning, day, dusk and night, dry, on the day when the water comes and long after it, and each state at 640x480. That is 23 pictures and takes about four minutes once it has its turn. Beside each stands a small grey copy with its numbers and its picture time. The single pictures lie in a folder with the name of the sheet.
+- The full sheet has morning, day, dusk and night, dry, on the day when the water comes and long after it, and each state at 640x480. The last row shows three of the pack, asleep and hunting. That is 21 pictures and takes about four minutes once it has its turn. Beside each stands a small grey copy with its numbers and its picture time. The single pictures lie in a folder with the name of the sheet.
 - `--program FILE` takes the pictures with a `shot` of another state. Set `RECLAIM_FILES` to the folder `game` of that state.
 - `--pictures` takes files. After `@` come left, top, right and bottom as shares, so that signs, bars and panels stay out. Pictures of other games stay on your own computer and never come into this repository.
 - What lies outside of a limit by day is red, and the command ends with 1.
@@ -33,19 +33,11 @@ All ten pass both. Of our heath nine pictures were taken, six dry and three gree
 - **By day only.** At night and at dusk the numbers stand on the sheet and judge nothing.
 - **`bare` is a hint and has no limit:** the share of the lit part on which nothing is. Path of Exile 2 has 0.00 to 0.03. In Kena and Horizon sky and mist count too, and it goes up to 0.46.
 
-## Who stands out
+## Who is in sight
 
-From two pictures, with somebody and without: the share of them that is lighter or darker than nine tenths of the ground around them. Ground on ground would have 0.10. The full sheet counts it by day, dry and long after the water, with Taper where you put her and three of the pack south of her.
+The sheet puts three of the pack south of Taper, by day, dry and long after the water. **All three that hunt have to be in sight.** One of them counts when at least 0.009 of the picture is theirs. In four pictures of the open heath and the old channel each had 0.013 to 0.023. Among the trees of the green heath, where leaves hide all three, it was 0.006 at most.
 
-| Who | Limit | Open heath, dry | Open heath, green | Green, among trees | What it says |
-| --- | --- | --- | --- | --- | --- |
-| **Taper** | at least 0.30 | 0.40 | 0.35 | 0.33 | One finds her without looking for her |
-| **Pack, asleep** | at most 0.25 | 0.13 to 0.15 | 0.18 to 0.21 | not found | It is a hill and nothing else |
-| **Pack, awake** | at least 0.35, all three found | 0.38 to 0.54 | 0.45 to 0.51 | **0.01 to 0.21** | One sees at once who hunts |
-
-- **Awake and not found, or far below the limit,** mostly means that something stands in front of them. Among the trees three hunt her, and all of them are behind leaves. The number is right there and the place is wrong.
-- **Two places are few.** The limits lie between what one sees well and what one does not see. Correct them when another place says something else, and write down why.
-- A way, a door and something one can take are judged by eye, at 640x480.
+**Whether one asleep passes for a hill, you have to see yourself.** On the green heath they lie there as straw in a green meadow, and one knows them at once. No number that we tried has found that.
 
 ## What cannot be counted
 
@@ -57,4 +49,5 @@ Tried on the same pictures, and thrown away. Somebody has to look.
 | Calm in the middle, rich at the edge | In Path of Exile 2 the middle is busier, because its edge is black |
 | Strong lines that are straight | Ours 0.03 to 0.09, theirs 0.04 to 0.17: their paving is straight, too |
 | Patterns that come again | Ours 0.04 to 0.10, theirs 0.05 to 0.22 |
+| How far somebody stands out from the ground, by light or by colour | By light, a yellow wolf on green ground did not count. By colour, one that hunts on the dry heath had less than one asleep on the green one |
 | Things without anything at their foot | A picture does not know what a thing is |

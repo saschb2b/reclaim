@@ -50,23 +50,12 @@ class CountTests(unittest.TestCase):
         self.assertAlmostEqual(shares['dark'], .5, places=2)
         self.assertAlmostEqual(shares['light'], .5, places=2)
 
-    def test_who_has_the_colour_of_the_ground_does_not_stand_out(self):
-        stripes = [((150, 150, 150), (0, row, 640, row + 6)) for row in range(0, 360, 12)]
-        ground = self.picture(*stripes)
-        turned = self.picture(*[(colour, (0, box[1] + 6, 640, box[3] + 6)) for colour, box in stripes]).crop((300, 150, 348, 198))
-        hidden, seen = ground.copy(), ground.copy()
-        hidden.paste(turned, (300, 150))
-        seen.paste((20, 20, 20), (300, 150, 348, 198))
-        self.assertEqual([round(share, 1) for share in sheet.stands_out(hidden, ground)], [0])
-        self.assertEqual([round(share, 1) for share in sheet.stands_out(seen, ground)], [1])
-
-    def test_one_of_the_pack_behind_a_tree_is_a_fault_only_when_awake(self):
-        her, black = (300, 60, 332, 108), (20, 20, 20)
-        alone = self.picture((black, her))
-        two = self.picture((black, her), (black, (100, 200, 148, 248)), (black, (300, 200, 348, 248)))
-        opened = {'dry-alone': alone, 'dry-turned': self.picture(((90, 40, 160), her)), 'dry-asleep': alone, 'dry-awake': two}
-        self.assertEqual([is_fine for _, is_fine in sheet.figures(opened, 'dry')], [True, True, False])
-        self.assertIn('1 of 3 not found', sheet.figures(opened, 'dry')[2][0])
+    def test_who_is_behind_a_tree_is_not_in_sight(self):
+        alone, black = self.picture(), (20, 20, 20)
+        seen = [(black, (x, 200, x + 60, 260)) for x in (100, 300, 500)]
+        behind = (black, (500, 200, 516, 224))
+        self.assertEqual(sheet.in_sight(self.picture(*seen), alone), 3)
+        self.assertEqual(sheet.in_sight(self.picture(*seen[:2], behind), alone), 2)
 
     def test_a_cut_keeps_only_that_part(self):
         import tempfile
