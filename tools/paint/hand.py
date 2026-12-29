@@ -119,7 +119,7 @@ def gouache(paper, v, ground=(0xCDB077, 0xB8935A, 0xE0C891), shade=0x6F6470, bla
     # The ground: a few broad pulls that run out into the paper
     on = v.what == 0; flat = np.zeros_like(v.way); sway = (noise((v.H, v.W), 34*k, r)-.5)*1.1; a = np.arctan2(-v.wind[1]*np.sin(np.radians(v.pitch)), v.wind[0]+1e-9)+sway*np.sin(np.radians(v.pitch)); flat[..., 0] = np.cos(a); flat[..., 1] = np.sin(a)
     if sky is not None:
-        body = gaussian_filter((v.what > 0).astype(np.float32), 9*k); f = (body/(body.max()+1e-6)+.5*(noise((v.H, v.W), 26*k, r)-.5) > .3)
+        body = gaussian_filter((v.what > 0).astype(np.float32), 9*k); f = (body/(body.max()+1e-6)+.5*(noise((v.H, v.W), 26*k, r)-.5) > .3) & ~v.land
         for p, b in pulls(f, flat, r, least=6*k, most=17*k, long=6, enough=.93, over=.8): paper.stroke(p+r.normal(size=(1, 2))*k, b, mixed(sky, 0xF2E8D2, .35*r.random()), dry=r.uniform(.5, 1.1), tooth=.45, streak=.06, pick=.15)
     if on.any():
         d = np.hypot((v.gx-0)/(v.gx[on].max()+1e-6), (np.arange(v.H)[:, None]-v.H*.56)/(v.H*.44)); lost = noise((v.H, v.W), v.W/7, r); m = (d+.55*(lost-.5) < .92) & v.land

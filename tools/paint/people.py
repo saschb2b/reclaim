@@ -14,8 +14,8 @@ def taper(b, x=0, y=0, looks=0, wind=(1, 0), z=0, blow=1., lean=4, arm=None, tip
         t = [P(s*2.2, -2.2, 11)+w*0, P(s*2.9, -3.4, 7.6)+w*2.4, P(s*3.4, -3.4, 5.2)+w*5.4+u*.5, P(s*3.2, -3., 4.4)+w*8+u*1.6]; e = [P(s*.3, -2.3, 11), P(s*.4, -3.8, 7.4)+w*2.4, P(s*.8, -4., 4.8)+w*5.2, P(s*1.6, -3.4, 4.)+w*7.6+u*1.2]; b.sheet((t, e), COAT, LINING)
     b.limb(P(0, 0, 14.4), P(0, .2, 16), .95, .95, SKIN)
     for s in (-1, 1):
-        hand = P(s*3.9, 1.5, 9.2) if arm is None or s < 0 else P(6.8, .6, 20) if arm == 'hat' else np.asarray(arm, float)-np.array([x, y, z]); el = (P(s*2.9, 0, 14)+hand)/2+l*s*1.2-f*.6; b.limb(P(s*2.7, 0, 14.1), el, 1., .85, SKIN); b.limb(el, hand, .95, 1., CREAM if s < 0 else SKIN)
-    H = P(0, .5, 17.6); b.ball(H, (3.1, 3., 3.5), SKIN, rot=(looks, 0, 0)); b.ball(H-f*1.1+u*.5, (3.4, 3.1, 3.6), HAIR, rot=(looks, 0, 0)); b.limb(H+l*2.6+f*1.3+u*1, H+l*2.7+f*1.1-u*3.8, .8, .5, HAIR); b.limb(H-l*2.5+f*1.7+u*1.2, H-l*2.7+f*1.4-u*2., .55, .3, CREAM)
+        hand = P(s*3.9, 1.5, 9.2) if arm is None or s < 0 else P(6.8, .6, 20) if arm == 'hat' else np.asarray(arm, float)-np.array([x, y, z]); el = (P(s*2.9, -.8, 12.6)+hand)/2+l*s*1.2-f*.6; b.limb(P(s*2.6, -.5, 13.1), el, .9, .8, SKIN); b.limb(el, hand, .95, 1., CREAM if s < 0 else SKIN)
+    H = P(0, .5, 18.); b.ball(H, (3.1, 3., 3.5), SKIN, rot=(looks, 0, 0)); b.ball(H-f*1.1+u*.5, (3.4, 3.1, 3.6), HAIR, rot=(looks, 0, 0)); b.limb(H+l*2.6+f*1.3+u*1, H+l*2.7+f*1.1-u*3.8, .8, .5, HAIR); b.limb(H-l*2.5+f*1.7+u*1.2, H-l*2.7+f*1.4-u*2., .55, .3, CREAM)
     q = H-f*3.6-u*1; b.tube([q, q-u*2.5-f*1+w*1.6, q-u*3.6-f*.8+w*5, q-u*3.4+w*8.6], (1.1, 1., .75, .35), HAIR, n=8)
     # The hat sits on the back of her head, so that the face is seen from above
     c, n = np.cos(np.radians(tip)), np.sin(np.radians(tip)); U = u*c-f*n; G = f*c+u*n; T = H+U*1.9-f*.4; r = (looks, -tip, 0)
