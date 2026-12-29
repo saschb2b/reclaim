@@ -505,6 +505,14 @@ void ShaderSet::add(Quality quality) {
     for (int kind = 0; goes_around_[set] && kind < kKinds; kind++) {
         if (around_[set][kind] != numbers_[set][kind]) all.push_back(around_[set][kind]);
     }
+    // Asking the driver for a uniform translates the whole shader. Read the texts once instead.
+    const auto moves = [](std::string_view text) {
+        return text.find("Downwind") != text.npos || text.find("Wake") != text.npos;
+    };
+    wind_[set].clear();
+    for (const int shader : all) {
+        if (shader >= 0 && (moves(graphics_.vertex_text(shader)) || moves(graphics_.fragment_text(shader)))) wind_[set].push_back(shader);
+    }
 }
 
 void ShaderSet::see_around(const std::vector<int>& more) {
@@ -532,13 +540,14 @@ void ShaderSet::choose(Quality quality) {
 }
 
 void ShaderSet::turn_wind() const {
-    if (across_[chosen_] == Wind::across && down_[chosen_] == Wind::down && wake_[chosen_] == Wake::at) return;
+    if (open_wind_[chosen_] == without_windows_ && across_[chosen_] == Wind::across && down_[chosen_] == Wind::down && wake_[chosen_] == Wake::at) return;
+    open_wind_[chosen_] = without_windows_;
     across_[chosen_] = Wind::across;
     down_[chosen_] = Wind::down;
     wake_[chosen_] = Wake::at;
     const int before = graphics_.shader();
-    for (const int shader : all_[chosen_]) {
-        if (shader < 0) continue;
+    for (const int shader : wind_[chosen_]) {
+        if (without_windows_ && (shader == numbers_[chosen_][kRelief] || shader == numbers_[chosen_][kBody])) continue;
         const int wind = graphics_.find_uniform(shader, "Downwind"), wake = graphics_.find_uniform(shader, "Wake");
         if (wind < 0 && wake < 0) continue;
         graphics_.set_shader(shader);
