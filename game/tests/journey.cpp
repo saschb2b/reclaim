@@ -3,7 +3,7 @@
 #include "game/play/journey.h"
 
 int main(int argc, char** argv) {
-    if (argc == 2 && std::string(argv[1]) == "buttons") {
+    if (argc == 1 || (argc == 2 && std::string(argv[1]) == "buttons")) {
         beyond::Input devices;
         devices.start(false);
         devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
@@ -11,7 +11,7 @@ int main(int argc, char** argv) {
         game.start_heath();
         const bool ok = reclaim::run_to_fenna(devices, game, {});
         devices.stop();
-        return ok ? 0 : 1;
+        if (!ok || argc > 1) return ok ? 0 : 1;
     }
     bool passed = true;
     const auto play = [&](int seed, bool keys) {

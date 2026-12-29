@@ -83,7 +83,7 @@ void press(beyond::Input& devices, bool keys, Input in) {
     auto& pad = devices.controllers;
     auto& board = devices.keyboard;
     const auto set = [&](Key key, bool held) {
-        if (keys) board.set(binding(key).key, held);
+        if (keys) board.set(binding(key).script_key(), held);
         else pad.hold_script_button(0, beyond::Controllers::kFirstButton + binding(key).pad, held);
     };
     if (keys) {
@@ -94,6 +94,7 @@ void press(beyond::Input& devices, bool keys, Input in) {
         set(Key::kDown, in.y > threshold);
     } else pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
     set(Key::kUse, in.hold);
+    set(Key::kRun, in.run);
     const auto tap = [&](Key key) {
         if (keys) board.tap(binding(key).key);
         else pad.tap(0, beyond::Controllers::kFirstButton + binding(key).pad);
@@ -135,7 +136,6 @@ bool run_to_fenna(beyond::Input& devices, Rules& state, const Picture& picture) 
         press_now.act = step == 12 || (stop >= 0 && step == stop + 38);
         if (step > dodge && strike < 0 && h.roll > 0 && h.roll <= 4.0 / 60) strike = step, press_now.sweep = true;
         press(devices, false, press_now);
-        devices.controllers.hold_script_button(0, beyond::Controllers::kFirstButton + binding(Key::kRun).pad, press_now.run);
         devices.begin_step(step + 2);
         const Input buttons = hand.read(devices, state);
         const Point before{h.x, h.y};

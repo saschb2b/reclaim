@@ -130,10 +130,11 @@ struct Garden : Play {
     bool stay() {
         run(1);
         leave_isle();
-        walk(1264, 350);
-        if (dead > 0) {
-            run(3);
-            walk(1264, 350);
+        // A bridge of leaves can fade under her on the way back. Look for the shore again.
+        if (!walk(1264, 350)) {
+            if (dead > 0) run(3);
+            leave_isle();
+            if (!walk(1264, 350)) return false;
         }
         act();
         if (panel.kind != Panel::kResting || panel.place != Place::kAtGarden) return false;

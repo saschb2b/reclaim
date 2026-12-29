@@ -15,6 +15,9 @@ struct Button {
     const char* verb;
     int arrow = 0;
 
+    // The engine reads either Shift under one number. A script has to press a particular one.
+    int script_key() const { return key == 16 ? 160 : key; }
+
     bool pressed(const beyond::Input& devices, int slot) const {
         return devices.controllers.pressed(slot, beyond::Controllers::kFirstButton + pad) ||
                devices.keyboard.pressed(key) || (arrow && devices.keyboard.pressed(arrow));
@@ -47,5 +50,10 @@ constexpr const Button& binding(Key key) {
 }
 
 inline constexpr Key kSkillKeys[] = {Key::kSweep, Key::kStone, Key::kEmber, Key::kRoll};
+
+static_assert([] {
+    for (const Button& button : kButtons) if (&binding(button.action) != &button) return false;
+    return true;
+}(), "keep the rows in Key order");
 
 }  // namespace reclaim

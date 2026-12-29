@@ -6,16 +6,24 @@
 
 namespace {
 
+using reclaim::Key;
+
+beyond::ScriptedPress press_at(Key action, int start, int end, bool keys = false) {
+    const auto& b = binding(action);
+    return {start, keys ? b.script_key() : b.pad, end};
+}
+
 void play(bool keys) {
     using beyond::check;
     beyond::Input devices;
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
-    if (keys) {
-        devices.add_keys({{1, 'A', 9}, {10, 'J', 11}, {32, 'J', 33}, {50, 'K', 51}, {60, 'K', 61}, {90, 'E', 100}, {110, 32, 111}});
-    } else {
-        devices.controllers.add_script({{1, 14, 9}, {10, 2, 11}, {32, 2, 33}, {50, 5, 51}, {60, 5, 61}, {90, 0, 100}, {110, 1, 111}});
-    }
+    const std::vector<beyond::ScriptedPress> taps{
+        press_at(Key::kLeft, 1, 9, keys), press_at(Key::kSweep, 10, 11, keys), press_at(Key::kSweep, 32, 33, keys),
+        press_at(Key::kStone, 50, 51, keys), press_at(Key::kStone, 60, 61, keys),
+        press_at(Key::kUse, 90, 100, keys), press_at(Key::kRoll, 110, 111, keys)};
+    if (keys) devices.add_keys(taps);
+    else devices.controllers.add_script(taps);
 
     reclaim::Rules rules;
     rules.start_heath();
@@ -53,7 +61,7 @@ void round_the_stick() {
     beyond::Input devices;
     devices.start(false);
     auto& pad = devices.controllers;
-    pad.add_script({{0, 14, 1}});
+    pad.add_script({press_at(Key::kLeft, 0, 1)});
     devices.begin_step(0);  // take up the controller
     Hand hand;
     Rules game;
@@ -101,7 +109,8 @@ void beside_somebody() {
     using beyond::check;
     beyond::Input devices;
     devices.start(false);
-    devices.controllers.add_script({{0, 14, 2}, {4, 0, 5}, {6, 0, 7}, {8, 0, 9}, {10, 1, 11}, {12, 1, 13}, {14, 0, 15}});
+    devices.controllers.add_script({press_at(Key::kLeft, 0, 2), press_at(Key::kUse, 4, 5), press_at(Key::kUse, 6, 7),
+        press_at(Key::kUse, 8, 9), press_at(Key::kRoll, 10, 11), press_at(Key::kBack, 12, 13), press_at(Key::kUse, 14, 15)});
     Hand hand;
     State state;
     state.wolves.emplace_back();
@@ -129,9 +138,11 @@ void running(bool keys) {
     using beyond::check;
     beyond::Input devices;
     devices.start(false);
-    if (keys) devices.add_keys({{1, 160, 32}, {1, 'D', 28}, {28, 'W', 40}, {33, 'J', 34}, {34, 32, 35}});
+    if (keys) devices.add_keys({press_at(Key::kRun, 1, 32, keys), press_at(Key::kRight, 1, 28, keys), press_at(Key::kUp, 28, 40, keys),
+        press_at(Key::kSweep, 33, 34, keys), press_at(Key::kRoll, 34, 35, keys)});
     else {
-        devices.controllers.add_script({{0, 0, 1}, {1, 7, 32}, {33, 2, 34}, {34, 1, 35}});
+        devices.controllers.add_script({press_at(Key::kUse, 0, 1), press_at(Key::kRun, 1, 32),
+            press_at(Key::kSweep, 33, 34), press_at(Key::kRoll, 34, 35)});
         devices.controllers.push_sticks({{1, 0, 1, 28}, {28, 1, -1, 40}});
     }
     Rules state;
@@ -163,7 +174,7 @@ void early_dodge() {
     using namespace reclaim;
     beyond::Input devices;
     devices.start(false);
-    devices.controllers.add_script({{0, 14, 1}, {1, 1, 2}});
+    devices.controllers.add_script({press_at(Key::kLeft, 0, 1), press_at(Key::kRoll, 1, 2)});
     devices.begin_step(0);
     devices.controllers.push_sticks({{1, 0, 1, 2}, {2, 1, -1, 10}});
     Rules state;
