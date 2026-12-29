@@ -101,7 +101,7 @@ void Rules::step_roll(double dt) {
     if (!h.flies && h.moves) {
         each_foe([&](const Beast& foe) {
             if (!h.moves) return;
-            const double r = foe.kind == Beast::kOld ? 35 : 7;
+            const double r = (foe.kind == Beast::kOld ? 34 : 6) + Hero::kTucked;
             const double before = length(foe.x - x, foe.y - y);
             if (beside(foe.x, foe.y, {x, y}, {h.x, h.y}).far < std::min(r, before) - 1e-6)
                 h.x = x, h.y = y, h.moves = false;
