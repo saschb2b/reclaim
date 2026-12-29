@@ -117,7 +117,7 @@ As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is R
 
 `game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
 
-Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 3) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
+Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 5) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
 The rules build the fixed ground again. The file keeps the changed ground, grass, water, fire, people, animals, pieces, the hour and weather, the tale and the seed for the next roll. A search, a sound or a button press from the last step has no place there. The rules find what is near again on the next step.
 
@@ -126,5 +126,7 @@ Journey 2 adds the weather seed after the notes. A journey from version 1 keeps 
 Journey 3 adds the time left to stand up for each wolf, sleeper and old one, then the time left to run for each sheep. The counts come from their lists. The new timers start at zero on older journeys.
 
 Journey 4 adds one bit per cell of the current land, in row order. The first cell takes the low bit of the first byte. What Taper has seen stays known when the water comes. Older journeys know only the view around her saved position. The yard and the heath start separately.
+
+Journey 5 adds the phase of the last evening, how far the wrap has opened and how long it has been open. An older save at the fire starts with her arms closed. It keeps the time already spent there.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.
