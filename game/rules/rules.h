@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "game/rules/routes.h"
 #include "game/rules/state.h"
 
 namespace reclaim {
@@ -69,6 +70,7 @@ private:
     void step_leaves(double dt);
 
     // moving.cpp
+    Routes routes;
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);

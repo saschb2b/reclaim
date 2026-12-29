@@ -9,7 +9,7 @@ This page is ours. The others in this folder come from Beyond as they are there 
 | Unit | 1 is one pixel of the land. x to the figure's left, it looks to -y, z up. Taper is about 22 high, a cell of the ground 8 wide |
 | The game's camera | 56 degrees down. Something 10 units high shows about 6, one that is 10 units further south about 8 |
 | True size | 5 pixels for a unit in a picture of 1280x960, so Taper is about 100 pixels high. Show a figure three times as large beside it |
-| Ground | Peat, dust, sand, mud, grass, shallow water, boards, by day, at night beside a lamp, and in the rain |
+| Ground | Peat, dust, sand, mud, grass, shallow water, boards, by day, at night beside a fire, and in the rain |
 | Light | The engine's own, in steps. No part of a figure throws a shadow on another part |
 | Line | Near-black, .34 units around and .18 inside, for everybody (`kAround` and `kInside` in `engine/view/hero_figure.cpp`) |
 
@@ -24,18 +24,21 @@ This page is ours. The others in this folder come from Beyond as they are there 
 
 What each of them does stands in the rules, and the picture has a movement for every line of it. The black shape says the state before anything else does. The names are placeholders until the story is written.
 
+People, rabbits and fish were born. All others below have [got up out of the ground of the heath](../../../../docs/GAME.md#what-lives-here). In the code some still have the name of the animal that they were at first: `wolf` is one of the pack, `sheep` a grazer, `dog` the small one with Tjark.
+
 | Who | What the heath has made of them | What they do |
 | --- | --- | --- |
-| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, lights the lamp |
+| **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, watches the smoke from the fire |
 | **Okka**, the oldest | Sits in the lee of a wall and has done so for so long that one could take her for a part of it | Sits, turns her head, moves to the other door when the wind turns |
 | **Fenna**, a child | Everything on her that can fly away is tied up | Runs, hops, throws stones, stands still for exactly one second |
 | **Tjark**, a shepherd | Leans, even when there is no wind | Leans, walks round the house, whistles without a sound |
 | **Jelle**, the miller without water | Big hands that have had nothing to turn for years | Sits at his wheel, listens, stands up in the green land |
-| **The dog** | Knows one smell. Lies with its nose in the wind | Sleeps, lifts its nose, comes, goes home |
-| **The sheep** | Stand with their backs to the wind, all of them | Stand, chew, walk a few steps, turn when it turns |
-| **The pack** | Most of the head is nose. They lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
-| **The ones in the mud** | No eyes. Skin that feels every ring on the water | A bulge that comes closer, rise (0.55 s), leap, lie stuck and helpless, dig themselves in |
-| **The old one** | So old that things grow on its back | Bulge (0.95 s), jump, land, mouth, hop home, and lie as an island |
+| **The small one with Tjark** | Knows one smell. Lies with its face in the wind | Sleeps, lifts its face, comes, goes home |
+| **The grazers** | Got up where the cotton grass stands. They live with the people and take the dew from the grass, with their backs to the wind, all of them | Stand, drink, walk a few steps, turn when it turns |
+| **The pack** | Out of the peat, and thirsty. They hunt by scent, and they lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
+| **The ones in the mud** | Out of the bed of the lake. No eyes. Skin that feels every ring on the water | A bulge that comes closer, rise (0.55 s), leap, lie stuck and helpless, dig themselves in |
+| **The old one** | The first that got up here, so long ago that the land grows on it again | Bulge (0.95 s), jump, land, mouth, hop home, and lie as an island |
+| **Rabbits and fish** | As in life. A burrow has two doors, too, and the fish come with the water | Not in the rules yet |
 
 A state that hurts somebody needs a black shape of its own for as long as it lasts in the rules, and the numbers above are those times.
 
@@ -79,7 +82,7 @@ How a hero is made: masses as distance functions that run into each other (`scul
 
 | Figure | Place |
 | --- | --- |
-| Taper, lamplighter who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
+| Taper, who grinds her own blades | The hat: its band is her wick, behind it her tapers. Her long knife hangs in a wooden sheath at her right hip, where a blow begins. The jar with the ashes hangs at her belt |
 
 ## What went wrong
 
@@ -99,4 +102,6 @@ These happened to Taper. Whoever makes the next one begins with them.
 | One foot half a unit over the floor | Measured | Hips lower, stance narrower |
 | A sleeping beast like a croissant, its feet in the hollow | The game's camera, in all six ways that it can lie | Spine and neck bent by 150 degrees together, feet under the chest, the tail round to the nose |
 | About to leap, and it looked like one at rest | The black shapes of all states beside each other | Chest down, rump and tail up: a shape that nobody has who rests |
+| "This seems like an AI-driven thing": a lantern as what somebody is, a belt full of things | Any | Gone, and the trade that they stood for as well |
+| The pack like tapirs, then like seals | The game's camera, in black | No animal as a model any more: what has got up here, and hunts by scent? |
 | Struck with the back of the blade | The game's camera, in a blow | The blade turned over |

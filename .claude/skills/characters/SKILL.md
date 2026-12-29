@@ -1,11 +1,11 @@
 ---
 name: characters
-description: Make, polish or judge anything that lives in this game, all of it modelled in the way of Taper, from the black shape and the clay to hands, clothes, fur, poses, skeleton and the way into the game. Use it for a new villager, friend, beast, enemy or boss, for a movement or a costume, for wishes like "more alive", "more badass", "make her older", when somebody says that a figure looks off, stiff, cold or as if it came from another game, and before clay becomes a finished body.
+description: Make, polish or judge anything that lives in this game, all of it modelled in the way of Taper, from the black shape and the clay to hands, clothes, fur, poses, skeleton and the way into the game. Use it for a new villager, friend, animal, enemy or boss, for whatever has got up out of the ground, for the sidekick, for a movement or a costume, for wishes like "more alive", "more badass", "make her older", when somebody says that a figure looks off, stiff, cold or as if it came from another game, and before clay becomes a finished body.
 ---
 
 # Whoever lives here
 
-**Taper is the measure for everything that lives:** villagers, friends, beasts, enemies and bosses. The owner calls her "the visual guidance", and "the art style I want to have for living things". Put any two of them side by side, and one hand has made both. What they live in is made by the engine (skill `engine`).
+**Taper is the measure for everything that lives:** villagers, friends, animals, enemies and bosses. The owner calls her "the visual guidance", and "the art style I want to have for living things". Put any two of them side by side, and one hand has made both. What they live in is made by the engine (skill `engine`).
 
 ## Her way is everybody's
 
@@ -13,17 +13,24 @@ description: Make, polish or judge anything that lives in this game, all of it m
 2. **Large where it speaks.** A grown-up is about three heads high. Head, hands and feet are bigger than life, because one looks from above.
 3. **One idea in the black shape.** From the game's camera one knows at once who that is, and what they are about to do.
 4. **One dark line,** a thinner one inside, of the same width on a hen and on a giant.
-5. **Light in steps:** two or three tones with clear borders. The light is that of the place, whether sun, cloud, lamp or lightning.
+5. **Light in steps:** two or three tones with clear borders. The light is that of the place, whether sun, cloud, fire or lightning.
 6. **Two quiet colours and a loud one.** Large areas are calm. Detail is a spice at the head, the chest and the hands.
-7. **Somebody.** Age, trade, temper, one habit. Each thing about them answers "why do *they* have this?"
+7. **Somebody.** Age, trade, temper, one habit. Each thing about them answers "why do *they* have this?" Nobody carries a lantern or a belt full of things: the owner sees the habit of a machine in both, and "a character is not defined by a lantern".
 
-**Hers alone** are the wide flat hat, the tapers, the plait, the coat with the orange lining, the glove, the long knife and the warm light behind her hat. Nobody else gets one of these, and nobody is Taper with another face.
+**Hers alone** are the wide flat hat, the tapers, the plait, the coat with the orange lining, the glove and the long knife. Nobody else gets one of these, and nobody is Taper with another face.
 
 ## The land has shaped them
 
 Before the first line, ask what the law of this land has done to this body in a hundred years. How does it stand in the wind, what does it do with sand, where does it sleep, what does it drink? A figure that could walk through any other land goes back.
 
-## Beasts, enemies and bosses
+## Born, or got up out of the ground
+
+Two kinds of life share this world ([what is known about them](../../../docs/GAME.md#what-lives-here)), and one tells them apart at once.
+
+- **The born:** people, rabbits, fish, birds. They are as in life, and one may eat the smaller ones.
+- **The others** have got up out of the ground of their land. One sees out of which, and what it can do: peat, sand and mud break, hold and move differently. Ask what got up here and what it wants, and never which animal it should be. If somebody has a name for it, animal or fable, begin again. No runes, no glowing core, no limbs that jerk.
+
+## Whoever can hurt somebody
 
 - **One reads them before they act.** Each thing that can hurt has a pose of its own before it, which is a different black shape, for as long as the rules say.
 - **They have a day.** They sleep, drink, scratch, look after each other. The movements for that come before the second kind of attack.
@@ -57,7 +64,7 @@ From the game's camera, towards and away from you, then front, side and back, in
 - [ ] Empty hands hang open, hands that hold have fingers round it, and each thing is fastened somewhere
 - [ ] The stance suits nobody else. Only danger, load or age bends knees
 - [ ] Hair, cloth, ears and tail go where the wind goes
-- [ ] By day, at night beside a lamp, in the rain, and in the smallest quality
+- [ ] By day, at night beside a fire, in the rain, and in the smallest quality
 
 Then [the whole list](references/order.md#before-you-call-it-done).
 
