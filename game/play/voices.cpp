@@ -70,7 +70,7 @@ void Voices::draw(Ink& ink, const State& state, const LandView& view, const Page
     const double middle = (box_.left + box_.right) / 2;
     ink.stroke(line.from.x, line.from.y, line.to.x, line.to.y, std::max(1.0, 0.5 * s), alpha);
     for (const auto& row : rows) {
-        ink.write(Face::kText, row, middle - ink.wide(Face::kText, row, high) / 2, y, high, kWhite, alpha, false);
+        ink.write(Face::kText, row, middle - ink.wide(Face::kText, row, high) / 2, y, high, kWhite, alpha, 1, false);
         y += kRow * s;
     }
 }

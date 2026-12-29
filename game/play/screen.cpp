@@ -4,6 +4,18 @@
 
 namespace reclaim {
 
+void Screen::begin() {
+    meadow = {};
+    hp_ = health_ = kHearts;
+    flash_ = shine_ = visibility_ = 0;
+    voices = {};
+    now_ = {};
+    hops_ = was_hold_ = false, was_home_ = true;
+    place_ = hidden_ = recent_ = step_ = better_ = 0;
+    near_ = Act::kNone, side_ = -1;
+    for (auto& device : used_) for (int& times : device) times = 0;
+}
+
 void Screen::resume(const Rules& state) {
     hp_ = health_ = state.hero.hp;
     voices.resume(state);
@@ -139,8 +151,8 @@ void Screen::piece(const Rules& state, Piece which) {
     ink.fade(0, h_, w_, -h_ * 0.34, 0x090b10, 0.82, false);
     if (const auto* made = state.made(skill)) {
         const double title = 11 * s_, y = h_ * 0.764;
-        const double width = ink.width(made->name, title);
-        ink.text(made->name, left + width / 2, y, title);
+        const double width = ink.width(made->name, title, Face::kHead);
+        ink.text(made->name, left + width / 2, y, title, kCream, 1, 1, Face::kHead);
         const char* from = Rules::name_of(which);
         ink.text(from, left + width + title + ink.width(from, 7 * s_) / 2, y, 7 * s_, kGold);
         std::string_view words = made->text;
@@ -182,7 +194,7 @@ void Screen::panel(const Rules& state) {
             const auto skill = static_cast<Skill>(state.on[row == Panel::kWindRow ? kWind : kRoot]);
             label += "    " + std::string(Rules::name_of(skill));
         }
-        ink.text(label, mid, y, 10 * s_, selected ? kGold : kCream, selected ? 1 : 0.72);
+        ink.text(label, mid, y, 10 * s_, selected ? kGold : kCream, selected ? 1 : 0.72, 1, Face::kHead);
         y += 22 * s_;
     }
     ink.hint(Key::kUse, "Choose", mid - 37 * s_, h_ * 0.91, hint_, 1);

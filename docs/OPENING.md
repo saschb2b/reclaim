@@ -194,13 +194,7 @@ You cross the yard, and the wind is in your face. At the gate stands Harm, a hea
 
 > **Harm:** My mother sends it.
 
-He looks at the jar.
-
-> **Harm:** Is that her?
-> **Taper:** She wants to go again.
-> **Harm:** It's just hills up there.
-
-He steps aside. You go through the gate.
+He looks at the jar and steps aside. You go through the gate. Nobody speaks until [the camp](ABOUT-GRAN.md).
 
 ### 6:10 The heath
 

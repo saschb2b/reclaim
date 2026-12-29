@@ -70,13 +70,15 @@ A land is built once and has one number for how awake it is, between dry and gre
 
 A day has three and a half minutes. Everybody sleeps once a day, and not all at the same time: on the heath the people at night and the pack by day. So there is always somebody to creep past and somebody to meet. With the two faces of a land that makes four: the dry day, the dry night, the green day, the green night. At a fire one sleeps until morning or until night. That is a choice, and never a bar that wants to be filled.
 
+*Proposal:* eight minutes, so that the evening is a time of its own and not a change of colour. In a night of today, 80 seconds long, the pack could not even walk to the mud. *Don't Starve*, where the night also hunts you, [has eight as well](https://dontstarve.wiki.gg/wiki/Day-Night_Cycle), with the dusk as a part of its own. Whoever does not want to wait sleeps.
+
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute.
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *Not built yet.*
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
-**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name.
+**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name. On the heath it is [Okka, and she asks about her goat](ABOUT-GRAN.md). *Not built yet.*
 
 ## The first land: the heath
 
@@ -85,7 +87,9 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
 - *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
-- *Proposal:* **The pack has a day of its own.** By day the six lie around the stone, asleep, and are hills. In their sleep they smell and hear as Gran does on the bench, and one of them snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet and the goal is taken. At night the stone stands alone, with six dents around it, and the ways are dangerous. When the lake is back they walk the same way at dusk, and stand at the shore beside Taper. *Built so far* is the other way round: guards by day, asleep at night.
+- **The pack has a day of its own.** By day the six lie around the stone, asleep, and are hills. In their sleep they smell and hear as Gran does on the bench, and one of them snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet and the goal is taken. At night the stone stands alone, with six dents around it, and the ways are dangerous. When the lake is back they walk the same way at dusk, and stand at the shore beside Taper. *Built so far* is the other way round: guards by day, asleep at night.
+- *Proposal:* **Nobody goes to bed before the sixth.** The one that snores oversleeps every evening. The way to the mud leads past the camp, where they sit with their backs to it and count by ear. Five go by, then nothing, and nobody moves until the last one has come, late and in a hurry. In the morning it is also the last one home.
+- *Proposal:* **At night they hunt in pairs,** and each pair has its own piece of the way. One has the road and the bridge over the old channel, and whoever goes underneath hears it above.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
 - *Proposal:* **Before the flame.** Dry grass smokes for half a second before it catches. Even while it smokes, its heat travels ahead. Where the fire jumps, an ember gives the same warning in flight. Wet grass neither smokes nor passes on the heat. The pack and the sheep turn at the smoke.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
@@ -200,7 +204,7 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 

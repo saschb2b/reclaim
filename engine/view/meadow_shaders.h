@@ -88,7 +88,7 @@ vec3 unfold(vec3 up) {
 #ifndef BLADE_PAGE
     float grows = floor(in_TextureCoord.y * 0.5), when = fract(in_TextureCoord.y) * 4.0;
     if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
-        float from = -1.0 - in_TextureCoord.y;
+        float from = mod(-1.0 - in_TextureCoord.y, 4096.0);
         grows = floor(from / 256.0) * 2.0;
         when = fract(from) * 4.0;
     }
