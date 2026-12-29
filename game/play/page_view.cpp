@@ -178,8 +178,8 @@ void Pages::paint(const Rules& rules) {
     const bool picture = page_ == kPicture;
     if (parent_ == kPause) word("Paused  /", 30, -12, 18, kCream, 0.55);
     word("Options", parent_ == kPause ? 152 : 30, -12, 18);
-    sign(Key::kPrevious, "", 36, 12.5);
-    sign(Key::kNext, "", 364, 12.5);
+    sign(Key::kFurther, "", 36, 12.5);
+    sign(Key::kNearer, "", 364, 12.5);
     ink_.text("Picture", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
     ink_.text("Controls", px(248), py(12.5), 10 * s, picture ? kCream : kGold);
     line(picture ? 125 : 217, 24, picture ? 54 : 62, 1);
@@ -198,11 +198,11 @@ void Pages::paint(const Rules& rules) {
         constexpr const char* signs[] = {"Auto", "Nintendo", "Xbox", "PlayStation", "Steam"};
         choice(0, "Button signs", signs[family_]);
         choice(1, "Vibration", on(rumble_));
-        sign(Key::kUse, "Use", 307, 47);
-        sign(Key::kSweep, "Sweep", 307, 70);
-        sign(Key::kStone, "Throw", 307, 93);
-        sign(Key::kEmber, "Light", 307, 116);
-        sign(Key::kRoll, "Roll", 307, 139);
+        double y = 44;
+        for (Key key : {Key::kUse, Key::kSweep, Key::kRoll, Key::kRun, Key::kStone, Key::kEmber}) {
+            sign(key, binding(key).verb, 307, y);
+            y += 20;
+        }
     }
     line(25, 170, 350);
     const char* tip = picture ? (row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")

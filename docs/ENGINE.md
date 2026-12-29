@@ -99,11 +99,23 @@ pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                
 python3 tools/reclaim.py build reclaim
 ```
 
+On Windows only the [three tests of virtual controllers](TESTING.md) hide the real ones. A connected pad can otherwise take the first seat.
+
 What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about controllers, so on Windows `tools/sdl2.sh` makes the real one, the same that Beyond ships.
 
 The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.
 
+## Taper's feet
+
+The rules count how far she walked after a wall or a corner had its say. Her longest stride is 28.8 pixels from one left foot to the next, as in the model. At a light push it is 20. Both her feet and the distance between sounds use the same share of a full stride. The hearing radius stays the same.
+
+When `HeroMoment::reach` is set, `HeroMotion` takes the walk from the game. It brings the legs closer to rest for a short stride and lets her lean from the waist. With no reach given the engine keeps its usual walk, including the minimum pace for running against a wall.
+
 ## The play screen
+
+The hand, its scripted presses, the signs and Controls read `game/play/buttons.h`. The places count from the bottom face button in the engine's order. Use `python3 tools/buttons.py` after changing the rows. It writes the table in [Playing](GAME.md#playing). The host test checks it.
+
+Run is a hold. Its short build-up belongs to that press and starts again on a fresh hold after loading. Both a run and a walk take their phase from the ground she covered. The dodge keeps the direction of the press, even if she turns while waiting for it.
 
 The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/tree/91aa952c4653c72767c3cff2f238ce879ad25df3/game) are the reference. The port lives in `game/play` in C++. The rules give it words and times. The land gives it places in the picture.
 

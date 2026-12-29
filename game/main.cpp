@@ -191,6 +191,32 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 }
 
 bool Play::route(reclaim::Trial& trial, bool keys) {
+    if (trial.buttons) {
+        using reclaim::Key;
+        Key shown = Key::kUse;
+        int until = 0;
+        return reclaim::run_to_fenna(devices_, rules_, [&](const reclaim::Rules& state, const reclaim::Input& press, int step) {
+            take_events(window_, devices_);
+            if (window_.closing()) return false;
+            screen_.step(state, press);
+            view_.step(state, 1. / 60);
+            if (press.act || press.roll || press.sweep) {
+                shown = press.roll ? Key::kRoll : press.sweep ? Key::kSweep : Key::kUse;
+                until = step + 24;
+            }
+            if (step % 2) return true;
+            if (!picture(state)) return false;
+            draw_.graphics.set_target(canvas_);
+            const auto sign = [&](Key key, int at) { screen_.ink.hint(key, binding(key).verb, at, 48, 21, 1); };
+            if (press.run) sign(Key::kRun, 95);
+            if (step < until) sign(shown, press.run ? 275 : 95);
+            draw_.graphics.reset_target();
+            show();
+            char name[32];
+            std::snprintf(name, sizeof name, "buttons-%04d", step / 2);
+            return trial.save(name, draw_.graphics, canvas_, size_.width, size_.height);
+        });
+    }
     std::set<std::string> seen;
     int evening = 0;
     constexpr int kHold = 150;  // 2.5 seconds per move in the film
@@ -348,7 +374,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         pages_.continuing = pages_.journey == Read::kReady;
         pages_.unsaved = save.blocked();
     }
-    if (!pages_.continuing) rules_.start_home();
+    if (trial && trial->buttons) rules_.start_heath();
+    else if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);
     bool playing = false;
     const auto keep = [&] {
@@ -483,16 +510,18 @@ int main(int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     using reclaim::EveningRun;
     const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
-    const bool story = visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
+    const bool story = mode == "--buttons" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool maps = mode == "--map" || mode == "--map-keys";
     const bool wait = mode == "--wait-pad" || mode == "--wait-keys";
     const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--map-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small", large = argc == 4 && std::string(argv[3]) == "large";
+    const int push = mode == "--walk" && argc == 4 ? std::atoi(argv[3]) : 0;
+    const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool scripted = cost || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small || large));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    const bool scripted = cost || walk || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small || large));
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -521,6 +550,8 @@ int main(int argc, char** argv) {
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
         trial.film = mode == "--pieces";
+        trial.buttons = mode == "--buttons";
+        trial.push = push;
         if (cost) {
             reclaim::Cost log(argv[2], drawing.graphics, argv[5]);
             if (argc == 7) {
@@ -533,8 +564,8 @@ int main(int argc, char** argv) {
                  Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
         } else {
             trial.visit = visit;
-            if (visit != EveningRun::kAll) devices.controllers.add_script({{12, 0, 14}}, beyond::ControllerKind::kXbox);
-            else if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
+            if (visit != EveningRun::kAll) devices.controllers.add_script({{12, reclaim::binding(reclaim::Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
+            else if (resume) devices.controllers.add_script({{12, reclaim::binding(reclaim::Key::kUse).pad, 14}, {38, reclaim::binding(reclaim::Key::kPause).pad, 40}}, beyond::ControllerKind::kXbox);
             else if (pages) trial.pages(devices, keys);
             else if (maps) trial.maps(devices, keys);
             else if (scripted && !story) trial.start(devices, keys, wait);

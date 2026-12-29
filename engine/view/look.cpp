@@ -2,11 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 #include "view/fire_shadows.h"
 #include "view/flora.h"
 #include "view/lamp_shade.h"
 #include "view/leaf_shade.h"
+#include "view/living.h"
 #include "view/matter.h"
 #include "view/openings.h"
 #include "view/plant_page.h"
@@ -334,6 +336,19 @@ void Look::put_wind() const {
         for (const float value : {static_cast<float>(hero.seen_x), static_cast<float>(hero.seen_y), 1.0f}) *to++ = value;
     }
     put(graphics_, "Walkers", walkers);
+    put_heavy();
+}
+
+void Look::put_heavy() const {
+    constexpr int kHeavy = 16;  // as many as the shader has room for
+    float heavy[3 * kHeavy] = {}, *next = heavy;
+    for (const Stand& stand : frame_.stands) {
+        if (!stand.living || stand.living->presses <= 0 || next == std::end(heavy)) continue;
+        const Living& one = *stand.living;
+        const double way = one.turned * 3.14159265 / 180, ahead = static_cast<double>(one.ahead);
+        for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses)}) *next++ = static_cast<float>(value);
+    }
+    put(graphics_, "Heavy", heavy);
 }
 
 void Look::put_steps() const {

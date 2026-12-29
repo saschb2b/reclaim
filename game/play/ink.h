@@ -7,12 +7,11 @@
 #include <string_view>
 
 #include "draw/graphics.h"
-#include "system/input.h"
+#include "game/play/buttons.h"
 
 namespace reclaim {
 
 constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68, kWhite = 0xf4f0e6;
-enum class Key { kUse, kBack, kSweep, kStone, kEmber, kRoll, kPrevious, kNext, kMove };
 enum class Face { kRound, kHead, kText };  // the play screen, and on a page what one chooses and what one reads. tools/letters.py says which letters these are.
 enum class Sign { kHome, kFlame, kSpiral, kSeed, kHer, kStick, kKey };  // in the order of tools/pages/signs.py
 

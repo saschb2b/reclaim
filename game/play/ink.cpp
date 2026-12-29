@@ -22,24 +22,22 @@ uint32_t paint(unsigned rgb, double alpha) {
     return (byte(alpha) << 24) | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16);
 }
 
-const char* key_name(Key key) {
-    constexpr const char* names[] = {"E", "Esc", "J", "K", "I", "Space", "Q", "R", "WASD"};
-    return names[static_cast<int>(key)];
-}
-
-bool is_shoulder(Key key) { return key == Key::kRoll || key == Key::kPrevious || key == Key::kNext; }
+bool is_shoulder(Key key) { return key != Key::kMove && binding(key).pad >= 4 && binding(key).pad < 8; }
+const char* key_name(Key key) { return key == Key::kMove ? "WASD" : binding(key).name; }
 
 std::string button_name(Key key, beyond::ControllerKind kind) {
     using Family = beyond::ControllerFamily;
     const auto family = family_of(kind);
-    if (is_shoulder(key)) {
-        const bool left = key == Key::kPrevious;
-        if (family == Family::kPlayStation) return (left ? "playstation_trigger_l1" : "playstation_trigger_r1");
-        if (family == Family::kNintendo) return (left ? "switch_button_l" : "switch_button_r");
-        if (kind == beyond::ControllerKind::kSteamDeck || kind == beyond::ControllerKind::kSteam2026) return (left ? "steamdeck_button_l1" : "steamdeck_button_r1");
-        return family == Family::kSteam ? (left ? "steam_lb" : "steam_rb") : (left ? "xbox_lb" : "xbox_rb");
+    const int place = binding(key).pad;
+    if (place >= 4) {
+        const bool left = place == 4, trigger = place == 7;
+        if (family == Family::kPlayStation) return trigger ? "playstation_trigger_r2" : left ? "playstation_trigger_l1" : "playstation_trigger_r1";
+        if (family == Family::kNintendo) return trigger ? "switch_button_zr" : left ? "switch_button_l" : "switch_button_r";
+        if (kind == beyond::ControllerKind::kSteamDeck || kind == beyond::ControllerKind::kSteam2026)
+            return trigger ? "steamdeck_button_r2" : left ? "steamdeck_button_l1" : "steamdeck_button_r1";
+        if (family == Family::kSteam) return trigger ? "steam_rt" : left ? "steam_lb" : "steam_rb";
+        return trigger ? "xbox_rt" : left ? "xbox_lb" : "xbox_rb";
     }
-    const int place = key == Key::kUse ? 0 : key == Key::kStone ? 2 : key == Key::kEmber ? 3 : 1;
     constexpr const char* shapes[] = {"cross", "circle", "square", "triangle"};
     if (family == Family::kPlayStation) return std::string("playstation_button_") + shapes[place];
     return std::string("switch_button_") + (family == Family::kNintendo ? "bayx" : "abxy")[place];
@@ -259,7 +257,7 @@ void Ink::hint(Key key, std::string_view word, double x, double y, double high, 
         quad(id, cx - side / 2, y - side / 2, side, side, paint(kCream, alpha));
         g_.set_shader(-1);
     } else {
-        text(key_name(key), cx, y, high * 0.86, kGold, alpha);
+        text(binding(key).name, cx, y, high * 0.86, kGold, alpha);
     }
     text(word, x + (wide - width(word, high)) / 2, y, high, colour, alpha);
     if (hold > 0) {
