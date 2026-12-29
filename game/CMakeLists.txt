@@ -63,6 +63,11 @@ add_executable(shot shot.cpp)  # pictures of any moment, without a window that a
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
 
+add_executable(small_walk small_walk.cpp)  # a film of the small one on a walk in which nobody helps it
+target_include_directories(small_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(small_walk PRIVATE ${strict})
+target_link_libraries(small_walk PRIVATE game_look)
+
 add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})
 target_link_libraries(map_shot PRIVATE game_look)
