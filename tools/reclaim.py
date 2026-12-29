@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The one door to what one does here.
 
-reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
+reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
 reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
+reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
 reclaim.py clean                          removes the engine test programs from this checkout
@@ -107,7 +108,9 @@ def arguments():
     sheet.add_argument('words', nargs='+')
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
-    cost.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
+    programs = cost.add_mutually_exclusive_group()
+    programs.add_argument('--compare', type=Path, nargs=2, metavar=('BEFORE', 'AFTER'))
+    programs.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -144,6 +147,10 @@ def main(words=None):
             os.environ.update(work.environment(ROOT, common, home))
             return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
         if given.does == 'cost':
+            if given.compare:
+                if given.test != 'quick':
+                    sys.exit('Use cost --compare BEFORE AFTER without a test name.')
+                return work.run(ROOT, common, home, 'compare', [p.resolve() for p in given.compare])
             return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)
     except subprocess.CalledProcessError as error:
