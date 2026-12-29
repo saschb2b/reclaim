@@ -47,7 +47,7 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
         holds_.push_back({thing.x, thing.y - r * 0.3, r * 1.25, r * 0.85, hash(thing.x, thing.y, 601), false});
     }
     // The clumps: a few large ones close together, and nothing at all in other places
-    constexpr double kApartX = 50, kApartY = 34;
+    constexpr double kApartX = 46, kApartY = 31;
     for (double y = kMiddleY - kDeep; y < kMiddleY + kDeep; y += kApartY) {
         for (double x = kMiddleX - kWide; x < kMiddleX + kWide; x += kApartX) {
             const auto own = [&](int which) { return hash(x, y, 610 + which); };
@@ -56,8 +56,8 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
             // In the lee of the channel it is thick, on its windy side there is little.
             const double lee = beside.across < 0 ? 1 - smooth(10, 74, beside.out()) : 0, windy = beside.across > 0 ? 1 - smooth(6, 40, beside.out()) : 0;
             const double many = noise(at_x / 95, at_y / 74, 650) + 0.34 * lee - 0.26 * windy;
-            if (many < 0.46 || beside.out() < -2 || trodden_at(at_x, at_y) > 0.55) continue;
-            const double large = lerp(20, 44, smooth(0.42, 0.72, many)) * lerp(0.8, 1.2, own(2));
+            if (many < 0.41 || beside.out() < -2 || trodden_at(at_x, at_y) > 0.55) continue;
+            const double large = lerp(20, 50, smooth(0.38, 0.68, many)) * lerp(0.8, 1.2, own(2));
             holds_.push_back({at_x, at_y, large, large * lerp(0.50, 0.72, own(3)), own(4), true});
             if (own(5) < 0.42 && large > 25) groups_.push_back({at_x + large * 0.42, at_y - 2, large * 0.24, own(6)});
         }
@@ -65,7 +65,7 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
 }
 
 bool Cover::is_stone(double x, double y) const {
-    if (works_.is_stone(x, y)) return true;
+    if (works_.is_stone(x, y)) return at(x, y).drift < 0.7;
     return std::any_of(stones_.begin(), stones_.end(), [&](const Hold& one) { return length((x - one.x) / one.wide, (y - one.y) / one.deep) < 1; });
 }
 
@@ -167,6 +167,14 @@ Cover::Spot Cover::at(double x, double y) const {
         spot.damp = spot.inside * smooth(-4, -17, beside.across) * smooth(works_.bridge_ends() + 58, works_.bridge_ends() + 20, beside.along) * smooth(works_.bridge_ends(), works_.bridge_ends() + 5, beside.along);
         spot.trodden *= 1 - spot.inside;
     }
+    // Sand lies against its windy edge and has run over it here and there, and on the other side the turf has. At the foot of the far wall lies what has come down.
+    if (beside.out() < 24) {
+        const double broad = noise(beside.along / 27, beside.across < 0 ? 7.0 : 2.0, 647) + 0.22 * fine, over = smooth(0.42, 0.58, broad), fallen = smooth(0.40, 0.62, noise(beside.along / 15, 9.0, 648) + 0.3 * rag);
+        const double on_edge = smooth(-9, 1, beside.out()) * smooth(24, 7, beside.out()) * (1 - spot.trodden), at_foot = beside.across < 0 ? smooth(-11, -3, beside.out()) * smooth(6, -1, beside.out()) * fallen * smooth(5, 14, beside.deep) : 0;
+        spot.drift = std::max(over * on_edge, at_foot);
+        if (beside.across > 0) spot.sand = std::max(spot.sand, spot.drift), spot.moss *= 1 - 0.8 * spot.drift, spot.washed *= 1 - spot.drift;
+        else if (beside.out() > -2) spot.carpet = std::max(spot.carpet, smooth(0.35, 0.6, spot.drift)), spot.high = std::max(spot.high, 0.3 * spot.drift), kinds = spot.drift > 0.4 ? 1 : kinds;
+    }
     spot.lichen = spot.moss * smooth(0.50, 0.66, noise(x / 12, y / 9, 609) + 0.22 * fine) * (1 - spot.damp);
     spot.carpet *= 1 - spot.trodden, spot.moss *= 1 - 0.85 * spot.trodden, spot.washed *= 1 - 0.7 * spot.trodden, spot.lichen *= 1 - spot.trodden;
     spot.washed *= (1 - spot.carpet) * (1 - spot.moss), spot.sand *= 1 - spot.carpet;
@@ -207,8 +215,8 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     else if (stone_light < 0) a = a * 0.70;
     a = mix(a, mix(tone(0x575032), tone(0x6B6140), fine), 0.90 * spot.moss);
     a = mix(a, mix(tone(0x9C9A80), tone(0xB4B196), fine), 0.72 * spot.lichen);
-    a = mix(a, mix(tone(0x55413C), tone(0x6A5046), fine), 0.90 * spot.carpet * (1 - spot.grass));
-    a = mix(a, mix(tone(0x7A6638), tone(0x927B46), fine), 0.88 * spot.carpet * spot.grass);
+    a = mix(a, mix(tone(0x3E3428), tone(0x54442F), fine), 0.92 * spot.carpet * (1 - spot.grass));
+    a = mix(a, mix(tone(0x5E4E2C), tone(0x766236), fine), 0.90 * spot.carpet * spot.grass);
 
     // Awake: the same places the other way round. What was calm is thick now, and the windy side is still the thinnest.
     Tone b = mix(tone(0x6C7A3E), tone(0x7F8646), smooth(0.25, 0.75, 0.6 * broad + 0.4 * fine));
@@ -222,7 +230,7 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     // The carpet throws a shade of its own to where the light does not come from, and frays in it.
     const Spot sunward = at(x - 2.6, y - 2.2);
     const double shade = clamp(sunward.carpet * (0.35 + 0.65 * sunward.high) - 0.8 * spot.carpet, 0, 1);
-    a = a * (1 - 0.38 * shade), b = b * (1 - 0.34 * shade);
+    a = a * (1 - 0.50 * shade), b = b * (1 - 0.40 * shade);
 
     if (own >= 0) {  // a slab, and what has come over it
         const Tone stone = mix(tone(0x7A715E), tone(0x968B75), own);

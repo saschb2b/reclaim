@@ -25,6 +25,12 @@ public:
     bool is_there() const { return !line_.empty(); }
     double water_in(double x, double y) const;  // how far inside the water a place lies when it runs there again
     bool is_stone(double x, double y) const;    // where nothing grows, because one of its stones lies there
+    // The gaps between the stones of its edge, and places at their foot
+    struct Joint {
+        Point at;
+        bool is_foot;
+    };
+    std::vector<Joint> joints() const;
     // Its slabs, as stones of the ground: the floor of the channel, the strip of paving beside it, and what lies on the bridge
     void pave(beyond::GroundPlan& plan, const std::function<double(double, double)>& grown) const;
     void build(beyond::PropBuilder& builder, const beyond::Rectangle& area, bool fine) const;
