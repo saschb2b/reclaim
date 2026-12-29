@@ -41,12 +41,13 @@ One page. What everybody has to know stands in this repository, and the brief li
 - **What a player gets,** and why now.
 - **The owner's words,** quoted, and what they have refused. Your reading of them is not enough: things have been built wrong that way.
 - **What they have shown.** If there is a picture, the first try does what that picture does, and as well. An idea of ours stands beside it and never in its place.
+- **What to look up first,** as one question with two or three names to begin with ([look-first](../look-first/SKILL.md)). The first report is their table. You do the same before you choose a direction: an idea of yours is a guess, too.
 - **What is weak,** the worst first, with the command that shows it.
 - **The aim, and no example.** An example is what you get back, in five variations. Say what it should do to somebody who plays.
 - **What is not theirs,** who works beside them, and on which files.
 - **When it is finished,** and what proves it.
 - **How long.** When the time is over they bring in what works and say what is left.
-- **When they report:** after the first rough version, before they polish it, and when it is done.
+- **When they report:** after looking, after the first rough version, before they polish it, and when it is done.
 
 ## Looking
 
