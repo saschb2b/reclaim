@@ -222,11 +222,27 @@ Looked up on 29 December 2026. The question: how do others let two meet so that 
 1. **Dug up.** The pack digs for something. She drives it off and finds a heap that the wind carries away, grain by grain, until she stands still between the two.
 2. **Something in her lee.** Nobody is in danger. Whenever she rests out there, the wind leaves a little sand behind her, a bit more each time, and one day it gets up and comes along.
 
-The first is the better one: the owner wished for an attack, and it teaches both what threatens it and what holds it together. The second needs hours until something happens. It may come before the first, as a sign that something has been there all the time.
+**The lead has taken the first:** the owner wished for an attack, and it teaches both what threatens it and what holds it together. The second needs hours until something happens. It may come before the first, as a sign that something has been there all the time.
 
-A third idea is the lead's, and it is not tried yet: **the small one knows [the game of the opening](../OPENING.md), too.** That is how it comes to her, and nobody says a word about it. The one who writes the story would keep the creeping and drop the game: it comes because it wants the calm behind her, and lies down because it is frightened.
+A third idea is off: that the small one knows [the game of the opening](../OPENING.md#c-the-small-one-is-a-stone), too. What was good in it stays without the game. It comes for the calm behind her, and it lies down because it is frightened.
 
 **What I expect:** of ten people who are told nothing, seven stand still before the heap for three seconds, because something moves there. If fewer than five do, the wind has to pull harder at it.
+
+### Why it stays with her
+
+Looked up on 29 December 2026, after the lead had seen the film: the reason has to be seen in one second. Everybody knows that a chick follows the first one it sees. How does that really go?
+
+| What is known | What it means here |
+| --- | --- |
+| It is strongest [on the first day and over by the fourth](https://pmc.ncbi.nlm.nih.gov/articles/PMC8965712) | It has to be the first time that it opens its eyes. Somebody who has been about for a week would not do it |
+| It is not one look. Ducklings had [about half an hour](https://pmc.ncbi.nlm.nih.gov/articles/PMC6558373) with a thing that moved | We show the first second of it. What comes after is the walk home, and there it may still lag behind and be unsure |
+| They go to [what moves](https://pmc.ncbi.nlm.nih.gov/articles/PMC8965712), and follow it | **She stands still to shelter it, so nothing moves. Her first step is the moment,** and it is the player who makes it |
+| They look for [a head and a neck](https://pmc.ncbi.nlm.nih.gov/articles/PMC6558373). A stuffed duck will do, and even a stuffed polecat, who eats them | It looks up, into her face under the hat. And if the wolf had been the first, it would have gone with the wolf. Nobody says so |
+| [Neither food nor warmth](https://www.scientificamerican.com/article/strange-but-true-newborns-can-bond-to-mother-from-different-species/) is needed | She gives it nothing. That fits: it does not say thank you either |
+
+**Does it explain too much?** *Mine:* no, as long as three things hold. There is no egg and no shell, only sand that the wind takes off it. Nobody in the game says a word about it. And one sees *that* it opens its eyes for the first time, not why it lay there. What it does tell is new: those who get up out of the ground have a first day. And it tells something about Taper without a word, since she was brought up by somebody who was not her mother, either.
+
+So the second in the film goes like this: eyes shut in her lee, the sand runs off, the eyes open, the head goes up to her face and stays there. Then nothing, until she takes a step.
 
 ## What does not fit together, and what is missing
 
