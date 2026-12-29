@@ -151,6 +151,10 @@ def run(root, common, home, action, names):
     if action == 'clean':
         with local:
             return build(root, action, names)
+    if action == 'compare':
+        import cost_pair
+        with local, timing(home):
+            return cost_pair.compare(root, names)
     if action == 'check' and (not names or 'all' in names):
         if names and names != ['all']:
             sys.exit('Use check all by itself.')
