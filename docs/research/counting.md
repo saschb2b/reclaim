@@ -12,7 +12,7 @@ What has a link is a finding, and I have opened that page. **Mine** is what I th
 
 ## Why steps alone cannot do it
 
-The six walk 180 pixels apart and pass 170 pixels beside the fire. So whoever is right behind one is hardly further away than the next. With the loudness of this game a hill that passes and the moment between two hills are **equally loud**, -5.2 dB each. A lighter step, a shorter tail and a shorter grind do not change that. They only make more single steps out of it, and then one counts those.
+The six walk 180 pixels apart and pass 170 pixels beside the fire. So whoever is right behind one is hardly further away than the next. With the loudness of this game a hill that passes and the moment between two hills are **equally loud**, -5.2 dB each. A lighter step, a shorter tail and a shorter grind do not change that. They only make more single steps out of it, and then one counts those. A longer gap helps little: twelve seconds between two hills give 2.6 dB.
 
 ## What we do
 
