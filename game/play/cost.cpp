@@ -88,6 +88,10 @@ Cost::Cost(const char* path, beyond::Graphics& graphics, const std::string& mode
     : file_(std::fopen(path, "w")), graphics_(graphics), finish_(function<decltype(finish_)>("glFinish")) {
     if (!ready()) return;
     std::fprintf(file_, "kind,step,land,x,y,rain,time,ms,mib\n");
+    using String = const char* (BEYOND_GL_CALL *)(unsigned);
+    if (const auto get = function<String>("glGetString")) {
+        if (const char* chip = get(0x1f01)) std::fprintf(file_, "chip,,\"%s\",,,,,,\n", chip);
+    }
     if (mode == "parts") timers_ = std::make_unique<Timers>();
     if (mode == "kept") {
         programs_ = std::string(path) + ".bin";

@@ -81,14 +81,17 @@ def run(root, test, program):
     out.mkdir(parents=True, exist_ok=True)
     exe = program or root / '.build/check/game' / ('reclaim.exe' if os.name == 'nt' else 'reclaim')
     began = time.perf_counter()
+    chips = set()
 
     def measure(mode, height, stride=1, folder=out):
         target = folder / f'{test}-{mode}-{height}.csv'
         print(f'Measuring {mode} at {height or "window size"} every {stride} steps.', flush=True)
         started = time.time()
         subprocess.run([exe, '--cost', target, str(height), str(stride), mode], check=True)
-        with target.open(newline='') as file:
-            return list(csv.DictReader(file)), started
+        with target.open(newline='', encoding='utf-8') as file:
+            rows = list(csv.DictReader(file))
+            chips.update(r['land'] for r in rows if r['kind'] == 'chip')
+            return rows, started
 
     if test == 'start':
         lines = ['| Launch | Loading s | Yard s | Longest pause s | Shaders reused |', '| --- | ---: | ---: | ---: | ---: |']
@@ -116,6 +119,8 @@ def run(root, test, program):
                 lines.append(summary(f'{height*16//9}x{height}', frames(rows)))
                 loads.append(f"{height}p " + ', '.join(f"{r['land']} {float(r['ms'])/1000:.2f} s" for r in rows if r['kind'] == 'load'))
             lines.extend(['', *loads, '', parts(measure('parts', 1080, 37)[0])])
+    if chips:
+        lines[:0] = [', '.join(sorted(chips)), '']
     print('\n'.join(lines))
     print(f'{time.perf_counter()-began:.1f} seconds.')
     (out / f'{test}.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')

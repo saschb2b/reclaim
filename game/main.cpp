@@ -331,9 +331,10 @@ int main(int argc, char** argv) {
     if (settings.hidden) settings.width = small ? 640 : 1280, settings.height = small ? 480 : 720, settings.fixed = true;
     if (cost) {
         const std::string test = argv[5];
-        if (test != "frames" && test != "parts" && test != "soak" && test != "start" && test != "kept") return 1;
+        if (test != "frames" && test != "parts" && test != "soak" && !start) return 1;
         settings.height = std::atoi(argv[3]);
-        if (settings.height != 720 && settings.height != 1080 && settings.height != 1440 && settings.height != 0) return 1;
+        if (!start && settings.height != 720 && settings.height != 1080 && settings.height != 1440) return 1;
+        if (start && settings.height != 0) return 1;
         settings.width = settings.height * 16 / 9;
     }
     Window window;
@@ -352,7 +353,8 @@ int main(int argc, char** argv) {
         if (cost) {
             reclaim::Cost log(argv[2], drawing.graphics, argv[5]);
             const int stride = std::atoi(argv[4]);
-            ok = stride > 0 && Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
+            ok = stride > 0 && (start || (window.width() == settings.width && window.height() == settings.height)) &&
+                 Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
         } else {
             if (pages) trial.pages(devices, keys);
             else if (scripted && !story) trial.start(devices, keys);
