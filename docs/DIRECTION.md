@@ -24,7 +24,11 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **The world of Beyond, and as much of its engine as possible.** Its clouds, its light and "the lighting and shadow system that we worked really, really hard on", its water, the mud that collects the rain, the footsteps, the lush forest, the sand and the cacti.
 
-**No pixel art.** "In comparison to Dungeons of Infinity and Beyond, we are not having here any like retro pixel characters and whatnot." There the drawn figures of an old game walk through a modelled world. Here people, beasts and things are modelled like Taper, and nothing on the screen imitates an old one.
+**Taper is the measure for everything that lives.** She is "the visual guidance" for villagers and friends, "but also for like enemies and bosses". "So this is the art style I want to have for living things." Whoever stands beside her looks as if the same hand had made them.
+
+**The engine makes everything they live in.** "And for everything else, you already have built very good out of the engine. This will be the environment and the things they live in."
+
+**No pixel art.** "In comparison to Dungeons of Infinity and Beyond, we are not having here any like retro pixel characters and whatnot." There the drawn figures of an old game walk through a modelled world. Here nothing on the screen imitates an old one.
 
 ## What they have refused
 
@@ -42,7 +46,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | First the home village with the beginning of the story, then the first land that forces us to adapt. Other lands follow when that one is polished |
 | | The hero is Taper |
 | | The engine is that of Beyond. Camps, ways and skills come from Open Work Work |
-| | Everything is modelled, the figures as well. No pixel art |
+| | Everything that lives is modelled in the way of Taper, from the sheep to the boss. The world around them is that of the engine. No pixel art |
 | | The repository works like that of Beyond: every change is a proven pull request |
 
 ## Taste

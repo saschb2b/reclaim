@@ -79,6 +79,10 @@ She is a lamplighter who grinds her own blades: a wide flat hat with tapers behi
 
 *Proposal:* the woman who raised her was the lamplighter of the home village, and the hat was hers. So the skills of the game are her trade: she throws embers because she lights lamps, she glides because she has that coat, and the first thing one learns at home is to light one. Plait and coat tails show where the wind goes.
 
+## Whoever else lives here
+
+Villagers, beasts and enemies are modelled in her way, and the land has shaped them: on the heath everybody knows the wind better than their neighbours. [The cast](../.claude/skills/characters/references/this-game.md#who-lives-here) says what it has made of each of them.
+
 ## Not decided yet
 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
