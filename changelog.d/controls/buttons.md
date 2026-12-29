@@ -1,0 +1,1 @@
+- **Run and dodge separately.** Hold the right trigger to run. The right button dodges. The bottom button only uses what is near.

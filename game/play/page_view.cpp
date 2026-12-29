@@ -185,11 +185,11 @@ void Pages::paint(const Rules& rules) {
         constexpr const char* signs[] = {"Auto", "Nintendo", "Xbox", "PlayStation", "Steam"};
         choice(0, "Button signs", signs[family_]);
         choice(1, "Vibration", on(rumble_));
-        sign(Key::kUse, "Use", 307, 47);
-        sign(Key::kSweep, "Sweep", 307, 70);
-        sign(Key::kStone, "Throw", 307, 93);
-        sign(Key::kEmber, "Light", 307, 116);
-        sign(Key::kRoll, "Roll", 307, 139);
+        double y = 44;
+        for (Key key : {Key::kUse, Key::kSweep, Key::kRoll, Key::kRun, Key::kStone, Key::kEmber}) {
+            sign(key, binding(key).verb, 307, y);
+            y += 20;
+        }
     }
     line(25, 170, 350);
     const char* tip = picture ? (row == 2 ? "How loud everything is." : row ? "Wait for the display before each picture." : "Fill the screen or play in a window.")
