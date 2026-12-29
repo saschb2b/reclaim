@@ -75,12 +75,20 @@ If you have walked behind them yourself, you are the seventh, and nobody calls y
 
 Okka goes to bed.
 
+## When the first rain falls
+
+`environments` has seen that the four stand in the downpour as if nothing had happened. It is the first rain in years, so nobody runs for the roof at once.
+
+The fire hisses and goes out. Fenna puts out her tongue. Tjark looks up and gets a drop in the eye. Jelle goes to his wheel and lays a hand on it. Okka puts the empty pot where the fire was, and listens to it fill. Nobody says anything. Then it runs down their necks, and all four hurry indoors.
+
+In every later rain they go under the roof at once, on the side without wind, like anybody else. The pot stays out.
+
 ## What it needs
 
 - **`rules`:** the one that snores gets up late, every evening, and is the last one home at first light. The people have a bed and a time for it, which depends on the sixth. Okka knows the number.
 - **`maps`:** the way to the mud goes past the camp, within hearing, and at the edge of the picture if one sits at the fire. It has to lie in the east, where the wind of the night comes from, or they smell whoever sits there. After the water it is the same way to the shore.
 - **`sound`:** the steps of six, one after the other, so that one can count them with one's eyes shut. The late one has its own. Dry and wet.
-- **`figures`:** four who sit and do not turn round. Okka with the flame. Grass that is flat on one side.
+- **`figures`:** four who sit and do not turn round. Okka with the flame. What each of the four does in the first rain. Grass that is flat on one side.
 
 ## What may go wrong
 
