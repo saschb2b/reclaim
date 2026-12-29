@@ -32,9 +32,13 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **And ordinary life beside it.** People have to eat, and "they can't fully live on just vegetables". So it is a mixture: "normal things like fish and rabbits", and the others "from this unknown realm", some "living in peace and harmony with us", some that one has to fight off.
 
-**A sidekick.** "A cute, dependable sidekick made out of the clay-like structure that we are establishing." We come upon it on the way, "maybe we protect it from an attack", and then it is bound to us and comes along. It is "quite alive, but he cannot speak", so it tells in other ways and points to what it has discovered. We protect it, and what is between the two grows with the journey until it "feels like a relationship and care for each other".
+**A sidekick.** "A cute, dependable sidekick made out of the clay-like structure that we are establishing." We come upon it on the way, "maybe we protect it from an attack", and then it is bound to us and comes along. It is "quite alive, but he cannot speak", so it tells in other ways and points to what it has discovered. We protect it, and what is between the two grows with the journey until it "feels like a relationship and care for each other". Of the little ones in Kena they say: "Maybe that's cool inspiration."
 
 **Maps that are believable and alive.** No landscape is "a fully plain thing". There are "elevations here and there", and "outer mountains that limit where you can go", as in Path of Exile and Diablo. The great model for imagery and for the design of a map is the Horizon series, without its camera behind the hero. A map has to "feel cohesive and natural and believable".
+
+**As lush and as well lit as Kena and Horizon.** The owner has shown pictures of [Kena: Bridge of Spirits](https://store.steampowered.com/app/1954200/) and [Horizon Forbidden West](https://store.steampowered.com/app/2420110/) for the "visual fidelity I want to achieve here". They mean "the greenery that was put in there, the art styling, the layouting, how something like a forest or vegetation is laid out", and "the lighting and shadow usage that was implemented in that game was really fantastic". What one sees there: each plant covers a patch of its own and grows at something, a stone, a trunk, the water. Dark masses stand at the edges, and the middle is light. The sun falls in pools into a cool shade. The air is paler the further one looks. One loud colour in a picture is enough. We learn how it is done and take no place, figure or sign from them.
+
+**A good map.** The world is large and will grow, so "a good map is essential". The owner likes the drawn ones in Kena, with mountains as one would sketch them and thin ways between the houses, and has shown the one in Horizon, which is the land itself from above. Ours is a page of its own and says nothing about where to go.
 
 **What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
 
@@ -69,6 +73,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Taper gets [a sidekick](GAME.md#the-sidekick) of the same kind |
 | | A land has heights, and mountains that close it in |
 | | Hints, messages, dialogue, menus and options are those of Beyond, in our design |
+| | Greenery, light and shade are measured by Kena and Horizon Forbidden West |
+| | There is a map, and it is a page worth looking at |
 
 ## Taste
 
