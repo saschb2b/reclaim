@@ -91,7 +91,6 @@ void Rules::place_ashes() {
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
-    remark("I left a part of her there.");
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
@@ -182,7 +181,6 @@ void Rules::step_cut(double dt) {
     cut = {};
     pours = 26;
     garden = 1, have[kWind] = true, hero.safe = {hero.x, hero.y};
-    remark("A part of the land came with me.");
     open_panel(Panel::kBind, kWind, Place::kAtFire);
 }
 
@@ -200,7 +198,7 @@ Near Rules::reach() const {
             if (story.at < 4 || story.at >= 9) add(kHouse.x + (side ? 1 : -1) * (kHouse.wide / 2 + 10), kHouse.y + 16, 24, "Open", Act::kOpen, side);
         }
         if (story.at == 4 || story.at == 9) add(kHouse.step.x, kHouse.step.y + 6, 34, "Listen", Act::kListen, 0, 1.1);
-        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take", Act::kTake);
+        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
     for (size_t i = 0; i < people.size(); i++) if (!people[i].walks) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
@@ -219,24 +217,23 @@ void Rules::do_near(const Near& what) {
         hero.laid = 1.6;
         tell(Event::kBreath, hero.x, hero.y);
         if (story.at == 4) story.at = 5, story.t = 0;
-        else remark("It still breathes.");
+        else remark("Still there.");
         return;
     case Act::kTake:
         hero.jar = true;
-        return remark("Her writing. \"Take me back to my stones. A little of me at each.\"");
+        return remark("To the thorn tree, then.");
     case Act::kTalk: return talk(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
     case Act::kReach:
-        if (!awake) return remark("Hard as stone. Something rattles inside."), tell(Event::kKnock, kPod.x, kPod.y);
+        if (!awake) return remark("It rattles."), tell(Event::kKnock, kPod.x, kPod.y);
         have[kRoot] = true;
         garden = std::max(garden, 2);
         tell(Event::kGain, kPod.x, kPod.y);
-        remark("It takes root wherever I let it.");
         open_panel(Panel::kBind, kRoot, Place::kAtFire);
         wakes_old = 1.2;
         return;
-    case Act::kRead: return remark("The next land is not built yet. The heath goes on, though.");
+    case Act::kRead: return remark("No way on yet.");
     case Act::kNone: return;
     }
 }
@@ -413,9 +410,9 @@ void Rules::step(double dt, Input input) {
     make_room();
     step_sleepers(dt);
     step_old(dt);
-    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old(), remark("Something turned over in the lake.");
-    if (old_rests() && garden < 3) garden = 3, remark("It sleeps again. This time in the water.");
-    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("Not yet. I have not found her stone.");
+    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old();
+    if (old_rests() && garden < 3) garden = 3;
+    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("The thorn tree's the other way.");
     if (hero.x < 14) hero.x = 14;
     remember();
 }
