@@ -56,7 +56,16 @@ They are in `engine/tools/models/hero` and come from Beyond, too. They need Pyth
 | The one file for the game | `python pack.py HERO` |
 | What is wrong in any step of any movement | `python audit.py` and `python joints.py` |
 
-How it is made: masses as distance functions that run into each other (`sculpt.py`), their surface as triangles, cloth as sheets and hard things as lathes, tubes and slabs (`cut.py`), folds, seams and fur laid onto the surface (`sewing.py`). Everything comes from scripts that anybody can run again.
+**For everybody besides the hero** there is `engine/tools/models/living`. It needs only numpy, runs on Windows as well, and knows bodies with any number of legs.
+
+| What for | Command |
+| --- | --- |
+| The clay of the whole cast, or of some, right into the game | `python clay.py wolf sheep` |
+| One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
+
+`game/look/figures.cpp` says which movement goes with which thing that the rules have them do. A finished body takes the place of its clay in `game/models/living` by the same name, with the same names of movements. The test `look_bodies` says if one is missing.
+
+How a hero is made: masses as distance functions that run into each other (`sculpt.py`), their surface as triangles, cloth as sheets and hard things as lathes, tubes and slabs (`cut.py`), folds, seams and fur laid onto the surface (`sewing.py`). Everything comes from scripts that anybody can run again.
 
 ## Limits
 
@@ -86,4 +95,6 @@ These happened to Taper. Whoever makes the next one begins with them.
 | Glove a lump with a hole | Near | Three fingers, thumb across, a grip that fills it |
 | Boots like cushions | Side, near | Sole with heel, welt, flat cap, narrow ankle with folds |
 | One foot half a unit over the floor | Measured | Hips lower, stance narrower |
+| A sleeping beast like a croissant, its feet in the hollow | The game's camera, in all six ways that it can lie | Spine and neck bent by 150 degrees together, feet under the chest, the tail round to the nose |
+| About to leap, and it looked like one at rest | The black shapes of all states beside each other | Chest down, rump and tail up: a shape that nobody has who rests |
 | Struck with the back of the blade | The game's camera, in a blow | The blade turned over |
