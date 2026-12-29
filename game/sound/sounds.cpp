@@ -231,15 +231,16 @@ void Sounds::walk(const Rules& state) {
     }
 }
 
-// A blow begins in the very step in which the blade touches, and it goes on while the two bodies stand still for a moment. A blade that has hit does not go on
-// through the air. One stroke through several bodies is one blow with a little more in it.
-void Sounds::fight(const Rules& state) {
-    constexpr double kCarries = 38, kReach = 60;
+// A blow begins in the very step in which the blade touches, and it goes on while the two bodies stand still for a moment. That may be the step in which she
+// swings or one soon after. A blade that has hit does not go on through the air. One stroke through several bodies is one blow with a little more in it.
+void Sounds::fight(double seconds, const Rules& state) {
+    constexpr double kCarries = 38, kReach = 70, kSwings = 0.4;
     const Hero& her = state.hero;
     bool sweeps = false, soft = false, stone = false, ends = false;
     int bodies = 0;
     double side = 0;
-    for (const Event& event : state.events) sweeps = sweeps || event.kind == Event::kSweeps;
+    swing_ += seconds;
+    for (const Event& event : state.events) if (event.kind == Event::kSweeps) sweeps = true, swing_ = 0, landed_ = false, swish_ = -1;
     for (const Event& event : state.events) {
         const bool hits = event.kind == Event::kHit;
         if (event.kind == Event::kKnock || event.kind == Event::kPlop) {  // the stone that she threw comes down, and the pack goes to look
@@ -250,7 +251,7 @@ void Sounds::fight(const Rules& state) {
         }
         if (event.kind == Event::kSplash) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 1.5 * loud::kWade, event.x, event.y, state, 0.78);
         if (!hits && event.kind != Event::kDull) continue;
-        if (!sweeps || length(event.x - her.x, event.y - her.y) > kReach) {  // a stone or a gust has hit it, somewhere
+        if (swing_ > kSwings || length(event.x - her.x, event.y - her.y) > kReach) {  // a stone or a gust has hit it, somewhere
             shot(hits ? one_of(kPeats, kPeatEnd, last_blow_) : one_of(kClinks, kClinkEnd, last_blow_), 0.6 * loud::kPeat, event.x, event.y, state, 1.2);
             continue;
         }
@@ -259,12 +260,16 @@ void Sounds::fight(const Rules& state) {
         for (const Event& other : state.events) if ((other.kind == Event::kYelp || other.kind == Event::kDigsIn || other.kind == Event::kTires) && length(other.x - event.x, other.y - event.y) < 0.01) ends = true;
     }
     if (bodies) {
+        if (swish_ >= 0) mixer.set_gain(swish_, 0, 10);
+        const bool first = !landed_;
+        landed_ = true, swish_ = -1;
+        if (!first && !ends) return;
         const double much = std::min(1.15, 0.95 + 0.05 * bodies), pitch = rolls_.between(0.95, 1.06);
         if (soft) mixer.play(ends ? one_of(kLasts, kLastEnd, last_blow_) : one_of(kPeats, kPeatEnd, last_blow_), 80, false, much * (ends ? loud::kLast : loud::kPeat), 0, pitch, clamp(side / bodies, -0.3, 0.3));
         else if (stone) mixer.play(one_of(kClinks, kClinkEnd, last_blow_), 80, false, much * loud::kClink, 0, pitch, clamp(side / bodies, -0.3, 0.3));
     } else if (sweeps) {
         const double x = her.x + std::cos(her.dir) * 22, y = her.y + std::sin(her.dir) * 22, across = 0.2 * std::cos(her.dir), much = her.young ? 0.5 : 1;
-        mixer.play(one_of(kMisses, kMissEnd, last_blow_), 70, false, much * loud::kMiss, 0, rolls_.between(0.94, 1.07), across);
+        swish_ = mixer.play(one_of(kMisses, kMissEnd, last_blow_), 70, false, much * loud::kMiss, 0, rolls_.between(0.94, 1.07), across);
         // On its way it brushes through what stands or lies there.
         const int cell = state.land.at(x, y);
         const double blades = cell >= 0 ? static_cast<double>(state.land.grass[static_cast<size_t>(cell)]) : 0, lie = fallen_at(state, x, y);
@@ -298,7 +303,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     blow(seconds, state, gusts);
     burn(seconds, state);
     walk(state);
-    fight(state);
+    fight(seconds, state);
     lay_ear(seconds, state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.

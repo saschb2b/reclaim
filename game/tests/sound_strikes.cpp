@@ -21,7 +21,8 @@ struct Blow {
     int most = 0;
 };
 
-Blow blow(std::initializer_list<Event::Kind> kinds, int bodies = 1) {
+// `later` is how many steps after the swing the blade gets there
+Blow blow(std::initializer_list<Event::Kind> kinds, int bodies = 1, int later = 0) {
     constexpr int kTries = 6;
     Rules rules{7};
     Sounds sounds;
@@ -44,6 +45,7 @@ Blow blow(std::initializer_list<Event::Kind> kinds, int bodies = 1) {
         const size_t from = tape.samples().size() / 2;
         for (const auto kind : kinds) {
             const bool on_her = kind == Event::kSweeps;
+            if (!on_her && later && kind == Event::kHit) run(later);
             for (int k = 0; k < (on_her ? 1 : bodies); k++) rules.events.push_back({kind, rules.hero.x + (on_her ? 0 : 24 + k), rules.hero.y});
         }
         run(90);
@@ -78,13 +80,14 @@ int main() {
         printf("%-12s %6.1f dB, begins after %4.1f ms, is over after %4.0f ms, below 200 Hz %5.1f dB, after 0.14 s %5.1f dB, most %d\n", name, one.loud, one.begins, one.lasts, one.low, one.after, one.most);
     };
     const Blow air = blow({Event::kSweeps}), peat = blow({Event::kSweeps, Event::kHit}), stone = blow({Event::kSweeps, Event::kDull});
-    const Blow last = blow({Event::kSweeps, Event::kHit, Event::kYelp}), crowd = blow({Event::kSweeps, Event::kHit}, 5), alone = blow({Event::kHit});
-    show("a miss", air), show("into peat", peat), show("on stone", stone), show("the last", last), show("through five", crowd), show("a throw hits", alone);
+    const Blow last = blow({Event::kSweeps, Event::kHit, Event::kYelp}), crowd = blow({Event::kSweeps, Event::kHit}, 5), alone = blow({Event::kHit}), late = blow({Event::kSweeps, Event::kHit}, 1, 5);
+    show("a miss", air), show("into peat", peat), show("on stone", stone), show("the last", last), show("through five", crowd), show("a throw hits", alone), show("a late hit", late);
     check(peat.begins < 5 && stone.begins < 5 && last.begins < 5, "a blow is heard in the step in which the blade touches");
     check(peat.lasts > 60 && peat.lasts < 200, "it lasts about as long as the two stand still");
     check(peat.loud > air.loud + 4, "a hit is louder than a miss");
     check(peat.low > stone.low + 5, "peat is low and stone is not");
     check(last.after > peat.after + 5, "after the last one something falls");
+    check(std::fabs(late.loud - peat.loud) < 1.5 && late.lasts < peat.lasts + 1000.0 * 5 / 60 + 20, "a blade that arrives later hits as hard");
     check(crowd.loud > peat.loud && crowd.loud < peat.loud + 5, "one stroke through five is one blow");
     check(std::max({air.most, peat.most, stone.most, last.most, crowd.most}) < 20000, "nothing is cut off, even at the loudest setting");
     printf("%d wrong\n", wrong);
