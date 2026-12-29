@@ -106,6 +106,7 @@ python3 tools/reclaim.py media AREA/topic PICTURE.png …   # makes small JPEGs 
 - **It lies in `docs/concepts/`** as `NAME-1-painted.jpg`, `NAME-2-model.jpg` or `NAME-3-game.jpg`. No picture is ever written over. If the game shows it better one day, that is `NAME-4-game.jpg`, beside the one before.
 - **A JPEG, at most 1600 pixels wide and high.** About 300 KB are enough, and 600 KB are the limit.
 - **Only what is in the game with this request.** What is not there yet stays empty.
+- **Copy a cell that has a picture.** If yours is the first in its column, copy the heading with its `&numsp;` too: they keep the column wide, or GitHub makes the picture tiny.
 
 ## Commits
 

@@ -10,7 +10,7 @@ The good ideas in pictures, and what became of them. An idea begins as paint, be
 
 ## The land
 
-| What it is, and why | Painted | As a model | In the game |
+| What it is, and why | Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | As a model&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | In the game |
 | --- | --- | --- | --- |
 | **One land**<br>The whole heath on one sheet, from the dead river up to the spring. Two ways lead up, and the water comes down.<br><br>*Why:* the owner about it: "Who painted this nice cart here?" | <img src="concepts/one-land-1-painted.jpg" width="300" alt="A map in ink: the lake, the wall across the land, the old channel, and the stone with the six in the north"><br>29 December 2026 | <img src="concepts/one-land-2-model.jpg" width="300" alt="The first rough model of the land: a long wall, and far away the stone, the thorn tree and six hills"><br>29 December 2026 | |
 | **Grown shut**<br>The old gate at the spring. The thorn tree stands on it and holds on to it. When it wakes up it lets go.<br><br>*Why:* the ashes themselves make this the greenest place of the land. The tree stands on the skyline from the beginning, and there is no lock that somebody has to explain. | <img src="concepts/gate-grown-shut-1-painted.jpg" width="300" alt="A bent thorn tree whose roots hold a stone gate shut, dry, and with water below it"><br>29 December 2026 | | |
@@ -22,7 +22,7 @@ The good ideas in pictures, and what became of them. An idea begins as paint, be
 
 The owner left the plants and the houses to the lead: "You decide what's matching the best vibe here for our game." The lead took those that show what the wind or the thirst has done to them, and that one understands without a word.
 
-| What it is, and why | Painted | As a model | In the game |
+| What it is, and why | Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | As a model | In the game |
 | --- | --- | --- | --- |
 | **The stone again**<br>A shrub lives behind a stone and has exactly its outline.<br><br>*Why:* one reads the wind from it. | <img src="concepts/plant-the-stone-again-1-painted.jpg" width="300" alt="A shrub behind a stone, dry and after the water"><br>29 December 2026 | | |
 | **Two**<br>One tree died in the wind, and the other holds on to it. After the water it covers both with leaves.<br><br>*Why:* whoever has died still gives shelter, like Gran. | <img src="concepts/plant-two-1-painted.jpg" width="300" alt="A dead tree and a living one that leans on it, dry and after the water"><br>29 December 2026 | | |
@@ -34,7 +34,7 @@ The owner left the plants and the houses to the lead: "You decide what's matchin
 
 What the people of the heath have built. The wind turns at night, so Prow and Down the steps have a second door on the other side, and the one that is not in use is shut. `rooms` builds these.
 
-| What it is, and why | Painted | As a model | In the game |
+| What it is, and why | Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | As a model | In the game |
 | --- | --- | --- | --- |
 | **Prow**<br>A house with its point towards the wind. Ropes and stones hold the dead turf, and later the roof is a garden.<br><br>*Why:* from above one sees at once where the wind is. | <img src="concepts/house-prow-1-painted.jpg" width="300" alt="A house with a pointed end, dry, and with flowers on its roof"><br>29 December 2026 | | |
 | **Down the steps**<br>They dug, always after the damp. When the lower room has water, they live on the roof.<br><br>*Why:* what was a refuge becomes a well. | <img src="concepts/house-down-the-steps-1-painted.jpg" width="300" alt="A flat roof with steps down on both sides, and later an orange awning on it"><br>29 December 2026 | | |
@@ -48,15 +48,15 @@ What the people of the heath have built. The wind turns at night, so Prow and Do
 
 **One of the first three goes with Taper.** The owner has not chosen yet. When they have, the other two leave this page.
 
-| What it is, and why | Painted | As a model | In the game |
+| What it is, and why | Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | As a model&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | In the game&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; |
 | --- | --- | --- | --- |
-| **Sheaf**<br>Straw with a string round its belly. It runs ahead and runs back, and puts its head into her coat when it is afraid.<br><br>*Why:* it runs, so one wants to run, too. | <img src="concepts/small-one-sheaf-1-painted.jpg" width="300" alt="A small bird out of straw, large, beside Taper, and asleep"><br>29 December 2026 | | |
-| **Last sip**<br>Clay of the lake with the last water in it. It carries it, spills nothing, and covers it with both hands.<br><br>*Why:* from above one sees blue, the only water in the land. | <img src="concepts/small-one-last-sip-1-painted.jpg" width="300" alt="A small cup of mud with water in it, large, beside Taper, and asleep"><br>29 December 2026 | | |
-| **Tussock**<br>A clump of old grass on four feet. It jumps about and wants to play.<br><br>*Why:* asleep, any clump of grass could be it. | <img src="concepts/small-one-tussock-1-painted.jpg" width="300" alt="A calf out of grass, large, beside Taper, and asleep"><br>29 December 2026 | | |
+| **Sheaf**<br>Straw with a string round its belly. It runs ahead and runs back, and puts its head into her coat when it is afraid.<br><br>*Why:* it runs, so one wants to run, too. | <img src="concepts/small-one-sheaf-1-painted.jpg" width="300" alt="A small bird out of straw, large, beside Taper, and asleep"><br>29 December 2026 | <img src="concepts/small-one-sheaf-2-model.jpg" width="300" alt="Sheaf in clay"><br>29 December 2026 | |
+| **Last sip**<br>Clay of the lake with the last water in it. It carries it, spills nothing, and covers it with both hands.<br><br>*Why:* from above one sees blue, the only water in the land. | <img src="concepts/small-one-last-sip-1-painted.jpg" width="300" alt="A small cup of mud with water in it, large, beside Taper, and asleep"><br>29 December 2026 | <img src="concepts/small-one-last-sip-2-model.jpg" width="300" alt="Last sip in clay"><br>29 December 2026 | |
+| **Tussock**<br>A clump of old grass on four feet. It jumps about and wants to play.<br><br>*Why:* asleep, any clump of grass could be it. | <img src="concepts/small-one-tussock-1-painted.jpg" width="300" alt="A calf out of grass, large, beside Taper, and asleep"><br>29 December 2026 | <img src="concepts/small-one-tussock-2-model.jpg" width="300" alt="Tussock in clay"><br>29 December 2026 | |
 | **The sleeping hill**<br>By day a hill among others. At dusk the ground tears, and it gets up. Where others have a face it is hollow.<br><br>*Why:* no animal has to be the enemy. It is the land itself, and it is thirsty. | | | <img src="concepts/sleeping-hill-3-game.jpg" width="300" alt="Six mounds of grass, asleep on the left, and awake with dark hollows on the right"><br>29 December 2026 |
 
 ## Moments
 
-| What it is, and why | Painted | As a model | In the game |
+| What it is, and why | Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | As a model | In the game |
 | --- | --- | --- | --- |
 | **The evening walk**<br>At dusk the six trot past the camp to the last mud. One of them oversleeps every evening, and nobody goes to bed before it has gone past.<br><br>*Why:* the lead: "yes, this is the evening". Long shadows, an empty place on the skyline, and four small people with their backs to it. | <img src="concepts/evening-walk-1-painted.jpg" width="300" alt="The sun on the horizon, five of the six in a line on their way to the mud, and Taper who watches"><br>29 December 2026 | | |
