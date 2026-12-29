@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import checks
 from places import command, heavy, place, timing
 
 if os.name == 'nt':
@@ -70,13 +71,13 @@ def environment(root, common, home):
     return env
 
 
-def tests(folder, part, names):
+def tests(folder, part):
     """CTest knows which tests exist on this system, even before they are built."""
     listed = subprocess.check_output(['ctest', '--test-dir', folder / part, '--show-only=json-v1'])
     known = [test['name'] for test in json.loads(listed)['tests']]
     if not all(re.fullmatch(r'\w+', name) for name in known):
         sys.exit('A test name must contain only letters, numbers and underscores.')
-    return [name for name in known if not names or part in names or name.startswith(tuple(names))]
+    return known
 
 
 def batches(names, size=20):
@@ -109,11 +110,20 @@ def build(root, action, names):
     if action == 'build':
         targets = [name for name in names if name != 'rules']
         if 'rules' in names:
-            targets += ['game_rules', *('test_' + name for name in tests(folder, 'game', ['rules']))]
+            targets += ['game_rules', *('test_' + name for name in tests(folder, 'game') if name.startswith('rules'))]
         return subprocess.run([*ninja, *targets]).returncode
 
-    game = tests(folder, 'game', names)
-    engine = [] if action == 'game' else tests(folder, 'engine', names)
+    game = tests(folder, 'game')
+    engine = [] if action == 'game' else tests(folder, 'engine')
+    linux = checks.linux_only(root, engine) if sys.platform == 'win32' and action != 'game' else set()
+    if names:
+        for message in checks.missing(names, game, engine, linux):
+            print(message, flush=True)
+            wrong = 1
+        if 'game' not in names:
+            game = [test for test in game if test.startswith(tuple(names))]
+        if 'engine' not in names:
+            engine = [test for test in engine if test.startswith(tuple(names))]
     if not game and not engine:
         sys.exit('No tests match these names.')
     print(f'{len(game)} game tests and {len(engine)} engine tests.', flush=True)
@@ -125,6 +135,8 @@ def build(root, action, names):
             wrong |= run_tests(folder, ninja, group, ['test_' + name for name in group])
         finally:
             clean(root, group)
+    if not names:
+        checks.summary(len(linux))
     return wrong
 
 
@@ -140,15 +152,15 @@ def run(root, common, home, action, names):
         with local:
             return build(root, action, names)
     if action == 'check' and (not names or 'all' in names):
-        from checks import changed
         if names and names != ['all']:
             sys.exit('Use check all by itself.')
-        scope = 'all' if names else changed(root)
-        print({'host': 'Host tests only. GitHub runs the game and engine tests before merge.',
+        scope = 'all' if names else checks.changed(root)
+        print({'host': 'Host tests only. GitHub runs the game and engine tests on main.',
                'game': 'Host and game tests. GitHub runs the engine tests before merge.',
                'all': 'All checks. This includes the engine on this computer.'}[scope], flush=True)
         wrong = subprocess.run([sys.executable, '-m', 'unittest', 'discover'], cwd=root).returncode
         if scope == 'host':
+            checks.summary(0)
             return wrong
         with heavy(home), local:
             return wrong | build(root, scope, [])

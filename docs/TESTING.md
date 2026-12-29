@@ -5,6 +5,8 @@ Documents, skills, changelog entries and tools need only the host tests. These t
 A game change adds the game build and its tests. GitHub runs the engine tests before merge.
 An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
 Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Each name or prefix must match here. A missing test fails the check even when all other names pass.
+Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
 | What | How | Where it runs |
 | --- | --- | --- |
