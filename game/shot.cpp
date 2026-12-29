@@ -231,7 +231,7 @@ int main(int argc, char** argv) {
             const auto is = [&](int what) { return reclaim::lerp(from.is[what], to.is[what], part); };
             reclaim::Input pressed;
             const double x = to.is[Key::kGoX] - rules.hero.x, y = to.is[Key::kGoY] - rules.hero.y, far = reclaim::length(x, y);
-            if (far > 200) rules.hero.x = to.is[Key::kGoX], rules.hero.y = to.is[Key::kGoY];  // a cut
+            if (far > 600) rules.hero.x = to.is[Key::kGoX], rules.hero.y = to.is[Key::kGoY];  // a cut
             else if (far > 3) pressed.x = x / far, pressed.y = y / far;
             rules.step(1.0 / 60, pressed);
             rules.wake = is(Key::kDays), rules.clock = is(Key::kClock), rules.rain = is(Key::kRain), rules.wet = is(Key::kWet), rules.clouds = is(Key::kClouds);

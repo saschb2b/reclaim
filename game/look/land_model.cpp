@@ -588,6 +588,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
     if (thing.kind == Thing::kMill) look.turned = state.awake && state.wake > (is_slow ? coming.water + 0.02 : 0.72) ? std::fmod(state.time * 1.1, kTau) : 0.3;
+    if (thing.kind == Thing::kPod && is_slow) look.awake = state.awake ? smooth(0.60, 0.68, state.wake) : 0;  // in the first night, when the isle is one
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
     look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
