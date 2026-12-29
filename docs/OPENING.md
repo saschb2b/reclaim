@@ -13,7 +13,7 @@ The hero is Taper. Her grandmother dies, and Taper calls her Gran. Everybody who
 - **Nobody hears everything.** What Gran says while you creep depends on what you do. A line comes once and does not come back.
 - **The hand is free,** unless it says that it is not.
 
-The yard: the gate is in the east and the house in the north. The bench stands in the middle. Gran sits on it with her back to the gate, as everybody here sits with their back to the wind. The wood pile stands between the gate and the bench. The wind comes from the gate.
+The yard: the gate is in the east and the house in the north. The bench stands in the middle. Gran sits on it with her back to the gate, as everybody here sits with their back to the wind. The wood pile stands beside the way from the gate to the bench. The wind comes from the gate.
 
 ## The script
 
@@ -39,7 +39,7 @@ Go round her, and the wind comes from Gran to you. Now you stand in front of her
 > **Gran:** Doesn't count. I was asleep.
 > **Taper:** Again!
 
-Taper runs to the gate, and Gran pulls the hat down. You take the way that worked. But while you are on it, smoke and straw hang still. Then the wind turns round. It brings you to Gran, and it takes the hat off her head.
+Taper runs to the gate, and Gran pulls the hat down. You take the way that worked. But while you are on it, the smoke goes straight up and the straw lies still. Then the wind turns round. It brings you to Gran, and it takes the hat off her head.
 
 > **Gran:** Jam! My hat!
 
@@ -72,7 +72,7 @@ Second cup. Gran has had enough herself, and puts her spoon into her cup:
 > **Gran:** With this hand. Smell it.
 > **Taper:** Onions.
 
-Third cup:
+—
 
 > **Gran:** When I'm dead I'll go again.
 > **Taper:** How?
@@ -82,13 +82,19 @@ Gran pours once more. Now the button does something else, and its sign stands be
 
 > **Taper:** You're heavy.
 
-### 2:40 Taper is twelve
+### 2:35 Taper is twelve
 
-Late summer. The same bench and the same wind. Straw lies all round Gran, more than anybody can sweep. The carter's boy leans at the gate beside Taper. He is a little older than her, and his name is Harm. They are in the middle of it.
+Late summer. The same bench and the same wind. Straw lies all round Gran, more than anybody can sweep. Taper sits on the doorstep. The carter's boy comes in through the gate. He is a little older than her, and his name is Harm. His mother makes butter. Gran does not turn round.
 
-> **Harm:** They don't snore.
-> **Harm:** My uncle drives past every week.
-> **Harm:** It's just hills.
+> **Gran:** Butter.
+
+Harm smells his sleeve.
+
+> **Harm:** Every time.
+
+He goes over to Taper. She has told him about the stone.
+
+> **Harm:** My uncle says it's just hills.
 > **Taper:** Gran?
 > **Gran:** His uncle's an idiot.
 > **Taper:** Did one snore or not?
@@ -103,20 +109,20 @@ Harm picks up a stone, throws it onto the wood pile and grins.
 
 > **Gran:** Get off my wood!
 
-The hat is over her eyes, so she cannot see him. But now she listens to the pile, and for as long as she does she does not hear your steps. He goes out of the gate and waits on the path. You can creep up on her or go after him. Now you have stones, too.
+She listens to the pile, and for as long as she does she does not hear your steps. He goes out of the gate and waits on the path. You can creep up on her or go after him. Now you have stones, too.
 
 *You win.* This time she does not say that it doesn't count.
 
 > **Taper:** Got you.
 > **Gran:** Best of three.
 
-*You go.* As soon as you are through the gate, the wind brings you to her:
+*You go.* Gran has not moved, and the hat is over her eyes. As soon as you are in the gate:
 
-> **Gran:** I can smell you leaving.
+> **Gran:** Shut the gate!
 
 It goes dark on Taper's next steps, whatever you did. Nobody comes back to it.
 
-### 3:30 Taper is grown
+### 3:25 Taper is grown
 
 Evening. It has rained, the yard is wet, and the straw is gone. Taper comes in through the gate with wood under her arm. Beside Gran leans a stick, and on the bench stands a cup. The wind blows from you straight to her.
 
@@ -131,11 +137,11 @@ Gran does not say that she is asleep. She says nothing. You walk up to her, and 
 *You go back and make a noise:* with the broom, with a stone, or by running into the wood pile. It has to be loud.
 
 > **Gran:** Ha! Jam!
-> **Taper:** Not again.
+> **Taper:** I washed my hands.
 
 *You only stand there.* After fifteen seconds she turns round by herself and asks how long you have been there. The cup stays whole.
 
-### 4:05 The other way round
+### 4:00 The other way round
 
 > **Gran:** My turn.
 
@@ -159,13 +165,13 @@ After the fifth time, or as soon as you leave her alone for long enough, there i
 
 Gran sits down. She opens her wrap and puts it round both of them. They sit. For two seconds nothing that you do ends it. After that a new push of the stick does, or it gets dark by itself after ten.
 
-### 5:00 Autumn
+### 4:55 Autumn
 
 Some weeks later, in the morning. It has not rained since. Taper sits on the same bench with her back to the gate and the hat over her eyes. Beside her it is empty. Leaves lie all over the yard. The wind comes from the gate.
 
 You can push up the hat and turn round, as often as you like. Nobody says anything.
 
-When you get up, the broom leans at the wood pile. If you sweep the leaves you find prints in the dry mud. The leaves came down in the night after that evening, and nobody has swept since. Gran's go away from the bench in a wide bend and come back to it: step, stick, step. **For each time that you turned round there is one single foot.** They end behind the bench. In front of it two people go to the house, side by side. If you do not sweep, the wind uncovers the first of them.
+When you get up, the broom leans at the wood pile. If you sweep the leaves you find prints in the dry mud. The leaves came down in the night after that evening, and nobody has swept since. Gran's go away from the bench in a wide bend and come back to it: step, stick, step. **For each time that you turned round there is one single foot.** That one is deep, it stands by itself, and there is no hole of the stick beside it. The line goes up to the back of the bench and then round it. In front of it two people go to the house, side by side. If you do not sweep, the wind uncovers the first of them.
 
 In the house one bed has no blanket. On the table stand one cup, or two if you did not break one, and a jar with a lid, tied up in a strip of her wrap. Nothing glows in the hearth until you go near it. Then Taper pushes the ash aside, takes out an ember and puts it into a small pot. The sign beside the jar says:
 
@@ -173,9 +179,13 @@ In the house one bed has no blanket. On the table stand one cup, or two if you d
 
 She lifts it with one hand.
 
-At the gate stands Harm, who has grown a beard, with something wrapped in a cloth.
+You cross the yard, and the wind is in your face. At the gate stands Harm, a head taller than before. He has something wrapped in a cloth, and he takes a breath to say something.
 
-> **Harm:** My mother sends butter.
+> **Taper:** Butter.
+
+—
+
+> **Harm:** My mother sends it.
 
 He looks at the jar.
 
@@ -185,7 +195,7 @@ He looks at the jar.
 
 He steps aside. You go through the gate.
 
-### 6:15 The heath
+### 6:10 The heath
 
 She comes in through a gap in the bank, and the picture opens by itself. Small and far away, against the sky, stand a thorn tree and a stone, and round them lie six hills with grass on them. Nothing in the picture gives them away. Harm would say that he told us so. Nobody says anything, and neither the jar nor the hat does anything. A new push of the stick ends it.
 
@@ -197,28 +207,27 @@ Gran has the nose and the ears of the pack, by the same rules. Whatever works on
 
 | What you do | What she says | What the pack does with it |
 | --- | --- | --- |
-| You come with the wind | "Jam." At twelve it is "Soap. For him?" | It smells you, and far earlier than it hears you |
+| You come with the wind | "Jam." At twelve it is "Soap. For him?" Harm is "Butter." | It smells you, and far earlier than it hears you |
 | You stand behind the wood pile, in its lee | "Where did you go?" | A wall or a rock stops a scent |
 | You step near her, on straw | "That goat has small feet." | It turns its head to a sound and listens |
-| You step again before she has settled | Taper giggles. "Goats don't giggle." You are caught | It comes |
+| You step again before she has settled | Taper giggles. "Ha!" You are caught | It comes |
 | You sweep | "What are you doing?" — "Sweeping." — "Since when?" | It hears the broom as far as a step. So one sweeps once, waits, and goes the clean way |
-| You run | "That's no goat. That's a cow." | More steps, more noise |
+| You run | "I heard that." | More steps, more noise |
 | Something falls on the wood pile, from twelve on | "Get off my wood!" The next time she only turns her ear there | It goes to the stone and not to you |
-| You leave by the gate | "I can smell you leaving." | A scent goes on when you do not mean anybody |
+| You leave by the gate | "Shut the gate!" | A scent goes on when you do not mean anybody |
 | It is quite still, and then the wind turns | "Jam! My hat!" | A way that was right a moment ago is wrong |
 
-**What does not fit yet.** The pack hears a step on every ground, for 38 pixels. Then straw and swept earth are the same, and sweeping teaches something wrong. Either a step on straw, dry leaves and heather is heard further than one on bare earth, there and here, or the straw goes. I would want the first. It is a rule, so `rules` and the owner decide.
+**What does not fit yet.** The pack hears a step on every ground, for 38 pixels. Then straw and swept earth are the same, and sweeping teaches something wrong. So a step on straw, dry leaves and heather will be heard further than one on bare earth, for Gran and for the pack. `rules` makes it.
 
 ## What I would cut if it drags
 
-It is about six minutes and a quarter now, by my count. Nobody has played it. In this order:
+It is about six minutes now, by my count. Nobody has played it. In this order:
 
-1. The third cup, and with it one round of pouring. What Gran says there goes to the second.
-2. "Fast asleep", "Still jam" and the finger in the wind, if people go round by themselves.
-3. The butter. Harm then only looks at the jar.
-4. The second round at six, with the hat. It costs half a minute. It is the first laugh and the only time that the wind turns, so I would do it with a heavy heart.
+1. "Fast asleep", "Still jam" and the finger in the wind, if people go round by themselves.
+2. The sugar, and the two lines about it.
+3. The second round at six, with the hat. It costs half a minute. It is the first laugh and the only time that the wind turns, so I would do it with a heavy heart.
 
-**Never:** the silence when Taper is grown, the tree, the prints.
+**Never:** "One of them snored", and everything from "When I'm dead" to "You're heavy". The silence when Taper is grown, the tree, the prints.
 
 ## What may go wrong
 
@@ -226,7 +235,7 @@ It is about six minutes and a quarter now, by my count. Nobody has played it. In
 - One has to see where the wind goes from the first second. If that fails, "Jam" looks like bad luck. Smoke, straw and the wrap are the first try. Three straw hives are a second sign, since the bees leave on the side without wind, but from above they may be too small.
 - **Whoever breaks the cup** gets two lines that nobody else hears, and finds one cup on the table in the autumn. Nothing is taken from them, and nobody blames them. It hurts because Gran makes light of it.
 - The empty yard waits for the player. The prints have to begin where one looks, or somebody thinks that the game has stopped.
-- The prints have to be readable: one line that stands clear, with the holes of the stick and the single feet.
+- The prints have to be readable: one line that stands clear, with the holes of the stick and the single feet. A fresh reader did not understand the single feet and would have cut them. They stay, and the picture has to show whether one gets it.
 - The wind turns just when you take the way that worked. That is the law of the heath, and somebody may call it cheating. The five still seconds before it have to be long enough to wait instead of going on.
 - Going round means that one creeps up to Gran's face. It only works as long as the hat is over her eyes, and one has to see that it is.
 - Somebody may take the hat as a sign with a meaning. It is a hat. Nobody speaks of it.
@@ -255,18 +264,19 @@ At the stone on the heath Taper has to kneel down to lay a part of the ashes, wi
 - **At the last stone** Taper sits down on the bench at home, with her back to the gate. You can turn round. First the yard is empty. Then a hill lies outside of the gate that was not there before. Then there are more, from every land. They have come after her. Nobody touches her shoulder.
 - **Doubt:** the pack has to lie down as soon as she looks at it, and that is a new rule. As one for this moment only it would be a trick. As one for the whole heath it changes every hunt. `rules` has to try it. And to wait with something behind one may be more fright than we want.
 
-### B. She never came
+### B. Not this time
 
-Okka, the old one in the camp, sits with her back to you when you come. The wind brings her the smell of Gran's hearth. "Rike," she says, without turning round. "You don't get me twice."
+Okka, the old one in the camp on the heath, sits by the fire with her back to you. You come with the wind behind you, in Gran's hat, with an ember from Gran's hearth.
 
-So one hears it in pieces. Here Gran was Rike, and they played it all their lives. Rike cheated. On the night when the brook stopped it was Okka's turn to sit. She sat with her eyes shut and listened. "I thought, she's good today." She sat there until it got light. "She still owes me that one."
+> **Okka:** Not this time, Rike.
 
-Taper has to tell her that Rike is dead. Okka says nothing about it. She asks who won, at the end.
+Then she turns round and sees Taper. That is all of it.
 
-- **What it means now:** somebody else has sat on an empty bench, and longer than you. She has been angry for fifty years, and one knows why.
-- **In other lands** nobody plays. There is always somebody who knew Gran by another name, and each has something of hers to complain about.
-- **At the last stone:** when Taper comes back with the empty jar, Okka sits on the bench in the yard, with her back to the gate and her eyes shut. You can creep up on her. She lets you win, or she does not.
-- **Doubt:** Okka tells, and one only listens. It is good for a minute and no longer. And the proposal that Gran left in the night when the brook stopped is not decided, so this one leans on it.
+- **What it means now:** somebody here has lost to Gran, more than once, and still minds. Up here Gran had another name.
+- **When it comes:** once, the first time that you come up to her from the windy side. Whoever comes from the other side never hears it, and has crept up on Okka without knowing.
+- **In other lands** it is as small: one line of somebody who thinks for a moment that she has come back, and is annoyed. Nobody there plays the game.
+- **At the last stone** it is not there.
+- **Doubt:** some will miss it, and some will ask who Rike is. Both are fine. Whatever explains it goes out.
 
 ### C. The small one is a stone
 
@@ -278,7 +288,7 @@ On the heath a pebble lies behind Taper, always where she stands between it and 
 
 ### What I would take
 
-**A to play and B to hear.** Then it is played three times in the whole game: with Gran, with the hills, and at the last stone. In between somebody tells of it once. Both have an ending at the bench, and there can be only one. I would take the hills, because they have been with the player for longer, and let Okka ask who won.
+**A to play and B to hear.** Then it is played three times in the whole game: with Gran, with the hills, and at the last stone. In between comes one line.
 
 **C I would leave out as a game.** What is good in it belongs to the small one anyway: it comes because of the calm behind her, and it lies down when it is frightened, as all of its kind do. Nobody has to notice that it is like the bench.
 
