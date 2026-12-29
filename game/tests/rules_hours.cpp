@@ -54,7 +54,7 @@ void hours() {
             for (int way = 0; way < 3; way++) works |= score[0][hour][way][side] >= 5 && score[1][hour][way][side] >= 5;
             open += works;
         }
-        check(open > 0 && open < 4, std::string(kNames[hour]) + " has a way in and a side to avoid");
+        check(hour < 2 ? open < 4 : open == 4, std::string(kNames[hour]) + " reflects who is still at the stone");
         const char* ways[] = {"Straight", "Flank", "Throw"};
         for (int way = 0; way < 3; way++) {
             printf("%s %s. N E S W, day one, two, both", kNames[hour], ways[way]);

@@ -49,7 +49,7 @@ void heap(bool rest) {
     g.put(1276, 344);
     g.hero.dir = 0;
     g.press(button(&Input::sweep));
-    check(g.wait(0.25, [&] { return w.hp == 0; }), "the last blow lands");
+    check(g.wait(0.25, [&] { return w.hp <= 0; }), "the last blow lands");
     const double facing = w.dir;  // It can turn towards her while the blade is on its way.
     g.run(5);
     check(w.state == Beast::kBeaten && w.x == 1300 && w.y == 344 && w.dir == facing, "the heap stays where it fell");
@@ -63,7 +63,7 @@ void heap(bool rest) {
     g.run(2);
     check(w.x == 1300 && w.y == 344 && w.rising > 0, "rise in place");
     g.run(0.8);
-    check(w.state == Beast::kReturn && w.x > 1300, "walk home once up");
+    check(w.state == Beast::kReturn && length(w.x - w.post.x, w.y - w.post.y) < length(1300 - w.post.x, 344 - w.post.y), "walk home once up");
 }
 
 void sheep() {

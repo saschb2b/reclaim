@@ -75,7 +75,7 @@ void hours() {
     }
     for (int day = 0; day < 2; day++) {
         check(score[0][day][0] <= 3 && score[0][day][3] >= 16, "the cut is a night walk");
-        check(score[2][day][0] >= 16 && score[2][day][3] <= 3, "the east throw is a morning walk");
+        check(score[2][day][0] <= 3 && score[2][day][3] >= 16, "the east throw no longer gets past the sleepers");
     }
     check(smelled[0][0] >= 32 && !smelled[0][3], "a nose at the mouth explains the difference");
     const char* names[] = {"Channel", "North flank", "East throw"};

@@ -263,7 +263,7 @@ void Rules::step_wolf(Beast& w, double dt) {
         else if (!sure && w.t >= kWarning && w.suspects < 0.1) w.state = Beast::kReturn, w.t = 0;
         break;
     case Beast::kReturn:
-        if (walk_to(w, w.post.x, w.post.y, 66, dt) < 10 || w.t > 22) {
+        if (walk_to(w, w.post.x, w.post.y, 66, dt) < (!awake && w.trip == Beast::kBed ? 1.5 : 10) || w.t > 22) {
             w.state = !awake && w.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
             w.t = 0, w.suspects = 0, w.has_aim = false, w.ear = {};
         }

@@ -28,7 +28,7 @@ void Rules::pack_day(Beast& w, double dt) {
         w.state = Beast::kGuard, w.t = 0, w.suspects = 0, w.ear = {};
         return;
     }
-    if (w.trip != Beast::kIn && (clock < kSunset || clock >= kHomeward + w.k * 1.6 / kDay)) {
+    if (w.trip != Beast::kIn && (clock < kSunset || clock >= kHomeward + (w.k == kSnorer ? 14 : w.k * 1.6) / kDay)) {
         w.trip = Beast::kIn, w.next = 0, w.drinks = false;
     }
     if (w.drinks) {
@@ -53,7 +53,7 @@ void Rules::pack_day(Beast& w, double dt) {
             events.back().k = w.k;
         }
     }
-    if (far > 3) return;
+    if (far > (out ? 3 : 12)) return;
     if (out && w.next == way.boards) {
         passed++, quiet = 0, w.boards = 46;
         if (!cut.on()) {

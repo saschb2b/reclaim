@@ -58,8 +58,8 @@ void night(Play g, Hand hand, Score& score) {
                 const double x = w.x - g.hero.x, y = w.y - g.hero.y;
                 return length(x, y) < 170 && x * in.x + y * in.y > 0;
             });
-            if (near && wait < 6 && !g.hunted()) in = {}, wait += 1.0 / 60;
-            if (g.hunted()) in.run = true;
+            if (next == 6 && near && wait < 6 && !g.hunted()) in = {}, wait += 1.0 / 60;
+            else if (near || g.hunted()) in.run = true;
         }
         g.press(in);
     }

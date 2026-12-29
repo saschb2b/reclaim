@@ -38,7 +38,7 @@ void Rules::step_people(double dt) {
         if (!awake && clock >= kSunset && clock < kDawn) {
             constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             const bool bed = passed == 6 && quiet >= 2.5;
-            const Point at = bed ? one.west : seats[one.kind - Person::kOkka];
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seats[one.kind - Person::kOkka];
             one.wait = one.long_way = 0;
             one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
             one.seat = !bed && !one.walks;

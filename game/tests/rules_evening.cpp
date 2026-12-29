@@ -81,13 +81,13 @@ void thirsty() {
     Play g(19);
     g.start_heath();
     g.clock = Rules::kSunset;
-    g.put(680, 616);
+    g.put(955, 421);
     g.blow(kPi / 2);
     g.run(22);
     check(!g.hunted() && g.hero.hp == kHearts && g.passed, "they walk past her even in her scent");
     check(g.wait(19, [&] {
         const auto& w = g.wolves[kSnorer];
-        return w.trip == Beast::kOut && length(w.x - g.hero.x, w.y - g.hero.y) < 33;
+        return w.trip == Beast::kOut && length(w.x - g.hero.x, w.y - g.hero.y) < 26;
     }), "she can meet the late one by itself");
     Beast& late = g.wolves[kSnorer];
     g.hero.dir = std::atan2(late.y - g.hero.y, late.x - g.hero.x);
