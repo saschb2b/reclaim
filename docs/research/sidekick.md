@@ -61,6 +61,36 @@ People will compare us with these. The first four are the nearest.
 - **A sweet scene wears out next.** Kena shows ["an identical cutscene"](https://steamcommunity.com/id/therealsnazzy/recommended/1954200/) for each small one that joins, and it becomes "a burden". Elizabeth has about eight places for a rare moment, and when she has used one [the others are erased](https://www.youtube.com/watch?v=KKz45K4teqA).
 - **Stubborn is sweet until one needs it.** Agro, the horse, refused two or three times. ["It got annoying, so we gave up on that idea."](https://glitterberri.com/?p=3489) *Mine:* it may have a will of its own whenever nothing hurts, and never in danger.
 
+## Found again from above, in high grass, at dusk
+
+Looked up on 29 December 2026, before anything walks in the game. The question: who made a small one that nobody loses from above, and what did makers of companions have to take back?
+
+| Who | What they did | Why | What went wrong | What we take, and what we leave |
+| --- | --- | --- | --- | --- |
+| [Pikmin](https://www.nintendo.com/us/whatsnew/ask-the-developer-vol-10-pikmin-4-part-1/), made for a view from above at first | A mark on the head of each | "the character is tiny", so it needs something "to help it visually stand out" | One that stands idle was still lost. So it goes pale, and [its leaf gets a halo that flutters](https://www.pikminwiki.com/Idle) | The highest point is the sign, and it goes on moving when the body rests. We leave the leaf and the glow |
+| [The cheetah](https://latestsightings.com/single-post/cheetah-mother-guides-her-5-cubs-over-road) | A white patch at the end of the tail, about as high as the heads of the cubs | They follow it "through long grass and in low light" | Nobody has tested it. Another page says only ["thought to be"](https://cheetah.org/cheetah-2019/wp-content/uploads/2021/11/2021FactSheets_ForKids.pdf), and that some tips are black | **Our case exactly.** Something pale that moves, at the height of the grass and not of the body |
+| [The Lost World](https://slashfilm.com/825861/the-scariest-scene-in-the-lost-world-jurassic-park-warns-you-to-stay-out-of-the-long-grass), a film | From above one sees no hunter, only dark trails that grow through the grass | One knows where they are, and how fast | It is frightening | Whoever walks leaves a lane. A short one, that ends beside her |
+| [Bells on bird dogs](https://www.gundogmag.com/editorial/bell-or-beeper-collar-on-bird-dog/466480) | A bell on the collar, in cover where nobody sees the dog | Its beat tells where the dog is and what it smells | When the dog stops, the bell stops, and one loses it just then. Some people tire of the clanging | No sign that ends when it stands still. A sound only comes on top |
+| [RuneScape](https://secure.runescape.com/m=news/dev-blog---highlighting--canopy-cutout) and [Diablo IV](https://news.blizzard.com/en-us/diablo4/23954932) | Leaves over the hero turn clear, or everybody gets a coloured outline | "much easier to keep track of where you are" | RuneScape left out what one can only look at: too much "visual noise" | The grass makes room, and not the picture: where it sits, it has trodden a place for itself. We leave the outline |
+| [Tri in Echoes of Wisdom](https://nintendoeverything.com/zelda-echoes-of-wisdom-tri-was-initially-more-human-like/), from above | More like a person at first, then a plain round shape | It had to carry a sign, and its body was in the way | It guides, so the makers were careful with whatever only Tri knows | Few parts. If the hero stands idle for long, it comes and rests on her: closeness as an answer to rest |
+| [Faie in The Adventures of Elliot](https://nintendoeverything.com/the-adventures-of-elliot-devs-were-surprised-by-fan-reaction-saying-faie-talks-too-much/), from above | A fairy with a line for everything | The makers had "naturally grown very fond" of her | They were surprised. After the demo they let one turn her down, and [a month after the release off](https://gameinformer.com/2026/07/10/a-new-update-for-the-adventures-of-elliot-the-millennium-tales-fixes-the-games-most) | We will be the last to notice, too. So a program counts what ours says in an hour |
+| [MAI in Final Fantasy VII](https://www.gamesradar.com/games/final-fantasy/final-fantasy-7-revelation-lets-you-tone-down-chadleys-ai-helper-after-players-told-the-devs-she-was-too-much-some-prefer-minimal-guidance/) | A helper that explains the open land | Some want to be shown everything | People at a fair said that she butts in. Now one can choose how often | Never tell what one sees anyway. If it needs a switch, it says too much |
+| [Enshrouded](https://enshrouded.featureupvote.com/suggestions/653504/comment/759789) | Pets with a solid body that run to their owner | | "a dog for example could block you from entering or leaving your house". Players ask that one can shove them away | She walks through it. It gives way and never holds her up |
+| [Soulbound](https://soulbound.game/release-notes/patch-5-25-fixes-improvements/index.md), from above | Pets hung over their owner, and jumped to them | | One patch took back both: they keep "a defined radius" now, and run instead of jumping | A ring that begins outside of her. Finding back is a run that one can see |
+
+**We do it as the cheetah does, because its cubs have our problem: something low, in high grass, in little light. And differently in one thing, because on the heath the wind is the law: our pale patch is the dust that the wind draws from its crest.** [Dunes do that](https://en.wikipedia.org/wiki/Dune), and one sees it on a photo there. It stands higher than the grass, it goes on while the body rests, and it also shows where the wind comes from. In a lull it falls, together with everything else.
+
+*Mine.* This has changed the plan in four places:
+
+1. **The body does not grow.** What has to stand above the grass is the dust, and not the head.
+2. **It treads its own place.** Where it sits, the grass lies down. So one sees it best when it rests, which is when a bell is silent.
+3. **It is no obstacle,** neither for her nor for anybody else.
+4. **What it says is counted from the first day.** At most one thing in a minute, and in an hour in which nothing happens almost nothing.
+
+What I expect, at 640x480: in high grass at dusk one finds it within a second in nine of ten pictures. Without dust and trodden grass I expect fewer than five.
+
+**Not found:** a maker who tells how a companion stays visible in high grass from above. Most speak of the hero, or of enemies. Not opened: the interview about Faie itself, whose page refuses programs. I have read it as others quote it.
+
 ## When the pack comes
 
 - **To save it again and again is work.** Saving Ellie from every grip ["quickly became tedious"](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter35_Ellie_Buddy_AI_in_The_Last_of_Us.pdf). Now she frees herself, and nobody can grab her for 15 to 30 seconds. A few times one has to help.
@@ -81,7 +111,7 @@ People will compare us with these. The first four are the nearest.
 
 ## What does not fit together, and what is missing
 
-- **Most of this comes from cameras near a face.** I found no maker who says how a companion works from far above. For us that is the largest gap, and only our own pictures can close it.
+- **Most of this comes from cameras near a face.** I found no maker who says how a companion works from far above. [Some come near it](#found-again-from-above-in-high-grass-at-dusk), and only our own pictures can close the gap.
 - **Almost nobody has measured a bond over many hours.** Makers tell stories of their tests, years later.
 - **The studies are small.** Six dogs of one owner, a few babies, one robot in one room.
 - **Not opened:** Reddit, which refuses programs, the talks of Handspring and of Guy Hoffman, the long studies of the robot dinosaur Pleo, and interviews on Coven of the Chicken Foot. A store page is all that I have on games that are not out. Talks on YouTube I read as captions.
