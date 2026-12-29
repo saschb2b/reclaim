@@ -116,10 +116,10 @@ def build(root, action, names):
     game = tests(folder, 'game')
     engine = [] if action == 'game' else tests(folder, 'engine')
     linux = checks.linux_only(root, engine) if sys.platform == 'win32' and action != 'game' else set()
+    missing = list(checks.missing(names, game, engine, linux))
     if names:
-        for message in checks.missing(names, game, engine, linux):
+        for message in missing:
             print(message, flush=True)
-            wrong = 1
         if 'game' not in names:
             game = [test for test in game if test.startswith(tuple(names))]
         if 'engine' not in names:
@@ -135,6 +135,9 @@ def build(root, action, names):
             wrong |= run_tests(folder, ninja, group, ['test_' + name for name in group])
         finally:
             clean(root, group)
+    if missing:
+        print('Check failed. Some requested tests did not run.')
+        return 1
     if not names:
         checks.summary(len(linux))
     return wrong
