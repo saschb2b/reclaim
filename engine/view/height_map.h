@@ -64,6 +64,7 @@ private:
         bool is_round = false;
         float middle = 0;                    // of a crown: how high its widest place is
         float low = 0;                       // of a beam: its lower side
+        float thick = 0;                     // of a bough: so far below this lies its lower side
         bool is_open = false;                // a lamp shines through it
         bool window_only = false, statue = false;
         int bits = 0;                        // the last ones of what is higher than `least`
