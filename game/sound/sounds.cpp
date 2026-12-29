@@ -234,14 +234,13 @@ void Sounds::walk(const Rules& state) {
 
 // A blow begins in the very step in which the blade touches, and it goes on while the two bodies stand still for a moment. That may be the step in which she
 // swings or one soon after. A blade that has hit does not go on through the air. One stroke through several bodies is one blow with a little more in it.
-void Sounds::fight(double seconds, const Rules& state) {
-    constexpr double kCarries = 38, kReach = 70, kSwings = 0.4;
+void Sounds::fight(const Rules& state) {
+    constexpr double kCarries = 38;
     const Hero& her = state.hero;
     bool sweeps = false, soft = false, stone = false, ends = false;
     int bodies = 0;
     double side = 0;
-    swing_ += seconds;
-    for (const Event& event : state.events) if (event.kind == Event::kSweeps) sweeps = true, swing_ = 0, landed_ = false, swish_ = -1;
+    for (const Event& event : state.events) if (event.kind == Event::kSweeps) sweeps = true, landed_ = false, swish_ = -1;
     for (const Event& event : state.events) {
         const bool hits = event.kind == Event::kHit;
         if (event.kind == Event::kKnock || event.kind == Event::kPlop) {  // the stone that she threw comes down, and the pack goes to look
@@ -252,13 +251,13 @@ void Sounds::fight(double seconds, const Rules& state) {
         }
         if (event.kind == Event::kSplash) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 1.5 * loud::kWade, event.x, event.y, state, 0.78);
         if (!hits && event.kind != Event::kDull) continue;
-        if (swing_ > kSwings || length(event.x - her.x, event.y - her.y) > kReach) {  // a stone or a gust has hit it, somewhere
+        if (!event.blade) {  // a stone or a gust has hit it, somewhere
             shot(hits ? one_of(kPeats, kPeatEnd, last_blow_) : one_of(kClinks, kClinkEnd, last_blow_), 0.6 * loud::kPeat, event.x, event.y, state, 1.2);
             continue;
         }
         bodies++, side += (event.x - her.x) / 190;
         (hits ? soft : stone) = true;
-        for (const Event& other : state.events) if ((other.kind == Event::kYelp || other.kind == Event::kDigsIn || other.kind == Event::kTires) && length(other.x - event.x, other.y - event.y) < 0.01) ends = true;
+        ends = ends || event.last_hit;
     }
     if (bodies) {
         if (swish_ >= 0) mixer.set_gain(swish_, 0, 10);
@@ -325,7 +324,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     blow(seconds, state, gusts);
     burn(seconds, state);
     walk(state);
-    fight(seconds, state);
+    fight(state);
     lay_ear(seconds, state);
     sleep(seconds, state);
 

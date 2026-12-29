@@ -46,7 +46,7 @@ private:
     void blow(double seconds, const Rules& state, float gusts);
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
-    void fight(double seconds, const Rules& state);
+    void fight(const Rules& state);
     void lay_ear(double seconds, const Rules& state);
     void sleep(double seconds, const Rules& state);
     int one_of(int from, int to, int& last);
@@ -63,7 +63,7 @@ private:
     double fire_ = 0, crack_in_ = 0;
     int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1, last_blow_ = -1;
     bool left_foot_ = false;
-    double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0, swing_ = 9;  // seconds since her last step and since her last swing
+    double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;  // seconds since her last step
     int swish_ = -1;                                                // of a blade that is still on its way
     bool landed_ = false;
     double lays_ = 0;             // from 0 to 1: her ear is on the ground
