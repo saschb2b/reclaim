@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 
+#include "view/meadow.h"
 #include "view/things.h"
 
 #include "core/log.h"
@@ -64,6 +65,8 @@ void LivingPage::close() {
         if (*texture) graphics_.remove_texture(*texture);
         *texture = 0;
     }
+    if (grass_) graphics_.remove_block(grass_);
+    grass_ = 0, room_ = 0;
     all_.clear();
     made_wide_ = made_high_ = wide_ = high_ = 0;
 }
@@ -71,13 +74,14 @@ void LivingPage::close() {
 void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camera, int fine, int wide) {
     constexpr double kAside = 24, kAbove = 40, kBelow = 60;  // As on the page of figures: their shadows reach so far.
     all_.clear();
+    cards_.clear();
     next_ = 0, fine_ = fine, rows_ = 1 / camera.upright();
     const int before = wide_ == 0 ? 0 : high_;
     wide_ = wide;
     for (const Stand& stand : stands) {
         if (!stand.living) continue;
         const Living& living = *stand.living;
-        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}};
+        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? 0.0f : -1000.0f, 0, 0, 0};
         const HeroBody& body = living.kind->body;
         const double turned = -(living.turned + (camera.is_around() ? camera.turn() : 0)) * 3.14159265358979 / 180, level = camera.sine(), high = camera.cosine();
         one.right = {std::cos(turned), 0, -std::sin(turned)}, one.eye = {std::sin(turned) * level, high, std::cos(turned) * level}, one.up = cross(one.eye, one.right);
@@ -102,6 +106,7 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
         if (x + one.left < camera.last_column(kAside) && x + one.left + one.width > camera.first_column(kAside) && y + one.top < camera.south() + kAbove && y + low > camera.north() - kBelow) {
             one.cell.width = one.width * fine, one.cell.height = one.height * fine;
             wide_ = std::max(wide_, one.cell.width + kGap);
+            if (!body.tufts.empty()) plant(one, stand, camera);
         }
         all_.push_back(std::move(one));
     }
@@ -116,16 +121,48 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
     high_ = needed > 0 ? std::max(needed, before) : 0;
 }
 
+// What grows on it stands upright as the meadow does, whichever way its bones lie. On what leans it is shorter, and hangs to that side, and from what lies upside down nothing grows.
+void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera) {
+    constexpr double kFeet = 2, kLeast = 0.12, kHides = 0.25;
+    constexpr float kHue = 0.75f;  // of the dry grass around it
+    const HeroBody& body = one.kind->body;
+    const Vector south = cross(one.right, {0, 1, 0});
+    std::vector<MeadowCard> behind, before;
+    for (const HeroBody::Tuft& tuft : body.tufts) {
+        const float* const row = &bent_[12 * static_cast<size_t>(tuft.bone)];
+        const auto turned = [&](const float (&of)[3], bool moves) {
+            const auto part = [&](int k) { return static_cast<double>(row[4 * k] * of[0] + row[4 * k + 1] * of[1] + row[4 * k + 2] * of[2] + (moves ? row[4 * k + 3] : 0.0f)); };
+            return Vector{part(0), part(1), part(2)};
+        };
+        const Vector at = turned(tuft.at, true), way = turned(tuft.way, false);
+        const double size = static_cast<double>(one.size);
+        if (way.y < kLeast || (one.ground > -1 && at.y < -0.5)) continue;
+        MeadowCard card;
+        card.kind = MeadowCard::kStraw;
+        card.x = stand.middle + stand.spot.aside + dot(at, one.right) * size, card.y = stand.spot.y - kFeet * camera.upright() / camera.cosine() + dot(at, south) * size, card.z = stand.spot.z + at.y * size;
+        card.wide = static_cast<double>(tuft.wide), card.high = static_cast<double>(tuft.high) * std::min(1.0, 0.25 + 0.85 * way.y), card.count = tuft.count;
+        card.lean = std::clamp(dot(way, one.right) * card.high * 0.7, -MeadowCard::kFarthest, MeadowCard::kFarthest);
+        card.number = static_cast<double>(tuft.number), card.hue = static_cast<double>(kHue);
+        (dot(way, one.eye) < kHides ? behind : before).push_back(card);
+    }
+    one.first = static_cast<uint32_t>(cards_.size() / 4), one.behind = static_cast<uint32_t>(behind.size()), one.before = static_cast<uint32_t>(before.size());
+    for (std::vector<MeadowCard>* const some : {&behind, &before}) {
+        std::stable_sort(some->begin(), some->end(), [](const MeadowCard& a, const MeadowCard& b) { return a.y < b.y; });
+        for (const MeadowCard& card : *some) card.add_to(cards_);
+    }
+}
+
 void LivingPage::give(Stand& stand, int top, float feet) {
     const One& one = all_[next_++];
     if (one.cell.width == 0) return;
     stand.figure = {{one.cell.x, one.cell.y + top, one.cell.width, one.cell.height}, static_cast<float>(stand.middle) + static_cast<float>(one.left), feet + static_cast<float>(one.top), fine_, 1, true};
+    stand.grass = {one.first, one.behind, one.before};
 }
 
 void LivingPage::add_shaders() {
     if (shaders_[0] >= 0) return;
-    const std::string first = kPrecision, sloped = "#define SLOPES\n";
-    texts_ = {first + kHeroVertex, first + kHeroFragment, first + sloped + kHeroVertex, first + sloped + kHeroFragment, first + kPlainVertex, first + kHeroPaintFragment, first + kHeroShapeFragment};
+    const std::string first = kPrecision, sloped = "#define SLOPES\n", ground = "#define GROUND\n";
+    texts_ = {first + ground + kHeroVertex, first + ground + kHeroFragment, first + ground + sloped + kHeroVertex, first + ground + sloped + kHeroFragment, first + kPlainVertex, first + kHeroPaintFragment, first + kHeroShapeFragment};
     shaders_[kColours] = graphics_.add_shader("colours of the living", texts_[0], texts_[1]);
     shaders_[kSlopes] = graphics_.add_shader("surface of the living", texts_[2], texts_[3]);
     shaders_[kPaint] = graphics_.add_shader("the living on their page", texts_[4], texts_[5]);
@@ -146,6 +183,7 @@ void LivingPage::draw_bodies(int surface, Shader shader) {
         if (one.cell.width == 0) continue;
         graphics_.set_view(static_cast<float>(one.left), static_cast<float>(one.top), static_cast<float>(one.width), static_cast<float>(one.height), one.cell);
         graphics_.set_uniform(bones, one.turns.data(), one.turns.size());
+        put(graphics_, "Ground", one.ground);
         const float size = one.sizes.all * one.size;
         const auto put_way = [&](const char* name, const Vector& way, float more) { put(graphics_, name, {static_cast<float>(way.x) * size, static_cast<float>(way.y) * size, static_cast<float>(way.z) * size, more}); };
         put_way("Right", one.right, 0);
@@ -174,7 +212,6 @@ void LivingPage::finish(int to, Shader shader, int top, int painted) {
     graphics_.set_shader(shaders_[shader]);
     const float across = 1 / static_cast<float>(made_wide_), down = 1 / static_cast<float>(made_high_), page = 1 / static_cast<float>(graphics_.width(to)), rows = 1 / static_cast<float>(graphics_.height(to));
     const float around = static_cast<float>(std::max(kAround * fine_, 1.0)), inside = static_cast<float>(std::max(kInside * fine_, 0.8));
-    put(graphics_, "Lines", {around * across, around * down, inside * across, inside * down});
     put(graphics_, "Step", static_cast<float>(kApart / (2 * static_cast<double>(kDeep))));
     put(graphics_, "Flash", 0.0f);
     put_texture(graphics_, "Slopes", seen_[1], 0);
@@ -183,13 +220,33 @@ void LivingPage::finish(int to, Shader shader, int top, int painted) {
         put_texture(graphics_, "Painted", painted, 0);
         put(graphics_, "OnPage", {0, static_cast<float>(top) * rows, page / across, rows / down});
     }
-    put_part(graphics_, seen_[0], {0, static_cast<float>(top), static_cast<float>(wide_), static_cast<float>(top + high_)}, {0, 0, static_cast<float>(wide_) * across, static_cast<float>(high_) * down});
+    const auto put_lines = [&](float much) { put(graphics_, "Lines", {around * across * much, around * down * much, inside * across * much, inside * down * much}); };
+    const auto put_piece = [&](const Area& of) {
+        const float left = static_cast<float>(of.x), up = static_cast<float>(of.y), right = left + static_cast<float>(of.width), low = up + static_cast<float>(of.height);
+        put_part(graphics_, seen_[0], {left, static_cast<float>(top) + up, right, static_cast<float>(top) + low}, {left * across, up * down, right * across, low * down});
+    };
+    put_lines(1);
+    put_piece({0, 0, wide_, high_});
+    if (shader == kPaint) {  // Those with less of a line once more, each by itself
+        for (const One& one : all_) {
+            if (one.cell.width > 0 && one.line < 1) put_lines(one.line), put_piece(one.cell);
+        }
+    }
     graphics_.set_shader(-1);
     graphics_.reset_target();
 }
 
 void LivingPage::draw(int colours, int shapes, int top) {
     if (high_ == 0) return;
+    if (const size_t count = cards_.size() / 4; count > room_) {
+        constexpr size_t kMore = 128;
+        if (grass_) graphics_.remove_block(grass_);
+        room_ = (count / kMore + 1) * kMore;
+        cards_.resize(4 * room_);
+        grass_ = graphics_.add_loose_mesh(cards_.data(), room_);
+    } else if (count > 0) {
+        graphics_.change_mesh(grass_, 0, cards_.data(), count);
+    }
     add_shaders();
     if (made_wide_ != wide_ || made_high_ != high_) {
         made_wide_ = wide_, made_high_ = high_;

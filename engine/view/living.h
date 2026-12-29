@@ -32,6 +32,8 @@ struct Living {
     HeroPose pose;
     double turned = 0;  // in degrees, 0 to the south and 90 to the east
     float size = 1;     // beside others of its kind
+    float line = 1;     // how wide the lines around it and in it are. 0: it has none, like the land
+    bool in_ground = false;  // What of it is below the ground is hidden there.
 };
 
 class LivingPage {
@@ -43,6 +45,7 @@ public:
     void lay(const std::vector<Stand>& stands, const TiltedCamera& camera, int fine, int wide);
     int width() const { return wide_; }    // of that piece,
     int height() const { return high_; }   // which does not get lower as long as anybody is there
+    int grass() const { return grass_; }   // the mesh with all that grows on them, as cards of a meadow (meadow.h). Stand::grass says which of them are whose
     // Tells the next one of them, in the same order, where that is. It begins in this row of the page.
     void give(Stand& stand, int top, float feet);
     // Draws them there, onto both of the pages. No `shapes`: 0
@@ -58,9 +61,12 @@ private:
         Vector right, up, eye;
         int left, top, width, height;  // the box around it, in whole pixels of the game from the middle of its feet
         Area cell;                     // Nothing: nobody can see it.
+        float line, ground;            // below that height it is hidden
+        uint32_t first, behind, before;  // of the cards that grow on it: those behind it and those before it
     };
     void add_shaders();
     void draw_bodies(int surface, Shader shader);
+    void plant(One& one, const Stand& stand, const TiltedCamera& camera);
     void finish(int to, Shader shader, int top, int painted);
 
     Graphics& graphics_;
@@ -72,6 +78,9 @@ private:
     std::vector<std::string> texts_;
     int seen_[2] = {}, depths_[2] = {}, made_wide_ = 0, made_high_ = 0;  // their colours and the ways of their surface, on the way to the page
     std::vector<float> bent_;
+    std::vector<Corner> cards_;
+    int grass_ = 0;
+    size_t room_ = 0;  // cards that the mesh has room for
 };
 
 }  // namespace beyond

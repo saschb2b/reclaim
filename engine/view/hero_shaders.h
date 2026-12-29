@@ -14,6 +14,9 @@ uniform vec4 Right, Up, Eye;  // Of the picture. Up in w: how much taller it is 
 uniform vec4 Grows[2];        // What hangs on one of two bones may be larger: around this place, and by so much.
 uniform vec2 Grown;           // Those bones
 varying vec2 on;
+#ifdef GROUND
+varying float high;
+#endif
 #ifdef SLOPES
 varying vec3 across, above, towards;
 vec3 back(vec3 way, vec4 turn) { return way + 2.0 * cross(turn.xyz, cross(turn.xyz, way) - turn.w * way); }
@@ -34,6 +37,9 @@ void main() {
     gl_Position = gm_Matrices[4] * vec4(dot(there, Right.xyz), -dot(there, Up.xyz) * Up.w, 0.0, 1.0);
     gl_Position.z = -dot(there, Eye.xyz) * Eye.w * gl_Position.w;
     on = in_TextureCoord;
+#ifdef GROUND
+    high = there.y;
+#endif
 #ifdef SLOPES
     across = back(Right.xyz, turn);
     above = back(Up.xyz, turn);
@@ -47,9 +53,16 @@ void main() {
 constexpr const char* kHeroFragment = R"(
 varying vec2 on;
 uniform sampler2D gm_BaseTexture;
+#ifdef GROUND
+varying float high;
+uniform float Ground;  // Below this he is in the ground.
+#endif
 #ifdef SLOPES
 varying vec3 across, above, towards;
 void main() {
+#ifdef GROUND
+    if (high < Ground) discard;
+#endif
     vec4 shape = texture2D(gm_BaseTexture, on);
     vec3 way = vec3(shape.r, shape.b, 1.0 - shape.g) * 2.0 - 1.0, seen = vec3(dot(across, way), dot(above, way), dot(towards, way));
     seen /= max(length(seen), 0.01);
@@ -57,7 +70,12 @@ void main() {
     gl_FragColor = vec4(seen.x * 0.5 + 0.5, 0.5 - seen.y * 0.5, 1.0, shape.a);
 }
 #else
-void main() { gl_FragColor = texture2D(gm_BaseTexture, on); }
+void main() {
+#ifdef GROUND
+    if (high < Ground) discard;
+#endif
+    gl_FragColor = texture2D(gm_BaseTexture, on);
+}
 #endif
 )";
 
