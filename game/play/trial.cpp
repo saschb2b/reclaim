@@ -117,6 +117,8 @@ void Trial::pages(beyond::Input& devices, bool keys) {
     tap(314, Key::kPause);
     tap(335, Key::kDown);
     tap(341, Key::kUse);
+    tap(344, Key::kUp);
+    tap(348, Key::kLeft);
     tap(352, Key::kBack);
     tap(360, Key::kDown);
     tap(365, Key::kDown);
@@ -145,7 +147,7 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     case 26: return take(Pages::kPicture, "picture");
     case 40: return take(Pages::kControls, "controls");
     case 330: return take(Pages::kPause, "pause");
-    case 350: return shown == Pages::kPicture;
+    case 351: return menu.options().sound == Options().sound - 1 && take(Pages::kPicture, "sound");
     case 379: return take(Pages::kLeave, "leave");
     default: return true;
     }
