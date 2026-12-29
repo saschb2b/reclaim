@@ -4,6 +4,7 @@
 #include <string_view>
 #include <vector>
 
+#include "view/all_around.h"
 #include "view/arcade_joinery.h"
 #include "view/arcade_prizes.h"
 #include "view/arcade_scenes.h"
@@ -42,6 +43,31 @@ void add_horn(Modeller& to, double x, double y, double size, double column, doub
     Joinery::dome(to, x, y, 0.3, size * 0.42, 0.9, pixel(column, row, kGold));
 }
 
+// Behind it stands a small box that makes haze (Staging::let_haze_out), with a handle and a mouth that looks out into the hall. Nobody sees it from above.
+void add_haze_box(Modeller& to, double x, double y) {
+    constexpr double kHalf = 6, kDeep = 3.4, kHigh = 6.4, kMouth = 1.4, kLong = 1.6;
+    // What stands on something has no face below.
+    const auto stand = [&](const Vector& low, const Vector& high, const Paint& paint) {
+        const double wide = high.x - low.x, deep = high.y - low.y, tall = high.z - low.z;
+        const auto face = [&](const Vector& corner, const Vector& right, const Vector& down) {
+            to.surface(1, 1, paint, [&](double across, double below) { return corner + right * across + down * below; });
+        };
+        face({low.x, low.y, high.z}, {wide, 0, 0}, {0, deep, 0});
+        face({low.x, high.y, high.z}, {wide, 0, 0}, {0, 0, -tall});
+        face({high.x, low.y, high.z}, {-wide, 0, 0}, {0, 0, -tall});
+        face({high.x, high.y, high.z}, {0, -deep, 0}, {0, 0, -tall});
+        face({low.x, low.y, high.z}, {0, deep, 0}, {0, 0, -tall});
+    };
+    stand({x - kHalf, y - kDeep, 0}, {x + kHalf, y + kDeep, kHigh}, black());
+    stand({x - 3.2, y - 0.7, kHigh}, {x + 3.2, y + 0.7, kHigh + 1.2}, brass());
+    const Vector mouth{x, y - kDeep, 4.2};
+    to.shell(1, 8, brass(), [&](double along, double below) {
+        const double turn = 2 * 3.14159265 * below;
+        return mouth + Vector{kMouth * std::sin(turn), -kLong * along, kMouth * std::cos(turn)};
+    });
+    to.surface(1, 1, black(), [&](double across, double below) { return mouth + Vector{0.85 - 1.7 * across, 0.4 - kLong, 0.85 - 1.7 * below}; });
+}
+
 void add_dance_stage(Joinery& make) {
     Modeller& room = make.room();
     const Paint wood = pixel(3, 24, kGlaze, 1, 0.6), neon = pixel(12, 30, kFire);
@@ -72,6 +98,7 @@ void add_dance_stage(Joinery& make) {
     make.foot(40, -13, 40.6, 13);
     make.back(0.4, 79.6, kBack, 46);
     make.vents(40, kBack, 30);
+    if (AllAround::is_on()) add_haze_box(room, 58, kBack - 6.6);
 
     // Between them the screen, and its front below it with one more tube
     constexpr double kLeft = 13.8, kRight = 66.2, kWide = kRight - kLeft;
@@ -233,11 +260,51 @@ void add_prizes(Joinery& make) {
     for (const double at : {kLeft, kRight - kThick}) make.edge(side, at, at + kThick, kBack, board);
 }
 
+// The ice, the lights and the painted band on the front have a drawing of their own (ice_drawing).
+void add_ice_table(Joinery& make) {
+    Modeller& room = make.room();
+    const Paint blue = painted(PaintBox::kNight, kGlaze), ivory = painted(PaintBox::kCream, kGlaze, 1.4);
+    make.foot(36, -20, 33, 18);
+    // Flat boards meet edge to edge. The openings in the end rails run through to the ice.
+    const auto face = [&](Vector at, Vector across, Vector down, const Paint& paint) {
+        room.surface(1, 1, paint, [&](double u, double v) { return at + across * u + down * v; });
+    };
+    const auto sides = [&](double x, double y, double w, double h, double z, double high, const Paint& paint, bool north = true, bool south = true) {
+        const Vector below{0, 0, z - high};
+        if (north) face({x + w, y, high}, {-w, 0, 0}, below, paint);
+        face({x, y, high}, {0, h, 0}, below, paint);
+        face({x + w, y + h, high}, {0, -h, 0}, below, paint);
+        if (south) face({x, y + h, high}, {w, 0, 0}, below, paint);
+    };
+    for (double x : {7.0, 55.0}) sides(x, -35, 10, 30, 0, 3, black());
+    for (double y : {-35.0, 0.0}) face({0, y, 3}, {72, 0, 0}, {0, -5, 0}, blue);
+    for (double x : {0.0, 17.0, 65.0}) face({x, -5, 3}, {x == 17 ? 38.0 : 7.0, 0, 0}, {0, -30, 0}, blue);
+    sides(0, -40, 72, 40, 3, 13.6, blue);
+    face({6, -35.5, 13.6}, {60, 0, 0}, {0, 31, 0}, painted(PaintBox::kSky, kGlaze));
+    for (double x : {0.0, 66.0}) {
+        face({x, -24.6, 13.6}, {6, 0, 0}, {0, 9.2, 0}, blue);
+        for (double y : {-35.5, -15.4}) {
+            sides(x, y, 6, 10.9, 13.6, 16, ivory, y > -20, y < -20);
+            face({x, y, 16}, {6, 0, 0}, {0, 10.9, 0}, ivory);
+        }
+    }
+    for (double y : {-40.0, -4.5}) {
+        sides(0, y, 72, 4.5, 13.6, 16, blue, y < -20, y > -20);
+        face({y < -20 ? 6.0 : 66.0, y < -20 ? -35.5 : -4.5, 16}, {y < -20 ? 60.0 : -60.0, 0, 0}, {0, 0, -2.4}, blue);
+        face({5.5, y, 16}, {61, 0, 0}, {0, 4.5, 0}, ivory);
+        for (double x : {0.0, 66.5}) {
+            sides(x, y, 5.5, 4.5, 16, 16.5, brass());
+            face({x, y, 16.5}, {5.5, 0, 0}, {0, 4.5, 0}, brass());
+        }
+    }
+}
+
 }  // namespace
 
 bool is_arcade_furniture(ThingShape shape) {
     switch (shape) {
         case ThingShape::kDanceStage:
+        case ThingShape::kIceTable:
         case ThingShape::kRoundTable:
         case ThingShape::kSmallTable:
         case ThingShape::kStool:
@@ -252,6 +319,7 @@ void add_arcade_furniture(ThingShape shape, const SolidPlace& place, bool fine, 
     const auto build = [&](Joinery make) {
         switch (shape) {
             case ThingShape::kDanceStage: add_dance_stage(make); break;
+            case ThingShape::kIceTable: add_ice_table(make); break;
             case ThingShape::kRoundTable: add_round_table(make); break;
             case ThingShape::kSmallTable: add_small_table(make); break;
             case ThingShape::kStool: add_stool(make); break;

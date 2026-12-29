@@ -1,0 +1,1 @@
+- **Taper wears a hat with a deeper crown.** The edge curls up around the hollow at the top.

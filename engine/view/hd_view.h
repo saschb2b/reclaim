@@ -23,6 +23,8 @@
 #include "view/follower.h"
 #include "view/fringe.h"
 #include "view/hen.h"
+#include "view/pool_game.h"
+#include "view/ice_game.h"
 #include "view/heroes.h"
 #include "view/horizon.h"
 #include "view/leaps.h"
@@ -88,6 +90,7 @@ public:
     // global.NovaHDQuality is the player's choice: 1 smallest, 2 light, 3 full, 4 best, 0 to leave it to this.
     QualityChoice choice;
     static const char* name_of(Quality quality);  // "High", in the words of the options
+    int wanted_quality() const;  // -1 for flat, 0 for automatic, 1 to 4 for a choice
     std::string looks() const;   // "High, automatic"
     std::string report() const;  // what the last pictures were drawn with, for --time and the log
     Quality quality() const { return quality_; }         // of the present picture, if it is on,
@@ -271,6 +274,7 @@ private:
     void remember();
     void rock();
     void focus();
+    void go_close(const Stage::Close& close);
     void show_side();
     void look_from_behind();
     void look_ahead(const Instance& link, const TiltedCamera& before);
@@ -326,6 +330,8 @@ private:
     Tossing tossing_;
     Leaps leaps_;
     Hen hen_;
+    PoolGame pool_;
+    IceGame ice_;
     Effects effects_;
     Scene scene_;
     Workshop workshop_;
@@ -345,6 +351,8 @@ private:
     bool from_behind_ = false;          // whether that is shown,
     int old_view_ = 0;                  // the room through the other lens, only while the eye changes
     int64_t changed_view_ = 0;
+    Size behind_size_;                  // the whole picture before the room returns to the stage
+    bool keep_sides_ = false;           // the former view fills the window for one more step
     double flown_ = 1;                  // how far the eye has come on its way there, from 0 to 1,
     bool is_fine_ = true;               // with more pixels than the largest screens have,
     double aspect_ = 16.0 / 9;          // in a picture so much wider than high
