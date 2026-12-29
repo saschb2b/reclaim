@@ -1,7 +1,6 @@
 """A figure from all sides on one sheet, before anybody else sees it (.claude/skills/characters): python views.py OUT.png HERO POSE [WIDE]
 Above: the game's camera at the true size of a 1280x960 picture, towards us, to its left, away, to its right: in colour, then in black, grey at the end of both rows. Middle: the same camera three times as large.
 Below: level, front, three quarters, side and back. Printed: what can be measured."""
-import multiprocessing
 import sys
 import time
 
@@ -10,6 +9,7 @@ import numpy as np
 
 from cut import Openness
 from made import made
+from sculpt import crew
 from show import picture
 
 BACK = np.array((0.52, 0.50, 0.48))
@@ -69,7 +69,7 @@ if __name__ == '__main__':
     OPENNESS = Openness(FIGURE)
     OPENNESS.light()
     small, large, level = [(view, 5) for view in ROUND], [(view, 15) for view in ('above', 'aboveN')], [(view, 8.5) for view in ('front', 'fore', 'side', 'behind')]
-    with multiprocessing.get_context('fork').Pool(5) as pool:  # the large ones first
+    with crew(5) as pool:  # the large ones first
         found = dict(zip(large + level + small, pool.map(seen, large + level + small, chunksize=1)))
     small, large, level = ([found[job] for job in jobs] for jobs in (small, large, level))
     rows = [row([on(p) for p in small] + [on(grey(p)) for p in small[:2]], wide), row([on(black(p)) for p in small] + [on(grey(p)) for p in small[2:]], wide),
