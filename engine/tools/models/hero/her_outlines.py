@@ -216,13 +216,15 @@ def taper(movement='stand', part=0.0, hat=False):
     return places, triangles
 
 
-def hat_on(w, parts=('hat', 'tapers')):
-    """The same hat on her head, as large as it is."""
+def hat_on(w, parts=('hat', 'tapers'), level=16, up=.03):
+    """The same hat on her head, as large as it is. Her head is low and her back is round, so she wears it more level than Taper: its brim goes over her back and not into it."""
     from taper import BUILD, POSES
     rest = Person(POSES['neutral'], BUILD)
     places, triangles = TAPER.at(None, 0, parts)
     q = (places * (-1, 1, 1) - rest.head_at) @ rest.head_ways / rest.b['head']
     q = (q - (0, .07, .60)) * rest.b['head'] / w.b['head'] + (0, .07, .60)
+    front = (0, -.45, .80)
+    q = (q - front) @ turn((1, 0, 0), level).T + front + (0, 0, up)
     return w.head_at + (q * w.b['head']) @ w.head_ways.T * (1, 1, 1), triangles
 
 
