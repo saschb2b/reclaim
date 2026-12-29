@@ -13,8 +13,8 @@ const Rules::Made* Rules::made(Skill skill) const {
     static constexpr Made kByRoot[kSkills] = {
         {"Thicket", "A hedge grows where you sweep."},
         {"Thorn stone", "Thorns grow where the stone lands."},
-        {"Fire lilies", "Lilies grow in the ash. They heal."},
-        {"Green trail", "The way grows shut behind you. On water it holds you."},
+        {"Fire lilies", "Lilies grow in the ash and heal you."},
+        {"Green trail", "The way grows shut behind you, and holds you on water."},
     };
     static constexpr Made kByBoth[kSkills] = {
         {"Walking thicket", "The hedge runs off with the wind."},

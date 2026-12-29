@@ -52,7 +52,7 @@ void Rules::step_home(double dt) {
     else at_hand = 0;
     switch (story.at) {
     case 0:
-        if (once(kPath, 3.2)) say(kHer, "Sweep the path, will you?"), show_hint(kSweep);
+        if (once(kPath, 3.2)) say(kHer, "Sweep the path first."), show_hint(kSweep);
         if (is_swept()) next();
         break;
     case 1:
@@ -61,7 +61,7 @@ void Rules::step_home(double dt) {
         break;
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
-        if (once(kTurns, 5)) say(kHer, "Wind's turning. Other door!");
+        if (once(kTurns, 5)) say(kHer, "Take the other door!");
         if (goes_in && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
         break;
     case 4:
