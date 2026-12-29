@@ -34,10 +34,11 @@ struct Foot {
     }
 };
 
-void walk(const beyond::HeroBody& body, int percent) {
+void walk(const beyond::HeroBody& body, int percent, bool running = false) {
     beyond::Input devices;
     devices.start(false);
-    devices.controllers.add_script({{0, 14, 1}});
+    const int until = running ? 122 : 182;
+    devices.controllers.add_script({{0, binding(Key::kLeft).pad, 1}, {2, binding(Key::kRun).pad, running ? until : 2}});
     devices.controllers.push_sticks({{2, 0, percent / 100.0, 182}});
     devices.begin_step(0);
     devices.begin_step(1);
@@ -54,7 +55,7 @@ void walk(const beyond::HeroBody& body, int percent) {
     double last = start;
     const double push = clamp((percent - 18) / 78.0, 0, 1);
     const double gap = 30 * lerp(20, 28.8, push) / 28.8;
-    for (int step = 2; step < 182; step++) {
+    for (int step = 2; step < until; step++) {
         devices.begin_step(step);
         game.events.clear();
         game.step(1.0 / 60, hand.read(devices, game));
@@ -72,9 +73,10 @@ void walk(const beyond::HeroBody& body, int percent) {
         left.follow(body, body.bone("foot_l"), rows, game.hero.x);
         right.follow(body, body.bone("foot_r"), rows, game.hero.x);
     }
+    if (running) check(game.hero.run == 1, "reached full running speed");
     devices.stop();
-    printf("%d%%  %.2f pixels/s  %d plants  left %.3f  right %.3f pixels\n", percent,
-           (game.hero.x - start) / 3, left.plants + right.plants, left.worst, right.worst);
+    printf("%s %d%%  %.2f pixels/s  %d plants  left %.3f  right %.3f pixels\n", running ? "run" : "walk", percent,
+           (game.hero.x - start) * 60 / (until - 2), left.plants + right.plants, left.worst, right.worst);
     check(left.plants >= 4 && right.plants >= 4, "both feet touch down");
     check(std::max(left.worst, right.worst) <= 1, "a planted boot stays within one pixel");
 }
@@ -88,5 +90,6 @@ int main() {
     if (!beyond::read_file(std::string(RECLAIM_FOLDER) + "/game/models/heroes/taper.glb", file) ||
         !body.read({file.data(), file.size()}, error)) return 1;
     for (int percent : {20, 35, 50, 75, 100}) walk(body, percent);
+    walk(body, 100, true);
     return beyond::result();
 }
