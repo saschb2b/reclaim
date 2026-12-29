@@ -69,6 +69,17 @@ class SharedTests(unittest.TestCase):
         job = subprocess.check_output([sys.executable, reclaim.__file__, 'heavy', sys.executable, '-c', read], text=True, timeout=15)
         self.assertEqual(int(job), expected)
 
+    def test_cost_keeps_normal_priority(self):
+        if os.name == 'nt':
+            read = 'import ctypes; print(ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)))'
+            expected = subprocess.NORMAL_PRIORITY_CLASS
+        else:
+            read = 'import os; print(os.nice(0))'
+            expected = os.nice(0)
+        code = f'import places; places.priority("cost", []); {read}'
+        got = subprocess.check_output([sys.executable, '-c', code], cwd=Path(places.__file__).parent, text=True)
+        self.assertEqual(int(got), expected)
+
     def test_a_heavy_job_does_not_wait_for_itself(self):
         inner = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'print("done")']
         with work.place(self.home / 'slots', 3, 'first'), work.place(self.home / 'slots', 3, 'second'):
@@ -86,6 +97,7 @@ class SharedTests(unittest.TestCase):
             self.assertNotEqual(one['CCACHE_BASEDIR'], two['CCACHE_BASEDIR'])
             self.assertEqual(one['CMAKE_CXX_COMPILER_LAUNCHER'], 'ccache')
             self.assertEqual(one['CMAKE_PREFIX_PATH'], str(self.root / '.build/sdl2'))
+            self.assertLessEqual(int(one['CMAKE_BUILD_PARALLEL_LEVEL']), 6)
             with patch('work.shutil.which', return_value=None):
                 self.assertNotIn('CMAKE_CXX_COMPILER_LAUNCHER', work.environment(self.root, self.root, self.home))
 
