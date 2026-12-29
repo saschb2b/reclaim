@@ -44,7 +44,7 @@ void escape(const PlaceToRun& p, bool toward_her) {
         Input roll{0, 1};
         roll.roll = true;
         g.press(roll);
-        g.run(0.32);
+        g.wait(1, [&] { return g.hero.roll <= 0; });
         g.run(std::abs(side) / 98, {-sign(side), 0});
         int safe = 0;
         for (int i = 0; i < 11 * 60 && g.hero.hp == kHearts; i++) {

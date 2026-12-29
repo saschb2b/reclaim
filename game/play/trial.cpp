@@ -11,6 +11,11 @@ void Trial::start(beyond::Input& devices, bool keys, bool wait) {
     // Choose Play at 12. The second hand first walks out of reach, listens and comes back.
     first_ = wait ? 545 : 13;
     const int t = first_;
+    if (push) {
+        devices.controllers.add_script({{12, 0, 14}}, beyond::ControllerKind::kXbox);
+        devices.controllers.push_sticks({{210, 0, push / 100.0, 390}});
+        return;
+    }
     if (keys) {
         std::vector<beyond::ScriptedPress> taps{{12, 'E', 14}};
         if (wait) {
@@ -31,6 +36,13 @@ void Trial::start(beyond::Input& devices, bool keys, bool wait) {
 }
 
 bool Trial::picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height) {
+    if (push) {
+        if (step < 210) return true;
+        walked_ |= state.hero.moves;
+        char name[32];
+        std::snprintf(name, sizeof name, "walk-%03d", step - 210);
+        return save(name, graphics, canvas, width, height);
+    }
     if (step == 9) return state.time == 0 && save("title", graphics, canvas, width, height);
     if (sweep_sign && (first_ == 13 || step <= 630 || step > first_ + 207)) return false;
     if (step == last()) {

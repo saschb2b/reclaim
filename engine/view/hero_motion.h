@@ -46,6 +46,8 @@ struct HeroMoment {
         enum Kind : int8_t { kNothing, kDanger, kFind } kind = kNothing;
         double way = 0;
     } sight;
+    // When the game counts the walk itself, picture gives its phase. Reach is the share of the usual stride, rise the lift of the hips.
+    float reach = 0, rise = 0;
 };
 
 // He goes down a stair or comes up, and the doorway in the wall cuts him off. So far has he gone by then in the game's flat picture of it, from the place where the game has

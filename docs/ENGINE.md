@@ -99,6 +99,12 @@ What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about contr
 
 The first build takes some minutes. After that only what has changed is compiled. See [working together](TESTING.md#working-together) for smaller builds and the shared cache.
 
+## Taper's feet
+
+The rules count how far she walked after a wall or a corner had its say. Her longest stride is 28.8 pixels from one left foot to the next, as in the model. At a light push it is 20. Both her feet and the distance between sounds use the same share of a full stride. The hearing radius stays the same.
+
+When `HeroMoment::reach` is set, `HeroMotion` takes the walk from the game. It brings the legs closer to rest for a short stride and lets her lean from the waist. With no reach given the engine keeps its usual walk, including the minimum pace for running against a wall.
+
 ## The play screen
 
 The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/tree/91aa952c4653c72767c3cff2f238ce879ad25df3/game) are the reference. The port lives in `game/play` in C++. The rules give it words and times. The land gives it places in the picture.
@@ -124,7 +130,7 @@ As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is R
 
 `game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
 
-Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 5) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
+Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 7) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
 The rules build the fixed ground again. The file keeps the changed ground, grass, water, fire, people, animals, pieces, the hour and weather, the tale and the seed for the next roll. A search, a sound or a button press from the last step has no place there. The rules find what is near again on the next step.
 
@@ -135,5 +141,9 @@ Journey 3 adds the time left to stand up for each wolf, sleeper and old one, the
 Journey 4 adds one bit per cell of the current land, in row order. The first cell takes the low bit of the first byte. What Taper has seen stays known when the water comes. Older journeys know only the view around her saved position. The yard and the heath start separately.
 
 Journey 5 adds the phase of the last evening, how far the wrap has opened and how long it has been open. An older save at the fire starts with her arms closed. It keeps the time already spent there.
+
+Journey 6 adds the smoking cells and the embers in flight. Both lists are empty on older journeys.
+
+Journey 7 keeps the phase of a dodge, the stumble and pause after a bite and the step she will be pushed. Each beast keeps its pause and whether a blade pushed it. A straight roll in an older journey resumes at the same share of the distance. Running starts from a walk after loading.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

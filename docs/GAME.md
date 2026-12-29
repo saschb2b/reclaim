@@ -48,6 +48,10 @@ Two rules on one skill make a third thing by themselves. Nobody has written a li
 
 With two pieces these are 12 things to do, with three they are 28, with four 60. Each new land makes everything before it new, and that is how the game grows. It also means that a piece is not finished when it works alone.
 
+*Proposal:* **Dodge a bite, watch the landing.** She can leave a sweep at once. A blow already dealt stays dealt. She fits between two of the pack if there is a gap. As soon as her feet take her weight, a bite can reach her. Grass that smokes gives her a moment to get through. Flame burns her even in a roll.
+
+*Proposal:* **Running has a price.** At full speed her boots carry twice as far. A bite makes her stumble. She can move again before the next bite can hurt her.
+
 ## The same land twice
 
 When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the springs run, the lake fills, and the green follows the water.
@@ -159,7 +163,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
-Push the stick a little to walk slowly. The pack hears fewer steps in a minute. Each step carries just as far.
+Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. Each step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |

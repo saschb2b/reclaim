@@ -75,17 +75,26 @@ bool older(const std::string& path) {
     if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.smoke.size() != 1 || loaded.embers.size() != 1 ||
         loaded.smoke.front().left != 0.25 || loaded.smoke.front().cell != r.smoke.front().cell ||
         loaded.embers.front().at().x != 730 || loaded.embers.front().radius != 9 || loaded.embers.front().tag != 3) return false;
+    r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
+    r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
+    r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
+    if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.hero.roll_phase != 0.5 ||
+        loaded.hero.hit_stop != 0.08 || loaded.hero.stumble != 0.35 || loaded.hero.shove.x != 4 ||
+        loaded.wolves.front().hit_stop != 0.1 || !loaded.wolves.front().swept) return false;
+    r.hero.roll_phase = 1, r.hero.roll = r.hero.hit_stop = r.hero.stumble = 0, r.hero.shove = {};
+    r.wolves.front().hit_stop = 0, r.wolves.front().swept = false;
     r.smoke.clear(), r.embers.clear();
     r.tag[static_cast<size_t>(cell)] = 0;
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 6) return false;
-    for (uint8_t version = 5; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 7) return false;
+    for (uint8_t version = 6; version > 0; version--) {
         file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
-        const size_t drop = version == 5 ? 8 : version == 4 ? 17 : version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
+        const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
+        const size_t drop = version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 : version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         file.resize(file.size() - 4 - drop);
         const auto sum = beyond::crc32({file.data(), file.size()});
         for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
