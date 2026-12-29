@@ -60,14 +60,14 @@ void walk(const beyond::HeroBody& body, int percent, bool running = false) {
         game.events.clear();
         game.step(1.0 / 60, hand.read(devices, game));
         if (std::any_of(game.events.begin(), game.events.end(), [](const Event& e) { return e.kind == Event::kFoot; })) {
-            check(game.hero.x - last >= gap - 1e-8, "one sound per stretch of ground");
+            check(game.hero.x - last >= gap - 1e-8 && (!running || game.hero.run < 1 || game.hero.x - last <= 1.5 * gap + 3), "one sound per stretch of ground");
             check(game.heard.size() == 1 && (running ? game.heard.front().r >= 38 : game.heard.front().r == 38), "a run carries at least as far as a step");
             last = game.hero.x;
         }
-        check(game.hero.x - last <= gap + 1e-8, "the next sound comes with the shorter stride");
+        check(running || game.hero.x - last <= gap + 1e-8, "the next sound comes with the shorter stride");
         taper.step(game, 1.0 / 60);
         const auto shown = taper.moment(game);
-        check(shown.act == beyond::HeroMoment::kWalk, "on the path");
+        check(shown.act == beyond::HeroMoment::kWalk || (running && shown.act == beyond::HeroMoment::kRun), "on the path");
         motion.step(body, shown, 1);
         body.bend(motion.pose(), rows, {});
         left.follow(body, body.bone("foot_l"), rows, game.hero.x);

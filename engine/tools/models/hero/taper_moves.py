@@ -98,7 +98,7 @@ def run(t, high=1.0):
 # The run, the walk's sister: the same clock and the same foot at the same moment, but every step carries her half as far again (`Hero::reach`), so her legs go no quicker. A foot is down for a quarter of the time
 # and not for a third, and after each push she flies. Both arms work, her hand leaves the grip.
 FAST = 43.2  # pixels from one left foot to the next
-LEAP = ((0, -4.9, .10, -.10), (.08, -1.45, 0, 0), (.16, 2.0, 0, .10), (.25, 5.7, 1.0, .75), (.35, 7.3, 3.8, 1.55), (.47, 4.9, 6.2, 1.80), (.60, -.2, 5.6, 1.20), (.73, -4.9, 4.2, .45), (.88, -6.9, 2.0, -.15), (1, -4.9, .10, -.10))
+LEAP = ((0, -4.9, .10, -.10), (.08, -1.45, 0, 0), (.16, 2.0, 0, .10), (.25, 5.7, 1.0, .75), (.35, 6.3, 3.9, 1.50), (.47, 4.6, 4.3, 1.75), (.60, -.2, 3.7, 1.20), (.73, -4.4, 3.2, .45), (.88, -6.3, 1.9, -.15), (1, -4.9, .10, -.10))
 PUMPS = ((0, -1.7, -5.9, 20.6, -.7, .2, -1), (.24, -4.4, -2.4, 15.6, -.8, .7, -.3), (.5, -4.7, 3.0, 16.4, -.5, 1, .4), (.76, -4.2, -1.9, 15.4, -.6, 1, -.3), (1, -1.7, -5.9, 20.6, -.7, .2, -1))
 
 
@@ -112,15 +112,15 @@ def flies(t):
         knees.append((s * .14, -1, .1))
     bounce = math.cos(two * 2 * (t - .13))  # 1: lowest, on one leg. -1: in the air
     turn = math.cos(two * t)
-    p.update(feet=tuple(feet), toes=tuple(toes), knees=tuple(knees), hips=(.2 * math.cos(two * (t - .13)), -.6, -.75 - 1.05 * bounce), below=(-12 * turn, 19 + 2 * bounce, 4 * math.cos(two * (t - .13))),
-             above=(24 * math.cos(two * (t - .03)), 29 + 2 * bounce, -5 * math.cos(two * (t - .13))), head=(-12 * turn, -44 - 3 * bounce, 2 * math.cos(two * (t - .13))))
+    p.update(feet=tuple(feet), toes=tuple(toes), knees=tuple(knees), hips=(.2 * math.cos(two * (t - .13)), -.2, -.35 - 1.30 * bounce), below=(-12 * turn, 25 + 2 * bounce, 4 * math.cos(two * (t - .13))),
+             above=(24 * math.cos(two * (t - .03)), 36 + 2 * bounce, -5 * math.cos(two * (t - .13))), head=(-12 * turn, -52 - 3 * bounce, 2 * math.cos(two * (t - .13))))
     for name, s, at in (('right', -1, t + .03), ('left', 1, t + .53)):
         x, y, z, *elbow = path(PUMPS, at % 1)
         p[name] = 'worn', (-s * x, y, z), (-s * .10, .3, .9), (-s * .2, -.9, .1), (-s * elbow[0], *elbow[1:])
     p['loose'], p['fingers'] = dict(right=.3, left=.3), {-1: .8, 1: .8}
     p['shrug'] = {-1: (4 - 7 * bounce, 15 * math.cos(two * (t + .08))), 1: (4 - 7 * bounce, -15 * math.cos(two * (t + .08)))}
-    p['hat'] = 15 + 3 * math.sin(two * 2 * (t - .10))  # the air lifts it in front, and her neck stops it behind
-    p['wind'] = (0, 8.5 - .8 * bounce, 5.6 + 1.6 * math.sin(two * 2 * (t - .10)))
+    p['hat'] = 24 + 3 * math.sin(two * 2 * (t - .10))  # the air lifts it in front, and her neck stops it behind
+    p['wind'] = (0, 11 - .8 * bounce, 9.5 + 2.2 * math.sin(two * 2 * (t - .10)))
     p['wick'] = (0, 11, 7 + 2.4 * math.sin(two * 2 * (t - .05)))
     return p
 

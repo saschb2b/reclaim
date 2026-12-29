@@ -26,7 +26,9 @@ struct HeroMoment {
     enum Act : int8_t {
         kNone = -1, kStand, kWalk, kSword, kSwordSpin, kSwordPoke, kStandCharged, kWalkCharged, kPush, kCarrying, kPickUp, kThrowing, kBoomerang, kBow, kHookshot, kRod, kPowder,
         kHurt, kDead, kFalling, kShock, kStar, kHoldingItem, kHoldingItem2, kDescendingTop1, kDescendingTop2, kDescendingBottom1, kDescendingBottom2,
-        kDodge,  // over one shoulder: no drawing of the game, the picture is how far it is
+        // No drawing of the game has these:
+        kDodge,  // over one shoulder, and the picture is how far it is
+        kRun,    // and whoever wants this counts the way (reach)
         kActs
     } act = kNone;
     enum Way : int8_t { kUp = 1, kDown, kLeft, kRight } way = kDown;  // in __Header.gml

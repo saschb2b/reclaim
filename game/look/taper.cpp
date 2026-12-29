@@ -18,7 +18,8 @@ struct Pictures {
 };
 Pictures pictures_of(Moment::Act act) {
     switch (act) {
-        case Moment::kWalk: return {8, 25};
+        case Moment::kWalk:
+        case Moment::kRun: return {8, 25};
         case Moment::kSword: return {14, 60};
         case Moment::kSwordSpin: return {13, 32};
         case Moment::kPush: return {3, 8};
@@ -111,9 +112,12 @@ Moment Taper::moment(const Rules& state) const {
         shown.act = Moment::kPickUp;  // down on her knees, at the fire
     } else if (hero.moves) {
         const double strides = hero.walked / Hero::kCycle + strides_;
-        shown.act = Moment::kWalk, part = strides - std::floor(strides);
-        shown.reach = static_cast<float>(hero.reach);
-        shown.rise = 0.55f * (1 - shown.reach);  // less bend in her knees brings the hips up a little
+        // She leans into it at once, with short steps, and they grow with her speed. Both have a foot down at the same part of the step.
+        constexpr double kRuns = 0.15;
+        const bool runs = hero.run > kRuns;
+        shown.act = runs ? Moment::kRun : Moment::kWalk, part = strides - std::floor(strides);
+        shown.reach = static_cast<float>(hero.reach * hero.leap() / (runs ? Hero::kLeap : 1));
+        shown.rise = 0.55f * std::max(1 - shown.reach, 0.0f);  // less bend in her knees brings the hips up a little
     } else {
         shown.act = Moment::kStand;
     }
