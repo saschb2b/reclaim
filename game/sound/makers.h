@@ -22,7 +22,11 @@ enum Sounding {
     kEarthSteps = kCracksEnd, kEarthEnd = kEarthSteps + 6,
     kGrassSteps = kEarthEnd, kGrassEnd = kGrassSteps + 6,
     kLeafSteps = kGrassEnd, kLeafEnd = kLeafSteps + 8,  // what lies loose on either
-    kSoundings = kLeafEnd
+    kSandSteps = kLeafEnd, kSandEnd = kSandSteps + 6,
+    kStoneSteps = kSandEnd, kStoneEnd = kStoneSteps + 6,
+    kWadeSteps = kStoneEnd, kWadeEnd = kWadeSteps + 6,
+    kRuns = kWadeEnd, kRunsOfEach = 5,  // the same grounds when she runs: earth, grass, sand and stone
+    kSoundings = kRuns + 4 * kRunsOfEach
 };
 
 Wave make_sound(int which);

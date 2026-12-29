@@ -19,7 +19,7 @@ public:
     std::string path(const char* name) const { return folder_ + "/" + name; }
     int push = 0;  // percent of the stick for a walk
     EveningRun visit = EveningRun::kAll;
-    static constexpr int kPages = 394;
+    static constexpr int kBegins = 134, kPauses = 338, kGoesOn = 503, kPages = 507;  // the steps of the presses
     void pages(beyond::Input& devices, bool keys);
     bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
     // Three lands from above: the dry heath with the way to the lake behind her, her home, and the heath with its water.
