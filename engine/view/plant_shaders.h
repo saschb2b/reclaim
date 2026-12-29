@@ -560,9 +560,9 @@ varying vec4 on;
 varying vec4 tint;
 varying vec4 facing;
 void main() {
-    vec3 at = place();
+    // As it stands there, and then upside down: a crown that hung from its foot like a drawing would leave its trunk, and one sees that when it is bare.
+    vec3 at = place() + Lean * high;
     at.z = Floor * 2.0 - at.z;
-    at -= Lean * high;
     if (abs(colours - Capped) < 0.5 || (wooden.x > 1.5 && wooden.x < 2.5)) at = vec3(0.0);  // all corners in one place
     on = vec4(across, along, shape + form * 0.09, own);
     if (shape < 0.5) on.xy *= vec2(1.25, 1.06);
