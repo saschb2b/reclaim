@@ -16,7 +16,7 @@ void Rules::start_home() {
     her.x = 262, her.y = 262;
     people = {her};
     for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
-    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 2.2, cut.text = "Her house. A long time ago.";
+    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 2.2, cut.text = "Gran's house";
 }
 
 // Whether no leaf is left on the path
@@ -52,24 +52,24 @@ void Rules::step_home(double dt) {
     else at_hand = 0;
     switch (story.at) {
     case 0:
-        if (once(kPath, 3.2)) say(kHer, "The path first. Every day."), show_hint(kSweep);
+        if (once(kPath, 3.2)) say(kHer, "Sweep the path, will you?"), show_hint(kSweep);
         if (is_swept()) next();
         break;
     case 1:
-        if (once(kUnder, 0.7)) say(kHer, "And underneath? Dry?");
-        if (story.t > 3.6) say(kHer, "Dry. Then all is well."), next();
+        if (once(kUnder, 0.7)) say(kHer, "That'll do.");
+        if (story.t > 3.6) next();
         break;
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
-        if (once(kTurns, 5)) say(kHer, "It turns. Come in. By the other door.");
+        if (once(kTurns, 5)) say(kHer, "Wind's turning. Other door!");
         if (goes_in && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
         break;
     case 4:
-        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step. What do you hear?");
+        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step.");
         break;
     case 5:
-        if (once(kBelow, 0.2)) remark("Far below, something breathes.");
-        if (story.t > 3.4) say(kHer, "Slow? Then it sleeps. Now the fire."), show_hint(kEmber), next();
+        if (once(kBelow, 0.2)) remark("Something breathes down there.");
+        if (story.t > 3.4) say(kHer, "Still asleep? Light the fire."), show_hint(kEmber), next();
         break;
     case 6:
         for (auto shot = shots.begin(); shot != shots.end(); ++shot) {
@@ -86,9 +86,8 @@ void Rules::step_home(double dt) {
         break;
     }
     if (story.at >= 9) {
-        if (is_swept()) remark("Dry.", true);
-        if (hero.jar && hero.x > 738) fade("Her first stone lies on the heath, where the wind lives.", Cut::kToHeath);
-        else if (hero.x > 738) hero.x = 736, remark("Not without her.");
+        if (hero.jar && hero.x > 738) fade("The heath", Cut::kToHeath);
+        else if (hero.x > 738) hero.x = 736, remark("I forgot Gran.");
     } else if (hero.x > 700) {
         hero.x = 700;
     }
@@ -126,7 +125,7 @@ void Rules::step_evening(double dt) {
     if (phase == Story::kAfter) {
         if (story.t >= 0.65) {
             story.at++, story.t = 0;
-            fade("She died in the autumn.", Cut::kAutumn);
+            fade("Autumn", Cut::kAutumn);
         }
         return;
     }
@@ -152,7 +151,7 @@ void Rules::step_evening(double dt) {
     if (story.t >= 12) {
         her.dir = wind.a;
         story.at++, story.t = 0;
-        fade("She died in the autumn.", Cut::kAutumn);
+        fade("Autumn", Cut::kAutumn);
         return;
     }
     if (hero.still < 0.7) {
@@ -175,7 +174,7 @@ void Rules::step_evening(double dt) {
 }
 
 void Rules::enter(int side) {
-    if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "It is quiet in there." : "Later.");
+    if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "Not yet." : "Later.");
     if ((side == 1) != wind.lee_is_east) return say(-1, "Shut. The wind stands on it.");
     story.at = 3;
     fade("", Cut::kInside);
