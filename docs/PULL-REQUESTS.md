@@ -19,7 +19,7 @@ python3 .claude/skills/pr-description/scripts/check_pr_description.py DRAFT.md -
 
    | What has changed | What belongs there |
    | --- | --- |
-   | Something one sees | Whole [pictures](#pictures) of the game, before and after. Never a table of words |
+   | Something one sees | Whole [pictures](#pictures) of the game, before and after. Include the [cost](TESTING.md#picture-time) of both in ms |
    | Something that moves | A film |
    | A rule of the game | What a play without a player says: three to five lines of a test, or how often something worked in how many tries |
    | Speed or memory | A table with the numbers before and after, on which PC, and the command that measures them |
@@ -63,6 +63,7 @@ Whoever lit a fire on the heath stood in it as soon as the wind turned, without 
 ## Proof
 
 The heath by day, 1280x720. Look at the grass to the left of her.
+On a Radeon RX 7900 XTX at 1080p, median 8.1 to 8.3 ms, P99 12.1 to 12.4 ms.
 
 | Before | After |
 | --- | --- |

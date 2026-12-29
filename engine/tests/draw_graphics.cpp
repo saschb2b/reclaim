@@ -592,8 +592,13 @@ void taking_over(Failures& failures) {
     tester.graphics.set_shader(shader);
     const float red[4] = {1, 0, 0, 1};
     tester.graphics.set_uniform(tester.graphics.find_uniform(shader, "Colour"), red, 4);
+    std::string seen;
+    tester.graphics.on_draw = [&](std::string_view name) { seen = name; };
     tester.box(0, 0, kWindowWidth, kWindowHeight, kBlue);
+    failures.check(seen.empty(), "the chip has not seen this box yet");
     tester.expect(0, {0, 0, kWindowWidth, kWindowHeight}, kRed, 0, "a shader of somebody else draws");
+    failures.check(seen == "kept", "the clock hears which shader drew the box");
+    tester.graphics.on_draw = {};
     test::forget_calls();
     tester.graphics.forget_programs();
     failures.check(test::calls["DeleteProgram"] == 1, "the one that nobody has asked for is gone: " + std::to_string(test::calls["DeleteProgram"]));

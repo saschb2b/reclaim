@@ -8,6 +8,12 @@
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
+## Picture time
+
+Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
+Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
+See [the measurements](COST.md) for what the numbers mean.
+
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
