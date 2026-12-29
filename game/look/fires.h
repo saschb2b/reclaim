@@ -15,6 +15,10 @@ public:
     void step(const Rules& state, double seconds);
     void show(const Rules& state, Fx& fx) const;
 
+    // The fire of a hearth, with its foot at a place. It `burns` from 1, when somebody has just fed it, to about 0.1: then only its embers glow, with a thread of smoke. `own` tells
+    // it from others. Its lamp and what lies in that light are up to whoever has the hearth.
+    static void hearth(const Rules& state, const beyond::Particle& foot, int own, double burns, Fx& fx);
+
     // One puff of the smoke of any fire, from its tip. They follow one another closely, so that they are one plume, and go with the wind of the rules. `much` is how thick
     // it is, `size` how wide where it begins, and `warm` how much of the light of the fire is in it, from 0 to 1.
     static void smoke(const Rules& state, const beyond::Particle& from, double size, double much, double warm, Fx& fx);
@@ -27,6 +31,8 @@ private:
         bool is_known = false;
     };
     float high_at(int column, int row, float& hot, float& whole) const;  // together with those around it
+    static double before_her(const Rules& state, double x, double y, double high, double leans);
+    bool is_near_front(const Rules& state, double x, double y) const;
     void show_sheets(const Rules& state, Fx& fx) const;
     void show_light(const Rules& state, Fx& fx) const;
     void show_air(const Rules& state, Fx& fx) const;

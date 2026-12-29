@@ -67,13 +67,18 @@ vec3 unfold(vec3 up) {
     float wide = take(size, 64.0) / 8.0;
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
-    float grows = floor(in_TextureCoord.y * 0.5), since = Wake - fract(in_TextureCoord.y) * 4.0;
+    float grows = floor(in_TextureCoord.y * 0.5), when = fract(in_TextureCoord.y) * 4.0, burnt = 0.0;
     if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
         float from = -1.0 - in_TextureCoord.y;
         grows = floor(from / 256.0) * 2.0;
-        since = Wake - fract(from) * 4.0;
+        when = fract(from) * 4.0;
     }
-    if (grows > 1.5) {
+    if (grows > 7.5) {
+        burnt = when;
+        high *= 1.0 - 0.70 * smoothstep(0.42, 1.0, burnt);
+        if (kind > 0.5 && kind < 6.5) wide *= 1.0 - smoothstep(0.20, 0.60, burnt);  // Flowers are gone first.
+    } else if (grows > 1.5) {
+        float since = Wake - when;
         float there = grows < 3.5 ? smoothstep(0.0, 0.05, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
         wide *= there;
         high *= there;
@@ -85,6 +90,7 @@ vec3 unfold(vec3 up) {
         kind = 0.0;
         spread.z += 2.0;
     }
+    if (burnt > 0.0 && kind < 0.5) spread.z = 4.0 + min(burnt, 0.99);
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
     if (kind > 4.5 && kind < 5.5) {
@@ -201,7 +207,12 @@ float blade(float which, float count, out vec3 seen) {
 }
 vec3 colour_of(vec3 seen, float hue) {
     vec3 root = mix(vec3(0.05, 0.24, 0.15), vec3(0.12, 0.33, 0.11), hue), tip = mix(vec3(0.24, 0.63, 0.36), vec3(0.67, 0.90, 0.36), hue);
-    if (hue > 1.5) {
+    if (hue > 3.5) {
+        // It burns: first it gets brown, and then black.
+        float brown = smoothstep(4.0, 4.4, hue), black = smoothstep(4.35, 4.8, hue);
+        root = mix(mix(vec3(0.26, 0.22, 0.10), vec3(0.17, 0.09, 0.04), brown), vec3(0.030, 0.026, 0.026), black);
+        tip = mix(mix(vec3(0.79, 0.70, 0.38), vec3(0.50, 0.27, 0.10), brown), vec3(0.085, 0.075, 0.075), black);
+    } else if (hue > 1.5) {
         root = mix(vec3(0.24, 0.19, 0.09), vec3(0.30, 0.27, 0.11), hue - 2.0);
         tip = mix(vec3(0.80, 0.66, 0.36), vec3(0.78, 0.78, 0.40), hue - 2.0);
     }

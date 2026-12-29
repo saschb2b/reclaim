@@ -117,7 +117,10 @@ Stand Taper::stand(const Rules& state) const {
     stand.spot.z = lift_;
     stand.touch.x = hero.x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
     stand.casts = true;
-    stand.blinks = hero.immune > 0 && state.dead <= 0 && std::fmod(state.time, 0.14) < 0.05;
+    // But not in a fire: there everybody has to see her and run.
+    constexpr double kNearFire = 48;
+    const bool is_in_fire = std::any_of(state.burning.begin(), state.burning.end(), [&](int cell) { return length(state.land.middle(cell).x - hero.x, state.land.middle(cell).y - hero.y) < kNearFire; });
+    stand.blinks = !is_in_fire && hero.immune > 0 && state.dead <= 0 && std::fmod(state.time, 0.14) < 0.05;
     const double deep = hero.roll > 0 || state.is_carried(hero.x, hero.y) ? 0 : state.depth_at(hero.x, hero.y);
     if (deep > 0.05) stand.wading = {std::min(deep * 15, kDeepest), hero.x, 8, Liquid::kBlue};
     stand.shown = moment(state);
