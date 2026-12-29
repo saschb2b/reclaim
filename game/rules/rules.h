@@ -30,7 +30,6 @@ public:
     Point wind_at(double x, double y) const;         // and how far it carries something in a second
     const Growth* growth_at(Growth::Kind kind, double x, double y) const;
     bool is_carried(double x, double y) const;       // by a leaf or a path on the water
-    bool looks_out() const;                          // She stands still at a lookout, and nobody is after her.
     enum How { kAsHero, kFlying, kOnFoot, kSwimming, kLeaping };
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;
@@ -53,17 +52,15 @@ public:
     bool hurt_hero(int much, double x, double y);
     void ripple(double x, double y, double r);
     Dice dice;
+    Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
 
 private:
     void new_game(bool home);
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 
     // wind.cpp, fire.cpp
-    Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
     void plan_wind();
     void step_wind(double dt);
-    std::vector<uint8_t> shelter;
-    void mark_shelter();
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);

@@ -28,15 +28,15 @@ struct Thing {
 struct Land {
     bool is_home = false;
     int width = 0, height = 0, columns = 0, rows = 0;
-    std::vector<uint8_t> solid;
+    std::vector<uint8_t> solid, shelter;  // how far the wind drops behind each obstacle
     std::vector<Ground> ground;
     std::vector<float> grass, full;  // how high it is now, and once it has grown again
     std::vector<float> depth, when;  // of the water that comes, and when that or the green gets there. The spring is 0
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
-    std::vector<Point> lookouts;     // Whoever stands still there sees far over the land
 
+    void mark_shelter();
     size_t cells() const { return solid.size(); }
     int at(double x, double y) const {  // -1: outside
         const double column = std::floor(x / kCell), row = std::floor(y / kCell);

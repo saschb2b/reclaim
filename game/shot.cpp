@@ -7,7 +7,6 @@
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
-//   gaze= (how much of a lookout it is, from 0 to 1)  down= away= shows= ahead= (see game/look/lookout.h)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
@@ -225,14 +224,9 @@ int main(int argc, char** argv) {
         const reclaim::Rules& shown = is_posed ? posed : rules;
         view.step(shown, 1.0 / 60);
         rules.events.clear();
-        if (given.count("gaze") || given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
+        if (given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
         const double before = now();
         if (given.count("air")) view.set_air(number("air", 0));
-        if (given.count("gaze")) {
-            reclaim::Gaze gaze;
-            gaze.part = number("gaze", 1), gaze.down = number("down", gaze.down), gaze.away = number("away", gaze.away), gaze.high = number("shows", gaze.high), gaze.ahead = number("ahead", gaze.ahead);
-            view.look_out(gaze);
-        }
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
         draw(shown);
         spent += now() - before, took.push_back(now() - before);
