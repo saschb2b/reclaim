@@ -6,12 +6,11 @@
 | --- | --- | --- |
 | The tools, the documents and their links, the entries for players, the text of a request | `python3 -m unittest discover` | Everywhere, and on GitHub for every push |
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
-
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
 
-The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs every test, and builds nothing if a request changes neither the engine nor the game.
+The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
 
 ## Pictures of the game
 
@@ -29,6 +28,22 @@ export RECLAIM_FILES=$PWD/game
 ## What only a person can say
 
 What a program cannot prove: whether it is fun, whether one understands it without words, and how it feels in the hand. Only somebody who plays says that. As long as nobody has, a request says so under **Open**.
+
+## Downloads
+
+Each merge and each run by hand makes the [two downloads](../README.md#see-the-heath). GitHub keeps them for 14 days. The checks run on the same files before upload.
+A request that changes how they are made runs both builds too. The rules run on both systems. Each starts the program alone in a folder and asks for its commit with `--version`.
+Linux draws the heath with Mesa and checks the size of the picture. The Windows runner lacks the OpenGL driver for this. Start its download on a PC with graphics and look at Taper.
+
+To make the same file at home, get the [build tools](ENGINE.md#build) and Python 3. Run `sh tools/sdl2.sh` on either system, then:
+
+```sh
+cmake -S . -B .build/download -G Ninja -DRECLAIM_COMMIT="$(git rev-parse HEAD)"
+cmake --build .build/download --target shot
+```
+
+Copy just `shot` or `shot.exe` from `.build/download/game` into an empty folder. It has SDL2 and the models inside. For a test of the models,
+draw the same moment there and with an ordinary build from the root of the checkout. Compare both pictures on one PC.
 
 ## Releases
 
