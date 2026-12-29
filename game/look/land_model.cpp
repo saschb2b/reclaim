@@ -421,7 +421,7 @@ void LandModel::build(size_t number) {
     ground.is_whole = plan.bare, ground.is_mostly = plan.most;
     ground.keeps = 0.9f;  // of the softest of it, for the prints of feet
     const bool leaves = rooms_.has_leaves();
-    if (works_->is_there()) works_->pave(plan);
+    if (works_->is_there()) works_->pave(plan, [&](double x, double y) { return cover_->at(x, y).carpet; });
     model->work = std::make_unique<GroundWork>(graphics_, rooms_.grit(), leaves);
     model->work->add(true, plan);
     while (model->work->find_form(true, ground)) {}

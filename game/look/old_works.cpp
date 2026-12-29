@@ -17,7 +17,7 @@ using Paint = Modeller::Paint;
 
 Paint stone(double own, double light = 1) {
     constexpr Box::Colour kTones[] = {Box::kHerStone, Box::kBoulderLight, Box::kBoulderLight, Box::kBoulder, Box::kHerStoneDark};
-    return painted(kTones[static_cast<size_t>(own * 4.99)], Matter::kRough, 0.86 * light, 0.85);
+    return painted(kTones[static_cast<size_t>(own * 4.99)], Matter::kRough, 0.74 * light, 0.95);
 }
 
 // Its x goes along the channel, its y across it, towards the viewer.
@@ -66,9 +66,9 @@ double OldWorks::water_in(double x, double y) const {
     return std::min(-here.out(), (here.deep - 2) * 3);
 }
 
-void OldWorks::pave(GroundPlan& plan) const {
+void OldWorks::pave(GroundPlan& plan, const std::function<double(double, double)>& grown) const {
     const double all = begins_.back();
-    const auto put = [&](double along, double across, double long_, double deep, double own) {
+    const auto put = [&](double along, double across, double long_, double deep, double own, bool is_floor) {
         const Place here = place(along);
         const Point side{-here.way.y, here.way.x};
         GroundPlan::Stone one;
@@ -76,6 +76,7 @@ void OldWorks::pave(GroundPlan& plan) const {
         one.corners = 8;
         one.x = static_cast<float>(here.at.x + side.x * across - plan.left), one.y = static_cast<float>(here.at.y + side.y * across - plan.top);
         if (one.x < -20 || one.y < -20 || one.x > static_cast<float>(plan.width() + 20) || one.y > static_cast<float>(plan.height() + 20)) return;
+        if (!is_floor && grown(here.at.x + side.x * across, here.at.y + side.y * across) > 0.3) return;  // Nobody sees them below what grows there.
         constexpr double kCorners[8][2] = {{-1, -0.55}, {-0.72, -1}, {0.72, -1}, {1, -0.55}, {1, 0.55}, {0.72, 1}, {-0.72, 1}, {-1, 0.55}};
         const double turn = 0.10 * (own - 0.5);
         for (int i = 0; i < 8; i++) {
@@ -93,7 +94,7 @@ void OldWorks::pave(GroundPlan& plan) const {
             const Place here = place(along + long_ / 2);
             const double there = is_floor ? smooth(12, 22, here.deep) : 0.75;
             const double left = noise((along + 31 * row) / 26, row * 0.7, 505);
-            if (!here.is_bridge && left < 0.24 + 0.42 * there) put(along + long_ / 2, across + 2 * (own - 0.5), long_ - 1.2, 10.4, own);
+            if (!here.is_bridge && left < 0.24 + 0.42 * there) put(along + long_ / 2, across + 2 * (own - 0.5), long_ - 1.2, 10.4, own, is_floor);
             along += long_;
         }
     }
@@ -101,7 +102,7 @@ void OldWorks::pave(GroundPlan& plan) const {
     for (int row = 0; row < 4; row++) {
         for (double across = -34; across < 34;) {
             const double own = hash(across, row, 506), deep = 10 + 5 * own;
-            if (own < 0.80) put(bridge_from_ + 2 + 10.0 * row, across + deep / 2, 9.8, deep - 1.2, own);
+            if (own < 0.80) put(bridge_from_ + 2 + 10.0 * row, across + deep / 2, 9.8, deep - 1.2, own, true);
             across += deep;
         }
     }
@@ -187,10 +188,15 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
     // Low stones on both of its sides, so that no cart goes over the edge
     for (const bool is_end : {false, true}) {
         const Place& there = is_end ? end : begin;
+        const auto at_of = [&](double middle, double along) { return Point{there.at.x + across.x * middle + there.way.x * along, there.at.y + across.y * middle + there.way.y * along}; };
         for (double far = -30; far < 28;) {
             const double own = hash(far, is_end, 551), long_ = 11 + 6 * own, middle = far + long_ / 2;
             far += long_;
             if (own > 0.86) continue;
+            if (!is_end) {  // The edge of the roadway beside them
+                const Point flat{at_of(far - long_ / 2, 7)};
+                add(flat, across, 0, flat.y - 6, [&](Modeller& to) { to.block({-long_ / 2 + 0.3, -4.5, -2}, {long_ / 2 - 0.3, 4.5, 0.5 + 0.4 * own}, 0.9, stone(own, 0.95), 0); });
+            }
             const Point at{there.at.x + across.x * middle, there.at.y + across.y * middle};
             add(at, across, 0, at.y + 3, [&](Modeller& to) { to.block({-long_ / 2 + 0.3, -4, -3}, {long_ / 2 - 0.3, 3.4, 4.6 + 1.6 * own}, 1.3, stone(own), 0.4); });
         }

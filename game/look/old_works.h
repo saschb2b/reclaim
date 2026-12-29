@@ -2,6 +2,8 @@
 // over it. Where it runs and how deep it is there today, the land knows (rules/channel.h). Here it gets its stones.
 #pragma once
 
+#include <functional>
+
 #include "game/rules/land.h"
 #include "view/ground.h"
 #include "view/prop_builder.h"
@@ -23,7 +25,7 @@ public:
     bool is_there() const { return !line_.empty(); }
     double water_in(double x, double y) const;  // how far inside the water a place lies when it runs there again
     // Its slabs, as stones of the ground: the floor of the channel, the strip of paving beside it, and what lies on the bridge
-    void pave(beyond::GroundPlan& plan) const;
+    void pave(beyond::GroundPlan& plan, const std::function<double(double, double)>& grown) const;
     void build(beyond::PropBuilder& builder, const beyond::Rectangle& area, bool fine) const;
 
 private:

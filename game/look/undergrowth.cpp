@@ -195,7 +195,7 @@ void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
         if (own(3) < spot.carpet) {
             if (spot.grass > 0.5) {
                 if (n > 2) continue;
-                const double high = 2.6 + 8.6 * spot.high * own.between(4, 0.75, 1.1);
+                const double high = 2.0 + 11.0 * spot.high * own.between(4, 0.75, 1.1);
                 planter.add_tuft(x, y, own.between(5, 1.6, 3.0), 4, high, Planter::kStraw);
                 planter.add_blade(x + 1, y + 0.1, high * 1.15, 1.2 + 2.6 * spot.high, 0.8, Planter::kStraw, 0.9);
                 continue;

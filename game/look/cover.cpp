@@ -48,9 +48,9 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
             const OldWorks::Beside beside = works.beside(at_x, at_y);
             // In the lee of the channel it is thick, on its windy side there is little.
             const double lee = beside.across < 0 ? 1 - smooth(10, 74, beside.out()) : 0, windy = beside.across > 0 ? 1 - smooth(6, 40, beside.out()) : 0;
-            const double many = noise(at_x / 95, at_y / 74, 620) + 0.34 * lee - 0.26 * windy;
-            if (many < 0.47 || beside.out() < -2 || trodden_at(at_x, at_y) > 0.55) continue;
-            const double large = lerp(20, 44, smooth(0.45, 0.80, many)) * lerp(0.8, 1.2, own(2));
+            const double many = noise(at_x / 95, at_y / 74, 650) + 0.34 * lee - 0.26 * windy;
+            if (many < 0.46 || beside.out() < -2 || trodden_at(at_x, at_y) > 0.55) continue;
+            const double large = lerp(20, 44, smooth(0.42, 0.72, many)) * lerp(0.8, 1.2, own(2));
             holds_.push_back({at_x, at_y, large, large * lerp(0.50, 0.72, own(3)), own(4), true});
             if (own(5) < 0.42 && large > 25) groups_.push_back({at_x + large * 0.42, at_y - 2, large * 0.24, own(6)});
         }
@@ -85,11 +85,11 @@ Cover::Spot Cover::at(double x, double y) const {
         if (hold.grows) {
             const double carpet = smooth(0.02, 0.16, inside);
             // Short where the wind has it, and highest just before it ends in the lee
-            const double high = smooth(-0.95, 0.60, u) * smooth(0.02, 0.42, inside) * (0.75 + 0.25 * hold.own);
+            const double high = smooth(-0.85, 0.55, u) * smooth(0.02, 0.34, inside) * (0.75 + 0.25 * hold.own);
             if (carpet * (0.3 + high) > most) most = carpet * (0.3 + high), kinds = hold.own < 0.60 ? 0 : 1;
             spot.carpet = std::max(spot.carpet, carpet), spot.high = std::max(spot.high, high);
         }
-        constexpr double kLong = 1.75;
+        constexpr double kLong = 2.2;
         if (!hold.grows) spot.washed = std::max(spot.washed, 0.8 * smooth(1.35, 1.0, far + 0.3 * rag));
         const double behind = (u - 0.35) / kLong;
         if (behind > 0 && behind < 1) {
@@ -108,7 +108,7 @@ Cover::Spot Cover::at(double x, double y) const {
     spot.inside = smooth(1.5, -1.5, out), spot.deep = beside.deep;
     if (beside.across < 0) calm += 0.95 * (1 - smooth(8, 34, out));
     else spot.washed = std::max(spot.washed, 0.85 * smooth(26, 10, out) * smooth(0.36, 0.56, noise(x / 24, y / 24, 605)));
-    spot.moss = smooth(0.56, 0.74, calm + 0.55 * rag + 0.40 * (noise(x / 21, y / 17, 606) - 0.5)) * (1 - spot.root);
+    spot.moss = smooth(0.44, 0.58, calm + 0.55 * rag + 0.50 * (noise(x / 21, y / 17, 606) - 0.5)) * (1 - spot.root);
     // Earth and grass climb over its edge where it is calm, and hang down before the wall.
     if (beside.across < 0 && beside.out() > -1.5 && beside.out() < 12) {
         const double over = smooth(0.50, 0.58, noise(beside.along / 21, 3.0, 643) + 0.3 * fine);
@@ -139,7 +139,7 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     // The wind has drawn fine waves over all that is loose. They stand across it, long on its side and steep in the lee.
     const double wave = (x + 0.25 * y + 11 * noise(x / 23, y / 15, 634)) / 6.2, waves = 1.6 * smooth(0, 0.75, wave - std::floor(wave)) - 0.8 - 1.5 * smooth(0.75, 1, wave - std::floor(wave));
     // Rare hard rain has run off over the bare earth and has cut into it.
-    const auto rill = [](double at_x, double at_y) { return std::fabs(noise(at_x / 38 + 0.6 * noise(at_x / 11, at_y / 11, 636), at_y / 15, 635) - 0.5); };
+    const auto rill = [](double at_x, double at_y) { return std::fabs(noise((at_x + 0.7 * at_y) / 44 + 0.5 * noise(at_x / 13, at_y / 13, 636), (at_y - 0.45 * at_x) / 21 + 0.5 * noise(at_x / 12, at_y / 12, 644), 635) - 0.5); };
     const double bare = (1 - spot.carpet) * (1 - spot.moss) * (1 - 0.8 * spot.sand) * (1 - 0.75 * spot.trodden) * (1 - spot.inside);
     const double cut = smooth(0.034, 0.012, rill(x, y)), lit = smooth(0.034, 0.012, rill(x, y - 1.5)) * (1 - cut);
 
@@ -183,7 +183,7 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     a = a * (1 - 0.38 * shade), b = b * (1 - 0.34 * shade);
 
     if (own >= 0) {  // a slab, and what has come over it
-        const Tone stone = mix(tone(0x8D8470), tone(0xA89D86), own);
+        const Tone stone = mix(tone(0x7A715E), tone(0x968B75), own);
         const double free = 1 - clamp(std::max({0.94 * spot.sand, 0.9 * spot.moss, 0.95 * spot.carpet}), 0, 1);
         a = mix(a, stone, free * (0.80 + 0.2 * fine)), b = mix(b, mix(stone, tone(0x66745A), 0.5), free * (0.75 + 0.2 * fine));
     }

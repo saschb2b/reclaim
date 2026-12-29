@@ -81,7 +81,7 @@ void HeightMap::add(const Corner* corners, size_t quads, Sort sort, const Props*
         if (part == PlantPart::kCrown) all.middle = static_cast<float>(high_of(corners[0])) * kOfPlants;
         if (part == PlantPart::kCrown && is_wood(corners[0])) {  // A bough is no round crown. Light gets below it, and it throws a line.
             all.middle = 0;
-            all.low = std::max(std::min({all.high[0], all.high[1], all.high[2], all.high[3]}), 0.05f);
+            all.thick = 2;
         }
         if (part == PlantPart::kWhole) stand_up(all, static_cast<int>(corners[0].colour >> 27) == kCactusPicture);
         if (sort != kRelief) all.bits = kHasFloor | (part == PlantPart::kCrown ? kIsCrown : 0);
@@ -202,7 +202,7 @@ void HeightMap::stand_up(Quad& quad, bool tall) {
 void HeightMap::lay(const Quad& quad) {
     const float (&at_x)[4] = quad.x, (&at_y)[4] = quad.y, (&high)[4] = quad.high;
     if (std::max({high[0], high[1], high[2], high[3]}) <= 0.05f) return;
-    if ((quad.middle > 0 || quad.low > 0) && under.empty()) {
+    if ((quad.middle > 0 || quad.low > 0 || quad.thick > 0) && under.empty()) {
         under.resize(rises.size());
         std::transform(rises.begin(), rises.end(), under.begin(), foot_of);
     }
@@ -227,7 +227,7 @@ void HeightMap::lay(const Quad& quad) {
             rises[place] = std::max(rises[place], code);
             if (!quad.is_open && !through.empty()) through[place] = std::max(through[place], code);
             if (under.empty()) continue;
-            const float low = quad.middle > 0 ? std::clamp(quad.middle - (rise - quad.middle) * kDeeper, 0.0f, rise) : quad.low;
+            const float low = quad.thick > 0 ? std::max(rise - quad.thick, 0.05f) : quad.middle > 0 ? std::clamp(quad.middle - (rise - quad.middle) * kDeeper, 0.0f, rise) : quad.low;
             under[place] = std::min(under[place], static_cast<int16_t>(low * kSteps));
         }
     }
