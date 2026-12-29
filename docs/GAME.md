@@ -154,10 +154,10 @@ The bottom button rolls when nothing is near. While the pack hunts her it rolls 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
-| The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, the pack, the ones in the mud, the old one, the grazers, the small one with Tjark | In the picture as plain clay, in their true size and with a posture for what they do. Most still look like animals, and none has a finished body yet |
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
 | Rabbits, fish and what one eats. The sidekick | Not there |
+| The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | Effects, words on the screen, sound | Not there |
 | A program that one can play | The first steps at home. No words on the screen or saves yet |
 | Levels and ranks of skills | Not there |
