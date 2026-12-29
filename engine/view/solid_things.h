@@ -63,6 +63,8 @@ public:
         bool is_round = false;
     };
     const Hull& hull(const Stand& stand) const { return models_[static_cast<size_t>(stand.model)].hull; }
+    // Exact 3D bounds of the model in world coordinates, optionally including its floor reflection.
+    void bounds(const Stand& stand, const TiltedCamera& camera, bool mirrored, float (&low)[3], float (&high)[3]) const;
     // So many pixels nearer is what he has in his hands for such an eye, for its depth only, so that his drawing hides nothing of it.
     static double nearer_in_hands(const Stand& stand, const Hull& hull, const TiltedCamera& camera) { return nearer_in_hands(stand, static_cast<double>(hull.y), static_cast<double>(hull.tall), camera); }
     static double nearer_in_hands(const Stand& stand, double deep, double tall, const TiltedCamera& camera);  // the same with only what counts of that
@@ -76,6 +78,9 @@ private:
         std::array<ChestPieces::Block, ChestPieces::kPieces> pieces[3];  // Of that: the blocks of faces that move by themselves, in the ranges below,
         std::array<Vector, ChestPieces::kPieces> hinges{};               // and what each turns around (chest.h)
         bool is_painted = false;                // or a clay pot (painted_shaders.h)
+        uint8_t crystal = 0;                    // 0: no Matter::kCrystal, 1: crystal/jewel, 2: crystal globe
+        bool has_window = false;                // whether any face is painted with of_window()
+        bool has_pool = false;                  // whether any face has Matter::kWet with flags >= 128
         bool lit = false;                       // of a door: whether one sees through its heart that a lamp burns behind it
         int pumpkin = -1;                       // which one of them (pumpkins.h)
         int mesh = 0;
@@ -87,9 +92,9 @@ private:
         // One that is turned shows other faces, and in another order. There is a mesh for each way to look at it, as soon as somebody does. 0: not yet
         static constexpr int kWays = 27;
         std::array<int, kWays> turned{};
-        uint32_t turned_faces = 0;
         std::vector<SolidFaces::Foot> feet;
         Hull hull;
+        float low[3] = {}, high[3] = {};
         bool has_soft() const { return seen > soft_from || flakes_from; }
     };
     static Hull hull_of(const std::vector<Corner>& corners, uint32_t first, uint32_t quads, bool grows);

@@ -8,6 +8,7 @@
 #include "game/look/hearths.h"
 #include "game/look/trees.h"
 #include "game/look/undergrowth.h"
+#include "game/look/ways.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
 #include "view/planter.h"
@@ -121,6 +122,7 @@ void LandModel::begin(const Rules& state) {
     clear();
     rooms_.settle(kOwnLand);
     land_ = state.land;
+    let_ways_run_out(land_);
     first_ = state;
     for (int top = 0; top < land_.rows; top += kSide) {
         for (int left = 0; left < land_.columns; left += kSide) {
@@ -320,7 +322,10 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
     piece.starts.assign(cells + 1, 0);
     std::vector<const Thing*> ledges;
-    for (const Thing& thing : land_.things) if (thing.kind == Thing::kLedge && thing.x + thing.r > piece.left && thing.x - thing.r < piece.left + piece.columns * kCell) ledges.push_back(&thing);
+    for (const Thing& thing : land_.things) {
+        const double wide = std::fabs(thing.r) + (thing.kind == Thing::kBank ? 10 : 0);
+        if ((thing.kind == Thing::kLedge || thing.kind == Thing::kBank) && thing.x + wide > piece.left && thing.x - wide < piece.left + piece.columns * kCell) ledges.push_back(&thing);
+    }
     for (size_t card = 0; card < cell_of.size(); card++) {
         Corner* const corner = &piece.grass[card * 4];
         const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
@@ -449,10 +454,13 @@ void LandModel::build(size_t number) {
         const Look look = look_of(thing, first_);
         Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
-        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and would be hidden by it.
-        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : 0);
+        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them.
+        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : 0);
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
-        if (built.wide > 0) builder.add_foot(order.row, thing.x, thing.y - built.deep * 0.4, land_.height_at(thing.x, thing.y), built.wide, built.deep, 110, true);
+        if (built.wide > 0) {
+            const double turn = (thing.look - 0.5) * kTau, out = thing.kind == Thing::kBank ? 14 : 0, x = thing.x + std::cos(turn) * out, y = thing.y + std::sin(turn) * out;  // Below a bank it lies at the foot.
+            builder.add_foot(order.row, x, y - built.deep * 0.4, land_.height_at(x, y), built.wide, built.deep, 110, true);
+        }
         if (!changes(thing.kind)) {
             builder.add_body(order, built.body);
             builder.add_plant(order, built.plant);

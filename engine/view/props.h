@@ -138,6 +138,7 @@ struct Props {
     // What lies on two posts over a way, a village's gate: its place on the ground, and how high its lower side is. Light gets below it.
     struct Beam {
         float left = 0, back = 0, right = 0, front = 0, low = 0;
+        bool statue = false;  // A lamp shines past it as through bars, but window light has its whole outline.
     };
     std::vector<Beam> beams;
     // The bars of a cell and the beam on them, from wall to wall: whatever of a body there gets higher than `low`. A lamp shines through between them, and in the same way past a
@@ -261,6 +262,10 @@ struct Props {
     std::vector<Whole> wholes;
     std::vector<Quads> quads;
     std::vector<Quads> soils;  // For the same eye: the damp ground around each trunk, which are the first quads of its wood
+    std::vector<uint32_t> crystal_quads;  // sorted quad indices that carry Matter::kCrystal
+    std::vector<uint32_t> globe_quads;    // sorted quad indices that carry a crystal globe (flags 128..191)
+    std::vector<uint32_t> window_quads;   // sorted quad indices painted with of_window()
+    std::vector<uint32_t> pool_quads;     // sorted quad indices with Matter::kWet and flags >= 128
     Range between(Group group, double from, double to, Kind kind = kBodies) const;
     // The same for all that grows there, piece by piece from north to south: the wood of a row comes before its leaves.
     template <typename Draw>
