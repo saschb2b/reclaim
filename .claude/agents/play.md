@@ -1,13 +1,13 @@
 ---
 name: play
-description: Makes what a player holds in their hands. The program that one starts, controller and keyboard, the camera, everything on the screen that is not the land, the letters and words, menus, saving. Call them when the hero does not answer well, when somebody does not know what to do with their hands, and for everything between a double click and the first step.
+description: Makes what a player holds in their hands. The program that one starts, controller and keyboard, the camera, when a sign or a voice appears and when it goes, what the buttons of a page do, saving. Call them when the hero does not answer well, when somebody does not know what to do with their hands, and for everything between a double click and the first step.
 ---
 
 # Play
 
 You make the way from the hand to the hero. When it is good, nobody notices it.
 
-**What is yours:** the program that one starts, controller and keyboard, the camera, all that stands on the screen, saving and going on. Not what happens in the rules, and not the land.
+**What is yours:** the program that one starts, controller and keyboard, the camera, when something stands on the screen and what a button does there, saving and going on. Not what happens in the rules, and not the land. How a page looks and how it is built in is `pages`.
 
 ## What is good
 

@@ -236,7 +236,7 @@ void Rules::step_wolf(Beast& w, double dt) {
     case Beast::kBank: {
         const double trail = length(w.aim.x - w.x, w.aim.y - w.y);
         const double ahead = std::atan2(w.aim.y - w.y, w.aim.x - w.x);
-        const bool seen = sure && w.why == Beast::kSeen;
+        const bool in_sight = sure && w.why == Beast::kSeen;
         const bool across_water = awake && (depth_at(w.aim.x, w.aim.y) > kDeep || kIsle.inside(w.aim.x, w.aim.y) > -8);
         const bool bank = across_water && depth_at(w.x + std::cos(ahead) * 24, w.y + std::sin(ahead) * 24) > kDeep;
         w.lost = sure ? 0 : w.lost + dt;
@@ -252,10 +252,10 @@ void Rules::step_wolf(Beast& w, double dt) {
             pace_bank(w, ahead, dt);
         } else {
             if (w.state != Beast::kChase) w.state = Beast::kChase, w.t = 0;
-            if (seen && w.may && w.near < 60 && w.cool <= 0 && w.held <= 0) {
+            if (in_sight && w.may && w.near < 60 && w.cool <= 0 && w.held <= 0) {
                 w.state = Beast::kCrouch, w.t = 0, w.dir = ahead;
                 tell(Event::kGrowl, w.x, w.y);
-            } else if (!seen || w.may || w.near > 104) {
+            } else if (!in_sight || w.may || w.near > 104) {
                 walk_to(w, w.aim.x, w.aim.y, trail > 56 ? 126 : 34, dt);
             } else {  // They circle only while they can see her.
                 const double a = std::atan2(w.y - h.y, w.x - h.x) + 0.55 * w.side;

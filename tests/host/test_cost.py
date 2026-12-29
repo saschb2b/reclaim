@@ -1,10 +1,41 @@
 """What the player's waits and the chip's timestamps mean."""
+import contextlib
+import csv
+import io
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 import cost
 
 
 class CostTests(unittest.TestCase):
+    def test_two_fresh_downloads_are_each_started_twice(self):
+        copies = []
+
+        def launch(args, check):
+            self.assertTrue(check)
+            program, _, target, *rest = args
+            copies.append(program)
+            self.assertEqual(rest, ['0', '1', 'start'])
+            self.assertEqual(program.read_bytes(), b'game')
+            with target.open('w', newline='') as file:
+                writer = csv.writer(file)
+                writer.writerows([['kind', 'step', 'x', 'time'], ['loading', '', '', 1], ['start', 0, 3, 1.032]])
+
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(cost.subprocess, 'run', launch):
+            root = Path(folder)
+            program = root / 'game'
+            program.write_bytes(b'game')
+            with contextlib.redirect_stdout(io.StringIO()):
+                cost.run(root, 'fresh', program)
+            self.assertEqual(copies, [copies[0], copies[0], copies[2], copies[2]])
+            self.assertNotEqual(copies[0], copies[2])
+            self.assertTrue(program.exists())
+            self.assertFalse(any(copy.exists() for copy in copies))
+            self.assertEqual(len(list((root / '.build/cost').glob('*.csv'))), 4)
+
     def test_p99_is_the_first_value_covering_99_percent(self):
         pictures = [{'kind': 'frame', 'ms': str(n), 'step': str(101 - n)} for n in range(1, 101)]
         rows = [{'kind': 'load', 'ms': '8000'}, *reversed(pictures), {'kind': 'shader', 'ms': '200'}]
@@ -15,7 +46,10 @@ class CostTests(unittest.TestCase):
     def test_the_first_draw_can_freeze_the_last_loading_picture(self):
         rows = [{'kind': 'loading', 'time': 100.5}, {'kind': 'loading', 'time': 101},
                 {'kind': 'start', 'time': 131, 'step': '7', 'x': '10'}]
-        self.assertEqual(cost.start('Warm', rows, 100), '| Warm | 0.50 | 31.00 | 30.00 | 7 of 10 |')
+        self.assertEqual(cost.start('Warm', rows, 100), '| Warm | 0.50 | 1.00 | 31.00 | 30000.0 | 7 of 10 | no |')
+        rows[1]['land'] = 'notice'
+        self.assertTrue(cost.start('Cold', rows, 100).endswith('| yes |'))
+        self.assertIn('| 1.00 | - | 31.00 |', cost.start('Short', rows[1:], 100))
 
     def test_budget_counts_only_over_one_sixtieth(self):
         pictures = [dict(ms=str(ms), step='6', land='yard', x='3', y='4', mib='170') for ms in (16.666, 16.667, 22)]
