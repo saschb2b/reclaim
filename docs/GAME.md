@@ -171,14 +171,15 @@ Push the stick a little and Taper takes shorter steps. On dry ground she starts 
 | Run while held | Right trigger (RT) | Shift |
 | Back outside a piece choice | Right (B) | Esc |
 | Pause or resume | Start | P or Esc |
-| Previous tab | Left shoulder (LB) | Q |
-| Next tab | Right shoulder (RB) | R |
+| Open or close the map | Select | M |
+| Map: further away | Left shoulder (LB) | Q |
+| Map: nearer | Right shoulder (RB) | R |
 | Up | Cross up | W or Up arrow |
 | Down | Cross down | S or Down arrow |
 | Left | Cross left | A or Left arrow |
 | Right | Cross right | D or Right arrow |
 
-The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses. The map shows only the land where Taper has been, from above and as it is now. The left stick or WASD moves it, the shoulder buttons or Q and R bring it nearer. Its light is always that of an afternoon. The game stands still behind it.
 
 Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 

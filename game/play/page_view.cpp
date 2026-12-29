@@ -40,20 +40,34 @@ void Pages::backdrop(int canvas) {
     g.set_blending(true);
 }
 
-// The first blur can wait on the driver, too. Do it while the grass still moves.
-void Pages::prepare_background(int canvas) {
+bool Pages::remember(int canvas) {
     auto& g = draw_.graphics;
     const int w = g.width(canvas), h = g.height(canvas);
     const bool fresh = !old_ || w != g.width(old_) || h != g.height(old_);
     if (fresh) {
-        if (old_) g.resize_surface(old_, w, h);
+        if (old_) g.resize_surface(old_, w, h), fade_ = 0;
         else old_ = g.add_surface(w, h);
-        fade_ = 0;
     }
-    g.set_filter(true);
     if (changed_ && fade_) g.copy(old_, 0, 0, canvas, {0, 0, w, h});
-    if (fresh || (changed_ && !fade_)) backdrop(land_);
     changed_ = false;
+    return fresh;
+}
+
+void Pages::fade(int canvas) {
+    if (!fade_) return;
+    auto& g = draw_.graphics;
+    const auto before = g.settings();
+    g.set_target(canvas);
+    draw_.surface_ext(old_, 0, 0, 1, 1, 0, 0xffffff, smooth(0, 7, fade_));
+    g.reset_target();
+    g.set_settings(before);
+}
+
+// The first blur can wait on the driver, too. Do it while the grass still moves.
+void Pages::prepare_background(int canvas) {
+    draw_.graphics.set_filter(true);
+    const bool changed = changed_, fades = fade_ != 0, comes = page_ == kPause && from_map_;
+    if (remember(canvas) || comes || (changed && !fades)) backdrop(land_), from_map_ = false;
 }
 
 // Keep the land below Home sharp. On the other pages only its colours and light come through.
@@ -71,9 +85,9 @@ void Pages::draw(int canvas, const Rules& rules) {
     g.set_blending(true);
     if (page_ != kHome) ink_.block(0, 0, w, h, 0x141022, 0.53);
     paint(rules);
-    if (fade_) draw_.surface_ext(old_, 0, 0, 1, 1, 0, 0xffffff, smooth(0, 7, fade_));
     g.reset_target();
     g.set_settings(before);
+    fade(canvas);
 }
 
 void Pages::paint(const Rules& rules) {
@@ -164,8 +178,8 @@ void Pages::paint(const Rules& rules) {
     const bool picture = page_ == kPicture;
     if (parent_ == kPause) word("Paused  /", 30, -12, 18, kCream, 0.55);
     word("Options", parent_ == kPause ? 152 : 30, -12, 18);
-    sign(Key::kPrevious, "", 36, 12.5);
-    sign(Key::kNext, "", 364, 12.5);
+    sign(Key::kFurther, "", 36, 12.5);
+    sign(Key::kNearer, "", 364, 12.5);
     ink_.text("Picture", px(152), py(12.5), 10 * s, picture ? kGold : kCream);
     ink_.text("Controls", px(248), py(12.5), 10 * s, picture ? kCream : kGold);
     line(picture ? 125 : 217, 24, picture ? 54 : 62, 1);
