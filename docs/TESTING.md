@@ -82,17 +82,21 @@ On Windows, CTest turns off the physical joystick drivers for `system_controller
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
 
-A hidden window takes the same steps with a controller or keys. Each run checks the walk, a leaf swept off the path, a second stroke from an early tap and a stone thrown. It writes four pictures and returns 0 if all went well.
+A hidden window starts on the title. Choose Play, walk, sweep and throw. Each run checks that a second pile still lies ahead in the picture when the first clears. A second tap four steps early must still count.
+
+In the first two runs Taper sweeps before the woman speaks. The sign must never appear. The last two runs walk out of reach, wait for her to finish and come back. Check the pictures `away`, `near` and `sweep`. Only the middle one should have a sign. Add `small` for 640 by 480.
 
 ```sh
-mkdir -p .build/shots/pad .build/shots/keys
-.build/check/game/reclaim --pad .build/shots/pad
-.build/check/game/reclaim --keys .build/shots/keys
+mkdir -p .build/shots/pad .build/shots/keys .build/shots/wait-pad .build/shots/wait-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pad .build/shots/pad
+python3 tools/reclaim.py heavy .build/check/game/reclaim --keys .build/shots/keys small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-pad .build/shots/wait-pad
+python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shots/wait-keys small
 ```
 
 ## The pages
 
-The other scripts go straight into play. These two start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+These two runs start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys

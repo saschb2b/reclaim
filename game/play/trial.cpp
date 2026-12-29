@@ -3,23 +3,58 @@
 #include <cstdio>
 
 #include "core/png.h"
+#include "game/look/land_view.h"
 
 namespace reclaim {
 
-void Trial::start(beyond::Input& devices, bool keys) {
-    // At 213 the first stroke still has four steps to go. A tap has to survive that.
+void Trial::start(beyond::Input& devices, bool keys, bool wait) {
+    // Choose Play at 12. The second hand first walks out of reach, listens and comes back.
+    first_ = wait ? 545 : 13;
+    const int t = first_;
     if (keys) {
-        devices.add_keys({{178, 'A', 188}, {191, 'J', 194}, {213, 'J', 214}, {234, 'K', 238}});
+        std::vector<beyond::ScriptedPress> taps{{12, 'E', 14}};
+        if (wait) {
+            taps.push_back({195, 'D', 255});
+            taps.push_back({640, 'A', 700});
+        }
+        taps.insert(taps.end(), {{t + 178, 'A', t + 188}, {t + 191, 'J', t + 194}, {t + 213, 'J', t + 214}, {t + 234, 'K', t + 238},
+                                 {t + 300, 'A', t + 328}});
+        devices.add_keys(taps);
     } else {
-        devices.controllers.add_script({{191, beyond::kRightButton, 194}, {213, beyond::kRightButton, 214}, {234, beyond::kLeftButton, 238}}, beyond::ControllerKind::kXbox);
-        devices.controllers.push_sticks({{178, 0, -1, 188}});
+        devices.controllers.add_script({{12, 0, 14}, {t + 191, beyond::kRightButton, t + 194},
+            {t + 213, beyond::kRightButton, t + 214}, {t + 234, beyond::kLeftButton, t + 238}}, beyond::ControllerKind::kXbox);
+        std::vector<beyond::ScriptedPush> walk;
+        if (wait) walk = {{195, 0, 1, 255}, {640, 0, -1, 700}};
+        walk.insert(walk.end(), {{t + 178, 0, -1, t + 188}, {t + 300, 0, -1, t + 328}});
+        devices.controllers.push_sticks(walk);
     }
 }
 
-bool Trial::picture(int step, const State& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+bool Trial::picture(int step, const State& state, const LandView& view, bool sweep_sign, beyond::Graphics& graphics, int canvas, int width, int height) {
+    if (step == 9) return state.time == 0 && save("title", graphics, canvas, width, height);
+    if (sweep_sign && (first_ == 13 || step <= 630 || step > first_ + 207)) return false;
+    if (step == last()) {
+        for (const Swept& leaf : state.swept) {
+            if (!leaf.gone && length(leaf.x - state.hero.x, leaf.y - state.hero.y) < 40)
+                return save("quiet", graphics, canvas, width, height);
+        }
+        return false;
+    }
+    if (step == 630 && first_ > 13) return save("away", graphics, canvas, width, height);
+    if (step == 718) return sweep_sign && save("near", graphics, canvas, width, height);
+    if (step < first_) return true;
+    step -= first_;
     if (step == 184) walked_ = state.hero.moves && state.hero.x < 365;
     for (const Event& event : state.events) {
-        if (event.kind == Event::kLeaves) swept_ = true;
+        if (event.kind == Event::kLeaves && !swept_) {
+            // The path goes west. A second pile must still be in sight ahead.
+            for (const Swept& leaf : state.swept) {
+                if (leaf.gone || leaf.x >= event.x) continue;
+                const auto at = view.seen(leaf.x, leaf.y);
+                if (at.x > 0 && at.x < 1 && at.y > 0 && at.y < 1) swept_ = true;
+            }
+            if (!swept_) return false;
+        }
         if (event.kind == Event::kSweeps) {
             printf("step %d sweep\n", step);
             strokes_++;
@@ -29,7 +64,7 @@ bool Trial::picture(int step, const State& state, beyond::Graphics& graphics, in
             thrown_ = !state.shots.empty() && state.shots.back().kind == kThrow;
         }
     }
-    const char* name = step < 0 ? "loading" : step == 184 ? "walk" : step == 197 ? "sweep" : step == 243 ? "stone" : nullptr;
+    const char* name = step == 184 ? "walk" : step == 201 ? "sweep" : step == 243 ? "stone" : nullptr;
     return !name || save(name, graphics, canvas, width, height);
 }
 
