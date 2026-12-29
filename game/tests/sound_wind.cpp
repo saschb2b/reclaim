@@ -204,7 +204,7 @@ int main() {
             yard.rules.hero.x = 330, yard.rules.hero.y = 262;
             check((fallen_at(yard.rules, 380, 262) > 0.3) == autumn, autumn ? "leaves lie on the path" : "and none in the summer");
             const size_t from = yard.tape.samples().size() / 2;
-            yard.run(3, 1);
+            for (int i = 0; i < 12; i++) yard.rules.wind.strong = 0.03, yard.run(0.25, 1);  // nothing but her steps
             const Heard heard = loudness(yard.tape.samples(), from, yard.tape.samples().size() / 2, true);
             loud[autumn] = heard.both();
         }
