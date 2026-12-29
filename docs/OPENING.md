@@ -54,6 +54,14 @@ At the gate stands the carter's boy, who is a man now, with a piece of butter fo
 
 **What it needs:** Taper at three ages, a boy at the gate who grows up, a stick for Gran and her tree, straw that rustles, the inside of the house, hearing. The goat stays out of sight.
 
+**If it is this one.** The prints, the hat and the bees were found by `moments`.
+
+- **Prints under the leaves.** In the autumn Taper sweeps in front of the bench and finds prints from the last evening: step, stick, step. **Each time you turned round leaves one single foot, so everybody uncovers a different track.** The game remembers how somebody played her last evening, and says it with footprints. It has to have rained before that evening. Nobody says a word about them.
+- **They have to be readable.** One line that stands clear, with the holes of the stick and the single feet. The bench is empty.
+- **The empty yard needs nothing else.** If somebody does not sweep, the wind uncovers the first print. Then nobody thinks that the game has stopped.
+- **The hat flies off once,** when Taper is six and the wind turns. Gran sees you at once, and both run after it. It is the only time that they run together.
+- **Where the wind goes:** smoke from the roof, loose straw and the ends of Gran's wrap all blow the same way from the first second. Three straw hives are a second sign, since the bees leave on the side without wind. From above they are probably too small to be the first. All of this has to be tried in the picture.
+
 ## 2. Further than last year
 
 **0:00** Rain on the roof. The table in the house. Taper is six. Gran puts the sugar bowl in the middle: "That's the stone." She throws crumbs around it: "Those are the hills." She holds up a spoon: "And this is me." "That's a spoon." "It was a hard winter."
