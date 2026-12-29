@@ -168,7 +168,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         constexpr int kPuffs = 7;
         for (int i = 0; far > 2 && i < kPuffs; i++) {
             const double part = static_cast<double>(i) / (kPuffs - 1);
-            fx.roll_dust(fx.at(driven_.x + across * part, driven_.y + down * part + 2, 1), std::atan2(down, across), as_float(5 + 6 * part), as_float(1.6 + 1.3 * part), as_float(0.25 + 0.35 * part));
+            fx.roll_dust(fx.at(driven_.x + across * part, driven_.y + down * part + 2, 1), std::atan2(down, across), as_float(7 + 6 * part), as_float(2.6 + 1.6 * part), as_float(0.5 + 0.3 * part));
         }
         fx.stir_up(here, 5, 9, 2.2f, 0.42f);
         break;

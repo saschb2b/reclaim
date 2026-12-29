@@ -32,6 +32,11 @@ target_include_directories(test_look_blown PRIVATE ${PROJECT_SOURCE_DIR}/engine/
 target_compile_options(test_look_blown PRIVATE ${strict})
 target_link_libraries(test_look_blown PRIVATE game_look)
 add_test(NAME look_blown COMMAND test_look_blown)
+add_executable(test_look_hit tests/look_hit.cpp)
+target_include_directories(test_look_hit PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_hit PRIVATE ${strict})
+target_link_libraries(test_look_hit PRIVATE game_look)
+add_test(NAME look_hit COMMAND test_look_hit)
 
 add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
 target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
