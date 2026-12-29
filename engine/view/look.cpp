@@ -1,3 +1,4 @@
+#include "view/prints.h"
 #include "view/look.h"
 
 #include <algorithm>
@@ -308,6 +309,7 @@ void Look::put_ways(const RoomModel& room) const {
     const Clouds::Way way = Clouds::at(frame_.time);
     put(graphics_, "CloudsAt", {way.across, way.down});
     put(graphics_, "Mud", room.floor == kOwnLand ? 1.0f : 0.0f);
+    put(graphics_, "Staged", Prints::old.empty() ? 0.0f : 1.0f);
 }
 
 void Look::put_passage(const WayLight& passage) const {

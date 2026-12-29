@@ -48,6 +48,21 @@ void walk(const std::vector<Dot>& way, double stride, double aside, double size,
     }
 }
 
+const std::vector<Dot> kOfHers{{379, 211}, {368, 229}, {347, 249}, {318, 263}, {288, 270}, {262, 270}, {248, 266}};
+const std::vector<Dot> kOfTapers{{369, 208}, {357, 222}, {337, 237}, {311, 249}, {286, 256}, {267, 259}};
+const std::vector<Dot> kBackAlone{{268, 249}, {286, 236}, {313, 225}, {341, 214}, {366, 205}};
+
+double beside(const std::vector<Dot>& way, double x, double y, Dot& nearest) {
+    double best = 1e9;
+    for (size_t i = 1; i < way.size(); i++) {
+        const double ax = way[i].x - way[i - 1].x, ay = way[i].y - way[i - 1].y, part = clamp(((x - way[i - 1].x) * ax + (y - way[i - 1].y) * ay) / (ax * ax + ay * ay), 0, 1);
+        const Dot at{way[i - 1].x + ax * part, way[i - 1].y + ay * part};
+        const double far = std::hypot(x - at.x, y - at.y);
+        if (far < best) best = far, nearest = at;
+    }
+    return best;
+}
+
 void stand(double x, double y, double apart, double size, double deep) {
     for (const double side : {-1.0, 1.0}) {
         Prints::Print one;
@@ -59,7 +74,7 @@ void stand(double x, double y, double apart, double size, double deep) {
 
 // --- The bees ---------------------------------------------------------------------------------------------------------
 
-constexpr int kHives = 3, kBees = 36;
+constexpr int kHives = 3, kBees = 54;
 constexpr double kApart = 18, kStand = 7.2, kWide = 6.1, kTall = 11.6, kHole = 3.4, kSide = 0.80;  // kSide: the sine of where a hole is, seen from the front
 
 struct Hole {
@@ -88,7 +103,7 @@ double roll() {
 
 // Where something blooms, in the lee
 Vector bloom(bool east) {
-    if (east) return {Staged::hives_x + 34 + 120 * roll(), Staged::hives_y + 26 + 58 * roll(), 5 + 2 * roll()};
+    if (east) return {Staged::hives_x + 62 + 150 * roll(), Staged::hives_y + 72 + 34 * roll(), 5 + 2 * roll()};
     return {Staged::hives_x - 36 - 92 * roll(), Staged::hives_y - 4 + 82 * roll(), 5 + 2 * roll()};
 }
 
@@ -152,23 +167,25 @@ void step_bees(const Rules& state, double dt) {
 void add_bee(const Bee& bee, Corners& to) {
     const double way = std::atan2(bee.goes.y, bee.goes.x), rises = clamp(bee.goes.z / 60, -0.5, 0.5);
     ModelSpace space;
-    constexpr double kSize = 1.12;
+    constexpr double kSize = 1.62;
     const Vector ahead = unit(Vector{std::cos(way), std::sin(way), rises}), aside{-std::sin(way), std::cos(way), 0};
     space.corner = bee.at, space.right = ahead * kSize, space.down = aside * kSize, space.out = cross(ahead, aside) * kSize;
     space.whole = true;
     const size_t first = to.size();
     Modeller at(space, false, to);
-    const Paint gold = painted(Box::kAmber, Matter::kCloth, 1.25, 0.9), dark = painted(Box::kBark, Matter::kCloth, 0.8, 0.9), fur = painted(Box::kOchre, Matter::kCloth, 1.2, 0.9);
-    at.ball({-1.35, 0, 0}, {0.55, 0.52, 0.5}, dark);
-    at.ball({-0.85, 0, 0}, {0.45, 0.78, 0.74}, gold);
-    at.ball({-0.35, 0, 0}, {0.36, 0.84, 0.8}, dark);
-    at.ball({0.10, 0, 0}, {0.40, 0.74, 0.7}, gold);
-    at.ball({0.75, 0, 0.05}, {0.62, 0.70, 0.7}, fur);
-    at.ball({1.42, 0, -0.05}, {0.38, 0.48, 0.46}, dark);
-    const double beat = std::sin(bee.time * 190 + bee.number) > 0 ? 0.55 : -0.05;
+    const Paint gold = painted(Box::kAmber, Matter::kCloth, 1.1, 0.95), dark = painted(Box::kSoot, Matter::kCloth, 0.45, 0.95), fur = painted(Box::kUmber, Matter::kCloth, 1.0, 0.95);
+    at.ball({-1.55, 0, 0}, {0.60, 0.55, 0.52}, dark);
+    at.ball({-1.02, 0, 0}, {0.42, 0.82, 0.78}, gold);
+    at.ball({-0.55, 0, 0}, {0.44, 0.90, 0.86}, dark);
+    at.ball({-0.10, 0, 0}, {0.36, 0.84, 0.8}, gold);
+    at.ball({0.62, 0, 0.05}, {0.72, 0.80, 0.8}, fur);
+    at.ball({1.40, 0, -0.05}, {0.44, 0.54, 0.5}, dark);
+    // Two short pale wings, held out and back. They beat faster than one can see, so they only tremble.
+    const double beat = 0.35 + 0.2 * std::sin(bee.time * 190 + bee.number);
     for (const double side : {-1.0, 1.0}) {
-        at.surface(1, 2, painted(Box::kLinen, Matter::kCloth, 1.15, 1), [&](double across, double below) {
-            return Vector{0.75 - 1.5 * below - 0.55 * (across - 0.5), side * (0.35 + 2.0 * below), 0.6 + beat * 1.5 * below + 0.25 * across};
+        at.surface(6, 1, painted(Box::kLinen, Matter::kCloth, 1.05, 1), [&](double across, double below) {
+            const double angle = kTau * across, wide = 0.66 * std::sin(angle) * below, long_ = 1.25 + 1.2 * std::cos(angle) * below;
+            return Vector{0.55 - 0.55 * long_ + wide, side * (0.25 + 0.85 * long_), 0.72 + beat * long_};
         });
     }
     go_around(to, first);
@@ -182,10 +199,10 @@ struct Pose {
     Vector at, up{0, 0, 1}, ahead{0, 1, 0};
 } head, now_hat;
 Vector from;                    // where it was when the wind came
-Vector rests{402, 268, 0.5};
+Vector rests{436, 274, 0.5};
 double hero_x = 0, hero_y = 0, taken = -1;
 
-constexpr double kLiftsFor = 0.72, kRollsFor = 2.05, kSpinsFor = 1.45;
+constexpr double kLiftsFor = 0.72, kRollsFor = 2.0, kSpinsFor = 1.35;
 
 // Turned around a way that is 1 long
 Vector around(const Vector& what, const Vector& way, double angle) { return turned(what, turn_around(way, angle)); }
@@ -228,43 +245,55 @@ Pose hat_at(double t) {
     return pose;
 }
 
-// Whole, of pale felt, with a blue band. `deep`: how far its brim hangs down
-void add_hat(const Pose& pose, double size, Corners& to) {
+// Whole, of cream felt, with a rim and a band as blue as her wrap, and with the line of ink that every figure has
+void add_hat(const Pose& pose, Corners& to) {
     ModelSpace space;
     const Vector ahead = unit(pose.ahead - pose.up * dot(pose.ahead, pose.up)), right = cross(ahead, pose.up);
-    space.corner = pose.at, space.right = right * size, space.down = ahead * size, space.out = pose.up * size;
+    space.corner = pose.at, space.right = right, space.down = ahead, space.out = pose.up;
     ModelSpace both = space;
     both.whole = true;
     const size_t first = to.size();
     Modeller crown(space, true, to), brim(both, true, to);
-    const Paint felt = cloth(Box::kLinen, 0.97), under = cloth(Box::kPaper, 0.80), band = cloth(Box::kSlate, 1.12), edge = cloth(Box::kTent, 1.05), dark = cloth(Box::kUmber, 0.55);
+    const Paint felt = cloth(Box::kCreamStone, 1.05), under = cloth(Box::kHusk, 1.15), blue = cloth(Box::kSlateViolet, 1.25), ink = cloth(Box::kBlack, 0.45), dark = cloth(Box::kUmber, 0.45);
     const bool from_above = dot(pose.up, Modeller::kViewer) > 0;
-    const auto wave = [](double angle) { return 0.55 * std::sin(2 * angle + 0.4) + 0.25 * std::sin(3 * angle + 1.9); };
+    const auto far_at = [](double angle) { return kBrim * (1 + 0.025 * std::sin(5 * angle)); };
+    const auto high_at = [](double angle, double part) { return (0.50 * std::sin(2 * angle + 0.4) + 0.25 * std::sin(3 * angle + 1.9) - 0.8) * part * part; };
+    const auto ring = [&](double least, double most, double more, const Paint& paint, double up) {
+        brim.surface(36, most - least > 0.5 ? 3 : 1, paint, [&](double across, double below) {
+            const double angle = -kTau * across, part = lerp(least, most, below), far = part * far_at(angle) + more * below;
+            return Vector{std::cos(angle) * far, std::sin(angle) * far, high_at(angle, part) + up};
+        });
+    };
     const auto lay_brim = [&] {
-        for (const auto& [least, most, paint] : {std::tuple{0.0, 0.92, from_above ? felt : under}, std::tuple{0.92, 1.0, edge}}) {
-            brim.surface(34, 3, paint, [&, least = least, most = most](double across, double below) {
-                const double angle = -kTau * across, part = lerp(least, most, below), far = lerp(3.3, kBrim * (1 + 0.03 * std::sin(5 * angle)), part);
-                return Vector{std::cos(angle) * far, std::sin(angle) * far, (wave(angle) - 0.9) * part * part + 0.02};
-            });
-        }
+        const double up = from_above ? 0.02 : -0.02;
+        ring(0.30, 1.0, 0.42, ink, 0);
+        ring(0.40, 0.90, 0, from_above ? felt : under, up);
+        ring(0.90, 1.0, 0, blue, up);
+    };
+    // Its profile from the middle of the top down: flat, with one pressed crease around it, a round edge, and a side that widens
+    constexpr double kFar[] = {0, 1.75, 2.10, 2.50, 3.00, 3.32, 3.55, 3.75}, kHigh[] = {4.45, 4.50, 4.18, 4.50, 4.44, 4.00, 2.40, 0.10};
+    const auto lathe = [&](double out, const Paint& paint) {
+        crown.shell(28, 14, paint, [&](double across, double below) {
+            const double angle = kTau * across, at = below * 7;
+            const size_t i = std::min(static_cast<size_t>(at), size_t{6});
+            const double part = at - static_cast<double>(i), far = lerp(kFar[i], kFar[i + 1], part) + (below > 0 ? out : 0), high = lerp(kHigh[i], kHigh[i + 1], part) + out;
+            return Vector{-std::sin(angle) * far, -std::cos(angle) * far, high};
+        });
     };
     const auto lay_crown = [&] {
-        crown.shell(26, 7, felt, [&](double across, double below) {
-            const double angle = kTau * across, up = std::cos(below * kPi / 2), out = std::pow(std::sin(below * kPi / 2), 0.72);
-            return Vector{-std::sin(angle) * 3.35 * out, -std::cos(angle) * 3.35 * out, 4.7 * up * (1 - 0.10 * std::exp(-out * out * 6))};
-        });
-        crown.shell(26, 2, band, [&](double across, double below) {
-            const double angle = kTau * across, far = 3.5 - 0.06 * below;
-            return Vector{-std::sin(angle) * far, -std::cos(angle) * far, lerp(1.75, 0.15, below)};
+        lathe(0.36, ink), lathe(0, felt);
+        crown.shell(28, 1, blue, [&](double across, double below) {
+            const double angle = kTau * across, far = lerp(3.76, 3.86, below);
+            return Vector{-std::sin(angle) * far, -std::cos(angle) * far, lerp(1.75, 0.10, below)};
         });
     };
     if (from_above) {
         lay_brim(), lay_crown();
     } else {
         lay_crown(), lay_brim();
-        brim.surface(20, 1, dark, [&](double across, double below) {
-            const double angle = -kTau * across, far = 3.25 * below;
-            return Vector{std::cos(angle) * far, std::sin(angle) * far, 0.1};
+        brim.surface(24, 1, dark, [&](double across, double below) {
+            const double angle = -kTau * across, far = 3.45 * below;
+            return Vector{std::cos(angle) * far, std::sin(angle) * far, -0.05};
         });
     }
     go_around(to, first);
@@ -277,14 +306,33 @@ void Staged::choose(const std::string& names) {
     prints = has("prints"), jar = has("jar"), Staged::bees = has("bees"), hat = has("hat");
     Prints::old.clear();
     if (prints) {
-        constexpr double kHers = 1.34, kTapers = 1.0;
-        // From the door that was open on that day. She walks as she always does, short steps on the outer side, and the other one keeps to her pace.
-        walk({{366, 210}, {350, 232}, {322, 251}, {290, 264}, {262, 268}, {245, 266}}, 8.2, 2.9, kHers, 0.30, 1);
-        walk({{375, 207}, {362, 223}, {330, 238}, {296, 252}, {272, 257}}, 8.2, 2.3, kTapers, 0.10, 1);
-        stand(242, 257, 2.9, kHers, 1), stand(259, 256, 2.4, kTapers, 1);
+        // From the door that was open on that day. She walks as she always does, on the outer side, and the other one keeps to her pace.
+        walk(kOfHers, 11.6, 3.5, 1.42, 0.30, 1);
+        walk(kOfTapers, 9.0, 2.5, 0.92, 0.10, 1);
+        stand(241.5, 260, 3.3, 1.42, 1), stand(258.5, 260.5, 2.5, 0.92, 1);
         // Back alone, and faster
-        walk({{270, 250}, {300, 238}, {336, 224}, {368, 206}}, 11.5, 2.2, kTapers, 0.06, 0.95);
+        walk(kBackAlone, 13.0, 2.0, 0.92, 0.06, 0.95);
     }
+}
+
+bool Staged::is_swept(double& x, double& y, double own) {
+    if (!prints) return false;
+    // Strokes of a broom, side by side
+    const double wide = 13.5 + 3.5 * std::sin(x / 5.2 + y / 9) + 2.5 * std::sin(x / 2.3 - y / 4);
+    Dot near;
+    double best = 1e9;
+    for (const std::vector<Dot>* way : {&kOfHers, &kOfTapers, &kBackAlone}) {
+        Dot at;
+        const double far = beside(*way, x, y, at);
+        if (far < best) best = far, near = at;
+    }
+    const double before = std::hypot((x - 250) / 1.25, y - 261) - 4;  // the place before the bench
+    if (before < best) best = before, near = {250, 259};
+    if (best > wide || own < 0.018) return false;
+    if (own < 0.62) return true;
+    const double far = std::max(std::hypot(x - near.x, y - near.y), 0.5), out = wide + 1 + 6 * (own - 0.62);
+    x = near.x + (x - near.x) / far * out * (near.x == 250 ? 1.25 : 1), y = near.y + (y - near.y) / far * out;
+    return false;
 }
 
 void Staged::begin(Rules& rules) {
@@ -292,6 +340,10 @@ void Staged::begin(Rules& rules) {
         Thing hives;
         hives.kind = Thing::kBench, hives.x = hives_x, hives.y = hives_y, hives.r = 30, hives.look = 9;
         rules.land.things.push_back(hives);
+        for (size_t cell = 0; cell < rules.land.cells(); cell++) {
+            const auto middle = rules.land.middle(static_cast<int>(cell));
+            if (std::fabs(middle.x - hives_x) < 40 && middle.y > hives_y - 14 && middle.y < hives_y + 22) rules.land.grass[cell] = rules.land.full[cell] = 0, rules.land.ground[cell] = Ground::kPath;
+        }
         reclaim::bees.clear();
         for (int i = 0; i < kBees; i++) {
             Bee bee;
@@ -353,7 +405,7 @@ void Staged::show(const Rules& state, LooseBodies& to) {
     }
     if (!hat) return;
     Pose pose = flies < 0 ? head : hat_at(flies);
-    double size = 1, row = pose.at.y + 3, dark = 0.5;
+    double row = pose.at.y + 9, dark = 0.62;
     if (taken >= 0) {
         // Up with both hands, and then on her head, where it is far too large
         const double up = smooth(0.5, 0.75, taken), on = smooth(1.62, 1.9, taken);
@@ -366,11 +418,13 @@ void Staged::show(const Rules& state, LooseBodies& to) {
     }
     if (flies < 0) row = head.at.y + 14, dark = 0;
     const size_t first = to.moving.corners.size();
-    add_hat(pose, size, to.moving.corners);
+    add_hat(pose, to.moving.corners);
     LooseBodies::Body body;
     body.x = pose.at.x, body.y = pose.at.y, body.row = row;
     to.moving.add(body, first);
-    if (dark > 0) to.shades.push_back({pose.at.x + 1, pose.at.y + 1, lerp(3.2, 7.4, std::fabs(pose.up.z)), 4.6, dark * clamp(1.3 - pose.at.z / 30, 0.2, 1)});
+    // The sun is low in the west, so the shade of what is high lies to the east of it.
+    const double high = std::max(0.0, pose.at.z - kBrim * std::sqrt(std::max(0.0, 1 - pose.up.z * pose.up.z)));
+    if (dark > 0) to.shades.push_back({pose.at.x + 2.5 + 1.1 * high, pose.at.y + 1.5 + 0.35 * high, 7.6, lerp(3.4, 6.0, std::fabs(pose.up.z)), dark * clamp(1.1 - high / 34, 0.25, 1)});
     (void)state;
 }
 
@@ -378,8 +432,7 @@ void Staged::show(const Rules& state, LooseBodies& to) {
 
 // Pale clay with a round lid, and her wrap around it, closed in front as she wore it. From above one takes it for her.
 void add_jar(double x, double y, double z, Modeller& to) {
-    to.turned(x, y, {{3.4, z}, {3.9, z + 0.4}, {4.7, z + 2.4}, {4.9, z + 4.6}, {4.3, z + 6.8}, {3.1, z + 8.4}, {2.7, z + 9.2}}, clay(Box::kPaper, 1.12));
-    to.turned(x, y, {{4.84, z + 3.7}, {5.0, z + 4.1}, {5.0, z + 4.8}, {4.82, z + 5.2}}, clay(Box::kSlateViolet, 1.0));
+    to.turned(x, y, {{3.4, z}, {3.9, z + 0.4}, {4.7, z + 2.4}, {4.9, z + 4.6}, {4.3, z + 6.8}, {3.1, z + 8.4}, {2.7, z + 9.2}}, clay(Box::kDaub, 0.98));
     // From its neck over its shoulders and down onto the bench. The part in front is open by so much, and both ends hang over the edge of the wood.
     constexpr double kOpen = 0.30, kFront = 0.6;  // of half a turn, and where the bench ends (add_bench) seen from the jar
     const double edge = kFront - y;
@@ -397,12 +450,12 @@ void add_jar(double x, double y, double z, Modeller& to) {
         double from, till, out;
         Paint paint;
     };
-    const Strip strips[] = {{0, 0.80, 0, cloth(Box::kSlateViolet, 1.22)}, {0.80, 0.85, 0.05, cloth(Box::kPumpkinShade, 1.0)}, {0.85, 0.89, 0.05, cloth(Box::kPine, 1.0)}, {0.89, 1.0, 0.05, cloth(Box::kTent, 1.0)}};
+    const Strip strips[] = {{0, 0.80, 0, cloth(Box::kPaleSlateViolet, 0.90)}, {0.80, 0.85, 0.05, cloth(Box::kPumpkinShade, 1.0)}, {0.85, 0.89, 0.05, cloth(Box::kPine, 1.0)}, {0.89, 1.0, 0.05, cloth(Box::kTent, 1.0)}};
     for (const Strip& strip : strips) {
         to.surface(44, strip.from > 0 ? 1 : 7, strip.paint, [&](double across, double below) { return place(across, lerp(strip.from, strip.till, below), strip.out); });
     }
     // Its upper edge is turned over once, as on a shoulder.
-    to.surface(40, 3, cloth(Box::kSlateViolet, 1.34), [&](double across, double below) {
+    to.surface(40, 3, cloth(Box::kPaleSlateViolet, 1.0), [&](double across, double below) {
         const double angle = lerp(0.12 * kPi, kTau - 0.12 * kPi, across), far = lerp(3.0, 4.3, below) + 0.18 * std::sin(angle * 5) * below;
         return Vector{x - std::sin(angle) * far, y + std::cos(angle) * far * 0.95, z + 9.5 - 1.7 * below * below};
     });
@@ -448,8 +501,8 @@ void add_hives(const Look& look, Modeller& to) {
         add_hive(x, y, kStand, hash(i, 4, 71), to);
         for (const double side : {-1.0, 1.0}) {
             const Vector out{side * kSide, std::sqrt(1 - kSide * kSide), 0}, at = Vector{x, y, kStand + kHole} + out * (kWide - 0.05);
-            to.ball(at, {1.9, 1.75, 1.75}, painted(Box::kDaub, Matter::kPlaster, 1.05));
-            to.ball(at + out * 0.75, {1.25, 1.2, 1.2}, painted(Box::kIndoors, Matter::kEarth, 0.3));
+            to.ball(at, {2.4, 2.2, 2.2}, painted(Box::kDaub, Matter::kPlaster, 1.12));
+            to.ball(at + out * 0.95, {1.65, 1.6, 1.6}, painted(Box::kIndoors, Matter::kEarth, 0.18));
             to.rod({{at + out * 0.6 + Vector{0, 0, -1.7}, 0.62}, {at + out * 3.6 + Vector{0, 0, -2.0}, 0.55}}, wood(Box::kPlank));
         }
     }

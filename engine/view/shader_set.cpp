@@ -52,10 +52,13 @@
 #include "view/plant_page_shaders.h"
 #include "view/plant_shaders.h"
 #include "view/polish_shaders.h"
+#include "view/pool_shaders.h"
+#include "view/ice_shaders.h"
 #include "view/rain_shaders.h"
 #include "view/relief_shaders.h"
 #include "view/roaming_shade_shaders.h"
 #include "view/screen_shaders.h"
+#include "view/spot_shaders.h"
 #include "view/shade_shaders.h"
 #include "view/shaft_shaders.h"
 #include "view/shaders.h"
@@ -290,10 +293,10 @@ void ShaderSet::add_all(Quality quality, bool around) {
         add(kCard, "card", {kFigureVertex, kFigureVertexMain}, {"#define LIT\n", kSharp, kPatternReads, kNight, kWetness, kShoulder, kReturns, kLight, kStill, kShining, kKeptThere, kKeptFromFigure, kGate, kWading, kJewelLight, kCardReads, kIce, kCardFull});
     } else {
         add(kRelief, "relief", {reads, kLight, kGameLight, kDull, kKeptThere, kKeptAtCorners, kNight, kBehindWindows, kReliefCorner, kFamily, kLedgeOnTop, kTop, kShadeOfCliffs, kReliefVertex}, {kToned, kSharp, kSkinPlain, kPatternReads, kClose, kGusts, kNight, kShoulder, "uniform sampler2D Shadow;\n", kOnBlueStone, kSunlightOnCanvas, kSunPast, kOnWarm, kDrawn, kWater, kBrighter, kNetBelow, kPour, kRings, kPuddles, kLedgeOnTop, kTop, kFromAbove, kOnStone, kStoneOfWallPlain, kPolished, kBladeInFloor, kMarkOnTop, kSkyInWater, kSkyOnWater, kPoolAt, kRainedPlain, kSmoothStone, kPolishedPlain, around ? kDarkOverWalls : "", kReliefPlain});
-        add(kBody, "body", {kLight, kGameLight, kDull, kNight, kLeastLight, kLitWindows, kGusts, kBodyCorner, kFamily, kBodyVertex}, {kToned, kSharp, kSkinPlain, kFromAbove, kShoulder, kOnBlueStone, kSunlightOnCanvas, kOnWarm, kSoftShade, kRows, kPolished, kSteelOfBody, kBrighter, kOnItsFloor, kSunPast, kFilm, kMarkAbove, kBodyPlain});
+        add(kBody, "body", {quality == Quality::kSmallest ? "#define BODY_GLINT\n" : "", kLight, kGameLight, kDull, kNight, kLeastLight, kLitWindows, kGusts, kBodyCorner, kFamily, kBodyVertex}, {kToned, kSharp, kSkinPlain, kFromAbove, kShoulder, kOnBlueStone, kSunlightOnCanvas, kOnWarm, kSoftShade, kRows, kPolished, kSteelOfBody, kBrighter, kOnItsFloor, kSunPast, kFilm, kMarkAbove, kBodyPlain});
         add(kStorey, "storey", {kLight, kGameLight, kDull, kNight, kLeastLight, kFamily, kToned, kShoulder, kBeating, kStoreyVertex}, {"uniform float Time;\n", kFilm, kStoreyFragment});
-        add(kSingleLeaves, "leaves", {kLight, kDull, kNight, kLeastLight, kGusts, kGrowing, kWoodCorner, kPlantCorner, kPlantVertex}, {"#undef smoothstep\n", kToned, kShoulder, kLight, kShining, kPlantShape, kPlantPlain, kWood, kWoodPlain, kPlantPlainMain});
-        add(kSingleBlades, "blades", {kGusts, kGrowing, kMeadowCorner, kMeadowPictureVertex}, {"#undef smoothstep\n", kToned, kShoulder, kMeadowShape, kMeadowPictureFragment});
+        add(kSingleLeaves, "leaves", {kGrowing, kWoodCorner, kPlantPageVertex}, {"#undef smoothstep\n", kToned, kShoulder, kPlantPageLight, kPlantShape, kPlantPlain, kWood, kWoodPlain, kPlantPlainMain});
+        add(kSingleBlades, "blades", {"#define BLADE_PAGE\n", kGrowing, kMeadowCorner, kMeadowPictureVertex}, {"#undef smoothstep\n#define BLADE_PAGE\n", kToned, kShoulder, kMeadowShape, kMeadowPictureFragment});
         add(kPlant, "plant", {kLight, kDull, kNight, kLeastLight, kPastWalls, kSunlightAtCorners, kGusts, kGrowing, kWoodCorner, kPlantCorner, kPlantNet, kMeadowCorner, kMarkAbove, kPlantNetVertex}, {kShoulder, kPlantNetFragment});
         add(kCard, "card", {kFigureVertex, kFigureVertexMain}, {kSharp, kShoulder, kGate, kWading, kJewelLight, kCardReads, kIcePlain, kCardPlain});
     }
@@ -301,6 +304,9 @@ void ShaderSet::add_all(Quality quality, bool around) {
     numbers[kGameFigure] = add_game_figure(kGameFigure, "game figure", quality, around, kFigureVertexMain, {kOwnColours, kShoulder, kGate, kBrighter, kFigurePlain, kGameFigureMain});
     if (!around) numbers[kPagedFigure] = add_game_figure(kPagedFigure, "figure on its page", quality, false, "void main() { drawn_by_the_game(); }\n", {kOwnColours, kPagedFigureMain});
     add(kPaintedThing, "painted things", {kLight, kGameLight, kNight, kLeastLight, "uniform vec3 FromGround;\n", kPaintedVertex}, {kShoulder, kPaintedFragment});
+    add(kPoolFlat, "pool table", {kLight, kGameLight, kPoolLight, kPoolFlatVertex}, {kShoulder, kPatternReads, kPoolShine, kPoolFlatFragment});
+    add(kPoolRound, "balls and cues", {kLight, kGameLight, kPoolLight, kPoolRoundVertex}, {kShoulder, kPoolShine, kPoolRoundFragment});
+    add(kIceTable, "table of ice", {kIceVertex}, {kIceFragment});
     if (const int original = graphics_.find_shader("shd_PixelRender"); original >= 0 && !has_all && !around) {
         numbers[kTiles] = add_shader(kTiles, original, "tiles", join({kPrecision, kGameLamps, kTileCorner}), join({kPrecision, kGameLamps, kTileFragment}));
     }
@@ -319,9 +325,9 @@ void ShaderSet::add_all(Quality quality, bool around) {
         add(kFairyPool, "pool of the fairies", {kLight, kGameLight, kFairyPoolVertex}, {kPatternReads, kShoulder, kFairyPoolReads, kFairyNet, kFairyPoolFragment});
     }
     if (has_all) add(kWindow, "window", {kLight, kGameLight, kWindowVertex}, {kToned, kNight, kShoulder, kLight, kShining, kJewelLight, kPanes, kJewels, kBrighter, kWindowFragment});
-    else add(kWindow, "window", {kLight, kGameLight, kDull, kNight, kWindowVertex}, {kToned, kShoulder, kJewelLight, kPanes, kJewels, kBrighter, kWindowFragment});
+    else add(kWindow, "window", {kLight, kGameLight, kDull, kNight, kWindowVertex}, {"#define WALL_WINDOW\n#define ONE_WINDOW\n", kToned, kShoulder, kJewelLight, kPanes, kJewels, kBrighter, kWindowFragment});
     if (has_all) add(kTallWindow, "tall window", {kLight, kGameLight, kTallWindowVertex}, {kToned, kNight, kShoulder, kLight, kShining, kJewelLight, kPanes, kWetGlass, kBrighter, kTallWindowFragment});
-    else add(kTallWindow, "tall window", {kLight, kGameLight, kDull, kNight, kTallWindowVertex}, {kToned, kShoulder, kJewelLight, kPanes, kWetGlass, kBrighter, kTallWindowFragment});
+    else add(kTallWindow, "tall window", {kLight, kGameLight, kDull, kNight, kTallWindowVertex}, {"#define TALL_WINDOW\n#define ONE_WINDOW\n", kToned, kShoulder, kPanes, kWetGlass, kBrighter, kTallWindowFragment});
     add_flat(kSunbeam, "light below a window", {kJewelLight, kPanes, kSunbeamFragment});
     add(kShaft, "shaft of light", {kShaftVertex}, {kJewelLight, kPanes, kWetGlass, kShaftFragment});
     add_flat(kLava, "lava", {kPatternReads, kSharp, kShoulder, kBrighter, kLavaFragment});
@@ -331,6 +337,7 @@ void ShaderSet::add_all(Quality quality, bool around) {
     add(kEmber, "ember", {kEmberVertex}, {kBrighter, kBurning, kRisingFlame, kCoals, kEmberFragment});
     add_flat(kGlow, "glow of a moment", {kBrighter, kGlowFragment});
     add_flat(kScreenLight, "light of a screen", {kScreenLightFragment});
+    add(kSpot, "light that turns", {kSpotVertex}, {kSpotFragment});
     add(kBodyOfLight, "body of light", {kGusts, kBodyCorner, kBodyOfLightVertex}, {kShoulder, kBrighter, kBodyOfLightFragment});
     if (is_lit) add_flat(kFringe, "mist at the edges", {kFringeMist, kFringeFragment});
     else add(kFringe, "mist at the edges", {kFringeMist, kFringeNetVertex}, {kFringeNetFragment});
@@ -356,7 +363,14 @@ void ShaderSet::add_all(Quality quality, bool around) {
     if (!has_all) add(kSunPatch, "light from windows", {kSunlightVertex}, {kJewelLight, kPanes, kWetGlass, kPastWalls, kOnGround, kPastThings, kSunlightFragment});
     add(kMovingShade, "shade of who moves", {kMovingShadeVertex}, {kShadeOfSolid, kMovingShadeFragment});
     add(kShadeInWindow, "shade of who moves in the light of a window", {kMovingShadeVertex}, {kShadeOfSolid, kShadeInWindowFragment});
-    add(kFireShadow, "shadow of a lamp", {kFireShadowVertex}, {kKeptUntil, kInPicture, has_all ? "" : kPictures, kFireShadowFragment});
+    add(kFireShadowBox, "shadow of a lamp (box)", {kFireShadowVertex}, {has_all ? kKeptUntil : "", "#define SHADOW_SOLID\n#define SHADOW_BOX\n", kFireShadowFragment});
+    add(kFireShadowRound, "shadow of a lamp (round)", {kFireShadowVertex}, {has_all ? kKeptUntil : "", "#define SHADOW_SOLID\n", kFireShadowFragment});
+    add(kFireShadowFigure, "shadow of a lamp (figure)", {kFireShadowVertex}, {has_all ? kKeptUntil : "", kFireShadowFragment});
+    if (!has_all) {
+        add(kFireShadowBoxWindow, "shadow of a lamp (box, window)", {kFireShadowVertex}, {kInPicture, kPictures, "#define SHADOW_SOLID\n#define SHADOW_BOX\n#define WINDOWS\n", kFireShadowFragment});
+        add(kFireShadowRoundWindow, "shadow of a lamp (round, window)", {kFireShadowVertex}, {kInPicture, kPictures, "#define SHADOW_SOLID\n#define WINDOWS\n", kFireShadowFragment});
+        add(kFireShadowFigureWindow, "shadow of a lamp (figure, window)", {kFireShadowVertex}, {kInPicture, kPictures, "#define WINDOWS\n", kFireShadowFragment});
+    }
     if (has_all) {
         add_flat(kOutline, "outlines of figures", {kOutlineFragment});
         add(kRoamingShade, "shade of lamps that go about", {kRoamingVertex}, {kKeptUntil, kRoamingFragment});
@@ -397,7 +411,7 @@ void ShaderSet::add_all(Quality quality, bool around) {
         add(kReliefLight, "light of the relief", {kReliefCorner, kReliefLightVertex},
             {kSharp, kPatternReads, kNight, kWetness, kShoulder, kLight, kLightLines, kShining, kInPicture, kPictures, kOnBlueStone, kSunlightOnCanvas, kOnWarm, kKeptThere, kBetweenWalls, kStreak, kThrownBack, kPolishOnCanvas, kSmoothStone, kDrawn, kLampsOnWater, kReliefLightHead, kWays, kReliefLightMain});
     } else {
-        add(kFloorLight, "light of a floor", {kFloorLightVertex}, {kShoulder, kLight, kNight, kLightLines, kShining, "uniform vec4 Pane, SunFall;\nuniform vec3 Sun;\n", kKeptThere, kBetweenWalls, kStreak, kThrownBack, kPolishOnCanvas, kLampsOnWater, kFloorLightFragment});
+        add(kFloorLight, "light of a floor", {kFloorLightVertex}, {kKeptThere, kFloorLightFragment});
         add_flat(kStillOnSkin, "shade on the skins", {kStillOnSkinFragment});
     }
 

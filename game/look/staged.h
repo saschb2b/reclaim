@@ -11,6 +11,7 @@
 namespace reclaim {
 
 struct Staged {
+    static bool is_swept(double& x, double& y, double own);  // whether a leaf there is gone. It may lie at the edge of the lane instead
     static inline bool prints = false;  // Two went to the bench, and one came back
     static inline bool jar = false;     // with what is left of her, in her wrap
     static inline bool bees = false;    // whose hives have two doors, too

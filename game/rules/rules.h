@@ -70,7 +70,9 @@ private:
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
     void step_scent(double dt);
-    bool ignite(int cell, uint8_t given = 0);
+    bool ignite(int cell, uint8_t given = 0, bool warn = false);
+    void fly_ember(Point from, Point to, double radius, uint8_t given);
+    void step_embers(double dt);
     void burn_out(int cell);
     void step_fire(double dt);
     bool nearest_fire(double x, double y, double r, Point& at) const;

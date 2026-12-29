@@ -158,7 +158,7 @@ void Rules::step_wolf(Beast& w, double dt) {
     if (w.look <= 0) {  // Fire scares them more than anything.
         w.look = 0.15;
         Point flame;
-        if (!burning.empty() && nearest_fire(w.x, w.y, w.state == Beast::kFlee ? 92 : 50, flame) && w.state != Beast::kLeap) {
+        if (nearest_fire(w.x, w.y, w.state == Beast::kFlee ? 92 : 50, flame) && w.state != Beast::kLeap) {
             if (w.state == Beast::kSleep) w.rising = 1.5;
             if (w.state != Beast::kFlee) w.t = 0, tell(Event::kYelp, w.x, w.y);
             w.state = Beast::kFlee, w.from = flame, w.t = std::min(w.t, 0.8);

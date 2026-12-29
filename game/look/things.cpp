@@ -151,6 +151,55 @@ void add_ledge(const Thing& thing, const Look& look, Modeller& to, Modeller& rou
     }
 }
 
+// A piece of a bank. The sun cannot show how high an edge is that runs away from us, so its face has the shade that it would have if the light were turned, as
+// on a drawn map: black soil below the turf, grey sand under that, and rusty sand down to the foot. The turf leans over it, and roots hang out.
+void add_bank_piece(const Thing& thing, const Look& look, Modeller& to, Modeller& rough) {
+    const double turn = (thing.look - 0.5) * kTau, out_x = std::cos(turn), out_y = std::sin(turn), high = thing.deep, part = std::min(1.0, high / 14);
+    // From there so far along the edge, so far out from it, and so high
+    const auto at = [&](double along, double out, double up) { return Vector{along * thing.r + out_x * out, along * thing.wide + out_y * out, up}; };
+    const auto uneven = [&](double along, double up) { return 1.6 * (noise((thing.x + thing.y + along * (thing.r + thing.wide)) / 4.0, up / 3.0, 95) - 0.5); };
+    struct Bed { double out, up; Box::Colour colour; double light; };
+    const Bed beds[] = {{10.0, -0.06, Box::kTan, 0.72}, {6.6, 0.24, Box::kSpice, 0.62}, {3.6, 0.52, Box::kUmber, 0.60}, {1.9, 0.72, Box::kGreyWood, 0.52}, {0.6, 0.90, Box::kDark, 0.42}};
+    constexpr size_t kBeds = sizeof(beds) / sizeof(beds[0]);
+    for (size_t i = 0; i + 1 < kBeds; i++) {
+        const Bed &low = beds[i], &up = beds[i + 1];
+        const double much = low.light + 0.10 * (hash(thing.x, thing.y, 96 + static_cast<int>(i)) - 0.5);
+        to.surface(2, 1, painted(low.colour, Matter::kEarth, much, 1), [&](double along, double down) {
+            const Bed& here = down < 0.5 ? up : low;
+            const double across = 1.24 * (1 - along) - 0.12;  // Its neighbours lie over its ends, so no gap is left between them.
+            return at(across, here.out * part + (i || down < 0.5 ? uneven(across, here.up * high) : 0), here.up * high);
+        });
+    }
+    const double own = thing.x * 3.1 + thing.y * 1.7;
+    if (high > 8) {
+        if (hash(own, 1, 97) < 0.45) {  // a root
+            const double from = hash(own, 2, 97), aside = 5 * (hash(own, 3, 97) - 0.5), long_ = (0.35 + 0.4 * hash(own, 4, 97)) * high;
+            const Vector a = at(from, 0.8, high * 0.88), b = at(from, 3.4, high * 0.80), c = at(from, 4.2, high * 0.80 - long_ * 0.5), d = at(from, 5.4, high * 0.80 - long_);
+            rough.rod({{a, 0.7}, {b, 0.6}, {{c.x, c.y + 0.4 * aside, c.z}, 0.42}, {{d.x, d.y + aside, d.z}, 0.12}}, painted(Box::kBark, Matter::kWood, 0.62, 0.9));
+        }
+        if (hash(own, 5, 97) < 0.22) {  // a stone that has come down
+            const double size = 1.4 + 3.2 * std::pow(hash(own, 6, 97), 2);
+            const Vector lies = at(0.5, 9 + 5 * hash(own, 7, 97), 0);
+            add_boulder(to, lies.x, lies.y, size, size * 0.8, own, stone(hash(own, 8, 97) < 0.5 ? Box::kBoulderLight : Box::kBoulder, 0.95));
+        }
+    }
+    // The turf: a lid that reaches out a little, as the ground behind it, and blades that hang from it
+    const bool is_awake = look.awake > 0.5;
+    const auto reach = [&](double along) { return turf_reach(thing, along); };
+    to.surface(2, 2, painted(is_awake ? Box::kMossStone : Box::kTan, Matter::kEarth, is_awake ? 0.62 : 0.70, 0.8), [&](double along, double down) {
+        const double across = 1.24 * (1 - along) - 0.12;
+        return down < 0.25 ? at(across, -1.5 - 5.5 * noise((thing.x + across * thing.r) / 6, (thing.y + across * thing.wide) / 6, 100), high - 0.3) : down < 0.75 ? at(across, reach(across) * part, high + 0.4) : at(across, (reach(across) - 0.7) * part, high - 2.2);
+    });
+    const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw}, green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
+    for (int i = 0; i < 7 && high > 5; i++) {
+        const double along = hash(own, 10 + i, 97), long_ = (1.5 + 5.5 * noise((thing.x + thing.y) / 11, 3, 99)) * (0.4 + 0.8 * hash(own, 20 + i, 97)), aside = 3 * (hash(own, 30 + i, 97) - 0.5), from = reach(along) * part;
+        const int tone = static_cast<int>(3 * hash(own, 40 + i, 97));
+        const bool is_green = hash(own, 50 + i, 97) < look.awake;
+        const Vector a = at(along, from - 1.5, high + 0.4), b = at(along, from + 0.8, high + 0.8), c = at(along, from + 2.0, high - 0.5 * long_), d = at(along, from + 2.0, high - long_);
+        rough.rod({{a, 0.4}, {{b.x, b.y + 0.3 * aside, b.z}, 0.45}, {{c.x, c.y + 0.7 * aside, c.z}, 0.32}, {{d.x, d.y + aside, d.z}, 0.06}}, painted(is_green ? green[tone] : dry[tone], Matter::kGrass, 0.72 + 0.30 * hash(own, 60 + i, 97), 0.6));
+    }
+}
+
 // The roof of a house: so far its eaves reach to both sides, to the north and to the south, how high they are and how much further up its ridge is, how much
 // shorter that is on both sides, and where it lies
 struct Roof {
@@ -427,10 +476,15 @@ void add_low_roof(const Look& look, double half, double back, double front, doub
 
 bool changes(Thing::Kind kind) {
     return kind == Thing::kBench || kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
-        kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge;
+        kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge || kind == Thing::kBank;
 }
 
-double foot_of(const Land& land, const Thing& thing) { return thing.kind == Thing::kLedge ? land.height_at(thing.x, thing.y - 16) - thing.deep : land.height_at(thing.x, thing.y); }
+double foot_of(const Land& land, const Thing& thing) { 
+    if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
+    if (thing.kind != Thing::kBank) return land.height_at(thing.x, thing.y);
+    const double turn = (thing.look - 0.5) * kTau;
+    return land.height_at(thing.x - std::cos(turn) * kCell, thing.y - std::sin(turn) * kCell) - thing.deep;
+}
 
 double turf_front(const Thing& ledge, double x) {
     const LedgeForm form = form_of(ledge);
@@ -438,7 +492,15 @@ double turf_front(const Thing& ledge, double x) {
     return ledge.wide * x + (form == LedgeForm::kShelf ? 0.5 + 9 * ragged : form == LedgeForm::kBroken ? -18 + 13 * (x / ledge.r) * (x / ledge.r) + 5 * ragged : 2.6 + 3 * ragged);
 }
 
+double turf_reach(const Thing& bank, double along) { return 2.2 + 3.2 * noise((bank.x + along * bank.r) / 5, (bank.y + along * bank.wide) / 5, 98); }
+
 double turf_over(const Land& land, const Thing& ledge, double x, double y) {
+    if (ledge.kind == Thing::kBank) {
+        const double turn = (ledge.look - 0.5) * kTau, out_x = std::cos(turn), out_y = std::sin(turn), whole = ledge.r * out_y - ledge.wide * out_x;
+        const double along = ((x - ledge.x) * out_y - (y - ledge.y) * out_x) / whole, out = (x - ledge.x - along * ledge.r) * out_x + (y - ledge.y - along * ledge.wide) * out_y;
+        if (along < 0 || along > 1 || out < -8 || out > 7 || ledge.deep < 5) return -1;
+        return out > turf_reach(ledge, along) - 0.6 ? -2 : foot_of(land, ledge) + ledge.deep + 0.2;
+    }
     const double across = x - ledge.x, down = y - ledge.y;
     if (std::fabs(across) > ledge.r + 1 || form_of(ledge) == LedgeForm::kBroken || ledge.deep < 5 || down < ledge.wide * across - 13 || down > ledge.wide * across + (form_of(ledge) == LedgeForm::kShelf ? 8 : 1)) return -1;
     if (down > turf_front(ledge, across)) return -2;
@@ -492,6 +554,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
     case Thing::kDrift: add_drift(thing, look, to); break;
+    case Thing::kBank: add_bank_piece(thing, look, to, rough), built.wide = thing.deep > 6 ? 17 : 0, built.deep = 10; break;
     case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
     }
     return built;

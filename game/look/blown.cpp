@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "game/look/small_things.h"
+#include "game/look/staged.h"
 #include "game/look/stroke.h"
 
 namespace reclaim {
@@ -50,6 +51,7 @@ void Blown::heap_up(const Rules& state) {
             one.at = {from.x + std::cos(angle) * far * 1.2, from.y + std::sin(angle) * far * 0.8, kLow + season.high * std::max(0.0, 1 - 2 * far / season.wide) * own(3)};
             one.turn = lying(kTau * own(4), 0.5 * own(5), kTau * own(6));
             one.size = season.least + season.more * own(7), one.sinks = 0.6 + 0.8 * own(8.5), one.look = own(8), one.heap = static_cast<int>(heap);
+            if (Staged::is_swept(one.at.x, one.at.y, own(9))) continue;
             one.at.z += low_at(state, one.at.x, one.at.y) - kLow;
             all_.push_back(one);
         }
@@ -63,6 +65,7 @@ void Blown::strew(const Rules& state) {
         const auto own = [&](int which) { return hash(i * 5, which, 343); };
         One one;
         one.at = {205 + (autumn_ ? 560 : 300) * own(1), 188 + 140 * own(2), kLow};
+        if (Staged::is_swept(one.at.x, one.at.y, own(11))) continue;
         const int cell = state.land.at(one.at.x, one.at.y);
         if (cell < 0 || state.land.solid[static_cast<size_t>(cell)]) continue;
         // Bare ground keeps them, where the wind has laid them down in drifts. Grass has swallowed most of its own.
