@@ -36,7 +36,7 @@ So the place is missing something that the two do together for no reason, somebo
 
 **What is being made anew.** The owner wants the opening better written, and the house from inside. 14 and 15 lean on that story, so they wait for its new scene. 16 does not. The room gets a visit of its own.
 
-The one to build first is at the top.
+The one to build first is at the top. How 14, 15 and 16 look in the real game, staged, is in [#101](https://github.com/saschb2b/reclaim/pull/101).
 
 ### 16. The bees have two doors
 
