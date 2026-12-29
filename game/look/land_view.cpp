@@ -103,7 +103,7 @@ void LandView::begin(const Rules& state) {
 
 // Even a linked program can stall on its first draw. Try each recorded way of drawing it on a tiny surface.
 // The two groups are those of the engine. A single land can use programs from both.
-bool LandView::prepare_draws() {
+bool LandView::prepare_draws(bool home) {
     if (first_draws_.empty()) return false;
     for (const int shader : first_draws_) {
         if (graphics_.is_prepared(shader)) continue;
@@ -115,15 +115,34 @@ bool LandView::prepare_draws() {
         else {
             first_uses_.stop();
             first_draws_.clear();
+            if (!home) prepare_shore();
         }
     }
     return true;
 }
 
+// Water draws its outline into alpha alone and its depths into RGB. Both use the plain program.
+// Even with the shore programs ready, the first such draw can hold up the driver.
+void LandView::prepare_shore() {
+    const Graphics::Settings before = graphics_.settings();
+    beyond::Water water(graphics_, shaders_, rooms_);
+    Atlas atlas;
+    atlas.part = {32, 32};
+    atlas.above = {0, 0, 32, 32};
+    water.open(atlas.part);
+    water.begin(atlas, rooms_.version());
+    water.add_pond(true, {8, 8, 24, 24}, Liquid::kBlue);
+    water.draw(false);
+    uint8_t pixel[4];
+    graphics_.read(water.canvas(), {0, 0, 1, 1}, pixel);
+    water.close();
+    graphics_.set_settings(before);
+}
+
 bool LandView::prepare(const Rules& state) {
     if (land_.step()) return true;
     if (is_ready_) return false;
-    if (prepare_draws()) return true;
+    if (prepare_draws(state.is_home())) return true;
     rooms_.stand_at(state.hero.x, state.hero.y);
     light(state, 1);
     if (scene_.shades().prepare(lighting_) || prepare_above(state) || scene_.prepare(scene_.size())) return true;

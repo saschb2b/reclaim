@@ -61,7 +61,8 @@ public:
     std::function<void(const char*)> after;
 
 private:
-    bool prepare_draws();
+    bool prepare_draws(bool home);
+    void prepare_shore();
     void follow(const Rules& state, int passed);
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
