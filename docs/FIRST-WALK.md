@@ -1,6 +1,6 @@
 # From the gate to the camp
 
-29 December 2026, by `story`. *Proposal, all of it.* Three ways for the first two minutes after [the opening](OPENING.md). One of them is enough.
+29 December 2026, by `story`. The first two minutes after [the opening](OPENING.md). **The lead has decided for the goat.** The owner has not read it yet. The two other ways stand [below](#the-other-two). **Still a trial:** whether one can read hoofs beside a foot from above. If not, this is open again.
 
 **In the plan of the large land it is a short walk:** out of the gap in the bank, up the dead bed of the river to the last mud, then along the old shore to the smoke. Whoever goes straight needs about 20 seconds, and misses nothing that they need. The two minutes are for those who stop.
 
@@ -8,7 +8,7 @@
 
 **What the hand knows:** creeping, the wind, a stone that makes somebody look the other way, sweeping leaves off prints.
 
-## A. The goat
+## The goat
 
 The bed of the river is hard mud with sand blown over it. In the mud are prints, baked since it was last wet. They come towards you. Sweep, and there are more.
 
@@ -30,7 +30,9 @@ Nobody says a word. In the camp sits Okka, and what she says is in the game alre
 - **What it needs:** prints that one can read from above, and hoofs that nobody takes for a hand. Gran's foot has to turn out in the yard as well. Whoever does not notice it gets the joke from Okka all the same.
 - **Doubt:** somebody who only runs sees scratches in the mud.
 
-## B. The butter
+## The other two
+
+### The butter, not now
 
 Taper unwraps what Harm gave her: bread and butter. The wind takes the smell along. Something lies far ahead on the shore, lifts its face, and comes. It is the small one that lives with Tjark. It sits down in front of her and looks at the bread. You can walk on, and it walks along. You can give it some.
 
@@ -42,7 +44,7 @@ It eats all of it. Then it sniffs at the hat, for much longer than at the bread.
 - **What the hand does:** little. One sees the wind carry a smell to somebody who is glad of it.
 - **Doubt:** it is sweet, and it says little about Gran. And it comes before the small one that is to go with Taper, and takes something away from it.
 
-## C. The hill at the mud
+### The hill at the mud, on a later morning
 
 It is first light. From the gap one sees five hills round the stone, and a dent. At the last mud, right beside the way, lies a hill with grass on it, and its front is wet. You can creep up to it, throw a stone, put your hand on it. Nothing happens.
 
@@ -56,10 +58,10 @@ If you wake it, it gets up, sees how light it is, and trots home.
 - **What the hand does:** it plays by the rules of the bench, and nothing is at stake.
 - **Doubt:** this is the best moment of the three, and it comes too early. Whether one of them really snored has to stay open until Taper stands before the stone. And the sixth is no surprise in the evening at the camp any more.
 
-## What I would take
+## Why the goat
 
-**A.** It is the only one that says something new about Gran, and it needs no line of its own. It is also the first time that one laughs after the autumn. In the yard one has known an old woman. Here one meets the girl who sat down in the mud.
+It is the only one that says something new about Gran, and it needs no line of its own. It is also the first time that one laughs after the autumn. In the yard one has known an old woman. Here one meets the girl who sat down in the mud.
 
-**B** can come later, when Taper knows Tjark. **C** I would keep for the way back from the stone, in some later morning. By then it is a joke among friends.
+The butter can come when Taper knows Tjark. The hill comes on the way back from the stone, on some later morning. By then it is a joke among friends.
 
 **Never on this walk:** a fight, a sign that explains, music that is sad for us, and Taper talking to the jar.
