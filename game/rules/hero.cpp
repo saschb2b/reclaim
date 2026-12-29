@@ -85,7 +85,13 @@ bool Rules::hurt_hero(int much, double x, double y) {
     h.immune = 1;
     hold = 0;
     const double far = length(h.x - x, h.y - y);
-    for (int k = 0; k < 6 && far > 1; k++) go(h, (h.x - x) / far * 4, (h.y - y) / far * 4, 5, kAsHero);  // away from there
+    if (far > 0) {
+        const double dx = (h.x - x) / far * 4, dy = (h.y - y) / far * 4;
+        for (int k = 0; k < 6; k++) {
+            if (!fits(h.x + dx, h.y + dy, 5, kAsHero)) break;
+            h.x += dx, h.y += dy;
+        }
+    }
     tell(Event::kHurt, h.x, h.y);
     if (h.hp <= 0) dead = 2.2, notes.fell++;
     return true;
