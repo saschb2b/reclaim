@@ -207,6 +207,7 @@ void LandModel::read(Piece& piece) const {
                 if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
             }
             piece.shade.push_back(static_cast<float>(shade));
+            piece.edge.push_back(static_cast<float>(edge_at(x, y)));
             if (!land_.is_home) continue;
             double litter = 0;
             for (const Thing& thing : land_.things) if (thing.kind == Thing::kTree) litter = std::max(litter, litter_at(thing, x, y));
@@ -215,12 +216,32 @@ void LandModel::read(Piece& piece) const {
     }
 }
 
+// Below an edge the sky is half hidden, so it is dark there at every hour. That says at noon, too, which side is the higher one. Above 0 a place lies in this
+// shade, and below 0 on top, where wind and sun have bleached the earth.
+double LandModel::edge_at(double x, double y) const {
+    double least = 40, side = 0;
+    for (const Thing& thing : land_.things) {
+        if (thing.kind == Thing::kBank) {
+            if (std::fabs(thing.x - x) > 40 || std::fabs(thing.y - y) > 40) continue;
+            const double turn = (thing.look - 0.5) * kTau, dx = x - thing.x - thing.r / 2, dy = y - thing.y - thing.wide / 2, far = length(dx, dy);
+            if (far < least) least = far, side = (dx * std::cos(turn) + dy * std::sin(turn) > 0 ? 1 : -1) * smooth(3, 14, thing.deep);
+        } else if (thing.kind == Thing::kLedge) {
+            const double across = clamp(x - thing.x, -thing.r, thing.r), down = y - thing.y - thing.wide * across, far = length(x - thing.x - across, down);
+            if (far < least) least = far, side = (down > 0 ? 1 : -1) * smooth(3, 14, thing.deep);
+        }
+    }
+    return side > 0 ? side * (1 - smooth(8, 34, least)) : side * (1 - smooth(2, 26, least));
+}
+
 // --- The ground ------------------------------------------------------------------------------------------------------
 
-LandModel::Share LandModel::share_at(double x, double y) const {
-    const double across = x / kCell - 0.5, down = y / kCell - 0.5, rag = (noise(x / 7, y / 7, 33) - 0.5) * 0.55;
+constexpr double kNearWater = -12;
+
+LandModel::Share LandModel::share_at(double x, double y, double inside) const {
+    // It is read a little beside the place, now here, now there, so that no border runs along the cells.
+    const double across = (x + 7 * (noise(x / 11, y / 11, 37) - 0.5)) / kCell - 0.5, down = (y + 7 * (noise(x / 11, y / 11, 38) - 0.5)) / kCell - 0.5;
     const int column = static_cast<int>(std::floor(across)), row = static_cast<int>(std::floor(down));
-    Share share{rag, rag, rag, rag};
+    Share share{0, 0, 0, 0, 0, (noise(x / 7, y / 7, 33) - 0.5) * 0.55};
     for (int i = 0; i < 4; i++) {
         const double much = (i % 2 ? across - column : 1 - across + column) * (i / 2 ? down - row : 1 - down + row);
         switch (land_.ground[static_cast<size_t>(std::clamp(row + i / 2, 0, land_.rows - 1) * land_.columns + std::clamp(column + i % 2, 0, land_.columns - 1))]) {
@@ -228,8 +249,14 @@ LandModel::Share LandModel::share_at(double x, double y) const {
             case Ground::kBare: share.bare += much; break;
             case Ground::kRock: share.rock += much; break;
             case Ground::kSand: share.sand += much; break;
+            case Ground::kBed: share.bed += much; break;
             default: break;
         }
+    }
+    // Where water has a border, that is the one of its bed. The ground beside it goes on up to there.
+    if (inside > kNearWater && share.bed > 0) {
+        if (share.bed < 1) for (double* const one : {&share.path, &share.bare, &share.rock, &share.sand}) *one /= 1 - share.bed;
+        share.bed = 0;
     }
     return share;
 }
@@ -250,14 +277,22 @@ void LandModel::paint(Piece& piece, const Pixels& base, const std::vector<uint8_
             const double at_border = 1 - smooth(1, 26, std::min({px, py, wide - 1 - px, high - 1 - py})), light_here = at_border > 0 ? lerp(light_there.at(px, py), light_near.at(px, py), at_border) : light_there.at(px, py);
             const double own = clamp(static_cast<double>(light_in_it[to / 4]) / std::max(light_here, 0.01), 0.55, 1.5), grain = lerp(1, own, 0.85);
             const double broad = noise(x / 85, y / 85, 31), fine = noise(x / 17, y / 17, 32), inside = shore_at(piece, x, y);
-            const Share share = share_at(x, y);
+            const Share share = share_at(x, y, inside);
             const double shade = std::min(at_corner(piece.shade, piece, x + 0.5, y + 0.5), 1.0), litter = shade * smooth(0.44, 0.62, noise(x / 6, y / 5, 39) + 0.25 * (shade - 0.6));
-            const double path = smooth(0.36, 0.62, share.path), bare = smooth(0.36, 0.62, share.bare), rock = smooth(0.3, 0.7, share.rock), sand = smooth(0.36, 0.62, share.sand);
+            const double edge = at_corner(piece.edge, piece, x + 0.5, y + 0.5) * (0.75 + 0.5 * fine);
+
+            // Where two of them meet, neither has the larger part. They fade into each other there, and no line of grass runs between them. Each lies over those before it.
+            const double open = smooth(0.36, 0.62, share.open() + share.rag) / std::max(share.bed * share.bed + share.path * share.path + share.bare * share.bare + share.sand * share.sand + share.rock * share.rock, 1e-6);
+            const double rock = open * share.rock * share.rock, sands = open * share.sand * share.sand, bares = open * share.bare * share.bare, paths = open * share.path * share.path;
+            const auto over = [](double much, double later) { return clamp(much / std::max(1 - later, 1e-6), 0, 1); };
+            const double sand = over(sands, rock), bare = over(bares, rock + sands), path = over(paths, rock + sands + bares), bed_there = over(open * share.bed * share.bed, rock + sands + bares + paths);
 
             // Dry: old gold over grey peat, with the violet of heather in broad patches
             Tone a = mix(tone(0x8A7448), tone(0xA99058), smooth(0.25, 0.75, broad * 0.6 + fine * 0.4));
             a = mix(a, tone(0x7C6058), 0.75 * smooth(0.54, 0.70, noise(x / 110, y / 110, 35) + (fine - 0.5) * 0.24));
             a = mix(a, tone(0x6C5A42), 0.62 * litter);  // what is left of old leaves
+            // A bed in which nothing runs: grey silt, darker where it stayed damp the longest
+            if (bed_there > 0) a = mix(a, mix(tone(0xA08D6C), tone(0x84735A), smooth(0.35, 0.70, broad * 0.6 + fine * 0.4)), bed_there);
             a = mix(a, tone(0xAC9163), path);
             a = mix(a, tone(0x9D845C), bare);
             if (sand > 0) a = mix(a, mix(tone(0xAE8A54), tone(0xD0B076), clamp(0.10 + 0.13 * dune_at(x, y) + 0.7 * (broad - 0.4) + 0.3 * (fine - 0.5), 0, 1)), sand);
@@ -268,10 +303,11 @@ void LandModel::paint(Piece& piece, const Pixels& base, const std::vector<uint8_
             b = mix(b, tone(0x3A5430), 0.70 * shade);  // moss below the trees, and wet leaves on it
             b = mix(b, tone(0x5E4A30), 0.70 * litter);
             const Tone earth = mix(tone(0x6E5637), tone(0x8A7046), smooth(0.3, 0.75, broad * 0.4 + fine * 0.6));  // no dust any more
+            if (bed_there > 0) b = mix(b, mix(tone(0x6E6448), tone(0x565238), fine), 0.9 * bed_there);
             b = mix(b, earth, path * 0.94);
             b = mix(b, mix(earth, tone(0x54663A), 0.45), bare * (0.88 - 0.30 * fine));
-            b = mix(b, tone(0x6F7355), rock);
             if (sand > 0) b = mix(b, mix(tone(0x9A8650), tone(0xBEA468), fine), sand * (0.22 + 0.68 * bald_at(x, y)));
+            b = mix(b, tone(0x6F7355), rock);
             double light = 1;
             if (inside > -9) {
                 const Clod clod = clod_at(x + 4 * fine, y);
@@ -293,6 +329,8 @@ void LandModel::paint(Piece& piece, const Pixels& base, const std::vector<uint8_
                 b = mix(b, tone(0xC6CED2), 0.42 * smooth(0.40, 0.72, 0.7 * broad + 0.3 * fine) * (1 - litter_here));  // the first frost
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
+            if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
+            if (edge > 0) a = mix(a, tone(0x4E3B2B), 0.52 * edge), b = mix(b, tone(0x24381F), 0.50 * edge);
             const Tone tones[2] = {a, b};
             uint8_t* const pictures[2] = {&dry.rgba[to], &awake.rgba[to]};
             for (int i = 0; i < 2; i++) {
@@ -387,10 +425,12 @@ void LandModel::build(size_t number) {
     for (int py = 0; py < plan.height(); py++) {
         for (int px = 0; px < plan.width(); px++) {
             const double x = piece.left + px, y = piece.top + py;
-            const Share share = share_at(x, y);
+            const double inside = shore_at(piece, x, y);
+            const Share share = share_at(x, y, inside);
             constexpr double kIsIt = 0.49, kIsBed = -0.25;
-            const uint8_t kind = shore_at(piece, x, y) > kIsBed ? GroundStyle::kMud : share.path > kIsIt ? GroundStyle::kDust : share.sand > kIsIt ? GroundStyle::kDunes :
-                share.bare > kIsIt ? GroundStyle::kGround : GroundStyle::kPeat;
+            const double most = std::max({share.path, share.bare, share.sand, share.rock, share.bed});
+            const uint8_t kind = inside > kIsBed ? GroundStyle::kMud : share.open() + share.rag <= kIsIt ? GroundStyle::kPeat :
+                share.path == most ? GroundStyle::kDust : share.sand == most ? GroundStyle::kDunes : share.bed == most ? GroundStyle::kMud : GroundStyle::kGround;
             plan.grounds[static_cast<size_t>(py * plan.width() + px)] = kind;
             GroundPlan::Kind& what = plan.kinds[kind];
             what.is_there = true, what.darkest = 1000, what.brightest = 1500;

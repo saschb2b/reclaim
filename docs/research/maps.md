@@ -67,7 +67,9 @@ An edge from north to south is the hardest one for our camera: it cannot see its
 
 I found nothing by a maker on banks of a heath, or on edges that run away in Diablo or Path of Exile.
 
-**Mine:** the edge of our bank is not straight. It has slumped, piece by piece, and each slump ends in a bite that looks south. So every few steps one sees the bare earth, its roots and how high it is, though the bank runs away from us. The grass is short on top and high at the foot, and in the evening the foot lies in the dark. On one long smooth face none of that was to be seen.
+**Mine:** the edge of our bank is not straight. It has slumped, piece by piece, and each slump ends in a bite that looks south. So every few steps one sees the bare earth, its roots and how high it is, though the bank runs away from us. The grass is short on top and high at the foot, and in the evening the shadow lies there. On one long smooth face none of that was to be seen.
+
+**Measured at noon,** when no shadow helps: the first bank looked like a hedge, because the highest and densest grass stood right on its edge, and the ground on both sides was equally light. Now that edge has short, thin turf on bleached earth, and its foot lies in the shade of the sky at every hour. That is the mend of the six cliffs above: the ground, and not the wall.
 
 ## What nobody had asked for
 

@@ -1,0 +1,1 @@
+- **An edge of the ground shows at every hour which side is the higher one.** Its foot lies in the shade, and sun and wind have bleached its top. Where a way ends on bare earth no thin line of grass runs between them any more.

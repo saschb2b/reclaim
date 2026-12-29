@@ -353,7 +353,7 @@ void Undergrowth::plant_sods(Planter& planter, const Thing& ledge) const {
     }
 }
 
-// The turf on top of a bank. The wind goes over it all year: it is short and close, with a gap here and there, and only at the very edge it is longer.
+// The turf on top of a bank. The wind goes over it all year: it is short and thin, with bare earth in it. If it stood high the bank would look like a hedge.
 void Undergrowth::plant_bank(Planter& planter, const Thing& bank) const {
     if (bank.deep < 5) return;
     const Own own{bank.x, bank.y};
@@ -361,8 +361,8 @@ void Undergrowth::plant_bank(Planter& planter, const Thing& bank) const {
     for (int n = 0; n < 20; n++) {
         const double along = own(400 + 5 * n), front = turf_reach(bank, along) - 0.9, back = 11 * own(401 + 5 * n), out = front - back;
         const double x = bank.x + along * bank.r + std::cos(turn) * out, y = bank.y + along * bank.wide + std::sin(turn) * out, much = noise(x / 9, y / 9, 82);
-        if (much < 0.12 || !is_here(x, y)) continue;
-        const double high = (2.4 + 5.5 * much * smooth(9, 0, back)) * own.between(402 + 5 * n, 0.7, 1.2);
+        if (much < 0.42 || !is_here(x, y)) continue;
+        const double high = (1.4 + 2.8 * much) * own.between(402 + 5 * n, 0.7, 1.2);
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
         planter.set_hue(0.75);
         planter.add_tuft(x, y, own.between(403 + 5 * n, 1.4, 2.8), 4, high, Planter::kStraw);
@@ -374,12 +374,16 @@ void Undergrowth::plant_bank(Planter& planter, const Thing& bank) const {
 
 // The turf over a ledge. Nobody treads there: it is thick and long, in clumps, and hides where the stone begins.
 void Undergrowth::plant_brim(Planter& planter, const Thing& ledge) const {
-    if (ledge.deep < 5) return;
+    if (ledge.deep < 5 || !has_turf(ledge)) return;
     const Own own{ledge.x, ledge.y};
-    const int many = static_cast<int>(ledge.r * 2 * 2.6);
+    // On a high wall, and where the land behind it is bare, the wind keeps it short, and it has gaps: a hedge would hide how deep it goes down.
+    const int behind = static_cast<int>(clamp((ledge.y - 20) / kCell, 0, land_.rows - 1)) * land_.columns + static_cast<int>(clamp(ledge.x / kCell, 0, land_.columns - 1));
+    const bool is_windy = ledge.deep > kWallFrom || land_.full[static_cast<size_t>(behind)] <= 0;
+    const int many = static_cast<int>(ledge.r * 2 * (is_windy ? 1.5 : 2.6));
     for (int n = 0; n < many; n++) {
         const double across = own.between(300 + 5 * n, -1, 1) * ledge.r, x = ledge.x + across, y = ledge.y + turf_front(ledge, across) - 0.4 - 11 * std::pow(own(301 + 5 * n), 1.3);
-        const double cell_x = std::floor(x / kCell) - column_, cell_y = std::floor(y / kCell) - row_, much = 0.3 + 0.7 * noise(x / 15, y / 30, 81);
+        const double cell_x = std::floor(x / kCell) - column_, cell_y = std::floor(y / kCell) - row_, much = (0.3 + 0.7 * noise(x / 15, y / 30, 81)) * (is_windy ? 0.45 : 1);
+        if (is_windy && noise(x / 24, y / 24, 82) < 0.42) continue;
         if (cell_x < 0 || cell_y < 0 || cell_x >= columns_ || cell_y >= rows_) continue;
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
         planter.set_hue(0.75);
