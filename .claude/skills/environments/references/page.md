@@ -43,12 +43,12 @@ One page, before anybody builds. `maps` writes it with whoever has a part in it.
 
 ## Filled in: the stone, the thorn tree and the six hills
 
-The place for the ashes on the heath. What happens there stands in [the opening](../../../../docs/OPENING.md#610-the-heath) and in [the game goes on](../../../../docs/OPENING.md#a-the-hills-come-closer). The numbers come from the plan of the land by `maps` ([#105](https://github.com/saschb2b/reclaim/pull/105)) and the day of the pack from [the game](../../../../docs/GAME.md). Nothing of it stands in the game yet. *Proposal* marks what the owner has not decided.
+The place for the ashes on the heath. What happens there stands in [the opening](../../../../docs/OPENING.md#610-the-heath) and in [the game goes on](../../../../docs/OPENING.md#a-the-hills-come-closer). The numbers come from the plan of the land by `maps` ([#105](https://github.com/saschb2b/reclaim/pull/105)) and the day of the pack from [the game](../../../../docs/GAME.md). Nothing of it stands in the game yet. The owner has said yes to that day. *Proposal* marks what is still open.
 
 **Where:** a rise at 3185, 590 in the north of the new heath. Its top is flat, about 420 by 160, and its foot about 900 by 350. It stands 72 over the spring at its southern foot. Measured in the drawn land.
 
 1. **What one decides here:**
-   - *Proposal, at which hour.* By day the six lie round the stone, asleep, and the ways are quiet. She has to get in between them, and asleep they still smell and hear. At night they hunt between the last mud and the stone. The stone stands alone, and the way there is what is dangerous.
+   - *At which hour.* By day the six lie round the stone, asleep, and the ways are quiet. She has to get in between them, and asleep they still smell and hear. At night they hunt between the last mud and the stone. The stone stands alone, and the way there is what is dangerous.
    - *Which way.* By day the wind comes from the west, so whoever comes over the old road is smelled at the stone, and whoever comes through the land of the pack is not. Both ways take 74 to 78 seconds.
    - *Proposal, at the stone:* she kneels with her back to them, and one hears a step. Turn round, and they lie still, but nearer, and nothing gets done. Or stay, and not know.
 2. **The law, and by what one sees it:** the wind. The thorn tree leans to the east with all its twigs. The six lie with their backs to the wind. *Proposal:* a tail of sand behind the stone.
@@ -59,7 +59,7 @@ The place for the ashes on the heath. What happens there stands in [the opening]
    | --- | --- | --- | --- |
    | The way in, about 2800, by a far look that the game does not have yet | against the sky, small, and one can count them | not known | not known |
    | Far, about 2300 on both ways | the same six, larger | not known | not known |
-   | Nearer, 770 to 950 | *Proposal:* only five, and a dent | *Proposal:* six dents, and nobody | not known |
+   | Nearer, 770 to 950 | *Proposal:* only five, and a dent | six dents, and nobody | not known |
    | Close, 420 to 540 | one hears it, then one of them breathes | the stone shines | light on the water |
 
    Morning and dusk are not known at all. A place without an answer for each hour is not finished, so these gaps are the next work.
