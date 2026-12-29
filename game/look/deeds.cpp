@@ -15,7 +15,7 @@ namespace {
 constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWarm{1.0f, 0.50f, 0.16f};
 constexpr Colour kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
 constexpr double kStoneSize = 2.7;
-constexpr double kDriven = 72;  // A longer way than this is no shove (taper.cpp).
+constexpr double kDrivenBack = 0.15;  // It drives her back for so many seconds, and her heels stir the ground up where she comes to a stop (taper.cpp).
 constexpr int kEmbers = 100;  // lamps
 constexpr int kBlade = 900;   // OwnEffects::band
 
@@ -51,8 +51,7 @@ void Deeds::step(const Rules& state, double seconds) {
     for (const Event& event : state.events) {
         // The rules strike at once, and one sees it when the blade is there.
         const bool is_struck = (event.kind == Event::kHit || event.kind == Event::kDull) && stroke_ == 0;
-        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : 0});
-        if (event.kind == Event::kHurt) driven_ = length(state.hero.x - was_.x, state.hero.y - was_.y) < kDriven ? was_ : Point{event.x, event.y};
+        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : event.kind == Event::kHurt ? kDrivenBack : 0});
         if (event.kind == Event::kSweeps) {
             stroke_ = 0, stroke_dir_ = state.hero.dir;
             if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});
@@ -68,7 +67,6 @@ void Deeds::step(const Rules& state, double seconds) {
             if (stones_.size() > 12) stones_.erase(stones_.begin());
         }
     }
-    was_ = {state.hero.x, state.hero.y};
     last_shots_ = state.shots;
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
@@ -162,17 +160,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     }
     case Event::kHit: crumble(state, event, 1, fx); break;
     case Event::kDull: crumble(state, event, 0.4, fx); break;
-    case Event::kHurt: {
-        // She is born, and not made of ground. It drives her back over it, and her heels leave a trail of dust that says from where.
-        const double across = event.x - driven_.x, down = event.y - driven_.y, far = length(across, down);
-        constexpr int kPuffs = 7;
-        for (int i = 0; far > 2 && i < kPuffs; i++) {
-            const double part = static_cast<double>(i) / (kPuffs - 1);
-            fx.roll_dust(fx.at(driven_.x + across * part, driven_.y + down * part + 2, 1), std::atan2(down, across), as_float(7 + 6 * part), as_float(2.6 + 1.6 * part), as_float(0.5 + 0.3 * part));
-        }
-        fx.stir_up(here, 5, 9, 2.2f, 0.42f);
-        break;
-    }
+    case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
     case Event::kThud: fx.splash(here, 18); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
