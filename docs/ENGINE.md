@@ -35,6 +35,9 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Time on the chip.** `Graphics::on_draw` tells the measuring run which shader is about to draw. It is empty in play.
+The test in `draw_graphics.cpp` checks that the name comes when the command goes out.
+
 As little as possible, and so that it could go back to Beyond:
 
 - **New things go into new files,** or into `game/`, which only we have. In a file of theirs we add a few lines, a setting or a door, and we do not tidy it up.
@@ -81,7 +84,7 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
 | `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. |
 | `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
-| `Screen::panel` | The rows and choices come from Reclaim's rules. This first list is temporary. |
+| `Screen::panel`, `Meadow` | The rows and choices come from Reclaim's rules. Each new press starts a copy of the same moment. Only the picture follows the copy. A fire there cannot burn the real grass. |
 | `page_way.cpp` | Beyond's [PageWay](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/library/page_way.cpp) reads the stick and cross for NovaWay. A sideways press waits up to four steps in a list. A turn up or down cancels it. |
 | `pages.cpp` | NovaPageButton, NovaList, NovaLost and NovaClose. Each page keeps its row. Losing the controller pauses play. Leaving a game takes a second press. |
 | `page_view.cpp`, `kBlur` | NovaHome, NovaPause and NovaOptions on the 400 by 300 stage of NovaMenuUI. NovaUI and NovaBlur soften the last view of the land once. Pages fade into one another over seven steps. |

@@ -8,6 +8,12 @@
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
+## Picture time
+
+Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
+Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
+See [the measurements](COST.md) for what the numbers mean.
+
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
@@ -51,6 +57,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_waking` wakes the pack with a blow and with the rain. It watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
+- `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
 - `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.
@@ -99,13 +106,23 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/l
 
 ## To the green garden
 
-The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and every step of a panel. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing.
 
 ```sh
 mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story
 .build/check/game/reclaim --story-pad .build/shots/pad-story
 .build/check/game/reclaim --story-pad .build/shots/pad-small small
 .build/check/game/reclaim --story-keys .build/shots/keys-story small
+```
+
+For films, give each skill two and a half seconds on the same controller run. Each piece gives 300 pictures at 30 a second.
+
+```sh
+mkdir -p .build/shots/pieces
+.build/check/game/reclaim --pieces .build/shots/pieces
+for piece in wind root; do
+    ffmpeg -framerate 30 -i ".build/shots/pieces/$piece-%03d.png" -c:v libx264 -pix_fmt yuv420p ".build/shots/pieces/$piece.mp4"
+done
 ```
 
 ## Pictures of the game

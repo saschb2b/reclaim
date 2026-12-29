@@ -60,7 +60,7 @@ if(RECLAIM_COMMIT)
   target_link_options(reclaim PRIVATE -s -static-libstdc++ -static-libgcc)
 endif()
 
-add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp)
+add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp play/meadow.cpp)
 target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)

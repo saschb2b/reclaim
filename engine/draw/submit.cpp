@@ -213,6 +213,7 @@ void Graphics::send(const Command& command) {
         gl_.DepthMask(sent_.state.depth & kHiding ? 1 : 0);
         return;
     }
+    if (on_draw) on_draw(state.shader < 0 ? std::string_view{} : shader_name(state.shader));
     send_shader(state);
     send_textures(state);
     send_blending(state);

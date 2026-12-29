@@ -2,6 +2,12 @@
 
 namespace reclaim {
 
+Piece choosing(const Panel& panel) {
+    if (!panel.open() || panel.rows.empty()) return kPieces;
+    const auto row = panel.rows[static_cast<size_t>(panel.row)];
+    return row == Panel::kWindRow ? kWind : row == Panel::kRootRow ? kRoot : kPieces;
+}
+
 bool hunted_talk(const State& state) {
     return state.near.act == Act::kTalk && std::any_of(state.wolves.begin(), state.wolves.end(), [](const Beast& wolf) {
         return wolf.hp > 0 && !wolf.under && wolf.hunts();
@@ -40,6 +46,12 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
 
     const bool pressed[] = {tap(beyond::kRightButton, 'J'), tap(beyond::kLeftButton, 'K'), tap(beyond::kUpperButton, 'I'), tap(5, 32) || (lower && rolls)};
     bool* const use[] = {&input.sweep, &input.stone, &input.ember, &input.roll};
+    if (choosing(state.panel) != kPieces) {
+        // The right button sweeps here too. Keep with the lower button.
+        input.back = keys.pressed(27);
+        for (int i = 0; i < kSkills; i++) *use[i] = pressed[i], left_[i] = 0;
+        return input;
+    }
     for (int i = 0; i < kSkills; i++) {
         int& left = left_[i];
         if (pressed[i]) left = 7;  // this step and the next tenth of a second
