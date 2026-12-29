@@ -5,6 +5,7 @@
 #include <cmath>
 #include <utility>
 
+#include "game/look/hearths.h"
 #include "game/look/undergrowth.h"
 #include "view/crests.h"
 #include "view/ground_work.h"
@@ -163,6 +164,10 @@ void LandModel::join() {
             spread(over, kind == Props::kPlants, &piece);
         }
     }
+    // A fire must not stand in its own light, and neither must its stones or its kettle.
+    for (const Thing& thing : land_.things) {
+        if (thing.kind == Thing::kFire) for (Piece& piece : pieces_) piece.model->heights.upper.let_through(thing.x, thing.y - 1, 19, 15);
+    }
 }
 
 void LandModel::grow_shade(Slot& slot) {
@@ -183,7 +188,7 @@ void LandModel::read(Piece& piece) const {
     for (int row = 0; row <= piece.rows; row++) {
         for (int column = 0; column <= piece.columns; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell;
-            const Water water = land_.is_home ? Water{-999, kNever} : water_at(x, y);
+            const Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
             piece.inside.push_back(static_cast<float>(water.inside));
             piece.when.push_back(static_cast<float>(std::min(water.when, kNever)));
             double shade = 0;
@@ -191,6 +196,10 @@ void LandModel::read(Piece& piece) const {
                 if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
             }
             piece.shade.push_back(static_cast<float>(shade));
+            if (!land_.is_home) continue;
+            double litter = 0;
+            for (const Thing& thing : land_.things) if (thing.kind == Thing::kTree) litter = std::max(litter, litter_at(thing, x, y));
+            piece.litter.push_back(static_cast<float>(litter));
         }
     }
 }
@@ -265,6 +274,14 @@ void LandModel::paint(Piece& piece, const Pixels& base, const std::vector<uint8_
                 b = mix(b, tone(0x4B4A2E), 0.75 * smooth(-9, -2, inside));  // wet soil at the shore
                 b = mix(b, mix(tone(0xA8935F), tone(0x5E5A3E), smooth(2, 20, inside)), bed);
             }
+            if (land_.is_home) {  // Its other picture is that of the autumn: the violet has faded, and below the trees lies what they have lost.
+                const double litter_here = at_corner(piece.litter, piece, x + 0.5, y + 0.5);
+                const double lies = smooth(0.42, 0.78, 0.62 * litter_here + 0.50 * noise(x / 13, y / 10, 62) + 0.14 * (noise(x / 4, y / 3, 63) - 0.5)) * smooth(0, 0.3, litter_here);
+                b = mix(mix(tone(0x7A6A44), tone(0x958152), smooth(0.25, 0.75, broad * 0.6 + fine * 0.4)), tone(0x6E6040), 0.5 * smooth(0.54, 0.70, noise(x / 110, y / 110, 35)));
+                b = mix(b, tone(0x927B54), std::max(path, bare));
+                b = mix(b, tone(0xC6CED2), 0.42 * smooth(0.40, 0.72, 0.7 * broad + 0.3 * fine) * (1 - litter_here));  // the first frost
+                b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
+            }
             const Tone tones[2] = {a, b};
             uint8_t* const pictures[2] = {&dry.rgba[to], &awake.rgba[to]};
             for (int i = 0; i < 2; i++) {
@@ -275,7 +292,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const std::vector<uint8_
     }
 
     piece.dry = graphics_.add_texture(dry);
-    if (!land_.is_home) piece.awake = graphics_.add_texture(awake);
+    piece.awake = graphics_.add_texture(awake);
     piece.soot.assign(static_cast<size_t>(piece.columns * piece.rows), 0);
     piece.ash = graphics_.add_empty_texture(piece.columns, piece.rows, false);
     graphics_.fill_texture(piece.ash, 0, piece.rows, piece.soot.data());
@@ -426,7 +443,7 @@ void LandModel::build(size_t number) {
         size_t most[2] = {built.body.size(), built.plant.size()};  // A tree has always as much.
         for (int i = 0; i < 12 && thing.kind != Thing::kTree; i++) {
             Look other;
-            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
+            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
             const Built that = reclaim::build(thing, other, leaves);
             most[0] = std::max(most[0], that.body.size()), most[1] = std::max(most[1], that.plant.size());
         }
@@ -524,7 +541,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
     if (thing.kind == Thing::kMill) look.turned = state.awake && state.wake > 0.72 ? std::fmod(state.time * 1.1, kTau) : 0.3;
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
-    look.lit = state.is_home() ? state.hearth_lit : state.night() > 0.4;
+    look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
     return look;
 }
@@ -545,8 +562,15 @@ void LandModel::put(Slot& slot, const Look& look) {
     }
 }
 
+// How far what has to come has come. On the heath that is the water. At her home it is the autumn, and that is there from one picture to the next.
+double LandModel::come(const Rules& state) {
+    constexpr double kAll = 2;
+    if (state.land.is_home) return state.autumn ? kAll : -1;
+    return state.awake ? state.wake : -1;
+}
+
 void LandModel::follow(const Rules& state, const Rectangle& seen) {
-    const double wake = state.awake ? state.wake : -1;
+    const double wake = come(state);
     Wake::at = static_cast<float>(wake);
     if (wake != wake_) {
         for (Piece& piece : pieces_) {
@@ -614,7 +638,7 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
 
 void LandModel::lay(Scene& scene, const Rules& state) {
     const Rectangle seen{scene.atlas.x, scene.atlas.y, scene.atlas.x + static_cast<float>(scene.atlas.part.width), scene.atlas.y + static_cast<float>(scene.atlas.part.height)};
-    const double wake = state.awake ? state.wake : -1;
+    const double wake = come(state);
     // Calls visit(piece, column, row) for the cells of all pieces that somebody sees.
     const auto each = [&](auto&& visit) {
         for (const Piece& piece : pieces_) {
