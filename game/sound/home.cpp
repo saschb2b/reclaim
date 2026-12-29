@@ -172,7 +172,7 @@ Wave stick(int k) {
     Rolls rolls(static_cast<uint32_t>(1400 + k));
     Wave to = shot(0.36), wet(to.size(), 0.0f);
     const double own = rolls.between(0.93, 1.07);
-    constexpr Ring wood[] = {{96, 0.022, 0.70}, {188, 0.016, 0.45}, {455, 0.012, 0.26}, {1010, 0.006, 0.10}};
+    constexpr Ring wood[] = {{96, 0.020, 0.55}, {188, 0.018, 0.50}, {455, 0.016, 0.42}, {830, 0.012, 0.26}, {1290, 0.007, 0.12}};
     strike(to, 0.003, 0.34, wood, own, 0.0025);
     for (int i = 0; i < 26; i++) tick(wet, rolls, 0.004 + 0.05 * std::pow(rolls.part(), 1.6), 0.3 + rolls.part(), rolls.between(0.001, 0.004));
     for (int i = 0; i < 12; i++) tick(wet, rolls, 0.17 + 0.05 * rolls.part(), 0.25 * rolls.part(), rolls.between(0.001, 0.003));

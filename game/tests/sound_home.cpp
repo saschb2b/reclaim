@@ -70,8 +70,9 @@ int main() {
         creaks = creaks && sings > below + 6;
         falls = falls && blow > before + 15 && blow > below + 15;
         const double hers = middle(knock, 0, 0.3), feet = middle(foot, 0, 0.3);
-        knocks = knocks && hers < 0.7 * feet;
-        printf("tea %5.0f Hz, then %5.0f   gate sings %5.1f dB, below that %5.1f, falls shut %5.1f after %5.1f   stick %4.0f Hz, foot %4.0f\n", first, last, sings, below, blow, before, hers, feet);
+        const double small = part(knock, 0, 0.1, 400, 20000), wet = part(knock, 0.15, 0.25, 400, 20000);  // what a small speaker gives of the knock, and of the earth that lets go
+        knocks = knocks && hers < 0.7 * feet && small > wet + 10;
+        printf("tea %5.0f Hz, then %5.0f   gate sings %5.1f dB, below that %5.1f, falls shut %5.1f after %5.1f   stick %4.0f Hz, foot %4.0f, above 400 Hz the stick has %5.1f dB and then %5.1f\n", first, last, sings, below, blow, before, hers, feet, small, wet);
         for (const Wave& one : {tea, opens, shuts, knock, sugar(k), cup_down(k), goat(k)}) all.push_back(one);
     }
     const Wave breaks = cup_breaks();
@@ -87,7 +88,7 @@ int main() {
     check(climbs, "the tone of the tea climbs while the cup fills");
     check(creaks, "a gate that opens sings and does not knock");
     check(falls, "one that shuts ends with a blow");
-    check(knocks, "her stick is lower than a foot on the same earth");
+    check(knocks, "her stick is lower than a foot on the same earth, and a small speaker gives its knock, too");
     check(hit > cup + 3 && still > hit - 35, "a cup that breaks is louder than one that is set down, and its shards go on for a while");
     check(quiet > 0.8 && quiet < 1.4, "after about a second it is quiet");
     check(most < 0.95f && seam < 0.01f, "nothing is cut off, and nothing begins or ends with a click");

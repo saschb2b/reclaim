@@ -36,12 +36,12 @@ The test `sound_home` holds this. **Nobody has heard it.**
 | --- | --- |
 | The cup is full | Half of the sound lies below 1230 to 1350 Hz at first, and below 1700 to 2100 Hz at the end |
 | The gate is open or shut | Opening has 13 dB more song than knock. The blow at the end of shutting is 21 dB louder than what was low before it |
-| It is her stick and not a foot | Half of the stick lies below 100 Hz, half of a foot on earth below 500 Hz |
+| It is her stick and not a foot | Half of the stick lies below 200 Hz, half of a foot on earth below 500 Hz. Above 400 Hz its knock is 23 dB louder than the wet earth that lets go of it |
 | Nobody speaks for a moment | The broken cup is quiet after 0.96 seconds |
 
 The first gate was wrong. It buzzed for a whole second on one low tone, as a motor does. Beside the recordings one could see that.
 
-**Small speakers:** half of the stick lies where they give nothing. One hears only the wet earth of it there.
+The first stick was too deep. On a small speaker one would only have heard the mud of it.
 
 ## Not found
 
