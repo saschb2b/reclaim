@@ -85,7 +85,7 @@ It thinks about it. Then it takes one hand away.
 
 ## What it needs
 
-- **`hills`:** the late one goes to the mud with the fifth. A digger that a noise does not lure away. Three laps from a bowl. The late one runs off when it finds the other as a heap, and does not howl. The heap breathes, and gets up at first light.
+- **`hills`:** the late one goes to the mud with the fifth. A digger that a noise does not lure away. Three laps from a bowl. The late one runs off when it finds the other as a heap, and does not howl. The heap breathes, and gets up at first light. *Of this only the last is there.* Today both follow a noise, a blow calls the other one to help, a hill that has fallen apart is not to be seen, and nobody moves away from a bowl when she wakes at the fire.
 - **`maps`:** the boat west of the mud, with calm behind it, about twenty steps from the hole. The way there leads against the wind and the way back with it. The mud lies upwind of the fire at night.
 - **`sidekick`:** a lump with two hands. Eyes that open for the first time. The run round her, back into her lee, so that it walks behind her against the wind and before her with it. A bowl that is full or half full, and never empty before [the end](research/last-sip.md). A morning with three drops. Not there yet: eyes that open, getting up out of the mud, and a hill that drinks from it.
 - **`sound`:** the digging, so that one can walk towards it with one's eyes shut. Three laps.
