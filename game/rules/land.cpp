@@ -181,6 +181,7 @@ Land build_heath() {
     block(land, 1052, 750, 8);
     add_sands(land);
     add_trees(land);
+    land.mark_shelter();
     return land;
 }
 
@@ -249,6 +250,7 @@ Land make_home() {
     land.things.push_back({Thing::kBench, kHouse.bench.x, kHouse.bench.y, 0, 0, 0, 0});
     block(land, kHouse.hearth.x, kHouse.hearth.y - 2, 8);
     block(land, kHouse.bench.x, kHouse.bench.y - 4, 10);
+    land.mark_shelter();
     return land;
 }
 
