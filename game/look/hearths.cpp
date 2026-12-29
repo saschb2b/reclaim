@@ -76,7 +76,7 @@ void Hearths::show_house(const Rules& state, const Thing& house, int own, Fx& fx
     if (is_hers && state.indoors.much > 0) return;
     // As add_house builds it
     const double high = is_hers ? 31 : 26, rises = is_hers ? 36 : 23, night = state.night();
-    const Particle chimney = fx.at(house.x + house.wide * 0.19, house.y - house.deep / 2 - 2, high + rises + 8);
+    const Particle chimney = fx.at(is_hers ? kHearth.x : house.x + house.wide * 0.19, house.y - house.deep / 2 - 2, high + rises + 8);
     if (is_hers || night > 0.2) show_smoke(state, chimney, own, is_hers ? 0.9f : static_cast<float>(0.75 * Hearths::high(state)), fx);
     if (is_hers && night > 0.3)
         fx.lamp(kWindows, fx.at(house.x, house.y + 17, 12), 92, kThroughPanes * static_cast<float>(0.85 * smooth(0.3, 0.6, night)), 4),

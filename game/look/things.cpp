@@ -311,7 +311,7 @@ void add_house(const Thing& thing, const Look& look, Modeller& to) {
     const float opens = static_cast<float>(look.inside), foot = static_cast<float>(thing.y);
     for (size_t i = first; i < roof && opens > 0; i++) to.corners()[i].z *= 1 - 0.84f * opens;
     add_roof({half + out, back - out, 2.6, high - 2.5, rises, is_hers ? 15.0 : 13.0, back / 2 - 1}, look.awake > 0.5, thing.x + thing.y, to);
-    const double x = half * 0.38, ridge = high - 2.5 + rises, middle = back / 2 - 1;
+    const double x = is_hers ? kHearth.x - thing.x : half * 0.38, ridge = high - 2.5 + rises, middle = back / 2 - 1;
     to.block({x - 3.4, middle - 4, ridge - 6}, {x + 3.4, middle + 2, ridge + 8}, 1.0, stone(Box::kBoulder));
     to.block({x - 4.2, middle - 4.8, ridge + 6.4}, {x + 4.2, middle + 2.8, ridge + 8.8}, 0.8, stone(Box::kBoulderDark));
     for (size_t i = roof; i < to.corners().size() && opens > 0; i++) {
