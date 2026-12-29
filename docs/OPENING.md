@@ -241,3 +241,45 @@ The prints, the hat that flies off and the bees were found by `moments`.
 - **Have you told the goat?** began after her death. Of that we keep that in each land there is somebody who has to be told, and who knew Gran by another name.
 
 **An ember in the jar with her ashes?** No. Each ember that Taper throws would come out of Gran. There are two pots, one warm and one cold, and nobody says a word about it.
+
+## The game goes on
+
+*Proposal, all of it.* Others have carried a small game through a whole story, and [what is remembered came back once](research/one-game.md). Here are three ways. They differ in what happens.
+
+### A. The hills come closer
+
+At the stone on the heath Taper has to kneel down to lay a part of the ashes, with her back to the six hills. That takes a while, and the hand has to stay on the button. Behind her one hears something: a step, and another one. You can stop and turn round. There lie six hills. You kneel down again, and turn round again. There lie six hills, and they are nearer. Now the sound comes from right behind her. You can run, and then you have to begin again. Or you stay. The last grain falls, and it begins to rain. Something large lies down beside her and drinks.
+
+- **What it means now:** it is the evening on the bench with real teeth, and Gran is not there to stand on one leg. What one has to do is to not turn round.
+- **On the way there** it works, too. Once there are only five hills and a dent. The sixth is somewhere behind you.
+- **At the last stone** Taper sits down on the bench at home, with her back to the gate. You can turn round. First the yard is empty. Then a hill lies outside of the gate that was not there before. Then there are more, from every land. They have come after her. Nobody touches her shoulder.
+- **Doubt:** the pack has to lie down as soon as she looks at it, and that is a new rule. As one for this moment only it would be a trick. As one for the whole heath it changes every hunt. `rules` has to try it. And to wait with something behind one may be more fright than we want.
+
+### B. She never came
+
+Okka, the old one in the camp, sits with her back to you when you come. The wind brings her the smell of Gran's hearth. "Rike," she says, without turning round. "You don't get me twice."
+
+So one hears it in pieces. Here Gran was Rike, and they played it all their lives. Rike cheated. On the night when the brook stopped it was Okka's turn to sit. She sat with her eyes shut and listened. "I thought, she's good today." She sat there until it got light. "She still owes me that one."
+
+Taper has to tell her that Rike is dead. Okka says nothing about it. She asks who won, at the end.
+
+- **What it means now:** somebody else has sat on an empty bench, and longer than you. She has been angry for fifty years, and one knows why.
+- **In other lands** nobody plays. There is always somebody who knew Gran by another name, and each has something of hers to complain about.
+- **At the last stone:** when Taper comes back with the empty jar, Okka sits on the bench in the yard, with her back to the gate and her eyes shut. You can creep up on her. She lets you win, or she does not.
+- **Doubt:** Okka tells, and one only listens. It is good for a minute and no longer. And the proposal that Gran left in the night when the brook stopped is not decided, so this one leans on it.
+
+### C. The small one is a stone
+
+On the heath a pebble lies behind Taper, always where she stands between it and the wind. She walks on and turns round. It lies nearer. She walks on, and it is there again. It wants the calm behind her and is afraid of her. If you sit down with your back to it and do not turn round, it comes. Something small leans against her boot.
+
+- **What it means now:** Taper is the one who sits, and she has to be patient. Gran was not.
+- **At the last stone** it does not lie down any more when she turns round.
+- **Doubt:** everybody will say Boo. It is the sweetest of the three and therefore the weakest. The owner has said that perhaps we protect it from an attack, and that is not in here. And if it comes beside A, the same land has the same thing twice, once with teeth and once without.
+
+### What I would take
+
+**A to play and B to hear.** Then it is played three times in the whole game: with Gran, with the hills, and at the last stone. In between somebody tells of it once. Both have an ending at the bench, and there can be only one. I would take the hills, because they have been with the player for longer, and let Okka ask who won.
+
+**C I would leave out as a game.** What is good in it belongs to the small one anyway: it comes because of the calm behind her, and it lies down when it is frightened, as all of its kind do. Nobody has to notice that it is like the bench.
+
+**Never in between.** No child in the camp plays it, and no line says that something is like it was with Gran.
