@@ -46,6 +46,7 @@ private:
     bool was_hold_ = false;
     Act near_ = Act::kNone;
     int step_ = 0, side_ = -1, better_ = 0;
+    double above_run_ = 0;
 };
 
 }  // namespace reclaim
