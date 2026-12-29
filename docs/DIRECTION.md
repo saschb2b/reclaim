@@ -50,6 +50,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | The engine is that of Beyond. Camps, ways and skills come from Open Work Work |
 | | Everything that lives is modelled in the way of Taper, from the sheep to the boss. The world around them is that of the engine. No pixel art |
 | | The repository works like that of Beyond: every change is a proven pull request |
+| | It is made by a team, as Beyond is: one main thread leads, "and each of them has their specific domains". The skill [orchestrate](../.claude/skills/orchestrate/SKILL.md) says how |
 
 ## Taste
 

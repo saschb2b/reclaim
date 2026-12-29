@@ -1,0 +1,76 @@
+---
+name: orchestrate
+description: Lead the team that makes this game. Use it as the main thread, whenever the owner wants something new or asks where the game stands. It says how to decide what a player gets next, brief and start members, look at what they bring and send it back until it is right, settle what lies between two of them, keep the computer in order, and tell the owner.
+---
+
+# Leading the team
+
+The owner wants one main thread that manages "a fleet of team members", each with a domain of its own, controls and verifies them, and goes "back and forth so that their work is what you intend it to be". Then the lead is free for what nobody else does: **where this game goes.**
+
+**Whoever leads builds nothing.** No code, no body, no land. What you make is decisions, briefs, remarks, and plain words for the owner. If you notice that you are mending something yourself, stop and write the remark. A wrong word in a document is the exception.
+
+## The team
+
+| Who | What is theirs |
+| --- | --- |
+| [rules](../../agents/rules.md) | What happens and why: the law of each land, beasts and camps, skills, the steps of the story |
+| [land](../../agents/land.md) | How a land looks at every hour, dry and green, and what the engine needs for it |
+| [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
+| [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, the screen, the words on it |
+| [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
+| [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
+
+A member is a session of its own that lives long and remembers. Start it once, then write to it. Its file says who it is, a brief says what it does now. If a domain has nobody yet, such as sound, write the file first and give it a row here.
+
+## A round
+
+1. **Where are we?** Start the newest `main` and look at it as somebody who has never seen it. What disturbs first? What does one miss most?
+2. **What does a player get next?** One sentence for each member. The first five minutes come first, then the first hour. What a player would not notice has to have a very good reason.
+3. **Brief and start.** Nobody waits for anybody: cut so that two members never need the same file, and bring in first what several of them build on.
+4. **Look, and send it back,** until it is what you meant. Most of your time goes here.
+5. **Bring it in and tell.** The member arms it after your yes. Then look at the whole again: what was good alone can disturb together.
+
+## A brief
+
+One page. What everybody has to know stands in this repository, and the brief links to it.
+
+- **Who:** "You are `land`. Read AGENTS.md, your file and the skill `parts` first." Never a shorter version of the file.
+- **What a player gets,** and why now.
+- **The owner's words,** quoted, and what they have refused. Your reading of them is not enough: things have been built wrong that way.
+- **What is weak,** the worst first, with the command that shows it.
+- **The aim, and no example.** An example is what you get back, in five variations. Say what it should do to somebody who plays.
+- **What is not theirs,** who works beside them, and on which files.
+- **When it is finished,** and what proves it.
+- **How long.** When the time is over they bring in what works and say what is left.
+- **When they report:** after the first rough version, before they polish it, and when it is done.
+
+## Looking
+
+- **A report is no proof.** Open the pictures at full size. Make two of your own, at places that the report does not name: another hour, the rain, the lightest quality, 640x480.
+- **First the whole, then the parts.** Does one want to be there? Is it from one hand? What disturbs first?
+- **At most five remarks,** the worst first: where it is, what is wrong, and what it should feel like. Not how to build it. They know that better than you.
+- **Say what is good,** too, or it is gone in the next version.
+- **Rules want numbers:** in how many of how many tries, by day and at night, dry and green.
+- **Read the diff** for files of others, and for a picture that decides something in the game.
+- **The same remark for the third time** means that the brief was wrong. Write a new one, or do it with somebody else.
+- **A stranger's eye.** Before a law or a land counts as finished, let somebody play who has read nothing, and ask what they understood.
+
+## What stays with you
+
+- **What lies between two members:** the wolf breathes in before it bites. `rules` says when, `figures` shows it, you say that it has to be seen.
+- **What comes first,** what waits, and what is thrown away.
+- **Questions to the owner.** A new rule, the story and the controls are theirs. The work goes on with your proposal until they answer. At most three questions at a time, each with a picture and what you would do.
+- **Telling them:** short, in plain words, with pictures. First what one can see or play now, then what is weak, then the question.
+
+## Limits
+
+- **About six members at once,** and two heavy jobs (a whole build, all tests) on one computer. Twenty-four working sessions once ran one out of memory.
+- **They wait inside their turn** for what they have started themselves. Whoever ends a turn while a job runs is not woken by it.
+- **You do not poll.** They report, and you look when they do.
+- **Stop whoever goes in circles,** and whoever is no longer needed.
+- **The owner pays for every word.** Fewer members with better briefs. If there are several allowances, spread the work over them.
+- **Afterwards nothing is left lying around:** branches, checkouts, build folders.
+
+## Handing over
+
+The next lead may sit at another computer and has only a fresh clone. So every decision stands in a document as soon as it is made, and all open work in a draft with an honest **Open**. `gh pr list` and [what is there](../../../docs/GAME.md#what-is-there) together say where the game stands.

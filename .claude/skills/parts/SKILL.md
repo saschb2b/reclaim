@@ -1,23 +1,15 @@
 ---
 name: parts
-description: Work on this game with several agents at once. Use it before starting more than one agent, when you are one part of something larger, to review what a part reports, and to see what is open, what waits and what is stuck.
+description: Work on this game as one of several. Use it when a lead has started you with a brief, when somebody else works beside you in this repository, and to see what is open, what waits and what is stuck.
 ---
 
-# Several agents at once
+# One of several
 
-The coordinator cuts and reviews, the maker brings it in.
+The lead decides what is made and looks at it. You make it, and you bring it in. How the lead does that is in the skill `orchestrate`.
 
-## Cut
-
-- **One topic, one owner, one checkout, one brief.** Topics that need the same files all the time are one topic.
-- **Each file has one owner.** Others change little in it and bring that in soon. New things go into new files.
-- **The rules and the picture are two topics.** The rules come first: they can be proven without a picture, and the picture only shows them.
-- **One part keeps the whole healthy:** the tests, the cost of all topics together, the documents.
-- **The order of a player:** the first five minutes come first.
-- **A body is a topic of its own:** one figure, from its first outline to its last movement.
-
-**A brief has** what the owner wants, in their words, what is weak, the worst first, with the commands that show it, what was refused, which files are its own, who works beside it, and what finished means. What everybody has to know does not stand in a brief but in the repository, and the brief links to it.
-
+- **Your files are yours, those of others are theirs.** If you need something small in theirs, change little and bring it in soon. If you need something large, ask them or the lead. New things go into new files.
+- **The rules and the picture are two topics.** The rules can be proven without a picture, and the picture only shows them.
+- **If you have a file in `.claude/agents/`,** it says who you are. Read it as your order.
 
 ## Every piece is a pull request
 
@@ -32,7 +24,8 @@ gh pr ready && gh pr merge --auto --merge --match-head-commit $(git rev-parse HE
 ```
 
 - **Draft:** you work on it. Push after every step. **Open** says what is still missing.
-- **Ready and armed in one step,** by its maker, as soon as it is proved. A red check is the maker's until it has merged.
+- **The lead's yes comes first** for a new look, a new body and a new rule. Everything else you arm yourself as soon as it is proved.
+- **Ready and armed in one step,** by its maker. A red check is the maker's until it has merged.
 - **Label `owner`** if only the owner can go on, with one question. **Label `stuck`** as soon as you know it, with the reason.
 - **Small and soon.** What takes more than a day goes in piece by piece, switched off until it is whole.
 - **What nobody wants any more** is closed with one sentence why, and its branch goes.
@@ -42,14 +35,12 @@ gh pr ready && gh pr merge --auto --merge --match-head-commit $(git rev-parse HE
 - **`main` is the one state:** merge it before each picture and each proof. Only a proof stands still, while two states are compared.
 - **Before you begin:** `gh pr list --search WORD` and `git log --oneline origin/main -- FILE` say whether somebody has it already.
 - **Two requests meet in a file:** the first that is ready goes in, the other merges `main` and keeps what both wanted.
-
-## Review
-
-- A report is no proof. Open the pictures at full size, and make your own at places that it does not name: another corner of the land, night, 640x480, the lightest quality.
-- Read the diff for files that are not its own, and for anything that lets the picture decide something in the game.
-- Remarks stand in the request, the worst first, with place and commit.
-
-## The whole
-
 - **GitHub checks each request alone.** What breaks only together shows in the checks of `main`. Whoever merged last mends it before anything else.
-- **Now and then the list,** `gh pr list`: finished and not armed, a draft older than a day, a red check.
+
+## Report
+
+- **After the first rough version,** before you polish it, and when it is done. If you are stuck, at once.
+- **The result first,** in five lines or fewer: what one can see or do now, what is weak, what you did not try. Then the paths of the pictures, whole and at full size, and the link of the request.
+- **Your own doubts are worth more than praise.** The lead finds the weak place anyway.
+- **What you had to find out** and the next one would have to find out again goes into a document, not into the report.
+- **Never end your turn while a job of yours still runs.** Nobody wakes you when it ends. Wait for it.
