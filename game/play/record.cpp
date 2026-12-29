@@ -1,4 +1,4 @@
-// Journeys 1 to 7. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 8. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 7;
+constexpr uint8_t kJourney = 8;
 
 class Record {
 public:
@@ -97,6 +97,10 @@ public:
             h.roll_phase = moved < 0.75 ? moved / 1.5 : 2 * moved - 1;
             h.roll = h.roll_phase < 0.5 ? Hero::kDodge - 2 * h.roll_phase * Hero::kTuck : 2 * (1 - h.roll_phase) * Hero::kRise;
             h.cool[kRoll] = h.roll;
+        }
+        if (file_[4] >= 8) {
+            fields(r.signs.run, r.signs.dodge);
+            for (double left : {r.signs.run, r.signs.dodge}) if (left != -1 && (left < 0 || left > State::FirstSigns::kLasts)) return false;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
