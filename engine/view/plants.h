@@ -94,6 +94,8 @@ enum PlantPicture : uint8_t {
     kHedgePicture,  // hedges.h
     // The other trees of the forest (forest_trees.h), only on its page
     kOakCrown, kLimeCrown, kFirCrown, kWillowCrown, kAncientCrown, kSmoothTrunk, kScalyTrunk, kBareTrunk,
+    // And what a land of our own has of them as long as it is dry, only on that one (Tree::is_bare)
+    kDeadCrown, kDeadTrunk, kDeadBush,
     kPlantPictures
 };
 // Some of these pictures: one bit for each, and one for all that a meadow is made of.
@@ -126,6 +128,7 @@ struct Tree {
     bool snows = false;            // It is winter: snow lies on it, and berries take the place of its blossoms.
     Season season = {};            // of all other times of the year (season_leaves.h)
     BarkSort bark = BarkSort::kFurrowed;
+    bool is_bare = false;          // Nothing is left of it but its wood, without moss and without soil at its foot.
     bool has_crown() const { return kind != kCactus && kind != kFlowers; }
     bool has_foot() const { return trunk > 0 || tub > 0; }
     PlantSet pictures() const { return only(picture) | (has_foot() ? only(foot) : kNoPlants); }
@@ -134,6 +137,9 @@ struct Tree {
 const Tree* find_tree(int left, int top);
 std::vector<Tree> all_trees(int floor);  // and whatever else grows there. What Link can cut and carry is in flora.h
 const Tree& large_tree();
+// What a land of our own has as long as it is dry, with a picture for the lighter qualities
+Tree dead_tree(double radius = 24);
+Tree dead_bush();
 int variants_of(const Tree& tree);  // so many of its crowns differ from each other
 
 // The corners of one, four for each quad, where the lower left corner of its picture is at 0. Every variant is another one of its kind.
@@ -175,11 +181,13 @@ constexpr PlantCell kPlantCells[kPlantPictures] = {
     // Below the meadow
     {0, 241, 72, 62, 29, 2}, {144, 241, 66, 70, 31, 2}, {276, 241, 64, 82, 28, 2}, {0, 317, 72, 74, 30, 1}, {72, 317, 72, 80, 41, 1},
     {152, 340, 56, 40, 37, 2}, {264, 340, 56, 40, 37, 2}, {376, 340, 56, 40, 37, 1},
+    // Below those
+    {0, 397, 72, 80, 41, 4}, {0, 477, 56, 40, 37}, {288, 397, 24, 27, 13},
 };
 // Seen from the side a crown is higher over its middle than below it.
 inline int above_middle(const Tree& tree, PlantPicture picture, const PlantSight& sight) { return tree.above(picture) + (picture == kForestCrown && sight.is_low() ? 4 : 0); }
 constexpr int kPlantCanvasWidth = kTreeVariants * 72, kPlantCanvasBottom = 223;  // of these. The meadow follows below them, and in the forest its other trees
-constexpr int kForestCanvasTop = 241, kForestCanvasBottom = 397;
+constexpr int kForestCanvasTop = 241, kForestCanvasBottom = 397, kOwnCanvasBottom = 517;
 // The same plant as a net of a few quads that show its picture, `size` times as large as that. `own` says which variant it is.
 Plant grow_net(const Tree& tree, int variant, const PlantSight& sight = {}, double size = 1);
 

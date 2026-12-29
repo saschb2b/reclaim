@@ -41,6 +41,7 @@ private:
         int dry = 0, awake = 0, ash = 0;          // textures
         std::vector<beyond::Corner> grass;        // a copy of its meadow,
         std::vector<uint32_t> starts, cards;      // the cards of each cell in it, those that can burn
+        std::vector<uint32_t> places;             // where each card lies in the mesh of what stands there, if it is in that one (the lighter qualities)
         std::vector<uint8_t> is_gone;             // and whether they have, cell by cell
         std::vector<uint32_t> soot;               // the picture of its ash
         std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells

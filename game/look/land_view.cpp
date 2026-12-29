@@ -19,7 +19,7 @@ constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h
 
 LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
     : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
-      scene_(drawing.graphics, shaders, rooms_), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_) {}
+      scene_(drawing.graphics, shaders, rooms_), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
 
 void LandView::open(const Size& shown, Quality quality) {
     if (is_open_ && shown == shown_ && quality == quality_) return;
@@ -51,12 +51,14 @@ void LandView::open(const Size& shown, Quality quality) {
     scene_.set_size({pixels(scene_.camera.width(), fitting.scene.width, Scene::kWidth), pixels(scene_.camera.height(), fitting.scene.height, Scene::kHeight)});
     lens_.open(static_cast<int>(std::lround(scene_.camera.width())), static_cast<int>(std::lround(scene_.camera.height())));
     scene_.choose_hero(0, Taper::kName);
+    if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
 }
 
 void LandView::close() {
     if (!is_open_) return;
     land_.clear();
+    figures_.close();
     lighting_.clear();
     effects_.clear();
     scene_.close();
@@ -70,6 +72,7 @@ void LandView::begin(const Rules& state) {
     scene_.shades().close();
     land_.begin(state);
     taper_.begin();
+    figures_.begin();
     is_ready_ = false, is_new_ = true;
     drawn_ = steps_;
 }
@@ -95,6 +98,7 @@ TiltedCamera::Point LandView::seen(double x, double y, double z) const {
 void LandView::step(const Rules& state, double seconds) {
     steps_++;
     taper_.step(state, seconds);
+    figures_.step(state, seconds);
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
@@ -141,6 +145,7 @@ void LandView::light(const Rules& state, int passed) {
 void LandView::set_stands(const Rules& state) {
     stands_.clear();
     stands_.push_back(taper_.stand(state));
+    figures_.add(state, stands_);
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
 }
 

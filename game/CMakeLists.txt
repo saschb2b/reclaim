@@ -27,6 +27,13 @@ add_library(game_look STATIC ${look})
 target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
+add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
+target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_definitions(test_look_bodies PRIVATE RECLAIM_FOLDER="${PROJECT_SOURCE_DIR}")
+target_compile_options(test_look_bodies PRIVATE ${strict})
+target_link_libraries(test_look_bodies PRIVATE game_look)
+add_test(NAME look_bodies COMMAND test_look_bodies)
+
 add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)

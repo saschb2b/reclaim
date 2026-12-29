@@ -87,6 +87,7 @@ constexpr Flora forest() {
 // A land of our own has the trees of the forest, and in its sand the cactuses of the village, which keep their green there (game/look/things.cpp).
 constexpr Flora our_land() {
     Flora flora = forest();
+    flora.bush = {0, 0, 8, 7, 4.2, 0.6, kBushColours, 7.0, 5.4, 4.6, {5, 0, 1}};
     put_tint(flora.tints[5], kHedgeColours, {{{0.060f, 0.240f, 0.120f}, {0.160f, 0.430f, 0.190f}, {0.450f, 0.640f, 0.310f}, {0.930f, 0.860f, 0.620f}}}, 2.0);
     return flora;
 }
