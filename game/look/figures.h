@@ -40,7 +40,7 @@ private:
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.
         double half = 7;      // of what it touches of the ground
-        double presses = 0;   // so far around it the grass lies flat
+        double presses = 0, ahead = 0;  // so far around it the grass lies flat, and so far ahead of it the middle of that is
         double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
     };

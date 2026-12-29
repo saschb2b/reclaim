@@ -80,7 +80,7 @@ void Figures::open(int rows) {
     for (size_t i = 0; i < kKinds; i++) kinds_[i].open(graphics_, kNames[i], rows);
     if (const LivingKind& kind = kinds_[kBed]; kind.is_there()) {
         constexpr float kPresses = 12;
-        bed_ = {&kind, {}, 0, 1, 0, kPresses, 0, true};
+        bed_ = {&kind, {}, 0, 1, 0, kPresses, 0, 0, true};
         if (const HeroBody::Movement* const lies = kind.body.movement("lies")) kind.body.pose(*lies, 0, bed_.pose);
     }
 }
@@ -104,7 +104,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kCovers = 14;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kLongPresses = 19, kLongAhead = 6, kCovers = 14;
     constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);
@@ -158,6 +158,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
         is(goes ? "stalks" : beast.sign == Beast::kSeen ? "watches" : beast.sign == Beast::kHeard ? "hears" : "listens", 0.3);
+        if (std::strcmp(shown.name, "listens") == 0) shown.presses = kLongPresses, shown.ahead = kLongAhead;
         break;
     case Beast::kListen: once("seeks", 3.75, beast.t / 3.75, 0.2); break;
     case Beast::kChase:
@@ -322,7 +323,10 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
     if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), static_cast<float>(what.presses), one.kind == kWolf ? one.number : 0, one.kind == kWolf};
+    // The grass does not jump.
+    const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
+    const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf};
 }
 
 void Figures::step(const Rules& state, double seconds) {

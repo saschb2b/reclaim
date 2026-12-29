@@ -344,7 +344,9 @@ void Look::put_heavy() const {
     float heavy[3 * kHeavy] = {}, *next = heavy;
     for (const Stand& stand : frame_.stands) {
         if (!stand.living || stand.living->presses <= 0 || next == std::end(heavy)) continue;
-        for (const float value : {static_cast<float>(stand.middle), static_cast<float>(stand.spot.y), stand.living->presses}) *next++ = value;
+        const Living& one = *stand.living;
+        const double way = one.turned * 3.14159265 / 180, ahead = static_cast<double>(one.ahead);
+        for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses)}) *next++ = static_cast<float>(value);
     }
     put(graphics_, "Heavy", heavy);
 }

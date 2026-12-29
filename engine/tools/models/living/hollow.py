@@ -480,7 +480,7 @@ def hill():
         way = float(np.interp(t * 6, (0, .5, 1.12, 1.6, 5.7, 6), (0, 1, -1, 0, 0, 0)))
         way = np.sign(way) * smooth(abs(way))
         draws = (.5 + .5 * wave(t, 18)) * np.interp(t * 6, (0, 1.4, 1.7), (1, 1, 0))
-        s = {**SMELLS, 'mouth': np.array(SMELLS['mouth'], float) + vec(8.5 * way, .5 * draws, -1.6 * abs(way)), 'turns': 24 * way, 'opens': np.array(SMELLS['opens']) * (1 - .1 * draws, 1 + .12 * draws)}
+        s = {**SMELLS, 'mouth': np.array(SMELLS['mouth'], float) + vec(11 * way, .5 * draws, -1.6 * abs(way)), 'turns': 32 * way, 'opens': np.array(SMELLS['opens']) * (1 - .1 * draws, 1 + .12 * draws)}
         return say({**s, 'high': SMELLS['high'] + .8 * draws})
     b.move('listens', 6, listens, 72, True)
     b.move('watches', 3, lambda t: say(swell(SEEN, .3, t)), 12, True)
