@@ -1,4 +1,5 @@
-// Whoever lives here is made of the ground of their land. So a blow knocks some of that out of them: dry crumbs and dust, or wet lumps after the rain.
+// The others are made of the ground of their land (docs/GAME.md, What lives here). So a blow knocks some of that out of them: dry crumbs and dust, or wet lumps after
+// the rain.
 #include <algorithm>
 #include <cmath>
 
@@ -20,7 +21,7 @@ float as_float(double value) { return static_cast<float>(value); }
 // `much` is how hard it was, up to 1. Something that glances off only knocks dust out.
 void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx) {
     const bool is_wet = state.wet > kSoaked || state.depth_at(event.x, event.y) > 0.02, is_dull = event.kind == Event::kDull;
-    // It flies on the way that the blow went. What hits her comes from anywhere.
+    // It flies on the way that the blow went.
     double across = 0, down = 0;
     for (const std::vector<Beast>* const all : {&state.wolves, &state.sleepers}) {
         for (const Beast& beast : *all) {
