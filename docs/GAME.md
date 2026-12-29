@@ -164,9 +164,10 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Use what is near, or choose | Bottom face button | E |
 | Go back outside a piece choice | Right face button | Escape |
 | Pause or resume | Start | P or Escape |
+| Open or close the map | Select, or the button with two squares | M |
 | Change tabs in Options | Shoulders | Q and R |
 
-The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
+The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses. The map shows only the land where Taper has been, from above and as it is now. The left stick or WASD moves it, the shoulder buttons or Q and R bring it nearer. The game stands still behind it.
 
 Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 

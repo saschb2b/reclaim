@@ -104,6 +104,16 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pa
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
 ```
 
+## The map
+
+These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there.
+
+```sh
+mkdir -p .build/shots/map .build/shots/map-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map .build/shots/map
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map-keys .build/shots/map-keys small
+```
+
 ## Going on later
 
 `play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write.

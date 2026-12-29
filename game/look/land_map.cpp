@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 namespace reclaim {
 
@@ -11,7 +12,9 @@ namespace {
 
 constexpr int kFinest = 2;         // pixels of the sheet for one of the land, if the land is not too large for that
 constexpr int kLargestSheet = 4096;
-constexpr double kAfternoon = 0.33;  // on the clock of the rules. The sun stands so low that a height throws a shadow, and nothing lies in the dark.
+// On the clock of the rules. By day the map has the light of now, for the shadows are those of now: the engine makes them long before one sees them. Early, late and
+// at night it has that of the afternoon.
+constexpr double kMorning = 0.08, kEvening = 0.42, kAfternoon = 0.33;
 constexpr int kRough = 256;
 
 constexpr char kVertex[] = R"(precision highp float;
@@ -107,17 +110,11 @@ Pixels rough_picture() {
 
 }  // namespace
 
-void Seen::look(const Land& land, Point from) {
-    constexpr double kAcross = 210, kDown = 135;
-    land.each(from.x, from.y, kAcross, [&](int cell, double x, double y) {
-        if (length((x - from.x) / kAcross, (y - from.y) / kDown) < 1) cells[static_cast<size_t>(cell)] = 1;
-    });
-}
-
-void LandMap::make_mask(const Seen& seen) {
+void LandMap::make_mask() {
     const Land& land = state_.land;
-    std::vector<float> been = seen.cells, water(land.cells());
+    std::vector<float> been(land.cells()), water(land.cells());
     for (size_t i = 0; i < land.cells(); i++) {
+        been[i] = i < state_.seen.size() ? state_.seen[i] : 0;
         water[i] = state_.awake && land.depth[i] > 0 && static_cast<double>(land.when[i]) <= state_.wake;
     }
     // The land has no edge that one sees: it gets dark before that.
@@ -179,16 +176,19 @@ void LandMap::make_way() {
     way_ = graphics_.add_texture(picture);
 }
 
-void LandMap::begin(const Rules& state, const Seen& seen) {
+void LandMap::begin(const Rules& state, Point middle) {
+    stop();
+    const bool is_other = !sheet_ || state.land.is_home != state_.land.is_home || state.land.cells() != state_.land.cells();
+    if (is_other || state.awake != state_.awake || state.autumn != state_.autumn || (state.awake && std::fabs(state.wake - state_.wake) > 0.05)) is_whole_ = false;
     state_ = state;
-    state_.clock = kAfternoon;
+    if (state.clock < kMorning || state.clock > kEvening) state_.clock = kAfternoon;
     state_.rain = state_.wet = state_.clouds = 0;
     if (shader_ < 0) {
         shader_ = graphics_.add_shader("Map", kVertex, kFragment);
         rough_ = graphics_.add_texture(rough_picture());
     }
-    make_mask(seen);
-    make_way();
+    make_mask();
+    if (is_other) make_way();
     const Rectangle part = view_.above();
     const double fine = std::min<double>(kFinest, static_cast<double>(kLargestSheet) / std::max(state.land.width, state.land.height));
     tile_ = {static_cast<int>(std::lround(static_cast<double>(part.right) * fine)), static_cast<int>(std::lround(static_cast<double>(part.bottom) * fine))};
@@ -197,18 +197,30 @@ void LandMap::begin(const Rules& state, const Seen& seen) {
     const Size sheet{columns_ * tile_.width, rows_ * tile_.height};
     if (!sheet_) sheet_ = graphics_.add_surface(sheet.width, sheet.height);
     else if (graphics_.width(sheet_) != sheet.width || graphics_.height(sheet_) != sheet.height) graphics_.resize_surface(sheet_, sheet.width, sheet.height);
-    next_ = 0;
+    left_.resize(static_cast<size_t>(columns_ * rows_));
+    std::iota(left_.begin(), left_.end(), 0);
+    const auto far = [&](int tile) { return length((tile % columns_ + 0.5) * wide_ - middle.x, (tile / columns_ + 0.5) * high_ - middle.y); };
+    std::sort(left_.begin(), left_.end(), [&](int one, int other) { return far(one) > far(other); });
 }
 
 bool LandMap::step() {
-    if (next_ >= columns_ * rows_) return false;
-    const int column = next_ % columns_, row = next_ / columns_;
-    if (!next_) view_.begin_above(tile_);
+    if (left_.empty()) return false;
+    const int column = left_.back() % columns_, row = left_.back() / columns_;
+    if (!is_drawing_) view_.begin_above(tile_);
+    is_drawing_ = true;
     const int canvas = view_.draw_above(state_, column * wide_, row * high_);
     graphics_.copy(sheet_, column * tile_.width, row * tile_.height, canvas, {0, 0, tile_.width, tile_.height});
-    if (++next_ < columns_ * rows_) return true;
-    view_.end_above();
+    left_.pop_back();
+    if (!left_.empty()) return true;
+    is_whole_ = true;
+    stop();
     return false;
+}
+
+void LandMap::stop() {
+    if (is_drawing_) view_.end_above();
+    is_drawing_ = false;
+    left_.clear();
 }
 
 void LandMap::draw(Point middle, double near, const Size& size) {
@@ -237,6 +249,8 @@ void LandMap::draw(Point middle, double near, const Size& size) {
 }
 
 void LandMap::close() {
+    stop();
+    is_whole_ = false;
     if (sheet_) graphics_.remove_texture(sheet_);
     if (mask_) graphics_.remove_texture(mask_);
     if (way_) graphics_.remove_texture(way_);

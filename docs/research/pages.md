@@ -20,7 +20,8 @@ It is the land from straight above, drawn by the engine with the same models as 
 - **Trees:** grown once more for an eye straight above, because those of the game are made for an eye in the south. A living one is a crown and its shadow. A dead one is some thin boughs around one place. Water mirrors nothing there.
 - **Where nobody has been:** black, with one rough edge.
 - **Cost:** 30 tiles for the whole heath, on one sheet, when the page opens. On a large graphics card about 0.1 seconds, and 0.2 the first time, when the trees have to grow. The lighter qualities still show the trees of the game. After that a picture of the map is a single quad. A larger land needs a coarse sheet for all of it and fine tiles for the part that one sees.
-- **Signs:** 12.5 high, at least 22 pixels. The name stands beside a sign only when that lies in the middle of the page.
+- **On it one can** move with the stick or WASD and go nearer with the shoulder buttons or Q and R. It opens with Taper in the middle. The view or select button, or M, opens it and closes it, and B or Esc closes it as well. It comes to rest on a place by itself when one lets go beside it.
+- **Signs:** 12.5 high, at least 22 pixels, and only where she has been. The name stands beside a sign only when that lies in the middle of the page.
 
 ## The numbers
 

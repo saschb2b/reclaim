@@ -10,6 +10,7 @@
 #include "game/play/first.h"
 #include "game/play/trial.h"
 #include "game/play/journey.h"
+#include "game/play/map_page.h"
 #include "game/play/screen.h"
 #include "game/play/pages.h"
 #include "system/clock.h"
@@ -26,10 +27,11 @@ class Play {
 public:
     Play(Window& window, Drawing& drawing, Engine& engine, Input& devices)
         : window_(window), draw_(drawing), devices_(devices), shaders_(drawing.graphics), view_(engine.world, drawing, shaders_), screen_(drawing.graphics, devices),
-          pages_(window, drawing, devices, screen_.ink) {}
+          pages_(window, drawing, devices, screen_.ink), map_(drawing, view_, screen_.ink, devices) {}
 
     bool measure(reclaim::Cost& cost, int stride, const std::string& test);
-    bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume);
+    bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool maps, const std::string& resume);
+    bool stand_on(reclaim::Trial& trial, bool home, bool water);
 
 private:
     bool first_picture(Quality quality, const std::function<void(bool)>& shown);
@@ -47,6 +49,7 @@ private:
     reclaim::LandView view_;
     reclaim::Screen screen_;
     reclaim::Pages pages_;
+    reclaim::MapPage map_;
     bool still_ = false, first_ready_ = false;
     reclaim::Rules rules_, poster_;
     reclaim::Hand hand_;
@@ -87,6 +90,7 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::
         if (window_.closing()) return false;
         if (window_.take_change() || first) fit();
         const double now = Clock::now();
+        if (first) map_.close();
         draw_.graphics.set_target(canvas_);
         if (first && trial) reclaim::first_still(draw_.graphics, screen_.ink, size_.width, size_.height);
         else screen_.ink.loading(size_.width, size_.height, now - began, first ? 0 : view_.done());
@@ -98,7 +102,7 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::
         if (first) view_.begin(state);
         first = false;
         do {
-            if (!view_.prepare(state)) {
+            if (!view_.prepare(state) && !map_.prepare(state)) {
                 if (trial) printf("land ready in %.2f seconds\n", Clock::now() - began);
                 clock_.interrupt();
                 return true;
@@ -114,6 +118,7 @@ bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown
         view_.open(size_, quality);
         view_.begin(rules_);
         while (!stop && view_.prepare(rules_)) {}
+        while (!stop && map_.prepare(rules_)) {}
         if (stop) return;
         drawing = true;
         page_land(rules_, true);
@@ -155,6 +160,16 @@ void Play::page_land(const reclaim::Rules& state, bool title) {
 
 bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     auto& graphics = draw_.graphics;
+    if (pages_.page() == reclaim::Pages::kMap) {
+        pages_.remember(canvas_);
+        const auto was = graphics.settings();
+        graphics.set_target(canvas_);
+        map_.draw(state, size_.width, size_.height);
+        graphics.reset_target();
+        graphics.set_settings(was);
+        pages_.fade(canvas_);
+        return true;
+    }
     if (pages_.open()) {
         const bool title = pages_.page() == reclaim::Pages::kHome;
         if ((title && !first_ready_) || !still_) page_land(state, title);
@@ -164,12 +179,14 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     }
     if (still_ && state.is_home() && state.time == 0) view_.look_at(state.hero.x, state.hero.y - 10);
     still_ = false;
+    pages_.remember(canvas_);
     graphics.set_target(canvas_);
     graphics.clear(0xff000000);
     view_.draw(screen_.meadow.shown(state), {0, 0, static_cast<float>(size_.width), static_cast<float>(size_.height)});
     const bool saved = !before || before->save("before", graphics, canvas_, size_.width, size_.height);
     screen_.draw(state, view_, size_);
     graphics.reset_target();
+    pages_.fade(canvas_);
     return saved;
 }
 
@@ -281,7 +298,23 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     return cost.saved();
 }
 
-bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume) {
+// For the pictures of the map: a land through which she has walked
+bool Play::stand_on(reclaim::Trial& trial, bool home, bool water) {
+    if (home) rules_.start_home();
+    else rules_.start_heath(water);
+    constexpr reclaim::Point kDry[] = {{30, 620}, {250, 830}, {560, 960}, {420, 850}, {640, 700}, {760, 560}, {1010, 420}, {1230, 380}, {1010, 560}, {770, 640}};
+    constexpr reclaim::Point kWet[] = {{1230, 380}, {1500, 430}, {1750, 500}, {1500, 850}, {1200, 1000}, {900, 1050}, {620, 560}, {1000, 250}, {720, 640}};
+    reclaim::Point from = kDry[0];
+    const auto go = [&](const reclaim::Point& to) {
+        for (int i = 1; i <= 24; i++) rules_.hero.x = from.x + (to.x - from.x) * i / 24, rules_.hero.y = from.y + (to.y - from.y) * i / 24, rules_.remember();
+        from = to;
+    };
+    if (!home) for (const reclaim::Point& to : kDry) go(to);
+    if (water) for (const reclaim::Point& to : kWet) go(to);
+    return prepare(&trial, rules_);
+}
+
+bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool maps, const std::string& resume) {
     if (!screen_.ink.open()) return false;
     constexpr double kStep = 1.0 / 60;
     reclaim::Save save(trial ? resume : reclaim::Save::folder());
@@ -305,7 +338,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
     if (!trial && first_picture(Quality::kFull, {})) {
         if (window_.closing()) return true;
         clock_.interrupt();
-    } else if (!prepare(trial, rules_)) return !trial && window_.closing();
+    } else if (maps ? !stand_on(*trial, false, false) : !prepare(trial, rules_)) return !trial && window_.closing();
     if (story) {
         pages_.skip();
         return route(*trial, keys);
@@ -327,6 +360,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
         }
         if (window_.take_change()) {
             fit();
+            map_.close();
             view_.open(size_, Quality::kFull);
             clock_.interrupt();
         }
@@ -346,8 +380,20 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
                 Clock::sleep(0.016);
                 break;
             }
-            const bool was_open = pages_.open();
+            const bool was_open = pages_.open(), was_map = pages_.page() == reclaim::Pages::kMap;
             const auto action = pages_.step(step, rules_.panel.open());
+            if (pages_.page() != reclaim::Pages::kMap) map_.close();
+            else if (was_map) map_.step(kStep);
+            else {
+                const double began = Clock::now();
+                map_.open(rules_);
+                if (trial) {
+                    if (!picture(rules_)) return false;
+                    uint8_t pixel[4];
+                    draw_.graphics.read(canvas_, {0, 0, 1, 1}, pixel);  // when it is really there
+                    printf("the map opens in %.1f ms\n", (Clock::now() - began) * 1000);
+                }
+            }
             if (!trial && !(options == pages_.options())) {
                 options = pages_.options();
                 pages_.settings_failed = !save.write(options);
@@ -396,9 +442,14 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             if (step == 10 && !trial->save("yard", draw_.graphics, pages_.land(size_.width, size_.height), size_.width, size_.height)) return false;
             if (!trial->page(step - 1, pages_, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return false;
             if (step > trial->kPages) return !pages_.open();
+        } else if (maps) {
+            if (!trial->map(step - 1, pages_, map_, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return printf("the trial of the map ends at step %d\n", step - 1), false;
+            if (step == trial->kHomeMap && !stand_on(*trial, true, false)) return false;
+            if (step == trial->kWaterMap && !stand_on(*trial, false, true)) return false;
+            if (step > trial->kMaps) return true;
         } else if (trial && !trial->picture(step - 1, rules_, view_, screen_.sweep_sign(), draw_.graphics, canvas_, size_.width, size_.height)) return false;
         show();
-        if (trial && !pages && step > trial->last()) return trial->passed();
+        if (trial && !pages && !maps && step > trial->last()) return trial->passed();
     }
 }
 
@@ -413,12 +464,13 @@ int main(int argc, char** argv) {
     const bool story = mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
+    const bool maps = mode == "--map" || mode == "--map-keys";
     const bool wait = mode == "--wait-pad" || mode == "--wait-keys";
-    const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
+    const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--map-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small";
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool scripted = cost || ((story || keys || pages || wait || mode == "--pad") && (argc == 3 || small));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    const bool scripted = cost || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small));
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -460,8 +512,9 @@ int main(int argc, char** argv) {
         } else {
             if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
             else if (pages) trial.pages(devices, keys);
+            else if (maps) trial.maps(devices, keys);
             else if (scripted && !story) trial.start(devices, keys, wait);
-            ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, resume ? argv[2] : "");
+            ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, maps, resume ? argv[2] : "");
         }
         devices.stop();
         drawing.stop();

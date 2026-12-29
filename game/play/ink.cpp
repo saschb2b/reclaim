@@ -14,6 +14,8 @@ namespace reclaim {
 
 namespace {
 
+constexpr unsigned kShade = 0x090706;
+
 uint32_t byte(double n) { return static_cast<uint32_t>(std::round(std::clamp(n, 0.0, 1.0) * 255)); }
 
 uint32_t paint(unsigned rgb, double alpha) {
@@ -21,14 +23,16 @@ uint32_t paint(unsigned rgb, double alpha) {
 }
 
 const char* key_name(Key key) {
-    constexpr const char* names[] = {"E", "Esc", "J", "K", "I", "Space", "Q", "R"};
+    constexpr const char* names[] = {"E", "Esc", "J", "K", "I", "Space", "Q", "R", "WASD"};
     return names[static_cast<int>(key)];
 }
 
-std::string button(Key key, beyond::ControllerKind kind) {
+bool is_shoulder(Key key) { return key == Key::kRoll || key == Key::kPrevious || key == Key::kNext; }
+
+std::string button_name(Key key, beyond::ControllerKind kind) {
     using Family = beyond::ControllerFamily;
     const auto family = family_of(kind);
-    if (key >= Key::kRoll) {
+    if (is_shoulder(key)) {
         const bool left = key == Key::kPrevious;
         if (family == Family::kPlayStation) return (left ? "playstation_trigger_l1" : "playstation_trigger_r1");
         if (family == Family::kNintendo) return (left ? "switch_button_l" : "switch_button_r");
@@ -52,29 +56,35 @@ int Ink::texture(const std::string& path) {
     return id = g_.add_texture(picture);
 }
 
-bool Ink::open() {
-    type_ = g_.add_shader("Round", kVertex, kLetter);
-    heart_ = g_.add_shader("Heart", kVertex, kHeart);
-    glyph_ = g_.add_shader("Button", kVertex, kGlyph);
-    sheet_ = texture("round");
-    glass_ = texture("heart");
+bool Ink::open(Letters& letters, const std::string& name) {
+    letters.sheet = texture(name);
     std::vector<uint8_t> file;
-    if (!sheet_ || !glass_ || !read_model("interface/metrics.bin", file)) return false;
+    if (!letters.sheet || !read_model("interface/" + name + ".bin", file)) return false;
     const beyond::Bytes metrics{file.data(), file.size()};
     for (size_t i = 0; metrics.has(i, 6); i += 6) {
         const uint64_t a = metrics.u16(i);
         const uint32_t b = metrics.u16(i + 2);
         const double advance = metrics.i16(i + 4) / 64.0;
-        if (!a) letters_.emplace(b, Letter{static_cast<int>(letters_.size()), advance});
-        else pairs_[(a << 32) | b] = advance;
+        if (!a) letters.all.emplace(b, Letter{static_cast<int>(letters.all.size()), advance});
+        else letters.pairs[(a << 32) | b] = advance;
     }
+    return letters.all.count('?') != 0;
+}
+
+bool Ink::open() {
+    type_ = g_.add_shader("Round", kVertex, kLetter);
+    heart_ = g_.add_shader("Heart", kVertex, kHeart);
+    glyph_ = g_.add_shader("Button", kVertex, kGlyph);
+    glass_ = texture("heart");
+    signs_ = texture("signs");
+    if (!glass_ || !signs_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
     beyond::Pixels soft{64, 64, {}};
     for (int j = 0; j < 64; j++) for (int i = 0; i < 64; i++) {
         const double r = std::hypot(i - 31.5, j - 31.5) / 32;
         soft.rgba.insert(soft.rgba.end(), {255, 255, 255, static_cast<uint8_t>(byte(std::exp(-5 * r * r) - 0.007))});
     }
     shadow_ = g_.add_texture(soft);
-    return letters_.count('?') && shadow_ && g_.shader_works(type_) && g_.shader_works(heart_) && g_.shader_works(glyph_);
+    return shadow_ && g_.shader_works(type_) && g_.shader_works(heart_) && g_.shader_works(glyph_);
 }
 
 void Ink::quad(int texture_id, double x, double y, double w, double h, uint32_t colour, float u, float v, float du, float dv) const {
@@ -109,27 +119,27 @@ void Ink::fade(double x, double y, double wide, double high, unsigned colour, do
 }
 
 // The same walk along the line measures it and draws it. The sheet has twenty cells across.
-double Ink::line(std::string_view words, double high, double x, double y, uint32_t colour, double reveal) const {
+double Ink::line(const Letters& letters, std::string_view words, double high, double x, double y, uint32_t colour, double reveal) const {
     const double s = high / 40;
-    const float du = 96.f / float(g_.width(sheet_)), dv = 96.f / float(g_.height(sheet_));
+    const float du = 96.f / float(g_.width(letters.sheet)), dv = 96.f / float(g_.height(letters.sheet));
     double pen = 0;
     uint64_t previous = 0;
     for (size_t at = 0; at < words.size();) {
         const uint32_t c = beyond::read_character(words, at);
-        auto pair = pairs_.find((previous << 32) | c);
-        if (pair != pairs_.end()) pen += pair->second;
-        auto found = letters_.find(c);
-        const auto& letter = (found == letters_.end() ? letters_.at('?') : found->second);
+        const auto pair = letters.pairs.find((previous << 32) | c);
+        if (pair != letters.pairs.end()) pen += pair->second;
+        const auto found = letters.all.find(c);
+        const auto& letter = (found == letters.all.end() ? letters.all.at('?') : found->second);
         const int i = letter.index;
         if (colour && pen * s < reveal && c != ' ')
-            quad(sheet_, x + (pen - 12) * s, y - 46 * s, 96 * s, 96 * s, colour, float(i % 20) * du, float(i / 20) * dv, du, dv);
+            quad(letters.sheet, x + (pen - 12) * s, y - 46 * s, 96 * s, 96 * s, colour, float(i % 20) * du, float(i / 20) * dv, du, dv);
         pen += letter.advance;
         previous = c;
     }
     return pen * s;
 }
 
-double Ink::width(std::string_view words, double high) const { return line(words, high, 0, 0, 0, 0); }
+double Ink::width(std::string_view words, double high) const { return line(letters(Face::kRound), words, high, 0, 0, 0, 0); }
 
 void Ink::text(std::string_view words, double middle, double y, double high, unsigned colour, double alpha, double revealed) {
     if (alpha <= 0 || revealed <= 0) return;
@@ -137,9 +147,86 @@ void Ink::text(std::string_view words, double middle, double y, double high, uns
     g_.set_shader(type_);
     const float edge[] = {float(high * 14 / 40), 0.05f};
     g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(words, high, x, std::round(y) + 1, paint(0x0e0907, alpha), w * revealed);
-    line(words, high, x, std::round(y), paint(colour, alpha), w * revealed);
+    line(letters(Face::kRound), words, high, x, std::round(y) + 1, paint(0x0e0907, alpha), w * revealed);
+    line(letters(Face::kRound), words, high, x, std::round(y), paint(colour, alpha), w * revealed);
     g_.set_shader(-1);
+}
+
+void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha) {
+    if (alpha <= 0) return;
+    const double x = std::round(left), middle = std::round(y);
+    shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, 0.5 * alpha);
+    g_.set_shader(type_);
+    const float edge[] = {float(high * 14 / 40), 0.05f};
+    g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
+    line(letters(face), words, high, x, middle, paint(kShade, 0.55 * alpha), 1e9);
+    line(letters(face), words, high, x, middle, paint(colour, alpha), 1e9);
+    g_.set_shader(-1);
+}
+
+// A cell of the sheet with the signs, or a part of it from left to right, which may be wider than it is.
+void Ink::part(Sign sign, double x, double y, double side, double turn, uint32_t colour, double from, double to, double stretch) const {
+    const double cell = side * 96 / 72, c = std::cos(turn), s = std::sin(turn);
+    const float du = 1.f / static_cast<float>(g_.width(signs_) / g_.height(signs_)), u = static_cast<float>(sign) * du;
+    auto* out = g_.quads(1, signs_);
+    const auto corner = [&](double across, double down) -> beyond::Vertex {
+        const double px = (across - (from + to) / 2) * cell * stretch, py = (down - 0.5) * cell;
+        return {float(x + px * c - py * s), float(y + px * s + py * c), colour, u + static_cast<float>(across) * du, static_cast<float>(down)};
+    };
+    out[0] = corner(from, 0), out[1] = corner(to, 0), out[2] = corner(to, 1), out[3] = corner(from, 1);
+}
+
+// Dark that nobody sees as a shape: round at both ends, and gone before its edge
+void Ink::shade(double x, double y, double wide, double high, double alpha) {
+    const double end = std::min(high, wide) / 2, middle = wide - 2 * end;
+    const uint32_t colour = paint(kShade, alpha);
+    quad(shadow_, x - wide / 2, y - high / 2, end, high, colour, 0, 0, 0.5f, 1);
+    if (middle > 0) quad(shadow_, x - middle / 2, y - high / 2, middle, high, colour, 0.5f, 0, 0, 1);
+    quad(shadow_, x + wide / 2 - end, y - high / 2, end, high, colour, 0.5f, 0, 0.5f, 1);
+}
+
+void Ink::sign(Sign sign, double x, double y, double side, double turn, unsigned colour, double alpha) {
+    if (alpha <= 0) return;
+    shade(x, y, 2.1 * side, 2.1 * side, 0.6 * alpha);
+    g_.set_shader(type_);
+    const float edge[] = {float(side * 14 / 72), 0.05f};
+    g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
+    part(sign, x, y, side, turn, paint(kShade, 0.35 * alpha));
+    part(sign, x, y, side, turn, paint(colour, alpha));
+    g_.set_shader(-1);
+}
+
+double Ink::button(Key key, double left, double y, double high, double alpha) {
+    if (!devices_.shows_controller()) {
+        const std::string_view name = key_name(key);
+        const double letters = high * 0.50, words = wide(Face::kText, name, letters), across = std::max(high, words + high * 0.55);
+        if (alpha <= 0) return across;
+        // The key fills 0.72 of its field. Its two ends keep their shape, and what lies between them is as wide as the name needs.
+        const double side = high / 0.72, end = side * 96 / 72 * 0.5, outside = end - high / 2, middle = across - high;
+        g_.set_shader(type_);
+        const float edge[] = {float(side * 14 / 72), 0.05f};
+        g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
+        const uint32_t colour = paint(kWhite, alpha);
+        part(Sign::kKey, left - outside + end / 2, y, side, 0, colour, 0, 0.5);
+        if (middle > 0) part(Sign::kKey, left + across / 2, y, side, 0, colour, 0.49, 0.51, middle / (0.02 * 2 * end));
+        part(Sign::kKey, left + across + outside - end / 2, y, side, 0, colour, 0.5, 1);
+        line(faces_[static_cast<size_t>(Face::kText)], name, letters, left + (across - words) / 2, std::round(y), paint(0x1c1612, alpha), 1e9);
+        g_.set_shader(-1);
+        return across;
+    }
+    if (key == Key::kMove) {
+        sign(Sign::kStick, left + high / 2, y, high / 0.88, 0, kWhite, alpha);
+        return high;
+    }
+    const double across = high * (is_shoulder(key) ? 1.25 : 1), side = high * 4 / 3;
+    if (alpha <= 0) return across;
+    const int id = texture("buttons/" + button_name(key, devices_.controllers.kind(devices_.controller_in_hand())));
+    const float delta = float(0.25 / side), step[] = {delta, delta};
+    g_.set_shader(glyph_);
+    g_.set_uniform(g_.find_uniform(glyph_, "u_Step"), step, 2);
+    quad(id, left + across / 2 - side / 2, y - side / 2, side, side, paint(kWhite, alpha));
+    g_.set_shader(-1);
+    return across;
 }
 
 void Ink::heart(double x, double y, double size, double full, double flash, double gleam, double alpha) {
@@ -152,7 +239,7 @@ void Ink::heart(double x, double y, double size, double full, double flash, doub
 
 double Ink::key_width(Key key, double high) const {
     if (!devices_.shows_controller()) return std::max(high * 1.5, width(key_name(key), high * 0.86) + high * 0.65);
-    return std::max(21.0, high * 16 / 11) * (key >= Key::kRoll ? 1.25 : 1);
+    return std::max(21.0, high * 16 / 11) * (is_shoulder(key) ? 1.25 : 1);
 }
 
 double Ink::hint(Key key, std::string_view word, double high) const {
@@ -164,7 +251,7 @@ void Ink::hint(Key key, std::string_view word, double x, double y, double high, 
     const double wide = hint(key, word, high), size = key_width(key, high), cx = x - (wide - size) / 2;
     if (devices_.shows_controller()) {
         const auto kind = devices_.controllers.kind(devices_.controller_in_hand());
-        const int id = texture("buttons/" + button(key, kind));
+        const int id = texture("buttons/" + button_name(key, kind));
         const double side = size * 4 / 3;
         const float delta = float(0.25 / side), step[] = {delta, delta};
         g_.set_shader(glyph_);

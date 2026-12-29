@@ -83,19 +83,21 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 5; i++) view.step(rules, 1.0 / 60);
 
     // been=X:Y,X:Y,... the way that she has gone
-    reclaim::Seen seen;
-    seen.open(rules.land);
+    rules.seen.assign(rules.land.cells(), 0);
+    const auto look = [&](double x, double y) { rules.hero.x = x, rules.hero.y = y, rules.remember(); };
+    const reclaim::Point stands{rules.hero.x, rules.hero.y};
     const std::string been = given["been"];
     double from_x = -1, from_y = -1;
     for (size_t at = 0; at < been.size();) {
         double x = 0, y = 0;
         if (std::sscanf(been.c_str() + at, "%lf:%lf", &x, &y) != 2) break;
         const int parts = from_x < 0 ? 1 : 24;
-        for (int i = 1; i <= parts; i++) seen.look(rules.land, {from_x < 0 ? x : from_x + (x - from_x) * i / parts, from_x < 0 ? y : from_y + (y - from_y) * i / parts});
+        for (int i = 1; i <= parts; i++) look(from_x < 0 ? x : from_x + (x - from_x) * i / parts, from_x < 0 ? y : from_y + (y - from_y) * i / parts);
         from_x = x, from_y = y;
         at = std::min(been.find(',', at), been.size() - 1) + 1;
     }
-    if (been.empty()) std::fill(seen.cells.begin(), seen.cells.end(), 1.0f);
+    if (been.empty()) std::fill(rules.seen.begin(), rules.seen.end(), uint8_t{1});
+    rules.hero.x = stands.x, rules.hero.y = stands.y;
     reclaim::LandMap map(drawing, view);
     const auto wait = [&](int canvas) {
         uint8_t pixel[4];
@@ -126,7 +128,7 @@ int main(int argc, char** argv) {
     };
     for (int i = 0; i < 3; i++) {
         begun = now();
-        map.begin(rules, seen);
+        map.begin(rules, {rules.land.width / 2.0, rules.land.height / 2.0});
         const double ready = now();
         double longest = 0;
         int tiles = 1;
