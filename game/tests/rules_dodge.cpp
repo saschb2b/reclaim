@@ -117,6 +117,16 @@ void obstacles() {
         g.run(0.6, button(&Input::roll));
         check(gap > 14 ? g.hero.x > 550 : g.hero.x < 518, "only an open gap lets her through");
     }
+    // Six touching bodies leave no escape even when she aims between two.
+    Play ring = grass();
+    for (int i = 0; i < 6; i++) {
+        const double a = (i + 0.5) * kTau / 6;
+        hunter(ring, 480 + 13 * std::cos(a), 700 + 13 * std::sin(a), Beast::kSleep);
+        ring.wolves.back().rising = 1;
+    }
+    ring.run(0.6, button(&Input::roll));
+    check(ring.hero.x < 492, "a closed ring holds");
+
     for (bool water : {false, true}) {
         Play g = grass();
         g.awake = water, g.wake = 1.5;

@@ -182,6 +182,32 @@ void early_dodge() {
     devices.stop();
 }
 
+void during_contact() {
+    using namespace reclaim;
+    beyond::Input devices;
+    devices.start(false);
+    devices.add_keys({press_at(Key::kSweep, 1, 2, true), press_at(Key::kRoll, 13, 14, true), press_at(Key::kStone, 22, 23, true)});
+    Hand hand;
+    Rules state;
+    state.start_heath();
+    for (int step = 0; step < 28; step++) {
+        devices.begin_step(step);
+        if (step == 1) state.hero.hit_stop = 0.13;
+        if (step == 13) state.hero.hit_stop = 0.10;
+        if (step == 22) state.hero.stumble = 4.0 / 60;
+        const Input in = hand.read(devices, state);
+        beyond::check(in.sweep == (step == 9), "keep the tap throughout a hit");
+        beyond::check(in.roll == (step == 13), "a dodge can end the pause");
+        beyond::check(in.stone == (step == 25), "throw as soon as she can stand");
+        state.step(1.0 / 60, in);
+        if (step == 13) {
+            beyond::check(state.hero.roll > 0 && !state.hero.hit_stop, "the dodge starts during the pause");
+            state.start_heath();
+        }
+    }
+    devices.stop();
+}
+
 void try_a_piece() {
     using namespace reclaim;
     using beyond::check;
@@ -226,6 +252,7 @@ int main() {
     running(false);
     running(true);
     early_dodge();
+    during_contact();
     try_a_piece();
     return beyond::result();
 }

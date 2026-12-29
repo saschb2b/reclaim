@@ -8,7 +8,7 @@ void Rules::step_hero(double dt, const Input& input) {
     Hero& h = hero;
     h.moves = false;
     h.immune = std::max(0.0, h.immune - dt);
-    h.stumble = std::max(0.0, h.stumble - dt);
+    h.stumble = h.stumble > dt + 1e-9 ? h.stumble - dt : 0;
     if (h.hit_stop > 0 && !(input.roll && h.stumble <= 0 && h.roll <= 0 && h.cool[kRoll] <= dt)) return;
     if (h.shove.x || h.shove.y) {
         shove_back(h.shove);
@@ -82,16 +82,18 @@ void Rules::step_roll(double dt) {
     const double x = h.x, y = h.y, c = std::cos(h.dir), s = std::sin(h.dir);
     h.roll = std::max(0.0, h.roll - dt);
     if (h.roll < 1e-9) h.roll = 0;
+    if (!h.flies && std::abs(h.roll - Hero::kRise) < 1e-9) h.roll = Hero::kRise;
     double distance;
     if (h.flies) {
         distance = (262 + 70 * std::max(0.0, std::cos(turn(h.dir, wind.a)))) * dt;
         h.roll_phase += (1 - h.roll_phase) * dt / (h.roll + dt);
     } else {
-        const double left = h.roll > Hero::kRise + 1e-9 ? h.roll - Hero::kRise : 0;
+        const double left = std::max(0.0, h.roll - Hero::kRise);
         const double part = left > 0 ? 0.5 * (1 - left / Hero::kTuck) : 1 - 0.5 * std::min(1.0, h.roll / Hero::kRise);
         const auto travel = [](double phase) { return phase < 0.5 ? 108 * phase : 54 + 36 * (phase - 0.5); };
         distance = travel(part) - travel(h.roll_phase);
         h.roll_phase = part;
+        h.cool[kRoll] = h.roll;
     }
     const double ahead_x = x + c * 12, ahead_y = y + s * 12;
     if (has(kRoot, kRoll) && depth_at(ahead_x, ahead_y) > 0.3 && !is_carried(ahead_x, ahead_y)) grow(Growth::kRaft, ahead_x, ahead_y, 15, 14);
@@ -136,7 +138,7 @@ bool Rules::hurt_hero(int much, double x, double y, Harm kind) {
     h.hp -= much;
     h.immune = 1;
     hold = 0;
-    if (kind == kBite && h.run >= 1 - 1e-9) h.stumble = 0.35;
+    if (kind == kBite && h.run >= 1 - 1e-9 && h.reach >= 1 - 1e-9 && !h.sweep && (h.wet <= 0.05 || is_carried(h.x, h.y))) h.stumble = 0.35;
     h.run = 0;
     const double far = length(h.x - x, h.y - y);
     if (far > 0) {
