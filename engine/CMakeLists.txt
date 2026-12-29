@@ -29,15 +29,17 @@ function(folder name)
   target_link_libraries(${name} PUBLIC ${ARGN})
   # Each tests/FOLDER_NAME.cpp is a program of its own, test_FOLDER_NAME. `engine_tests` builds all of them, and ctest runs them.
   file(GLOB tests CONFIGURE_DEPENDS tests/${name}_*.cpp)
-  if(WIN32)  # These ask Linux itself for a picture without a window, or for another language.
-    list(FILTER tests EXCLUDE REGEX "/(draw_left_out|draw_portions|draw_language)\\.cpp$")
+  if(WIN32)  # These take the language of Linux for granted, or an American keyboard.
+    list(FILTER tests EXCLUDE REGEX "/(draw_language|system_input|system_waits)\\.cpp$")
   endif()
   foreach(test ${tests})
+    file(STRINGS ${test} without_window LIMIT_COUNT 1 REGEX "draw_context\\.h|left_behind\\.h|painter\\.h|\"dummy\"")
+    if(WIN32 AND without_window)  # a picture without a window, which only Linux gives
+      continue()
+    endif()
     get_filename_component(program ${test} NAME_WE)
     add_executable(test_${program} EXCLUDE_FROM_ALL ${test})
-    if(WIN32 AND TARGET SDL2::SDL2main)
-      target_link_libraries(test_${program} PRIVATE SDL2::SDL2main)
-    endif()
+    target_compile_definitions(test_${program} PRIVATE SDL_MAIN_HANDLED=)  # it has a main of its own, also on Windows
     target_link_libraries(test_${program} PRIVATE ${name} pthread ${CMAKE_DL_LIBS})
     add_dependencies(engine_tests test_${program})
     add_test(NAME ${program} COMMAND test_${program})
