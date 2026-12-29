@@ -172,13 +172,9 @@ void add_house(Land& land, double x, double y, double wide, double deep, int whi
     }
 }
 
-// The earth that has run down where the edge has broken off. It comes out of a narrow place and goes on in tongues, each as far as it could. Some sods have come
-// down with it and grow on, and between the tongues the old grass still stands.
-struct Earth {
-    double inside;  // above 0: it lies there
-    bool is_sod;
-};
-Earth earth_at(double x, double below) {
+// The earth that has run down where the edge has broken off. It comes out of a narrow place and goes on in tongues, each as far as it could. Between them the old
+// grass still stands.
+double earth_at(double x, double below) {  // above 0: it lies there
     constexpr double kMiddle = (kBreak[0] + kBreak[1]) / 2;
     constexpr struct { double from, goes, far, wide; } kTongues[] = {{-9, -0.62, 40, 8}, {-1, -0.08, 66, 10}, {9, 0.42, 50, 9}, {14, 1.05, 27, 7}};
     double inside = below > -16 && below < 10 ? 12 - std::fabs(x - kMiddle) : -99;  // the place itself
@@ -188,8 +184,7 @@ Earth earth_at(double x, double below) {
         const double middle = kMiddle + one.from + one.goes * std::max(below, 0.0) + 7 * (noise(below / 17, one.from, 83) - 0.5);
         inside = std::max(inside, one.wide * (0.75 + 0.5 * part) * std::sqrt(1 - part * part) - std::fabs(x - middle));
     }
-    inside += 7 * (noise(x / 9, below / 9, 78) - 0.5);
-    return {inside, below > 18 && inside < 9 && hash(std::floor(x / kCell), std::floor(below / kCell), 84) < 0.34};
+    return inside + 7 * (noise(x / 9, below / 9, 78) - 0.5);
 }
 
 // Gives the ground its height. Where it is too steep to walk there is rock, and nothing grows.
@@ -201,11 +196,9 @@ void raise(Land& land) {
         for (int column = 0; column < land.columns; column++) {
             const Point here = land.middle(row * land.columns + column);
             const Edge edge = edge_at(here.x);
-            if (const Earth earth = earth_at(here.x, here.y - edge.y); earth.inside > 0) {
+            if (earth_at(here.x, here.y - edge.y) > 0) {
                 const size_t i = static_cast<size_t>(row * land.columns + column);
-                land.reed[i] = 0, land.ground[i] = earth.is_sod ? Ground::kGrass : Ground::kBare;
-                if (!earth.is_sod) land.full[i] = 0;
-                else land.full[i] = std::max(land.full[i], 0.75f);
+                land.full[i] = land.reed[i] = 0, land.ground[i] = Ground::kBare;
             }
             const float* const at = &land.high[static_cast<size_t>(row * wide + column)];
             const double across = static_cast<double>(at[1] + at[wide + 1] - at[0] - at[wide]) / (2 * kCell), down = static_cast<double>(at[wide] + at[wide + 1] - at[0] - at[1]) / (2 * kCell);

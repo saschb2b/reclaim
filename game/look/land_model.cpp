@@ -453,8 +453,8 @@ void LandModel::build(size_t number) {
         const Look look = look_of(thing, first_);
         Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
-        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and would be hidden by it.
-        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::max(0.0, thing.wide) + 1 : 0);
+        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them.
+        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : 0);
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
         if (built.wide > 0) {
             const double turn = (thing.look - 0.5) * kTau, out = thing.kind == Thing::kBank ? 14 : 0, x = thing.x + std::cos(turn) * out, y = thing.y + std::sin(turn) * out;  // Below a bank it lies at the foot.
