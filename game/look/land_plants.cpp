@@ -1,6 +1,7 @@
 // What grows on a piece of the land: where it stands, how high, and when the water brings it or takes it (land_model.h).
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 
 #include "game/look/land_model.h"
 #include "game/look/things.h"
@@ -39,10 +40,15 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
         const float grows = corner->z;
         double high = land_.height_at(at_x, at_y) + at_corner(piece.raised, piece, at_x, at_y);
-        for (const Thing* const ledge : ledges) high = std::max(high, turf_over(land_, *ledge, at_x, at_y));
+        const double over = std::accumulate(ledges.begin(), ledges.end(), -1.0, [&](double most, const Thing* ledge) { return std::max(most, turf_over(land_, *ledge, at_x, at_y)); });
+        const bool is_on_rock = over > high && !leaves;
+        high = std::max(high, over);
         const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
-        if (grows < U::kIsDry / 2) continue;
+        if (grows < U::kIsDry / 2) {
+            for (int i = 0; i < 4 && is_on_rock; i++) corner[i].v -= Meadow::kOnRock;
+            continue;
+        }
         const bool is_awake = grows > (U::kIsDry + U::kIsAwake) / 2;
         const double x = static_cast<double>(corner->x), y = static_cast<double>(corner->y);
         const Meadow::Growing how = is_awake ? Meadow::kComes : Meadow::kGoes;
@@ -50,7 +56,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         // In the pictures of the lighter qualities straw is greener than the straw of the others.
         const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
         for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour &= ~0xffu;
-        for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v);
+        for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v) - (is_on_rock ? Meadow::kOnRock : 0);
         const size_t cell = static_cast<size_t>(std::clamp(static_cast<int>((y - piece.top) / kCell), 0, piece.rows - 1) * piece.columns + std::clamp(static_cast<int>((x - piece.left) / kCell), 0, piece.columns - 1));
         cell_of[card] = static_cast<uint32_t>(cell);
         piece.starts[cell + 1]++;
