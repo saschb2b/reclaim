@@ -212,7 +212,8 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     case 198: return shown == Pages::kHome && is_there("journey");
     case 222: return shown == Pages::kLeave && is_there("journey");
     case 230: return shown == Pages::kPlay && state.is_home() && state.time < 1 && is_there("journey.old") && !is_there("journey");
-    case kAgain: return take(Pages::kPlay, "begun");
+    case 330: return take(Pages::kPlay, "begun");
+    case kAgain: return state.is_home() && take(Pages::kPlay, "home");
     default: return true;
     }
 }

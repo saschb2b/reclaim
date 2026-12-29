@@ -23,7 +23,7 @@ public:
     void pages(beyond::Input& devices, bool keys);
     bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);
     // A journey from a file goes on. Then a new one begins, and the old one has to be there still.
-    static constexpr int kAgain = 330;
+    static constexpr int kAgain = 470;
     void resume(beyond::Input& devices, bool keys);
     bool again(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height);
     // Three lands from above: the dry heath with the way to the lake behind her, her home, and the heath with its water.
