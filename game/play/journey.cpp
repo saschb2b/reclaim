@@ -170,35 +170,26 @@ bool snores(Garden& g) {
     return true;
 }
 
-// Along the bare path, where nobody hears her, and off it: into the straw on one side and the heather on the other, at her usual pace and running.
+// From the straw over bare earth, where nobody hears her, into the heather. There at her usual pace and back running.
 bool dry(Garden& g) {
+    constexpr double kLine = 640, kStraw = 640, kHeather = 1400;
     g.start_heath();
     g.wolves.clear();  // nobody comes in between
     g.wind.strong = 0.35, g.wind.next = 1e9;
-    g.put_near(664, 664);
-    const auto goes = [&](double x, double y, bool runs = false) {
-        for (int i = 0; i < 12 * 60; i++) {
-            if (length(x - g.hero.x, y - g.hero.y) < 5) return true;
-            Input in = g.to(x, y);
+    g.put_near(kStraw, kLine);
+    const auto goes = [&](double x, bool runs) {
+        for (int i = 0; i < 20 * 60 && length(x - g.hero.x, kLine - g.hero.y) > 5; i++) {
+            Input in = g.to(x, kLine);
             in.run = runs;
             g.press(in);
         }
-        return false;
+        return length(x - g.hero.x, kLine - g.hero.y) <= 5;
     };
     g.run(1.5);
-    if (!goes(706, 600)) return false;
-    g.run(1);
-    for (const bool runs : {false, true}) {
-        if (!goes(580, 600, runs)) return false;
-        g.run(0.8);
-        if (!goes(706, 600, runs)) return false;
-        g.run(0.8);
-        if (!goes(820, 600, runs)) return false;
-        g.run(0.8);
-        if (!goes(706, 600, runs)) return false;
-        g.run(0.8);
-    }
-    g.run(1);
+    if (!goes(kHeather, false)) return false;
+    g.run(1.5);
+    if (!goes(kStraw, true)) return false;
+    g.run(1.5);
     return true;
 }
 

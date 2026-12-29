@@ -60,6 +60,7 @@ class CheckTests(unittest.TestCase):
         git('commit', '-qm', 'move')
         self.assertEqual(checks.changed(self.root), 'all')
 
+    @patch('sys.stdout', new=io.StringIO())
     def test_host_tests_take_no_place_and_failures_survive(self):
         with patch.dict(os.environ), patch('checks.changed', return_value='host'), patch('work.heavy') as queue, \
                 patch('work.subprocess.run') as host, patch('work.build') as build:
@@ -71,6 +72,7 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(work.run(self.root, self.root, self.root, 'check', ['all']), 1)
             build.assert_called_once_with(self.root, 'all', [])
 
+    @patch('sys.stdout', new=io.StringIO())
     def test_game_runs_host_and_game_but_skips_engine_tests(self):
         with patch.dict(os.environ), patch('checks.changed', return_value='game'), patch('work.heavy'), \
                 patch('work.subprocess.run') as host, patch('work.shutil.which', return_value='here'), \
@@ -90,8 +92,15 @@ class CheckTests(unittest.TestCase):
             folder.mkdir(parents=True)
             for name in ('view_shade', 'view_shaders'):
                 (folder / (name + '.cpp')).touch()
+
+            def passed(*args):
+                print('100% tests passed out of 1')
+                return 0
+
+            run.side_effect = passed
             self.assertEqual(work.build(self.root, 'check', ['rules', 'view_shaders', 'view_shadow']), 1)
             self.assertEqual(run.call_args.args[-1], ['test_rules_water'])
+            self.assertTrue(out.getvalue().splitlines()[-1].startswith('Check failed.'))
             self.assertIn('view_shaders: draws without a window', out.getvalue())
             self.assertIn('view_shadow: there is no such test. Did you mean view_shade?', out.getvalue())
 

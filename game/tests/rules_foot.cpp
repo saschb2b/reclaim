@@ -9,6 +9,19 @@ namespace {
 constexpr Point kSeat{540, 300};
 constexpr double kAdvance = 98. / 60;
 
+void first_sound() {
+    Ear ear;
+    Body sleeper;
+    const Noise step{30, 0, 60}, stone{0, 40, 140, true};
+    check(ear.listen({step}, sleeper, true, 0) == Ear::kFirst && !ear.follows, "one step to listen");
+    check(ear.listen({step}, sleeper, true, Ear::kSpell) == Ear::kFirst, "a wait breaks the pair");
+    check(ear.listen({step}, sleeper, true, 0.3) == Ear::kFound, "the second gives the place away");
+    check(ear.listen({stone, step}, sleeper, true, 0.3) == Ear::kKnock, "the stone draws her ear");
+    check(ear.listen({step}, sleeper, true, 1) == Ear::kQuiet && ear.at.y == 40, "she still listens to the pile");
+    check(ear.listen({}, sleeper, true, 0.6) == Ear::kQuiet && !ear.drawn && ear.follows, "finish the way after the ear is free");
+    check(ear.listen({step}, sleeper, true, 0.1) == Ear::kFirst, "after the knock a new first step");
+}
+
 // The same crossing, once in the open, once on dry stubble and once in tall cover.
 // The wind takes her scent away. Half the time she passes behind the watcher.
 void pass(bool night, double high) {
@@ -98,6 +111,7 @@ void floor(bool straw, bool round) {
 }  // namespace
 
 int main() {
+    first_sound();
     for (bool night : {false, true}) for (double high : {0., 0.2, 0.8}) pass(night, high);
     floor(true, false);
     floor(true, true);
