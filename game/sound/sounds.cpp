@@ -11,7 +11,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -231,6 +231,53 @@ void Sounds::walk(const Rules& state) {
     }
 }
 
+// A blow begins in the very step in which the blade touches, and it goes on while the two bodies stand still for a moment. That may be the step in which she
+// swings or one soon after. A blade that has hit does not go on through the air. One stroke through several bodies is one blow with a little more in it.
+void Sounds::fight(double seconds, const Rules& state) {
+    constexpr double kCarries = 38, kReach = 70, kSwings = 0.4;
+    const Hero& her = state.hero;
+    bool sweeps = false, soft = false, stone = false, ends = false;
+    int bodies = 0;
+    double side = 0;
+    swing_ += seconds;
+    for (const Event& event : state.events) if (event.kind == Event::kSweeps) sweeps = true, swing_ = 0, landed_ = false, swish_ = -1;
+    for (const Event& event : state.events) {
+        const bool hits = event.kind == Event::kHit;
+        if (event.kind == Event::kKnock || event.kind == Event::kPlop) {  // the stone that she threw comes down, and the pack goes to look
+            double carries = kCarries;
+            for (const Noise& one : state.heard) if (length(one.x - event.x, one.y - event.y) < 0.01) carries = one.r;
+            const bool wet = event.kind == Event::kPlop;
+            shot(wet ? one_of(kWadeSteps, kWadeEnd, last_blow_) : one_of(kStoneSteps, kStoneEnd, last_blow_), (wet ? loud::kWade : loud::kStone) * std::sqrt(carries / kCarries), event.x, event.y, state, rolls_.between(1.10, 1.25));
+        }
+        if (event.kind == Event::kSplash) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 1.5 * loud::kWade, event.x, event.y, state, 0.78);
+        if (!hits && event.kind != Event::kDull) continue;
+        if (swing_ > kSwings || length(event.x - her.x, event.y - her.y) > kReach) {  // a stone or a gust has hit it, somewhere
+            shot(hits ? one_of(kPeats, kPeatEnd, last_blow_) : one_of(kClinks, kClinkEnd, last_blow_), 0.6 * loud::kPeat, event.x, event.y, state, 1.2);
+            continue;
+        }
+        bodies++, side += (event.x - her.x) / 190;
+        (hits ? soft : stone) = true;
+        for (const Event& other : state.events) if ((other.kind == Event::kYelp || other.kind == Event::kDigsIn || other.kind == Event::kTires) && length(other.x - event.x, other.y - event.y) < 0.01) ends = true;
+    }
+    if (bodies) {
+        if (swish_ >= 0) mixer.set_gain(swish_, 0, 10);
+        const bool first = !landed_;
+        landed_ = true, swish_ = -1;
+        if (!first && !ends) return;
+        const double much = std::min(1.15, 0.95 + 0.05 * bodies), pitch = rolls_.between(0.95, 1.06);
+        if (soft) mixer.play(ends ? one_of(kLasts, kLastEnd, last_blow_) : one_of(kPeats, kPeatEnd, last_blow_), 80, false, much * (ends ? loud::kLast : loud::kPeat), 0, pitch, clamp(side / bodies, -0.3, 0.3));
+        else if (stone) mixer.play(one_of(kClinks, kClinkEnd, last_blow_), 80, false, much * loud::kClink, 0, pitch, clamp(side / bodies, -0.3, 0.3));
+    } else if (sweeps) {
+        const double x = her.x + std::cos(her.dir) * 22, y = her.y + std::sin(her.dir) * 22, across = 0.2 * std::cos(her.dir), much = her.young ? 0.5 : 1;
+        swish_ = mixer.play(one_of(kMisses, kMissEnd, last_blow_), 70, false, much * loud::kMiss, 0, rolls_.between(0.94, 1.07), across);
+        // On its way it brushes through what stands or lies there.
+        const int cell = state.land.at(x, y);
+        const double blades = cell >= 0 ? static_cast<double>(state.land.grass[static_cast<size_t>(cell)]) : 0, lie = fallen_at(state, x, y);
+        if (blades > 0.25) mixer.play(one_of(kGrassSteps, kGrassEnd, last_foot_), 60, false, much * 0.45 * std::min(blades, 1.0), 0, rolls_.between(0.80, 0.90), across);
+        if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, much * std::sqrt(lie), 0, rolls_.between(0.85, 0.95), across);
+    }
+}
+
 // With her ear on the step the wind steps back, and what is below comes up. When she gets up it is gone, although it breathes on.
 void Sounds::lay_ear(double seconds, const Rules& state) {
     const bool lies = (state.hold > 0 && state.near.act == Act::kListen) || state.hero.laid > 0;
@@ -256,6 +303,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     blow(seconds, state, gusts);
     burn(seconds, state);
     walk(state);
+    fight(seconds, state);
     lay_ear(seconds, state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
