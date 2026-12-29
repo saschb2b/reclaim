@@ -70,6 +70,8 @@ A day has three and a half minutes. By day a camp has guards, at night it sleeps
 
 The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the fire by the house. She follows the smoke with her eyes. She does not say why. In the autumn the fireplace is cold.
 
+*Proposal:* **the last evening ends with the player's own step.** When the fire burns she comes to Taper and opens her wrap around her. It stays open for as long as the player stands still, 25 seconds at most, and no sign says so. The first step closes it, and then it is autumn. So everybody ends that evening themselves and understands it only later. Whoever plays the game again can walk on at once.
+
 Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
 
 ## The first land: the heath
@@ -160,7 +162,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 | Throw an ember | Top face button | I |
 | Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
-| Go back in a panel | Right face button | Escape |
+| Go back outside a piece choice | Right face button | Escape |
 | Pause or resume | Start | P or Escape |
 | Change tabs in Options | Shoulders | Q and R |
 
@@ -170,7 +172,9 @@ Options opens from the title or while paused. Go up or down to a row and left or
 
 The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
-Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back.
+
+When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Keep it with the bottom button or E. At rest, go up or down to a piece to move it.
 
 ## Going on later
 
@@ -184,7 +188,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | Not there |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

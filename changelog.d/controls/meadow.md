@@ -1,0 +1,1 @@
+- **See what a piece does before you keep it.** Press each skill to try it where you stand. Keep your choice with the bottom button or E.
