@@ -124,7 +124,7 @@ def gets_up(t):
     return dict(p, feet=feet, toes=toes, knees=knees, gust=t, shows=dict(shut=float(t < .10)))
 
 
-REACHES = dict(STANDS, hips=(-.15, -.35, -.18), below=(-8, -14, 1), above=(-12, 25, -7), head=(-34, -36, 8), right=((-8.3, -1.5, 15.7), (.10, -1, .05), (-.92, -.12, -.34), (-.2, .8, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+REACHES = dict(STANDS, hips=(.10, -.35, -.18), below=(-6, -14, 3), above=(-10, 22, -2), head=(-24, -38, 9), right=((-8.3, -1.5, 15.7), (.10, -1, .05), (-.92, -.12, -.34), (-.2, .8, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
 
 
 def shoulder(t):
