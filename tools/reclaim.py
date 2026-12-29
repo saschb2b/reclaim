@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The one door to what one does here.
 
-reclaim.py check                          runs everything that can be proven on this computer
+reclaim.py check [NAME …]                 runs everything that can be proven on this computer. With names only those tests of the engine and the game
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
 import os
@@ -81,16 +81,38 @@ def media(topic, pictures):
         print(f'![What one sees](https://raw.githubusercontent.com/{place()}/{commit}/prs/{topic}/{picture.name})')
 
 
-def check():
+def build(*targets):
+    """Builds these into .build/check. Gives that folder, or None if this computer lacks something for it."""
+    folder = ROOT / '.build/check'
+    lacks = [name for name in ('cmake', 'ninja', 'ctest') if not shutil.which(name)] + ([] if any(map(shutil.which, ('c++', 'g++', 'clang++'))) else ['a C++ compiler'])
+    if lacks:
+        return print(f'NOT BUILT: {" and ".join(lacks)} missing here. docs/ENGINE.md says what is needed.')
+    jobs = os.environ.get('CMAKE_BUILD_PARALLEL_LEVEL') or str(max((os.cpu_count() or 2) * 2 // 3, 1))  # and somebody can still work beside it
+    if not (folder / 'build.ninja').exists():
+        subprocess.run(['cmake', '-S', str(ROOT), '-B', str(folder), '-G', 'Ninja'], check=True)
+    if subprocess.run(['ninja', '-C', str(folder), '-j', jobs, *targets]).returncode:
+        sys.exit('It cannot be built.')
+    return folder
+
+
+def check(names):
     """The answer is 0 if everything is right."""
-    print('The tools and the documents', flush=True)
-    return subprocess.run([sys.executable, '-m', 'unittest', 'discover'], cwd=ROOT).returncode
+    wrong = 0
+    if not names:
+        print('The tools and the documents', flush=True)
+        wrong = subprocess.run([sys.executable, '-m', 'unittest', 'discover'], cwd=ROOT).returncode
+    print('The engine and the game', flush=True)
+    folder = build('all', 'engine_tests')
+    if folder:
+        only = ['-R', f'^({"|".join(names)})'] if names else []
+        wrong |= subprocess.run(['ctest', '--test-dir', str(folder), '--output-on-failure', '--no-tests=error', '--timeout', '600', '-j', '6', *only]).returncode
+    return wrong
 
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
-    does.add_parser('check')
+    does.add_parser('check').add_argument('names', nargs='*')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -101,7 +123,7 @@ def main(words=None):
     given = arguments().parse_args(words)
     if given.does == 'media':
         return media(given.topic, given.pictures)
-    return check()
+    return check(given.names)
 
 
 if __name__ == '__main__':
