@@ -116,7 +116,7 @@ void an_hour(bool is_quiet) {
     check(part(n.lee, n.exposed) > 85, "it keeps to her lee");
     check(part(n.still, n.rests) > 60, "it rests when she rests");
     check(n.longest_block < 0.5, "it gets out of her way");
-    check(n.longest_far < 4, "it finds back");
+    check(n.longest_far < 3, "it finds back");
     const int told = g.small.said[SmallOne::kShows] + g.small.said[SmallOne::kWarns];
     check(told <= (is_quiet ? 40 : 100), "it does not talk all the time, " + std::to_string(told));
     check(!is_quiet || (g.small.said[SmallOne::kSunk] < 12 && !g.small.said[SmallOne::kWarns]), "nothing is wrong when nobody is there");

@@ -6,6 +6,7 @@ namespace {
 
 constexpr double kSize = 4;            // half as wide as the ground that it needs
 constexpr double kPace = 128;          // faster than she walks, slower than she rolls
+constexpr double kHurries = 165;       // while she is far ahead, since it has stood and looked
 constexpr double kEarly = 7;           // so many seconds before the lull it feels that the wind will turn
 constexpr double kLost = 150;          // From here on it comes through the ground.
 constexpr double kOften = 90;          // seconds between two things that it shows
@@ -65,7 +66,7 @@ void SmallOne::step(const Rules& game, double dt) {
         walks = false, looks_ = way_to(*this, at);
     } else {
         const Point spot = place(game);
-        walk(game, round_her(h, spot), kPace, does == kWarns, dt);
+        walk(game, round_her(h, spot), far_from(*this, her) > 50 ? kHurries : kPace, does == kWarns, dt);
         if (does == kWarns) looks_ = way_to(*this, at);
         else if (does == kTurns) looks_ = game.wind.to + kPi;  // Its face is to where the wind will come from.
         else if (h.still > 0 && h.still < 1.6) looks_ = way_to(*this, her);
