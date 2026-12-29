@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <numeric>
+#include <tuple>
 
 #include "game/look/fallen.h"
 #include "game/sound/sounds.h"
@@ -210,6 +211,40 @@ int main() {
         }
         printf("the high part of her steps in the summer %.1f dB, through the leaves %.1f dB\n", loud[0], loud[1]);
         check(loud[1] > loud[0] + 6, "one hears that she walks through leaves");
+    }
+    {
+        // What the pack hears is what the player hears: a run carries twice as far, and it is 5 to 9 dB louder, on each ground.
+        Yard yard;
+        yard.rules.start_heath(true);
+        yard.rules.wolves.clear(), yard.rules.people.clear();
+        yard.rules.wind.strong = 0;
+        const Point at{940, 420};
+        yard.rules.hero.x = at.x, yard.rules.hero.y = at.y;
+        const auto cell = static_cast<size_t>(yard.rules.land.at(at.x, at.y));
+        double colours[5] = {};
+        int n = 0;
+        for (const auto& [ground, blades, name] : {std::tuple{Ground::kPath, 0.0f, "earth"}, std::tuple{Ground::kGrass, 0.7f, "grass"}, std::tuple{Ground::kSand, 0.0f, "sand"}, std::tuple{Ground::kRock, 0.0f, "stone"}}) {
+            yard.rules.land.ground[cell] = ground, yard.rules.land.grass[cell] = blades;
+            double loud[2], high[2];
+            for (const bool runs : {false, true}) {
+                const size_t from = yard.tape.samples().size() / 2;
+                for (int i = 0; i < 8 * 24; i++) {
+                    yard.rules.events.clear(), yard.rules.heard.clear();
+                    if (i % 24 == 0) {
+                        yard.rules.events.push_back({Event::kFoot, at.x, at.y});
+                        yard.rules.heard.push_back({at.x, at.y, runs ? 76.0 : 38.0});
+                    }
+                    yard.sounds.step(yard.rules, 1.0 / 60, static_cast<float>(++yard.steps));
+                    yard.tape.step(yard.sounds.mixer);
+                }
+                loud[runs] = loudness(yard.tape.samples(), from, yard.tape.samples().size() / 2).both();
+                high[runs] = loudness(yard.tape.samples(), from, yard.tape.samples().size() / 2, true).both();
+            }
+            printf("on %-6s a step %.1f dB, a run %.1f dB louder. What is high in it: %.1f dB\n", name, loud[0], loud[1] - loud[0], high[0] - loud[0]);
+            check(loud[0] > -40 && loud[1] > loud[0] + 5 && loud[1] < loud[0] + 9, "one hears each step, and a run louder");
+            colours[n++] = high[0] - loud[0];
+        }
+        check(colours[2] > colours[0] + 6 && colours[0] > colours[3] + 2, "sand hisses, earth is dull and stone is duller");
     }
     {
         // The row in the options: at 0 there is nothing at all, and the loudest wind still fits at 10.

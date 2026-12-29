@@ -11,7 +11,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.70, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -216,7 +216,7 @@ void Sounds::walk(const Rules& state) {
         else if (floats || (ground == Ground::kGrass && blades > 0.08)) from = kGrassSteps, to = kGrassEnd, run = 1, much = loud::kGrass * (0.7 + 0.5 * std::min(blades, 1.0));
         else if (ground == Ground::kSand) from = kSandSteps, to = kSandEnd, run = 2, much = loud::kSand;
         else if (ground == Ground::kRock || ground == Ground::kWall) from = kStoneSteps, to = kStoneEnd, run = 3, much = loud::kStone;
-        if (runs && !wades) from = kRuns + run * kRunsOfEach, to = from + kRunsOfEach, much *= 0.85;  // They are 2 dB louder already.
+        if (runs && !wades) from = kRuns + run * kRunsOfEach, to = from + kRunsOfEach;
 
         // Whoever goes slowly rolls the foot down: it takes longer and is a little darker. She was a child on the last evening.
         const double pace = since_foot_ > 0 ? length(event.x - foot_x_, event.y - foot_y_) / since_foot_ : 98;
