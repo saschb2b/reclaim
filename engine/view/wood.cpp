@@ -71,6 +71,11 @@ void change_bark(Corner& corner, BarkSort sort, double moss) {
     corner.u = static_cast<float>(first - ((has - whole(has / 15.0 * moss, 15)) << 20));
 }
 
+void shade_wood(Corner& corner, double left) {
+    if (!is_wood(corner)) return;
+    corner.colour = (corner.colour & 0xff00ffffu) | whole((corner.colour >> 16 & 255) / 255.0 * left, 255) << 16;
+}
+
 // Takes away whatever quads begin with such a corner.
 template <typename Is>
 static void clear(std::vector<Corner>& wood, Is&& is_one) {

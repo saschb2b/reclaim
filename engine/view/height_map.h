@@ -45,6 +45,7 @@ struct HeightMap {
     void add_walls(const Walls& walls);                  // all of these, also where one sees nothing of them
     void add_feet(const Corner* corners, size_t quads);  // those of Props::kFeetLower and kFeetUpper
     void add_tops(const Walls& walls);                   // of high ones, behind their faces
+    void let_through(double at_x, double at_y, double wide, double deep);  // What stands there belongs to a lamp and keeps nothing of its light: half of the size of an ellipse
     void take_in(const HeightMap& other);                // as much of another one, whose floor is the same, as lies within this one
     float at(double at_x, double at_y) const;  // 0 outside
     float for_lamps_at(double at_x, double at_y) const;  // the same without what a lamp shines through

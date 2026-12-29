@@ -93,12 +93,12 @@ bool Scene::prepare(const Size& size) {
     if ((is_wet || rooms_.is_own()) && rills_.prepare()) return true;  // and in a land of our own.
     if (is_full(quality_)) return false;
     plants_.begin();
-    plants_.draw_for({density_of(camera, size), size.height, is_wet ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.level().season()});
+    plants_.draw_for({density_of(camera, size), size.height, is_wet ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.season()});
     return plants_.prepare(kAllPlants);
 }
 
 void Scene::draw_plants_for(bool rain) {
-    if (!is_full(quality_)) plants_.draw_for({density_of(camera, size_), size_.height, rain ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.level().season()});
+    if (!is_full(quality_)) plants_.draw_for({density_of(camera, size_), size_.height, rain ? 1.0f : 0.0f, rooms_.floor(), rooms_.level().snows(), rooms_.season()});
 }
 
 // Which pictures of them it shows. The forest around the title has all of them.
@@ -280,7 +280,7 @@ void Scene::lay(const Frame& frame, const Contents& contents) {
     ground_fog_.step(frame, contents.time, passed_, contents.effects.stirs());
     // A picture that stays does not keep the light of lightning.
     if (!is_full(quality_)) {
-        plants_.draw_for({frame.density, contents.rows > 0 ? contents.rows : size_.height, contents.lighting.wet(), rooms_.floor(), contents.lighting.snows(), contents.lighting.season()});
+        plants_.draw_for({frame.density, contents.rows > 0 ? contents.rows : size_.height, contents.lighting.wet(), rooms_.floor(), contents.lighting.snows(), rooms_.season()});
         plants_.draw(plants_in(contents));
     }
     falls_.update(contents.falls);
