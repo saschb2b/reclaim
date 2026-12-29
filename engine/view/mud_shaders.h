@@ -51,8 +51,11 @@ void main() {
         vec2 slope = vec2(rill.x * 0.24, wave * 0.11);
         vec3 view = normalize(world - EyeAt);
         vec3 sky = pool_sky(view, normalize(vec3(slope, 1.0)), slope, Time);
-        vec3 colour = sky * (0.83 + 0.28 * wave) + Horizon.rgb * (InPools * (0.55 * (1.0 - edge) + 0.46 * smoothstep(0.52, 1.0, wave)));
-        gl_FragColor = (shown(shoulder(colour), water) + vec4(0.0, 0.0, 0.0, bank * (1.0 - water))) * smoothstep(0.0, 0.4, Runs);
+        vec3 colour = sky * (0.93 + 0.23 * wave) + Horizon.rgb * (InPools * (0.15 + 0.44 * (1.0 - edge) + 0.38 * smoothstep(0.52, 1.0, wave)));
+        // As in the puddle the sky adds light to the mud. The water hides only half the ground under it.
+        vec4 thread = shown(shoulder(colour), water);
+        thread.a = mix(bank, 0.5, water);
+        gl_FragColor = thread * smoothstep(0.0, 0.4, Runs);
         return;
     }
     vec2 since = fract(rill.y / vec2(13.0, 31.0) - Time * vec2(0.021, 0.0110) + rill.w * vec2(3.0, 7.0));
