@@ -63,9 +63,11 @@ bool older(const std::string& path) {
     r.breezes = Dice(81);
     r.wolves.front().rising = 0.25;
     r.sheep.front().bolt = 0.75;
+    r.signs.run = 0, r.signs.dodge = 1.5;
     Save save(path);
     if (save.load(loaded) != Read::kReady || !save.write(r) || save.load(loaded) != Read::kReady ||
-        loaded.seen != r.seen || loaded.breezes.seed() != 81 || loaded.wolves.front().rising != 0.25 || loaded.sheep.front().bolt != 0.75) return false;
+        loaded.signs.run != 0 || loaded.signs.dodge != 1.5 || loaded.seen != r.seen || loaded.breezes.seed() != 81 ||
+        loaded.wolves.front().rising != 0.25 || loaded.sheep.front().bolt != 0.75) return false;
 
     // Continue while the wind carries a coal and grass has started to smoke.
     const int cell = r.land.at(700, 700);
@@ -90,19 +92,22 @@ bool older(const std::string& path) {
 
     // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 7) return false;
-    for (uint8_t version = 6; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 8) return false;
+    for (uint8_t version = 7; version > 0; version--) {
         file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 : version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
+        const size_t drop = version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+                            version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         file.resize(file.size() - 4 - drop);
         const auto sum = beyond::crc32({file.data(), file.size()});
         for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
         std::string error;
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
-        if (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll) return false;
-        if (!loaded.smoke.empty() || !loaded.embers.empty() || !loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
+        if (version < 7 && (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll)) return false;
+        if (version == 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
+        if (loaded.signs.run != -1 || loaded.signs.dodge != -1 || !loaded.smoke.empty() || !loaded.embers.empty() ||
+            !loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
@@ -125,11 +130,16 @@ bool damaged(const std::string& path) {
     };
     data[8] ^= 1;
     if (!reject(Read::kDamaged)) return false;
-    data.resize(100);
+    data[8] ^= 1;
     const auto sum = [&] {
         const auto crc = beyond::crc32({data.data(), data.size() - 4});
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
+    const double impossible = -0.5;
+    std::memcpy(data.data() + data.size() - 4 - sizeof(double), &impossible, sizeof(double));
+    sum();
+    if (!reject(Read::kDamaged)) return false;
+    data.resize(100);
     sum();
     if (!reject(Read::kDamaged)) return false;
     data[4] = 0;
