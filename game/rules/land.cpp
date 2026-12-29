@@ -208,6 +208,16 @@ double dune_at(double x, double y) {
     return wave * (2.2 + 4.0 * noise(x / 95, y / 70, 15)) * smooth(-14, 34, sand_at(x, y));
 }
 
+double Land::height_at(double x, double y) const {
+    if (high.empty()) return 0;
+    const double across = clamp(x / kCell, 0, columns - 0.001), down = clamp(y / kCell, 0, rows - 0.001);
+    const int column = static_cast<int>(across), row = static_cast<int>(down);
+    const float* const at = &high[static_cast<size_t>(row * (columns + 1) + column)];
+    const double north = lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column);
+    const double south = lerp(static_cast<double>(at[columns + 1]), static_cast<double>(at[columns + 2]), across - column);
+    return lerp(north, south, down - row);
+}
+
 Land make_heath() {
     static const Land kept = build_heath();  // so that starting again is quick
     return kept;
