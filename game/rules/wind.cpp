@@ -140,8 +140,8 @@ void Rules::step_leaves(double dt) {
         const Point way = wind_at(leaf.x, leaf.y);
         leaf.across += (way.x * kTakes - leaf.across) * dt * kSlow;
         leaf.down += (way.y * kTakes - leaf.down) * dt * kSlow;
-        const auto bed = land.channel.at(leaf.x, leaf.y);
-        if (bed.inside() && bed.along < 1 && depth_at(leaf.x, leaf.y) > kDeep) {
+        const auto bed = land.channel.at(leaf.x, leaf.y, true);
+        if (bed.inside() && depth_at(leaf.x, leaf.y) > kDeep) {
             // The thread of fast water draws a leaf round a bend, then lets it glide into the lake.
             leaf.across = 148 * bed.down.x + 5 * (bed.centre.x - leaf.x);
             leaf.down = 148 * bed.down.y + 5 * (bed.centre.y - leaf.y);

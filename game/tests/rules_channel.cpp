@@ -23,57 +23,65 @@ void cut(Play& g, std::vector<Channel::Section> line) {
 }
 
 void brook(Play& g) {
-    cut(g, {{1224, 344, 48, 0, 12}, {1192, 408, 48, 24, 10}, {1160, 448, 48, 24, 9},
-            {1152, 456, 48, 24, 8}, {1128, 480, 48, 24, 7}, {1120, 488, 48, 24, 6},
-            {1064, 552, 48, 24, 4}, {1016, 616, 48, 0, 0}});
+    // At the spring the old cut opens east. Its first bend turns south, then runs to the lake.
+    cut(g, {{1240, 352, 48, 24, 12}, {1176, 352, 48, 24, 11}, {1176, 408, 48, 24, 10},
+            {1160, 448, 48, 24, 9}, {1128, 480, 48, 24, 7}, {1064, 552, 48, 24, 4}, {1016, 616, 48, 0, 0}});
 }
 
-bool pass(Play g, int way, int& arrived) {
-    if (way == 2) g.land.channel.line[3].deep = g.land.channel.line[4].deep = 12;
-    if (way == 3) {
-        // Only the east wall still stands above the rim at the spring. Take cover beside it.
-        g.land.each(1224, 344, 78, [&](int cell, double x, double y) {
-            const size_t i = static_cast<size_t>(cell);
-            if (g.land.ground[i] == Ground::kWall && x > g.land.channel.at(x, y).centre.x) {
-                g.land.ground[i] = Ground::kRock;
-                g.land.shelter[i] = 32;
-            }
-        });
+bool pass(Play g, int way, int& arrived, int& smelled) {
+    if (!way) {
+        g.put_near(1016, 616);
+        if (!g.walk(1128, 480, false, true, 6) || !g.walk(1176, 352, false, true, 6) ||
+            !g.walk(1230, 352, false, true, 6)) return false;
+    } else {
+        // The north flank and east throw from rules_hours. Stand beside the open end.
+        const Point side = way == 1 ? Point{0, -1} : Point{1, 0};
+        g.put_near(kSpring.x + side.x * 260, 345 + side.y * 260);
+        const double a = std::atan2(-side.y, -side.x) - 0.46;
+        Input aim{std::cos(a), std::sin(a)};
+        aim.stone = way == 2;
+        g.press(aim);
+        g.run(1.3);
+        if (g.hunted() || !g.walk(kSpring.x + side.x * 115 + side.y * 75, 345 + side.y * 115 - side.x * 75, false, true, 8) ||
+            !g.walk(1252, 340, false, true, 6)) return false;
     }
-    if (way == 4) g.land.channel.line.front().deep = 24;  // What if the cut shelters the stone itself?
-    g.put_near(1016, 616);
-    if (!g.walk(1128, 480, false, true, 6) || !g.walk(1230, 345, false, true, 6)) return false;
+    check(g.land.channel.at(g.hero.x, g.hero.y).low() == (way == 0), "hold in the cut or on the bank as planned");
     arrived++;
+    const int before = g.notes.smelled;
     g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+    smelled += g.notes.smelled > before;
     return g.awake;
 }
 
 void hours() {
     constexpr double kHours[] = {0.14, 0.30, 0.56, 0.75};
     constexpr const char* kNames[] = {"Morning", "Noon", "Dusk", "Night"};
-    int score[5][2][4]{}, both[5][4]{}, arrived[5][4]{};
-    for (int works = 0; works <= 1; works++) {
-        for (int seed = 1; seed <= 20; seed++) {
-            Play g(31 * seed);
-            g.start_heath();
-            if (works) brook(g);
-            bool first[5][4]{};
-            for (int day = 0; day < 2; day++) for (int hour = 0; hour < 4; hour++) {
-                const double until = kHours[hour] - g.clock;
-                g.run((until < 0 ? 1 + until : until) * kDay);
-                for (int way = works; way < (works ? 5 : 1); way++) {
-                    const bool laid = pass(g, way, arrived[way][hour]);
-                    score[way][day][hour] += laid;
-                    if (!day) first[way][hour] = laid;
-                    else both[way][hour] += first[way][hour] && laid;
-                }
+    int score[3][2][4]{}, both[3][4]{}, arrived[3][4]{}, smelled[3][4]{};
+    for (int seed = 1; seed <= 20; seed++) {
+        Play g(31 * seed);
+        g.start_heath();
+        brook(g);
+        bool first[3][4]{};
+        for (int day = 0; day < 2; day++) for (int hour = 0; hour < 4; hour++) {
+            const double until = kHours[hour] - g.clock;
+            g.run((until < 0 ? 1 + until : until) * kDay);
+            for (int way = 0; way < 3; way++) {
+                const bool laid = pass(g, way, arrived[way][hour], smelled[way][hour]);
+                score[way][day][hour] += laid;
+                if (!day) first[way][hour] = laid;
+                else both[way][hour] += first[way][hour] && laid;
             }
         }
     }
-    const char* names[] = {"Open", "Deep", "Sand", "East wall", "Under the stone"};
-    for (int way = 0; way < 5; way++) {
-        printf("%s. Arrived, laid day one, two, both", names[way]);
-        for (int hour = 0; hour < 4; hour++) printf(" | %s %d %d %d %d", kNames[hour], arrived[way][hour], score[way][0][hour], score[way][1][hour], both[way][hour]);
+    for (int day = 0; day < 2; day++) {
+        check(score[0][day][0] <= 3 && score[0][day][3] >= 16, "the cut is a night walk");
+        check(score[2][day][0] >= 16 && score[2][day][3] <= 3, "the east throw is a morning walk");
+    }
+    check(smelled[0][0] >= 32 && !smelled[0][3], "a nose at the mouth explains the difference");
+    const char* names[] = {"Channel", "North flank", "East throw"};
+    for (int way = 0; way < 3; way++) {
+        printf("%s. Arrived, smelled holding, laid day one, two, both", names[way]);
+        for (int hour = 0; hour < 4; hour++) printf(" | %s %d %d %d %d %d", kNames[hour], arrived[way][hour], smelled[way][hour], score[way][0][hour], score[way][1][hour], both[way][hour]);
         printf("\n");
     }
 }
@@ -100,24 +108,39 @@ void shelter() {
     check(g.is_in_view(g.hero, guard), "one can see a guard down the channel");
     g.run(1.2);
     check(guard.sign == Beast::kSmelled, "wind along the floor takes scent to a guard inside");
-    for (const Puff& p : g.puffs) check(p.y < 691, "no scent climbs out at the ramp");
+    check(std::any_of(g.puffs.begin(), g.puffs.end(), [](const Puff& p) { return p.y > 744; }), "scent can leave the mouth");
     g.run(0.5, {1, 0});
     check(g.hero.x < 664, "no climbing a wall");
     g.start_heath();
     check(g.land.channel.line.empty(), "the next heath has no trial channel");
 }
 
-void sail() {
+void mouth() {
+    for (int side : {-1, 1}) {
+        Play g(1);
+        g.start_heath();
+        brook(g);
+        g.blow(side == 1 ? 0 : kPi);
+        g.put(1200, 352);
+        g.wolves.resize(1);
+        Beast& w = g.wolves[0];
+        w.x = 1300, w.y = 352, w.post = {w.x, w.y}, w.dir = kPi, w.t = 0, w.wind = g.wind.a;
+        g.run(1.3);
+        check(side > 0 ? w.sign == Beast::kSmelled : !w.suspects, "only a wind out of the mouth tells the sentry");
+    }
+}
+
+void sail(double x, double y) {
     Play g(1);
     g.start_heath(true);
     brook(g);
     g.blow(-kPi / 2);
     g.leaves.clear();
-    check(g.is_blocked(1192, 408, Rules::kAsHero), "the old walk is under water");
-    g.leaves.push_back({1192, 408});
-    g.put(1192, 408);
+    check(g.is_blocked(x, y, Rules::kAsHero), "the old walk is under water");
+    g.leaves.push_back({x, y});
+    g.put(x, y);
     const double start = g.time;
-    const bool across = g.wait(2.4, [&] { return g.hero.y > 616; });
+    const bool across = g.wait(3.2, [&] { return g.hero.y > 616; });
     printf("Rode to %.1f %.1f in %.2f seconds\n", g.hero.x, g.hero.y, g.time - start);
     check(across && g.hero.sails && g.hero.x < 1030 && g.is_carried(g.hero.x, g.hero.y), "the current carries her round the bends into the lake");
 }
@@ -152,7 +175,9 @@ void turn_back(int span) {
 
 int main() {
     shelter();
-    sail();
+    mouth();
+    sail(1176, 408);
+    sail(1224, 352);
     turn_back(250);
     turn_back(400);
     hours();
