@@ -227,8 +227,8 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
         const bool draws = change || step % stride == 0;
         const double start = Clock::now();
         if (draws) cost.begin();
-        view_.step(state, 1. / 60);
         screen_.step(state, input);
+        view_.step(screen_.meadow.shown(state), 1. / 60);
         if (draws) {
             cost.mark("View step");
             picture(state);
