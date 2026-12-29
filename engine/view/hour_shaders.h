@@ -79,9 +79,11 @@ constexpr const char* kSkyOnWater = R"(
 uniform float Earthy;    // how much earth the first water of a dry land has in it (Wake::brown). Nobody sees into that, and so all the more of the sky lies on it.
 vec3 sky_on_earthy(vec2 lean, float time) {
     // The light parts of the sky and the dark ones are broad and have no edge. Only the small waves break them.
-    float cloud = smoothstep(0.16, 0.84, noise((world.xy + lean * 14.0) / vec2(520.0, 230.0) + vec2(time * 0.0002, time * 0.0001)).g);
-    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * 0.8, 1.0)));
-    return mix(sky_in_pool(way), Horizon.rgb, 0.30 * cloud) * (Earthy * InPools * (0.62 + 0.42 * cloud) * clamp(1.0 + 7.0 * lean.y, 0.55, 1.5));
+    vec4 small = noise(world.xy / vec2(118.0, 41.0) + vec2(time * 0.0011, time * -0.0005));
+    float cloud = smoothstep(0.16, 0.84, noise((world.xy + (small.rg - 0.5) * 22.0) / vec2(520.0, 230.0) + vec2(time * 0.0002, time * 0.0001)).g);
+    float ripples = (small.b + noise(world.xy / vec2(67.0, 21.0) - vec2(time * 0.0013, time * 0.0004)).a - 1.0) * 0.9;
+    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * 0.5, 1.0)));
+    return mix(sky_in_pool(way), Horizon.rgb, 0.30 * cloud) * (Earthy * InPools * (0.62 + 0.42 * cloud) * clamp(1.0 + ripples, 0.6, 1.5));
 }
 vec3 sky_on_water(vec2 lean, float fold, float time) {
     vec3 first = Earthy > 0.0 ? sky_on_earthy(lean, time) : vec3(0.0);

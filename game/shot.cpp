@@ -68,14 +68,25 @@ struct Key {
     enum { kSecond, kDays, kClock, kRain, kWet, kClouds, kLookX, kLookY, kPull, kGoX, kGoY, kLight, kAll };
     double is[kAll];
 };
+// A line `who KIND SECOND X Y` says where one of the people is then (Person::Kind). Between two of them that one walks.
+struct Stop {
+    int kind;
+    double second, x, y;
+};
 
-std::vector<Key> read_keys(const std::string& path) {
+std::vector<Key> read_keys(const std::string& path, std::vector<Stop>& stops) {
     std::vector<Key> keys;
     std::vector<uint8_t> bytes;
     if (!read_file(path, bytes)) return keys;
     std::istringstream lines(std::string(bytes.begin(), bytes.end()));
     for (std::string line; std::getline(lines, line);) {
         std::istringstream words(line.substr(0, line.find('#')));
+        if (line.compare(0, 4, "who ") == 0) {
+            std::string who;
+            Stop stop{};
+            if (words >> who >> stop.kind >> stop.second >> stop.x >> stop.y) stops.push_back(stop);
+            continue;
+        }
         Key key;
         int count = 0;
         while (count < Key::kAll && words >> key.is[count]) count++;
@@ -201,7 +212,8 @@ int main(int argc, char** argv) {
         write_file(path, write_png(picture));
     };
     if (given.count("film")) {
-        const std::vector<Key> keys = read_keys(word("film", ""));
+        std::vector<Stop> stops;
+        const std::vector<Key> keys = read_keys(word("film", ""), stops);
         if (keys.size() < 2) return printf("no film in %s\n", word("film", "").c_str()), 1;
         FILE* const reader = start_reader(word("to", ""));
         if (!reader) return printf("nobody reads it\n"), 1;
@@ -210,6 +222,7 @@ int main(int argc, char** argv) {
         rules.hero.x = keys[0].is[Key::kGoX], rules.hero.y = keys[0].is[Key::kGoY];
         size_t next = 1;
         reclaim::Rules shown;
+        if (given.count("alone")) rules.wolves.clear(), rules.sleepers.clear();  // Nobody bites her whom one does not see.
         for (int step = 0; first + step / 60.0 < last; step++) {
             const double second = first + step / 60.0;
             while (next + 1 < keys.size() && second >= keys[next].is[Key::kSecond]) next++;
@@ -225,6 +238,16 @@ int main(int argc, char** argv) {
             rules.clock = std::fmod(rules.clock, 1);
             shown = rules;
             if (given.count("alone")) shown.wolves.clear(), shown.sleepers.clear(), shown.people.clear(), shown.sheep.clear(), shown.dog.there = false;
+            for (size_t i = 0; i + 1 < stops.size(); i++) {
+                const Stop &here = stops[i], &there = stops[i + 1];
+                const bool is_last = i + 2 == stops.size() || stops[i + 2].kind != there.kind;
+                if (here.kind != there.kind || second < here.second || (second >= there.second && !is_last)) continue;
+                const double way = reclaim::clamp((second - here.second) / std::max(there.second - here.second, 0.001), 0, 1);
+                reclaim::Person one;
+                one.kind = static_cast<reclaim::Person::Kind>(here.kind), one.small = one.kind == reclaim::Person::kFenna;
+                one.x = reclaim::lerp(here.x, there.x, way), one.y = reclaim::lerp(here.y, there.y, way), one.dir = std::atan2(there.y - here.y, there.x - here.x);
+                shown.people.push_back(one);
+            }
             view.step(shown, 1.0 / 60);
             rules.events.clear();
             if (step % 2) continue;
