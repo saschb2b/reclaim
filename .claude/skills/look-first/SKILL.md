@@ -52,7 +52,7 @@ Not for a crash with a known cause, and not for what a page here answers already
 | Maps | [Our page](../../../docs/research/maps.md), [The Level Design Book](https://book.leveldesignbook.com/), [Guerrilla's own talks](https://www.guerrilla-games.com/read) |
 | Land, light, effects | [Frames of games taken apart](https://www.adriancourreges.com/blog/), [single tricks explained](https://simonschreibt.de/), [80 Level](https://80.lv/) |
 | Figures | The [sources](../characters/references/sources.md) of the skill `characters` |
-| The sidekick, and life out of the ground | [Companions](../../../docs/research/sidekick.md), [life](../../../docs/research/life.md) |
+| The sidekick, and life out of the ground | [Companions](../../../docs/research/sidekick.md), [one who gives away its water](../../../docs/research/last-sip.md), [life](../../../docs/research/life.md) |
 | Sound, and above all the wind | [Our page](../../../docs/research/sound.md) with the books and the measurements, and [crickets](../../../docs/research/crickets.md) |
 | Pages, letters, signs | [Interface In Game](https://interfaceingame.com/), with pictures and films of pages, and the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/) |
 | Makers in Japan | The talks of [CEDEC](https://cedil.cesa.or.jp/), Nintendo's [questions to its developers](https://www.nintendo.com/jp/interview/index.html), [4Gamer](https://www.4gamer.net/), [Denfaminicogamer](https://news.denfaminicogamer.jp/) |
