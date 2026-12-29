@@ -6,6 +6,7 @@ reclaim.py build TARGET …                 builds only shot, reclaim, trace, ru
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
 reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
+reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
@@ -100,7 +101,9 @@ def arguments():
     does.add_parser('clean').set_defaults(names=[])
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
-    cost.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
+    programs = cost.add_mutually_exclusive_group()
+    programs.add_argument('--compare', type=Path, nargs=2, metavar=('BEFORE', 'AFTER'))
+    programs.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -133,6 +136,10 @@ def main(words=None):
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
         if given.does == 'cost':
+            if given.compare:
+                if given.test != 'quick':
+                    sys.exit('Use cost --compare BEFORE AFTER without a test name.')
+                return work.run(ROOT, common, home, 'compare', [p.resolve() for p in given.compare])
             return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)
     except subprocess.CalledProcessError as error:

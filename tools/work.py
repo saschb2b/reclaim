@@ -142,6 +142,10 @@ def run(root, common, home, action, names):
     if action == 'clean':
         with local:
             return build(root, action, names)
+    if action == 'compare':
+        import cost_pair
+        with local, timing(home):
+            return cost_pair.compare(root, names)
     if action != 'cost':
         with heavy(home), local:
             return build(root, action, names)
