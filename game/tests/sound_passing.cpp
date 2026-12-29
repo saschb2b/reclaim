@@ -53,7 +53,6 @@ Ear with_hills(Ear to, bool boards) {
         const bool late = hill == 5;
         for (double from = -9; from < 9; from += late ? 0.42 * rolls.between(0.70, 1.25) : 0.87 + 0.05 * hill) if (const double at = passes(hill) + from; at > 0) put(to, steps[late][static_cast<size_t>(rolls.part() * 7)], at, (boards ? 0.22 : 0.75) * near(from * pace_of(hill)));
         if (boards) put(to, hill_boards(hill, pace_of(hill)), passes(hill) - 23 / pace_of(hill), 1.6 * near(0));
-        if (late) put(to, hill_snorts(0), passes(hill) + 1.1, 0.9 * near(88));
     }
     return to;
 }

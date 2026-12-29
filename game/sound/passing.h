@@ -7,6 +7,5 @@ namespace reclaim {
 
 Wave hill_step(int k, bool hurries);
 Wave hill_boards(int k, double pace);  // both of its ends on the boards over a dry ditch, at so many pixels a second
-Wave hill_snorts(int k);
 
 }  // namespace reclaim

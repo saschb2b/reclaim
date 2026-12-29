@@ -61,19 +61,4 @@ Wave hill_boards(int k, double pace) {
     return to;
 }
 
-// Once out through the nose, and something in it flaps.
-Wave hill_snorts(int k) {
-    Rolls rolls(static_cast<uint32_t>(1560 + k));
-    Wave to = shot(0.7);
-    hiss(to, rolls);
-    shape(to, [](double f) { return bell(f, 420, 0.6) + 0.5 * bell(f, 1300, 0.7); });
-    set_loudness(to, 0.16);
-    const double flaps = rolls.between(21, 26);
-    for (size_t i = 0; i < to.size(); i++) {
-        const double t = at_time(i);
-        to[i] *= static_cast<float>(soft(0, 0.03, t) * std::exp(-t / 0.13) * (0.55 + 0.45 * std::cos(kTurn * flaps * t)) * (1 - soft(0.45, 0.55, t)));
-    }
-    return to;
-}
-
 }  // namespace reclaim

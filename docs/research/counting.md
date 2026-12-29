@@ -16,7 +16,7 @@ The six walk 180 pixels apart and pass 170 pixels beside the fire. So whoever is
 
 ## What we do
 
-**Old boards lie over a dry ditch in the way, just behind the fire.** Each hill gives one hollow double knock: its front comes onto them, its end leaves them. *Proposal:* somebody from the camp has laid them there, and nobody says why.
+**Old boards lie over a dry ditch in the way, just behind the fire.** Each hill gives one hollow double knock: its front comes onto them, its end leaves them. The ditch once brought water to Okka's beans. Now it is dry, somebody has laid boards over it, and since then the camp hears who comes home. The lead has decided it. After the water it is a small bridge. Taper knocks on them too, light and quick.
 
 | | Steps alone | With boards |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ The six walk 180 pixels apart and pass 170 pixels beside the fire. So whoever is
 | How many the test counts | none of six | five, and then one |
 
 - **What had to change:** a step on the way is less than a third as loud as in the first try, and its grind is over after 0.2 seconds in place of 0.55.
-- **The sixth** is faster. Its two knocks come after 0.58 seconds in place of 0.77, its steps are quick and uneven, and then it snorts.
+- **The sixth** is faster. Its two knocks come after 0.58 seconds in place of 0.77, and its steps are quick and uneven. It needs no sound of its own.
 - **It can go wrong** when the fire cracks loudly in the long gap. On twelve fires the test counts right each time. In a first trial with another fire one crack was as loud as a hill. An ear tells a crack from boards, I expect.
 
 **Mine:** in a wet land the boards sound duller, and there is water below them. That is not made yet.
