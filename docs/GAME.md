@@ -83,6 +83,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
+- *Proposal:* **Before the flame.** Dry grass smokes for half a second before it catches. Even while it smokes, its heat travels ahead. Where the fire jumps, an ember gives the same warning in flight. Wet grass neither smokes nor passes on the heat. The pack and the sheep turn at the smoke.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
 - **After the water:** something without eyes lives in the mud and hears every wave. An old one sleeps in the lake. The tree on the isle that never opened has opened, and it holds the root.
 
@@ -155,6 +156,8 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 ## Playing
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+
+Push the stick a little to walk slowly. The pack hears fewer steps in a minute. Each step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |

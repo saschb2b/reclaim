@@ -1,0 +1,1 @@
+- **A fire takes time to catch.** The pack and the sheep turn when the grass starts to smoke. An ember takes half a second to leap ahead of a fire.

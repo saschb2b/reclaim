@@ -105,6 +105,7 @@ void spread() {
     }
     printf("Burnt grass downwind %d, upwind %d\n", down, up);
     check(down > up * 3, "fire spreads with the wind");
+    check(down >= 1000, "the smoke must not slow the front at each cell");
 }
 
 int light_fire(Play& g) {
