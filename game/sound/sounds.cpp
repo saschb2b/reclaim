@@ -248,7 +248,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
 
 void Sounds::rest(double seconds) {
     if (!begun_) return;
-    shown_ = louder(shown_, 0, seconds, 0.2, 0.2);
+    shown_ = louder(shown_, 0.35, seconds, 0.2, 0.2);  // still there behind the page, so one hears what one sets in the options
     for (int one = kWindGroup; one < kGroups; one++) mixer.set_group_gain(one, shown_, 1000 * seconds);
 }
 
