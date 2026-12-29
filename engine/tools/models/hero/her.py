@@ -1,14 +1,15 @@
-"""The woman who raised Taper. She lit the lamps of a village on the heath for forty years, and carried the flame from one to the next in the lee of a heavy wrap. So one side of her is always wrapped and
-the other one free, and whoever walks with her walks out of the wind. Sixty-six, broad, still, amused. She stands as Taper stands: Taper has it from her.
+"""The woman who raised Taper. She has lived in the wind of the heath, and all her life she has stood on that side of whoever was with her. So one side of her is always wrapped and heavy and the other one
+is free, and whoever walks with her walks out of the wind. Sixty-six, broad, still, amused. She stands as Taper stands: Taper has it from her.
 
-In clay so far. The wrap lies on her left, over the arm that holds the lantern. The hat is a thing of its own (`hatted`), for the owner has not said yet whether she wears it."""
+In clay so far. The wrap lies on her left, and the fist below it holds it off. She carries nothing. The hat is a thing of its own, and nothing is stuck into it as long as it is hers."""
 import math
 
 import numpy as np
 
 import head
 import looks
-from body import HERS, Person, beyond, head_on, put, settle
+import body
+from body import HERS, Person, beyond, head_on, settle
 from cut import Cut
 from faces import FACES, FEELINGS, FLUSH
 from hair import cap, lock, on, surface
@@ -18,17 +19,24 @@ from sewing import folded
 from ways import angles, between, finer, frame, smooth, turn, unit, vec
 
 MATTERS = {
-    'skin': (190, 132, 96), 'lip': (176, 96, 80), 'lip line': (104, 48, 44), 'teeth': (246, 236, 216), 'mouth': (92, 30, 34), 'tongue in mouth': (206, 100, 88), 'white': (248, 242, 230), 'iris': (112, 134, 128), 'iris dark': (58, 74, 78), 'iris light': (168, 190, 176),
-    'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (214, 208, 198), 'hair': (222, 216, 206), 'hair2': (206, 198, 188), 'wax': (236, 200, 130),
-    'wrap': (120, 116, 122), 'wrap inside': (160, 150, 140), 'hem': (100, 96, 102), 'dress': (150, 146, 142), 'skirt': (134, 130, 128), 'sash': (112, 106, 104), 'boots': (92, 86, 84), 'sole': (60, 56, 56), 'iron': (84, 84, 90, .5), 'glass': (255, 196, 96, 0, 1), 'strap': (96, 88, 84)}
+    'skin': (190, 132, 96), 'fold': (146, 92, 68), 'lip': (176, 96, 80), 'lip line': (104, 48, 44), 'teeth': (246, 236, 216), 'mouth': (92, 30, 34), 'tongue in mouth': (206, 100, 88), 'white': (248, 242, 230), 'iris': (112, 134, 128), 'iris dark': (58, 74, 78), 'iris light': (168, 190, 176),
+    'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (214, 208, 198), 'hair': (222, 216, 206), 'hair2': (206, 198, 188),
+    'wrap': (120, 116, 122), 'wrap inside': (160, 150, 140), 'hem': (100, 96, 102), 'dress': (150, 146, 142), 'skirt': (134, 130, 128), 'sash': (112, 106, 104), 'boots': (92, 86, 84), 'sole': (60, 56, 56)}
+
+LESS = 1.0  # so much coarser is all but her head, for rounds on her face
+
+
+def put(cut, part, shape, points, more, matter, each=.15):
+    body.put(cut, part, shape, points, more, matter, each * LESS)
+
 
 # Broad and settled: a trunk without much of a waist, large hands, the head a little smaller than Taper's and further ahead
-BUILD = dict(HERS, hips=9.0, neck=15.0, head=6.9, leg=(3.90, 3.72), arm=(3.55, 3.30), shoulder=2.80, ribs=(2.05, 1.52, 1.80), waist=(1.95, 1.58, 1.55), pelvis=(2.25, 1.62, 1.50), hip=(1.34, 1.46, 1.50), seat=1.22, bust=.98, joint=1.45,
+BUILD = dict(HERS, hips=9.8, neck=16.1, head=6.9, leg=(4.30, 4.10), arm=(3.75, 3.45), shoulder=2.80, ribs=(2.05, 1.52, 1.80), waist=(1.95, 1.58, 1.55), pelvis=(2.25, 1.62, 1.50), hip=(1.34, 1.46, 1.50), seat=1.22, bust=.98, joint=1.45,
              thigh=(1.40, 1.00), calf=1.02, ankle=.68, neck_thick=.112, hand=1.30, upper=(.80, .66), fore=(.80, .54), deltoid=.98, girdle=(.80, .70), slope=(.56, .56, .48, .38), foot=(4.3, 1.22))
 
 # Taper's own stance, the same leg and the same tilt, but calmer: she needs less of it
-STANDS = dict(hips=(.70, -.25, -.18), below=(-5, -5, 6), above=(5, 13, -5), head=(-7, -33, 6), neck=(0, -1.05, .10), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
-              left=((4.7, -4.4, 10.0), (.70, -.68, .10), (-.15, -.75, -.10), (1, .45, .28)), right=((-5.2, -.9, 8.0), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: .95, -1: .38}, blow=1.0)
+STANDS = dict(hips=(.70, -.25, -.18), below=(-5, -5, 6), above=(5, 13, -5), head=(-7, -38, 6), neck=(0, -1.05, .10), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
+              left=((4.7, -4.4, 10.8), (.70, -.68, .10), (-.15, -.75, -.10), (1, .45, .28)), right=((-5.2, -.9, 8.7), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: .95, -1: .38}, blow=1.0)
 POSES = {
     'stand': STANDS,
     'neutral': dict(hips=(0, 0, 0), below=(0, 0, 0), above=(0, 0, 0), head=(0, -6, 0), neck=(0, -.95, .18), feet=((1.95, 0, 0), (-1.95, 0, 0)), toes=((.16, -1, 0), (-.16, -1, 0)), knees=((.12, -1, 0), (-.12, -1, 0)),
@@ -41,11 +49,11 @@ head.OUTLINE['old'] = np.array([
     (0.00, .066, -.236, -.118, .06, 2.1), (0.05, .116, -.292, -.106, .08, 2.1), (0.10, .172, -.302, -.086, .10, 2.1), (0.15, .218, -.312, -.062, .11, 2.05), (0.20, .252, -.318, -.042, .12, 2.05),
     (0.26, .280, -.322, -.024, .14, 2.10), (0.32, .304, -.327, -.010, .18, 2.25), (0.38, .324, -.327, .004, .24, 2.40), (0.45, .333, -.320, .020, .30, 2.30), (0.52, .330, -.306, .040, .32, 2.20), (0.60, .300, -.264, .060, .32, 2.05), (0.70, .200, -.162, .070, .22, 2.0)])
 
-FACES['her'] = dict(head.HER, outline='old', fine=.35, planes=True, turn_out=8, front=1.0, veil=.70,
-                    eye=(.163, -.207, .432), eye_scale=1.02, iris=.68, pupil=.44, slant=-.05, open_up=.47, open_down=.31, flat=.62, lid=.021, lashes=.55,
-                    cheek_up=.012, bone=.004, jaw=.006, full=.012, chin_out=-.012, round=1.0, lips=.62, line=.24, mouth_wide=.112, smile=.022, smirk=.010, bend=2.8, nose_high=1.0, flush=FLUSH, ears=(1, -1), ear=1.16,
-                    brows=((.052, .566, .017), (.122, .598, .026), (.212, .592, .021), (.292, .548, .007)))
-FELT = dict(FEELINGS, rest={}, glad=dict(shut=.86, meet=.36, slant=-.08, brow_add=((.020, .026, .016, .000),) * 2, smile=.050, smirk=.008, bend=2.2, mouth_wide=.150, mouth_up=.018, lips=.50, gape=(.012, .078, 2.6, .40), laughs=1.0))
+FACES['her'] = dict(head.HER, outline='old', fine=.35, planes=True, turn_out=7, front=1.0, veil=.70,
+                    eye=(.163, -.207, .430), eye_scale=1.02, iris=.72, pupil=.46, slant=-.13, open_up=.44, open_down=.29, flat=.50, lid=.024, lashes=.50,
+                    cheek_up=.016, bone=.006, jaw=.016, full=-.004, chin_out=-.006, round=1.15, lips=.46, line=.34, mouth_wide=.128, mouth_up=-.010, smile=.030, smirk=.010, bend=2.6, nose_high=1.0, flush=FLUSH, ears=(1, -1), ear=1.12,
+                    brows=((.050, .588, .017), (.120, .612, .029), (.212, .590, .025), (.300, .530, .009)))
+FELT = dict(FEELINGS, rest={}, glad=dict(shut=1.0, meet=.40, slant=-.10, brow_add=((.018, .026, .018, .002),) * 2, smile=.052, smirk=.008, bend=2.2, mouth_wide=.152, mouth_up=.004, lips=.42, gape=(.012, .078, 2.6, .40), laughs=1.0))
 
 
 class Old(Head):
@@ -53,15 +61,24 @@ class Old(Head):
 
     def nose_plane(self, face):
         laughs = self.s.get('laughs', 0.0)
-        up = .014 * laughs
-        face = both(.055, face, mirrored(ball((.196, -.262, .322 + up), (.074 + .010 * laughs, .046 + .010 * laughs, .052))))  # her cheeks are still round where the wind reddens them
-        face = without(.034, face, mirrored(chain(between([(.062, -.372, .292), (.112, -.362, .226 + up), (.146 + .02 * laughs, -.318, .150)], 9), np.linspace(.004, .010 + .004 * laughs, 9), .004)))
-        face = without(.022, face, mirrored(chain(between([(.090, -.340, .352), (.160, -.330, .330), (.236, -.290, .346)], 7), np.full(7, .004), .004)))  # below the eyes
-        for z, y in ((.476, -.186), (.440, -.200), (.404, -.198)):  # where one squints into the wind
-            face = without(.014, face, mirrored(limb((.296, y - .03, z * .75 + .11), (.338, y + .075, z), .005, .003)))
-        ridge = chain(between([(0, -.300, .492), (0, -.338, .425), (0, -.368, .372), (0, -.402, .290), (0, -.408, .268)], 12), np.interp(np.linspace(0, 1, 12), (0, .35, .55, .85, 1), (.018, .025, .029, .029, .034)), .010)
-        nose = both(.026, ridge, mirrored(ball((.037, -.362, .256), (.027, .036, .023))), limb((0, -.335, .244), (0, -.402, .252), .017, .020))
+        up = .016 * laughs
+        face = both(.055, face, mirrored(ball((.192, -.258, .312 + up), (.076 + .010 * laughs, .050 + .012 * laughs, .050))))  # her cheeks are still round where the wind reddens them
+        face = without(.060, face, mirrored(ball((.292, -.215, .205), (.050, .070, .060))))  # and hollow below
+        face = both(.050, face, mirrored(ball((.158, -.205, .098), (.062, .058, .046))))  # the jaw has become soft
+        face = without(.030, face, mirrored(chain(between([(.060, -.372, .285), (.112, -.352, .225 + up), (.150 + .02 * laughs, -.306, .140)], 9), np.linspace(.005, .014 + .004 * laughs, 9), .004)))
+        face = without(.022, face, mirrored(chain(between([(.090, -.338, .350), (.160, -.328, .326), (.236, -.286, .344)], 7), np.full(7, .006), .004)))  # below the eyes
+        face = both(.030, face, mirrored(chain(between([(.120, -.318, .520), (.200, -.296, .512), (.286, -.226, .468)], 8), np.linspace(.012, .024, 8), .006)))  # the lid hangs over its outer corner
+        ridge = chain(between([(0, -.300, .492), (0, -.334, .425), (0, -.358, .378), (0, -.372, .310), (0, -.374, .290)], 12), np.interp(np.linspace(0, 1, 12), (0, .35, .55, .85, 1), (.018, .025, .030, .029, .036)), .010)
+        nose = both(.026, ridge, mirrored(ball((.041, -.342, .276), (.029, .034, .023))), limb((0, -.330, .268), (0, -.370, .274), .017, .020))
         return both(.030, face, nose)
+
+    def lived(self):
+        """What the wind and laughing have drawn on it."""
+        up, wide = .016 * self.s.get('laughs', 0.0), .022 * self.s.get('laughs', 0.0)
+        half = [[(.066, .280, .001), (.104, .246 + up, .0055), (.142 + wide, .196 + up, .0060), (.158 + wide, .146, .001)], [(.092, .338, .001), (.150, .312 + up, .0042), (.222, .326 + up, .001)],
+                [(.284, .446, .001), (.312, .470, .004), (.324, .490, .001)], [(.292, .424, .001), (.322, .428, .0045), (.330, .432, .001)], [(.286, .402, .001), (.314, .388, .004), (.324, .376, .001)]]
+        lines = [[(s * x, z, r) for x, z, r in line] for line in half for s in (1, -1)]
+        return self.marks(lines + [[(-.150, .690, .001), (-.05, .700, .0045), (.06, .692, .0045), (.140, .700, .001)], [(-.100, .738, .001), (.01, .744, .004), (.110, .736, .001)]], 'fold', .002)
 
     def inside_mouth(self, n=14, deep=8):
         """Between her two front teeth is a gap."""
@@ -71,15 +88,17 @@ class Old(Head):
 
 
 def hair(blow=0.0):
-    """White, combed back and wound into a knot, through which she sticks the taper for the next lamp. The wind has pulled some of it out, on the side away from it."""
+    """White, combed back and wound into a knot. The wind has pulled some of it out, on the side away from it."""
     low, high = (-.75, -.60, -.30), (.75, 1.05, 1.30)
-    close = cap(((0, .80), (25, .775), (48, .70), (66, .585), (82, .47), (100, .40), (130, .32), (180, .26)), .030)
-    combed = [lock([on(a, 40, .012), on(a + (180 - abs(a)) * np.sign(a) * .35, 34, .030), on(a + (180 - abs(a)) * np.sign(a) * .75, 14, .036), vec(np.sign(a) * .04, .50, .56)], (.07, .10, .09, .05), .30, 14) for a in (-80, -45, 45, 80)]
-    crown = lock([on(0, 58, .008), on(0, 88, .030), on(180, 50, .036), vec(0, .50, .60)], (.14, .19, .17, .07), .24, 14)
-    knot = both(.030, ball((0, .575, .585), (.135, .105, .125)), *[ball(vec(0, .600, .585) + vec(math.cos(a) * .085, 0, math.sin(a) * .080), (.070, .085, .070)) for a in np.linspace(0, 2 * math.pi, 5)[:-1] + .5])
-    loose = [lock([on(-66, 34, .035), on(-78, 14, .066), vec(-.45, -.05, .42)], (.014, .017, .003), .7, 12), lock([on(-104, 10, .04), on(-114, -8, .062), vec(-.47, .24, .22)], (.014, .017, .003), .7, 12), lock([on(16, 60, .030), on(-6, 44, .060), on(-22, 32, .064)], (.012, .014, .003), .7, 12)]
-    stick = limb((.26, .56, .40), (-.30, .62, .88), .026, .026)
-    return [surface(both(.050, close, crown, *combed), low, high, .012, 'hair'), surface(knot, low, high, .012, 'hair2'), surface(both(.004, *loose), low, high, .011, 'hair'), surface(stick, low, high, .012, 'wax')]
+    close = cap(((0, .800), (14, .806), (34, .765), (54, .67), (70, .52), (82, .42), (100, .39), (130, .30), (180, .24)), .024)
+    strands = []
+    for a, lift in ((-96, .026), (-70, .030), (-44, .030), (-20, .028), (8, .029), (32, .030), (58, .030), (84, .026)):  # combed back, and one sees the comb
+        s = np.sign(a)
+        strands.append(lock([on(a, 44 - .10 * abs(a), .010), on(a + (180 * s - a) * .22, 54 - .16 * abs(a), lift), on(a + (180 * s - a) * .62, 40 - .16 * abs(a), lift + .004), vec(s * .03, .500, .57)], (.018, .058, .060, .034), .34, 14))
+    knot = both(.024, ball((0, .575, .575), (.120, .100, .115)), *[ball(vec(0, .600, .575) + vec(math.cos(a) * .082, 0, math.sin(a) * .076), (.066, .085, .066)) for a in np.linspace(0, 2 * math.pi, 5)[:-1] + .5])
+    loose = [lock([on(-78, 16, .024), on(-90, 0, .050), vec(-.430, .020, .30), vec(-.480, .050, .22)], (.020, .020, .014, .002), .5, 12), lock([on(-52, 34, .022), on(-66, 20, .050), vec(-.44, -.13, .56), vec(-.52, -.10, .52)], (.018, .018, .012, .002), .5, 12),
+             lock([vec(-.06, .52, .47), vec(-.12, .52, .34), vec(-.22, .50, .27)], (.026, .020, .002), .5, 12)]
+    return [surface(close, low, high, .012, 'hair'), surface(both(.004, *strands[::2]), low, high, .011, 'hair'), surface(both(.004, *strands[1::2]), low, high, .011, 'hair2'), surface(knot, low, high, .012, 'hair2'), surface(both(.004, *loose), low, high, .010, 'hair')]
 
 
 looks.HAIR['her'] = hair
@@ -99,16 +118,15 @@ def wavy(grid, count, deep, lead=.0, start=.25, seed=0.0):
 
 
 def wrap(cut, w, p):
-    """A square of felt as heavy as a door. It lies over the shoulder in the wind and breaks over the arm with the lantern: from there it hangs, behind her to her calves, and its far corner is in the wind."""
+    """A square of felt as heavy as a door. It lies over the shoulder in the wind, and her arm below holds it off: from there it hangs, behind her to her calves, and its far corner is in the wind."""
     t, a, blow = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow']
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
-    out, ahead, up = vec(1, 0, 0), vec(0, -1, 0), vec(0, 0, 1)
-    mid = (elbow + wrist) / 2
+    mid, held = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0)
     lines = [  # from her breast round the shoulder to the back: each from its upper edge over the arm to the hem
-        [t(-1.05, -1.95, 19.75), t(.35, -2.55, 18.5), wrist + vec(-1.3, -.2, 1.0), wrist + vec(-.7, -1.0, -.4), wrist + vec(-.4, -.8, -2.9), wrist + vec(-.2, -.5, -5.0)],
-        [t(.95, -1.75, 20.5), t(2.3, -2.2, 18.9), wrist + vec(.2, -.1, 1.1), wrist + vec(.5, -.9, -.5), wrist + vec(.7, -.7, -3.6), wrist + vec(.9, -.4, -6.2)],
+        [t(-1.05, -1.95, 19.75), t(.35, -2.55, 18.5), held + vec(-.9, .5, 1.5), held + vec(0, -.1, .35), held + vec(.3, .1, -2.6), held + vec(.1, .5, -5.4)],
+        [t(.95, -1.75, 20.5), t(2.3, -2.2, 18.9), held + vec(.3, .6, 1.45), held + vec(1.0, -.1, .1), held + vec(1.2, .2, -3.4), held + vec(1.3, .6, -6.6)],
         [t(2.15, -1.05, 21.15), shoulder + vec(.7, -1.0, -.4), mid + vec(.1, -.3, 1.15), mid + vec(1.1, -.6, -.4), mid + vec(1.3, -.6, -3.9), mid + vec(1.6, -.5, -6.9)],
-        [t(2.6, .25, 21.35), shoulder + vec(1.15, .25, .15), elbow + vec(.35, -.2, .95), elbow + vec(1.05, .1, -.6), elbow + vec(.9, .2, -4.4), vec(elbow[0] + 1.3, elbow[1] + .2, 2.9)],
+        [t(2.5, .25, 21.25), shoulder + vec(1.05, .25, -.15), elbow + vec(.35, -.2, .95), elbow + vec(1.05, .1, -.6), elbow + vec(.9, .2, -4.4), vec(elbow[0] + 1.3, elbow[1] + .2, 2.9)],
         [t(1.8, 1.75, 21.1), shoulder + vec(.35, 1.75, -.9), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 3.1, -4.8), vec(elbow[0] - .3, elbow[1] + 3.8, 2.3)],
         [t(.35, 2.35, 21.1), t(.9, 3.0, 19.3), t(1.1, 3.0, 17.0), vec(1.9, 3.3, 9.0), vec(1.7, 4.1, 5.6), vec(1.5, 4.8, 2.2)],
         [t(-1.35, 2.05, 20.4), t(-1.5, 2.75, 18.8), t(-1.5, 2.75, 17.0), vec(-1.2, 3.2, 9.2), vec(-1.8 - .9 * blow, 4.1, 5.9), vec(-2.0 - 1.8 * blow, 4.9, 2.6 + .3 * blow)],
@@ -124,9 +142,9 @@ def wrap(cut, w, p):
     # Its upper edge is turned over once, low, so that her neck and her face are free
     top = between(grid[1] + (0, 0, .05), 60)
     put(cut, 'wrap edge', chain(top, np.interp(np.linspace(0, 1, 60), (0, .3, .6, 1), (.34, .46, .44, .30)), .05), top, 1.2, 'wrap', .12)
-    # A strap from there under the free arm holds it
+    # One corner of it, twisted, goes under her free arm and holds all of it
     line = [grid[1, 2], t(-1.5, -1.75, 19.0), t(-2.2, -1.1, 18.2), t(-2.45, .1, 18.0), t(-2.2, 1.7, 18.4), grid[3, -3]]
-    put(cut, 'strap', chain(between(line, 40), np.full(40, .30), .05, .5, [unit(v - w.wear(vec(0, 0, 18))) for v in between(line, 39)]), line, 1.2, 'strap', .10)
+    put(cut, 'wrap edge', chain(between(line, 40), np.interp(np.linspace(0, 1, 40), (0, .5, 1), (.34, .30, .42)), .05, .7, [unit(v - w.wear(vec(0, 0, 18))) for v in between(line, 39)]), line, 1.2, 'wrap', .10)
 
 
 def skirt(cut, w, p):
@@ -143,23 +161,6 @@ def skirt(cut, w, p):
     cut.cloth(grid[:, :-1], .24, 'skirt', closed=True)
 
 
-def lantern(cut, w):
-    """What the wrap is for. Four small panes, a hood of iron, a ring in her fist."""
-    a = w.arms[1]
-    ring = vec(*a['at'])
-    top = ring - vec(0, 0, 1.05)
-    around = np.linspace(0, 2 * math.pi, 16)
-    put(cut, 'lantern', both(.02, chain(np.array([ring + vec(math.cos(k) * .35, -math.cos(k) * .45, math.sin(k) * .85 - .35) for k in around]), np.full(16, .13), .02)), [ring], 2.2, 'iron', .08)
-    lathe = lambda rings, matter: cut.lathe([[top + vec(math.cos(k) * r, math.sin(k) * r, -z) for k in np.linspace(0, 2 * math.pi, 13)[:-1]] for r, z in rings], matter)
-    cut.begin('lantern')
-    lathe([(.30, -.10), (.45, .05), (1.25, .75), (1.30, .95), (1.05, 1.0)], 'iron')
-    lathe([(1.0, 1.0), (1.02, 2.0), (.92, 3.05)], 'glass')
-    lathe([(.95, 3.0), (1.2, 3.1), (1.2, 3.45), (.6, 3.5)], 'iron')
-    for k in range(4):
-        d = vec(math.cos(k * math.pi / 2 + .5), math.sin(k * math.pi / 2 + .5), 0) * 1.06
-        cut.bone(top + d - vec(0, 0, .9), top + d * .95 - vec(0, 0, 3.15), ((0, .12, .12), (1, .12, .12)), (1, 0, 0), 'iron')
-
-
 def boots(cut, w):
     for s in (1, -1):
         shape, sole, _ = w.boot(s, .62)
@@ -173,7 +174,7 @@ def boots(cut, w):
 def her_head(cut, w, p):
     size = w.b['head']
     face = Old(**dict(FACES['her'], **dict(FELT[p.get('feel', 'rest')], **p.get('face', {})), neck_form=w.neck_in_head()))
-    head_on(cut, w, face, [('hair', job) for job in hair()], [])
+    head_on(cut, w, face, [('hair', job) for job in hair()], face.lived())
     cut.face = w.head_at, w.head_ways, size
     cut.flush = 'head', 'skin', w.head_at, w.head_ways, size, face.s.get('flush', ())
     cut.shade = ('head', 'chest'), w.head_at, w.head_ways, size
@@ -214,6 +215,5 @@ def build(pose='stand', **more):
     skirt(cut, w, p)
     boots(cut, w)
     wrap(cut, w, p)
-    lantern(cut, w)
     settle(cut)
     return cut

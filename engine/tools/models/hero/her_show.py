@@ -12,7 +12,7 @@ from cut import Cut, Openness, Seen
 from finished import Finished
 from her_outlines import BACK, INK, hat_on, line_up, stack, taper, written
 from sculpt import smoothed
-from show import VIEWS, smaller, tones
+from show import KEY, smaller, tones
 from ways import turn, vec
 
 
@@ -44,20 +44,43 @@ def black(cut, degrees, fine, down=56, over=4):
 
 
 def clay(cut, degrees, fine, down=56, how='clay', over=2):
-    it = turned(cut, degrees)
-    s = Seen(it, 0, down, fine, over, 1.206 if down in (37, 56) else 1.0)
-    p = smaller(tones(s, Openness(it), how, True), over)
+    """The figure stays as it is, camera and light go round it, so how open its places are is worked out once."""
+    if not hasattr(cut, 'open_to'):
+        cut.open_to = Openness(cut)
+    s = Seen(cut, -degrees, down, fine, over, 1.206 if down in (37, 56) else 1.0)
+    p = smaller(tones(s, cut.open_to, how, True, turn((0, 0, 1), -degrees) @ KEY), over)
     return p[..., :3] + np.array(BACK) * (1 - p[..., 3:]), int(round(-s.top / over)), int(round(-s.left / over))
+
+
+GREYS = {'skin': 176, 'fold': 128, 'lip': 132, 'lip line': 62, 'teeth': 236, 'mouth': 44, 'tongue in mouth': 128, 'white': 244, 'iris': 112, 'iris dark': 62, 'iris light': 158, 'pupil': 16, 'glint': 255, 'spark': 255, 'line': 40, 'brow': 104, 'hair': 226, 'hair2': 212}
+
+
+def faces(out, feelings):
+    """Her head alone, in clay with the values that a face needs: from the front, the game's camera, half turned and in profile. Below: as small as in the game."""
+    her.LESS, rows, small = 2.5, [], []
+    her.MATTERS.update({k: (v,) * 3 + tuple(her.MATTERS[k][3:]) for k, v in GREYS.items()})
+    for feeling in feelings:
+        cut, w = her.build('stand', feel=feeling), her.person(her.POSES['stand'])
+        cut.flush = None
+        yaw = np.degrees(np.arctan2(w.head_ways[0, 1], w.head_ways[1, 1]))
+        print(feeling, 'looks up', round(float(np.degrees(np.arcsin(-w.head_ways[2, 1])))), 'degrees')
+        near = [clay(cut, yaw + a, fine, down, 'colour') for a, down, fine in ((0, 8, 40), (0, 56, 40), (38, 20, 40), (90, 4, 40))]
+        rows.append(line_up([(p[:int(40 * h)], 0, 0) for (p, *_), h in zip(near, (8.6, 10.2, 9.4, 8.6))], 20))
+        small += [clay(cut, yaw + a, 5, 56, 'colour', 4) for a in (0, 40, -40)] + [clay(cut, yaw, 15, 56, 'colour', 2)]
+    p = stack(*rows, line_up(small, 16))
+    cv2.imwrite(out, np.round(np.clip(p[..., ::-1], 0, 1) * 255).astype(np.uint8))
 
 
 def main(out, words):
     started = time.time()
     if 'rough' in words:
         sculpt.ROUGH = 1.9
+    if 'face' in words:
+        return faces(out, [word for word in words if word in her.FELT] or ('rest', 'glad'))
     cut, w = her.build('stand'), her.person(her.POSES['stand'])
     print('built', round(time.time() - started), 's')
     if 'hat' in words:
-        joined(cut, [hat_on(w)])
+        joined(cut, [hat_on(w, ('hat',))])
     then = taper()
     beside = lambda x, y: joined(Cut(her.MATTERS), [(then[0] + vec(x, y, 0), then[1])])
     sides = (0, 90, 180, -90)
