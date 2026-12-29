@@ -293,7 +293,7 @@ def picture(what):
 
 if __name__ == '__main__':
     pick = [int(a)-1 for a in sys.argv[2:]] or list(range(len(WHO))); todo = [(i, m) for i in pick for m in ('side', 'dry', 'wet')]
-    with cf.ProcessPoolExecutor(6) as ex: r = dict(zip(todo, ex.map(picture, todo)))
+    with cf.ProcessPoolExecutor(2) as ex: r = dict(zip(todo, ex.map(picture, todo)))
     from sheet import page
     for (title, who), end in zip(PAGES, ('trees', 'ground')):
         cells = [(i+1, WHO[i][1:6], [r[i, m] for m in ('side', 'dry', 'wet')]) for i in who if i in pick]

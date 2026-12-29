@@ -27,7 +27,7 @@ A drawing of the whole land from above with its heights, water and ways, and pic
 ## What you hold yourself to
 
 - Look at real land first, then at how the best have done it, with sources. Take rules and never a map.
-- Rough before fine: the whole land as bare ground on which one can already walk, before the first bush.
+- Each place begins with a page of yours, and you hold to [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work): grey and whole, before the first bush.
 - Show several, really different ones, before you build one.
 - Water runs downhill, everywhere.
 - The rules and the picture ask the same place how high the ground is.
