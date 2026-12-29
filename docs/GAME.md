@@ -120,6 +120,8 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 The bottom button rolls when nothing is near. While wolves hunt her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
+Words stay clear of the two who speak. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. At rest or when a piece comes along, go up or down to a row and left or right to change the skill.
+
 ## What is there
 
 | Part | State |
@@ -127,6 +129,6 @@ The bottom button rolls when nothing is near. While wolves hunt her it rolls ins
 | The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
-| Effects, words on the screen, sound | Not there |
-| A program that one can play | The first steps at home. No words on the screen or saves yet |
+| Effects and sound | Not there |
+| A program that one can play | From her house to the green garden with a controller or keys. No saves yet |
 | Levels and ranks of skills | Not there |

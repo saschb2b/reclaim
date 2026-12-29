@@ -66,3 +66,18 @@ cmake -S . -B .build/check -G Ninja && ninja -C .build/check
 What MSYS2 calls SDL2 imitates it on top of SDL3 and has other ideas about controllers, so on Windows `tools/sdl2.sh` makes the real one, the same that Beyond ships.
 
 All of it has about 1,300 files, so the first time takes some minutes. After that only what has changed is built.
+
+## The play screen
+
+The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/tree/91aa952c4653c72767c3cff2f238ce879ad25df3/game) are the reference. The port lives in `game/play` in C++. The rules give it words and times. The land gives it places in the picture.
+
+| Here | What came from Beyond |
+| --- | --- |
+| `ink.cpp`, `shaders.h` | NovaUI, NovaUIText, NovaUIKerning and the shaders NovaSerif, NovaHeart and NovaGlyph. The waiting light and line follow NovaLoading. |
+| `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
+| `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts sit at the right of the middle four by three part of the picture. |
+| `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. |
+| `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
+| `Screen::panel` | The rows and choices come from Reclaim's rules. This first list is temporary. |
+
+The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) at weight 740. The [SIL Open Font License](../game/interface/OFL.txt) stays with the font. To change the letters run `python3 tools/letters.py` with Pillow and its text layout support. As in Beyond's `engine/tools/letters.py`, each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `metrics.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.

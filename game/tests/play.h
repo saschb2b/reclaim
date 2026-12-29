@@ -1,6 +1,7 @@
 // A player for the tests. One press lasts one step. A walk uses the same stick as a person would.
 #pragma once
 
+#include <functional>
 #include <queue>
 
 #include "game/rules/rules.h"
@@ -17,7 +18,10 @@ inline Input button(bool Input::*key) {
 struct Play : Rules {
     using Rules::Rules;
 
+    std::function<void(Input)> drive;  // the window can take each press through its own devices
+
     void press(Input input = {}) {
+        if (drive) return drive(input);
         events.clear();
         step(1.0 / 60, input);
     }

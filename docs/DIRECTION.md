@@ -30,6 +30,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Joy in every place.** In Beyond an agent called Moments fills places with small things that make one stay, and the owner wants his soul here, too: "the strive to fill areas with joy and with life", so that a place goes "from a very cold place to a cozy, warm, exploration, rich area", and the finding of "niche things". Not what he made there: "It should fit our game here." The skill [moments](../.claude/skills/moments/SKILL.md) calls him "from time to time", and [the list](JOYS.md) has what he found.
 
+**The hand of Beyond.** Keep the places, sizes and times of its prompts, messages, menus, tabs and options. The owner wants its behaviour in our own design.
+
 **No pixel art.** "In comparison to Dungeons of Infinity and Beyond, we are not having here any like retro pixel characters and whatnot." There the drawn figures of an old game walk through a modelled world. Here nothing on the screen imitates an old one.
 
 ## What they have refused
