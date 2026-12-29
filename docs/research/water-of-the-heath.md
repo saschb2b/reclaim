@@ -79,6 +79,13 @@ Everything that asks for `awake` or `wake`, and when one can see why it starts. 
 | Which cards burn (`land_burnt.cpp`) | By `when` | By the clock of the green |
 | Shores, brook and wheel in the ear | By the water around her | The front needs a voice of its own: where it is, and how strong. For `sound` |
 
+### Seen by a stranger
+
+Somebody who did not know the land looked at pictures of the first rain. Two things to mend with the rules:
+
+- **A full-grown leaf lies on the mud** at 700, 640 while the first rain falls. It is one of the big leaves above: each comes up when there is water below it.
+- **The old channel does not lead water.** At 640, 655 the puddles lie alike inside and outside of its bed. What the rain leaves has to stand in the bed first and run along it, and least of it beside the channel.
+
 ### Saves and tests
 
 - **Saves** hold `awake` and `wake`, version 5. The new clock needs a new version. An old save with `awake` gets "long ago", so everything stands as it did.
