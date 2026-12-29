@@ -33,6 +33,26 @@ Whatever has a link is a finding, and I have opened that page. **Mine** marks wh
 
 **Where the makers disagree:** in Tsushima the wind got a voice so that one notices it. In Thief the background stayed so plain that one notices everything else. We go with Thief, because the pack has to be heard through our wind.
 
+## What came out
+
+29 December 2026, the first rough version, on a PC. **Nobody has heard it.** These are numbers and nothing else.
+
+| What we expected | What the test `sound_wind` measures |
+| --- | --- |
+| From calm to full wind at least 15 dB | 27 dB, and 9 dB from 0.4 to 0.85 |
+| 4 dB or more between the ears in a wind from the side | 6 dB from the west, 8 dB from the east, 1 dB from the north |
+| The front of a new wind is in one ear first | One second before the other |
+| Before it turns, nothing | 43 dB below the wind that was |
+| A quiet moment in every half minute | 11 and 18 seconds that are 8 dB below the loudest |
+| A few percent of one core | 0.036 ms for each step on this PC, that is 0.2 percent. A handheld that is ten times slower would need 2 percent. **Not measured on one** |
+| No longer start | 1.35 seconds to calculate all 33 sounds, beside the game in a thread of its own, and 7 MB. The first moments on a slow handheld can be silent |
+| The whole evening | -24 LUFS, the highest peak at -4.6 dB. The morning in autumn lies 6 dB below the evening, until she walks |
+
+- **How close to the real thing:** the octaves from 125 to 8000 Hz beside recordings of others, which we keep outside the repository. Leaves are 1 to 2 dB from two recordings of trees and up to 4 dB from two others. Steps are 3 dB from a step on dirt and from one in dry grass, 4 to 5 dB from one in wet grass.
+- **What we could not compare:** the recordings of grass in the wind and of bare trees are full of low noise from their own microphones, so ours are 5 to 10 dB away and we do not know which is right. We have no recording of anything that breathes below a floor.
+- **The gusts of the rules** come every 1.6 seconds, which is too even for an ear. We smooth them and take the long ones from the grass.
+- **Far trees** first rushed all together without a pause. Now each crown falls off faster with its distance, and the wind rests between two gusts.
+
 ## Not found
 
 - A game in which one is meant to hear the side of the wind, and what players said about it. theHunter shows it as a cone.
