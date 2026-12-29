@@ -36,7 +36,8 @@ double length_of(Moment::Act act) {
     return all.count / all.each_second;
 }
 
-constexpr double kSlides = 17, kFarthest = 72;  // of what is left of the way in a second, and a longer one is no shove: the lake has given her back
+constexpr double kSlides = 17;                 // of what is left of the way in a second
+constexpr double kSteps = 3, kFarthest = 72;  // A shorter way than this is her own step, and a longer one is no shove: the lake has given her back
 
 ThingType make_type() {
     ThingType type;
@@ -59,18 +60,15 @@ void Taper::step(const Rules& state, double seconds) {
                 begin(is_ember ? Moment::kRod : Moment::kBoomerang, is_ember ? 0.25 : 0.375);
                 break;
             }
-            case Event::kHurt: {
-                // The rules have moved her away from it in one step. One sees her being driven there.
-                const Point back{was_.x - state.hero.x, was_.y - state.hero.y};
-                const double far = length(back.x, back.y);
-                is_driven_ = was_.x >= 0 && far > 2 && far < kFarthest;
-                if (is_driven_) slides_ = back, bitten_ = std::atan2(back.y, back.x);
-                begin(Moment::kHurt, 0.3);
-                break;
-            }
+            case Event::kHurt: is_driven_ = false, begin(Moment::kHurt, 0.3); break;
             case Event::kGain: if (is_here) begin(Moment::kHoldingItem, 1.8); break;
             default: break;
         }
+    }
+    // The rules move her away from a hit in one step, with it or right after. One sees her being driven there.
+    const Point back{was_.x - state.hero.x, was_.y - state.hero.y};
+    if (const double far = length(back.x, back.y); act_ == Moment::kHurt && !is_driven_ && was_.x >= 0 && far > kSteps && far < kFarthest) {
+        is_driven_ = true, slides_ = back, bitten_ = std::atan2(back.y, back.x);
     }
     was_ = {state.hero.x, state.hero.y};
     const double high = state.hero.flies ? 13 * smooth(0, 0.12, state.hero.roll) : 0;
