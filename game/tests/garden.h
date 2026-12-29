@@ -102,9 +102,9 @@ struct Garden : Play {
         return {0.8 * side, (606 - hero.y) * 0.05};
     }
 
-    // The fight can end on the isle. Pass the tree before gliding north, even with eight-way keys.
+    // The fight can end on the isle or in the shallows around it, with no way on foot to the shore. Pass the tree before gliding north, even with eight-way keys.
     void leave_isle() {
-        if (kIsle.inside(hero.x, hero.y) <= -20) return;
+        if (!way(850, 606, false).empty()) return;
         walk(1010, 736);
         for (int i = 0; i < 8 * 60 && hero.y >= 606 && dead <= 0; i++) {
             Input in = to(980, 590);
