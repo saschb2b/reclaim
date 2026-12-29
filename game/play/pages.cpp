@@ -1,5 +1,7 @@
 #include "game/play/pages.h"
 
+#include "game/play/hand.h"
+
 namespace reclaim {
 
 void Pages::apply(const Options& values) {
@@ -60,8 +62,9 @@ Pages::Action Pages::step(int step, bool panel) {
         return pad.down(slot, beyond::Controllers::kFirstButton + place) || board.down(key) || board.down(arrow);
     };
     const int dx = down(15, 'D', 39) - down(14, 'A', 37), dy = down(13, 'S', 40) - down(12, 'W', 38);
-    const double x = dx || dy ? dx : pad.axis(slot, beyond::Controllers::kFirstAxis);
-    const double y = dx || dy ? dy : pad.axis(slot, beyond::Controllers::kFirstAxis + 1);
+    const Point tilt = stick(pad, slot);
+    const double x = dx || dy ? dx : tilt.x;
+    const double y = dx || dy ? dy : tilt.y;
     const bool new_x = tap(14) || tap(15) || board.pressed('A') || board.pressed('D') || board.pressed(37) || board.pressed(39);
     const bool new_y = tap(12) || tap(13) || board.pressed('W') || board.pressed('S') || board.pressed(38) || board.pressed(40);
     const auto way = way_.ask(step, {x, y, new_x, new_y, yes || back}, false);

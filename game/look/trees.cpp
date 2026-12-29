@@ -7,6 +7,7 @@
 
 #include "view/forest_crowns.h"
 #include "view/forest_trees.h"
+#include "view/limbs.h"
 #include "view/season_leaves.h"
 #include "view/wood.h"
 
@@ -114,6 +115,55 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
     }
 }
 
+// --- From above ------------------------------------------------------------------------------------------------------
+
+// A bough and what grows out of it. The eye is above, so all of them spread, and hardly rise.
+void add_bare_bough(const Vector& from, double turn, double far, double thick, int depth, int number, double own, std::vector<Corner>& to) {
+    const auto dice = [&](int salt) { return hash(own, number, 900 + salt) * 2 - 1; };
+    const auto on = [&](double way, double along) { return Vector{std::cos(way) * along, std::sin(way) * along, along * 0.22}; };
+    const Vector knee = from + on(turn + 0.20 * dice(0), far * 0.50), tip = knee + on(turn + 0.45 * dice(1), far * 0.50);
+    constexpr double kDark = 0.32;  // from above it is less pale than the ground
+    Limb limb;
+    limb.bends = {{from, thick, kDark}, {knee, thick * 0.62, kDark}, {tip, 0.22, kDark}};
+    limb.bark = BarkSort::kBare;
+    limb.is_aloft = true;
+    for (const LimbQuad& quad : grow_limb(limb)) {
+        if (quad.facing.z < 0) continue;
+        for (const WoodCorner& corner : quad.corners) to.push_back(corner.packed());
+    }
+    if (depth <= 0) return;
+    const double side = dice(2) < 0 ? -1 : 1;
+    add_bare_bough(from + (knee - from) * 0.75, turn + side * (0.62 + 0.18 * dice(3)), far * 0.52, thick * 0.55, depth - 1, number * 2 + 1, own, to);
+    add_bare_bough(knee + (tip - knee) * 0.25, turn - side * (0.58 + 0.18 * dice(4)), far * 0.42, thick * 0.45, depth - 1, number * 2 + 2, own, to);
+}
+
+const std::vector<Corner>& grown_from_above(ForestKind kind, int variant, int size, const Season& season, bool lives) {
+    static std::map<std::tuple<int, int, int, int, bool>, std::vector<Corner>> all;
+    const auto key = std::make_tuple(static_cast<int>(kind), variant, size, static_cast<int>(season.kind), lives);
+    const auto found = all.find(key);
+    if (found != all.end()) return found->second;
+    const double much = kSmallest + kStep * size;
+    Tree tree = forest_tree(kind);
+    tree.season = season;
+    tree.turns = turns_in_our_land(tree, variant);
+    for (double* const part : {&tree.high, &tree.radius, &tree.rise, &tree.bulge}) *part *= much;
+    std::vector<Corner> grown;
+    if (lives) {
+        PlantSight sight;
+        sight.cosine = 1, sight.sine = 0;
+        grown = grow_tree(tree, variant % variants_of(tree), sight, trunk_for(tree, variant)).crown;
+    } else {
+        const int boughs = 5 + variant % 3;
+        const double own = variant * 13 + size, first = hash(own, 0, 899) * kTau;
+        for (int i = 0; i < boughs; i++) {
+            const double turn = first + kTau * (i + 0.5 * hash(own, i, 898)) / boughs;
+            add_bare_bough({tree.middle, 0, 0}, turn, tree.radius * (0.72 + 0.38 * hash(own, i, 897)), 1.7, 2, 1 + i * 16, own, grown);
+        }
+        begin_again(grown);
+    }
+    return all.emplace(key, std::move(grown)).first->second;
+}
+
 // The same tree as nets. Their pictures cannot change by themselves, so the dead trunk gives way to the living one, and the crown comes out of the dead boughs.
 struct Nets {
     std::vector<Corner> dead_foot, foot, boughs, crown;
@@ -156,6 +206,15 @@ void swell(std::vector<Corner>& of, size_t first, double much, double x, double 
         if (much <= 0) fold(&of[at], 0);
         else for (size_t i = at; i < at + 4; i++) of[i].x = at_x + (of[i].x - at_x) * part, of[i].y = at_y + (of[i].y - at_y) * part, of[i].z *= part;
     }
+}
+
+void add_tree_from_above(const Thing& thing, double green, const Season& season, std::vector<Corner>& to) {
+    const ForestKind kind = kind_of(thing);
+    const Tree& tree = forest_tree(kind);
+    const int size = std::clamp(static_cast<int>(std::lround((thing.r - kSmallest) / kStep)), 0, kSizes - 1);
+    const int variant = static_cast<int>(hash(thing.x, thing.y, 71) * kTreeVariants), number = static_cast<int>(hash(thing.x, thing.y, 72) * PlantCorner::kBoughs);
+    const bool mirrored = hash(thing.x, thing.y, 73) > 0.5;
+    plant_there(grown_from_above(kind, variant, size, season, green > 0.45), mirrored ? thing.x + tree.middle : thing.x - tree.middle, thing.y + tree.stands, 0, mirrored, number, to);
 }
 
 void add_tree(const Thing& thing, double green, const Season& season, bool leaves, std::vector<Corner>& to) {

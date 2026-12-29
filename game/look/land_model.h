@@ -29,6 +29,9 @@ public:
 
     // Before every picture: what has changed since the last one, for the part of the land that somebody sees
     void follow(const Rules& state, const beyond::Rectangle& seen);
+    // For the map: each tree here as one sees it from straight above. They stay like that until all of them are as before.
+    void lay_trees(const beyond::Rectangle& seen);
+    void raise_trees();
     // The floor on the flat picture of the scene, and the shape of the water
     void lay(beyond::Scene& scene, const Rules& state);
 
@@ -60,6 +63,7 @@ private:
         Look shown;
         double turned = 0;
         bool has_shade = false;  // of its leaves
+        bool is_laid = false;    // It is as the map shows it.
     };
     // What fire has of a cell, from 0 to 1
     struct Burnt {
@@ -90,6 +94,7 @@ private:
     void plant(Piece& piece, beyond::RoomModel& model);
     void build(size_t number);
     void put(Slot& slot, const Look& look);
+    void fill(const Slot& slot, Built built);
     static Look look_of(const Thing& thing, const Rules& state);
     double at_corner(const std::vector<float>& of, const Piece& piece, double x, double y) const;
 

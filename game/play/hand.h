@@ -6,6 +6,7 @@
 
 namespace reclaim {
 
+Point stick(const beyond::Controllers& pad, int slot);
 bool hunted_talk(const State& state);
 Piece choosing(const Panel& panel);
 

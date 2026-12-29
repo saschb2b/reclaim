@@ -1,4 +1,4 @@
-// Journeys 1 to 4. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 5. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 4;
+constexpr uint8_t kJourney = 5;
 
 class Record {
 public:
@@ -81,6 +81,8 @@ public:
                 if (!read_) field(bits);
             }
         }
+        if (file_[4] >= 5) fields(r.story.phase, r.wrap, r.story.held);
+        if (r.story.phase > State::Story::kAfter || r.wrap < 0 || r.wrap > 1 || r.story.held < 0 || r.story.held > 26) return false;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();
         if (home && r.story.at < 9 && r.people.empty()) return false;
