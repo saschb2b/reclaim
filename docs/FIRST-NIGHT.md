@@ -70,6 +70,7 @@ It thinks about it. Then it takes one hand away, and one sees the water.
 
 | What you do | What happens |
 | --- | --- |
+| You are behind the boat before dusk | All six walk past it, five and then the late one, and you are close enough to touch them. Four go on. The rest is the same |
 | They smell, see or hear you | Both come. While they hunt you, nobody drinks |
 | They catch you | It gets dark. You wake up beside the fire in the same night. **The digging has stopped.** From the mud to the fire run two scrapes of heels, and beside them the paws of the dog. At the mud nobody is left. The lump lies there, and its bowl is only half full. Above the water the clay is still wet, up to the rim |
 | You watch for a long time | The hands get tired. The digger drinks, three laps, and one hears each. Then the two trot off, and half is left |
