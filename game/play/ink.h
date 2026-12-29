@@ -6,12 +6,11 @@
 #include <string_view>
 
 #include "draw/graphics.h"
-#include "system/input.h"
+#include "game/play/buttons.h"
 
 namespace reclaim {
 
 constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68;
-enum class Key { kUse, kBack, kSweep, kStone, kEmber, kRoll, kPrevious, kNext };
 
 class Ink {
 public:

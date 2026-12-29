@@ -161,30 +161,36 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 ## Playing
 
-*Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
+*Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. Letters on the controller below are for Xbox. The picture shows the signs of the controller in your hands. F11 or Alt and Enter switches to full screen and back.
 
 Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. Each step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
-| Sweep | Right face button | J |
-| Throw a stone | Left face button | K |
-| Throw an ember | Top face button | I |
-| Roll | Right shoulder | Space |
-| Use what is near, or choose | Bottom face button | E |
-| Go back outside a piece choice | Right face button | Escape |
-| Pause or resume | Start | P or Escape |
-| Change tabs in Options | Shoulders | Q and R |
+| Use or choose | Bottom (A) | E |
+| Sweep | Left (X) | J |
+| Throw a stone | Right shoulder (RB) | K |
+| Throw an ember | Top (Y) | I |
+| Dodge | Right (B) | Space |
+| Run while held | Right trigger (RT) | Shift |
+| Back outside a piece choice | Right (B) | Esc |
+| Pause or resume | Start | P or Esc |
+| Previous tab | Left shoulder (LB) | Q |
+| Next tab | Right shoulder (RB) | R |
+| Up | Cross up | W or Up arrow |
+| Down | Cross down | S or Down arrow |
+| Left | Cross left | A or Left arrow |
+| Right | Cross right | D or Right arrow |
 
 The wind moves through the yard before Play. Pause shows the place, the hour and which skill carries each piece. In a panel Escape goes back and P still pauses.
 
 Options opens from the title or while paused. Go up or down to a row and left or right to change it. Picture has full screen and vertical sync. Controls shows the buttons and lets you change their signs or turn vibration off. The game remembers each change.
 
-The bottom button rolls when nothing is near. While the pack hunts her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
+Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
 Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
 
-When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Keep it with the bottom button or E. At rest, go up or down to a piece to move it.
+When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it.
 
 ## Going on later
 
