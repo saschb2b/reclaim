@@ -289,6 +289,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     U(land_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.inside).plant(planter);
     model.meadow = planter.take();
     piece.grass = model.meadow.corners;
+    const bool leaves = rooms_.has_leaves();
 
     // Which of them wait for the water, and in which cell each stands that can burn
     const size_t cells = static_cast<size_t>(piece.columns * piece.rows);
@@ -299,8 +300,12 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         if (corner->z < U::kIsDry / 2) continue;
         const bool is_awake = corner->z > (U::kIsDry + U::kIsAwake) / 2;
         const double x = static_cast<double>(corner->x), y = static_cast<double>(corner->y);
-        const float how = Meadow::growing(is_awake ? Meadow::kComes : Meadow::kGoes, std::max(at_corner(piece.when, piece, x, y) + 0.05 * hash(x, y, 44), 0.0), false);
-        for (int i = 0; i < 4; i++) corner[i].v = how, corner[i].z = 0;
+        const Meadow::Growing how = is_awake ? Meadow::kComes : Meadow::kGoes;
+        const double when = std::max(at_corner(piece.when, piece, x, y) + 0.05 * hash(x, y, 44), 0.0);
+        // In the pictures of the lighter qualities straw is greener than the straw of the others.
+        const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
+        for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour &= ~0xffu;
+        for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v), corner[i].z = 0;
         const size_t cell = static_cast<size_t>(std::clamp(static_cast<int>((y - piece.top) / kCell), 0, piece.rows - 1) * piece.columns + std::clamp(static_cast<int>((x - piece.left) / kCell), 0, piece.columns - 1));
         cell_of[card] = static_cast<uint32_t>(cell);
         piece.starts[cell + 1]++;
@@ -405,7 +410,7 @@ void LandModel::build(size_t number) {
     for (const Thing& thing : land_.things) {
         if (thing.x < model->left || thing.x >= model->right || thing.y < model->top - (number < 4 ? 40 : 0) || thing.y >= model->bottom) continue;
         const Look look = look_of(thing, first_);
-        Built built = reclaim::build(thing, look);
+        Built built = reclaim::build(thing, look, leaves);
         PropBuilder::Order order;
         const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : 0);  // A tree is where the middle of its trunk is.
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
@@ -422,7 +427,7 @@ void LandModel::build(size_t number) {
         for (int i = 0; i < 12 && thing.kind != Thing::kTree; i++) {
             Look other;
             other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
-            const Built that = reclaim::build(thing, other);
+            const Built that = reclaim::build(thing, other, leaves);
             most[0] = std::max(most[0], that.body.size()), most[1] = std::max(most[1], that.plant.size());
         }
         const float mark = static_cast<float>(-5000.0 - static_cast<double>(slots_.size()));
@@ -433,7 +438,15 @@ void LandModel::build(size_t number) {
         slots_.push_back(slot);
     }
     plant(piece, *model);
-    builder.finish();
+    if (leaves) {
+        builder.finish();
+    } else {
+        // There the meadow lies in the same mesh, in the same order.
+        builder.finish(model->meadow);
+        for (uint32_t quad = 0; quad < props.corners.size() / 4; quad++) if (props.corners[quad * 4].v < 0) piece.places.push_back(quad);
+        model->meadow = {};
+        props.plants = kAllPlants;
+    }
     for (uint32_t quad = 0; quad < props.corners.size() / 4; quad++) {
         const float x = props.corners[quad * 4].x;
         if (x > -5000) continue;
@@ -518,7 +531,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
 
 void LandModel::put(Slot& slot, const Look& look) {
     RoomModel& model = *pieces_[slot.piece].model;
-    Built built = reclaim::build(slot.thing, look);
+    Built built = reclaim::build(slot.thing, look, rooms_.has_leaves());
     go_around(built.body);
     const Corner nowhere{static_cast<float>(slot.thing.x), static_cast<float>(slot.thing.y), 0, 0, 0, 0};
     built.body.resize(slot.bodies * 4, nowhere);
@@ -587,8 +600,9 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
                 for (uint32_t i = piece.starts[own]; i < piece.starts[own + 1]; i++) {
                     Corner corner[4];
                     std::copy_n(&piece.grass[piece.cards[i] * 4], 4, corner);
-                    if (is_gone) for (Corner& one : corner) one.v = Meadow::growing(Meadow::kGone, 0, false);
-                    graphics_.change_mesh(piece.model->meadow_mesh, piece.cards[i], corner, 1);
+                    const bool is_in_props = !piece.places.empty();
+                    if (is_gone) for (Corner& one : corner) one.v = is_in_props ? Meadow::growing(Meadow::kGone, 0, one.v) : Meadow::growing(Meadow::kGone, 0, false);
+                    graphics_.change_mesh(is_in_props ? piece.model->props_mesh : piece.model->meadow_mesh, is_in_props ? piece.places[piece.cards[i]] : piece.cards[i], corner, 1);
                 }
             }
         }

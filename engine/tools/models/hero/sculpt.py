@@ -1,5 +1,6 @@
 """Round matter by distance, as a sculptor works: lumps that run into each other, and hollows. A shape is a function of places (N, 3) that is below 0 inside."""
 import multiprocessing
+import multiprocessing.pool
 
 import numpy as np
 from skimage.measure import marching_cubes
@@ -93,13 +94,20 @@ def work(i):
     return JOBS[i]()
 
 
+def crew(hands):
+    """Several that work side by side and know all that is there: copies of this program, or threads where a system cannot copy one (Windows)."""
+    if 'fork' in multiprocessing.get_all_start_methods():
+        return multiprocessing.get_context('fork').Pool(hands)
+    return multiprocessing.pool.ThreadPool(hands)
+
+
 def worked(jobs, hands=6):
     """Surfaces that do not need each other, made side by side. Each job gives a list of pieces."""
     global JOBS
     JOBS = list(jobs)
     if len(JOBS) < 2:
         return [job() for job in JOBS]
-    with multiprocessing.get_context('fork').Pool(min(hands, len(JOBS))) as pool:
+    with crew(min(hands, len(JOBS))) as pool:
         return pool.map(work, range(len(JOBS)), chunksize=1)
 
 
@@ -112,9 +120,12 @@ def slopes(shape, p, h=1e-3):
     return out
 
 
+ROUGH = 1.0  # so much coarser is every surface: 2.2 for black shapes and first tries
+
+
 def skin(shape, low, high, each):
     """Its surface: places, triangles, the way each place faces."""
-    low, high = vec(*low), vec(*high)
+    low, high, each = vec(*low), vec(*high), each * ROUGH
     sizes = np.ceil((high - low) / each).astype(int) + 1
     block = 5
     sizes = np.ceil(sizes / block).astype(int) * block

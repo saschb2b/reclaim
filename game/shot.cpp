@@ -4,6 +4,10 @@
 //   foe= (so far before her lies a wolf)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
+//   look_x= look_y= (the middle of the picture, if that is not where she is)
+//   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)
+//   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
+// RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -23,9 +27,8 @@ namespace {
 
 double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
-bool read_model(const std::string& path, std::vector<uint8_t>& to) {
-    const char* const folder = std::getenv("RECLAIM_FILES");
-    FILE* const file = std::fopen((std::string(folder ? folder : "game") + "/" + path).c_str(), "rb");
+bool read_file(const std::string& path, std::vector<uint8_t>& to) {
+    FILE* const file = std::fopen(path.c_str(), "rb");
     if (!file) return false;
     std::fseek(file, 0, SEEK_END);
     to.resize(static_cast<size_t>(std::ftell(file)));
@@ -33,6 +36,18 @@ bool read_model(const std::string& path, std::vector<uint8_t>& to) {
     const bool is_read = std::fread(to.data(), 1, to.size(), file) == to.size();
     std::fclose(file);
     return is_read;
+}
+
+bool read_model(const std::string& path, std::vector<uint8_t>& to) {
+    const char* const folder = std::getenv("RECLAIM_FILES");
+    return read_file(std::string(folder ? folder : "game") + "/" + path, to);
+}
+
+void write_file(const std::string& path, const std::vector<uint8_t>& bytes) {
+    FILE* const file = std::fopen(path.c_str(), "wb");
+    if (!file) return void(printf("cannot write %s\n", path.c_str()));
+    std::fwrite(bytes.data(), 1, bytes.size(), file);
+    std::fclose(file);
 }
 
 }  // namespace
@@ -63,6 +78,12 @@ int main(int argc, char** argv) {
     if (!drawing.start(engine.game, Window::find_function, error, true)) return printf("drawing: %s\n", error.c_str()), 1;
     Graphics& graphics = drawing.graphics;
     HeroBody::set_files(read_model);
+    const char* const kept = std::getenv("RECLAIM_KEPT");
+    if (kept) {
+        std::vector<uint8_t> programs;
+        if (!read_file(kept, programs)) programs.clear();
+        graphics.keep_programs(std::move(programs), "shot", true);
+    }
 
     reclaim::Rules rules;
     const std::string land = word("land", "dry");
@@ -98,11 +119,11 @@ int main(int argc, char** argv) {
     printf("the land in %.2f s, %d portions, the longest %.2f\n", now() - begun, portions, longest);
 
     const int canvas = graphics.add_surface(size.width, size.height);
-    const auto draw = [&] {
+    const auto draw = [&](const reclaim::Rules& state) {
         graphics.set_target(canvas);
         graphics.clear(0xff000000);
         graphics.set_view(0, 0, static_cast<float>(size.width), static_cast<float>(size.height), {0, 0, size.width, size.height});
-        view.draw(rules, {0, 0, static_cast<float>(size.width), static_cast<float>(size.height)});
+        view.draw(state, {0, 0, static_cast<float>(size.width), static_cast<float>(size.height)});
         graphics.reset_target();
         uint8_t pixel[4];
         graphics.read(canvas, {0, 0, 1, 1}, pixel);  // waits for the graphics chip
@@ -111,10 +132,7 @@ int main(int argc, char** argv) {
         Pixels picture{size.width, size.height, std::vector<uint8_t>(static_cast<size_t>(size.width * size.height * 4))};
         graphics.read(canvas, {0, 0, size.width, size.height}, picture.rgba.data());
         for (size_t at = 3; at < picture.rgba.size(); at += 4) picture.rgba[at] = 255;
-        const std::vector<uint8_t> png = write_png(picture);
-        FILE* const file = std::fopen(path.c_str(), "wb");
-        std::fwrite(png.data(), 1, png.size(), file);
-        std::fclose(file);
+        write_file(path, write_png(picture));
     };
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
     const std::string act = word("act", ""), out = argv[1];
@@ -126,6 +144,22 @@ int main(int argc, char** argv) {
         left = end == std::string::npos ? "" : left.substr(end + 1);
     }
     const bool is_still = given.count("clock") && !given.count("runs");
+    // Only the picture gets to see the wolves that way. The rules go on with their own.
+    const auto put = [&](reclaim::Rules& shown, const char* key, std::vector<reclaim::Beast>& beasts, double apart, double seconds) {
+        const std::string all = word(key, "");
+        size_t which = 0;
+        for (size_t from = 0; from < all.size() && which < beasts.size(); which++) {
+            const size_t end = std::min(all.find(',', from), all.size());
+            reclaim::Beast& wolf = beasts[which];
+            wolf.state = static_cast<reclaim::Beast::State>(std::atoi(all.substr(from, end - from).c_str()));
+            const double lasts = wolf.state == reclaim::Beast::kCrouch ? 0.42 : wolf.state == reclaim::Beast::kLeap ? (wolf.kind == reclaim::Beast::kWolf ? 0.26 : 0.36) : wolf.state == reclaim::Beast::kRise ? 0.55 : wolf.state == reclaim::Beast::kMouth ? 1 : 1e9;
+            wolf.t = std::fmod(seconds, lasts), wolf.under = false, wolf.has_aim = true, wolf.fresh = 0;
+            wolf.x = shown.hero.x + (static_cast<double>(which % 3) - 1) * apart, wolf.y = shown.hero.y + 0.65 * apart + static_cast<double>(which / 3) * 38;
+            wolf.dir = (given.count("face") ? number("face", 0) : 30 + 60 * static_cast<double>(which)) * reclaim::kPi / 180;
+            from = end + 1;
+        }
+    };
+    reclaim::Rules posed;
     double spent = 0, most = 0;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
@@ -139,10 +173,20 @@ int main(int argc, char** argv) {
         if (is_still) rules.clock = hour;
         if (given.count("wake") && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
-        view.step(rules, 1.0 / 60);
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone");
+        if (is_posed) {
+            posed = rules;
+            if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
+            if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
+            put(posed, "pack", posed.wolves, 52, step / 60.0);
+            put(posed, "mud", posed.sleepers, 44, step / 60.0);
+        }
+        const reclaim::Rules& shown = is_posed ? posed : rules;
+        view.step(shown, 1.0 / 60);
         rules.events.clear();
         const double before = now();
-        draw();
+        if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
+        draw(shown);
         spent += now() - before;
         if (step > 4) most = std::max(most, now() - before);
         if (step == steps - 1) save(out);
@@ -150,6 +194,7 @@ int main(int argc, char** argv) {
     }
     printf("she is at %.0f %.0f\n", rules.hero.x, rules.hero.y);
     printf("%d pictures, %.1f ms each, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, most * 1000);
+    if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     window.close();
     return 0;
 }

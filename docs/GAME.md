@@ -126,7 +126,7 @@ The bottom button rolls when nothing is near. While wolves hunt her it rolls ins
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | Rules only. None of them has a body yet |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. None of them has a finished body yet |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Words on the screen, sound | Not there |
 | A program that one can play | The first steps at home. No words on the screen or saves yet |

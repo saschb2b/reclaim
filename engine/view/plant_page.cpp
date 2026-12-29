@@ -116,7 +116,8 @@ void PlantPage::list_parts() {
         tree.snows = snows_;
         tree.season = season_;
         const bool foot = tree.has_foot() && !drawn[tree.foot], crown = !drawn[tree.picture];
-        for (int variant = 0; variant < kTreeVariants; variant++) {
+        const int variants = std::max(kPlantCells[tree.picture].variants, kTreeVariants);  // There are more kinds of cactuses.
+        for (int variant = 0; variant < variants; variant++) {
             const bool has_foot = foot && variant < kPlantCells[tree.foot].variants, has_crown = crown && variant < kPlantCells[tree.picture].variants;
             if (has_foot || has_crown) parts_.push_back({tree, variant, has_foot, has_crown, has_foot ? trunk_on_picture(tree, variant) : variant});
         }
