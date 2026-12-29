@@ -1,11 +1,17 @@
 # What proves what
 
-`python3 tools/reclaim.py check` runs everything here that this checkout has and this computer can.
+`python3 tools/reclaim.py check` checks what changed since the branch left `origin/main`. It includes local edits and new files.
+Documents, skills, changelog entries and tools need only the host tests. These take no build place.
+A game change adds the game build and its tests. GitHub runs the engine tests before merge.
+An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
+Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Each name or prefix must match here. A missing test fails the check even when all other names pass.
+Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
 | What | How | Where it runs |
 | --- | --- | --- |
 | The tools, the documents and their links, the entries for players, the text of a request | `python3 -m unittest discover` | Everywhere, and on GitHub for every push |
-| The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
+| The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check all`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
@@ -15,6 +21,8 @@ She walks north in the village in the rain. At two joins the test looks for sky 
 
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
+When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
+Give it two programs built with the paired clock. The report gives the difference and a range for it.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
@@ -23,14 +31,16 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 
 | What you need | Command |
 | --- | --- |
-| The picture tool, the game or the trace | `python3 tools/reclaim.py build shot`, `python3 tools/reclaim.py build reclaim` or `python3 tools/reclaim.py build trace` |
+| The picture tool, the film of [the small one](GAME.md#the-sidekick), the game or the trace | `python3 tools/reclaim.py build shot`, `python3 tools/reclaim.py build small_walk`, `python3 tools/reclaim.py build reclaim` or `python3 tools/reclaim.py build trace` |
 | Just the rules and their tests, without running them | `python3 tools/reclaim.py build rules` |
 | Build and run just the rules, all game tests or all engine tests | `python3 tools/reclaim.py check rules`, `python3 tools/reclaim.py check game` or `python3 tools/reclaim.py check engine` |
 | A single test or several names that begin alike | `python3 tools/reclaim.py check view_wind` |
-| One picture, trial or prebuilt test. Its own place for two minutes, shared with `cost` while it measures. | `python3 tools/reclaim.py heavy --short .build/check/game/shot .build/heath.png` |
+| One picture, trial or prebuilt test. Up to four at once, for two minutes each. | `python3 tools/reclaim.py heavy --short .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
-Builds, checks and picture timings already queue. Use `heavy` for other commands.
+Builds and checks queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
+`cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
+
 Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
 The oldest ticket goes first. Closing the program gives up its place or ticket. A job started by a heavy one shares its place.
 Two builds of the same checkout also wait for one another.
@@ -61,6 +71,7 @@ On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender u
 Run `ctest --test-dir .build/check -V -R rules` after the build to see the counts and where each play got to.
 
 - `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
+- `rules_dodge` puts three hunters ahead of her on the same forty stretches of grass by day and at night. Reach the other side without a bite. Try walking, running, running with a dodge at the leap and pressing dodge all the time. It also checks the road, gaps, fire, the end of protection and who stops when a blow lands. A second trial watches forty blade contacts on both sides. A bite or a dodge can interrupt a sweep. A dodge leaves only the blows that landed.
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
@@ -70,7 +81,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_hill` gives one awake guard the same forty crossings on level grass and at three places on a rise. It checks sight from both ends of each line. It tries a stone and a nose separately. In the hollow a spark has five seconds to reach two lines three cells away, uphill and downhill. A miss costs the whole five seconds. The same seeds run at four hours, with the wind dying across the slope.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
-- `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the five older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
+- `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the six older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
@@ -139,7 +150,7 @@ ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -pix_fmt
 python3 tools/reclaim.py build hear
 mkdir -p .build/sounds
 python3 tools/reclaim.py heavy --short .build/check/game/hear .build/sounds                # every sound alone, and how long each took to make
-python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run and twitch
+python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run, twitch and heath
 ```
 
 The film of the last evening has its sound with it. Pictures and sound come from the same steps and begin at the same one. The pictures need about 4 GB, so delete them afterwards.
@@ -147,6 +158,7 @@ The film of the last evening has its sound with it. Pictures and sound come from
 ```sh
 mkdir -p .build/shots/heard
 python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/heard
+# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav
 ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
 ```
 
@@ -156,7 +168,7 @@ None of this says whether it sounds good. Only somebody with ears does.
 
 ## The pages
 
-These two runs start on the title. They visit both tabs, change the signs, vibration and how loud it is, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and six pages. Add `small` for 640 by 480.
+These two runs start on the title. They open Options, change the signs and vibration, look at Controls and play. Then they pause, open the map from there, turn the sound down in Options and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard, every page and the middle of a fade. Add `small` for 640 by 480.
 
 ```sh
 mkdir -p .build/shots/pages .build/shots/pages-keys

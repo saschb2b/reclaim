@@ -23,6 +23,7 @@ class SharedTests(unittest.TestCase):
         settings = patch.dict(os.environ, RECLAIM_HOME=str(self.home))
         settings.start()
         self.addCleanup(settings.stop)
+        os.environ.pop('RECLAIM_TIMING', None)
         os.environ.pop('RECLAIM_PLACE', None)  # these tests may run inside a heavy job themselves
 
     def test_order_survives_a_waiter_dying(self):
@@ -59,12 +60,14 @@ class SharedTests(unittest.TestCase):
             self.assertIn('started', output)
             self.assertFalse(list(slots.glob('wait-*')))
 
-    def test_one_short_look_can_pass_three_builds(self):
+    def test_four_looks_can_pass_three_builds_and_a_fifth_waits(self):
         look = [sys.executable, places.__file__, '--short', sys.executable, '-c', 'print("done")']
         with contextlib.ExitStack() as full:
             for _ in range(3):
                 full.enter_context(work.place(self.home / 'slots', 3, 'full'))
             with contextlib.ExitStack() as children:
+                for _ in range(3):
+                    full.enter_context(places.look(self.home))
                 with places.look(self.home):
                     job = children.enter_context(subprocess.Popen(look, stdout=subprocess.PIPE, text=True))
                     children.callback(job.kill)
@@ -72,6 +75,38 @@ class SharedTests(unittest.TestCase):
                     self.assertIsNone(job.poll())
                 done, _ = job.communicate(timeout=10)
                 self.assertEqual(done.strip(), 'done')
+
+    def test_timing_waits_for_the_last_picture_and_blocks_later_ones(self):
+        # The old shortcut takes looks/1 alone. Both doors must see the same lock.
+        folder = self.home / 'looks'
+        with contextlib.ExitStack() as children:
+            def start(*args):
+                body = 'import sys; print("started", flush=True); sys.stdin.readline()'
+                job = children.enter_context(subprocess.Popen([sys.executable, reclaim.__file__, *args, sys.executable, '-c', body],
+                                                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+                children.callback(job.kill)
+                return job
+
+            with places.look(self.home):
+                with places.look(self.home):
+                    timer = start('time')
+                    self.assertIn('Ticket 1, 0 ahead.', timer.stdout.readline())
+                later = start('heavy', '--short')
+                self.assertIn('Ticket 2, 1 ahead.', later.stdout.readline())
+                self.assertIsNone(places.lock(folder / '1'))
+            self.assertEqual(timer.stdout.readline().strip(), 'started')
+            self.assertIsNone(places.lock(folder / '1', shared=True))
+            self.assertIsNone(places.lock(folder / '1'))
+            timer.communicate(input='stop', timeout=15)
+            self.assertEqual(timer.returncode, 0)
+            output, _ = later.communicate(input='stop', timeout=15)
+            self.assertIn('started', output)
+            self.assertEqual(later.returncode, 0)
+            self.assertFalse(list(folder.glob('wait-*')))
+
+    def test_short_look_cannot_wait_on_itself_for_timing(self):
+        with patch.dict(os.environ, RECLAIM_PLACE='short'), self.assertRaisesRegex(SystemExit, 'short'):
+            work.run(self.root, self.root, self.home, 'time', ['python', '-V'])
 
     def test_short_deadline_stops_the_child_and_gives_up_the_place(self):
         self.assertEqual(places.SHORT_SECONDS, 120)
@@ -84,19 +119,29 @@ class SharedTests(unittest.TestCase):
             work.run(self.root, self.root, self.home, 'build', ['shot'])
 
     def test_only_the_measurement_holds_the_short_place(self):
-        def free():
-            handle = places.lock(self.home / 'looks' / '1')
+        def free(path, shared=False):
+            handle = places.lock(self.home / path, shared=shared)
             if handle:
                 handle.close()
             return bool(handle)
 
+        def compiling(*args):
+            self.assertFalse(free('slots/1'))
+            self.assertTrue(free('looks/1'))
+
+        def measuring(*args):
+            self.assertTrue(free('slots/1'))
+            self.assertFalse(free('looks/1', shared=True))
+
         with places.look(self.home):
-            self.assertFalse(free())
-        with patch('work.build', side_effect=lambda *args: self.assertTrue(free())), \
-                patch('cost.run', side_effect=lambda *args: self.assertFalse(free())) as measured:
+            self.assertFalse(free('looks/1'))
+        with patch('work.build', side_effect=compiling) as built, patch('cost.run', side_effect=measuring) as measured:
             work.run(self.root, self.root, self.home, 'cost', ['quick', None])
-            measured.assert_called_once()
-        self.assertTrue(free())
+            with patch('work.heavy', side_effect=AssertionError('a ready program needs no build place')):
+                work.run(self.root, self.root, self.home, 'cost', ['quick', self.root / 'game'])
+            built.assert_called_once()
+            self.assertEqual(measured.call_count, 2)
+        self.assertTrue(free('looks/1'))
 
     def test_priority_reaches_the_child(self):
         if os.name == 'nt':

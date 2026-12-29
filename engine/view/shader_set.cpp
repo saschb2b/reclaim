@@ -317,7 +317,7 @@ void ShaderSet::add_all(Quality quality, bool around) {
     add(kBack, "back", {kBehind, kBackVertex}, {kBackFragment});
     add(kDistant, "what lies around", {kBehind, kFarFire, kDistantVertex}, {kDistantFragment});
     if (is_lit) add(kRooms, "rows of the rooms", {kRoomsVertex}, {kRoomsFragment});
-    add(kRill, "threads of water", {kLight, kDull, kNight, kRillVertex}, {kShoulder, kRillFragment});
+    add(kRill, "threads of water", {kLight, kDull, kNight, kRillVertex}, {"varying vec3 world;\n", kPatternReads, kSkyInWater, kShoulder, kRillFragment});
     if (has_all) {
         add(kFairyPool, "pool of the fairies", {kLight, kGameLight, kFairyPoolVertex},
             {kPatternReads, kNight, kShoulder, kReturns, kLight, kStill, kShining, kJewelLight, kPanes, kWetGlass, kPastWalls, kOnBlueStone, kInPicture, kSunlight, "uniform sampler2D Shadow;\n", kKeptThere, kBetweenWalls, kReturned, kFairyPoolReads, kFairyNet, kFairyPoolFragment});

@@ -56,6 +56,11 @@ vec3 stars_in(vec3 way, vec2 stir, float time) {
     float bright = step(0.80, own.w) * (0.30 + 0.50 * own.z * own.z) * (0.7 + 0.3 * sin(time * 0.09 + own.x * 40.0));
     return mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.86, 0.66), step(0.8, own.y)) * (exp(-1.7 * dot(off, off)) * bright);
 }
+// The same sky in a puddle and in the water that runs out of it.
+vec3 pool_sky(vec3 view, vec3 normal, vec2 slope, float time) {
+    float cloud = smoothstep(0.30, 0.72, noise((world.xy + slope * 2.0) / vec2(150.0, 80.0) + vec2(time * 0.0004, 0.0)).g);
+    return sky_in_pool(reflect(view, normal)) * (InPools * (0.70 + 0.60 * cloud)) + stars_in(vec3(view.xy, -view.z), slope * 2.0, time) * (0.8 * Zenith.a);
+}
 // The moon lies in it as a path of small strokes: there is one wherever a wave turns just so far, and the further that has to be the fewer waves do (C. Cox and
 // W. Munk, Measurement of the Roughness of the Sea Surface from Photographs of the Sun's Glitter, 1954).
 float moon_in(vec3 view, vec2 lean, float time) {
