@@ -7,6 +7,7 @@
 #include "view/forest_trees.h"
 #include "view/hedges.h"
 #include "view/plants.h"
+#include "view/season_leaves.h"
 #include "view/shader_tools.h"
 #include "view/wood_stock.h"
 
@@ -119,6 +120,7 @@ void PlantPage::list_parts() {
         const int variants = std::max(kPlantCells[tree.picture].variants, kTreeVariants);  // There are more kinds of cactuses.
         for (int variant = 0; variant < variants; variant++) {
             const bool has_foot = foot && variant < kPlantCells[tree.foot].variants, has_crown = crown && variant < kPlantCells[tree.picture].variants;
+            if (floor_ == kOwnLand) tree.turns = turns_in_our_land(tree, variant);
             if (has_foot || has_crown) parts_.push_back({tree, variant, has_foot, has_crown, has_foot ? trunk_on_picture(tree, variant) : variant});
         }
         drawn[tree.picture] = true;

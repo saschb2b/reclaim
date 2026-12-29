@@ -10,6 +10,7 @@ constexpr Point kDoors[] = {{kHouse.x - kHouse.wide / 2 - 10, kHouse.y + 16}, {k
 void Rules::start_home() {
     new_game(true);
     hero.x = 372, hero.y = 292, hero.dir = kPi, hero.young = true;
+    remember();
     wind.a = kPi, wind.lee_is_east = false, wind.next = 1e9;
     Person her;
     her.x = 262, her.y = 262;

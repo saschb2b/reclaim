@@ -18,7 +18,7 @@ struct Look {
     double awake = 0;        // how much of its green is there, from 0 to 1
     double garden = 0;       // of what grows around her stone, from 0 to 3
     double turned = 0;       // of the mill's wheel
-    bool lit = false;        // the lamp
+    bool lit = false;        // the fire, or the window
     bool taken = false;      // the pod has given what was in it
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned

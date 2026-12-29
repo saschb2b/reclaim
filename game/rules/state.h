@@ -205,6 +205,11 @@ struct Notes {
 
 struct State {
     Land land;
+    std::vector<uint8_t> seen;  // once per cell, even when water comes back
+    bool has_seen(double x, double y) const {
+        const int i = land.at(x, y);
+        return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
+    }
     double time = 0, clock = 0.12;
     Wind wind;
     Hero hero;
