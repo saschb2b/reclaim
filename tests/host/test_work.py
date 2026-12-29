@@ -59,6 +59,30 @@ class SharedTests(unittest.TestCase):
             self.assertIn('started', output)
             self.assertFalse(list(slots.glob('wait-*')))
 
+    def test_one_short_look_can_pass_three_builds(self):
+        look = [sys.executable, places.__file__, '--short', sys.executable, '-c', 'print("done")']
+        with contextlib.ExitStack() as full:
+            for _ in range(3):
+                full.enter_context(work.place(self.home / 'slots', 3, 'full'))
+            with contextlib.ExitStack() as children:
+                with places.look(self.home):
+                    job = children.enter_context(subprocess.Popen(look, stdout=subprocess.PIPE, text=True))
+                    children.callback(job.kill)
+                    self.assertIn('Ticket 1', job.stdout.readline())
+                    self.assertIsNone(job.poll())
+                done, _ = job.communicate(timeout=10)
+                self.assertEqual(done.strip(), 'done')
+
+    def test_short_deadline_stops_the_child_and_gives_up_the_place(self):
+        self.assertEqual(places.SHORT_SECONDS, 120)
+        with patch('places.SHORT_SECONDS', 0.3):
+            self.assertEqual(places.command(self.home, ['--short', sys.executable, '-c', 'import time; time.sleep(20)']), 124)
+        self.assertEqual(places.command(self.home, ['--short', sys.executable, '-c', 'import sys; sys.exit(7)']), 7)
+
+    def test_a_short_look_cannot_start_a_build(self):
+        with patch.dict(os.environ, RECLAIM_PLACE='short'), patch('work.build'), self.assertRaisesRegex(SystemExit, 'short'):
+            work.run(self.root, self.root, self.home, 'build', ['shot'])
+
     def test_priority_reaches_the_child(self):
         if os.name == 'nt':
             read = 'import ctypes; print(ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)))'
@@ -66,8 +90,9 @@ class SharedTests(unittest.TestCase):
         else:
             read = 'import os; print(os.nice(0))'
             expected = max(5, os.nice(0))
-        job = subprocess.check_output([sys.executable, reclaim.__file__, 'heavy', sys.executable, '-c', read], text=True, timeout=15)
-        self.assertEqual(int(job), expected)
+        for option in ([], ['--short']):
+            job = subprocess.check_output([sys.executable, reclaim.__file__, 'heavy', *option, sys.executable, '-c', read], text=True, timeout=15)
+            self.assertEqual(int(job), expected)
 
     def test_cost_keeps_normal_priority(self):
         if os.name == 'nt':
