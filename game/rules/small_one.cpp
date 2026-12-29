@@ -15,6 +15,7 @@ constexpr double kGap = 45;             // seconds between two warnings, whoever
 constexpr double kStays = 3.2;          // seconds that it is busy with it at least,
 constexpr double kPatient = 15;         // and at most, if she stands there and looks elsewhere
 constexpr double kTwoPictures = 512;
+constexpr double kOutOfSight = 170;     // If she stands still so far away, she does not see it any more.
 constexpr double kStrolls = 60;         // As fast as that she may still look around.
 constexpr double kSees = 85;           // how far it sees something that it likes
 constexpr double kFeels = 230, kFeelsWet = 80;  // how far it feels others of this ground: the pack, and what lies in the mud
@@ -165,7 +166,7 @@ void SmallOne::choose(const Rules& game, double dt) {
         const double far = far_from(h, find_);
         const bool is_turned = (find_.x - h.x) * out.x + (find_.y - h.y) * out.y > 0.85 * far;
         turned_ = there_ > 0 && is_turned ? turned_ + dt : 0;
-        if ((turned_ > 1 && there_ > kStays) || there_ > kPatient || far > kTwoPictures) does = kKeeps, t = 0, since_shown_ = 0;
+        if ((turned_ > 1 && there_ > kStays) || there_ > kPatient || far > kTwoPictures || (far > kOutOfSight && h.still > 1)) does = kKeeps, t = 0, since_shown_ = 0;
         return;
     }
     if (is_coming && !knows_ && may) {

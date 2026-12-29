@@ -81,7 +81,7 @@ struct Walk : Play {
                 const Point to{small.at.x - hero.x, small.at.y - hero.y};
                 const double off = length(to.x, to.y);
                 const bool is_turned = std::cos(turn(hero.dir, std::atan2(to.y, to.x))) > 0.6, is_danger = small.does == SmallOne::kSunk || small.does == SmallOne::kWarns;
-                n.broken_off += is_danger, n.short_ += !is_danger && !is_turned && off < 480 && showed < 15;
+                n.broken_off += is_danger, n.short_ += !is_danger && !is_turned && off < (hero.still > 1 ? 150 : 480) && showed < 15;
             }
             did = small.does, showed = 0;
         }
