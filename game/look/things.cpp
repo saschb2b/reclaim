@@ -56,6 +56,45 @@ void add_crag(const Thing& thing, Modeller& to) {
     add_boulder(to, r * 0.35, -r * 0.4, r * 0.86, r * (1.2 + 0.5 * thing.look), own + 1, stone(Box::kBoulder, 1, thing.look > 0.5));
 }
 
+// A piece of the rock that holds the ground behind it: flat courses, one on the other, each further back than the one below it. No joint lies over another one.
+// Those on top are the broadest, and they stand out over what is below them. What has come off lies at the foot.
+void add_ledge(const Thing& thing, Modeller& to) {
+    const double half = thing.r, own = thing.look * 97;
+    const int courses = thing.deep > 15 ? 4 : thing.deep > 9 ? 3 : 2;
+    // Its corners are broken off, and no side is straight.
+    const auto slab = [&](double x, double y, double wide, double deep, double low, double top, double salt, const Paint& paint) {
+        Outline outline;
+        constexpr struct { double x, y; } kAround[] = {{-0.55, -1}, {0.10, -1}, {0.70, -0.94}, {1, -0.45}, {0.98, 0.40}, {0.62, 0.92}, {0.12, 1.04}, {-0.42, 0.90}, {-0.95, 0.62}, {-1, -0.35}};
+        int i = 0;
+        for (const auto& at : kAround) {
+            const double out = 0.88 + 0.24 * hash(salt, i++, 46), aside = at.x * wide * (0.94 + 0.12 * hash(salt, i, 47));
+            outline.push_back({x + aside, y + at.y * deep * out + thing.wide * (x + aside)});
+        }
+        to.plate(outline, {x, y + thing.wide * x}, low, top, std::min(1.1, (top - low) * 0.22), paint, 0.5);
+    };
+    double low = -2;
+    for (int course = 0; course < courses; course++) {
+        const bool is_top = course == courses - 1;
+        const double high = thing.deep * (course + 1) / courses + (is_top ? 1.2 : 1.6 * (hash(own, course, 48) - 0.5)), back = -2 - 3.1 * course + (is_top ? 2.6 : 0);
+        const double deep = is_top ? 9.5 : 7;
+        // From the left to the right, and a little over both ends
+        for (double x = -half - 5 * hash(own, course, 49); x < half - 3;) {
+            const double long_ = (is_top ? 9 : 7) + 8 * hash(own + x, course, 50), middle = x + long_;
+            const double tone = 0.86 + 0.26 * hash(own + x, course, 51), out = 2.6 * (hash(own + x, course, 52) - 0.5);
+            const bool mossy = is_top && hash(own + x, 9, 53) > 0.62;
+            slab(middle, back - deep + out, long_ * 1.05, deep, low - 1, high + (is_top ? 1.6 * (hash(own + x, 3, 54) - 0.4) : 0), own + x * 7 + course,
+                 stone(is_top ? Box::kBoulderLight : course % 2 ? Box::kBoulder : Box::kBoulderDark, tone, mossy));
+            x += 2 * long_ - 0.5;
+        }
+        low = high;
+    }
+    const int fallen = static_cast<int>(5.5 * hash(own, 60));
+    for (int i = 0; i < fallen; i++) {
+        const double size = 1.4 + 4.6 * std::pow(hash(own, i, 61), 2), x = (hash(own, i, 62) * 2 - 1) * half, y = 1 + size * 0.7 + 7 * std::pow(hash(own, i, 63), 2);
+        add_boulder(to, x, y + thing.wide * x, size, size * 0.85, own + i, stone(i % 2 ? Box::kBoulderLight : Box::kBoulder));
+    }
+}
+
 // The roof of a house: so far its eaves reach to both sides, to the north and to the south, how high they are and how much further up its ridge is, how much
 // shorter that is on both sides, and where it lies
 struct Roof {
@@ -391,6 +430,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
     case Thing::kDrift: add_drift(thing, look, to); break;
+    case Thing::kLedge: add_ledge(thing, to), built.wide = thing.r * 1.25, built.deep = 11; break;
     }
     return built;
 }

@@ -62,19 +62,41 @@ void add_sands(Land& land) {
     block(land, kBones.x, kBones.y - 4, 8);
 }
 
-// One step in the heath, as high as Taper: steep in the south, with a gentle back, and the way to the spring goes up through it.
-double step_at(double x, double y) {
-    constexpr double kHigh = 24, kSteep = 26, kRamp = 190, kBack = 330;
+// One step in the heath, as high as Taper: rock in the south, with a gentle back, and the way to the spring goes up through it. Where its edge runs, how high it
+// is there, and how much of the way there is, from 0 to 1
+struct Edge {
+    double y, high;
+    double way(double x) const { return 1 - smooth(20, 50, beside(x, y, kPaths[1]).far); }
+};
+Edge edge_at(double x) {
+    constexpr double kHigh = 24;
     static const Line kEdge{{430, 505}, {540, 540}, {640, 566}, {760, 572}, {850, 540}, {930, 520}};
-    const double ends = smooth(430, 520, x) * (1 - smooth(840, 930, x));
-    if (ends <= 0) return 0;
-    double edge = kEdge.back().y;
+    double y = x < kEdge.front().x ? kEdge.front().y : kEdge.back().y;
     for (size_t i = 0; i + 1 < kEdge.size(); i++) {
-        if (x >= kEdge[i].x && x < kEdge[i + 1].x) edge = lerp(kEdge[i].y, kEdge[i + 1].y, (x - kEdge[i].x) / (kEdge[i + 1].x - kEdge[i].x));
+        if (x >= kEdge[i].x && x < kEdge[i + 1].x) y = lerp(kEdge[i].y, kEdge[i + 1].y, (x - kEdge[i].x) / (kEdge[i + 1].x - kEdge[i].x));
     }
-    const double north = edge + 22 * (noise(x / 44, 3, 71) - 0.5) + 8 * (noise(x / 13, 5, 72) - 0.5) - y;
-    const double way = 1 - smooth(17, 52, beside(x, y, kPaths[1]).far), deep = lerp(kSteep, kRamp, way);
-    return kHigh * ends * smooth(-deep / 2, deep / 2, north) * (1 - smooth(40, kBack, north));
+    return {y + 26 * (noise(x / 44, 3, 71) - 0.5) + 10 * (noise(x / 15, 5, 72) - 0.5), kHigh * smooth(430, 520, x) * (1 - smooth(840, 930, x))};
+}
+double step_at(double x, double y) {
+    constexpr double kSteep = 12, kRamp = 170, kBack = 330;
+    const Edge edge = edge_at(x);
+    if (edge.high <= 0) return 0;
+    const double north = edge.y - y, way = 1 - smooth(17, 46, beside(x, y, kPaths[1]).far), deep = lerp(kSteep, kRamp, way);
+    return edge.high * smooth(-deep / 2, deep / 2, north) * (1 - smooth(40, kBack, north));
+}
+
+// Rock all along it, in pieces that lie against each other. Each knows how the edge runs there.
+void add_ledges(Land& land) {
+    constexpr double kLeast = 6;  // Where it is lower it is only a bank of grass.
+    for (double x = 440; x < 920;) {
+        const double half = 15 + 9 * hash(x, 73), middle = x + half;
+        const Edge edge = edge_at(middle);
+        x += 2 * half;
+        if (edge.high < kLeast || edge.way(middle) > 0.45) continue;
+        const double runs = (edge_at(middle + half).y - edge_at(middle - half).y) / (2 * half);
+        land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, edge.high, hash(x, 75)});
+        for (double at = -half; at <= half; at += 6) block(land, middle + at, edge.y + runs * at + 1, 9);
+    }
 }
 
 // Trees that wait for the water: willows where its banks will be, and further away oaks, limes and firs in groups. While it is dry they stand there bare.
@@ -89,7 +111,7 @@ void add_trees(Land& land) {
         for (const auto& open : kOpen) if (length(x - open.x, y - open.y) < open.r) return false;
         for (const Place& other : found) if (length(x - other.x, (y - other.y) * 1.15) < apart) return false;
         for (const Thing& thing : land.things) {
-            const bool is_edge = thing.kind == Thing::kCrag || thing.kind == Thing::kBush || thing.kind == Thing::kCactus;
+            const bool is_edge = thing.kind == Thing::kCrag || thing.kind == Thing::kLedge || thing.kind == Thing::kBush || thing.kind == Thing::kCactus;
             if (length(x - thing.x, y - thing.y) < (is_edge ? 44 : thing.kind == Thing::kRock || thing.kind == Thing::kDrift ? thing.r + 26 : 60)) return false;
         }
         if (sand_at(x, y) > -10) return false;
@@ -189,6 +211,7 @@ Land build_heath() {
     }
     raise(land);
     land.grass = land.full;
+    add_ledges(land);
     for (const Stone& stone : kRocks) add_rock(land, stone);
     for (double x = 20; x < land.width; x += 38 + 22 * hash(x, 1)) land.things.push_back({Thing::kCrag, x, 34 + 26 * noise(x / 60, 0, 3), 22 + 14 * hash(x, 2), 0, 0, hash(x, 3)});
     for (double y = 80; y < land.height; y += 44) {
