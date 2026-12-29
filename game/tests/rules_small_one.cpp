@@ -48,7 +48,7 @@ void leaves_all_as_it_is() {
 
 struct Counted {
     double all = 0, stands = 0, lee = 0, exposed = 0, blocks = 0, in_her = 0, longest_block = 0, far = 0, longest_far = 0, sunk = 0, still = 0, rests = 0;
-    int bad = 0;
+    int bad = 0, hidden = 0, short_ = 0, broken_off = 0, in_a_run = 0;
 };
 
 // She goes from place to place, waits, sweeps, and never looks after it.
@@ -56,7 +56,9 @@ struct Walk : Play {
     using Play::Play;
     SmallOne small;
     Counted n;
-    double blocks = 0, far = 0;
+    double blocks = 0, far = 0, showed = 0, went = 0;
+    Point was;
+    SmallOne::Does did = SmallOne::kKeeps;
 
     void begin() {
         drive = [this](Input in) {
@@ -70,6 +72,20 @@ struct Walk : Play {
         constexpr double dt = 1.0 / 60;
         if (panel.open() || cut.on() || dead > 0) return;
         n.all += dt;
+        went += (length(hero.x - was.x, hero.y - was.y) / dt - went) * 0.1, was = {hero.x, hero.y};
+        if (small.does != did) {
+            const bool speaks = small.does == SmallOne::kTurns || small.does == SmallOne::kShows || small.does == SmallOne::kWarns;
+            n.hidden += speaks && !SmallOne::is_seen(land, small.x, small.y);
+            n.in_a_run += small.does == SmallOne::kShows && went > 70;
+            if (did == SmallOne::kShows) {
+                const Point to{small.at.x - hero.x, small.at.y - hero.y};
+                const double off = length(to.x, to.y);
+                const bool is_turned = std::cos(turn(hero.dir, std::atan2(to.y, to.x))) > 0.6, is_danger = small.does == SmallOne::kSunk || small.does == SmallOne::kWarns;
+                n.broken_off += is_danger, n.short_ += !is_danger && !is_turned && off < 480 && showed < 15;
+            }
+            did = small.does, showed = 0;
+        }
+        if (small.does == SmallOne::kShows && !small.walks) showed += dt;
         if (small.does == SmallOne::kSunk) {
             n.sunk += dt, blocks = far = 0;
             return;
@@ -112,6 +128,10 @@ void an_hour(bool is_quiet) {
     printf("An hour %s, %d ways: in her lee %.0f%% of the time that she stands in the wind, still %.0f%% of the time that she stands\n", is_quiet ? "without the pack" : "through every pack", ways, part(n.lee, n.exposed), part(n.still, n.rests));
     printf("Before her feet %.1f s in all, %.2f s at the longest. Inside her %.1f s. Too far away %.1f s, %.1f s at the longest. In the ground %.0f s, %d times\n", n.blocks, n.longest_block, n.in_her, n.far, n.longest_far, n.sunk, g.small.said[SmallOne::kSunk]);
     printf("It said: the wind will turn %d, there %d, something is wrong %d\n", g.small.said[SmallOne::kTurns], g.small.said[SmallOne::kShows], g.small.said[SmallOne::kWarns]);
+    printf("Half hidden as it began to say something %d, in a run %d. \"There\" was cut short %d times, and %d times because of danger\n", n.hidden, n.in_a_run, n.short_, n.broken_off);
+    check(n.hidden == 0, "whoever says something is seen");
+    check(n.in_a_run == 0, "it does not begin to show something to somebody who runs");
+    check(n.short_ == 0, "it shows it until she has turned to it or is far away");
     check(n.bad == 0, "it always stands somewhere, bad " + std::to_string(n.bad));
     check(part(n.lee, n.exposed) > 85, "it keeps to her lee");
     check(part(n.still, n.rests) > 60, "it rests when she rests");
@@ -119,7 +139,7 @@ void an_hour(bool is_quiet) {
     check(n.longest_far < 3, "it finds back");
     const int told = g.small.said[SmallOne::kShows] + g.small.said[SmallOne::kWarns];
     check(told <= (is_quiet ? 40 : 100), "it does not talk all the time, " + std::to_string(told));
-    check(!is_quiet || (g.small.said[SmallOne::kSunk] < 12 && !g.small.said[SmallOne::kWarns]), "nothing is wrong when nobody is there");
+    check(!is_quiet || (g.small.said[SmallOne::kSunk] <= 3 + g.small.said[SmallOne::kShows] && !g.small.said[SmallOne::kWarns]), "nothing is wrong when nobody is there");
 }
 
 // The wind has not turned yet, and it stands there already.
@@ -128,7 +148,7 @@ void tells_the_turn() {
     g.start_heath();
     g.begin();
     g.wolves.clear(), g.sleepers.clear();
-    g.put(700, 1000);
+    g.put(1000, 700);
     g.blow(0);
     g.run(6);
     check(g.small.x > g.hero.x + 8, "west wind: it sits to the east of her");
@@ -151,15 +171,15 @@ void warns_once() {
     g.sleepers.clear();
     g.wolves.resize(1);
     Beast& wolf = g.wolves[0];
-    g.put(700, 1000);
+    g.put(1000, 700);
     g.blow(kPi / 2);
     g.run(3);
-    wolf.x = wolf.post.x = 860, wolf.y = wolf.post.y = 1000, wolf.wind = g.wind.a, wolf.dir = 0, wolf.state = Beast::kRest;
+    wolf.x = wolf.post.x = 1160, wolf.y = wolf.post.y = 700, wolf.wind = g.wind.a, wolf.dir = 0, wolf.state = Beast::kRest;
     g.run(2);
     check(g.small.said[SmallOne::kWarns] == 1 && g.small.x < g.hero.x - 5, "it hides behind her from somebody she may not have seen");
     g.run(20);
     check(g.small.said[SmallOne::kWarns] == 1, "once");
-    wolf.state = Beast::kChase, wolf.has_aim = true, wolf.aim = {700, 1000}, wolf.suspects = 1.2;
+    wolf.state = Beast::kChase, wolf.has_aim = true, wolf.aim = {1000, 700}, wolf.suspects = 1.2;
     g.run(1);
     check(g.small.does == SmallOne::kSunk && g.small.up <= 0, "in a hunt it is gone");
     g.wolves.clear();

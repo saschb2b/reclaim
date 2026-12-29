@@ -12,6 +12,10 @@ constexpr double kLost = 150;          // From here on it comes through the grou
 constexpr double kOften = 90;          // seconds between two things that it shows
 constexpr double kForgets = 60;         // seconds after which it tells of the same one again
 constexpr double kGap = 45;             // seconds between two warnings, whoever they are
+constexpr double kStays = 3.2;          // seconds that it is busy with it at least,
+constexpr double kPatient = 15;         // and at most, if she stands there and looks elsewhere
+constexpr double kTwoPictures = 512;
+constexpr double kStrolls = 60;         // As fast as that she may still look around.
 constexpr double kSees = 85;           // how far it sees something that it likes
 constexpr double kFeels = 230, kFeelsWet = 80;  // how far it feels others of this ground: the pack, and what lies in the mud
 
@@ -26,14 +30,48 @@ bool is_liked(const Thing& thing) {
     return thing.kind == Thing::kBones || thing.kind == Thing::kDrift || thing.kind == Thing::kCactus || thing.kind == Thing::kSign || thing.kind == Thing::kRock || thing.kind == Thing::kMill;
 }
 
+// What stands before somebody to the north of its foot: so far to both sides, and so far to the north. The eye looks down at 56 degrees (view/camera.h), so
+// whatever is as high as three hides two.
+struct Hides {
+    double half, far;
+};
+Hides hides(const Thing& thing) {
+    switch (thing.kind) {
+    case Thing::kRock: return {1.25 * thing.r + 3, 1.7 * thing.r};
+    case Thing::kCrag: return {1.35 * thing.r + 3, 3 * thing.r};
+    case Thing::kTree: return {30 * thing.r, 84 * thing.r};
+    case Thing::kHouse: return {thing.wide / 2 + 9, thing.deep + 38};
+    case Thing::kMill: return {24, 40};
+    case Thing::kThorn: return {24, 46};
+    case Thing::kBush: return {thing.r + 4, 1.8 * thing.r};
+    case Thing::kStone: case Thing::kPod: case Thing::kFire: return {17, 24};
+    case Thing::kCactus: return {11, 24};
+    case Thing::kSign: return {9, 16};
+    default: return {0, 0};  // It lies flat, or its high side is to the north.
+    }
+}
+
 }  // namespace
+
+bool SmallOne::is_seen(const Land& land, double x, double y, double spare) {
+    for (const Thing& thing : land.things) {
+        const Hides much = hides(thing);
+        if (much.far > 0 && thing.y > y - spare && thing.y - y < much.far + spare && std::fabs(thing.x - x) < much.half + spare) return false;
+    }
+    if (land.high.empty()) return true;
+    const double here = land.height_at(x, y);
+    for (double far = 4; far < 40; far += 4) if (land.height_at(x, y + far) - here > far * 1.48) return false;
+    return true;
+}
 
 void SmallOne::step(const Rules& game, double dt) {
     is_there = !game.is_home();
     if (!is_there || game.panel.open() || game.over) return;
     const Point her{game.hero.x, game.hero.y};
-    const bool is_elsewhere = length(her.x - her_.x, her.y - her_.y) > 40;  // She woke up somewhere, or has just come to this land.
+    const double went = length(her.x - her_.x, her.y - her_.y);
+    const bool is_elsewhere = went > 40;  // She woke up somewhere, or has just come to this land.
     her_ = her;
+    if (!is_elsewhere) her_pace_ += (went / dt - her_pace_) * std::min(1.0, dt * 8);
     if (is_elsewhere) does = kSunk, t = 9, up = 0;
     t += dt, since_shown_ += dt, since_warned_ += dt;
     choose(game, dt);
@@ -98,7 +136,7 @@ void SmallOne::choose(const Rules& game, double dt) {
     }
     const int cell = game.land.at(x, y);
     const bool burns = cell >= 0 && game.fire[static_cast<size_t>(cell)] > 0;
-    if (is_hunted || burns || far_from(*this, her) > kLost || stuck_ > 1.5 || !game.fits(x, y, kSize - 1, Rules::kOnFoot)) return go_on(kSunk);
+    if (is_hunted || burns || (does != kShows && far_from(*this, her) > kLost) || stuck_ > 1.5 || !game.fits(x, y, kSize - 1, Rules::kOnFoot)) return go_on(kSunk);
 
     // The wind will turn.
     const Wind& wind = game.wind;
@@ -106,8 +144,11 @@ void SmallOne::choose(const Rules& game, double dt) {
     const bool is_coming = std::fabs(turn(wind.a, wind.to)) > 0.3 && (wind.phase == Wind::kLull || (wind.phase == Wind::kBlows && wind.next - wind.t < kEarly));
 
     // Something is wrong. Of each of them it tells once, and not again before that one has been far away for a while.
+    // Whoever says something has to be seen. Until it is, it goes to such a place beside her and keeps what it has to say.
     const Beast* const beast = fears(game);
-    if (beast && does != kWarns && since_warned_ > kGap) {
+    const bool may = may_speak(game), is_wrong = beast && does != kWarns && since_warned_ > kGap;
+    wants_ = !may && (is_wrong || (is_coming && !knows_));
+    if (is_wrong && may) {
         since_warned_ = 0, at = {beast->x, beast->y};
         for (const std::vector<Beast>* const all : {&game.wolves, &game.sleepers}) {  // A pack is one thing to tell, and not six.
             for (const Beast& one : *all) if (far_from(one, at) < 130) known_.push_back({number_of(one), game.time + kForgets});
@@ -118,7 +159,16 @@ void SmallOne::choose(const Rules& game, double dt) {
         if (t > 4.5) does = kKeeps, t = 0;
         return;
     }
-    if (is_coming && !knows_) {
+    if (does == kShows) {
+        // It is patient: it stays until she has turned to that, or is two pictures away.
+        const Point out{std::cos(h.dir), std::sin(h.dir)};
+        const double far = far_from(h, find_);
+        const bool is_turned = (find_.x - h.x) * out.x + (find_.y - h.y) * out.y > 0.85 * far;
+        turned_ = there_ > 0 && is_turned ? turned_ + dt : 0;
+        if ((turned_ > 1 && there_ > kStays) || there_ > kPatient || far > kTwoPictures) does = kKeeps, t = 0, since_shown_ = 0;
+        return;
+    }
+    if (is_coming && !knows_ && may) {
         knows_ = true;
         return go_on(kTurns);
     }
@@ -126,13 +176,9 @@ void SmallOne::choose(const Rules& game, double dt) {
         if (!knows_ && wind.t > 1.5) does = kKeeps, t = 0;
         return;
     }
-    if (does == kShows) {
-        // Out there nobody stands before the wind for it.
-        const double stays = game.gust(x, y) > 0.4 ? 3.2 : 5.5;
-        if (there_ > stays || t > 9 || far_from(*this, her) > 95) does = kKeeps, t = 0, since_shown_ = 0;
-        return;
-    }
-    if (since_shown_ > kOften && since_warned_ > 20 && finds(game)) go_on(kShows);
+    // Nobody plays while the pack is close by.
+    const bool is_safe = std::none_of(game.wolves.begin(), game.wolves.end(), [&](const Beast& one) { return one.hp > 0 && one.state != Beast::kBeaten && one.state != Beast::kGone && far_from(one, her) < kFeels + 90; });
+    if (since_shown_ > kOften && since_warned_ > 20 && is_safe && may && finds(game)) go_on(kShows);
 }
 
 // Who is near, has not noticed her, and still can. Those of whom it has told stay known for as long as they are there.
@@ -162,26 +208,28 @@ bool SmallOne::finds(const Rules& game) {
         const Point foot{things[i].x, things[i].y};
         const double far = length(foot.x - game.hero.x, foot.y - game.hero.y);
         if (!is_liked(things[i]) || far > least || far < things[i].r + 26) continue;
-        if (game.hero.still < 0.5 && (far > 70 || std::cos(turn(game.hero.dir, std::atan2(foot.y - game.hero.y, foot.x - game.hero.x))) < 0.8)) continue;  // She would run past it.
+        if (game.hero.still < 0.5 && (her_pace_ > kStrolls || far > 70 || std::cos(turn(game.hero.dir, std::atan2(foot.y - game.hero.y, foot.x - game.hero.x))) < 0.8)) continue;  // She would run past it.
         if (std::find(seen_.begin(), seen_.end(), static_cast<int>(i)) != seen_.end()) continue;
         best = static_cast<int>(i), least = far;
     }
     if (best < 0) return false;
-    seen_.push_back(best);
-    if (seen_.size() > 40) seen_.erase(seen_.begin());
     // On the near side of it, where she can see what it does
     const Thing& thing = things[static_cast<size_t>(best)];
     const double a = std::atan2(game.hero.y - thing.y, game.hero.x - thing.x);
     for (double out = thing.r + 6; out < thing.r + 26; out += 4) {
         for (const double aside : {0.0, 0.5, -0.5, 1.0, -1.0}) {
             const Point spot{thing.x + std::cos(a + aside) * out, thing.y + std::sin(a + aside) * out};
-            if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot)) continue;
-            at = spot, find_ = {thing.x, thing.y}, there_ = 0;
+            if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot) || !is_seen(game.land, spot.x, spot.y, 4)) continue;
+            seen_.push_back(best);
+            if (seen_.size() > 40) seen_.erase(seen_.begin());
+            at = spot, find_ = {thing.x, thing.y}, there_ = turned_ = 0;
             return true;
         }
     }
     return false;
 }
+
+bool SmallOne::may_speak(const Rules& game) const { return up >= 1 && far_from(*this, {game.hero.x, game.hero.y}) < 60 && is_seen(game.land, x, y, 4); }
 
 // Where it wants to be beside her: in her lee, but never before her feet or her blade.
 Point SmallOne::place(const Rules& game) const {
@@ -200,7 +248,9 @@ Point SmallOne::place(const Rules& game) const {
         if (is_busy) cost += 5 * std::max(0.0, std::cos(turn(h.dir, a)) - 0.1);
         if (cost >= least) continue;
         const Point spot{h.x + std::cos(a) * out, h.y + std::sin(a) * out};
-        if (game.fits(spot.x, spot.y, kSize, Rules::kOnFoot)) best = spot, least = cost;
+        if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot)) continue;
+        if (!is_seen(game.land, spot.x, spot.y, 5)) cost += wants_ || does == kTurns || does == kWarns ? 4 : 0.5;
+        if (cost < least) best = spot, least = cost;
     }
     if (h.moves) {  // where that will be in a moment
         const Point soon{best.x + std::cos(h.dir) * 14, best.y + std::sin(h.dir) * 14};

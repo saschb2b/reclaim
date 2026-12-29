@@ -28,6 +28,8 @@ public:
     int said[kDoes] = {};        // how often it has begun each
 
     void step(const Rules& game, double dt);
+    // Whether an eye that looks down from the south sees somebody so small there, and no tree, rock or lip of the ground is before it
+    static bool is_seen(const Land& land, double x, double y, double spare = 0);
 
 private:
     void go_on(Does what) { does = what, t = 0, said[what]++; }
@@ -35,6 +37,7 @@ private:
     void choose(const Rules& game, double dt);
     bool finds(const Rules& game);
     const Beast* fears(const Rules& game);
+    bool may_speak(const Rules& game) const;
     Point place(const Rules& game) const;
     Point round_her(const Hero& her, Point to) const;
     void walk(const Rules& game, Point to, double most, bool now, double dt);
@@ -44,9 +47,10 @@ private:
     Dice dice_{23};              // of its own, so that nobody else's day changes
     Point her_{-1e4, 0};         // where she was a step ago
     Point find_;                 // what it shows
-    double waits_ = 0, stuck_ = 0, quiet_ = 9, since_warned_ = 99, since_shown_ = 60, there_ = 0;
+    double waits_ = 0, stuck_ = 0, quiet_ = 9, since_warned_ = 99, since_shown_ = 60, there_ = 0, her_pace_ = 0, turned_ = 0;
     double looks_ = 0, look_until_ = 0;
     bool knows_ = false;         // that the wind will turn
+    bool wants_ = false;         // to say something, and is not where one would see it
     struct Known {
         int who;
         double until;

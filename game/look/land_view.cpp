@@ -136,6 +136,7 @@ void LandView::light(const Rules& state, int passed) {
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
+    if (const SmallOne* const small = figures_.small_one; small && small->is_there && small->up > 0.5) heroes.add(1, small->x, small->y);  // The grass gives way to it as to her.
     lighting_.heroes = heroes;
     lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
 }
