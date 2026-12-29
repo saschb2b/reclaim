@@ -37,6 +37,7 @@ public:
 
 private:
     static constexpr int kSide = 64;  // cells
+    static constexpr int kFine = 4;
     struct Piece {
         double left = 0, top = 0;
         int columns = 0, rows = 0;
@@ -45,8 +46,10 @@ private:
         std::vector<beyond::Corner> grass;        // a copy of its meadow,
         std::vector<uint32_t> starts, cards;      // the cards of each cell in it, those that can burn
         std::vector<uint32_t> places;             // where each card lies in the mesh of what stands there, if it is in that one (the lighter qualities)
-        std::vector<uint8_t> is_gone;             // and whether they have, cell by cell
-        std::vector<uint32_t> soot;               // the picture of its ash
+        std::vector<uint8_t> singed;              // in which step of burning each of those is (land_burnt.cpp),
+        std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
+        std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
+        std::vector<uint8_t> grain;               // and the grain of the ground there
         std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells,
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
@@ -62,6 +65,18 @@ private:
         bool has_shade = false;  // of its leaves
         bool is_laid = false;    // It is as the map shows it.
     };
+    // What fire has of a cell, from 0 to 1
+    struct Burnt {
+        double soot = 0, grass = 0;
+        bool is_fresh = false, has_grass = false;
+    };
+    Burnt burnt_at(const Rules& state, int column, int row) const;
+    int burnt_step(const Rules& state, const beyond::Corner& root) const;
+    void prepare_burnt(Piece& piece);
+    void blacken(const Rules& state, Piece& piece, int column, int row);  // the ground of a cell of a piece,
+    void singe(const Rules& state, Piece& piece, int column, int row);    // and what grows there
+    void follow_fire(const Rules& state, const beyond::Rectangle& seen);
+
     void read(Piece& piece) const;
     // A piece knows how high everything is that stands in it, and so where shadows fall. What reaches over its border counts in the next one, too, and a tree
     // that gets its leaves throws another shadow than before.
@@ -93,6 +108,7 @@ private:
     bool is_joined_ = false;
     double wake_ = -1;                            // up to here the picture knows
     uint32_t pictures_ = 0;
+    std::vector<uint8_t> changed_;                // the cells of a piece that fire has changed in this picture
 };
 
 }  // namespace reclaim
