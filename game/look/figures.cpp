@@ -395,6 +395,10 @@ void Figures::answer(One& one, double seconds) {
     Living& living = one.living;
     living.gaps = one.gaps;
     const bool in_pieces = one.lies == One::kInPieces;
+    if (in_pieces) {  // What fell in has filled them.
+        const double open = 1 - (blow.how == Blow::kLast ? smooth(0.05, 0.35, blow.after()) : smooth(0.3, 0.9, one.in_state));
+        for (Living::Gap& gap : living.gaps) gap.wide *= static_cast<float>(open);
+    }
     if (blow.how == Blow::kLast && in_pieces) {
         HeroPose heap = living.pose;
         living.pose = one.held, one.heap = 1;
