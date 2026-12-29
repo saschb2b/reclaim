@@ -1,3 +1,4 @@
+#include "game/look/fallen.h"
 #include "game/look/land_model.h"
 
 #include <algorithm>
