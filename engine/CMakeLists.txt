@@ -11,7 +11,7 @@ if(BEYOND_CHECKS)
 endif()
 
 add_library(sdl INTERFACE)
-if(TARGET SDL2::SDL2-static AND WIN32)
+if(RECLAIM_COMMIT OR (TARGET SDL2::SDL2-static AND WIN32))
   target_link_libraries(sdl INTERFACE SDL2::SDL2-static)
 elseif(TARGET SDL2::SDL2)
   target_link_libraries(sdl INTERFACE SDL2::SDL2)

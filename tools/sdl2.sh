@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the SDL2 that our programs for Windows have inside, as a static library in .build/sdl2, or in the folder that is given. Beyond ships the same one.
+# Builds the SDL2 that our downloads have inside, as a static library in .build/sdl2, or in the folder that is given. Beyond ships the same one.
 # What MSYS2 calls SDL2 is another library, which imitates it on top of SDL3 and has other ideas about controllers.
 # https://github.com/libsdl-org/SDL, zlib licence.
 set -e

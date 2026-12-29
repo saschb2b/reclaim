@@ -30,3 +30,16 @@ target_link_libraries(game_look PUBLIC game_rules view system)
 add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
+
+# Only the downloads carry the models. At home one can change a model without building again.
+if(RECLAIM_COMMIT)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  file(GLOB_RECURSE models CONFIGURE_DEPENDS models/*.glb models/*.png)
+  add_custom_command(OUTPUT models.cpp
+    COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/models.py ${CMAKE_CURRENT_BINARY_DIR}/models.cpp ${models}
+    DEPENDS ${PROJECT_SOURCE_DIR}/tools/models.py ${models}
+    VERBATIM)
+  target_sources(shot PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/models.cpp)
+  target_compile_definitions(shot PRIVATE RECLAIM_COMMIT="${RECLAIM_COMMIT}")
+  target_link_options(shot PRIVATE -s -static-libstdc++ -static-libgcc)
+endif()

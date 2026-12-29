@@ -30,6 +30,10 @@ struct Engine {
 
 using namespace beyond;
 
+#ifdef RECLAIM_COMMIT
+bool packed_model(const std::string& path, std::vector<uint8_t>& to);
+#endif
+
 namespace {
 
 Game make_game() {
@@ -47,6 +51,9 @@ Game make_game() {
 double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 bool read_model(const std::string& path, std::vector<uint8_t>& to) {
+#ifdef RECLAIM_COMMIT
+    return packed_model(path, to);
+#else
     const char* const folder = std::getenv("RECLAIM_FILES");
     FILE* const file = std::fopen((std::string(folder ? folder : "game") + "/" + path).c_str(), "rb");
     if (!file) return false;
@@ -56,13 +63,19 @@ bool read_model(const std::string& path, std::vector<uint8_t>& to) {
     const bool is_read = std::fread(to.data(), 1, to.size(), file) == to.size();
     std::fclose(file);
     return is_read;
+#endif
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
+#ifdef RECLAIM_COMMIT
+    puts(RECLAIM_COMMIT);
+    if (argc == 2 && std::string(argv[1]) == "--version") return 0;
+#else
     if (argc < 2) return printf("shot OUT.png key=value ...\n"), 1;
+#endif
     std::map<std::string, std::string> given;
     for (int i = 2; i < argc; i++) {
         const std::string one = argv[i];
@@ -131,12 +144,13 @@ int main(int argc, char** argv) {
         graphics.read(canvas, {0, 0, size.width, size.height}, picture.rgba.data());
         for (size_t at = 3; at < picture.rgba.size(); at += 4) picture.rgba[at] = 255;
         const std::vector<uint8_t> png = write_png(picture);
-        FILE* const file = std::fopen(path.c_str(), "wb");
-        std::fwrite(png.data(), 1, png.size(), file);
-        std::fclose(file);
+        FILE* const file = std::fopen(path.c_str(), argc < 2 ? "wbx" : "wb");  // a double click must not overwrite somebody's picture
+        if (!file) return false;
+        const bool written = std::fwrite(png.data(), 1, png.size(), file) == png.size();
+        return std::fclose(file) == 0 && written;
     };
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
-    const std::string act = word("act", ""), out = argv[1];
+    const std::string act = word("act", ""), out = argc < 2 ? "heath.png" : argv[1];
     const bool is_still = given.count("clock") && !given.count("runs");
     double spent = 0, most = 0;
     for (int step = 0; step < steps + more * every; step++) {
@@ -154,8 +168,11 @@ int main(int argc, char** argv) {
         draw();
         spent += now() - before;
         if (step > 4) most = std::max(most, now() - before);
-        if (step == steps - 1) save(out);
-        if (step >= steps && (step - steps) % every == every - 1) save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");
+        if (step == steps - 1 && !save(out)) return printf("Cannot write %s\n", out.c_str()), 1;
+        if (step >= steps && (step - steps) % every == every - 1) {
+            const std::string next = out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png";
+            if (!save(next)) return printf("Cannot write %s\n", next.c_str()), 1;
+        }
     }
     printf("she is at %.0f %.0f\n", rules.hero.x, rules.hero.y);
     printf("%d pictures, %.1f ms each, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, most * 1000);
