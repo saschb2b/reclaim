@@ -35,6 +35,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
+        if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         // Finish a walk begun by day. A turn at night can wait until morning.
         if (is_night()) one.wait = 0;
         else if (one.is_east != wind.lee_is_east && wind.phase != Wind::kLull) {
@@ -55,7 +56,7 @@ void Rules::step_people(double dt) {
                 dog.state = Dog::kComes, dog.t = 0;
                 tell(Event::kBark, dog.x, dog.y);
                 for (size_t i = 0; i < people.size(); i++) {
-                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "Did you feed him?");
+                    if (people[i].kind == Person::kTjark && !dog.knows && !talk.on()) say(static_cast<int>(i), "Did you feed him?");
                 }
                 dog.knows++;
             }
@@ -95,14 +96,16 @@ void Rules::step_people(double dt) {
     }
 }
 
-void Rules::talk(Person& person) {
+void Rules::speak_with(Person& person) {
+    const int who = static_cast<int>(&person - people.data());
+    if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
     const int stage = old_rests() ? 2 : awake ? 1 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;
     while (many < kMostLines && lines[many]) many++;
     person.dir = std::atan2(hero.y - person.y, hero.x - person.x);
-    if (many) say(static_cast<int>(&person - people.data()), lines[person.talks++ % many]);
+    if (many) say(who, lines[person.talks++ % many]);
 }
 
 }  // namespace reclaim

@@ -1,0 +1,144 @@
+// Two who talk in turn about Gran, on the first day at the camp (docs/ABOUT-GRAN.md). A talk is a row of steps: a line, a silence or something that one of them does.
+// The hands stay free all the time. Whoever goes away hears the line to its end, and the next one waits until Taper is back.
+#include <cstring>
+
+#include "game/rules/rules.h"
+
+namespace reclaim {
+
+namespace {
+
+using Step = Talk::Step;
+
+constexpr Step says(const char* text) { return {Step::kSays, false, 0, text}; }
+constexpr Step taper(const char* text) { return {Step::kSays, true, 0, text}; }
+constexpr Step silence(double seconds) { return {Step::kSilent, false, seconds, nullptr}; }
+constexpr Step kDown{Step::kPutsDown, true, 1, nullptr}, kStool{Step::kPushes, false, 1, nullptr}, kAround{Step::kWalksRound, false, 3, nullptr};
+constexpr Step kAtJar{Step::kLooksAtJar, false, 0.8, nullptr}, kAtHat{Step::kLooksAtHat, false, 0.8, nullptr};
+
+constexpr Step kHat[] = {says("Where did you get that hat?"), taper("From my gran."), says("She still has my goat."), kDown, taper("She's in here."), kAtJar,
+                         silence(2.5), says("And the goat?"), taper("It ate the curtains."), says("Good."), kStool};
+constexpr Step kStone[] = {taper("Did she touch the stone?"), says("She made me smell her hand."), taper("Onions?"), says("Onions.")};
+constexpr Step kBarn[] = {says("Mind the sparks. We had a barn.")};
+constexpr Step kRike[] = {taper("What happened to it?"), says("Rike came by."), taper("Who's Rike?"), kAtHat, silence(1)};
+constexpr Step kMonday[] = {says("She was going to pay on Monday."), silence(1), says("Want to buy a mill?")};
+constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat.")};
+
+struct Row {
+    Person::Kind with;
+    const Step* steps;
+    int count;
+};
+template <int N>
+constexpr Row row(Person::Kind with, const Step (&steps)[N]) { return {with, steps, N}; }
+
+// As Talk::Which has them. Of two with the same one the first comes first.
+constexpr Row kRows[] = {row(Person::kOkka, kHat), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll)};
+static_assert(std::size(kRows) == Talk::kMany);
+
+constexpr double kBreath = 0.3;  // between two lines
+constexpr double kStepAway = Hero::kCycle / 2;
+constexpr double kBefore = 9;    // So far before her feet she puts the jar.
+
+template <class From, class To>
+double way(const From& from, const To& to) {
+    return std::atan2(to.y - from.y, to.x - from.x);
+}
+
+}  // namespace
+
+int Talk::steps_of(int which) { return which >= 0 && which < kMany ? kRows[which].count : 0; }
+
+const Talk::Step* Talk::now() const { return on() && step < steps_of(which) ? &kRows[which].steps[step] : nullptr; }
+
+double Talk::lasts() const {
+    const Step* const one = now();
+    return !one ? 0 : one->kind == Step::kSays ? Text::needs(std::strlen(one->text)) + kBreath : one->lasts;
+}
+
+int Rules::talk_with(const Person& person) const {
+    if (awake || !(hero.jar || jar.is_down)) return Talk::kNothing;
+    for (int i = 0; i < Talk::kMany; i++) {
+        const bool is_over = talked[i] >= Talk::steps_of(i);
+        if (i > Talk::kHat && talked[Talk::kHat] < Talk::steps_of(Talk::kHat)) return Talk::kNothing;  // Okka is the first who is told.
+        if (kRows[i].with == person.kind && !is_over) return i;
+    }
+    return Talk::kNothing;
+}
+
+void Rules::begin_talk(int which, int who) {
+    talk = {};
+    talk.which = static_cast<int8_t>(which), talk.who = who, talk.step = talked[which];
+    talk.from = {hero.x, hero.y};
+    near = {};
+    begin_step();
+}
+
+// They turn to each other for each of them, so nobody looks past somebody who has moved.
+void Rules::begin_step() {
+    Person& person = people[static_cast<size_t>(talk.who)];
+    talk.t = 0;
+    person.dir = way(person, hero);
+    if (!hero.moves && hero.roll <= 0) hero.dir = way(hero, person);
+    const Talk::Step& now = *talk.now();
+    if (now.kind == Talk::Step::kSays) say(now.is_taper ? -1 : talk.who, now.text);
+    if (now.kind == Talk::Step::kPutsDown && !jar.is_down) {
+        const double far = length(person.x - hero.x, person.y - hero.y), out = std::min(kBefore, far / 2), dir = way(hero, person);
+        jar = {true, {hero.x + out * std::cos(dir), hero.y + out * std::sin(dir)}};
+        hero.jar = false;
+    }
+    if (now.kind == Talk::Step::kWalksRound) talk.start = {person.x, person.y}, talk.round = {hero.x, hero.y};
+}
+
+void Rules::end_step() {
+    const Talk::Step& now = *talk.now();
+    if (now.kind == Talk::Step::kPushes) stool = 1;
+    if (now.kind == Talk::Step::kWalksRound) {
+        Person& person = people[static_cast<size_t>(talk.who)];
+        person.x = talk.start.x, person.y = talk.start.y;
+    }
+    talked[talk.which] = static_cast<int8_t>(++talk.step);
+    if (talk.step >= Talk::steps_of(talk.which) || is_away()) talk = {};
+    else begin_step();
+}
+
+bool Rules::is_away() const { return length(hero.x - talk.from.x, hero.y - talk.from.y) > kStepAway; }
+
+// Returns whether the press belonged to the talk.
+bool Rules::step_talk(double dt, bool use) {
+    if (jar.is_down && (cut.on() || dead > 0 || awake || (!talk.on() && length(hero.x - jar.at.x, hero.y - jar.at.y) > kBefore + kStepAway))) jar = {}, hero.jar = !awake;
+    if (!talk.on()) return false;
+    if (cut.on() || dead > 0 || awake) return talk = {}, false;
+    const Talk::Step& now = *talk.now();
+    talk.t += dt;
+    switch (now.kind) {
+    case Talk::Step::kSays:
+        // Her line stands until it is read, wherever she goes. The next one is not said.
+        if (is_away()) return talked[talk.which] = static_cast<int8_t>(talk.step + 1), talk = {}, false;
+        if (use) saying = {};
+        if (use || talk.t >= talk.lasts()) end_step();
+        return true;
+    case Talk::Step::kSilent:
+        if (is_away()) return talk = {}, false;  // It begins again when she is back.
+        break;
+    case Talk::Step::kPushes: stool = std::min(1.0, talk.t / now.lasts); break;
+    case Talk::Step::kWalksRound: walk_round(); break;
+    default: break;
+    }
+    if (talk.t >= now.lasts) end_step();
+    return true;
+}
+
+// Once round the jar and round Taper, back to the place where the child came from.
+void Rules::walk_round() {
+    constexpr double kBehind = 14;
+    Person& person = people[static_cast<size_t>(talk.who)];
+    const double far = length(talk.start.x - talk.round.x, talk.start.y - talk.round.y), dir = way(talk.round, talk.start);
+    const double r = (far + kBehind) / 2, x = talk.round.x + (r - kBehind) * std::cos(dir), y = talk.round.y + (r - kBehind) * std::sin(dir);
+    const double a = dir + kTau * smooth(0, 1, talk.t / talk.lasts());
+    const Point to{x + r * std::cos(a), y + r * std::sin(a)};
+    if (length(to.x - person.x, to.y - person.y) > 0.01) person.dir = way(person, to);
+    if (fits(to.x, to.y, 4, kOnFoot)) person.x = to.x, person.y = to.y;
+}
+
+}  // namespace reclaim

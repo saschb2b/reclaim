@@ -6,6 +6,7 @@
 #include "game/play/save.h"
 #include "core/zip.h"
 #include "system/real_files.h"
+#include "play.h"
 
 namespace {
 using namespace reclaim;
@@ -99,18 +100,19 @@ bool older(const std::string& path) {
 
     // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 9) return false;
-    for (uint8_t version = 8; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 10) return false;
+    for (uint8_t version = 9; version > 0; version--) {
         file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 9 ? 97 : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         file.resize(file.size() - 4 - drop);
         const auto sum = beyond::crc32({file.data(), file.size()});
         for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
         std::string error;
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+        if (loaded.talk.on() || loaded.jar.is_down || loaded.stool != 0 || loaded.talked[Talk::kHat] != 0) return false;
         if (version < 7 && (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll)) return false;
         if (version >= 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
         if (loaded.signs.run != (version >= 8 ? 0 : -1) || loaded.signs.dodge != (version >= 8 ? 1.5 : -1)) return false;
@@ -121,6 +123,30 @@ bool older(const std::string& path) {
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
     }
     return true;
+}
+
+// Left in the middle of a talk, it goes on in the same silence.
+bool talks_on(const std::string& path) {
+    Play g(3);
+    g.start_heath();
+    g.wolves.clear();
+    const Person& okka = g.people.front();
+    g.put_near(okka.x, okka.y + 14);
+    g.press();
+    g.press(button(&Input::act));
+    if (!g.wait(30, [&] { return g.talk.on() && g.talk.now()->kind == Talk::Step::kSilent && g.talk.t > 1; })) return false;
+    Save save(path);
+    Play loaded;
+    if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||
+        loaded.talked[Talk::kHat] != g.talked[Talk::kHat]) return false;
+    for (int i = 0; i < 60 * 30 && g.talk.on(); i++) {
+        g.press(), loaded.press();
+        if (loaded.saying.text != g.saying.text || loaded.talk.step != g.talk.step) return false;
+    }
+    if (g.talk.on() || g.stool != 1 || loaded.stool != 1) return false;
+    // A row that has fewer steps one day still opens.
+    g.talked[Talk::kStone] = 100;
+    return save.write(g) && save.load(loaded) == Read::kReady && loaded.talked[Talk::kStone] == Talk::steps_of(Talk::kStone);
 }
 
 // Settings from before there was any sound get it, and nothing else in them changes.
@@ -207,7 +233,7 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
-        ok &= plays(path, keys) && older(path) && begins_again(path) && damaged(path);
+        ok &= plays(path, keys) && older(path) && talks_on(path) && begins_again(path) && damaged(path);
     }
     fs::remove_all(root, error);
     return ok && !error ? 0 : 1;
