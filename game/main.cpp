@@ -196,6 +196,7 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 }
 
 bool Play::route(reclaim::Trial& trial, bool keys) {
+    pages_.skip();  // Nobody steps the pages from here on, so a page that fades would stay on every picture.
     if (trial.buttons) {
         using reclaim::Key;
         Key shown = Key::kUse;
@@ -408,10 +409,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         clock_.interrupt();
     } else if (maps ? !stand_on(*trial, false, false) : !prepare(trial, rules_)) return !trial && window_.closing();
     if (!trial) speaker_.open(sounds_.mixer);
-    if (story && trial->visit == reclaim::EveningRun::kAll) {
-        pages_.skip();
-        return route(*trial, keys);
-    }
+    if (story && trial->visit == reclaim::EveningRun::kAll) return route(*trial, keys);
     int step = 0;
     for (;;) {
         take_events(window_, devices_);
