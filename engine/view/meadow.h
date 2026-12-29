@@ -6,6 +6,7 @@
 // pixels cut out what they show. Plain data in and out, so it can be tested by itself.
 #pragma once
 
+#include <functional>
 #include <cstdint>
 #include <vector>
 
@@ -63,6 +64,8 @@ struct Meadow {
     // The cards of a layer whose roots lie north of `to` but not of `from`, both in the room.
     Props::Range between(Layer layer, double from, double to) const;
     Props::Range in_row(Layer layer, int row) const;
+    // Takes out every card for which `is_gone(its first corner)`.
+    void take_out(const std::function<bool(const Corner&)>& is_gone);
 };
 
 }  // namespace beyond

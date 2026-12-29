@@ -84,12 +84,12 @@ void add_turf(const Thing& thing, const Look& look, Modeller& to, Modeller& roug
         Outline outline;
         for (double x = -half - 1; x <= half + 1.01; x += (2 * half + 2) / 14) outline.push_back({x, turf_front(thing, x)});
         for (double x = half + 1; x >= -half - 1.01; x -= (2 * half + 2) / 9) outline.push_back({x, thing.wide * x - 8.5 - 3 * hash(own, x, 66)});
-        to.plate(outline, {0, -5}, top - 2.2, top + 0.5, 0.8, painted(is_awake ? Box::kForest : Box::kTan, Matter::kEarth, is_awake ? 0.50 : 0.84, 0.8));
+        to.plate(outline, {0, -5}, top - 1.6, top + 0.5, 0.6, painted(is_awake ? Box::kMossStone : Box::kBark, Matter::kEarth, is_awake ? 0.46 : 0.80, 0.8));
     }
     const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw}, green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
-    for (double x = -half; x < half; x += 1.4 + 3.4 * hash(own, x, 68)) {
+    for (double x = -half; x < half; x += 1.0 + 2.2 * hash(own, x, 68)) {
         const double much = noise((thing.x + x) / 13, 2, 67);
-        if (much < 0.45) continue;
+        if (much < 0.30) continue;
         const double y = turf_front(thing, x), leans = 4 * (hash(own, x, 72) - 0.5);
         const int blades = 2 + static_cast<int>(5 * hash(own, x, 73));
         for (int i = 0; i < blades; i++) {
@@ -98,6 +98,32 @@ void add_turf(const Thing& thing, const Look& look, Modeller& to, Modeller& roug
             const bool is_green = hash(own, one, 70) < look.awake;
             rough.rod({{{x + 0.3 * aside, y - 2, top}, 0.4}, {{x + 0.6 * aside, y + 0.4 * out, top + 0.9}, 0.45}, {{x + aside, y + out, top - 0.5 * long_}, 0.32}, {{x + 1.2 * aside, y + 0.9 * out, top - long_}, 0.06}},
                       painted(is_green ? green[tone] : dry[tone], Matter::kGrass, (is_green ? 0.62 : 0.66) + 0.30 * hash(own, one, 76), 0.6));
+        }
+    }
+}
+
+// What comes out of the earth below the turf: roots of what grew up there, and with the water creepers that hang down from the edge.
+void add_hanging(const Thing& thing, const Look& look, Modeller& rough) {
+    const double half = thing.r, own = thing.look * 97, top = thing.deep;
+    if (top < 9) return;
+    for (double x = -half + 2; x < half - 1; x += 4 + 11 * hash(own, x, 81)) {
+        const double long_ = std::min(top - 2, 7 + 14 * hash(own, x, 82)), aside = 7 * (hash(own, x, 83) - 0.5), y = turf_front(thing, x), thick = 0.55 + 0.75 * hash(own, x, 84);
+        const Paint wood = painted(hash(own, x, 85) < 0.5 ? Box::kBark : Box::kGreyWood, Matter::kGrass, 0.62, 0.5);
+        rough.rod({{{x, y - 3, top - 2.5}, thick}, {{x + 0.2 * aside, y + 0.5, top - 3.5}, thick}, {{x + 0.9 * aside, y + 0.2, top - 0.6 * long_}, 0.7 * thick}, {{x + 0.6 * aside, y + 1.2, top - long_}, 0.15}}, wood);
+        if (thick > 0.8) rough.rod({{{x + 0.6 * aside, y + 0.3, top - 0.45 * long_}, 0.6 * thick}, {{x - 0.5 * aside + 2, y + 1.0, top - 0.8 * long_}, 0.12}}, wood);
+    }
+    if (look.awake < 0.3) return;
+    const Box::Colour green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
+    for (double x = -half; x < half; x += 1.7) {
+        const double much = noise((thing.x + x) / 15, 3, 86) - 0.12 * hash(own, x, 87);
+        if (much < 0.50) continue;
+        const double long_ = std::min(top - 1.5, (6 + 36 * (much - 0.5)) * (0.6 + 0.6 * hash(own, x, 88))) * smooth(0.3, 0.9, look.awake), y = turf_front(thing, x) + 1.2, aside = 3 * (hash(own, x, 89) - 0.5);
+        const auto at = [&](double part) { return Vector{x + aside * part, y + 0.8 * std::sin(part * 3), top + 0.6 - long_ * part}; };
+        rough.rod({{at(0), 0.35}, {at(0.5), 0.3}, {at(1), 0.1}}, painted(Box::kForest, Matter::kGrass, 0.5, 0.4));
+        for (double down = 0.8; down < long_; down += 1.9) {
+            const Vector from = at(down / long_);
+            const double side = hash(own + x, down, 90) < 0.5 ? -1 : 1, wide = 1.5 + 1.1 * hash(own + x, down, 91);
+            rough.rod({{from, 0.25}, {{from.x + side * 0.55 * wide, from.y + 0.7, from.z - 0.2}, 0.85}, {{from.x + side * wide, from.y + 0.8, from.z - 0.9}, 0.08}}, painted(green[static_cast<int>(3 * hash(own + x, down, 92))], Matter::kGrass, 0.60 + 0.35 * hash(own + x, down, 93), 0.6));
         }
     }
 }
@@ -141,7 +167,7 @@ void add_ledge(const Thing& thing, const Look& look, Modeller& to, Modeller& rou
         }
         if (is_last) break;
     }
-    if (brim > 4) add_turf(thing, look, to, rough);
+    if (brim > 4) add_turf(thing, look, to, rough), add_hanging(thing, look, rough);
     // Rubble at the foot, more of it where a joint is
     const int fallen = static_cast<int>(6 * hash(own, 60));
     for (int i = 0; i < fallen && brim > 7; i++) {
@@ -483,7 +509,8 @@ double foot_of(const Land& land, const Thing& thing) {
 double turf_front(const Thing& ledge, double x) {
     const LedgeForm form = form_of(ledge);
     const double at = (ledge.x + x) / 10, ragged = noise(at, 1, 65) + 0.4 * noise(at * 2.7, 4, 65) - 0.7;
-    return ledge.wide * x + (form == LedgeForm::kShelf ? 0.5 + 9 * ragged : form == LedgeForm::kBroken ? -18 + 13 * (x / ledge.r) * (x / ledge.r) + 5 * ragged : 2.6 + 3 * ragged);
+    const double side = x < 0 ? 1 : 2, bites = 9 * smooth(0.70, 1.0, std::fabs(x) / ledge.r) * (0.35 + 0.65 * hash(ledge.x, side, 98));  // It frays at both ends of a piece, and never ends like a plank.
+    return ledge.wide * x + std::max(-bites, -6.5) + (form == LedgeForm::kShelf ? 0.5 + 9 * ragged : form == LedgeForm::kBroken ? -18 + 13 * (x / ledge.r) * (x / ledge.r) + 5 * ragged : 2.6 + 3 * ragged);
 }
 
 double turf_reach(const Thing& bank, double along) { return 2.2 + 3.2 * noise((bank.x + along * bank.r) / 5, (bank.y + along * bank.wide) / 5, 98); }

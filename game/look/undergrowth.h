@@ -6,6 +6,7 @@
 
 #include <vector>
 
+#include "game/look/cover.h"
 #include "game/rules/land.h"
 #include "view/planter.h"
 
@@ -20,7 +21,7 @@ public:
     static constexpr float kStays = 0, kIsDry = 0.02f, kIsAwake = 0.04f;
 
     // For a part of the land that begins at this cell. `inside` says for the corners of its cells how far they will lie in the water.
-    Undergrowth(const Land& land, int column, int row, int columns, int rows, const std::vector<float>& inside);
+    Undergrowth(const Land& land, const Cover& cover, int column, int row, int columns, int rows, const std::vector<float>& inside);
     void plant(beyond::Planter& planter) const;
 
 private:
@@ -34,6 +35,8 @@ private:
     Place place_at(double x, double y) const;
     void plant_dry(beyond::Planter& planter, int column, int row) const;
     void plant_green(beyond::Planter& planter, int column, int row) const;
+    void plant_cover(beyond::Planter& planter, int column, int row) const;   // where the wind has laid the ground
+    void plant_groups(beyond::Planter& planter) const;
     void plant_autumn(beyond::Planter& planter, int column, int row) const;  // at her home, instead of all that is dry
     void plant_reed(beyond::Planter& planter, int column, int row) const;
     void plant_yard(beyond::Planter& planter) const;
@@ -45,6 +48,7 @@ private:
     size_t cell(int column, int row) const { return static_cast<size_t>((row_ + row) * land_.columns + column_ + column); }
 
     const Land& land_;
+    const Cover& cover_;
     const int column_, row_, columns_, rows_;
     const std::vector<float>& inside_;
     std::vector<const Thing*> trees_;   // that have their shade here

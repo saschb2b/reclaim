@@ -117,7 +117,7 @@ private:
     Slant noon_in(const RoomModel& room) const;  // and at noon
     static float cliffs_of(const RoomModel& room, const HeightMap& heights);  // how high they are over that floor. 0: there are none
     bool falls_so(const RoomModel& room, const Slant& fall) const;  // nearly, where it turns all the time
-    static int beside_of(const Slant& fall);
+    int beside_of(const Slant& fall) const;
     static HeightMap with_beside(const HeightMap& own, int far);
     bool is_right(const Map& map, const RoomModel& room) const;
     // The rooms that touch one in the open and have a shape by now, and whether that is all of them, and all of those in the picture
