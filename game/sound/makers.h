@@ -26,7 +26,11 @@ enum Sounding {
     kStoneSteps = kSandEnd, kStoneEnd = kStoneSteps + 6,
     kWadeSteps = kStoneEnd, kWadeEnd = kWadeSteps + 6,
     kRuns = kWadeEnd, kRunsOfEach = 5,  // the same grounds when she runs: earth, grass, sand and stone
-    kSoundings = kRuns + 4 * kRunsOfEach
+    kMisses = kRuns + 4 * kRunsOfEach, kMissEnd = kMisses + 5,  // what her blade does: through the air,
+    kPeats = kMissEnd, kPeatEnd = kPeats + 8,                   // into a body of peat,
+    kClinks = kPeatEnd, kClinkEnd = kClinks + 5,                // on stone,
+    kLasts = kClinkEnd, kLastEnd = kLasts + 4,                  // and the blow after which it falls apart
+    kSoundings = kLastEnd
 };
 
 Wave make_sound(int which);

@@ -1,7 +1,7 @@
 // Writes what one hears into files. It never opens the sound device.
 //
 //   hear FOLDER             every sound alone, NAME.wav
-//   hear OUT.wav stay       the last evening as the script of a player goes through it (game/play/journey.h), without a picture. Also `run` and `twitch`, and `heath` for a walk over each ground
+//   hear OUT.wav stay       the last evening as the script of a player goes through it (game/play/journey.h), without a picture. Also `run` and `twitch`, `heath` for a walk over each ground, and `blows` for a short fight
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -39,8 +39,8 @@ int each(const std::string& folder) {
 
 int main(int argc, char** argv) {
     if (argc == 2) return each(argv[1]);
-    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath\n"), 1;
-    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : EveningRun::kMorning;
+    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows\n"), 1;
+    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : EveningRun::kMorning;
     beyond::Input devices;
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
     const bool passed = journey(devices, false, 7, [&](const Rules& state, const Input&, int step) {
         beyond::Wind::across = static_cast<float>(std::cos(state.wind.a)), beyond::Wind::down = static_cast<float>(std::sin(state.wind.a));
         if (state.story.at != story) printf("%7.2f s: story %d\n", step / 60.0, story = state.story.at);
-        for (const Event& event : state.events) if (event.kind == Event::kLull || event.kind == Event::kBreath || event.kind == Event::kKindle || (visit == EveningRun::kGrounds && event.kind == Event::kWade)) printf("%7.2f s: event %d\n", step / 60.0, event.kind);
+        for (const Event& event : state.events) if (event.kind == Event::kLull || event.kind == Event::kBreath || event.kind == Event::kKindle || (visit == EveningRun::kGrounds && event.kind == Event::kWade) || (visit == EveningRun::kBlows && event.kind != Event::kFoot)) printf("%7.2f s: event %d\n", step / 60.0, event.kind);
         auto start = Time::now();
         sounds.step(state, 1.0 / 60, static_cast<float>(step + 1));
         asks += since(start), start = Time::now();

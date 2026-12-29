@@ -268,7 +268,7 @@ def frames(u, a, state):
 
 MOUND = 4.5   # so high the ground lies around it
 # It lies in the ground, and its turf reaches over all of its place. Its lip is shut and tucked into the earth along its front.
-ASLEEP = {**RIM, **LIP, **dict(wide=13.7, front=16.8, back=11.9, at=(0, MOUND - 4.4, 0), mouth=(0, MOUND - 3, 12), opens=(3.1, .4), looks=-97., high=8.2, out=1.2, neck=3.3)}
+ASLEEP = {**RIM, **LIP, **dict(wide=13.7, front=16.8, back=11.9, at=(0, MOUND - 4.4, 0), mouth=(0, MOUND - 4.6, 12), opens=(3.1, .4), looks=-97., high=8.2, out=1.2, neck=3.3)}
 
 
 def hill():
@@ -391,6 +391,14 @@ def hill():
         # Before its mouth it is short, or one would not see in.
         high_ = (2.2, 4) if u > .5 and np.cos(w) > .2 else (5, 8) if u < .2 else (3.4, 5.6) if u > .7 else (6.4, 11.5)
         b.grow(f't{low}_{k}', p - out * .3, out * .8 + UP * (1.1 if u < .3 else .6), high_, f't{low + 1}_{k}', u * (UPWARDS - 1) - low)
+    # And where it comes out of its mound when it sleeps, so that no seam shows there.
+    for w in (np.arange(72) + .5) * 2 * np.pi / 72:
+        up = np.linspace(0, .7, 71)
+        u = up[np.argmax(turf(up, w, **ASLEEP)[:, 1] > MOUND + .1)]
+        low = int(u * (UPWARDS - 1))
+        k = int(round(w / (2 * np.pi) * AROUND)) % AROUND
+        if u > .02:
+            b.grow(f't{low}_{k}', turf(u, w, **BIND) + frames(u, w, BIND)[..., 2] * .8, frames(u, w, BIND)[..., 2] * .5 + UP, (3.6, 6) if np.cos(w) > .2 else (5, 8), f't{low + 1}_{k}', u * (UPWARDS - 1) - low)
 
     def stands(**s):
         out = {'floor': (vec(*s['at']) + AHEAD * (float(s['front']) - float(s['back'])) * .3 + UP * .1, np.diag((1., 1., 1.)))}
@@ -436,7 +444,7 @@ def hill():
         now['high'] = now['high'] + .5 * shakes * wave(t, 40)
         # Its lip lifts by a hand's width and falls again.
         up = flaps * (.5 + .5 * wave(t, 34))
-        now['mouth'], now['opens'], now['looks'] = now['mouth'] + vec(0, 2.6 * up, .8 * up), now['opens'] + np.array((2.4, .5)) * up, now['looks'] + 45 * up
+        now['mouth'], now['opens'], now['looks'] = now['mouth'] + vec(0, 4 * up, .8 * up), now['opens'] + np.array((2.4, .5)) * up, now['looks'] + 45 * up
         return say(now)
     b.move('snores', 6.4, snores, 192, True)
 
@@ -536,7 +544,8 @@ def bed():
     edge = np.array([reach[np.abs(np.remainder(sides - w + np.pi, 2 * np.pi) - np.pi) < .1].max() for w in np.arange(72) * 2 * np.pi / 72])
     rim = lambda w: np.interp(w, np.arange(73) * 2 * np.pi / 72, np.append(edge, edge[0]))
     # Three rings as the hill has four, so that they follow a slope and its own outline as its rim does (figures.cpp).
-    for name in 'bank', 'crack', 'torn':
+    # What grows beside the crack has bones of its own.
+    for name in 'bank', 'crack', 'torn', 'grass':
         for k, w in enumerate(WAYS):
             b.bone(f'{name}{k}', away(w) * rim(w) + UP * (0 if name == 'torn' else MOUND))
     first = b.r.bones.index('bank0')
@@ -557,7 +566,7 @@ def bed():
     parts = np.array((0, .12, .3, .5, .75, 1))
     outer = rim(a) + (foot(a) - rim(a)) * (1 - parts[:, None]) + uneven(6, (.6, .5, .4, .4, .3, .2))
     grass = lambda: np.where(b.dice.uniform(size=count // 4).repeat(4) > .62, TURF, SOD)
-    ring(np.vstack([outer, rim(a) - 2.5, rim(a) - 3.5]), np.vstack([np.broadcast_to(slope(parts)[:, None], (6, count)) + uneven(6, (0, .1, .2, .2, .2, .1)), 0 * a + MOUND - .3, 0 * a]),
+    ring(np.vstack([outer, rim(a) - 2.5, rim(a) * .3]), np.vstack([np.broadcast_to(slope(parts)[:, None], (6, count)) + uneven(6, (0, .1, .2, .2, .2, .1)), 0 * a + MOUND - .3, 0 * a + MOUND - 1.2]),
          [lumps((EARTH, EARTH, PEAT)), *[grass() for _ in range(4)], lumps((EARTH, PEAT)), lumps((WET, PEAT))], BANK)
     # The crack is a black seam with teeth, here wide and there narrow.
     along, wide = rim(a) + 1.5 + uneven(1, (.6,))[0], 1.1 + .9 * b.dice.uniform(0, 1, count)
@@ -567,7 +576,11 @@ def bed():
     for i in range(300):
         s, w = .02 + .98 * ((i + .5) * .754877 % 1), 2 * np.pi * ((i + .5) * .569840 % 1)
         out = rim(w) + (foot(w) - rim(w)) * (1 - s)
-        b.grow(f'bank{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * out + UP * (slope(s) - .3), away(w) * .5 + UP, (3, 5) if s < .15 or s > .75 and np.cos(w) > -.3 else (6, 11))
+        b.grow(f'{"grass" if s > .45 else "bank"}{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * out + UP * (slope(s) - .3), away(w) * .5 + UP, (3, 5) if s < .15 or s > .75 and np.cos(w) > .3 else (4, 7) if s < .45 and np.cos(w) > 0 else (6, 11))
+    # Its lip lies below the top of the mound, and there the grass goes on.
+    for i in range(44):
+        s, w = 1 - .62 * ((i + .5) * .754877 % 1), 1.3 * (2 * ((i + .5) * .569840 % 1) - 1)
+        b.grow(f'grass{int(round(w / (2 * np.pi) * AROUND)) % AROUND}', away(w) * rim(w % (2 * np.pi)) * s + UP * (MOUND - .6), away(w) * .4 + UP, (3, 5))
     bone = lambda w: f'torn{int(round(w / (2 * np.pi) * AROUND)) % AROUND}'
 
     def root(w, points, thick):
@@ -588,8 +601,10 @@ def bed():
             late = .16 * (1 - abs(np.pi - w) / np.pi)  # From its lip, which is ahead, it takes so long to come round to its back.
             crack, torn = smooth((t - late) / .09), smooth((t - .3 - late) / .5)
             # The mound is pushed apart, and what opens between it and the sleeper is black.
-            for name, up, apart in ('bank', -.5 * crack - 2.7 * torn, 2.4 * crack), ('crack', -2.6 * (1 - crack) - MOUND * torn, 0), ('torn', -2.2 * (1 - torn), 0):
-                out[f'{name}{k}'] = b.r.at[f'{name}{k}'] + UP * up + away(w) * apart, np.eye(3)
+            # And the grass beside that falls over to the outside, or one would not see it.
+            falls = turn(np.cross(UP, away(w)), 72 * crack)
+            for name, up, apart, how in ('bank', -.5 * crack - 2.7 * torn, 2.4 * crack, np.eye(3)), ('crack', -2 * (1 - crack) - MOUND * torn, 0, np.eye(3)), ('torn', -2.2 * (1 - torn), 0, np.eye(3)), ('grass', -.5 * crack - 2.7 * torn, 2.8 * crack, falls):
+                out[f'{name}{k}'] = b.r.at[f'{name}{k}'] + UP * up + away(w) * apart, how
         return out
     b.move('opens', 1.2, opens, 24)
     return b

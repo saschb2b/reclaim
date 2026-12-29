@@ -213,6 +213,7 @@ int main(int argc, char** argv) {
             if (std::sscanf(left.substr(0, end).c_str(), "%lf:%d:%lf:%lf:%d", &seconds, &state, &speed, &way, &sign) >= 2) play.push_back({seconds, speed, way, static_cast<reclaim::Beast::Why>(sign), static_cast<reclaim::Beast::State>(state)});
         }
         if (!play.empty()) actor.dir = play[0].way * reclaim::kPi / 180;
+        rules.wolves.clear();  // Nobody else of the pack comes and disturbs it.
     }
     std::map<int, double> blows;
     double stands = 0;

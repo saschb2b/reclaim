@@ -23,9 +23,15 @@ It is the land from straight above, drawn by the engine with the same models as 
 - **On it one can** move with the stick or WASD and go nearer with the shoulder buttons or Q and R. It opens with Taper in the middle. The view or select button, or M, opens it and closes it, and B or Esc closes it as well. It comes to rest on a place by itself when one lets go beside it.
 - **Signs:** 12.5 high, at least 22 pixels, and only where she has been. The name stands beside a sign only when that lies in the middle of the page.
 
+## Options and controls
+
+- **Ground:** nearly black, the same on both, and nothing on it but rows hardly lighter than it.
+- **Options:** one list, no tabs. The chosen row says on the right what it does, in one sentence. The signs of the buttons show themselves there.
+- **Controls:** the controller that one holds, large. Each of the six deeds has its name, and so have the stick that walks, the map and the pause. Nothing else. Its body is our own and like no maker's. The sticks and the signs are where they are on the real one. Somebody with keys sees the keys. All of it comes from the one table of the buttons, `game/play/buttons.h`.
+
 ## The numbers
 
-For a page of 400 x 300, as in `game/play/pages.h`. `tools/pages/clean.py` draws from them.
+For a page of 400 x 300, as in `game/play/page_parts.h`. `tools/pages/clean.py` draws from them.
 
 | What | How much |
 | --- | --- |
