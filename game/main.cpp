@@ -1,9 +1,11 @@
 // Reclaim. A hidden run plays the same game with the engine's scripted controller or keyboard.
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <string>
 
 #include "game/look/land_view.h"
+#include "game/play/cost.h"
 #include "game/play/engine.h"
 #include "game/play/trial.h"
 #include "game/play/journey.h"
@@ -25,12 +27,13 @@ public:
         : window_(window), draw_(drawing), devices_(devices), shaders_(drawing.graphics), view_(engine.world, drawing, shaders_), screen_(drawing.graphics, devices),
           pages_(window, drawing, devices, screen_.ink) {}
 
+    bool measure(reclaim::Cost& cost, int stride, const std::string& test);
     bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume);
 
 private:
     void fit();
-    void show();
-    bool prepare(reclaim::Trial* trial, const reclaim::Rules& state);
+    void show(reclaim::Cost* cost = nullptr);
+    bool prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost = nullptr);
     bool picture(const reclaim::Rules& state, reclaim::Trial* before = nullptr);
     bool route(reclaim::Trial& trial, bool keys);
 
@@ -62,16 +65,18 @@ void Play::fit() {
 }
 
 // Keep the last picture. On a fast display the clock often wants to show it twice.
-void Play::show() {
+void Play::show(reclaim::Cost* cost) {
     Graphics& graphics = draw_.graphics;
     graphics.set_blending(false);
     draw_.surface(canvas_, 0, 0);
     graphics.set_blending(true);
     graphics.end_picture();
+    if (cost) cost->sent();
     window_.swap();
+    if (cost) cost->mark("Swap");
 }
 
-bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
+bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost) {
     const double began = Clock::now();
     bool first = true;
     for (;;) {
@@ -84,7 +89,8 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
         draw_.graphics.reset_target();
         if (first && trial && !trial->picture(-1, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return false;
         show();
-        view_.open(size_, Quality::kFull);
+        if (cost) cost->loading();
+        view_.open(size_, cost ? cost->quality : Quality::kFull);
         if (first) view_.begin(state);
         first = false;
         do {
@@ -132,7 +138,7 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     still_ = false;
     graphics.set_target(canvas_);
     graphics.clear(0xff000000);
-    view_.draw(state, {0, 0, static_cast<float>(size_.width), static_cast<float>(size_.height)});
+    view_.draw(screen_.meadow.shown(state), {0, 0, static_cast<float>(size_.width), static_cast<float>(size_.height)});
     const bool saved = !before || before->save("before", graphics, canvas_, size_.width, size_.height);
     screen_.draw(state, view_, size_);
     graphics.reset_target();
@@ -141,21 +147,32 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 
 bool Play::route(reclaim::Trial& trial, bool keys) {
     std::set<std::string> seen;
+    constexpr int kHold = 150;  // 2.5 seconds per move in the film
+    int frames[reclaim::kPieces] = {}, left = 0;
     bool home = true;
     const bool passed = reclaim::journey(devices_, keys, 7, [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
         take_events(window_, devices_);
         if (window_.closing()) return false;
         if (home != state.is_home() && !prepare(nullptr, state)) return false;
         home = state.is_home();
-        view_.step(state, 1. / 60);
         screen_.step(state, input);
-        if (step % 12 && !state.panel.open()) return true;
+        view_.step(screen_.meadow.shown(state), 1. / 60);
+        const bool choice = state.panel.kind == reclaim::Panel::kBind && screen_.meadow.age() == 16;
+        if (trial.film && state.panel.kind == reclaim::Panel::kBind && (input.sweep || input.stone || input.ember || input.roll)) left = kHold;
+        const bool frame = left > 0 && left-- % 2 == 0;
+        if (step % 12 && !choice && !frame) return true;
         const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
         show();
         const auto save = [&](const char* name) {
             return !seen.insert(name).second || trial.save(name, draw_.graphics, canvas_, size_.width, size_.height);
         };
+        if (frame) {
+            const auto piece = reclaim::choosing(state.panel);
+            char name[32];
+            std::snprintf(name, sizeof name, "%s-%03d", piece == reclaim::kWind ? "wind" : "root", frames[piece]++);
+            if (!trial.save(name, draw_.graphics, canvas_, size_.width, size_.height)) return false;
+        }
         if (home && screen_.speaking()) {
             if (screen_.above() && !save("above")) return false;
             if (day && !save("day")) return false;
@@ -166,11 +183,71 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         if (state.hero.hp < reclaim::kHearts && !save("hurt")) return false;
         if (home && state.hold > 0.5) return save("step");
         if (!home && state.hold > 1.3) return save("stone");
-        if (state.panel.kind == reclaim::Panel::kBind) return save(state.have[reclaim::kRoot] ? "root" : "wind");
+        if (choice) {
+            const auto piece = reclaim::choosing(state.panel);
+            constexpr const char* names[][4] = {{"wind", "rider", "sparks", "glide"}, {"thicket", "root", "lilies", "bridge"}};
+            return save(names[piece][static_cast<reclaim::Skill>(state.on[piece])]);
+        }
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
-    });
-    return passed && seen.size() == 10 + seen.count("hurt");
+    }, trial.film ? kHold : 19);
+    if (trial.film) for (int count : frames) if (count != kHold * 2) return false;
+    return passed && seen.size() == 16 + seen.count("hurt");
+}
+
+bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
+    if (!cost.ready() || !screen_.ink.open()) return false;
+    rules_.start_home();
+    const double began = Clock::now();
+    if (!prepare(nullptr, rules_, &cost)) return false;
+    cost.note("load", rules_, 0, began);
+    if (test == "start" || test == "kept") {
+        const double start = Clock::now();
+        devices_.begin_step(0);
+        pages_.step(0, false);
+        picture(rules_);
+        show();
+        cost.note("frame", rules_, 0, start);
+        cost.first();
+        return cost.saved();
+    }
+    pages_.skip();
+    if (test == "frames") view_.after = [&](const char* name) { cost.mark(name); };
+    bool home = true;
+    const auto frame = [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
+        take_events(window_, devices_);
+        if (window_.closing()) return false;
+        const bool change = home != state.is_home();
+        if (change) {
+            const double start = Clock::now();
+            if (!prepare(nullptr, state, &cost)) return false;
+            cost.note("load", state, step, start);
+            home = state.is_home();
+        }
+        const bool draws = change || step % stride == 0;
+        const double start = Clock::now();
+        if (draws) cost.begin();
+        screen_.step(state, input);
+        view_.step(screen_.meadow.shown(state), 1. / 60);
+        if (draws) {
+            cost.mark("View step");
+            picture(state);
+            cost.mark("Interface");
+            show(&cost);
+            cost.note("frame", state, step, start);
+        }
+        return true;
+    };
+    if (test == "soak") {
+        const double start = Clock::now();
+        for (int step = 0; Clock::now() - start < 605; ++step) {
+            rules_.events.clear();
+            rules_.step(1. / 60, {});
+            if (!frame(rules_, {}, step)) return false;
+            Clock::sleep(start + (step + 1) / 60. - Clock::now());
+        }
+    } else if (!reclaim::journey(devices_, false, 7, frame)) return false;
+    return cost.saved();
 }
 
 bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume) {
@@ -266,7 +343,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             screen_.step(rules_, input);
             if (pages_.vibrates()) hand_.feel(devices_, rules_);
             if (home != rules_.is_home() && !prepare(trial, rules_)) return !trial && window_.closing();
-            view_.step(rules_, kStep);
+            view_.step(screen_.meadow.shown(rules_), kStep);
             step++;
             changed = true;
             if (home != rules_.is_home()) break;
@@ -299,35 +376,58 @@ int main(int argc, char** argv) {
 #endif
 
     const std::string mode = argc > 1 ? argv[1] : "";
-    const bool story = mode == "--story-pad" || mode == "--story-keys";
+    const bool story = mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool keys = mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small";
-    const bool scripted = (story || keys || pages || mode == "--pad") && (argc == 3 || small);
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pages|--pages-keys|--resume FOLDER [small]]\n"), 1;
+    const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
+    const bool scripted = cost || ((story || keys || pages || mode == "--pad") && (argc == 3 || small));
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--story-pad|--story-keys|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
-    settings.hidden = scripted;
-    if (scripted) settings.width = small ? 640 : 1280, settings.height = small ? 480 : 720, settings.fixed = true;
+    const bool start = cost && (std::string(argv[5]) == "start" || std::string(argv[5]) == "kept");
+    settings.hidden = scripted && !start;
+    if (settings.hidden) settings.width = small ? 640 : 1280, settings.height = small ? 480 : 720, settings.fixed = true;
+    if (cost) {
+        const std::string test = argv[5];
+        if (test != "frames" && test != "parts" && test != "soak" && !start) return 1;
+        settings.height = std::atoi(argv[3]);
+        if (!start && settings.height != 720 && settings.height != 1080 && settings.height != 1440) return 1;
+        if (start && settings.height != 0) return 1;
+        settings.width = settings.height * 16 / 9;
+    }
     Window window;
     std::string error;
     if (!window.open(settings, error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
-    if (scripted) window.set_waiting(false);
+    if (settings.hidden) window.set_waiting(false);
     Drawing drawing;
     Engine engine(make_game(), drawing);
     bool ok = drawing.start(engine.game, Window::find_function, error);
     if (ok) {
         HeroBody::set_files(read_model);
         Input devices;
-        devices.start(!scripted);
+        devices.start(!settings.hidden);
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
-        if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
-        else if (pages) trial.pages(devices, keys);
-        else if (scripted && !story) trial.start(devices, keys);
-        ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, resume ? argv[2] : "");
+        trial.film = mode == "--pieces";
+        if (cost) {
+            reclaim::Cost log(argv[2], drawing.graphics, argv[5]);
+            if (argc == 7) {
+                const int quality = std::atoi(argv[6]);
+                if (quality < 0 || quality >= kQualities) return 1;
+                log.quality = static_cast<Quality>(quality);
+            }
+            const int stride = std::atoi(argv[4]);
+            ok = stride > 0 && (start || (window.width() == settings.width && window.height() == settings.height)) &&
+                 Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
+        } else {
+            if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
+            else if (pages) trial.pages(devices, keys);
+            else if (scripted && !story) trial.start(devices, keys);
+            ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, resume ? argv[2] : "");
+        }
         devices.stop();
         drawing.stop();
     } else {

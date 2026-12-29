@@ -75,8 +75,8 @@ void throw_and_run() {
     for (Beast& w : g.wolves) w.hp = 1, w.x = g.hero.x, w.y = g.hero.y;
     g.press(button(&Input::sweep));
     g.run(4);
-    for (const Beast& w : g.wolves) check(w.under && w.hp <= 0, "a beaten wolf runs off");
-    g.clock = 0.999;
+    for (const Beast& w : g.wolves) check(w.under && w.hp <= 0, "the beaten pack lies where it fell");
+    g.clock = 0.939;
     g.run(1);
     for (const Beast& w : g.wolves) check(!w.under && w.hp > 0, "it comes back next morning");
 }

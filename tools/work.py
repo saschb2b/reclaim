@@ -169,6 +169,12 @@ def run(root, common, home, action, names):
         if 'RECLAIM_PLACE' not in os.environ:  # a job that was started by a heavy one has its place already
             stack.enter_context(place(home / 'slots', 2, 'Two heavy jobs are running. Waiting for one to finish.'))
             os.environ['RECLAIM_PLACE'] = 'taken'
+        if action == 'cost':
+            import cost
+            test, program = names
+            if not program and build(root, 'build', ['reclaim']):
+                return 1
+            return cost.run(root, test, program)
         if action == 'heavy':
             if not names:
                 sys.exit('Give the command to run after heavy.')

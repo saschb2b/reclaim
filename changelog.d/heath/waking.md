@@ -1,0 +1,2 @@
+- **The pack gets to its feet before it runs.** Whoever you beat lies in a heap until dawn, then gets up there and walks home.
+- **Sheep run from burning grass.** The wind can take them the same way as the fire.

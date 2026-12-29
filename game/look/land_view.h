@@ -2,6 +2,7 @@
 // (view/vista.h), gives them the model of the land, the hour, the wind and whoever is there, and lets the camera go with the hero.
 #pragma once
 
+#include <functional>
 #include <vector>
 
 #include "game/look/deeds.h"
@@ -44,6 +45,8 @@ public:
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
+    // The timing run listens after each part of the picture.
+    std::function<void(const char*)> after;
 
 private:
     void follow(const Rules& state, int passed);

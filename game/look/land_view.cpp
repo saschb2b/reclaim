@@ -163,20 +163,24 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
     land_.lay(scene_, state);
+    if (after) after("Land and camera");
     effects_.begin(steps_, scene_.camera);
     set_stands(state);
     deeds_.show(state, effects_);
     hearths_.show(state, effects_);
     effects_.end(stands_, lighting_.heroes, steps_);
+    if (after) after("Figures and effects");
     light(state, passed);
     scene_.shades().look_at_rooms(lighting_, passed);
     if (steps_ % 2 == 0) scene_.shades().prepare(lighting_);  // those of the land around it, and of trees that have got their leaves
     constexpr float kShades = 900;  // thousandths of a millisecond on a PC. Our day is short, so its shadows turn fast.
     scene_.shades().follow(kShades, false);
+    if (after) after("Light and shadows");
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
     const int canvas = scene_.draw(contents);
+    if (after) after("Scene");
     graphics_.set_settings(before);
     graphics_.set_target(canvas);
     const Size size = scene_.size();
@@ -191,6 +195,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     lens_.draw(from, to);
     graphics_.set_settings(before);
     graphics_.release_recordings();
+    if (after) after("Lens");
 }
 
 }  // namespace reclaim
