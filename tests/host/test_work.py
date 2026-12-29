@@ -1,0 +1,99 @@
+"""The queue, the compiler cache and what a small build leaves on the disk."""
+import contextlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import reclaim
+import work
+
+
+class SharedTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.home = self.root / 'team'
+
+    def test_third_waits_and_runs_after_a_place_is_free(self):
+        with work.place(self.home / 'slots', 2, 'first'):
+            with contextlib.ExitStack() as second:
+                second.enter_context(work.place(self.home / 'slots', 2, 'second'))
+                command = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'import sys; print("started"); sys.exit(7)']
+                with subprocess.Popen(command, env={**os.environ, 'RECLAIM_HOME': str(self.home)},
+                                      stdout=subprocess.PIPE, text=True) as third:
+                    try:
+                        self.assertIn('Two heavy jobs', third.stdout.readline())
+                        self.assertIsNone(third.poll())
+                    finally:
+                        second.close()
+                    output, _ = third.communicate(timeout=15)
+                    self.assertEqual(output.strip(), 'started')
+                    self.assertEqual(third.returncode, 7)
+
+    def test_cache_is_shared_but_sources_and_builds_are_local(self):
+        with patch.dict(os.environ):
+            for name in list(os.environ):
+                if name.startswith(('CCACHE_', 'CMAKE_')):
+                    del os.environ[name]
+            with patch('work.shutil.which', return_value='ccache'):
+                one, two = [work.environment(self.root / name, self.root, self.home) for name in ('one', 'two')]
+            self.assertEqual(one['CCACHE_DIR'], two['CCACHE_DIR'])
+            self.assertNotEqual(one['CCACHE_BASEDIR'], two['CCACHE_BASEDIR'])
+            self.assertEqual(one['CMAKE_CXX_COMPILER_LAUNCHER'], 'ccache')
+            self.assertEqual(one['CMAKE_PREFIX_PATH'], str(self.root / '.build/sdl2'))
+            with patch('work.shutil.which', return_value=None):
+                self.assertNotIn('CMAKE_CXX_COMPILER_LAUNCHER', work.environment(self.root, self.root, self.home))
+
+    def test_clean_keeps_other_files(self):
+        folder = self.root / '.build/check/engine'
+        folder.mkdir(parents=True)
+        sources = self.root / 'engine/tests'
+        sources.mkdir(parents=True)
+        (sources / 'core_one.cpp').touch()
+        program = folder / ('test_core_one.exe' if os.name == 'nt' else 'test_core_one')
+        program.touch()
+        with self.assertRaises(SystemExit):
+            work.clean(self.root)
+        self.assertTrue(program.exists())
+        keep = ['CTestTestfile.cmake', 'test_core_one.obj', 'test_other', 'picture.png']
+        for name in keep:
+            (folder / name).touch()
+        work.clean(self.root)
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(keep))
+
+    def test_every_engine_test_goes_once(self):
+        names = list(range(166))
+        groups = list(work.batches(names))
+        self.assertEqual(max(map(len, groups)), 20)
+        self.assertEqual(sum(groups, []), names)
+
+    @unittest.skipUnless(all(map(shutil.which, ('cmake', 'ctest', 'ninja', 'g++'))), 'needs the build tools')
+    def test_build_only_what_runs_and_remove_the_engine_program(self):
+        # A tiny project with the same names. A game build would fail if it tried to build the broken target.
+        (self.root / 'CMakeLists.txt').write_text('''cmake_minimum_required(VERSION 3.16)
+project(small LANGUAGES CXX)
+enable_testing()
+add_subdirectory(engine)
+add_subdirectory(game)
+add_custom_target(broken ALL COMMAND ${CMAKE_COMMAND} -E false)
+''')
+        for part, name in [('engine', 'view_wind'), ('game', 'rules_wind')]:
+            folder = self.root / part
+            folder.mkdir()
+            (folder / 'ok.cpp').write_text('int main() { return 0; }')
+            (folder / 'CMakeLists.txt').write_text(f'add_executable(test_{name} ok.cpp)\nadd_test(NAME {name} COMMAND test_{name})\n')
+        with patch.dict(os.environ, {'CXX': 'g++', 'CCACHE_DISABLE': '1'}):
+            self.assertEqual(work.run(self.root, self.root, self.home, 'check', ['rules']), 0)
+            built = self.root / '.build/check'
+            self.assertTrue(list((built / 'game').glob('test_rules_wind*')))
+            self.assertFalse(list((built / 'engine').glob('test_view_wind*')))
+            self.assertEqual(work.run(self.root, self.root, self.home, 'check', ['engine']), 0)
+            self.assertFalse(list((built / 'engine').glob('test_view_wind*')))
+            with self.assertRaises(SystemExit):
+                work.run(self.root, self.root, self.home, 'check', ['missing'])

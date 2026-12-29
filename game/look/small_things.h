@@ -1,0 +1,30 @@
+// The small things that somebody's deeds bring into the land, built like all others (things.h): a leaf, a stone in the air, a hedge out of the ground, what floats
+// on the lake. Each has its foot at a place of the land, and goes around its quads.
+#pragma once
+
+#include <vector>
+
+#include "draw/graphics.h"
+#include "game/rules/state.h"
+#include "view/turn.h"
+#include "view/vector.h"
+
+namespace reclaim {
+
+using Corners = std::vector<beyond::Corner>;
+
+// One that a tree has lost. `look` from 0 to 1 says which colour it has and how it has curled.
+void add_fallen(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);
+void add_pebble(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);
+void add_coal(const beyond::Vector& at, const beyond::Turn& turn, double size, Corners& to);  // that glows
+
+// What grows for some seconds. `there` is how much of it has come out of the ground, from 0 to 1.
+void add_thorns(const Growth& one, double there, double z, Corners& to);
+void add_lily(const Growth& one, double there, double z, Corners& to);
+void add_raft(const Growth& one, double there, Corners& to);  // roots and round leaves on the water
+void add_hedge(const Growth& one, double there, double z, Corners& to);  // of leaves and wood (view/plants.h)
+
+// One of the lake that is large enough to stand on
+void add_pad(const Leaf& leaf, double turned, Corners& to);
+
+}  // namespace reclaim

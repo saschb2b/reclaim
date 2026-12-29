@@ -77,6 +77,8 @@ public:
     size_t memory() const;
 
 private:
+    friend class OwnEffects;     // for whoever has no objects of the game to show (own_effects.h)
+
     // What is known of an effect of the game that is being watched, also when it is gone. So it has no way to the object: what somebody wants to know of
     // that in a later step has to be kept in `held`.
     struct Trace {
