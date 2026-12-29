@@ -1,4 +1,4 @@
-// A film of a small one that could go with her, from the camera of the game, to look at and to throw away: small_one OUT.mp4 who=lee|few key=value ...
+// A film of a small one that could go with her, from the camera of the game, to look at and to throw away: small_one OUT.mp4 who=lee|few|heap key=value ...
 //   wide= high=  x= y= (where she begins)  from= to= (seconds of the play)  still=2,6.5 (pictures of these seconds as OUT-2.png, and no film)
 // RECLAIM_FILES is a copy of game/ with the bodies that engine/tools/models/living/small_kinds.py has made, and ffmpeg has to be there.
 // The rules know nothing of the small one yet. What it does is written down here second by second, and only the wind, her walk and the land are the game's.
@@ -95,6 +95,8 @@ private:
 // It is a drift of sand. The wind draws its tail out of it and wears it down, so it stays where she stops the wind. Its wet side is where it looks.
 class Lee {
 public:
+    explicit Lee(bool is_heap) : is_heap_(is_heap) {}  // the same one as a small heap with two pebbles for eyes, that can take hold of something
+    bool holds() const { return carries_; }
     void step(const Play& play, double dt) {
         const double t = play.t;
         const double calm = 1 - std::clamp(play.strong * 1.6, 0.0, 1.0);
@@ -121,19 +123,22 @@ public:
             points_ += ((asks ? 0.0 : out > 0.5 ? 1.0 : 0.3) - points_) * std::min(1.0, dt * 10);
         } else if (t >= kFright && t < kCalm) {  // It is only ground, and lets the wind take it away.
             flat = 1, look = way(at_, play.thing), to = on(at_, play.wind, 30), most = t < kFright + 0.8 ? 95 : 0;
+            if (is_heap_) to = at_, look = t < kFright + 1 ? way(at_, play.thing) + 0.5 : way(at_, play.her);  // It keeps hold of what it has found, and peeps.
         } else if (t >= kCalm) {  // She stands between it and the wind. So it comes.
             const bool waits = t < kCalm + 0.7 || (t > kCalm + 1.5 && t < kCalm + 2.0);
             flat = 1 - 0.3 * ease(kCalm, kCalm + 0.5, t) - 0.7 * ease(kCalm + 2.2, kCalm + 3.0, t);
-            to = waits ? at_ : on(play.her, play.wind, 11), look = way(at_, play.her), most = 52, tall = t > kCalm + 2.6 ? 1.15 : 0.6;
+            carries_ = is_heap_ && t < kCalm + 3.4;
+            to = waits ? at_ : on(play.her, play.wind, is_heap_ ? 13 : 11), look = way(at_, play.her), most = is_heap_ ? 40 : 52, tall = t > kCalm + 2.6 ? 1.15 : 0.6;
         }
         if (t <= kFinds || t >= kFright) points_ += -points_ * std::min(1.0, dt * 12);
         const double distance = far(at_, to), goes = std::min(distance * swift, most) * dt;
+        if (is_heap_ && t > kCalm + 0.9 && t < kCalm + 3.4) look = way(at_, to);
         if (distance > 0.3) at_ = on(at_, way(at_, to), std::min(goes, distance));
         pace_ += (goes / dt - pace_) * std::min(1.0, dt * 8);
         const double shelter = std::clamp(1 - far(at_, lee) / 26, 0.0, 1.0), worn = play.strong * (1 - shelter);
         much_ = std::clamp(much_ + (shelter * 0.16 - worn * 0.15) * dt, 0.62, 1.0);
         worn_ = worn;
-        look_ = nearer(look_, look, std::min(1.0, dt * 9));
+        look_ = nearer(look_, look, std::min(1.0, dt * (is_heap_ ? 6 : 9))), eyes_ = nearer(eyes_, look, std::min(1.0, dt * 18));  // First the eyes and then the rest
         flat_ += (flat - flat_) * std::min(1.0, dt * 9), tall_ += (tall - tall_) * std::min(1.0, dt * 8);
         calm_ += (calm - calm_) * std::min(1.0, dt * 3);
         tail_ = nearer(tail_, play.wind, std::min(1.0, dt * 7));
@@ -145,6 +150,7 @@ public:
         grains_.erase(std::remove_if(grains_.begin(), grains_.end(), [](const Grain& one) { return one.t > 0.75; }), grains_.end());
     }
     void show(Stands& bodies) const {
+        if (is_heap_) return show_heap(bodies);
         Living& one = bodies.put("lee", at_);
         one.size = static_cast<float>(0.55 + 0.5 * much_);
         const double hop = std::fabs(std::sin(round_ * kPi)) * std::min(1.0, pace_ / 60) * (1 - flat_), squash = 1 + 0.16 * hop, tall = tall_ * squash;
@@ -171,15 +177,56 @@ public:
         ticks_++;
     }
 
+    // Where the thing is while it carries it
+    Point at() const { return at_; }
+    double lifted() const { return 8.6 * std::min(1.0, tall_) + std::fabs(std::sin(round_ * kPi)) * 1.2; }
+
 private:
+    void show_heap(Stands& bodies) const {
+        Living& one = bodies.put("heap", at_);
+        one.size = static_cast<float>(0.72 + 0.34 * much_);
+        const double effort = carries_ ? std::sin(clock_() * 19) * 0.25 : 0;
+        const double hop = std::fabs(std::sin(round_ * kPi)) * std::min(1.0, pace_ / 60) * (1 - flat_), tall = 0.62 + 0.42 * tall_;
+        const auto put = [&](size_t bone, double dir, double out, double up) {
+            HeroPose::Bone& to = one.pose.bones[bone];
+            to.at[0] = static_cast<float>(std::cos(dir) * out), to.at[1] = static_cast<float>(up), to.at[2] = static_cast<float>(std::sin(dir) * out);
+        };
+        // Where it wants to go it leans, and what it cannot move it pulls with its whole back.
+        const double pulls = points_ > 0.6 ? 0.5 + 0.5 * std::sin(clock_() * 8) : 0;
+        const double lean = 0.4 + 2.2 * points_ - 3.4 * pulls * points_ + 0.9 * std::min(1.0, pace_ / 90), top_up = (5.4 + hop * 0.8) * tall + hop * 2.2 - flat_ * 4.6;
+        put(1, look_, 0, 2.1 + hop * 2 - flat_ * 2.6);
+        put(2, look_ + effort * 0.4, lean + 0.8 * flat_, top_up);
+        const double drawn = 1 - 0.6 * calm_, behind = calm_ > 0.5 && pace_ > 20 ? look_ + kPi : tail_;
+        for (size_t i = 0; i < 3; i++) {
+            const double back = static_cast<double>(i), sway = 0.2 * back * std::sin(clock_() * 7 - back * 1.1);
+            put(3 + i, behind + sway * (1 - calm_ * 0.6), (3.2 + 3.1 * back) * drawn * (1 + 0.3 * worn_), 2.1 - 0.5 * back + hop * 1.6 - flat_ * 1.4);
+        }
+        const double top_x = std::cos(look_) * (lean + 0.8 * flat_), top_z = std::sin(look_) * (lean + 0.8 * flat_);
+        const double glad = calm_ * (1 - flat_), reach = points_;
+        for (size_t side = 0; side < 2; side++) {
+            const double s = side ? -1 : 1;
+            // At its sides, out to what it wants, or up under what it carries
+            const double wide = carries_ ? 1.2 : 1.45 - 0.95 * reach, out = carries_ ? 3.2 : 4.9 + 1.4 * reach, up = carries_ ? top_up + 3.6 : top_up - 2 + 2.6 * glad * std::fabs(std::sin(clock_() * 6)) - 0.5 * flat_;
+            HeroPose::Bone& hand = one.pose.bones[6 + side];
+            hand.at[0] = static_cast<float>(top_x * 0.8 + std::cos(look_ - s * wide) * out), hand.at[1] = static_cast<float>(std::max(up, 0.6)), hand.at[2] = static_cast<float>(top_z * 0.8 + std::sin(look_ - s * wide) * out);
+            // An eye goes higher on it when it looks away from us, so one always sees where it looks. It winks now and then.
+            const double away = std::max(0.0, -std::sin(eyes_)), high = (30 + 28 * away + 22 * flat_) * kPi / 180, apart = (25 + 12 * away) * kPi / 180;
+            const double blink = std::fmod(clock_() + 0.8, 2.7) < 0.1 ? 1.4 : 0, from = 3.15 - blink, dir = eyes_ - s * apart;
+            HeroPose::Bone& eye = one.pose.bones[8 + side];
+            eye.at[0] = static_cast<float>(top_x + std::cos(dir) * std::cos(high) * from), eye.at[1] = static_cast<float>(top_up + std::sin(high) * from), eye.at[2] = static_cast<float>(top_z + std::sin(dir) * std::cos(high) * from);
+            eye.turn = about_y(90 - dir * 180 / kPi) * about_x(-high * 180 / kPi);
+        }
+        for (const Grain& grain : grains_) bodies.put("grain", grain.at, grain.up, false).size = static_cast<float>(1.05 * (1 - grain.t / 0.9));
+        ticks_++;
+    }
     struct Grain {
         Point at;
         double up, t;
     };
     double clock_() const { return static_cast<double>(ticks_) / 60; }
     Point at_;
-    bool is_there_ = false;
-    double look_ = 0, tail_ = 0, flat_ = 0, tall_ = 0.85, points_ = 0, calm_ = 0, pace_ = 0, much_ = 1, worn_ = 0, round_ = 0, due_ = 0;
+    bool is_heap_, is_there_ = false, carries_ = false;
+    double eyes_ = kPi / 2, look_ = 0, tail_ = 0, flat_ = 0, tall_ = 0.85, points_ = 0, calm_ = 0, pace_ = 0, much_ = 1, worn_ = 0, round_ = 0, due_ = 0;
     int count_ = 0;
     mutable int ticks_ = 0;
     std::vector<Grain> grains_;
@@ -302,7 +349,7 @@ void close_film(FILE* film) {
 
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IONBF, 0);
-    if (argc < 2) return printf("small_one OUT.mp4 who=lee|few key=value ...\n"), 1;
+    if (argc < 2) return printf("small_one OUT.mp4 who=lee|few|heap key=value ...\n"), 1;
     std::map<std::string, std::string> given;
     for (int i = 2; i < argc; i++) {
         const std::string one = argv[i];
@@ -347,7 +394,7 @@ int main(int argc, char** argv) {
     const int canvas = graphics.add_surface(size.width, size.height);
     Stands bodies(graphics, size.height);
     Play play;
-    Lee lee;
+    Lee lee(given["who"] == "heap");
     Few few;
     // She has already come some way, so there are prints behind her.
     for (int i = 40; i >= 0; i--) play.steps.push_back(on({rules.hero.x, rules.hero.y}, walk, -2.0 * i));
@@ -386,7 +433,10 @@ int main(int argc, char** argv) {
         }
         bodies.begin();
         is_lee ? lee.show(bodies) : few.show(bodies);
-        if (t > kFinds - 0.2) bodies.put("find", play.thing);
+        if (t > kFinds - 0.2) {
+            if (lee.holds()) found = on(lee.at(), 0, 1);
+            bodies.put("find", play.thing, lee.holds() ? lee.lifted() : 0).size = given["who"] == "heap" ? 0.72f : 1.0f;
+        }
         view.guests = bodies.stands;
         view.step(shown, 1.0 / 60);
         rules.events.clear();

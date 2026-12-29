@@ -8,8 +8,8 @@ from PIL import Image
 
 from rig import Rig, ball, limb, pictures, vec, write
 
-DRY, WET, STONE, BREAK, FIND = range(5)
-COLOURS = {DRY: (222, 188, 128), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128)}
+DRY, WET, STONE, BREAK, FIND, PALE, PEBBLE, GLINT = range(8)
+COLOURS = {DRY: (222, 188, 128), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128), PALE: (246, 236, 212), PEBBLE: (34, 30, 38), GLINT: (255, 255, 255)}
 
 
 def lee():
@@ -25,6 +25,30 @@ def lee():
         middle, ink = (vec(*p) + vec(*q)) / 2, WET if b == 'tip' else DRY
         r.lump(a, limb(p, middle, t, (t + u) / 2), ink)
         r.lump(b, limb(middle, q, (t + u) / 2, u), ink)
+    return r
+
+
+def heap():
+    """The same law in a small body that one likes at once: a heap of pale sand from the bottom of the lake, not as high as her knee. Its eyes are two wet pebbles. They lie apart from it here, because they slide over it to wherever it looks."""
+    r = Rig('heap')
+    r.bone('root', None, (0, 0, 0))
+    lumps = (('foot', (0, 2.1, 0), 3.7), ('top', (0, 5.4, 0), 3.3), ('tail0', (0, 2.2, -4), 2.3), ('tail1', (0, 1.7, -7), 1.5), ('tail2', (0, 1.2, -10), .4))
+    for name, at, _ in lumps:
+        r.bone(name, 'root', at)
+    for one, two in ((0, 1), (0, 2), (2, 3), (3, 4)):
+        (a, p, t), (b, q, u) = lumps[one], lumps[two]
+        middle = (vec(*p) + vec(*q)) / 2
+        r.lump(a, limb(p, middle, t, (t + u) / 2), PALE)
+        r.lump(b, limb(middle, q, (t + u) / 2, u), PALE)
+    for name, side in (('left', 1), ('right', -1)):
+        r.bone(f'hand_{name}', 'root', (5.4 * side, 3.4, 0))
+        r.lump('top', limb((2.2 * side, 4.2, 0), (3.9 * side, 3.8, 0), 1.2, 1.1), PALE)
+        r.lump(f'hand_{name}', limb((3.9 * side, 3.8, 0), (5.4 * side, 3.4, 0), 1.1, 1.05), PALE)
+    for name, side in (('left', 1), ('right', -1)):
+        at = (5 * side, 20, 0)
+        r.bone(f'eye_{name}', 'root', at)
+        r.lump(f'eye_{name}', ball(at, (1.3, 1.75, .75)), PEBBLE)
+        r.lump(f'eye_{name}', ball((at[0] + .35, at[1] + .75, .6), (.5, .5, .35)), GLINT)
     return r
 
 
@@ -78,11 +102,11 @@ if __name__ == '__main__':
     folder = pathlib.Path(sys.argv[1]) / 'models/living'
     folder.mkdir(parents=True, exist_ok=True)
     stone = ball((0, 4.4, 0), (7.6, 5.4, 6.6))
-    kinds = [lee(), find(), grain()] + [Piece(f'few{i}', i, SEEDS, stone) for i in range(len(SEEDS))]
+    kinds = [lee(), heap(), find(), grain()] + [Piece(f'few{i}', i, SEEDS, stone) for i in range(len(SEEDS))]
     for rig in kinds:
         while len(rig.bones) < 3:  # rig.py gives each corner three of them
             rig.bone(f'more{len(rig.bones)}', 'root', (0, 0, 0))
-        write(rig, folder / f'{rig.name}.glb', 'small', **({'each': .45} if rig.name != 'lee' else {'each': .6}) if not isinstance(rig, Piece) else {})
+        write(rig, folder / f'{rig.name}.glb', 'small', **({'each': .6} if rig.name == 'lee' else {'each': .35, 'k': .6} if rig.name == 'heap' else {'each': .45}) if not isinstance(rig, Piece) else {})
     for part, one in zip(('colour', 'shape'), pictures(COLOURS.values())):
         for rig in kinds:
             Image.fromarray(one).save(folder / f'{rig.name}-{part}.png')
