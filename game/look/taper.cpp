@@ -36,6 +36,7 @@ double length_of(Moment::Act act) {
     return all.count / all.each_second;
 }
 
+constexpr double kSpringsBack = 0.8;           // So quickly the blade goes back from stone, on the way that it came.
 constexpr double kSlides = 17;                 // of what is left of the way in a second
 constexpr double kSteps = 3, kFarthest = 72;  // A shorter way than this is her own step, and a longer one is no shove: the lake has given her back
 
@@ -49,13 +50,15 @@ ThingType make_type() {
 
 void Taper::step(const Rules& state, double seconds) {
     is_still_ = state.hero.hit_stop > 0;
-    if (!is_still_) t_ += seconds;
+    if (!is_still_) t_ += springs_ && act_ == Moment::kSword ? -kSpringsBack * seconds : seconds;
+    if (t_ < 0) t_ = lasts_;
     slides_.x *= std::exp(-kSlides * seconds), slides_.y *= std::exp(-kSlides * seconds);
     if (t_ >= lasts_) act_ = Moment::kNone;
     for (const Event& event : state.events) {
         const bool is_here = length(event.x - state.hero.x, event.y - state.hero.y) < 24;
         switch (event.kind) {
-            case Event::kSweeps: begin(Moment::kSword, length_of(Moment::kSword)); break;
+            case Event::kDull: springs_ = event.blade; break;
+            case Event::kSweeps: springs_ = false, begin(Moment::kSword, length_of(Moment::kSword)); break;
             case Event::kThrows: {
                 const bool is_ember = !state.shots.empty() && state.shots.back().kind == kEmber;
                 begin(is_ember ? Moment::kRod : Moment::kBoomerang, is_ember ? 0.25 : 0.375);

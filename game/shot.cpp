@@ -2,7 +2,7 @@
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
-//   old_at=44 (the old one lies on dry ground so far before her, where no blade gets into it)
+//   hp=1 (so many blows each of the pack still takes)  old_at=44 (the old one lies on dry ground so far before her, where no blade gets into it)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
@@ -120,6 +120,7 @@ int main(int argc, char** argv) {
         wolf.post = {wolf.x, wolf.y}, wolf.suspects = 1, wolf.why = reclaim::Beast::kSeen;
         wolf.state = reclaim::Beast::kChase, wolf.under = false, wolf.has_aim = true, wolf.aim = {rules.hero.x, rules.hero.y}, wolf.dir = way + reclaim::kPi;
     }
+    if (given.count("hp")) for (reclaim::Beast& wolf : rules.wolves) wolf.hp = static_cast<int>(number("hp", 4));
     if (given.count("old_at")) {  // The old one lies on dry ground that far before her, and its hide is hard.
         rules.wake_old();
         reclaim::Beast& old = rules.old[0];

@@ -50,6 +50,7 @@ void Deeds::step(const Rules& state, double seconds) {
     blown_.walk(state, seconds);
     for (const Event& event : state.events) {
         if (events_.size() < 200) events_.push_back({event, event.kind == Event::kHurt ? kDrivenBack : 0});
+        if (event.kind == Event::kDull && event.blade) stroke_ = -1;  // It goes no further.
         if (event.kind == Event::kSweeps) {
             stroke_ = 0, stroke_dir_ = state.hero.dir;
             if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});
