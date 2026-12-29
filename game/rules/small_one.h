@@ -19,6 +19,7 @@ public:
         kSunk,    // is in the ground
         kDoes
     } does = kKeeps;
+    static constexpr double kStares = 0.9;  // seconds of a warning before it runs to her
     bool is_there = false;       // Nobody has met it at home.
     bool walks = false;
     double t = 0;                // in this
@@ -43,7 +44,7 @@ private:
     Dice dice_{23};              // of its own, so that nobody else's day changes
     Point her_{-1e4, 0};         // where she was a step ago
     Point find_;                 // what it shows
-    double waits_ = 0, stuck_ = 0, quiet_ = 0, since_warned_ = 99, since_shown_ = 60, there_ = 0;
+    double waits_ = 0, stuck_ = 0, quiet_ = 9, since_warned_ = 99, since_shown_ = 60, there_ = 0;
     double looks_ = 0, look_until_ = 0;
     bool knows_ = false;         // that the wind will turn
     struct Known {

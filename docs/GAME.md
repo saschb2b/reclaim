@@ -186,7 +186,8 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. So far only programs have played them |
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
-| Rabbits, fish and what one eats. The sidekick | Not there |
+| Rabbits, fish and what one eats | Not there |
+| The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |

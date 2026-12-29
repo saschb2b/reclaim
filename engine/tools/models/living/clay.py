@@ -321,7 +321,8 @@ def small():
     r.move('braces', 1.1, (lambda u: pose(high=-1.3, down=16 + 3 * wave(u), tilt=4 * wave(2 * u)), 16), loop=True)  # out in the wind
     r.move('walks', .42, (lambda u: pose(high=1.1 * abs(wave(u / 2)), down=12, tilt=9 * wave(u)), 14), loop=True, ahead=15)
     r.move('shows', 1.2, (lambda u: pose(high=.9 + .5 * abs(wave(u)), down=24 + 14 * wave(u)), 16), loop=True)
-    r.move('hides', .5, (lambda u: pose(high=-3.4 + .12 * wave(2 * u), down=6), 10), loop=True)
+    r.move('stares', .9, (lambda u: pose(high=2.2 * min(1, 5 * u), down=-14 * min(1, 5 * u)), 10))
+    r.move('hides', .5, (lambda u: pose(high=-1.6 + .1 * wave(2 * u), down=8, tilt=3 * wave(2 * u)), 10), loop=True)
     return r
 
 

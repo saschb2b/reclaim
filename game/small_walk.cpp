@@ -35,7 +35,7 @@ bool read_model(const std::string& path, std::vector<uint8_t>& to) {
 }
 
 FILE* open_film(const std::string& path, const Size& size) {
-    const std::string command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart \"" + path + "\"";
+    const std::string command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart \"" + path + "\"";
 #ifdef _WIN32
     return _popen(command.c_str(), "wb");
 #else

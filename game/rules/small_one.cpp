@@ -61,6 +61,8 @@ void SmallOne::step(const Rules& game, double dt) {
         walks = false;
         // It looks at the thing, once at her, and then it is busy with the thing again.
         looks_ = there_ > 0.7 && there_ < 1.6 ? way_to(*this, her) : way_to(*this, find_);
+    } else if (does == kWarns && t < kStares) {  // First it stands up, stiff, and looks there. Then it runs.
+        walks = false, looks_ = way_to(*this, at);
     } else {
         const Point spot = place(game);
         walk(game, round_her(h, spot), kPace, does == kWarns, dt);
@@ -112,7 +114,7 @@ void SmallOne::choose(const Rules& game, double dt) {
         return go_on(kWarns);
     }
     if (does == kWarns) {
-        if (t > 4) does = kKeeps, t = 0;
+        if (t > 4.5) does = kKeeps, t = 0;
         return;
     }
     if (is_coming && !knows_) {
@@ -193,6 +195,7 @@ Point SmallOne::place(const Rules& game) const {
     for (int i = 0; i < 24; i++) {
         const double a = wish + i * kTau / 24;
         double cost = std::fabs(turn(a, wish)) * (is_still && !knows_ && !hides ? 0.4 : 1) + 0.2 * std::fabs(turn(a, now));
+        cost += 3 * std::max(0.0, -std::sin(a) - 0.8) / 0.2;  // Straight to the north of her she hides it, or it seems to sit on her hat.
         if (is_busy) cost += 5 * std::max(0.0, std::cos(turn(h.dir, a)) - 0.1);
         if (cost >= least) continue;
         const Point spot{h.x + std::cos(a) * out, h.y + std::sin(a) * out};

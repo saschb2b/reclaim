@@ -257,7 +257,7 @@ Figures::Shown Figures::shown_of(One&, const SmallOne& small, const Rules& state
     shown.up = -kHigh * (1 - smooth(0, 1, small.up));  // It comes up out of the ground.
     shown.line = smooth(0.4, 1, small.up);
     const bool is_out = small.does == SmallOne::kTurns && state.gust(small.x, small.y) > 0.4;
-    shown.name = small.walks ? "walks" : small.does == SmallOne::kWarns ? "hides" : small.does == SmallOne::kShows ? "shows" : is_out ? "braces" : "stands", shown.over = 0.2;
+    shown.name = small.walks ? "walks" : small.does == SmallOne::kWarns ? (small.t < SmallOne::kStares ? "stares" : "hides") : small.does == SmallOne::kShows ? "shows" : is_out ? "braces" : "stands", shown.over = 0.2;
     return shown;
 }
 
