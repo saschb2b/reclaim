@@ -41,16 +41,25 @@ void Rules::set_free(double& x, double& y, double r, How how) const {
 double Rules::walk_to(Body& body, double x, double y, double speed, double dt, How how, double r) {
     const double far = length(x - body.x, y - body.y);
     if (body.held > 0 || far < 1) return far;
-    const double want = std::atan2(y - body.y, x - body.x), pace = speed * (how == kOnFoot && growth_at(Growth::kHedge, body.x, body.y) ? 0.42 : 1), step = std::min(pace * dt, far);
-    for (const double off : {0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1}) {
-        const double a = want + off * body.side;
-        if (!fits(body.x + std::cos(a) * 9, body.y + std::sin(a) * 9, r, how) && far > 10) continue;
-        if (!go(body, std::cos(a) * step, std::sin(a) * step, r, how)) continue;
+    // Keep a bend for a short run. A moving trail, a turn or a rising brook can change the way.
+    if (time >= body.follow_until || length(x - body.destination.x, y - body.destination.y) > kCell ||
+        length(body.bend.x - body.x, body.bend.y - body.y) < 1) {
+        body.bend = routes.next(*this, {body.x, body.y}, {x, y}, r, how == kSwimming);
+        body.destination = {x, y};
+        body.follow_until = body.bend.x == x && body.bend.y == y ? 0 : time + 0.25;
+    }
+    const Point at = body.bend;
+    const double distance = length(at.x - body.x, at.y - body.y);
+    if (distance == 0) return far;
+    const double a = std::atan2(at.y - body.y, at.x - body.x);
+    const double pace = speed * (how == kOnFoot && growth_at(Growth::kHedge, body.x, body.y) ? 0.42 : 1);
+    const double step = std::min(pace * dt, distance);
+    if (go(body, std::cos(a) * step, std::sin(a) * step, r, how)) {
         body.dir += turn(body.dir, a) * std::min(1.0, dt * 11);
         body.stride += step;
-        return far;
+    } else {
+        body.follow_until = 0;
     }
-    body.side = -body.side;
     return far;
 }
 
