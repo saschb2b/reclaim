@@ -35,8 +35,9 @@ int main() {
             const Point guard{edge + out * 60, y};
             check(!sees(guard, {edge - out * 24, y}), "behind the edge nobody sees her from below");
             check(sees(guard, {edge + out * 16, y}), "before it she is seen");
-            check(land.height_at(edge - out * 6, y) > 14, "it is higher than the eyes of the pack");
-            check(land.height_at(edge + out * 14, y) < 3, "and its foot is as low as the land");
+            // Far enough from it that the next nose of the edge does not count
+            check(land.height_at(edge - out * 14, y) > 14, "it is higher than the eyes of the pack");
+            check(land.height_at(edge + out * 24, y) < 3, "and its foot is as low as the land");
         }
         // The way up is on its other side: from there she walks to the edge, and no further.
         check(!land.steep_at(800 - out * 40, 515), "one can walk up behind it");
