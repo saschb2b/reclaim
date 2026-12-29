@@ -56,6 +56,7 @@ public:
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
+    void set_clouds(double much) { much_clouds_ = much; }  // so much of their shadows there is beside usual, for whoever wants to see the land without them
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
 
@@ -81,7 +82,7 @@ private:
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
     LowAir low_air_;
-    double much_air_ = 0.34;
+    double much_air_ = 0.34, much_clouds_ = 1;
     Point look_{};                          // what lies in the middle of the picture
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;

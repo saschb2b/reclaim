@@ -32,10 +32,12 @@ vec3 least_on(vec3 facing) { return Least.rgb * smoothstep(-0.10, 0.80, facing.z
 // they get dense, and how much they do that in two steps with a torn edge, which has a lighter rim.
 constexpr const char* kCloudCover = R"(
 uniform vec4 Cover;
-uniform vec2 CloudsAt;  // so far they have gone (Clouds in wind.h)
+uniform vec3 CloudsAt;  // so far they have gone (Clouds in wind.h), and how much they are of the large picture (Mood::clouds_large)
 float cover_at(vec2 from) {
-    vec2 at = from * Cover.x + CloudsAt;
-    float dense = noise(at).g, soft = smoothstep(Cover.y, Cover.z, dense);
+    vec2 at = from * Cover.x + CloudsAt.xy;
+    float dense = noise(at).g;
+    if (CloudsAt.z > 0.0) dense = mix(dense, noise(at * 0.5 + 0.23).g, CloudsAt.z);
+    float soft = smoothstep(Cover.y, Cover.z, dense);
     if (Cover.w <= 0.0) return soft;
     dense += (noise(at * 6.0).r - 0.5) * 0.10;
     float first = smoothstep(Cover.y, Cover.y + 0.05, dense);

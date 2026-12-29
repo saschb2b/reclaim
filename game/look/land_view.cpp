@@ -111,7 +111,7 @@ void LandView::step(const Rules& state, double seconds) {
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
     const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kCloudsWide);
-    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 1.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 1.0f);
+    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 2.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 2.0f);  // The larger of their two pictures begins again only after two of the other one.
     beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
 }
 
@@ -135,7 +135,8 @@ void LandView::follow(const Rules& state, int passed) {
 }
 
 void LandView::light(const Rules& state, int passed) {
-    const Sky sky = sky_of(state);
+    Sky sky = sky_of(state);
+    sky.noon.clouds *= static_cast<float>(much_clouds_);
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
@@ -191,7 +192,8 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const Size size = scene_.size();
     graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
     graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
-    low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    const Sky sky = sky_of(state);
+    low_air_.draw(graphics_, scene_.camera, state.land, sky.hour, much_air_ * static_cast<double>(sky.low) * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
     graphics_.reset_target();
     graphics_.set_settings(before);
     lens_.focus_on({0.22, 0.86, 0.34});

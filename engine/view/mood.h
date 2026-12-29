@@ -42,6 +42,7 @@ struct Mood {
     // Shadows of clouds: how wide their picture lies on the ground in pixels, from where to where in it they get dense, and how much they do that in
     // two steps with an edge instead of softly. And how light level ground looks in the shade of something, beside what lies in the sun.
     float clouds_wide = 720, clouds_from = 0.45f, clouds_till = 0.70f, clouds_steps = 0;
+    float clouds_large = 0;  // So much they are of a second picture that is twice as wide, so that they are few and large.
     float in_shade = 0.54f;
 };
 
