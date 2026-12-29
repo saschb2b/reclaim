@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "game/look/fallen.h"
+#include "game/sound/sleep.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -11,7 +12,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -296,6 +297,31 @@ void Sounds::lay_ear(double seconds, const Rules& state) {
     lays_ = louder(lays_, lies || breathes_ > 0.8 ? 1 : 0, seconds, 0.45, 1.1);
 }
 
+// One of the pack snores. The wind bends sound: to whoever stands where it blows it carries far, and the other way it goes up over their head. So who comes against the
+// wind hears a hill breathe long before it could smell them, and who comes with it does not. When something disturbs it the next breath does not come.
+void Sounds::sleep(double seconds, const Rules& state) {
+    const Beast* one = nullptr;
+    for (const Beast& beast : state.wolves) if (beast.state == Beast::kSleep && !beast.under && beast.hp > 0 && (!one || beast.k < one->k)) one = &beast;
+    snore_in_ -= seconds;
+    if (!one || one->rising > 0) {  // awake
+        for (int& voice : snores_) if (voice >= 0) mixer.set_gain(voice, 0, 90), voice = -1;
+        snore_in_ = std::max(snore_in_, 2.0);
+        return;
+    }
+    if (one->suspects > 0.25) snore_in_ = std::max(snore_in_, 1.6);  // It holds its breath and listens.
+    if (snore_in_ <= 0) {
+        const int which = one_of(kSnores, kSnoreEnd, last_snore_);
+        const double pitch = rolls_.between(0.97, 1.03);
+        for (const int side : {0, 1}) snores_[side] = mixer.play(which, 85, false, 0, 0, pitch, side ? 1 : -1);
+        snore_in_ = kSnoreLasts + rolls_.between(2.6, 5.2);
+    }
+    const double dx = one->x - state.hero.x, dy = one->y - state.hero.y, far = length(dx, dy);
+    const double wind = carried(state, dx, dy), near = std::pow(wind, 1 + (wind < 1 ? 7 : 2) * std::min(1.0, far / 350)) / (1 + far / 110);
+    double part[2];
+    sides(dx / 260, part[0], part[1]);
+    for (const int side : {0, 1}) if (snores_[side] >= 0) mixer.set_gain(snores_[side], loud::kSnore * near * part[side], 1000 * seconds);
+}
+
 void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (!made_.load(std::memory_order_acquire)) return;
     if (!begun_) begin();
@@ -305,6 +331,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     walk(state);
     fight(seconds, state);
     lay_ear(seconds, state);
+    sleep(seconds, state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;

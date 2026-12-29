@@ -47,6 +47,7 @@ private:
     void walk(const Rules& state);
     void fight(double seconds, const Rules& state);
     void lay_ear(double seconds, const Rules& state);
+    void sleep(double seconds, const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 
@@ -68,6 +69,8 @@ private:
     double breathes_ = 0;         // seconds left of the breath below
     int breath_[2] = {-1, -1};
     Point laid_at_;
+    int snores_[2] = {-1, -1}, last_snore_ = -1;
+    double snore_in_ = 2;         // seconds until the next breath of the one that snores
     double shown_ = 0;            // how much of the world there is, while the picture is dark
 };
 
