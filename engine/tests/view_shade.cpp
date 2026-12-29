@@ -122,7 +122,7 @@ void test_crown() {
 
 // Two boughs over each other, as on a bare tree: each has a shadow of its own, and between them it is light.
 void test_boughs() {
-    const Slant fall{0.05f, 1.0f, 0.02f};
+    const Slant fall{0.05f, 0.6f, 0.03f};
     for (const bool is_higher_first : {false, true}) {
         HeightMap heights = room_of({});
         heights.under.assign(heights.rises.size(), HeightMap::kOpen);
@@ -137,11 +137,11 @@ void test_boughs() {
             }
         };
         // The light comes from the first rows, so a ray meets one of them after the other.
-        lay(20, is_higher_first ? 44 : 14);
-        lay(30, is_higher_first ? 10 : 50);
+        lay(20, is_higher_first ? 54 : 30);
+        lay(30, is_higher_first ? 10 : 60);
         const RoomShade shade = shade_of(heights, fall);
         const std::string way = is_higher_first ? "the higher one first" : "the lower one first";
-        const int near = is_higher_first ? 44 : 38, far = is_higher_first ? 68 : 84;
+        const int near = is_higher_first ? 39 : 41, far = is_higher_first ? 55 : 69;
         check(light(shade, 65, near) < 0.2f && light(shade, 65, far) < 0.2f, way + ": both throw a shadow");
         check(light(shade, 65, (near + far) / 2) > 0.95f, way + ": and between them it is light");
         const ShadeCompared all = compare_shade(heights, fall, shade, 1);
