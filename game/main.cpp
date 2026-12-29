@@ -10,8 +10,12 @@
 #include "game/play/first.h"
 #include "game/play/trial.h"
 #include "game/play/journey.h"
+#include "game/play/map_page.h"
 #include "game/play/screen.h"
 #include "game/play/pages.h"
+#include "game/sound/sounds.h"
+#include "game/sound/speaker.h"
+#include "game/sound/tape.h"
 #include "system/clock.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -24,12 +28,13 @@ using namespace beyond;
 
 class Play {
 public:
-    Play(Window& window, Drawing& drawing, Engine& engine, Input& devices)
+    Play(Window& window, Drawing& drawing, Engine& engine, Input& devices, int arguments)
         : window_(window), draw_(drawing), devices_(devices), shaders_(drawing.graphics), view_(engine.world, drawing, shaders_), screen_(drawing.graphics, devices),
-          pages_(window, drawing, devices, screen_.ink) {}
+          pages_(window, drawing, devices, screen_.ink), map_(drawing, view_, screen_.ink, devices), speaker_(arguments) {}
 
     bool measure(reclaim::Cost& cost, int stride, const std::string& test);
-    bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume);
+    bool run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool maps, const std::string& resume);
+    bool stand_on(reclaim::Trial& trial, bool home, bool water);
 
 private:
     bool first_picture(Quality quality, const std::function<void(bool)>& shown);
@@ -47,8 +52,13 @@ private:
     reclaim::LandView view_;
     reclaim::Screen screen_;
     reclaim::Pages pages_;
+    reclaim::MapPage map_;
+    reclaim::Sounds sounds_;
+    reclaim::Speaker speaker_;  // closes before the sounds go
     bool still_ = false, first_ready_ = false;
     reclaim::Rules rules_, poster_;
+    reclaim::SmallOne small_;
+    const bool goes_along_ = std::getenv("RECLAIM_SMALL_ONE") != nullptr;  // A lump to try out. Without that word it is not there.
     reclaim::Hand hand_;
     Clock clock_;
     Size size_{};
@@ -87,6 +97,7 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::
         if (window_.closing()) return false;
         if (window_.take_change() || first) fit();
         const double now = Clock::now();
+        if (first) map_.close();
         draw_.graphics.set_target(canvas_);
         if (first && trial) reclaim::first_still(draw_.graphics, screen_.ink, size_.width, size_.height);
         else screen_.ink.loading(size_.width, size_.height, now - began, first ? 0 : view_.done());
@@ -98,7 +109,7 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::
         if (first) view_.begin(state);
         first = false;
         do {
-            if (!view_.prepare(state)) {
+            if (!view_.prepare(state) && !map_.prepare(state)) {
                 if (trial) printf("land ready in %.2f seconds\n", Clock::now() - began);
                 clock_.interrupt();
                 return true;
@@ -114,12 +125,11 @@ bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown
         view_.open(size_, quality);
         view_.begin(rules_);
         while (!stop && view_.prepare(rules_)) {}
+        while (!stop && map_.prepare(rules_)) {}
         if (stop) return;
         drawing = true;
         page_land(rules_, true);
-        const auto before = draw_.graphics.settings();
-        pages_.prepare_background(canvas_);
-        draw_.graphics.set_settings(before);
+        pages_.remember(canvas_);
         draw_.graphics.end_picture();
         uint8_t pixel[4];
         draw_.graphics.read(pages_.land(size_.width, size_.height), {0, 0, 1, 1}, pixel);
@@ -155,6 +165,16 @@ void Play::page_land(const reclaim::Rules& state, bool title) {
 
 bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     auto& graphics = draw_.graphics;
+    if (pages_.page() == reclaim::Pages::kMap) {
+        pages_.remember(canvas_);
+        const auto was = graphics.settings();
+        graphics.set_target(canvas_);
+        map_.draw(state, size_.width, size_.height);
+        graphics.reset_target();
+        graphics.set_settings(was);
+        pages_.fade(canvas_);
+        return true;
+    }
     if (pages_.open()) {
         const bool title = pages_.page() == reclaim::Pages::kHome;
         if ((title && !first_ready_) || !still_) page_land(state, title);
@@ -164,12 +184,14 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
     }
     if (still_ && state.is_home() && state.time == 0) view_.look_at(state.hero.x, state.hero.y - 10);
     still_ = false;
+    pages_.remember(canvas_);
     graphics.set_target(canvas_);
     graphics.clear(0xff000000);
     view_.draw(screen_.meadow.shown(state), {0, 0, static_cast<float>(size_.width), static_cast<float>(size_.height)});
     const bool saved = !before || before->save("before", graphics, canvas_, size_.width, size_.height);
     screen_.draw(state, view_, size_);
     graphics.reset_target();
+    pages_.fade(canvas_);
     return saved;
 }
 
@@ -202,6 +224,11 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
     }
     std::set<std::string> seen;
     int evening = 0;
+    const char* const of_heath = trial.visit == reclaim::EveningRun::kGrounds ? "heath" : trial.visit == reclaim::EveningRun::kBlows ? "blows" : nullptr;
+    const bool on_heath = of_heath;
+    bool filmed = false;
+    reclaim::Tape tape;
+    if (trial.sound) sounds_.wait();
     constexpr int kHold = 150;  // 2.5 seconds per move in the film
     int frames[reclaim::kPieces] = {}, left = 0;
     bool home = true;
@@ -212,11 +239,18 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         home = state.is_home();
         screen_.step(state, input);
         view_.step(screen_.meadow.shown(state), 1. / 60);
+        // The film with its sound begins when the wind is about to turn. Both begin with the same step.
+        if (trial.sound) {
+            sounds_.step(state, 1. / 60, static_cast<float>(view_.steps()));
+            filmed = filmed || on_heath || state.story.at >= 2;
+            if (filmed) tape.step(sounds_.mixer);
+            else sounds_.mixer.advance(1. / 60);
+        }
         const bool choice = state.panel.kind == reclaim::Panel::kBind && screen_.meadow.age() == 16;
         if (trial.film && state.panel.kind == reclaim::Panel::kBind && (input.sweep || input.stone || input.ember || input.roll)) left = kHold;
         const bool frame = left > 0 && left-- % 2 == 0;
-        const bool at_fire = trial.visit != reclaim::EveningRun::kAll && state.story.at >= 6;
-        const bool film = trial.visit == reclaim::EveningRun::kStay && at_fire && step % 2 == 0;
+        const bool at_fire = trial.visit != reclaim::EveningRun::kAll && !on_heath && state.story.at >= 6;
+        const bool film = trial.sound ? filmed && tape.steps() % 2 == 1 : trial.visit == reclaim::EveningRun::kStay && at_fire && step % 2 == 0;
         if (step % 12 && !choice && !frame && !film) return true;
         const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
@@ -226,7 +260,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         };
         if (film) {
             char name[32];
-            std::snprintf(name, sizeof name, "evening-%04d", evening++);
+            std::snprintf(name, sizeof name, "%s-%04d", of_heath ? of_heath : "evening", evening++);
             if (!trial.save(name, draw_.graphics, canvas_, size_.width, size_.height)) return false;
         }
         if (at_fire) {
@@ -260,6 +294,8 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
     }, trial.film ? kHold : 19, trial.visit);
+    if (trial.sound && !tape.save(trial.path(std::string(of_heath ? of_heath : "evening") + ".wav"))) return false;
+    if (on_heath) return passed && evening > 300;
     if (trial.visit != reclaim::EveningRun::kAll) {
         return passed && seen.count("autumn") && seen.count(trial.visit == reclaim::EveningRun::kRun ? "smoke" : "under") &&
                (trial.visit != reclaim::EveningRun::kTwitch || seen.count("twitch"));
@@ -326,7 +362,23 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     return cost.saved();
 }
 
-bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const std::string& resume) {
+// For the pictures of the map: a land through which she has walked
+bool Play::stand_on(reclaim::Trial& trial, bool home, bool water) {
+    if (home) rules_.start_home();
+    else rules_.start_heath(water);
+    constexpr reclaim::Point kDry[] = {{30, 620}, {250, 830}, {560, 960}, {420, 850}, {640, 700}, {760, 560}, {1010, 420}, {1230, 380}, {1010, 560}, {770, 640}};
+    constexpr reclaim::Point kWet[] = {{1230, 380}, {1500, 430}, {1750, 500}, {1500, 850}, {1200, 1000}, {900, 1050}, {620, 560}, {1000, 250}, {720, 640}};
+    reclaim::Point from = kDry[0];
+    const auto go = [&](const reclaim::Point& to) {
+        for (int i = 1; i <= 24; i++) rules_.hero.x = from.x + (to.x - from.x) * i / 24, rules_.hero.y = from.y + (to.y - from.y) * i / 24, rules_.remember();
+        from = to;
+    };
+    if (!home) for (const reclaim::Point& to : kDry) go(to);
+    if (water) for (const reclaim::Point& to : kWet) go(to);
+    return prepare(&trial, rules_);
+}
+
+bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool maps, const std::string& resume) {
     if (!screen_.ink.open()) return false;
     constexpr double kStep = 1.0 / 60;
     reclaim::Save save(trial ? resume : reclaim::Save::folder());
@@ -341,9 +393,12 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
         pages_.continuing = pages_.journey == Read::kReady;
         pages_.unsaved = save.blocked();
     }
+    if (!trial || trial->sound) sounds_.make();
+    sounds_.set_volume(options.sound);
     if (trial && trial->buttons) rules_.start_heath();
     else if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);
+    if (goes_along_) view_.go_with(&small_);
     bool playing = false;
     const auto keep = [&] {
         if (!trial && playing) pages_.unsaved = !save.write(rules_);
@@ -351,7 +406,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
     if (!trial && first_picture(Quality::kFull, {})) {
         if (window_.closing()) return true;
         clock_.interrupt();
-    } else if (!prepare(trial, rules_)) return !trial && window_.closing();
+    } else if (maps ? !stand_on(*trial, false, false) : !prepare(trial, rules_)) return !trial && window_.closing();
+    if (!trial) speaker_.open(sounds_.mixer);
     if (story && trial->visit == reclaim::EveningRun::kAll) {
         pages_.skip();
         return route(*trial, keys);
@@ -368,11 +424,14 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
         if (!trial && (!window_.visible() || !window_.focused())) {
             hand_ = {};
             clock_.interrupt();
+            sounds_.mixer.sleep();
             Clock::sleep(0.05);
             continue;
         }
+        sounds_.mixer.wake();
         if (window_.take_change()) {
             fit();
+            map_.close();
             view_.open(size_, Quality::kFull);
             clock_.interrupt();
         }
@@ -392,11 +451,24 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
                 Clock::sleep(0.016);
                 break;
             }
-            const bool was_open = pages_.open();
+            const bool was_open = pages_.open(), was_map = pages_.page() == reclaim::Pages::kMap;
             const auto action = pages_.step(step, rules_.panel.open());
+            if (pages_.page() != reclaim::Pages::kMap) map_.close();
+            else if (was_map) map_.step(kStep);
+            else {
+                const double began = Clock::now();
+                map_.open(rules_);
+                if (trial) {
+                    if (!picture(rules_)) return false;
+                    uint8_t pixel[4];
+                    draw_.graphics.read(canvas_, {0, 0, 1, 1}, pixel);  // when it is really there
+                    printf("the map opens in %.1f ms\n", (Clock::now() - began) * 1000);
+                }
+            }
             if (!trial && !(options == pages_.options())) {
                 options = pages_.options();
                 pages_.settings_failed = !save.write(options);
+                sounds_.set_volume(options.sound);
             }
             if (!was_open && pages_.open()) keep();
             if (was_open && !pages_.open()) {
@@ -411,6 +483,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             }
             if (was_open || pages_.open()) {
                 hand_ = {};
+                sounds_.rest(kStep);
                 changed = true;
                 step++;
                 continue;
@@ -419,15 +492,18 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             rules_.events.clear();
             const auto input = hand_.read(devices_, rules_);
             rules_.step(kStep, input);
+            if (goes_along_) small_.step(rules_, kStep);
             if (!trial && save.due(rules_)) keep();
             screen_.step(rules_, input);
             if (pages_.vibrates()) hand_.feel(devices_, rules_);
             if (home != rules_.is_home() && !prepare(trial, rules_)) return !trial && window_.closing();
             view_.step(screen_.meadow.shown(rules_), kStep);
+            sounds_.step(rules_, kStep, static_cast<float>(view_.steps()));
             step++;
             changed = true;
             if (home != rules_.is_home()) break;
         }
+        speaker_.update(sounds_.mixer, steps * kStep);
         if (!changed) continue;
         if (story && !pages_.open()) return route(*trial, keys);
         if (!picture(rules_)) return false;
@@ -443,9 +519,14 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             if (step == 10 && !trial->save("yard", draw_.graphics, pages_.land(size_.width, size_.height), size_.width, size_.height)) return false;
             if (!trial->page(step - 1, pages_, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return false;
             if (step > trial->kPages) return !pages_.open();
+        } else if (maps) {
+            if (!trial->map(step - 1, pages_, map_, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return printf("the trial of the map ends at step %d\n", step - 1), false;
+            if (step == trial->kHomeMap && !stand_on(*trial, true, false)) return false;
+            if (step == trial->kWaterMap && !stand_on(*trial, false, true)) return false;
+            if (step > trial->kMaps) return true;
         } else if (trial && !trial->picture(step - 1, rules_, view_, screen_.sweep_sign(), draw_.graphics, canvas_, size_.width, size_.height)) return false;
         show();
-        if (trial && !pages && step > trial->last()) return trial->passed();
+        if (trial && !pages && !maps && step > trial->last()) return trial->passed();
     }
 }
 
@@ -458,24 +539,25 @@ int main(int argc, char** argv) {
 
     const std::string mode = argc > 1 ? argv[1] : "";
     using reclaim::EveningRun;
-    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
+    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--heard-blows" ? EveningRun::kBlows : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
     const bool story = mode == "--buttons" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
+    const bool maps = mode == "--map" || mode == "--map-keys";
     const bool wait = mode == "--wait-pad" || mode == "--wait-keys";
-    const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
-    const bool small = argc == 4 && std::string(argv[3]) == "small";
+    const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--map-keys" || mode == "--keys" || mode == "--story-keys";
+    const bool small = argc == 4 && std::string(argv[3]) == "small", large = argc == 4 && std::string(argv[3]) == "large";
     const int push = mode == "--walk" && argc == 4 ? std::atoi(argv[3]) : 0;
     const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool scripted = cost || walk || ((story || keys || pages || wait || mode == "--pad") && (argc == 3 || small));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    const bool scripted = cost || walk || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small || large));
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
     const bool start = cost && (std::string(argv[5]) == "start" || std::string(argv[5]) == "kept");
     settings.hidden = scripted && !start;
-    if (settings.hidden) settings.width = small ? 640 : 1280, settings.height = small ? 480 : 720, settings.fixed = true;
+    if (settings.hidden) settings.width = small ? 640 : large ? 1920 : 1280, settings.height = small ? 480 : large ? 1080 : 720, settings.fixed = true;
     if (cost) {
         const std::string test = argv[5];
         if (test != "frames" && test != "parts" && test != "soak" && !start) return 1;
@@ -498,6 +580,7 @@ int main(int argc, char** argv) {
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
         trial.film = mode == "--pieces";
+        trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows";
         trial.buttons = mode == "--buttons";
         trial.push = push;
         if (cost) {
@@ -509,14 +592,15 @@ int main(int argc, char** argv) {
             }
             const int stride = std::atoi(argv[4]);
             ok = stride > 0 && (start || (window.width() == settings.width && window.height() == settings.height)) &&
-                 Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
+                 Play(window, drawing, engine, devices, argc).measure(log, stride, argv[5]);
         } else {
             trial.visit = visit;
             if (visit != EveningRun::kAll) devices.controllers.add_script({{12, reclaim::binding(reclaim::Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
             else if (resume) devices.controllers.add_script({{12, reclaim::binding(reclaim::Key::kUse).pad, 14}, {38, reclaim::binding(reclaim::Key::kPause).pad, 40}}, beyond::ControllerKind::kXbox);
             else if (pages) trial.pages(devices, keys);
+            else if (maps) trial.maps(devices, keys);
             else if (scripted && !story) trial.start(devices, keys, wait);
-            ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, resume ? argv[2] : "");
+            ok = Play(window, drawing, engine, devices, argc).run(scripted ? &trial : nullptr, story, keys, pages, maps, resume ? argv[2] : "");
         }
         devices.stop();
         drawing.stop();

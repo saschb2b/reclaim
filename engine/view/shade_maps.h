@@ -27,9 +27,12 @@ class Lighting;
 
 class ShadeMaps {
 public:
-    ShadeMaps(Graphics& graphics, const RoomModels& rooms) : graphics_(graphics), rooms_(rooms) {}
+    // Where a scene has two sets of them, each counts its maps from somewhere else (number_of).
+    ShadeMaps(Graphics& graphics, const RoomModels& rooms, int first = 0) : graphics_(graphics), rooms_(rooms), last_(first) {}
 
     void close();
+    // For the same rooms in another light: the scene shows those of the other one until they change places again.
+    void change_places(ShadeMaps& other);
     void begin(bool are_hidden) { are_hidden_ = are_hidden; }  // before a picture: whether it shows none of the rooms
 
     // --- For the workshop --------------------------------------------------------------------------------------------

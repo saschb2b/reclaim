@@ -935,8 +935,7 @@ void main() {
     }
     if (pool * Soaked.x > 0.0) {
         vec3 view = normalize(world - EyeAt);
-        float cloud = smoothstep(0.30, 0.72, noise((world.xy + slope * 2.0) / vec2(150.0, 80.0) + vec2(time * 0.0004, 0.0)).g);
-        lit += (sky_in_pool(reflect(view, normal)) * (InPools * (0.70 + 0.60 * cloud)) + stars_in(vec3(view.xy, -view.z), slope * 2.0, time) * (0.8 * Zenith.a)) * (pool * (1.0 - 0.85 * hidden) * (0.4 + 0.6 * open));
+        lit += pool_sky(view, normal, slope, time) * (pool * (1.0 - 0.85 * hidden) * (0.4 + 0.6 * open));
         // A thin line of light where its surface bends up to the stones
         lit += Horizon.rgb * (InPools * 0.7 * pool * (1.0 - pool) * (0.4 + 0.6 * open));
     }

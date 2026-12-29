@@ -44,6 +44,13 @@ void ShadeMaps::close() {
 
 // --- How they are made -----------------------------------------------------------------------------------------------
 
+void ShadeMaps::change_places(ShadeMaps& other) {
+    maps_.swap(other.maps_);
+    std::swap(glide_, other.glide_);
+    std::swap(lighting_, other.lighting_);
+    std::swap(last_, other.last_);
+}
+
 void ShadeMaps::look_at_rooms(const Lighting& lighting, int passed) {
     lighting_ = &lighting;
     // Of a room that is built anew right now the old map stays.

@@ -104,25 +104,38 @@ void Trial::pages(beyond::Input& devices, bool keys) {
         presses.push_back({step, keys ? b.script_key() : b.pad, step + 2});
     };
     tap(12, Key::kDown);
-    tap(17, Key::kUse);
-    tap(30, Key::kNext);
+    tap(17, Key::kUse);  // Options
+    for (const int step : {29, 33, 37}) tap(step, Key::kDown);
     tap(42, Key::kRight);
     tap(51, Key::kLeft);
     tap(62, Key::kDown);
     tap(68, Key::kUse);
     tap(77, Key::kUse);
     tap(90, Key::kBack);
-    tap(100, Key::kUp);
-    tap(110, Key::kUse);
-    tap(314, Key::kPause);
-    tap(335, Key::kDown);
-    tap(341, Key::kUse);
-    tap(352, Key::kBack);
-    tap(360, Key::kDown);
-    tap(365, Key::kDown);
-    tap(370, Key::kUse);
-    tap(382, Key::kBack);
-    tap(390, Key::kPause);
+    tap(97, Key::kDown);
+    tap(102, Key::kUse);  // Controls
+    tap(116, Key::kBack);
+    tap(123, Key::kUp);
+    tap(128, Key::kUp);
+    tap(kBegins, Key::kUse);
+    tap(kPauses, Key::kPause);
+    tap(359, Key::kDown);
+    tap(364, Key::kUse);  // Map
+    tap(378, Key::kBack);
+    tap(388, Key::kDown);
+    tap(393, Key::kUse);  // Options
+    tap(400, Key::kUp);
+    for (const int step : {406, 412, 418}) tap(step, Key::kRight);  // the signs of the PlayStation
+    tap(427, Key::kUp);
+    tap(432, Key::kLeft);  // a little less sound
+    tap(443, Key::kBack);
+    tap(449, Key::kDown);
+    tap(454, Key::kUse);  // Controls
+    tap(469, Key::kBack);
+    tap(475, Key::kDown);
+    tap(480, Key::kUse);  // Back to title
+    tap(495, Key::kBack);
+    tap(kGoesOn, Key::kPause);
     if (keys) devices.add_keys(presses);
     else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
 }
@@ -133,20 +146,77 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     if (step == 60 && menu.signs() != beyond::ControllerFamily::kAutomatic) return false;
     if (step == 73 && menu.vibrates()) return false;
     if (step == 85 && !menu.vibrates()) return false;
-    if (step < 110 && state.time != 0) return false;
-    if (step == 314) paused_ = state.time;
-    if (step >= 314 && step < 390 && (paused_ <= 0 || state.time != paused_)) return false;
+    if (step < kBegins && state.time != 0) return false;
+    if (step == kPauses) paused_ = state.time;
+    if (step >= kPauses && step < kGoesOn && (paused_ <= 0 || state.time != paused_)) return false;
     if (step == kPages && state.time <= paused_) return false;
     const auto take = [&](Pages::Page expected, const char* name) {
         return shown == expected && save(name, graphics, canvas, width, height);
     };
     switch (step) {
     case 9: return take(Pages::kHome, "start");
-    case 26: return take(Pages::kPicture, "picture");
-    case 40: return take(Pages::kControls, "controls");
-    case 330: return take(Pages::kPause, "pause");
-    case 350: return shown == Pages::kPicture;
-    case 379: return take(Pages::kLeave, "leave");
+    case 27: return take(Pages::kOptions, "options");
+    case 49: return take(Pages::kOptions, "signs");
+    case 95: return shown == Pages::kHome;
+    case 112: return take(Pages::kControls, "controls");
+    case 341: return take(Pages::kPause, "fades");
+    case 354: return take(Pages::kPause, "pause");
+    case 374: return take(Pages::kMap, "map");
+    case 386: return shown == Pages::kPause;
+    case 403: return shown == Pages::kOptions;
+    case 424: return menu.signs() == beyond::ControllerFamily::kPlayStation;
+    case 440: return menu.options().sound == Options().sound - 1 && take(Pages::kOptions, "sound");
+    case 465: return take(Pages::kControls, "playstation");
+    case 491: return take(Pages::kLeave, "leave");
+    default: return true;
+    }
+}
+
+void Trial::maps(beyond::Input& devices, bool keys) {
+    std::vector<beyond::ScriptedPress> presses;
+    const auto hold = [&](int step, Key action, int end) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, end}); };
+    const auto tap = [&](int step, Key action) { hold(step, action, step + 2); };
+    tap(12, Key::kUse);
+    tap(40, Key::kMap);
+    hold(130, Key::kNearer, 165);
+    hold(175, Key::kFurther, 255);
+    tap(262, Key::kMap);
+    tap(276, Key::kMap);
+    tap(288, Key::kBack);
+    for (const int land : {kHomeMap, kWaterMap}) {
+        tap(land + 10, Key::kMap);
+        tap(land + 40, Key::kMap);
+    }
+    if (keys) {
+        hold(70, Key::kLeft, 115);
+        hold(70, Key::kDown, 94);
+        devices.add_keys(presses);
+    } else {
+        devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
+        devices.controllers.push_sticks({{70, 0, -1, 114}, {92, 1, 1, 113}});
+    }
+}
+
+bool Trial::map(int step, const Pages& menu, const MapPage& map, const State& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    const bool shown = menu.page() == Pages::kMap;
+    if (step == 40) paused_ = state.time, stood_ = {state.hero.x, state.hero.y};
+    // The game stands still behind it, and her feet feel nothing of what moves the map.
+    if (step >= 40 && step < 262 && (!shown || state.time != paused_ || state.hero.x != stood_.x || state.hero.y != stood_.y)) return false;
+    if (step == 262 || step == 288) return !menu.open();  // in the step of the press
+    if (step == 276 || step == kHomeMap + 10 || step == kWaterMap + 10) return shown;
+    const auto take = [&](bool is_right, const char* name) {
+        if (!is_right) printf("step %d: the map is not as it has to be for %s: at %.0f, %.0f, %.2f near, \"%s\"\n", step, name, map.middle().x, map.middle().y, map.near(), map.named());
+        return is_right && save(name, graphics, canvas, width, height);
+    };
+    switch (step) {
+    case 43: return take(true, "fades");
+    case 60: return take(length(map.middle().x - stood_.x, map.middle().y - stood_.y) < 1, "opens");
+    case 128: return take(std::string(map.named()) == "The village", "village");
+    case 170: return take(map.near() > 0.5, "near");
+    case 258: return take(map.near() < 0.3, "far");
+    case 272: return take(!shown && state.time > paused_, "back");
+    case kHomeMap + 30: return take(shown, "home");
+    case kWaterMap + 30: return take(shown, "water");
     default: return true;
     }
 }

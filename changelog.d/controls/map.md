@@ -1,0 +1,1 @@
+- **There is a map: the land itself, seen from above.** It shows only where you have been, as it is right now, so the lake is on it when the lake is back. Select or M opens and closes it.

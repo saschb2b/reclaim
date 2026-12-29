@@ -12,7 +12,6 @@
 
 namespace reclaim {
 
-double litter_at(const Thing& tree, double x, double y);  // how many of its leaves lie there in the autumn, from 0 to 1
 double bald_at(double x, double y);  // how much of the sand stays bare when everything else gets green, from 0 to 1
 
 class Undergrowth {
