@@ -19,6 +19,7 @@ The owner wants one main thread that manages "a fleet of team members", each wit
 | [figures](../../agents/figures.md) | Everybody who lives here, from the first outline to the last movement |
 | [sidekick](../../agents/sidekick.md) | The small one that goes with Taper: who it is, its body, what it does, and what grows between the two |
 | [play](../../agents/play.md) | What a player holds in their hands: the program, the controller, the screen, the words on it |
+| [pages](../../agents/pages.md) | How everything looks that one opens and reads: letters, the title, the pages, and the map |
 | [keeper](../../agents/keeper.md) | The whole: `main` is healthy and fast on every system, and one can download it |
 | [moments](../../agents/moments.md) | Joy and life in a place that works already (skill `moments`) |
 
