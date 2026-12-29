@@ -33,7 +33,8 @@ enum Sounding {
     kStrawSteps = kLastEnd, kStrawEnd = kStrawSteps + 6,        // the loud grounds,
     kHeatherSteps = kStrawEnd, kHeatherEnd = kHeatherSteps + 6,
     kStrawRuns = kHeatherEnd, kHeatherRuns = kStrawRuns + kRunsOfEach,  // and when she runs over them
-    kSoundings = kHeatherRuns + kRunsOfEach
+    kSnores = kHeatherRuns + kRunsOfEach, kSnoreEnd = kSnores + 4,                // one breath of somebody large who is asleep
+    kSoundings = kSnoreEnd
 };
 
 Wave make_sound(int which);

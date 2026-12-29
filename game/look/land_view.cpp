@@ -80,6 +80,7 @@ void LandView::begin(const Rules& state) {
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
+    snorer_ = {};
     figures_.begin();
     is_ready_ = false, is_new_ = true;
     drawn_ = steps_;
@@ -107,6 +108,7 @@ void LandView::step(const Rules& state, double seconds) {
     steps_++;
     taper_.step(state, seconds);
     deeds_.step(state, seconds);
+    snorer_.step(state, seconds);
     figures_.step(state, seconds);
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
