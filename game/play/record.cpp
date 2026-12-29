@@ -1,4 +1,4 @@
-// Journeys 1 to 5. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 6. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 5;
+constexpr uint8_t kJourney = 6;
 
 class Record {
 public:
@@ -82,6 +82,13 @@ public:
             }
         }
         if (file_[4] >= 5) fields(r.story.phase, r.wrap, r.story.held);
+        if (file_[4] >= 6) fields(r.smoke, r.embers);
+        for (const Smoke& one : r.smoke) {
+            if (one.cell < 0 || size_t(one.cell) >= m.cells() || one.left <= 0 || one.left > kFireWarning) return false;
+        }
+        for (const Ember& one : r.embers) {
+            if (one.left <= 0 || one.left > kFireWarning || one.radius < 0 || one.radius > 9 || one.tag > 3) return false;
+        }
         if (r.story.phase > State::Story::kAfter || r.wrap < 0 || r.wrap > 1 || r.story.held < 0 || r.story.held > 26) return false;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();
@@ -168,6 +175,8 @@ private:
     void field(Puff& v) { fields(v.x, v.y, v.from_x, v.from_y, v.t, v.r, v.strong); }
     void field(Shot& v) { fields(v.kind, v.x, v.y, v.across, v.down, v.t, v.lasts, v.wind, v.root, v.over, v.sown, v.hit); }
     void field(Gust& v) { fields(v.x, v.y, v.across, v.down, v.r, v.t, v.root, v.over, v.sown, v.hit); }
+    void field(Smoke& v) { fields(v.cell, v.left); }
+    void field(Ember& v) { fields(v.from, v.to, v.radius, v.tag, v.left); }
     void field(Spark& v) { fields(v.x, v.y, v.t, v.next, v.tag); }
     void field(Growth& v) { fields(v.kind, v.x, v.y, v.r, v.t, v.lasts, v.held, v.look); }
     void field(Leaf& v) { fields(v.x, v.y, v.across, v.down, v.r, v.look); }

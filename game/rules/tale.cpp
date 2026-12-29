@@ -256,7 +256,8 @@ void Rules::begin_until(double until) {
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
     puffs.clear();
-    burning.clear();
+    burning.clear(), smoke.clear(), embers.clear(), sparks.clear();
+    std::fill(tag.begin(), tag.end(), 0);
     std::fill(fire.begin(), fire.end(), 0.0f);
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;

@@ -70,7 +70,7 @@ void Rules::step_people(double dt) {
     for (Sheep& one : sheep) {
         // They flee the flame, but let the wind pick a side. The fire can follow.
         Point flame;
-        if (one.bolt <= 0 && !burning.empty() && nearest_fire(one.x, one.y, 52, flame)) {
+        if (one.bolt <= 0 && nearest_fire(one.x, one.y, 52, flame)) {
             const Point way = wind_at(one.x, one.y);
             const double a = std::atan2(one.y - flame.y + way.y * 0.6, one.x - flame.x + way.x * 0.6);
             one.to = {one.x + 120 * std::cos(a), one.y + 120 * std::sin(a)};
