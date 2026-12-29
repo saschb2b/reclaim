@@ -243,7 +243,7 @@ struct State {
         uint32_t told = 0;       // a bit for each line that comes once
     } story;
     std::vector<std::string> told;
-    bool autumn = false, lamp = false, over = false;
+    bool autumn = false, hearth_lit = false, over = false;
     double over_t = 0;
     std::vector<Swept> swept;
     std::vector<Place> places;

@@ -220,7 +220,8 @@ Land make_home() {
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++, i++) {
             const double x = (column + 0.5) * kCell, y = (row + 0.5) * kCell;
-            const bool on_path = beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1;
+            const bool on_path = beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
+                                 length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25;
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
             if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
             if (x < 14 || y < 34 || y > land.height - 14 || (x > land.width - 10 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
@@ -234,9 +235,9 @@ Land make_home() {
         land.things.push_back({Thing::kTree, tree.x, tree.y, tree.r, 0, 0, std::floor(1 + 3.99 * hash(tree.x, tree.y))});
         block(land, tree.x, tree.y, 10);
     }
-    land.things.push_back({Thing::kLamp, kHouse.lamp.x, kHouse.lamp.y, 0, 0, 0, 0});
+    land.things.push_back({Thing::kFire, kHouse.hearth.x, kHouse.hearth.y, 0, 0, 0, 0});
     land.things.push_back({Thing::kBench, kHouse.bench.x, kHouse.bench.y, 0, 0, 0, 0});
-    block(land, kHouse.lamp.x, kHouse.lamp.y, 6);
+    block(land, kHouse.hearth.x, kHouse.hearth.y - 2, 8);
     block(land, kHouse.bench.x, kHouse.bench.y - 4, 10);
     return land;
 }
