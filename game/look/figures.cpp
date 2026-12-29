@@ -60,16 +60,16 @@ void shape(int number, HeroPose& pose) {
     }
 }
 
-// On a slope its rim lies on the ground all the way round, and what is above that leans with it a little.
-void lay(const Land& land, double x, double y, double turned, HeroPose& pose) {
+// On a slope its rim lies on the ground all the way round, and what is above that leans with it. `less`: so much less in each ring
+void lay(const Land& land, double x, double y, double turned, HeroPose& pose, double less = 0.2) {
     constexpr size_t kRings = 4;
-    constexpr double kMost = 9, kLess = 0.2;
+    constexpr double kMost = 9;
     const double a = turned * kPi / 180, own = land.height_at(x, y);
     for (size_t i = 1; i < pose.bones.size() && i <= kAround * kRings; i++) {
         float* const at = pose.bones[i].at;
         const double left = static_cast<double>(at[0]), ahead = static_cast<double>(at[2]), ring = static_cast<double>((i - 1) / kAround);
         const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left);
-        at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - kLess * ring));
+        at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - less * ring));
     }
 }
 
@@ -359,7 +359,7 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
     const HeroBody::Movement* const opens = bed_.kind->body.movement("opens");
     if (!opens) return;
     bed_.kind->body.pose(*opens, static_cast<float>(one.torn), one.bed.pose);
-    shape(one.number, one.bed.pose), lay(land, one.bed_x, one.bed_y, one.bed.turned, one.bed.pose);
+    shape(one.number, one.bed.pose), lay(land, one.bed_x, one.bed_y, one.bed.turned, one.bed.pose, 0);  // All its rings lie on the ground.
     one.bed.presses = bed_.presses * static_cast<float>(smooth(0, kCracked, one.torn));
     // Its breath goes through the grass on the mound as well.
     const bool is_blown = one.lies == One::kAsleep && one.torn <= 0;
