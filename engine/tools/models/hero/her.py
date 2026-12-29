@@ -32,14 +32,14 @@ def put(cut, part, shape, points, more, matter, each=.15):
 
 # Broad and settled: a trunk without much of a waist, large hands, the head a little smaller than Taper's and further ahead
 BUILD = dict(HERS, hips=9.8, neck=16.1, head=6.9, leg=(4.30, 4.10), arm=(3.75, 3.45), shoulder=2.80, ribs=(2.05, 1.52, 1.80), waist=(1.95, 1.58, 1.55), pelvis=(2.25, 1.62, 1.50), hip=(1.34, 1.46, 1.50), seat=1.22, bust=.98, joint=1.45,
-             thigh=(1.40, 1.00), calf=1.02, ankle=.68, neck_thick=.112, hand=1.30, upper=(.80, .66), fore=(.80, .54), deltoid=.98, girdle=(.80, .70), slope=(.56, .56, .48, .38), foot=(4.3, 1.22))
+             thigh=(1.40, 1.00), calf=1.02, ankle=.68, neck_thick=.128, hand=1.30, upper=(.80, .66), fore=(.80, .54), deltoid=.98, girdle=(.80, .70), slope=(.56, .56, .48, .38), foot=(4.3, 1.22))
 
 # Taper's own stance, the same leg and the same tilt, but calmer: she needs less of it
-STANDS = dict(hips=(.70, -.25, -.18), below=(-5, -5, 6), above=(5, 14, -5), head=(-7, -39, 6), neck=(0, -1.05, .10), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
+STANDS = dict(hips=(.70, -.60, -.18), below=(-5, -15, 6), above=(5, 27, -5), head=(-7, -50, 6), neck=(0, -1.45, -.45), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
               left=((4.7, -4.4, 10.8), (.70, -.68, .10), (-.15, -.75, -.10), (.95, .45, .05)), right=((-5.2, -.9, 8.7), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: 1.0, -1: .38}, blow=1.0)
 POSES = {
     # Somebody is cold and has not said so. The arm goes up, and she looks at them and not at the wind
-    'opens': dict(STANDS, hips=(-.30, .1, -.2), below=(3, 0, -3), above=(4, 5, 5), head=(30, -26, -7), feet=((2.5, -.3, 0), (-1.9, .3, 0)), toes=((.6, -1, 0), (-.35, -1, 0)), knees=((.3, -1, 0), (-.2, -1, 0)),
+    'opens': dict(STANDS, hips=(-.30, .1, -.2), below=(3, -13, -3), above=(4, 22, 5), head=(30, -42, -7), neck=(0, -1.40, -.40), feet=((2.5, -.3, 0), (-1.9, .3, 0)), toes=((.6, -1, 0), (-.35, -1, 0)), knees=((.3, -1, 0), (-.2, -1, 0)),
                   left=((9.4, -1.8, 19.2), (0, -.2, 1), (.9, -.2, .3), (.2, .8, -.5)), opens=True),
     'stand': STANDS,
     'neutral': dict(hips=(0, 0, 0), below=(0, 0, 0), above=(0, 0, 0), head=(0, -6, 0), neck=(0, -.95, .18), feet=((1.95, 0, 0), (-1.95, 0, 0)), toes=((.16, -1, 0), (-.16, -1, 0)), knees=((.12, -1, 0), (-.12, -1, 0)),
@@ -100,9 +100,9 @@ def hair(blow=0.0):
     sides = mirrored(ball((.268, .100, .660), (.155, .280, .235), turn((0, 0, 1), -14)))  # soft and full at the temples, so that the head is broad and not high
     close = both(.05, close, within(.03, sides, lambda p: .40 + .34 * np.clip(-p[:, 1] / .22, 0, 1) - p[:, 2]))
     def combed(p):  # the comb has gone from her forehead to the knot
-        a, back = np.arctan2(p[:, 0], p[:, 2] - .54), smooth(-.36, -.16, p[:, 1])
+        a, back = np.arctan2(p[:, 0], p[:, 2] - .42), smooth(-.36, -.16, p[:, 1])
         return close(p) + (.012 * np.exp(-(np.sin(a * 6 + .25 * np.sin(a * 3 + 1)) / .30) ** 2) - .003) * back
-    knot = both(.024, ball((0, .575, .575), (.120, .100, .115)), *[ball(vec(0, .600, .575) + vec(math.cos(a) * .082, 0, math.sin(a) * .076), (.066, .085, .066)) for a in np.linspace(0, 2 * math.pi, 5)[:-1] + .5])
+    knot = both(.024, ball((0, .505, .375), (.125, .100, .110)), *[ball(vec(0, .530, .375) + vec(math.cos(a) * .082, 0, math.sin(a) * .076), (.066, .085, .066)) for a in np.linspace(0, 2 * math.pi, 5)[:-1] + .5])
     loose = [lock([on(-70, 6, .014), on(-84, -8, .045), vec(-.440, .02, .40), vec(-.505, .09, .325), vec(-.590, .15, .315)], (.036, .044, .036, .022, .003), .36, 14, point=.004)]
     return [surface(combed, low, high, .010, 'hair'), surface(knot, low, high, .012, 'hair2'), surface(both(.012, *loose), low, high, .009, 'hair')]
 
@@ -119,8 +119,26 @@ def wavy(grid, count, deep, lead=.0, start=.25, seed=0.0):
     normal = np.cross(np.gradient(grid, axis=0), np.gradient(grid, axis=1))
     normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-9)
     a = 2 * math.pi * (count * (c + .035 * np.sin(5 * c + seed)) + lead * r) + seed
-    wave = np.sin(a + .45 * np.sin(a)) * (.75 + .25 * np.sin(3.1 * c * count + seed))
+    wave = (1 - 2 * np.abs(np.sin(a / 2 + .3 * np.sin(a))) ** .8) * (.75 + .25 * np.sin(3.1 * c * count + seed))
     return grid + normal * (wave * deep * smooth(start, 1.0, r))[..., None]
+
+
+def worn(grid, deep, seed):
+    """A hem that has seen forty autumns: walked off in long bows, and torn in here and there where it once caught."""
+    rows, columns = grid.shape[:2]
+    r, c = np.linspace(0, 1, rows)[:, None], np.linspace(0, 1, columns)
+    chance = np.random.default_rng(seed)
+    off = .30 * np.interp(c, np.linspace(0, 1, 14), chance.random(14))
+    for at, wide, much in zip((np.arange(6) + chance.uniform(.2, .8, 6)) / 6, chance.uniform(.010, .026, 6), chance.uniform(.45, 1, 6)):
+        off = np.maximum(off, much * np.clip(1 - np.abs(c - at) / wide, 0, 1))
+    up = grid[-6][None] - grid[-1][None]
+    return grid + up / np.maximum(np.linalg.norm(up, axis=2, keepdims=True), 1e-9) * (off * deep * smooth(.86, 1, r))[..., None]
+
+
+def thin(r, c, much, least, closed=False):
+    """How thick a sheet is: thick where it lies, thin where it ends."""
+    end = np.maximum(smooth(.80, 1, r), 0 * c if closed else np.maximum(1 - smooth(0, .06, c), smooth(.94, 1, c)))
+    return (least + (much - least) * (1 - end))[..., None]
 
 
 def wrap(cut, w, p):
@@ -130,31 +148,32 @@ def wrap(cut, w, p):
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
     mid, held = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0)
     back = [  # from the middle of her back to the free side
-        [t(.35, 2.35, 21.1), t(.9, 3.45, 19.3), t(1.1, 3.55, 17.4), vec(1.9, 3.5, 9.6), vec(1.7, 4.0, 5.9), vec(1.5, 4.7, 2.0)],
-        [t(-1.35, 2.05, 20.4), t(-1.5, 3.1, 18.9), t(-1.5, 3.2, 17.2), vec(-1.3, 3.2, 9.6), vec(-2.0 - .5 * blow, 3.9 - .8 * blow, 5.6), vec(-2.2 - 1.8 * blow, 4.5 - 2.5 * blow, 2.4 - 1.5 * blow)],
-        [t(-2.15, 1.35, 19.3), t(-2.3, 2.15, 18.4), t(-2.3, 2.4, 17.1), vec(-2.7 - .3 * blow, 2.8, 10.2), vec(-3.1 - .6 * blow, 3.3 - .9 * blow, 7.0 - .3 * blow), vec(-3.0 - 5.2 * blow, 4.4 - 2.7 * blow, 3.4 - .1 * blow)]]
+        [t(.35, 2.55, 21.4), t(.8, 3.95, 19.9), t(1.0, 3.60, 17.4), vec(1.9, 2.30, 9.4), vec(1.8, 2.45, 5.9), vec(1.6, 3.5, 2.0)],
+        [t(-1.35, 2.35, 20.7), t(-1.5, 3.65, 19.5), t(-1.5, 3.35, 17.3), vec(-1.3, 2.30, 9.4), vec(-2.0 - .5 * blow, 2.9 - .2 * blow, 5.6), vec(-2.2 - 1.8 * blow, 3.7 - 1.7 * blow, 2.4 - 1.5 * blow)],
+        [t(-2.15, 1.35, 19.3), t(-2.3, 2.25, 18.6), t(-2.3, 2.3, 17.1), vec(-2.7 - .3 * blow, 2.1, 10.2), vec(-3.1 - .6 * blow, 2.7 - .3 * blow, 7.0 - .3 * blow), vec(-3.0 - 5.2 * blow, 3.6 - 1.9 * blow, 3.4 - .1 * blow)]]
     if opens:
         sheet = [
             [held + vec(2.1, -.5, .0), held + vec(2.4, -.6, -1.8), held + vec(2.7, -.3, -5.0), held + vec(3.0, .3, -8.6), held + vec(3.4, .9, -12.0), held + vec(3.9, 1.5, -15.2)],
             [held + vec(.1, .3, .75), held + vec(.3, .9, -1.4), held + vec(.5, 1.5, -5.0), held + vec(.8, 2.1, -9.0), held + vec(1.1, 2.7, -12.7), held + vec(1.4, 3.2, -16.2)],
             [elbow + vec(0, .1, 1.25), elbow + vec(.1, 1.4, -.8), vec(elbow[0], 2.5, 13.4), vec(elbow[0] + .1, 3.1, 9.6), vec(elbow[0] + .2, 3.7, 5.9), vec(elbow[0] + .3, 4.3, 2.1)],
-            [shoulder + vec(.2, .2, 1.45), shoulder + vec(.3, 1.8, -.6), vec(shoulder[0] + .3, 3.4, 14.0), vec(shoulder[0] + .3, 3.6, 9.6), vec(shoulder[0] + .3, 4.0, 5.9), vec(shoulder[0] + .3, 4.6, 2.0)]] + back
+            [shoulder + vec(.2, .2, 1.45), shoulder + vec(.3, 1.8, -.6), vec(shoulder[0] + .3, 2.9, 14.0), vec(shoulder[0] + .3, 2.7, 9.6), vec(shoulder[0] + .3, 3.2, 5.9), vec(shoulder[0] + .3, 4.0, 2.0)]] + back
     else:
         sheet = [  # from her breast round the shoulder: each from its upper edge over the arm to the hem
-            [t(-1.05, -1.95, 19.75), t(.35, -2.55, 18.5), held + vec(-.9, .5, 1.5), held + vec(0, -.1, .35), held + vec(.3, .1, -2.6), held + vec(.1, .5, -5.4)],
-            [t(.95, -1.75, 20.5), t(2.3, -2.3, 19.0), held + vec(.3, .6, 1.45), held + vec(1.0, -.1, .1), held + vec(1.2, .2, -3.4), held + vec(1.3, .6, -6.6)],
+            [t(-1.05, -1.95, 19.75), t(.35, -2.55, 18.5), held + vec(-.9, .5, 1.5), held + vec(0, -.1, .35), held + vec(-.35, -.25, -2.3), held + vec(.75, .25, -4.7)],
+            [t(.95, -1.75, 20.5), t(2.3, -2.3, 19.0), held + vec(.3, .6, 1.45), held + vec(1.0, -.1, .1), held + vec(1.0, -.2, -3.4), held + vec(1.5, .3, -6.7)],
             [t(2.15, -1.05, 21.15), shoulder + vec(.8, -1.2, -.2), mid + vec(.1, -.3, 1.15), mid + vec(1.1, -.6, -.4), mid + vec(1.3, -.6, -3.9), mid + vec(1.6, -.5, -6.9)],
             [t(2.5, .25, 21.25), shoulder + vec(1.25, .25, -.10), elbow + vec(.35, -.2, .95), elbow + vec(1.05, .1, -.6), elbow + vec(.9, .2, -4.4), vec(elbow[0] + 1.3, elbow[1] + .2, 2.9)],
-            [t(1.8, 1.75, 21.1), shoulder + vec(.35, 1.9, -.9), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 3.1, -4.8), vec(elbow[0] - .3, elbow[1] + 3.8, 2.3)]] + back
+            [t(1.8, 1.75, 21.1), shoulder + vec(.35, 2.35, -.6), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 2.6, -4.8), vec(elbow[0] - .3, elbow[1] + 3.3, 2.3)]] + back
     grid = finer(np.array(sheet).transpose(1, 0, 2), 46, 96)
     grid = wavy(grid, 5.5, .80, lead=.12, start=.40, seed=.8)
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
     grid[..., 2] += smooth(.6, 1, r) * .45 * np.sin(2 * math.pi * 5.5 * c + 2.2)  # so its hem is no straight line, not even in black
     free = smooth(.70, 1, c) * smooth(.42, 1, r) * blow  # what nothing holds flutters
     grid = grid + free[..., None] * (np.sin(17 * c + 4 * r - 1.2)[..., None] * vec(.2, .85, .8))
+    grid = worn(grid, .85, 3)
     grid[..., 2] = np.maximum(grid[..., 2], .5)
     cut.begin('wrap')
-    cut.cloth(grid, .42, 'wrap', 'wrap inside', 'hem')
+    cut.cloth(grid, thin(r, c, .40, .14), 'wrap', 'wrap inside', 'hem')
     # Its upper edge is turned over once, low, so that her neck and her face are free
     top = between(grid[1] + (0, 0, .05), 60)
     put(cut, 'wrap edge', chain(top, np.interp(np.linspace(0, 1, 60), (0, .3, .6, 1), (.34, .46, .44, .30)), .05), top, 1.2, 'wrap', .12)
@@ -167,19 +186,56 @@ def wrap(cut, w, p):
 
 
 def skirt(cut, w, p):
-    """Heavy too, and the wind has it: tight on one side, and on the other it stands off."""
-    hip, low = w.places[0], w.ways(14.2)
-    blow = p['blow']
-    t, columns = (lambda *q: w.wear(vec(*q))), np.radians(np.linspace(0, 360, 25)[:-1])
-    ankles = np.array([w.legs[s]['ankle'] for s in (1, -1)])  # it has room for both boots, wherever they stand
-    between_, far = ankles.mean(axis=0), np.abs(ankles[0] - ankles[1]) / 2
-    foot = lambda z, much: vec(hip[0] * .75 * (1 - much) + between_[0] * much, hip[1] * (1 - much) + (between_[1] - .2) * much, z)
-    rings = [(t(0, .06, 16.0), 1.98, 1.62), (t(0, .10, 14.9), 2.35, 1.95), (hip + vec(0, .0, -.9), 2.90, 2.55), (foot(5.2, .6) - (.15 * blow, 0, 0), max(3.15, far[0] * .7 + 1.55), 2.95), (foot(2.3, 1) - (.35 * blow, 0, 0), max(3.45, far[0] + 1.65), max(3.0, far[1] + 2.1))]
-    grid = np.array([[m + (low if i < 2 else np.eye(3)) @ vec(math.sin(a) * x, -math.cos(a) * y, 0) for a in columns] for i, (m, x, y) in enumerate(rings)])
-    grid = finer(np.concatenate([grid, grid[:, :1]], axis=1), 30, 97)
-    grid = wavy(grid, 9, .26, start=.30, seed=2.0)
+    """It hangs over her legs, so that one sees on which of them she stands: straight down from the hip on that side, and over the knee on the other one, where it is tight. Between them it falls in."""
+    hip, blow, columns = w.places[0], p['blow'], 96
+    a = np.linspace(0, 2 * math.pi, columns, endpoint=False)
+    ways = np.column_stack([np.sin(a), -np.cos(a)])
+    apart = lambda q, one, two: np.linalg.norm(q - one - np.clip(((q - one) @ (two - one)) / max((two - one) @ (two - one), 1e-6), 0, 1)[..., None] * (two - one), axis=-1)
+    knees = {s: w.legs[s]['knee'] for s in (1, -1)}
+    free = max((1, -1), key=lambda s: -knees[s][1] + abs(knees[s][0] - hip[0]) * .3)  # the leg that does not carry her
+    rows, heights = [], np.linspace(hip[2] - .4, 2.2, 26)
+    for z in heights:
+        far = smooth(hip[2] - .4, 2.2, z)
+        middle, there = np.zeros(2), []
+        for s in (1, -1):
+            l = w.legs[s]
+            if z > l['knee'][2]:
+                t = (l['hip'][2] - z) / (l['hip'][2] - l['knee'][2])
+                one = two = (l['hip'] + (l['knee'] - l['hip']) * np.clip(t, 0, 1))[:2]
+                r = 1.72 - .30 * t
+            else:
+                t = np.clip((l['knee'][2] - z) / (l['knee'][2] - l['ankle'][2]), 0, 1)
+                one, two = l['knee'][:2] + (0, .25 * t), (l['knee'] + (l['ankle'] - l['knee']) * t)[:2]
+                r = 1.42 + .28 * t
+            if s == free:  # that knee stands out
+                one = one + (0, -.45 * smooth(hip[2], l['knee'][2], z))
+            there.append((one, two, r))
+            middle += (one + two) / 4
+        out = np.linspace(6.5, .3, 160)
+        q = middle + ways[:, None] * out[None, :, None]
+        d, e = (apart(q, one, two) - r for one, two, r in there)
+        k = 1.5 + 1.2 * far
+        h = np.maximum(k - np.abs(d - e), 0) / k
+        (one, two, r), (three, four, o) = there
+        d = np.minimum(np.minimum(d, e) - h * h * k / 4, apart(q, (one + two) / 2, (three + four) / 2) - min(r, o) * .90)  # cloth goes from one leg to the other
+        at = out[np.argmax(d < 0, axis=1)]
+        at = sum(np.roll(at, i) for i in range(-2, 3)) / 5
+        rows.append(np.column_stack([middle + ways * at[:, None] - np.array((.55 * blow * far ** 2, 0)), np.full(columns, z)]))
+    low, t = w.ways(14.2), (lambda *q: w.wear(vec(*q)))
+    top = [np.array([m + low @ vec(x * i, y * j, 0) for i, j in ways]) for m, x, y in ((t(0, .06, 16.0), 1.98, 1.66), (t(0, .10, 15.1), 2.28, 1.92))]
+    grid = finer(np.array(top + rows[1:]), 44, columns)
+    # Folds: none where the knee holds it tight, deep between her legs and behind her, and all of them come from the hip that carries her
+    r = np.linspace(0, 1, 44)[:, None]
+    knee = math.atan2(knees[free][0] - grid[20, :, 0].mean(), -(knees[free][1] - grid[20, :, 1].mean()))
+    off = np.abs((a - knee + math.pi) % (2 * math.pi) - math.pi)
+    tight = 1 - .85 * np.exp(-(off / .55) ** 2)
+    f = a * 9 - free * 1.6 * smooth(.1, .8, r) + 1.3 * np.sin(2 * a + 1)
+    wave = 1 - 2 * np.abs(np.sin(f / 2)) ** .75
+    normal = np.column_stack([ways, np.zeros(columns)])
+    grid = grid + normal * (wave * tight * (.10 + .34 * smooth(.2, 1, r)) * smooth(.04, .2, r))[..., None]
+    grid = worn(grid, .60, 8)
     cut.begin('skirt')
-    cut.cloth(grid[:, :-1], .24, 'skirt', closed=True)
+    cut.cloth(grid, thin(r, np.linspace(0, 1, columns)[None], .26, .12, True), 'skirt', closed=True)
 
 
 def boots(cut, w):
@@ -217,13 +273,21 @@ def build(pose='stand', **more):
     her_head(cut, w, p)
     spine, place, two = np.array(w.places), (lambda x, y, z: w.wear(vec(x, y, z))), (1, -1)
     arms, trunk = {s: w.arm(s) for s in two}, w.trunk()
-    back = both(.9, trunk, ball(place(0, 1.15, 19.5), (1.80, 1.10, 1.40)), ball(place(0, -1.15, 15.7), (1.55, 1.15, 1.20)))  # what a lifetime leaves: a round upper back, a belly
+    back = both(.9, trunk, ball(place(0, 1.45, 19.5), (1.95, 1.35, 1.70), w.ways(19.5)), ball(place(0, -1.15, 15.7), (1.60, 1.20, 1.25)))  # what a lifetime leaves: a round upper back, a belly
     bare = both(.32, w.bare(), *[a[0] for a in arms.values()])
     put(cut, 'chest', within(.02, bare, side(w.on_head(0, .1, -.02), w.head_ways @ vec(0, 0, 1)), side(place(0, 0, 18.6), -w.ways(18.6)[:, 2])), spine[-12:], 3.9, 'skin', .12)
     waist = place(0, 0, 15.6), w.ways(15.6) @ vec(0, 0, 1)
     neck = lambda q: ((q - place(0, 0, 20.15)) @ w.ways(20.0)) @ vec(0, -.42, 1)
     sleeves = [beyond(thicker(both(.30, arms[s][0], limb(w.arms[s]['shoulder'], w.arms[s]['elbow'], .8, .72)), .20 if s < 0 else .0), w.arms[s]['shoulder'] + (w.arms[s]['elbow'] - w.arms[s]['shoulder']) * 1.02, -unit(w.arms[s]['elbow'] - w.arms[s]['shoulder'])) for s in two]
-    dress = within(.06, both(.35, beyond(thicker(back, .20), *waist), *sleeves), neck)
+    plain = within(.06, both(.35, beyond(thicker(back, .20), *waist), *sleeves), neck)
+    creases = [(place(x, y, z), w.ways(z) @ unit(vec(*n)), much) for (x, y, z), n, much in (((-1.0, -2.0, 17.4), (.35, 0, 1), 1.5), ((-.6, -2.2, 16.7), (.25, 0, 1), 1.6), ((-1.7, -1.4, 18.5), (.75, 0, 1), 1.1), ((-1.9, 1.2, 17.3), (-.3, 0, 1), 1.4))]
+    for s, way in ((-1, .5), (-1, .72)):  # and where her arm bends
+        u, e = w.arms[s]['shoulder'], w.arms[s]['elbow']
+        creases.append((u + (e - u) * way, unit(unit(e - u) + vec(0, .5 - way, .35)), 1.0))
+
+    def dress(q):
+        """Worn linen breaks, always in the same places."""
+        return plain(q) + sum(.15 * np.exp(-(((q - p) @ n) / .11) ** 2 - (np.linalg.norm(q - p, axis=1) / much) ** 2) for p, n, much in creases)
     ends = [w.arms[s][k] for s in two for k in ('shoulder', 'elbow')]
     put(cut, 'dress', dress, np.vstack([spine[8:], ends]), 2.8, 'dress', .13)
     for s in two:  # rolled up to the elbow, always: sleeves burn

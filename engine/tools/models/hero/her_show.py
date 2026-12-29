@@ -115,7 +115,7 @@ def main(out, words):
     if out.endswith('.npz'):
         return kept(cut, out, w.head_at[2] - .32 * w.b['head'] if 'head' in words else None)
     if 'clay' in words:
-        rows = [line_up([clay(cut, a, 14) for a in (0, 180)], 30), line_up([clay(cut, a, 11, 8) for a in (0, 35, 90, 180, -90)], 24)]
+        rows = [line_up([clay(cut, a, 14) for a in (0, 180)] + [clay(cut, 90, 14, 4)], 30), line_up([clay(cut, a, 11, 8) for a in (0, 35, 180, -90)], 24)]
     else:
         rows = [line_up([black(cut, a, 5) for a in (0, 45, 90, 135, 180, -135, -90, -45)], 20), line_up([black(cut, a, 15, over=2) for a in ((0, 180) if 'beside' in words else (0, 90, 180, -90))], 20)]
     p = stack(*rows)
