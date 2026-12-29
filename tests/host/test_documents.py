@@ -8,10 +8,12 @@ import subprocess
 import unittest
 from pathlib import Path
 
+import engine
 import reclaim
 
 ROOT = Path(__file__).resolve().parents[2]
-OTHERS = ('engine/third_party/', 'engine/docs/', 'engine/tools/')  # come from elsewhere and are kept as they are there
+OTHERS = ('engine/third_party/', 'engine/docs/', 'engine/tools/', engine.FIGURES)  # come from elsewhere and are kept as they are there
+MADE_UP = ('engine/core/log.cpp', 'engine/tests/core_log.cpp', 'engine/tests/system_desktop_entry.cpp')  # speak of homes that nobody has
 
 
 def files():
@@ -30,7 +32,7 @@ def text(name):
 
 
 FILES = files()
-PAGES = [name for name in FILES if name.endswith('.md') and not name.startswith(OTHERS)]
+PAGES = [name for name in FILES if name.endswith('.md') and (name in engine.OURS or not name.startswith(OTHERS))]
 
 
 def prose(words):
@@ -59,7 +61,7 @@ class DocumentTests(unittest.TestCase):
     def test_every_file_that_a_page_names_is_there(self):
         for page in PAGES:
             for name in re.findall(r'`((?:\.claude|\.github|changelog\.d|docs|engine|game|tests|tools)/[\w./-]*)`', prose(text(page))):
-                if re.search(r'/[A-Z]+(/|\.md$)', name) and not (ROOT / name).exists():
+                if re.search(r'/[A-Z_]+(/|\.\w+$)', name) and not (ROOT / name).exists():
                     continue  # AREA/TOPIC.md stands for a name
                 with self.subTest(page=page, file=name):
                     self.assertTrue(any((ROOT / start / name).exists() for start in ('', Path(page).parent)))
@@ -91,7 +93,7 @@ class PublicTests(unittest.TestCase):
         wrong = {'a path of somebody': r'[A-Za-z]:[\\/]+Users[\\/]+\w|/(?:home|Users)/(?!runner\b)\w', 'an address in a network': r'\b(?:192\.168|10\.\d{1,3}|100\.\d{2,3})\.\d{1,3}\.\d{1,3}\b',
                  'an e-mail address': r'\b[\w.+-]+@(?!example\.|users\.noreply\.)[\w-]+\.(?:com|net|org|de|io|dev)\b', 'a key': r'\b(?:gh[pousr]_\w{20,}|sk-[\w-]{20,}|AKIA\w{16})\b'}
         for name in FILES:
-            words = None if name.startswith('engine/third_party/') or name == 'tests/host/test_documents.py' else text(name)
+            words = None if name.startswith('engine/third_party/') or name in (*MADE_UP, 'tests/host/test_documents.py') else text(name)
             for what, pattern in wrong.items():
                 with self.subTest(file=name, what=what):
                     self.assertIsNone(re.search(pattern, words or ''))

@@ -33,10 +33,62 @@ jobs:
           python-version: '3.11'
       - run: python -m unittest discover -v
 
+  # The engine and the game with their tests. A draft is built where it is made.
+  engine:
+    runs-on: ubuntu-24.04
+    if: ${{ !github.event.pull_request.draft }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: sources
+        continue-on-error: true
+        timeout-minutes: 2 # one in fifty stands still
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the first parent of a merge is what it is merged into
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.sources.outcome != 'success'
+        timeout-minutes: 5
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the first parent of a merge is what it is merged into
+      - id: engine
+        run: |
+          case $GITHUB_EVENT_NAME:$GITHUB_REF in pull_request:* | push:refs/heads/*) # by hand always
+            git diff --quiet HEAD^ -- engine game CMakeLists.txt .github/workflows/ci.yml ':!engine/docs' && exit 0 ;;
+          esac
+          echo changed=true >> "$GITHUB_OUTPUT"
+      # What main has compiled already is taken from there, so a small change is not a build of everything
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.engine.outputs.changed
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.sha }}
+          restore-keys: ccache-
+      - name: Build
+        if: steps.engine.outputs.changed
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ccache ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
+          cmake -S . -B .build/check -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          ccache --zero-stats
+          cmake --build .build/check --target all engine_tests
+          ccache --show-stats
+        env:
+          CCACHE_MAXSIZE: 600M
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.engine.outputs.changed && github.ref == 'refs/heads/main'
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.sha }}
+      - name: Run the tests
+        if: steps.engine.outputs.changed
+        run: ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4
+
   # The one check that `main` asks for. A draft has only the quick ones, and cannot be merged with them.
   gate:
     name: ${{ github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
-    needs: [unit]
+    needs: [unit, engine]
     if: ${{ always() && !(cancelled() && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
