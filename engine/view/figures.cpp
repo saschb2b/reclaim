@@ -177,6 +177,10 @@ void Figures::draw_card(const Frame& frame, const Stand& stand, float mark, floa
     put(graphics_, "Canvas", {1.0f / static_cast<float>(frame.figures.width()), 1.0f / static_cast<float>(frame.figures.height()), dense.across, dense.down});
     const double thick = figure.own ? 0 : fine * static_cast<double>(stand.type->thick);
     put(graphics_, "Side", {static_cast<float>(aside * thick), static_cast<float>(kThick * thick), 0.42f});
+    // Between dark grass one would have to look for whoever is drawn with a black line. So the moon draws a thin one of its own on the heads and shoulders of all who live there.
+    const float night = night_around(frame, stand);
+    const double wide = 1.15 * fine;
+    put(graphics_, "Rim", {night > 0 ? static_cast<float>(-key_on_card(frame.lighting, frame.camera).across * wide * 0.7) : 0, night > 0 ? static_cast<float>(wide) : 0});
     const Area& cell = figure.cell;
     put(graphics_, "Cell", {static_cast<float>(cell.x), static_cast<float>(cell.y), static_cast<float>(cell.x + cell.width), static_cast<float>(cell.y + cell.height)});
     put_place(frame, stand, shade, seen, true);
@@ -379,17 +383,24 @@ void Figures::put_wading(const Frame& frame, const Stand& stand) {
     put(graphics_, "Shining", liquid.deep[3] * kShines);
 }
 
+// How far it is night around somebody in a land of our own, from 0 to 1
+float Figures::night_around(const Frame& frame, const Stand& stand) const {
+    constexpr float kClear = 0.30f;  // Mood::night of a clear one (hours.cpp)
+    return rooms_.is_own() ? std::min(frame.lighting.room_at(stand.middle, stand.spot.y).mood.night / kClear, 1.0f) : 0;
+}
+
 void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {
     const FigureMatter matter = matter_of(stand);
     const bool shines = stand.type->shines(), card = stand.figure.cell.width > 0, plain = matter.shines || (shines && card) || keeps_its_colours(frame, stand);
     const float clear = clearness(frame, stand), own = plain ? brightness_of(frame, stand) * ghost_of(stand, is_held_up(frame, stand)).darker : 1;
     if (card) {
         constexpr float kEdge = 0.62f;
+        constexpr Colour kMoonlit{0.52f, 0.74f, 1.00f};
         put(graphics_, "Grey", {plain ? 0 : matter.grey, plain ? 0 : matter.whitens});
         put_ice(frame, stand, matter.in_ice);
         put_glass(graphics_, frame, stand, !plain && !shines && is_on_floor(stand));
         const double x = stand.middle + stand.spot.aside;
-        put(graphics_, "Edge", plain || shines ? Colour{} : frame.lighting.screens.on(x, stand.spot.y) * kEdge + frame.lighting.behind_figure(x, stand.spot.y, stand.spot.z, frame.shades.comes_in(x, stand.spot.y, stand.low, Lighting::kShoulders)));
+        put(graphics_, "Edge", plain || shines ? Colour{} : kMoonlit * (night_around(frame, stand) * frame.lighting.moonlight(x, stand.spot.y)) + frame.lighting.screens.on(x, stand.spot.y) * kEdge + frame.lighting.behind_figure(x, stand.spot.y, stand.spot.z, frame.shades.comes_in(x, stand.spot.y, stand.low, Lighting::kShoulders)));
     }
     // The flame at the player's belt burns as his light does. Turned down it only has its own colours.
     const float burns = stand.type->lantern ? frame.lighting.player_burns(stand.hero) : 1;

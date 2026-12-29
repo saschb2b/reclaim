@@ -7,6 +7,7 @@
 
 #include "view/forest_crowns.h"
 #include "view/forest_trees.h"
+#include "view/season_leaves.h"
 #include "view/wood.h"
 
 namespace reclaim {
@@ -64,6 +65,7 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
     const double much = kSmallest + kStep * size;
     Tree tree = forest_tree(kind);
     tree.season = season;
+    tree.turns = turns_in_our_land(tree, variant);
     for (double* const part : {&tree.high, &tree.radius, &tree.rise, &tree.bulge}) *part *= much;
     const PlantSight sight;
     Grown parts;

@@ -48,6 +48,7 @@ private:
     void put_ice(const Frame& frame, const Stand& stand, bool there);
     void put_wading(const Frame& frame, const Stand& stand);
     void put_light(const Frame& frame, const Stand& stand, float shade);
+    float night_around(const Frame& frame, const Stand& stand) const;
     float shade_at(const Frame& frame, const Stand& stand) const;
 
     Graphics& graphics_;

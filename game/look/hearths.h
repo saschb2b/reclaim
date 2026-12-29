@@ -11,6 +11,8 @@ class Hearths {
 public:
     void show(const Rules& state, beyond::Effects& effects);  // between Effects::begin and end
     static bool burns(const Thing& fire, const Rules& state);
+    // From 1 in the evening to a little when everybody sleeps: somebody lights it at dusk, and nobody feeds it at midnight.
+    static double high(const Rules& state);
     static bool is_lived_in(const Rules& state) { return !state.autumn; }
 
 private:
