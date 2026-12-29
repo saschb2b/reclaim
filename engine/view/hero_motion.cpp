@@ -260,18 +260,19 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
     const double gone = std::hypot(moment.x - last_.x, moment.y - last_.y);
     const bool is_new = !has_begun_ || gone > kFar;
     const bool again = plan.runs == Runs::kByPicture && moment.act == last_.act && moment.picture < last_.picture - 1;  // the next blow
+    const bool counted = moment.act == HeroMoment::kWalk && moment.reach > 0;
     const double wanted = moment.ahead();
     bool changes = false;
 
     if (is_new || next != now_ || again) {
         // Two that he goes in have their feet at the same places.
         const bool walks_on = now_ && now_->ahead > 0 && next->ahead > 0;
-        if (!walks_on) part_ = next->ahead > 0 && !is_new ? step_like(body, *next) : 0;
+        if (!walks_on && !counted) part_ = next->ahead > 0 && !is_new ? step_like(body, *next) : 0;
         now_ = next;
         changes = !is_new;
         if (is_new) longest_ = 0;
     }
-    if (plan.runs == Runs::kByPicture && !once_) {
+    if ((plan.runs == Runs::kByPicture || counted) && !once_) {
         const double shown = next->moments > 1 ? std::clamp(static_cast<double>(moment.picture) / std::max(moment.pictures, 1), 0.0, 1.0) : 0;
         const bool falls_on = moment.act == HeroMoment::kDead && moment.picture + 1 >= static_cast<float>(moment.pictures);
         part_ = falls_on ? std::min(std::max(part_, shown) + passed * (1 - shown) / kSettles, 1.0) : shown;
@@ -283,6 +284,18 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
     }
     if (next->loops) part_ -= std::floor(part_);
     body.pose(*next, static_cast<float>(part_), here_);
+    if (counted && moment.reach < 1) {
+        for (const char* name : {"hips", "leg_l", "leg_r", "shin_l", "shin_r", "foot_l", "foot_r"}) {
+            const int index = body.bone(name);
+            if (index < 0) continue;
+            const auto i = static_cast<size_t>(index);
+            auto& bone = here_.bones[i];
+            bone.turn = between({}, bone.turn, moment.reach);
+            for (int j = 0; j < 3; j++) bone.at[j] += (body.bones[i].from[j] - bone.at[j]) * (1 - moment.reach);
+        }
+        const int hips = body.bone("hips");
+        if (hips >= 0) here_.bones[static_cast<size_t>(hips)].at[1] += moment.rise;
+    }
 
     // Whatever has to be at a place of the game's is there sooner, and the blade stays in his hand.
     constexpr double kOnce = 5, kHalf = 0.5;
@@ -457,9 +470,9 @@ void HeroMotion::wear(const HeroBody& body, const HeroMoment& moment, int passed
     const double in = std::sin(breath_) * tired_ * pants_, late = std::sin(breath_ - 0.8) * tired_ * pants_;
     turn(chest_, -6 * in, 0, 0), turn(head_, 4.4 * late, 0, 0), turn(collars_[0], 0, 0, 12 * in), turn(collars_[1], 0, 0, -12 * in);
     if (chest_ >= 0) shown_.bones[static_cast<size_t>(chest_)].at[1] += static_cast<float>(0.8 * in);
-    // All of him leans, about where he stands: ahead of him, and to his left.
+    // Lean from the waist on a measured walk so that a boot on the ground does not pitch through it.
     const double way = turned_ * kDegree, ahead = (leans_.x * std::sin(way) + leans_.y * std::cos(way)) * can_lean_, aside = (leans_.x * std::cos(way) - leans_.y * std::sin(way)) * can_lean_;
-    turn(root_, ahead, 0, -aside);
+    turn(moment.reach > 0 ? body.bone("waist") : root_, ahead, 0, -aside);
     const auto much = static_cast<float>(guards_ * guards_ * (3 - 2 * guards_));
     for (const int bone : arm_) {
         if (bone >= 0 && much > 0) shown_.bones[static_cast<size_t>(bone)].turn = between(shown_.bones[static_cast<size_t>(bone)].turn, guard_.bones[static_cast<size_t>(bone)].turn, much);

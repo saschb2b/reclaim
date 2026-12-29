@@ -79,7 +79,7 @@ void round_the_stick() {
             const double angle = i * kTau / 720;
             const Point way = push(radius * std::cos(angle), radius * std::sin(angle));
             const double speed = 60 * length(way.x, way.y);
-            check(std::abs(speed - 98 * std::min(1.0, (radius - 0.18) / 0.78)) < 1e-8, "one speed all round");
+            check(std::abs(speed - lerp(30, 98, std::min(1.0, (radius - 0.18) / 0.78))) < 1e-8, "one speed all round");
             worst = std::max(worst, std::abs(turn(angle, std::atan2(way.y, way.x))) * 360 / kTau);
         }
     }
@@ -88,7 +88,8 @@ void round_the_stick() {
     for (int percent = 0; percent <= 100; percent++) {
         const Point way = push(percent / 100.0, 0);
         const double speed = 60 * way.x;
-        check(std::abs(speed - 98 * clamp((percent - 18) / 78.0, 0, 1)) < 1e-8, "speed rises from rest to full pace");
+        const double expected = percent <= 18 ? 0 : lerp(30, 98, std::min(1.0, (percent - 18) / 78.0));
+        check(std::abs(speed - expected) < 1e-8, "speed rises from a walk to full pace");
         if (percent % 10 == 0 || percent == 18 || percent == 19 || percent == 96)
             printf("%3d%%   %5.2f pixels per second\n", percent, speed);
     }
