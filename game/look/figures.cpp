@@ -342,6 +342,11 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
+Figures::Snore Figures::snore() const {
+    for (const One& one : all_) if (one.kind == kWolf && one.number == snores_ && one.is_known && std::strcmp(one.shown.name, "snores") == 0) return {snores_, one.phase};
+    return {};
+}
+
 // The ground around one that sleeps. When it wakes that cracks, and stays torn until it lies down again.
 void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double seconds) {
     constexpr double kOpens = 1.2, kCloses = 2, kGrows = 1.5, kCovers = 14, kCracked = 0.3;
@@ -388,14 +393,17 @@ void Figures::step(const Rules& state, double seconds) {
         one.in_state += seconds, one.rose += seconds;
         if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };
-    // The first sleeper that she comes near is the one that snores. No other one does.
-    constexpr double kHeard = 130;
-    const bool nobody_snores = snores_ < 0;
-    double nearest = kHeard;
+    // One of them snores, and no other one does. From far away it is the nearest sleeper. The first one that she comes near stays the one.
+    constexpr double kNear = 130, kClearly = 40;
+    double nearest = 1e9, own = 1e9;
+    int which = snores_;
     for (const Beast& wolf : state.wolves) {
+        if (wolf.state != Beast::kSleep) continue;
         const double far = std::hypot(wolf.x - state.hero.x, wolf.y - state.hero.y);
-        if (nobody_snores && wolf.state == Beast::kSleep && far < nearest) nearest = far, snores_ = wolf.k;
+        if (wolf.k == snores_) own = far;
+        if (far < nearest) nearest = far, which = wolf.k;
     }
+    if (!has_met_snorer_ && (nearest < kNear || nearest < own - kClearly)) snores_ = which, has_met_snorer_ = nearest < kNear;
     for (const Beast& wolf : state.wolves) go_beast(kWolf, wolf.k, wolf);
     for (const Beast& one : state.sleepers) go_beast(kMud, one.k, one);
     for (const Beast& one : state.old) go_beast(kOld, 0, one);
