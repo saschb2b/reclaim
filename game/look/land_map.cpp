@@ -135,14 +135,17 @@ void LandMap::make_mask() {
 // and where they part it gets lost in the ground.
 void LandMap::make_way() {
     constexpr int kFine = 4;                       // times as fine as the cells
-    constexpr double kEnds = 0.15, kGoesOn = 0.25, kYard = 0.45, kAllYard = 0.65;  // so much of the ground around is a way at its end, in its middle, and where it is a yard
+    constexpr double kEnds = 0.15, kGoesOn = 0.25, kYard = 0.5;  // so much of the ground around is a way at its end, in its middle, and in a yard
     const Land& land = state_.land;
     std::vector<float> near(land.cells()), bare(land.cells());
     for (size_t i = 0; i < land.cells(); i++) near[i] = land.ground[i] == Ground::kPath, bare[i] = land.ground[i] == Ground::kBare;
     std::vector<float> far = near;
     soften(near, land.columns, land.rows, 1);
     soften(far, land.columns, land.rows, 5);
+    std::vector<float> yard(land.cells());
+    for (size_t i = 0; i < land.cells(); i++) yard[i] = far[i] > kYard;
     soften(bare, land.columns, land.rows, 5);
+    soften(yard, land.columns, land.rows, 5);
     const auto at = [&](const std::vector<float>& of, double x, double y) {
         const double across = clamp(x / kCell - 0.5, 0, land.columns - 1.001), down = clamp(y / kCell - 0.5, 0, land.rows - 1.001);
         const int column = static_cast<int>(across), row = static_cast<int>(down);
@@ -158,7 +161,7 @@ void LandMap::make_way() {
             if (share < 0.05) continue;
             const double around = at(far, x, y), broad = noise(x / 46, y / 46, 61), rag = noise(x / 9, y / 9, 62), grain = noise(x / 3.2, y / 3.2, 63);
             // Between the houses all of the ground is trodden, and no way is left to see.
-            const double goes_on = smooth(kEnds, kGoesOn, around) * (1 - smooth(kYard, kAllYard, around)) * (1 - smooth(0.1, 0.8, at(bare, x, y) / std::max(1 - around, 0.1)));
+            const double goes_on = smooth(kEnds, kGoesOn, around) * (1 - smooth(0.02, 0.2, at(yard, x, y))) * (1 - smooth(0.1, 0.8, at(bare, x, y) / std::max(1 - around, 0.1)));
             const double from = 0.55 + 0.36 * (broad - 0.5) + 0.26 * (rag - 0.5) + 0.18 * (grain - 0.5) + 0.36 * (1 - goes_on);
             picture.rgba[to] = byte(smooth(from - 0.12, from + 0.16, share) * (0.72 + 0.28 * smooth(0.25, 0.75, rag * 0.5 + broad * 0.5)) * goes_on);
         }

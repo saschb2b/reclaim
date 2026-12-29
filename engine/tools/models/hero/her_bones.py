@@ -39,14 +39,15 @@ def on_net(r, c):
 
 
 def on_ring(r, a):
-    """The same for the skirt: how much of it hangs on the hips, and on each bone round its hem. `a`: from 0 to 1 round her, beginning in front."""
+    """The same for the skirt: how much of it hangs on the hips, on her right and her left thigh, and on each bone round its hem. `a`: from 0 to 1 round her, beginning in front."""
     down = smooth(.10, .85, r)
     x = (a * ROUND) % ROUND
     i, t = x.astype(int) % ROUND, x % 1
     out = np.zeros((len(r), ROUND))
     np.add.at(out, (np.arange(len(r)), i), down * (1 - t))
     np.add.at(out, (np.arange(len(r)), (i + 1) % ROUND), down * t)
-    return 1 - down, out
+    thighs, left = (1 - down) * smooth(0, .24, r), (1 + np.clip(1.5 * np.sin(2 * math.pi * a), -1, 1)) / 2
+    return 1 - down - thighs, thighs[:, None] * np.column_stack([1 - left, left]), out
 
 
 def grid_of(q):
@@ -89,7 +90,7 @@ class Skeleton:
         self.wrap, self.skirt = her.wrap_as(w, p), her.skirt_as(w, p)
         self.on_wrap = on_net(*grid_of(self.wrap))
         r, c = np.meshgrid(np.linspace(0, 1, self.skirt.shape[0]), np.arange(self.skirt.shape[1]) / self.skirt.shape[1], indexing='ij')
-        self.on_skirt = on_ring(r.ravel(), c.ravel())[1]
+        _, self.on_thighs, self.on_skirt = on_ring(r.ravel(), c.ravel())
         self.rest = self.joints(p)
         self.at_rest = np.array([self.rest[n][0] for n in NAMES])
 
@@ -128,8 +129,10 @@ class Skeleton:
         for name, before, now, shares in (('wrap', self.wrap, wrap, self.on_wrap), ('skirt', self.skirt, skirt, self.on_skirt)):
             before, now = before.reshape(-1, 3), now.reshape(-1, 3)
             if not first:
-                hips = out['hips'][1] @ self.rest['hips'][1].T
-                ways = carried(before, now, shares, (1 - shares.sum(axis=1))[:, None] * ((before - self.rest['hips'][0]) @ hips.T + out['hips'][0]))
+                goes = lambda bone: (before - self.rest[bone][0]) @ (out[bone][1] @ self.rest[bone][1].T).T + out[bone][0]
+                thighs = self.on_thighs if name == 'skirt' else np.zeros((len(before), 2))
+                still = (1 - shares.sum(axis=1) - thighs.sum(axis=1))[:, None] * goes('hips') + thighs[:, :1] * goes('leg_r') + thighs[:, 1:] * goes('leg_l')
+                ways = carried(before, now, shares, still)
             for i in range(shares.shape[1]):
                 bone = f'wrap{i // 4}{i % 4}' if name == 'wrap' else f'skirt{i}'
                 if first:
@@ -218,8 +221,8 @@ def weights(skeleton, light):
         give(who, 'shin' + e, on), give(who, 'foot' + e, 1 - on)
     who = group('skirt')
     row, column, _ = nearest(q[who], skeleton.skirt)
-    high, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
-    give(who, 'hips', high)
+    high, thighs, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
+    give(who, 'hips', high), give(who, 'leg_r', thighs[:, 0]), give(who, 'leg_l', thighs[:, 1])
     out[np.ix_(who, [NAMES.index(f'skirt{i}') for i in range(ROUND)])] = ring
     give(group('wrap fist'), 'hand_l', 1.0), give(group('wrap knot'), 'chest', 1.0)
     who = group('wrap', 'wrap edge')
