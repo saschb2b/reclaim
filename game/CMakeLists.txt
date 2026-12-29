@@ -27,6 +27,11 @@ add_library(game_look STATIC ${look})
 target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
+# Three proposals for the letters, on the same pictures of the game.
+add_executable(letter_study tests/letter_study.cpp play/letters.cpp)
+target_compile_options(letter_study PRIVATE ${strict})
+target_link_libraries(letter_study PRIVATE game_rules core)
+
 add_executable(shot shot.cpp)  # pictures of any moment, without a window that anybody sees
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)

@@ -46,6 +46,26 @@ export RECLAIM_FILES=$PWD/game
 
 `q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
 
+## Comparing the letters
+
+`letter_study` draws the same three lines, hearts and button on each picture. It keeps the original and writes three more beside it. The lines come from two moments at home. They are placeholders. Run these from the root after the build.
+
+```sh
+export RECLAIM_FILES=$PWD/game
+mkdir -p .build/shots/letters
+for wide in 640 1280; do
+  high=720
+  if [ "$wide" = 640 ]; then high=480; fi
+  .build/check/game/shot .build/shots/letters/yard-$wide.png q=3 land=home x=352 y=267 clock=0 walk=180 from=99 steps=10 wide=$wide high=$high
+  .build/check/game/shot .build/shots/letters/stone-$wide.png q=3 land=dry x=1190 y=360 clock=0.72 steps=10 wide=$wide high=$high
+done
+.build/check/game/letter_study .build/shots/letters/*-640.png .build/shots/letters/*-1280.png
+```
+
+- **Ink** has the tilt and changing width of a broad pen on paper.
+- **Carved** has capitals with cut ends, on a dark plate edged in brass.
+- **Round** has a wider, even stroke and a soft shadow on the land.
+
 ## What only a person can say
 
 What a program cannot prove: whether it is fun, whether one understands it without words, and how it feels in the hand. Only somebody who plays says that. As long as nobody has, a request says so under **Open**.
