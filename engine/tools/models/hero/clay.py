@@ -1,4 +1,4 @@
-"""Grey clay in Blender: blender -b --factory-startup -P clay.py -- IN.npz OUT.png [WIDE] [colour]. One light from the upper left; from the front, half turned, side, behind, and from the game's height."""
+"""Grey clay in Blender: blender -b --factory-startup -P clay.py -- IN.npz OUT.png [WIDE] [colour]. One light from the upper left; from the front, half turned, side, behind, and from the game's height. `close`: a face alone."""
 import math
 import sys
 

@@ -105,7 +105,7 @@ def main(out, words):
     cut, w = her.build(pose, feel='glad' if 'opens' in words or 'glad' in words else 'rest'), her.person(her.POSES[pose])
     if 'opens' in words:  # and Taper under it, as she stands in the game, before the hat is hers
         places, triangles = friend(False)
-        joined(cut, [(places @ turn((0, 0, 1), 12).T + vec(6.7, -2.2, 0), triangles)])
+        joined(cut, [(places @ turn((0, 0, 1), 12).T + vec(6.7, -3.7, 0), triangles)])
     if 'beside' in words:  # Taper out of the wind, finished, with the hat
         places, triangles = friend(True)
         joined(cut, [(places + vec(-14, 0, 0), triangles)])

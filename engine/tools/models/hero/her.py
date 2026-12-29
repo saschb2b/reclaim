@@ -68,7 +68,7 @@ class Old(Head):
         face = both(.055, face, mirrored(ball((.192, -.258, .312 + up), (.084 + .010 * laughs, .056 + .012 * laughs, .056))))  # her cheeks are still round where the wind reddens them
         face = without(.080, face, mirrored(ball((.310, -.225, .200), (.040, .060, .050))))  # and a little hollow below
         face = without(.030, face, mirrored(chain(between([(.060, -.372, .285), (.112, -.352, .225 + up), (.150 + .02 * laughs, -.306, .140)], 9), np.linspace(.005, .014 + .004 * laughs, 9), .004)))
-        face = without(.022, face, mirrored(chain(between([(.090, -.338, .350), (.160, -.328, .326), (.236, -.286, .344)], 7), np.full(7, .006), .004)))  # below the eyes
+        face = without(.022, face, mirrored(chain(between([(.090, -.338, .350), (.160, -.328, .326), (.236, -.286, .344)], 7), np.full(7, .006 - .004 * laughs), .004)))  # below the eyes
         face = both(.030, face, mirrored(chain(between([(.120, -.318, .520), (.200, -.296, .514), (.286, -.226, .482)], 8), np.linspace(.010, .018, 8), .006)))  # the lid hangs over its outer corner
         ridge = chain(between([(0, -.300, .492), (0, -.330, .432), (0, -.347, .390), (0, -.350, .334), (0, -.350, .314)], 12), np.interp(np.linspace(0, 1, 12), (0, .35, .55, .85, 1), (.018, .025, .030, .029, .036)), .010)
         nose = both(.026, ridge, mirrored(ball((.040, -.328, .298), (.028, .032, .022))), limb((0, -.318, .290), (0, -.346, .298), .016, .019))
@@ -80,7 +80,7 @@ class Old(Head):
         up, wide = .016 * laughs, .022 * laughs
         fold = lambda s, much: [(s * .068, .296, .001), (s * .106, .252 + up, .0050 * much), (s * (.142 + wide), .196 + up, .0060 * much), (s * (.158 + wide), .146, .001)]
         lines = [fold(1, .75), fold(-1, 1.1)]
-        lines += [[(-.278, .455 - .026 * i, .001), (-.300, .463 - .034 * i, .0050), (-.318, .478 - .046 * i, .0042), (-.330, .500 - .060 * i, .001)] for i in range(4)]  # behind her eye
+        lines += [[(-x * (1 - .036 * i), z - much * i, r) for x, z, much, r in ((.278, .455, .026, .001), (.300, .463, .034, .0050), (.316, .478, .044, .0042), (.326, .496, .056, .001))] for i in range(3)]  # behind her eye
         lines += [[(-.168 - .012 * i, .300 - .040 * i + up, .001), (-.212 - .010 * i, .286 - .040 * i + up, .0045), (-.262 - .004 * i, .300 - .042 * i + up, .0045), (-.300 + .008 * i, .336 - .046 * i + up, .001)] for i in range(3)]  # round her cheek
         lines += [[(s * .092, .338, .001), (s * .150, .312 + up, .0038), (s * .222, .326 + up, .001)] for s in (1, -1)]
         lines += [[(-.160, .688, .001), (-.05, .700, .0048), (.06, .692, .0045), (.130, .700, .001)], [(-.110, .738, .001), (.01, .744, .004), (.110, .736, .001)]]
@@ -89,7 +89,7 @@ class Old(Head):
     def inside_mouth(self, n=14, deep=8):
         """Between her two front teeth is a gap."""
         places, triangles, normals, names = super().inside_mouth(28, 10)
-        middle = places[triangles].mean(axis=1)
+        middle = places[triangles].mean(axis=1).reshape(2, -1, 3).mean(axis=0)[np.tile(np.arange(len(triangles) // 2), 2)]  # of the two halves of each square, so that its edge is straight
         return places, triangles, normals, np.where((names == 'teeth') & (np.abs(middle[:, 0] - .004) < .0075), 'mouth', names)
 
 
@@ -171,8 +171,10 @@ def skirt(cut, w, p):
     hip, low = w.places[0], w.ways(14.2)
     blow = p['blow']
     t, columns = (lambda *q: w.wear(vec(*q))), np.radians(np.linspace(0, 360, 25)[:-1])
-    middle = lambda z, x=0.0, y=0.0: vec(hip[0] * .75 + x, hip[1] + y, z)
-    rings = [(t(0, .06, 16.0), 1.98, 1.62), (t(0, .10, 14.9), 2.35, 1.95), (hip + vec(0, .0, -.9), 2.90, 2.55), (middle(5.2, -.25 * blow, .0), 3.15, 2.95), (middle(2.3, -.85 * blow, .35), 3.45, 3.15)]
+    ankles = np.array([w.legs[s]['ankle'] for s in (1, -1)])  # it has room for both boots, wherever they stand
+    between_, far = ankles.mean(axis=0), np.abs(ankles[0] - ankles[1]) / 2
+    foot = lambda z, much: vec(hip[0] * .75 * (1 - much) + between_[0] * much, hip[1] * (1 - much) + (between_[1] - .2) * much, z)
+    rings = [(t(0, .06, 16.0), 1.98, 1.62), (t(0, .10, 14.9), 2.35, 1.95), (hip + vec(0, .0, -.9), 2.90, 2.55), (foot(5.2, .6) - (.15 * blow, 0, 0), max(3.15, far[0] * .7 + 1.55), 2.95), (foot(2.3, 1) - (.35 * blow, 0, 0), max(3.45, far[0] + 1.65), max(3.0, far[1] + 2.1))]
     grid = np.array([[m + (low if i < 2 else np.eye(3)) @ vec(math.sin(a) * x, -math.cos(a) * y, 0) for a in columns] for i, (m, x, y) in enumerate(rings)])
     grid = finer(np.concatenate([grid, grid[:, :1]], axis=1), 30, 97)
     grid = wavy(grid, 9, .26, start=.30, seed=2.0)
@@ -182,7 +184,7 @@ def skirt(cut, w, p):
 
 def boots(cut, w):
     for s in (1, -1):
-        shape, sole, _ = w.boot(s, .62)
+        shape, sole, _ = w.boot(s, .42)
         l = w.legs[s]
         around = [l['ankle'], l['knee'], l['foot'], l['foot'] + l['way'] * w.b['foot'][0] * .75]
         put(cut, f'boot{s}', shape, around, 1.9, 'boots', .13)
@@ -217,7 +219,7 @@ def build(pose='stand', **more):
     arms, trunk = {s: w.arm(s) for s in two}, w.trunk()
     back = both(.9, trunk, ball(place(0, 1.15, 19.5), (1.80, 1.10, 1.40)), ball(place(0, -1.15, 15.7), (1.55, 1.15, 1.20)))  # what a lifetime leaves: a round upper back, a belly
     bare = both(.32, w.bare(), *[a[0] for a in arms.values()])
-    put(cut, 'chest', within(.02, bare, side(w.on_head(0, .1, -.02), w.head_ways @ vec(0, 0, 1)), side(place(0, 0, 18.6), -w.ways(18.6)[:, 2])), spine[-12:], 2.6, 'skin', .12)
+    put(cut, 'chest', within(.02, bare, side(w.on_head(0, .1, -.02), w.head_ways @ vec(0, 0, 1)), side(place(0, 0, 18.6), -w.ways(18.6)[:, 2])), spine[-12:], 3.9, 'skin', .12)
     waist = place(0, 0, 15.6), w.ways(15.6) @ vec(0, 0, 1)
     neck = lambda q: ((q - place(0, 0, 20.15)) @ w.ways(20.0)) @ vec(0, -.42, 1)
     sleeves = [beyond(thicker(both(.30, arms[s][0], limb(w.arms[s]['shoulder'], w.arms[s]['elbow'], .8, .72)), .20 if s < 0 else .0), w.arms[s]['shoulder'] + (w.arms[s]['elbow'] - w.arms[s]['shoulder']) * 1.02, -unit(w.arms[s]['elbow'] - w.arms[s]['shoulder'])) for s in two]
@@ -229,7 +231,7 @@ def build(pose='stand', **more):
         lower = arms[s][1]
         if s < 0:  # the sinews of an old hand, from the knuckles to the wrist
             over = lambda x, z: a['at'] + a['ways'] @ vec(x, .62, z) * a['big']
-            lower = without(.05, lower, *[chain(between([over(.10, z), over(-.45, z * .85), over(-1.1, z * .5), a['wrist'] + (a['elbow'] - a['wrist']) * .3 + a['ways'] @ vec(0, .62, z * .5)], 9), np.linspace(.07, .02, 9), .02) for z in (-.32, .0, .32)])
+            lower = without(.05, lower, *[chain(between([over(.10, z), over(-.45, z * .85), over(-.85, z * .7) + a['ways'] @ vec(0, .25, 0)], 7), np.linspace(.06, .02, 7), .02) for z in (-.32, .0, .32)])
         put(cut, f'arm{s}', lower, [a['elbow'], a['wrist'], a['at']], 2.3, 'skin', .10)
         along = unit(a['elbow'] - a['shoulder'])
         put(cut, f'roll{s}', both(.05, *[within(.10, limb(a['elbow'] - along * .55, a['elbow'] + along * .1, 1.16, 1.10), side(a['elbow'] - along * z, along), side(a['elbow'] - along * (z + .42), -along)) for z in (-.05, .38)]), [a['elbow']], 2.0, 'dress', .10)

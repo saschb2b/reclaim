@@ -53,6 +53,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | Somebody finished, out of the file of the game, in any moment of a movement. In seconds | `Finished('taper').at('walk', .3)` in `finished.py` |
 | Who the woman could be who raised Taper, in black | `python her_outlines.py FOLDER` |
 | Clay with real light | `python statue.py`, then `clay.py` in Blender |
+| The woman who raised Taper | `python her_show.py OUT.png shape beside`, `… face rest`, or `OUT.npz opens` for `clay.py` in Blender |
 | The light model with its pictures. Its groups stand in `HERO_light.py` | `python light.py HERO` |
 | Movements as strips, with the most stretched edge. The poses stand in `HERO_moves.py` | `python strips.py OUT.png HERO walk,blow above` |
 | The one file for the game | `python pack.py HERO` |
