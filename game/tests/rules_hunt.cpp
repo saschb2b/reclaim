@@ -10,9 +10,10 @@ struct PlaceToRun {
     const char* name;
     double x, y, side;
     bool open = false;
+    double offset = 0;
 };
 
-constexpr PlaceToRun kPlaces[] = {{"House", 208, 742, 48}, {"Rock", 1560, 760, 40}, {"Open", 208, 742, 48, true}};
+constexpr PlaceToRun kPlaces[] = {{"House", 208, 742, 48}, {"Rock", 1560, 760, 40, false, 16}, {"Open", 208, 742, 48, true}};
 
 void chase(Play& g, Point target, Point from) {
     for (Beast& w : g.wolves) {
@@ -41,7 +42,7 @@ void escape(const PlaceToRun& p, bool toward_her) {
         g.put(p.x + side, p.y - 36);
         // The rise takes another 0.27 s. Start the chase 34 pixels earlier at their pace of 126.
         // Leave the tree on their left.
-        chase(g, {g.hero.x, g.hero.y}, {p.x + 16, g.hero.y - 132 - seed / 2 * 2});
+        chase(g, {g.hero.x, g.hero.y}, {p.x + p.offset, g.hero.y - 132 - seed / 2 * 2});
         // Roll past the corner, then turn and wait behind cover.
         Input roll{0, 1};
         roll.roll = true;
