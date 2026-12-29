@@ -17,8 +17,13 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
     const double size = length(input.x, input.y);
     if (size > 1) input.x /= size, input.y /= size;
 
-    input.act = tap(beyond::kLowerButton, 'E');
-    input.hold = held(beyond::kLowerButton, 'E');
+    const bool hunted = state.near.act == Act::kTalk && std::any_of(state.wolves.begin(), state.wolves.end(), [](const Beast& wolf) {
+        return wolf.hp > 0 && !wolf.under && wolf.hunts();
+    });
+    const bool rolls = !state.panel.open() && !state.over && (state.near.act == Act::kNone || hunted);
+    const bool lower = pad.pressed(slot, Pad::kFirstButton + beyond::kLowerButton);
+    input.act = keys.pressed('E') || (lower && !rolls);
+    input.hold = keys.down('E') || (!rolls && pad.down(slot, Pad::kFirstButton + beyond::kLowerButton));
     input.back = tap(beyond::kRightButton, 27);
     // One move for each tilt. Let the stick come back near the middle before counting the same way again.
     int way = direction_;
@@ -30,7 +35,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
         direction_ = way;
     }
 
-    const bool pressed[] = {tap(beyond::kLeftButton, 'J'), tap(5, 'K'), tap(beyond::kUpperButton, 'I'), tap(beyond::kRightButton, 32)};
+    const bool pressed[] = {tap(beyond::kRightButton, 'J'), tap(beyond::kLeftButton, 'K'), tap(beyond::kUpperButton, 'I'), tap(5, 32) || (lower && rolls)};
     bool* const use[] = {&input.sweep, &input.stone, &input.ember, &input.roll};
     for (int i = 0; i < kSkills; i++) {
         int& left = left_[i];

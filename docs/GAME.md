@@ -111,14 +111,14 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
-| Sweep | Left face button | J |
-| Throw a stone | Right shoulder | K |
+| Sweep | Right face button | J |
+| Throw a stone | Left face button | K |
 | Throw an ember | Top face button | I |
-| Roll | Right face button | Space |
+| Roll | Right shoulder | Space |
 | Use what is near, or choose | Bottom face button | E |
 | Go back in a panel | Right face button | Escape |
 
-The right thumb can stay near roll while the first finger throws a stone. Using a door and rolling have buttons of their own. A tap for a skill up to a tenth of a second early still counts.
+The bottom button rolls when nothing is near. While wolves hunt her it rolls instead of starting a talk. The right shoulder rolls even beside a door. This keeps the familiar places for using, striking and throwing. A tap for a skill up to a tenth of a second early still counts.
 
 ## What is there
 

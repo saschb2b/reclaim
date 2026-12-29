@@ -11,7 +11,7 @@ void Trial::start(beyond::Input& devices, bool keys) {
     if (keys) {
         devices.add_keys({{178, 'A', 188}, {191, 'J', 194}, {213, 'J', 214}, {234, 'K', 238}});
     } else {
-        devices.controllers.add_script({{191, beyond::kLeftButton, 194}, {213, beyond::kLeftButton, 214}, {234, 5, 238}}, beyond::ControllerKind::kXbox);
+        devices.controllers.add_script({{191, beyond::kRightButton, 194}, {213, beyond::kRightButton, 214}, {234, beyond::kLeftButton, 238}}, beyond::ControllerKind::kXbox);
         devices.controllers.push_sticks({{178, 0, -1, 188}});
     }
 }
