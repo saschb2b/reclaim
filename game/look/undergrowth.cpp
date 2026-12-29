@@ -210,11 +210,16 @@ void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
         const Own own{x0 + n * 2.13, y0 + n * 1.31};
         const double x = x0 + kCell * own(41), y = y0 + kCell * (n - 0.6 + 2.2 * own(42)) / kRows;
         const Cover::Spot spot = cover_.at(x, y);
-        if (0.25 + 0.6 * own(43) > spot.carpet) continue;
+        if (0.15 + 0.5 * own(43) > spot.carpet) continue;
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
         const bool is_grass = spot.grass > 0.5;
+        if (!is_grass && n + 1 < kRows) {  // Heather that the wind clips is a cushion, close to the next one.
+            planter.add_moss(x, y, own.between(59, 2.6, 4.2) * (0.7 + 0.5 * spot.carpet), own(44) < 0.90 ? MeadowCard::kDry : MeadowCard::kDeep);
+            if (own(60) < 0.7) planter.add_moss(x + kCell * (own(61) - 0.5), y + 3 * (own(62) - 0.5), own.between(63, 1.8, 3.2), MeadowCard::kDry);
+            continue;
+        }
         MeadowCard card;
-        card.kind = is_grass || own(44) < 0.66 ? MeadowCard::kStraw : MeadowCard::kBlades;
+        card.kind = is_grass || own(44) < 0.85 ? MeadowCard::kStraw : MeadowCard::kBlades;
         card.x = x, card.y = y, card.count = 5 + static_cast<int>(3.99 * own(57)), card.wide = 0.72 * card.count * own.between(45, 0.85, 1.1);
         card.high = (is_grass ? 2.6 + 4.4 * spot.high : 3.3 + 3.2 * spot.high) * own.between(46, 0.65, 1.45) * (0.6 + 0.4 * spot.carpet);
         card.lean = own.between(58, 0.2, 1.4) + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : own.between(48, 0.72, 0.95);

@@ -205,7 +205,7 @@ Cover::Spot Cover::at(double x, double y) const {
         spot.trodden *= 1 - spot.inside;
     }
     // Sand lies against its windy edge and has run over it here and there, and on the other side the turf has. At the foot of the far wall lies what has come down.
-    if (beside.out() < 24) {
+    if (beside.out() < 24 && (beside.along < works_.bridge_begins() - 12 || beside.along > works_.bridge_ends() + 14)) {
         const double broad = noise(beside.along / 27, beside.across < 0 ? 7.0 : 2.0, 647) + 0.22 * fine, over = smooth(0.42, 0.58, broad), fallen = smooth(0.40, 0.62, noise(beside.along / 15, 9.0, 648) + 0.3 * rag);
         const double on_edge = smooth(-9, 1, beside.out()) * smooth(24, 7, beside.out()) * (1 - spot.trodden), at_foot = beside.across < 0 ? smooth(-11, -3, beside.out()) * smooth(6, -1, beside.out()) * fallen * smooth(5, 14, beside.deep) : 0;
         spot.drift = std::max(over * on_edge, at_foot);
