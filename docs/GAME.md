@@ -70,6 +70,7 @@ Then she has died. In the first land each of these habits turns out to be what k
 ## The first land: the heath
 
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for a moment. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.

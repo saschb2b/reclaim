@@ -51,6 +51,7 @@ struct Beast : Body {
         kRest, kGuard, kSleep, kAlert, kChase, kCrouch, kLeap, kPant, kFlee, kWary, kReturn, kBeaten,  // of wolves
         kUnder, kRise, kStuck, kBack, kDigs, kGone,                                                      // of what sleeps in the mud, which leaps, too
         kBulge, kJump, kMouth, kHome, kTired, kRests,                                                    // and of the old one
+        kListen, kBank,  // a wolf checks a lost trail or paces the water's edge
     } state = kRest;
     int number = 0;              // of all, for what hits each of them once
     int k = 0;                   // of its kind
@@ -69,7 +70,7 @@ struct Beast : Body {
     double fresh = 9;            // seconds since it felt something
     double speed = 0, z = 0;     // of a leap, and how high it is
     Point start;                 // of a jump
-    bool hunts() const { return state == kChase || state == kCrouch || state == kLeap || state == kPant; }
+    bool hunts() const { return state == kChase || state == kListen || state == kBank || state == kCrouch || state == kLeap || state == kPant; }
 };
 
 struct Person : Body {

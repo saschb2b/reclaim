@@ -7,7 +7,7 @@ namespace {
 
 constexpr int kTough = 4;
 constexpr double kLeash = 340, kHowl = 190;
-constexpr Point kHeap[] = {{4, 2}, {0, 0}, {40, -16}, {-36, -22}, {24, 34}, {-26, 30}};                      // how they lie together,
+constexpr Point kHeap[] = {{4, 2}, {0, -16}, {40, -16}, {-36, -22}, {24, 34}, {-26, 30}};                    // how they lie together,
 constexpr Point kRidge[] = {{560, 110}, {610, 150}, {650, 96}, {700, 140}, {530, 160}, {740, 100}};          // where they live once there is water,
 constexpr Point kDrink[] = {{900, 610}, {880, 640}, {925, 598}, {1010, 560}, {985, 566}, {860, 668}};        // and where they drink in the evening
 constexpr int kWolves = 6;
@@ -60,6 +60,7 @@ void Rules::strike(Beast& beast, int much, double from_x, double from_y, double 
         if (beast.kind != Beast::kWolf) return;
         beast.suspects = 1, beast.has_aim = true, beast.aim = {hero.x, hero.y};
         if (!beast.hunts()) hunt(beast, Beast::kNothing);
+        else if (beast.state == Beast::kListen || beast.state == Beast::kBank) beast.state = Beast::kChase, beast.t = beast.lost = 0;
         return;
     }
     beast.t = 0;
@@ -106,6 +107,7 @@ bool Rules::sense(Beast& wolf, double dt) {
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
     for (const Noise& noise : heard) {
+        if (sure) break;
         if (length(noise.x - wolf.x, noise.y - wolf.y) > noise.r * (is_asleep ? 0.6 : 1)) continue;
         wolf.suspects = std::max(wolf.suspects, 0.7), wolf.has_aim = true, wolf.aim = {noise.x, noise.y}, wolf.why = Beast::kHeard;
     }
@@ -129,6 +131,22 @@ void Rules::step_wolves(double dt) {
     std::stable_sort(hunters.begin(), hunters.end(), [](const Beast* a, const Beast* b) { return a->near < b->near; });
     for (Beast* const wolf : hunters) wolf->may = busy++ < 2;  // The others wait for their turn.
     for (Beast& wolf : wolves) step_wolf(wolf, dt);
+}
+
+// Spread out along the bank, turn to watch and try the other way. Follow a moving trail along the water.
+void Rules::pace_bank(Beast& w, double ahead, double dt) {
+    const double beat = w.t + 0.31 * w.k;
+    const int side = std::fmod(beat, 4.8) < 2.4 ? w.side : -w.side;
+    if (std::fmod(beat, 2.4) < 1.6) {
+        for (double offset : {0.0, 0.6, 1.1, 1.5, 1.9, 2.4}) {
+            const double a = ahead + side * offset;
+            const double x = w.x + std::cos(a) * 22, y = w.y + std::sin(a) * 22;
+            if (!fits(x, y, 6, kOnFoot)) continue;
+            walk_to(w, x, y, 42, dt);
+            return;
+        }
+    }
+    w.dir += turn(w.dir, ahead) * std::min(1.0, dt * 7);
 }
 
 void Rules::step_wolf(Beast& w, double dt) {
@@ -216,32 +234,45 @@ void Rules::step_wolf(Beast& w, double dt) {
         if (walk_to(w, w.post.x, w.post.y, 66, dt) < 10 || w.t > 22) w.state = Beast::kRest, w.t = 0;
         break;
     case Beast::kChase:
-        if (sure || w.near < 40) {
-            w.lost = 0;
-            if (w.near < 150) w.aim = {h.x, h.y};
-        } else {
-            w.lost += dt;
-        }
-        if (w.lost > 3 || home > kLeash || dead > 0) {
-            w.state = Beast::kReturn, w.t = 0, w.suspects = 0.2;
+    case Beast::kListen:
+    case Beast::kBank: {
+        const double trail = length(w.aim.x - w.x, w.aim.y - w.y);
+        const double ahead = std::atan2(w.aim.y - w.y, w.aim.x - w.x);
+        const bool seen = sure && w.why == Beast::kSeen;
+        const bool across_water = awake && (depth_at(w.aim.x, w.aim.y) > kDeep || kIsle.inside(w.aim.x, w.aim.y) > -8);
+        const bool bank = across_water && depth_at(w.x + std::cos(ahead) * 24, w.y + std::sin(ahead) * 24) > kDeep;
+        w.lost = sure ? 0 : w.lost + dt;
+        if (home > kLeash || dead > 0 || (w.state == Beast::kListen && !sure && w.t > 1.6)) {
+            w.state = Beast::kReturn, w.t = 0, w.suspects = 0, w.has_aim = false;
             lie_to(w);
-        } else if (w.may && w.near < 60 && w.cool <= 0 && w.held <= 0) {
-            w.state = Beast::kCrouch, w.t = 0, w.dir = std::atan2(h.y - w.y, h.x - w.x);
-            tell(Event::kGrowl, w.x, w.y);
-        } else if (w.may || w.near > 104) {
-            walk_to(w, w.aim.x, w.aim.y, w.near > 56 ? 126 : 34, dt);
-        } else {  // They circle.
-            const double a = std::atan2(w.y - h.y, w.x - h.x) + 0.55 * w.side;
-            walk_to(w, h.x + std::cos(a) * 82, h.y + std::sin(a) * 82, 84, dt);
-            w.dir += turn(w.dir, std::atan2(h.y - w.y, h.x - w.x)) * std::min(1.0, dt * 8);
+        } else if (w.state == Beast::kListen && !sure) {
+            w.dir += turn(w.dir, wind.a + kPi + 0.6 * std::sin(w.t * 4) * w.side) * std::min(1.0, dt * 5);
+        } else if (!sure && (w.lost > 3 || trail < 10)) {
+            w.state = Beast::kListen, w.t = 0;
+        } else if (bank || (w.state == Beast::kBank && across_water)) {
+            if (w.state != Beast::kBank) w.state = Beast::kBank, w.t = 0;
+            pace_bank(w, ahead, dt);
+        } else {
+            if (w.state != Beast::kChase) w.state = Beast::kChase, w.t = 0;
+            if (seen && w.may && w.near < 60 && w.cool <= 0 && w.held <= 0) {
+                w.state = Beast::kCrouch, w.t = 0, w.dir = ahead;
+                tell(Event::kGrowl, w.x, w.y);
+            } else if (!seen || w.may || w.near > 104) {
+                walk_to(w, w.aim.x, w.aim.y, trail > 56 ? 126 : 34, dt);
+            } else {  // They circle only while they can see her.
+                const double a = std::atan2(w.y - h.y, w.x - h.x) + 0.55 * w.side;
+                walk_to(w, h.x + std::cos(a) * 82, h.y + std::sin(a) * 82, 84, dt);
+                w.dir += turn(w.dir, ahead) * std::min(1.0, dt * 8);
+            }
         }
         break;
+    }
     case Beast::kCrouch:
         if (w.held > 0) {
             w.state = Beast::kChase;
             return;
         }
-        if (w.t < 0.25) w.dir = std::atan2(h.y - w.y, h.x - w.x);
+        if (w.t < 0.25 && sure && w.why == Beast::kSeen) w.dir = std::atan2(h.y - w.y, h.x - w.x);
         if (w.t > 0.42) w.state = Beast::kLeap, w.t = 0, w.bit = false;
         break;
     case Beast::kLeap:
