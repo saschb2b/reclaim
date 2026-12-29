@@ -1,45 +1,17 @@
 """Build and test in one checkout while others work beside it."""
 import contextlib
-import errno
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
+
+from places import command, heavy, look, place
 
 if os.name == 'nt':
     import _winapi
-    import msvcrt
-else:
-    import fcntl
-
-
-@contextlib.contextmanager
-def place(folder, count, message):
-    """Keep one open file locked. Exiting, even after a crash, gives the place back."""
-    folder.mkdir(parents=True, exist_ok=True)
-    while True:
-        for number in range(1, count + 1):
-            with (folder / str(number)).open('a+b') as handle:
-                try:
-                    if os.name == 'nt':
-                        handle.seek(0)
-                        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-                    else:
-                        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except OSError as error:
-                    if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
-                        raise
-                    continue
-                yield
-                return
-        if message:
-            print(message, flush=True)
-            message = None
-        time.sleep(0.25)
 
 
 def elsewhere(built, folder):
@@ -84,7 +56,7 @@ def environment(root, common, home):
         if blender:
             env.setdefault('BLENDER', str(blender[-1]))
     env['PATH'] = os.pathsep.join([env['PATH'], *(str(p) for p in paths if p.is_dir())])
-    env.setdefault('CMAKE_BUILD_PARALLEL_LEVEL', str(min(8, max(1, (os.cpu_count() or 2) // 2))))
+    env.setdefault('CMAKE_BUILD_PARALLEL_LEVEL', str(min(6, max(1, (os.cpu_count() or 3) // 3))))
     env.setdefault('CMAKE_GENERATOR', 'Ninja')
     env.setdefault('CMAKE_PREFIX_PATH', str(common / '.build/sdl2'))
     if shutil.which('ccache', path=env['PATH']):
@@ -161,28 +133,19 @@ def build(root, action, names):
 
 def run(root, common, home, action, names):
     os.environ.update(environment(root, common, home))
+    if action == 'heavy':
+        return command(home, names)
+    if os.environ.get('RECLAIM_PLACE') == 'short':
+        sys.exit('Use a short look only for a program that is already built.')
     with contextlib.ExitStack() as stack:
-        if action != 'heavy':
-            stack.enter_context(place(root / '.build/lock', 1, 'Another build uses this checkout. Waiting for it to finish.'))
-        if action == 'clean':
-            return build(root, action, names)
-        if 'RECLAIM_PLACE' not in os.environ:  # a job that was started by a heavy one has its place already
-            stack.enter_context(place(home / 'slots', 2, 'Two heavy jobs are running. Waiting for one to finish.'))
-            os.environ['RECLAIM_PLACE'] = 'taken'
+        if action != 'clean':
+            stack.enter_context(heavy(home))
+        stack.enter_context(place(root / '.build/lock', 1, 'Another build uses this checkout.'))
         if action == 'cost':
             import cost
             test, program = names
             if not program and build(root, 'build', ['reclaim']):
                 return 1
-            return cost.run(root, test, program)
-        if action == 'heavy':
-            if not names:
-                sys.exit('Give the command to run after heavy.')
-            if names[0] in ('python', 'python3'):
-                names[0] = sys.executable
-            elif names[0] == 'blender' and os.environ.get('BLENDER'):
-                names[0] = os.environ['BLENDER']
-            elif os.name == 'nt':
-                names[0] = os.path.normpath(names[0])
-            return subprocess.run(names).returncode
+            with look(home):
+                return cost.run(root, test, program)
         return build(root, action, names)

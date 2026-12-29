@@ -30,6 +30,7 @@ private:
     };
     bool is_here(double x, double y) const;  // in its part of the land
     bool is_free(double x, double y) const;
+    bool is_brim(size_t cell) const;  // where turf reaches out over the edge of a step
     double inside_at(double x, double y) const;
     Place place_at(double x, double y) const;
     void plant_dry(beyond::Planter& planter, int column, int row) const;
@@ -41,6 +42,7 @@ private:
     void plant_yard(beyond::Planter& planter) const;
     void plant_old_yard(beyond::Planter& planter) const;  // what grows along the walls of her house, and where nobody walks
     void plant_roots(beyond::Planter& planter, const Thing& tree) const;
+    void plant_brim(beyond::Planter& planter, const Thing& ledge) const;
     size_t cell(int column, int row) const { return static_cast<size_t>((row_ + row) * land_.columns + column_ + column); }
 
     const Land& land_;

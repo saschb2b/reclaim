@@ -40,10 +40,9 @@ void Pages::backdrop(int canvas) {
     g.set_blending(true);
 }
 
-// Keep the land below Home sharp. On the other pages only its colours and light come through.
-void Pages::draw(int canvas, const Rules& rules) {
+// The first blur can wait on the driver, too. Do it while the grass still moves.
+void Pages::prepare_background(int canvas) {
     auto& g = draw_.graphics;
-    const auto before = g.settings();
     const int w = g.width(canvas), h = g.height(canvas);
     const bool fresh = !old_ || w != g.width(old_) || h != g.height(old_);
     if (fresh) {
@@ -55,6 +54,14 @@ void Pages::draw(int canvas, const Rules& rules) {
     if (changed_ && fade_) g.copy(old_, 0, 0, canvas, {0, 0, w, h});
     if (fresh || (changed_ && !fade_)) backdrop(land_);
     changed_ = false;
+}
+
+// Keep the land below Home sharp. On the other pages only its colours and light come through.
+void Pages::draw(int canvas, const Rules& rules) {
+    auto& g = draw_.graphics;
+    const auto before = g.settings();
+    const int w = g.width(canvas), h = g.height(canvas);
+    prepare_background(canvas);
     s_ = std::min(w / 400., h / 300.);
     x_ = w / 2. - 200 * s_;
     y_ = h / 2. - 112 * s_;

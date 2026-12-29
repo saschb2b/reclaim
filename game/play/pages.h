@@ -27,6 +27,7 @@ public:
     Action step(int step, bool panel);
     void ask();
     int land(int w, int h);
+    void prepare_background(int canvas);
     void draw(int canvas, const Rules& rules);
     void skip() { page_ = kPlay; }
 

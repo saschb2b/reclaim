@@ -1,1 +1,1 @@
-- **The heath has a first step in its ground.** A band of rock as high as Taper, with grass above and below, and the way to the stone goes up beside it.
+- **The heath has a first step in its ground.** An edge as high as Taper, where the turf hangs over the rock. At one place it broke off and earth ran down, and the way to the stone goes up beside it.

@@ -15,10 +15,10 @@ struct Channel {
     struct Reach {
         Point centre, down;
         double far = 1e9, width = 0, depth = 0, along = 0;
-        bool inside() const { return far < width / 2; }
+        bool inside() const { return along > 0 && along < 1 && far < width / 2; }
         bool low() const { return inside() && depth >= kCover; }
     };
-    Reach at(double x, double y) const;
+    Reach at(double x, double y, bool downstream = false) const;
 };
 
 }  // namespace reclaim

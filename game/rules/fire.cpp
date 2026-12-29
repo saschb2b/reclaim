@@ -50,10 +50,15 @@ void Rules::step_fire(double dt) {
             const uint8_t given = tag[i];
             if (fire[i] <= 0 || rain > 0.4 || (damp && !(given & kFedByWind))) continue;
             const Point at = land.middle(cell);
-            const double g = gust(at.x, at.y);
+            const double g = gust(at.x, at.y), here = land.height_at(at.x, at.y);
             for (const auto& [across, down] : kAround) {
                 const double far = length(across, down), along = std::max(0.0, across / far * c + down / far * s);
-                const double chance = (0.022 + 0.5 * along * along * g) * (across && down ? 0.75 : 1) * (damp ? 0.3 : 1);
+                double chance = (0.022 + 0.5 * along * along * g) * (across && down ? 0.75 : 1) * (damp ? 0.3 : 1);
+                if (!land.high.empty()) {
+                    const double rise = land.height_at(at.x + across * kCell, at.y + down * kCell) - here;
+                    // Twice as likely up a one in four slope. A spark can still catch downhill.
+                    chance *= 1 + clamp(4 * rise / (far * kCell), -0.75, 1);
+                }
                 const int column = cell % columns + across;
                 if (column >= 0 && column < columns && dice.roll() < chance) ignite(cell + across + down * columns, given);
             }
