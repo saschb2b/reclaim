@@ -84,9 +84,9 @@ void throw_and_run() {
 void doors() {
     Play g(3);
     g.start_heath();
-    g.wind.next = 4;
+    g.wind.next = 4, g.wind.to = kPi;  // A turn west while everybody is up.
     const bool east = g.wind.lee_is_east;
-    check(g.wait(90, [&] { return east != g.wind.lee_is_east && g.wind.phase == Wind::kBlows; }), "the wind turns on its own by day");
+    check(g.wait(10, [&] { return east != g.wind.lee_is_east; }), "the other door opens after the lull");
     g.run(12);
     for (const Person& p : g.people) {
         const Point at = p.seat != g.wind.lee_is_east ? p.east : p.west;

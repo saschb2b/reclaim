@@ -82,6 +82,7 @@ void warning(bool asleep) {
     g.wolves.resize(1);
     Beast& w = g.wolves.front();
     check((w.state == Beast::kSleep) == asleep, "the right start for a warning");
+    w.y = w.post.y = 356;  // Clear of the stone. Its lee now hides her scent.
     g.put_near(w.x - 180, w.y);
     check(g.wait(3, [&] { return w.state == Beast::kAlert; }) && w.sign == Beast::kSmelled, "the nose comes up");
     Play away = g;
