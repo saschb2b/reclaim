@@ -203,7 +203,7 @@ void Undergrowth::plant_autumn(Planter& planter, int column, int row) const {
     planter.set_hue(1);
     if (own(4) < 0.34) planter.add_blades(across(5), down(6), 2.0 + 2.2 * full * own(7), 0.72);
     if (own(8) < 0.0015) planter.add_flower(across(5), down(6), 5, 0.1, 1.8);
-    if (own(9) < 0.05 * below) planter.add_mushroom(across(90), down(91));
+    if (own(9) < 0.012 * below) planter.add_mushroom(across(90), down(91));
 }
 
 // What is left of the beds beside the house: brown stalks, and a last flower

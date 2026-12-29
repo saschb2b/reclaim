@@ -78,7 +78,8 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
         if (!is_wood(quad[0]) || (what != WoodKind::kSoil && what != WoodKind::kDark)) parts.foot.insert(parts.foot.end(), quad, quad + 4);
     }
     parts.crown = std::move(plant.crown);
-    parts.bark = tree.bark == BarkSort::kScaly ? BarkSort::kDeep : tree.bark;  // that of a fir is as red as a brick
+    // That of a fir is as red as a brick, and that of a young lime as pale as a birch. Ours are old.
+    parts.bark = tree.bark == BarkSort::kScaly ? BarkSort::kDeep : tree.bark == BarkSort::kSmooth ? BarkSort::kFurrowed : tree.bark;
     parts.reach = kind == ForestKind::kFir ? 0.30 * tree.radius : 0.66 * tree.radius;
     // Those of the oldest tree of the forest, which has lost nearly all that grew on it. They go on where the trunk ends, and end inside of the crown that comes.
     Tree old = forest_tree(ForestKind::kAncient);
@@ -93,7 +94,7 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
 
 // A dead one has neither bark nor moss, and no grass grows at its foot. When the water is there all of that comes back in patches. What is so dry that no leaf
 // will ever hide it falls off then: that is further than `reach` from the middle of the trunk.
-void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green) {
+void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green, double moss) {
     for (size_t at = first; at < of.size(); at += 4) {
         Corner* const quad = &of[at];
         const double when = 0.6 * hash(static_cast<double>(at - first), thing.x, 75), much = smooth(when, when + 0.4, green);
@@ -103,10 +104,13 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
             if (far > reach) fold(quad, 1 - smooth(0.25, 0.75, green));
         }
         if (!is_wood(quad[0]) || kind_of_wood(quad[0]) == WoodKind::kBlade) {
-            if (much < 1) fold(quad, much);
+            if (const double left = much * smooth(0.3, 0.7, moss); left < 1) fold(quad, left);  // Grass at its foot goes with the moss.
             continue;
         }
-        for (int i = 0; i < 4; i++) change_bark(quad[i], much < 0.5 ? BarkSort::kBare : bark, much);
+        for (int i = 0; i < 4; i++) {
+            change_bark(quad[i], much < 0.5 ? BarkSort::kBare : bark, much * moss);
+            shade_wood(quad[i], 1 - (at >= boughs ? 0.75 : 0.35) * green);  // by the leaves above it
+        }
     }
 }
 
@@ -178,7 +182,7 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     plant_there(parts.foot, left, foot, 0, mirrored, number, to);
     const size_t boughs = to.size();
     plant_there(parts.boughs, left, foot, 0, mirrored, number, to);
-    wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green);
+    wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green, season.is(Season::kAutumn) ? 0.35 : 0.8);
     const size_t first = to.size();
     plant_there(parts.crown, left, foot, 0, mirrored, number, to);
     unfold(to, first, green, thing.x);

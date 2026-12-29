@@ -179,7 +179,7 @@ void Figures::draw_card(const Frame& frame, const Stand& stand, float mark, floa
     put(graphics_, "Side", {static_cast<float>(aside * thick), static_cast<float>(kThick * thick), 0.42f});
     // Between dark grass one would have to look for whoever is drawn with a black line. So the moon draws a thin one of its own on the heads and shoulders of all who live there.
     const float night = night_around(frame, stand);
-    const double wide = 1.15 * fine;
+    const double wide = 0.70 * fine;
     put(graphics_, "Rim", {night > 0 ? static_cast<float>(-key_on_card(frame.lighting, frame.camera).across * wide * 0.7) : 0, night > 0 ? static_cast<float>(wide) : 0});
     const Area& cell = figure.cell;
     put(graphics_, "Cell", {static_cast<float>(cell.x), static_cast<float>(cell.y), static_cast<float>(cell.x + cell.width), static_cast<float>(cell.y + cell.height)});
@@ -383,10 +383,16 @@ void Figures::put_wading(const Frame& frame, const Stand& stand) {
     put(graphics_, "Shining", liquid.deep[3] * kShines);
 }
 
-// How far it is night around somebody in a land of our own, from 0 to 1
+// How far it is night around somebody in a land of our own, from 0 to 1. Beside a fire it is not: that is brighter than the moon.
 float Figures::night_around(const Frame& frame, const Stand& stand) const {
     constexpr float kClear = 0.30f;  // Mood::night of a clear one (hours.cpp)
-    return rooms_.is_own() ? std::min(frame.lighting.room_at(stand.middle, stand.spot.y).mood.night / kClear, 1.0f) : 0;
+    constexpr float kFire = 0.55f, kNone = 0.95f;  // so much of the light there is no lamp's
+    if (!rooms_.is_own()) return 0;
+    const float night = std::min(frame.lighting.room_at(stand.middle, stand.spot.y).mood.night / kClear, 1.0f);
+    if (night <= 0) return 0;
+    const float moon = light_on(frame.lighting, frame.camera, stand.middle + stand.spot.aside, stand.spot.y, stand.spot.z, 0).no_lamp;
+    const float part = std::clamp((moon - kFire) / (kNone - kFire), 0.0f, 1.0f);
+    return night * part * part;
 }
 
 void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {
