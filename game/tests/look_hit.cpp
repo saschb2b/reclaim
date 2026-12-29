@@ -58,5 +58,5 @@ void bitten(double from_x, double from_y, bool walks) {
 
 int main() {
     for (const bool walks : {false, true}) bitten(12, 0, walks), bitten(-8, 9, walks), bitten(0, -13, walks);
-    return beyond::checks_done("What one sees of a hit");
+    return beyond::result();
 }
