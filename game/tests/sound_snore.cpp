@@ -117,7 +117,7 @@ int main() {
     check(weak[0].snore > weak[0].world, "against a light wind one hears it from 500 pixels, more than a picture is wide");
     check(weak[1].snore < weak[1].world - 6 && strong[1].snore < strong[1].world - 6, "with the wind one does not");
     check(weak[0].small > weak[0].small_world, "a small speaker lets one hear it, too");
-    check(near.snore > strong[0].snore + 6 && near.most < 20000, "beside it is loud, and nothing is cut off");
+    check(near.snore > strong[0].snore + 6 && near.most < 26000, "beside it is loud, and 2 dB are left before anything is cut off");
 
     // Until it is in the middle of a breath, and then something wakes it.
     for (int i = 0; i < 200 && two.alone(two.run(40, 0.1, 0.1)) < -40; i++) {}

@@ -313,7 +313,7 @@ void Sounds::sleep(double seconds, const Rules& state) {
         const int which = one_of(kSnores, kSnoreEnd, last_snore_);
         const double pitch = rolls_.between(0.97, 1.03);
         for (const int side : {0, 1}) snores_[side] = mixer.play(which, 85, false, 0, 0, pitch, side ? 1 : -1);
-        snore_in_ = kSnoreLasts + rolls_.between(2.6, 5.2);
+        snore_in_ = kSnoreLasts + rolls_.between(1.4, 3.0);  // Never so long that the calm between two winds passes without a breath.
     }
     const double dx = one->x - state.hero.x, dy = one->y - state.hero.y, far = length(dx, dy);
     const double wind = carried(state, dx, dy), near = std::pow(wind, 1 + (wind < 1 ? 7 : 2) * std::min(1.0, far / 350)) / (1 + far / 110);
