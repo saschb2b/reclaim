@@ -1,0 +1,1 @@
+- **A corner no longer catches the edge of a foot.** Hold straight ahead and Taper takes a small step aside.

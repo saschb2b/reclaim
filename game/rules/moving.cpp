@@ -23,6 +23,34 @@ bool Rules::go(Body& body, double across, double down, double r, How how) {
     return went;
 }
 
+// A straight walk may miss a corner by half a cell. Spend the step getting clear first.
+// Rolls, shoves and anyone following a route keep their own direction.
+bool Rules::walk_hero(double dx, double dy) {
+    constexpr double r = 5;
+    const bool across = std::abs(dx) > std::abs(dy);
+    const double step = std::abs(across ? dx : dy);
+    if (std::abs(across ? dy : dx) > step * 0.1 || fits(hero.x + dx, hero.y + dy, r, kAsHero))
+        return go(hero, dx, dy, r, kAsHero);
+    if (fits(hero.x + dx, hero.y + dy, r, kFlying)) return false;  // Stop at the water.
+
+    const auto safe = [&](double x, double y) {
+        return fits(x, y, r, kAsHero) && depth_at(x, y) <= kDeep && fire[static_cast<size_t>(land.at(x, y))] <= 0;
+    };
+    // How far must the trailing edge of her footprint go to clear the cell?
+    for (int side : {-1, 1}) {
+        const double edge = across ? hero.y + dy - side * r * 0.6 : hero.x + dx - side * r;
+        const double in = std::fmod(edge, kCell);
+        const double d = side > 0 ? kCell - in : in + 1e-6;  // A cell includes its left and top edges.
+        if (d > kCell / 2) continue;
+        const double x = across ? 0 : side, y = across ? side : 0;
+        const double to_x = hero.x + d * x, to_y = hero.y + d * y;
+        if (!safe(to_x, to_y) || !safe(to_x + dx, to_y + dy)) continue;
+        const double move = std::min(step, d);
+        if (safe(hero.x + move * x, hero.y + move * y)) return go(hero, move * x, move * y, r, kAsHero);
+    }
+    return false;
+}
+
 // To the nearest place where one can stand, for whoever the water has surprised
 void Rules::set_free(double& x, double& y, double r, How how) const {
     if (fits(x, y, r, how)) return;
@@ -64,10 +92,20 @@ double Rules::walk_to(Body& body, double x, double y, double speed, double dt, H
 }
 
 bool Rules::is_in_view(const Body& from, const Body& to) const {
-    const double many = std::ceil(length(to.x - from.x, to.y - from.y) / kCell);
+    const double far = length(to.x - from.x, to.y - from.y);
+    const bool below = land.channel.at(from.x, from.y).low() && depth_at(from.x, from.y) <= kDeep;
+    if (below != (land.channel.at(to.x, to.y).low() && depth_at(to.x, to.y) <= kDeep)) return false;
+    if (below && far > 96) return false;
+    const double many = std::ceil(far / kCell);
     for (double k = 1; k < many; k++) {
         const int cell = land.at(lerp(from.x, to.x, k / many), lerp(from.y, to.y, k / many));
-        if (cell >= 0 && land.solid[static_cast<size_t>(cell)]) return false;
+        if (cell < 0 || !land.solid[static_cast<size_t>(cell)]) continue;
+        if (land.ground[static_cast<size_t>(cell)] == Ground::kWall) {
+            const Point p = land.middle(cell);
+            const auto bed = land.channel.at(p.x, p.y);
+            if (bed.far < bed.width / 2 + kCell && bed.depth < Channel::kCover) continue;
+        }
+        return false;
     }
     return true;
 }
