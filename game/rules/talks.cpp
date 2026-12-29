@@ -56,6 +56,12 @@ double Talk::lasts() const {
     return !one ? 0 : one->kind == Step::kSays ? Text::needs(std::strlen(one->text)) + kBreath : one->lasts;
 }
 
+Talk::Step::Kind Talk::looks() const {
+    const Step* one = now();
+    if (one && one->kind == Step::kSilent && step > 0) one--;
+    return one && (one->kind == Step::kLooksAtJar || one->kind == Step::kLooksAtHat) ? one->kind : Step::kSays;
+}
+
 int Rules::talk_with(const Person& person) const {
     if (awake || !(hero.jar || jar.is_down)) return Talk::kNothing;
     for (int i = 0; i < Talk::kMany; i++) {

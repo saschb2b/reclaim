@@ -251,6 +251,7 @@ struct Talk {
     bool on() const { return which != kNothing; }
     const Step* now() const;     // or nullptr
     double lasts() const;        // of this step, with the breath after a line
+    Step::Kind looks() const;    // kLooksAtJar or kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
 };
 
