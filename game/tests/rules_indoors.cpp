@@ -29,7 +29,9 @@ void doors() {
     g.start_home();
     g.cut = {};
     g.run(0.1);
-    check(!Indoors::is_open(g.land, 0) && !Indoors::is_open(g.land, 1), "nobody goes in before she says so");
+    check(Indoors::is_open(g.land, 0) && !Indoors::is_open(g.land, 1), "and it is open from the first moment on");
+    g.put(Indoors::door(0).x - 6, Indoors::door(0).y);
+    check(g.wait(3, [&] { return g.indoors.much == 1; }, {1, 0}) && g.story.at == 0 && !g.cut.on(), "whoever wants to goes in, and nothing else happens");
 }
 
 void in_and_out() {
@@ -59,10 +61,10 @@ void things() {
     House g;
     for (const Indoors::Box& box : Indoors::kBoxes) check(!g.has_room((box.left + box.right) / 2, (box.back + box.front) / 2), "nobody walks through what stands there");
     for (double x = -Indoors::kHalf + 22; x <= Indoors::kHalf - 22; x += 4) {
-        check(g.has_room(x, -14) && g.has_room(x, -26), "two people pass each other between the doors");
+        check(g.has_room(x, -22) && g.has_room(x, -34), "two people pass each other between the doors");
     }
     for (const auto& bed : Indoors::kBeds) check(g.has_room((bed[0] + bed[1]) / 2, -58), "one gets to each bed");
-    check(g.has_room(-16, -48) && g.has_room(-60, -50), "and to the fire and the table");
+    check(g.has_room(-16, -48) && g.has_room(-60, -50) && g.has_room(25, -44), "and to the fire, the table and the place beside her chair");
 }
 
 void still_air() {

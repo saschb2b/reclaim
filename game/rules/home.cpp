@@ -4,22 +4,22 @@
 namespace reclaim {
 
 namespace {
-constexpr uint32_t kHasTurned = 8;  // the wind, in Story::told
-constexpr Point kByFire = Indoors::at(20, -44);  // where she stands in there
+constexpr Point kByFire = Indoors::at(25, -44);  // where she stands in there: beside her chair
+constexpr double kByTheFire = 8;                  // seconds that the two of them have there, before the tale goes on
 }  // namespace
 
-// Whether somebody may go in now
-bool Rules::may_enter() const { return (story.at == 2 && (story.told & kHasTurned)) || story.at == 3 || story.at >= 9; }
-
-// The door in the lee is open and the other one is shut, for the wind stands on it. Nobody is shut out of the doorway in which she stands.
+// The door in the lee is open at any hour and the other one is shut, for the wind stands on it. Nobody is shut out of the doorway in which she stands. Going in and out changes nothing.
 void Rules::step_indoors(double dt) {
     const bool is_in = Indoors::has(hero.x, hero.y);
     const bool in_door = is_in && std::fabs(hero.x - kHouse.x) > Indoors::kHalf - Indoors::kThick - 6;
-    if (!in_door) for (const int side : {0, 1}) Indoors::open(land, side, (is_in || may_enter()) && (side == 1) == wind.lee_is_east);
+    if (!in_door) for (const int side : {0, 1}) Indoors::open(land, side, (side == 1) == wind.lee_is_east);
     indoors.step(is_in, dt);
     constexpr double kSettles = 1.2;
-    if (story.at == 2 && indoors.since > kSettles) story.at = 3, story.t = 0;
-    if (story.at == 3 && !is_in && indoors.much == 0) fade("", Cut::kInside);  // It has got late.
+    for (Person& her : people) her.inside = Indoors::has(her.x, her.y);
+    if (story.at == 2 && indoors.since > kSettles && people.front().inside) story.at = 3, story.t = 0;
+    if (story.at != 3) return;
+    if (!is_in) story.t = 0;  // She waits at the fire for whoever goes out again.
+    else if (story.t > kByTheFire) fade("", Cut::kEvening);
 }
 
 void Rules::start_home() {
@@ -31,7 +31,7 @@ void Rules::start_home() {
     her.x = 262, her.y = 262;
     people = {her};
     for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
-    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 2.2, cut.text = "Her house. A long time ago.";
+    cut.kind = Cut::kFade, cut.t = 0.6, cut.hold = 1;
 }
 
 // Whether no leaf is left on the path
@@ -68,27 +68,27 @@ void Rules::step_home(double dt) {
     else at_hand = 0;
     switch (story.at) {
     case 0:
-        if (once(kPath, 3.2)) say(kHer, "The path first. Every day."), show_hint(kSweep);
+        if (once(kPath, 3.2)) say(kHer, "Sweep the path first."), show_hint(kSweep);
         if (is_swept()) next();
         break;
     case 1:
-        if (once(kUnder, 0.7)) say(kHer, "And underneath? Dry?");
-        if (story.t > 3.6) say(kHer, "Dry. Then all is well."), next();
+        if (once(kUnder, 0.7)) say(kHer, "That'll do.");
+        if (story.t > 3.6) next();
         break;
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
-        if (once(kTurns, 5)) say(kHer, "It turns. Come in. By the other door.");
+        if (once(kTurns, 5)) say(kHer, "Take the other door!");
         if (goes_in) go_in(people[kHer], dt);
         break;
     case 3:
         go_in(people[kHer], dt);
         break;
     case 4:
-        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step. What do you hear?");
+        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step.");
         break;
     case 5:
-        if (once(kBelow, 0.2)) remark("Far below, something breathes.");
-        if (story.t > 3.4) say(kHer, "Slow? Then it sleeps. Now the fire."), show_hint(kEmber), next();
+        if (once(kBelow, 0.2)) remark("It's breathing.");
+        if (story.t > 3.4) say(kHer, "Still asleep? Light the fire."), show_hint(kEmber), next();
         break;
     case 6:
         for (auto shot = shots.begin(); shot != shots.end(); ++shot) {
@@ -105,9 +105,8 @@ void Rules::step_home(double dt) {
         break;
     }
     if (story.at >= 9) {
-        if (is_swept()) remark("Dry.", true);
-        if (hero.jar && hero.x > 738) fade("Her first stone lies on the heath, where the wind lives.", Cut::kToHeath);
-        else if (hero.x > 738) hero.x = 736, remark("Not without her.");
+        if (hero.jar && hero.x > 738) fade("", Cut::kToHeath), cut.hold = 1.4;
+        else if (hero.x > 738) hero.x = 736, remark("I forgot Gran.");
     } else if (hero.x > 700) {
         hero.x = 700;
     }
@@ -138,14 +137,14 @@ void Rules::step_evening(double dt) {
     auto& phase = story.phase;
     if (phase == Story::kComes && story.t < kGetsUp) return;  // She rises at the step.
     // At the step she kneels closer to the wall than she can walk. Take one short step out first.
-    if (!fits(her.x, her.y, 6, kOnFoot)) {
+    if (!her.inside && !fits(her.x, her.y, 6, kOnFoot)) {
         walk_to(her, her.x, kHouse.step.y + 16, 27, dt, kOnFoot, 3);
         return;
     }
     if (phase == Story::kAfter) {
         if (story.t >= 0.65) {
             story.at++, story.t = 0;
-            fade("She died in the autumn.", Cut::kAutumn);
+            fade("", Cut::kAutumn), cut.hold = 1.4;
         }
         return;
     }
@@ -171,7 +170,7 @@ void Rules::step_evening(double dt) {
     if (story.t >= 12) {
         her.dir = wind.a;
         story.at++, story.t = 0;
-        fade("She died in the autumn.", Cut::kAutumn);
+        fade("", Cut::kAutumn), cut.hold = 1.4;
         return;
     }
     if (hero.still < 0.7) {
@@ -196,13 +195,9 @@ void Rules::step_evening(double dt) {
 // To the fire, where she looks at whoever comes
 void Rules::go_in(Person& her, double dt) {
     if (walk_to(her, kByFire.x, kByFire.y, 27, dt) < 2) her.dir = std::atan2(hero.y - her.y, hero.x - her.x);
-    her.inside = Indoors::has(her.x, her.y);
 }
 
-// At a door that is not open
-void Rules::knock(int side) {
-    if (may_enter() && (side == 1) != wind.lee_is_east) return say(-1, "Shut. The wind stands on it.");
-    remark("Later.");
-}
+// At the door on which the wind stands
+void Rules::knock() { say(-1, "The wind's holding it."); }
 
 }  // namespace reclaim

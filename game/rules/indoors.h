@@ -9,7 +9,7 @@ namespace reclaim {
 struct Indoors {
     // Something that stands in there, in pixels from the middle of the house and from the line of its front, so all of `back` and `front` are below 0
     struct Box {
-        enum Kind : uint8_t { kWall, kHearth, kTable, kStool, kBed, kWater, kPeat } kind;
+        enum Kind : uint8_t { kWall, kHearth, kTable, kStool, kBed, kWater, kPeat, kChair, kChest } kind;
         double left, back, right, front;
         bool has(double x, double y) const { return x > left && x < right && y > back && y < front; }
     };
@@ -25,6 +25,8 @@ struct Indoors {
         {Box::kHearth, -32, kFace, 0, -56}, {Box::kPeat, -40, kFace, -32, -56},
         {Box::kTable, -72, -72, -48, -56}, {Box::kStool, -80, -72, -72, -64}, {Box::kStool, -48, -72, -40, -64},
         {Box::kWater, -80, -48, -72, -40},
+        {Box::kChair, 0, -56, 16, -40}, {Box::kStool, -40, -48, -32, -40},  // at the fire, hers and the one of the child
+        {Box::kChest, -24, -16, 24, -kThick},                              // and what both of them sit on, below the front wall
     };
     static constexpr double kBeds[][2] = {{8, 40}, {46, 78}};  // hers beside the fire, and the one of the child
 

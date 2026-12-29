@@ -236,7 +236,7 @@ struct Text {
 
 struct Cut {  // while nobody plays
     enum Kind : uint8_t { kNone, kFade, kAwake } kind = kNone;
-    enum Then : uint8_t { kNothing, kInside, kAutumn, kToHeath, kUntil } then = kNothing;
+    enum Then : uint8_t { kNothing, kEvening, kAutumn, kToHeath, kUntil } then = kNothing;
     double t = 0, hold = 0, end = 0, x = 0, y = 0;
     double until = 0;            // which time of the day, for kUntil
     std::string text;
