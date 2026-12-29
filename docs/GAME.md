@@ -113,6 +113,10 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 
+*Proposal:* **in every land it cannot bear the law of that land, and she shelters it.** On the heath the wind would carry it off, so it lives where she stands between it and the wind. That also shows at any time where the wind comes from. At the end of the land it can bear the law, and then it does for her what she did for it: it stands in the wind, and she stands behind it. So the two begin anew in each land, and it means something else each time.
+
+*Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
+
 ## Not decided yet
 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
