@@ -35,16 +35,22 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
-**The first picture.** `while_loading` lends the game's OpenGL context to a worker.
-It can prepare the land and draw off screen. The window has its own temporary context.
-Only the window takes events and swaps pictures. If a driver refuses the second context, load on the window thread as before.
-The wind asks for only the shaders that can take it. Asking every shader for a uniform made the yard wait for 91 programs.
-
 As little as possible, and so that it could go back to Beyond:
 
 - **New things go into new files,** or into `game/`, which only we have. In a file of theirs we add a few lines, a setting or a door, and we do not tidy it up.
 - **A setting has the value of Beyond** if nobody says anything. So its own tests go on being right.
 - **What is good for Beyond, too, is offered there** as a pull request of its own, if the owner says so.
+
+**The first picture.** `while_loading` lends the game's OpenGL context to a worker.
+It prepares the land and draws the title background off screen. Only the window takes events and shows pictures.
+If the driver refuses the second context, load on the window thread as before.
+
+The wind asks only the shaders that can take it. Asking the driver about every shader made the yard wait for 91 programs.
+Now 32 are ready by the time the title appears. A shader that comes later can still cost time on its first draw.
+
+Even a second context can wait for the first one. On Windows the Radeon driver stopped both for over a second at a time.
+So the processor moves the grass on a small patch. `LoadingPanel` shows it through Windows, without asking OpenGL.
+The game's own letters are drawn once before that. On Linux the window shows the same patch through OpenGL.
 
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 

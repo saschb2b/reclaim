@@ -29,9 +29,7 @@ Pixels words(Graphics& graphics, Ink& ink) {
     return patch;
 }
 
-void draw(Window& window, Graphics& graphics, int texture, const Pixels& patch) {
-    const int w = std::max(1, window.width()), h = std::max(1, window.height());
-    graphics.set_window(w, h);
+void draw(Graphics& graphics, int w, int h, int texture, const Pixels& patch) {
     graphics.clear(0xff100c09);
     graphics.fill_texture(texture, 0, patch.height, patch.rgba.data());
     const float x = float((w - patch.width) / 2), y = float((h - patch.height) / 2);
@@ -41,11 +39,17 @@ void draw(Window& window, Graphics& graphics, int texture, const Pixels& patch) 
     out[1] = {r, y, 0xffffffff, 1, 0};
     out[2] = {r, b, 0xffffffff, 1, 1};
     out[3] = {x, b, 0xffffffff, 0, 1};
-    graphics.end_picture();
-    window.swap();
 }
 
 }  // namespace
+
+void first_still(Graphics& graphics, Ink& ink, int width, int height) {
+    Pixels patch = words(graphics, ink);
+    grass(patch, 0);
+    const int texture = graphics.add_empty_texture(patch.width, patch.height, false);
+    draw(graphics, width, height, texture, patch);
+    graphics.remove_texture(texture);
+}
 
 bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
                 const std::function<void(const std::atomic<bool>&)>& work, const std::function<void()>& shown) {
@@ -69,7 +73,13 @@ bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
             patch = still;
             grass(patch, now - began);
             if (panel.open()) panel.show(patch);
-            else draw(window, other, texture, patch);
+            else {
+                const int w = std::max(1, window.width()), h = std::max(1, window.height());
+                other.set_window(w, h);
+                draw(other, w, h, texture, patch);
+                other.end_picture();
+                window.swap();
+            }
             if (shown) shown();
             Clock::sleep(now + 1. / 60 - Clock::now());
         } while (!done);

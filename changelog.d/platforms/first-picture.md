@@ -1,1 +1,1 @@
-- **The loading light keeps moving while the yard gets ready.** On desktops that can draw two pictures at once, the first view of the yard takes shape behind it.
+- **Grass moves in the wind while the yard gets ready.** On desktops that can draw two pictures at once, the first view takes shape behind it.

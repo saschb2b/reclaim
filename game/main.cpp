@@ -5,13 +5,13 @@
 
 #include "game/look/land_view.h"
 #include "game/play/engine.h"
+#include "game/play/first.h"
 #include "game/play/trial.h"
 #include "game/play/journey.h"
 #include "game/play/screen.h"
 #include "game/play/pages.h"
 #include "system/clock.h"
 #include "system/window.h"
-#include "game/play/first.h"
 #include "view/hero_body.h"
 
 bool read_model(const std::string& path, std::vector<uint8_t>& to);
@@ -83,7 +83,8 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state) {
         if (window_.take_change() || first) fit();
         const double now = Clock::now();
         draw_.graphics.set_target(canvas_);
-        screen_.ink.loading(size_.width, size_.height, now - began, first ? 0 : view_.done());
+        if (first && trial) reclaim::first_still(draw_.graphics, screen_.ink, size_.width, size_.height);
+        else screen_.ink.loading(size_.width, size_.height, now - began, first ? 0 : view_.done());
         draw_.graphics.reset_target();
         if (first && trial && !trial->picture(-1, rules_, draw_.graphics, canvas_, size_.width, size_.height)) return false;
         show();
@@ -109,6 +110,9 @@ bool Play::first_picture(Quality quality, const std::function<void()>& shown) {
         while (!stop && view_.prepare(rules_)) {}
         if (stop) return;
         page_land(rules_, true);
+        const auto before = draw_.graphics.settings();
+        pages_.prepare_background(canvas_);
+        draw_.graphics.set_settings(before);
         draw_.graphics.end_picture();
         uint8_t pixel[4];
         draw_.graphics.read(pages_.land(size_.width, size_.height), {0, 0, 1, 1}, pixel);
