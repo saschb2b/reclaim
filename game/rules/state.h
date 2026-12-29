@@ -17,11 +17,14 @@ enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
 enum Piece : uint8_t { kWind, kRoot, kPieces };  // of the land, which one carries on a skill
 constexpr int8_t kOnNothing = -1;
 
-// What is pressed in a step. All but `x`, `y` and `hold` only count in the first one.
+// Only movement, hold and run last beyond the press.
 struct Input {
     double x = 0, y = 0;
     bool sweep = false, stone = false, ember = false, roll = false, act = false, hold = false;
     bool up = false, down = false, left = false, right = false, back = false;
+    bool run = false;
+    Point dodge_dir{};  // which way the stick pointed on the press, also for an early tap
+    bool tapped_dodge = false;  // dismiss its sign even when the move must wait
 };
 
 // Whoever walks.
@@ -31,11 +34,33 @@ struct Body {
     double held = 0;             // so long thorns hold it
     int side = 1;                // on which it circles
     Point bend, destination;     // the next bend and where the trail led when we chose it
+    double hit_stop = 0;         // only the two who meet stand still
     double follow_until = 0;     // when to look for a better way
 };
 
+struct Sweep {
+    struct Touch {
+        int number;
+        double left;
+        bool asleep;
+    };
+    Point from;
+    double pause = 0;
+    std::vector<Touch> touches;
+};
+
 struct Hero : Body {
+    Sweep blade;
+    static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
+    double reach = 1;  // share of that step on this frame
+    double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
     int hp = kHearts;
+    static constexpr double kTuck = 0.25, kRise = 0.35, kDodge = kTuck + kRise;
+    double roll_phase = 1;
+    static constexpr double roll_safe_until = 0.5;
+    static constexpr double kTucked = 2;  // her radius between bodies
+    double stumble = 0;
+    Point shove;  // the short step away from a bite, once the pause is over
     double roll = 0, sweep = 0, throwing = 0, immune = 0;  // seconds left of each
     double walked = 0, wet = 0, hidden = 0, still = 0, laid = 0, puff = 0, sown = 0;
     double cool[kSkills] = {};
@@ -58,6 +83,7 @@ struct Beast : Body {
     int hp = 0;
     double t = 0;                // in this state
     double cool = 0, hurt = 0, push_x = 0, push_y = 0;
+    bool swept = false;
     bool under = false;          // nobody sees it
     bool bit = false, may = false, keeps = false, drinks = false;
     double suspects = 0;         // from 0 to 1: then it is sure
@@ -171,6 +197,8 @@ struct Event {
         kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
+    bool blade = false;     // a sweep reached this place, even if a thrown stone arrived in the same step
+    bool last_hit = false;  // kHit and kDull give the direction of the blow in to_x and to_y
 };
 
 enum class Act : uint8_t { kNone, kOpen, kListen, kTake, kTalk, kRest, kLift, kReach, kRead };
@@ -264,9 +292,15 @@ struct State {
     Text saying, caption;
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
+    struct FirstSigns {
+        // Waiting below zero, seconds left above zero, finished at zero.
+        static constexpr double kLasts = 4;
+        double run = -1, dodge = -1;
+    } signs;
     double dead = 0, dark = 0;
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     double wrap = 0;             // how far she has opened her arms
+    int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {
         enum Phase : uint8_t { kComes, kAround, kAgain, kLeaves, kAfter } phase = kComes;
         double held = 0;        // seconds fully open

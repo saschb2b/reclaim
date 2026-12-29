@@ -842,6 +842,7 @@ void Standing::use_meadow(const Frame& frame, const RoomModel& room, float light
     put(graphics_, "Rain", frame.lighting.room(room.index).rain ? 1.0f : 0.0f);
     put_kept(1);
     put(graphics_, "Level", on_walls ? 0.0f : 1.0f);
+    put(graphics_, "OnBody", 0.0f);
     put(graphics_, "OnFloor", canvases_.shadows->mapping(frame.atlas, upper).numbers);
     put(graphics_, "Floor", upper ? 0 : kLowerFloor);
     frame.shades.put(room, upper);
@@ -856,9 +857,12 @@ void Standing::draw_grass_on(const Frame& frame, const Stand& stand, uint32_t fi
     const double flat = std::max(std::hypot(static_cast<double>(sun[0]), static_cast<double>(sun[1])), 0.05), away = stand.touch.half + 12;
     const double x = stand.middle + stand.spot.aside + static_cast<double>(sun[0]) / flat * away, y = stand.spot.y + static_cast<double>(sun[1]) / flat * away;
     const auto& to = canvases_.shadows->mapping(frame.atlas, !stand.low).numbers;
+    put(graphics_, "OnBody", 1.0f);
+    put(graphics_, "Heavy", {0, 0, 0});  // Its own grass stands. These numbers are for a whole picture, so they have to be there again after that.
     put(graphics_, "OnFloor", {to[0] + static_cast<float>(x) * to[2], to[1] + static_cast<float>(y) * to[3], 0, 0});
     put_veil(stand.spot.foot);
     graphics_.draw_mesh(frame.figures.grass(), first, count, frame.flat);
+    Look(graphics_, shaders_, frame).put_heavy();
 }
 
 // The shader for those of one group in a room, between two rows

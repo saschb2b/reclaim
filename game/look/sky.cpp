@@ -44,13 +44,15 @@ double hours_of(double clock) {
     return kHours[0].hours;
 }
 
-Sky sky_of(const Rules& state) {
+namespace {
+
+Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) {
     Sky sky;
     double hours;
     if (state.is_home()) {
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn.
         sky.noon = kHomeNoon;
-        hours = state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(state.dark / 0.8, 0, 1));
+        hours = state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
         if (state.autumn) {
             // Clear, cold and early, the most beautiful morning of the year. The sun has just come over the hills, the shade is blue, and a little mist lies in the grass.
             sky.noon.key = {1.20f, 1.42f, 1.36f}, sky.noon.ambient = {0.32f, 0.48f, 0.82f};
@@ -58,7 +60,7 @@ Sky sky_of(const Rules& state) {
             sky.noon.brighter = {1.00f, 1.00f, 1.00f};
         } else {
             // In the evening the sun is warm and the shade is cool, or a fire could not stand out from it.
-            const float late = static_cast<float>(smooth(0.15, 0.5, state.dark));
+            const float late = static_cast<float>(smooth(0.15, 0.5, dark));
             sky.noon.ambient = tint(sky.noon.ambient, Colour{0.38f, 0.56f, 1.00f}, late);
             sky.noon.key = tint(sky.noon.key, Colour{0.80f, 0.84f, 0.90f}, late);
             sky.noon.haze = tint(sky.noon.haze, Colour{0.55f, 0.74f, 1.10f}, late);
@@ -68,14 +70,23 @@ Sky sky_of(const Rules& state) {
     } else {
         const double much = state.awake ? smooth(0.1, 1.3, state.wake) : 0;
         sky.noon = mix(kDryNoon, kAwakeNoon, static_cast<float>(much));
-        hours = hours_of(state.clock);
+        hours = hours_of(clock);
         const double from_noon = std::fabs(std::fmod(hours, 24) - 13);
         // In the first and in the last light it lies between the plants (view/ground_fog.h). While the land is dry there is none to rise.
-        sky.noon.mist = static_cast<float>(much * smooth(5.2, 7.2, from_noon) * (1 - state.rain));
+        sky.noon.mist = static_cast<float>(much * smooth(5.2, 7.2, from_noon) * (1 - static_cast<double>(shower.rain)));
     }
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
-    sky.hour = hour_at(hours, Shower{static_cast<float>(state.clouds), static_cast<float>(state.rain), static_cast<float>(state.wet)});
+    sky.hour = hour_at(hours, shower);
     return sky;
+}
+
+}  // namespace
+
+Sky sky_of(const Rules& state) { return sky_at(state, state.clock, state.dark, {static_cast<float>(state.clouds), static_cast<float>(state.rain), static_cast<float>(state.wet)}); }
+
+Sky sky_of_map(const Rules& state) {
+    constexpr double kAfternoon = 0.33;  // on the clock of the rules
+    return sky_at(state, kAfternoon, 0, {0, 0, 0});
 }
 
 }  // namespace reclaim

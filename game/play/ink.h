@@ -1,17 +1,19 @@
 // Screen pixels. The height of the H measures the letters. Colours here are RGB.
 #pragma once
 
+#include <array>
 #include <map>
 #include <string>
 #include <string_view>
 
 #include "draw/graphics.h"
-#include "system/input.h"
+#include "game/play/buttons.h"
 
 namespace reclaim {
 
-constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68;
-enum class Key { kUse, kBack, kSweep, kStone, kEmber, kRoll, kPrevious, kNext };
+constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68, kWhite = 0xf4f0e6;
+enum class Face { kRound, kHead, kText };  // the play screen, and on a page what one chooses and what one reads. tools/letters.py says which letters these are.
+enum class Sign { kHome, kFlame, kSpiral, kSeed, kHer, kStick, kKey };  // in the order of tools/pages/signs.py
 
 class Ink {
 public:
@@ -24,21 +26,39 @@ public:
     void heart(double x, double y, double size, double full, double flash, double gleam, double alpha);
     double hint(Key key, std::string_view word, double high) const;
     void hint(Key key, std::string_view word, double x, double y, double high, double alpha, double hold = 0, unsigned colour = kCream);
+    // For the pages. Words begin at `left`, with the middle of an H at y. Below words and signs lies a soft shade, so that they stand on the land without a rim.
+    bool on_land = true;  // a page with a dark ground needs none
+    double wide(Face face, std::string_view words, double high) const { return line(letters(face), words, high, 0, 0, 0, 0); }
+    void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1);
+    void sign(Sign sign, double x, double y, double side, double turn = 0, unsigned colour = kWhite, double alpha = 1);
+    // The controller of our own on the Controls page, without its buttons (tools/pages/pad.py). `stick_above`: where the left stick is
+    static constexpr double kPadWide = 512, kPadHigh = 300;
+    void pad(double left, double top, double wide, bool stick_above);
+    // What one presses, as a controller or a keyboard has it, from its left edge on. Gives how wide it is. With no alpha it is only measured.
+    double button(Key key, double left, double y, double high, double alpha = 1);
     void loading(int width, int height, double seconds, double done);
 
 private:
     struct Letter { int index; double advance; };
-    double line(std::string_view words, double high, double x, double y, uint32_t colour, double reveal) const;
+    struct Letters {
+        int sheet = 0;
+        std::map<uint32_t, Letter> all;
+        std::map<uint64_t, double> pairs;
+    };
+    bool open(Letters& letters, const std::string& name);
+    const Letters& letters(Face face) const { return faces_[static_cast<size_t>(face)]; }
+    double line(const Letters& letters, std::string_view words, double high, double x, double y, uint32_t colour, double reveal) const;
+    void shade(double x, double y, double wide, double high, double alpha);
+    void part(Sign sign, double x, double y, double side, double turn, uint32_t colour, double from = 0, double to = 1, double stretch = 1) const;
     void quad(int texture, double x, double y, double w, double h, uint32_t colour, float u = 0, float v = 0, float du = 1, float dv = 1) const;
     int texture(const std::string& path);
     double key_width(Key key, double high) const;
     beyond::Graphics& g_;
     const beyond::Input& devices_;
-    std::map<uint32_t, Letter> letters_;
-    std::map<uint64_t, double> pairs_;
+    std::array<Letters, 3> faces_;
     std::map<std::string, int> textures_;
     double last_ = 0, part_ = 0, there_ = 0;
-    int type_ = 0, heart_ = 0, glyph_ = 0, sheet_ = 0, glass_ = 0, shadow_ = 0;
+    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, pad_ = 0, glass_ = 0, shadow_ = 0;
 };
 
 }  // namespace reclaim

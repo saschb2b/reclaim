@@ -10,9 +10,9 @@ namespace reclaim {
 
 struct Options {
     bool full = false, sync = true, rumble = true;
-    int family = 0;
+    int family = 0, sound = 8;  // from 0, silent, to 10
     bool operator==(const Options& other) const {
-        return full == other.full && sync == other.sync && rumble == other.rumble && family == other.family;
+        return full == other.full && sync == other.sync && rumble == other.rumble && family == other.family && sound == other.sound;
     }
 };
 

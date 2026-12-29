@@ -1,3 +1,5 @@
-- **What hunts you has got up out of the heath.** Asleep it is a hump in the grass, and nothing gives it away but its breath. As long as you see its grass it is calm. The dark side means you.
-- **You can see what the pack has noticed.** It gets up tall to smell you, stretches out after you when it sees you, and bends down to the ground when it hears you.
-- **Whoever is beaten falls apart.** What is left of them stays where it fell.
+- **What hunts you is a piece of the heath that is hollow.** Asleep it is grass among grass, and nothing gives it away but its breath. As long as you see its grass it is calm. The dark side means you.
+- **You can see what the pack has noticed.** It gets long and flat and moves its tip slowly over the ground to smell you. It opens all the way when it sees you, and turns an ear on its side when it hears you.
+- **You can see where it ends.** Bare pale earth runs around it, the grass lies flat below it, and its shadow stays on the ground when it leaps.
+- **Where one of them got up the ground stays torn.** An empty bed says that somebody is about.
+- **Whoever is beaten falls open.** What is left is a hollow in the land.

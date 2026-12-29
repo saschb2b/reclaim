@@ -1,7 +1,7 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
-//   foe= (so far before her lies a wolf)
+//   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
@@ -11,6 +11,7 @@
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
+//   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
 #include <cctype>
@@ -24,6 +25,7 @@
 #include "core/png.h"
 #include "game/look/land_view.h"
 #include "game/rules/bank.h"
+#include "game/rules/waterworks.h"
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -106,9 +108,18 @@ int main(int argc, char** argv) {
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
     rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
+    if (given.count("few")) rules.wolves.resize(std::min(rules.wolves.size(), static_cast<size_t>(number("few", 3))));
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0));
-    if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
+    if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
+    // Some of the pack that have seen her already, all around her
+    for (size_t i = 0; i < std::min(rules.wolves.size(), static_cast<size_t>(number("foes", 0))); i++) {
+        reclaim::Beast& wolf = rules.wolves[i];
+        const double way = rules.hero.dir + 0.5 + static_cast<double>(i) * 2.1, far = number("foe", 60) + 26 * static_cast<double>(i);
+        wolf.x = rules.hero.x + std::cos(way) * far, wolf.y = rules.hero.y + std::sin(way) * far;
+        wolf.post = {wolf.x, wolf.y}, wolf.suspects = 1, wolf.why = reclaim::Beast::kSeen;
+        wolf.state = reclaim::Beast::kChase, wolf.under = false, wolf.has_aim = true, wolf.aim = {rules.hero.x, rules.hero.y}, wolf.dir = way + reclaim::kPi;
+    }
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
@@ -122,6 +133,10 @@ int main(int argc, char** argv) {
         if (given.count("bank_west")) std::reverse(line.begin(), line.end());
         reclaim::add_bank(heath, {line, number("bank", 20)});
         heath.mark_shelter();
+    }
+    if (given.count("channel")) {
+        reclaim::lay_channel(rules.land, reclaim::channel_of_the_heath());
+        rules.land.mark_shelter();
     }
     if (given.count("list")) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
@@ -204,6 +219,7 @@ int main(int argc, char** argv) {
         if (!play.empty()) actor.dir = play[0].way * reclaim::kPi / 180;
     }
     reclaim::Rules posed;
+    std::vector<int> did;
     double spent = 0, most = 0, goes = -1;
     std::vector<double> took;
     for (int step = 0; step < steps + more * every; step++) {
@@ -215,10 +231,24 @@ int main(int argc, char** argv) {
             if (!what.empty() && std::isdigit(static_cast<unsigned char>(what[0]))) goes = std::atof(what.c_str());
             pressed.sweep = what == "sweep", pressed.stone = what == "stone", pressed.ember = what == "ember", pressed.roll = what == "roll";
         }
+        if (given.count("meets") && step >= static_cast<int>(number("meets", 0))) {
+            const reclaim::Beast* next = nullptr;
+            for (const reclaim::Beast& wolf : rules.wolves) if (wolf.hunts() && !wolf.under && !wolf.rising && (!next || wolf.near < next->near)) next = &wolf;
+            goes = next && next->near < 130 ? std::atan2(next->y - rules.hero.y, next->x - rules.hero.x) * 180 / reclaim::kPi + 360 : -1;
+            pressed.sweep = next && next->near < 34;
+        }
         if (goes >= 0) pressed.x = std::cos(goes * reclaim::kPi / 180), pressed.y = std::sin(goes * reclaim::kPi / 180);
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;
+        if (given.count("meets")) {
+            did.resize(rules.wolves.size(), -1);
+            for (size_t k = 0; k < did.size(); k++) {
+                const reclaim::Beast& wolf = rules.wolves[k];
+                if (did[k] != wolf.state) printf("step %d: %zu does %d, sign %d, %.0f from her, who has %d\n", step, k, static_cast<int>(wolf.state), static_cast<int>(wolf.sign), wolf.near, rules.hero.hp);
+                did[k] = wolf.state;
+            }
+        }
         if (given.count("wake") && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
         const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """The one door to what one does here.
 
-reclaim.py check [NAME …]                 runs everything, or just the named tests. Try rules, engine or view_wind
-reclaim.py build TARGET …                 builds only shot, reclaim, trace or rules
+reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
+reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
-reclaim.py heavy --short COMMAND …        one separate place for a look of at most two minutes
+reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
+reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
+reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
+reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
@@ -91,14 +94,23 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
-    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'reclaim', 'trace', 'rules'])
+    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
+    does.add_parser('time').add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
+    sheet = does.add_parser('sheet')
+    sheet.add_argument('--quick', action='store_true')
+    sheet.add_argument('--pictures', action='store_true')
+    sheet.add_argument('--program', type=Path, help='take the pictures with a shot that was built elsewhere')
+    sheet.add_argument('out', type=Path)
+    sheet.add_argument('words', nargs='+')
     cost = does.add_parser('cost')
     cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
-    cost.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
+    programs = cost.add_mutually_exclusive_group()
+    programs.add_argument('--compare', type=Path, nargs=2, metavar=('BEFORE', 'AFTER'))
+    programs.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -110,7 +122,7 @@ def main(words=None):
     given = arguments().parse_args(words)
     if given.does == 'heavy' and given.short:
         given.names.insert(0, '--short')
-    if words is None and given.does in ('build', 'check', 'cost', 'heavy'):
+    if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time'):
         import places
         places.priority(given.does, getattr(given, 'names', []))
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
@@ -130,7 +142,15 @@ def main(words=None):
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
+        if given.does == 'sheet':
+            import sheet
+            os.environ.update(work.environment(ROOT, common, home))
+            return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
         if given.does == 'cost':
+            if given.compare:
+                if given.test != 'quick':
+                    sys.exit('Use cost --compare BEFORE AFTER without a test name.')
+                return work.run(ROOT, common, home, 'compare', [p.resolve() for p in given.compare])
             return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)
     except subprocess.CalledProcessError as error:

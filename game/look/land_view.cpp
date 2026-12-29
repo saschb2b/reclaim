@@ -16,11 +16,25 @@ namespace {
 constexpr double kStepsEachSecond = 60;
 constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h)
 
+// How high the land is around a place: a middle of what lies up to a third of a picture away
+double broad_height(const Land& land, double x, double y) {
+    constexpr int kSteps = 2;
+    constexpr double kStep = 40;
+    double sum = 0, all = 0;
+    for (int down = -kSteps; down <= kSteps; down++) {
+        for (int across = -kSteps; across <= kSteps; across++) {
+            const double much = (kSteps + 1 - std::abs(across)) * (kSteps + 1 - std::abs(down));
+            sum += much * land.height_at(clamp(x + across * kStep, 0, land.width), clamp(y + down * kStep, 0, land.height)), all += much;
+        }
+    }
+    return sum / all;
+}
+
 }  // namespace
 
 LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
-    : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
-      scene_(drawing.graphics, shaders, rooms_), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
+    : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), above_lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
+      scene_(drawing.graphics, shaders, rooms_), above_shades_(drawing.graphics, rooms_, 1 << 28), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
 
 void LandView::open(const Size& shown, Quality quality) {
     if (is_open_ && shown == shown_ && quality == quality_) return;
@@ -61,6 +75,8 @@ void LandView::close() {
     land_.clear();
     figures_.close();
     lighting_.clear();
+    above_lighting_.clear();
+    above_shades_.close();
     effects_.clear();
     scene_.close();
     lens_.close();
@@ -69,8 +85,10 @@ void LandView::close() {
 
 void LandView::begin(const Rules& state) {
     lighting_.clear();
+    above_lighting_.clear();
     effects_.clear();
     scene_.shades().close();
+    above_shades_.close();
     rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
     low_air_.begin(state.land);
@@ -86,7 +104,7 @@ bool LandView::prepare(const Rules& state) {
     if (is_ready_) return false;
     rooms_.stand_at(state.hero.x, state.hero.y);
     light(state, 1);
-    if (scene_.shades().prepare(lighting_) || scene_.prepare(scene_.size())) return true;
+    if (scene_.shades().prepare(lighting_) || prepare_above(state) || scene_.prepare(scene_.size())) return true;
     is_ready_ = true;
     return false;
 }
@@ -114,11 +132,16 @@ void LandView::step(const Rules& state, double seconds) {
 
 // She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.
 void LandView::follow(const Rules& state, int passed) {
-    constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12;
+    constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12, kRises = 0.03;
     const TiltedCamera& camera = scene_.camera;
-    // On higher ground one looks at her over a place further north, by as much as the eye leans.
+    // The camera climbs with the land and not with her: it takes the ground all around her, and follows it slowly. So a step leaves the picture as it is.
+    const double here = state.land.height_at(state.hero.x, state.hero.y), broad = broad_height(state.land, state.hero.x, state.hero.y);
+    if (is_new_ || is_ground_new_) ground_ = broad;
+    is_ground_new_ = false;
+    ground_ += (broad - ground_) * (1 - std::pow(1 - kRises, passed));
+    // What stands higher than that is seen over a place further north, by as much as the eye leans.
     constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
-    Point to{state.hero.x, state.hero.y - 10 - kLeans * state.land.height_at(state.hero.x, state.hero.y)};
+    Point to{state.hero.x, state.hero.y - 10 - kLeans * (here - ground_)};
     if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
     else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
     const TiltedCamera::Sides& more = camera.sides();
@@ -136,6 +159,7 @@ void LandView::light(const Rules& state, int passed) {
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
+    if (const SmallOne* const small = figures_.small_one; small && small->is_there && small->up > 0.5) heroes.add(1, small->x, small->y);  // The grass gives way to it as to her.
     lighting_.heroes = heroes;
     lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
 }
@@ -158,6 +182,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
+    scene_.camera.rise(ground_);
     scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
@@ -173,6 +198,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     light(state, passed);
     scene_.shades().look_at_rooms(lighting_, passed);
     if (steps_ % 2 == 0) scene_.shades().prepare(lighting_);  // those of the land around it, and of trees that have got their leaves
+    else prepare_above(state);
     constexpr float kShades = 900;  // thousandths of a millisecond on a PC. Our day is short, so its shadows turn fast.
     scene_.shades().follow(kShades, false);
     if (after) after("Light and shadows");

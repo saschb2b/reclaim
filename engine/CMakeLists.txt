@@ -48,9 +48,9 @@ function(folder name)
     add_test(NAME ${program} COMMAND test_${program})
     if(NOT WIN32)  # no window, no sound device, and Mesa's own renderer where there is no graphics chip
       set_tests_properties(${program} PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy;LIBGL_ALWAYS_SOFTWARE=1")
-    elseif(program MATCHES "^system_controller(s|_letters)$")
+    elseif(program MATCHES "^system_(controllers|controller_letters|seats)$")
       # Windows can also expose a controller as a joystick outside SDL's controller filter.
-      # Only these two tests count devices. Leave SDL's virtual ones and the game alone.
+      # These tests depend on the order of the devices. Leave SDL's virtual ones and the game alone.
       set_tests_properties(${program} PROPERTIES ENVIRONMENT
         "SDL_DIRECTINPUT_ENABLED=0;SDL_XINPUT_ENABLED=0;SDL_JOYSTICK_RAWINPUT=0;SDL_JOYSTICK_WGI=0;SDL_JOYSTICK_HIDAPI=0")
     endif()
