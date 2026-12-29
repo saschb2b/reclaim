@@ -1,4 +1,4 @@
-"""Pack the letters, the signs of the map, the controller and the glass heart for Reclaim: python tools/letters.py [round head text signs pad heart]
+"""Pack the letters, the signs of the map, the controller and the glass heart for Reclaim: python tools/letters.py [head text signs pad heart]
 
 Run offline with Pillow and NumPy. The build takes the finished sheets. The distance field and pair measurements follow Beyond's engine/tools/letters.py.
 """
@@ -18,9 +18,8 @@ HERE = Path(__file__).resolve().parents[1] / 'game' / 'interface'
 # What the letters are for: the font, its weight, its size, and how much wider than usual the letters stand. At the right size an H is 40 high.
 # To give the pages other letters, change `head` or `text` here and run this.
 FACES = {
-    'round': ('Nunito.ttf', 740, 56, 0),                # the play screen
-    'head': ('Grenze.ttf', 480, 66, 1.2),               # the pages: words that one chooses, and names on the map
-    'text': ('FiraSansCondensed.ttf', 400, 58, 0.8),    # the pages: sentences, and what a button does
+    'head': ('Grenze.ttf', 480, 66, 1.2),               # words that one chooses, and what somewhere is called
+    'text': ('FiraSansCondensed.ttf', 400, 58, 0.8),    # sentences, and what a button does
 }
 SIGNS = ''.join(chr(i) for i in [*range(32, 127), *range(160, 384)]) + 'ẞȘșȚț‘’“”„…–—€'
 FINER, SPREAD = 4, 7

@@ -1,1 +1,2 @@
 - **New journey** stands below Continue on the title. It asks once, and "Keep the old one" is chosen. Your old journey stays beside the new one as `journey.old`, for a rescue by hand.
+- **The letters are the same everywhere now,** in play as on the pages.

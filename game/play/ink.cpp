@@ -76,7 +76,7 @@ bool Ink::open() {
     glass_ = texture("heart");
     signs_ = texture("signs");
     pad_ = texture("pad");
-    if (!glass_ || !signs_ || !pad_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
+    if (!glass_ || !signs_ || !pad_ || !open(faces_[0], "head") || !open(faces_[1], "text")) return false;
     beyond::Pixels soft{64, 64, {}};
     for (int j = 0; j < 64; j++) for (int i = 0; i < 64; i++) {
         const double r = std::hypot(i - 31.5, j - 31.5) / 32;
@@ -138,28 +138,19 @@ double Ink::line(const Letters& letters, std::string_view words, double high, do
     return pen * s;
 }
 
-double Ink::width(std::string_view words, double high) const { return line(letters(Face::kRound), words, high, 0, 0, 0, 0); }
-
-void Ink::text(std::string_view words, double middle, double y, double high, unsigned colour, double alpha, double revealed) {
-    if (alpha <= 0 || revealed <= 0) return;
-    const double w = width(words, high), x = std::round(middle - w / 2);
-    g_.set_shader(type_);
-    const float edge[] = {float(high * 14 / 40), 0.05f};
-    g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(letters(Face::kRound), words, high, x, std::round(y) + 1, paint(0x0e0907, alpha), w * revealed);
-    line(letters(Face::kRound), words, high, x, std::round(y), paint(colour, alpha), w * revealed);
-    g_.set_shader(-1);
+void Ink::text(std::string_view words, double middle, double y, double high, unsigned colour, double alpha, double revealed, Face face) {
+    write(face, words, middle - width(words, high, face) / 2, y, high, colour, alpha, revealed);
 }
 
-void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha) {
-    if (alpha <= 0 || words.empty()) return;
-    const double x = std::round(left), middle = std::round(y);
-    shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, 0.5 * alpha);
+void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha, double revealed) {
+    if (alpha <= 0 || revealed <= 0 || words.empty()) return;
+    const double x = std::round(left), all = wide(face, words, high), shown = revealed < 1 ? all * revealed : 1e9;
+    shade(x + all / 2, y, all + 3 * high, 3.4 * high, 0.5 * alpha);
     g_.set_shader(type_);
     const float edge[] = {float(high * 14 / 40), 0.05f};
     g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(letters(face), words, high, x, middle, paint(kShade, 0.55 * alpha), 1e9);
-    line(letters(face), words, high, x, middle, paint(colour, alpha), 1e9);
+    line(letters(face), words, high, x, std::round(y), paint(kShade, 0.55 * alpha), shown);
+    line(letters(face), words, high, x, std::round(y), paint(colour, alpha), shown);
     g_.set_shader(-1);
 }
 

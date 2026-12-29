@@ -171,11 +171,11 @@ std::vector<std::string> Screen::lines(const std::string& text, double high, dou
     return rows;
 }
 
-void Screen::passage(const std::string& text, double y, double high, double alpha) {
+void Screen::passage(const std::string& text, double y, double high, double alpha, Face face) {
     const auto rows = lines(text, high, std::min(w_ * 0.86, 220 * s_));
     y -= (double(rows.size()) - 1) * high;
     for (const auto& row : rows) {
-        ink.text(row, w_ / 2, y, high, kCream, alpha);
+        ink.text(row, w_ / 2, y, high, kCream, alpha, 1, face);
         y += high * 2;
     }
 }
@@ -251,8 +251,8 @@ void Screen::piece(const Rules& state, Piece which) {
     ink.fade(0, h_, w_, -h_ * 0.34, 0x090b10, 0.82, false);
     if (const auto* made = state.made(skill)) {
         const double title = 11 * s_, y = h_ * 0.764;
-        const double width = ink.width(made->name, title);
-        ink.text(made->name, left + width / 2, y, title);
+        const double width = ink.width(made->name, title, Face::kHead);
+        ink.text(made->name, left + width / 2, y, title, kCream, 1, 1, Face::kHead);
         const char* from = Rules::name_of(which);
         ink.text(from, left + width + title + ink.width(from, 7 * s_) / 2, y, 7 * s_, kGold);
         std::string_view words = made->text;
@@ -294,7 +294,7 @@ void Screen::panel(const Rules& state) {
             const auto skill = static_cast<Skill>(state.on[row == Panel::kWindRow ? kWind : kRoot]);
             label += "    " + std::string(Rules::name_of(skill));
         }
-        ink.text(label, mid, y, 10 * s_, selected ? kGold : kCream, selected ? 1 : 0.72);
+        ink.text(label, mid, y, 10 * s_, selected ? kGold : kCream, selected ? 1 : 0.72, 1, Face::kHead);
         y += 22 * s_;
     }
     ink.hint(Key::kUse, "Choose", mid - 37 * s_, h_ * 0.91, hint_, 1);
@@ -315,7 +315,7 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
         const auto& cut = state.cut;
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
         ink.block(0, 0, w_, h_, 0x100e13, dark);
-        passage(cut.text, h_ / 2, 10 * s_, smooth(0.7, 1, dark));
+        passage(cut.text, h_ / 2, 10 * s_, smooth(0.7, 1, dark), Face::kHead);
     } else {
         if (!state.cut.on()) {
             hearts(state, view);

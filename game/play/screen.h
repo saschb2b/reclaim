@@ -28,7 +28,7 @@ private:
     void panel(const Rules& state);
     void piece(const Rules& state, Piece which);
     std::vector<std::string> lines(const std::string& text, double high, double wide) const;
-    void passage(const std::string& text, double y, double high, double alpha);
+    void passage(const std::string& text, double y, double high, double alpha, Face face = Face::kText);
     beyond::Graphics& g_;
     const beyond::Input& devices_;
     double w_ = 0, h_ = 0, stage_ = 0, top_ = 0, s_ = 0, hint_ = 0;
