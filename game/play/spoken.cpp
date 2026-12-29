@@ -1,15 +1,15 @@
-#include "game/play/talk.h"
+#include "game/play/spoken.h"
 
 namespace reclaim {
 
 namespace {
 
 constexpr int kGran = 0, kTaper = -1;
-constexpr Point kSand{1210, 440}, kCamp{372, 868};
+constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{346, 846};
 
 }  // namespace
 
-Talk::Talk(Rules& state, Place place, bool night) : state_(state), place_(place), night_(night) {
+Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(place), night_(night) {
     if (place == kYard) {
         state.start_home();
         state.story.at = 3;  // Nothing of the tale comes in between.
@@ -20,6 +20,10 @@ Talk::Talk(Rules& state, Place place, bool night) : state_(state), place_(place)
         state.wolves.clear();
         state.clock = 0.25;
         stand(kSand.x, kSand.y, 0);
+        if (place != kHeath) {
+            stand(kComes.x, kComes.y, kPi);
+            return;
+        }
         const Point close[] = {{331, 830}, {352, 846}, {318, 852}};
         for (size_t i = 0; i < std::size(close); i++) {
             Person& one = state.people[i];
@@ -31,26 +35,26 @@ Talk::Talk(Rules& state, Place place, bool night) : state_(state), place_(place)
     weather();
 }
 
-void Talk::weather() {
+void Spoken::weather() {
     if (!night_) return;
     state_.rain = state_.wet = state_.clouds = 1;
     if (state_.is_home()) state_.dark = 0.9;
     else state_.clock = 0.75;
 }
 
-void Talk::say(int who, const char* text) {
+void Spoken::say(int who, const char* text) {
     next_ = {text, 0, 1.6 + static_cast<double>(std::string(text).size()) * 0.055, who, {}};
 }
 
-void Talk::stand(double x, double y, double dir) {
+void Spoken::stand(double x, double y, double dir) {
     state_.hero.x = x, state_.hero.y = y, state_.hero.dir = dir;
     jumped_ = true;
 }
 
-bool Talk::step(const Voices& voices, Input& input) {
+bool Spoken::step(const Voices& voices, Input& input) {
     jumped_ = t_ == 0 && beat_ == 0;
     const int before = beat_;
-    const bool goes_on = place_ == kYard ? yard(voices, input) : heath(voices, input);
+    const bool goes_on = place_ == kYard ? yard(voices, input) : place_ == kHeath ? heath(voices, input) : place_ == kOkka ? okka(input) : away(input);
     t_ = beat_ == before ? t_ + 1 : 0;
     state_.events.clear();
     state_.step(1.0 / 60, input);
@@ -60,7 +64,7 @@ bool Talk::step(const Voices& voices, Input& input) {
 }
 
 // She walks up to Gran, is caught, runs back to the gate, and catches her in the end.
-bool Talk::yard(const Voices& voices, Input& input) {
+bool Spoken::yard(const Voices& voices, Input& input) {
     const auto rests = [&](int after) { return t_ > after && voices.quiet(); };
     switch (beat_) {
     case 0:  // Gran is still outside of the picture
@@ -95,8 +99,55 @@ bool Talk::yard(const Voices& voices, Input& input) {
     return true;
 }
 
+// Both of her talks, to their ends
+bool Spoken::okka(Input& input) {
+    const double x = kBeside.x - state_.hero.x, y = kBeside.y - state_.hero.y, far = length(x, y);
+    switch (beat_) {
+    case 0:
+        if (t_ < 30) break;
+        if (far > 3) input.x = x / far, input.y = y / far;
+        else beat_++;
+        break;
+    case 1:
+    case 2:
+        input.act = t_ == 40;
+        if (t_ > 40 && !state_.talk.on()) beat_++;
+        break;
+    default: return t_ < 60;
+    }
+    return true;
+}
+
+// Taper goes in the middle of a line, comes back, and the next one is said.
+bool Spoken::away(Input& input) {
+    const Point to = beat_ == 2 ? kComes : kBeside;
+    const double x = to.x - state_.hero.x, y = to.y - state_.hero.y, far = length(x, y);
+    const auto goes = [&] { if (far > 3) input.x = x / far, input.y = y / far; };
+    switch (beat_) {
+    case 0:
+    case 3:
+        if (t_ >= 30) goes();
+        if (t_ >= 30 && far <= 3) beat_++;
+        break;
+    case 1:
+        input.act = t_ == 30;
+        if (state_.talk.step == 7 && state_.talk.t > 0.6) beat_++;
+        break;
+    case 2:
+        goes();
+        if (t_ > 150) beat_++;
+        break;
+    case 4:
+        input.act = t_ == 30;
+        if (t_ > 30 && !state_.talk.on()) beat_++;
+        break;
+    default: return t_ < 60;
+    }
+    return true;
+}
+
 // On the palest ground there is, then among three who stand close together
-bool Talk::heath(const Voices& voices, Input& input) {
+bool Spoken::heath(const Voices& voices, Input& input) {
     const auto rests = [&](int after) { return t_ > after && voices.quiet(); };
     switch (beat_) {
     case 0:

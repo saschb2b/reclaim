@@ -20,6 +20,14 @@ void Voices::resume(const State& state) {
 }
 
 void Voices::step(const State& state) {
+    // In a talk the rules say how long everything stands, and a press ends a line at once.
+    const bool talked = talks_;
+    talks_ = state.talk.on();
+    if (talks_ || (talked && !state.saying.there())) {
+        now_ = state.saying, waiting_ = {}, pause_ = 0;
+        if (now_.t == 0) speech_.begin();
+        return;
+    }
     // Let the first voice finish. The next still gets its full time after a short silence.
     if (pause_) pause_--;
     if (now_.there() && (now_.t += 1. / 60) >= now_.lasts) now_ = {}, pause_ = 18;

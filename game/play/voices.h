@@ -20,6 +20,7 @@ public:
 private:
     Text now_, waiting_;
     int pause_ = 0;
+    bool talks_ = false;  // two in turn, as the rules have it
     Speech speech_;
     Box box_, body_;
 };
