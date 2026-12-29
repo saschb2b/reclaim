@@ -1,0 +1,1 @@
+- **A fire in the grass has a front.** It runs with the wind, high where the grass is high, and leaves black ground and embers behind. Against the wind it only creeps, and wet ground stops it. Its smoke shows where the wind goes.
