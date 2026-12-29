@@ -47,15 +47,18 @@ int main() {
         std::string error;
         HeroBody body;
         const std::string name = who.name;
-        if (!check(read(std::string(RECLAIM_FOLDER) + "/game/models/living/" + name + ".glb", file) && body.read({file.data(), file.size()}, error), (name + " has a body " + error).c_str())) continue;
+        const bool is_there = read(std::string(RECLAIM_FOLDER) + "/game/models/living/" + name + ".glb", file) && body.read({file.data(), file.size()}, error);
+        check(is_there, name + " has a body. " + error);
+        if (!is_there) continue;
         size_t quads = 0;
         for (const HeroBody::Part& part : body.parts) quads += part.quads;
-        check(quads < 15000 / 2, (name + " is light enough").c_str());
+        check(quads < 15000 / 2, name + " is light enough");
         for (const char* const move : who.moves) {
             const HeroBody::Movement* const found = body.movement(move);
-            if (!check(found != nullptr, (name + " " + move).c_str())) continue;
+            check(found != nullptr, name + " has the movement " + move);
+            if (!found) continue;
             const bool goes = std::string(move) == "walks" || std::string(move) == "runs" || std::string(move) == "stalks" || std::string(move) == "flees";
-            if (goes) check(found->loops && found->ahead > 0, (name + " gets ahead when it " + move).c_str());
+            if (goes) check(found->loops && found->ahead > 0, name + " gets ahead when it " + move);
             // Nobody hangs in the air or in the ground: at the end of it a bone is still close to where it belongs.
             HeroPose pose;
             std::vector<float> rows;
@@ -64,9 +67,9 @@ int main() {
                 body.bend(pose, rows, {});
                 bool is_near = true;
                 for (const float number : rows) is_near = is_near && std::fabs(number) < 120;
-                check(is_near, (name + " stays in one piece when it " + move).c_str());
+                check(is_near, name + " stays in one piece when it " + move);
             }
         }
     }
-    return check_result();
+    return result();
 }
