@@ -298,7 +298,7 @@ void add_cactus(const Thing& thing, const Look& look, bool leaves, Modeller& bod
         plant_there(net.crown, thing.x - tree.middle, thing.y + tree.stands, 0, false, 0, to);
         if (count < 1) return;  // Not every one has a star.
         // Its picture has the dry star, and the flower lies on that. A card would have the shade that its root has, on the ground behind the cactus.
-        if (look.awake > 0.4) add_star({static_cast<double>(middle[0] / count) - tree.middle, tree.stands + static_cast<double>(middle[1] / count) + 2, static_cast<double>(top) + 1}, blossom, body);
+        if (look.awake > 0.4) add_star({static_cast<double>(middle[0] / count) - tree.middle, tree.stands + static_cast<double>(middle[1] / count) + 7, static_cast<double>(top) + 5}, blossom, body);
         return;
     }
     const float opens = static_cast<float>(1 + 0.55 * smooth(0.4, 1, look.awake));

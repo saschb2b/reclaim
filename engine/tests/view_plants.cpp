@@ -10,6 +10,7 @@
 #include "view/hedges.h"
 #include "view/plants.h"
 #include "view/vector.h"
+#include "view/water.h"
 #include "view/wood.h"
 
 using namespace beyond;

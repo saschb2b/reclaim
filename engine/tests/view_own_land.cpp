@@ -13,6 +13,8 @@
 #include "view/meadow.h"
 #include "view/model_pieces.h"
 #include "view/paint_box.h"
+#include "view/plants.h"
+#include "view/tones.h"
 #include "view/water.h"
 #include "view/wind.h"
 #include "view/wood.h"
@@ -67,8 +69,8 @@ void test_plants() {
     }
     int dead = 0, shown = 0;
     for (const Tree& tree : all_trees(kOwnLand)) dead += tree.is_bare, shown |= 1 << tree.picture;
-    check(dead == 2 && (shown >> kDeadCrown & 1) && (shown >> kDeadBush & 1) && (shown >> kCactusPicture & 1) && (shown >> kOakCrown & 1), "the lighter qualities have pictures of all that grows there, and of what has died");
-    for (const Corner& corner : grow_tree(dead_bush(), 0).crown) if (!is_wood(corner)) return check(false, "nothing that has died has a leaf");
+    check(dead == 1 && (shown >> kDeadCrown & 1) && (shown >> kDeadBush & 1) && (shown >> kCactusPicture & 1) && (shown >> kOakCrown & 1), "the lighter qualities have pictures of all that grows there, and of what has died");
+    for (const Corner& corner : grow_tree(dead_tree(), 0).crown) if (!is_wood(corner)) return check(false, "a dead tree has no leaf");
     check(flora_of(kOwnLand).tints[5].width > 0 && flora_of(0).tints[5].width == 0 && flora_of(6).tints[5].width == 0, "only there the cactuses have a green of their own");
 }
 
@@ -82,7 +84,7 @@ void test_ground() {
     check(form.height(0, 0) == 6 && form.height(-1, -1) == 0 && form.height(3, 2) == 19 && form.height(2, 1) == 13, "a piece of a land knows how high the next one begins");
     check(form.height(4, 0) == 0 && form.height(0, -2) == 0, "and no more than that");
     for (const int kind : {GroundStyle::kDust, GroundStyle::kGround, GroundStyle::kMud}) check(style_of(kind).outdoors && style_of(kind).keeps > 0.5f, "what lies loose on it keeps prints");
-    check(tone_of(kOwnLand).key.red == plain_tone().key.red && tone_of(kOwnLand).ambient.blue == plain_tone().ambient.blue, "and it is lit as a land, not as a cellar");
+    check(tone_of(kOwnLand).much == plain_tone().much && tone_of(kOwnLand).green.green == plain_tone().green.green && tone_of(kOwnLand).green.blue == plain_tone().green.blue, "and it is lit as a land, not as a cellar");
     check(look_of(Liquid::kBlue, kOwnLand, true).ground[3] <= 0, "its water lies on its own ground and brings none");
 }
 
