@@ -17,6 +17,7 @@ public:
     void start_home();
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
+    void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
     bool is_home() const { return land.is_home; }
@@ -58,6 +59,7 @@ public:
 
 private:
     void new_game(bool home);
+    Point last_view{-1, -1};
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 
     // wind.cpp, fire.cpp
