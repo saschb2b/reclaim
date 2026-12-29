@@ -1,0 +1,49 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch: # by hand, on any branch
+permissions:
+  contents: read
+concurrency:
+  # main's run goes on to its end, and of a request only its newest state is checked
+  group: checks-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  # The tools, the documents and their links, the entries for players
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: sources
+        continue-on-error: true
+        timeout-minutes: 2 # one in fifty stands still
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.sources.outcome != 'success'
+        timeout-minutes: 5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -v
+
+  # The one check that `main` asks for. A draft has only the quick ones, and cannot be merged with them.
+  gate:
+    name: ${{ github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
+    needs: [unit]
+    if: ${{ always() && !(cancelled() && github.event.pull_request.draft) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for result in $RESULTS; do
+            [ "$result" = success ] || [ "$result" = skipped ] || exit 1
+          done
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

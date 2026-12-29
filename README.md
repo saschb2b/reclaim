@@ -1,1 +1,34 @@
-# reclaim
+# Reclaim
+
+One hero, a jar of ashes at her belt, and lands that have lost their water. An action role-playing game in a small, lit pixel world that is played with a
+controller. *Reclaim* is a working title.
+
+You carry the ashes of the woman who raised you from land to land. Every land has a law of its own. At first it works against you, then you learn to use
+it, and in the end you take a piece of it along. That piece changes what you can do everywhere else. Where a part of her has found its place the water comes
+back, the land turns green, and a second game begins in it.
+
+**It is at its very beginning.** What is there and what is not is listed in [the design](docs/GAME.md#what-is-there). There is nothing to download yet.
+
+## Read on
+
+| | |
+| --- | --- |
+| [The game](docs/GAME.md) | What it is, how a land works, how the pieces combine, the first land |
+| [The direction](docs/DIRECTION.md) | What the owner loves, what they refused and what is decided |
+| [The niche](docs/research/niche.md) | What is out there already, and why this game and not another |
+| [AGENTS.md](AGENTS.md) | How we work here, people and agents alike |
+| [Taking part](CONTRIBUTING.md) | What is welcome, and what needs a word before |
+
+## Where it comes from
+
+Nothing here begins from scratch.
+
+- **The engine** and its picture are those of [Dungeons of Infinity and Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond):
+  the light and its shadows, the water, the rain and the mud, the wind, the forest and every blade of grass. The same owner wrote it. Nothing of the game that
+  it was made for comes along.
+- **The rules of camps**, how a pack guards, chases, calls for help and sleeps, are those of [Open Work Work](https://github.com/saschb2b/open-work-work).
+- **The hero is Taper**, a lamplighter. She was made for Beyond, too, and she is ours.
+
+## Licence
+
+[GPL-3.0](LICENSE), like the engine. The owner may also publish it under other terms.

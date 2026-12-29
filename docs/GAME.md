@@ -1,0 +1,100 @@
+# The game
+
+**You leave a part of her in the land, and a part of the land goes with you.**
+
+Lines that begin with *Proposal* come from an agent, and the owner has not decided about them.
+
+## How a land works
+
+Every land has one law of nature. Its houses, its people, its beasts and its plants have all come to terms with it, and one can see that before anybody says a word.
+
+1. **It is against you.** You arrive and do everything wrong.
+2. **You use it.** You see how the others live with it, and do the same.
+3. **You carry it.** A piece of the land goes with you, and its law holds wherever you put that piece.
+
+So a land has more to offer than another set of enemies. It has a question of its own, and its answer goes on being useful.
+
+**What each land needs,** before anybody builds it:
+
+| | On the heath |
+| --- | --- |
+| One law | One wind carries everything: scent, sparks, sand, leaves, sound |
+| Who lives by it | Everybody lives in the lee. Each house has two doors, and the one in the wind stays shut |
+| What it does against you | They smell you |
+| What night changes | Those in the camps sleep, and nobody moves when the wind turns |
+| How it is thirsty, in its own way | Pale grass, dead trees, a lake bed with cracks, sand that has come in from the south |
+| Its second face, in its own way | Rain on dust, then a lake with leaves that sail, and the sand is in bloom |
+| The place for the ashes | A stone at the thorn tree, on top of the spring |
+| The piece | The wind |
+
+## The pieces and what they make of each other
+
+There is no loot, and no dice are thrown. A piece of a land is one rule, and it is put on one of the hero's skills. It can be moved whenever one rests.
+
+- **The wind** carries what the skill sends out.
+- **The root** lets something grow where the skill touches the ground.
+
+Two rules on one skill make a third thing by themselves. Nobody has written a list of combinations, the rules do it:
+
+| Skill | With the wind | With the root | With both |
+| --- | --- | --- | --- |
+| Sweep | It leaves the blade and goes where the wind goes | A hedge grows where it was. It hides you and holds others up | The hedge runs off with the wind |
+| Stone | It stays in the wind and goes through whatever it meets | Thorns where it lands | It rides the wind and sows thorns on its way |
+| Ember | The fire travels, and even wet ground burns | Lilies grow from the ashes and heal | A fire goes with the wind and leaves lilies behind |
+| Roll | With the wind behind you, you glide, over water too | A green trail that closes behind you, and a path on the water | A bridge that stays |
+
+With two pieces these are 12 things to do, with three they are 28, with four 60. Each new land makes everything before it new, and that is how the game grows. It also means that a piece is not finished when it works alone.
+
+## The same land twice
+
+When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the springs run, the lake fills, and the green follows the water.
+
+After that the law turns round. What was dry and open is water now, and the same wind drives leaves over it that carry you. What slept in the mud is awake. Fire dies in the wet grass unless the wind carries it. Every afternoon there is a shower, and for so long nobody hears your steps.
+
+The garden around the stone shows how far you have come in the second game. It grows in steps, with what you did there. Whoever wants to go on to the next land can do so at any time, and come back.
+
+A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
+
+## Day and night
+
+A day has three and a half minutes. By day a camp has guards, at night it sleeps, all but one. With the two faces of a land that makes four: the dry day, the dry night, the green day, the green night. At a fire one sleeps until morning or until night. That is a choice, and never a bar that wants to be filled.
+
+## Home
+
+The game begins at her house, a long time ago. She shows what one does there every day: clear the path, take the other door when the wind has turned, put an ear on the step and listen, light the lamp. She does not say why.
+
+Then she has died. In the first land each of these habits turns out to be what keeps people alive there, and one understands where she came from.
+
+## The first land: the heath
+
+- **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- **At night** they sleep. The wind turns, and they do not. Now they lie in it, and the way to the stone is open.
+- **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
+- **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
+- **After the water:** something without eyes lives in the mud and hears every wave. An old one sleeps in the lake. The tree on the isle that never opened has opened, and it holds the root.
+
+## Taper
+
+She is a lamplighter who grinds her own blades: a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed, dry and quick.
+
+*Proposal:* the woman who raised her was the lamplighter of the home village, and the hat was hers. So the skills of the game are her trade: she throws embers because she lights lamps, she glides because she has that coat, and the first thing one learns at home is to light one. Plait and coat tails show where the wind goes.
+
+## Not decided yet
+
+- *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
+- *Proposal:* it is a grandmother. The owner said grandma or grandpa.
+- *Proposal:* nobody dies. Beaten beasts run off, and the hero wakes where she rested last.
+- *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
+
+Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
+
+## What is there
+
+| Part | State |
+| --- | --- |
+| The rules of the home village and the heath, both faces | Written and played by programs. They come in with a request of their own |
+| The heath, the house and Taper in the picture of the engine | Built. They come in with a request of their own |
+| People, wolves, the ones in the mud, the old one, sheep, the dog | Rules only. Nobody has drawn them |
+| Effects, words on the screen, sound | Not there |
+| A program that one can play | Not there |
+| Levels and ranks of skills | Not there |

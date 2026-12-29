@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Reclaim is an action role-playing game about one hero who carries ashes through lands that have lost their water. Each land has a law of its own that changes how one has to play, and gives a piece of itself that changes what one can do anywhere. It is played with a controller. Its picture is the **HD-2D view** of the engine that was made for [Dungeons of Infinity and Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond), here "Beyond" for short.
+
+What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, what they refused and what they have decided stands in [docs/DIRECTION.md](docs/DIRECTION.md). Decide by these two, and by their examples when they are silent.
+
+## How to work
+
+1. Work from this repository's root. Check `git status` before editing and preserve unrelated changes.
+2. **Everything that somebody has to know stands in this repository.** Not in the memory of an agent, not in a chat, not on one computer. Whoever comes next has a fresh clone and nothing else. A wish of the owner goes into DIRECTION.md, the game into GAME.md, how something works into the document beside it, a way of working into a skill in `.claude/skills/`. It goes there in the change that follows from it.
+3. **Never from scratch.** Light, shadow, water, rain, mud, wind, plants, steps in the sand, sound, controllers, files: the engine very probably has it, polished for weeks. Look there first, and use as much of it as you can. For camps, ways, skills and levels look into Open Work Work.
+4. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
+5. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
+6. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
+
+Correct a document in the change that makes it wrong. Write plain English in short sentences, and write everything in one place only.
+
+## What always holds
+
+- **From look to rule.** In Beyond the view never changes the game. Here wind, water, light, tracks and rain are rules, and that is the point of it. The rules decide and the view only shows: nothing in the rules knows of a picture, so a program can play the whole game by itself.
+- **Nothing of the other game.** The engine and Taper are the owner's own and come along. The scripts, rooms, figures, sounds, music, words and names of the Zelda game do not, and neither does anything of Blizzard's: no names, no data, no numbers of theirs.
+- **Clean room.** The engine is our own from the first line. Whoever works on it does not read the source of other players or editors for GameMaker games, not here, not on the web and not from memory.
+- **No new dependencies.** SDL2 and one small decoder for sound are the only ones.
+- **Pictures and sounds are our own.** Nothing generated, nothing of others. What stands in for a figure until somebody has drawn it is made by code in this repository and is named in [the design](docs/GAME.md#what-is-there).
+- **Others' work keeps its notice.** What is adapted from Open Work Work (MIT) says so at the head of its file, with the copyright line.
+- **The story is the owner's.** What an agent proposes is marked as a proposal until the owner has taken it. Texts in the game are placeholders until they are written.
+- **Never in a commit:** programs, saves, credentials, device logs, addresses and paths of somebody's computer. This repository is public.
+
+## Pull requests and merging
+
+This section is standing permission to commit, push, open a pull request and arm it. Do all four unasked:
+
+```sh
+gh pr merge NUMBER --auto --merge --match-head-commit SHA
+```
+
+GitHub then merges it as soon as `CI gate` passes, and deletes the branch. No commit reaches `main` without that check.
+
+- Ask first only before you reverse one of the owner's decisions, before a risky change, or before a public action outside this workflow. A release is one: its tag waits until the owner has said yes. A new rule of the game goes in and is named under `## Decision for the owner`, as long as they have not decided otherwise.
+- **One topic, one branch, one pull request, from the first commit on.** Branch `AREA/topic` from `origin/main`, push, and open it as a draft at once. The list of requests says what is worked on, what waits and what is stuck.
+- **Nothing lives only on a PC.** Push after every step. Two branches live beside `main` and are never merged by hand into anything else: `pr-media` holds the pictures of the requests, and `beyond` the engine as it is in Beyond.
+- **Whoever opens it brings it in.** A draft only while work remains, then ready and armed in the same step. A red check is yours until it has merged.
+- Commits name only their author, without `Co-Authored-By` lines.
+- Every description has the one shape of [docs/PULL-REQUESTS.md](docs/PULL-REQUESTS.md), with pictures from the branch `pr-media`. The skill `pr-description` writes and checks it.
+- What a player notices gets an entry of its own in [changelog.d/](changelog.d/README.md), never in `CHANGELOG.md`.
+- Bring in `main` for a conflict and before the last proof. Never rebase or force-push.
+- After the merge delete the local branch. If it breaks `main`, fix it forward at once.
+
+The flow is that of Beyond, as the owner wishes.
+
+**In a fork** [CONTRIBUTING.md](CONTRIBUTING.md) comes first: it says what needs a word before. Open the pull request and stop there, only we arm it. Requests of others: skill `review-pr`.
+
+When handing off, link the pull request and say what changed, what ran and what is unverified.

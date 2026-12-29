@@ -1,0 +1,7 @@
+# Text has the same line ends on every system, and nothing touches what is no text
+* text=auto eol=lf
+*.glb binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
