@@ -84,7 +84,9 @@ void Rules::place_ashes() {
     for (Beast& wolf : wolves) {
         lie_to(wolf);
         wolf.keeps = false, wolf.suspects = 0;
-        if (wolf.hp > 0 && !wolf.under) wolf.state = Beast::kReturn, wolf.t = -20;
+        if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
+        if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
+        wolf.state = Beast::kReturn, wolf.t = -20;
     }
 }
 
@@ -159,7 +161,7 @@ void Rules::step_cut(double dt) {
     save(hero);
     for (Person& one : people) save(one);
     save(dog);
-    for (Beast& wolf : wolves) if (!wolf.under) save(wolf);
+    for (Beast& wolf : wolves) if (!wolf.under && !wolf.rising) save(wolf);
     if (wake > 0.6 && sleepers.empty()) let_water_come();
     if (wake < 1.5 || (cut.end += dt) <= 1.6) return;
     cut = {};
@@ -238,6 +240,7 @@ void Rules::sleep_until(double until) {
 }
 
 void Rules::begin_until(double until) {
+    const bool dawn = clock < kDawn && (until < clock || until >= kDawn);
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
     puffs.clear();
@@ -246,8 +249,9 @@ void Rules::begin_until(double until) {
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;
     wind = {};  // They lay down in the last wind of the day.
+    if (dawn) raise_pack();
     for (Beast& wolf : wolves) {
-        if (wolf.under) continue;
+        if (wolf.under || wolf.rising > 0) continue;
         wolf.hp = 4, wolf.suspects = 0, wolf.t = 0;
         lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
@@ -351,7 +355,9 @@ void Rules::step(double dt, Input input) {
     if (is_home()) return step_home(dt);
     if (!cut.on()) {
         (awake ? notes.green : notes.dry) += dt;
+        const bool before_dawn = clock < kDawn;
         clock += dt / kDay;
+        if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
     step_people(dt);
