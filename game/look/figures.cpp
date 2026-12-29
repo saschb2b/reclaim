@@ -174,7 +174,7 @@ Figures::Shown Figures::shown_of(One& one, const Beast& beast, const Rules& stat
 // Her eyes belong to Taper as soon as Taper is near, and to the smoke when nobody is. Whoever stands still beside her gets a hand on the shoulder, and at the fire a place under her wrap.
 Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& state) const {
     constexpr double kNear = 95, kBeside = 15, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
-    constexpr double kUnder = 61, kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
+    constexpr double kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
     constexpr double kNeck = 52;
     Shown shown;
     shown.is_there = !her.inside;
@@ -187,23 +187,34 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
         shown.name = "walks", shown.over = 0.2;
         return shown;
     }
-    if (at_step && (state.story.at == 4 || state.story.at == 5)) {
+    if (at_step && (state.story.at >= 4 && state.story.at <= 6)) {
         shown.name = "listens", shown.over = 0.9;
         shown.turned = -90;  // The step is to the west of her.
+        return shown;
+    }
+    if (state.story.at == 7 && state.story.phase == State::Story::kComes && state.story.t < State::kGetsUp) {
+        shown.name = "gets_up", shown.lasts = State::kGetsUp, shown.part = state.story.t / State::kGetsUp;
+        shown.turned = -90, shown.over = 0.25;
+        return shown;
+    }
+    if (state.hearth_lit) {
+        one.began = -1;
+        if (state.wrap > 0) {
+            // Keep the last turn as she closes. Taper can already be on the way out.
+            shown.is_around = true;
+            if (state.wrap < 1) shown.name = "opens", shown.lasts = kOpens, shown.part = state.wrap, shown.over = 0.25;
+            else shown.name = "holds", shown.over = 0.3;
+        } else if (state.hero.still < kWaits) {
+            shown.name = "watches", shown.turned = degrees_of(state.wind.a), shown.over = 0.6;
+        } else shown.name = "stands";
         return shown;
     }
     const bool is_beside = far < kBeside && state.hero.still > kWaits;
     if (is_beside && one.began < 0) one.began = time_;
     if (far > kBeside + 3) one.began = -1;
     if (one.began >= 0) {
-        const double t = time_ - one.began;
-        // One looks into the wrap only if Taper is before her or to the east of her. From the west it would show nothing but her back.
-        const bool is_seen = std::fabs(std::remainder(there - kUnder, 360.0)) < 78, opens = state.hearth_lit && is_seen;
-        shown.turned = there - (opens ? kUnder : kAtHand);
-        shown.is_around = opens;
-        if (!opens) shown.name = "shoulder", shown.over = 0.6;
-        else if (t < kOpens) shown.name = "opens", shown.lasts = kOpens, shown.part = t / kOpens, shown.over = 0.25;
-        else shown.name = "holds", shown.over = 0.3;
+        shown.turned = there - kAtHand;
+        shown.name = "shoulder", shown.over = 0.6;
         return shown;
     }
     if (far > kNear) {
