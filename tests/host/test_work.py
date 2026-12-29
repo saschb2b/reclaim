@@ -19,14 +19,17 @@ class SharedTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
         self.home = self.root / 'team'
+        settings = patch.dict(os.environ, RECLAIM_HOME=str(self.home))
+        settings.start()
+        self.addCleanup(settings.stop)
+        os.environ.pop('RECLAIM_PLACE', None)  # these tests may run inside a heavy job themselves
 
     def test_third_waits_and_runs_after_a_place_is_free(self):
         with work.place(self.home / 'slots', 2, 'first'):
             with contextlib.ExitStack() as second:
                 second.enter_context(work.place(self.home / 'slots', 2, 'second'))
                 command = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'import sys; print("started"); sys.exit(7)']
-                with subprocess.Popen(command, env={**os.environ, 'RECLAIM_HOME': str(self.home)},
-                                      stdout=subprocess.PIPE, text=True) as third:
+                with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as third:
                     try:
                         self.assertIn('Two heavy jobs', third.stdout.readline())
                         self.assertIsNone(third.poll())
@@ -35,6 +38,12 @@ class SharedTests(unittest.TestCase):
                     output, _ = third.communicate(timeout=15)
                     self.assertEqual(output.strip(), 'started')
                     self.assertEqual(third.returncode, 7)
+
+    def test_a_heavy_job_does_not_wait_for_itself(self):
+        inner = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'print("done")']
+        with work.place(self.home / 'slots', 2, 'first'):
+            done = subprocess.run([sys.executable, reclaim.__file__, 'heavy', *inner], stdout=subprocess.PIPE, text=True, timeout=30)
+        self.assertEqual(done.stdout.strip(), 'done')
 
     def test_cache_is_shared_but_sources_and_builds_are_local(self):
         with patch.dict(os.environ):
@@ -66,6 +75,26 @@ class SharedTests(unittest.TestCase):
             (folder / name).touch()
         work.clean(self.root)
         self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(keep))
+
+    def test_a_build_may_live_on_another_disk(self):
+        name = 'test_one.exe' if os.name == 'nt' else 'test_one'
+        programs = [self.root / disk / 'check/engine' / name for disk in ('fast', 'other')]
+        for program in programs:
+            program.parent.mkdir(parents=True)
+            program.touch()
+            (program.parent / 'CTestTestfile.cmake').touch()
+        here, there = self.root / 'here', self.root / 'there'
+        here.mkdir()
+        (there / '.build').mkdir(parents=True)
+        work.elsewhere(here / '.build', self.root / 'fast')
+        work.elsewhere(here / '.build', self.root / 'other')  # what is there stays
+        work.clean(here, ['one'])
+        self.assertEqual([program.exists() for program in programs], [False, True])
+        # The whole of `.build` may lead away. A link inside it could lead to the programs of somebody else.
+        work.elsewhere(there / '.build/check', self.root / 'other/check')
+        with self.assertRaises(SystemExit):
+            work.clean(there, ['one'])
+        self.assertTrue(programs[1].exists())
 
     def test_every_engine_test_goes_once(self):
         names = list(range(166))

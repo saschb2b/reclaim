@@ -8,6 +8,7 @@ reclaim.py cost [quick|full|start|soak|parts] measures the wait, pictures and me
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -107,8 +108,12 @@ def main(words=None):
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
     setting = os.environ.get('RECLAIM_HOME') or git('config', '--local', '--get', 'reclaim.home', may_fail=True)
     home = Path(setting).expanduser() if setting else common / '.build/team'
-    if not home.is_absolute():
+    disk = os.environ.get('RECLAIM_BUILD') or git('config', '--local', '--get', 'reclaim.build', may_fail=True)
+    disk = Path(disk).expanduser() if disk else None
+    if not home.is_absolute() or disk and not disk.is_absolute():
         sys.exit('Give the whole path of the shared folder so every checkout finds it.')
+    if disk:
+        work.elsewhere(ROOT / '.build', disk / f'{ROOT.name}-{hashlib.sha1(str(ROOT).encode()).hexdigest()[:8]}')
     try:
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
