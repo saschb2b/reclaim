@@ -124,13 +124,16 @@ def gets_up(t):
     return dict(p, feet=feet, toes=toes, knees=knees, gust=t, shows=dict(shut=float(t < .10)))
 
 
-REACHES = dict(STANDS, hips=(-.15, -.35, -.18), below=(-8, -14, 1), above=(-12, 25, -7), head=(-34, -36, 8), right=((-8.3, -1.5, 15.7), (.10, -1, .05), (-.92, -.12, -.34), (-.2, .8, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+# Whoever touches Taper stands behind her, or the engine shows Taper through the arm (Standing::draw_hidden). So the hand lies at the outside of her arm, below the hat, where one sees it. She
+# stands 11.7 beside Taper and 2.5 further back (home.cpp): with Taper to her right the arm hangs down to Taper, and with Taper to her left it comes across her felt.
+AT_RIGHT = dict(STANDS, hips=(-.10, -.35, -.20), below=(-6, -13, 2), above=(-14, 23, -1), head=(-18, -42, 6), right=((-7.2, -4.0, 10.6), (.25, -.65, .70), (-.85, -.50, -.15), (-.5, .7, -1)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
+AT_LEFT = dict(STANDS, hips=(.10, -.45, -.25), below=(16, -13, -3), above=(38, 27, -2), head=(-14, -44, 2), right=((5.3, -5.4, 11.0), (.10, -.25, 1), (.88, -.45, -.10), (-1, -.3, -.8)), loose=dict(right=0), fingers={1: 1.0, -1: .22}, blow=.8)
 
 
-def shoulder(t):
-    """Her free hand lies on Taper's shoulder, and once in a while it says so."""
-    p, pats = alive(REACHES, t, .7), max(wave(t, 3, .02), 0) * float(soft(np.clip((.34 - abs(t - .17)) / .1, 0, 1)) if t < .34 else 0)
-    return dict(p, right=moved(REACHES['right'], 0, 0, .55 * pats), shows=dict(glad=1.0))
+def touches(at, t):
+    """Her free hand lies on Taper's arm, and once in a while it says so."""
+    p, pats = alive(at, t, .7), max(wave(t, 3, .02), 0) * float(soft(np.clip((.34 - abs(t - .17)) / .1, 0, 1)) if t < .34 else 0)
+    return dict(p, right=moved(at['right'], .25 * pats, 0, .55 * pats), shows=dict(glad=1.0))
 
 
 def to_open(k, t):
@@ -155,5 +158,5 @@ def holds(t):
 
 
 MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60), watches=dict(pose=watches, seconds=7.0, loop=True),
-             listens=dict(pose=listens, seconds=5.0, loop=True), shoulder=dict(pose=shoulder, seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
+             listens=dict(pose=listens, seconds=5.0, loop=True), at_right=dict(pose=lambda t: touches(AT_RIGHT, t), seconds=5.4, loop=True), at_left=dict(pose=lambda t: touches(AT_LEFT, t), seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
              gets_up=dict(pose=gets_up, seconds=2.2))
