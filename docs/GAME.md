@@ -200,7 +200,7 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 

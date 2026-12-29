@@ -151,7 +151,7 @@ The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nun
 
 As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is Reclaim under AppData/Roaming on Windows or XDG_DATA_HOME on Linux (usually ~/.local/share). Starting a new download finds the same journey. A script stays out of that folder.
 
-`game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
+`game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run. For a new journey `Save::set_aside` renames `journey` to `journey.old`. Then the new one is written at once. If the old one cannot be renamed, nothing begins and the title says so.
 
 Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 8) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 

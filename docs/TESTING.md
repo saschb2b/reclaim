@@ -195,14 +195,15 @@ python3 tools/pages/seams.py .build/shots/seams/dry-sheet.png .build/shots/seams
 
 ## Going on later
 
-`play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write.
+`play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write. It begins two new journeys after one another and compares the file that was set aside byte for byte.
 
-For a picture of Continue, give the test a new empty folder. This leaves a journey in the garden. A separate hidden run reads only from there. It chooses Continue and pauses. Neither program touches the player's folder.
+For a picture of Continue, give the test a new empty folder. This leaves a journey in the garden. A separate hidden run reads only from there. It chooses Continue and pauses. Then it goes back to the title and chooses New journey. It goes back once, keeps the old one once and then begins. At each of these the old file has to be there, whole. `--resume-keys` does the same with keys. Neither program touches the player's folder.
 
 ```sh
 mkdir -p .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/test_play_save .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/load small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/shots/load large
 ```
 
 ## To the green garden

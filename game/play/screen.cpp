@@ -14,6 +14,19 @@ const char* speaker(const Rules& state, int who) {
 }
 }  // namespace
 
+void Screen::begin() {
+    meadow = {};
+    hp_ = health_ = kHearts;
+    flash_ = shine_ = visibility_ = lower_ = 0;
+    voice_ = waiting_ = {};
+    now_ = {};
+    caption_ = waits_caption_ = above_ = hops_ = was_hold_ = false;
+    place_ = true;
+    hidden_ = pause_ = recent_ = step_ = better_ = 0;
+    near_ = Act::kNone, side_ = -1;
+    for (auto& device : used_) for (int& times : device) times = 0;
+}
+
 void Screen::resume(const Rules& state) {
     hp_ = health_ = state.hero.hp;
     caption_ = state.caption.there();

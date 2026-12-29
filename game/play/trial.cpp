@@ -172,6 +172,50 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     }
 }
 
+void Trial::resume(beyond::Input& devices, bool keys) {
+    std::vector<beyond::ScriptedPress> presses;
+    const auto tap = [&](int step, Key action) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, step + 2}); };
+    tap(12, Key::kUse);  // Continue
+    tap(38, Key::kPause);
+    tap(60, Key::kUp);
+    tap(68, Key::kUp);
+    tap(76, Key::kUse);  // Back to title
+    tap(90, Key::kDown);
+    tap(98, Key::kUse);  // Leave
+    tap(120, Key::kDown);
+    tap(136, Key::kUse);  // New journey
+    tap(156, Key::kBack);
+    tap(172, Key::kUse);
+    tap(186, Key::kUse);  // The answer that is chosen keeps the old one.
+    tap(202, Key::kUse);
+    tap(216, Key::kDown);
+    tap(224, Key::kUse);
+    if (keys) devices.add_keys(presses);
+    else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
+}
+
+bool Trial::again(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    const auto shown = menu.page();
+    const auto take = [&](Pages::Page expected, const char* name) { return shown == expected && save(name, graphics, canvas, width, height); };
+    const auto is_there = [&](const char* name) {
+        std::vector<uint8_t> file;
+        return beyond::read_file(path(name), file) && file == old_;
+    };
+    switch (step) {
+    case 11: return beyond::read_file(path("journey"), old_);
+    case 50: return take(Pages::kPause, "resumed");
+    case 115: return take(Pages::kHome, "title");
+    case 132: return take(Pages::kHome, "new");
+    case 150: return take(Pages::kLeave, "begin");
+    case 168:
+    case 198: return shown == Pages::kHome && is_there("journey");
+    case 222: return shown == Pages::kLeave && is_there("journey");
+    case 230: return shown == Pages::kPlay && state.is_home() && state.time < 1 && is_there("journey.old") && !is_there("journey");
+    case kAgain: return take(Pages::kPlay, "begun");
+    default: return true;
+    }
+}
+
 void Trial::maps(beyond::Input& devices, bool keys) {
     std::vector<beyond::ScriptedPress> presses;
     const auto hold = [&](int step, Key action, int end) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, end}); };

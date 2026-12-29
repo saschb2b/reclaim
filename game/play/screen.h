@@ -19,6 +19,7 @@ public:
     bool quiet() const { return !voice_.there() && !pause_; }
     bool sweep_sign() const { return visibility_ > 0 && now_.key == Key::kSweep; }
     bool above() const { return above_; }
+    void begin();  // a new journey: nothing is known of the last one
 
 private:
     void words(const Rules& state, const LandView& view);

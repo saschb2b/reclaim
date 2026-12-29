@@ -80,7 +80,9 @@ std::string_view Pages::name(Word word) const {
     case Word::kControls: return "Controls";
     case Word::kTitle: return "Back to title";
     case Word::kQuit: return "Quit";
-    case Word::kStay: return "Stay";
+    case Word::kStay: return asks_ == Asks::kNew ? "Keep the old one" : "Stay";
+    case Word::kNew: return "New journey";
+    case Word::kBegin: return "Begin";
     default: return "Leave";
     }
 }
@@ -88,6 +90,7 @@ std::string_view Pages::name(Word word) const {
 std::string_view Pages::trouble() const {
     if (page_ == kHome && journey == Read::kUnknown) return "Unknown save version. File kept.";
     if (page_ == kHome && journey == Read::kDamaged) return "Cannot read journey. File kept.";
+    if (page_ == kHome && stuck_) return "Could not begin. Your journey is kept.";
     if (page_ == kPause && lost_) return "Controller lost.";
     return unsaved ? "Journey not saved." : settings_failed ? "Settings not saved." : "";
 }
@@ -106,8 +109,8 @@ void Pages::draw_beside(const PageSize& page, const Rules& rules) {
         if (small.empty() && continuing) small = place_and_hour(rules);
         ink_.write(Face::kHead, "Reclaim", left, first - (small.empty() ? 38 : 53) * s, 27 * s);
     } else if (page_ == kLeave) {
-        ink_.write(Face::kHead, desktop_ ? "Quit Reclaim?" : "Back to the title?", left, first - 45 * s, 13 * s);
-        small = unsaved ? "Could not save. Leave anyway?" : "Your journey is kept.";
+        ink_.write(Face::kHead, asks_ == Asks::kNew ? "Begin a new journey?" : asks_ == Asks::kDesktop ? "Quit Reclaim?" : "Back to the title?", left, first - 45 * s, 13 * s);
+        small = asks_ == Asks::kNew ? "It takes the place of the old one." : unsaved ? "Could not save. Leave anyway?" : "Your journey is kept.";
     }
     ink_.write(Face::kText, small, left, first - 23 * s, kSmall * s);
 }
