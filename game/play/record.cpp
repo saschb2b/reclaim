@@ -1,4 +1,4 @@
-// Journeys 1 to 9. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 10. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 9;
+constexpr uint8_t kJourney = 10;
 
 class Record {
 public:
@@ -113,6 +113,11 @@ public:
                 if (seen & bit) return false;
                 seen |= bit;
             }
+        }
+        if (file_[4] >= 10) for (Beast& wolf : r.wolves) {
+            Ear& ear = wolf.ear;
+            fields(ear.at, ear.drawn, ear.follows, ear.left);
+            if (!ok_ || ear.left < 0 || ear.left > Ear::kSpell || (ear.drawn && !ear.follows)) return false;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;

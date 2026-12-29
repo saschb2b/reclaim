@@ -12,7 +12,7 @@ namespace reclaim {
 
 constexpr int kCell = 8;  // pixels, as large as a tile of the view
 
-enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand };
+enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw };
 
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
@@ -74,6 +74,9 @@ struct Land {
         }
     }
 };
+
+inline bool keeps_its_leaves(const Thing& tree) { return static_cast<int>(tree.look) == 3; }  // A fir.
+bool heather_at(const Land& land, double x, double y, bool autumn = false);
 
 struct Oval {
     double x, y, wide, deep;

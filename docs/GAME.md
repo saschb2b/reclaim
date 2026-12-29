@@ -85,6 +85,7 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 - *Proposal:* **The wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after five quiet seconds. Behind a steep back it is calm for about seven times its height. A house or a rock gives a much shorter stretch of calm. Both stop a scent. In still air a scent hangs twice as long.
 - *Proposal:* **Over a rise.** A crest can hide her and the pack from each other. A sound can cross it, and so can a scent if the wind takes it there. In the same dry grass a fire runs uphill faster than it runs down.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **[What Gran hears](research/bench.md) is what the pack hears.** A step carries further on dry straw, fallen leaves and heather than on bare earth. Sweep once and there is a quiet way. The path is quiet too, and open to the eye. One step turns an ear. A second while it listens gives the place away. A knock holds the ear there for a moment. The nose and eyes still work. *For another day:* the water could soften the land until neither side hears the other coming.
 - *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
 - **The pack has a day of its own.** By day the six lie around the stone, asleep, and are hills. In their sleep they smell and hear as Gran does on the bench, and one of them snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet and the goal is taken. At night the stone stands alone, with six dents around it, and the ways are dangerous. When the lake is back they walk the same way at dusk, and stand at the shore beside Taper. *Built so far* is the other way round: guards by day, asleep at night.
@@ -170,7 +171,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. Letters on the controller below are for Xbox. The picture shows the signs of the controller in your hands. F11 or Alt and Enter switches to full screen and back.
 
-Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. Each step carries just as far.
+Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. On the same ground each walking step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
