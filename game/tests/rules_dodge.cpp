@@ -255,7 +255,7 @@ void blade() {
                 check(hit == g.events.end() && !w.hurt && !w.hit_stop && w.x == x && w.y == y, "the blade is still on its way");
                 continue;
             }
-            if (hit != g.events.end() && hit->last_hit == last && std::abs(hit->to_x - std::cos(a)) < 1e-6 &&
+            if (hit != g.events.end() && hit->blade && hit->last_hit == last && std::abs(hit->to_x - std::cos(a)) < 1e-6 &&
                 std::abs(hit->to_y - std::sin(a)) < 1e-6 && w.hurt > 0 && w.hp == (last ? 0 : 3) &&
                 g.hero.hit_stop == (last ? 0.10 : 0.07) && w.hit_stop == (last ? 0.13 : 0.10) && w.x == x && w.y == y) blows++;
             g.run(0.08);
@@ -268,6 +268,18 @@ void blade() {
     }
     printf("Blade, blow and pause together %d/40.\n", blows);
     check(blows == 40, "everything in the step of contact");
+
+    Play g = grass();
+    g.wake_old();
+    Beast& one = g.old.front();
+    one.under = false, one.state = Beast::kMouth;
+    one.x = 508, one.y = 700;
+    const int hp = one.hp;
+    g.press(button(&Input::sweep));
+    check(g.wait(0.25, [&] {
+        return std::any_of(g.events.begin(), g.events.end(), [](const Event& e) { return e.kind == Event::kDull && e.blade; });
+    }), "the edge meets stone");
+    check(g.hero.hit_stop == 0.1 && !one.hit_stop && one.hp == hp, "only the blade stops against stone");
 }
 
 void flame() {

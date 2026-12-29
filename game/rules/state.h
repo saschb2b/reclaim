@@ -197,6 +197,7 @@ struct Event {
         kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
+    bool blade = false;     // a sweep reached this place, even if a thrown stone arrived in the same step
     bool last_hit = false;  // kHit and kDull give the direction of the blow in to_x and to_y
 };
 
