@@ -383,7 +383,7 @@ void Lighting::find_watcher(const TiltedCamera& camera) { watcher_.update(storm_
 
 bool Lighting::rains() const { return rooms_.level().first(intro_) != nullptr; }
 bool Lighting::snows() const { return rooms_.level().snows(); }
-Season Lighting::season() const { return rooms_.level().season(); }
+Season Lighting::season() const { return rooms_.season(); }
 bool Lighting::is_last_evening() const { return rooms_.level().is_last_evening(); }
 
 bool Lighting::is_dark(int index) const { return rooms_.level().is_dark(index); }

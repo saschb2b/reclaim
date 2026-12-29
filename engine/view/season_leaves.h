@@ -41,6 +41,9 @@ private:
     double bare_ = 0;
 };
 
+// Tree::turns of one in a land of our own: one family of tones, gold, rust, copper and a last green. A red one would be a raspberry among them.
+int turns_in_our_land(const Tree& tree, int variant);
+
 // Which one of its kind a tree is whose picture begins at this place of a room, so that no two beside each other are the same
 int season_variant(double x, double y);
 

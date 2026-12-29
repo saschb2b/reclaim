@@ -127,6 +127,7 @@ struct Tree {
     LeafForm form = LeafForm::kPointed;
     bool snows = false;            // It is winter: snow lies on it, and berries take the place of its blossoms.
     Season season = {};            // of all other times of the year (season_leaves.h)
+    int turns = -1;                // which of the ways of a tree in autumn it goes (kOfLeaves in season_leaves.cpp). Below 0 every variant goes its own
     BarkSort bark = BarkSort::kFurrowed;
     bool is_bare = false;          // Nothing is left of it but its wood, without moss and without soil at its foot.
     bool has_crown() const { return kind != kCactus && kind != kFlowers; }

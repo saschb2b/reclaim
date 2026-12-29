@@ -25,6 +25,8 @@ How both felt on 29 December 2026, while nobody who lives there had a body yet:
 
 **The heath.** By day it is wide and beautiful, and nobody is at home: black wood on a cold hearth, open doors with nothing behind them, a place to rest where nothing stands, and no trace of the six wolves that have slept beside the stone for years. At night there is no light but Taper's, and after the water everything is in bloom except the bare square where the people live. It is missing somebody who was here this morning, a corner where the wind stops, and a reason to leave the path.
 
+**Since then her yard has a fire** in the place of the lamp, its smoke goes with the wind, and Taper carries no light. The camp has one, too. In the morning after her death the hearth is cold.
+
 **Since then the owner has decided more:** no [lanterns](DIRECTION.md#what-they-have-refused) for decoration, and most of what lives here has [got up out of the ground](GAME.md#what-lives-here), with ordinary rabbits and fish beside it. The first idea has lost its lights for that. Those with a flame, a wolf, a dog or sheep in them (2 and 7 to 11) wait until Moments has gone there again.
 
 The ideas for both stand in one list, and the one to build first is at the top. The first five need no body but Taper's, so they can begin now. Only the sheep in the second come later. The others wait for the people and the beasts.
