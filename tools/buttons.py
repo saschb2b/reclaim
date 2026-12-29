@@ -14,7 +14,8 @@ def table():
               'Left trigger (LT)', 'Right trigger (RT)', 'Select', 'Start', 'Left stick', 'Right stick',
               'Cross up', 'Cross down', 'Cross left', 'Cross right']
     words = {'Use': 'Use or choose', 'Throw': 'Throw a stone', 'Light': 'Throw an ember', 'Run': 'Run while held',
-             'Back': 'Back outside a piece choice', 'Pause': 'Pause or resume'}
+             'Back': 'Back outside a piece choice', 'Pause': 'Pause or resume', 'Map': 'Open or close the map',
+             'Further': 'Map: further away', 'Nearer': 'Map: nearer'}
     rows = [START, '| --- | --- | --- |']
     header = HEADER.read_text(encoding='utf-8')
     entries = re.findall(r'\{Key::k(\w+), (\d+), [^,]+, "([^"]+)", "([^"]+)"', header)
