@@ -84,6 +84,28 @@ bool yard(Garden& g, EveningRun visit) {
     return g.wait(6, [&] { return !g.is_home() && !g.cut.on(); });
 }
 
+// Over earth, grass, a ford and sand: slowly, at her usual pace, and running.
+bool grounds(Garden& g) {
+    g.start_heath(true);
+    g.wolves.clear();  // nobody comes in between
+    g.put_near(1010, 372);
+    const auto goes = [&](double x, double y, double push, bool runs = false) {
+        Line path = g.way(x, y, false);
+        for (int i = 0; i < 30 * 60 && !path.empty(); i++) {
+            if (length(g.hero.x - x, g.hero.y - y) < 5) return true;
+            while (path.size() > 1 && length(path.back().x - g.hero.x, path.back().y - g.hero.y) < 7) path.pop_back();
+            Input in = g.to(path.back().x, path.back().y);
+            in.x *= push, in.y *= push, in.run = runs;
+            g.press(in);
+        }
+        return false;
+    };
+    g.run(2);
+    if (!goes(1100, 356, 0.45) || !goes(1010, 372, 1) || !goes(1100, 356, 1, true) || !goes(1096, 468, 1) || !goes(1196, 468, 1, true) || !goes(1290, 650, 1) || !goes(1400, 760, 1) || !goes(1440, 860, 0.45) || !goes(1560, 860, 1) || !goes(1440, 860, 1, true)) return false;
+    g.run(2);
+    return true;
+}
+
 // A stick can point anywhere. Keys can only point eight ways.
 void press(beyond::Input& devices, bool keys, Input in) {
     auto& pad = devices.controllers;
@@ -204,6 +226,7 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
                place, passed ? "yes" : "no", steps, g.hero.x, g.hero.y, g.story.at, g.garden, g.notes.fell);
         return ok && passed;
     };
+    if (visit == EveningRun::kGrounds) return reached(grounds(g), "grounds");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
     return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");

@@ -91,7 +91,7 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
-    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'reclaim', 'trace', 'rules', 'hear'])
+    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
