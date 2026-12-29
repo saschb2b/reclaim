@@ -10,7 +10,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr Colour kDry{0.60f, 0.42f, 0.25f}, kMud{0.23f, 0.155f, 0.10f};
+constexpr Colour kDry{0.47f, 0.38f, 0.27f}, kMud{0.23f, 0.155f, 0.10f};
 constexpr double kSoaked = 0.35;  // From so much rain on it holds together.
 
 float as_float(double value) { return static_cast<float>(value); }
@@ -30,15 +30,15 @@ void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx)
     }
     Particle from = fx.at(event.x, event.y, 7, 6);
     const Colour colour = is_wet ? kMud : kDry;
-    for (int i = fx.many(as_float((is_wet ? 13 : 20) * much)); i > 0; i--) {
+    for (int i = fx.many(as_float((is_wet ? 17 : 26) * much)); i > 0; i--) {
         Particle piece = from;
         const float way = fx.between(0, as_float(kTau)), fast = fx.between(0.25f, 1.0f);
         piece.x += std::cos(way) * 3, piece.y += std::sin(way) * 2, piece.z += fx.around(0, 4);
         piece.across = std::cos(way) * fast * 0.8f + as_float(across) * fx.between(0.3f, 1.7f);
         piece.down = std::sin(way) * fast * 0.6f + as_float(down) * fx.between(0.3f, 1.5f);
-        piece.up = fx.between(0.4f, is_wet ? 1.5f : 1.9f);
+        piece.up = fx.between(0.6f, is_wet ? 1.7f : 2.2f);
         piece.weight = is_wet ? 0.22f : 0.17f, piece.bounce = is_wet ? 0.0f : 0.36f;  // Mud stays where it falls.
-        piece.size = is_wet ? fx.between(0.7f, 1.9f) : fx.between(0.4f, 1.4f);
+        piece.size = is_wet ? fx.between(0.9f, 2.7f) : fx.between(0.5f, 2.1f);
         piece.shape = piece.size > 0.6f ? Particle::kStone : Particle::kGrain;
         piece.seed = static_cast<uint8_t>(fx.between(0, 63)), piece.turn = way, piece.spin = fx.around(0, is_wet ? 0.15f : 0.35f);
         piece.life = static_cast<int>(fx.between(50, 95)), piece.fades = 0.25f;
@@ -49,7 +49,7 @@ void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx)
     }
     if (is_wet) return;
     from.z -= 3;
-    fx.stir_up(from, static_cast<int>(3 + 5 * much), as_float(7 + 6 * much), 2.4f, as_float(0.3 + 0.25 * much));
+    fx.stir_up(from, static_cast<int>(3 + 5 * much), as_float(7 + 6 * much), 3.0f, as_float(0.36 + 0.3 * much));
 }
 
 }  // namespace reclaim

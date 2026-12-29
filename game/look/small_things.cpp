@@ -28,18 +28,31 @@ ModelSpace space_at(const Vector& at, const Turn& turn = {}, double size = 1) {
 
 }  // namespace
 
+// Of four trees: pointed, round, long and narrow, and with lobes. What has lain there for long is brown and has rolled up.
 void add_fallen(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
-    constexpr Box::Colour kColours[] = {Box::kAmber, Box::kPumpkin, Box::kHuskOpen, Box::kPumpkinShade, Box::kOchre, Box::kCrust, Box::kDeepPumpkin};
+    struct Kind {
+        double wide, high, stalk;
+        Box::Colour colours[4];
+    };
+    constexpr Kind kKinds[] = {{0.58, 1, 0.6, {Box::kAmber, Box::kPumpkin, Box::kHuskOpen, Box::kPumpkinShade}},
+                               {0.80, 0.84, 0.9, {Box::kAmber, Box::kOchre, Box::kHuskOpen, Box::kOchre}},
+                               {0.27, 1.25, 0.3, {Box::kOchre, Box::kCrust, Box::kStraw, Box::kDeepPumpkin}},
+                               {0.66, 1.1, 0.4, {Box::kCrust, Box::kDeepPumpkin, Box::kPumpkinShade, Box::kCrust}}};
+    const auto own = [&](double times) { return look * times - std::floor(look * times); };
+    const int which = std::min(static_cast<int>(look * 4), 3);
+    const Kind& kind = kKinds[which];
+    const bool is_old = own(29) < 0.28;
     const size_t first = to.size();
-    Modeller leaf(space_at(at, turn, size), true, to);
-    const double curl = 0.10 + 0.34 * look, bent = 0.22 * std::sin(look * 40);
-    const Box::Colour colour = kColours[static_cast<size_t>(look * 6.99)];
+    Modeller leaf(space_at(at, turn, size * (is_old ? 0.85 : 1)), true, to);
+    const double curl = is_old ? 0.75 + 0.35 * own(53) : 0.08 + 0.34 * own(53), bent = 0.5 * (own(17) - 0.5);
+    const Paint paint = painted(is_old ? Box::kCrust : kind.colours[static_cast<size_t>(own(13) * 3.99)], Matter::kLeaves, (is_old ? 0.62 : 0.82) + 0.34 * own(71), 1);
     // Along its rib from the stalk to the tip. Both halves rise from that, and its tip bends up.
-    leaf.surface(2, 4, painted(colour, Matter::kLeaves, 1.05, 1), [&](double across, double along) {
-        const double side = across * 2 - 1, wide = 0.58 * std::pow(std::sin(kPi * std::pow(along * 0.94 + 0.03, 0.8)), 0.8);
-        return Vector{side * wide + bent * along * along, along * 2 - 1, curl * (std::fabs(side) * wide * 1.3 + (along - 0.4) * (along - 0.4) * 1.5)};
+    leaf.surface(2, which == 3 ? 7 : 4, paint, [&](double across, double along) {
+        const double side = across * 2 - 1, lobes = which == 3 ? 0.78 + 0.22 * std::cos(along * kTau * 3 + kPi) : 1;
+        const double wide = kind.wide * lobes * std::pow(std::sin(kPi * std::pow(along * 0.94 + 0.03, 0.8)), 0.8);
+        return Vector{side * wide * (1 - 0.35 * std::min(curl, 1.0)) + bent * along * along, (along * 2 - 1) * kind.high, curl * (std::fabs(side) * wide * 1.3 + (along - 0.4) * (along - 0.4) * 1.5)};
     });
-    leaf.rod({{{0, -0.9, curl * 0.3}, 0.07}, {{0.12, -1.5, curl * 0.6}, 0.05}}, painted(Box::kUmber, Matter::kWood));
+    leaf.rod({{{0, -0.9 * kind.high, curl * 0.3}, 0.07}, {{0.12, -0.9 * kind.high - kind.stalk, curl * 0.6}, 0.05}}, painted(Box::kUmber, Matter::kWood));
     go_around(to, first);
 }
 

@@ -13,9 +13,9 @@ using namespace beyond;
 namespace {
 
 constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWarm{1.0f, 0.50f, 0.16f};
-constexpr Colour kSteel{0.98f, 0.96f, 0.86f}, kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
+constexpr Colour kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
 constexpr double kStoneSize = 2.7;
-enum Own { kStroke = 1, kEmbers = 100 };  // bands and lamps
+constexpr int kEmbers = 100;  // lamps
 
 float as_float(double value) { return static_cast<float>(value); }
 
@@ -42,10 +42,18 @@ double Deeds::lift_of(const Shot& shot) {
 
 void Deeds::step(const Rules& state, double seconds) {
     if (stroke_ >= 0 && (stroke_ += seconds) > 0.6) stroke_ = -1;
+    for (Told& told : events_) told.waits -= seconds;
+    for (Mark& mark : marks_) mark.lies += seconds;
+    marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
+    blown_.walk(state, seconds);
     for (const Event& event : state.events) {
-        if (events_.size() < 200) events_.push_back(event);
+        // The rules strike at once, and one sees it when the blade is there.
+        const bool is_struck = (event.kind == Event::kHit || event.kind == Event::kDull) && stroke_ == 0;
+        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : 0});
         if (event.kind == Event::kSweeps) {
-            stroke_ = 0, stroke_dir_ = state.hero.dir, strokes_++;
+            stroke_ = 0, stroke_dir_ = state.hero.dir;
+            if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});
+            if (marks_.size() > 8) marks_.erase(marks_.begin());
             blown_.sweep(event.x, event.y, state.hero.dir, Stroke::kReach + 6);
         }
         if (event.kind == Event::kKnock) {
@@ -81,8 +89,8 @@ void Deeds::show(const Rules& state, Effects& effects) {
     Fx fx(effects);
     bodies_.moving.clear();
     bodies_.shades.clear();
-    for (const Event& event : events_) answer(state, event, fx);
-    events_.clear();
+    for (const Told& told : events_) if (told.waits <= 0) answer(state, told.event, fx);
+    events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
     for (const Ring& ring : rings_) {
         const Particle at = fx.at(ring.x, ring.y);
         fx.wave(at, as_float(ring.r), static_cast<int>(ring.lasts * 60), ring.hard ? 0.9f : 0.6f);
@@ -159,32 +167,42 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
 
 // --- The blade -----------------------------------------------------------------------------------------------------------
 
-// The air that it takes with it. It reaches as far as the blade does, and no further.
+// One does not see the air that it moves, but all that lies there does. Dust rolls along with it and out, grass bends, and bare ground keeps the mark for a while.
 void Deeds::show_stroke(const Rules& state, Fx& fx) {
+    for (const Mark& mark : marks_) {
+        constexpr int kParts = 15;
+        for (int i = 0; i < kParts; i++) {
+            const double part = (i + 0.5) / kParts, angle = mark.dir - Stroke::side(mark.dir) * Stroke::kHalf * (1 - 2 * part), out = 23 + 2.5 * hash(mark.x + i, mark.y, 361);
+            const double much = smooth(0, 1, (mark.lies - Stroke::kWaits - Stroke::kLasts * part) * 14) * (1 - smooth(3, 9, mark.lies)) * std::sin(kPi * (0.12 + 0.76 * part));
+            const double x = mark.x + std::cos(angle) * out, y = mark.y + std::sin(angle) * out * 0.92;
+            if (much > 0 && !is_grass(state, x, y)) bodies_.shades.push_back({x, y, 5.2, 3.4, 0.10 * much});
+        }
+    }
     if (stroke_ < 0 || stroke_ > Stroke::kWaits + Stroke::kLasts + 0.03 || fx.passed() == 0) return;
-    constexpr double kInside = 0.5, kHigh = 5;
     const double seconds = fx.passed() / 60.0, x = state.hero.x, y = state.hero.y;
-    const double from = Stroke::angle(std::max(stroke_ - seconds, 0.0)), to = Stroke::angle(stroke_);
-    Band& band = fx.band(kStroke + strokes_ % 8);
-    const auto at = [&](double angle, double out) {
-        Particle point = fx.at(x + std::cos(stroke_dir_ + angle) * out, y + std::sin(stroke_dir_ + angle) * out * 0.92, 0, std::sin(stroke_dir_) < -0.3 ? -8 : 3);
-        point.z = as_float(kHigh);
-        return point;
-    };
-    band.kind = Band::kBlade, band.colour = kSteel * 0.8f, band.hot = kSteel, band.life = 10, band.covers = 0.25f, band.strength = 0.55f;
-    if (band.nodes.empty()) band.begin(at(from, Stroke::kReach * kInside), at(from, Stroke::kReach));
-    const int parts = std::max(static_cast<int>(std::ceil(std::fabs(to - from) / 0.12)), 1);
+    const double from = Stroke::angle(stroke_dir_, std::max(stroke_ - seconds, 0.0)), to = Stroke::angle(stroke_dir_, stroke_);
+    const int parts = std::max(static_cast<int>(std::ceil(std::fabs(to - from) / 0.10)), 1);
+    const bool is_wet = state.wet > 0.35;
     for (int i = 1; i <= parts && std::fabs(to - from) > 0.005; i++) {
-        const double part = static_cast<double>(i) / parts, angle = lerp(from, to, part);
-        band.go_on(at(angle, Stroke::kReach * kInside), at(angle, Stroke::kReach), as_float(std::fabs(to - from) * Stroke::kReach / parts), as_float((1 - part) * fx.passed()));
-        const double tip_x = x + std::cos(stroke_dir_ + angle) * 25, tip_y = y + std::sin(stroke_dir_ + angle) * 23;
-        const Particle tip = fx.at(tip_x, tip_y);
-        if (is_grass(state, tip_x, tip_y)) {
-            Particle blade = tip;
-            blade.z += 4, blade.up = 1.1f, blade.across = as_float(std::cos(stroke_dir_) * 0.8), blade.down = as_float(std::sin(stroke_dir_) * 0.8);
-            fx.leaf(blade, 1.3f, state.awake || state.is_home() ? kFresh : kStraw, true);
-        } else if (i % 2 == 0) {
-            fx.roll_dust(tip, stroke_dir_ + angle + Stroke::kSide * 0.9, 13, 2.1f, 0.40f);
+        const double angle = stroke_dir_ + lerp(from, to, static_cast<double>(i) / parts), out = 17 + 12 * static_cast<double>(fx.chance());
+        const double there_x = x + std::cos(angle) * out, there_y = y + std::sin(angle) * out * 0.92, way = angle + Stroke::side(stroke_dir_) * 1.0;
+        const Particle there = fx.at(there_x, there_y);
+        if (fx.is_water(there_x, there_y)) {
+            fx.drops(there, 2, 11, 6);
+        } else if (is_grass(state, there_x, there_y)) {
+            if (i % 2) continue;
+            Particle blade = there;
+            blade.z += 4, blade.up = fx.between(0.6f, 1.2f), blade.across = as_float(std::cos(way) * 0.9), blade.down = as_float(std::sin(way) * 0.9);
+            fx.leaf(blade, fx.between(0.8f, 1.4f), state.awake || state.is_home() ? kFresh : kStraw, true);
+        } else if (is_wet) {
+            fx.drops(there, 1, 9, 4);
+        } else {
+            fx.roll_dust(there, way, 17, fx.between(1.6f, 3.0f), 0.30f);
+            Particle grain = there;
+            grain.shape = Particle::kGrain, grain.size = fx.between(0.3f, 0.65f), grain.weight = 0.16f, grain.bounce = 0.3f, grain.life = 45, grain.fades = 0.3f;
+            grain.across = as_float(std::cos(way)) * fx.between(0.8f, 2.0f), grain.down = as_float(std::sin(way)) * fx.between(0.7f, 1.6f), grain.up = fx.between(0.3f, 1.1f);
+            grain.colour = grain.last = Colour{0.50f, 0.34f, 0.20f} * fx.between(0.8f, 1.2f);
+            fx.add(grain, 0.7f);
         }
     }
     Stir cut;
