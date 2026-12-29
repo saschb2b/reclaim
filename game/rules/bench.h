@@ -1,0 +1,51 @@
+// Asleep. A yard of its own for trying the four rounds before the story uses them.
+#pragma once
+
+#include "game/rules/rules.h"
+
+namespace reclaim {
+
+// Whoever creeps moves while nobody looks. A long look makes a single print.
+struct Creep {
+    double phase = 0, frozen = 0;  // 0 is left contact, 0.5 right contact. Seconds since the turn.
+    bool watched = false;
+    bool step(Body& who, Point to, double pace, bool seen, double dt);
+};
+
+struct Bench {
+    enum Round { kSix, kTwelve, kGrown, kSwapped, kDone } round = kSix;
+    enum Caught { kClear, kJam, kFeet } caught = kClear;
+    static constexpr Point kSeat = kHouse.bench, kGate{744, 266}, kWood{320, 304};
+    static constexpr double kReach = 30;
+    struct Print {
+        double when;
+        Point foot;
+        bool left;
+    };
+    Rules game;
+    Body gran;
+    Ear ear;
+    Creep creep;
+    std::vector<Print> prints;
+    Line way;  // After a catch she runs back in her own steps.
+    double scent = 0, elapsed = 0, back = 0, stood = 0, line_left = 0;
+    int catches = 0, jams = 0;
+    bool cup = true, noticed = false, looked = false, peeking = false;
+    bool released = false, goat = false, broom = false, woodpile = false, ran = false, soap = false;
+    std::string line;
+
+    explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
+    void begin(Round next);
+    void step(Input input);
+    bool near() const {
+        return length(kSeat.x - game.hero.x, kSeat.y - game.hero.y) <= kReach;
+    }
+
+private:
+    void say(const char* words);
+    void catch_her(Caught how);
+    void record(Point at);
+    void swap(const Input& input);
+};
+
+}  // namespace reclaim

@@ -1,0 +1,218 @@
+#include "game/rules/bench.h"
+
+namespace reclaim {
+
+namespace {
+constexpr double kStep = 1. / 60;
+}
+
+bool Creep::step(Body& who, Point to, double pace, bool seen, double dt) {
+    const bool turn_round = seen && !watched;
+    watched = seen;
+    frozen = seen ? frozen + dt : 0;
+    if (seen) return turn_round;
+    const double far = length(to.x - who.x, to.y - who.y);
+    if (far <= 0) return false;
+    const double advance = std::min(pace * dt, far);
+    who.dir = std::atan2(to.y - who.y, to.x - who.x);
+    who.x += advance * std::cos(who.dir);
+    who.y += advance * std::sin(who.dir);
+    phase = std::fmod(phase + advance / Hero::kCycle, 1.);
+    return false;
+}
+
+void Bench::say(const char* words) {
+    line = words;
+    line_left = 2;
+}
+
+void Bench::begin(Round next) {
+    round = next;
+    caught = kClear;
+    scent = elapsed = back = stood = 0;
+    ear = {};
+    noticed = peeking = false;
+    way = {kGate};
+    if (round == kDone) return;
+    if (round == kSix) {
+        prints.clear();
+        catches = jams = 0;
+        cup = true;
+        looked = goat = broom = woodpile = ran = soap = false;
+        say("I'm asleep.");
+    }
+    game.start_home();
+    game.at_bench = true;
+    game.cut = {};
+    game.story.at = 3;
+    game.people.clear();
+    game.swept.clear();
+    Hero& h = game.hero;
+    h.x = kGate.x, h.y = kGate.y, h.dir = kPi, h.young = round < kGrown;
+    if (round == kTwelve) {
+        h.x = 432, h.y = 174, h.sits = true;
+        for (int i = 1; i <= 46; i++) way.push_back({kGate.x, lerp(kGate.y, h.y, i / 46.)});
+        for (int i = 1; i <= 156; i++) way.push_back({lerp(kGate.x, h.x, i / 156.), h.y});
+    }
+    gran.x = kSeat.x, gran.y = kSeat.y, gran.dir = kPi;
+    if (round == kSwapped) {
+        h.x = kSeat.x, h.y = kSeat.y, h.sits = true;
+        gran.x = kSeat.x + 142;
+        creep = {};
+    }
+    Land& land = game.land;
+    // Stand where the house, trees and fire of the game stand. Leave a way on either side.
+    // The full house in the opening, including the space for the two end doors.
+    for (Thing& t : land.things) if (t.kind == Thing::kHouse) {
+        t.x = 336, t.y = 216, t.wide = 176, t.deep = 88;
+    }
+    for (size_t i = 0; i < land.cells(); i++) {
+        const Point p = land.middle(static_cast<int>(i));
+        const double x = p.x - kSeat.x, y = p.y - kSeat.y;
+        const bool pile = std::abs(p.x - kWood.x) < 20 && std::abs(p.y - kWood.y) < 12;
+        if (p.x >= 248 && p.x < 424 && p.y >= 128 && p.y < 216) land.solid[i] = kThere;
+        if (pile) land.solid[i] = kThere, land.ground[i] = Ground::kWall;
+        if (land.solid[i] || round >= kGrown) continue;
+        // The summer wind takes the loose straw west. It settles in a broad drift by the bench.
+        const double edge = 0.94 + 0.18 * noise(x / 23, y / 16, 5);
+        if (length((x + 25) / 113, y / (round == kSix ? 68 : 86)) < edge) {
+            land.ground[i] = Ground::kStraw;
+            land.grass[i] = land.full[i] = 0;
+        }
+    }
+    land.mark_shelter();
+}
+
+// Skip loops on the way home. A long wander still takes only two seconds to undo.
+void Bench::record(Point at) {
+    for (size_t i = 0; i < way.size(); i++) {
+        if (length(at.x - way[i].x, at.y - way[i].y) >= 1) continue;
+        way.resize(i + 1);
+        return;
+    }
+    way.push_back(at);
+}
+
+void Bench::catch_her(Caught how) {
+    caught = how;
+    peeking = round == kSix;
+    released = false;
+    back = 2;
+    if (how == kJam) {
+        line.clear();
+        if (round == kTwelve) {
+            if (!soap) soap = true, say("Soap. For him?");
+        } else {
+            if (!jams) say("Jam.");
+            if (jams == 1) say("Still jam.");
+            jams++;
+        }
+    } else say("Ha!");
+    catches++;
+}
+
+void Bench::swap(const Input& input) {
+    const bool looking = input.x > 0.3;
+    game.hero.dir = looking ? 0 : kPi;
+    if (creep.step(gran, kSeat, std::max(16., 26 - 2 * static_cast<double>(prints.size())), looking, kStep)) {
+        const bool left = creep.phase < 0.5;
+        prints.push_back({elapsed, {gran.x, gran.y + (left ? 3 : -3)}, left});
+        if (prints.size() == 1) say("I'm a tree.");
+        if (prints.size() == 2) say("That was the wind.");
+        if (prints.size() == 3) say("Old ones do.");
+    }
+    if (!looking && gran.x - kSeat.x < 14) {
+        say("Got you.");
+        begin(kDone);
+    }
+}
+
+void Bench::step(Input input) {
+    elapsed += kStep;
+    if ((line_left -= kStep) <= 0) line.clear();
+    if (round == kDone) {
+        if (input.act) begin(kSix);
+        return;
+    }
+    if (round == kSwapped) return swap(input);
+    Hero& h = game.hero;
+    if (back > 0) {
+        back = std::max(0., back - kStep);
+        if (back < 1e-8) back = 0;
+        const double part = smooth(0, 2, back) * static_cast<double>(way.size() - 1);
+        const size_t i = static_cast<size_t>(part);
+        const Point a = way[i], b = way[std::min(i + 1, way.size() - 1)];
+        const double x = lerp(a.x, b.x, part - std::floor(part)), y = lerp(a.y, b.y, part - std::floor(part));
+        h.moves = back > 0;
+        h.dir = std::atan2(y - h.y, x - h.x);
+        h.walked += length(x - h.x, y - h.y);
+        h.x = x, h.y = y;
+        if (input.x >= -0.3) released = true;
+        if (released && input.x < -0.3 && peeking) {
+            peeking = false;
+            if (!looked) looked = true, say("You looked!");
+        }
+        if (!back) {
+            peeking = false;
+            way = {kGate};
+            caught = kClear;
+            game.puffs.clear(), game.shots.clear();
+            ear = {};
+            h.stride = scent = 0;
+            h.dir = kPi;
+            line.clear();
+        }
+        return;
+    }
+    input.roll = input.ember = false;
+    if (round == kSix) input.stone = false;
+    // The try begins as she steps through the gate. Nobody is caught while waiting outside.
+    if (way.size() == 1 && round < kGrown && !input.x && !input.y) return;
+    game.events.clear();
+    const bool touch = input.act;
+    input.act = false;
+    game.step(kStep, input);
+    if (h.moves && round < kGrown) record({h.x, h.y});
+    const bool sweep = std::any_of(game.events.begin(), game.events.end(), [](const Event& e) { return e.kind == Event::kSweeps; });
+    if (sweep && round <= kTwelve) {
+        game.land.each(h.x + 18 * std::cos(h.dir), h.y + 18 * std::sin(h.dir), 22, [&](int cell, double, double) {
+            Ground& ground = game.land.ground[static_cast<size_t>(cell)];
+            if (ground == Ground::kStraw) ground = Ground::kPath;
+        });
+    }
+    if (round == kGrown) {
+        if (near()) noticed = true;
+        stood = near() ? stood + kStep : 0;
+        if ((touch && near()) || stood >= 15) {
+            cup = stood >= 15;
+            say("How long have you been there?");
+            begin(kSwapped);
+        } else if (noticed && (sweep || std::any_of(game.heard.begin(), game.heard.end(), [](const Noise& n) { return n.knock; }))) {
+            say("Ha! Jam!");
+            begin(kSwapped);
+        }
+        return;
+    }
+    if (round == kTwelve && input.x > 0 && h.x >= kGate.x && std::abs(h.y - kGate.y) < 24) {
+        say("Shut the gate!");
+        return begin(kGrown);
+    }
+    double smell = 0;
+    game.scent_at(gran, smell);
+    scent = std::max(0., scent + kStep * (smell ? std::min(1.6, smell) * 0.72 : -0.13));
+    if (scent > 0.18) return catch_her(kJam);
+    const auto heard = ear.listen(game.heard, gran, false, kStep);
+    if (heard == Ear::kFound) return catch_her(kFeet);
+    if (heard == Ear::kFirst) {
+        if (sweep && !broom) broom = true, say("What are you doing?");
+        else if (!sweep && h.run && !ran) ran = true, say("I heard that.");
+        else if (!sweep && !h.run && !goat) goat = true, say("That goat has small feet.");
+    }
+    if (heard == Ear::kKnock && !woodpile && length(ear.at.x - kWood.x, ear.at.y - kWood.y) < 33) woodpile = true, say("Get off my wood!");
+    if (near() && touch) {
+        say(round == kSix ? "Doesn't count. I was asleep." : "Best of three.");
+        begin(round == kSix ? kTwelve : kGrown);
+    }
+}
+
+}  // namespace reclaim
