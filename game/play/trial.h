@@ -3,6 +3,7 @@
 
 #include "draw/graphics.h"
 #include "game/play/hand.h"
+#include "game/play/journey.h"
 #include "game/play/pages.h"
 
 namespace reclaim {
@@ -13,6 +14,7 @@ class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
     bool film = false;
+    EveningRun visit = EveningRun::kAll;
     static constexpr int kPages = 394;
     void pages(beyond::Input& devices, bool keys);
     bool page(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height);

@@ -9,6 +9,7 @@
 #include "game/look/hearths.h"
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
+#include "game/look/low_air.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/fitting.h"
@@ -38,12 +39,19 @@ public:
     void step(const Rules& state, double seconds);
     // The picture, into a part of what is being drawn now
     void draw(const Rules& state, const beyond::Rectangle& to);
+    // For the map (land_map.h): a tile of the land from straight above, with nobody in it. Gives the canvas, whose colours are those of the scene. All tiles are drawn
+    // between the first two, and the third says how much of the land each of them shows.
+    void begin_above(const beyond::Size& pixels);
+    int draw_above(const Rules& state, double left, double top);
+    beyond::Rectangle above() const;
+    void end_above();
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
 
@@ -67,12 +75,15 @@ private:
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    LowAir low_air_;
+    double much_air_ = 0.34;
     Point look_{};                          // what lies in the middle of the picture
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;
     std::vector<beyond::Stand> stands_;
     const std::vector<beyond::Fall> falls_;
     beyond::Stage stage_;
+    beyond::Size before_above_{};
 };
 
 }  // namespace reclaim

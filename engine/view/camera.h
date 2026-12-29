@@ -37,6 +37,7 @@ public:
         double north = 0, south = 0;   // the rows of the floor that it shows
         double crowns = 0;             // and the last one with something that reaches into the picture
         double up = 0;                 // all of it stands so much higher in the picture, and the eye still looks the same way
+        bool is_map = false;           // It looks straight down on a map: a crown stands over its trunk instead of facing the eye, and water mirrors nothing.
     };
     void take(const Shot& shot);
     // An eye that goes with the player and can turn around him (follower.h). It sees all sides of everything, so what is drawn for it needs depths
@@ -125,6 +126,7 @@ public:
     double middle() const { return x + width_ / 2 * (1 + off_x_); }  // the column below the eye, or before one that turns
     Point lens() const { return {width_ / 2 * (1 + off_x_), height_ / 2 * (1 + off_y_), 1}; }  // where the picture shows what lies straight before it
     bool is_low() const { return low_ > 0; }  // whether it is such a view, which has a horizon
+    bool is_map() const { return is_map_; }
     double low() const { return low_; }       // how much of that is left on the way to the game's, from 1 to 0
 
     // The floor meets the bottom edge of the picture. The top edge meets the raised rim at the end of a room (1), and the floor where
@@ -222,6 +224,7 @@ private:
     }
 
     double width_ = kWidth, height_ = kHeight, cosine_ = kCosine, sine_ = kSine, away_ = 460, north_ = 0, south_ = kHeight, west_ = 0, east_ = 0;
+    bool is_map_ = false;
     double low_ = 0, beyond_ = 0, around_ = 0, turn_ = 0, turned_cosine_ = 1, turned_sine_ = 0;
     double rim_ = 1;
     double shift_ = 0, across_ = 1, down_ = 1, upright_ = 1;  // of the lens, from the camera's distance and tilt

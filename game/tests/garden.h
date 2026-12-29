@@ -63,35 +63,19 @@ struct Garden : Play {
         return has(piece, kRoll) && !panel.open();
     }
 
-    // Find a shore from which the wind will carry her to the isle.
-    bool glide() {
-        if (!wait(80, [&] { return wind.phase == Wind::kBlows && wind.t < wind.next - 16; })) return false;
-        const double a = wind.a;
-        Point shore;
-        double best = 1e9;
-        for (int k = -24; k < 24; k++) for (int r = 90; r < 260; r += 6) {
-            const double x = kIsle.x - std::cos(a + k / 40.0) * r, y = kIsle.y - std::sin(a + k / 40.0) * r;
-            const double cost = std::abs(k) + r / 9.0;
-            if (cost < best && depth_at(x, y) < 0.45 && fits(x, y, 6, kAsHero)) best = cost, shore = {x, y};
-        }
-        if (best == 1e9 || !walk(shore.x, shore.y)) {
-            run(dead > 0 ? 3 : 20);
-            return false;
-        }
-        if (std::fabs(turn(a, wind.a)) > 0.3 || wind.phase != Wind::kBlows) return false;
-        aim({kIsle.x, kIsle.y}, &Input::roll);
-        run(1.5);
-        return kIsle.inside(hero.x, hero.y) > -10;
-    }
-
+    // The east bank gives even eight-way keys a straight crossing below the tree.
+    // Wait on land until the grass bends west. The shallows around the isle look like a shore too.
     bool isle() {
-        for (int tries = 0; tries < 10; tries++) {
-            if (!glide()) continue;
-            walk(kPod.x, kPod.y + 20);
-            wait(1.2, [&] { return panel.open(); }, button(&Input::hold));
-            return bind_roll(kRoot);
-        }
-        return false;
+        const double y = kPod.y + 20;
+        if (!walk(kLake.x + kLake.wide + kCell, y)) return false;
+        if (!wait(kDay, [&] { return wind_at(hero.x, hero.y).x < -60; })) return false;
+        Input west{-1, 0};
+        west.roll = true;
+        press(west);
+        run(1.5);
+        if (kIsle.inside(hero.x, hero.y) <= -10 || !walk(kPod.x, y)) return false;
+        wait(1.2, [&] { return panel.open(); }, button(&Input::hold));
+        return bind_roll(kRoot);
     }
 
     // Make noise on the north shore. Dodge the jump and strike while the old one is stuck.

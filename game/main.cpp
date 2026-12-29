@@ -177,6 +177,7 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 
 bool Play::route(reclaim::Trial& trial, bool keys) {
     std::set<std::string> seen;
+    int evening = 0;
     constexpr int kHold = 150;  // 2.5 seconds per move in the film
     int frames[reclaim::kPieces] = {}, left = 0;
     bool home = true;
@@ -190,13 +191,27 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         const bool choice = state.panel.kind == reclaim::Panel::kBind && screen_.meadow.age() == 16;
         if (trial.film && state.panel.kind == reclaim::Panel::kBind && (input.sweep || input.stone || input.ember || input.roll)) left = kHold;
         const bool frame = left > 0 && left-- % 2 == 0;
-        if (step % 12 && !choice && !frame) return true;
+        const bool at_fire = trial.visit != reclaim::EveningRun::kAll && state.story.at >= 6;
+        const bool film = trial.visit == reclaim::EveningRun::kStay && at_fire && step % 2 == 0;
+        if (step % 12 && !choice && !frame && !film) return true;
         const bool day = home && state.story.at == 2 && state.story.t > 7.8 && state.saying.there();
         if (!picture(state, day && !seen.count("day") ? &trial : nullptr)) return false;
         show();
         const auto save = [&](const char* name) {
             return !seen.insert(name).second || trial.save(name, draw_.graphics, canvas_, size_.width, size_.height);
         };
+        if (film) {
+            char name[32];
+            std::snprintf(name, sizeof name, "evening-%04d", evening++);
+            if (!trial.save(name, draw_.graphics, canvas_, size_.width, size_.height)) return false;
+        }
+        if (at_fire) {
+            if (state.autumn && !state.cut.on()) return save("autumn");
+            if (state.wrap == 1) return save("under");
+            if (state.story.phase == reclaim::State::Story::kAgain) return save("twitch");
+            if (state.hearth_lit && state.story.t > 10) return save("smoke");
+            return true;
+        }
         if (frame) {
             const auto piece = reclaim::choosing(state.panel);
             char name[32];
@@ -220,7 +235,11 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
         }
         if (state.over && state.over_t >= 1) return save("garden");
         return true;
-    }, trial.film ? kHold : 19);
+    }, trial.film ? kHold : 19, trial.visit);
+    if (trial.visit != reclaim::EveningRun::kAll) {
+        return passed && seen.count("autumn") && seen.count(trial.visit == reclaim::EveningRun::kRun ? "smoke" : "under") &&
+               (trial.visit != reclaim::EveningRun::kTwitch || seen.count("twitch"));
+    }
     if (trial.film) for (int count : frames) if (count != kHold * 2) return false;
     return passed && seen.size() == 16 + seen.count("hurt");
 }
@@ -309,7 +328,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
         if (window_.closing()) return true;
         clock_.interrupt();
     } else if (!prepare(trial, rules_)) return !trial && window_.closing();
-    if (story) {
+    if (story && trial->visit == reclaim::EveningRun::kAll) {
         pages_.skip();
         return route(*trial, keys);
     }
@@ -387,6 +406,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, const s
             if (home != rules_.is_home()) break;
         }
         if (!changed) continue;
+        if (story && !pages_.open()) return route(*trial, keys);
         if (!picture(rules_)) return false;
         if (pages) {
             if (!resume.empty()) {
@@ -414,7 +434,9 @@ int main(int argc, char** argv) {
 #endif
 
     const std::string mode = argc > 1 ? argv[1] : "";
-    const bool story = mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
+    using reclaim::EveningRun;
+    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
+    const bool story = visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool wait = mode == "--wait-pad" || mode == "--wait-keys";
@@ -422,7 +444,7 @@ int main(int argc, char** argv) {
     const bool small = argc == 4 && std::string(argv[3]) == "small";
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool scripted = cost || ((story || keys || pages || wait || mode == "--pad") && (argc == 3 || small));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -462,7 +484,9 @@ int main(int argc, char** argv) {
             ok = stride > 0 && (start || (window.width() == settings.width && window.height() == settings.height)) &&
                  Play(window, drawing, engine, devices).measure(log, stride, argv[5]);
         } else {
-            if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
+            trial.visit = visit;
+            if (visit != EveningRun::kAll) devices.controllers.add_script({{12, 0, 14}}, beyond::ControllerKind::kXbox);
+            else if (resume) devices.controllers.add_script({{12, 0, 14}, {38, 9, 40}}, beyond::ControllerKind::kXbox);
             else if (pages) trial.pages(devices, keys);
             else if (scripted && !story) trial.start(devices, keys, wait);
             ok = Play(window, drawing, engine, devices).run(scripted ? &trial : nullptr, story, keys, pages, resume ? argv[2] : "");

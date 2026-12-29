@@ -49,6 +49,10 @@ target_include_directories(small_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests
 target_compile_options(small_walk PRIVATE ${strict})
 target_link_libraries(small_walk PRIVATE game_look)
 
+add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
+target_compile_options(map_shot PRIVATE ${strict})
+target_link_libraries(map_shot PRIVATE game_look)
+
 file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"

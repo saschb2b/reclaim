@@ -218,6 +218,11 @@ void Controllers::add_script(std::vector<ScriptedPress> presses, ControllerKind 
     one.is_small = is_small;
 }
 
+void Controllers::hold_script_button(int slot, int button, bool held) {
+    if (connected(slot) && slots_[slot].scripted && button >= kFirstButton && button <= kLastButton)
+        slots_[slot].buttons[button - kFirstButton].set(held);
+}
+
 bool Controllers::any() const {
     return std::any_of(slots_, slots_ + kSlots, [](const Slot& slot) { return slot.device || slot.scripted || slot.keyed; });
 }
@@ -615,6 +620,12 @@ double Controllers::value(int slot, int button) const {
     const Slot* one = get(slot);
     if (one && (button == kLeftTrigger || button == kRightTrigger)) return one->triggers[button - kLeftTrigger];
     return down(slot, button);
+}
+
+std::pair<double, double> Controllers::left_stick(int slot) const {
+    const Slot* one = get(slot);
+    if (!one || one->hides > 0) return {};
+    return {one->axes[0], one->axes[1]};
 }
 
 double Controllers::axis(int slot, int axis) const {
