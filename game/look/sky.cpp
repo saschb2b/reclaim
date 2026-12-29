@@ -1,4 +1,5 @@
 #include "game/look/sky.h"
+#include "game/look/her_room.h"
 
 #include <algorithm>
 #include <cmath>
@@ -73,6 +74,7 @@ Sky sky_of(const Rules& state) {
         // In the first and in the last light it lies between the plants (view/ground_fog.h). While the land is dry there is none to rise.
         sky.noon.mist = static_cast<float>(much * smooth(5.2, 7.2, from_noon) * (1 - state.rain));
     }
+    if (state.is_home()) sky.noon = Hours::mood(state, sky.noon);
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
     sky.hour = hour_at(hours, Shower{static_cast<float>(state.clouds), static_cast<float>(state.rain), static_cast<float>(state.wet)});
     return sky;

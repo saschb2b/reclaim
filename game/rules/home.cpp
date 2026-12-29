@@ -4,7 +4,23 @@
 namespace reclaim {
 
 namespace {
-constexpr Point kDoors[] = {{kHouse.x - kHouse.wide / 2 - 10, kHouse.y + 16}, {kHouse.x + kHouse.wide / 2 + 10, kHouse.y + 16}};  // west, east
+constexpr uint32_t kHasTurned = 8;  // the wind, in Story::told
+constexpr Point kByFire = Indoors::at(20, -44);  // where she stands in there
+}  // namespace
+
+// Whether somebody may go in now
+bool Rules::may_enter() const { return (story.at == 2 && (story.told & kHasTurned)) || story.at == 3 || story.at >= 9; }
+
+// The door in the lee is open and the other one is shut, for the wind stands on it. Nobody is shut out of the doorway in which she stands.
+void Rules::step_indoors(double dt) {
+    const bool is_in = Indoors::has(hero.x, hero.y);
+    const bool in_door = is_in && std::fabs(hero.x - kHouse.x) > Indoors::kHalf - Indoors::kThick - 6;
+    if (!in_door) for (const int side : {0, 1}) Indoors::open(land, side, (is_in || may_enter()) && (side == 1) == wind.lee_is_east);
+    indoors.step(is_in, dt);
+    constexpr double kSettles = 1.2;
+    if (autumn && indoors.since > kSettles) remark("It is quiet in there.", true);
+    if (story.at == 2 && indoors.since > kSettles) story.at = 3, story.t = 0;
+    if (story.at == 3 && !is_in && indoors.much == 0) fade("", Cut::kInside);  // It has got late.
 }
 
 void Rules::start_home() {
@@ -37,6 +53,7 @@ bool Rules::is_swept() {
 
 void Rules::step_home(double dt) {
     if (cut.on()) return;
+    step_indoors(dt);
     enum Told : uint32_t { kPath = 1, kUnder = 2, kLull = 4, kTurns = 8, kEar = 16, kBelow = 32 };
     constexpr int kHer = 0;
     // The twelve seconds run only while she is neither opening nor holding.
@@ -62,7 +79,10 @@ void Rules::step_home(double dt) {
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
         if (once(kTurns, 5)) say(kHer, "It turns. Come in. By the other door.");
-        if (goes_in && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
+        if (goes_in) go_in(people[kHer], dt);
+        break;
+    case 3:
+        go_in(people[kHer], dt);
         break;
     case 4:
         if (once(kEar, 0.4)) say(kHer, "Put your ear on the step. What do you hear?");
@@ -174,11 +194,16 @@ void Rules::step_evening(double dt) {
     }
 }
 
-void Rules::enter(int side) {
-    if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "It is quiet in there." : "Later.");
-    if ((side == 1) != wind.lee_is_east) return say(-1, "Shut. The wind stands on it.");
-    story.at = 3;
-    fade("", Cut::kInside);
+// To the fire, where she looks at whoever comes
+void Rules::go_in(Person& her, double dt) {
+    if (walk_to(her, kByFire.x, kByFire.y, 27, dt) < 2) her.dir = std::atan2(hero.y - her.y, hero.x - her.x);
+    her.inside = Indoors::has(her.x, her.y);
+}
+
+// At a door that is not open
+void Rules::knock(int side) {
+    if (may_enter() && (side == 1) != wind.lee_is_east) return say(-1, "Shut. The wind stands on it.");
+    remark("Later.");
 }
 
 }  // namespace reclaim

@@ -309,6 +309,7 @@ void Lighting::set_land(const Mood& at_noon, const Hour& hour, double x, double 
         Room room{model.index, 1, false, at_noon, false, {}, plain_tone()};
         tell_time(room, model);
         room.main = sun_of(model, room);
+        if (inside.much > 0) room.sunlight = inside.sunlight, room.sun = inside.sun * inside.much, room.is_settled = true;
         find_shade(room);
         shown_.push_back(room);
     });

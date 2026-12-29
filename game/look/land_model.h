@@ -93,6 +93,7 @@ private:
     void paint(Piece& piece, const beyond::Pixels& base, const std::vector<uint8_t>& kinds);
     void plant(Piece& piece, beyond::RoomModel& model);
     void build(size_t number);
+    void let_light_in(beyond::HeightMap& heights, const beyond::RoomModel& model) const;
     void put(Slot& slot, const Look& look);
     void fill(const Slot& slot, Built built);
     static Look look_of(const Thing& thing, const Rules& state);

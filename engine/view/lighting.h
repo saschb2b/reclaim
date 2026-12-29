@@ -120,6 +120,12 @@ public:
         float instead = 0;  // of the light that the game itself has there it takes so much away, from 0 to 1
     };
     std::vector<Guest> guests;
+    // A house of that land whose roof one has taken off: what falls in through its windows, and how much of it one sees, from 0 to 1. Set it before set_land.
+    struct Inside {
+        float much = 0;
+        Sunlight sunlight;
+        Colour sun = {};
+    } inside;
     Heroes heroes;        // Who walks there. Set them before every update, too
     ScreenLight screens;  // and what falls out of those of the arcade. That is set after `update`
     ArcadeSpots spots;    // The lights that turn over it

@@ -58,6 +58,7 @@ private:
     void follow(const Rules& state, int passed);
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
+    void put_dark(const Rules& state);
 
     beyond::Graphics& graphics_;
     beyond::ShaderSet& shaders_;
@@ -76,7 +77,8 @@ private:
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
     LowAir low_air_;
     double much_air_ = 0.34;
-    Point look_{};                          // what lies in the middle of the picture
+    Point look_{};                          // what would lie in the middle of the picture out of doors,
+    Point middle_{};                        // and what does
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;
     std::vector<beyond::Stand> stands_;

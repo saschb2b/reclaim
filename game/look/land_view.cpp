@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/her_room.h"
 #include "game/look/sky.h"
 #include "game/look/trees.h"
 #include "view/wind.h"
@@ -129,6 +130,36 @@ void LandView::follow(const Rules& state, int passed) {
     is_new_ = false;
     const double much = 1 - std::pow(1 - (state.hero.moves || state.hero.roll > 0 || state.cut.on() ? kSoft : kSoft - kStill), passed);
     look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
+    // In her house the picture stands still. It goes there and back with her, from wherever it is.
+    const Point room = Indoors::at(0, -46);
+    const double in = smooth(0, 1, state.indoors.much);
+    middle_ = {lerp(look_.x, room.x, in), lerp(look_.y, room.y, in)};
+}
+
+// Around the house it gets dark, as it does for whoever comes in from the light. What still moves out there is the wind.
+void LandView::put_dark(const Rules& state) {
+    const double much = smooth(0, 1, state.indoors.much);
+    if (much <= 0) return;
+    constexpr double kStep = 6, kSoft = 30, kMost = 0.93, kRound = 5, kHigh = 31;
+    const TiltedCamera& camera = scene_.camera;
+    const Point back = Indoors::at(-Indoors::kHalf, -kHouse.deep), front = Indoors::at(Indoors::kHalf, 0);
+    const double left = camera.project(back.x, back.y, kHigh).x, right = camera.project(front.x, back.y, kHigh).x, top = camera.project(back.x, back.y, kHigh).y, bottom = camera.project(back.x, front.y, 0).y;
+    const auto dark = [&](double x, double y) {
+        const double across = std::max({left + kRound - x, x - right + kRound, 0.0}), down = std::max({top + kRound - y, y - bottom + kRound, 0.0});
+        return static_cast<uint32_t>(255 * much * kMost * smooth(kRound - 2, kRound + kSoft, length(across, down)));
+    };
+    const Graphics::Plain plain = graphics_.plain();
+    constexpr uint32_t kColour = 0x0a0605;
+    for (double y = 0; y < camera.height(); y += kStep) {
+        for (double x = 0; x < camera.width(); x += kStep) {
+            const double across[4] = {x, x + kStep, x + kStep, x}, along[4] = {y, y, y + kStep, y + kStep};
+            uint32_t part[4];
+            for (int i = 0; i < 4; i++) part[i] = dark(across[i], along[i]);
+            if (!(part[0] | part[1] | part[2] | part[3])) continue;
+            Vertex* const corner = graphics_.quads(1, plain.texture);
+            for (int i = 0; i < 4; i++) corner[i] = {static_cast<float>(across[i]), static_cast<float>(along[i]), part[i] << 24 | kColour, plain.u, plain.v};
+        }
+    }
 }
 
 void LandView::light(const Rules& state, int passed) {
@@ -137,7 +168,8 @@ void LandView::light(const Rules& state, int passed) {
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
     lighting_.heroes = heroes;
-    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
+    lighting_.inside = Hours::window(state, sky.hour);
+    lighting_.set_land(sky.noon, sky.hour, middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, steps_, passed);
 }
 
 void LandView::set_stands(const Rules& state) {
@@ -158,7 +190,9 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
-    scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    constexpr double kNear = 1.5;
+    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, lerp(1, kNear, smooth(0, 1, state.indoors.much)));
+    scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
@@ -187,6 +221,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
     graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
     low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    put_dark(state);
     graphics_.reset_target();
     graphics_.set_settings(before);
     lens_.focus_on({0.22, 0.86, 0.34});
