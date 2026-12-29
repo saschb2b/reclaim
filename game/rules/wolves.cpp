@@ -62,7 +62,7 @@ bool Rules::bite(Beast& beast) {
 void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard, bool blade) {
     const double far = length(beast.x - from_x, beast.y - from_y), away = far > 0 ? far : 1;
     const double dx = (beast.x - from_x) / away, dy = (beast.y - from_y) / away;
-    if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) {
+    if (is_hard(beast)) {
         if (blade) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
         tell(Event::kDull, beast.x, beast.y, dx, dy);
         events.back().blade = blade;

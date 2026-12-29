@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
         rules.wake_old();
         reclaim::Beast& old = rules.old[0];
         old.x = rules.hero.x + std::cos(rules.hero.dir) * number("old_at", 44), old.y = rules.hero.y + std::sin(rules.hero.dir) * number("old_at", 44);
-        old.state = reclaim::Beast::kMouth, old.under = false, old.dir = rules.hero.dir + reclaim::kPi;
+        old.state = reclaim::Beast::kMouth, old.under = false, old.bit = true, old.dir = rules.hero.dir + reclaim::kPi;
     }
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));

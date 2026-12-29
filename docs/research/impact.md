@@ -39,8 +39,14 @@ So: the order is wrong (push, blade, crumbs), nothing resists the blade, what fa
 1. **The blade is there, then everything happens at once:** halt, crumbs, sound, hand. The push comes after the halt and is short.
 2. **The two who meet stand still and the world goes on.** 0.07 seconds for Taper and 0.10 for the one of peat. 0.10 and 0.13 for the last one. Once for each sweep, and a dodge ends it.
 3. **A piece of turf is torn off,** one for each hit, with its grass still on it. It flies the way the blade went, turns over, falls, and lies there with its roots up. Nothing else on the ground looks like that. Where it was, the body is bare and dark.
-4. **Stone gives nothing:** the blade stops and springs back, chips and pale dust come towards her, and the other one does not move.
+4. **Stone gives nothing:** the blade stops at the skin, with all of it before the body, and throws her arm back up and her a little round. Chips and pale dust come off where the edge stands, and the other one does not move.
 5. **The last one** has no push. It breaks where the blade went in, and lies there as the ground that it was.
+
+**What we tried and dropped:**
+
+- **The same moment for soft and hard.** In a soft body the blade stops in the middle, and that is right. In the old one, which is four times as wide, it stood deep in its head for the whole halt. One read "it went in" where it had to say "it bounces off". Now the edge stops where it first touches so wide a body.
+- **Light turf.** By day it looked like dry grass, at night like a small star. Dark earth with short blades is what one takes for torn ground.
+- **A first picture that is blended** with what she did before. A bite was then half a step late.
 
 ## Not found
 

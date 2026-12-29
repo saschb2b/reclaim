@@ -19,13 +19,17 @@ public:
     double lift() const { return lift_; }           // so high the wind has her
 
 private:
+    double is_thrown() const;
+    Point place(const Rules& state) const;
     void begin(beyond::HeroMoment::Act act, double lasts) { act_ = act, t_ = 0, lasts_ = lasts; }
     beyond::HeroMoment::Act act_ = beyond::HeroMoment::kNone;  // what she does once, and since when
     double t_ = 0, lasts_ = 0, lift_ = 0;
     double strides_ = 0;  // so much further her walk is than the ground she has covered: a roll ends in the middle of a step
     Point slides_, was_{-1, -1};  // so far from where the rules have her already she is still drawn, and where they had her a step ago
     bool is_driven_ = false;
-    bool springs_ = false;   // The blade has met stone and comes back.
+    bool springs_ = false;   // The blade has met stone and comes back,
+    double thrown_ = 0;      // since so long,
+    Point hard_;             // and this is the way to the stone.
     double bitten_ = 0;           // the way to whoever has hurt her
 };
 

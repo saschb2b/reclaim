@@ -32,7 +32,13 @@ Vector Deeds::way_of(const Event& event) const {
 
 // On the side from where the blow came, and never further out than the blade gets
 Point Deeds::where_met(const Rules& state, const Event& event) const {
-    const double far = length(event.x - state.hero.x, event.y - state.hero.y), in = event.blade ? std::max(6.0, far - Stroke::kReach + 5) : 6;
+    const double far = length(event.x - state.hero.x, event.y - state.hero.y);
+    if (event.blade && event.kind == Event::kDull) {  // where the edge stands now
+        const Blade::Touch touch = Blade::touches(far, Rules::size_of(state.old.empty() ? Beast() : state.old.front()));
+        const double way = std::atan2(event.to_y, event.to_x) - touch.before * Blade::side(stroke_dir_);
+        return {state.hero.x + std::cos(way) * touch.out, state.hero.y + std::sin(way) * touch.out};
+    }
+    const double in = event.blade ? std::max(6.0, far - Stroke::kReach + 5) : 6;
     return {event.x - event.to_x * in, event.y - event.to_y * in};
 }
 
@@ -42,9 +48,10 @@ void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx)
     Vector blow = way_of(event);
     if (is_dull) blow = {-event.to_x * 120, -event.to_y * 120, 120};
     const Point met = where_met(state, event);
-    const Particle from = fx.at(met.x, met.y, 8, 3);
+    // Whoever has a hard hide is wide. What comes off that flies before it, on the side from where the blow came.
+    const Particle from = is_dull ? fx.at(met.x, met.y, 11, std::max(3.0, event.y + 4 - met.y)) : fx.at(met.x, met.y, 8, 3);
     const Colour colour = is_dull ? kChips : is_wet ? kMud : kPeat;
-    for (int i = fx.many(as_float((is_dull ? 12 : is_wet ? 13 : 17) * much)); i > 0; i--) {
+    for (int i = fx.many(as_float((is_dull ? 18 : is_wet ? 13 : 17) * much)); i > 0; i--) {
         Particle piece = from;
         const float fast = fx.between(0.25f, 1.15f), aside = fx.around(0, 0.55f);
         piece.x += fx.around(0, 3), piece.y += fx.around(0, 2), piece.z += fx.around(0, 4);
@@ -52,7 +59,7 @@ void Deeds::crumble(const Rules& state, const Event& event, double much, Fx& fx)
         piece.down = as_float(blow.y / 60) * fast * 0.62f + as_float(blow.x / 60) * aside * 0.5f;
         piece.up = fx.between(0.5f, is_wet ? 1.6f : 2.1f);
         piece.weight = is_wet ? 0.22f : 0.17f, piece.bounce = is_wet ? 0.0f : 0.30f;  // Mud stays where it falls.
-        piece.size = is_dull ? fx.between(0.4f, 1.1f) : fx.between(0.6f, 2.0f);
+        piece.size = is_dull ? fx.between(0.5f, 1.5f) : fx.between(0.6f, 2.0f);
         piece.shape = piece.size > 0.6f ? Particle::kStone : Particle::kGrain;
         piece.seed = static_cast<uint8_t>(fx.between(0, 63)), piece.turn = fx.between(0, as_float(kTau)), piece.spin = fx.around(0, is_wet ? 0.15f : 0.35f);
         piece.life = static_cast<int>(fx.between(50, 95)), piece.fades = 0.25f;
@@ -113,7 +120,7 @@ void Deeds::show_sods(const Rules& state, Fx& fx) {
         const size_t from = bodies_.moving.corners.size();
         LooseBodies::Body body;
         body.x = sod.at.x, body.y = sod.at.y, body.row = sod.at.y + 1;
-        add_sod({sod.at.x, sod.at.y, z + sod.at.z + size * 0.5}, turn_around(sod.axis, sod.turned), size, sod.look, state.awake || state.is_home(), bodies_.moving.corners);
+        add_sod({sod.at.x, sod.at.y, z + sod.at.z + size * 0.5}, turn_around(sod.axis, sod.turned), size, sod.look, state.awake || state.is_home(), 1 - 0.66 * state.night(), bodies_.moving.corners);
         bodies_.moving.add(body, from);
         const double high = clamp(sod.at.z / 20, 0, 1);
         bodies_.shades.push_back({sod.at.x + 0.5, sod.at.y + 0.8, size * (1.25 + 0.4 * high), size * (0.8 + 0.3 * high), 0.6 - 0.35 * high});
