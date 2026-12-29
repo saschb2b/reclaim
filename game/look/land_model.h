@@ -7,9 +7,11 @@
 #include <vector>
 
 #include "draw/graphics.h"
+#include "game/look/cover.h"
 #include "game/look/pools.h"
 #include "game/look/things.h"
 #include "game/rules/rules.h"
+#include "view/ground.h"
 #include "view/rooms.h"
 #include "view/scene.h"
 
@@ -51,6 +53,7 @@ private:
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
         std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells,
+        std::vector<float> raised;                // how much the ground is raised there by what covers it (cover.h),
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
@@ -90,7 +93,7 @@ private:
     };
     Share share_at(double x, double y) const;
     double shore_at(const Piece& piece, double x, double y) const;  // how far inside the water it will be, likewise
-    void paint(Piece& piece, const beyond::Pixels& base, const std::vector<uint8_t>& kinds);
+    void paint(Piece& piece, const beyond::Pixels& base, const beyond::GroundPlan& plan);
     void plant(Piece& piece, beyond::RoomModel& model);
     void build(size_t number);
     void put(Slot& slot, const Look& look);
@@ -101,6 +104,8 @@ private:
     beyond::Graphics& graphics_;
     beyond::RoomModels& rooms_;
     Land land_;
+    std::unique_ptr<OldWorks> works_;             // what stands in it from before,
+    std::unique_ptr<Cover> cover_;                // and what the wind has made of the ground
     std::vector<Piece> pieces_;
     std::vector<Slot> slots_;
     Rules first_;                                 // how it is when it is built
