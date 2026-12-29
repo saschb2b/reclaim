@@ -25,6 +25,7 @@ So a land has more to offer than another set of enemies. It has a question of it
 | What it does against you | They smell you |
 | What night changes | Those in the camps sleep, and nobody moves when the wind turns |
 | How it is thirsty, in its own way | Pale grass, dead trees, a lake bed with cracks, sand that has come in from the south |
+| What its people once built for the water | *Proposal:* a channel of stone from the spring to the lake, and small bridges over it |
 | Its second face, in its own way | Rain on dust, then a lake with leaves that sail, and the sand is in bloom |
 | The place for the ashes | A stone at the thorn tree, on top of the spring |
 | The piece | The wind |
@@ -56,6 +57,8 @@ After that the law turns round. What was dry and open is water now, and the same
 The garden around the stone shows how far you have come in the second game. It grows in steps, with what you did there. Whoever wants to go on to the next land can do so at any time, and come back.
 
 *Proposal:* on the heath the lake comes back shore by shore. Its old shores lie around the empty bed, one above the other. With what you do in the second game the water climbs to the next of them. Ways drown, others open, and the hill in the middle becomes an isle. So the land itself shows how far you have come.
+
+*Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it can be a way below the wind, where nobody smells her or sees her. Later it carries leaves, and whoever stands on one.
 
 A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
 
@@ -136,7 +139,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
 2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
 3. **The heath has a shape.** Hills and hollows, a ridge in the wind with a calm below it, water that runs downhill, and rocks that close it in. One stands still and looks before one goes on. At two or three places the camera lifts its gaze then, as far as the mountains.
-4. **What grows stands where it would grow, and light falls into it.** Patches of one kind, more of it where it is calm or damp, and haze in the low ground. Whoever looks at the plants knows where the wind and the water are.
+4. **The ground is worth looking at, and light falls into it.** It has layers: soil with a relief, old stone that goes under it and comes up again, a carpet of low plants, larger ones that rise from it, pools of light. What grows stands where it would grow, more of it where it is calm or damp. Whoever looks at the plants knows where the wind and the water are.
 5. **One sees where the wind comes from,** without a sign for it, and from far away that something has got up here and whether it sleeps, listens or has smelled us.
 6. **Somebody goes with her.** One finds the sidekick, and after an hour one turns round to see whether it is coming.
 7. **One unfolds a map** and sees where one has been, and that something about it is not true any more.
