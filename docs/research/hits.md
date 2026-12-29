@@ -15,8 +15,8 @@ Whatever has a link is a finding from a page that was opened. **Ours** is what s
 
 ## Ours
 
-- She was gone for 0.05 of every 0.14 seconds, for one second. That is a third of the time.
-- A bite moves her away from it within one step, 49 pixels when the one that bit is 14 away. No picture lies between, so she jumps, and one cannot tell from where it came.
+- Before this, she was gone for 0.05 of every 0.14 seconds, for one second. That is a third of the time.
+- A bite moved her away from it within one step, then 49 pixels when the one that bit was 14 away, and at most 24 today. No picture lies between, so she jumps, and one cannot tell from where it came.
 - The one that bit stands and pants for 0.7 seconds. The others come on.
 
 ## What we tried
