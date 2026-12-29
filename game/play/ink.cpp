@@ -141,16 +141,42 @@ void Ink::text(std::string_view words, double middle, double y, double high, uns
     write(face, words, middle - width(words, high, face) / 2, y, high, colour, alpha, revealed);
 }
 
-void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha, double revealed) {
+void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha, double revealed, bool stands) {
     if (alpha <= 0 || revealed <= 0 || words.empty()) return;
-    const double x = std::round(left), all = wide(face, words, high), shown = revealed < 1 ? all * revealed : 1e9;
-    shade(x + all / 2, y, all + 3 * high, 3.4 * high, 0.5 * alpha);
+    const double x = stands ? std::round(left) : left, middle = stands ? std::round(y) : y, all = wide(face, words, high), shown = revealed < 1 ? all * revealed : 1e9;
+    shade(x + all / 2, y, all + 3 * high, 3.4 * high, (stands ? 0.5 : 0.63) * alpha);  // a voice has no dark side of the picture to help it
     g_.set_shader(type_);
     const float edge[] = {float(high * 14 / 40), 0.05f};
     g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(letters(face), words, high, x, std::round(y), paint(kShade, 0.55 * alpha), shown);
-    line(letters(face), words, high, x, std::round(y), paint(colour, alpha), shown);
+    line(letters(face), words, high, x, middle, paint(kShade, (stands ? 0.55 : 0.85) * alpha), shown);
+    line(letters(face), words, high, x, middle, paint(colour, alpha), shown);
     g_.set_shader(-1);
+}
+
+void Ink::stroke(double x, double y, double to_x, double to_y, double thick, double alpha) {
+    const double far = length(to_x - x, to_y - y);
+    if (alpha <= 0 || far <= 0) return;
+    const double across = (to_y - y) / far, down = -(to_x - x) / far;
+    const auto p = g_.plain();
+    // Full in the middle, and nothing at `half`
+    const auto band = [&](double half, double full, unsigned colour, double light) {
+        const double ends[] = {-half, -full, full, half};
+        for (int i = 0; i < 3; i++) {
+            auto* out = g_.quads(1, p.texture);
+            const uint32_t from = paint(colour, i == 0 ? 0 : light), to = paint(colour, i == 2 ? 0 : light);
+            const auto corner = [&](double at_x, double at_y, double side, uint32_t tint) -> beyond::Vertex {
+                return {float(at_x + across * side), float(at_y + down * side), tint, p.u, p.v};
+            };
+            out[0] = corner(x, y, ends[i], from), out[1] = corner(x, y, ends[i + 1], to);
+            out[2] = corner(to_x, to_y, ends[i + 1], to), out[3] = corner(to_x, to_y, ends[i], from);
+        }
+    };
+    band(2.5 * thick + 1, 0.5 * thick, kShade, 0.45 * alpha);
+    band(0.5 * thick + 0.5, std::max(0.0, 0.5 * thick - 0.5), kWhite, 0.92 * alpha);
+}
+
+void Ink::corner(double wide, double high, double height, double alpha) {
+    quad(shadow_, 0, height - high, wide, high, paint(kShade, alpha), 0.5f, 0, 0.5f, 0.5f);
 }
 
 // A cell of the sheet with the signs, or a part of it from left to right, which may be wider than it is.

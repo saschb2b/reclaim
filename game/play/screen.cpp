@@ -4,37 +4,22 @@
 
 namespace reclaim {
 
-namespace {
-
-const char* speaker(const Rules& state, int who) {
-    constexpr const char* names[] = {"", "Okka", "Fenna", "Tjark", "Jelle"};
-    if (who < 0) return "Taper";
-    if (static_cast<size_t>(who) >= state.people.size()) return "";
-    return names[state.people[static_cast<size_t>(who)].kind];
-}
-}  // namespace
-
 void Screen::begin() {
     meadow = {};
     hp_ = health_ = kHearts;
-    flash_ = shine_ = visibility_ = lower_ = 0;
-    voice_ = waiting_ = {};
+    flash_ = shine_ = visibility_ = 0;
+    voices = {};
     now_ = {};
-    caption_ = waits_caption_ = above_ = hops_ = was_hold_ = false;
-    place_ = true;
-    hidden_ = pause_ = recent_ = step_ = better_ = 0;
+    hops_ = was_hold_ = false, was_home_ = true;
+    place_ = hidden_ = recent_ = step_ = better_ = 0;
     near_ = Act::kNone, side_ = -1;
     for (auto& device : used_) for (int& times : device) times = 0;
 }
 
 void Screen::resume(const Rules& state) {
     hp_ = health_ = state.hero.hp;
-    caption_ = state.caption.there();
-    voice_ = caption_ ? state.caption : state.saying;
-    if (caption_ && state.saying.there()) {
-        waiting_ = state.saying;
-        waiting_.t = 0;
-    }
+    voices.resume(state);
+    was_home_ = state.is_home();
 }
 
 void Screen::step(const Rules& state, const Input& input) {
@@ -51,26 +36,10 @@ void Screen::step(const Rules& state, const Input& input) {
     hp_ += clamp(health_ - hp_, -0.05, 0.05);
     flash_ = std::max(0., flash_ - 1);
     shine_ = std::max(0., shine_ - 1);
-    // Let the first voice finish. The next still gets its full time after a short silence.
-    if (pause_) pause_--;
-    if (voice_.there() && (voice_.t += 1. / 60) >= voice_.lasts) voice_ = {}, pause_ = 18;
-    if (state.cut.kind == Cut::kFade) {
-        voice_ = waiting_ = {};
-        pause_ = 0;
-    } else {
-        for (const Text* one : {&state.caption, &state.saying}) {
-            if (one->there() && one->t == 0) {
-                waiting_ = *one;
-                waits_caption_ = one == &state.caption;
-            }
-        }
-        if (quiet() && waiting_.there()) {
-            voice_ = waiting_;
-            waiting_ = {};
-            caption_ = waits_caption_;
-            place_ = true;
-        }
-    }
+    voices.step(state);
+    // Whoever comes to another land reads its name once the dark has gone.
+    if (state.is_home() != was_home_) was_home_ = state.is_home(), place_ = was_home_ ? 0 : kPlaceLasts;
+    if (place_ > 0 && !state.cut.on()) place_--;
 
     const bool pad = devices_.shows_controller();
     const int device = pad ? 1 + static_cast<int>(devices_.controllers.kind(devices_.controller_in_hand())) : 0;
@@ -85,7 +54,7 @@ void Screen::step(const Rules& state, const Input& input) {
     near_ = state.near.act;
     was_hold_ = state.near.hold > 0;
     Prompt next;
-    if (quiet() && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
+    if (voices.quiet() && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
         const double still = state.hero.still * 60;
         if (near_ != Act::kNone) {
             if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
@@ -132,19 +101,21 @@ void Screen::step(const Rules& state, const Input& input) {
 }
 
 void Screen::prompt(const Rules& state, const LandView& view) {
-    if (!quiet() || visibility_ <= 0) return;
+    if (!voices.quiet() || visibility_ <= 0) return;
     const auto& p = now_;
-    const auto hero = view.seen(state.hero.x, state.hero.y, 13);
-    const auto place = view.seen(p.at.x, p.at.y, 7);
-    const double x = place.x * w_, y = place.y * h_, half = ink.hint(p.key, p.word, hint_) / 2;
-    const double gap = p.below ? 2.8 * hint_ : 3.5 * stage_ / 224 + hint_ * 1.15;
+    const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
+    const double high = 11 * page.s;
+    const auto hero = view.seen(state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y) + 13);
+    const auto place = view.seen(p.at.x, p.at.y, state.land.height_at(p.at.x, p.at.y) + 7);
+    const double x = place.x * w_, y = place.y * h_, half = draw_sign(ink, page, p.key, p.word, 0, 0) / 2;
+    const double gap = p.below ? 2.8 * high : 3.5 * stage_ / 224 + high * 1.15;
     const Point choices[] = {{x, y - gap}, {x, y + gap}, {x - half - gap, y}, {x + half + gap, y}};
     const int first = p.below || std::sin(state.hero.dir) > 0.5 ? 1 : 0;
     const auto fits = [&](int i) {
         const auto at = choices[i];
-        if ((health_ < kHearts || recent_) && at.x + half > w_ - hint_ * 12 && at.y < hint_ * 5) return false;
-        if (at.x < half + hint_ || at.x > w_ - half - hint_ || at.y < hint_ || at.y > h_ - 2 * hint_) return false;
-        return std::abs(at.x - hero.x * w_) > half + hint_ || std::abs(at.y - hero.y * h_) > hint_ * 2.2;
+        if ((health_ < kHearts || recent_) && at.x + half > w_ - high * 12 && at.y < high * 5) return false;
+        if (at.x < half + high || at.x > w_ - half - high || at.y < high || at.y > h_ - 2 * high) return false;
+        return std::abs(at.x - hero.x * w_) > half + high || std::abs(at.y - hero.y * h_) > high * 2.2;
     };
     int best = -1;
     for (int i : {first, 1 - first, 2, 3}) if (fits(i)) { best = i; break; }
@@ -152,78 +123,7 @@ void Screen::prompt(const Rules& state, const LandView& view) {
     if (p.below || side_ < 0 || !fits(side_) || (step_ % 6 == 0 && step_ >= better_)) side_ = best;
     if (side_ == best) better_ = step_ + 60;
     const auto at = choices[side_];
-    ink.hint(p.key, p.word, at.x, at.y, hint_, smooth(0, 1, visibility_), p.hold);
-}
-
-std::vector<std::string> Screen::lines(const std::string& text, double high, double wide) const {
-    std::vector<std::string> rows;
-    size_t i = 0;
-    while (i < text.size()) {
-        size_t end = text.find_first_of(" \n", i);
-        if (end == std::string::npos) end = text.size();
-        const auto word = text.substr(i, end - i);
-        if (!word.empty()) {
-            if (rows.empty() || text[i - 1] == '\n' || ink.width(rows.back() + " " + word, high) > wide) rows.push_back(word);
-            else rows.back() += " " + word;
-        }
-        i = end + 1;
-    }
-    return rows;
-}
-
-void Screen::passage(const std::string& text, double y, double high, double alpha, Face face) {
-    const auto rows = lines(text, high, std::min(w_ * 0.86, 220 * s_));
-    y -= (double(rows.size()) - 1) * high;
-    for (const auto& row : rows) {
-        ink.text(row, w_ / 2, y, high, kCream, alpha, 1, face);
-        y += high * 2;
-    }
-}
-
-void Screen::words(const Rules& state, const LandView& view) {
-    const auto& say = voice_;
-    if (say.there() && !caption_) {
-        const double high = 9.5 * s_, wide = 160 * s_;
-        const auto rows = lines(say.text, high, wide);
-        const int count = static_cast<int>(rows.size());
-        const double seconds = say.lasts / std::max(1, (count + 2) / 3);
-        const int page = int(say.t / seconds), start = page * 3, n = std::min(count - start, 3);
-        const double steps = 60 * (say.t - page * seconds);
-        const double alpha = smooth(0, 7, steps) * smooth(0, 5, seconds * 60 - steps);
-        const double many = clamp(count, 1.5, 3), tall = (16 + many * 15) * s_;
-        const double below = top_ + stage_ * 0.907 - tall, above = top_ + 24 * s_;
-        if (place_) {
-            place_ = false;
-            const auto hides = [&](double y, double x1, double y1) {
-                const auto foot = view.seen(x1, y1);
-                const auto head = view.seen(x1, y1, 26);
-                return std::abs(foot.x * w_ - w_ / 2) < wide / 2 + 11 * s_ && foot.y * h_ >= y - 10 * s_ && head.y * h_ <= y + tall;
-            };
-            const auto& h = state.hero;
-            const auto& a = say.at;
-            const bool low = hides(below, h.x, h.y), up = hides(above, h.x, h.y);
-            above_ = low && !up;
-            lower_ = 0;
-            if (say.who >= 0 && low == up) above_ = hides(below, a.x, a.y) && !hides(above, a.x, a.y);
-            if (above_ && say.who >= 0 && hides(above, a.x, a.y) && !hides(below + stage_ * 0.06, h.x, h.y))
-                above_ = false, lower_ = 0.06;
-        }
-        const double y = (above_ ? above : below + lower_ * stage_) + (above_ ? -4 : 4) * s_ * (1 - alpha);
-        const double x = (w_ - wide) / 2;
-        const auto row = [&](const std::string& text, double centre, double size, unsigned colour, double shown) {
-            const double span = ink.width(text, size);
-            ink.text(text, x + span / 2, centre, size, colour, alpha, shown);
-        };
-        const auto* name = speaker(state, say.who);
-        if (*name) row(name, y - 2 * s_, 8 * s_, kGold, 1);
-        for (int i = 0; i < n; i++) {
-            const double at = y + (16 + (many - n) * 7.5 + 15 * i) * s_;
-            row(rows[static_cast<size_t>(start + i)], at, high, kCream, clamp((steps - 3 - i * 4) / 6, 0, 1));
-        }
-    }
-    const auto& cap = voice_;
-    if (caption_ && cap.there()) passage(cap.text, top_ + stage_ * 0.83, 8 * s_,
-                             smooth(0, 7, cap.t * 60) * smooth(0, 5, (cap.lasts - cap.t) * 60));
+    draw_sign(ink, page, p.key, p.word, at.x, at.y, smooth(0, 1, visibility_), p.hold);
 }
 
 void Screen::hearts(const Rules& state, const LandView& view) {
@@ -311,17 +211,18 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
     hint_ = 11 * (pixels < 1.75 ? pixels : std::round(pixels));
     if (state.panel.open()) panel(state);
     else if (state.over) ink.hint(Key::kUse, "Continue", w_ / 2, h_ * 0.88, hint_, smooth(0, 0.6, state.over_t));
-    else if (state.cut.kind == Cut::kFade) {
+    else if (state.cut.kind == Cut::kFade) {  // Nobody says anything in the dark.
         const auto& cut = state.cut;
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
         ink.block(0, 0, w_, h_, 0x100e13, dark);
-        passage(cut.text, h_ / 2, 10 * s_, smooth(0.7, 1, dark), Face::kHead);
     } else {
         if (!state.cut.on()) {
             hearts(state, view);
             prompt(state, view);
         }
-        words(state, view);
+        const PageSize page(size.width, size.height);
+        if (place_ > 0) draw_place(ink, page, "The heath", smooth(0, 30, kPlaceLasts - place_) * smooth(0, 40, place_));
+        voices.draw(ink, state, view, page);
     }
     g_.set_settings(before);
 }

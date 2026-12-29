@@ -31,7 +31,12 @@ public:
     // For the pages. Words begin at `left`, with the middle of an H at y. Below words and signs lies a soft shade, so that they stand on the land without a rim.
     bool on_land = true;  // a page with a dark ground needs none
     double wide(Face face, std::string_view words, double high) const { return line(letters(face), words, high, 0, 0, 0, 0); }
-    void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1, double revealed = 1);
+    // On whole pixels, unless they go with somebody.
+    void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1, double revealed = 1, bool stands = true);
+    // A thin white line with a little dark round it
+    void stroke(double x, double y, double to_x, double to_y, double thick, double alpha);
+    // The lower left corner gets darker, and nobody sees where that ends.
+    void corner(double wide, double high, double height, double alpha);
     void sign(Sign sign, double x, double y, double side, double turn = 0, unsigned colour = kWhite, double alpha = 1);
     // A line through these points of the screen, as sharp as the screen is. If the last one is the first one, it closes.
     void pen(const std::vector<Point>& path, double thick, unsigned colour, double alpha);
