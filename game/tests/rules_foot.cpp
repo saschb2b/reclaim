@@ -37,6 +37,11 @@ void after_a_knock() {
     wolf.x = 700, wolf.y = 744, wolf.post = {700, 744}, wolf.dir = kPi / 2;
     wolf.state = Beast::kAlert, wolf.sign = Beast::kHeard, wolf.suspects = 0.6;
     wolf.aim = {700, 810}, wolf.has_aim = true;
+    wolf.t = 1.5;
+    wolf.ear.listen({{700, 810, 140, true}}, wolf, false, 0);
+    wolf.ear.left = 0.01;
+    g.press({});
+    check(!wolf.ear.drawn && wolf.y > 744, "when the ear is free it still walks to the stone");
     g.hero.stride = 30;
     g.press({1, 0});
     check(wolf.ear.left > 0 && wolf.aim.y == 810, "one step cannot give her place away after the knock");
