@@ -53,7 +53,6 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
-    Figures::Snore snore() const { return figures_.snore(); }  // for the sound
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1

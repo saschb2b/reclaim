@@ -26,12 +26,6 @@ public:
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
-    // Which one of the pack snores, by its number in the rules, and how much of this breath is over, from 0 to 1. It draws in until 0.36, holds it until 0.42, and lets it go until 0.78 (hollow.py).
-    struct Snore {
-        int number = -1;  // Nobody does.
-        double part = 0;
-    };
-    Snore snore() const;
 
 private:
     // How one of them moves now

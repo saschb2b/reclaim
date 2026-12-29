@@ -342,11 +342,6 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
-Figures::Snore Figures::snore() const {
-    for (const One& one : all_) if (one.kind == kWolf && one.number == snores_ && one.is_known && std::strcmp(one.shown.name, "snores") == 0) return {snores_, one.phase};
-    return {};
-}
-
 // The ground around one that sleeps. When it wakes that cracks, and stays torn until it lies down again.
 void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double seconds) {
     constexpr double kOpens = 1.2, kCloses = 2, kGrows = 1.5, kCovers = 14, kCracked = 0.3;
