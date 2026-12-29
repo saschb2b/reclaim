@@ -32,6 +32,9 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
     for (const Thing& thing : land.things) {
         if (there_at(thing.x, thing.y) <= 0) continue;
         if (thing.kind == Thing::kLedge) {
+            // Where it has broken off lie its slabs (add_ledge).
+            constexpr double kSlabs[][4] = {{-12, 21, 13, 9}, {11, 27, 11, 8}, {-1, 37, 6, 5}};
+            if (static_cast<LedgeForm>(static_cast<int>(thing.look)) == LedgeForm::kBroken) for (const auto& slab : kSlabs) stones_.push_back({thing.x + slab[0], thing.y + slab[1], slab[2], slab[3], 0, false});
             banks_.push_back({thing.x, thing.y, thing.r, thing.wide, thing.deep});
             continue;
         }
@@ -59,6 +62,11 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
             if (own(5) < 0.42 && large > 25) groups_.push_back({at_x + large * 0.42, at_y - 2, large * 0.24, own(6)});
         }
     }
+}
+
+bool Cover::is_stone(double x, double y) const {
+    if (works_.is_stone(x, y)) return true;
+    return std::any_of(stones_.begin(), stones_.end(), [&](const Hold& one) { return length((x - one.x) / one.wide, (y - one.y) / one.deep) < 1; });
 }
 
 double Cover::there_at(double x, double y) const {

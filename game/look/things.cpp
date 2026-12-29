@@ -84,7 +84,7 @@ void add_turf(const Thing& thing, const Look& look, Modeller& to, Modeller& roug
         Outline outline;
         for (double x = -half - 1; x <= half + 1.01; x += (2 * half + 2) / 14) outline.push_back({x, turf_front(thing, x)});
         for (double x = half + 1; x >= -half - 1.01; x -= (2 * half + 2) / 9) outline.push_back({x, thing.wide * x - 8.5 - 3 * hash(own, x, 66)});
-        to.plate(outline, {0, -5}, top - 1.6, top + 0.5, 0.6, painted(is_awake ? Box::kForest : Box::kBark, Matter::kEarth, is_awake ? 0.50 : 0.80, 0.8));
+        to.plate(outline, {0, -5}, top - 1.6, top + 0.5, 0.6, painted(is_awake ? Box::kMossStone : Box::kBark, Matter::kEarth, is_awake ? 0.46 : 0.80, 0.8));
     }
     const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw}, green[] = {Box::kDarkLeafGreen, Box::kForest, Box::kLeafGreen};
     for (double x = -half; x < half; x += 1.0 + 2.2 * hash(own, x, 68)) {
@@ -509,7 +509,8 @@ double foot_of(const Land& land, const Thing& thing) {
 double turf_front(const Thing& ledge, double x) {
     const LedgeForm form = form_of(ledge);
     const double at = (ledge.x + x) / 10, ragged = noise(at, 1, 65) + 0.4 * noise(at * 2.7, 4, 65) - 0.7;
-    return ledge.wide * x + (form == LedgeForm::kShelf ? 0.5 + 9 * ragged : form == LedgeForm::kBroken ? -18 + 13 * (x / ledge.r) * (x / ledge.r) + 5 * ragged : 2.6 + 3 * ragged);
+    const double side = x < 0 ? 1 : 2, bites = 9 * smooth(0.70, 1.0, std::fabs(x) / ledge.r) * (0.35 + 0.65 * hash(ledge.x, side, 98));  // It frays at both ends of a piece, and never ends like a plank.
+    return ledge.wide * x + std::max(-bites, -6.5) + (form == LedgeForm::kShelf ? 0.5 + 9 * ragged : form == LedgeForm::kBroken ? -18 + 13 * (x / ledge.r) * (x / ledge.r) + 5 * ragged : 2.6 + 3 * ragged);
 }
 
 double turf_reach(const Thing& bank, double along) { return 2.2 + 3.2 * noise((bank.x + along * bank.r) / 5, (bank.y + along * bank.wide) / 5, 98); }

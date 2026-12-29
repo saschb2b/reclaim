@@ -37,6 +37,28 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
         // The ground goes over it where it has no depth in the middle of its way.
         if (i > 1 && i + 1 < line_.size() && line_[i].deep <= 0 && line_[i - 1].deep <= 0) bridge_from_ = begins_[i - 1], bridge_to_ = along;
     }
+    if (line_.size() < 2) return;
+    const double all = begins_.back();
+    const auto beside_way = [](const Place& here, double across) { return Point{here.at.x - here.way.y * across, here.at.y + here.way.x * across}; };
+    // The kerb on both sides. It has sunk where the ground has closed, some of it is missing, and some has tipped.
+    for (const int side : {-1, 1}) {
+        for (double on = 9 * hash(side + 2, 1, 521); on < all;) {
+            const double left = on, own = hash(left, side, 522), two = hash(left, side, 523), long_ = 12 + 9 * own;
+            const Place here = place(left + long_ / 2);
+            on += long_;
+            const double closed = 1 - smooth(1, 9, here.deep), lost = noise(left / 40, side * 3.0, 524);
+            if (here.is_bridge || hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)) continue;
+            const double turns = (hash(left, side, 527) - 0.5) * 0.12;
+            kerbs_.push_back({beside_way(here, side * (here.half + kKerb / 2 - 0.5)), {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526), two, side});
+        }
+    }
+    // What has fallen into it
+    for (double on = 14; on < all; on += 23) {
+        const Place here = place(on + 9 * hash(on, 1, 531));
+        if (here.is_bridge || here.deep < 8 || hash(on, 1, 532) < 0.35) continue;
+        const double turn = kTau * hash(on, 1, 534);
+        fallen_.push_back({beside_way(here, -here.half + 5 + 14 * hash(on, 1, 533)), {std::cos(turn), std::sin(turn)}, 6, here.deep, hash(on, 1, 535), 0});
+    }
 }
 
 OldWorks::Place OldWorks::place(double along) const {
@@ -58,6 +80,18 @@ OldWorks::Beside OldWorks::beside(double x, double y) const {
         best = {begins_[i] + along, side < 0 ? -far : far, lerp(a.wide, b.wide, along / long_) / 2, lerp(a.deep, b.deep, along / long_)};
     }
     return best;
+}
+
+bool OldWorks::is_stone(double x, double y) const {
+    constexpr double kBefore = 2.5;  // A blade right before it would hide its face.
+    const auto lies_there = [&](const Kerb& one, double deep) {
+        const double dx = x - one.at.x, dy = y - one.at.y;
+        return std::fabs(dx * one.way.x + dy * one.way.y) < one.half - 0.6 && std::fabs(dy * one.way.x - dx * one.way.y) < deep + (dy > 0 ? kBefore : 0);
+    };
+    if (!is_there()) return false;
+    if (std::any_of(kerbs_.begin(), kerbs_.end(), [&](const Kerb& one) { return lies_there(one, kKerb / 2); }) || std::any_of(fallen_.begin(), fallen_.end(), [&](const Kerb& one) { return lies_there(one, 4); })) return true;
+    const Beside here = beside(x, y);  // or on one of the low walls of the bridge
+    return std::fabs(here.across) < 31 && (std::fabs(here.along - bridge_from_ + 4) < 5 || std::fabs(here.along - bridge_to_ - 5) < 6);
 }
 
 double OldWorks::water_in(double x, double y) const {
@@ -136,32 +170,12 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
             add(at, here.way, 0, at.y, [&](Modeller& to) { to.block({-long_ / 2 + 0.25, -7, low}, {long_ / 2 - 0.25, 0.9 * two, low + kHigh - 0.3}, 0.9, stone(two, 0.72 + 0.10 * course), 0); });
         }
     }
-    // The kerb on both sides. It has sunk where the ground has closed, some of it is missing, and some has tipped.
-    for (const int side : {-1, 1}) {
-        for (double along = 9 * hash(side + 2, 1, 521); along < all;) {
-            const double own = hash(along, side, 522), two = hash(along, side, 523), long_ = 12 + 9 * own;
-            const Place here = place(along + long_ / 2);
-            const double left = along;
-            along += long_;
-            if (here.is_bridge) continue;
-            const double closed = 1 - smooth(1, 9, here.deep), lost = noise(left / 40, side * 3.0, 524);
-            if (hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)) continue;
-            const Point at = beside_way(here, side * (here.half + kKerb / 2 - 0.5));
-            const double z = 2.0 - 1.7 * closed - 0.9 * two, tips = (hash(left, side, 526) - 0.5) * 0.10, turns = (hash(left, side, 527) - 0.5) * 0.12;
-            const Point way{here.way.x - here.way.y * turns, here.way.y + here.way.x * turns};
-            add(at, way, land_.height_at(at.x, at.y) < -2 ? 0 : 0, at.y + (side > 0 ? 4 : 2), [&](Modeller& to) {
-                to.tapered({-long_ / 2 + 0.3, -kKerb / 2, long_ / 2 - 0.3, kKerb / 2, -3}, {-long_ / 2 + 0.8, -kKerb / 2 + 0.5, long_ / 2 - 0.8, kKerb / 2 - 0.5, z + tips * 10}, 1.1, stone(two), 0.3);
-            });
-        }
+    for (const Kerb& kerb : kerbs_) {
+        add(kerb.at, kerb.way, 0, kerb.at.y + (kerb.side > 0 ? 4 : 2), [&](Modeller& to) {
+            to.tapered({-kerb.half + 0.3, -kKerb / 2, kerb.half - 0.3, kKerb / 2, -3}, {-kerb.half + 0.8, -kKerb / 2 + 0.5, kerb.half - 0.8, kKerb / 2 - 0.5, kerb.high}, 1.1, stone(kerb.own), 0.3);
+        });
     }
-    // What has fallen into it
-    for (double along = 14; along < all; along += 23) {
-        const Place here = place(along + 9 * hash(along, 1, 531));
-        if (here.is_bridge || here.deep < 8 || hash(along, 1, 532) < 0.35) continue;
-        const Point at = beside_way(here, -here.half + 5 + 14 * hash(along, 1, 533));
-        const double turn = kTau * hash(along, 1, 534), own = hash(along, 1, 535);
-        add(at, {std::cos(turn), std::sin(turn)}, -here.deep, at.y + 3, [&](Modeller& to) { to.block({-6, -4, -1.5}, {5, 4, 3 + 2 * own}, 1.2, stone(own, 0.8), 0.3); });
-    }
+    for (const Kerb& block : fallen_) add(block.at, block.way, -block.high, block.at.y + 3, [&](Modeller& to) { to.block({-6, -4, -1.5}, {5, 4, 3 + 2 * block.own}, 1.2, stone(block.own, 0.8), 0.3); });
 
     // The bridge. One sees its face where the channel goes on: an arch, and it is dark below.
     const Place end = place(bridge_to_ + 5), begin = place(bridge_from_ - 4);

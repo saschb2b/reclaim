@@ -358,6 +358,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             const double turf = turf_over(land_, *ledge, at_x, at_y);
             high = std::max(high, turf), is_on_stone |= turf == -2;
         }
+        is_on_stone |= cover_->is_stone(at_x, at_y);
         for (int i = 1; i < 4 && is_on_stone; i++) corner[i].x = corner->x, corner[i].y = corner->y, corner[i].u = corner->u;  // Nothing grows there.
         const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
