@@ -98,8 +98,8 @@ constexpr struct {
     {ShaderSet::kRelief, kIsRelief}, {ShaderSet::kBody, kIsBody}, {ShaderSet::kPlant, kIsPlant}, {ShaderSet::kMeadow, kIsPlant}, {ShaderSet::kAroundPlant, kIsPlant}, {ShaderSet::kAroundMeadow, kIsPlant},
     {ShaderSet::kCard, kIsAsTold}, {ShaderSet::kFigure, kIsAsTold}, {ShaderSet::kGameFigure, kIsAsTold}, {ShaderSet::kPaintedThing, kIsAsTold}, {ShaderSet::kFall, kIsLiquid}, {ShaderSet::kDrain, kIsLiquid}, {ShaderSet::kLake, kIsLiquid}, {ShaderSet::kSilt, kIsLiquid},
     {ShaderSet::kLava, kIsLiquid}, {ShaderSet::kFlame, kIsFlame}, {ShaderSet::kTorch, kIsFlame}, {ShaderSet::kEmber, kIsFlame}, {ShaderSet::kWay, kIsDoor},
-    {ShaderSet::kBack, kIsAround}, {ShaderSet::kDistant, kIsAround}, {ShaderSet::kParticle, kNothing}, {ShaderSet::kSign, kNothing}, {ShaderSet::kRain, kNothing}, {ShaderSet::kThread, kNothing},
-    {ShaderSet::kMist, kNothing}, {ShaderSet::kFog, kNothing}, {ShaderSet::kGroundFog, kNothing}, {ShaderSet::kStars, kNothing}, {ShaderSet::kGlow, kNothing}, {ShaderSet::kScreenLight, kNothing}, {ShaderSet::kRill, kNothing},
+    {ShaderSet::kBack, kIsAround}, {ShaderSet::kDistant, kIsAround}, {ShaderSet::kParticle, kNothing}, {ShaderSet::kSign, kNothing}, {ShaderSet::kRain, kNothing}, {ShaderSet::kThread, kNothing}, {ShaderSet::kFireLine, kNothing},
+    {ShaderSet::kMist, kNothing}, {ShaderSet::kFog, kNothing}, {ShaderSet::kGroundFog, kNothing}, {ShaderSet::kStars, kNothing}, {ShaderSet::kGlow, kNothing}, {ShaderSet::kScreenLight, kNothing}, {ShaderSet::kSpot, kNothing}, {ShaderSet::kRill, kNothing},
     {ShaderSet::kSunbeam, kNothing}, {ShaderSet::kShaft, kNothing}, {ShaderSet::kWindow, kIsWall}, {ShaderSet::kStorey, kIsWall}, {ShaderSet::kFairyPool, kIsPool},
 };
 

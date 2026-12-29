@@ -70,6 +70,7 @@ void Deeds::step(const Rules& state, double seconds) {
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
+    fires_.step(state, seconds);
     for (Fallen& stone : stones_) {
         stone.lies += seconds;
         if (stone.goes.z == 0 && stone.at.z <= 0) continue;
@@ -103,7 +104,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_gusts(state, fx);
     show_growth(state, fx);
     show_leaves(state, fx);
-    show_fire(state, fx);
+    fires_.show(state, fx);
 }
 
 // --- What has just happened --------------------------------------------------------------------------------------------
