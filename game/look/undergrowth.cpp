@@ -116,6 +116,7 @@ void Undergrowth::plant(Planter& planter) const {
             plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
+            if (land_.comes_slowly) plant_shoots(planter, column, row);
         }
     }
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
@@ -337,6 +338,22 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
     planter.set_hue(0.2);
     for (int n = 0; n < 3; n++) planter.add_tuft(x0 + 8 * own(30 + n), y0 + 0.5 + 7 * own(40 + n), 1.9, 5, 11 + 4.8 * own(50 + n) * much, Planter::kGreen);
+}
+
+// The first of all that comes, where the earth is bare and has stayed wet: along the lines that the water has left, and further up between the straw. They stand in small
+// groups, and later the grass is higher than they are.
+void Undergrowth::plant_shoots(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, inside = inside_at(x0 + 4, y0 + 4);
+    if (inside > 0.5 || inside < -64 || land_.solid[cell(column, row)] || land_.ground[cell(column, row)] == Ground::kPath) return;
+    const Own own{x0 + 1, y0 + 7};
+    const double at_line = 1 - smooth(4, 16, -inside), group = patch(x0, y0, 21, 0.44, 0.66, 49);
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    planter.set_hue(0.9);
+    for (int n = 0; n < 5; n++) {
+        const double x = x0 + 8 * own(n), y = y0 + 0.5 + 7 * own(10 + n);
+        if (own(20 + n) > group * (0.16 + 0.62 * at_line) || inside_at(x, y) > -1.2) continue;
+        planter.add_tuft(x, y, own.between(30 + n, 0.9, 1.5), 3, own.between(40 + n, 1.8, 3.6), Planter::kGreen);
+    }
 }
 
 // Around a trunk it is damp and nobody walks: ferns at its sides, moss between its roots, mushrooms before them and leaves all around.

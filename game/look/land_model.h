@@ -51,7 +51,7 @@ private:
         std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
-        std::vector<float> inside, when, green, shade;  // of the water, of what grows and below the trees, at the corners of the cells,
+        std::vector<float> inside, when, green, low, shade;  // of the water, of what grows, of what stays wet for long and below the trees, at the corners of the cells,
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none

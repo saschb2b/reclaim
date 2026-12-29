@@ -203,6 +203,8 @@ void LandModel::read(Piece& piece) const {
             piece.inside.push_back(static_cast<float>(water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};
             piece.when.push_back(static_cast<float>(coming.water)), piece.green.push_back(static_cast<float>(coming.green));
+            // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
+            if (land_.comes_slowly) piece.low.push_back(static_cast<float>(clamp(0.75 * smooth(-190, -12, water.inside) + 0.9 * (noise(x / 74, y / 58, 47) - 0.5) + 0.35 * (noise(x / 21, y / 17, 48) - 0.5) + 0.12, 0, 1)));
             double shade = 0;
             for (const Thing& thing : land_.things) {
                 if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
@@ -352,7 +354,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             constexpr struct { double from, over; } kTurn[] = {{0, 0.30}, {1.75, 0.9}, {0.5, 0.6}, {0.7, 0.7}, {1.7, 0.8}, {0.35, 0.7}, {0, 0}, {0, 0.55}};
             if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
             else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
-            else if (is_awake) when = green + kTurn[kind].from + kTurn[kind].over * own;
+            else if (is_awake) when = green + kTurn[kind].from + kTurn[kind].over * own + (at_corner(piece.inside, piece, x, y) > 0 ? 1.1 : 0);  // Reed has to come up from below the water.
             else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
             when = std::min(when, kNeverComes);
         }
@@ -737,7 +739,15 @@ void LandModel::lay(Scene& scene, const Rules& state) {
         return static_cast<double>(piece.inside[at]) > -2 ? (wake - static_cast<double>(piece.when[at])) * 30 : std::pow(clamp((wake - green) / 1.6, 0, 1), 0.8);
     };
     if (wake > 0 && is_slow) {
-        by_cells(false, [&](const Piece& piece, size_t at) { return 0.50 * smooth(-22, -2, static_cast<double>(piece.inside[at])) * clamp((wake - static_cast<double>(piece.when[at])) * 25, 0, 1); }, 0x101c28);
+        // Clay takes the water up far beyond its edge, and more slowly than that gets there. And all of the land is dark from the rain, until it dries from its high places down.
+        const double fell = smooth(0.006, 0.04, wake);
+        by_cells(false, [&](const Piece& piece, size_t at) {
+            const double low = static_cast<double>(piece.low[at]), inside = static_cast<double>(piece.inside[at]), dries = 0.16 + 0.42 * low;
+            const double from_rain = 0.40 * fell * (1 - smooth(dries, dries + 0.16, wake));
+            const double takes = clamp((wake - static_cast<double>(piece.when[at])) * 22, 0, 1), wide = 24 + 34 * low;
+            const double from_water = 0.62 * takes * (0.45 * smooth(-wide, -wide * 0.35, inside) + 0.55 * smooth(-wide * 0.45, -2, inside));
+            return std::max(from_rain, from_water);
+        }, 0x1c130b);
         by_cells(true, greened);
     }
     if (wake > 0 && !is_slow && !is_through) by_cells(true, [&](const Piece& piece, size_t at) { return (wake - static_cast<double>(piece.when[at])) * 12; });
