@@ -29,9 +29,28 @@ Before the trial [the roll](https://github.com/saschb2b/reclaim/blob/8cab16a/gam
 - **Running.** Try footsteps that carry twice as far as a walk. Start the stumble only once she is at full speed. A stumble spends part of her existing second of safety. No extra hurt, no exhaustion. At noon and at night give the same forty beginnings to a walker, a runner and a runner who dodges on the leap. Count who gives the alarm, who takes a bite and who gets out. I expect more alarms on a run and fewer bites with a well timed dodge. Also try spending every dodge as soon as it is ready.
 - **Contact.** Pause only the two who meet. Check that a third hunter and the fire keep moving. The length waits for the study of hits.
 
+## What happened on the heath
+
+[The crossing](../../game/tests/rules_dodge.cpp) is 480 pixels of level grass. In each of forty beginnings the same three hunters are already after her. They come from ahead, at different distances and from different sides of her path. She goes straight east and has seven seconds. The wind goes east by day and west at night. Everyone gets across. This counts who got across **without a bite**.
+
+| What she does | Day | Night |
+| --- | ---: | ---: |
+| Walk | 8/40 | 9/40 |
+| Run | 31/40 | 31/40 |
+| Run and dodge when a hunter leaps | 38/40 | 38/40 |
+| Dodge as soon as she can, over and over | 19/40 | 19/40 |
+
+The program sees the first step of a leap. A person needs time to see it and move a finger. This measures the reward for getting it right. It says little about how easy that is. The chase has already begun, so this test says nothing about getting past sleepers. A full running step carries 76 pixels against 38 for walking.
+
+**The landing.** Her feet come down after 54 pixels in 0.25 seconds. From that step a bite can reach her. The last 18 pixels take 0.35 seconds. Over 3.6 seconds from rest the walk covers 98 pixels a second, the run 147.6 and six rolls 120. The next press works as soon as the last roll ends. She loses one heart in flame and none crossing the same grass while it smokes.
+
+**The ring.** At 15 pixels between centres a closed ring holds. At 18 she can pass between two. In another forty beginnings at each hour she stands still for up to ten seconds with all six looking in from 62 to 78 pixels away. The earliest bite comes 2.23 seconds after the first head goes up. The ring never closes. Even counting overlapping bodies twice, they leave at least 55 degrees open by day and 51 at night. These are all the open directions added together. The gap may move before she gets there.
+
+**Mine.** Keep the slower rise. A player who spends the whole crossing rolling loses both time and a good chance to come through clean. Whether the feet make the dangerous moment clear enough still needs a player.
+
 ## What the picture can ask
 
-Proposed fields for the trial. Take the direction kept in `Input::dodge_dir` on a queued press. If it is empty, take the stick or her facing. `Hero::run` goes from 0 to 1 as she gets up to speed. `Hero::roll_phase` goes from 0 on launch to 1 when free. It stays at 1 at rest. `Hero::roll_safe_until` gives the end of protection in those same units. Try 0.5. At equality the feet have landed. The glide still has `Hero::flies`. `Hero::hit_stop` and `Beast::hit_stop` each count down in seconds.
+Take the direction kept in `Input::dodge_dir` on a queued press. If it is empty, take the stick or her facing. `Hero::run` goes from 0 to 1 as she gets up to speed. `Hero::roll_phase` goes from 0 on launch to 1 when free. It stays at 1 at rest. `Hero::roll_safe_until` gives the end of protection in those same units. It is 0.5. At equality the feet have landed. The glide still has `Hero::flies`. `Hero::hit_stop` and `Beast::hit_stop` each count down in seconds.
 
 ## What I could not verify
 
