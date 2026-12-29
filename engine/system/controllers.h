@@ -77,6 +77,8 @@ public:
     double value(int slot, int button) const;
     // -1 to 1, for a trigger 0 to 1. Up and left are negative.
     double axis(int slot, int axis) const;
+    // Both axes before the dead zone, for games that use the distance from the middle.
+    std::pair<double, double> left_stick(int slot) const;
     // Within the dead zone a stick gives 0, and from there on it goes up from 0 again.
     void set_dead_zone(int slot, double zone);
     double dead_zone(int slot) const;
@@ -116,6 +118,7 @@ public:
     // Connects a controller called "Script" that presses these buttons, which are gp_face1 and so on whatever stands on them. A small one has
     // neither sticks nor lower shoulders, like that of the SNES.
     void add_script(std::vector<ScriptedPress> presses, ControllerKind kind = ControllerKind::kNintendo, bool is_small = false, int slot = 0);
+    void hold_script_button(int slot, int button, bool held);
     void push_sticks(std::vector<ScriptedPush> pushes, int slot = 0) { slots_[slot].pushes = std::move(pushes); }  // of that one
     // Whether there is any but the buttons on the touch screen.
     bool any() const;
