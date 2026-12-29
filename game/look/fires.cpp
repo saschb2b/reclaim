@@ -163,6 +163,15 @@ bool Fires::is_near_front(const Rules& state, double x, double y) const {
     return false;
 }
 
+namespace {
+constexpr float kSmokes = 3.0f;  // so long after the flames
+// One cell in each square of four by four, always the same one
+bool smoulders(const Point& middle) {
+    const int column = static_cast<int>(middle.x / kCell), row = static_cast<int>(middle.y / kCell);
+    return column % 4 + row % 4 * 4 == static_cast<int>(hash(column / 4, row / 4, 358) * 16);
+}
+}  // namespace
+
 void Fires::show_air(const Rules& state, Fx& fx) const {
     if (fx.passed() == 0) return;
     for (const int cell : there_) {
@@ -174,10 +183,11 @@ void Fires::show_air(const Rules& state, Fx& fx) const {
             if (fx.chance() < 0.035f * one.high) fx.ember(fx.at(x, y, tip * 0.7, 3), kFlames, 0.9f);
         }
         // It smokes where the fire has been, and not where it is: the front hurts, so it stays clear. What rises there is behind the flames that stand further north, too.
-        if (one.much < 0.3f && one.embers > as_float(kEmbers) - 2.6f && fx.chance() < 0.034f && !is_near_front(state, x, y)) {
+        // Only a place here and there does, each with a trail of its own. Black ground is the way out, so one has to see it between them.
+        if (one.much < 0.3f && one.embers > as_float(kEmbers) - kSmokes && smoulders(middle) && fx.chance() < 0.15f && !is_near_front(state, x, y)) {
             constexpr double kBehind = 46;
-            const double since = clamp((kEmbers - static_cast<double>(one.embers)) / 2.6, 0, 1);
-            smoke(state, fx.at(x, y, 2, -kBehind), 8.0, 0.60 - 0.34 * since, 0.6 * (1 - since), fx);
+            const double since = clamp((kEmbers - static_cast<double>(one.embers)) / static_cast<double>(kSmokes), 0, 1);
+            smoke(state, fx.at(middle.x, middle.y, 2, -kBehind), 4.6, 0.74 - 0.5 * since, 0.6 * (1 - since), fx);
         }
         if (one.much <= 0.1f && one.embers > 0 && fx.chance() < 0.05f) {
             // What still glows in the ash, a while longer in one place than in another

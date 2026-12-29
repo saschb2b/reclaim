@@ -1,3 +1,3 @@
-- **A fire in the grass has a front.** It runs with the wind, high where the grass is high. Grass turns brown, then black, and then it is gone, and at the rim some tufts stay half burnt. Against the wind it only creeps, and wet ground stops it. Smoke rises where the fire has been and shows where the wind goes.
+- **A fire in the grass has a front.** It runs with the wind, high where the grass is high. Grass turns brown, then black, and then it is gone, and at the rim some tufts stay half burnt. Against the wind it only creeps, and wet ground stops it. Trails of smoke rise here and there where the fire has been and show where the wind goes. Between them you see the black ground, where nothing burns any more.
 - **You always see Taper in a fire.** What burns before her stays below her knees, and she does not blink there after a hit.
 - **A fire lights the wood beside it.** Trunks and boughs get a warm edge on its side.
