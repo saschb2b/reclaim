@@ -102,6 +102,7 @@ private:
     static Matrix room_of(const Frame& frame, const Stand& stand);
     void draw_body(const Frame& frame, const Stand& stand, SolidThings::How how = SolidThings::kSeen);
     void draw_broken(const Frame& frame, double until, bool only_glass = false);
+    void draw_grown(const Frame& frame, const BrokenDrawing::Run& run);
     void draw_light_on(const Frame& frame, const Stand& stand, int flat);
     void draw_flame(const Frame& frame, const Stand& stand, float left = 1);
     void look_at(const Frame& frame, const Matrix& view);

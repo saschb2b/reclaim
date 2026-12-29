@@ -26,5 +26,6 @@ The program plays a script of what a hand would do, and you show pictures or a f
 
 - Everything goes with a controller alone, and everything with a keyboard alone.
 - The engine has windows, controllers, vibration, saving and loading. Use them.
+- Beyond has polished hints for the buttons, messages that come at the right place and go, dialogue, a start menu, tabs and options. The owner wants all of that taken over, "surely in our design". What you change needs a reason.
 - No marker, no arrow, no list of tasks.
 - The words are the owner's. What you write is a placeholder and says so.

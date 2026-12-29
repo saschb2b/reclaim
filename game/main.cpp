@@ -147,6 +147,9 @@ bool Play::run(reclaim::Trial* trial) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#ifdef RECLAIM_COMMIT
+    if (argc == 2 && std::string(argv[1]) == "--version") return puts(RECLAIM_COMMIT) < 0 ? 1 : 0;
+#endif
     const bool keys = argc == 3 && std::string(argv[1]) == "--keys";
     const bool scripted = keys || (argc == 3 && std::string(argv[1]) == "--pad");
     if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys FOLDER]\n"), 1;

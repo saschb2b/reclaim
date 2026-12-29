@@ -7,7 +7,19 @@ You carry the ashes of the woman who raised you from land to land. Every land ha
 it, and in the end you take a piece of it along. That piece changes what you can do everywhere else. Where a part of her has found its place the water comes
 back, the land turns green, and a second game begins in it.
 
-**It is at its very beginning.** What is there and what is not is listed in [the design](docs/GAME.md#what-is-there). There is nothing to download yet.
+**It is at its very beginning.** What is there and what is not is listed in [the design](docs/GAME.md#what-is-there).
+
+## Try the game
+
+Sign in to GitHub and open the newest green
+[run on main](https://github.com/saschb2b/reclaim/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess).
+Under **Artifacts**, download **Reclaim-Windows** or **Reclaim-Linux** for a 64-bit PC and unpack the zip in a fresh folder.
+The number after the system is the commit. The same run has pictures of Taper's first steps under **pictures**.
+
+- **Windows** — Double-click `reclaim.exe`.
+- **Linux** — Open a terminal in the folder and run `chmod +x reclaim && ./reclaim`. Use a recent distribution such as Ubuntu 24.04.
+
+Taper starts at home. See [how to play](docs/GAME.md#playing) for the buttons and keys.
 
 ## Read on
 
@@ -27,7 +39,7 @@ Nothing here begins from scratch.
   the light and its shadows, the water, the rain and the mud, the wind, the forest and every blade of grass. The same owner wrote it. Nothing of the game that
   it was made for comes along.
 - **The rules of camps**, how a pack guards, chases, calls for help and sleeps, are those of [Open Work Work](https://github.com/saschb2b/open-work-work).
-- **The hero is Taper**, a lamplighter. She was made for Beyond, too, and she is ours.
+- **The hero is Taper.** She was made for Beyond, too, and she is ours.
 
 ## Licence
 

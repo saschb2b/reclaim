@@ -1,4 +1,4 @@
-// Her house, where the tale begins: she shows how to sweep, which door to take and how to light a lamp. Everything else follows from that.
+// Her house, where the tale begins: she shows how to sweep, which door to take and how to light the fire. Everything else follows from that.
 #include "game/rules/rules.h"
 
 namespace reclaim {
@@ -64,19 +64,21 @@ void Rules::step_home(double dt) {
         break;
     case 5:
         if (once(kBelow, 0.2)) remark("Far below, something breathes.");
-        if (story.t > 3.4) say(kHer, "Slow? Then it sleeps. Now the lamp."), show_hint(kEmber), next();
+        if (story.t > 3.4) say(kHer, "Slow? Then it sleeps. Now the fire."), show_hint(kEmber), next();
         break;
     case 6:
-        for (const Shot& shot : shots) {
-            if (shot.kind != kEmber || length(shot.x - kHouse.lamp.x, shot.y - kHouse.lamp.y) >= 26) continue;
-            lamp = true;
-            tell(Event::kKindle, kHouse.lamp.x, kHouse.lamp.y);
-            say(kHer, "Good. Now we can sleep, too.");
+        for (auto shot = shots.begin(); shot != shots.end(); ++shot) {
+            if (shot->kind != kEmber || length(shot->x - kHouse.hearth.x, shot->y - kHouse.hearth.y) >= 26) continue;
+            shots.erase(shot);  // The ember stays in the fire ring.
+            hearth_lit = true;
+            tell(Event::kKindle, kHouse.hearth.x, kHouse.hearth.y);
             next();
             break;
         }
         break;
     case 7:
+        // She follows the smoke with her eyes.
+        people[kHer].dir = wind.a;
         if (story.t > 3.2) next(), fade("She died in the autumn.", Cut::kAutumn);
         break;
     default:

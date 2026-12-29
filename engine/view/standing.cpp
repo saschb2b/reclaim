@@ -958,6 +958,10 @@ void Standing::draw_broken(const Frame& frame, double until, bool only_glass) {
     constexpr double kLies = 3;   // so high more or less
     while (const BrokenDrawing::Run* const run = broken_.take(until)) {
         if (only_glass && !run->has_glass) continue;
+        if (run->grows) {
+            draw_grown(frame, *run);
+            continue;
+        }
         const bool is_painted = run->shows == FlyingShard::kClay;
         use(frame, is_painted ? kPaintedThings : kBodies);
         const Look look(graphics_, shaders_, frame);
@@ -983,6 +987,19 @@ void Standing::draw_broken(const Frame& frame, double until, bool only_glass) {
         look.put_flat(Atlas::kScenery, frame.density);
         if (canvases_.structure) canvases_.structure->put_things();
     }
+}
+
+// A plant that belongs to no room is in the light of its place, as those of the rooms are.
+void Standing::draw_grown(const Frame& frame, const BrokenDrawing::Run& run) {
+    use(frame, kPlants);
+    const Look look(graphics_, shaders_, frame);
+    look.put_room(frame.lighting.room(run.room->index), run.room->present);
+    canvases_.shadows->put_there(frame, *run.room, !run.is_low, Shadows::kFromPlants);
+    marks_.put_on_scenery(graphics_, run.y, run.y, run.is_low);
+    put(graphics_, "Level", 1.0f);
+    if (!shaders_.have_all()) look.put_lamps_near(run.y - 2 * kInWind, run.y + 2 * kInWind);
+    put_veil(run.y);
+    graphics_.draw_mesh(run.mesh, run.first, run.count, look.picture(Props::kPlants));
 }
 
 // Light over all of a body that is still below a line (Stage::comes). That sinks from over its top to below its foot.

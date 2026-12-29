@@ -669,8 +669,10 @@ uint32_t RoomModels::tile_at(int map, double x, double y) const {
                 room->place.row + static_cast<int>((y - room->top) / kTile));
 }
 
-bool RoomModels::has_floor(double x, double y) const { return tile_at(RoomTiles::kFloor, x, y) != 0 ||
-                                                      tile_at(RoomTiles::kFloorLower, x, y) != 0; }
+bool RoomModels::has_floor(double x, double y) const {
+    if (is_own()) return room_at(x, y) != nullptr;  // A land that is not of tiles is ground all over.
+    return tile_at(RoomTiles::kFloor, x, y) != 0 || tile_at(RoomTiles::kFloorLower, x, y) != 0;
+}
 bool RoomModels::is_low(double x, double y) const { return tile_at(RoomTiles::kFloor, x, y) == 0 &&
                                                    tile_at(RoomTiles::kFloorLower, x, y) != 0; }
 

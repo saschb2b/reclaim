@@ -1,5 +1,6 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
+//   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
@@ -95,6 +96,9 @@ int main(int argc, char** argv) {
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
     rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
+    const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
+    if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
+    if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
     if (given.count("list")) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
         return 0;
@@ -130,6 +134,13 @@ int main(int argc, char** argv) {
     };
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
     const std::string act = word("act", ""), out = argv[1];
+    std::map<int, std::string> acts;
+    acts[at] = act;
+    for (std::string left = word("do", ""); !left.empty();) {
+        const size_t end = left.find(','), colon = left.find(':');
+        if (colon != std::string::npos) acts[std::atoi(left.c_str())] = left.substr(colon + 1, end == std::string::npos ? end : end - colon - 1);
+        left = end == std::string::npos ? "" : left.substr(end + 1);
+    }
     const bool is_still = given.count("clock") && !given.count("runs");
     // Only the picture gets to see the wolves that way. The rules go on with their own.
     const auto put = [&](reclaim::Rules& shown, const char* key, std::vector<reclaim::Beast>& beasts, double apart, double seconds) {
@@ -151,7 +162,10 @@ int main(int argc, char** argv) {
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
-        if (step == at) pressed.sweep = act == "sweep", pressed.stone = act == "stone", pressed.ember = act == "ember", pressed.roll = act == "roll";
+        if (const auto now_done = acts.find(step); now_done != acts.end()) {
+            const std::string& what = now_done->second;
+            pressed.sweep = what == "sweep", pressed.stone = what == "stone", pressed.ember = what == "ember", pressed.roll = what == "roll";
+        }
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;

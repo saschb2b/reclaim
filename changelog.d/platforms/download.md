@@ -1,0 +1,1 @@
+- **Try Reclaim on Windows or Linux.** Each merge brings a download with the game and Taper inside. Unpack it and start the program.

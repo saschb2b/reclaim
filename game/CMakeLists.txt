@@ -27,6 +27,12 @@ add_library(game_look STATIC ${look})
 target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
+add_executable(test_look_blown tests/look_blown.cpp)
+target_include_directories(test_look_blown PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_blown PRIVATE ${strict})
+target_link_libraries(test_look_blown PRIVATE game_look)
+add_test(NAME look_blown COMMAND test_look_blown)
+
 add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
 target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_definitions(test_look_bodies PRIVATE RECLAIM_FOLDER="${PROJECT_SOURCE_DIR}")
@@ -49,6 +55,10 @@ file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
 add_executable(reclaim WIN32 main.cpp ${play} "${packed}")
 target_compile_options(reclaim PRIVATE ${strict})
 target_link_libraries(reclaim PRIVATE game_look)
+if(RECLAIM_COMMIT)
+  target_compile_definitions(reclaim PRIVATE RECLAIM_COMMIT="${RECLAIM_COMMIT}")
+  target_link_options(reclaim PRIVATE -s -static-libstdc++ -static-libgcc)
+endif()
 
 add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp)
 target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
