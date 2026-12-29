@@ -9,7 +9,7 @@ Today one number, `wake`, goes from 0 to 1.5 in 15 seconds, and water, green, tr
 - **When the water is there.** It runs, stops at hollows and fills, at its true speed.
 - **When something begins to grow.** That is never before the first dawn after the rain has had a night to soak in.
 
-Both count days of ours (210 s) since the stone was lifted. That clock goes on while one walks, fights and sleeps, so whoever sleeps finds what whoever waits has seen. One day of ours stands for about a week of theirs.
+Both count days of ours (`kDay`) since the stone was lifted. That clock goes on while one walks, fights and sleeps, so whoever sleeps finds what whoever waits has seen. One day of ours stands for about a week of theirs.
 
 **Two things have to be kept in a save:** how long ago the stone was lifted, and when the first dawn came. A dawn less than a third of a day after the stone does not count, or whoever lifts it before sunrise would see it get green at once.
 

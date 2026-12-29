@@ -737,22 +737,15 @@ void LandModel::lay(Scene& scene, const Rules& state) {
     scene.begin_flat(Atlas::kUpper);
     const bool is_slow = land_.comes_slowly, is_through = wake >= (is_slow ? kNeverComes : 1.5);
     for (const Piece& piece : pieces_) if (piece.model) cover(piece, is_through && piece.awake ? piece.awake : piece.dry);
-    // A place is dry, then wet and dark, and green long after that.
-    const auto greened = [&](const Piece& piece, size_t at) {
-        const double green = static_cast<double>(piece.green[at]) + 0.25 * hash(static_cast<double>(at), piece.left + piece.top * 3, 45);
-        return static_cast<double>(piece.inside[at]) > -2 ? (wake - static_cast<double>(piece.when[at])) * 30 : std::pow(clamp((wake - green) / 1.6, 0, 1), 0.8);
-    };
     if (wake > 0 && is_slow) {
-        // Clay takes the water up far beyond its edge, and more slowly than that gets there. And all of the land is dark from the rain, until it dries from its high places down.
-        const double fell = smooth(0.006, 0.04, wake);
-        by_cells(false, [&](const Piece& piece, size_t at) {
-            const double low = static_cast<double>(piece.low[at]), inside = static_cast<double>(piece.inside[at]), dries = 0.16 + 0.42 * low;
-            const double from_rain = 0.40 * fell * (1 - smooth(dries, dries + 0.16, wake));
-            const double takes = fell * clamp((wake + 0.24 - static_cast<double>(piece.when[at])) * 7, 0, 1), wide = 24 + 34 * low;
-            const double from_water = 0.62 * takes * (0.45 * smooth(-wide, -wide * 0.35, inside) + 0.55 * smooth(-wide * 0.45, -2, inside));
-            return std::max(from_rain, from_water);
-        }, 0x1c130b);
-        by_cells(true, greened);
+        // A place is dry, then wet and dark, and green long after that.
+        const auto corner_at = [](const Piece& piece, size_t at) {
+            const size_t wide = static_cast<size_t>(piece.columns + 1);
+            return LandCorner{piece.left + static_cast<double>(at % wide) * kCell, piece.top + static_cast<double>(at / wide) * kCell, static_cast<double>(piece.inside[at]),
+                              static_cast<double>(piece.when[at]), static_cast<double>(piece.green[at]), static_cast<double>(piece.low[at])};
+        };
+        by_cells(false, [&](const Piece& piece, size_t at) { return wet_there(corner_at(piece, at), wake); }, 0x1c130b);
+        by_cells(true, [&](const Piece& piece, size_t at) { return green_there(corner_at(piece, at), wake); });
     }
     if (wake > 0 && !is_slow && !is_through) by_cells(true, [&](const Piece& piece, size_t at) { return (wake - static_cast<double>(piece.when[at])) * 12; });
     graphics_.set_filter(true);
