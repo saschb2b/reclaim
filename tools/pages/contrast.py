@@ -20,6 +20,10 @@ def contrast(bare, drawn):
     """The letters are nearly white. Around them counts what lies up to a hundredth of the height away, but not their soft rim."""
     before, after = light(bare), light(drawn)
     letters = (after > 0.72) & (after > before + 0.08)
+    for row in letters:  # The thin line down to the head is white, too, and nobody has to read it.
+        across = np.flatnonzero(row)
+        if len(across) and across[-1] - across[0] < bare.height // 100:
+            row[:] = False
     if letters.sum() < 40:
         return None
     mask = Image.fromarray((letters * 255).astype(np.uint8))

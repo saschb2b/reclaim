@@ -154,11 +154,11 @@ void Ink::text(std::string_view words, double middle, double y, double high, uns
 void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha, bool stands) {
     if (alpha <= 0 || words.empty()) return;
     const double x = stands ? std::round(left) : left, middle = stands ? std::round(y) : y;
-    shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, (stands ? 0.5 : 0.58) * alpha);  // a voice has no dark side of the picture to help it
+    shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, (stands ? 0.5 : 0.63) * alpha);  // a voice has no dark side of the picture to help it
     g_.set_shader(type_);
     const float edge[] = {float(high * 14 / 40), 0.05f};
     g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(letters(face), words, high, x, middle, paint(kShade, (stands ? 0.55 : 0.75) * alpha), 1e9);
+    line(letters(face), words, high, x, middle, paint(kShade, (stands ? 0.55 : 0.85) * alpha), 1e9);
     line(letters(face), words, high, x, middle, paint(colour, alpha), 1e9);
     g_.set_shader(-1);
 }
