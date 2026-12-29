@@ -151,6 +151,7 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     }
     if (at_step && (state.story.at == 4 || state.story.at == 5)) {
         shown.name = "listens", shown.over = 0.9;
+        shown.turned = -90;  // The step is to the west of her.
         return shown;
     }
     const bool is_beside = far < kBeside && state.hero.still > kWaits;
