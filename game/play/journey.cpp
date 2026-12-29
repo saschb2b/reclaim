@@ -84,6 +84,59 @@ bool yard(Garden& g, EveningRun visit) {
     return g.wait(6, [&] { return !g.is_home() && !g.cut.on(); });
 }
 
+// Two strokes into the air, one wolf until it falls apart, and the old one: soft while it is stuck, and like stone when it is not. It is staged: nobody walks far.
+bool blows(Garden& g) {
+    g.start_heath(true);
+    const Beast one = g.wolves.front();
+    g.wolves.clear();
+    g.put_near(1010, 372);
+    g.run(1.2);
+    int hits = 0, dull = 0, last = 0;
+    const auto look = [&] {
+        for (const Event& event : g.events) hits += event.kind == Event::kHit, dull += event.kind == Event::kDull, last += event.kind == Event::kYelp || event.kind == Event::kTires;
+    };
+    const auto fight = [&](const std::vector<Beast>& foes, double seconds, double waits, const auto& stop) {
+        double since = 1;
+        for (int i = 0; i < seconds * 60 && !stop(); i++, since += 1. / 60) {
+            Input in;
+            if (!foes.empty()) {
+                const Beast& foe = foes.front();
+                const double far = length(foe.x - g.hero.x, foe.y - g.hero.y);
+                if (since >= waits && foe.state != Beast::kBeaten && far < (foe.kind == Beast::kOld ? 60 : 38)) in = g.to(foe.x, foe.y), in.sweep = true, since = 0;
+            }
+            g.press(in);
+            look();
+        }
+    };
+    for (int k = 0; k < 2; k++) {
+        Input in = g.to(g.hero.x + 10, g.hero.y);
+        in.sweep = true;
+        g.press(in);
+        look();
+        g.run(0.8);
+    }
+    if (hits) return false;
+    g.wolves.push_back(one);
+    Beast& wolf = g.wolves.front();
+    wolf.x = g.hero.x + 110, wolf.y = g.hero.y + 4, wolf.state = Beast::kChase, wolf.t = 0, wolf.has_aim = true, wolf.aim = wolf.post = {g.hero.x, g.hero.y}, wolf.suspects = 1, wolf.fresh = 0;
+    fight(g.wolves, 14, 0.7, [&] { return last > 0; });
+    if (!last) return false;
+    g.run(1.8);
+    g.wake_old();
+    Beast& old = g.old.front();
+    old.x = g.hero.x - 48, old.y = g.hero.y + 20, old.state = Beast::kStuck, old.t = 0.6, old.under = false, old.hp = 3;
+    old.has_aim = false;
+    const int before = hits;
+    fight(g.old, 1.6, 0.75, [&] { return hits == before + 2; });
+    if (!g.wait(3, [&] { return old.state != Beast::kStuck; })) return false;
+    fight(g.old, 4, 0.55, [&] { return dull >= 2 || g.old.front().state == Beast::kUnder; });
+    if (hits != before + 2 || !dull) return false;
+    old.state = Beast::kStuck, old.t = 0;
+    fight(g.old, 2, 0.9, [&] { return last > 1; });
+    g.run(2);
+    return last > 1;
+}
+
 // Over earth, grass, a ford and sand: slowly, at her usual pace, and running.
 bool grounds(Garden& g) {
     g.start_heath(true);
@@ -227,6 +280,7 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
         return ok && passed;
     };
     if (visit == EveningRun::kGrounds) return reached(grounds(g), "grounds");
+    if (visit == EveningRun::kBlows) return reached(blows(g), "blows");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
     return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");
