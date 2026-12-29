@@ -80,7 +80,7 @@ double Fires::before_her(const Rules& state, double x, double y, double high, do
     if (state.hero.hp <= 0 || south < -kNorth || south > kSouth) return high;
     const double aside = std::max({std::min(x, tip) - state.hero.x, state.hero.x - std::max(x, tip), 0.0});
     const double least = std::min(kKnees + 0.75 * std::max(south, 0.0), high);
-    return lerp(least, high, std::max(smooth(kHalf, kHalf + 14, aside), smooth(kSouth - 12, kSouth, south)));
+    return lerp(least, high, std::max(smooth(kHalf - 4, kHalf + 32, aside), smooth(kSouth - 12, kSouth, south)));
 }
 
 void Fires::show_sheets(const Rules& state, Fx& fx) const {
