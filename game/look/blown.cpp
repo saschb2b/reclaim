@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <utility>
 
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
@@ -12,7 +14,13 @@ using namespace beyond;
 
 namespace {
 
-constexpr size_t kMost = 260, kEnough = 210;  // and from so many on the wind brings no more
+struct Season {
+    size_t strays, in_heap, enough, most;  // From `enough` on the wind brings no more, and of more than `most` the oldest fade.
+    double wide, high, least, more;        // of a heap, and how large one is
+    double lifts;                          // how many of them the wind takes in a second
+};
+constexpr Season kSummer{18, 24, 120, 170, 14, 0.9, 1.5, 1.2, 0.10}, kAutumn{2100, 110, 2500, 2700, 21, 2.6, 2.0, 1.7, 0.004};
+const Season& season_of(bool autumn) { return autumn ? kAutumn : kSummer; }
 constexpr double kLow = 0.35;  // over the floor lies the middle of one
 
 // Flat, turned some way, and leaning a little on whatever is below it
@@ -30,18 +38,18 @@ double low_at(const Rules& state, double x, double y) {
 
 // Three heaps of the rules are some dozen leaves. Most of them lie close together, and a few have strayed.
 void Blown::heap_up(const Rules& state) {
-    constexpr int kInHeap = 46;
+    const Season& season = season_of(autumn_);
     all_.erase(std::remove_if(all_.begin(), all_.end(), [](const One& one) { return one.heap >= 0; }), all_.end());
     for (size_t heap = 0; heap < state.swept.size(); heap++) {
         const Swept& from = state.swept[heap];
         if (from.gone > 0) continue;
-        for (int i = 0; i < kInHeap; i++) {
+        for (int i = 0; i < static_cast<int>(season.in_heap); i++) {
             const auto own = [&](double which) { return hash(from.x + i * 3, from.y + which, 341); };
-            const double angle = kTau * own(1), far = 18 * std::pow(own(2), 0.8);
+            const double angle = kTau * own(1), far = season.wide * std::pow(own(2), 0.8);
             One one;
-            one.at = {from.x + std::cos(angle) * far * 1.2, from.y + std::sin(angle) * far * 0.8, kLow + 0.9 * std::max(0.0, 1 - far / 9) * own(3)};
+            one.at = {from.x + std::cos(angle) * far * 1.2, from.y + std::sin(angle) * far * 0.8, kLow + season.high * std::max(0.0, 1 - 2 * far / season.wide) * own(3)};
             one.turn = lying(kTau * own(4), 0.5 * own(5), kTau * own(6));
-            one.size = 1.6 + 1.5 * own(7), one.sinks = 0.6 + 0.8 * own(8.5), one.look = own(8), one.heap = static_cast<int>(heap);
+            one.size = season.least + season.more * own(7), one.sinks = 0.6 + 0.8 * own(8.5), one.look = own(8), one.heap = static_cast<int>(heap);
             one.at.z += low_at(state, one.at.x, one.at.y) - kLow;
             all_.push_back(one);
         }
@@ -50,22 +58,26 @@ void Blown::heap_up(const Rules& state) {
 }
 
 void Blown::strew(const Rules& state) {
-    for (int i = 0; i < 46; i++) {
+    const Season& season = season_of(autumn_);
+    for (int i = 0; i < 16000 && all_.size() < season.strays; i++) {
         const auto own = [&](int which) { return hash(i * 5, which, 343); };
         One one;
-        one.at = {200 + 300 * own(1), 236 + 110 * own(2) * own(3) + 20 * own(4), kLow};
+        one.at = {205 + (autumn_ ? 560 : 300) * own(1), 188 + 140 * own(2), kLow};
         const int cell = state.land.at(one.at.x, one.at.y);
         if (cell < 0 || state.land.solid[static_cast<size_t>(cell)]) continue;
+        // Bare ground keeps them, where the wind has laid them down in drifts. Grass has swallowed most of its own.
+        const bool on_path = state.land.ground[static_cast<size_t>(cell)] == Ground::kPath;
+        if (own(3) > (on_path ? 0.35 + 1.1 * smooth(0.2, 0.6, noise(one.at.x / 34, one.at.y / 17, 344)) : 0.16)) continue;
         one.turn = lying(kTau * own(5), 0.4 * own(6), kTau * own(7));
-        one.size = 1.5 + 1.3 * own(8), one.look = own(9), one.sinks = 0.6 + 0.8 * own(10), one.at.z = low_at(state, one.at.x, one.at.y);
+        one.size = season.least + season.more * own(8), one.look = own(9), one.sinks = 0.6 + 0.8 * own(10), one.at.z = low_at(state, one.at.x, one.at.y);
         all_.push_back(one);
     }
 }
 
 // At home the wind never stops bringing leaves. They come from beyond the picture.
 void Blown::bring(const Rules& state, double seconds) {
-    if (!state.is_home() || state.swept.empty() || (comes_ -= seconds) > 0 || all_.size() > kEnough) return;
-    comes_ = 0.4 + 1.5 * static_cast<double>(dice_.roll());
+    if (!state.is_home() || state.swept.empty() || (comes_ -= seconds) > 0 || all_.size() > season_of(autumn_).enough) return;
+    comes_ = autumn_ ? 0.3 + 0.8 * static_cast<double>(dice_.roll()) : 1.5 + 4 * static_cast<double>(dice_.roll());
     const Point way = state.wind_at(state.hero.x, state.hero.y);
     const double pace = length(way.x, way.y);
     if (pace < 25) return;
@@ -98,6 +110,8 @@ void Blown::walk(const Rules& state, double seconds) {
 }
 
 void Blown::step(const Rules& state, double seconds) {
+    laid_ += seconds;
+    if (autumn_ != state.autumn) clear(), autumn_ = state.autumn;
     const bool is_new = heaps_ != state.swept.size() || std::any_of(state.swept.begin(), state.swept.end(), [&](const Swept& heap) {
         const int number = static_cast<int>(&heap - state.swept.data());
         return heap.gone <= 0 && std::none_of(all_.begin(), all_.end(), [&](const One& one) { return one.heap == number; });
@@ -116,7 +130,7 @@ void Blown::step(const Rules& state, double seconds) {
     for (One& one : all_) fly(state, one, seconds);
     all_.erase(std::remove_if(all_.begin(), all_.end(), [](const One& one) { return one.fades >= 1; }), all_.end());
     size_t loose = static_cast<size_t>(std::count_if(all_.begin(), all_.end(), [](const One& one) { return one.fades <= 0; }));
-    for (One& one : all_) if (loose > kMost && one.rests && one.heap < 0 && one.fades <= 0) one.fades = 0.01, loose--;
+    for (One& one : all_) if (loose > season_of(autumn_).most && one.rests && one.heap < 0 && one.fades <= 0) one.fades = 0.01, loose--;
 }
 
 void Blown::sweep(double x, double y, double dir, double reach) {
@@ -154,7 +168,7 @@ void Blown::fly(const Rules& state, One& one, double dt) {
     if (one.rests) {
         one.lies += dt;
         const double strong = length(way.x, way.y) / 76;
-        if (one.heap < 0 && one.lies > 1.5 && one.waits < 0 && strong > 0.8 && static_cast<double>(dice_.roll()) < dt * 0.10) lift(one, {way.x * 0.5, way.y * 0.5, 16 + 26 * static_cast<double>(dice_.roll())});
+        if (one.heap < 0 && one.lies > 1.5 && one.waits < 0 && strong > 0.8 && static_cast<double>(dice_.roll()) < dt * season_of(autumn_).lifts) lift(one, {way.x * 0.5, way.y * 0.5, 16 + 26 * static_cast<double>(dice_.roll())});
         return;
     }
     const double high = smooth(0, 9, one.at.z), part = std::min(kTakes * dt, 1.0);
@@ -183,18 +197,52 @@ void Blown::fly(const Rules& state, One& one, double dt) {
     if (length(one.goes.x, one.goes.y) < 9 && std::fabs(up.z) > 0.93) one.rests = true, one.lies = 0;
 }
 
-void Blown::build(const Rules& state, LooseBodies& to, double (*floor)(const void* self, double x, double y), const void* self) const {
-    (void)state;
+void Blown::add(const One& one, double z, std::vector<Corner>& to) const {
+    add_fallen({one.at.x, one.at.y, z + one.at.z}, one.turn, one.size * (1 - one.fades), one.look, autumn_, to);
+}
+
+bool Blown::has_changed() const {
+    constexpr double kSoon = 0.5;
+    const auto lies = [](const One& one) { return one.rests && one.fades <= 0; };
+    return std::any_of(all_.begin(), all_.end(), [&](const One& one) { return one.corners.empty() ? laid_ > kSoon && lies(one) : !lies(one); });
+}
+
+void Blown::lay(LooseBodies::Block& to, Floor floor, const void* self) {
+    constexpr double kPatch = 48;  // Those on one patch of ground are one body, or each of them would have to be drawn by itself.
+    laid_ = 0;
+    std::map<std::pair<int, int>, std::vector<const One*>> patches;
+    for (One& one : all_) {
+        if (!one.rests || one.fades > 0) {
+            one.corners.clear();
+            continue;
+        }
+        const double z = floor(self, one.at.x, one.at.y);
+        if (z < -100) continue;
+        if (one.corners.empty()) add(one, z, one.corners);
+        patches[{static_cast<int>(std::floor(one.at.y / kPatch)), static_cast<int>(std::floor(one.at.x / kPatch))}].push_back(&one);
+    }
+    for (const auto& [place, leaves] : patches) {
+        const size_t from = to.corners.size();
+        for (const One* const one : leaves) to.corners.insert(to.corners.end(), one->corners.begin(), one->corners.end());
+        LooseBodies::Body body;
+        body.x = (place.second + 0.5) * kPatch, body.y = (place.first + 0.5) * kPatch, body.row = body.y, body.lies = true;
+        to.add(body, from);
+    }
+}
+
+void Blown::build(LooseBodies& to, Floor floor, const void* self) const {
     for (const One& one : all_) {
         const double z = floor(self, one.at.x, one.at.y), size = one.size * (1 - one.fades);
         if (z < -100) continue;
+        const double air = smooth(0, 30, one.at.z), wide = size * (1.1 + 1.4 * air);
+        // Among many each lies on others, and one hardly sees the ground below it.
+        if (!autumn_ || !one.rests || std::fmod(one.look * 97, 1.0) < 0.12) to.shades.push_back({one.at.x + 0.4, one.at.y + 0.5, wide, wide * 0.7, (one.at.z < 1.2 ? 0.38 : 0.16) * (1 - 0.8 * air)});
+        if (!one.corners.empty()) continue;
         const size_t from = to.moving.corners.size();
-        add_fallen({one.at.x, one.at.y, z + one.at.z}, one.turn, size, one.look, to.moving.corners);
+        add(one, z, to.moving.corners);
         LooseBodies::Body body;
         body.x = one.at.x, body.y = one.at.y, body.row = one.at.y + (one.at.z > 1.2 ? 3 : 1), body.lies = one.at.z < 1.2;
         to.moving.add(body, from);
-        const double air = smooth(0, 30, one.at.z), wide = size * (1.1 + 1.4 * air);
-        to.shades.push_back({one.at.x + 0.4, one.at.y + 0.5, wide, wide * 0.7, (one.at.z < 1.2 ? 0.38 : 0.16) * (1 - 0.8 * air)});
     }
 }
 
