@@ -438,9 +438,11 @@ int main(int argc, char** argv) {
     const bool wait = mode == "--wait-pad" || mode == "--wait-keys";
     const bool keys = mode == "--wait-keys" || mode == "--pages-keys" || mode == "--keys" || mode == "--story-keys";
     const bool small = argc == 4 && std::string(argv[3]) == "small";
+    const int push = mode == "--walk" && argc == 4 ? std::atoi(argv[3]) : 0;
+    const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool scripted = cost || ((story || keys || pages || wait || mode == "--pad") && (argc == 3 || small));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    const bool scripted = cost || walk || ((story || keys || pages || wait || mode == "--pad") && (argc == 3 || small));
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--stay|--run|--twitch|--pieces|--pages|--pages-keys|--resume FOLDER [small] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -469,6 +471,7 @@ int main(int argc, char** argv) {
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
         trial.film = mode == "--pieces";
+        trial.push = push;
         if (cost) {
             reclaim::Cost log(argv[2], drawing.graphics, argv[5]);
             if (argc == 7) {
