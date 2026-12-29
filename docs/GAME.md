@@ -156,6 +156,8 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. On a keyboard use WASD or the arrows. F11 or Alt and Enter switches to full screen and back.
 
+Push the stick a little to walk slowly. The pack hears fewer steps in a minute. Each step carries just as far.
+
 | What | Controller | Keyboard |
 | --- | --- | --- |
 | Sweep | Right face button | J |
