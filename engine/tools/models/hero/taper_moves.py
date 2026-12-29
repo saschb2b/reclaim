@@ -131,6 +131,20 @@ def flies(t, against=1):
     return p
 
 
+# Out of the run into standing. The rules stop her in one step, so her feet stand at once, and all that is loose goes on: she throws a foot ahead and leans back over the other one, her weight comes after it,
+# coat and hat pass her, and she stands up out of that. The first pose is one that every moment of the run can fall into.
+def thrown(s, x, y, z):
+    return 'worn', (s * x, y, z), (-s * .3, -.5, .8), (s * .5, -.8, .3), (s * .9, .5, -.6)
+
+
+BRAKES = dict(REST, feet=((1.6, -4.9, 0), (-1.5, 3.4, 1.0)), toes=((.15, -1, .10), (-.15, -.85, -.55)), knees=((.2, -1, .1), (-.2, -1, .1)), hips=(0, .7, -1.7), below=(-6, -5, 2), above=(6, 6, -2), head=(-4, -12, 0),
+              right=thrown(-1, 5.7, -4.2, 18.0), left=thrown(1, 5.7, -4.2, 17.4), fingers={-1: .3, 1: .3}, loose=dict(right=.4, left=.4), shrug={-1: (8, 8), 1: (8, 8)}, hat=8, wind=(0, 1.0, 1.5), wick=(0, 2, 2))
+SINKS = dict(BRAKES, feet=((1.6, -4.9, 0), (-1.5, 3.4, .8)), hips=(.3, -1.3, -2.5), below=(-3, 9, 2), above=(3, 19, -2), head=(-2, -24, 0), right=thrown(-1, 5.9, -2.6, 15.0), left=thrown(1, 5.9, -2.6, 14.4), shrug={-1: (-2, 4), 1: (-2, 4)}, hat=-7,
+             wind=(0, -6.5, 1.6), wick=(0, -7, 2))
+RISES = dict(REST, feet=((1.7, -2.4, 0), (-1.6, 1.6, .7)), hips=(.2, -.7, -.6), below=(0, 3, 0), above=(0, 5, 0), head=(0, -8, 0), right=thrown(-1, 5.6, .2, 12.6), left='grip', fingers={-1: .5}, loose=dict(right=.6, left=0), hat=0, wind=(0, 1.6, .2), wick=(0, 2, 0))
+brakes = keys(((0, BRAKES), (.32, SINKS), (.66, RISES), (1, idle(0))))
+
+
 # The blow. In the game the blade points to her right in the first picture, straight ahead from the sixth to the ninth and to her left from the twelfth on; it hits from the third to the tenth.
 # As the poses have it (turned over) it goes from the left hip across the front to the right. `edge`: her knuckles lead, so the sharp side does, too.
 
@@ -727,6 +741,7 @@ MOVES = {
     'weary': dict(pose=weary, seconds=2.6, loop=True),
     'walk': dict(pose=run, seconds=.32, loop=True, ahead=90),
     'run': dict(pose=flies, seconds=.288, loop=True, ahead=150),
+    'run_after': dict(pose=brakes, seconds=26 / 60, faces=((0, 'wide', 'raised', 'pressed'), (.6, 'open', 'open', 'small'))),
     'run_lee': dict(pose=lambda t: flies(t, 0), seconds=.288, loop=True, ahead=150),
     **{name: dict(pose=lambda t, drawn=drawn: dodge(t, drawn), seconds=.6, cloth=True, air=lambda t: 110 if t < TOUCHES else 40, look=0, faces=((0, 'squint', 'firm', 'pressed'), (.45, 'firm', 'firm', 'pressed'), (.86, 'open', 'raised', 'smirk')))
        for name, drawn in (('dodge', False), ('dodge_drawn', True))},
