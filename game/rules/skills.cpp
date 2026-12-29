@@ -57,7 +57,7 @@ void Rules::step_gusts(double dt) {
             strike(foe, 1, one.x - one.across, one.y - one.down, 150);
         });
         const size_t i = static_cast<size_t>(cell);
-        if (fire[i] > 0) ignite(land.at(one.x + one.across / speed * 20, one.y + one.down / speed * 20), tag[i]);  // It fans a fire.
+        if (fire[i] > 0) fly_ember({one.x, one.y}, {one.x + one.across / speed * 20, one.y + one.down / speed * 20}, 0, tag[i]);  // It fans a fire.
         one.sown += speed * dt;
         if (one.root && one.sown > 24) {
             one.sown = 0;
@@ -119,7 +119,7 @@ void Rules::land_it(const Shot& shot) {
     if (wades) return tell(Event::kHiss, shot.x, shot.y);
     const uint8_t given = static_cast<uint8_t>((shot.wind ? kFedByWind : 0) | (shot.root ? kRooted : 0));
     notes.fires++;
-    kindle(shot.x, shot.y, 13, given);
+    land.each(shot.x, shot.y, 13, [&](int cell, double, double) { ignite(cell, given, true); });
     tell(Event::kEmberFalls, shot.x, shot.y);
     if (shot.wind) sparks.push_back({shot.x, shot.y, 2.6, 0, given});
 }
@@ -133,8 +133,7 @@ void Rules::step_sparks(double dt) {
         if (one.next > 0) continue;
         one.next = 0.17;
         const double a = wind.a + (dice.roll() - 0.5) * 0.9, far = 14 + dice.roll() * 78, x = one.x + std::cos(a) * far, y = one.y + std::sin(a) * far;
-        kindle(x, y, 9, one.tag);
-        tell(Event::kSparks, one.x, one.y, x, y);
+        fly_ember({one.x, one.y}, {x, y}, 9, one.tag);
     }
     sparks.erase(std::remove_if(sparks.begin(), sparks.end(), [&](const Spark& one) { return one.t <= 0 || land.at(one.x, one.y) < 0; }), sparks.end());
 }

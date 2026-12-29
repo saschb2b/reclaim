@@ -26,6 +26,8 @@ class Kinds;
 class LampShade;
 struct LooseBodies;
 class PlantPage;
+class PoolGame;
+struct IceGame;
 class ReturnedLight;
 class ShadeMaps;
 class Shadows;
@@ -55,6 +57,8 @@ struct Frame {
     const Falls* falls = nullptr;      // water that stands among the things, if there is any
     int last = 0;                      // the picture before this one, blurred. 0: there is none
     const BrokenThings* broken = nullptr;  // what lies there in pieces, if anything can
+    const PoolGame* pool = nullptr;    // and what somebody plays at the table of the pub
+    const IceGame* ice = nullptr;
     const LooseBodies* loose = nullptr;    // and bodies that somebody hands over for this picture alone
     // Whether the scene has only one pixel for each of the game (kCoarseSteps).
     bool is_coarse() const { return density.across <= 1 && !camera.is_low(); }

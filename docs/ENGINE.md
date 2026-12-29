@@ -35,6 +35,10 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Grass in Smallest and Light.** The page of grass pictures is made once. Leave `Wake` out of its shader (`BLADE_PAGE`).
+The shader that places each picture on the land still grows it as the water comes back.
+The [change in Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/192) left the page without wind and walkers. It has no clock for growth either.
+
 **Time on the chip.** `Graphics::on_draw` tells the measuring run which shader is about to draw. It is empty in play.
 The test in `draw_graphics.cpp` checks that the name comes when the command goes out.
 
