@@ -62,6 +62,21 @@ void add_sands(Land& land) {
     block(land, kBones.x, kBones.y - 4, 8);
 }
 
+// One step in the heath, as high as Taper: steep in the south, with a gentle back, and the way to the spring goes up through it.
+double step_at(double x, double y) {
+    constexpr double kHigh = 24, kSteep = 26, kRamp = 190, kBack = 330;
+    static const Line kEdge{{430, 505}, {540, 540}, {640, 566}, {760, 572}, {850, 540}, {930, 520}};
+    const double ends = smooth(430, 520, x) * (1 - smooth(840, 930, x));
+    if (ends <= 0) return 0;
+    double edge = kEdge.back().y;
+    for (size_t i = 0; i + 1 < kEdge.size(); i++) {
+        if (x >= kEdge[i].x && x < kEdge[i + 1].x) edge = lerp(kEdge[i].y, kEdge[i + 1].y, (x - kEdge[i].x) / (kEdge[i + 1].x - kEdge[i].x));
+    }
+    const double north = edge + 22 * (noise(x / 44, 3, 71) - 0.5) + 8 * (noise(x / 13, 5, 72) - 0.5) - y;
+    const double way = 1 - smooth(17, 52, beside(x, y, kPaths[1]).far), deep = lerp(kSteep, kRamp, way);
+    return kHigh * ends * smooth(-deep / 2, deep / 2, north) * (1 - smooth(40, kBack, north));
+}
+
 // Trees that wait for the water: willows where its banks will be, and further away oaks, limes and firs in groups. While it is dry they stand there bare.
 // None of them is in the way of anybody, and no crown will ever hide a path or a place where something happens.
 void add_trees(Land& land) {
@@ -78,6 +93,7 @@ void add_trees(Land& land) {
             if (length(x - thing.x, y - thing.y) < (is_edge ? 44 : thing.kind == Thing::kRock || thing.kind == Thing::kDrift ? thing.r + 26 : 60)) return false;
         }
         if (sand_at(x, y) > -10) return false;
+        if (step_at(x, y + 18) + 4 < step_at(x, y - 18)) return false;  // nor on a steep face
         // The crown will hide what lies up to 84 pixels behind the trunk.
         for (double up = -20; up <= 84; up += kCell) {
             for (double across = -32; across <= 32; across += kCell) {
@@ -120,6 +136,22 @@ void add_house(Land& land, double x, double y, double wide, double deep, int whi
     }
 }
 
+// Gives the ground its height. Where it is too steep to walk there is rock, and nothing grows.
+void raise(Land& land) {
+    constexpr double kTooSteep = 0.62;  // pixels up for each pixel ahead
+    const int wide = land.columns + 1;
+    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell)));
+    for (int row = 0; row < land.rows; row++) {
+        for (int column = 0; column < land.columns; column++) {
+            const float* const at = &land.high[static_cast<size_t>(row * wide + column)];
+            const double across = static_cast<double>(at[1] + at[wide + 1] - at[0] - at[wide]) / (2 * kCell), down = static_cast<double>(at[wide] + at[wide + 1] - at[0] - at[1]) / (2 * kCell);
+            if (length(across, down) < kTooSteep) continue;
+            const size_t i = static_cast<size_t>(row * land.columns + column);
+            land.solid[i] = 1, land.full[i] = land.reed[i] = 0, land.ground[i] = Ground::kRock;
+        }
+    }
+}
+
 Land build_heath() {
     Land land = empty_land(false, 1920, 1200);
     size_t i = 0;
@@ -155,6 +187,7 @@ Land build_heath() {
             if (x < 6) land.solid[i] = 1;
         }
     }
+    raise(land);
     land.grass = land.full;
     for (const Stone& stone : kRocks) add_rock(land, stone);
     for (double x = 20; x < land.width; x += 38 + 22 * hash(x, 1)) land.things.push_back({Thing::kCrag, x, 34 + 26 * noise(x / 60, 0, 3), 22 + 14 * hash(x, 2), 0, 0, hash(x, 3)});
@@ -206,6 +239,16 @@ double dune_at(double x, double y) {
     const double way = (x + 34 * noise(x / 120, y / 60, 13) + 12 * noise(x / 40, y / 30, 14)) / kLong, part = way - std::floor(way);
     const double wave = part < kCrest ? smooth(0, kCrest, part) : 1 - smooth(kCrest, 1, part);
     return wave * (2.2 + 4.0 * noise(x / 95, y / 70, 15)) * smooth(-14, 34, sand_at(x, y));
+}
+
+double Land::height_at(double x, double y) const {
+    if (high.empty()) return 0;
+    const double across = clamp(x / kCell, 0, columns - 0.001), down = clamp(y / kCell, 0, rows - 0.001);
+    const int column = static_cast<int>(across), row = static_cast<int>(down);
+    const float* const at = &high[static_cast<size_t>(row * (columns + 1) + column)];
+    const double north = lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column);
+    const double south = lerp(static_cast<double>(at[columns + 1]), static_cast<double>(at[columns + 2]), across - column);
+    return lerp(north, south, down - row);
 }
 
 Land make_heath() {

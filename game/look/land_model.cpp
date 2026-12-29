@@ -93,6 +93,14 @@ bool is_same(const Look& a, const Look& b) {
     return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn;
 }
 
+// What stands there stands on the ground.
+Built built_on(const Land& land, const Thing& thing, const Look& look, bool leaves) {
+    Built built = build(thing, look, leaves);
+    const float ground = static_cast<float>(land.height_at(thing.x, thing.y));
+    for (Corners* const corners : {&built.body, &built.plant}) for (Corner& corner : *corners) corner.z += ground;
+    return built;
+}
+
 }  // namespace
 
 void LandModel::clear() {
@@ -297,15 +305,17 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     piece.starts.assign(cells + 1, 0);
     for (size_t card = 0; card < cell_of.size(); card++) {
         Corner* const corner = &piece.grass[card * 4];
-        if (corner->z < U::kIsDry / 2) continue;
-        const bool is_awake = corner->z > (U::kIsDry + U::kIsAwake) / 2;
+        const float grows = corner->z, ground = static_cast<float>(land_.height_at(static_cast<double>(corner->x), static_cast<double>(corner->y)));
+        for (int i = 0; i < 4; i++) corner[i].z = ground;
+        if (grows < U::kIsDry / 2) continue;
+        const bool is_awake = grows > (U::kIsDry + U::kIsAwake) / 2;
         const double x = static_cast<double>(corner->x), y = static_cast<double>(corner->y);
         const Meadow::Growing how = is_awake ? Meadow::kComes : Meadow::kGoes;
         const double when = std::max(at_corner(piece.when, piece, x, y) + 0.05 * hash(x, y, 44), 0.0);
         // In the pictures of the lighter qualities straw is greener than the straw of the others.
         const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
         for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour &= ~0xffu;
-        for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v), corner[i].z = 0;
+        for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v);
         const size_t cell = static_cast<size_t>(std::clamp(static_cast<int>((y - piece.top) / kCell), 0, piece.rows - 1) * piece.columns + std::clamp(static_cast<int>((x - piece.left) / kCell), 0, piece.columns - 1));
         cell_of[card] = static_cast<uint32_t>(cell);
         piece.starts[cell + 1]++;
@@ -381,7 +391,7 @@ void LandModel::build(size_t number) {
         for (int column = -kAround; column <= columns + kAround; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell, inside = land_.is_home ? -999 : water_at(x, y).inside;
             const double dune = land_.is_home ? 0 : dune_at(x, y);
-            ground.form.heights.push_back(static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune));
+            ground.form.heights.push_back(static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + land_.height_at(x, y)));
         }
     }
     ReliefBuilder relief(grid, {}, true);
@@ -410,11 +420,11 @@ void LandModel::build(size_t number) {
     for (const Thing& thing : land_.things) {
         if (thing.x < model->left || thing.x >= model->right || thing.y < model->top - (number < 4 ? 40 : 0) || thing.y >= model->bottom) continue;
         const Look look = look_of(thing, first_);
-        Built built = reclaim::build(thing, look, leaves);
+        Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
         const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : 0);  // A tree is where the middle of its trunk is.
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
-        if (built.wide > 0) builder.add_foot(order.row, thing.x, thing.y - built.deep * 0.4, 0, built.wide, built.deep, 110, true);
+        if (built.wide > 0) builder.add_foot(order.row, thing.x, thing.y - built.deep * 0.4, land_.height_at(thing.x, thing.y), built.wide, built.deep, 110, true);
         if (!changes(thing.kind)) {
             builder.add_body(order, built.body);
             builder.add_plant(order, built.plant);
@@ -531,7 +541,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
 
 void LandModel::put(Slot& slot, const Look& look) {
     RoomModel& model = *pieces_[slot.piece].model;
-    Built built = reclaim::build(slot.thing, look, rooms_.has_leaves());
+    Built built = built_on(land_, slot.thing, look, rooms_.has_leaves());
     go_around(built.body);
     const Corner nowhere{static_cast<float>(slot.thing.x), static_cast<float>(slot.thing.y), 0, 0, 0, 0};
     built.body.resize(slot.bodies * 4, nowhere);
