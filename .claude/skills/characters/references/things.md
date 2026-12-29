@@ -35,6 +35,35 @@
 5. Hair: gone above the rim, fuller below it, one lock at each temple.
 6. What is stuck on it, last. Then both eyes and both ears in every pose, and in the smallest picture the game draws.
 
+## One person, years apart
+
+29 December 2026. **The question:** in the yard Taper is years younger and has no hat yet. How do others show that years have passed on one and the same person, seen small and from above, so that one knows them at once?
+
+**We do it as Road Not Taken and Creative Bloq's artist do: the outline of the head and one colour on it stay, and everything else may change.** What stays on Taper is the orange cloth round the black hair. In the yard it lies on bare hair. Later it is the band that makes a dead woman's hat fit a smaller head.
+
+| Who | What they did | Why | What went wrong | What we take | What does not fit |
+| --- | --- | --- | --- | --- | --- |
+| [Road Not Taken](https://blog.playstation.com/2014/01/24/artists-perspective-the-main-character-of-road-not-taken/), seen from above on tiles | Nearly all sketches were of the head and the hood. What is inside came last. A blue flame was added late | In a stout figure for tiles "the overall shape of the character is everything". Without the flame it was "some hooded dude" | Nothing told | The head decides who somebody is, and one coloured thing on it | One age only |
+| [An artist's lesson on one figure at several ages](https://www.creativebloq.com/comics/how-draw-character-different-ages-91516622) | The child keeps the hair, the brows and the eyes of the grown one. Ears, nose and size of the clothes change | To know somebody and to see the change pull against each other. That is the hardest part of it | Nothing told | Hair stays as it is. Clothes a little too large say "child" | A page of a comic shows the face large. In our game a whole head is about thirty pixels wide |
+| [Life is Strange: Double Exposure](https://www.gameskinny.com/?p=199438) | Max comes back years older, with the same colour and length of hair | No reason found | **Her blunt fringe and her freckles were gone, and players complained at once** | It is not enough to keep the colour. The cut has to stay | |
+| [Ocarina of Time](https://iwataasks.nintendo.com/interviews/3ds/zelda-ocarina-of-time/4/1) | The grown hero came first. The child is [the same model at another scale](https://www.nintendo.co.uk/Iwata-Asks/Iwata-Asks-The-Legend-of-Zelda-Ocarina-of-Time-3D/Vol-2-Original-Development-Staff-Part-1/5-What-We-Couldn-t-Do-with-Ocarina-of-Time/5-What-We-Couldn-t-Do-with-Ocarina-of-Time-231818.html) | He should grow up in how he looks and not in numbers. And all movements could be used twice | The movements had to be worked over all the same | Taper's body and movements stay, and only a part on the head is another one | No figure of theirs, of course. Only the reason |
+| [Sifu](https://blog.playstation.com/2021/11/18/how-sifus-death-and-aging-system-functions) | The body ages, and a pendant shows how many years are left | One has to read it in the middle of a fight | Nothing told | One thing carries the years: her hat. Whole on her, later with holes from sparks and with tapers in the band | It counts. Ours does not |
+| [Study with photographs](https://eprints.whiterose.ac.uk/154879/) | People had to know faces again across many years | | A likeness alone helped only a little. **It worked once they had come to know the face** | Two minutes in the yard come before the heath, so what stays has to be seen in these two minutes, often and from behind, too | Faces, not figures |
+| Clothes for children, outside of games: [tucks](https://en.wikipedia.org/wiki/Tuck_(sewing)), [their history](https://www.twigandtale.com/blogs/twig-and-tale-blog/twig-tale-storytellers-functional-embellishments) | A fold is sewn in and let out as the child grows | One garment lasts for years of growing | Nothing told | What was made to fit tells of somebody who did it. The band is such a thing | A line in a hem is too small for our camera |
+| [Hats left by a grandmother](https://www.csmonitor.com/1995/0925/25172.html) | They lay on a bed, and it was "as if my grandmother had suddenly entered the room" | A hat keeps the way somebody carried herself | Tried on by the next ones: "Good grief, that's awful!" | On the bench beside the jar the hat needs no word. On Taper it may sit too large at first | |
+
+**For the roughs, on Taper's newest body** (its crown is low and hollow on top, its rim wide, its band orange):
+
+- **Hair A:** parted and combed close, with the plait that one knows, and the orange cloth bound round it where the band of the hat sits later.
+- **Hair B:** the same cut, but open and blown about, and the cloth only at the end of the plait. It lies as far from A as we can go without changing the cut.
+- **The whole hat:** the same crown and rim without holes, without tapers and without orange. Its own band is blue as her wrap, so that it is hers.
+
+**What we expect:** somebody who has seen the yard points at Taper on the heath without being asked who that is, at five pixels for each pixel of the land and from behind.
+
+**Mine:** that the cloth goes from the hair to the hat. No source has it.
+
+**Not found:** makers who talk about one person at two ages seen from above. Dragon Quest V and Mother 3 have it, but no page that opened says how they keep somebody the same. Whether an old hat was made smaller with a band, I have no source for either.
+
 ## A load
 
 1. **It stands on something made for it.** The porters of London's fish market wore hats with a hard, flat top for their boxes ([London Museum](https://www.londonmuseum.org.uk/collections/v/object-88471/hat-work-uniform-hat/)), and all over the world a ring of cloth or leaves lies between head and load ([Boston University](https://www.bu.edu/articles/2024/how-people-carry-heavy-loads-on-their-heads)). So who wears a flat hat carries on it, and short arms are long enough.

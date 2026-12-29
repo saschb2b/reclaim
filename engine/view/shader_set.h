@@ -42,6 +42,7 @@ public:
         kWay,                                                          // what one sees through a door
         kSoot,                                                         // and what lies on a wall that something burned at
         kThread,                                                       // dust and sand that run down (threads.h)
+        kFireLine,                                                     // and fire that stands along a line (fire_line.h)
         kReduced, kBrightLight,                                        // a large scene, before the lens blurs it, and what of it is brighter than white
         kSoftAcross, kSoftDown, kWideAcross, kWideDown, kLens,         // the lens in the order in which it draws
         kStagedLens,                                                   // the same for a moment that is staged (stage.h),
