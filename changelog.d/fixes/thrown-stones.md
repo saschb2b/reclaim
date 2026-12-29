@@ -1,0 +1,1 @@
+- **A thrown stone sounds like a stone.** If it hit something just as Taper swung her blade, it sounded like a blow.
