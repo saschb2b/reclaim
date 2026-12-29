@@ -38,19 +38,19 @@ def blocks(g):
 
 def lay(b, B, g, m):
     for i, (x0, x1, z0, z1, push, tip) in enumerate(B):
-        e = .35; w = m*.25*push; h = z1-z0; c = v3((x0+x1)/2+tip*.2, 0, z0); b.put(*c, roll=tip*(1+.25*m)); X = (x1-x0)/2-e; f, r = -6.-push*.9-w, 6.; t = lambda x, y, z: v3(x*(1-.03*z/h), y, z); name = f'q{i % 7}'; col = (OLD, OLD2, (0xDAD3C6, 0xA59C94, 0x5D5663))[i*5 % 3]
+        e = .55; w = m*.25*push; h = z1-z0; c = v3((x0+x1)/2+tip*.2, 0, z0); b.put(*c, roll=tip*(1+.25*m)); X = (x1-x0)/2-e; f, r = -6.-push*.9-w, 6.; t = lambda x, y, z: v3(x*(1-.03*z/h), y, z); name = f'q{i % 11}'; col = (OLD, OLD2, (0xDAD3C6, 0xA59C94, 0x5D5663))[i*5 % 3]
         F = [t(-X, f, .3), t(X, f, .3), t(X, f, h-.3), t(-X, f, h-.3)]; K = [t(-X, r, .3), t(X, r, .3), t(X, r, h-.3), t(-X, r, h-.3)]
         b.sheet(([F[3], F[2]], [F[0], F[1]]), col, col, flow=(1, 0, .1), group=name+'f'); b.sheet(([K[3], K[2]], [F[3], F[2]]), col, col, flow=(1, 0, 0), group=name+'t'); b.sheet(([F[3], K[3]], [F[0], K[0]]), col, col, flow=(0, 1, 0), group=name+'l'); b.sheet(([F[2], K[2]], [F[1], K[1]]), col, col, flow=(0, 1, 0), group=name+'r')
+        b.sheet(([v3(-X-.7, f+1.3, h+.5), v3(X+.7, f+1.3, h+.5)], [v3(-X-.7, f+1.3, -.4), v3(X+.7, f+1.3, -.4)]), NIGHT, NIGHT, flow=(1, 0, 0), group='joint')
         for _ in range(3): b.dab(t(g.uniform(-.8, .8)*X, f-.4, g.uniform(.15, .9)*h), g.uniform(.7, 1.6), (0xC9A24A, 0xD8C27A, 0xDAD5CA)[int(g.integers(3))], v3(0, -1, 0), .5)
         b.back()
-    for s in (-1, 1): b.sheet(([v3(s*13, -5., 31), v3(s*38, -5., 22)], [v3(s*13, -5., 0), v3(s*44, -5., 0)]), NIGHT, NIGHT, flow=(1, 0, 0), group='joint')      # what one sees between them
 
 
 def paths(B, g):
     """Where the roots go. Each comes over the edge, runs along a joint, falls down the next one, and goes into the ground. Some thick ones go straight over the stones"""
     out = []; joints = [sorted({round(x, 1) for b in B if b[2] == z for x in b[:2]}) for z in COURSE[:-1]]
     def down(x, goal, r, k=3, thick=False, first=None):
-        P = [(TREE+(x-TREE)*.18, -1.5, TOP+5.2, r*1.1), (TREE+(x-TREE)*.6, -5., TOP+2.1, r), (x, -7.4-r*.4, TOP-.6, r)] if first is None else [first]
+        P = [(TREE+(x-TREE)*.10, -1.2, TOP+5.4, r*1.1), (TREE+(x-TREE)*.36, -2.6, TOP+1.8, r*1.05), (TREE+(x-TREE)*.8, -4.6+g.normal()*.8, TOP+r*.5, r), (x, -7.2-r*.5, TOP-2., r)] if first is None else [first]
         for j in range(k, -1, -1):
             top, low = COURSE[j+1], COURSE[j]; want = x+(goal-x)*(.5 if j else 1.); inner = abs(want) < 11.5; J = joints[j]; n = want+g.normal()*1.2 if thick or inner or not J else min(J, key=lambda q: abs(q-want)); q = r*(.6+.4*j/4); y = -7.-q*.75
             if not thick and abs(n-x) > 2: P.append((x+(n-x)*.35, y, top-.2, q)); P.append((x+(n-x)*.85, y, top-.6, q))
@@ -72,8 +72,8 @@ def gates(P):
 def loose(p, side, much, g):
     """It has sprung off the wall, and its end curls up"""
     if p[0, 2] < TOP-1: return None                                                      # what only lay on the ground has slipped away with it
-    x0, r = p[2, 0], p[:, 3].max(); n = 9; t = np.linspace(0, 1, n); a = np.radians(-80+t**1.4*(150+g.uniform(0, 80))*much); l = g.uniform(3.2, 4.6); X = x0+side*np.cumsum(np.maximum(np.cos(a), -.6)*l*.75+.8)*much; Z = TOP-1+np.cumsum(np.sin(a)*l); Y = -8.5-np.sin(t*np.pi*.8)*7*much
-    return np.vstack([p[:2], np.c_[X, Y, np.maximum(Z, 1.), r*(1-.8*t)]])
+    x0, r = p[3, 0], p[:, 3].max(); n = 9; t = np.linspace(0, 1, n); a = np.radians(-80+t**1.4*(150+g.uniform(0, 80))*much); l = g.uniform(3.2, 4.6); X = x0+side*np.cumsum(np.maximum(np.cos(a), -.6)*l*.75+.8)*much; Z = TOP-1+np.cumsum(np.sin(a)*l); Y = -8.5-np.sin(t*np.pi*.8)*7*much
+    return np.vstack([p[:3], np.c_[X, Y, np.maximum(Z, 1.), r*(1-.8*t)]])
 
 
 def tree(b, x, y, z, g, size, m=0, flower=0):
@@ -106,7 +106,7 @@ def sleeper(b, x, y, i, g, yaw=0, up=0., drink=False):
     b.back()
 
 
-BEDS = ((-88, 8), (-70, -46), (-52, 44), (82, 26), (74, -52), (46, 52))                                                     # where they sleep
+BEDS = ((-88, 8), (-70, -46), (-66, 46), (82, 26), (74, -52), (-8, 72))                                                     # where they sleep
 COME = ((-44, -26, -4), (-46, -62, 18), (-64, 8, -20), (80, -6, 200), (72, -52, 165), (2, -92, 62))                      # they come at her
 DRINK = ((-31, -54, 3), (-23, -81, 10), (-33, -27, -2), (37, -43, 182), (43, -69, 178), (54, -94, 172))
 STAND = ((40, -52, 192), (22, -17, 232), (30, -30, 200), (18, -40, 300), (27, -15, 255))
@@ -136,9 +136,9 @@ def scene(b, m, g, alone=False):
         near = abs(p[-4, 0]-14) < 13; col = DRY[i % 3] if m < 2 else SOAKED[i % 2]
         b.tube(q[:, :3], q[:, 3], col, n=max(int(len(q)*3.2), 16), group=f'root{i % 3}')
         if m == 1 and near:                                                                                               # the pale ash lies on them
-            for t in np.linspace(.35, .98, 26): k = t*(len(q)-1); j = int(k); a = q[j]*(1-k+j)+q[min(j+1, len(q)-1)]*(k-j); b.dab(a[:3]+[e.normal()*.4, -a[3]*.6, a[3]*.7], e.uniform(.8, 1.9), (0xFBF7EE, 0xEDE6DA)[int(e.integers(2))], None, .3)
+            for t in np.linspace(.4, .97, 15): k = t*(len(q)-1); j = int(k); a = q[j]*(1-k+j)+q[min(j+1, len(q)-1)]*(k-j); b.dab(a[:3]+[e.normal()*.4, -a[3]*.6, a[3]*.7], e.uniform(.6, 1.3), (0xF4EEE2, 0xDDD5C8)[int(e.integers(2))], None, .3)
         if m == 2 and q[0, 3] > 1.6:                                                                                      # and one hears them: splinters fly
-            for t in (.45, .62, .8):
+            for t in (.5, .75):
                 a = q[int(t*(len(q)-1)), :3]
                 for u in e.uniform(0, 2*np.pi, 5): d = v3(np.cos(u), -.5, np.sin(u)); b.pen([a+d*2.6-[0, 1, 0], a+d*(4.6+e.random()*2.4)-[0, 1, 0]], .6, 0xFFF3D8)
         if m == 4 and go:
@@ -150,13 +150,12 @@ def scene(b, m, g, alone=False):
     else:
         for i, (x, y, yaw) in enumerate(COME if m == 3 else DRINK): sleeper(b, x, y, i, n(20+i), yaw, 1., m == 4)
         for i, (x, y) in enumerate(BEDS): b.ball((x, y, -.2), (SHAPE[i][0]*.95, SHAPE[i][1]*.95, .5), (0x9A7A58, 0x7A5E49, 0x544039), flow=(1, .1, 0), group='torn')                  # an empty place, torn and dark
-        for (x0, y0), (x1, y1, a) in zip(BEDS, COME if m == 3 else DRINK):                                                       # and one sees which way they ran
-            for u in (-7, -2, 4, 8): f = e.uniform(.0, .2); q = v3(x0, y0+u, .4); d = v3(x1, y1+u, .4)-q; b.pen([q+d*f, q+d*(f+.25)+[0, e.normal(), 0], q+d*(f+.55)], .8, 0x8A6A4E)
+        for x1, y1, a in DRINK:
             if m == 4: c = v3(x1+22*np.cos(np.radians(a)), y1+22*np.sin(np.radians(a)), .7); [b.pen([c+[np.cos(t)*r, np.sin(t)*r*.8, 0] for t in np.linspace(0, 6, 12)], .55, FOAM[0]) for r in (6, 9.5)]
     x, y, looks = STAND[m]; H = v3(12.5, -12.5, 17) if m == 1 else None; taper(b, x, y, looks=looks, arm=None if H is None else tuple(H))
     if m == 1:
-        for _ in range(46): t = e.random(); b.dab(H+[e.normal()*(.4+t)+t*2.2, e.normal()*.4+t*3, -1.2-t*13], e.uniform(.7, 1.5), 0xFBF7EE, None, .8)
-        blobs = [H+[e.normal()*3+1, e.normal()*1.4+2, -15.6] for _ in range(30)]; [b.dab(q, e.uniform(1, 2.2), 0xF1EADF, None, .3) for q in blobs]
+        for _ in range(30): t = e.random(); b.dab(H+[e.normal()*(.4+t)+t*2.2, e.normal()*.4+t*3, -1.2-t*13], e.uniform(.4, .8), 0xF4EEE2, None, .5)
+        blobs = [H+[e.normal()*3+1, e.normal()*1.4+2, -15.6] for _ in range(16)]; [b.dab(q, e.uniform(.8, 1.6), 0xE6DED1, None, .8) for q in blobs]
 
 
 W, H, K, UP = 1500, 1260, 7.6, 1.5
@@ -165,7 +164,7 @@ W, H, K, UP = 1500, 1260, 7.6, 1.5
 def moment(m):
     if isinstance(m, tuple): return afar(m)
     b = Bodies(); b.deep = 2.4; wet = m == 4
-    if m == 'side': scene(b, 0, None, True); taper(b, 36, -30, looks=215); w, h, k, at, pitch = 1700, 900, 12.4, (.5, .83), 12
+    if m == 'side': scene(b, 0, None, True); taper(b, 36, -30, looks=215); w, h, k, at, pitch = 1700, 1000, 10.6, (.5, .87), 12
     else: scene(b, m, None); w, h, k, at, pitch = W, H, K, (.5, .47), 56
     p = Paper(w, h, TONE, 70+(9 if m == 'side' else m)); v = Seen(b, (w, h), k, at, pitch, far=150 if m == 'side' else 82, near=130, light=(-.5, -.5, .72)); s = hand.shorn(v, hand.grass(v, p.rng, 420, tall=6, near=110, far=80, wide=110, where=lambda x, y: .9 if np.sin(x*.06+y*.08) > 0 else .15))
     hand.gouache(p, v, stalks=s, sky=0xB9C6C4 if m == 'side' else None); r = np.clip(p.im/p.bare, 0, 1.16); yy, xx = np.mgrid[0:h, 0:w]; q = np.clip(np.minimum.reduce([xx, yy, w-1-xx, h-1-yy])/50, 0, 1); r = 1+(r-1)*(q*q*(3-2*q))[..., None]; f = 1 if m == 'side' else UP
@@ -174,7 +173,7 @@ def moment(m):
 
 def afar(m):
     """The wall and the tree against the sky, in one tone. ('far', what it is like, how many points for one unit)"""
-    _, bloom, k = m; b = Bodies(); g = np.random.default_rng(906); B = blocks(np.random.default_rng(41)); lay(b, B, np.random.default_rng(2), 0); b.ball((0, 0, 0), (60, 6, 32), OLD); stone(b, 66, 4, g, 26); tree(b, TREE, 0, TOP+1.5, g, 1.28, 4 if bloom else 0, bloom)
+    _, bloom, k = m; b = Bodies(); g = np.random.default_rng(906); B = blocks(np.random.default_rng(41)); lay(b, B, np.random.default_rng(2), 0); b.ball((0, 0, 0), (60, 6, 35), OLD); stone(b, 66, 4, g, 26); tree(b, TREE, 0, TOP+1.5, g, 1.28, 4 if bloom else 0, bloom)
     for x, y, w, h in ((-120, 30, 34, 17), (-84, 20, 24, 13), (104, 30, 36, 18), (150, 30, 26, 14)): b.ball((x, y, 0), (w, 14, h), OLD)
     w, h = int(400*k), int(130*k); v = Seen(b, (w, h), k, (.46, .88), 3, far=400, near=0); im = np.ones((h, w, 3), np.float32); ink = rgb(0x4E4652)/rgb(TONE); f = gaussian_filter((v.what > 0).astype(np.float32), .5); f[int(h*.88):] = 0; from_ = Image.new('L', (w*3, h*3)); d = ImageDraw.Draw(from_)
     for q, wd, _ in b.hairs: d.line([tuple(np.array(v.on(a)[:2])*3) for a in q], fill=255, width=max(int(wd*k*2.6), 2))
@@ -192,14 +191,14 @@ SAY = ('dry, and shut', 'the ash', 'it cracks', 'they let go', 'water')
 
 
 if __name__ == '__main__':
-    pick = [int(a)-1 for a in sys.argv[2:]] or list(range(5)); all_ = len(pick) == 5; todo = pick+(['side', ('far', 0, 2.1), ('far', 1, 2.1), ('far', 0, .62), ('far', 1, .62)] if all_ else [])
+    pick = [int(a)-1 for a in sys.argv[2:]] or list(range(5)); all_ = len(pick) == 5; todo = pick+(['side', ('far', 0, 3.9), ('far', 1, 3.9), ('far', 0, 1.1), ('far', 1, 1.1)] if all_ else [])
     with cf.ProcessPoolExecutor(2) as ex: R = list(ex.map(moment, todo))
-    w, h = R[0].shape[1], R[0].shape[0]; page = Paper(60+len(pick)*(w+10), 200+h+90+(1010 if all_ else 0), TONE, 9); words = [(60, 74, 'Grown shut', 78, True), (62, 142, 'The gate at the spring, from above as the game sees it, and below that its roots from the ground.', 36, False)]
+    w, h = R[0].shape[1], R[0].shape[0]; page = Paper(60+len(pick)*(w+10), 200+h+90+(1030 if all_ else 0), TONE, 9); words = [(60, 74, 'Grown shut', 78, True), (62, 142, 'The gate at the spring, from above as the game sees it, and below that its roots from the ground.', 36, False)]
     def put(r, x, y): page.im[y:y+r.shape[0], x:x+r.shape[1]] *= r
     for i, m in enumerate(pick): x = 40+i*(w+10); put(R[i], x, 185); words += [(x+30, 185+h+30, str(m+1), 84, True), (x+92, 185+h+36, SAY[m], 48, True)]
     if all_:
-        y = 185+h+100; put(R[5], 40, y); X = 1900
-        for j, (a, c) in enumerate(((R[6], R[8]), (R[7], R[9]))): x = X+j*1180; put(a, x, y+230); put(c, x+250, y+620); words.append((x+20, y+190, ('the same tree from far away', 'and in flower')[j], 48, True))
+        y = 185+h+100; put(R[5], 40, y); X = 1800
+        for j, (a, c) in enumerate(((R[6], R[8]), (R[7], R[9]))): x = X+j*1640; put(a, x, y+130); put(c, x+540, y+720); words.append((x+80, y+110, ('the same tree from far away', 'and in flower')[j], 48, True))
     im = Image.fromarray((np.clip(page.im, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im)
     for x, y, t, s, head in words: d.text((x, y), t, font=letters(s, head), fill=(46, 38, 32), anchor='lm')
     im.save(sys.argv[1]); print(im.size)
