@@ -95,6 +95,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py mud sheep` |
 | The pack: its body, all of its movements and what grows on it, right into the game, and sheets of its states in a folder | `python hollow.py FOLDER` |
+| Two rough bodies that could take its place, each of one large form: a torn sod that bends, and a hollow hill that tips its opening up. `RECLAIM_FILES=FOLDER/sod shot …` shows one in the game | `python pack.py FOLDER sod,hill` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
 | What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 

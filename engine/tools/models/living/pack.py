@@ -241,7 +241,7 @@ def sod():
         """In, out, and then nothing for a while. Its lip opens a hand wide, and it is dark below it."""
         s = np.interp(t, (0, .34, .72, 1), (0, 1, 0, 0))
         s = smooth(s)
-        return mixed(ASLEEP, {**ASLEEP, 'up': (12, 14, 10, 4, 0, -2, -2), 'at': (0, 3.6, 0), 'droop': (18, 20, 14)}, s)
+        return mixed(ASLEEP, {**ASLEEP, 'up': (14, 18, 14, 6, 2, 4, 8), 'at': (0, 5.4, 0), 'droop': (20, 24, 16)}, s)
     say = lambda s: lies(**s)
     b.move('sleeps', 4.6, lambda t: say(breathes(t)), 23, True)
     swell = lambda base, much, t: {**base, 'at': np.array(base['at']) + (0, much * wave(t), 0), 'droop': np.array(base['droop']) + 2 * wave(t, 1, .2)}
@@ -309,7 +309,7 @@ def sod():
         return say(s)
     b.move('gets_up', 1.5, gets_up, 40)
     # Whatever held it up lets go: it is a piece of turf again and lies in the ground as it fell, in folds.
-    FALLEN = state(up=(4, -16, 14, 10, -20, 14, -8), droop=(-6, 16, 10), at=(0, .4, 0), side=(-22, -14, -4, 4, 12, 20, 26), arm_l=(19, -.6, 8), arm_r=(-17, -.8, -2), leg_l=(10, -.6, -12), leg_r=(-10, -1, -9), twist=16)
+    FALLEN = state(up=(6, -14, 10, 4, 38, 128, 172), droop=(-4, 6, -4), at=(0, -.4, 2), side=(-22, -14, -4, 4, 8, 8, 8), arm_l=(9, 1, 12), arm_r=(-8, .4, 10), leg_l=(7, -2, -12), leg_r=(-7, -2, -9), twist=10)
     b.move('falls', 1.1, lambda t: say(through(t, (0, HUNT), (.16, {**HUNT, 'at': (0, 8.6, -1)}), (.52, {**FALLEN, 'at': (0, 1.4, 0), 'droop': (-10, -4, -8)}), (.66, {**FALLEN, 'at': (0, 1.8, 0)}), (1, FALLEN))), 40)
     b.move('lies', 4, lambda t: say(FALLEN), 1, True)
     b.move('gathers', 2.6, lambda t: gets_up(t, FALLEN), 52)
@@ -406,7 +406,7 @@ def hill():
 
     def breathes(t):
         s = smooth(np.interp(t, (0, .34, .72, 1), (0, 1, 0, 0)))
-        return mixed(ASLEEP, {**ASLEEP, 'at': (0, -1.8, 0), 'tip': 10}, s)
+        return mixed(ASLEEP, {**ASLEEP, 'at': (0, -.4, 0), 'tip': 14, 'flat': 1.06}, s)
     b.move('sleeps', 4.6, lambda t: say(breathes(t)), 23, True)
     swell = lambda base, much, t: {**base, 'flat': 1 + .05 * wave(t) * much, 'at': np.array(base['at']) + (0, .4 * much * wave(t), 0)}
     b.move('rests', 4.6, lambda t: say(swell(REST, 1, t)), 12, True)
@@ -457,9 +457,9 @@ def hill():
     def gets_up(t, lying=ASLEEP):
         return say(through(t, (0, lying), (.22, {**LIFT, 'l': (15, 6, 9), 'r': (-10, -5, 8)}), (.40, {**LIFT, 'l': (15, HAND, 9), 'r': (-14, 4, 8)}), (.66, {**STAND, 'at': (0, 11.4, -1), 'tip': 22}), (.84, {**REST, 'flat': .9}), (1, REST)))
     b.move('gets_up', 1.5, gets_up, 40)
-    # Its crown falls in and its edge bends outwards: a hole in the ground with a torn edge.
-    FALLEN = state(at=(0, 2.9, 0), tip=5, yaw=14, roll=4, flat=.5, opens=(46, 34, 40, 30), sinks=5.4, crown=12, l=(18, -1.4, 3), r=(-16, -1.2, 8))
-    b.move('falls', 1.1, lambda t: say(through(t, (0, HUNT), (.18, {**HUNT, 'at': (0, 12.4, -2)}), (.50, {**FALLEN, 'at': (0, 5, 0), 'sinks': 1, 'flat': .8, 'opens': (20, 20, 20, 20)}), (.72, FALLEN), (.82, {**FALLEN, 'at': (0, 3.5, 0)}), (1, FALLEN))), 40)
+    # It falls on its back and breaks open. What lies there in the grass is an empty bed.
+    FALLEN = state(at=(0, 4.5, -2), tip=170, yaw=16, roll=6, flat=.42, opens=(42, 30, 46, 26), l=(17, -1, 5), r=(-16, -1, 7))
+    b.move('falls', 1.1, lambda t: say(through(t, (0, HUNT), (.18, {**HUNT, 'at': (0, 12.4, -2)}), (.50, {**FALLEN, 'at': (0, 6.6, -2), 'flat': .8, 'opens': (8, 8, 8, 8)}), (.72, FALLEN), (.82, {**FALLEN, 'at': (0, 5.2, -2)}), (1, FALLEN))), 40)
     b.move('lies', 4, lambda t: say(FALLEN), 1, True)
     b.move('gathers', 2.6, lambda t: gets_up(t, FALLEN), 52)
     return b
