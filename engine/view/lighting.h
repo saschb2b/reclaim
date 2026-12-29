@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "script/names.h"
+#include "view/arcade_spots.h"
 #include "view/burning.h"
 #include "view/cells.h"
 #include "view/draught.h"
@@ -121,6 +122,7 @@ public:
     std::vector<Guest> guests;
     Heroes heroes;        // Who walks there. Set them before every update, too
     ScreenLight screens;  // and what falls out of those of the arcade. That is set after `update`
+    ArcadeSpots spots;    // The lights that turn over it
     PassingShade passing_shade;  // what swims above the rooms, if that throws a shadow
 
     struct Room {
@@ -193,6 +195,7 @@ public:
     bool is_camp() const;           // the whole level is a place to rest
     float lift() const;  // brighten the visible shadows in dark rooms only
     float flashes() const;  // strength chosen on this device, including on the title
+    bool stands_still() const { return burning_.steady() || flashes() <= 0; }  // whoever has chosen none, or fires that do not flicker, wants no lights that turn or run either
     bool flash() const { return night_.strikes() && night_.flash() > 0; }  // of lightning
     float far_flash() const { return far_flash_; }   // that far away, as one sees it from inside a hall (Night::far)
     float surge() const { return surge_; }           // how much harder the water comes that it brings into the sewers (storm_drain.h)
@@ -210,8 +213,8 @@ public:
     int own_of_flame(double x, double y, int which = 0) const;
     // So much brighter than usual burns each of the lamps behind the windows of the village, and not at all while nobody needs one.
     const float (&homes() const)[Burning::kHomes] { return homes_; }
-    // Whoever has asked the system for less movement has fires that move half as much.
-    void keep_still(bool still) { burning_.calm(still ? 0.5f : 1); }
+    // The live system preference takes precedence without changing the player's setting.
+    void keep_still(bool still) { keep_still_ = still; }
     const Sun& sun() const { return sun_; }
     static Sun moon(bool is_behind);  // the one of the night in the rain, or as who sees the sky sees it, behind the castle
     Sun next_stroke() const;          // and the light of the lightning that comes next there
@@ -266,6 +269,7 @@ private:
     bool is_new_year() const;
     bool is_in_village() const;  // under its sky
     void update_night(int64_t time, int passed);
+    void turn_spots(int64_t time);
     void follow_storm(int floor, int passed);
     Mood kind_of_mood(int room, int floor) const;
     void let_go_by(int floor, int passed);
@@ -327,6 +331,7 @@ private:
     };
     std::vector<Fire> fires_;  // the lamps of this picture that burn, while they are collected
     Burning burning_;
+    bool keep_still_ = false;
     std::vector<int> flying_;  // the names of the lamps that fly
     float homes_[Burning::kHomes] = {};
     const Draughts* draughts_;

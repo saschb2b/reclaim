@@ -37,7 +37,7 @@ HdView::HdView(World& world, Drawing& drawing, Picture& picture, HdView* first)
     : world_(world), drawing_(drawing), graphics_(drawing.graphics), picture_(picture), own_shaders_(first ? nullptr : std::make_unique<ShaderSet>(drawing.graphics)),
       shaders_(first ? first->shaders_ : *own_shaders_), rooms_(world, drawing.graphics),
       games_(world.game), walker_(world.game), things_(world, rooms_, games_), lighting_(world, rooms_, &draughts_), staging_(world, rooms_, lighting_), stairwell_(drawing.graphics, shaders_, world, rooms_),
-      hen_(world.game), effects_(world, drawing, rooms_, lighting_, &tossing_),
+      hen_(world.game), pool_(world.game), ice_(world.game), effects_(world, drawing, rooms_, lighting_, &tossing_),
       scene_(drawing.graphics, shaders_, rooms_), workshop_(shaders_, rooms_, scene_.plants(), scene_.shades(), scene_.returned(), scene_.skins(), scene_.near_ground()), remembered_(drawing.graphics, rooms_), broken_(rooms_),
       lens_(drawing.graphics, shaders_), fringe_(drawing.graphics, shaders_), sides_(world.game),
       horizon_(drawing, shaders_, find_sprite(world.game, "sNovaPlace_Far")), wanted_(world.memory.names.number("NovaHDView")),
@@ -116,9 +116,13 @@ bool HdView::can_draw(Quality quality) const { return !choice.on() || shaders_.r
 
 const char* HdView::name_of(Quality quality) { return kQualityNames[static_cast<int>(quality)]; }
 
+int HdView::wanted_quality() const {
+    return global(wanted_, 0) < 0.5 ? -1 : std::clamp(static_cast<int>(global(wanted_quality_, 0)), 0, kQualities);
+}
+
 std::string HdView::looks() const {
-    if (global(wanted_, 0) < 0.5) return "flat view";
-    const int own = std::clamp(static_cast<int>(global(wanted_quality_, 0)), 0, kQualities);
+    const int own = wanted_quality();
+    if (own < 0) return "flat view";
     return own ? kQualityNames[own - 1] : std::string(kQualityNames[static_cast<int>(choice.best())]) + ", automatic";
 }
 
@@ -365,6 +369,7 @@ bool HdView::begin_view() {
         scene_.camera.aim(mix(scene_.camera.rim(), rim, jumped_ ? 1 : eased(0.15, passed_)));
     }
     staging_.shows_around = goes_on();
+    staging_.lets_haze = is_full(quality_);
     staging_.lean = from_behind_ && before.is_around() ? SolidThings::leaning(before) : Staging::kLean;
     staging_.update(jumped_, lighting_.lamps(), scene_.flames_on_walls());
     // Start in the hall below, one row at a time, so that the clouds are there at the first sight of the roof.
@@ -386,6 +391,7 @@ bool HdView::begin_view() {
     TiltedCamera::Point around = scene_.camera.project(stage.spot.at.x, stage.spot.at.y, stage.spot.at.z);
     around.y += (scene_.camera.height() - scene_.camera.sides().bottom - around.y) * stage.low;
     if (!from_behind_) scene_.camera.come_near(around, is_coarse() ? 1 : stage.near);  // where every pixel of a figure is one of the scene none can become a little larger
+    if (!from_behind_ && stage.close.part > 0) go_close(stage.close);
     effects_.begin(last_, scene_.camera);
     for (int i = 0; i < 4; i++) floors_[i] = world_.layers.find(kFloorLayers[i]);
     if (Instance* const pond = world_.first(pond_)) {
@@ -418,7 +424,11 @@ void HdView::begin_picture() {
     const Size whole = shown_size();
     const Step step = next_step(whole);
     const bool from_behind = global(third_, 0) > 0.5 && follows() && world_.first(things_.link()) && (from_behind_ || !on_ || can_draw(quality_));
-    const Size shown = from_behind ? not_too_long(whole) : whole;
+    // Let the room take its usual first step back before extending it to the sides. Even one
+    // extra step of a wider sky moves the rain and changes all the drops that follow.
+    if (from_behind) behind_size_ = whole;
+    const bool returning = from_behind_ && !from_behind && on_ && flown_ < 1 && !jumped_ && !shows_kinds_ && !is_hidden_;
+    const Size shown = from_behind ? not_too_long(whole) : returning ? behind_size_ : whole;
     const double aspect = std::exchange(aspect_, static_cast<double>(shown.width) / std::max(shown.height, 1));
     if (!on_ && !can_draw(step.quality)) return;  // the flat picture stays a little longer
     // Another eye comes at once: all that is painted stays, and the scene only makes other flat pictures (Scene::fit_flat).
@@ -431,7 +441,9 @@ void HdView::begin_picture() {
     from_behind_ = from_behind;
     if (!from_behind_ && scene_.camera.is_around()) scene_.camera = game_view_;
     fitting_ = fit_to(shown, step.quality, step.scale);
-    open_canvases(step.quality, look_around(beside(shown)) && !turns_over);
+    const TiltedCamera::Sides more = beside(whole);
+    keep_sides_ = returning && old_view_ && more != TiltedCamera::Sides();
+    open_canvases(step.quality, look_around(keep_sides_ ? TiltedCamera::Sides() : more) && !turns_over);
     is_hidden_ = is_expecting_ && expected_.shown.height > 0;  // One that got ready beside another is seen at once.
     is_expecting_ = false;
     scale_ = step.scale;
@@ -781,9 +793,17 @@ void HdView::end() {
     }
     raise_finds(stands_, scene_.camera);
     hen_.sit(drawing_, rooms_, things_, world_.first(things_.link()), effects_.passed(), stands_);
+    pool_.follow(world_, passed_, stands_);
+    ice_.follow(world_, drawing_);
     if (part_.glides || from_behind_) Between::number(stands_);  // Thinning, too, tells them apart by that
     if (from_behind_) show_side();
-    tossing_.move(stands_, scene_.camera, effects_.passed());
+    Tossing::Crowns crowns{};
+    for (size_t i = 0; i < crowns.size(); i++) {
+        if (!has_own_[i]) continue;
+        const auto at = scene_.crown(static_cast<int>(i));
+        crowns[i] = {at.across, -at.down, at.heading};
+    }
+    tossing_.move(stands_, scene_.camera, effects_.passed(), crowns);
     leaps_.follow(stands_, effects_.passed());
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) {
         return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order;
@@ -892,6 +912,7 @@ void HdView::look_back(float early) {
     between_.look_back(early, stands_, scene_.camera);
     lighting_.look_back(early);
     effects_.look_back(early);
+    pool_.look_back(early);
 }
 
 // Also in rooms that are not in this picture: whatever a friend pushes aside there lies aside for everybody.
@@ -954,7 +975,27 @@ void HdView::focus() {
     }
     double first = 1, last = 0;
     for (const Heroes::Place& hero : heroes_) first = std::min(first, row_of(hero.x, hero.y)), last = std::max(last, row_of(hero.x, hero.y));
+    if (staging_.stage().close.part > 0.3f) first = 0, last = 1;  // What the picture goes to is all of it, and the stage makes the rest soft.
     lens_.focus(first, last, boss, lighting_.between_walls(), jumped_ ? 1 : eased(0.2, passed_));
+}
+
+// The eye goes to right before that place, and all of the picture gets larger around the one that brings it into the middle. Where a pixel of a figure is one of the scene each of them becomes
+// some whole ones.
+void HdView::go_close(const Stage::Close& close) {
+    TiltedCamera& camera = scene_.camera;
+    camera.come_near({}, 1);
+    camera.go_before(close.at.x, close.at.y, static_cast<double>(close.part));
+    const TiltedCamera::Point at = camera.project(close.at.x, close.at.y, close.at.z);
+    const double times = is_coarse() ? std::floor(close.times) : close.times;
+    if (times <= 1) return;
+    const double x = camera.sides().left + camera.own_width() / 2, y = camera.sides().top + camera.own_height() / 2;
+    // Stop at the front of the ice table, before the bright sign of the next machine.
+    double middle = y;
+    if (close.south > 0) {
+        const auto edge = camera.project(close.at.x, close.at.y + close.south, 0);
+        middle += camera.own_height() / 2 - (edge.y - at.y) * times;
+    }
+    camera.come_near({at.x - (x - at.x) / (times - 1), at.y - (middle - at.y) / (times - 1), 1}, mix(1, times, static_cast<double>(close.part)));
 }
 
 // An eye behind him sees another side of him than the one that he has in the room (NovaThird_Turn), and on that one are his hands.
@@ -968,19 +1009,43 @@ void HdView::show_side() {
     }
 }
 
+// Whether a stand's 3D body (or its reflection below the floor) can touch any pixel of the camera.
+bool is_screen_seen(const Stand& stand, const SolidThings& bodies, const TiltedCamera& camera, bool can_slide, bool mirrored) {
+    if (can_slide || camera.leaning().much > 0) return true;
+    float low[3], top[3];
+    bodies.bounds(stand, camera, mirrored, low, top);
+    if (!camera.is_around()) return camera.may_show(low, top);
+    unsigned edges = 31;
+    for (int i = 0; i < 8 && edges; i++) {
+        const TiltedCamera::Position p{i & 1 ? top[0] : low[0], i & 2 ? top[1] : low[1], i & 4 ? top[2] : low[2]};
+        TiltedCamera::Projected c;
+        camera.project_corners(&p, &c, 1, 1.0);
+        edges &= c.outside;
+    }
+    return edges == 0;
+}
+
 // What runs on the machines that are in the picture, and their painted glass. On another floor that is the place of whoever walks by over the walls.
 void HdView::play_games() {
-    uint32_t scenes = 0, looks = 0;
+    uint32_t scenes = 0, looks = 0, fronts = 0;
+    const bool slides = rooms_.slides(), mirrored = is_full(quality_);
     for (const Stand& stand : stands_) {
         if (!stand.form || stand.cell.width == 0) continue;
         const ThingShape shape = stand.form->shape;
-        ArcadeScenes::lay_front(graphics_, stand.drawing, stand.left, stand.top, shape, is_full(quality_));
-        if (stand.form->frame < 0 || shape == ThingShape::kClawMachine || !(is_arcade_machine(shape) || is_arcade_furniture(shape))) continue;
+        const int front = shape == ThingShape::kClawMachine ? 0 : shape == ThingShape::kPopMachine ? 1 : shape == ThingShape::kDanceStage ? 2 : shape == ThingShape::kBellTower ? 3 : -1;
+        const bool has_screen = stand.form->frame >= 0 && shape != ThingShape::kClawMachine && (is_arcade_machine(shape) || is_arcade_furniture(shape));
+        if (front < 0 && !has_screen) continue;
+        if (!is_screen_seen(stand, scene_.bodies(), scene_.camera, slides, mirrored)) continue;
+        if (front >= 0 && !(fronts >> front & 1)) {
+            fronts |= 1u << front;
+            ArcadeScenes::lay_front(graphics_, stand.drawing, stand.left, stand.top, shape, is_full(quality_));
+        }
+        if (!has_screen) continue;
         scenes |= 1u << (stand.form->frame & 15);
         if (has_glass(shape)) looks |= 1u << (stand.form->frame >> 4);
     }
     if (looks) games_.lay_glass(drawing_, looks);
-    if (scenes) games_.lay(drawing_, scenes, static_cast<double>(time_), things_.beats());
+    if (scenes) games_.lay(drawing_, scenes, static_cast<double>(time_), things_.beats(), staging_.dance());
     walker_.lay(drawing_, lighting_.moment());
 }
 
@@ -1029,8 +1094,19 @@ void HdView::show_old_view(const Rectangle& to, float early) {
     graphics_.set_blend_mode(0);
     graphics_.set_colour_writes(true, true, true, false);
     const auto show = [&](const Rectangle& place, const Rectangle& from) { put_part(graphics_, old_view_, place, from, (alpha << 24) | 0xffffff); };
+    // When the room still ends at the sides of the stage, the last view fills the window behind it.
+    if (keep_sides_) {
+        window_.fit(placing(shown_size()), fitting_.finished, true, graphics_.is_bright(picture_.application_surface()));
+        window_.begin();
+        graphics_.set_colour_writes(true, true, true, true);
+        graphics_.set_blending(false);
+        put_part(graphics_, old_view_, window_.all(), {0, 0, 1, 1}, 0xffffffff);
+        graphics_.set_blending(true);
+        graphics_.set_colour_writes(true, true, true, false);
+        window_.end();
+    }
     show(to, window_.game_part());
-    if (window_.is_there()) {
+    if (!keep_sides_ && window_.is_there()) {
         window_.begin();
         window_.each_piece(show);
         window_.end();
@@ -1091,6 +1167,8 @@ void HdView::draw_rooms(float early) {
     }
     contents.last = lens_.blurred();
     contents.broken = &broken_;
+    contents.pool = &pool_;
+    contents.ice = &ice_;
     contents.horizon = &horizon_;
     contents.grove = forest_.grove();
     contents.air = Heights::air(lighting_.night(), lighting_.fireworks());
@@ -1118,7 +1196,7 @@ void HdView::draw_rooms(float early) {
     if (stage.stair.light > 0) {
         // From behind him the picture is as wide as the window.
         const double wider = (aspect_ * 3 / 4 - 1) * TiltedCamera::kWidth / 2;
-        stairwell_.look(stage, stands_, time_, from_behind_ ? TiltedCamera::Sides{wider, 0, wider, 0} : camera.sides());
+        stairwell_.look(stage, stands_, time_, lighting_.burning().steady(), from_behind_ ? TiltedCamera::Sides{wider, 0, wider, 0} : camera.sides());
         finish(scene_.draw_stair(stairwell_, time_), stairwell_.camera(), stairwell_.lighting(), stairwell_.stage(), own);
     } else {
         const TiltedCamera game = camera;
