@@ -78,7 +78,7 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
-**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name. *Proposal:* [what the camp on the heath says about her](ABOUT-GRAN.md).
+**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name. On the heath it is [Okka, and she asks about her goat](ABOUT-GRAN.md). *Not built yet.*
 
 ## The first land: the heath
 

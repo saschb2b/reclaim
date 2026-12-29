@@ -1,6 +1,6 @@
 # What the camp says about Gran
 
-29 December 2026, by `story`. *Proposal, all of it.* It is for the first day at the camp on the heath, before the water comes. Taper wears Gran's hat and has her in a jar.
+29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet, and nothing of it is built. It is for the first day at the camp on the heath, before the water comes. Taper wears Gran's hat and has her in a jar.
 
 **Nobody says a kind word about her.** Each of them has something open with her: a goat, a barn, a sack of flour. At the fire stands a stool that nobody sits on, and nobody says whose it is. That is all the camp ever says about missing her.
 
@@ -49,7 +49,7 @@ Tjark looks at the hat.
 
 ## Jelle
 
-> **Jelle:** She always paid in onions.
+> **Jelle:** She was going to pay on Monday.
 
 —
 
@@ -72,13 +72,13 @@ She has never met her. She walks once round the jar.
 
 **What it needs:** two people who talk in turn. Today each says one line of their own when one presses the button. A jar that Taper can put down, and a foot that pushes a stool.
 
-**What may go wrong:** onions come up three times, at the table, with Okka and with Jelle. If that is once too often, Jelle goes first.
+**The onions** belong to the table and to Okka. Nobody else says the word.
 
 ## The first ten minutes: one place is too much
 
 By my count, and nobody has played it: the yard at six 1:50, the table 0:45, twelve 0:50, grown 0:35, the other way round 0:55, autumn and the gate 1:15, the view 0:10, the river about 1:45, the camp about 2:00.
 
-**I would cut what Harm and Taper say about the jar at the gate:**
+**What Harm and Taper said about the jar at the gate is cut:**
 
 > **Harm:** Is that her?
 > **Taper:** She wants to go again.
