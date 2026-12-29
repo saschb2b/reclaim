@@ -103,7 +103,7 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kBites = 0.75, kPresses = 16, kLongPresses = 19, kLongAhead = 6;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kBites = 0.75, kPresses = 16, kFallen = 9, kLongPresses = 19, kLongAhead = 6;
     constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);
@@ -118,12 +118,15 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         const double x = state.hero.x - beast.x, y = state.hero.y - beast.y;
         return x * std::cos(beast.dir) + y * std::sin(beast.dir) < 0 ? 0 : clamp(kMouth - std::hypot(x, y), 0.0, kMost);
     };
+    // There is no hollow any more: nothing is dark below it, and the meadow stands up again at its edge.
+    const auto becomes_land = [&](double much) { shown.deep *= 1 - much, shown.presses = kPresses + (kFallen - kPresses) * much; };
     if (beast.state == Beast::kBeaten || beast.under) {  // It stays where it fell.
         if (one.lies != One::kInPieces) one.lies = One::kInPieces, one.fell_x = one.is_known ? one.x : beast.x, one.fell_y = one.is_known ? one.y : beast.y, one.in_state = 0;
         if (one.blow.how == Blow::kLast) {  // It comes apart in its own time (struck.h).
             is("lies", 0);
             shown.turned = one.held_turned, shown.half = 13;
             shown.line = 1 - smooth(0, 0.3, one.blow.after());
+            becomes_land(smooth(0.1, 0.6, one.blow.after()));
             return shown;
         }
         if (one.in_state < kFalls) once("falls", kFalls, one.in_state / kFalls, 0.08);
@@ -131,6 +134,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         shown.turned = one.is_known ? one.living.turned : shown.turned;
         shown.line = 1 - smooth(0.1, 0.8, one.in_state);
         shown.half = 13;
+        becomes_land(smooth(0.5, 1, one.in_state));
         return shown;
     }
     shown.is_danger = beast.state != Beast::kSleep;

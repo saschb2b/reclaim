@@ -2,4 +2,4 @@
 - **You can see what the pack has noticed.** It gets long and flat and moves its tip slowly over the ground to smell you. It opens all the way when it sees you, and turns an ear on its side when it hears you.
 - **You can see where it ends.** Bare pale earth runs around it, the grass lies flat below it, and its shadow stays on the ground when it leaps.
 - **Where one of them got up the ground stays torn.** An empty bed says that somebody is about.
-- **Whoever is beaten falls open.** What is left is a hollow in the land.
+- **Whoever is beaten falls in.** What is left is a low patch of broken turf, and no hollow any more.

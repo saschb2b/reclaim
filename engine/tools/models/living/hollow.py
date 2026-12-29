@@ -525,9 +525,10 @@ def hill():
         rises = {**LIFT, 'at': (0, 0, 0), 'mouth': (0, 7.4, 7), 'opens': (7.4, 4.6), 'looks': 26., 'high': 8.4}
         return through(t, (0, lying), (LIFTED, LIFT if lying is ASLEEP else {**lying, 'opens': (9, 7), 'mouth': (0, 4.4, 3)}), (.56, rises), (.76, {**STAND, 'high': 11.}), (1, REST))
     b.move('gets_up', 1.5, soft(gets_up, .04, False), 45)
-    # It falls open and lies there as what it is: a hollow in the land.
-    FALLEN = state(wide=13.6, front=12.6, back=13.4, mouth=(0, 3.1, 0), opens=(10.4, 9.4), looks=84., turns=12., leans=3., high=2.6, out=1.4, neck=1.6)
-    b.move('falls', 1.1, soft(lambda t: through(t, (0, HUNT), (.2, {**HUNT, 'mouth': (0, 11, 2), 'high': 8.4}), (.62, {**FALLEN, 'mouth': (0, 3.9, 0), 'opens': (9.6, 8.6), 'out': 3.}), (.74, {**FALLEN, 'mouth': (0, 2.7, 0)}), (1, FALLEN)), .05, False), 40)
+    # It is no hollow any more: its roof has come down into it. A low patch of broken turf is left, with a slit where its lip was, and of its torn rim only single pieces look out of the ground.
+    FALLEN = state(wide=14.8, front=14.4, back=14.8, at=(0, -1.9, 0), goes=np.array(((0, .3), (0, -.6), (0, 1.5), (0, .2), (0, -.4), (0, -1), (0, 1.2), (0, .1), (0, -.8), (0, .9))),
+                   mouth=(1.5, .2, -1.5), opens=(6, 1.4), looks=90., turns=25., high=4.6, out=.5, neck=-2.)
+    b.move('falls', 1.1, soft(lambda t: through(t, (0, HUNT), (.2, {**HUNT, 'mouth': (0, 11, 2), 'high': 8.4}), (.62, {**FALLEN, 'mouth': (1, 1.6, -1), 'opens': (7, 3), 'out': 2.}), (.74, {**FALLEN, 'mouth': (1.5, -.4, -1.5)}), (1, FALLEN)), .05, False), 40)
     b.move('lies', 4, lambda t: say(FALLEN), 1, True)
     b.move('gathers', 2.6, soft(lambda t: gets_up(t, FALLEN), .04, False), 52)
     return b
