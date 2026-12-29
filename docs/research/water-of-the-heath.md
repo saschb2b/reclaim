@@ -1,6 +1,6 @@
 # How the water comes back to the heath
 
-A plan, with [what is known about it](water.md) as its reason. **None of it is in the game yet.** Only the program for pictures shows it: `shot OUT.png days=0.4 clock=0.8` ([coming.h](../../game/rules/coming.h)). Where it ends is as today, flowers and all.
+A plan, with [what is known about it](water.md) as its reason. **None of it is in the game yet.** Only the program for pictures shows it: `shot OUT.png days=0.4 clock=0.8` ([coming.h](../../game/rules/coming.h)). There the first shoots come at a fixed time, not by the dawn, and the pod opens later than here. Where it ends is as today, flowers and all.
 
 ## Two clocks for every place
 
@@ -28,7 +28,7 @@ For a stone that is lifted in the afternoon. The first number is in days of ours
 | 0.6, **first morning** | A haze of shoots in low light, brown water, the straw still there | Nearly full, still and brown, a thin green rim | The isle is an isle. The pod has opened |
 | 0.85 to 1, second morning hours | The spring runs clear | It runs over. **The lower brook begins**, past the people at the dry ford | Cross the lower ford before it is wet. At 0.95 the wheel turns |
 | 1 to 1.6, second day | Young grass overtakes the straw, clover and ferns come | Green goes up the shore. The water begins to clear | The camp has a mill that turns |
-| 1.9, **third day** | Grass as high as today, half of the leaves on the willows, the first flowers | Clear at the shore, one sees the bed | |
+| 1.9, **third day** | Grass nearly as high as today with the last straw in it, the trees in leaf, the first flowers | Clear at the shore, one sees the bed | |
 | 2.5 to 3.5 | Flowers, all leaves, no straw | As today | As today |
 
 ## What hangs on the old number
@@ -75,7 +75,7 @@ Everything that asks for `awake` or `wake`, and when one can see why it starts. 
 | Light and haze of the green land (`sky.cpp`) | 0.1 to 1.3 | Damp mist from the first evening, the light with the green |
 | Butterflies and birds (`life.cpp`, own land) | 0.6 | Birds at the water on the first morning, butterflies with the first flowers |
 | The map | By `when` of each cell | Right by itself. The green on it by the other clock |
-| Trees, bushes, moss, the roof of the houses | 0.22 after their place | Leaves from 0.8 to 2.4 days after the green begins there |
+| Trees, bushes, moss, the roof of the houses | 0.22 after their place | Leaves from 0.5 to 1.5 days after the green begins there. A tree that is half grown looks broken when one can look at it for a day: bare wood in squares, black discs |
 | Which cards burn (`land_burnt.cpp`) | By `when` | By the clock of the green |
 | Shores, brook and wheel in the ear | By the water around her | The front needs a voice of its own: where it is, and how strong. For `sound` |
 

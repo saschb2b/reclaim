@@ -20,8 +20,9 @@ public:
 
     // For a part of the land, `inside` and `when` at the corners of its cells. Without any water there it has no picture. Whoever gets that takes it away again
     // (RoomModel::remove).
-    // `rises`: how long the water takes until it stands where it will, in the measure of `when`.
-    void open(double left, double top, int columns, int rows, const std::vector<float>& inside, const std::vector<float>& when, double rises = 0.075);
+    // `rises`: how long the water takes until it stands where it will, in the measure of `when`. If it comes `slowly`, every pixel has its own time, or one would
+    // see the cells at its edge.
+    void open(double left, double top, int columns, int rows, const std::vector<float>& inside, const std::vector<float>& when, double rises = 0.075, bool slowly = false);
     // The water has come so far. Only what has changed is sent.
     void follow(double wake);
     int texture() const { return texture_; }
@@ -37,6 +38,8 @@ private:
     std::vector<uint8_t> deep_;      // of every pixel in the end, as the texture has it
     std::vector<float> when_;        // of every cell
     std::vector<uint32_t> shown_;
+    std::vector<float> fine_;        // when it comes to every pixel, only if it comes slowly
+    std::vector<float> last_;        // and to the last one of every cell
 };
 
 }  // namespace reclaim

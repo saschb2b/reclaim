@@ -349,11 +349,11 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             const int kind = static_cast<int>(corner->colour >> 24 & 7);
             const double own = hash(x, y, 44), water = at_corner(piece.when, piece, x, y), green = at_corner(piece.green, piece, x, y);
             // One kind after the other: grass, what lies low, clover, ferns, and flowers at last
-            constexpr struct { double from, over; } kTurn[] = {{0, 0.55}, {1.75, 0.9}, {0.5, 0.6}, {0.7, 0.7}, {1.7, 0.8}, {0.35, 0.7}, {0, 0}, {0, 0.55}};
+            constexpr struct { double from, over; } kTurn[] = {{0, 0.30}, {1.75, 0.9}, {0.5, 0.6}, {0.7, 0.7}, {1.7, 0.8}, {0.35, 0.7}, {0, 0}, {0, 0.55}};
             if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
             else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
             else if (is_awake) when = green + kTurn[kind].from + kTurn[kind].over * own;
-            else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + 0.9 + 1.1 * own;  // The straw stays until the green is higher.
+            else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
             when = std::min(when, kNeverComes);
         }
         // In the pictures of the lighter qualities straw is greener than the straw of the others.
@@ -564,7 +564,7 @@ void LandModel::build(size_t number) {
             model->floods.push_back(at_corner(piece.inside, piece, piece.left + (cell % columns + 0.5) * kCell, piece.top + (cell / columns + 0.5) * kCell) > -3);
         }
         piece.pool = std::make_unique<Pool>(graphics_);
-        piece.pool->open(piece.left, piece.top, columns, rows, piece.inside, piece.when, land_.comes_slowly ? 0.035 : 0.075);
+        piece.pool->open(piece.left, piece.top, columns, rows, piece.inside, piece.when, land_.comes_slowly ? 0.035 : 0.075, land_.comes_slowly);
         model->pools[1] = {piece.pool->texture(), {static_cast<float>(model->left), static_cast<float>(model->top), static_cast<float>(model->right), static_cast<float>(model->bottom)}};
     }
     rooms_.show(std::move(model));
@@ -576,8 +576,8 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     Look look;
     const bool is_slow = state.land.comes_slowly;
     const Coming coming = is_slow ? coming_at(thing.x, thing.y) : Coming{};
-    const double when = state.land.is_home ? kNever : is_slow ? coming.green + 0.8 : std::min(water_at(thing.x, thing.y).when, kNever);
-    look.awake = state.awake ? smooth(when, when + (is_slow ? 1.6 : 0.22), state.wake) : 0;
+    const double when = state.land.is_home ? kNever : is_slow ? coming.green + 0.5 : std::min(water_at(thing.x, thing.y).when, kNever);
+    look.awake = state.awake ? smooth(when, when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
@@ -733,8 +733,8 @@ void LandModel::lay(Scene& scene, const Rules& state) {
     for (const Piece& piece : pieces_) if (piece.model) cover(piece, is_through && piece.awake ? piece.awake : piece.dry);
     // A place is dry, then wet and dark, and green long after that.
     const auto greened = [&](const Piece& piece, size_t at) {
-        const double green = static_cast<double>(piece.green[at]) + 0.7 * hash(static_cast<double>(at), piece.left + piece.top * 3, 45);
-        return static_cast<double>(piece.inside[at]) > -2 ? (wake - static_cast<double>(piece.when[at])) * 30 : smooth(green, green + 1.6, wake);
+        const double green = static_cast<double>(piece.green[at]) + 0.25 * hash(static_cast<double>(at), piece.left + piece.top * 3, 45);
+        return static_cast<double>(piece.inside[at]) > -2 ? (wake - static_cast<double>(piece.when[at])) * 30 : std::pow(clamp((wake - green) / 1.6, 0, 1), 0.8);
     };
     if (wake > 0 && is_slow) {
         by_cells(false, [&](const Piece& piece, size_t at) { return 0.50 * smooth(-22, -2, static_cast<double>(piece.inside[at])) * clamp((wake - static_cast<double>(piece.when[at])) * 25, 0, 1); }, 0x101c28);

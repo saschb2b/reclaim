@@ -1029,11 +1029,11 @@ void Scene::drape_room(const Frame& frame, const RoomModel& room, Relief::Pass p
     const Colour evening = water_at_hour(frame.lighting, room);
     const float brown = room.floor == kOwnLand ? Wake::brown : 0;
     const auto earthy = [&](float clear, float full) { return clear + (full - clear) * brown; };
-    put(graphics_, "Deep", {earthy(liquid.deep[0], 0.150f), earthy(liquid.deep[1], 0.098f), earthy(liquid.deep[2], 0.052f), liquid.deep[3] * evening.green});
-    put(graphics_, "Shallow", {earthy(liquid.shallow[0], 0.40f) * evening.red, earthy(liquid.shallow[1], 0.285f) * evening.green, earthy(liquid.shallow[2], 0.165f) * evening.blue, liquid.shallow[3]});
+    put(graphics_, "Deep", {earthy(liquid.deep[0], 0.27f), earthy(liquid.deep[1], 0.185f), earthy(liquid.deep[2], 0.105f), liquid.deep[3] * evening.green});
+    put(graphics_, "Shallow", {earthy(liquid.shallow[0], 0.52f) * evening.red, earthy(liquid.shallow[1], 0.375f) * evening.green, earthy(liquid.shallow[2], 0.225f) * evening.blue, liquid.shallow[3]});
     put(graphics_, "Web", liquid.web);
     put(graphics_, "Stream", liquid.stream);
-    constexpr float kEarthTakes[] = {0.10f, 0.14f, 0.19f, 3, 0.10f, 0.14f, 0.19f, 15};
+    constexpr float kEarthTakes[] = {0.085f, 0.115f, 0.155f, 3, 0.085f, 0.115f, 0.155f, 15};
     float takes[8];
     for (int i = 0; i < 8; i++) takes[i] = earthy(liquid.takes[i], kEarthTakes[i]);
     put(graphics_, "Takes", takes);

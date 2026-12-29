@@ -75,7 +75,7 @@ vec3 unfold(vec3 up) {
     float wide = take(size, 64.0) / 8.0;
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
-    float burnt = 0.0;
+    float burnt = 0.0, young = 0.0;
 #ifndef BLADE_PAGE
     float grows = floor(in_TextureCoord.y * 0.5), when = fract(in_TextureCoord.y) * 4.0;
     if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
@@ -89,14 +89,16 @@ vec3 unfold(vec3 up) {
         if (kind > 0.5 && kind < 6.5) wide *= 1.0 - smoothstep(0.20, 0.60, burnt);  // Flowers are gone first.
     } else if (grows > 1.5) {
         float since = Wake - when;
-        float there = grows < 2.5 ? smoothstep(0.0, Grows, since) : grows < 3.5 ? smoothstep(0.0, 0.004, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
+        float there = grows < 2.5 ? (Grows > 0.1 ? pow(clamp(since / Grows, 0.0, 1.0), 0.7) : smoothstep(0.0, Grows, since)) : grows < 3.5 ? smoothstep(0.0, 0.004, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
         if (grows > 6.5) there = smoothstep(0.0, 0.0012, since) * (1.0 - smoothstep(0.0055, 0.0085, since));
         wide *= Grows > 0.1 && grows < 2.5 ? smoothstep(0.0, 0.45, there) : there;
         high *= there;
+        if (Grows > 0.1 && grows < 2.5) young = 1.0 - smoothstep(0.15, 1.3, since);
     }
 #endif
     corner = vec2(turn > 0.5 && turn < 2.5 ? 1.0 : -1.0, turn > 1.5 ? 1.0 : 0.0);
     spread = vec4(corner, in_Colour.r, number);
+    if (kind < 0.5) spread.z = mix(spread.z, 0.99, young);  // Shoots are pale and yellow.
     // Dry grass has the shape of fresh grass, and colours of its own.
     if (kind > 6.5) {
         kind = 0.0;
