@@ -1,2 +1,2 @@
-- **The heath has a first step in its ground.** A band of rock as high as Taper, with grass above and below, and the way to the stone goes up through it.
+- **The heath has a first step in its ground.** A band of rock as high as Taper, with grass above and below, and the way to the stone goes up beside it.
 - **Stand still and look.** On the way out of the camp Taper turns to the mountains, and one sees the whole land before her. Her first step ends it.
