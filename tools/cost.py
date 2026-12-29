@@ -108,7 +108,8 @@ def start(label, rows, began):
     yard = float(first['time'])
     gap = max(b-a for a, b in zip(loading, loading[1:] + [yard]))
     notice = any(r.get('land') == 'notice' for r in rows if r['kind'] == 'loading')
-    return (f"| {label} | {loading[0]-began:.2f} | {yard-began:.2f} | {gap*1000:.1f} | "
+    second = f'{loading[1]-began:.2f}' if len(loading) > 1 else '-'
+    return (f"| {label} | {loading[0]-began:.2f} | {second} | {yard-began:.2f} | {gap*1000:.1f} | "
             f"{first['step']} of {first['x']} | {'yes' if notice else 'no'} |")
 
 
@@ -132,8 +133,8 @@ def run(root, test, program):
             return rows, started
 
     if test in ('start', 'fresh'):
-        lines = ['| Launch | Loading s | Yard s | Longest pause ms | Shaders reused | First start line |',
-                 '| --- | ---: | ---: | ---: | ---: | --- |']
+        lines = ['| Launch | Loading s | Second picture s | Yard s | Longest pause ms | Shaders reused | First start line |',
+                 '| --- | ---: | ---: | ---: | ---: | ---: | --- |']
         if test == 'fresh':
             for number in (1, 2):
                 with tempfile.TemporaryDirectory(dir=out.resolve()) as folder:

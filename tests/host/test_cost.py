@@ -46,9 +46,10 @@ class CostTests(unittest.TestCase):
     def test_the_first_draw_can_freeze_the_last_loading_picture(self):
         rows = [{'kind': 'loading', 'time': 100.5}, {'kind': 'loading', 'time': 101},
                 {'kind': 'start', 'time': 131, 'step': '7', 'x': '10'}]
-        self.assertEqual(cost.start('Warm', rows, 100), '| Warm | 0.50 | 31.00 | 30000.0 | 7 of 10 | no |')
+        self.assertEqual(cost.start('Warm', rows, 100), '| Warm | 0.50 | 1.00 | 31.00 | 30000.0 | 7 of 10 | no |')
         rows[1]['land'] = 'notice'
         self.assertTrue(cost.start('Cold', rows, 100).endswith('| yes |'))
+        self.assertIn('| 1.00 | - | 31.00 |', cost.start('Short', rows[1:], 100))
 
     def test_budget_counts_only_over_one_sixtieth(self):
         pictures = [dict(ms=str(ms), step='6', land='yard', x='3', y='4', mib='170') for ms in (16.666, 16.667, 22)]

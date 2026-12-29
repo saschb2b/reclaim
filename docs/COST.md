@@ -105,6 +105,8 @@ Neither used an extra shader file. We did not empty the driver's cache. A new fo
 | Now, repeat | 0.63 / 0.67 | 1.99 / 2.01 | 40.4 / 39.8 | No |
 
 The first column of times ends when the program sends the first loading picture. The screen may show it a little later.
+The command also reports time from launch to the second loading picture. In these two folders the grass moved again
+13.26 and 15.13 ms after the first picture, about 1.58 and 1.22 seconds after launch.
 The gaps include the handover to the title. The yard used to prepare 91 shaders and now prepares 32.
 The driver can still stop when something else first appears in play. These figures say nothing about that.
 
