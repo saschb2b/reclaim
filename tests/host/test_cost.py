@@ -17,6 +17,10 @@ class CostTests(unittest.TestCase):
                 {'kind': 'start', 'time': 131, 'step': '7', 'x': '10'}]
         self.assertEqual(cost.start('Warm', rows, 100), '| Warm | 0.50 | 31.00 | 30.00 | 7 of 10 |')
 
+    def test_budget_counts_only_over_one_sixtieth(self):
+        pictures = [dict(ms=str(ms), step='6', land='yard', x='3', y='4', mib='170') for ms in (16.666, 16.667, 22)]
+        self.assertIn('yard 3,4 step 6 | 2 | 170.0 |', cost.summary('720p', pictures))
+
     def test_small_parts_add_up_and_dry_pictures_have_no_rain(self):
         def shader(step, name, ms):
             return {'kind': 'shader', 'step': step, 'land': name, 'ms': ms}

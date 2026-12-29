@@ -26,9 +26,10 @@ def distribution(pictures):
 def summary(label, pictures):
     middle, slow, worst = distribution(pictures)
     memory = statistics.median(float(r['mib']) for r in pictures)
+    missed = sum(float(r['ms']) > 1000/60 for r in pictures)
     place = f"{worst['land']} {worst['x']},{worst['y']} step {worst['step']}"
     return (f"| {label} | {len(pictures)} | {middle:.2f} | {slow:.2f} | {float(worst['ms']):.2f} | "
-            f"{place} | {memory:.1f} |")
+            f"{place} | {missed} | {memory:.1f} |")
 
 
 def part(name):
@@ -100,8 +101,8 @@ def run(root, test, program):
                 rows, when = measure(mode, 0, folder=Path(folder))
                 lines.append(start(label, rows, when))
     else:
-        lines = ['| Picture | Count | Median ms | P99 ms | Worst ms | Where | Median MiB |',
-                 '| --- | ---: | ---: | ---: | ---: | --- | ---: |']
+        lines = ['| Picture | Count | Median ms | P99 ms | Worst ms | Where | Over 1/60 s | Median MiB |',
+                 '| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |']
         if test == 'soak':
             rows, _ = measure(test, 1080)
             pictures = frames(rows)
@@ -119,6 +120,11 @@ def run(root, test, program):
                 lines.append(summary(f'{height*16//9}x{height}', frames(rows)))
                 loads.append(f"{height}p " + ', '.join(f"{r['land']} {float(r['ms'])/1000:.2f} s" for r in rows if r['kind'] == 'load'))
             lines.extend(['', *loads, '', parts(measure('parts', 1080, 37)[0])])
+    if os.name == 'nt':
+        disk = 'Program on ' + exe.resolve().drive
+        if test == 'start':
+            disk += ' Test shader file on ' + out.resolve().drive
+        lines[:0] = [disk, '']
     if chips:
         lines[:0] = [', '.join(sorted(chips)), '']
     print('\n'.join(lines))
