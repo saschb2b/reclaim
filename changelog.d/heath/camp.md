@@ -1,0 +1,1 @@
+- **The pack smells you much farther away than it sees you.** When a nose comes up, step out of the wind. Throw a stone to draw them away and slip past on the other side.
