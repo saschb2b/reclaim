@@ -65,7 +65,7 @@ jobs:
       - id: engine
         run: |
           if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
-            paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/shot.cpp tools/models.py tools/sdl2.sh .github/workflows/ci.yml)
+            paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
             if [[ $RUNNER_OS == Linux ]]; then paths+=(engine game ':!engine/docs'); fi
             git diff --quiet HEAD^ -- "${paths[@]}" && exit 0
           fi
@@ -116,27 +116,31 @@ jobs:
         if: steps.engine.outputs.changed
         run: |
           tests=()
-          if [[ $RUNNER_OS == Windows ]]; then tests=(-R '^rules_'); fi
+          if [[ $RUNNER_OS == Windows ]]; then tests=(-R '^(rules_|play_)'); fi
           ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4 "${tests[@]}"
       - name: Start the download in an empty folder
         if: steps.engine.outputs.changed
         run: |
           mkdir download
           if [[ $RUNNER_OS == Windows ]]; then
-            cp .build/check/game/shot.exe download/
+            cp .build/check/game/reclaim.exe download/
             cd download
-            objdump -p shot.exe | grep 'DLL Name'
-            [[ $(PATH=/usr/bin ./shot.exe --version | tr -d '\r') == "$GITHUB_SHA" ]]
+            objdump -p reclaim.exe | grep 'DLL Name'
+            [[ $(PATH=/usr/bin ./reclaim.exe --version | tr -d '\r') == "$GITHUB_SHA" ]]
           else
-            cp .build/check/game/shot download/
+            cp .build/check/game/reclaim download/
             cd download
-            [[ $(./shot --version) == "$GITHUB_SHA" ]]
-            ldd ./shot | tee ../libraries
+            [[ $(./reclaim --version) == "$GITHUB_SHA" ]]
+            ldd ./reclaim | tee ../libraries
             if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
-            LIBGL_ALWAYS_SOFTWARE=1 ./shot
-            mv heath.png ..
-            file ../heath.png | grep 'PNG image data, 1280 x 720'
           fi
+      - name: Walk, sweep twice and throw a stone
+        if: steps.engine.outputs.changed && runner.os == 'Linux' && github.event_name != 'pull_request'
+        run: |
+          mkdir pictures
+          cd download
+          LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./reclaim --pad ../pictures
+          file ../pictures/sweep.png | grep 'PNG image data, 1280 x 720'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.engine.outputs.changed && github.event_name != 'pull_request'
         with:
@@ -148,8 +152,8 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.engine.outputs.changed && runner.os == 'Linux' && github.event_name != 'pull_request'
         with:
-          name: heath-${{ github.sha }}
-          path: heath.png
+          name: pictures-${{ github.sha }}
+          path: pictures
           if-no-files-found: error
           overwrite: true
           retention-days: 14

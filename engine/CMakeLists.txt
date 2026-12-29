@@ -13,7 +13,7 @@ endif()
 add_library(sdl INTERFACE)
 if(RECLAIM_COMMIT AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
   # system_sound_device replaces SDL_OpenAudioDevice and then calls the real one in the shared library.
-  target_link_libraries(sdl INTERFACE "$<IF:$<STREQUAL:$<TARGET_PROPERTY:NAME>,shot>,SDL2::SDL2-static,SDL2::SDL2>")
+  target_link_libraries(sdl INTERFACE "$<IF:$<STREQUAL:$<TARGET_PROPERTY:NAME>,reclaim>,SDL2::SDL2-static,SDL2::SDL2>")
 elseif(TARGET SDL2::SDL2-static AND WIN32)
   target_link_libraries(sdl INTERFACE SDL2::SDL2-static)
 elseif(TARGET SDL2::SDL2)
