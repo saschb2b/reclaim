@@ -161,7 +161,7 @@ class Moves:
                 for name, row in zip(('collar', 'swivel', 'drag'), rows):
                     p[name] = {**p.get(name, {}), s: tuple(row) if np.ndim(row) else float(row)}
 
-    def cloth(self, poses, heads, ahead):
+    def cloth(self, poses, heads, blows):
         """Her coat tails as chains of two links, which come after her like the plait: for a movement in which up and down change places."""
         held = {n: ((s * 5, 0, 8), (0, -1, 0), (0, 0, -1), (s, 1, 0)) for n, s in HANDS}
         for s in (-1, 1):
@@ -170,8 +170,9 @@ class Moves:
                 w = Person(dict(p, **held), self.hero.BUILD)
                 rows.append([over @ w.wear(vec(s * x, y, z)) + there for x, y, z in ((1.75, .35, 15.35), (3.0, 1.35, 11.9), (3.8, 2.2, 7.9))])
             rows, still = np.array(rows), 40
-            likes = lambda i: [rows[max(i - still, 0)][k + 1] - rows[max(i - still, 0)][k] for k in (0, 1)]
-            line = trail.chain([rows[0][0]] * still + list(rows[:, 0]), still + len(rows), np.linalg.norm(np.diff(rows[0], axis=0), axis=1), wind=(0, ahead, 0), rest=likes, stiff=320, rounds=1, floor=1.2)[still:]
+            much = [p.get('lays', 0) for p in poses]  # A crouch spreads them out on the ground behind her.
+            likes = lambda i, s=s, much=much: [unit(rows[max(i - still, 0)][k + 1] - rows[max(i - still, 0)][k]) * (1 - much[max(i - still, 0)]) + vec(s * .85, .55, -.35) * much[max(i - still, 0)] for k in (0, 1)]
+            line = trail.chain([rows[0][0]] * still + list(rows[:, 0]), still + len(rows), np.linalg.norm(np.diff(rows[0], axis=0), axis=1), wind=blows, rest=likes, stiff=320, rounds=1, floor=3.4)[still:]
             for p, q, (_, _, over, there) in zip(poses, line, heads):
                 p.setdefault('cloth', {})[s] = (q[1] - there) @ over, (q[2] - there) @ over
 
@@ -194,16 +195,17 @@ class Moves:
         likes = lambda i: [heads[i][1] @ unit(vec(0, .55, -1))] + [vec(0, .1, -1)] * (len(self.links) - 1)
         fine = max(int(round(60 / each)), 1)
         anchors = [h[0] for h in heads]
+        blows = lambda still: lambda i: (0, move['air'](max(i - still, 0) / max(steps - 1, 1)) if 'air' in move else ahead, 0)  # past her, while she goes
         if move.get('loop'):
             line = trail.chain(anchors, steps, self.links, wind=(0, ahead, 0), rest=likes, stiff=60, rounds=max(int(4 / move['seconds']), 2) if move['seconds'] < 2 else 2)
         else:  # it hangs still before
             still = 40
-            line = trail.chain([anchors[0]] * still + anchors, still + steps, self.links, wind=(0, ahead, 0), rest=lambda i: likes(max(i - still, 0)), stiff=60, rounds=1)[still:]
+            line = trail.chain([anchors[0]] * still + anchors, still + steps, self.links, wind=blows(still), rest=lambda i: likes(max(i - still, 0)), stiff=60, rounds=1)[still:]
         for p, q, (_, _, all_of, there) in zip(poses, line, heads):
             if not move.get('plait') == 'own':
                 p['plait'] = tuple(map(tuple, (q - there) @ all_of))
         if move.get('cloth'):
-            self.cloth(poses, heads, ahead)
+            self.cloth(poses, heads, blows(40))
         found = [self.skeleton.pose(p) for p in poses]
         in_hand = np.array([p['knife'] == 'hand' for p in poses])
         return np.array([f[0] for f in found]), np.array([f[1] for f in found]), np.array([f[2:] for f in found]), in_hand

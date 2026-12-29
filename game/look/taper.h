@@ -20,6 +20,7 @@ private:
     void begin(beyond::HeroMoment::Act act, double lasts) { act_ = act, t_ = 0, lasts_ = lasts; }
     beyond::HeroMoment::Act act_ = beyond::HeroMoment::kNone;  // what she does once, and since when
     double t_ = 0, lasts_ = 0, lift_ = 0;
+    double strides_ = 0;  // so much further her walk is than the ground she has covered: a roll ends in the middle of a step
 };
 
 }  // namespace reclaim

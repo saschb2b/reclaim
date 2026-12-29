@@ -28,6 +28,7 @@ Pictures pictures_of(Moment::Act act) {
         case Moment::kPowder: return {5, 12};
         case Moment::kDead: return {3, 12};
         case Moment::kFalling: return {6, 6};
+        case Moment::kDodge: return {36, 60};  // not drawings but steps of the rules
         default: return {1, 1};
     }
 }
@@ -45,7 +46,7 @@ ThingType make_type() {
 }  // namespace
 
 void Taper::step(const Rules& state, double seconds) {
-    t_ += seconds;
+    if (state.hero.hit_stop <= 0) t_ += seconds;  // A blow that meets something holds her.
     if (t_ >= lasts_) act_ = Moment::kNone;
     for (const Event& event : state.events) {
         const bool is_here = length(event.x - state.hero.x, event.y - state.hero.y) < 24;
@@ -56,11 +57,15 @@ void Taper::step(const Rules& state, double seconds) {
                 begin(is_ember ? Moment::kRod : Moment::kBoomerang, is_ember ? 0.25 : 0.375);
                 break;
             }
+            case Event::kRolls: act_ = Moment::kNone; break;  // It cuts off whatever she did.
             case Event::kHurt: begin(Moment::kHurt, 0.3); break;
             case Event::kGain: if (is_here) begin(Moment::kHoldingItem, 1.8); break;
             default: break;
         }
     }
+    // The last step of a roll is this part of a walk (AFTER in taper_moves.py).
+    constexpr double kUpIn = 0.125;
+    if (state.hero.roll > 0 && !state.hero.flies) strides_ = kUpIn - state.hero.walked / Hero::kCycle;
     const double high = state.hero.flies ? 13 * smooth(0, 0.12, state.hero.roll) : 0;
     lift_ += (high - lift_) * std::min(1.0, seconds * 14);
 }
@@ -74,6 +79,7 @@ Moment Taper::moment(const Rules& state) const {
     const double across = std::cos(hero.dir), down = std::sin(hero.dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
     shown.is_weak = hero.hp <= 1;
+    shown.is_held = hero.hit_stop > 0;
     shown.listens = state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
     if (state.dead > 0) {
@@ -81,7 +87,7 @@ Moment Taper::moment(const Rules& state) const {
     } else if (hero.flies) {
         shown.act = Moment::kHoldingItem2;  // Her coat is a sail, which she holds up with both hands.
     } else if (hero.roll > 0) {
-        shown.act = Moment::kWalk, part = std::fmod(hero.walked / Hero::kCycle + (0.4 - hero.roll) * 7, 1);
+        shown.act = Moment::kDodge, part = hero.roll_phase;
     } else if (act_ != Moment::kNone) {
         shown.act = act_, part = lasts_ > 0 ? t_ / lasts_ : 0;
     } else if (hero.laid > 0) {
@@ -91,7 +97,8 @@ Moment Taper::moment(const Rules& state) const {
     } else if (hero.sits) {
         shown.act = Moment::kPickUp;  // down on her knees, at the fire
     } else if (hero.moves) {
-        shown.act = Moment::kWalk, part = std::fmod(hero.walked / Hero::kCycle, 1);
+        const double strides = hero.walked / Hero::kCycle + strides_;
+        shown.act = Moment::kWalk, part = strides - std::floor(strides);
         shown.reach = static_cast<float>(hero.reach);
         shown.rise = 0.55f * (1 - shown.reach);  // less bend in her knees brings the hips up a little
     } else {
