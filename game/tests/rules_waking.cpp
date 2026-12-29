@@ -1,0 +1,90 @@
+// Bodies need time to rise. Sheep need to get out of the way of fire.
+#include "play.h"
+
+using namespace reclaim;
+using beyond::check;
+
+namespace {
+
+void wake() {
+    Play g(1);
+    g.start_heath();
+    g.blow(0);
+    g.clock = 0.75;
+    g.wolves.resize(2);
+    for (Beast& w : g.wolves) {
+        w.x = 1300 + w.k * 60, w.y = 344, w.post = {w.x, w.y};
+        w.state = Beast::kSleep, w.keeps = false;
+    }
+    g.put(1276, 344);
+    g.hero.dir = 0;
+    g.press(button(&Input::sweep));
+    g.run(0.85);
+    for (const Beast& w : g.wolves) check(w.hunts() && w.x == w.post.x && w.y == w.post.y, "stand up before running");
+    g.run(0.3);
+    check(g.wolves[1].x < 1350, "comes running once up");
+}
+
+void water() {
+    Play g(1);
+    g.start_heath();
+    g.wolves.resize(1);
+    Beast& w = g.wolves[0];
+    w.state = Beast::kSleep;
+    const Point at{w.x, w.y};
+    g.place_ashes();
+    g.run(1.45);
+    check(w.state == Beast::kReturn && w.x == at.x && w.y == at.y, "stand up slowly as the rain begins");
+    g.run(0.3);
+    check(w.x != at.x || w.y != at.y, "leave for the ridge");
+}
+
+void heap(bool rest) {
+    Play g(1);
+    g.start_heath();
+    g.blow(0);
+    g.wolves.resize(1);
+    Beast& w = g.wolves.front();
+    w.hp = 1, w.x = 1300, w.y = 344, w.dir = 1;
+    g.put(1276, 344);
+    g.hero.dir = 0;
+    g.press(button(&Input::sweep));
+    g.run(5);
+    check(w.state == Beast::kBeaten && w.x == 1300 && w.y == 344 && w.dir == 1, "the heap stays where it fell");
+    g.put(700, 500);
+    g.clock = 0.939;
+    if (rest) {
+        g.sleep_until(0.04);
+        g.run(1);
+    } else g.run(0.3);
+    check(w.state == Beast::kRest && !w.under && w.hp > 0, "rise from the heap at dawn");
+    g.run(2);
+    check(w.x == 1300 && w.y == 344 && w.rising > 0, "rise in place");
+    g.run(0.8);
+    check(w.state == Beast::kReturn && w.x > 1300, "walk home once up");
+}
+
+void sheep() {
+    for (int side : {-1, 1}) {
+        Play g(1);
+        g.start_heath(true);
+        g.blow(side == 1 ? 0 : kPi);
+        g.sheep.resize(1);
+        Sheep& s = g.sheep[0];
+        s.x = 560, s.y = 770, s.t = 6;
+        check(g.kindle(560, 770, 12, 0) > 0, "the meadow catches");
+        g.run(0.6);
+        check(s.bolt > 0 && side * (s.x - 560) > 38, "a frightened sheep runs with the wind");
+    }
+}
+
+}  // namespace
+
+int main() {
+    wake();
+    water();
+    heap(false);
+    heap(true);
+    sheep();
+    return beyond::result();
+}

@@ -68,6 +68,21 @@ void Rules::step_people(double dt) {
         }
     }
     for (Sheep& one : sheep) {
+        // They flee the flame, but let the wind pick a side. The fire can follow.
+        Point flame;
+        if (one.bolt <= 0 && !burning.empty() && nearest_fire(one.x, one.y, 52, flame)) {
+            const Point way = wind_at(one.x, one.y);
+            const double a = std::atan2(one.y - flame.y + way.y * 0.6, one.x - flame.x + way.x * 0.6);
+            one.to = {one.x + 120 * std::cos(a), one.y + 120 * std::sin(a)};
+            one.bolt = 1.2;
+            one.goes = true;
+        }
+        if (one.bolt > 0) {
+            walk_to(one, one.to.x, one.to.y, 100, dt, kOnFoot, 5);
+            one.bolt = std::max(0.0, one.bolt - dt);
+            if (!one.bolt) one.goes = false, one.t = 1;
+            continue;
+        }
         one.t -= dt;
         if (one.t < 0) {
             one.t = 3 + dice.roll() * 6;
