@@ -41,6 +41,14 @@ void Bench::begin(Round next) {
         looked = goat = broom = woodpile = ran = soap = false;
         say("I'm asleep.");
     }
+    if (round == kAgain) {
+        // Keep the strip she swept. The same lull as on the heath comes first.
+        game.hero = Hero{};
+        game.hero.x = kGate.x, game.hero.y = kGate.y, game.hero.dir = kPi, game.hero.young = true;
+        game.puffs.clear();
+        game.wind.phase = Wind::kLull, game.wind.t = 0, game.wind.to = 0;
+        return;
+    }
     game.start_home();
     game.at_bench = true;
     game.cut = {};
@@ -75,6 +83,8 @@ void Bench::begin(Round next) {
         if (land.solid[i] || round >= kGrown) continue;
         // The summer wind takes the loose straw west. It settles in a broad drift by the bench.
         const double edge = 0.94 + 0.18 * noise(x / 23, y / 16, 5);
+        // The bench breaks the drift on the far side. In late summer the straw is everywhere.
+        if (round == kSix && x < -50 && std::abs(y) < 14 * edge) continue;
         if (length((x + 25) / 113, y / (round == kSix ? 68 : 86)) < edge) {
             land.ground[i] = Ground::kStraw;
             land.grass[i] = land.full[i] = 0;
@@ -100,7 +110,8 @@ void Bench::catch_her(Caught how) {
     back = 2;
     if (how == kJam) {
         line.clear();
-        if (round == kTwelve) {
+        if (hat_away()) say("Jam! My hat!");
+        else if (round == kTwelve) {
             if (!soap) soap = true, say("Soap. For him?");
         } else {
             if (!jams) say("Jam.");
@@ -153,6 +164,7 @@ void Bench::step(Input input) {
             if (!looked) looked = true, say("You looked!");
         }
         if (!back) {
+            if (hat_away()) return begin(kTwelve);
             peeking = false;
             way = {kGate};
             caught = kClear;
@@ -165,7 +177,7 @@ void Bench::step(Input input) {
         return;
     }
     input.roll = input.ember = false;
-    if (round == kSix) input.stone = false;
+    if (round < kTwelve) input.stone = false;
     // The try begins as she steps through the gate. Nobody is caught while waiting outside.
     if (way.size() == 1 && round < kGrown && !input.x && !input.y) return;
     game.events.clear();
@@ -210,8 +222,9 @@ void Bench::step(Input input) {
     }
     if (heard == Ear::kKnock && !woodpile && length(ear.at.x - kWood.x, ear.at.y - kWood.y) < 33) woodpile = true, say("Get off my wood!");
     if (near() && touch) {
-        say(round == kSix ? "Doesn't count. I was asleep." : "Best of three.");
-        begin(round == kSix ? kTwelve : kGrown);
+        if (round == kSix) say("Doesn't count. I was asleep.");
+        else say(round == kAgain ? "Got you!" : "Best of three.");
+        begin(round == kSix ? kAgain : round == kAgain ? kTwelve : kGrown);
     }
 }
 

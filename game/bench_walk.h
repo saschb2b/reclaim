@@ -6,7 +6,7 @@
 namespace reclaim {
 
 struct BenchWalk {
-    enum Way { kStraight, kStraw, kNorth, kSweepOnce, kWait, kThrowAtWood, kLeave, kTouch, kRacket, kStand, kTurn, kStill };
+    enum Way { kStraight, kStraw, kWest, kNorth, kSweepOnce, kWait, kThrowAtWood, kLeave, kTouch, kRacket, kStand, kTurn, kStill };
     int leg = 0, pause = 0;
     Input press(const Bench& b, Way way) {
         const Hero& h = b.game.hero;
@@ -57,7 +57,7 @@ struct BenchWalk {
             leg++;
         }
         if (leg == 1) {
-            if (x > -41) return {-1, 0};
+            if (x > (way == kWest ? -110 : -41)) return {-1, 0};
             leg++;
         }
         if (leg == 2) {

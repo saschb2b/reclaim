@@ -65,6 +65,54 @@ void again() {
     check(b.back > 0, "Gran heard the second sweep");
     for (int i = 0; i < 180; i++) b.step({});
     check(!b.back && at() == Footing::kEarth, "the strip stays bare on the next try");
+    b.begin(Bench::kAgain);
+    check(at() == Footing::kEarth, "the wind can turn without undoing her work");
+}
+
+// A wider belt can only matter if a quiet footfall was within earshot.
+void south() {
+    int won[2]{};
+    for (int seed = 1; seed <= 40; seed++) {
+        for (int wide = 0; wide <= 1; wide++) {
+            Bench b(seed);
+            if (wide) b.game.land.each(Bench::kSeat.x, Bench::kSeat.y, 160, [&](int cell, double, double y) {
+                if (y > Bench::kSeat.y) b.game.land.ground[static_cast<size_t>(cell)] = Ground::kStraw;
+            });
+            b.game.hero.stride = 30. * (seed - 1) / 40;
+            BenchWalk hand;
+            for (int i = 0; i < 900 && b.round == Bench::kSix && !b.back; i++) b.step(hand.press(b, BenchWalk::kStraw));
+            won[wide] += b.round == Bench::kAgain;
+        }
+    }
+    printf("South %d/40, with straw all the way south %d/40.\n", won[0], won[1]);
+    check(won[0] < 8, "most hurry straight into her ear on the south bend");
+}
+
+void west() {
+    int first = 0, after = 0, smells = 0;
+    int ticks[2]{};
+    for (int seed = 1; seed <= 40; seed++) {
+        Bench b(seed);
+        for (int n = 0; n < 2; n++) {
+            const auto round = n ? Bench::kAgain : Bench::kSix;
+            check(b.round == round, "the second try begins at six");
+            b.game.hero.stride = 30. * (seed - 1) / 40;
+            BenchWalk hand;
+            for (int i = 0; i < 900 && b.round == round && !b.back; i++) {
+                b.step(hand.press(b, BenchWalk::kWest));
+                ticks[n]++;
+            }
+            if (!n) first += b.round == Bench::kAgain;
+            else {
+                after += b.round == Bench::kTwelve;
+                smells += b.hat_away() && b.game.wind_at(b.gran.x, b.gran.y).x > 0;
+            }
+        }
+        for (int i = 0; i < 120; i++) b.step({});
+        check(b.round == Bench::kTwelve, "the hat goes to the gate and the story goes on");
+    }
+    printf("West %d/40 in %.2f seconds, after the turn %d/40 in %.2f seconds, Jam %d/40.\n", first, ticks[0] / 2400., after, ticks[1] / 2400., smells);
+    check(first == 40 && !after && smells == 40, "the wind closes the long way");
 }
 
 void play(Bench::Round round, BenchWalk::Way way, const char* name) {
@@ -75,7 +123,7 @@ void play(Bench::Round round, BenchWalk::Way way, const char* name) {
         b.game.hero.stride = 30. * (seed - 1) / 40;
         BenchWalk hand;
         int steps = 0;
-        while (steps++ < 1500 && b.round == round && !b.back) b.step(hand.press(b, way));
+        while (steps < 1500 && b.round == round && !b.back) b.step(hand.press(b, way)), steps++;
         if (b.round != round) won++;
         else if (way != BenchWalk::kStraight && way != BenchWalk::kStraw && seed <= 2)
             printf("%s seed %d: at %.1f %.1f, %s, leg %d\n", name, seed, b.game.hero.x, b.game.hero.y, b.line.c_str(), hand.leg);
@@ -103,6 +151,8 @@ void play(Bench::Round round, BenchWalk::Way way, const char* name) {
 
 int main() {
     passage();
+    west();
+    south();
     again();
     one_foot();
     play(Bench::kSix, BenchWalk::kStraight, "Six, with the wind");

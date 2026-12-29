@@ -13,7 +13,7 @@ struct Creep {
 };
 
 struct Bench {
-    enum Round { kSix, kTwelve, kGrown, kSwapped, kDone } round = kSix;
+    enum Round { kSix, kAgain, kTwelve, kGrown, kSwapped, kDone } round = kSix;
     enum Caught { kClear, kJam, kFeet } caught = kClear;
     static constexpr Point kSeat = kHouse.bench, kGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
@@ -36,6 +36,7 @@ struct Bench {
 
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);
+    bool hat_away() const { return round == kAgain && caught == kJam; }
     void step(Input input);
     bool near() const {
         return length(kSeat.x - game.hero.x, kSeat.y - game.hero.y) <= kReach;
