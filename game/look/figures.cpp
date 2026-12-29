@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstring>
 
+#include "game/look/staged.h"
+
 namespace reclaim {
 
 using namespace beyond;
@@ -287,6 +289,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, double seconds
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), one.kind == kWolf};
+    if (one.kind == kHer) Staged::follow(one.living, one.x, one.y);
 }
 
 void Figures::step(const Rules& state, double seconds) {

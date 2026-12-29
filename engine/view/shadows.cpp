@@ -500,7 +500,7 @@ void Shadows::press(const Frame& frame, const AllPrints& all, double size) {
     graphics_.clear(0xff008080);
     int count = 0;
     for (const Prints& prints : all) count += prints.count();
-    count += static_cast<int>(Prints::old.size());
+    if (!Prints::old.empty()) count = static_cast<int>(Prints::old.size());
     if (count == 0 || rows < prints_) return;
     graphics_.set_shader(shaders_[ShaderSet::kPrint]);
     put(graphics_, "Soft", frame.camera.is_around() ? kSoft : 0);
@@ -519,7 +519,7 @@ void Shadows::press(const Frame& frame, const AllPrints& all, double size) {
         }
     };
     for (const Prints::Print& print : Prints::old) lay(print);
-    for (const Prints& prints : all) for (int i = 0; i < prints.count(); i++) lay(prints.at(i));
+    if (Prints::old.empty()) for (const Prints& prints : all) for (int i = 0; i < prints.count(); i++) lay(prints.at(i));
     graphics_.set_shader(-1);
     graphics_.set_blend_factors(5, 6, 2, 6);
 }

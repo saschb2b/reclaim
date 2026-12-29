@@ -10,7 +10,8 @@
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
-//   stage=prints,jar (what Moments has put there for a picture, see game/look/staged.h)  lee=east (which door is open, and where the wind goes)
+//   stage=prints,jar,bees,hat (what Moments has put there for a picture, see game/look/staged.h)  lee=east (which door is open, and where the wind goes)
+//   clean=1 (no heaps of leaves on the path)  lull=SECONDS (calm from the first step on, and after so many the wind comes from the west)  pace= (how fast she walks, 1 is as always)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
 #include <cctype>
@@ -110,6 +111,8 @@ int main(int argc, char** argv) {
     rules.cut = {};
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0));
+    if (given.count("clean")) rules.swept.clear();
+    reclaim::Staged::begin(rules);
     if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
@@ -206,7 +209,8 @@ int main(int argc, char** argv) {
             if (!what.empty() && std::isdigit(static_cast<unsigned char>(what[0]))) goes = std::atof(what.c_str());
             pressed.sweep = what == "sweep", pressed.stone = what == "stone", pressed.ember = what == "ember", pressed.roll = what == "roll";
         }
-        if (goes >= 0) pressed.x = std::cos(goes * reclaim::kPi / 180), pressed.y = std::sin(goes * reclaim::kPi / 180);
+        if (goes >= 0) pressed.x = std::cos(goes * reclaim::kPi / 180) * number("pace", 1), pressed.y = std::sin(goes * reclaim::kPi / 180) * number("pace", 1);
+        if (step == 0 && given.count("lull")) rules.wind.phase = reclaim::Wind::kLull, rules.wind.t = 5 - number("lull", 5), rules.wind.to = 0;
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;

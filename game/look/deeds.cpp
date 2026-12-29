@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/small_things.h"
+#include "game/look/staged.h"
 #include "game/look/stroke.h"
 
 namespace reclaim {
@@ -67,6 +68,7 @@ void Deeds::step(const Rules& state, double seconds) {
         }
     }
     last_shots_ = state.shots;
+    Staged::step(state, seconds);
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
@@ -104,6 +106,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_gusts(state, fx);
     show_growth(state, fx);
     show_leaves(state, fx);
+    Staged::show(state, bodies_);
     fires_.show(state, fx);
 }
 

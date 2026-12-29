@@ -1,5 +1,7 @@
 #include "game/look/land_view.h"
 
+#include "game/look/staged.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -51,7 +53,7 @@ void LandView::open(const Size& shown, Quality quality) {
     const auto pixels = [](double all, int of, double game) { return static_cast<int>(std::lround(all * of / game)); };
     scene_.set_size({pixels(scene_.camera.width(), fitting.scene.width, Scene::kWidth), pixels(scene_.camera.height(), fitting.scene.height, Scene::kHeight)});
     lens_.open(static_cast<int>(std::lround(scene_.camera.width())), static_cast<int>(std::lround(scene_.camera.height())));
-    scene_.choose_hero(0, Taper::kName);
+    scene_.choose_hero(0, Staged::hat ? "taper_bare" : Taper::kName);
     if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
 }

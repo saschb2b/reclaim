@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/staged.h"
+
 namespace reclaim {
 
 using namespace beyond;
@@ -76,7 +78,10 @@ Moment Taper::moment(const Rules& state) const {
     shown.is_weak = hero.hp <= 1;
     shown.listens = state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
-    if (state.dead > 0) {
+    if (Staged::does != Staged::kNothing) {
+        shown.act = Staged::does == Staged::kKneels ? Moment::kPickUp : Moment::kHoldingItem2;
+        if (Staged::does == Staged::kKneels) part = 0.99;
+    } else if (state.dead > 0) {
         shown.act = Moment::kDead, part = std::min((2.2 - state.dead) / 0.6, 1.0);
     } else if (hero.flies) {
         shown.act = Moment::kHoldingItem2;  // Her coat is a sail, which she holds up with both hands.
