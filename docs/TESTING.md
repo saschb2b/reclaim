@@ -27,19 +27,25 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Another heavy job, such as a picture | `python3 tools/reclaim.py heavy .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
-Builds and checks already take one of two places. Put `heavy` only before other commands. A third waits and says why. Two builds of the same checkout also wait for one another.
-What a heavy job starts shares its place.
-Closing the program gives the place back. Each build uses at most eight compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
+Builds, checks and picture timings already queue. Use `heavy` for other commands.
+Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
+The oldest ticket goes first. Closing the program gives up its place or ticket. A job started by a heavy one shares its place.
+Two builds of the same checkout also wait for one another.
+
+Each build uses at most six compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
+Heavy work runs below normal priority so the desktop stays responsive. Run `cost` directly for normal priority.
+For a shared shell shortcut, use `python3 tools/reclaim.py heavy COMMAND`. Outside a checkout the same queue runs from a copy
+of `tools/places.py` in the shared folder as `bin/heavy.py`.
 
 The programs in `.build/check/game` stay. Engine tests run in groups of twenty. Each group gives up its programs when it finishes, even when a test fails.
 The next build also clears any left behind. `clean` does just that, only here. It keeps objects, pictures, saves, the cache and other checkouts.
 To repeat an engine test, use `check` with its name so the program is linked again.
 
-Worktrees share the main checkout's SDL2 and a folder called `.build/team` there. It holds the two places and, if ccache is on the path, up to 3 GB of compiled work.
+Worktrees share the main checkout's SDL2 and a folder called `.build/team` there. It holds the queue and, if ccache is on the path, up to 3 GB of compiled work.
 Each checkout keeps its own small object files. Ninja needs them to link the programs. A cache hit supplies the object without another compile.
 
 For an existing shared folder or several clones, set `RECLAIM_HOME` to its full path. Or run `git config --local reclaim.home "FULL PATH"` once for all worktrees of a clone.
-The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
+The folder may contain tools in `bin`, the cache in `ccache` and the tickets and locks in `slots`. An explicit `CCACHE_DIR` still wins.
 **Is the disk small or slow?** Set `RECLAIM_BUILD` to a folder on another one, or run `git config --local reclaim.build "FULL PATH"` once for all worktrees of a clone.
 Each new checkout then builds there, and a link stands where its `.build` would be. A `.build` that is already there stays where it is.
 With that setting, builds, checks and heavy commands also use `tmp` in the same shared folder for temporary files.
