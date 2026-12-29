@@ -8,6 +8,7 @@
 #include "game/look/hearths.h"
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
+#include "game/look/low_air.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/fitting.h"
@@ -42,6 +43,7 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
 
 private:
     void follow(const Rules& state, int passed);
@@ -63,6 +65,8 @@ private:
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    LowAir low_air_;
+    double much_air_ = 0.34;
     Point look_{};                          // what lies in the middle of the picture
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;

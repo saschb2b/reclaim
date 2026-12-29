@@ -73,6 +73,7 @@ void LandView::begin(const Rules& state) {
     scene_.shades().close();
     rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
+    low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
     figures_.begin();
@@ -115,7 +116,9 @@ void LandView::step(const Rules& state, double seconds) {
 void LandView::follow(const Rules& state, int passed) {
     constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12;
     const TiltedCamera& camera = scene_.camera;
-    Point to{state.hero.x, state.hero.y - 10};
+    // On higher ground one looks at her over a place further north, by as much as the eye leans.
+    constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
+    Point to{state.hero.x, state.hero.y - 10 - kLeans * state.land.height_at(state.hero.x, state.hero.y)};
     if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
     else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
     const TiltedCamera::Sides& more = camera.sides();
@@ -174,6 +177,13 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
     const int canvas = scene_.draw(contents);
+    graphics_.set_settings(before);
+    graphics_.set_target(canvas);
+    const Size size = scene_.size();
+    graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
+    graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
+    low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    graphics_.reset_target();
     graphics_.set_settings(before);
     lens_.focus_on({0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};

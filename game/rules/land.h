@@ -17,11 +17,11 @@ enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand };
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
-    double wide = 0, deep = 0;  // of a house
+    double wide = 0, deep = 0;  // of a house. A ledge is as high as `deep`, and `wide` is how far it goes to the south for each pixel to the east
     double look = 0;            // from 0 to 1, or which house it is, or what kind of tree: willow, oak, lime, fir or another one
 };
 
