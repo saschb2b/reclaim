@@ -60,6 +60,20 @@ There was no second physical chip to test. We have no numbers for a weak chip.
 The early runs used the SATA drive C for the program. The game used Full, the third of the four qualities.
 The driver managed its own cache. We could not verify its location or contents.
 
+### The pause menu while she walks
+
+We compared `e4dd909` with `f4dcd0b` (the pause menu). Both had the same paired clock added.
+The programs ran from NVMe on a busy PC at Full, 1920 by 1080. The menu stayed closed.
+We left out steps 0 and 4,040 when she entered the yard and the heath. The worst picture in both came at step 1,650 in the yard.
+
+| Walk | Pictures | Median ms | P99 ms | Worst ms | Over 1/60 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 14,847 | 8.29 | 20.39 | 470.35 | 600 |
+| After | 14,847 | 8.15 | 20.55 | 430.87 | 543 |
+
+Across 42 sections the mean changed by -0.101 ms per picture. The 95% range went from -0.277 to +0.050 ms.
+Late pictures per thousand changed by -3.84, with a range from -10.19 to +1.95. Neither showed a clear change.
+
 ### Ten minutes in the yard
 
 We left her standing where the game begins. The rules, wind and picture kept moving for 36,300 steps.
@@ -209,7 +223,7 @@ Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,7
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
 Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
-If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ã— 2.3 / (8 Ã— 1.6), or 17.25.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ãƒâ€” 2.3 / (8 Ãƒâ€” 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
 

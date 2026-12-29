@@ -324,7 +324,7 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
         return cost.saved();
     }
     pages_.skip();
-    if (test == "frames" || test == "paired") view_.after = [&](const char* name) { cost.mark(name); };
+    if (test == "frames") view_.after = [&](const char* name) { cost.mark(name); };
     bool home = true;
     const auto frame = [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
         // The last picture has finished on the chip. Change turns before starting the next clock.
