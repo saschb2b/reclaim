@@ -6,7 +6,7 @@
 
 namespace reclaim {
 
-enum class Key { kUse, kSweep, kStone, kEmber, kRoll, kRun, kBack, kPause, kPrevious, kNext, kUp, kDown, kLeft, kRight };
+enum class Key { kUse, kSweep, kStone, kEmber, kRoll, kRun, kBack, kPause, kMap, kFurther, kNearer, kUp, kDown, kLeft, kRight, kMove };  // the last one is the stick, or all four
 
 struct Button {
     Key action;
@@ -37,8 +37,9 @@ inline constexpr Button kButtons[] = {
     {Key::kRun, 7, 16, "Shift", "Run"},
     {Key::kBack, 1, 27, "Esc", "Back"},
     {Key::kPause, 9, 'P', "P", "Pause"},
-    {Key::kPrevious, 4, 'Q', "Q", "Previous tab"},
-    {Key::kNext, 5, 'R', "R", "Next tab"},
+    {Key::kMap, 8, 'M', "M", "Map"},
+    {Key::kFurther, 4, 'Q', "Q", "Further"},
+    {Key::kNearer, 5, 'R', "R", "Nearer"},
     {Key::kUp, 12, 'W', "W", "Up", 38},
     {Key::kDown, 13, 'S', "S", "Down", 40},
     {Key::kLeft, 14, 'A', "A", "Left", 37},
