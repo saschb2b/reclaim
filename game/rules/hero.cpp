@@ -65,6 +65,7 @@ void Rules::step_hero(double dt, const Input& input) {
                 else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run));
             }
         }
+        if (!h.blade.touches.empty()) step_blade(dt);
         if (input.sweep && h.cool[kSweep] <= 0 && hold <= 0) sweep_it();
         if (input.stone && h.cool[kThrow] <= 0 && hold <= 0) throw_it(kThrow);
         if (input.ember && h.cool[kEmber] <= 0 && hold <= 0) throw_it(kEmber);
@@ -165,6 +166,7 @@ void Rules::shove_back(Point step) {
 // She wakes where she rested last, and so does everybody else.
 void Rules::come_back() {
     Hero& h = hero;
+    h.blade = {};
     h.roll_phase = 1, h.stumble = h.hit_stop = h.run = 0, h.shove = {};
     h.x = rest.x, h.y = rest.y, h.hp = kHearts, h.immune = 1.5, h.roll = 0, h.sits = h.flies = false;
     set_free(h.x, h.y, 5, kAsHero);

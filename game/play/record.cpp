@@ -1,4 +1,4 @@
-// Journeys 1 to 8. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 10. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 8;
+constexpr uint8_t kJourney = 10;
 
 class Record {
 public:
@@ -101,6 +101,23 @@ public:
         if (file_[4] >= 8) {
             fields(r.signs.run, r.signs.dodge);
             for (double left : {r.signs.run, r.signs.dodge}) if (left != -1 && (left < 0 || left > State::FirstSigns::kLasts)) return false;
+        }
+        if (file_[4] >= 9) {
+            fields(h.blade.from, h.blade.pause);
+            if (h.blade.pause < 0 || h.blade.pause > 1 || !count(h.blade.touches, 32)) return false;
+            uint32_t seen = 0;
+            for (auto& touch : h.blade.touches) {
+                fields(touch.number, touch.left, touch.asleep);
+                if (!ok_ || touch.number < 0 || touch.number >= 32 || touch.left <= 0 || touch.left > 1) return false;
+                const uint32_t bit = 1u << touch.number;
+                if (seen & bit) return false;
+                seen |= bit;
+            }
+        }
+        if (file_[4] >= 10) for (Beast& wolf : r.wolves) {
+            Ear& ear = wolf.ear;
+            fields(ear.at, ear.drawn, ear.follows, ear.left);
+            if (!ok_ || ear.left < 0 || ear.left > Ear::kSpell || (ear.drawn && !ear.follows)) return false;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;

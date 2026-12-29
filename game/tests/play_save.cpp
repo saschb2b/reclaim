@@ -77,6 +77,16 @@ bool older(const std::string& path) {
     if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.smoke.size() != 1 || loaded.embers.size() != 1 ||
         loaded.smoke.front().left != 0.25 || loaded.smoke.front().cell != r.smoke.front().cell ||
         loaded.embers.front().at().x != 730 || loaded.embers.front().radius != 9 || loaded.embers.front().tag != 3) return false;
+    r.hero.blade.from = {720, 680};
+    r.hero.blade.pause = 0.07;
+    r.hero.blade.touches.push_back({2, 0.11, true});
+    if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.hero.blade.from.x != 720 ||
+        loaded.hero.blade.pause != 0.07 || loaded.hero.blade.touches.size() != 1 || loaded.hero.blade.touches.front().number != 2 ||
+        loaded.hero.blade.touches.front().left != 0.11 || !loaded.hero.blade.touches.front().asleep) return false;
+    r.hero.blade = {};
+    r.wolves.front().ear = {0.6, true, true, {320, 482}};
+    if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.wolves.front().ear.left != 0.6 ||
+        !loaded.wolves.front().ear.drawn || !loaded.wolves.front().ear.follows || loaded.wolves.front().ear.at.y != 482) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -92,12 +102,12 @@ bool older(const std::string& path) {
 
     // Restore the ending and checksum of each earlier version.
     std::vector<uint8_t> file;
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 8) return false;
-    for (uint8_t version = 7; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 10) return false;
+    for (uint8_t version = 9; version > 0; version--) {
         file[4] = version;
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         file.resize(file.size() - 4 - drop);
         const auto sum = beyond::crc32({file.data(), file.size()});
@@ -105,8 +115,9 @@ bool older(const std::string& path) {
         std::string error;
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
         if (version < 7 && (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll)) return false;
-        if (version == 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
-        if (loaded.signs.run != -1 || loaded.signs.dodge != -1 || !loaded.smoke.empty() || !loaded.embers.empty() ||
+        if (version >= 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
+        if (loaded.signs.run != (version >= 8 ? 0 : -1) || loaded.signs.dodge != (version >= 8 ? 1.5 : -1)) return false;
+        if (loaded.wolves.front().ear.left || !loaded.hero.blade.touches.empty() || !loaded.smoke.empty() || !loaded.embers.empty() ||
             !loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||

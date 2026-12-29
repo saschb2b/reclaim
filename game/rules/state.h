@@ -38,7 +38,19 @@ struct Body {
     double follow_until = 0;     // when to look for a better way
 };
 
+struct Sweep {
+    struct Touch {
+        int number;
+        double left;
+        bool asleep;
+    };
+    Point from;
+    double pause = 0;
+    std::vector<Touch> touches;
+};
+
 struct Hero : Body {
+    Sweep blade;
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
     double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
@@ -58,7 +70,23 @@ struct Hero : Body {
     Point safe{30, 620};         // where there was firm ground last
 };
 
+struct Noise {
+    double x, y, r;
+    bool knock = false;
+};
+
+// One step to listen. Two to know where. A stone holds the ear, never the nose or the eye.
+struct Ear {
+    enum Heard : uint8_t { kQuiet, kFirst, kFound, kKnock };
+    static constexpr double kSpell = 1.55, kSleeping = 0.6;
+    double left = 0;
+    bool drawn = false, follows = false;
+    Point at;
+    Heard listen(const std::vector<Noise>& sounds, const Body& who, bool asleep, double dt);
+};
+
 struct Beast : Body {
+    Ear ear;
     enum Kind : uint8_t { kWolf, kMud, kOld } kind = kWolf;
     enum State : uint8_t {
         kRest, kGuard, kSleep, kAlert, kChase, kCrouch, kLeap, kPant, kFlee, kWary, kReturn, kBeaten,  // of wolves
@@ -171,9 +199,6 @@ struct Ring {
     double x, y, t, lasts, r;
     bool hard = false;
 };
-struct Noise {
-    double x, y, r;
-};
 struct Swept {  // a leaf on the path at home
     double x, y, gone = 0, dir = 0;
 };
@@ -185,6 +210,7 @@ struct Event {
         kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
+    bool blade = false;     // a sweep reached this place, even if a thrown stone arrived in the same step
     bool last_hit = false;  // kHit and kDull give the direction of the blow in to_x and to_y
 };
 
@@ -256,6 +282,7 @@ struct State {
     std::vector<Growth> growth;
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
+    bool at_bench = false;  // the separate yard in clay
     std::vector<Noise> heard, ripples;  // in this step
     std::vector<Event> events;
     std::vector<Smoke> smoke;
