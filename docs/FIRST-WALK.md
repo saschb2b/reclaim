@@ -56,7 +56,7 @@ If you wake it, it gets up, sees how light it is, and trots home.
 
 - **What one knows now:** Gran told the truth. The same thing has happened to you as to her.
 - **What the hand does:** it plays by the rules of the bench, and nothing is at stake.
-- **Doubt:** this is the best moment of the three, and it comes too early. Whether one of them really snored has to stay open until Taper stands before the stone. And the sixth is no surprise in the evening at the camp any more.
+- **Doubt:** this is the best moment of the three, and it comes too early. A hill at arm's length is too much for the first morning. The snore alone comes at the gap, from far away, as the lead decided later. And the sixth is no surprise in the evening at the camp any more.
 
 ## Why the goat
 
