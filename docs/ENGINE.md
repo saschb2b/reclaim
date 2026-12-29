@@ -35,6 +35,9 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Rain on open ground.** The water canvas reaches a whole row if the brook comes near one end of it.
+In `relief_shaders.h` the ground above the water still takes rain. Only the water itself keeps the mud and puddles off.
+
 **Grass in Smallest and Light.** The page of grass pictures is made once. Leave `Wake` out of its shader (`BLADE_PAGE`).
 The shader that places each picture on the land still grows it as the water comes back.
 The [change in Beyond](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/192) left the page without wind and walkers. It has no clock for growth either.

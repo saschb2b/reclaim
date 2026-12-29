@@ -794,7 +794,8 @@ void main() {
         }
     }
 
-    if (Soaked.x > 0.0 && lies < 0.5) {
+    // A brook at one end brings the water canvas to the whole row. Open ground above the water still takes rain.
+    if (Soaked.x > 0.0 && (lies < 0.5 || (Mud > 0.0 && hollow <= 0.0))) {
         float bare = cliff ? 0.0 : level * (1.0 - grass) * (1.0 - water);
         if (Mud * bare > 0.0) {
             // On dust every drop leaves a dark spot, until all of them have grown together. Then it goes soft, and whatever a foot has pressed into it is full first.
