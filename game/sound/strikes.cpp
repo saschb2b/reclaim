@@ -75,7 +75,7 @@ Wave peat(int k, bool ends) {
         double sum = 0;
         for (const Knock& one : sags) sum += one.much * std::sin(kTurn * one.hertz * t * (1 + 0.35 * std::exp(-t / 0.012))) * std::min(1.0, t / 0.002) * std::exp(-t / one.dies);
         for (const Clod& one : clods) if (const double since = t - one.at; since > 0) sum += one.much * std::sin(kTurn * one.hertz * since) * std::min(1.0, since / 0.003) * std::exp(-since / 0.022);
-        to[i] = static_cast<float>((sum + static_cast<double>(chop[i]) + static_cast<double>(roots[i])) * (1 - soft(ends ? 1.15 : 0.28, ends ? 1.38 : 0.35, t)));
+        to[i] = static_cast<float>((sum + static_cast<double>(chop[i]) + static_cast<double>(roots[i])) * soft(0, 0.0008, t) * (1 - soft(ends ? 1.15 : 0.28, ends ? 1.38 : 0.35, t)));
     }
     return to;
 }
