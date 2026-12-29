@@ -6,9 +6,9 @@ using beyond::check;
 
 namespace {
 
-enum Place { kOpen, kWall, kWater, kEdge };
+enum Barrier { kOpen, kWall, kWater, kEdge };
 
-void bites(Place place) {
+void bites(Barrier place) {
     Play g(1);
     g.start_heath();
     const double edge = place == kEdge ? g.land.width : 720;
@@ -44,7 +44,7 @@ void bites(Place place) {
 }  // namespace
 
 int main() {
-    for (Place place : {kOpen, kWall, kWater, kEdge}) bites(place);
+    for (Barrier place : {kOpen, kWall, kWater, kEdge}) bites(place);
     Play g(2);
     g.start_heath();
     g.put(700, 700);
