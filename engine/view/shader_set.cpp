@@ -25,6 +25,7 @@
 #include "view/fall_shaders.h"
 #include "view/figure_page_shaders.h"
 #include "view/figure_shaders.h"
+#include "view/fire_line_shaders.h"
 #include "view/fire_shadow_shaders.h"
 #include "view/fire_shaders.h"
 #include "view/floor_light_shaders.h"
@@ -339,6 +340,7 @@ void ShaderSet::add_all(Quality quality, bool around) {
     add(kParticle, "particles", {kParticleVertex}, {kBrighter, kBurning, kRisingFlame, kParticleFragment});
     add(kSign, "signs", {kSignVertex}, {kBrighter, kSignFragment});
     add(kThread, "threads of sand", {kThreadVertex}, {kThreadFragment});
+    add(kFireLine, "fire along a line", {kFireLineVertex}, {kBrighter, kBurning, kRisingFlame, kFireLineFragment});
     add(kRain, "rain", {kRainVertex}, {kRainFragment});
     if (is_lit) add(kFog, "fog", {kLight, kNight, kFogVertex}, {kPatternReads, kShoulder, kFogFragment});
     add(kGroundFog, "fog on the ground", {kLight, kNight, kShoulder, kFogDense, kGroundFogVertex}, {kPatternReads, kShoulder, kFogForm, kFogDense, kGroundFogFragment});

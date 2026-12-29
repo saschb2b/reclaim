@@ -592,9 +592,11 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
             const size_t first = static_cast<size_t>((top + row) * land_.columns + left);
             for (int column = 0; column < piece.columns; column++) {
                 const size_t cell = first + static_cast<size_t>(column), own = static_cast<size_t>(row * piece.columns + column);
-                const uint32_t soot = static_cast<uint32_t>(clamp(static_cast<double>(state.ash[cell]), 0, 1) * 200) << 24 | 0x181c22u;
+                // While it still burns the ground gets black below the flames, and the grass is gone before they are.
+                const double burns = static_cast<double>(state.fire[cell]), charred = burns > 0 ? 0.8 * (1 - smooth(0, 1.1, burns)) : 0;
+                const uint32_t soot = static_cast<uint32_t>(clamp(std::max(static_cast<double>(state.ash[cell]), charred), 0, 1) * 200) << 24 | 0x181c22u;
                 if (soot != piece.soot[own]) piece.soot[own] = soot, is_changed = true;
-                const uint8_t is_gone = land_.full[cell] > 0 && state.land.grass[cell] < 0.35f * land_.full[cell];
+                const uint8_t is_gone = land_.full[cell] > 0 && (state.land.grass[cell] < 0.35f * land_.full[cell] || (burns > 0 && burns < 0.75));
                 if (is_gone == piece.is_gone[own]) continue;
                 piece.is_gone[own] = is_gone;
                 for (uint32_t i = piece.starts[own]; i < piece.starts[own + 1]; i++) {

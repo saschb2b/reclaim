@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "game/look/blown.h"
+#include "game/look/fires.h"
 #include "game/rules/rules.h"
 #include "view/loose_bodies.h"
 #include "view/own_effects.h"
@@ -31,8 +32,6 @@ private:
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
     void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
-    // deeds_fire.cpp
-    void show_fire(const Rules& state, Fx& fx);
 
     static double lift_of(const Shot& shot);
 
@@ -41,6 +40,7 @@ private:
         double turned = 0, size = 0, lies = 0;
     };
     Blown blown_;
+    Fires fires_;
     struct Told {                    // since the last picture
         Event event;
         double waits = 0;            // seconds until the blade is there
