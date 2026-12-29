@@ -191,7 +191,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
-| Her house from inside | Not there. The picture goes black for a moment |
+| Her house from inside | A first rough version, in the same place as the house: fire, table, two beds, water, peat, a window, two doors. What tells who lives there comes with the story |
 | Hills, and mountains that close a land in | Not there. The ground is flat but for dunes of a few pixels |
 | Rabbits, fish and what one eats. The sidekick | Not there |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |

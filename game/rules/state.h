@@ -266,6 +266,7 @@ struct State {
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
     double dead = 0, dark = 0;
+    double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
     double wrap = 0;             // how far she has opened her arms

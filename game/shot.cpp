@@ -4,7 +4,7 @@
 //   foe= (so far before her lies a wolf)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
-//   inside=1 (she has been in her house for a while)
+//   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -108,6 +108,7 @@ int main(int argc, char** argv) {
     rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
+    rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0));
     if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
