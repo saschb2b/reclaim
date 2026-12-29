@@ -25,6 +25,18 @@ void wake() {
     check(g.wolves[1].x < 1350, "comes running once up");
 }
 
+void after_a_fall() {
+    Play g(1);
+    g.start_heath();
+    Beast& wolf = g.wolves.front();
+    wolf.state = Beast::kChase, wolf.suspects = 1, wolf.has_aim = true;
+    wolf.ear.listen({{wolf.x, wolf.y, 140, true}}, wolf, false, 0);
+    g.hero.hp = 0, g.dead = 0.01;
+    g.press();
+    check(wolf.state == Beast::kSleep && !wolf.has_aim && !wolf.ear.follows, "the hunt ends when she wakes");
+    check(wolf.ear.listen({{wolf.x, wolf.y, 38}}, wolf, true, 0) == Ear::kFirst, "the old knock cannot hide a new step");
+}
+
 void water() {
     Play g(1);
     g.start_heath();
@@ -84,6 +96,7 @@ void sheep() {
 
 int main() {
     wake();
+    after_a_fall();
     water();
     heap(false);
     heap(true);
