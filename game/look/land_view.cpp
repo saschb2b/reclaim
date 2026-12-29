@@ -58,6 +58,7 @@ void LandView::open(const Size& shown, Quality quality) {
 
 void LandView::close() {
     if (!is_open_) return;
+    first_uses_.stop();
     land_.clear();
     figures_.close();
     lighting_.clear();
@@ -77,6 +78,21 @@ void LandView::begin(const Rules& state) {
     above_shades_.close();
     rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
+    // The first fire in the yard and the return of the water used to stop play.
+    // These are the programs the walk first asked for between loading pictures.
+    first_uses_.stop();
+    first_draws_.clear();
+    next_uses_ = FirstUses::kTitle;
+    const auto add = [&](ShaderSet::Kind kind) {
+        if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
+    };
+    if (state.is_home()) {
+        for (const auto kind : {ShaderSet::kPrint, ShaderSet::kOutline, ShaderSet::kFireShadowFigure, ShaderSet::kRoamingShade,
+                                ShaderSet::kFog, ShaderSet::kFireLine}) add(kind);
+    } else {
+        for (const auto kind : {ShaderSet::kFigure, ShaderSet::kRain, ShaderSet::kRill, ShaderSet::kShoreWide,
+                                ShaderSet::kShoreAcross, ShaderSet::kShoreDown, ShaderSet::kShore}) add(kind);
+    }
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
@@ -85,9 +101,29 @@ void LandView::begin(const Rules& state) {
     drawn_ = steps_;
 }
 
+// Even a linked program can stall on its first draw. Try each recorded way of drawing it on a tiny surface.
+// The two groups are those of the engine. A single land can use programs from both.
+bool LandView::prepare_draws() {
+    if (first_draws_.empty()) return false;
+    for (const int shader : first_draws_) {
+        if (graphics_.is_prepared(shader)) continue;
+        graphics_.prepare_shader(shader);
+        return true;
+    }
+    if (!first_uses_.work(quality_, next_uses_, first_draws_, 0)) {
+        if (next_uses_ == FirstUses::kTitle) next_uses_ = FirstUses::kRooms;
+        else {
+            first_uses_.stop();
+            first_draws_.clear();
+        }
+    }
+    return true;
+}
+
 bool LandView::prepare(const Rules& state) {
     if (land_.step()) return true;
     if (is_ready_) return false;
+    if (prepare_draws()) return true;
     rooms_.stand_at(state.hero.x, state.hero.y);
     light(state, 1);
     if (scene_.shades().prepare(lighting_) || prepare_above(state) || scene_.prepare(scene_.size())) return true;

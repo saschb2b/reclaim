@@ -34,6 +34,10 @@ It draws at full quality in a hidden window. The clock starts when the view rece
 That includes waiting for the chip. It leaves out the rules, controller, monitor refresh and the time we take to write the readings.
 We count the first picture of each land. Its preparation has its own clock.
 
+A `late` row names a shader first prepared while drawing that picture. The report lists these away from arrivals.
+In the quick walk a name can appear later because the walk skips pictures. Use `full` for the step.
+The driver can also hold up the first draw of a program that was already linked. Look at the time even when the list is empty.
+
 The median is the middle picture. P99 is the time that covers 99 in 100 pictures, rounded up to a whole rank.
 Look at the worst picture too. A single long stop can disappear even in P99. The place is where she stood, in game coordinates.
 The short run can miss a stop. Its pictures also have more steps of movement to catch up with.
