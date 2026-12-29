@@ -131,7 +131,7 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/he
 ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
 ```
 
-`sound_wind` puts her into the yard and lets the wind of the rules rise, fall and turn. The numbers of both ears must follow, the front of the new wind must reach one ear first, and each half minute needs a quiet moment. It also checks the seam and the peak of each loop, and what a step of the game costs.
+`sound_wind` puts her into the yard and lets the wind of the rules rise, fall and turn. The numbers of both ears must follow, the front of the new wind must reach one ear first, and each half minute needs a quiet moment. In the calm before it turns something far away must still be there. It also checks the seam, the peak and the length of each loop, that no leaf ticks louder than in recordings, that dry leaves rustle under her, and what a step of the game costs.
 
 None of this says whether it sounds good. Only somebody with ears does.
 
