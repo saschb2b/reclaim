@@ -29,6 +29,7 @@ private:
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
+    void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
     // deeds_fire.cpp
     void show_fire(const Rules& state, Fx& fx);
 
@@ -39,12 +40,19 @@ private:
         double turned = 0, size = 0, lies = 0;
     };
     Blown blown_;
-    std::vector<Event> events_;      // since the last picture
+    struct Told {                    // since the last picture
+        Event event;
+        double waits = 0;            // seconds until the blade is there
+    };
+    struct Mark {                    // where she has swept bare ground
+        double x = 0, y = 0, dir = 0, lies = 0;
+    };
+    std::vector<Told> events_;
+    std::vector<Mark> marks_;
     std::vector<Ring> rings_;        // and those that are new
     std::vector<Fallen> stones_;
     std::vector<Shot> last_shots_;
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
-    int strokes_ = 0;
     std::vector<double> known_;      // of the growth that is built: where, how old and how much of it
     beyond::LooseBodies bodies_;
 };
