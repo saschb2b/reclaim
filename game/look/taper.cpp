@@ -36,6 +36,9 @@ double length_of(Moment::Act act) {
     return all.count / all.each_second;
 }
 
+constexpr double kSlides = 17;                 // of what is left of the way in a second
+constexpr double kSteps = 3, kFarthest = 72;  // A shorter way than this is her own step, and a longer one is no shove: the lake has given her back
+
 ThingType make_type() {
     ThingType type;
     type.armed = type.casts = type.sorted = type.hero = true;
@@ -46,6 +49,7 @@ ThingType make_type() {
 
 void Taper::step(const Rules& state, double seconds) {
     t_ += seconds;
+    slides_.x *= std::exp(-kSlides * seconds), slides_.y *= std::exp(-kSlides * seconds);
     if (t_ >= lasts_) act_ = Moment::kNone;
     for (const Event& event : state.events) {
         const bool is_here = length(event.x - state.hero.x, event.y - state.hero.y) < 24;
@@ -56,11 +60,17 @@ void Taper::step(const Rules& state, double seconds) {
                 begin(is_ember ? Moment::kRod : Moment::kBoomerang, is_ember ? 0.25 : 0.375);
                 break;
             }
-            case Event::kHurt: begin(Moment::kHurt, 0.3); break;
+            case Event::kHurt: is_driven_ = false, begin(Moment::kHurt, 0.3); break;
             case Event::kGain: if (is_here) begin(Moment::kHoldingItem, 1.8); break;
             default: break;
         }
     }
+    // The rules move her away from a hit in one step, with it or right after. One sees her being driven there.
+    const Point back{was_.x - state.hero.x, was_.y - state.hero.y};
+    if (const double far = length(back.x, back.y); act_ == Moment::kHurt && !is_driven_ && was_.x >= 0 && far > kSteps && far < kFarthest) {
+        is_driven_ = true, slides_ = back, bitten_ = std::atan2(back.y, back.x);
+    }
+    was_ = {state.hero.x, state.hero.y};
     const double high = state.hero.flies ? 13 * smooth(0, 0.12, state.hero.roll) : 0;
     lift_ += (high - lift_) * std::min(1.0, seconds * 14);
 }
@@ -68,12 +78,15 @@ void Taper::step(const Rules& state, double seconds) {
 Moment Taper::moment(const Rules& state) const {
     const Hero& hero = state.hero;
     Moment shown;
-    shown.x = hero.x, shown.y = hero.y;
-    const double turned = 90 - hero.dir * 180 / kPi;  // 0 to the south, 90 to the east
+    shown.x = hero.x + slides_.x, shown.y = hero.y + slides_.y;
+    // Whoever is bitten looks at what has done it.
+    const double dir = act_ == Moment::kHurt && is_driven_ ? bitten_ : hero.dir;
+    const double turned = 90 - dir * 180 / kPi;  // 0 to the south, 90 to the east
     shown.turned = turned;
-    const double across = std::cos(hero.dir), down = std::sin(hero.dir);
+    const double across = std::cos(dir), down = std::sin(dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
     shown.is_weak = hero.hp <= 1;
+    shown.ducks = is_safe(state);
     shown.listens = state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
     if (state.dead > 0) {
@@ -107,21 +120,18 @@ Stand Taper::stand(const Rules& state) const {
     static const ThingType kType = make_type();
     constexpr double kFeet = 2, kDeepest = 12;  // The middle between her feet is so far over the foot of the picture (figure_page.cpp).
     const Hero& hero = state.hero;
+    const double x = hero.x + slides_.x, y = hero.y + slides_.y;
     Stand stand;
     stand.type = &kType;
     stand.instance = 1;
     stand.hero = 0;
-    stand.x = stand.start.x = stand.middle = hero.x, stand.y = stand.start.y = hero.y;
+    stand.x = stand.start.x = stand.middle = x, stand.y = stand.start.y = y;
     stand.level = kLevelUpper;
-    const double foot = hero.y + kFeet;
+    const double foot = y + kFeet;
     stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-    stand.spot.z = lift_ + state.land.height_at(hero.x, hero.y);
-    stand.touch.x = hero.x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
+    stand.spot.z = lift_ + state.land.height_at(x, y);
+    stand.touch.x = x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
     stand.casts = true;
-    // But not in a fire: there everybody has to see her and run.
-    constexpr double kNearFire = 48;
-    const bool is_in_fire = std::any_of(state.burning.begin(), state.burning.end(), [&](int cell) { return length(state.land.middle(cell).x - hero.x, state.land.middle(cell).y - hero.y) < kNearFire; });
-    stand.blinks = !is_in_fire && hero.immune > 0 && state.dead <= 0 && std::fmod(state.time, 0.14) < 0.05;
     const double deep = hero.roll > 0 || state.is_carried(hero.x, hero.y) ? 0 : state.depth_at(hero.x, hero.y);
     if (deep > 0.05) stand.wading = {std::min(deep * 15, kDeepest), hero.x, 8, Liquid::kBlue};
     stand.shown = moment(state);

@@ -57,7 +57,6 @@ private:
     Ear ears_[2];
     double far_[2] = {};          // of the woods beyond the hills
     Rolls rolls_{5};
-    double pitch_ = 1;
     double fire_ = 0, crack_in_ = 0;
     int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1;
     bool left_foot_ = false;

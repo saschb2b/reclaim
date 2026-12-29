@@ -135,7 +135,7 @@ Leaf* Rules::leaf_below_hero() {
 // Whoever stands on a leaf sails.
 void Rules::step_leaves(double dt) {
     constexpr double kTakes = 0.62, kSlow = 0.9, kApart = 34, kFloats = 0.3;
-    const Leaf* const below = hero.roll > 0 ? nullptr : leaf_below_hero();
+    const Leaf* const below = hero.roll > 0 || hero.hit_stop > 0 ? nullptr : leaf_below_hero();
     for (Leaf& leaf : leaves) {
         const Point way = wind_at(leaf.x, leaf.y);
         leaf.across += (way.x * kTakes - leaf.across) * dt * kSlow;
