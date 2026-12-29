@@ -24,18 +24,19 @@ Measured on 29 December 2026. The pictures of play are ten that the owner has sh
 
 | By day | Limit | The ten | Our heath, dry | Our heath, green | What it says |
 | --- | --- | --- | --- | --- | --- |
-| **dark** | at least 0.30 | 0.32 to 0.77 | 0.03 to 0.16 | 0.15 to 0.23 | Share that is less than half as light as the light parts |
-| **light** | at most 0.40 | 0.15 to 0.39 | 0.57 to 0.77 | 0.43 to 0.55 | Share that is at least three quarters as light as the light parts |
+| **dark** | at least 0.30 | 0.32 to 0.77 | 0.03 to 0.16 | 0.05 to 0.23 | Share that is less than half as light as the light parts |
+| **light** | at most 0.40 | 0.15 to 0.39 | 0.53 to 0.77 | 0.43 to 0.77 | Share that is at least three quarters as light as the light parts |
 
-All ten pass both. Of our heath nine pictures were taken, six dry and three green, and each fails at both. The light parts are the lightest tenth. For this the picture is made 64 by 36 large.
+All ten pass both. Of our heath fifteen pictures were taken at six spots, nine dry and six green, and each fails at both. The light parts are the lightest tenth. For this the picture is made 64 by 36 large.
 
 - **They are guards and no aim.** A black blot would pass. So one always looks at the grey copy as well.
+- **Speckles count as well.** Wet ground full of small puddles gets darker by the number and stays an even mush for the eye.
 - **By day only.** At night and at dusk the numbers stand on the sheet and judge nothing.
 - **`bare` is a hint and has no limit:** the share of the lit part on which nothing is. Path of Exile 2 has 0.00 to 0.03. In Kena and Horizon sky and mist count too, and it goes up to 0.46.
 
 ## Who is in sight
 
-The sheet puts three of the pack south of Taper, by day, dry and long after the water. **All three that hunt have to be in sight.** One of them counts when at least 0.009 of the picture is theirs. In four pictures of the open heath and the old channel each had 0.013 to 0.023. Among the trees of the green heath, where leaves hide all three, it was 0.006 at most.
+The sheet puts three of the pack south of Taper, by day, dry and long after the water. **All three that hunt have to be in sight.** One of them counts when at least 0.009 of the picture is theirs. In four pictures of the open heath and the old channel each had 0.013 to 0.023. Among the trees of the green heath, where leaves hide all three, it was 0.006 at most. The shadow of a wolf counts as well, so one of them behind a wall can still pass. A stranger missed one of three at the old channel where the program found all.
 
 **Whether one asleep passes for a hill, you have to see yourself.** On the green heath they lie there as straw in a green meadow, and one knows them at once. No number that we tried has found that.
 

@@ -29,7 +29,7 @@ A stranger answers. Questions 3 to 5 come before they read the page.
 2. **C** A program gets through on each way that the page names, and not where it should not.
 3. **L** On the small grey picture: where would you go, and what do you see first?
 4. **L** What do you think one decides here?
-5. **L** Where would you fight? Is there room for her and three others?
+5. **L** If one fights here: where, and is there room for her and three others?
 6. **L** Now read the page. Where do your answers differ from it?
 7. **L** What here only gets good when there are plants on it? That is a fault of the shape.
 
@@ -61,19 +61,20 @@ The lead answers. After this the owner sees it.
 
 After steps 2 and 3. Start a fresh agent, give it this text and nothing else, and put the paths in. Do not say what you think of the place, and do not say what you are unsure of: it would find just that.
 
+PICTURES are the ones by day, at night and with the pack, dry, on the day of the water and long after it, out of the folder beside the sheet. The sheet comes later, because its red lines say where one should look.
+
 ```text
 You judge a place in a game. You have not built it, and nobody will be hurt by your answer.
 The hero is Taper, the small figure with the wide hat. One looks down at her from the south and plays with a controller.
 Look only at the files that are named here. Do not search the repository, and do not read other documents.
 
-1. Open the sheet at full size: SHEET
-   Then each single picture in the folder beside it: FOLDER
-2. Before you read anything else, answer the questions BEFORE from the pictures alone.
+1. Open these single pictures, one after the other: PICTURES
+2. Before you read anything else, answer the questions BEFORE from these pictures alone.
    Say what you see, and where in the picture. If you do not see it, say so. Do not guess what is meant.
-3. Then read the page of the place: PAGE
+3. Then open the sheet with all hours and what a program has counted: SHEET
+   And read the page of the place: PAGE
    Answer the questions AFTER. Name each place where your first answers differ from the page. The page is not right because it is written down.
-4. The numbers that a program has counted: NUMBERS
-   A number inside its limit does not make a picture good.
+4. A number inside its limit does not make a picture good. Where your eyes say something else, say so.
 
 BEFORE: (questions of this gate that come before the page)
 AFTER: (the others)

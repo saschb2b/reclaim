@@ -21,8 +21,8 @@ One page, before anybody builds. `maps` writes it with whoever has a part in it.
 3. **What was here first, and what came after,** in order:
 4. **What one sees first, and where one goes from here:**
 
-   | From where, how far | How high in the picture | Dry | Green | At night |
-   | --- | --- | --- | --- | --- |
+   | From where, how far, how high it stands in the picture | Morning | Day | Dusk | Night | Green |
+   | --- | --- | --- | --- | --- | --- |
 
 5. **To be seen at once:**            **Not to be seen:**
 6. **What stays quiet:**
@@ -54,14 +54,14 @@ The place for the ashes on the heath. What happens there stands in [the opening]
 3. **What was here first, and what came after:** the rise of rock, and the spring below it. Then the stone. The spring dried up. A thorn found the last damp, and the wind has bent it ever since. Something lay down there and did not get up again, and grass has grown over it.
 4. **What one sees first, and where one goes from here:** the tree 88 high, the stone 40, six backs of 18 to 22, all on one line with nothing else on it. Then one loses it, and finds it three times. From here the bed of the first water leads down to the lake.
 
-   | From where, how far | Dry | Green | At night |
+   | From where, how far, how high it stands in the picture | Day | Night | Green |
    | --- | --- | --- | --- |
    | The way in, about 2800, by a far look that the game does not have yet | against the sky, small, and one can count them | not known | not known |
    | Far, about 2300 on both ways | the same six, larger | not known | not known |
    | Nearer, 770 to 950 | *Proposal:* only five, and a dent | not known | not known |
-   | Close, 420 to 540 | one hears it, then one of them breathes | light on the water | the stone shines |
+   | Close, 420 to 540 | one hears it, then one of them breathes | the stone shines | light on the water |
 
-   A place without an answer for each hour is not finished, so these gaps are the next work.
+   Morning and dusk are not known at all. A place without an answer for each hour is not finished, so these gaps are the next work.
 5. **To be seen at once:** the tree by its shape, the stone, and that there are six, at 640x480, too. **Not to be seen:** that the hills are alive. Only from close by one of them breathes, and one hears it first.
 6. **What stays quiet:** the ground between the hills, 20 to 46 wide, short grass and nothing else. No bird flies up, nobody says a word, and neither the hat nor the jar does anything.
 7. **Three states:**

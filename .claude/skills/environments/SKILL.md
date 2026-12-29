@@ -5,7 +5,7 @@ description: Make, finish or judge a place in this game, from one page of answer
 
 # Places
 
-**A place is a rule that one can see, and it makes one decide something.** A beautiful place in which one only walks is not finished. How our land should look, and by whose pictures it is measured, stands in [the direction](../../../docs/DIRECTION.md#what-the-owner-wants). Who lives there is made by the skill `characters`.
+**A place is a rule that one can see, and it makes one decide something.** A beautiful place in which one only walks is not finished. How our land should look, and by whose pictures it is measured, stands in [the direction](../../../docs/DIRECTION.md#what-the-owner-wants). Who lives there is made by the skill `characters`. Names like `maps` are members of our team, and [their pages](../../agents/) say what they do.
 
 ## What it consists of
 
@@ -26,7 +26,7 @@ The numbers are the order in which it is made. The carpet lies lowest and still 
 Before anybody builds, `maps` answers eight questions on one page:
 
 1. What does one decide here? Or does one rest, look or find the way, and what does one take along from it?
-2. Which law of the land does one see, and by what?
+2. Which [law of the land](../../../docs/GAME.md) does one see, and by what? On the heath it is the wind.
 3. What was here first, and what came after?
 4. What does one see first, from where, at each hour? Where does one go from here?
 5. What has to be seen at once, and what must not be?
@@ -38,10 +38,12 @@ An answer that would fit another place is none. "Not known yet" is one, with who
 
 ## The order of work
 
+A place that stands in the game already and has no page starts at step 1, too. Keep what is good, and write down what that is. What lies between two places is a way: it needs no page, but it leads the eye to the next one.
+
 | Step | Make | What proves it | **Not yet** |
 | --- | --- | --- | --- |
 | **1 The page** | The page. `concepts` paints it in several ways, and one is chosen | Page and painting | Anything in the game. A map with every stone on it |
-| **2 Grey and whole** | The whole place in bare ground, with light, shade and clay bodies. `rules` makes what one does | It is played while it is grey: by a program, and by a person if there is one | Plants, colours, small things. Hiding what does not work behind something pretty |
+| **2 Grey and whole** | The whole place in bare ground, with light, shade and plain bodies in one colour. `rules` makes what one does | It is played while it is grey: by a program, and by a person if there is one | Plants, colours, small things. Hiding what does not work behind something pretty |
 | **3 What was first, then what grew** | Parts 3, 4 and 5, over the whole place | The sheet, in three states | One corner finished while the rest is bare. Costly models of single things. Joys |
 | **4 Edges, tracks, joys** | Part 6, then `moments`, `sound` and `keeper` | It is played again. The sheet beside the grey one of step 2 | New shapes and new rules: they go back to step 2 |
 
@@ -53,7 +55,7 @@ An answer that would fit another place is none. "Not known yet" is one, with who
 
 Work stops there. [The questions](references/gates.md), at most seven for each gate, are marked as **counted** or **looked at**.
 
-- **Never answered by the maker.** The lead answers after steps 1 and 4. After 2 and 3 it is a fresh agent, who gets the page, the sheet and the questions and nothing else. [Call it with these words](references/gates.md#the-words-for-the-stranger).
+- **Never answered by the maker.** The lead answers after steps 1 and 4. After 2 and 3 it is a fresh agent, who gets the pictures, the questions and the page and nothing else. [Call it with these words](references/gates.md#the-words-for-the-stranger).
 - **On:** the next step begins.
 - **Back,** with one cause and the step that it comes from. A second "back" at the same gate goes to the lead.
 - **Away:** the place gets smaller, gets another use, or is cut. That is a result. One line on its page says why.
