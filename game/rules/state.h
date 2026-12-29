@@ -127,6 +127,7 @@ struct Spark {
     double x, y, t = 2.6, next = 0;
     uint8_t tag = 0;
 };
+constexpr uint8_t kSmoking = 4;  // State::tag
 constexpr double kFireWarning = 0.5;
 struct Smoke {
     int cell;

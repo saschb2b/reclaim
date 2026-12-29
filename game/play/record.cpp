@@ -84,7 +84,8 @@ public:
         if (file_[4] >= 5) fields(r.story.phase, r.wrap, r.story.held);
         if (file_[4] >= 6) fields(r.smoke, r.embers);
         for (const Smoke& one : r.smoke) {
-            if (one.cell < 0 || size_t(one.cell) >= m.cells() || one.left <= 0 || one.left > kFireWarning) return false;
+            if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
+            if (one.left <= 0 || one.left > kFireWarning) return false;
         }
         for (const Ember& one : r.embers) {
             if (one.left <= 0 || one.left > kFireWarning || one.radius < 0 || one.radius > 9 || one.tag > 3) return false;

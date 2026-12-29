@@ -68,12 +68,15 @@ bool older(const std::string& path) {
         loaded.seen != r.seen || loaded.breezes.seed() != 81 || loaded.wolves.front().rising != 0.25 || loaded.sheep.front().bolt != 0.75) return false;
 
     // Continue while the wind carries a coal and grass has started to smoke.
-    r.smoke.push_back({r.land.at(700, 700), 0.25});
+    const int cell = r.land.at(700, 700);
+    r.tag[static_cast<size_t>(cell)] = kSmoking;
+    r.smoke.push_back({cell, 0.25});
     r.embers.push_back({{700, 700}, {740, 700}, 9, 3, 0.125});
     if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.smoke.size() != 1 || loaded.embers.size() != 1 ||
         loaded.smoke.front().left != 0.25 || loaded.smoke.front().cell != r.smoke.front().cell ||
         loaded.embers.front().at().x != 730 || loaded.embers.front().radius != 9 || loaded.embers.front().tag != 3) return false;
     r.smoke.clear(), r.embers.clear();
+    r.tag[static_cast<size_t>(cell)] = 0;
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
