@@ -21,18 +21,19 @@ uint32_t paint(unsigned rgb, double alpha) {
 }
 
 const char* key_name(Key key) {
-    constexpr const char* names[] = {"E", "Esc", "J", "K", "I", "Space"};
+    constexpr const char* names[] = {"E", "Esc", "J", "K", "I", "Space", "Q", "R"};
     return names[static_cast<int>(key)];
 }
 
 std::string button(Key key, beyond::ControllerKind kind) {
     using Family = beyond::ControllerFamily;
     const auto family = family_of(kind);
-    if (key == Key::kRoll) {
-        if (family == Family::kPlayStation) return "playstation_trigger_r1";
-        if (family == Family::kNintendo) return "switch_button_r";
-        if (kind == beyond::ControllerKind::kSteamDeck || kind == beyond::ControllerKind::kSteam2026) return "steamdeck_button_r1";
-        return family == Family::kSteam ? "steam_rb" : "xbox_rb";
+    if (key >= Key::kRoll) {
+        const bool left = key == Key::kPrevious;
+        if (family == Family::kPlayStation) return (left ? "playstation_trigger_l1" : "playstation_trigger_r1");
+        if (family == Family::kNintendo) return (left ? "switch_button_l" : "switch_button_r");
+        if (kind == beyond::ControllerKind::kSteamDeck || kind == beyond::ControllerKind::kSteam2026) return (left ? "steamdeck_button_l1" : "steamdeck_button_r1");
+        return family == Family::kSteam ? (left ? "steam_lb" : "steam_rb") : (left ? "xbox_lb" : "xbox_rb");
     }
     const int place = key == Key::kUse ? 0 : key == Key::kStone ? 2 : key == Key::kEmber ? 3 : 1;
     constexpr const char* shapes[] = {"cross", "circle", "square", "triangle"};
@@ -138,10 +139,11 @@ void Ink::heart(double x, double y, double size, double full, double flash, doub
 
 double Ink::key_width(Key key, double high) const {
     if (!devices_.shows_controller()) return std::max(high * 1.5, width(key_name(key), high * 0.86) + high * 0.65);
-    return std::max(21.0, high * 16 / 11) * (key == Key::kRoll ? 1.25 : 1);
+    return std::max(21.0, high * 16 / 11) * (key >= Key::kRoll ? 1.25 : 1);
 }
 
 double Ink::hint(Key key, std::string_view word, double high) const {
+    if (word.empty()) return key_width(key, high);
     return key_width(key, high) + 3 * high / 11 + width(word, high);
 }
 

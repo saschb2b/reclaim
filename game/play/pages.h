@@ -1,0 +1,46 @@
+// The first page, pause and options. See docs/ENGINE.md for their places in Beyond.
+#pragma once
+
+#include "draw/drawing.h"
+#include "game/play/ink.h"
+#include "game/play/page_way.h"
+#include "game/rules/rules.h"
+#include "system/window.h"
+
+namespace reclaim {
+
+class Pages {
+public:
+    enum Page { kPlay, kHome, kPause, kPicture, kControls, kLeave };
+    enum Action { kNone, kBegin, kQuit };
+    Pages(beyond::Window& window, beyond::Drawing& draw, beyond::Input& devices, Ink& ink)
+        : window_(window), draw_(draw), devices_(devices), ink_(ink) {}
+    Page page() const { return page_; }
+    bool open() const { return page_ != kPlay; }
+    bool vibrates() const { return rumble_; }
+    beyond::ControllerFamily signs() const { return static_cast<beyond::ControllerFamily>(family_); }
+    Action step(int step, bool panel);
+    void ask();
+    int land(int w, int h);
+    void draw(int canvas, const Rules& rules);
+    void skip() { page_ = kPlay; }
+
+private:
+    void go(Page page);
+    void option(int change);
+    void backdrop(int canvas);
+    void paint(const Rules& rules);
+    beyond::Window& window_;
+    beyond::Drawing& draw_;
+    beyond::Input& devices_;
+    Ink& ink_;
+    beyond::PageWay way_;
+    Page page_ = kHome, parent_ = kHome, return_ = kHome;
+    int rows_[6]{}, family_ = 0, fade_ = 0;
+    bool rumble_ = true, sync_ = true, desktop_ = false, lost_ = false;
+    int land_ = 0, blur_ = -1, half_ = 0, soft_ = 0, temp_ = 0, old_ = 0;
+    bool changed_ = false;
+    double s_ = 0, x_ = 0, y_ = 0;
+};
+
+}  // namespace reclaim

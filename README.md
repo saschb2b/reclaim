@@ -30,6 +30,7 @@ Taper starts at home. See [how to play](docs/GAME.md#playing) for the buttons an
 | [The game](docs/GAME.md) | What it is, how a land works, how the pieces combine, the first land |
 | [The direction](docs/DIRECTION.md) | What the owner loves, what they refused and what is decided |
 | [The niche](docs/research/niche.md) | What is out there already, and why this game and not another |
+| [How a land becomes believable](docs/research/maps.md) | What others know about maps, what real heaths do, and what our camera shows |
 | [AGENTS.md](AGENTS.md) | How we work here, people and agents alike |
 | [Taking part](CONTRIBUTING.md) | What is welcome, and what needs a word before |
 
