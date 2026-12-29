@@ -116,6 +116,11 @@ Moment Taper::moment(const Rules& state) const {
         constexpr double kRuns = 0.15;
         const bool runs = hero.run > kRuns;
         shown.act = runs ? Moment::kRun : Moment::kWalk, part = strides - std::floor(strides);
+        if (runs) {
+            constexpr double kStrong = 76;  // the most that wind_at gives
+            const Point wind = state.wind_at(hero.x, hero.y);
+            shown.lee = clamp((wind.x * std::cos(hero.dir) + wind.y * std::sin(hero.dir)) / kStrong, -1, 1);
+        }
         shown.reach = static_cast<float>(hero.reach * hero.leap() / (runs ? Hero::kLeap : 1));
         shown.rise = 0.55f * std::max(1 - shown.reach, 0.0f);  // less bend in her knees brings the hips up a little
     } else {

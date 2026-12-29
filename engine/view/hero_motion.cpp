@@ -307,6 +307,21 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
         body.pose(*next, static_cast<float>(next->loops ? on - std::floor(on) : std::min(on, 1.0)), loosely_);
         for (const int bone : loose_) here_.bones[static_cast<size_t>(bone)] = loosely_.bones[static_cast<size_t>(bone)];
     }
+    // The same run twice, and only the hat and what hangs on him differ. The wind says how much there is of each.
+    lee_ += (moment.lee - lee_) * (is_new ? 1 : 1 - std::pow(0.9, passed));
+    if (const auto* const lee = moment.act == HeroMoment::kRun ? body.movement("run_lee") : nullptr) {
+        body.pose(*lee, static_cast<float>(part_), loosely_);
+        const auto much = static_cast<float>(std::clamp(0.5 + 0.5 * lee_, 0.0, 1.0));
+        const auto take = [&](int index) {
+            if (index < 0) return;
+            auto& bone = here_.bones[static_cast<size_t>(index)];
+            const auto& other = loosely_.bones[static_cast<size_t>(index)];
+            bone.turn = between(bone.turn, other.turn, much);
+            for (int j = 0; j < 3; j++) bone.at[j] += (other.at[j] - bone.at[j]) * much;
+        };
+        take(body.bone("hat")), take(body.bone("crown"));
+        for (const int bone : loose_) take(bone);
+    }
     if (counted && moment.reach != 1) {
         for (const char* name : {"hips", "leg_l", "leg_r", "shin_l", "shin_r", "foot_l", "foot_r"}) {
             const int index = body.bone(name);

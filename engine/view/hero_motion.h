@@ -43,6 +43,7 @@ struct HeroMoment {
     bool listens = false;    // Somebody talks.
     bool is_held = false;    // The picture stands still for a blow: his body with it, and what hangs on him goes on.
     double ducks = 0;        // From 1 to 0: he keeps his head down and an arm before his face, whatever else he does
+    double lee = 0;          // From -1 to 1: he runs against the wind or with it
     // Where he looks if that is between two ways: 0 to the south and 90 to the east
     static constexpr double kAsWay = 1000;
     double turned = kAsWay;
@@ -123,6 +124,7 @@ private:
     bool rolls_with_it_ = false;         // It was there when he began to roll.
     double held_ = 0;                    // So many steps is what hangs on him ahead of a body that a blow holds.
     std::vector<int> loose_;             // the bones of that
+    double lee_ = 0;                     // the wind he runs with, a little later than it is there
     HeroMoment last_;
     HeroPose loosely_;                   // as the movement has that
     HeroPose pose_, here_, shown_;       // as he moves, as the movement has him, and as he is with what he wears
