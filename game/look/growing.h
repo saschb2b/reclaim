@@ -25,7 +25,7 @@ private:
         std::vector<beyond::Corner> corners;
     };
     std::vector<Shape> shapes_;
-    size_t built_ = 0;
+    size_t first_ = 0, built_ = 0;
 };
 
 }  // namespace reclaim

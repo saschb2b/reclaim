@@ -22,29 +22,43 @@ bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void*
         };
         if (i == shapes_.size() || !same(shapes_[i])) {
             changed = true;
-            auto next = std::find_if(shapes_.begin() + static_cast<ptrdiff_t>(i), shapes_.end(), same);
+            const auto next = std::find_if(shapes_.begin() + static_cast<ptrdiff_t>(i), shapes_.end(), same);
             if (next == shapes_.end()) {
                 shapes_.push_back({one, z, 0, {}});
-                std::swap(shapes_[i], shapes_.back());
+                if (i + 1 < shapes_.size()) std::swap(shapes_[i], shapes_.back());
             } else std::swap(shapes_[i], *next);
         }
+    }
+    shapes_.resize(plants.size());
+
+    // A whole bank can come back at once. A thorn costs about twice as much as a raft (COST.md).
+    // Start next time with the first that did not fit. It gets its current size, with no queue of past shapes.
+    int left = 9;
+    for (size_t step = 0; step < plants.size(); step++) {
+        const size_t i = (first_ + step) % plants.size();
         Shape& shape = shapes_[i];
+        const Growth& one = plants[i];
         const double much = smooth(0, kComes, one.lasts - one.t) * smooth(0, kGoes, one.t);
         const double there = std::round(much * kSteps) / kSteps;
         if (there == shape.there) continue;
+        const int cost = there == 0 ? 0 : one.kind == Growth::kThorn ? 2 : 1;
+        if (cost > left) {
+            first_ = i;
+            break;
+        }
+        left -= cost;
         changed = true;
         shape.there = there;
         shape.corners.clear();
         if (there <= 0) continue;
         built_++;
         switch (one.kind) {
-        case Growth::kHedge: add_hedge(one, there, z, shape.corners); break;
-        case Growth::kThorn: add_thorns(one, there, z, shape.corners); break;
-        case Growth::kLily: add_lily(one, there, z, shape.corners); break;
+        case Growth::kHedge: add_hedge(one, there, shape.z, shape.corners); break;
+        case Growth::kThorn: add_thorns(one, there, shape.z, shape.corners); break;
+        case Growth::kLily: add_lily(one, there, shape.z, shape.corners); break;
         case Growth::kRaft: add_raft(one, there, shape.corners); break;
         }
     }
-    shapes_.resize(plants.size());
     return changed;
 }
 

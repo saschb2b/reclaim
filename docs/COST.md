@@ -166,6 +166,15 @@ How can one plant change without making the whole shore wait?
 | [Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-console-variables-reference) | Registering everything together can stall play. The default limit for registering actors is 5 ms per picture. | Measure a burst as well as a walk. Five ms would spend much of our spare time. |
 | [Voxel Tools](https://voxel-tools.readthedocs.io/en/latest/performance/) | An initial OpenGL call could take 15 ms and eat the entire 8 ms allowance. | Time building the shape separately from sending it and waiting for the chip. |
 
+One growing plant used to make us build all of them again. Now each keeps its corners until its size, height or appearance changes.
+They still go into one block in the same order. Leaves that land can change the block without growing the plants again.
+
+A test on this PC built 27 rafts together in 25.28 ms. Changing one of them then took 1.29 ms, including the copy.
+Eight rafts took 7.12 ms and eight thorn patches took 14.10 ms. These are times on the processor alone.
+So we build at most nine shapes per picture. A thorn counts twice. We start the next picture with the first that did not fit.
+The rules keep running. Each plant takes its size at that moment.
+Run `python3 tools/reclaim.py check look_growing` to check the work and the order. The test prints times and never fails because the PC was busy.
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
