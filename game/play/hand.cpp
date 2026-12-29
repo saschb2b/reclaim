@@ -57,6 +57,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
         if (tap(kSkillKeys[i])) {
             left = 7;  // this step and the next tenth of a second
             if (i == kRoll) {
+                input.tapped_dodge = true;
                 dodge_dir_ = size > 0 ? Point{input.x, input.y} : Point{std::cos(state.hero.dir), std::sin(state.hero.dir)};
             }
         }

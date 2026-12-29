@@ -123,11 +123,15 @@ Whoever lives here is modelled in Taper's way, and the land has shaped all of th
 
 ## The sidekick
 
-Taper does not stay alone. On her way she comes upon a small one of the others, cute as a chick and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on. At times it hops up onto her, and she sees a little of what it sees. She looks after it, and it looks after her, and what is between the two grows from land to land.
+Taper does not stay alone. On her way she comes upon a small one of the others, cute as a chick and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on: one is glad to be told what is, and never what to do. At times it hops up onto her, and she sees a little of what it sees. She looks after it, and it looks after her, and what is between the two grows from land to land.
+
+*Proposal:* the pack hears it under the sand and digs it out. Taper drives them off and stands between it and the wind. There it opens its eyes for the first time, looks up, and sees her. When she takes a step, it follows. Out there it creeps under her cloak whenever she stands for long, and from land to land it does so less.
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 
 *Proposal:* **in every land it cannot bear the law of that land, and she shelters it.** On the heath the wind would carry it off, so it lives where she stands between it and the wind. That also shows at any time where the wind comes from. At the end of the land it can bear the law, and then it does for her what she did for it: it stands in the wind, and she stands behind it. So the two begin anew in each land, and it means something else each time.
+
+*Proposal:* at the end of the heath Taper pours out what she has carried, and [the small one copies her](research/last-sip.md) with the last water that it has. This waits until the owner has chosen its body.
 
 *Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
 
@@ -190,6 +194,8 @@ Options and Controls open from the title or while paused. In Options go up or do
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
 Words stay clear of the two who speak. The woman at home has no name on the screen. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+
+*Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
 When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it.
 
