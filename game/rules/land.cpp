@@ -66,7 +66,7 @@ void add_sands(Land& land) {
 // is there, and how much of the way there is, from 0 to 1
 struct Edge {
     double y, high;
-    double way(double x) const { return 1 - smooth(20, 50, beside(x, y, kPaths[1]).far); }
+    double way(double x) const { return 1 - smooth(24, 95, beside(x, y, kPaths[1]).far); }
 };
 Edge edge_at(double x) {
     constexpr double kHigh = 24;
@@ -81,7 +81,7 @@ double step_at(double x, double y) {
     constexpr double kSteep = 12, kRamp = 170, kBack = 330;
     const Edge edge = edge_at(x);
     if (edge.high <= 0) return 0;
-    const double north = edge.y - y, way = 1 - smooth(17, 46, beside(x, y, kPaths[1]).far), deep = lerp(kSteep, kRamp, way);
+    const double north = edge.y - y, way = 1 - smooth(17, 84, beside(x, y, kPaths[1]).far), deep = lerp(kSteep, kRamp, way);
     return edge.high * smooth(-deep / 2, deep / 2, north) * (1 - smooth(40, kBack, north));
 }
 
@@ -92,11 +92,14 @@ void add_ledges(Land& land) {
         const double half = 15 + 9 * hash(x, 73), middle = x + half;
         const Edge edge = edge_at(middle);
         x += 2 * half;
-        const double high = edge.high * (1 - smooth(0.05, 0.7, edge.way(middle)));
+        const double high = edge.high * (1 - smooth(0, 0.8, edge.way(middle)));
         if (high < kLeast) continue;
         const double runs = (edge_at(middle + half).y - edge_at(middle - half).y) / (2 * half);
         land.things.push_back({Thing::kLedge, middle, edge.y + 7, half, runs, high, hash(x, 75)});
-        for (double at = -half; at <= half; at += 6) block(land, middle + at, edge.y + runs * at + 1, 9);
+        for (double at = -half; at <= half; at += 6) {
+            block(land, middle + at, edge.y + runs * at + 1, 9);
+            land.each(middle + at, edge.y + runs * at - 7, 11, [&](int cell, double, double) { land.grass[static_cast<size_t>(cell)] = land.full[static_cast<size_t>(cell)] = 0; });  // It would grow out of the stone.
+        }
     }
 }
 
