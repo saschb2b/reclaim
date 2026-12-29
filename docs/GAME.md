@@ -92,6 +92,19 @@ Villagers, beasts and enemies are modelled in her way, and the land has shaped t
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
 
+## What comes next
+
+*Proposal.* It goes in the order of a player: the first five minutes come first. Each line says what a player gets, and the owner may put them into another order at any time. Whoever works on what right now is in [the list of requests](https://github.com/saschb2b/reclaim/pulls).
+
+1. **One can play it.** One file to start, a controller in the hands, and the way from the first swept path to the green garden.
+2. **One meets her and likes her.** The woman who raised Taper has a body, a face and two minutes with us. Without that the ashes weigh nothing.
+3. **One sees where the wind comes from,** without a sign for it, and from far away whether the pack sleeps, listens or has smelled us.
+4. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
+5. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
+6. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, and habits that one learns from them.
+7. **One wants to stay in the green heath.** The second game there gets as much to do as the first one.
+8. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+
 ## What is there
 
 | Part | State |
