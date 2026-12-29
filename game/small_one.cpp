@@ -109,7 +109,7 @@ struct HeapPose {
 };
 
 void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
-    const bool is_low = how.flat > 0.3;  // Then it hides nothing of it that one wants to see.
+    const bool is_low = how.flat > 0.25 || how.reach > 0.4;  // Then it hides nothing of it that one wants to see.
     for (const bool is_front : {false, true}) {
         Living& foot = bodies.put("heap_foot", {at.x + how.lags.x, at.y + how.lags.y}, 0, false, is_front && !is_low ? 0.6 : -0.6);
         foot.turned = is_front ? 0 : 180, foot.line = 0, foot.in_ground = true;
@@ -125,7 +125,7 @@ void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
     // Where it wants to go it leans, and what it cannot move it pulls with its whole back.
     const double tall = 0.62 + 0.42 * how.tall, effort = how.carries ? std::sin(how.clock * 19) * 0.1 : 0;
     const double lean = 0.4 + 2.2 * how.reach - 3.4 * how.pulls * how.reach + 0.9 * how.runs, top_out = lean + 0.8 * how.flat;
-    const double breath = 0.16 * std::sin(how.clock * 2.6), top_up = (5.4 + how.hop * 0.8) * tall + how.hop * 2.2 - how.flat * 5.6 + breath * (1 - how.flat);
+    const double breath = 0.16 * std::sin(how.clock * 2.6), top_up = (5.6 + how.hop * 0.8) * tall + how.hop * 2.2 - how.flat * 5.6 + breath * (1 - how.flat);
     put(1, how.look + kPi, 1.6 * how.flat, 2.1 + how.hop * 2 - how.flat * 3.7);
     put(2, how.look + effort, top_out, top_up);
     for (size_t i = 0; i < 3; i++) {
@@ -149,7 +149,7 @@ void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
         const double up = how.carries ? top_up + 4.6 : how.cheers ? top_up + 1.6 + 1.2 * std::sin(how.clock * 9 + 1.6 * s) : std::max(3.2, top_up - 2) + 0.2 * reach - 2.6 * how.flat - 1.4 * how.droops;
         set(6 + side, top_x * 0.8 + std::cos(how.look - s * wide) * out, std::max(up, 0.6), top_z * 0.8 + std::sin(how.look - s * wide) * out);
         // An eye goes higher on it when it looks away from us, so one always sees where it looks.
-        const double away = std::max(0.0, -std::sin(how.eyes)), high = (32 + 26 * away + 30 * how.flat - how.low) * kPi / 180, dir = how.eyes - s * (31 + 14 * away + 14 * how.flat) * kPi / 180;
+        const double away = std::max(0.0, -std::sin(how.eyes)), high = (32 + 26 * away + 30 * how.flat - how.low + (how.eye == HeapPose::kGlad ? 6 : 0)) * kPi / 180, dir = how.eyes - s * (31 + 14 * away + 14 * how.flat) * kPi / 180;
         const Vector out_{std::cos(dir) * std::cos(high), std::sin(high), std::sin(dir) * std::cos(high)};
         const Quaternion faces = about_y(90 - dir * 180 / kPi) * about_x(-high * 180 / kPi);
         const auto over = [&](size_t bone, double from) {
@@ -157,7 +157,7 @@ void put_heap(Stands& bodies, const Point& at, const HeapPose& how) {
             one.pose.bones[bone].turn = faces;
         };
         over(8 + side, how.eye == HeapPose::kOpen ? 2.85 + 0.45 * how.wide : 1);
-        over(10 + side, how.eye == HeapPose::kOpen ? 1 : 3.35);
+        over(10 + side, how.eye == HeapPose::kOpen ? 1 : how.eye == HeapPose::kGlad ? 3.7 : 3.5);
         if (how.eye == HeapPose::kClosed) one.pose.bones[10 + side].turn = faces * Quaternion{0, 0, 1, 0};
     }
 }
@@ -244,7 +244,7 @@ public:
             steep_ = 0;
             for (HeapPose::Slide& one : slides_) {
                 if (one.part < 1) continue;
-                one = {kPi / 2 + 2.2 * (noise(++count_, 21) - 0.5), 0};
+                one = {look_ + (noise(++count_, 21) < 0.5 ? 1 : -1) * (1.5 + 0.5 * noise(count_, 22)), 0};  // beside its face
                 break;
             }
         }
@@ -443,8 +443,8 @@ HeapPose mood(int which, double clock) {
     if (which == 1) pose.eyes = pose.look = 0.6, pose.tall = 1.4, pose.wide = 1.5;
     if (which == 2) pose.flat = 0.9, pose.wide = 1.6, pose.eyes = 2.2;
     if (which == 3) pose.eye = HeapPose::kGlad, pose.cheers = true, pose.tall = 1.2;
-    if (which == 4) pose.eyes = pose.look = 0.75 * kPi, pose.reach = 1, pose.worn = 1;
-    if (which < 2) pose.slides[0] = {kPi / 2 + 0.5, 0.5};
+    if (which == 4) pose.eyes = pose.look = 0.8 * kPi, pose.tall = 1.1, pose.reach = 1, pose.worn = 1;
+    if (which < 2) pose.slides[0] = {pose.look + 1.6, 0.5};
     if (which == 5) pose.flat = 0.75, pose.eye = HeapPose::kClosed, pose.droops = 1, pose.low = 8;
     return pose;
 }

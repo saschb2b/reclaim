@@ -6,11 +6,13 @@ Three things hold for all four. Where it stands to Taper is its largest sign. It
 
 ## The one in the lee
 
-**Who it is.** A small heap of pale sand from the bottom of the lake, not as high as her knee. Its eyes are two wet pebbles. They slide over it to whatever it looks at, so it needs no head, and one sees from above what it is busy with. The eyes go first and the rest follows.
+**Who it is.** A small heap of the sand that lies in every drift, not as high as her knee. Its eyes are two wet pebbles. They slide over it to whatever it looks at, so it needs no head, and one sees from above what it is busy with. The eyes go first and the rest follows.
 
 **What it wants for itself** is a lee of its own. Wherever she stops, it begins to build one: a wall of pebbles, as high as its hands reach, against the wind that is there now. Then the wind turns, and the wall stands on the wrong side. The walls stay. Whoever comes back finds them at every place where the two have rested, and with the hours they get better.
 
-**What it is made of.** The wind draws a tail out of it and wears it down, so whoever looks at it knows where the wind comes from. In her lee it gathers again. Rain makes it dark and firm. Beside a fire its sand runs, so it sits behind her there as well. Flat on the ground it is sand, and two pebbles look at you.
+**What it is made of.** The wind draws a tail out of it and wears it down, so whoever looks at it knows where the wind comes from. In her lee it gathers again. Rain makes it dark and firm. Beside a fire its sand runs, so it sits behind her there as well. Flat on the ground it is sand without a line, and two pebbles look at you. When it turns quickly a slope of it slides down, and some grains stay behind and come after it.
+
+**What it must never be** is a ghost. The first try was pale and smooth, a white sheet with two holes, and in a story about somebody who has died everybody would think that this is her. So it has the colour of our sand at every hour, and its foot runs out into the land without a line. One finds it by its eyes and because it moves.
 
 **How they meet.** She comes upon a heap of sand that runs away in the wind. Two pebbles in it look at her. Whoever stops to look stands between it and the wind, and it stops running. If she stays, it gets up. If she goes on, it lies down again, and the next time she passes it is still there. Nobody has to say anything, and the player did it by standing still.
 
@@ -38,7 +40,7 @@ Three things hold for all four. Where it stands to Taper is its largest sign. It
 
 **What one would miss.** One would no longer know where the wind is. And one would stand in the wind, and nobody would be behind one.
 
-**What is weak.** It is sand on sand, so it is much paler than any ground there. In the yard and in houses there is no wind, and it needs something to do there. It may look like obedience, always at the same place. So it has to leave its place by itself about once a minute.
+**What is weak.** It is sand on sand, and in high grass one sees little more than its crest. In the yard and in houses there is no wind, and it needs something to do there. It may look like obedience, always at the same place. So it has to leave its place by itself about once a minute.
 
 ## The few
 

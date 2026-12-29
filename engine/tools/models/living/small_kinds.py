@@ -8,8 +8,8 @@ from PIL import Image
 
 from rig import TILE, TILES, Rig, ball, limb, pictures, vec, write
 
-DRY, WET, STONE, BREAK, FIND, SAND, PEBBLE, GLINT = range(8)
-COLOURS = {DRY: (206, 160, 98), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128), SAND: (206, 160, 98), PEBBLE: (34, 30, 38), GLINT: (255, 255, 255)}
+DRY, WET, STONE, BREAK, FIND, SAND, PEBBLE, GLINT, FOOT = range(9)
+COLOURS = {DRY: (158, 126, 80), WET: (92, 60, 40), STONE: (112, 82, 66), BREAK: (232, 204, 168), FIND: (70, 122, 128), SAND: (158, 126, 80), PEBBLE: (34, 30, 38), GLINT: (255, 255, 255), FOOT: (122, 97, 63)}  # What lies flat gets more light, so its foot is darker to look the same.
 
 
 def lee():
@@ -28,7 +28,7 @@ def lee():
     return r
 
 
-def rippled(shape, high=.2):
+def rippled(shape, high=.13):
     """The wind has drawn waves across it, as across any sand."""
     def far(p):
         return shape(p) - high * np.sin(2.5 * p[:, 1] + 1.3 * np.sin(.8 * p[:, 0] + .5) + .9 * np.sin(1.1 * p[:, 2]))
@@ -40,10 +40,10 @@ def heap_foot():
     r, dice = Rig('heap_foot'), np.random.default_rng(4)
     r.bone('root', None, (0, 0, 0))
     for i, a in enumerate(np.radians(np.linspace(-8, 188, 9))):
-        out, thick = 3.7 + dice.uniform(-.2, .5), dice.uniform(1.6, 2.1)
-        r.lump('root', ball((np.cos(a) * out, .1, np.sin(a) * out), (thick * 1.15, thick * .8, thick)), SAND)
-        out, thick, a = 5.4 + dice.uniform(-.2, .9), dice.uniform(.5, 1.1), a + dice.uniform(-.15, .15)
-        r.lump('root', ball((np.cos(a) * out, 0, np.sin(a) * out), (thick * 1.3, thick * .7, thick)), SAND)
+        out, thick = 3.3 + dice.uniform(-.2, .4), dice.uniform(1.4, 1.8)
+        r.lump('root', ball((np.cos(a) * out, .1, np.sin(a) * out), (thick * 1.2, thick * .55, thick)), FOOT)
+        out, thick, a = 4.9 + dice.uniform(-.2, 1), dice.uniform(.4, .8), a + dice.uniform(-.15, .15)
+        r.lump('root', ball((np.cos(a) * out, 0, np.sin(a) * out), (thick * 1.3, thick * .5, thick)), FOOT)
     return r
 
 
@@ -133,7 +133,7 @@ def pebble():
 def grain():
     r = Rig('grain')
     r.bone('root', None, (0, 0, 0))
-    r.lump('root', ball((0, .5, 0), .5), DRY)
+    r.lump('root', ball((0, .5, 0), .5), FOOT)
     return r
 
 
@@ -148,7 +148,7 @@ if __name__ == '__main__':
         write(rig, folder / f'{rig.name}.glb', 'small', **({'each': .6} if rig.name == 'lee' else {'each': .35, 'k': .6} if rig.name == 'heap' else {'each': .45}) if not isinstance(rig, Piece) else {})
     colour, shape = pictures(COLOURS.values())
     dice, side = np.random.default_rng(9), TILE
-    for ink in (SAND, DRY):  # grains
+    for ink in (SAND, DRY, FOOT):  # grains
         tile = colour[ink // TILES * side:(ink // TILES + 1) * side, ink % TILES * side:(ink % TILES + 1) * side]
         much = 1 + dice.normal(0, .07, (side, side)) - .24 * (dice.uniform(size=(side, side)) < .07) + .14 * (dice.uniform(size=(side, side)) < .05)
         tile[..., :3] = np.clip(tile[..., :3] * much[..., None], 0, 255)
