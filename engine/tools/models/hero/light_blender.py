@@ -169,6 +169,10 @@ for i, group in enumerate(GROUPS):
         front = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) @ ways[2] > 0
         on[own] = np.stack([q @ ways[0], q @ ways[1]], axis=-1) * .01 * np.where(front, 1, -1)[:, None, None] * (1, 1) + np.where(front, 0, 5)[:, None, None]
         on[own[~front], :, 1] *= -1
+    if f'{i}_on' in JOB:
+        own = np.flatnonzero(of == i)
+        assert len(own) == len(JOB[f'{i}_on']), f"{group['name']} has lost triangles"
+        on[own] = JOB[f'{i}_on'] * .01
 # As fine on all of it, finer where one looks: the size on the picture for the size in space
 edge = lambda q: np.linalg.norm(q - np.roll(q, 1, axis=1), axis=2).sum(axis=1)
 for i, group in enumerate(GROUPS):

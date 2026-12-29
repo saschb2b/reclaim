@@ -1,7 +1,7 @@
 """The woman who raised Taper. She has lived in the wind of the heath, and all her life she has stood on that side of whoever was with her. So one side of her is always wrapped and heavy and the other one
 is free, and whoever walks with her walks out of the wind. Sixty-six, broad, still, amused. She stands as Taper stands: Taper has it from her.
 
-In clay so far. The wrap lies on her left, and the fist below it holds it off. She carries nothing. The hat is a thing of its own, and nothing is stuck into it as long as it is hers."""
+The wrap lies on her left, and the fist below it holds it off. She carries nothing. The hat is a thing of its own, and nothing is stuck into it as long as it is hers."""
 import math
 
 import numpy as np
@@ -21,7 +21,25 @@ from ways import angles, between, finer, frame, smooth, turn, unit, vec
 MATTERS = {
     'skin': (190, 132, 96), 'fold': (146, 92, 68), 'lip': (176, 96, 80), 'lip line': (104, 48, 44), 'teeth': (246, 236, 216), 'mouth': (92, 30, 34), 'tongue in mouth': (206, 100, 88), 'white': (248, 242, 230), 'iris': (112, 134, 128), 'iris dark': (58, 74, 78), 'iris light': (168, 190, 176),
     'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (214, 208, 198), 'hair': (222, 216, 206), 'hair2': (206, 198, 188),
-    'wrap': (120, 116, 122), 'wrap inside': (160, 150, 140), 'hem': (100, 96, 102), 'dress': (150, 146, 142), 'skirt': (134, 130, 128), 'sash': (112, 106, 104), 'boots': (92, 86, 84), 'sole': (60, 56, 56)}
+    # Felt as grey as rain over the heath, with a lining that was once as red as embers. The linen is what is left of white. The patch at her elbow is of the cloth that Taper's coat was cut from
+    'wrap': (86, 98, 126), 'wrap inside': (186, 78, 44), 'hem': (62, 70, 94), 'band': (178, 82, 50), 'band2': (222, 196, 142), 'patch': (56, 134, 104), 'patch thread': (226, 208, 164),
+    'dress': (222, 206, 176), 'skirt': (112, 66, 62), 'skirt hem': (78, 48, 50), 'skirt band': (148, 96, 76), 'sash': (206, 148, 72), 'boots': (84, 56, 42), 'sole': (50, 42, 40)}
+
+
+def felt(row, column):
+    """What lies where on her wrap: two woven bands above the hem, and a patch where her elbow has worn it."""
+    if row in (38, 39):
+        return 'band'
+    if row == 41:
+        return 'band2'
+    down, across = row - 21, column - 32
+    if 0 <= down <= 8 and 0 <= across <= 11:
+        return 'patch thread' if (down in (0, 8) and across % 2 == 0) or (across in (0, 11) and down % 2 == 0) else 'patch'
+    return 'hem' if row > 43 else 'wrap'
+
+
+def linen(row, column):
+    return 'skirt band' if row == 37 else 'skirt hem' if row > 39 else 'skirt'
 
 LESS = 1.0  # so much coarser is all but her head, for rounds on her face
 
@@ -36,11 +54,11 @@ BUILD = dict(HERS, hips=9.8, neck=16.1, head=6.9, leg=(4.30, 4.10), arm=(3.75, 3
 
 # Taper's own stance, the same leg and the same tilt, but calmer: she needs less of it
 STANDS = dict(hips=(.70, -.60, -.18), below=(-5, -15, 6), above=(5, 27, -5), head=(-7, -50, 6), neck=(0, -1.45, -.45), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
-              left=((4.7, -4.4, 10.8), (.70, -.68, .10), (-.15, -.75, -.10), (.95, .45, .05)), right=((-5.2, -.9, 8.7), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: 1.0, -1: .38}, blow=1.0)
+              left=((4.7, -4.4, 10.8), (.70, -.68, .10), (-.15, -.75, -.10), (.95, .45, .05)), right=((-5.2, -.9, 8.7), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: 1.0, -1: .38}, blow=1.0, opens=0.0)
 POSES = {
     # Somebody is cold and has not said so. The arm goes up, and she looks at them and not at the wind
     'opens': dict(STANDS, hips=(-.30, .1, -.2), below=(3, -13, -3), above=(4, 22, 5), head=(30, -42, -7), neck=(0, -1.40, -.40), feet=((2.5, -.3, 0), (-1.9, .3, 0)), toes=((.6, -1, 0), (-.35, -1, 0)), knees=((.3, -1, 0), (-.2, -1, 0)),
-                  left=((9.4, -1.8, 19.2), (0, -.2, 1), (.9, -.2, .3), (.2, .8, -.5)), opens=True),
+                  left=((9.4, -1.8, 19.2), (0, -.2, 1), (.9, -.2, .3), (.2, .8, -.5)), opens=1.0),
     'stand': STANDS,
     'neutral': dict(hips=(0, 0, 0), below=(0, 0, 0), above=(0, 0, 0), head=(0, -6, 0), neck=(0, -.95, .18), feet=((1.95, 0, 0), (-1.95, 0, 0)), toes=((.16, -1, 0), (-.16, -1, 0)), knees=((.12, -1, 0), (-.12, -1, 0)),
                     left=((7.4, -.2, 9.4), (0, -1, -.05), (.72, -.05, -.69), (.2, 1, .1)), right=((-7.4, -.2, 9.4), (0, -1, -.05), (-.72, -.05, -.69), (-.2, 1, .1)), fingers={1: .35, -1: .35}, blow=0.0)}
@@ -56,7 +74,7 @@ FACES['her'] = dict(head.HER, outline='old', fine=.35, planes=True, turn_out=7, 
                     eye=(.163, -.207, .430), eye_scale=1.02, iris=.72, pupil=.46, slant=-.05, open_up=.46, open_down=.23, flat=.50, lid=.024, lashes=.50,
                     cheek_up=.016, bone=.006, jaw=.016, full=-.004, chin_out=-.006, round=1.0, lips=.50, line=.34, mouth_wide=.134, mouth_up=-.028, smile=.040, smirk=.012, bend=2.6, nose_high=1.0, flush=FLUSH, ears=(1, -1), ear=1.12,
                     brows=((.054, .588, .015), (.124, .608, .026), (.214, .592, .023), (.298, .546, .008)))
-FELT = dict(FEELINGS, rest={}, glad=dict(shut=1.0, meet=.40, slant=-.10, brow_add=((.018, .026, .018, .002),) * 2, smile=.052, smirk=.008, bend=2.2, mouth_wide=.158, mouth_up=-.012, lips=.42, gape=(.012, .072, 2.6, .42), laughs=1.0))
+FELT = dict(FEELINGS, rest={}, shut=dict(shut=1.0, brow_add=((-.006,) * 4,) * 2), glad=dict(shut=1.0, meet=.40, slant=-.10, brow_add=((.018, .026, .018, .002),) * 2, smile=.052, smirk=.008, bend=2.2, mouth_wide=.158, mouth_up=-.012, lips=.42, gape=(.012, .072, 2.6, .42), laughs=1.0))
 
 
 class Old(Head):
@@ -141,39 +159,54 @@ def thin(r, c, much, least, closed=False):
     return (least + (much - least) * (1 - end))[..., None]
 
 
-def wrap(cut, w, p):
+def wrap_as(w, p):
     """A square of felt as heavy as a door. It lies over the shoulder in the wind, and her arm below holds it off: from there it hangs, behind her to her calves, and what nothing holds is blown past her free
-    side. `opens`: she lifts it with her arm, and there is room for somebody under it."""
-    t, a, blow, opens = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow'], p.get('opens')
+    side. `opens`, 0 to 1: she lifts it with her arm, and there is room for somebody under it. `gust`: where the waves in it are, once round in 1."""
+    t, a, blow, opens = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow'], float(p.get('opens', 0))
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
-    mid, held = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0)
+    mid, held, hips = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0), w.places[0]
+    heel = 1.2 * max(max(l['foot'][1] + 1.6 * l['up'][1] for l in w.legs.values()) - 1.4, 0)
+
+    def low(x, y, z):  # behind her legs: it goes with her hips, and it gets no longer when she kneels
+        much = min(z / 9.6, 1)
+        return vec(x + (hips[0] - .70) * much, y + (hips[1] + .60) * much + heel * (1 - much), z * min(hips[2] / 9.62, 1.02))
     back = [  # from the middle of her back to the free side
-        [t(.35, 2.55, 21.4), t(.8, 3.95, 19.9), t(1.0, 3.60, 17.4), vec(1.9, 2.30, 9.4), vec(1.8, 2.45, 5.9), vec(1.6, 3.5, 2.0)],
-        [t(-1.35, 2.35, 20.7), t(-1.5, 3.65, 19.5), t(-1.5, 3.35, 17.3), vec(-1.3, 2.30, 9.4), vec(-2.0 - .5 * blow, 2.9 - .2 * blow, 5.6), vec(-2.2 - 1.8 * blow, 3.7 - 1.7 * blow, 2.4 - 1.5 * blow)],
-        [t(-2.15, 1.35, 19.3), t(-2.3, 2.25, 18.6), t(-2.3, 2.3, 17.1), vec(-2.7 - .3 * blow, 2.1, 10.2), vec(-3.1 - .6 * blow, 2.7 - .3 * blow, 7.0 - .3 * blow), vec(-3.0 - 5.2 * blow, 3.6 - 1.9 * blow, 3.4 - .1 * blow)]]
-    if opens:
-        sheet = [
+        [t(.35, 2.55, 21.4), t(.8, 3.95, 19.9), t(1.0, 3.60, 17.4), low(1.9, 2.30, 9.4), low(1.8, 2.45, 5.9), low(1.6, 3.5, 2.0)],
+        [t(-1.35, 2.35, 20.7), t(-1.5, 3.65, 19.5), t(-1.5, 3.35, 17.3), low(-1.3, 2.30, 9.4), low(-2.0 - .5 * blow, 2.9 - .2 * blow, 5.6), low(-2.2 - 1.8 * blow, 3.7 - 1.7 * blow, 2.4 - 1.5 * blow)],
+        [t(-2.15, 1.35, 19.3), t(-2.3, 2.25, 18.6), t(-2.3, 2.3, 17.1), low(-2.7 - .3 * blow, 2.1, 10.2), low(-3.1 - .6 * blow, 2.7 - .3 * blow, 7.0 - .3 * blow), low(-3.0 - 5.2 * blow, 3.6 - 1.9 * blow, 3.4 - .1 * blow)]]
+    over = (elbow + shoulder) / 2
+    sheets = [[
             [held + vec(2.1, -.5, .0), held + vec(2.4, -.6, -1.8), held + vec(2.7, -.3, -5.0), held + vec(3.0, .3, -8.6), held + vec(3.4, .9, -12.0), held + vec(3.9, 1.5, -15.2)],
             [held + vec(.1, .3, .75), held + vec(.3, .9, -1.4), held + vec(.5, 1.5, -5.0), held + vec(.8, 2.1, -9.0), held + vec(1.1, 2.7, -12.7), held + vec(1.4, 3.2, -16.2)],
             [elbow + vec(0, .1, 1.25), elbow + vec(.1, 1.4, -.8), vec(elbow[0], 2.5, 13.4), vec(elbow[0] + .1, 3.1, 9.6), vec(elbow[0] + .2, 3.7, 5.9), vec(elbow[0] + .3, 4.3, 2.1)],
-            [shoulder + vec(.2, .2, 1.45), shoulder + vec(.3, 1.8, -.6), vec(shoulder[0] + .3, 2.9, 14.0), vec(shoulder[0] + .3, 2.7, 9.6), vec(shoulder[0] + .3, 3.2, 5.9), vec(shoulder[0] + .3, 4.0, 2.0)]] + back
-    else:
-        sheet = [  # from her breast round the shoulder: each from its upper edge over the arm to the hem
+            [over + vec(.1, .2, 1.40), over + vec(.2, 1.6, -.7), vec(over[0] + .2, 2.8, 13.7), vec(over[0] + .2, 2.9, 9.6), vec(over[0] + .2, 3.5, 5.9), vec(over[0] + .3, 4.2, 2.0)],
+            [shoulder + vec(.2, .2, 1.45), shoulder + vec(.3, 1.8, -.6), vec(shoulder[0] + .3, 2.9, 14.0), vec(shoulder[0] + .3, 2.7, 9.6), vec(shoulder[0] + .3, 3.2, 5.9), vec(shoulder[0] + .3, 4.0, 2.0)]],
+        [  # from her breast round the shoulder: each from its upper edge over the arm to the hem
             [t(-1.05, -1.95, 19.75), t(.35, -2.55, 18.5), held + vec(-.9, .5, 1.5), held + vec(0, -.1, .35), held + vec(-.35, -.25, -2.3), held + vec(.75, .25, -4.7)],
             [t(.95, -1.75, 20.5), t(2.3, -2.3, 19.0), held + vec(.3, .6, 1.45), held + vec(1.0, -.1, .1), held + vec(1.0, -.2, -3.4), held + vec(1.5, .3, -6.7)],
             [t(2.15, -1.05, 21.15), shoulder + vec(.8, -1.2, -.2), mid + vec(.1, -.3, 1.15), mid + vec(1.1, -.6, -.4), mid + vec(1.3, -.6, -3.9), mid + vec(1.6, -.5, -6.9)],
             [t(2.5, .25, 21.25), shoulder + vec(1.25, .25, -.10), elbow + vec(.35, -.2, .95), elbow + vec(1.05, .1, -.6), elbow + vec(.9, .2, -4.4), vec(elbow[0] + 1.3, elbow[1] + .2, 2.9)],
-            [t(1.8, 1.75, 21.1), shoulder + vec(.35, 2.35, -.6), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 2.6, -4.8), vec(elbow[0] - .3, elbow[1] + 3.3, 2.3)]] + back
+            [t(1.8, 1.75, 21.1), shoulder + vec(.35, 2.35, -.6), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 2.6, -4.8), vec(elbow[0] - .3, elbow[1] + 3.3, 2.3)]]]
+    sheet = [*(np.array(sheets[0]) * opens + np.array(sheets[1]) * (1 - opens)), *np.array(back)]
     grid = finer(np.array(sheet).transpose(1, 0, 2), 46, 96)
     grid = wavy(grid, 5.5, .80, lead=.12, start=.40, seed=.8)
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
     grid[..., 2] += smooth(.6, 1, r) * .45 * np.sin(2 * math.pi * 5.5 * c + 2.2)  # so its hem is no straight line, not even in black
     free = smooth(.70, 1, c) * smooth(.42, 1, r) * blow  # what nothing holds flutters
-    grid = grid + free[..., None] * (np.sin(17 * c + 4 * r - 1.2)[..., None] * vec(.2, .85, .8))
+    gust = 2 * math.pi * p.get('gust', 0)
+    grid = grid + free[..., None] * (np.sin(17 * c + 4 * r - 1.2 - gust)[..., None] * vec(.2, .85, .8))
+    if 'gust' in p:  # and all that hangs moves a little, one part after the other
+        grid = grid + (smooth(.35, 1, r) * (np.sin(9 * c - gust) - np.sin(9 * c)))[..., None] * vec(.10, .26, .04) * (.35 + blow)
     grid = worn(grid, .85, 3)
     grid[..., 2] = np.maximum(grid[..., 2], .5)
+    return grid
+
+
+def wrap(cut, w, p):
+    grid, t, a, opens = wrap_as(w, p), (lambda *q: w.wear(vec(*q))), w.arms[1], p.get('opens')
+    r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
     cut.begin('wrap')
-    cut.cloth(grid, thin(r, c, .40, .14), 'wrap', 'wrap inside', 'hem')
+    cut.cloth(grid, thin(r, c, .40, .14), felt, 'wrap inside', 'hem')
     # Its upper edge is turned over once, low, so that her neck and her face are free
     top = between(grid[1] + (0, 0, .05), 60)
     put(cut, 'wrap edge', chain(top, np.interp(np.linspace(0, 1, 60), (0, .3, .6, 1), (.34, .46, .44, .30)), .05), top, 1.2, 'wrap', .12)
@@ -185,7 +218,7 @@ def wrap(cut, w, p):
     put(cut, 'wrap edge', chain(between(line, 40), np.interp(np.linspace(0, 1, 40), (0, .5, 1), (.34, .30, .42)), .05, .7, [unit(v - w.wear(vec(0, 0, 18))) for v in between(line, 39)]), line, 1.2, 'wrap', .10)
 
 
-def skirt(cut, w, p):
+def skirt_as(w, p):
     """It hangs over her legs, so that one sees on which of them she stands: straight down from the hip on that side, and over the knee on the other one, where it is tight. Between them it falls in."""
     hip, blow, columns = w.places[0], p['blow'], 96
     a = np.linspace(0, 2 * math.pi, columns, endpoint=False)
@@ -193,9 +226,10 @@ def skirt(cut, w, p):
     apart = lambda q, one, two: np.linalg.norm(q - one - np.clip(((q - one) @ (two - one)) / max((two - one) @ (two - one), 1e-6), 0, 1)[..., None] * (two - one), axis=-1)
     knees = {s: w.legs[s]['knee'] for s in (1, -1)}
     free = max((1, -1), key=lambda s: -knees[s][1] + abs(knees[s][0] - hip[0]) * .3)  # the leg that does not carry her
-    rows, heights = [], np.linspace(hip[2] - .4, 2.2, 26)
+    rows, lowest = [], 2.2 - 1.7 * smooth(8.6, 6.4, hip[2])  # on the ground when she kneels
+    heights = np.linspace(hip[2] - .4, lowest, 26)
     for z in heights:
-        far = smooth(hip[2] - .4, 2.2, z)
+        far = smooth(hip[2] - .4, lowest, z)
         middle, there = np.zeros(2), []
         for s in (1, -1):
             l = w.legs[s]
@@ -233,9 +267,17 @@ def skirt(cut, w, p):
     wave = 1 - 2 * np.abs(np.sin(f / 2)) ** .75
     normal = np.column_stack([ways, np.zeros(columns)])
     grid = grid + normal * (wave * tight * (.10 + .34 * smooth(.2, 1, r)) * smooth(.04, .2, r))[..., None]
-    grid = worn(grid, .60, 8)
+    if 'gust' in p:
+        gust = 2 * math.pi * p['gust']
+        grid = grid + normal * (smooth(.4, 1, r) * tight * .10 * (np.sin(3 * a - gust) - np.sin(3 * a)))[..., None]
+    return worn(grid, .60, 8)
+
+
+def skirt(cut, w, p):
+    grid = skirt_as(w, p)
+    r = np.linspace(0, 1, grid.shape[0])[:, None]
     cut.begin('skirt')
-    cut.cloth(grid, thin(r, np.linspace(0, 1, columns)[None], .26, .12, True), 'skirt', closed=True)
+    cut.cloth(grid, thin(r, np.linspace(0, 1, grid.shape[1])[None], .26, .12, True), linen, 'skirt hem', closed=True)
 
 
 def boots(cut, w):

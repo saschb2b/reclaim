@@ -34,6 +34,20 @@ void mix(const HeroPose& from, HeroPose& to, float part) {
     }
 }
 
+// Turned round to its left, wherever its body has it, and the chest goes a part of the way with it.
+void turn_head(const HeroBody& body, double degrees, HeroPose& pose) {
+    constexpr double kChest = 0.25;
+    for (const auto& [name, share] : {std::pair{"chest", kChest}, std::pair{"head", 1 - kChest}}) {
+        const int bone = body.bone(name);
+        if (bone < 0) return;
+        Quaternion over;
+        for (int i = body.bones[static_cast<size_t>(bone)].parent; i >= 0; i = body.bones[static_cast<size_t>(i)].parent) over = pose.bones[static_cast<size_t>(i)].turn * over;
+        const double half = degrees * share * kPi / 360;
+        Quaternion& own = pose.bones[static_cast<size_t>(bone)].turn;
+        own = back(over) * Quaternion{0, static_cast<float>(std::sin(half)), 0, static_cast<float>(std::cos(half))} * over * own;
+    }
+}
+
 }  // namespace
 
 void Figures::open(int rows) {
@@ -119,7 +133,50 @@ Figures::Shown Figures::shown_of(One& one, const Beast& beast, const Rules& stat
     return shown;
 }
 
+// Her eyes belong to Taper as soon as Taper is near, and to the smoke when nobody is. Whoever stands still beside her gets a hand on the shoulder, and at the fire a place under her wrap.
+Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& state) const {
+    constexpr double kNear = 95, kBeside = 15, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
+    constexpr double kUnder = 61, kAtHand = -84;                            // Where Taper is then: so many degrees to her left (her_moves.py)
+    constexpr double kNeck = 52;
+    Shown shown;
+    shown.is_there = !her.inside;
+    shown.half = 6;
+    shown.turned = degrees_of(her.dir), shown.over = 0.35;
+    const double across = state.hero.x - her.x, down = state.hero.y - her.y, far = std::hypot(across, down), there = degrees_of(std::atan2(down, across));
+    const bool at_step = std::hypot(kHouse.step.x - her.x, kHouse.step.y - her.y) < 26;
+    if (one.pace > 4 || her.inside) {
+        one.began = -1;
+        shown.name = "walks", shown.over = 0.2;
+        return shown;
+    }
+    if (at_step && (state.story.at == 4 || state.story.at == 5)) {
+        shown.name = "listens", shown.over = 0.9;
+        return shown;
+    }
+    const bool is_beside = far < kBeside && state.hero.still > kWaits;
+    if (is_beside && one.began < 0) one.began = time_;
+    if (far > kBeside + 3) one.began = -1;
+    if (one.began >= 0) {
+        const double t = time_ - one.began;
+        shown.turned = there - (state.hearth_lit ? kUnder : kAtHand);
+        if (!state.hearth_lit) shown.name = "shoulder", shown.over = 0.6;
+        else if (t < kOpens) shown.name = "opens", shown.lasts = kOpens, shown.part = t / kOpens, shown.over = 0.25;
+        else shown.name = "holds", shown.over = 0.3;
+        return shown;
+    }
+    if (far > kNear) {
+        shown.name = "watches", shown.turned = degrees_of(state.wind.a), shown.over = 0.6;
+        return shown;
+    }
+    shown.name = "stands";
+    const double aside = std::remainder(there - shown.turned, 360.0);
+    if (std::fabs(aside) > kNeck) shown.turned = there - std::copysign(kNeck * 0.6, aside);  // Her neck is old. She turns all of herself.
+    shown.looks = std::remainder(there - shown.turned, 360.0);
+    return shown;
+}
+
 Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& state) const {
+    if (person.kind == Person::kHer) return shown_of_her(one, person, state);
     Shown shown;
     shown.turned = degrees_of(person.dir);
     shown.is_there = !person.inside;
@@ -173,6 +230,8 @@ void Figures::show(One& one, const Body& body, const Shown& what, double seconds
     else if (movement->ahead > 0) one.phase = std::fmod(one.phase + one.pace * seconds / static_cast<double>(movement->ahead), 1);
     else one.phase = std::fmod(one.phase + seconds / static_cast<double>(movement->seconds) * (0.92 + 0.16 * hash(one.number, one.kind, 62)), 1);
     kind.body.pose(*movement, static_cast<float>(one.phase), one.now);
+    one.looks += (what.looks - one.looks) * (is_new ? 1 : std::min(1.0, seconds * 5));
+    if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1)};
 }

@@ -36,6 +36,7 @@ private:
         double turned = 0;    // in degrees, 0 to the south and 90 to the east
         double up = 0;        // so high in the air it is,
         double sunk = 0;      // and so deep in the water
+        double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
         double half = 7;      // of what it touches of the ground
     };
@@ -48,6 +49,8 @@ private:
         double stride = 0, pace = 0;       // so far it has walked, and how fast it is
         double phase = 0, since = 0;       // of its movement from 0 to 1, and for how long it has that
         bool lay = false;                  // on the ground, before it noticed something
+        double began = -1;                 // when somebody came close to her
+        double looks = 0;                  // where its head is on its way there
         beyond::HeroPose before, now;      // the movement before this one, where that ended, and what one sees
         beyond::Living living;
     };
@@ -55,6 +58,7 @@ private:
     void show(One& one, const Body& body, const Shown& what, double seconds);
     Shown shown_of(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of(One& one, const Person& person, const Rules& state) const;
+    Shown shown_of_her(One& one, const Person& her, const Rules& state) const;
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
 

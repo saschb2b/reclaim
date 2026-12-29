@@ -300,14 +300,6 @@ class Two:
         self.r.move('stands', seconds, (act, 16), loop=True)
 
 
-def her():
-    t = Two('her', 1, skirt=1, bun=True)
-    # Upright, the hands behind her back, and the chin points to what she means.
-    t.stands(5, hands=((1, 8.4, -2.6, 0, .9),) * 2, head=lambda u: (-6, 16 * wave(u), 0))
-    t.walks(13, hands=((1, 8.4, -2.6, 0, .9),) * 2, bends=2)
-    return t.r
-
-
 def okka():
     t = Two('okka', .92, skirt=1, coat=STRAW, bun=True, wide=1.12)
     t.sits(-4.6, 16, 18)
@@ -339,7 +331,7 @@ def jelle():
     return t.r
 
 
-CAST = (wolf, dog, sheep, mud, old, her, okka, fenna, tjark, jelle)
+CAST = (wolf, dog, sheep, mud, old, okka, fenna, tjark, jelle)
 
 
 def png(path, picture):

@@ -6,7 +6,9 @@ Small pictures get a second skin with a quarter of the triangles, on the same pi
 Writes build/hero/light/HERO.npz, HERO-small.npz, HERO-colour.png and HERO-shape.png."""
 import importlib
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -74,7 +76,7 @@ WORK = {}
 
 
 def blender(script, *more):
-    said = subprocess.run(['/snap/bin/blender', '-b', '--factory-startup', '-P', str(HERE / script), '--', *map(str, more)], capture_output=True, text=True)
+    said = subprocess.run([os.environ.get('BLENDER') or shutil.which('blender') or '/snap/bin/blender', '-b', '--factory-startup', '-P', str(HERE / script), '--', *map(str, more)], capture_output=True, text=True)
     print('\n'.join(line for line in (said.stdout + said.stderr[-3000:]).splitlines() if '->' in line or 'went below' in line or 'picture used' in line or 'Error' in line or 'error' in line or 'line ' in line))
 
 
@@ -117,13 +119,15 @@ def main(hero, side=1024, again=False):
     """again: only the colours are new, the form is what Blender made of it the last time."""
     started, fine = time.time(), side * 2
     settings = importlib.import_module(f'{hero}_light')
-    sources = {'figure': Source(made(hero, 'neutral')), **{name: Source(cut, False) for name, cut in settings.things().items()}}
+    sources = {'figure': Source(made(hero, getattr(settings, 'POSE', 'neutral'))), **{name: Source(cut, False) for name, cut in settings.things().items()}}
     job, groups, seen = {}, [], []
     for i, group in enumerate(settings.GROUPS):
         source = sources[group.get('of', 'figure')]
         shape = source.chosen(group, group['parts'])
         all_of_it = source.chosen({k: v for k, v in group.items() if k not in ('matters', 'without')} if group.get('bake_all') else group, group['parts'] + group.get('bake', []))
-        job[f'{i}_places'], job[f'{i}_triangles'] = group['form']() if 'form' in group else source.mesh(shape)
+        job[f'{i}_places'], job[f'{i}_triangles'], *on = group['form']() if 'form' in group else source.mesh(shape)
+        if on:  # a net that says itself how it lies on the picture
+            job[f'{i}_on'] = on[0]
         job[f'{i}_all_places'], job[f'{i}_all_triangles'] = source.mesh(all_of_it)
         job[f'{i}_all_flat'] = source.of[all_of_it] < 0
         seen.append((source, all_of_it))
