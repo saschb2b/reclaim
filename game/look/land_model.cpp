@@ -748,7 +748,7 @@ void LandModel::lay(Scene& scene, const Rules& state) {
         by_cells(false, [&](const Piece& piece, size_t at) {
             const double low = static_cast<double>(piece.low[at]), inside = static_cast<double>(piece.inside[at]), dries = 0.16 + 0.42 * low;
             const double from_rain = 0.40 * fell * (1 - smooth(dries, dries + 0.16, wake));
-            const double takes = fell * clamp((wake + 0.09 - static_cast<double>(piece.when[at])) * 9, 0, 1), wide = 24 + 34 * low;
+            const double takes = fell * clamp((wake + 0.24 - static_cast<double>(piece.when[at])) * 7, 0, 1), wide = 24 + 34 * low;
             const double from_water = 0.62 * takes * (0.45 * smooth(-wide, -wide * 0.35, inside) + 0.55 * smooth(-wide * 0.45, -2, inside));
             return std::max(from_rain, from_water);
         }, 0x1c130b);
