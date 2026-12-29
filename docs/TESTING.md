@@ -22,6 +22,7 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
 Builds and checks already take one of two places. Put `heavy` only before other commands. A third waits and says why. Two builds of the same checkout also wait for one another.
+What a heavy job starts shares its place.
 Closing the program gives the place back. Each build uses at most eight compiler jobs unless you set `CMAKE_BUILD_PARALLEL_LEVEL`.
 
 The programs in `.build/check/game` stay. Engine tests run in groups of twenty. Each group gives up its programs when it finishes, even when a test fails.
@@ -33,6 +34,8 @@ Each checkout keeps its own small object files. Ninja needs them to link the pro
 
 For an existing shared folder or several clones, set `RECLAIM_HOME` to its full path. Or run `git config --local reclaim.home "FULL PATH"` once for all worktrees of a clone.
 The folder may contain tools in `bin`, the cache in `ccache` and the two locks in `slots`. An explicit `CCACHE_DIR` still wins.
+**Is the disk small or slow?** Set `RECLAIM_BUILD` to a folder on another one, or run `git config --local reclaim.build "FULL PATH"` once for all worktrees of a clone.
+Each new checkout then builds there, and a link stands where its `.build` would be. A `.build` that is already there stays where it is.
 On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender under Program Files. Use the Python that has NumPy for making models.
 
 ## Plays without a picture
@@ -62,6 +65,16 @@ A hidden window takes the same steps with a controller or keys. Each run checks 
 mkdir -p .build/shots/pad .build/shots/keys
 .build/check/game/reclaim --pad .build/shots/pad
 .build/check/game/reclaim --keys .build/shots/keys
+```
+
+## The pages
+
+The other scripts go straight into play. These two start on the title. They visit both tabs, change the signs and vibration, play, pause, open Options again and decide to stay. The clock of the rules must stand still on the title and in pause. It must move again after Resume. Each run writes the loading picture, the bare yard and five pages. Add `small` for 640 by 480.
+
+```sh
+mkdir -p .build/shots/pages .build/shots/pages-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pages
+python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
 ```
 
 ## To the green garden

@@ -29,15 +29,15 @@ ModelSpace space_at(const Vector& at, const Turn& turn = {}, double size = 1) {
 }  // namespace
 
 // Of four trees: pointed, round, long and narrow, and with lobes. What has lain there for long is brown and has rolled up.
-void add_fallen(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
+void add_fallen(const Vector& at, const Turn& turn, double size, double look, bool autumn, Corners& to) {
     struct Kind {
         double wide, high, stalk;
-        Box::Colour colours[4];
+        Box::Colour summer[4], autumn[4];  // the green of the trees that lose them too early, and rust and ochre with a last bit of green
     };
-    constexpr Kind kKinds[] = {{0.58, 1, 0.6, {Box::kAmber, Box::kPumpkin, Box::kHuskOpen, Box::kPumpkinShade}},
-                               {0.80, 0.84, 0.9, {Box::kAmber, Box::kOchre, Box::kHuskOpen, Box::kOchre}},
-                               {0.27, 1.25, 0.3, {Box::kOchre, Box::kCrust, Box::kStraw, Box::kDeepPumpkin}},
-                               {0.66, 1.1, 0.4, {Box::kCrust, Box::kDeepPumpkin, Box::kPumpkinShade, Box::kCrust}}};
+    constexpr Kind kKinds[] = {{0.58, 1, 0.6, {Box::kReed, Box::kMossStone, Box::kOlive, Box::kDarkReed}, {Box::kCrust, Box::kTent, Box::kOchre, Box::kDarkGold}},
+                               {0.80, 0.84, 0.9, {Box::kMossStone, Box::kDarkReed, Box::kReed, Box::kThatchOld}, {Box::kDullGold, Box::kOchre, Box::kThatch, Box::kDarkGold}},
+                               {0.27, 1.25, 0.3, {Box::kThatchOld, Box::kReed, Box::kStraw, Box::kThatchOld}, {Box::kThatch, Box::kOlive, Box::kThatchOld, Box::kOchre}},
+                               {0.66, 1.1, 0.4, {Box::kDarkReed, Box::kMossStone, Box::kOlive, Box::kReed}, {Box::kTent, Box::kOchre, Box::kOldCopper, Box::kCrust}}};
     const auto own = [&](double times) { return look * times - std::floor(look * times); };
     const int which = std::min(static_cast<int>(look * 4), 3);
     const Kind& kind = kKinds[which];
@@ -45,7 +45,8 @@ void add_fallen(const Vector& at, const Turn& turn, double size, double look, Co
     const size_t first = to.size();
     Modeller leaf(space_at(at, turn, size * (is_old ? 0.85 : 1)), true, to);
     const double curl = is_old ? 0.75 + 0.35 * own(53) : 0.08 + 0.34 * own(53), bent = 0.5 * (own(17) - 0.5);
-    const Paint paint = painted(is_old ? Box::kCrust : kind.colours[static_cast<size_t>(own(13) * 3.99)], Matter::kLeaves, (is_old ? 0.62 : 0.82) + 0.34 * own(71), 1);
+    const size_t tone = static_cast<size_t>(own(13) * 3.99);
+    const Paint paint = painted(is_old ? (autumn ? Box::kOchre : Box::kThatch) : autumn ? kind.autumn[tone] : kind.summer[tone], Matter::kLeaves, (is_old ? 0.62 : 0.82) * (autumn ? 0.56 : 1) + (autumn ? 0.24 : 0.34) * own(71), 1);
     // Along its rib from the stalk to the tip. Both halves rise from that, and its tip bends up.
     leaf.surface(2, which == 3 ? 7 : 4, paint, [&](double across, double along) {
         const double side = across * 2 - 1, lobes = which == 3 ? 0.78 + 0.22 * std::cos(along * kTau * 3 + kPi) : 1;

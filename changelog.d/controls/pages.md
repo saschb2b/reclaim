@@ -1,0 +1,1 @@
+- **Pause the game with Start or P.** Change the picture, button signs and vibration from the title or while paused. If the controller drops out, the game waits for you.
