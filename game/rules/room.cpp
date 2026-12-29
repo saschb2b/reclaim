@@ -11,11 +11,12 @@ void Rules::make_room() {
     };
     std::vector<Walker> all;
     all.reserve(2 + wolves.size() + people.size() + sheep.size());
-    if (dead <= 0) all.push_back({&hero, 5, 3});
+    const bool tucked = hero.roll > 0 && !hero.flies;
+    if (dead <= 0) all.push_back({&hero, tucked ? 1.0 : 5.0, 3});
     for (Person& p : people) if (!p.inside) all.push_back({&p, 5, p.walks ? 0 : 2});
     for (Sheep& s : sheep) all.push_back({&s, 5, s.goes ? 0 : 1});
     if (dog.there) all.push_back({&dog, 4, dog.state == Dog::kLies ? 1 : 0});
-    for (Beast& w : wolves) if (!w.under) all.push_back({&w, 6, w.rising > 0 ? 3 : w.state == Beast::kSleep ? 2 : 0});
+    for (Beast& w : wolves) if (!w.under) all.push_back({&w, 6, w.hit_stop > 0 || w.rising > 0 ? 3 : w.state == Beast::kSleep ? 2 : 0});
 
     // Several short passes share a shove down the line at a narrow ford.
     for (int pass = 0; pass < 8; pass++) {
@@ -24,7 +25,7 @@ void Rules::make_room() {
             const Walker& a = all[i];
             const Walker& b = all[j];
             const double dx = a.body->x - b.body->x, dy = a.body->y - b.body->y;
-            const double space = a.radius + b.radius + 3;
+            const double space = a.radius + b.radius + (tucked && b.body == &hero ? 0 : 3);
             if (std::abs(dx) >= space || std::abs(dy) >= space) continue;
             const double far = length(dx, dy);
             if (far >= space - 0.01) continue;

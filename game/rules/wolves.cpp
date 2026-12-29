@@ -6,6 +6,9 @@ namespace reclaim {
 namespace {
 
 constexpr int kTough = 4;
+// Seconds of stillness on contact. One sweep through a crowd takes only the longest pause.
+constexpr double kBladeStop = 0.07, kStruckStop = 0.10, kLastStop = 0.10, kFallStop = 0.13;
+constexpr double kDullStop = 0.10, kBiteStop = 0.08, kOtherStop = 0.05;
 constexpr double kWarning = 1.55;
 constexpr Point kHeap[] = {{4, 2}, {0, -16}, {40, -16}, {-36, -22}, {24, 34}, {-26, 30}};                    // how they lie together,
 constexpr Point kRidge[] = {{560, 110}, {610, 150}, {650, 96}, {700, 140}, {530, 160}, {740, 100}};          // where they live once there is water,
@@ -45,17 +48,35 @@ void Rules::push(Beast& beast, double dt, How how, double r) {
     beast.hurt = std::max(0.0, beast.hurt - dt), beast.held = std::max(0.0, beast.held - dt), beast.cool = std::max(0.0, beast.cool - dt);
     if (std::fabs(beast.push_x) + std::fabs(beast.push_y) < 4) return;
     go(beast, beast.push_x * dt, beast.push_y * dt, r, how);
-    beast.push_x -= beast.push_x * std::min(1.0, dt * 7), beast.push_y -= beast.push_y * std::min(1.0, dt * 7);
+    const double decay = beast.swept ? 15 : 7;
+    beast.push_x -= beast.push_x * std::min(1.0, dt * decay), beast.push_y -= beast.push_y * std::min(1.0, dt * decay);
 }
 
-void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard) {
-    if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) return tell(Event::kDull, beast.x, beast.y);
+bool Rules::bite(Beast& beast) {
+    if (!hurt_hero(1, beast.x, beast.y, kBite)) return false;
+    hero.hit_stop = std::max(hero.hit_stop, kBiteStop);
+    beast.hit_stop = std::max(beast.hit_stop, kBiteStop);
+    return true;
+}
+
+void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard, bool swept) {
+    const double far = length(beast.x - from_x, beast.y - from_y), away = far > 0 ? far : 1;
+    const double dx = (beast.x - from_x) / away, dy = (beast.y - from_y) / away;
+    if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) {
+        if (swept) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
+        return tell(Event::kDull, beast.x, beast.y, dx, dy);
+    }
     if (beast.state == Beast::kSleep) much++;
     beast.hp -= much;
+    const bool last = beast.hp <= 0;
     beast.hurt = 0.25;
-    const double far = length(beast.x - from_x, beast.y - from_y), away = far > 0 ? far : 1, weight = beast.kind == Beast::kOld ? 0 : 1;
-    beast.push_x = (beast.x - from_x) / away * hard * weight, beast.push_y = (beast.y - from_y) / away * hard * weight;
-    tell(Event::kHit, beast.x, beast.y);
+    if (swept) hero.hit_stop = std::max(hero.hit_stop, last ? kLastStop : kBladeStop);
+    beast.hit_stop = std::max(beast.hit_stop, swept ? (last ? kFallStop : kStruckStop) : kOtherStop);
+    beast.swept = swept;
+    if (beast.kind == Beast::kOld || last) hard = 0;
+    beast.push_x = dx * hard, beast.push_y = dy * hard;
+    tell(Event::kHit, beast.x, beast.y, dx, dy);
+    events.back().last_hit = last;
     if (beast.kind == Beast::kWolf) answer_hit(beast);
     if (beast.hp > 0) return;
     beast.t = 0;
@@ -133,6 +154,7 @@ void Rules::pace_bank(Beast& w, double ahead, double dt) {
 }
 
 void Rules::step_wolf(Beast& w, double dt) {
+    if (w.hit_stop > 0) return;
     const Hero& h = hero;
     w.t += dt;
     w.near = length(h.x - w.x, h.y - w.y);
@@ -275,7 +297,7 @@ void Rules::step_wolf(Beast& w, double dt) {
         break;
     case Beast::kLeap:
         go(w, std::cos(w.dir) * 238 * dt, std::sin(w.dir) * 238 * dt, 5, kOnFoot);
-        if (!w.bit && length(h.x - w.x, h.y - w.y) < 14) w.bit = hurt_hero(1, w.x, w.y);
+        if (!w.bit && length(h.x - w.x, h.y - w.y) < 14) w.bit = bite(w);
         if (w.t > 0.26) w.state = Beast::kPant, w.t = 0;
         break;
     case Beast::kPant:
