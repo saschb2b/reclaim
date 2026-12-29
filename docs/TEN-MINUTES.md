@@ -142,7 +142,7 @@ In the house, on the table, stands a jar with a lid, tied up in a strip of Gran'
 
 **Button: Take Gran.**
 
-On the way out Taper blows on the hearth until something glows. She puts the ember into a small pot and takes it along.
+On the way out Taper blows on the hearth until something glows. She puts the ember into a small pot and takes it along. A long knife hangs beside the door. She takes that too.
 
 At the gate stands Harm, grown up as well, with something wrapped in a cloth. He takes a breath.
 
