@@ -33,6 +33,7 @@ struct Land {
     std::vector<float> grass, full;  // how high it is now, and once it has grown again
     std::vector<float> depth, when;  // of the water that comes, and when that or the green gets there. The spring is 0
     std::vector<float> reed;
+    std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
 
     size_t cells() const { return solid.size(); }
@@ -40,6 +41,7 @@ struct Land {
         const double column = std::floor(x / kCell), row = std::floor(y / kCell);
         return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : static_cast<int>(row) * columns + static_cast<int>(column);
     }
+    double height_at(double x, double y) const;  // of the ground there, in pixels. Whoever wants to know asks here, the picture too
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }
     // All cells whose middle is so close to a place: act(cell, x, y)
     template <typename Act>
