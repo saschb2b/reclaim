@@ -173,13 +173,14 @@ void Pages::draw_controller(const PageSize& page) {
         for (Point& one : path) one = at(one);
         ink_.pen(path, weight, lit ? kGold : kWhite, lit ? 1 : alpha);
     };
-    const auto ring = [&](const Point& middle, double radius, bool lit, double alpha) {
-        constexpr int kCorners = 64;
+    const auto circle = [&](const Point& middle, double radius, double weight, bool lit, double alpha) {
+        const int corners = std::max(12, static_cast<int>(2 * radius * s));
         Path path;
-        for (int i = 0; i <= kCorners; i++) path.push_back({middle.x + radius * std::cos(i * 2 * kPi / kCorners), middle.y + radius * std::sin(i * 2 * kPi / kCorners)});
-        line(std::move(path), thick, lit, alpha);
+        for (int i = 0; i <= corners; i++) path.push_back({middle.x + radius * std::cos(i * kTau / corners), middle.y + radius * std::sin(i * kTau / corners)});
+        line(std::move(path), weight, lit, alpha);
     };
-    const auto dot = [&](const Point& middle, bool lit) { ring(middle, 0.7, lit, 0.7); };
+    const auto ring = [&](const Point& middle, double radius, bool lit, double alpha) { circle(middle, radius, thick, lit, alpha); };
+    const auto dot = [&](const Point& middle, bool lit) { circle(middle, 0.6, 1.2 * s, lit, 0.7); };
     const auto held = [&](int place) { return hands.down(slot, Controllers::kFirstButton + place); };
     const auto pushed = [](const Point& tilt) { return length(tilt.x, tilt.y) > 0.25; };
     const auto left = hands.left_stick(slot);
@@ -190,8 +191,15 @@ void Pages::draw_controller(const PageSize& page) {
     // The lines to the names lie below everything else. Upright and level ones stand on whole pixels.
     const double half = std::fmod(thin, 2) / 2;
     for (const PadName& name : pad.names) {
-        Path path;
-        for (const Point& one : name.path) path.push_back({std::floor(at(one).x) + half, std::floor(at(one).y) + half});
+        Path path, whole = name.path;
+        if (!name.has_sign && binding(name.key).pad < 4 && name.key != Key::kMove) {
+            // The letter on a button is a hole in it, so the line begins at its edge.
+            const Point &from = whole[0], &to = whole[1], own = pad.faces[static_cast<size_t>(binding(name.key).pad)];
+            const double far = length(to.x - from.x, to.y - from.y), aside = length(from.x - own.x, from.y - own.y), edge = 0.48 * pad.face;
+            const double part = std::sqrt(std::max(0.0, edge * edge - aside * aside)) / far;
+            whole[0] = {lerp(from.x, to.x, part), lerp(from.y, to.y, part)};
+        }
+        for (const Point& one : whole) path.push_back({std::floor(at(one).x) + half, std::floor(at(one).y) + half});
         const bool lit = pressed(name.key);
         ink_.pen(path, thin, lit ? kGold : kWhite, lit ? 1 : 0.42);
         if (name.has_sign) dot(name.path.front(), lit);
@@ -201,7 +209,8 @@ void Pages::draw_controller(const PageSize& page) {
         line(one.path, thick, lit, one.alpha * (has_name ? 0.85 : 0.4));
     }
     constexpr int kArms[][3] = {{kPadUp, 0, -1}, {kPadDown, 0, 1}, {kPadWest, -1, 0}, {kPadEast, 1, 0}};
-    for (const auto& arm : kArms) if (held(arm[0])) dot({pad.cross.x + 0.68 * pad.arm * arm[1], pad.cross.y + 0.68 * pad.arm * arm[2]}, true);
+    const bool is_cross = std::any_of(pad.lines.begin(), pad.lines.end(), [](const PadLine& one) { return one.place == kPadCross; });  // one piece, whose arms cannot light up alone
+    for (const auto& arm : kArms) if (is_cross && held(arm[0])) dot({pad.cross.x + 0.68 * pad.arm * arm[1], pad.cross.y + 0.68 * pad.arm * arm[2]}, true);
     for (int i = 0; pad.has_sticks && i < 2; i++) {
         const auto& stick = pad.sticks[i];
         const Point tilt = tilts[i];

@@ -255,6 +255,8 @@ PadDrawing draw_pad(beyond::ControllerKind kind, bool is_small, double wide) {
     for (size_t i = 0; i < asks.size(); i++) {
         PadName name{asks[i].key, binding(asks[i].key).verb, {}, {column + 3 + kPadSign, rows[i] + middle}, false, asks[i].has_sign};
         for (const Point& one : asks[i].path) name.path.push_back(put(one));
+        // A step of a pixel would look like a mistake, so a line that is almost level becomes level.
+        if (std::abs(name.path.back().y - name.at.y) < 1.5) name.path.back().y = name.at.y;
         const double leaves = name.path.back().y;
         name.path.push_back({end, leaves});
         if (std::abs(leaves - name.at.y) > 0.01) name.path.push_back({column - 2, name.at.y});
