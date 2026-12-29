@@ -1,0 +1,253 @@
+// Everything that the game knows about a moment. The rules (rules.h) change it, and the picture only reads it.
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "game/rules/land.h"
+
+namespace reclaim {
+
+constexpr double kDay = 210;    // seconds from one morning to the next
+constexpr double kDeep = 0.52;  // from here on nobody can stand in the water
+constexpr int kHearts = 6;
+
+enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
+enum Piece : uint8_t { kWind, kRoot, kPieces };  // of the land, which one carries on a skill
+constexpr int8_t kOnNothing = -1;
+
+// What is pressed in a step. All but `x`, `y` and `hold` only count in the first one.
+struct Input {
+    double x = 0, y = 0;
+    bool sweep = false, stone = false, ember = false, roll = false, act = false, hold = false;
+    bool up = false, down = false, left = false, right = false, back = false;
+};
+
+// Whoever walks.
+struct Body {
+    double x = 0, y = 0, dir = 0;
+    double stride = 0;           // so far it has walked, for the picture
+    double held = 0;             // so long thorns hold it
+    int side = 1;                // on which it goes around things
+};
+
+struct Hero : Body {
+    int hp = kHearts;
+    double roll = 0, sweep = 0, throwing = 0, immune = 0;  // seconds left of each
+    double walked = 0, wet = 0, hidden = 0, still = 0, laid = 0, puff = 0, sown = 0;
+    double cool[kSkills] = {};
+    bool flies = false, moves = false, sits = false, sails = false;
+    bool young = false;
+    bool jar = false;            // carries her ashes at the belt
+    Point safe{30, 620};         // where there was firm ground last
+};
+
+struct Beast : Body {
+    enum Kind : uint8_t { kWolf, kMud, kOld } kind = kWolf;
+    enum State : uint8_t {
+        kRest, kGuard, kSleep, kAlert, kChase, kCrouch, kLeap, kPant, kFlee, kWary, kReturn, kBeaten,  // of wolves
+        kUnder, kRise, kStuck, kBack, kDigs, kGone,                                                      // of what sleeps in the mud, which leaps, too
+        kBulge, kJump, kMouth, kHome, kTired, kRests,                                                    // and of the old one
+    } state = kRest;
+    int number = 0;              // of all, for what hits each of them once
+    int k = 0;                   // of its kind
+    int hp = 0;
+    double t = 0;                // in this state
+    double cool = 0, hurt = 0, push_x = 0, push_y = 0;
+    bool under = false;          // nobody sees it
+    bool bit = false, may = false, keeps = false, drinks = false;
+    double suspects = 0;         // from 0 to 1: then it is sure
+    enum Why : uint8_t { kNothing, kSmelled, kSeen, kHeard } why = kNothing;
+    bool has_aim = false;
+    Point aim, post, from, to;
+    bool has_from = false;
+    double wind = 0;             // for which the post was chosen
+    double lost = 0, look = 0, near = 0;
+    double fresh = 9;            // seconds since it felt something
+    double speed = 0, z = 0;     // of a leap, and how high it is
+    Point start;                 // of a jump
+    bool hunts() const { return state == kChase || state == kCrouch || state == kLeap || state == kPant; }
+};
+
+struct Person : Body {
+    enum Kind : uint8_t { kHer, kOkka, kFenna, kTjark, kJelle } kind = kHer;
+    Point west, east;            // where this one stands in the lee
+    bool is_east = true;         // and on which side that is now
+    bool seat = false, small = false, walks = false, inside = false;
+    double wait = 0, long_way = 0;
+    int talks = 0, stage = -1;
+};
+
+struct Dog : Body {
+    Point home;
+    enum State : uint8_t { kLies, kComes, kGoes } state = kLies;
+    double t = 0;
+    int knows = 0;
+    bool nose = false, there = false;
+};
+
+struct Sheep : Body {
+    Point home, to;
+    bool goes = false;
+    double t = 0;
+    int look = 0;
+};
+
+struct Wind {
+    double a = 0, to = 0, strong = 0.85, t = 0, next = 44;
+    enum Phase : uint8_t { kBlows, kLull, kComes } phase = kBlows;
+    bool lee_is_east = true;
+};
+
+struct Puff {  // of the hero's scent
+    double x, y, from_x, from_y, t = 0, r = 6, strong = 1;
+};
+struct Shot {
+    Skill kind;
+    double x, y, across, down, t = 0, lasts = 0;
+    bool wind = false, root = false, over = false;
+    double sown = 0;
+    uint32_t hit = 0;            // a bit for each beast
+};
+struct Gust {  // of a sweep that leaves the blade
+    double x, y, across, down, r = 14, t = 0;
+    bool root = false, over = false;
+    double sown = 12;
+    uint32_t hit = 0;
+};
+struct Spark {
+    double x, y, t = 2.6, next = 0;
+    uint8_t tag = 0;
+};
+struct Growth {
+    enum Kind : uint8_t { kHedge, kThorn, kLily, kRaft } kind;  // hides and slows, holds, heals, carries
+    double x, y, r, t, lasts;
+    uint32_t held = 0;
+    double look = 0;
+};
+struct Leaf {  // of the lake, which the wind drives
+    double x, y, across = 0, down = 0, r = 16;
+    int look = 0;
+};
+struct Ring {
+    double x, y, t, lasts, r;
+    bool hard = false;
+};
+struct Noise {
+    double x, y, r;
+};
+struct Swept {  // a leaf on the path at home
+    double x, y, gone = 0, dir = 0;
+};
+
+// For picture and sound: what has just happened.
+struct Event {
+    enum Kind : uint8_t {
+        kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
+    } kind;
+    double x = 0, y = 0, to_x = 0, to_y = 0;
+};
+
+enum class Act : uint8_t { kNone, kOpen, kListen, kTake, kTalk, kRest, kLift, kReach, kRead };
+struct Near {  // what lies within reach
+    Act act = Act::kNone;
+    int which = 0;
+    double x = 0, y = 0, far = 0;
+    const char* word = "";
+    double hold = 0;             // so long it takes. 0: at once
+};
+
+struct Place {  // where one can rest
+    double x, y;                 // the middle
+    Point seat;
+    enum Kind : uint8_t { kAtFire, kAtShelter, kAtGarden } kind;
+};
+
+struct Panel {
+    enum Kind : uint8_t { kNone, kBind, kResting } kind = kNone;
+    enum Row : uint8_t { kUntilMorning, kUntilNight, kWindRow, kRootRow, kStay, kUp };
+    Place::Kind place = Place::kAtFire;
+    int row = 0;
+    std::vector<Row> rows;
+    bool open() const { return kind != kNone; }
+};
+
+struct Text {
+    std::string text;
+    double t = 0, lasts = 0;
+    int who = -1;                // -1: the hero, else one of the people
+    Point at;                    // where that one stood
+    bool there() const { return !text.empty(); }
+};
+
+struct Cut {  // while nobody plays
+    enum Kind : uint8_t { kNone, kFade, kAwake } kind = kNone;
+    enum Then : uint8_t { kNothing, kInside, kAutumn, kToHeath, kUntil } then = kNothing;
+    double t = 0, hold = 0, end = 0, x = 0, y = 0;
+    double until = 0;            // which time of the day, for kUntil
+    std::string text;
+    bool on() const { return kind != kNone; }
+};
+
+struct Notes {
+    int smelled = 0, seen = 0, heard = 0, fires = 0, rests = 0, fell = 0;
+    double dry = 0, green = 0;
+};
+
+struct State {
+    Land land;
+    double time = 0, clock = 0.12;
+    Wind wind;
+    Hero hero;
+    std::vector<Beast> wolves, sleepers;
+    std::vector<Beast> old;      // none or one
+    std::vector<Person> people;
+    Dog dog;
+    std::vector<Sheep> sheep;
+    std::vector<Puff> puffs;
+    std::vector<Shot> shots;
+    std::vector<Gust> gusts;
+    std::vector<Spark> sparks;
+    std::vector<Growth> growth;
+    std::vector<Leaf> leaves;
+    std::vector<Ring> rings;
+    std::vector<Noise> heard, ripples;  // in this step
+    std::vector<Event> events;
+    std::vector<int> burning;
+    std::vector<float> fire, ash;       // of every cell
+    std::vector<uint8_t> tag;           // 1: the wind was put on that fire, 2: the root
+    double spread = 0;
+    size_t sweep_at = 0;
+    bool awake = false;          // the heath
+    double wake = 0;             // and how far that has got, as Land::when
+    double clouds = 0.3, rain = 0, wet = 0;  // from 0 to 1: how much of the sky they cover, how hard it rains, and how wet all is by now
+    double pours = 0;            // seconds that the first rain goes on after the water has come
+    int garden = 0;              // how much grows around the stone
+    bool have[kPieces] = {};
+    int8_t on[kPieces] = {kOnNothing, kOnNothing};  // the skill that has it
+    Near near;
+    double hold = 0;
+    Panel panel;
+    Cut cut;
+    Text saying, caption;
+    int hint = kOnNothing;       // the skill whose button is shown
+    double hint_t = 0;
+    double dead = 0, dark = 0;
+    struct Story {
+        int at = 0;
+        double t = 0;
+        uint32_t told = 0;       // a bit for each line that comes once
+    } story;
+    std::vector<std::string> told;
+    bool autumn = false, lamp = false, over = false;
+    double over_t = 0;
+    std::vector<Swept> swept;
+    std::vector<Place> places;
+    Point rest{60, 620};
+    double wakes_old = 0;
+    Notes notes;
+};
+
+}  // namespace reclaim

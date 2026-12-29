@@ -14,3 +14,4 @@ if(MINGW)
 endif()
 
 add_subdirectory(engine)  # that of Dungeons of Infinity and Beyond (docs/ENGINE.md)
+add_subdirectory(game)    # and the game, which is built on it
