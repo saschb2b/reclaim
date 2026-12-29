@@ -47,6 +47,9 @@ void Rules::step_home(double dt) {
         story.told |= what;
         return true;
     };
+    const bool goes_in = story.at == 2 && story.t > 6;
+    if (story.at < 3 && !goes_in) step_beside(dt);
+    else at_hand = 0;
     switch (story.at) {
     case 0:
         if (once(kPath, 3.2)) say(kHer, "The path first. Every day."), show_hint(kSweep);
@@ -59,7 +62,7 @@ void Rules::step_home(double dt) {
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
         if (once(kTurns, 5)) say(kHer, "It turns. Come in. By the other door.");
-        if (story.t > 6 && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
+        if (goes_in && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
         break;
     case 4:
         if (once(kEar, 0.4)) say(kHer, "Put your ear on the step. What do you hear?");
@@ -88,6 +91,25 @@ void Rules::step_home(double dt) {
         else if (hero.x > 738) hero.x = 736, remark("Not without her.");
     } else if (hero.x > 700) {
         hero.x = 700;
+    }
+}
+
+// Whoever stops near her gets a hand on the arm. She comes to the nearer side and a little behind, so that the hat hides neither her face nor her arm.
+void Rules::step_beside(double dt) {
+    constexpr double kNear = 20, kAside = 11.7, kBehind = 2.5;
+    auto& her = people.front();
+    const double far = length(hero.x - her.x, hero.y - her.y);
+    if (her.inside || hero.still < 0.7 || far > kNear) {
+        at_hand = 0;
+        return;
+    }
+    if (at_hand) return;
+    const int nearer = her.x >= hero.x ? 1 : -1;
+    for (const int side : {nearer, -nearer}) {
+        const double x = hero.x + side * kAside, y = hero.y - kBehind;
+        if (!fits(x, y, 6, kOnFoot)) continue;
+        if (walk_to(her, x, y, 27, dt) < 1) at_hand = side, her.dir = kPi / 2;
+        return;
     }
 }
 
