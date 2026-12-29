@@ -206,7 +206,7 @@ He steps aside. You go through the gate.
 
 She comes in through a gap in the bank, and the picture opens by itself. Small and far away, against the sky, stand a thorn tree and a stone, and round them lie six hills with grass on them. Nothing in the picture gives them away. Harm would say that he told us so. Nobody says anything, and neither the jar nor the hat does anything. A new push of the stick ends it.
 
-On the way she finds them again, each time larger, always the same six in the same order. Once there are only five, and a bare dent where the sixth lay. Before the last rise one hears something slow and low, and only then sees one of them breathe. `maps` draws it.
+On the way she finds them again, each time larger, always the same six in the same order. At first light only five lie there, with a bare dent beside them, and the sixth is [still on its way home](EVENING.md). Before the last rise one hears something slow and low, and only then sees one of them breathe. `maps` draws it.
 
 ## Her nose and her ears
 
@@ -217,7 +217,7 @@ Gran has the nose and the ears of the pack, by the same rules. Whatever works on
 | You come with the wind | "Jam." At twelve it is "Soap. For him?" Harm is "Butter." | It smells you, and far earlier than it hears you |
 | You stand behind the wood pile, in its lee | "Where did you go?" | A wall or a rock stops a scent |
 | You step near her, on straw | "That goat has small feet." | It turns its head to a sound and listens |
-| You step again before she has settled | Taper giggles. "Ha!" You are caught | It comes |
+| You step again before she has settled | Taper giggles. "Ha!" You are caught | It gets up, and it comes |
 | You sweep | "What are you doing?" — "Sweeping." — "Since when?" | It hears the broom as far as a step. So one sweeps once, waits, and goes the clean way |
 | You run | "I heard that." | More steps, more noise |
 | Something falls on the wood pile, from twelve on | "Get off my wood!" The next time she only turns her ear there | It goes to the stone and not to you |
@@ -285,7 +285,7 @@ The prints, the hat that flies off and the bees were found by `moments`.
 At the stone on the heath Taper has to kneel down to lay a part of the ashes, with her back to the six hills. That takes a while, and the hand has to stay on the button. Behind her one hears something: a step, and another one. You can stop and turn round. There lie six hills. You kneel down again, and turn round again. There lie six hills, and they are nearer. Now the sound comes from right behind her. You can run, and then you have to begin again. Or you stay. The last grain falls, and it begins to rain. Something large lies down beside her and drinks.
 
 - **What it means now:** it is the evening on the bench with real teeth, and Gran is not there to stand on one leg. What one has to do is to not turn round.
-- **On the way there** it works, too. Once there are only five hills and a dent. The sixth is somewhere behind you.
+- **On the way there** it works, too. At first light there are only five hills and a dent. The sixth is on its way home, and you are in between.
 - **At the last stone** Taper sits down on the bench at home, with her back to the gate. You can turn round. First the yard is empty. Then a hill lies outside of the gate that was not there before. Then there are more, from every land. They have come after her. Nobody touches her shoulder.
 - **Doubt:** the pack has to lie down as soon as she looks at it, and that is a new rule. As one for this moment only it would be a trick. As one for the whole heath it changes every hunt. `rules` has to try it. And to wait with something behind one may be more fright than we want.
 
