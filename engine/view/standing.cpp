@@ -798,20 +798,38 @@ void Standing::draw_meadow(const Frame& frame, RoomModels::Which which, double t
         if (range.count == 0) return;
         const float light = layer_ == Meadow::kOnWalls && room.hall ? room.above : 1;  // It goes out with what it grows on.
         if (light <= 0) return;
-        use(frame, kMeadow);
-        graphics_.set_blend_factors(2, 6, 1, 2);  // as sharp as the floor
-        const Look look(graphics_, shaders_, frame);
-        look.put_room(frame.lighting.room(room.index), room.present * light);
-        look.put_ways(room);
-        put(graphics_, "Rain", frame.lighting.room(room.index).rain ? 1.0f : 0.0f);
-        put_kept(1);
-        put(graphics_, "Level", layer_ == Meadow::kOnWalls ? 0.0f : 1.0f);
-        put(graphics_, "OnFloor", canvases_.shadows->mapping(frame.atlas, layer_ != Meadow::kOnLower).numbers);
-        put(graphics_, "Floor", layer_ != Meadow::kOnLower ? 0 : kLowerFloor);
-        frame.shades.put(room, layer_ != Meadow::kOnLower);
+        use_meadow(frame, room, light, layer_ != Meadow::kOnLower, layer_ == Meadow::kOnWalls);
         put_veil((std::max(from, to - kFarPiece) + to) / 2);
         graphics_.draw_mesh(room.meadow_mesh, range.first, range.count, frame.flat);
     });
+}
+
+void Standing::use_meadow(const Frame& frame, const RoomModel& room, float light, bool upper, bool on_walls) {
+    use(frame, kMeadow);
+    graphics_.set_blend_factors(2, 6, 1, 2);  // as sharp as the floor
+    const Look look(graphics_, shaders_, frame);
+    look.put_room(frame.lighting.room(room.index), room.present * light);
+    look.put_ways(room);
+    put(graphics_, "Rain", frame.lighting.room(room.index).rain ? 1.0f : 0.0f);
+    put_kept(1);
+    put(graphics_, "Level", on_walls ? 0.0f : 1.0f);
+    put(graphics_, "OnFloor", canvases_.shadows->mapping(frame.atlas, upper).numbers);
+    put(graphics_, "Floor", upper ? 0 : kLowerFloor);
+    frame.shades.put(room, upper);
+}
+
+void Standing::draw_grass_on(const Frame& frame, const Stand& stand, uint32_t first, uint32_t count) {
+    const RoomModel* const room = count > 0 ? rooms_.room_at(stand.middle, stand.spot.foot) : nullptr;
+    if (!room || !frame.figures.grass()) return;
+    use_meadow(frame, *room, stand.there, !stand.low, false);
+    // The floor below it lies in its own shadow. What stands on it has the light that the ground has just before it, on the side of the sun.
+    const float* const sun = frame.lighting.sun().from;
+    const double flat = std::max(std::hypot(static_cast<double>(sun[0]), static_cast<double>(sun[1])), 0.05), away = stand.touch.half + 12;
+    const double x = stand.middle + stand.spot.aside + static_cast<double>(sun[0]) / flat * away, y = stand.spot.y + static_cast<double>(sun[1]) / flat * away;
+    const auto& to = canvases_.shadows->mapping(frame.atlas, !stand.low).numbers;
+    put(graphics_, "OnFloor", {to[0] + static_cast<float>(x) * to[2], to[1] + static_cast<float>(y) * to[3], 0, 0});
+    put_veil(stand.spot.foot);
+    graphics_.draw_mesh(frame.figures.grass(), first, count, frame.flat);
 }
 
 // The shader for those of one group in a room, between two rows
@@ -894,8 +912,13 @@ void Standing::draw_thing(const Frame& frame, const Stand& stand) {
         draw_flame(frame, stand);
         return;
     }
+    draw_grass_on(frame, stand, stand.grass.first, stand.grass.behind);
     use(frame, kNothing);
     if (!stand.type->built && stand.there > 0) figures_.draw(frame, stand, mark_of(frame, stand), stand.there);
+    if (stand.grass.before > 0) {
+        draw_grass_on(frame, stand, stand.grass.first + stand.grass.behind, stand.grass.before);
+        use(frame, kNothing);
+    }
     glows_.draw_at(frame, stand, Glows::kOver);
 }
 
