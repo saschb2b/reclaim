@@ -822,6 +822,12 @@ void Standing::draw_grass_on(const Frame& frame, const Stand& stand, uint32_t fi
     const RoomModel* const room = count > 0 ? rooms_.room_at(stand.middle, stand.spot.foot) : nullptr;
     if (!room || !frame.figures.grass()) return;
     use_meadow(frame, *room, stand.there, !stand.low, false);
+    // The floor below it lies in its own shadow. What stands on it has the light that the ground has just before it, on the side of the sun.
+    const float* const sun = frame.lighting.sun().from;
+    const double flat = std::max(std::hypot(static_cast<double>(sun[0]), static_cast<double>(sun[1])), 0.05), away = stand.touch.half + 12;
+    const double x = stand.middle + stand.spot.aside + static_cast<double>(sun[0]) / flat * away, y = stand.spot.y + static_cast<double>(sun[1]) / flat * away;
+    const auto& to = canvases_.shadows->mapping(frame.atlas, !stand.low).numbers;
+    put(graphics_, "OnFloor", {to[0] + static_cast<float>(x) * to[2], to[1] + static_cast<float>(y) * to[3], 0, 0});
     put_veil(stand.spot.foot);
     graphics_.draw_mesh(frame.figures.grass(), first, count, frame.flat);
 }

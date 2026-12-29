@@ -128,6 +128,28 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
     const HeroBody& body = one.kind->body;
     const Vector south = cross(one.right, {0, 1, 0});
     std::vector<MeadowCard> behind, before;
+    // A ball for what hangs on each bone, so that nothing grows through what is nearer to the eye
+    struct Ball {
+        Vector at;
+        double half;
+    };
+    std::vector<Ball> balls;
+    for (size_t i = 0; i < body.bones.size(); i++) {
+        const HeroBody::Bone& bone = body.bones[i];
+        if (bone.low[0] > bone.high[0]) continue;
+        const float* const row = &bent_[12 * i];
+        float middle[3], wide[3];
+        for (int k = 0; k < 3; k++) middle[k] = bone.at[k] + (bone.low[k] + bone.high[k]) / 2, wide[k] = (bone.high[k] - bone.low[k]) / 2;
+        const auto moved = [&](int k) { return static_cast<double>(row[4 * k] * middle[0] + row[4 * k + 1] * middle[1] + row[4 * k + 2] * middle[2] + row[4 * k + 3]); };
+        balls.push_back({{moved(0), moved(1), moved(2)}, static_cast<double>(wide[0] + wide[1] + wide[2]) / 3});
+    }
+    const auto is_covered = [&](const Vector& at) {
+        return std::any_of(balls.begin(), balls.end(), [&](const Ball& ball) {
+            const Vector way = ball.at - at;
+            const double nearer = dot(way, one.eye), aside = std::hypot(dot(way, one.right), dot(way, one.up));
+            return nearer > ball.half * 0.6 && aside < ball.half * 0.9;
+        });
+    };
     for (const HeroBody::Tuft& tuft : body.tufts) {
         const float* const row = &bent_[12 * static_cast<size_t>(tuft.bone)];
         const auto turned = [&](const float (&of)[3], bool moves) {
@@ -143,7 +165,7 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         card.wide = static_cast<double>(tuft.wide), card.high = static_cast<double>(tuft.high) * std::min(1.0, 0.25 + 0.85 * way.y), card.count = tuft.count;
         card.lean = std::clamp(dot(way, one.right) * card.high * 0.7, -MeadowCard::kFarthest, MeadowCard::kFarthest);
         card.number = static_cast<double>(tuft.number), card.hue = static_cast<double>(kHue);
-        (dot(way, one.eye) < kHides ? behind : before).push_back(card);
+        (dot(way, one.eye) < kHides || is_covered(at + way * 1.0) ? behind : before).push_back(card);
     }
     one.first = static_cast<uint32_t>(cards_.size() / 4), one.behind = static_cast<uint32_t>(behind.size()), one.before = static_cast<uint32_t>(before.size());
     for (std::vector<MeadowCard>* const some : {&behind, &before}) {

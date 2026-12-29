@@ -15,7 +15,7 @@ uniform vec4 Grows[2];        // What hangs on one of two bones may be larger: a
 uniform vec2 Grown;           // Those bones
 varying vec2 on;
 #ifdef GROUND
-varying float high;
+varying float over_ground;
 #endif
 #ifdef SLOPES
 varying vec3 across, above, towards;
@@ -38,7 +38,7 @@ void main() {
     gl_Position.z = -dot(there, Eye.xyz) * Eye.w * gl_Position.w;
     on = in_TextureCoord;
 #ifdef GROUND
-    high = there.y;
+    over_ground = there.y;
 #endif
 #ifdef SLOPES
     across = back(Right.xyz, turn);
@@ -54,14 +54,14 @@ constexpr const char* kHeroFragment = R"(
 varying vec2 on;
 uniform sampler2D gm_BaseTexture;
 #ifdef GROUND
-varying float high;
+varying float over_ground;
 uniform float Ground;  // Below this he is in the ground.
 #endif
 #ifdef SLOPES
 varying vec3 across, above, towards;
 void main() {
 #ifdef GROUND
-    if (high < Ground) discard;
+    if (over_ground < Ground) discard;
 #endif
     vec4 shape = texture2D(gm_BaseTexture, on);
     vec3 way = vec3(shape.r, shape.b, 1.0 - shape.g) * 2.0 - 1.0, seen = vec3(dot(across, way), dot(above, way), dot(towards, way));
@@ -72,7 +72,7 @@ void main() {
 #else
 void main() {
 #ifdef GROUND
-    if (high < Ground) discard;
+    if (over_ground < Ground) discard;
 #endif
     gl_FragColor = texture2D(gm_BaseTexture, on);
 }

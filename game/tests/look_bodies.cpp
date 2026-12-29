@@ -31,7 +31,7 @@ bool read(const std::string& path, std::vector<uint8_t>& to) {
 
 int main() {
     const std::vector<Who> all = {
-        {"wolf", {"rests", "sleeps", "lifts", "stands", "listens", "walks", "stalks", "runs", "crouches", "leaps", "pants", "flees", "keeps_away", "drinks"}},
+        {"wolf", {"rests", "sleeps", "lifts", "stands", "listens", "walks", "stalks", "runs", "crouches", "leaps", "pants", "flees", "keeps_away", "drinks", "waits", "seeks", "gets_up", "falls", "lies", "gathers"}},
         {"mud", {"swims", "rises", "leaps", "stuck", "crawls", "digs"}},
         {"old", {"swims", "jumps", "lies", "gapes", "tired"}},
         {"dog", {"sleeps", "lifts", "stands", "walks", "runs"}},

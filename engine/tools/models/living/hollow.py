@@ -26,7 +26,7 @@ COLOURS = [(74, 54, 43), (56, 41, 35), (96, 71, 54), (15, 11, 12), (128, 112, 54
 # --- Clods -----------------------------------------------------------------------------------------------------------------
 
 def solid(normals, far, round_=.6):
-    """What lies behind all of these planes, with edges as round as this: places, quads, normals and to which plane each quad belongs (-1: to an edge)."""
+    """What lies behind all of these planes, with edges as round as this: places, quads, normals and the planes to which each quad belongs: one, or those that meet at an edge."""
     normals, far = np.array(normals, float), np.array(far, float) - round_
     corners, on = [], []
     for three in itertools.combinations(range(len(normals)), 3):
@@ -61,22 +61,22 @@ def solid(normals, far, round_=.6):
         a = unit(corners[ring[0]] - middle)
         b = np.cross(n, a)
         ring.sort(key=lambda i: np.arctan2((corners[i] - middle) @ b, (corners[i] - middle) @ a))
-        add([corners[i] + n * round_ for i in ring], [n] * len(ring), f)
+        add([corners[i] + n * round_ for i in ring], [n] * len(ring), [f])
         for i, j in zip(ring, ring[1:] + ring[:1]):
             edges[i, j] = f
     for (i, j), f in edges.items():
         g = edges.get((j, i))
         if g is not None and f < g:
             n, m = normals[f], normals[g]
-            add([corners[j] + n * round_, corners[i] + n * round_, corners[i] + m * round_, corners[j] + m * round_], [n, n, m, m], -1)
+            add([corners[j] + n * round_, corners[i] + n * round_, corners[i] + m * round_, corners[j] + m * round_], [n, n, m, m], [f, g])
     for i, touches in enumerate(on):
         faces = [f for f in touches if any(i in e and g == f for e, g in edges.items())]
         if len(faces) >= 3:
             out = unit(normals[faces].sum(axis=0))
             a = unit(normals[faces[0]] - out * (normals[faces[0]] @ out))
             faces.sort(key=lambda f: np.arctan2(normals[f] @ np.cross(out, a), normals[f] @ a))
-            add([corners[i] + normals[f] * round_ for f in faces], [normals[f] for f in faces], -1)
-    return np.array(places), np.array(quads), np.array(ways), np.array(whose)
+            add([corners[i] + normals[f] * round_ for f in faces], [normals[f] for f in faces], faces)
+    return np.array(places), np.array(quads), np.array(ways), whose
 
 
 def ways_around(count, dice, much=.35):
@@ -95,12 +95,11 @@ class Body:
         self.r.bone(name, 'root', at)
 
     def put(self, bone, planes, far, colours, at=(0, 0, 0), turned=np.eye(3), round_=.6):
-        """`colours`: one for each plane. An edge has that of the plane before it."""
+        """`colours`: one for each plane. An edge has the darkest one of those that meet there."""
         places, quads, ways, whose = solid(planes, far, round_)
         at = self.r.at[bone] + vec(*at)
         colours = np.array(colours)
-        first = colours[np.bincount(whose[whose >= 0]).argmax()]
-        self.pieces.append((self.r.bones.index(bone), places @ turned.T + at, quads, ways @ turned.T, np.where(whose >= 0, colours[whose], first)))
+        self.pieces.append((self.r.bones.index(bone), places @ turned.T + at, quads, ways @ turned.T, np.array([min((colours[f] for f in planes), key=lambda c: sum(COLOURS[c])) for planes in whose])))
 
     def clod(self, bone, radii, at=(0, 0, 0), count=11, turned=np.eye(3), flat=None, tones=(PEAT, PEAT, WET, DRY), round_=.7):
         """`flat`: it is cut off above there, where the sod lies on it."""
@@ -169,7 +168,7 @@ class Body:
 TRUNK = {'t0': (0, 4, -19), 't1': (0, 6.4, -12.6), 't2': (0, 9.4, -6), 't3': (0, 11.6, 1)}
 UPPER, LOWER = 8.6, 8.2   # of the heavy arm, down to the middle of its fist
 THIN, SHIN = 8.4, 9.6     # and of the root
-SHOULDER = {'l': vec(6.6, 1.6, 1), 'r': vec(-6.2, 1.8, 1)}  # from the middle of its chest
+SHOULDER = {'l': vec(8.2, 1.8, .6), 'r': vec(-6.8, 2, .6)}  # from the middle of its chest
 
 
 def build():
@@ -189,10 +188,10 @@ def build():
     b.sod('t0', (3.4, 4.6), (0, 1.8, 0), tufts=4, high=(5, 8.5))
     b.clod('t1', (5, 4, 5.4), flat=2.8)
     b.sod('t1', (5.6, 5.4), (.5, 3.1, 0), turn(AHEAD, -6), tufts=7)
-    b.clod('t2', (6.6, 5.4, 5.6), flat=3.9)
-    b.sod('t2', (7.4, 5.8), (-.6, 4.3, 0), turn(AHEAD, 5) @ turn(LEFT, -5), tufts=9)
-    b.clod('t3', (8.4, 6.8, 6.2), count=12, flat=4.6)
-    b.sod('t3', (8.4, 5.6), (.4, 5.2, -.6), turn(AHEAD, -4), tufts=9)
+    b.clod('t2', (6, 5.2, 5.4), flat=3.9)
+    b.sod('t2', (6.8, 5.6), (-.6, 4.3, 0), turn(AHEAD, 5) @ turn(LEFT, -5), tufts=9)
+    b.clod('t3', (7.2, 6.2, 5.6), count=12, flat=4.4)
+    b.sod('t3', (7.4, 5.2), (.4, 4.9, -.6), turn(AHEAD, -4), tufts=9)
 
     # The ring around the hollow. No two of its clods reach equally far.
     count = 7
@@ -203,13 +202,13 @@ def build():
         half = 3.5
         ways = [out, unit(out + .8 * on), unit(out - .8 * on), unit(on - .12 * out), unit(-on - .12 * out), unit(-out * 1 - .30 * AHEAD), unit(AHEAD + .35 * out * (1 if i % 2 else -.4)), unit(-AHEAD + .5 * out)]
         far = [6.9, 7.2, 7.2, half, half, -4.0, ahead + 1.4, 6.2]
-        b.put('head', ways, far, [(PEAT, WET, DRY)[i % 3], DRY, WET, PEAT, WET, INSIDE, INSIDE if i % 2 else WET, PEAT], round_=.4)
+        b.put('head', ways, far, [(PEAT, WET, DRY)[i % 3], DRY, WET, PEAT, WET, INSIDE, INSIDE, PEAT], round_=.4)
     b.put('head', [*[unit(vec(np.sin(a), np.cos(a), -.2)) for a in np.arange(6) * np.pi / 3], AHEAD, -AHEAD], [5.6] * 6 + [-2.4, 6.4], [PEAT] * 6 + [INSIDE, WET], round_=.4)
     b.sod('head', (6.4, 5), (0, 6.2, -1.4), turn(LEFT, -8), tufts=6)
     for x, z, long in ((-3.4, 4.6, 4.4), (1.2, 5.4, 3), (4, 4.2, 5)):  # roots that hang out of it below
         b.root('head', (x, -5.6, z - 1), (x * 1.15, -5.6 - long, z + .6), .7, .25)
     # The lid hangs on the upper edge of the hollow. At rest it reaches down over it.
-    b.clod('lid', (6.2, 1.6, 5.4), (0, -.2, 5), count=9, flat=.5, tones=(WET, INSIDE, WET), round_=.4)
+    b.clod('lid', (6.2, 1.6, 5.4), (0, -.2, 5), count=9, flat=.5, tones=(INSIDE,), round_=.4)
     b.sod('lid', (7, 5.8), (0, .8, 4.8), tufts=8, high=(6.4, 10))
     for x, long in ((-4, 3.6), (.6, 5), (3.8, 3)):
         b.root('lid', (x, -.2, 9), (x * 1.1, -.8, 9.6 + long), .6, .22)
@@ -283,7 +282,7 @@ def stands(hip=(0, 4, -18), chest=(0, 11.6, 0), pitch=0, yaw=0, roll=0, head=(0,
 def heap(flat=1., breath=0.):
     """Asleep it is a hump in the ground. All of its sods are up, everything else is below them."""
     up = .9 * breath
-    lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(x, y * flat, z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
+    lies = lambda x, y, z, over=0, ahead=0, way=0: (vec(x, y * flat - 1.6, z), turn(UP, way) @ turn(AHEAD, over) @ turn(LEFT, ahead))
     return dict(t0=lies(-3, -1, -14, 6, -10, 14), t1=lies(3.4, -1.2 + .5 * up, -8.6, -9, -8, -16), t2=lies(-3.4, -1.5 + up, -2.4, 7, -3, 24), t3=lies(1.6, -1.9 + up, 3.4, -3, 5, -8),
                 head=lies(-.4, -4.6 + .7 * up, 8.6, 0, 14, 4), lid=lies(-1, 1.1 + .7 * up, 10.6, 0, 22, 6), l0=lies(9.6, -1.6 + .5 * up, 3, -14, 4, 30), l1=lies(8, -4.6, -3), l2=lies(9, -3.4, 8.6, 0, 0, 30),
                 r0=lies(-8, 1.4, 2, 78, 0, 10), r1=lies(-13, -.6, 5, 70, 0, 50), c0=lies(8.4, -1.4, -9), c1=lies(-9.4, -1, -5), c2=lies(-7.6, -1.4, 6), c3=lies(4.6, -2, -14))
@@ -333,11 +332,11 @@ import inspect
 DEFAULT = {k: v.default for k, v in inspect.signature(stands).parameters.items()}
 
 # Calm: it hangs its head, the lid is shut, the grass is up. It leans on the heavy arm.
-REST = dict(hip=(0, 3, -17), chest=(1, 9.4, -1), pitch=6, roll=-4, head=(-.6, -2.6, 7), nod=34, lid=0, l=(9.8, 2.6, 4), r=(-9, .2, 5.4), arch=1.4)
+REST = dict(hip=(0, 3, -13), chest=(1, 9.6, -1), pitch=12, roll=-4, head=(-.6, -3.4, 5.4), nod=42, lid=0, l=(9.4, 2.6, 4), r=(-8, .2, 4.6), arch=3)
 # It gets as tall as it can and turns its hollow to the wind.
-TALL = dict(hip=(0, 3.4, -9.6), chest=(0, 19.4, -4), pitch=-34, head=(0, 5, 6.2), nod=-30, lid=.92, l=(8.4, 4.4, 4.6), r=(-8.6, 3, 5), arch=0)
+TALL = dict(hip=(0, 3.4, -9.6), chest=(0, 19.4, -4), pitch=-34, head=(0, 5, 6.2), nod=-46, lid=1.0, l=(9.4, 4.4, 4), r=(-8.6, 3, 4.4), arch=0)
 # It knows where somebody is: long and low, both arms far out, and the hollow straight at them.
-LOW = dict(hip=(0, 3, -22), chest=(0, 8.6, -2), pitch=2, head=(0, .2, 8), nod=2, lid=1, l=(14.4, 2.4, 7), r=(-14.6, .2, 7), arch=1.6)
+LOW = dict(hip=(0, 2.6, -24), chest=(0, 7.6, -2), pitch=0, head=(0, .4, 11.4), nod=-20, lid=1.05, l=(19, 2.4, 5), r=(-19.4, .2, 5), arch=.6, l_out=(.7, 1, -.5), r_out=(-.8, .55, -.5))
 
 
 def step(t, long, stance, high, late=0.):
@@ -409,12 +408,13 @@ def moves(b):
     wave = lambda t, k=1, late=0.: np.sin(2 * np.pi * (k * t - late))
     first = heap()
     move('sleeps', 5.6, lambda t: heap(breath=.5 - .5 * np.cos(2 * np.pi * t)), 12, True)
-    move('rests', 4.6, lambda t: stands(**{**REST, 'chest': (1, 9.4 + .5 * wave(t), -1), 'nod': 34 + 2 * wave(t, 1, .15), 'lid': .03 + .03 * wave(t, 1, .2), 'arch': 1.4 + .5 * wave(t, 1, .1)}), 12, True)
+    move('waits', 2.6, lambda t: stands(**{**LOW, 'chest': (0, 7.6 + .5 * wave(t), -2 + .6 * wave(t, 1, .2)), 'nod': LOW['nod'] + 2 * wave(t, 1, .1)}), 10, True)
+    move('rests', 4.6, lambda t: stands(**{**REST, 'chest': (1, 9.6 + .5 * wave(t), -1), 'nod': 42 + 2 * wave(t, 1, .15), 'lid': .03 + .03 * wave(t, 1, .2), 'arch': 3 + .5 * wave(t, 1, .1)}), 12, True)
     move('stands', 4.6, lambda t: stands(**{**REST, 'chest': (.6, 11 + .4 * wave(t), -1), 'nod': 20 + 2 * wave(t, 1, .15), 'lid': .10 + .03 * wave(t, 1, .2)}), 12, True)
     move('drinks', 2.4, lambda t: stands(**{**REST, 'chest': (0, 6.6 + .4 * wave(t), 0), 'pitch': 20, 'head': (0, -1.6, 7.6), 'nod': 56 + 3 * wave(t), 'lid': .5, 'l': (13, 2.4, 5), 'r': (-12, .2, 6)}), 10, True)
     CALM = {**REST, 'chest': (.6, 11, -1), 'nod': 24, 'lid': .05, 'l': (9.4, 2.4, 3), 'r': (-9.2, .2, 3)}
     move('walks', 1, goes(CALM, 30, .6, 4, 1.7, 1.5), 20, True, 30)
-    move('stalks', 1, goes({**LOW, 'l': (12, 2.4, 3), 'r': (-12, .2, 3)}, 28, .62, 3, 1.1, 1.2), 20, True, 28)
+    move('stalks', 1, goes({**LOW, 'l': (14, 2.4, 3), 'r': (-13.6, .2, 3)}, 28, .62, 3, 1.1, 1.2), 20, True, 28)
     move('runs', .5, runs({**LOW, 'chest': (0, 9.6, -2)}, 56), 20, True, 56)
     move('flees', .4, runs({**LOW, 'chest': (0, 9.6, -2), 'nod': 26, 'lid': .06}, 50), 20, True, 50)
 
@@ -434,8 +434,14 @@ def moves(b):
         turned = np.sign(turned) * smooth(abs(turned))
         return stands(**{**TALL, 'look_': 26 * turned, 'yaw': 10 * turned, 'chest': (-1.2 * turned, 19.4 + .35 * wave(t, 2), -4), 'lid': .92 + .03 * wave(t, 7)})
     move('listens', 4.2, listens, 36, True)
+    # It has seen somebody: all of it stands still and only the hollow follows, far ahead of it on its neck.
+    AIMS = {**REST, 'hip': (0, 3.4, -15), 'chest': (0, 13.4, -3), 'pitch': -12, 'roll': 0, 'head': (0, 2.6, 11), 'nod': -14, 'lid': 1, 'l': (10, 2.4, 5), 'r': (-9.6, .2, 4), 'arch': 0}
+    move('watches', 3, lambda t: stands(**{**AIMS, 'chest': (0, 13.4 + .25 * wave(t), -3), 'lid': 1 + .02 * wave(t, 6)}), 12, True)
+    # It has heard something: it lays its hollow on the ground and listens there, with its back up.
+    BOWS = {**REST, 'hip': (0, 9, -13), 'chest': (0, 8.4, -1), 'pitch': 30, 'roll': 0, 'head': (0, -2.2, 8.4), 'nod': 74, 'lid': .62, 'l': (14, 2.4, 6), 'r': (-13.4, .2, 7), 'arch': 5}
+    move('hears', 3, lambda t: stands(**{**BOWS, 'look_': 5 * wave(t), 'arch': 5 + .3 * wave(t, 2)}), 12, True)
     # The trail is gone. It gets up even taller, and then nothing of it moves.
-    LOST = {**TALL, 'chest': (0, 21, -4.6), 'nod': -40, 'lid': 1, 'l': (6.8, 9, 3.6), 'r': (-7, 8, 4.4), 'hip': (0, 3.4, -8)}
+    LOST = {**TALL, 'chest': (0, 21, -4.6), 'nod': -58, 'lid': 1.1, 'l': (6.8, 9, 3.6), 'r': (-7, 8, 4.4), 'hip': (0, 3.4, -8)}
     move('seeks', 3.75, lambda t: stands(**keys(t, (0, LOW), (.13, {**LOST, 'chest': (0, 22, -5)}), (.18, LOST), (.42, {'look_': 0}), (.50, {'look_': 34, 'tilt': -8}), (.68, {}), (.76, {'look_': -30, 'tilt': 8}), (.92, {}), (1, {**TALL, 'look_': 0, 'tilt': 0, 'lid': .5, 'nod': 0}))), 60)
     # It gathers itself behind its arms, and the hollow stays where it was.
     BACK = {**LOW, 'hip': (0, 3, -19), 'chest': (0, 7.4, -9), 'pitch': -14, 'arch': 3.4, 'nod': -6, 'head': (0, -.6, 8), 'l': (12, 2.4, 1), 'r': (-12.4, .2, 1)}
@@ -526,9 +532,9 @@ def sheets(b, folder, body):
         return np.array(out)
     find = {m['name']: m['poses'] for m in b.r.moves}
     at = lambda name, part: find[name][round(part * (len(find[name]) - 1))]
-    states = [('sleeps', 0), ('lifts', .3), ('rests', 0), ('walks', .2), ('listens', .2), ('seeks', .3), ('stalks', .2), ('runs', .2), ('crouches', 1), ('leaps', .5), ('keeps_away', 0), ('lies', 0)]
+    states = [('sleeps', 0), ('lifts', .3), ('rests', 0), ('walks', .2), ('listens', .2), ('seeks', .3), ('watches', 0), ('hears', 0), ('stalks', .2), ('runs', .2), ('crouches', 1), ('leaps', .5), ('keeps_away', 0), ('lies', 0)]
     for black in (False, True):
-        Image.fromarray(np.vstack([np.hstack([seen(at(*one), way, black) for one in half]) for way in (30, 110) for half in (states[:6], states[6:])])).save(folder / f'states{"-black" if black else ""}.png')
+        Image.fromarray(np.vstack([np.hstack([seen(at(*one), way, black) for one in half]) for way in (30, 110) for half in (states[:7], states[7:])])).save(folder / f'states{"-black" if black else ""}.png')
     for name, count in (('gets_up', 10), ('falls', 10), ('walks', 10), ('stalks', 10), ('runs', 10), ('seeks', 10), ('gathers', 10)):
         Image.fromarray(np.vstack([np.hstack([seen(at(name, i / (count - 1)), way, False, 4) for i in range(count)]) for way in (30, 100)])).save(folder / f'{name}.png')
 
