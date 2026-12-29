@@ -27,4 +27,4 @@ Whole pictures at full size, before and after, from places that you have not pre
 - The engine very probably has it. Look there first, at its newest state, and change little: what you add should be worth giving back.
 - The worst thing in a picture comes before the best one. A straight seam, a repeated pattern, something that floats or looks like a card is always the worst.
 - The picture never decides anything in the game. It asks the rules.
-- After the first version that works you begin to look.
+- You hold to [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work): what is older first, the carpet last. After the first version that works you begin to look.
