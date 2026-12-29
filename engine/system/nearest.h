@@ -4,6 +4,11 @@
 #include <algorithm>
 #include <cmath>
 
+#ifdef _WIN32  // Its headers keep two words from the time of 16 bits.
+#undef near
+#undef far
+#endif
+
 namespace beyond {
 
 struct Shift {
