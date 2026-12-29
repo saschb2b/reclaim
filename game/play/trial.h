@@ -17,7 +17,7 @@ public:
     bool film = false, buttons = false;
     bool talks = false, night = false;  // people speak while she walks, by day or in a wet night
     bool sound = false;  // of the last evening, into a file beside its pictures
-    std::string path(const char* name) const { return folder_ + "/" + name; }
+    std::string path(const std::string& name) const { return folder_ + "/" + name; }
     int push = 0;  // percent of the stick for a walk
     EveningRun visit = EveningRun::kAll;
     static constexpr int kBegins = 134, kPauses = 338, kGoesOn = 503, kPages = 507;  // the steps of the presses

@@ -130,6 +130,8 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 *Proposal:* **in every land it cannot bear the law of that land, and she shelters it.** On the heath the wind would carry it off, so it lives where she stands between it and the wind. That also shows at any time where the wind comes from. At the end of the land it can bear the law, and then it does for her what she did for it: it stands in the wind, and she stands behind it. So the two begin anew in each land, and it means something else each time.
 
+*Proposal:* at the end of the heath Taper pours out what she has carried, and [the small one copies her](research/last-sip.md) with the last water that it has. This waits until the owner has chosen its body.
+
 *Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
 
 ## Not decided yet
