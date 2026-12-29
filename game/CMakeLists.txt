@@ -44,6 +44,10 @@ add_executable(shot shot.cpp)  # pictures of any moment, without a window that a
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
 
+add_executable(small_one small_one.cpp)  # films of the small one that is being looked for
+target_compile_options(small_one PRIVATE ${strict})
+target_link_libraries(small_one PRIVATE game_look)
+
 file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"

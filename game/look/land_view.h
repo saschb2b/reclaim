@@ -41,6 +41,7 @@ public:
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
     beyond::Quality quality() const { return quality_; }
+    std::vector<beyond::Stand> guests;  // whoever the rules do not know, for a film of something that is only tried
 
 private:
     void follow(const Rules& state, int passed);

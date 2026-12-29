@@ -148,6 +148,7 @@ void LandView::set_stands(const Rules& state) {
     stands_.clear();
     stands_.push_back(taper_.stand(state));
     figures_.add(state, stands_);
+    stands_.insert(stands_.end(), guests.begin(), guests.end());
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
 }
 
