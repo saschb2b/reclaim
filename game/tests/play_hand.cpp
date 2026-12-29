@@ -1,5 +1,6 @@
 // Feed the engine's controller and keyboard the same taps, without a display.
 #include "game/play/hand.h"
+#include "game/play/meadow.h"
 #include "game/rules/rules.h"
 #include "system_checks.h"
 
@@ -74,11 +75,46 @@ void beside_somebody() {
     devices.stop();
 }
 
+void try_a_piece() {
+    using namespace reclaim;
+    using beyond::check;
+    Rules state;
+    state.start_heath(true);
+    state.panel.kind = Panel::kBind;
+    state.panel.rows = {Panel::kWindRow};
+    state.have[kWind] = true;
+    state.on[kWind] = kSweep;
+    Meadow meadow;
+    const auto step = [&](Input in) {
+        state.events.clear();
+        state.step(1. / 60, in);
+        meadow.step(state, in);
+    };
+    const auto start = state.hero;
+    Input move;
+    move.sweep = true;
+    step(move);
+    check(meadow.shown(state).gusts.size() == 1 && state.gusts.empty(), "the sweep flies only in the meadow");
+    move = {};
+    move.roll = true;
+    step(move);
+    step({});
+    check(meadow.shown(state).hero.flies && !state.hero.flies, "glide as soon as the choice changes");
+    step(move);
+    check(meadow.age() == 1, "press again to repeat");
+    move = {};
+    move.act = true;
+    step(move);
+    check(&meadow.shown(state) == &state && state.has(kWind, kRoll) && !state.panel.open(), "keep the skill");
+    check(state.hero.x == start.x && state.hero.y == start.y && state.hero.cool[kRoll] == 0, "no step or wait spent on the roll");
+}
+
 }  // namespace
 
 int main() {
     play(false);
     play(true);
     beside_somebody();
+    try_a_piece();
     return beyond::result();
 }

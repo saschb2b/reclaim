@@ -3,6 +3,7 @@
 
 #include "game/look/land_view.h"
 #include "game/play/ink.h"
+#include "game/play/meadow.h"
 
 namespace reclaim {
 
@@ -11,6 +12,7 @@ public:
     Screen(beyond::Graphics& graphics, const beyond::Input& devices) : ink(graphics, devices), g_(graphics), devices_(devices) {}
     Ink ink;
     void resume(const Rules& state);
+    Meadow meadow;
     void step(const Rules& state, const Input& input);
     void draw(const Rules& state, const LandView& view, beyond::Size size);
     bool speaking() const { return voice_.there() && !caption_ && voice_.t > 0.5; }
@@ -22,6 +24,7 @@ private:
     void prompt(const Rules& state, const LandView& view);
     void hearts(const Rules& state, const LandView& view);
     void panel(const Rules& state);
+    void piece(const Rules& state, Piece which);
     std::vector<std::string> lines(const std::string& text, double high, double wide) const;
     void passage(const std::string& text, double y, double high, double alpha);
     beyond::Graphics& g_;

@@ -60,29 +60,29 @@ def mixed(rows, at):
     return out / np.linalg.norm(out, axis=-1, keepdims=True) if rows.shape[-1] == 4 else out
 
 
-def joints_of(q, t):
+def joints_of(q, t, parents=PARENTS):
     """Where all joints are, from how each bone lies on the one before it."""
     x, y, z, w = np.moveaxis(q, -1, 0)
     turns = np.moveaxis(np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                                   [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]), (0, 1), (-2, -1))
     places = t.copy()
-    for i, parent in enumerate(PARENTS):
+    for i, parent in enumerate(parents):
         if parent >= 0:
             places[:, i] = places[:, parent] + (turns[:, parent] @ t[:, i, :, None])[..., 0]
             turns[:, i] = turns[:, parent] @ turns[:, i]
     return places
 
 
-def fewer(q, t, sizes, close=.05):
+def fewer(q, t, sizes, close=.05, parents=PARENTS):
     """Only the moments that the game needs to go from one to the next in a straight line with every joint less than `close` pixels from where it was: many where she is quick, few where she is slow."""
-    count, there = len(q), joints_of(q, t)
+    count, there = len(q), joints_of(q, t, parents)
     kept = np.zeros(count, bool)
     kept[[0, -1]] = True
     while True:
         at = np.flatnonzero(kept)
         parts = np.interp(np.arange(count), at, np.arange(len(at)))
         q_, t_, sizes_ = (mixed(v[at], parts) for v in (q, t, sizes))
-        far = np.maximum(np.linalg.norm(joints_of(q_, t_) - there, axis=-1).max(axis=1) / close, np.abs(sizes_ - sizes).max(axis=1) / .01)
+        far = np.maximum(np.linalg.norm(joints_of(q_, t_, parents) - there, axis=-1).max(axis=1) / close, np.abs(sizes_ - sizes).max(axis=1) / .01)
         far[at], far[np.isnan(far)] = 0, 99  # halfway round there is no way from one to the other
         if far.max() <= 1:
             return q[at], t[at], sizes[at], at / (count - 1)
@@ -104,10 +104,8 @@ def numbers_of(name):
     return len(turns), *fewer(q, t @ Y_UP.T, np.asarray(large, float))
 
 
-def main(hero):
-    light, small, moves = Light(hero), Light(hero, True), Moves(hero)
-    skeleton = moves.skeleton
-    much = np.vstack([weights(skeleton, one) for one in (light, small)])
+def bound(hero, light, small, much, names, parents, rest, extras):
+    """A file with both skins on these bones, and how many triangles and corners that are. `much`: how much of each corner every bone has, those of `small` after those of `light`."""
     # Small pictures take the parts whose names begin so.
     light.triangles, light.group = np.vstack([light.triangles, small.triangles + len(light.places)]), np.concatenate([light.group, small.group + len(light.names)])
     light.places, light.on, light.names = np.vstack([light.places, small.places]), np.vstack([light.on, small.on]), light.names + ['small ' + n for n in light.names]
@@ -124,11 +122,10 @@ def main(hero):
     shared = dict(POSITION=file.put(light.places[corner] @ Y_UP.T, 'VEC3', FLOAT, 34962, bounds=True), TEXCOORD_0=file.put(on, 'VEC2', FLOAT, 34962),
                   JOINTS_0=file.put(np.where(whole > 0, order, 0)[corner], 'VEC4', BYTE, 34962), WEIGHTS_0=file.put(whole[corner], 'VEC4', BYTE, 34962, normalized=True))
     # Each group a mesh of its own, so that one can take it off
-    doc['meshes'], doc['nodes'], bones = [], [], len(NAMES)
-    rest = skeleton.at_rest
-    for i, name in enumerate(NAMES):
-        at = rest[i] - (rest[PARENTS[i]] if PARENTS[i] >= 0 else 0)
-        children = [j for j, p in enumerate(PARENTS) if p == i]
+    doc['meshes'], doc['nodes'], bones = [], [], len(names)
+    for i, name in enumerate(names):
+        at = rest[i] - (rest[parents[i]] if parents[i] >= 0 else 0)
+        children = [j for j, p in enumerate(parents) if p == i]
         doc['nodes'].append(dict(name=name, translation=[round(float(v), 5) for v in Y_UP @ at], **({'children': children} if children else {})))
     for i, name in enumerate(light.names):
         doc['meshes'].append(dict(name=name, primitives=[dict(attributes=shared, indices=file.put(triangles[light.group == i].reshape(-1), 'SCALAR', SHORT, 34963), material=0)]))
@@ -140,40 +137,57 @@ def main(hero):
     doc['images'] = [dict(uri=f'{hero}-colour.png'), dict(uri=f'{hero}-shape.png')]
     doc['textures'], doc['samplers'] = [dict(source=0, sampler=0)], [dict(magFilter=9729, minFilter=9987)]
     doc['materials'] = [dict(name=hero, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=1), doubleSided=True)]
+    doc['extras'], doc['animations'] = extras, []
+    return file, len(triangles), len(corner)
+
+
+def movement(file, name, move, count, q, t, large, moments, names, grown):
+    """One more movement in the file. `grown`: which bones have a size of their own, in the order of `large`."""
+    doc = file.doc
+    times = file.put(moments * move['seconds'], 'SCALAR', FLOAT, bounds=True)
+    channels, samplers = [], []
+
+    def track(bone, path, numbers, kind):
+        samplers.append(dict(input=times, output=file.put(numbers, kind, FLOAT)))
+        channels.append(dict(sampler=len(samplers) - 1, target=dict(node=bone, path=path)))
+    for i in range(len(names)):
+        still = np.array(doc['nodes'][i]['translation'])
+        if np.abs(q[:, i] - (0, 0, 0, 1)).max() > 1e-4:
+            track(i, 'rotation', q[:, i], 'VEC4')
+        if np.abs(t[:, i] - still).max() > .01:
+            track(i, 'translation', t[:, i], 'VEC3')
+    for bone, sizes in zip(grown, large.T):
+        if np.abs(sizes - 1).max() > 1e-3:
+            track(names.index(bone), 'scale', np.repeat(sizes[:, None], 3, axis=1), 'VEC3')
+    doc['animations'].append(dict(name=name, channels=channels, samplers=samplers, extras=dict(loop=bool(move.get('loop')), ahead=round(move.get('ahead', 0) * move['seconds'], 3), look=move.get('look', 1), **({'faces': move['faces']} if 'faces' in move else {}))))
+    print(f'{name}: {count} moments, {len(q)} kept, {len(channels)} tracks')
+
+
+def finished(file, hero, to, triangles, corners, bones):
+    to.mkdir(parents=True, exist_ok=True)
+    file.write(to / f'{hero}.glb')
+    for name in ('colour', 'shape'):
+        shutil.copy(OUT / f'{hero}-{name}.png', to / f'{hero}-{name}.png')
+    print(f"{triangles} triangles, {corners} corners, {bones} bones, {(to / f'{hero}.glb').stat().st_size // 1024} KB")
+
+
+def main(hero):
+    light, small, moves = Light(hero), Light(hero, True), Moves(hero)
+    skeleton = moves.skeleton
+    much = np.vstack([weights(skeleton, one) for one in (light, small)])
     dyes, inks = getattr(importlib.import_module(f'{hero}_light'), 'DYES', []), skeleton.hero.MATTERS
-    doc['extras'] = dict(dyes=[[list(inks[d['base']][:3]), *map(list, d['to'])] for d in dyes])
+    extras = dict(dyes=[[list(inks[d['base']][:3]), *map(list, d['to'])] for d in dyes])
     if hasattr(skeleton.hero, 'SHARES'):
-        doc['extras'].update(shares=skeleton.hero.SHARES)
+        extras.update(shares=skeleton.hero.SHARES)
     if hero in FACES:
-        doc['extras'].update(eyes=[[round(float(v), 4) for v in (*(Y_UP @ at), *(Y_UP @ way))] for at, way in skeleton.eyes(FACES[hero])])
-    doc['animations'] = []
+        extras.update(eyes=[[round(float(v), 4) for v in (*(Y_UP @ at), *(Y_UP @ way))] for at, way in skeleton.eyes(FACES[hero])])
+    file, *count = bound(hero, light, small, much, NAMES, PARENTS, skeleton.at_rest, extras)
     MOVING.append(moves)
     with crew(4) as pool:
         sampled = pool.map(numbers_of, moves.all, chunksize=1)
-    for name, (count, q, t, large, moments) in zip(moves.all, sampled):
-        times = file.put(moments * moves.all[name]['seconds'], 'SCALAR', FLOAT, bounds=True)
-        channels, samplers = [], []
-
-        def track(bone, path, numbers, kind):
-            samplers.append(dict(input=times, output=file.put(numbers, kind, FLOAT)))
-            channels.append(dict(sampler=len(samplers) - 1, target=dict(node=bone, path=path)))
-        for i in range(bones):
-            still = np.array(doc['nodes'][i]['translation'])
-            if np.abs(q[:, i] - (0, 0, 0, 1)).max() > 1e-4:
-                track(i, 'rotation', q[:, i], 'VEC4')
-            if np.abs(t[:, i] - still).max() > .01:
-                track(i, 'translation', t[:, i], 'VEC3')
-        for bone, sizes in (('knife', large[:, 0]), ('root', large[:, 1])):
-            if np.abs(sizes - 1).max() > 1e-3:
-                track(NAMES.index(bone), 'scale', np.repeat(sizes[:, None], 3, axis=1), 'VEC3')
-        move = moves.all[name]
-        doc['animations'].append(dict(name=name, channels=channels, samplers=samplers, extras=dict(loop=bool(move.get('loop')), ahead=round(move.get('ahead', 0) * move['seconds'], 3), look=move.get('look', 1), **({'faces': move['faces']} if 'faces' in move else {}))))
-        print(f'{name}: {count} moments, {len(q)} kept, {len(channels)} tracks')
-    TO.mkdir(parents=True, exist_ok=True)
-    file.write(TO / f'{hero}.glb')
-    for name in ('colour', 'shape'):
-        shutil.copy(OUT / f'{hero}-{name}.png', TO / f'{hero}-{name}.png')
-    print(f"{len(triangles)} triangles, {len(corner)} corners, {bones} bones, {(TO / f'{hero}.glb').stat().st_size // 1024} KB")
+    for name, sample in zip(moves.all, sampled):
+        movement(file, name, moves.all[name], *sample, NAMES, ('knife', 'root'))
+    finished(file, hero, TO, *count, len(NAMES))
 
 
 if __name__ == '__main__':
