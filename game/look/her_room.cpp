@@ -47,7 +47,7 @@ void add_window(const Look& look, Modeller& to) {
     const double left = kWindow - 11, right = kWindow + 11, low = 11, high = 25, y = kBack + 0.4;
     to.block({left - 2, y - 0.6, low - 2}, {right + 2, y + 1.2, high + 2}, 0.8, wood(Box::kDriftDark, 0.95));
     // The pane is horn and skin, so one sees the hour in it and nothing else.
-    to.block({left, y, low}, {right, y + 1.5, high}, 0.3, painted(look.pane == Look::kDark ? Box::kNight : look.pane == Look::kLate ? Box::kPaleMauve : Box::kPaleGlass, Matter::kFire, look.pane == Look::kDark ? 0.6 : look.pane == Look::kLate ? 0.5 : 0.95));
+    to.block({left, y, low}, {right, y + 1.5, high}, 0.3, painted(look.pane == Look::kDark ? Box::kNight : look.pane == Look::kLate ? Box::kSlateViolet : Box::kPaleGlass, Matter::kFire, look.pane == Look::kDark ? 0.6 : look.pane == Look::kLate ? 0.9 : 0.95));
     for (const double x : {kWindow - 3.7, kWindow + 3.7}) to.block({x - 0.5, y + 1.0, low}, {x + 0.5, y + 2.2, high}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left, y + 1.0, (low + high) / 2 - 0.5}, {right, y + 2.2, (low + high) / 2 + 0.5}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left - 3, y, low - 3.4}, {right + 3, y + 4.6, low - 1.6}, 0.8, wood(Box::kPlank, 0.9));  // a sill to put something on
@@ -75,6 +75,7 @@ void add_hearth(const Look& look, Modeller& to) {
         if (look.autumn) to.block({x - 1.4, face - 6 - i % 2, 2.4}, {x + 1.8, face - 3 - i % 2, 4.2}, 0.8, peat);
         else to.rod({{{x, face - 4.5, 2.4}, 1.5}, {{x + lean, face - 6, 7.4}, 1.2}}, peat);
     }
+    if (look.autumn) to.plate(oval({kMouth + 2, face - 2.8}, 1.5, 0.7, 8), {kMouth + 2, face - 2.8}, 2.8, 3.2, 0.2, painted(Box::kGlow, Matter::kFire, 0.55));  // Under the ash it still glows.
     if (!look.autumn) to.plate(oval({kMouth, face - 4.6}, 6.0, 3.0, 14), {kMouth, face - 4.6}, 2.6, 3.4, 0.4, painted(Box::kEmber, Matter::kFire, 0.9));
     // A kettle on a hook, over the fire and to the side of its light
     to.rod({{{kMouth + 6, face - 7, 24}, 0.4}, {{kMouth + 6, face - 7, 17}, 0.4}}, painted(Box::kDarkIron, Matter::kIron));
@@ -85,7 +86,7 @@ void add_hearth(const Look& look, Modeller& to) {
 }
 
 // A bed in the wall, with its quilt and the wool that one draws before it
-void add_bed(double left, double right, bool is_hers, Modeller& to) {
+void add_bed(double left, double right, bool is_hers, bool has_quilt, Modeller& to) {
     const double back = kBack + 1, front = In::kFace, middle = (left + right) / 2;
     to.block({left, back, 0}, {right, front - 0.4, 5}, 0.8, wood(Box::kPlankDark, 0.9));
     to.block({left + 1, back + 1, 4}, {right - 1, front - 1.2, 8}, 1.8, wool(Box::kGreyLinen, 0.85), 0.8);
@@ -94,7 +95,7 @@ void add_bed(double left, double right, bool is_hers, Modeller& to) {
     constexpr Box::Colour kHers[] = {Box::kTent, Box::kDaubDark, Box::kTentDark, Box::kHuskLight}, kChild[] = {Box::kHuskLight, Box::kTent, Box::kLichen, Box::kDaub};
     constexpr int kAcross = 5, kDown = 3;
     const double from = left + 9.6, till = right - 0.6;
-    for (int row = 0; row < kDown; row++) {
+    for (int row = 0; row < kDown && has_quilt; row++) {
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
             const int which = static_cast<int>(4 * hash(i + 7 * row, is_hers, 407));
@@ -115,8 +116,8 @@ void add_back(const Look& look, Modeller& to) {
     add_wall(-In::kHalf, kBack - 1, -kInner, In::kDoorBack, to);
     // Between hearth and beds the wall is as thick as they are deep.
     add_hearth(look, to);
-    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, to);
-    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, to);
+    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, to);  // In the autumn its blanket is gone, and only that says it.
+    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, to);
     add_wall(-40, kBack, kMouth - 15, In::kFace, to);
     add_wall(kMouth + 15, kBack, In::kBeds[0][0], In::kFace, to);
     add_wall(In::kBeds[0][1], kBack, In::kBeds[1][0], In::kFace, to);
@@ -160,20 +161,33 @@ void add_doors(const Look& look, Modeller& to) {
         const double left = side < 0 ? -In::kHalf : kInner, right = left + In::kThick;
         const bool is_open = (side > 0) == look.lee_is_east;
         const double x = side < 0 ? -kInner : kInner;
-        if (is_open) {
-            to.block({x - 1, In::kDoorBack - 1, 0}, {x - side * 14, In::kDoorBack + 1, 24}, 0.6, wood(Box::kPlank, 0.9, true));  // stands inside, against the wall
-        } else {
+        if (!is_open) {
             to.block({x - 1.4, In::kDoorBack, 0}, {x + 1.4, In::kDoorFront, 24}, 0.6, wood(Box::kPlankDark, 0.9, true));
             to.block({x - side * 1.0 - 0.8, In::kDoorBack - 1, 12}, {x - side * 1.0 + 0.8, In::kDoorFront + 1, 14.6}, 0.6, wood(Box::kDrift));  // and the bar that holds it
+            // A rolled cloth at its foot keeps out what comes in below.
+            const double foot = x - side * 3.2;
+            to.rod({{{foot, In::kDoorBack + 1, 1.7}, 1.7}, {{foot + 0.5, In::kDoor, 1.9}, 1.9}, {{foot - 0.3, In::kDoorFront - 2, 1.7}, 1.6}}, wool(Box::kGreyLinen, 0.8));
         }
-        to.block({left, In::kDoorBack - 1, 24}, {right, In::kDoorFront + 1, kHigh}, 1.4, clay(0.8));
-        to.plate(rounded(left + 0.8, In::kDoorBack, right - 0.8, In::kDoorFront, 1), {(left + right) / 2, In::kDoor}, kHigh - 0.6, kHigh + 0.3, 0.3, painted(Box::kDaubDark, Matter::kEarth, 0.34));
+        // A trunk from the lake lies over it, and the posts on which that rests stand in the wall.
+        const double middle = (left + right) / 2;
+        for (const double y : {In::kDoorBack + 0.6, In::kDoorFront - 0.6}) to.rod({{{middle - side * 2, y, 0}, 1.9}, {{middle - side * 2, y, 26}, 1.7}}, wood(Box::kDriftDark, 0.95, true));
+        to.rod({{{middle - side, In::kDoorBack - 3, 27}, 2.3}, {{middle, In::kDoor, 27.8}, 2.6}, {{middle - side, In::kDoorFront + 3, 27}, 2.2}}, wood(Box::kDrift, 0.8));
+    }
+}
+
+// The stone before each door, and the leaf of the open one, which stands out in the lee. One sees both from the yard.
+void add_porch(const Look& look, Modeller& to) {
+    for (const int side : {-1, 1}) {
+        const double hinge = side * (In::kHalf + 1), end = side * (In::kHalf + 21), middle = side * (In::kHalf + 11);
+        to.plate(rounded(middle - 10, In::kDoorBack + 1, middle + 10, In::kDoorFront - 1, 4), {middle, In::kDoor}, 0, 1.2, 0.8, stone(Box::kBoulderLight, 0.9));
+        if ((side > 0) == look.lee_is_east) to.block({std::min(hinge, end), In::kDoorBack - 1, 0}, {std::max(hinge, end), In::kDoorBack + 1, 24}, 0.6, wood(Box::kPlank, 0.9, true));
     }
 }
 
 }  // namespace
 
 void add_inside(double foot, const Look& look, Modeller& to) {
+    if (foot == In::kDoorBack) return add_porch(look, to);
     if (look.inside <= 0) return;
     if (foot == In::kFace) add_back(look, to);
     else if (foot == -56) add_table(to), add_peat(to);
@@ -198,15 +212,23 @@ Floor::Tone Floor::at(double at_x, double at_y) {
     const double way = y / kWide + 0.35 * (noise(x / 60, 3, 421) - 0.5), row = std::floor(way), across = way - row;
     const double long_ = 46 + 30 * hash(row, 1, 422), along = (x + 200 * hash(row, 2, 422)) / long_, board = std::floor(along), at_end = (along - board) * long_;
     const double own = hash(row, board, 423), grain = noise(x / 9 + 40 * own, y * 1.7, 424), fine = noise(x / 3, y * 3, 425);
-    const double to_door = 1 - smooth(4, 15, std::fabs(y - In::kDoor)), to_fire = 1 - smooth(6, 20, length((x - kMouth) * 0.75, y + 46)), to_table = 1 - smooth(4, 14, length((x + 60) * 0.5, y + 50));
-    const double worn = clamp(std::max({to_door, 0.9 * to_fire, 0.6 * to_table}) * (0.7 + 0.5 * noise(x / 22, y / 9, 426)), 0, 1);
+    // Sixty years of feet: from each door to the fire, from there to the bed beside it, and less to the other one and to the table
+    constexpr struct { Point from, to; double much, wide; } kWays[] = {{{-88, In::kDoor}, {-22, -40}, 0.95, 9}, {{88, In::kDoor}, {-8, -40}, 1, 9}, {{-28, -48}, {-2, -48}, 1, 9},
+                                                                    {{-8, -46}, {24, -56}, 1, 7}, {{24, -52}, {60, -55}, 0.6, 6}, {{-26, -46}, {-58, -50}, 0.7, 7}};
+    double worn = 0;
+    for (const auto& one : kWays) {
+        const double goes_x = one.to.x - one.from.x, goes_y = one.to.y - one.from.y, part = clamp(((x - one.from.x) * goes_x + (y - one.from.y) * goes_y) / (goes_x * goes_x + goes_y * goes_y), 0, 1);
+        const double far = length(x - one.from.x - part * goes_x, y - one.from.y - part * goes_y) + 5 * (noise(x / 13, y / 13, 428) - 0.5);
+        worn = std::max(worn, one.much * (1 - smooth(0.35 * one.wide, 1.5 * one.wide, far)));
+    }
+    worn = clamp(worn * (0.8 + 0.35 * noise(x / 22, y / 9, 426)), 0, 1);
     const auto mixed = [](const Tone& a, const Tone& b, double part) { return Tone{lerp(a.red, b.red, part), lerp(a.green, b.green, part), lerp(a.blue, b.blue, part)}; };
-    Tone tone = mixed({104, 78, 54}, {128, 98, 68}, own);
-    tone = mixed(tone, {172, 144, 108}, 0.62 * worn);
+    Tone tone = mixed({112, 82, 54}, {142, 106, 70}, own);
+    tone = mixed(tone, {214, 186, 146}, 0.74 * worn);
     double light = 0.84 + 0.22 * grain + 0.10 * fine;
     const double seam = std::min(across, 1 - across) * kWide;
-    light *= 1 - 0.62 * (1 - smooth(0.25, 0.95, seam));
-    light *= 1 - 0.55 * (1 - smooth(0.3, 0.9, std::min(at_end, long_ - at_end)));
+    light *= 1 - 0.60 * (1 - smooth(0.05, 0.60, seam));
+    light *= 1 - 0.52 * (1 - smooth(0.1, 0.6, std::min(at_end, long_ - at_end)));
     if (std::fabs(std::min(at_end, long_ - at_end) - 2.2) < 0.55 && std::fabs(std::fabs(across - 0.5) - 0.22) < 0.09) light *= 0.6;  // wooden nails
     // A rug of wool before the fire
     const double rug_x = std::fabs(x - kMouth), rug_y = std::fabs(y + 43);
@@ -224,7 +246,7 @@ Floor::Tone Floor::at(double at_x, double at_y) {
 Mood Hours::mood(const Rules& state, const Mood& outside) {
     if (state.indoors.much <= 0) return outside;
     Mood inside = mood_of_a_house();
-    inside.ambient = {0.34f, 0.35f, 0.38f}, inside.key = {0.42f, 0.40f, 0.36f};
+    inside.ambient = {0.41f, 0.40f, 0.40f}, inside.key = {0.42f, 0.40f, 0.36f};
     if (state.autumn) inside.ambient = {0.30f, 0.38f, 0.50f}, inside.key = {0.34f, 0.40f, 0.48f};
     inside.haze_strength = 0.02f, inside.mist = 0, inside.beam_strength = 0;
     inside.wind = outside.wind;
@@ -247,6 +269,7 @@ Lighting::Inside Hours::window(const Rules& state, const Hour& hour) {
     const Colour light = daylight_at(hour);
     const float much = std::max(sun.much, state.autumn ? 0.0f : 0.15f) * 1.6f * inside.much * (1 - hour.dark);
     inside.sun = {light.red * 1.5f * much, light.green * 1.2f * much, light.blue * 0.85f * much};
+    if (state.autumn) inside.sun = {0.72f * inside.sun.red, 0.98f * inside.sun.green, 1.55f * inside.sun.blue};
     return inside;
 }
 

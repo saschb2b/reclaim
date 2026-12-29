@@ -6,7 +6,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
-//   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
+//   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
@@ -99,7 +99,7 @@ int main(int argc, char** argv) {
     else rules.start_heath(land == "awake");
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
-    if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180;
+    if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
     if (number("autumn", 0) > 0) rules.people.clear();
     rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
@@ -110,7 +110,7 @@ int main(int argc, char** argv) {
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
-    if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0));
+    if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
@@ -250,6 +250,7 @@ int main(int argc, char** argv) {
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
         draw(shown);
         spent += now() - before, took.push_back(now() - before);
+        if (step > 4 && now() - before > 0.03) printf("step %d took %.0f ms, inside %.2f\n", step, (now() - before) * 1000, shown.indoors.much);
         if (step > 4) most = std::max(most, now() - before);
         if (step == steps - 1) save(out);
         if (step >= steps && (step - steps) % every == every - 1) save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");

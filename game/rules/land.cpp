@@ -337,7 +337,7 @@ Land make_home() {
     add_house(land, kHouse.x, kHouse.y, kHouse.wide, kHouse.deep, 4);
     Indoors::build(land);
     // What one sees of it inside, a part for each line in which somebody can stand before it or behind it
-    for (const double foot : {Indoors::kFace, -56.0, -40.0, Indoors::kDoorFront}) land.things.push_back({Thing::kInside, kHouse.x, Indoors::kFront + foot, 0, kHouse.wide, kHouse.deep, foot});
+    for (const double foot : {Indoors::kFace, -56.0, -40.0, Indoors::kDoorBack, Indoors::kDoorFront}) land.things.push_back({Thing::kInside, kHouse.x, Indoors::kFront + foot, 0, kHouse.wide, kHouse.deep, foot});
     constexpr Stone kTrees[] = {{120, 130, 1}, {610, 130, 1.1}, {560, 390, 1}, {90, 330, 0.9}, {215, 395, 0.8}, {690, 210, 0.9}, {420, 110, 0.8}};
     for (const Stone& tree : kTrees) {
         land.things.push_back({Thing::kTree, tree.x, tree.y, tree.r, 0, 0, std::floor(1 + 3.99 * hash(tree.x, tree.y))});

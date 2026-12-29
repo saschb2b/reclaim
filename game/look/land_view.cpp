@@ -131,7 +131,7 @@ void LandView::follow(const Rules& state, int passed) {
     const double much = 1 - std::pow(1 - (state.hero.moves || state.hero.roll > 0 || state.cut.on() ? kSoft : kSoft - kStill), passed);
     look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
     // In her house the picture stands still. It goes there and back with her, from wherever it is.
-    const Point room = Indoors::at(0, -46);
+    const Point room = Indoors::at(0, -64);
     const double in = smooth(0, 1, state.indoors.much);
     middle_ = {lerp(look_.x, room.x, in), lerp(look_.y, room.y, in)};
 }
@@ -140,7 +140,8 @@ void LandView::follow(const Rules& state, int passed) {
 void LandView::put_dark(const Rules& state) {
     const double much = smooth(0, 1, state.indoors.much);
     if (much <= 0) return;
-    constexpr double kStep = 6, kSoft = 30, kMost = 0.93, kRound = 5, kHigh = 31;
+    constexpr double kStep = 6, kRound = 5, kHigh = 31;
+    constexpr double kSoft = 30, kMost = 0.93;
     const TiltedCamera& camera = scene_.camera;
     const Point back = Indoors::at(-Indoors::kHalf, -kHouse.deep), front = Indoors::at(Indoors::kHalf, 0);
     const double left = camera.project(back.x, back.y, kHigh).x, right = camera.project(front.x, back.y, kHigh).x, top = camera.project(back.x, back.y, kHigh).y, bottom = camera.project(back.x, front.y, 0).y;

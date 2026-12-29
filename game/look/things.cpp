@@ -209,7 +209,7 @@ struct Roof {
 // Bundles of reed in rows, each of which lies over the upper ends of the one below it. No two of them are as long, as thick or as light as each other, and in the
 // wet land moss sits between them. In front it ends close to the wall, so that one sees who lives there.
 void add_roof(const Roof& roof, bool is_old, double own, Modeller& to) {
-    constexpr int kRows = 5;
+    const int kRows = std::max(5, static_cast<int>(std::lround(std::hypot(roof.front - roof.back, 2 * roof.rises) / 13)));  // as long as reed grows
     constexpr double kBundle = 4.6, kThick = 1.9;
     const Box::Colour straw = is_old ? Box::kThatchOld : Box::kThatch;
     const Paint below = thatch(Box::kThatchDark, 0.62);
@@ -270,9 +270,7 @@ void add_her_doors(const Look& look, double half, Modeller& to) {
         const auto put = [&](double from, double back, double low, double till, double front, double high, const Paint& paint) { to.block({std::min(side * from, side * till), back, low}, {std::max(side * from, side * till), front, high}, 0.6, paint); };
         put(half - 0.5, kBack - 1.6, 0, half + 1.2, kFront + 1.6, kTall + 1.6, wood(Box::kPlankDark, 1, true));
         put(half, kBack, 0, half + 1.5, kFront, kTall, is_open ? painted(Box::kIndoors, Matter::kEarth, 0.35) : wood(Box::kPlank, 1, true));
-        if (is_open) put(half + 1, kBack - 1, 0, half + 17, kBack + 1, kTall, wood(Box::kPlank, 1, true));
-        else put(half + 1.2, kBack - 1, 11, half + 2.6, kFront + 1, 13.4, wood(Box::kDrift));
-        to.plate(rounded(side * (half + 7) - 6, kBack + 2, side * (half + 7) + 6, kFront - 1, 3), {side * (half + 7), Indoors::kDoor}, 0, 1.2, 0.8, stone(Box::kBoulder));
+        if (!is_open) put(half + 1.2, kBack - 1, 11, half + 2.6, kFront + 1, 13.4, wood(Box::kDrift));
     }
 }
 
