@@ -1,0 +1,1 @@
+- **Sweep a pile and the sign stays away.** If you wait, it appears beside the leaves when you are close enough.
