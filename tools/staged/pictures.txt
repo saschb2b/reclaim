@@ -1,0 +1,3 @@
+prints land=home q=3 wide=1920 high=1080 x=306 y=310 look_x=302 look_y=240 autumn=1 tale=9 lee=east stage=prints,jar steps=60 do=2:225,10:stand
+hat-in-the-autumn land=home q=3 wide=1920 high=1080 x=276 y=290 look_x=302 look_y=240 autumn=1 tale=9 lee=east stage=jar,rest steps=60 do=2:225,12:stand
+autumn-today land=home q=3 wide=1920 high=1080 x=306 y=310 look_x=302 look_y=240 autumn=1 tale=9 lee=east steps=60 do=2:225,10:stand
