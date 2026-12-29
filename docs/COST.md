@@ -86,6 +86,18 @@ Do not turn this file on by default for this chip.
 The NVMe test used the identical executable after moving it to drive D. The first draw stalled again.
 We changed the location and could not control the driver's cache. The difference cannot tell us which disk is faster.
 
+### When a shore grows
+
+How can one plant change without making the whole shore wait?
+
+| Who | What they tried and what got in the way | What we take |
+| --- | --- | --- |
+| [Guerrilla, Horizon Zero Dawn](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn) | Independent placement layers still waited on one another. They reordered work to cut needless waits, even at the cost of extra density maps. | Separate the plants that change independently. |
+| [Sucker Punch, Ghost of Tsushima](https://videodb.org/procedural-grass-in-ghost-of-tsushima/Ibe1JBF5i5Y) | Keeping every grass tile in flight cost too much memory. Eight tiles fit in the buffer. Four draw while four more are prepared. | Keep only living plants. Reuse space when one goes. |
+| [Factorio](https://factorio.com/blog/post/fff-333) | Moving the terrain by copying it all took up to 5 ms on an integrated chip. They kept the old pixels and updated exposed strips. | Keep the parts that have not changed. |
+| [Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-console-variables-reference) | Registering everything together can stall play. The default limit for registering actors is 5 ms per picture. | Measure a burst as well as a walk. Five ms would spend much of our spare time. |
+| [Voxel Tools](https://voxel-tools.readthedocs.io/en/latest/performance/) | An initial OpenGL call could take 15 ms and eat the entire 8 ms allowance. | Time building the shape separately from sending it and waiting for the chip. |
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
