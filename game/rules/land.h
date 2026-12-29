@@ -44,8 +44,8 @@ struct Land {
     std::vector<Thing> things;
     Channel channel;
     struct PackWay {
-        Line beds, out, home;
-        int camp = 0;  // where the outward way passes the fire
+        Line beds, out, home, rounds[3];
+        int boards = 0;  // where the outward way passes the fire
     } pack;
 
     void mark_shelter();

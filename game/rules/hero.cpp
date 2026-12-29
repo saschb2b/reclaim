@@ -175,9 +175,9 @@ void Rules::come_back() {
     for (Beast& wolf : wolves) {
         if (wolf.hp <= 0 || wolf.under || wolf.rising > 0) continue;
         wolf.hp = 4;
-        lie_to(wolf);
+        if (!wolf.hunts() && wolf.state != Beast::kAlert) continue;
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
+        wolf.state = !awake && wolf.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
         wolf.suspects = wolf.t = 0;
     }
     for (Beast& one : sleepers) {

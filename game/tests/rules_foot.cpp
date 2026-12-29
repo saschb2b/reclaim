@@ -40,7 +40,7 @@ void pass(bool night, double high) {
         g.wolves.resize(1);
         Beast& w = g.wolves.front();
         w.x = w.y = 700, w.post = {700, 700}, w.wind = g.wind.a;
-        w.state = night ? Beast::kSleep : Beast::kRest;
+        w.state = night ? Beast::kGuard : Beast::kSleep;
         w.dir = i % 2 ? kPi : kPi / 2;
         w.t = 0;
         g.put(550, 675 - i / 2);
@@ -60,7 +60,7 @@ void pass(bool night, double high) {
     }
     printf("%s %s, 40 walks at the same pace. Eye %d, ear %d, hunt %d, hurt %d.\n",
            night ? "Night" : "Day", !high ? "path" : high > 0.6 ? "cover" : "stubble", eyes, ears, howls, hurt);
-    if (night) check(high ? ears > 0 : ears == 0, "a dry step reaches the sleeper where a quiet one cannot");
+    if (!night) check(high ? ears > 0 : ears == 0, "a dry step reaches the sleeper where a quiet one cannot");
 }
 
 int approach(Play& g, bool round, int start, int foot, int frame) {

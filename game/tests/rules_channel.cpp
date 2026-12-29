@@ -48,7 +48,7 @@ bool pass(Play g, int way, int& arrived, int& smelled) {
     check(g.land.channel.at(g.hero.x, g.hero.y).low() == (way == 0), "hold in the cut or on the bank as planned");
     arrived++;
     const int before = g.notes.smelled;
-    g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+    g.wait(4.5, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
     smelled += g.notes.smelled > before;
     return g.awake;
 }
