@@ -11,12 +11,14 @@ back, the land turns green, and a second game begins in it.
 
 ## Try the game
 
-Sign in to GitHub and open the newest green
-[run on main](https://github.com/saschb2b/reclaim/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess).
-Under **Artifacts**, download **Reclaim-Windows** or **Reclaim-Linux** for a 64-bit PC and unpack the zip in a fresh folder.
-The number after the system is the commit. The same run has pictures of Taper's first steps under **pictures**.
+1. [Sign in to GitHub](https://github.com/login) first. You need to be signed in to download the game.
+2. [Open the list of builds that passed](https://github.com/saschb2b/reclaim/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess).
+   This takes you to **Actions**. Click the title beside the first green check mark. The newest build is at the top.
+3. Scroll down to **Artifacts**. Click the name that starts with **Reclaim-Windows** or **Reclaim-Linux**.
+   The long number tells us which version you have. The file called **pictures** shows Taper's first steps.
+4. Open your **Downloads** folder. Unpack the zip into a new folder. On Windows, right-click the zip and choose **Extract All**.
 
-- **Windows** — Double-click `reclaim.exe`.
+- **Windows** — Open the new folder and double-click `reclaim.exe`. Windows may show the name as **reclaim**.
 - **Linux** — Open a terminal in the folder and run `chmod +x reclaim && ./reclaim`. Use a recent distribution such as Ubuntu 24.04.
 
 Taper starts at home. See [how to play](docs/GAME.md#playing) for the buttons and keys.
