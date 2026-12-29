@@ -4,6 +4,7 @@
 
 #include "core/png.h"
 #include "game/look/land_view.h"
+#include "system/real_files.h"
 
 namespace reclaim {
 
@@ -194,7 +195,7 @@ void Trial::resume(beyond::Input& devices, bool keys) {
     else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
 }
 
-bool Trial::again(int step, const Pages& menu, const State& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height) {
     const auto shown = menu.page();
     const auto take = [&](Pages::Page expected, const char* name) { return shown == expected && save(name, graphics, canvas, width, height); };
     const auto is_there = [&](const char* name) {
