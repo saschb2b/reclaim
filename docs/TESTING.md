@@ -8,6 +8,9 @@
 | The engine: numbers, sound, controllers, files, drawing, water, wind, plants, light | `python3 tools/reclaim.py check`, or with the beginning of a name only some: `check view_wind` | Linux and Windows, and on GitHub before a merge |
 | The rules: her house, the heath, both of its faces | `python3 tools/reclaim.py check rules`. What begins with `rules_` in `game/tests/` is a program that plays | Everywhere, and on GitHub before a merge |
 
+After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
+She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
+
 ## Picture time
 
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
@@ -81,7 +84,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 The tests of the engine are those of Beyond that need nothing of its game. On Windows 34 of the 199 are left out: they ask Linux for a picture without a window or for its language, or take an American keyboard for granted. GitHub runs them all on Linux. A request that changes only documents needs no build.
 
-On Windows, CTest turns off the physical joystick drivers for `system_controller_letters` and `system_controllers` alone. Leave your controller connected. Run `python3 tools/reclaim.py check system_controller` to check the virtual ones.
+On Windows, CTest turns off the physical joystick drivers for `system_controller_letters`, `system_controllers` and `system_seats` alone. Leave your controller connected. Run `python3 tools/reclaim.py check system_controller system_seats` to check the virtual ones.
 
 `play_hand` turns the stick half a degree at a time at six strengths. It measures the direction and speed of one step on dry ground in the yard. Then it pushes from rest to the rim in steps of one percent. The journey uses the same stick and buttons. Only the script knows the route and when to press.
 
@@ -137,6 +140,25 @@ These two runs start on the title. They visit both tabs, change the signs and vi
 mkdir -p .build/shots/pages .build/shots/pages-keys
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pages
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
+```
+
+## The map
+
+These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there. `large` is 1920 by 1080, `small` 640 by 480.
+
+```sh
+mkdir -p .build/shots/map .build/shots/map-keys
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map .build/shots/map large
+python3 tools/reclaim.py heavy .build/check/game/reclaim --map-keys .build/shots/map-keys small
+```
+
+The land on the map is made of 30 tiles, and the land itself of pieces. Nobody may see where they meet. `map_shot` gives the whole sheet after some seconds of the game, and a program compares both sides of every border with the ground around it. Look at its crops, too: the wall of a house may stand on a border.
+
+```sh
+mkdir -p .build/shots/seams
+python3 tools/reclaim.py heavy .build/check/game/map_shot .build/shots/seams/dry- land=dry passes=8 view=sheet:3840:2400:960:600:2
+python3 tools/reclaim.py heavy .build/check/game/map_shot .build/shots/seams/awake- land=awake passes=8 view=sheet:3840:2400:960:600:2
+python3 tools/pages/seams.py .build/shots/seams/dry-sheet.png .build/shots/seams/awake-sheet.png crops=.build/shots/seams/crops.png
 ```
 
 ## Going on later

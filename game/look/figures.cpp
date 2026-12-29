@@ -10,7 +10,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "her", "okka", "fenna", "tjark", "jelle"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -48,14 +48,45 @@ void turn_head(const HeroBody& body, double degrees, HeroPose& pose) {
     }
 }
 
+constexpr size_t kAround = 10;  // bones of the pack in each of its rings
+
+// No two pieces of the ground are alike. One is longer, one is higher, and each has its own edge. All of its bones hang on the first one, ring above ring (hollow.py).
+void shape(int number, HeroPose& pose) {
+    const float wide = static_cast<float>(0.90 + 0.18 * hash(number, 71)), high = static_cast<float>(0.88 + 0.22 * hash(number, 72)), along = static_cast<float>(0.90 + 0.18 * hash(number, 73));
+    for (size_t i = 1; i < pose.bones.size(); i++) {
+        const float own = static_cast<float>(0.92 + 0.16 * hash(number, static_cast<int>((i - 1) % kAround), 74));
+        float* const at = pose.bones[i].at;
+        at[0] *= wide * own, at[1] *= high, at[2] *= along * own;
+    }
+}
+
+// On a slope its rim lies on the ground all the way round, and what is above that leans with it a little.
+void lay(const Land& land, double x, double y, double turned, HeroPose& pose) {
+    constexpr size_t kRings = 4;
+    constexpr double kMost = 9, kLess = 0.2;
+    const double a = turned * kPi / 180, own = land.height_at(x, y);
+    for (size_t i = 1; i < pose.bones.size() && i <= kAround * kRings; i++) {
+        float* const at = pose.bones[i].at;
+        const double left = static_cast<double>(at[0]), ahead = static_cast<double>(at[2]), ring = static_cast<double>((i - 1) / kAround);
+        const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left);
+        at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - kLess * ring));
+    }
+}
+
 }  // namespace
 
 void Figures::open(int rows) {
     static_assert(std::size(kNames) == kKinds);
     for (size_t i = 0; i < kKinds; i++) kinds_[i].open(graphics_, kNames[i], rows);
+    if (const LivingKind& kind = kinds_[kBed]; kind.is_there()) {
+        constexpr float kPresses = 12;
+        bed_ = {&kind, {}, 0, 1, 0, kPresses, 0, 0, true};
+        if (const HeroBody::Movement* const lies = kind.body.movement("lies")) kind.body.pose(*lies, 0, bed_.pose);
+    }
 }
 
 void Figures::close() {
+    bed_ = {};
     all_.clear();
     for (LivingKind& kind : kinds_) kind.close(graphics_);
 }
@@ -73,11 +104,12 @@ Figures::One& Figures::find(Kind kind, int number) {
 
 // Asleep it is a piece of the ground, and beaten it is pieces of it. Between that and everything else it has to get up, and only then it has its line.
 Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules& state) const {
-    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55;
+    constexpr double kFalls = 1.1, kSettles = 2.4, kRises = 1.5, kHurries = 0.9, kGathers = 2.6, kLifts = 0.55, kLeaps = 7, kPresses = 16, kLongPresses = 19, kLongAhead = 6, kCovers = 14;
+    constexpr double kLifted = 0.24;  // so far through getting up its lid is open already (hollow.py)
     Shown shown;
     shown.turned = degrees_of(beast.dir);
     shown.up = beast.z;
-    shown.half = 8;
+    shown.half = 15, shown.deep = 11, shown.presses = kPresses;  // All of its rim lies on the ground, and it is dark below that.
     const bool goes = one.pace > 4;
     const auto is = [&](const char* name, double over = 0.16) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double part, double over = 0.05) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(part, 0.0, 1.0), shown.over = over; };
@@ -87,32 +119,35 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         else is("lies", 0);
         shown.turned = one.is_known ? one.living.turned : shown.turned;
         shown.line = 1 - smooth(0.1, 0.8, one.in_state);
-        shown.half = 11;
+        shown.half = 13;
         return shown;
     }
     shown.is_danger = beast.state != Beast::kSleep;
     if (beast.state == Beast::kSleep) {
         if (one.lies != One::kAsleep && one.is_known && one.in_state < kSettles) {
             once("gets_up", kSettles, 1 - one.in_state / kSettles, 0.4);
-            shown.line = 1 - smooth(0.5, 1, one.in_state / kSettles);
+            shown.line = 1 - smooth(0.5, 1, one.in_state / kSettles), shown.presses = kPresses * shown.line;
             return shown;
         }
         one.lies = One::kAsleep;
+        if (std::hypot(beast.x - one.bed_x, beast.y - one.bed_y) < kCovers) one.has_bed = false;
         is("sleeps", 0.3);
-        shown.line = 0, shown.half = 11;
+        shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
         return shown;
     }
     if (one.lies == One::kAsleep && beast.state == Beast::kAlert && !goes && one.in_state < kLifts) {  // First only its lid comes up out of the grass, and there is something dark below it.
         once("lifts", 3.2, one.in_state / 3.2, 0.1);
-        shown.line = 0.5 * smooth(0, kLifts, one.in_state), shown.half = 11;
+        shown.line = 0.5 * smooth(0, kLifts, one.in_state), shown.half = 11, shown.deep = 0, shown.presses = 0;
         return shown;
     }
-    if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts() || beast.state == Beast::kAlert);
+    if (one.lies == One::kAsleep) one.has_bed = true, one.bed_x = beast.x, one.bed_y = beast.y;  // The ground stays torn there.
+    if (one.lies != One::kUp) one.rose = 0, one.hurries = one.lies == One::kAsleep && (goes || beast.hunts() || beast.state == Beast::kAlert), one.begins = std::strcmp(one.shown.name, "lifts") == 0 ? kLifted : 0;
     const bool gathers = one.lies == One::kInPieces || (one.rose > 0 && std::strcmp(one.shown.name, "gathers") == 0);
     one.lies = One::kUp;
     if (const double lasts = gathers ? kGathers : one.hurries ? kHurries : kRises; one.rose < lasts) {
-        once(gathers ? "gathers" : "gets_up", lasts, one.rose / lasts, 0.1);
+        once(gathers ? "gathers" : "gets_up", lasts, one.begins + (1 - one.begins) * one.rose / lasts, 0.1);
         shown.line = std::max(smooth(0.2, 0.8, shown.part), one.hurries ? 0.5 : 0.0);
+        if (!gathers) shown.presses = kPresses * smooth(0, 0.6, shown.part);
         return shown;
     }
     switch (beast.state) {
@@ -123,12 +158,13 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
         is(goes ? "stalks" : beast.sign == Beast::kSeen ? "watches" : beast.sign == Beast::kHeard ? "hears" : "listens", 0.3);
+        if (std::strcmp(shown.name, "listens") == 0) shown.presses = kLongPresses, shown.ahead = kLongAhead;
         break;
     case Beast::kListen: once("seeks", 3.75, beast.t / 3.75, 0.2); break;
     case Beast::kChase:
     case Beast::kBank: is(one.pace > 70 ? "runs" : goes ? "stalks" : "waits", 0.25); break;
     case Beast::kCrouch: once("crouches", 0.42, beast.t / 0.42, 0.1); break;
-    case Beast::kLeap: once("leaps", 0.26, beast.t / 0.26, 0.03); break;
+    case Beast::kLeap: once("leaps", 0.26, beast.t / 0.26, 0.03), shown.up = kLeaps * std::sin(3.14159 * shown.part); break;
     case Beast::kPant: once("pants", 0.7, beast.t / 0.7); break;
     case Beast::kFlee: is("flees", 0.15); break;
     case Beast::kWary: is(goes ? "walks" : "keeps_away", 0.4); break;
@@ -254,7 +290,7 @@ Figures::Shown Figures::shown_of(One& one, const Sheep& sheep, const Rules& stat
 
 // --- And how that looks ----------------------------------------------------------------------------------------------------
 
-void Figures::show(One& one, const Body& body, const Shown& what, double seconds) {
+void Figures::show(One& one, const Body& body, const Shown& what, const Land& land, double seconds) {
     constexpr double kTurns = 620, kQuick = 1100;  // degrees in a second at most
     const LivingKind& kind = kinds_[one.kind];
     if (!kind.is_there()) return;
@@ -279,8 +315,12 @@ void Figures::show(One& one, const Body& body, const Shown& what, double seconds
     kind.body.pose(*movement, static_cast<float>(one.phase), one.now);
     one.looks += (what.looks - one.looks) * (is_new ? 1 : std::min(1.0, seconds * 5));
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
+    if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), one.kind == kWolf};
+    // The grass does not jump.
+    const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
+    const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf};
 }
 
 void Figures::step(const Rules& state, double seconds) {
@@ -289,13 +329,17 @@ void Figures::step(const Rules& state, double seconds) {
         One& one = find(kind, number);
         const double went = one.is_known ? std::hypot(body.x - one.x, body.y - one.y) / std::max(seconds, 1e-6) : 0;
         one.pace += (std::min(went, 400.0) - one.pace) * std::min(1.0, seconds * 16);
-        show(one, body, shown_of(one, who, more...), seconds);
+        show(one, body, shown_of(one, who, more...), state.land, seconds);
     };
     const auto go_beast = [&](Kind kind, int number, const Beast& beast) {
         One& one = find(kind, number);
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
         go(kind, number, beast, beast, state);
         one.in_state += seconds, one.rose += seconds;
+        if (!one.has_bed) return;
+        // It opens while the ground around it lets go.
+        const auto open = static_cast<float>(0.6 + 0.4 * smooth(0, 0.6, one.rose));
+        one.bed = bed_, one.bed.size = one.bed.size * open, one.bed.presses = one.bed.presses * open;
     };
     for (const Beast& wolf : state.wolves) go_beast(kWolf, wolf.k, wolf);
     for (const Beast& one : state.sleepers) go_beast(kMud, one.k, one);
@@ -307,7 +351,26 @@ void Figures::step(const Rules& state, double seconds) {
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     static const ThingType kCalm = make_type(false), kDanger = make_type(true);
+    static const ThingType kFlat = [] {
+        ThingType type = make_type(false);
+        type.casts = false;
+        return type;
+    }();
     constexpr double kFeet = 2, kDeepest = 12;  // as Taper's (taper.cpp)
+    for (const One& one : all_) {
+        if (!one.has_bed || !one.bed.kind) continue;
+        constexpr double kReaches = 15;  // Everybody who stands on it comes after it.
+        Stand stand;
+        stand.type = &kFlat;
+        stand.living = &one.bed;
+        stand.instance = kFirstNumber + 100 * kBed + one.number;
+        stand.x = stand.start.x = stand.middle = one.bed_x, stand.y = stand.start.y = one.bed_y;
+        stand.level = kLevelUpper;
+        stand.spot.y = stand.spot.foot = one.bed_y + kFeet, stand.spot.order = one.bed_y - kReaches;
+        stand.spot.z = state.land.height_at(one.bed_x, one.bed_y);
+        stand.touch.x = one.bed_x, stand.touch.y = one.bed_y + kFeet, stand.touch.half = 0;
+        to.push_back(stand);
+    }
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
         if ((one.kind >= kHer && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
@@ -320,7 +383,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
         stand.spot.z = one.shown.up + state.land.height_at(one.x, one.y);
-        stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.air = stand.touch.parted = one.shown.up;
+        stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up > 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);

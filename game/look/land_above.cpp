@@ -8,13 +8,23 @@ using namespace beyond;
 
 namespace {
 
-constexpr double kFarAway = 3600;  // the eye. From there a crown hides what lies below it, and hardly leans over the edge of its tile
+// The eye. From there a crown hides what lies below it, and nothing leans: half a tile beside its middle something as high as a tree would lean by 5 pixels of the land
+// if this were 3600, and the other way in the next tile, so that the two halves of a crown would not meet.
+constexpr double kFarAway = 150000;
+constexpr double kReaches = 96;   // so far from its foot something tall is still seen: a crown, or the roof of a house
+constexpr int kAtOnce = 16;       // steps in which new shadows come. Nobody sees how these do
 
 }  // namespace
 
 void LandView::begin_above(const Size& pixels) {
     before_above_ = scene_.size();
     scene_.set_size(pixels);
+}
+
+bool LandView::prepare_above(const Rules& state) {
+    const Sky sky = sky_of_map(state);
+    above_lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, 1, 0);
+    return above_shades_.prepare(above_lighting_);
 }
 
 Rectangle LandView::above() const { return {0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height())}; }
@@ -31,7 +41,7 @@ int LandView::draw_above(const Rules& state, double left, double top) {
     eye.x = look_.x, eye.y = look_.y;
     eye.away = kFarAway, eye.tilt = 0, eye.is_map = true;
     eye.width = wide, eye.height = high;
-    eye.north = top, eye.south = eye.crowns = top + high;
+    eye.north = top - kReaches, eye.south = eye.crowns = top + high + kReaches;
     scene_.camera.take(eye);
     const Atlas& atlas = scene_.atlas;
     land_.follow(state, {atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)});
@@ -40,13 +50,13 @@ int LandView::draw_above(const Rules& state, double left, double top) {
     effects_.begin(steps_, scene_.camera);
     stands_.clear();
     effects_.end(stands_, {}, steps_);
-    const Sky sky = sky_of(state);
-    lighting_.guests.clear();
-    lighting_.heroes = {};
-    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, 1, 0);
-    scene_.shades().look_at_rooms(lighting_, 1);
-    Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, {}};
+    const Sky sky = sky_of_map(state);
+    above_lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, 1, 0);
+    scene_.shades().change_places(above_shades_);
+    scene_.shades().look_at_rooms(above_lighting_, kAtOnce);
+    Scene::Contents contents{stands_, falls_, above_lighting_, stage_, effects_, steps_, false, {}};
     const int canvas = scene_.draw(contents);
+    scene_.shades().change_places(above_shades_);
     graphics_.set_settings(before);
     graphics_.release_recordings();
     scene_.camera = TiltedCamera();

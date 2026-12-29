@@ -140,6 +140,56 @@ void obstacles() {
     }
 }
 
+// The same two leaps in the controller film. Walking to the gap first makes the difference.
+void between_two() {
+    Play g = grass();
+    g.clock = 0.3;
+    g.blow(0);
+    for (double y : {691, 709}) hunter(g, 655, y, Beast::kChase);
+    Score repeated;
+    cross(g, kRepeat, repeated);
+    check(repeated.hurt == 1, "spending the dodge early leaves her open");
+    check(g.wait(2, [&] { return g.wolves.front().state == Beast::kLeap; }, {1, 0}), "see the leap");
+    Input east{1, 0};
+    east.roll = true;
+    g.press(east);
+    g.run(0.25);
+    check(g.hero.hp == kHearts && g.hero.x > g.wolves.front().x && g.hero.x > g.wolves.back().x, "dodge between two hunters");
+}
+
+// Let all six see her in the open. She stands still even after the first bite.
+// Adding their angles counts overlaps twice, so it puts a lower bound on the way out.
+void surrounded(bool night) {
+    double open = kTau;
+    int first = 600, bitten = 0;
+    for (int seed = 1; seed <= 40; seed++) {
+        Play g = grass(seed);
+        g.clock = night ? 0.75 : 0.3;
+        g.blow(night ? kPi : 0);
+        const double turn_by = kTau * g.dice.roll();
+        for (int i = 0; i < 6; i++) {
+            const double a = turn_by + kTau * i / 6, far = 62 + 16 * g.dice.roll();
+            hunter(g, 480 + far * std::cos(a), 700 + far * std::sin(a), Beast::kRest);
+            g.wolves.back().dir = a + kPi;
+        }
+        int sign_at = -1;
+        for (int step = 0; step < 600 && !g.dead; step++) {
+            g.press();
+            double left = kTau;
+            for (const Beast& w : g.wolves) {
+                if (w.state == Beast::kAlert && sign_at < 0) sign_at = step;
+                const double far = length(w.x - g.hero.x, w.y - g.hero.y);
+                left -= 2 * std::asin(std::min(1.0, (6 + Hero::kTucked) / far));
+            }
+            open = std::min(open, left);
+            if (g.hero.hp < kHearts && sign_at >= 0) first = std::min(first, step - sign_at);
+        }
+        bitten += g.hero.hp < kHearts;
+    }
+    printf("%s surrounded. Bitten %d/40, first after %.2f seconds. At least %.1f degrees open.\n", night ? "Night" : "Day", bitten, first / 60.0, open * 360 / kTau);
+    check(bitten == 40 && first >= 60 && open > 0, "time to leave and a gap in the hunt");
+}
+
 void contact() {
     Play g = grass();
     hunter(g, 506, 700, Beast::kChase);
@@ -199,6 +249,9 @@ int main() {
     obstacles();
     flame();
     contact();
+    between_two();
+    surrounded(false);
+    surrounded(true);
     hunts(false);
     hunts(true);
     return beyond::result();

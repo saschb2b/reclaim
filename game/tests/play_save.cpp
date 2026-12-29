@@ -81,7 +81,8 @@ bool older(const std::string& path) {
     if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.hero.roll_phase != 0.5 ||
         loaded.hero.hit_stop != 0.08 || loaded.hero.stumble != 0.35 || loaded.hero.shove.x != 4 ||
         loaded.wolves.front().hit_stop != 0.1 || !loaded.wolves.front().swept) return false;
-    r.hero.roll_phase = 1, r.hero.roll = r.hero.hit_stop = r.hero.stumble = 0, r.hero.shove = {};
+    // Halfway through a straight roll in the old files below.
+    r.hero.roll_phase = 1, r.hero.roll = 0.135, r.hero.hit_stop = r.hero.stumble = 0, r.hero.shove = {};
     r.wolves.front().hit_stop = 0, r.wolves.front().swept = false;
     r.smoke.clear(), r.embers.clear();
     r.tag[static_cast<size_t>(cell)] = 0;
@@ -100,6 +101,7 @@ bool older(const std::string& path) {
         for (int i = 0; i < 32; i += 8) file.push_back(static_cast<uint8_t>(sum >> i));
         std::string error;
         if (!beyond::write_file(path + "/journey", {file.data(), file.size()}, error) || save.load(loaded) != Read::kReady) return false;
+        if (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll) return false;
         if (!loaded.smoke.empty() || !loaded.embers.empty() || !loaded.has_seen(r.hero.x, r.hero.y) || loaded.seen.front() != (version >= 4) || loaded.seen.back() != (version >= 4) ||
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||
