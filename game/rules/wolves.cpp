@@ -242,7 +242,7 @@ void Rules::step_wolf(Beast& w, double dt) {
         const bool across_water = awake && (depth_at(w.aim.x, w.aim.y) > kDeep || kIsle.inside(w.aim.x, w.aim.y) > -8);
         const bool bank = across_water && depth_at(w.x + std::cos(ahead) * 24, w.y + std::sin(ahead) * 24) > kDeep;
         w.lost = sure ? 0 : w.lost + dt;
-        if (home > kLeash || dead > 0 || (w.state == Beast::kListen && !sure && w.t > 1.6)) {
+        if (home > kLeash || dead > 0 || (w.state == Beast::kListen && !sure && w.t > 3.75)) {
             w.state = Beast::kReturn, w.t = 0, w.suspects = 0, w.has_aim = false;
             lie_to(w);
         } else if (w.state == Beast::kListen && !sure) {

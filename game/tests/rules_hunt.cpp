@@ -47,7 +47,7 @@ void escape(const PlaceToRun& p, bool toward_her) {
         g.run(0.32);
         g.run(std::abs(side) / 98, {-sign(side), 0});
         int safe = 0;
-        for (int i = 0; i < 8 * 60 && g.hero.hp == kHearts; i++) {
+        for (int i = 0; i < 11 * 60 && g.hero.hp == kHearts; i++) {
             g.press();
             for (const Beast& w : g.wolves) for (const Beast& other : g.wolves) {
                 if (w.k < other.k) nearest = std::min(nearest, length(w.x - other.x, w.y - other.y));
@@ -77,14 +77,14 @@ void listen() {
         if (scent) {
             check(g.wait(1.6, [&] { return w.state == Beast::kChase; }) && w.why == Beast::kSmelled, "a fresh scent starts the hunt again");
         } else {
-            g.run(1);
-            check(w.state == Beast::kListen && w.y == 696, "a full second to see it listen");
+            g.run(3.6);
+            check(w.state == Beast::kListen && w.y == 696, "still listening after three and a half seconds");
             Play glimpse = g;
             glimpse.put(208, 632);
             glimpse.press();
             const Beast& sees = glimpse.wolves.front();
             check(sees.state == Beast::kChase && sees.why == Beast::kSeen && sees.aim.y == 632, "one glimpse and it gives chase again");
-            g.run(0.7);
+            g.run(0.2);
             check(w.state == Beast::kReturn, "no fresh trail, so home");
         }
     }
