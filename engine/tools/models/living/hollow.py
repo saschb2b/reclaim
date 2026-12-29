@@ -517,6 +517,7 @@ def sheets(b, folder, body):
     def seen(pose, way, black, large=5, size=(72, 60)):
         places, normal = look.bent_to(b.r, body, pose)
         view = turn(LEFT, look.STEEP) @ turn(UP, way)
+        places[:, 1] = np.maximum(places[:, 1], 0)  # The ground hides the rest.
         p, n = places @ view.T, normal @ view.T
         on = lambda q: np.stack([(size[0] / 2 + q[..., 0]) * large, (size[1] * .68 - q[..., 1]) * large], axis=-1)
         faces = p[body[1]]
