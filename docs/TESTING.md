@@ -113,6 +113,12 @@ ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -thre
 
 Only the film shows the presses at the top. `play_hand` checks the same turn and release on a pad and the keys. It tests a dodge during a sweep and one six steps early with a change of direction. `look_walk` follows both soles through a run as well as a walk.
 
+## The view on a run
+
+`reclaim --turns FOLDER` drives a hidden pad for ten seconds on the heath. Each line starting with `turn` gives the step, Taper's x and y, facing, stride, seconds left in a dodge and the picture centre in land pixels. The two dodges start on steps 132 and 314. The four short taps at rest start on step 432. Compare the first six numbers of each line before comparing the two views. Taper must take the same steps in both.
+
+`reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
+
 ## The first steps at home
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
