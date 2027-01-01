@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/rules/land.h"
+#include "game/rules/yard.h"
 #include "view/modeller.h"
 #include "view/plants.h"
 
@@ -23,6 +24,8 @@ struct Look {
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
     double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
+    double gate = 1;         // how far that of the yard is open
+    Tea tea;                 // what is on her table
     enum Pane : uint8_t { kDay, kLate, kDark } pane = kDay;  // what is behind its window
 };
 

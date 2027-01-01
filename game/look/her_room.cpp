@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/home_things.h"
 #include "game/rules/indoors.h"
 #include "view/hour_rooms.h"
 #include "view/paint_box.h"
@@ -51,6 +52,7 @@ void add_window(const Look& look, Modeller& to) {
     for (const double x : {kWindow - 3.7, kWindow + 3.7}) to.block({x - 0.5, y + 1.0, low}, {x + 0.5, y + 2.2, high}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left, y + 1.0, (low + high) / 2 - 0.5}, {right, y + 2.2, (low + high) / 2 + 0.5}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left - 3, y, low - 3.4}, {right + 3, y + 4.6, low - 1.6}, 0.8, wood(Box::kPlank, 0.9));  // a sill to put something on
+    if (!look.autumn) add_ash_jar({-49.4, -76.6, low - 1.6}, false, to);  // It stands there with something else in it, as long as she is there.
 }
 
 void add_hearth(const Look& look, Modeller& to) {
@@ -137,7 +139,8 @@ void add_back(const Look& look, Modeller& to) {
     for (const double x : {-78.5, -44.0}) add_post(x, kBack + 2, x, to);
 }
 
-void add_table(Modeller& to) {
+void add_table(const Look& look, Modeller& to) {
+    constexpr double kTable = 12.6;
     const auto stool = [&](double x) {
         for (const double aside : {-2.4, 2.4}) to.rod({{{x + aside * 1.2, -66, 0}, 0.8}, {{x + aside, -67, 6.4}, 0.8}}, wood(Box::kDriftDark, 0.8));
         to.turned(x, -68, {{4.0, 6}, {4.3, 6.8}, {4.0, 8}, {0, 8.2}}, wood(Box::kPlank, 0.95), 0.85);
@@ -145,11 +148,8 @@ void add_table(Modeller& to) {
     stool(-76.0), stool(-44.0);
     for (const double x : {-70.0, -50.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
     to.block({-72, -72, 10.4}, {-48, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-72, -64, 10.4}, {-48, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
-    for (const double x : {-66.0, -54.0}) {  // two bowls and two spoons
-        to.turned(x, -64, {{1.6, 12.6}, {3.0, 14.6}, {2.6, 14.8}, {1.8, 13.4}, {0, 13.2}}, painted(Box::kHusk, Matter::kGlaze, 1.05));
-        to.rod({{{x - 1, -60.4, 12.9}, 0.35}, {{x + 2.4, -59.6, 12.9}, 0.5}}, wood(Box::kDrift));
-    }
-    to.turned(-60, -68, {{1.8, 12.6}, {2.6, 14.4}, {2.2, 17.0}, {1.3, 18.6}, {1.5, 19.2}, {0, 18.8}}, painted(Box::kHuskLight, Matter::kGlaze, 0.95));
+    add_tea(look.tea, look.autumn, kTable, to);
+    if (look.autumn && !look.taken) add_ash_jar({-58.4, -64.4, kTable}, true, to);
 }
 
 void add_peat(Modeller& to) {
@@ -283,7 +283,7 @@ void add_inside(double foot, const Look& look, Modeller& to) {
     if (foot == In::kDoorBack) return add_porch(look, to);
     if (look.inside <= 0) return;
     if (foot == In::kFace) add_back(look, to);
-    else if (foot == -56) add_table(to), add_peat(to);
+    else if (foot == -56) add_table(look, to), add_peat(to);
     else if (foot == -40) add_water(to), add_chair(to), add_low_stool(to);
     else add_doors(look, to), add_chest(to), add_clogs(to);
 }

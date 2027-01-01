@@ -9,6 +9,7 @@
 #include "game/look/her_room.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
+#include "game/look/home_things.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -112,7 +113,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.inside == b.inside && a.pane == b.pane;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.inside == b.inside && a.pane == b.pane && a.gate == b.gate && a.tea == b.tea;
 }
 
 // What stands there stands on the ground.
@@ -328,6 +329,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, tone(0xC6CED2), 0.42 * smooth(0.40, 0.72, 0.7 * broad + 0.3 * fine) * (1 - litter_here));  // the first frost
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
+            if (land_.is_home) a = worn_yard(x, y, a), b = worn_yard(x, y, b);
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
             if (land_.is_home && Floor::has(x, y)) {
                 const Floor::Tone boards = Floor::at(x + 0.5, y + 0.5);
@@ -584,6 +586,8 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     const double when = state.land.is_home ? kNever : std::min(water_at(thing.x, thing.y).when, kNever);
     look.awake = state.awake ? smooth(when, when + 0.22, state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
+    if (thing.kind == Thing::kGate) look.gate = state.gate;
+    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar;
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;

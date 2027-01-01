@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/rules/indoors.h"
+#include "game/rules/yard.h"
 #include "game/rules/land.h"
 
 namespace reclaim {
@@ -324,6 +325,8 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
+    double gate = 1;             // of the yard, from 0, shut, to 1
+    Tea tea;                     // what stands on her table
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {
