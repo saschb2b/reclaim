@@ -47,6 +47,7 @@ private:
     void walk(const Rules& state);
     void fight(const Rules& state);
     void lay_ear(double seconds, const Rules& state);
+    void heap(const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 

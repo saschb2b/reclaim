@@ -59,7 +59,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 
 - **A report is no proof.** Open the pictures at full size. Make two of your own, at places that the report does not name: another hour, the rain, the lightest quality, 640x480.
 - **First the whole, then the parts.** Does one want to be there? Is it from one hand? What disturbs first?
-- **At most five remarks,** the worst first: where it is, what is wrong, and what it should feel like. Not how to build it. They know that better than you.
+- **At most five remarks,** the worst first: where it is, what is wrong, and what it should feel like. Not how to build it.
 - **Say what is good,** too, or it is gone in the next version.
 - **Rules want numbers:** in how many of how many tries, by day and at night, dry and green.
 - **Read the diff** for others' files, and for a picture that decides something in the game.
@@ -71,7 +71,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 - **What lies between two members:** somebody breathes in before they bite. `rules` says when, `figures` shows it, you say that it has to be seen.
 - **What comes first,** what waits, and what is thrown away.
 - **Questions to the owner.** A new rule, the story and the controls are theirs. The work goes on with your proposal until they answer. At most three questions at a time, each with a picture and what you would do.
-- **Telling them:** short, in plain words, with pictures. First what one can see or play now, then what is weak, then the question.
+- **Telling them:** by the skill [writing](../writing/SKILL.md), as in every brief and remark. First what one can see or play now, then what is weak, then the question.
 
 ## Limits
 

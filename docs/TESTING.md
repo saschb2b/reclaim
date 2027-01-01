@@ -81,7 +81,8 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds that waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
 - `rules_bank` builds a bank that breaks off to the east, then one to the west. A guard stands 60 pixels below it, at eleven places. Before the edge he sees her, 24 pixels behind it he does not, and both ends of each line agree.
 - `rules_hill` gives one awake guard the same forty crossings on level grass and at three places on a rise. It checks sight from both ends of each line. It tries a stone and a nose separately. In the hollow a spark has five seconds to reach two lines three cells away, uphill and downhill. A miss costs the whole five seconds. The same seeds run at four hours, with the wind dying across the slope.
-- `rules_evening` follows a full evening and one with a missing hill. It counts front and rear feet at the boards, checks the gap before the last one and waits until all six are home. It also tries the first afternoon, a blow on the way and sleeping through dusk.
+- `rules_first_night` follows a stone past the last pair, waits for three laps, takes a bite, listens to the heap and waits for dawn. A place at the end of their way stands for the bowl.
+- `rules_evening` follows a full evening and one with a missing hill. It counts front and rear feet at the boards, checks the gap before the last one and waits until all six are home. It also tries the first afternoon, a blow on the way and sleeping through dusk. She walks against each of the six on either side of the boards and wades beside them when the ditch fills.
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind on both faces of the heath. On the dry heath the four wait at the fire. In the morning everyone walks to the sheltered side again.
@@ -92,6 +93,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
 - `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.
 - `rules_water` waits through the first rain on dust. It crosses the lake by leaf, glide and bridge. It tries each skill with neither piece, with each alone and with both, on dry and green ground.
+- `rules_indoors` goes into her house and out again, turns round in the doorway, looks for the way past everything that stands in there, and feels for the wind in every corner.
 - `rules_story` starts at her house with seeds 1, 2 and 3. It reads the land and uses the controls all the way. It waits for the wind, takes both pieces, puts the old one back to sleep and stays in the garden. It must be able to play on after the end.
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
@@ -123,6 +125,12 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 `reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
 
 ## The first steps at home
+
+Walk in and out at noon. Try Full and then Smallest (`q=0`). After the first yard picture the walk must draw with only programs that have drawn before. The check fails if Taper misses the room or never comes out. Read the longest time separately. It should stay below 100 ms.
+
+```sh
+python3 tools/reclaim.py time .build/check/game/shot .build/door.png q=2 wide=2560 high=1440 land=home x=474 y=196 wind=0 steps=240 tale=2 told=12 her_x=356 her_y=172 hour=12.2 do=40:180,99:stand,155:0,218:stand check_room=1
+```
 
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
 

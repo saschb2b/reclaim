@@ -50,6 +50,12 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
         w.state = Beast::kGuard, w.t = 0, w.suspects = 0, w.ear = {};
         return;
     }
+    if (bowl.holds(w)) {
+        w.state = Beast::kGuard;
+        if (distance({w.x, w.y}, w.post) > 3) walk_to(w, w.post.x, w.post.y, 56, dt);
+        else w.dir = w.k == kDigger ? 0 : kPi / 2;
+        return;
+    }
     if (w.trip != Beast::kIn && (clock < kSunset || clock >= kHomeward + (w.k == kSnorer ? 14 : w.k * 1.6) / kDay)) {
         w.trip = Beast::kIn, w.next = 0, w.drinks = false;
     }
@@ -63,6 +69,8 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
     const bool out = w.trip == Beast::kOut;
     const Line& line = out ? way.out : w.trip == Beast::kIn ? way.home : way.rounds[w.k / 2];
     Point at = line[static_cast<size_t>(w.next)];
+    // The first pair goes on over the north bank while the last two stay at the mud.
+    if (bowl.tonight() && w.trip == Beast::kRange && w.k < 2) at.y -= 200;
     // If she stands on the boards they can still pass her on the other half.
     if (out && w.next == way.boards && length(hero.x - at.x, hero.y - at.y) < 16) {
         at.x += hero.x < at.x ? 17 : -17;
@@ -95,7 +103,9 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
     }
     if (++w.next < static_cast<int>(line.size())) return;
     w.next = 0;
-    if (out) {
+    if (out && bowl.waits() && (w.k == kDigger || w.k == kSnorer)) {
+        take_post(w);
+    } else if (out) {
         w.state = Beast::kRest, w.drinks = true, w.t = 0;
     } else if (w.trip == Beast::kIn) {
         lie_to(w);

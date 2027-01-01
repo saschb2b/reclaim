@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "game/rules/channel.h"
+#include "game/rules/ditch.h"
 
 namespace reclaim {
 
@@ -17,7 +18,7 @@ enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, k
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank, kBoards, kInside };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
@@ -48,6 +49,7 @@ struct Land {
     Channel channel;
     std::vector<uint8_t> bridge;     // a `Bridge` for each cell. Empty: there is none
     double deck = 0;                 // how high its road lies
+    Boards boards;
     struct PackWay {
         Line beds, out, home, rounds[3];
         int boards = 0;  // where the outward way passes the fire
@@ -64,7 +66,8 @@ struct Land {
         const int cell = at(x, y);
         return cell >= 0 && solid[static_cast<size_t>(cell)] == kSheer;
     }
-    double height_at(double x, double y) const;  // of the ground there, in pixels. Whoever wants to know asks here, the picture too
+    double height_at(double x, double y) const;  // of what one stands on there, in pixels. Whoever wants to know asks here, the picture too
+    double ground_at(double x, double y) const;  // and of the ground itself, which is lower below the boards
     Bridge bridge_at(double x, double y) const {
         const int cell = bridge.empty() ? -1 : at(x, y);
         return cell < 0 ? kNoBridge : static_cast<Bridge>(bridge[static_cast<size_t>(cell)]);
@@ -118,12 +121,13 @@ double dune_at(double x, double y);
 
 // And those of home
 struct House {
-    double x = 330, y = 190, wide = 110, deep = 46;
+    double x = 336, y = 172, wide = 176, deep = 88;  // on whole cells
     Point step{396, 206}, hearth{448, 232}, bench{250, 250};
 };
 constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};
 
+void dig_ditch(Land& land);
 Land make_home();
 Land make_heath();
 

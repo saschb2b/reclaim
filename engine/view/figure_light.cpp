@@ -80,7 +80,7 @@ FigureLight light_on(const Lighting& lighting, const TiltedCamera& camera, doubl
     const auto limit = [&](const Colour& whole) {
         constexpr float kEnough = 1.25f, kMost = 1.35f;
         const float most = mood.exposure / (1 + 0.72f * std::max(highest(whole) - 1, 0.0f));
-        return most * std::clamp(kEnough / std::max(front * most, 0.01f), 1.0f, kMost);
+        return room.figures * most * std::clamp(kEnough / std::max(front * most, 0.01f), 1.0f, kMost);
     };
     light.limit = limit(light.around * 0.92f + (light.key + light.lamp) * 0.35f);
     const float scale = limit(light.around + light.key * 0.8f + light.lamp * 0.8f);

@@ -87,6 +87,7 @@ void Rules::start_heath(bool is_awake) {
 
 // The ashes go into the ground, and the water comes back.
 void Rules::place_ashes() {
+    if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
     puffs.clear();
     cut = {};
@@ -123,8 +124,8 @@ void Rules::let_water_come() {
 
 void Rules::do_then(Cut::Then then, double until) {
     switch (then) {
-    case Cut::kInside: {
-        dark = 0.8;
+    case Cut::kEvening: {
+        dark = 0.8, indoors = {};
         Person& her = people[0];
         her.inside = false, her.x = 386, her.y = 218, her.dir = kPi;  // her ear reaches the step from here
         hero.x = 412, hero.y = 238, hero.dir = -kPi / 2;
@@ -133,7 +134,7 @@ void Rules::do_then(Cut::Then then, double until) {
     }
     case Cut::kAutumn:
         people.clear();
-        dark = 0, hearth_lit = false, autumn = true;
+        dark = 0, hearth_lit = false, autumn = true, indoors = {};
         swept.clear();
         for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
         hero.x = 372, hero.y = 262, hero.dir = kPi, hero.young = false;
@@ -142,7 +143,7 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
-        clock = 0.47, waits_for_okka = true;
+        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
         signs = learned;
         break;
@@ -197,7 +198,7 @@ Near Rules::reach() const {
     };
     if (is_home()) {
         for (const int side : {0, 1}) {
-            if (story.at < 4 || story.at >= 9) add(kHouse.x + (side ? 1 : -1) * (kHouse.wide / 2 + 10), kHouse.y + 16, 24, "Open", Act::kOpen, side);
+            if (!Indoors::is_open(land, side)) add(Indoors::door(side).x, Indoors::door(side).y, 24, "Open", Act::kOpen, side);
         }
         if (story.at == 4 || story.at == 9) add(kHouse.step.x, kHouse.step.y + 6, 34, "Listen", Act::kListen, 0, 1.1);
         if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
@@ -214,7 +215,7 @@ Near Rules::reach() const {
 void Rules::do_near(const Near& what) {
     const size_t which = static_cast<size_t>(what.which);
     switch (what.act) {
-    case Act::kOpen: return enter(what.which);
+    case Act::kOpen: return knock();
     case Act::kListen:
         hero.laid = 1.6;
         tell(Event::kBreath, hero.x, hero.y);
@@ -413,6 +414,7 @@ void Rules::step(double dt, Input input) {
     if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
     else if (passed) quiet += dt;
     step_people(dt);
+    step_bowl(dt);
     step_wolves(dt);
     if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();

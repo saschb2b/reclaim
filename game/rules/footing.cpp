@@ -18,6 +18,7 @@ Footing Rules::underfoot(double x, double y) const {
     const int cell = land.at(x, y);
     if (cell < 0) return Footing::kEarth;
     if (x == hero.x && y == hero.y && is_below(hero)) return is_mud_below(land, x, y) ? Footing::kFallen : Footing::kEarth;
+    if (land.boards.carry(x, y)) return Footing::kBoards;
     if (depth_of(cell) > 0.05) return is_carried(x, y) ? Footing::kGrass : Footing::kWater;
     if (fallen_at(*this, x, y) >= 0.3) return Footing::kFallen;
     const size_t i = static_cast<size_t>(cell);

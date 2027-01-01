@@ -177,6 +177,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         }
         break;
     }
+    case Event::kScrape: fx.stir_up(here, 4, 8, 1.5f, 0.4f); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
     default: break;

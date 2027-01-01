@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "game/rules/indoors.h"
 #include "game/rules/land.h"
 #include "game/rules/numbers.h"
 
@@ -13,6 +14,7 @@ namespace reclaim {
 constexpr double kDay = 480;    // seconds from one morning to the next
 constexpr double kDeep = 0.52;  // from here on nobody can stand in the water
 constexpr int kHearts = 6;
+constexpr int kDigger = 4;
 constexpr int kSnorer = 5;  // Beast::k of the sixth hill, last to leave and last to come home
 
 enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
@@ -107,7 +109,7 @@ struct Beast : Body {
     double t = 0;                // in this state
     double cool = 0, hurt = 0, push_x = 0, push_y = 0;
     bool swept = false;
-    bool under = false;          // nobody sees it
+    bool under = false;          // no longer in reach
     bool bit = false, may = false, drinks = false;
     enum Trip : uint8_t { kBed, kOut, kRange, kIn } trip = kBed;
     double boards = 0;  // distance left for the last feet to cross
@@ -125,7 +127,23 @@ struct Beast : Body {
     double fresh = 9;            // seconds since it felt something
     double speed = 0, z = 0;     // of a leap, and how high it is
     Point start;                 // of a jump
+    static constexpr double kFallen = 1.1, kBreath = 5.2;
+    double breath() const {
+        if (state != kBeaten || t < kFallen) return 0;
+        const double phase = std::fmod(t - kFallen, kBreath);
+        return smooth(0, 1.3, phase) * (1 - smooth(1.7, 4.2, phase));
+    }
     bool hunts() const { return state == kChase || state == kListen || state == kBank || state == kCrouch || state == kLeap || state == kPant; }
+};
+
+// The last pair on the first night. The little hollow is at the end of their way.
+struct Bowl {
+    enum State : uint8_t { kAway, kWaiting, kLooking, kSaved, kHalf, kAfter } state = kAway;
+    uint8_t laps = 0;
+    double seconds = 0;
+    bool tonight() const { return state != kAway && state != kAfter; }
+    bool waits() const { return state == kWaiting || state == kLooking; }
+    bool holds(const Beast& w) const { return waits() && w.trip == Beast::kRange && (w.k == kDigger || w.k == kSnorer); }
 };
 
 struct Person : Body {
@@ -220,7 +238,9 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards, kTrickles,  // sand from between the stones of the bridge, because somebody has stopped on it
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards,
+        kTrickles,  // sand from between the stones of the bridge, because somebody has stopped on it
+        kLap, kHeapBreath, kScrape,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
     int k = -1;             // kPasses gives the hill that passed the camp
@@ -262,7 +282,7 @@ struct Text {
 
 struct Cut {  // while nobody plays
     enum Kind : uint8_t { kNone, kFade, kAwake } kind = kNone;
-    enum Then : uint8_t { kNothing, kInside, kAutumn, kToHeath, kUntil } then = kNothing;
+    enum Then : uint8_t { kNothing, kEvening, kAutumn, kToHeath, kUntil } then = kNothing;
     double t = 0, hold = 0, end = 0, x = 0, y = 0;
     double until = 0;            // which time of the day, for kUntil
     std::string text;
@@ -285,6 +305,7 @@ struct State {
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
+    Bowl bowl;
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
@@ -329,7 +350,9 @@ struct State {
         double run = -1, dodge = -1;
     } signs;
     double dead = 0, dark = 0;
+    double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
+    Indoors indoors;             // how far she is in her house
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {
