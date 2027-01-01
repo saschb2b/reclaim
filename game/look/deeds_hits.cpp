@@ -88,7 +88,7 @@ void Deeds::tear(const Rules& state, const Told& told) {
         sod.at.z = std::max(2.0, sod.at.z);
         sod.goes = {across * hard, down * hard, 78 + 26 * look};
         sod.axis = unit(Vector{-down, across, 0});  // Its top goes first.
-        sod.size = pieces > 1 ? 3.6 + 1.4 * other : 4.8 + 0.6 * other, sod.look = look, sod.spins = 8 + 4 * other;
+        sod.size = pieces > 1 ? 3.6 + 1.4 * other : 3.5 + 0.3 * other, sod.look = look, sod.spins = 8 + 4 * other;
         sods_.push_back(sod);
     }
     constexpr size_t kMost = 24;
