@@ -304,9 +304,11 @@ void dig_ditch(Land& land) {
         const Ditch ditch = ditch_at(here.x, here.y);
         const bool is_board = kCrossing.carry(here.x, here.y);
         if (ditch.inside < -3 && !is_board) {
-            if (bed_edge(here.x, here.y) >= 0) land.ground[i] = Ground::kBare;
-            else if (land.ground[i] == Ground::kGrass && beside(here.x, here.y, kWay).far < 18) land.ground[i] = Ground::kPath;
-            else continue;
+            if (land.ground[i] != Ground::kGrass) continue;
+            const Beside way = beside(here.x, here.y, kWay);
+            const double half = 11 + 12 * noise(here.x / 16, here.y / 17, 8);
+            if (way.far >= half * (1 - smooth(0.54, 0.96, way.along))) continue;
+            land.ground[i] = Ground::kPath;
             land.grass[i] = land.full[i] = land.reed[i] = 0;
             continue;
         }

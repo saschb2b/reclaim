@@ -21,9 +21,11 @@ struct Plank {
     double x, y, half, long_, turn, own, tips;  // its middle, half as wide, half as long, and so much its south end hangs lower than its north end
 };
 void add_plank(const Plank& one, Modeller& to) {
-    const double top = kCrossing.high - 0.5 * hash(one.own, 1, 621), worn = 0.9 + 0.5 * hash(one.own, 2, 621), round = 0.55;
-    const Box::Colour colour = one.own < 0.2 ? Box::kGreyWood : one.own < 0.75 ? Box::kDrift : Box::kDriftDark;
-    const Paint side = painted(colour, Matter::kWood, 0.62, 1, kLies | kGrownUp), face = painted(colour, Matter::kWood, 0.88 + 0.16 * hash(one.own, 3, 621), 1, kLies | kGrownUp);
+    const double top = kCrossing.high - 0.5 * hash(one.own, 1, 621), worn = 1.1 + 0.55 * hash(one.own, 2, 621), round = 0.55;
+    const Box::Colour colour = one.own < 0.28 ? Box::kGreyWood : one.own < 0.89 ? Box::kAsh : Box::kDarkGreyWood;
+    Paint side = painted(Box::kDarkGreyWood, Matter::kWood, 0.68, 1, kLies);
+    Paint face = painted(colour, Matter::kWood, 0.94 + 0.14 * hash(one.own, 3, 621), 1, kLies);
+    side.fibres = face.fibres = Modeller::kAlongSecond;
     const auto at = [&](double across, double along, double z) {  // across and along from -1 to 1
         const double bent = 0.35 * std::sin(3 * along + 9 * one.own), a = across * one.half + bent * (std::fabs(across) > 0.99 ? 1 : 0.8), b = along * (one.long_ + 0.8 * hash(one.own, across > 0, 622));
         return Vector{one.x + a * std::cos(one.turn) - b * std::sin(one.turn), one.y + a * std::sin(one.turn) + b * std::cos(one.turn), z - worn * std::exp(-5 * along * along) * (1 - 0.5 * across * across) - one.tips * (along + 1) / 2};
@@ -33,13 +35,20 @@ void add_plank(const Plank& one, Modeller& to) {
     for (const double way : {-1.0, 1.0}) {  // its two sides, of which one sees only what the next one leaves
         to.surface(1, kAlong, side, [&](double x, double y) { return at(way, 2 * y - 1, top - round - (way < 0 ? 1 - x : x) * (kThick - round)); });
     }
-    to.lit_surface(5, kAlong, face, false, [&](int column, int row) {
-        const double profile[] = {-1, -inner, -inner / 3, inner / 3, inner, 1}, along = 2.0 * row / kAlong - 1, across = profile[column];
-        const bool is_edge = column == 0 || column == 5;
+    // The soft wood between two fibres has gone first. A split runs in from one end.
+    constexpr int kStrips = 10;
+    const int split = 2 + static_cast<int>(5 * hash(one.own, 4, 621));
+    to.lit_surface(kStrips, kAlong, face, false, [&](int column, int row) {
+        const double along = 2.0 * row / kAlong - 1;
+        const bool edge = column == 0 || column == kStrips;
+        const double across = edge ? (column ? 1 : -1) : inner * (2.0 * (column - 1) / (kStrips - 2) - 1);
         const double feet = std::exp(-4 * along * along);
-        return Modeller::Lit{at(across, along, is_edge ? top - round : top), (is_edge ? 0.72 : 1) * (0.90 + 0.24 * feet)};
+        const double grain = hash(one.own, column, 623) - 0.5;
+        const double crack = column == split ? smooth(0.14, 0.93, one.own < 0.5 ? along : -along) : 0;
+        const double light = (edge ? 0.60 : 1) * (0.78 + 0.52 * feet + 0.4 * grain - 0.51 * crack);
+        return Modeller::Lit{at(across, along, edge ? top - round : top + 0.18 * grain - 0.36 * crack), light};
     });
-    Paint cut = painted(Box::kPlank, Matter::kWood, 0.72, 0.6, kLies);
+    Paint cut = painted(Box::kDarkGreyWood, Matter::kWood, 0.8, 0.6, kLies);
     cut.fibres = Modeller::kCutEnd;
     to.surface(1, 1, cut, [&](double x, double y) { return at(2 * x - 1, 1, top - y * kThick - (y > 0 ? 0 : 0.2)); });
 }
@@ -47,8 +56,6 @@ void add_plank(const Plank& one, Modeller& to) {
 }  // namespace
 
 void add_boards(const Thing& thing, Modeller& to) {
-    // It is dark below them.
-    to.block({-thing.wide / 2 + 1.5, -9, 0.1}, {thing.wide / 2 - 1.5, 9, 0.35}, 0.1, painted(Box::kHollow, Matter::kEarth, 0.5, 1, kLies));
     constexpr int kCount = 8, kSlipped = 5;
     const double wide = thing.wide / kCount;
     const auto plank = [&](int i) {

@@ -320,13 +320,6 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, tone(0x4B4A2E), 0.75 * smooth(-9, -2, inside));  // wet soil at the shore
                 b = mix(b, mix(tone(0xA8935F), tone(0x5E5A3E), smooth(2, 20, inside)), bed);
             }
-            if (land_.boards.wide > 0 && bed_edge(x, y) > -2) {
-                // Three furrows run out from the bank. The earth darkens when the ditch fills.
-                const double row = std::cos((y - kNewBed.y + 1.8 * fine) * kTau / 10);
-                const double bed = smooth(-2, 3, bed_edge(x, y) + 4 * (fine - 0.5));
-                a = mix(a, mix(tone(0x916D46), tone(0x5D4029), smooth(-0.6, 1, row)), bed);
-                b = mix(b, mix(tone(0x765633), tone(0x402D1D), smooth(-0.6, 1, row)), bed);
-            }
             if (land_.is_home) {  // Its other picture is that of the autumn: the violet has faded, and below the trees lies what they have lost.
                 const double litter_here = at_corner(piece.litter, piece, x + 0.5, y + 0.5);
                 const double lies = smooth(0.42, 0.78, 0.62 * litter_here + 0.50 * noise(x / 13, y / 10, 62) + 0.14 * (noise(x / 4, y / 3, 63) - 0.5)) * smooth(0, 0.3, litter_here);

@@ -123,7 +123,7 @@ void ditch() {
     check(g.underfoot(540, 792) == Footing::kEarth && g.land.height_at(540, 792) < 0, "dry bed below both banks");
     g.awake = true, g.wake = 1;
     check(g.underfoot(540, 792) == Footing::kWater && g.underfoot(436, 880) == Footing::kWater, "the ditch runs to the mill house");
-    check(g.depth_at(kNewBed.x, kNewBed.y) == 0 && g.depth_at(kBed.x, kBed.y) > kDeep, "the new bed stays above water");
+    check(g.depth_at(kBed.x, kBed.y) > kDeep, "her old bed is under the lake");
     for (int side : {-1, 0, 1}) {
         const double x = kCrossing.x + side * 22;
         check(g.depth_at(x, kCrossing.y) == 0 && g.underfoot(x, kCrossing.y) == Footing::kBoards && g.land.height_at(x, kCrossing.y) > 0, "dry wood to either side");
