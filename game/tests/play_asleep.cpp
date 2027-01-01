@@ -62,8 +62,24 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
     std::printf("%s part %d way %d: %d/40, nose %d ear %d, %.2f seconds\n", keys ? "keys" : "pad", part, way, won, smell, feet, steps / 2400.);
     if (part == State::kAgain) return way == BenchWalk::kStraight ? feet > 0 && won > 0 && !smell : won == 40;
     if (way == BenchWalk::kStraight) return smell == 40;
-    if (way == BenchWalk::kStraw) return won == 6;
+    // The gate sets where her first foot falls. A few lucky steps are possible.
+    if (way == BenchWalk::kStraw) return won > 0 && won < 8 && feet == 40 - won;
     return won == 40;
+}
+
+bool read_at_leisure() {
+    Bench b;
+    b.open(State::kTwelve);
+    b.play({});
+    auto& g = b.game;
+    if (g.talk.which != Talk::kButter || g.saying.who != 0) return false;
+    const auto first = g.saying.text;
+    for (int i = 0; i < 1800; ++i) b.play({});
+    if (g.saying.text != first || g.talk.step || g.has_stone) return false;
+    Input next;
+    next.act = true;
+    b.play(next);
+    return g.talk.step == 1 && g.saying.who == 1 && g.saying.there();
 }
 
 bool waits() {
@@ -106,7 +122,7 @@ bool years(bool keys, State::Part part, int how) {
                 if (g.hero.sits && !g.has_stone) in.stone = i == seed;  // too early
                 if (g.has_stone && in.stone) in.x = how ? 1 : -1;
                 if (!g.hero.sits && delay++ < how * 240 + seed) in = {};
-            } else if (part == State::kGrown) {
+            } else if (part == State::kGrown && !g.talk.on()) {
                 if (!b.near()) in.act = i == seed;
                 else if (delay++ < how * 300 + seed) walk.touched = 0, in.act = false;
             } else if (how && g.talk.which == Talk::kTree && delay++ < seed) in = {};
@@ -161,7 +177,7 @@ bool film(bool keys) {
 }  // namespace
 
 int main() {
-    bool ok = waits();
+    bool ok = waits() && read_at_leisure();
     for (bool keys : {false, true}) {
         ok &= film(keys);
         for (auto part : {State::kTwelve, State::kGrown, State::kSwapped})

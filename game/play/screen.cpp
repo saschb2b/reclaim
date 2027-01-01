@@ -110,6 +110,11 @@ void Screen::prompt(const Rules& state, const LandView& view) {
         draw_sign(ink, page, Key::kRoll, "Skip", w_ / 2, h_ - 22 * page.s, smooth(0, 12, skip_left_), state.skip);
         return;
     }
+    if (state.at_bench && state.talk.on() && state.saying.there()) {
+        const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
+        draw_sign(ink, page, Key::kUse, "Next", w_ / 2, h_ - 22 * page.s, smooth(0.3, 0.6, state.talk.t));
+        return;
+    }
     if (!voices.quiet() || visibility_ <= 0) return;
     const auto& p = now_;
     const PageSize page(static_cast<int>(w_), static_cast<int>(h_));

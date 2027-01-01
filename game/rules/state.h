@@ -276,7 +276,7 @@ struct Talk {
     double lasts() const;        // of this step, with the breath after a line
     Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
-    bool runs() const;           // by itself: the button and the stick belong to what one plays meanwhile
+    bool runs() const;           // in the yard the stick stays free and Use brings the next line
 };
 
 struct Jar {  // while it is not at her belt

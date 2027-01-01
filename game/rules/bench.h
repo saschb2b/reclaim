@@ -2,6 +2,7 @@
 #pragma once
 
 #include "game/rules/rules.h"
+#include "game/rules/yard_lines.h"
 
 namespace reclaim {
 
@@ -33,6 +34,7 @@ struct Bench {
     bool cup = true, noticed = false, looked = false, peeking = false;
     bool released = false, goat = false, broom = false, woodpile = false, ran = false, soap = false;
     std::string line;
+    int speaker = 0;
 
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);
@@ -61,7 +63,9 @@ private:
     void play_six(Input input);
     void chase(Input input);
     void pose();
-    void say(const char* words);
+    void say(Talk::Step words);
+    void call(Talk::Step words) { game.say(game.who_does(words), words.text); }
+    void listen(Input input) { Input reply; reply.act = input.act; game.step(1. / 60, reply); }
     void catch_her(Caught how);
     void record(Point at);
     void swap(const Input& input);

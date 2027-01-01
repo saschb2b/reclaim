@@ -78,7 +78,9 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *So far one can play up to the table.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *The tea table waits for the room. After the last game on the bench, the old opening follows for now.*
+
+In the yard, press Use for the next line of a conversation. A call across the yard passes on its own. Hold Dodge for one second to leave this part. Let go before leaving the next one.
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
@@ -212,21 +214,23 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. At six the game remembers the beginning of each part. Hold Dodge for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. In the opening the game remembers the beginning of each part. Press Dodge to see the sign. Hold for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
-| [The opening](OPENING.md) at Gran's house | Play begins at six. Creep up on Gran and go after the hat. The table and later years still wait. Old journeys keep the path, the door, the step and the fire. |
+| [The opening](OPENING.md) at Gran's house | Play begins at six. Go after the hat, throw Harm's stone at twelve and try to catch Gran moving under the brim. The figures and the things in the yard still stand in. Old journeys keep their place. |
 | Her house from inside | Not there. The picture goes black for a moment |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |
 | The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
+| Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hill, awake it goes on its rim, and beaten its roof falls in and it lies there as a low patch of broken turf. On each grows something else. There are six, and by day they sleep around the stone. The sixth oversleeps, and its grass is flat on one side |
+| The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
+| The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |
