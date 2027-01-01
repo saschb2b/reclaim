@@ -140,7 +140,7 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shot
 
 ## Words while one plays
 
-`play_speech` asks where a line stands: above the head, at the edge for somebody outside of the picture, and clear of whoever stands behind. `--talk` plays two scenes for a film. In the yard Gran speaks from outside of the picture, catches Taper, and both speak in turn. On the heath stand the palest sand at noon and three people close together. `--talk-night` does the same in a wet night. `--talk-okka` plays Okka's two talks with Taper (`okka-0000.png`), then one that Taper leaves in the middle (`away-0000.png`). The run fails if a line leaves the page or covers whoever speaks. `contrast.py` measures the letters against the ground around them.
+`play_speech` asks where a line stands: above the head, at the edge for somebody outside of the picture, and clear of whoever stands behind. `--talk` plays two scenes for a film. In the yard Gran speaks from outside of the picture, catches Taper, and both speak in turn. On the heath stand the palest sand at noon and three people close together. `--talk-night` does the same in a wet night. `--talk-okka` plays Okka's two talks with Taper (`okka-0000.png`), then one that Taper leaves in the middle (`away-0000.png`), then those of the other three (`others-0000.png`). The run fails if a line leaves the page or covers whoever speaks. `contrast.py` measures the letters against the ground around them.
 
 ```sh
 mkdir -p .build/shots/talk

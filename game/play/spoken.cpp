@@ -20,6 +20,12 @@ Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(pl
         state.wolves.clear();
         state.clock = 0.25;
         stand(kSand.x, kSand.y, 0);
+        if (place == kOthers) {
+            state.clock = 0.47, state.stool = 1, state.stool_at = {353, 852};
+            state.talked[Talk::kHat] = static_cast<int8_t>(Talk::steps_of(Talk::kHat));
+            state.talked[Talk::kStone] = static_cast<int8_t>(Talk::steps_of(Talk::kStone));
+            return;
+        }
         if (place != kHeath) {
             stand(kComes.x, kComes.y, kPi);
             return;
@@ -54,7 +60,7 @@ void Spoken::stand(double x, double y, double dir) {
 bool Spoken::step(const Voices& voices, Input& input) {
     jumped_ = t_ == 0 && beat_ == 0;
     const int before = beat_;
-    const bool goes_on = place_ == kYard ? yard(voices, input) : place_ == kHeath ? heath(voices, input) : place_ == kOkka ? okka(input) : away(input);
+    const bool goes_on = place_ == kYard ? yard(voices, input) : place_ == kHeath ? heath(voices, input) : place_ == kOkka ? okka(input) : place_ == kAway ? away(input) : others(input);
     t_ = beat_ == before ? t_ + 1 : 0;
     state_.events.clear();
     state_.step(1.0 / 60, input);
@@ -115,6 +121,19 @@ bool Spoken::okka(Input& input) {
         break;
     default: return t_ < 60;
     }
+    return true;
+}
+
+// Fenna, Tjark twice, and Jelle, one after the other
+bool Spoken::others(Input& input) {
+    constexpr Person::Kind kOrder[] = {Person::kFenna, Person::kTjark, Person::kTjark, Person::kJelle};
+    if (beat_ == 4) return t_ < 60;
+    if (t_ == 0 && (beat_ == 0 || kOrder[beat_] != kOrder[beat_ - 1])) {
+        for (const Person& one : state_.people) if (one.kind == kOrder[beat_]) stand(one.x + 20, one.y + 10, kPi);
+        jumped_ = true;
+    }
+    input.act = t_ == 60;
+    if (t_ > 60 && !state_.talk.on()) beat_++;
     return true;
 }
 

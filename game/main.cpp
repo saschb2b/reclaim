@@ -201,8 +201,8 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 bool Play::talk(reclaim::Trial& trial) {
     int frame = 0;
     using reclaim::Spoken;
-    constexpr const char* kNames[] = {"yard", "heath", "okka", "away"};
-    for (const int place : {Spoken::kYard, Spoken::kHeath, Spoken::kOkka, Spoken::kAway}) {
+    constexpr const char* kNames[] = {"yard", "heath", "okka", "away", "others"};
+    for (const int place : {Spoken::kYard, Spoken::kHeath, Spoken::kOkka, Spoken::kAway, Spoken::kOthers}) {
         if ((place >= Spoken::kOkka) != trial.okka) continue;
         Spoken scene(rules_, static_cast<Spoken::Place>(place), trial.night);
         if (!prepare(nullptr, rules_)) return false;

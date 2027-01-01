@@ -85,7 +85,7 @@ In every later rain they go under the roof at once, on the side without wind, li
 
 ## What it needs
 
-- **With the rule and not before,** Fenna's two lines in the dry land become "They're allowed up all night." and "I sat on one. It was warm." Today the pack is awake by day, and then they would be wrong.
+- **Fenna asks about them,** now that they sleep by day: "Why are they allowed up?", "Why do they run to a stone?" and "Did you know they're warm?"
 - **`rules`:** the one that snores gets up late, every evening, and is the last one home at first light. The people have a bed and a time for it, which depends on the sixth. Okka knows the number.
 - **`maps`:** the way to the mud goes past the camp, within hearing, and at the edge of the picture if one sits at the fire. It has to lie in the east, where the wind of the night comes from, or they smell whoever sits there. After the water it is the same way to the shore.
 - **`sound`:** the steps of six, one after the other, so that one can count them with one's eyes shut. The late one has its own. Dry and wet.
