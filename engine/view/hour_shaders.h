@@ -84,11 +84,11 @@ constexpr const char* kSkyOnWater = R"(
 uniform float Earthy;    // how much earth the first water of a dry land has in it (Wake::brown). Nobody sees into that, and so all the more of the sky lies on it.
 // How much of the land beyond it stands in it. That is only the low rim of a bank with its grass: what is taller is in the mirror.
 float bank_in(float frays, float time) {
-    float high = 1.0 + 0.9 * frays + 0.5 * (noise(vec2(world.x / 130.0, 0.37)).r - 0.5);
+    float high = 1.0 + 0.5 * frays + 0.4 * (noise(vec2(world.x / 130.0, 0.37)).r - 0.5);
 #ifdef SMALL
     return 0.8 * (1.0 - smoothstep(0.40, 0.60, texture2D(Water, OnWater.xy + (world.xy - vec2(0.0, 9.0 * high)) * OnWater.zw).g));
 #else
-    vec3 far = vec3(4.0, 10.0, 17.0) * high, land;
+    vec3 far = vec3(5.0, 14.0, 26.0) * high, land;
     land.x = texture2D(Water, OnWater.xy + (world.xy - vec2(0.0, far.x)) * OnWater.zw).g;
     land.y = texture2D(Water, OnWater.xy + (world.xy - vec2(0.0, far.y)) * OnWater.zw).g;
     land.z = texture2D(Water, OnWater.xy + (world.xy - vec2(0.0, far.z)) * OnWater.zw).g;
@@ -96,18 +96,19 @@ float bank_in(float frays, float time) {
 #endif
 }
 // Calm water is a mirror and has no grain: one smooth piece of the sky, paler far away than below the eye. Where the bank stands in it one sees the earth in the water instead. The wind breaks
-// it, and that has an edge: in lanes along the wind, and where the gust is that bends the grass on the bank at that moment.
+// it in lanes along its way and where the gust is that bends the grass on the bank at that moment. That has an edge, and in there the water is a little darker and bluer: small waves
+// show the sky from higher up.
 vec3 sky_on_earthy(vec2 lean, float time) {
     vec2 across = vec2(-kDownwind.y, kDownwind.x), on = vec2(dot(world.xy, kDownwind), dot(world.xy, across));
     float frays = noise(on / vec2(170.0, 62.0) - vec2(time * 0.0006, 0.0)).g - 0.5;
-    float lane = noise(vec2(on.x - time * 0.10, on.y) / vec2(1500.0, 430.0) + vec2(0.13, 0.41)).r + 0.16 * frays;
-    float ruffled = max(0.85 * smoothstep(0.53, 0.60, lane), smoothstep(0.24, 0.46, gust(world.xy + across * (frays * 60.0), time) + 0.20 * frays));
-    float wave = noise(vec2(on.x - time * 0.30, on.y) / vec2(34.0, 105.0)).r - 0.5;
+    float lane = noise(vec2(on.x - time * 0.10, on.y) / vec2(1500.0, 330.0) + vec2(0.13, 0.41)).r + 0.12 * frays;
+    float ruffled = max(0.75 * smoothstep(0.64, 0.70, lane), 0.7 * smoothstep(0.75, 0.92, gust(world.xy + across * (frays * 60.0), time) + 0.24 * frays));
+    float wave = noise(vec2(on.x - time * 0.12, on.y) / vec2(12.0, 27.0)).r + 0.6 * noise(vec2(on.x - time * 0.16, on.y + 0.3 * on.x) / vec2(21.0, 36.0)).g - 0.8;
     float cloud = smoothstep(0.20, 0.80, noise(world.xy / vec2(900.0, 520.0) + vec2(time * 0.0001, 0.27)).g);
-    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * mix(0.06, 0.5, ruffled), 1.0)));
-    vec3 sky = mix(sky_in_pool(way), Horizon.rgb, 0.45 * smoothstep(0.35, 0.75, length(view.xy)) + 0.12 * cloud);
-    float much = mix(0.90 + 0.14 * cloud, clamp(0.58 + 2.2 * wave, 0.18, 1.35), ruffled);
-    return sky * (Earthy * InPools * much * (1.0 - bank_in(frays + wave * ruffled, time) * mix(1.0, 0.55, ruffled)));
+    vec3 view = normalize(world - EyeAt), way = reflect(view, normalize(vec3(lean * mix(0.06, 0.3, ruffled), 1.0)));
+    vec3 sky = mix(sky_in_pool(way), Horizon.rgb, (0.45 * smoothstep(0.35, 0.75, length(view.xy)) + 0.12 * cloud) * (1.0 - 0.8 * ruffled));
+    float much = mix(0.90 + 0.14 * cloud, 0.76 + 0.30 * clamp(wave, -0.5, 0.6), ruffled);
+    return sky * (Earthy * InPools * much * (1.0 - bank_in(frays + wave * ruffled, time) * mix(1.0, 0.6, ruffled)));
 }
 vec3 sky_on_water(vec2 lean, float fold, float time) {
     vec3 first = Earthy > 0.0 ? sky_on_earthy(lean, time) : vec3(0.0);
