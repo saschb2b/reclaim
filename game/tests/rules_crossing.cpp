@@ -53,7 +53,7 @@ void night(Play g, Hand hand, Score& score) {
         Input in = g.to(to.x, to.y);
         in.run = hand == kRun;
         if (hand == kListen) {
-            // Hear a pair coming up the road. Let them go by, then take the opening.
+            // Wait at the fork for a pair to go by, then run. Since they walk over the bridge the fork is no place to wait any more: that is below the bridge, in `rules_bridge`.
             const bool near = std::any_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) {
                 const double x = w.x - g.hero.x, y = w.y - g.hero.y;
                 return length(x, y) < 170 && x * in.x + y * in.y > 0;
@@ -87,6 +87,6 @@ int main() {
     check(days[kRun].hurt >= 38, "a dash in the usual wind costs a bite before the lift");
     check(days[kListen].won >= 38, "a southerly turn opens the stone");
     for (const Score& road : nights) check(road.won >= 38, "the old road can be crossed");
-    check(nights[kListen].hurt < nights[kWalk].hurt, "a pause and a quick crossing save bites");
+    check(nights[kRun].hurt < nights[kWalk].hurt, "a quick crossing saves bites");
     return beyond::result();
 }
