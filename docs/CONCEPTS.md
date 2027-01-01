@@ -46,7 +46,7 @@ What the people of the heath have built. The wind turns at night, so Prow and Do
 
 ## Who lives there
 
-**One of these three goes with Taper.** The owner has not chosen yet. When they have, the other two leave this page.
+**One of these three goes with Taper.** The owner has not chosen yet. When they have, the other two leave this page. The models are first clay. Last sip has a wider belly there than in the painting and leans back, because from above its rim hid its face.
 
 | What it is, and why | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Model&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | Game |
 | --- | --- | --- | --- |
