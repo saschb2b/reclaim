@@ -863,7 +863,7 @@ void Standing::draw_grass_on(const Frame& frame, const Stand& stand, uint32_t fi
     const double x = stand.middle + stand.spot.aside + static_cast<double>(sun[0]) / flat * away, y = stand.spot.y + static_cast<double>(sun[1]) / flat * away;
     const auto& to = canvases_.shadows->mapping(frame.atlas, !stand.low).numbers;
     put(graphics_, "OnBody", 1.0f);
-    put(graphics_, "Heavy", {0, 0, 0});  // Its own grass stands. These numbers are for a whole picture, so they have to be there again after that.
+    put(graphics_, "Heavy", {0, 0, 0, 0});  // Its own grass stands. These numbers are for a whole picture, so they have to be there again after that.
     put(graphics_, "OnFloor", {to[0] + static_cast<float>(x) * to[2], to[1] + static_cast<float>(y) * to[3], 0, 0});
     put_veil(stand.spot.foot);
     graphics_.draw_mesh(frame.figures.grass(), first, count, frame.flat);

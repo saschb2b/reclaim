@@ -150,8 +150,8 @@ public:
         if (file_[4] >= 12) {
             Bowl& b = r.bowl;
             fields(b.state, b.laps, b.seconds);
-            if (b.state > Bowl::kHalf || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
-                (b.state == Bowl::kHalf) != (b.laps == 3) || (home && b.state != Bowl::kAway)) return false;
+            if (b.state > Bowl::kAfter || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
+                (b.state != Bowl::kAfter && (b.state == Bowl::kHalf) != (b.laps == 3)) || (home && b.state != Bowl::kAway)) return false;
         } else if (r.waits_for_okka) r.bowl.state = Bowl::kWaiting;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();

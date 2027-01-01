@@ -161,6 +161,30 @@ bool older_options(const std::string& path) {
     return beyond::write_file(name, {file.data(), file.size()}, error) && Save(path).options(after) == Read::kReady && after == Options{true, false, false, 3, 8};
 }
 
+// A new journey sets the last one aside, whole, and only the last one.
+bool begins_again(const std::string& path) {
+    const auto file = [&](const char* name) {
+        std::vector<uint8_t> data;
+        beyond::read_file(path + name, data);
+        return data;
+    };
+    Save save(path);
+    Rules r, fresh;
+    if (save.load(r) != Read::kReady) return false;
+    for (int round = 0; round < 2; round++) {
+        const auto before = file("/journey");
+        if (before.empty() || !save.set_aside() || !file("/journey").empty() || file("/journey.old") != before) return false;
+        fresh = Rules();
+        fresh.start_home();
+        if (!save.set_aside() || file("/journey.old") != before || !save.write(fresh) || file("/journey") == before) return false;
+        Rules loaded;
+        if (Save(path).load(loaded) != Read::kReady || !loaded.is_home() || loaded.time != 0) return false;
+        fresh.step(1. / 60, {});
+        if (!save.write(fresh)) return false;
+    }
+    return save.write(r);
+}
+
 bool damaged(const std::string& path) {
     const std::string name = path + "/journey";
     std::vector<uint8_t> data;
@@ -172,7 +196,7 @@ bool damaged(const std::string& path) {
         Rules r;
         r.start_home();
         std::vector<uint8_t> kept;
-        return saved.load(r) == why && r.is_home() && !saved.write(r) && beyond::read_file(name, kept) && data == kept;
+        return saved.load(r) == why && r.is_home() && !saved.write(r) && saved.set_aside() && beyond::read_file(name, kept) && data == kept;
     };
     data[8] ^= 1;
     if (!reject(Read::kDamaged)) return false;
@@ -207,7 +231,7 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
-        ok &= plays(path, keys) && older(path) && damaged(path);
+        ok &= plays(path, keys) && older(path) && begins_again(path) && damaged(path);
     }
     fs::remove_all(root, error);
     return ok && !error ? 0 : 1;

@@ -34,9 +34,11 @@ void Rules::step_bowl(double dt) {
             return;
         }
         if (!bowl.holds(*late)) return;
-        if (late->state == Beast::kAlert && late->sign == Beast::kHeard && late->ear.follows) return;
-        if (length(late->x - digs->x, late->y - digs->y) > 52) {
+        // The stone holds its ear a little longer. Then it comes back to where the other fell.
+        if (late->state == Beast::kAlert && late->ear.drawn && late->sign == Beast::kHeard) return;
+        if (length(late->x - digs->x, late->y - digs->y) > 42) {
             late->post = {digs->x, digs->y};
+            if (late->state != Beast::kReturn) late->state = Beast::kReturn, late->t = 0;
             return;
         }
         if (bowl.state != Bowl::kLooking) {

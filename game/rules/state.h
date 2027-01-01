@@ -134,9 +134,10 @@ struct Beast : Body {
 
 // The last pair on the first night. The little hollow is at the end of their way.
 struct Bowl {
-    enum State : uint8_t { kAway, kWaiting, kLooking, kSaved, kHalf } state = kAway;
+    enum State : uint8_t { kAway, kWaiting, kLooking, kSaved, kHalf, kAfter } state = kAway;
     uint8_t laps = 0;
     double seconds = 0;
+    bool tonight() const { return state != kAway && state != kAfter; }
     bool waits() const { return state == kWaiting || state == kLooking; }
     bool holds(const Beast& w) const { return waits() && w.trip == Beast::kRange && (w.k == kDigger || w.k == kSnorer); }
 };

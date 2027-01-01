@@ -328,9 +328,9 @@ void Rules::step_wolf(Beast& w, double dt) {
 void Rules::raise_pack() {
     if (bowl.waits()) {
         const auto beaten = [](const Beast& w) { return w.k == kDigger && w.under; };
-        bowl.state = std::any_of(wolves.begin(), wolves.end(), beaten) ? Bowl::kSaved : Bowl::kHalf;
-        if (bowl.state == Bowl::kHalf) bowl.laps = 3;
+        if (!std::any_of(wolves.begin(), wolves.end(), beaten)) bowl.laps = 3;
     }
+    if (bowl.tonight()) bowl.state = Bowl::kAfter;
     for (Beast& w : wolves) {
         w.hp = kTough;
         if (w.state == Beast::kBeaten && w.t >= Beast::kFallen) rise(w);

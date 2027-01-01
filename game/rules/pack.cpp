@@ -66,7 +66,7 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
     const Line& line = out ? way.out : w.trip == Beast::kIn ? way.home : way.rounds[w.k / 2];
     Point at = line[static_cast<size_t>(w.next)];
     // The first pair goes on over the north bank while the last two stay at the mud.
-    if (bowl.waits() && w.trip == Beast::kRange && w.k < 2) at.y -= 200;
+    if (bowl.tonight() && w.trip == Beast::kRange && w.k < 2) at.y -= 200;
     // If she stands on the boards they can still pass her on the other half.
     if (out && w.next == way.boards && length(hero.x - at.x, hero.y - at.y) < 16) {
         at.x += hero.x < at.x ? 17 : -17;

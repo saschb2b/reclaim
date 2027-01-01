@@ -48,7 +48,7 @@ void dawn(Play g) {
     check(g.bowl.laps == 0, "nobody has seen the water yet");
     g.sleep_until(0.04);
     g.run(3);
-    check(g.bowl.state == Bowl::kHalf, "she slept through the first night");
+    check(g.bowl.state == Bowl::kAfter && g.bowl.laps == 3, "she slept through the first night");
     g.sleep_until(0.62);
     g.run(6);
     check(!g.bowl.waits() && g.wolves[kDigger].trip == Beast::kRange, "the second night is an ordinary hunt");
@@ -103,6 +103,7 @@ void heap(Play g) {
         if (has(g, Event::kHeapBreath)) breaths++;
         breathed |= digs.breath() > 0.9;
     }
+    printf("Late one looked %d, fled %d, howled %d. Heap took %d breaths. Water lost %d laps.\n", int(looked), int(fled), int(howled), breaths, int(g.bowl.laps));
     check(looked && fled && !howled && g.bowl.state == Bowl::kSaved, "it comes back, looks, and runs without a howl");
     check(breathed && breaths >= 2 && digs.under, "the heap still breathes");
     g.clock = Rules::kDawn - 0.1 / kDay;

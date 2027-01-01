@@ -248,9 +248,6 @@ void Sounds::fight(const Rules& state) {
             const bool wet = event.kind == Event::kPlop;
             shot(wet ? one_of(kWadeSteps, kWadeEnd, last_blow_) : one_of(kStoneSteps, kStoneEnd, last_blow_), (wet ? loud::kWade : loud::kStone) * std::sqrt(carries / kCarries), event.x, event.y, state, rolls_.between(1.10, 1.25));
         }
-        if (event.kind == Event::kScrape) shot(one_of(kEarthSteps, kEarthEnd, last_blow_), loud::kEarth, event.x, event.y, state, 0.64);
-        if (event.kind == Event::kLap) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 0.55 * loud::kWade, event.x, event.y, state, 1.45);
-        if (event.kind == Event::kHeapBreath) shot(kDeepLeft, 0.35 * loud::kBreath, event.x, event.y, state, 1.6);
         if (event.kind == Event::kSplash) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 1.5 * loud::kWade, event.x, event.y, state, 0.78);
         if (!hits && event.kind != Event::kDull) continue;
         if (!event.blade) {  // a stone or a gust has hit it, somewhere
@@ -298,6 +295,15 @@ void Sounds::lay_ear(double seconds, const Rules& state) {
     lays_ = louder(lays_, lies || breathes_ > 0.8 ? 1 : 0, seconds, 0.45, 1.1);
 }
 
+// Rough until the pack has its own breath and the mud its own voice.
+void Sounds::heap(const Rules& state) {
+    for (const Event& event : state.events) {
+        if (event.kind == Event::kScrape) shot(one_of(kEarthSteps, kEarthEnd, last_blow_), loud::kEarth, event.x, event.y, state, 0.64);
+        if (event.kind == Event::kLap) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 0.55 * loud::kWade, event.x, event.y, state, 1.45);
+        if (event.kind == Event::kHeapBreath) shot(kDeepLeft, 0.35 * loud::kBreath, event.x, event.y, state, 1.6);
+    }
+}
+
 void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (!made_.load(std::memory_order_acquire)) return;
     if (!begun_) begin();
@@ -307,6 +313,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     walk(state);
     fight(state);
     lay_ear(seconds, state);
+    heap(state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;
