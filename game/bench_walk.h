@@ -129,7 +129,7 @@ struct FirstGame {
     int bank = 0, pause = 0;
     Input river(const Rules& g) {
         const auto& h = g.hero;
-        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {342, 862}};
+        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {484, 840}, {484, 771}, {347, 782}, {342, 842}};
         if (bank < int(std::size(way))) {
             if (++pause < (bank ? 50 : 135)) return {};
             const double x = way[bank].x - h.x, y = way[bank].y - h.y, far = length(x, y);
