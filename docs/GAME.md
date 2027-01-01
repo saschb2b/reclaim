@@ -202,7 +202,7 @@ Options and Controls open from the title or while paused. In Options go up or do
 
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
-Words stay clear of the two who speak. Whoever speaks has no name beside the line. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+What somebody says stands above their head, and a thin line leads down to it, so nobody needs a name. Outside of the picture the line points to where they are. Taper says herself what she notices, and nobody else tells anything ([why](research/words.md)). The name of a land stands low on the left when she comes there. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
 
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
@@ -210,7 +210,7 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
