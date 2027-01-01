@@ -12,6 +12,8 @@
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
+//   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
+//   touch=1 (Taper has just touched her knee)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
 #include <cctype>
@@ -24,6 +26,7 @@
 
 #include "core/png.h"
 #include "game/look/land_view.h"
+#include "game/play/yard_props.h"
 #include "game/rules/bank.h"
 #include "game/rules/waterworks.h"
 #include "game/play/engine.h"
@@ -96,7 +99,13 @@ int main(int argc, char** argv) {
 
     reclaim::Rules rules;
     const std::string land = word("land", "dry");
-    if (land == "home") rules.start_home();
+    const bool is_yard = number("yard", 0) > 0;
+    if (is_yard) {
+        reclaim::Bench bench;
+        bench.open();
+        rules = bench.game;
+        rules.hero.young = true;
+    } else if (land == "home") rules.start_home();
     else rules.start_heath(land == "awake");
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
@@ -146,7 +155,7 @@ int main(int argc, char** argv) {
     double begun = now();
     ShaderSet shaders(graphics);
     reclaim::LandView view(engine.world, drawing, shaders);
-    view.open(size, quality);
+    view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);
     begun = now();
     view.begin(rules);
@@ -161,6 +170,7 @@ int main(int argc, char** argv) {
         graphics.clear(0xff000000);
         graphics.set_view(0, 0, static_cast<float>(size.width), static_cast<float>(size.height), {0, 0, size.width, size.height});
         view.draw(state, {0, 0, static_cast<float>(size.width), static_cast<float>(size.height)});
+        if (is_yard) reclaim::YardProps{drawing, view, size.width, size.height, size.width / view.camera().width()}.show(state, state.time * 40);
         graphics.reset_target();
         uint8_t pixel[4];
         graphics.read(canvas, {0, 0, 1, 1}, pixel);  // waits for the graphics chip
@@ -224,7 +234,7 @@ int main(int argc, char** argv) {
     std::vector<double> took;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
-        if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
+        if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = number("push", 1) * std::cos(rules.hero.dir), pressed.y = number("push", 1) * std::sin(rules.hero.dir);
         if (const auto now_done = acts.find(step); now_done != acts.end()) {
             const std::string& what = now_done->second;
             if (what == "stand") goes = -1;
@@ -251,6 +261,15 @@ int main(int argc, char** argv) {
         }
         if (given.count("wake") && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
+        if (is_yard) {
+            using State = reclaim::State;
+            const auto pose = static_cast<State::Gran::Pose>(static_cast<int>(number("gran", 0)));
+            rules.gran.since = step * (1.0 / 60), rules.gran.pose = pose, rules.gran.dir = given.count("gran_dir") ? number("gran_dir", 0) * reclaim::kPi / 180 : std::atan2(rules.hero.y - reclaim::kHouse.bench.y, rules.hero.x - reclaim::kHouse.bench.x);
+            rules.gran.touch = given.count("touch") ? step * (1.0 / 60) : -1, rules.gran.looks_back = number("back", 0) > 0;
+            rules.hat.wearer = static_cast<State::Hat::Wearer>(static_cast<int>(number("hat", 0)));
+            if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
+            if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
+        }
         const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();
         if (is_posed) {
             posed = rules;

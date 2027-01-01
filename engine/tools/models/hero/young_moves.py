@@ -11,7 +11,7 @@ from moves import mix, soft
 from young import STANDS, arm
 
 TAU = 2 * math.pi
-HAT = 20, -.30  # the large one: it comes down to her shoulders
+HAT = 20, -.30, 0  # the large one: it comes down to her shoulders
 
 
 def up_to(t, start, end):

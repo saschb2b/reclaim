@@ -4,7 +4,8 @@ import math
 
 import numpy as np
 
-from her import POSES, STANDS
+import hats
+from her import POSES, STANDS, person
 from moves import mix, path, soft
 from ways import angles, unit, vec
 
@@ -97,7 +98,7 @@ def listens(t):
 # ---- On her bench ----
 # Her right boot turns out, 40 degrees, and the left one 8: one sees it under the hem, in every step, and later in old prints
 TOES = (.14, -1, 0), (-.84, -1, 0)
-DOZING, PEEKING = (46, -.10), (4, .06)  # the hat over her eyes, and up on one finger
+DOZING, PEEKING = (46, -.10, 0), (-6, .06, .04)  # the hat over her eyes, and up on one finger
 SITS = dict(STANDS, hips=(0, .9, -3.75), below=(0, -8, 0), above=(2, 30, -3), head=(-2, -12, 5), neck=(0, -1.35, -.4), feet=((1.9, -5.3, 0), (-2.4, -4.6, 0)), toes=TOES, knees=((.10, -1, .5), (-.30, -1, .5)), swivel={},
             left=((2.6, -4.6, 8.6), (.75, -.6, .05), (-.15, -.75, -.10), (.95, .45, .05)), right=((-1.9, -4.4, 8.3), (.7, -.7, 0), (-.1, -.35, -1), (-.8, .8, 0)), loose=dict(right=0), fingers={1: 1.0, -1: .30}, blow=.55, tucked=.46, hat=DOZING)
 
@@ -113,7 +114,7 @@ def dozes(t):
     return asleep(SITS, t)
 
 
-SMELLS = dict(SITS, above=(2, 21, -3), head=(-2, -33, 2), neck=(0, -1.5, -.1))
+SMELLS = dict(SITS, above=(2, 14, -3), head=(4, -52, 0), neck=(0, -1.5, -.1), hat=(-2, .02, .40))  # the brim goes up with her nose, and the hat slides back to her neck
 
 
 def smells(t):
@@ -121,7 +122,7 @@ def smells(t):
     up = soft(float(np.clip(t / .22, 0, 1)))
     sniffs = sum(math.exp(-((t - at) / .035) ** 2) for at in (.36, .50))
     p = more(mix(SITS, SMELLS, up), head=(0, -5 * sniffs, 0), above=(0, -2 * sniffs, 0))
-    return dict(p, hat=(46 - 6 * sniffs, -.10), gust=t, shows=dict(shut=1.0))
+    return dict(p, gust=t, shows=dict(shut=1.0))
 
 
 HEARS = dict(SITS, above=(-10, 26, 7), head=(-34, -20, 20))  # From behind one sees a hat and a back. So the hat does it: it goes to the side of the sound, and one edge of it goes up
@@ -135,14 +136,15 @@ def hears(way, t):
     return dict(p, gust=t, shows=dict(shut=1.0))
 
 
-PEEKS = dict(SITS, below=(-10, -8, 0), above=(-52, 14, 4), head=(-62, -36, 4), right=((-6.0, .2, 19.6), (.2, -.2, 1), (.3, -.9, .2), (-.8, .3, -.6)), fingers={1: 1.0, -1: .7}, hat=PEEKING)
+# To her left: in the yard that is where one sees her face
+PEEKS = dict(SITS, below=(10, -8, 0), above=(50, 12, -4), head=(60, -34, -4), right=((3.0, -6.0, 19.6), (.2, -.2, 1), (.3, -.9, .2), (-.9, -.2, -.6)), fingers={1: 1.0, -1: .7}, hat=PEEKING)
 
 
 def finger(p):
     """The finger is where the brim is, in the middle over her face."""
-    from her import person
-    at = person(p).on_head(-.10, -.92, .80 + p['hat'][1])
-    return dict(p, right=(tuple(float(v) for v in at + vec(0, 0, -.9)), *p['right'][1:]))
+    at, ways = hats.on_head(person(p), *p['hat'])
+    way = unit(ways @ vec(-.35, -.85, .40))
+    return dict(p, right=(tuple(float(v) for v in at + ways @ vec(-.9, -2.0, .15) - (0, 0, 1.0)), tuple(float(v) for v in np.cross(way, (0, 0, 1))), tuple(float(v) for v in unit(way * .6 + vec(0, 0, .8))), p['right'][3]))
 
 
 PEEKING_NOW = finger(PEEKS)
@@ -174,7 +176,7 @@ def touched(t):
     """Got you. She laughs without opening her eyes: it does not count."""
     shakes = max(0, math.sin(TAU * 4 * t)) * (1 - t)
     p = more(SITS, above=(0, -10, 0), head=(4 * math.sin(math.pi * t), -16, 0))
-    return dict(more(p, hips=(0, 0, .10 * shakes), above=(0, 3 * shakes, 0)), hat=(34, -.06), gust=t, shows=dict(glad=1.0))
+    return dict(more(p, hips=(0, 0, .10 * shakes), above=(0, 3 * shakes, 0)), hat=(30, -.06, .05), gust=t, shows=dict(glad=1.0))
 
 
 CHASE, FAST = 5.2, .58  # how long half a step is, and for how long a foot is on the ground

@@ -10,7 +10,7 @@ KEPT = HERE.parents[3] / 'build/hero/kept'
 
 def made(hero, pose):
     sources = ['ways', 'cut', 'sculpt', 'ears', 'hands', 'head', 'faces', 'sewing', 'hair', 'looks', 'person', 'body', hero] + [name for name in (f'{hero}_gear',) if (HERE / f'{name}.py').exists()]
-    sources += {'young': ['her', 'taper', 'taper_gear'], 'her': ['hats']}.get(hero, [])
+    sources += {'young': ['her', 'taper', 'taper_gear'], 'her': ['hats', 'taper', 'taper_gear'], 'hats': ['taper', 'taper_gear']}.get(hero, [])
     own = hashlib.sha1(b''.join((HERE / f'{name}.py').read_bytes() for name in sources)).hexdigest()[:12]
     path = KEPT / f'{hero}-{pose}.pickle'
     if path.exists():

@@ -1,4 +1,4 @@
-"""Writes the woman who raised Taper, or Taper at six, with her skeleton and all movements as one file that Blender and the game open: python her_pack.py [her|young]
+"""Writes the woman who raised Taper, or Taper at six, with her skeleton and all movements as one file that Blender and the game open: python her_pack.py [her|young|hats]
 game/models/living/her.glb, and beside it her-colour.png and her-shape.png. After `python light.py her`. Everything in it is ours."""
 import importlib
 import sys
@@ -22,7 +22,8 @@ def moves(hero):
 
 @lru_cache
 def skeleton(hero):
-    return Skeleton(of=importlib.import_module(hero))
+    of = importlib.import_module(hero)
+    return getattr(of, 'Skeleton', Skeleton)(of=of)
 
 
 def moment(job):
@@ -50,13 +51,13 @@ def sampled(hero):
 
 def main(hero):
     light, small, bones = Light(hero), Light(hero, True), skeleton(hero)
-    much = np.vstack([weights(bones, one) for one in (light, small)])
+    much = np.vstack([bones.weights(one) if hero == 'hats' else weights(bones, one) for one in (light, small)])
     file, *count = bound(hero, light, small, much, bones.names, bones.parents, bones.at_rest, {})
     for name, (r, t, large) in sampled(hero).items():
         q = quaternion(Y_UP @ r @ Y_UP.T)
         for i in range(1, len(q)):
             q[i] *= np.where((q[i] * q[i - 1]).sum(axis=1) < 0, -1, 1)[:, None]
-        movement(file, name, moves(hero)[name], len(q), *fewer(q, t @ Y_UP.T, large, parents=bones.parents), bones.names, GROWN)
+        movement(file, name, moves(hero)[name], len(q), *fewer(q, t @ Y_UP.T, large, parents=bones.parents), bones.names, getattr(bones, 'grown', GROWN))
     finished(file, hero, TO.parent / 'living', *count, len(bones.names))
 
 

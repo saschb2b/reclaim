@@ -1,5 +1,5 @@
 """Gran on her bench and Taper at six, in clay, before either of them is built. python bench_clay.py OUT.png gran|taper|both [large]
-What the game needs from the two of them is in docs/research/creeping.md. Nothing here goes into the game."""
+Why they look so is in docs/research/creeping.md. Nothing here goes into the game."""
 import math
 import sys
 from multiprocessing import Pool

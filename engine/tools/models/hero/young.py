@@ -32,7 +32,7 @@ def arm(s, x, y, z, grip=(0, -1, 0), out=(0, .2, -1)):
 
 
 STANDS = dict(hips=(.25, 0, -.06), below=(4, -4, -4), above=(-4, -6, 5), head=(0, -12, -4), neck=(0, -.35, .1), feet=((1.05, -.2, 0), (-1.25, .1, 0)), toes=((.25, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.2, -1, 0)),
-              left=arm(1, 3.1, -.3, 5.6, (0, -1, -.1), (.25, .0, -1)), right=arm(-1, 3.1, -.5, 5.6, (0, -1, -.1), (.25, .0, -1)), loose=dict(right=.6, left=.6), fingers={1: .35, -1: .35}, shrug={1: (0, 0), -1: (0, 0)}, blow=.25, hem=5.3, swing=(0, 0))
+              left=arm(1, 3.1, -.3, 5.6, (0, -1, -.1), (.25, .0, -1)), right=arm(-1, 3.1, -.5, 5.6, (0, -1, -.1), (.25, .0, -1)), loose=dict(right=.6, left=.6), fingers={1: .35, -1: .35}, shrug={1: (0, 0), -1: (0, 0)}, blow=.25, hem=7.0, swing=(0, 0))
 POSES = {'stand': STANDS}
 
 
@@ -139,7 +139,7 @@ def skirt_as(w, p):
     grid = her.skirt_as(Larger(w), dict(p, tucked=0)) * SMALL
     r = np.linspace(0, 1, len(grid))[:, None, None]
     middle = grid.mean(axis=1, keepdims=True)
-    return grid + (grid - middle) * (1, 1, 0) * (.10 + .42 * r ** .8)
+    return grid + (grid - middle) * (1, 1, 0) * (.12 + .28 * np.sin(math.pi * np.minimum(r * 1.1, .5)) + .14 * r)
 
 
 def linen(row, column):
@@ -167,25 +167,31 @@ def boots(cut, w):
         put(cut, f'leg{s}', both(.2, limb(l['hip'], l['knee'], .95, .80), limb(l['knee'], l['ankle'], .80, .66)), [l['hip'], l['knee'], l['ankle']], 1.1, 'trousers', .12)
 
 
+def straight(w):
+    """A child's trunk goes straight down: round shoulders, a belly, and no form of a grown-up (body.Person.trunk has those)."""
+    t = lambda x, y, z: w.wear(vec(x, y, z))
+    sh = w.b['shoulder']
+    return both(.7, limb(t(0, .05, 14.2), t(0, .12, 18.4), 1.42, 1.36), ball(t(0, -.22, 16.0), (1.50, 1.42, 1.10), w.ways(16.0)), limb(t(-sh * .62, .14, 19.5), t(sh * .62, .14, 19.5), .74, .74))
+
+
 def build(pose='stand', **more):
     p, cut = dict(POSES[pose], **more), Cut(MATTERS)
     w = person(p)
     her_head(cut, w, p)
     spine, place, two = np.array(w.places), (lambda x, y, z: w.wear(vec(x, y, z))), (1, -1)
-    arms, trunk = {s: w.arm(s) for s in two}, w.trunk()
-    bare = both(.20, w.bare(), *[a[0] for a in arms.values()])
+    arms, trunk = {s: w.arm(s) for s in two}, straight(w)
+    bare = both(.20, trunk, w.neck_shape(), *[a[0] for a in arms.values()])
     put(cut, 'chest', within(.02, bare, side(w.on_head(0, .1, -.02), w.head_ways @ vec(0, 0, 1)), side(place(0, 0, 18.6), -w.ways(18.6)[:, 2])), spine[-12:], 2.4, 'skin', .09)
     # The smock is wide at the arms, and its neck is bound in orange
     waist = place(0, 0, 15.2), w.ways(15.2) @ vec(0, 0, 1)
     middle = place(0, 0, 20.9)
     neck = lambda q: ((q - middle) @ w.ways(20.0)) @ vec(0, -.62, 1)
-    wide = both(.5, trunk, ball(place(0, -.05, 16.6), (1.72, 1.50, 1.30), w.ways(16.6)))
     sleeves = []
     for s in two:
         a = w.arms[s]
         way = unit(a['elbow'] - a['shoulder'])
         sleeves.append(beyond(limb(a['shoulder'], a['elbow'] + way * .1, .78, .92), a['shoulder'] + (a['elbow'] - a['shoulder']) * .92, -way))
-    whole = both(.28, beyond(thicker(wide, .20), *waist), *sleeves)
+    whole = both(.28, beyond(thicker(trunk, .26), *waist), *sleeves)
     ends = np.vstack([spine[6:], [w.arms[s][k] for s in two for k in ('shoulder', 'elbow')]])
     put(cut, 'dress', within(.05, whole, neck), ends, 2.0, 'smock', .09)
     put(cut, 'collar', lambda q: np.maximum(thicker(whole, .07)(q), np.abs(neck(q) + .02) - .17), ends[-12:], 2.0, 'lining', .08)

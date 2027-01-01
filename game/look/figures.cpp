@@ -10,7 +10,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -259,8 +259,76 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     return shown;
 }
 
+// She has her back to the gate and the hat over her eyes. What she knows of Taper one sees by that hat.
+Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& state) const {
+    using Gran = State::Gran;
+    constexpr double kDrops = 1.1, kSmells = 1.8, kLaughs = 1.6;  // seconds, as her_moves.py has them
+    constexpr double kTurned = 34, kPeeks = 110, kNeck = 70;       // degrees: as far as she turns in these movements, and as far as she can
+    const Gran& gran = state.gran;
+    const auto was = [&](const char* name) { return std::strcmp(one.shown.name, name) == 0; };
+    const auto once = [](Shown& shown, const char* name, double lasts, double t) { shown.name = name, shown.lasts = lasts, shown.part = std::min(t / lasts, 1.0); };
+    Shown shown;
+    shown.turned = degrees_of(her.dir), shown.half = 6, shown.over = 0.3;
+    const double aside = std::remainder(degrees_of(gran.dir) - shown.turned, 360.0);  // to her left
+    if (!her.seat) {
+        shown.name = one.pace > 4 ? "chases" : "stands", shown.over = 0.2;
+        const double to_her = std::remainder(degrees_of(std::atan2(state.hero.y - her.y, state.hero.x - her.x)) - shown.turned, 360.0);
+        if (one.pace <= 4) shown.looks = clamp(to_her, -kNeck, kNeck);
+        return shown;
+    }
+    if (gran.touch >= 0 && gran.touch < kLaughs) return once(shown, "touched", kLaughs, gran.touch), shown;
+    switch (gran.pose) {
+    case Gran::kAsleep:
+        if (gran.since < kDrops && (was("peeks") || was("drops"))) once(shown, "drops", kDrops, gran.since), shown.over = 0.1;
+        else shown.name = "dozes", shown.over = 0.6;
+        break;
+    case Gran::kSmells: once(shown, "smells", kSmells, gran.since); break;
+    case Gran::kHears:
+        shown.name = aside > 0 ? "hears_left" : "hears_right", shown.over = 0.22;
+        shown.looks = clamp(aside, -kNeck, kNeck) - std::copysign(kTurned, aside);
+        break;
+    case Gran::kPeeks: {  // over her left shoulder, always: so one sees her face
+        const double left = aside < -90 ? aside + 360 : aside;
+        shown.name = "peeks", shown.over = 0.35, shown.looks = clamp(left - kPeeks, -60, 30);
+        break;
+    }
+    case Gran::kBare: {
+        const double there = std::remainder(degrees_of(std::atan2(state.hat.at.y - her.y, state.hat.at.x - her.x)) - shown.turned, 360.0);
+        shown.name = "bare", shown.over = 0.25, shown.looks = clamp(there, -kNeck, kNeck);
+        break;
+    }
+    case Gran::kChases: shown.name = "stands"; break;
+    }
+    return shown;
+}
+
+// Her legs are short: she hops when she creeps, and what is a walk for Taper is half a run for her.
+Figures::Shown Figures::shown_of(One& one, const Hero& young, const Rules& state) const {
+    constexpr double kCreeps = 40, kWalks = 120, kTouches = 2.0;
+    Shown shown;
+    shown.is_there = young.young;
+    shown.turned = degrees_of(young.dir), shown.half = 4, shown.over = 0.12;
+    const bool goes = young.moves && one.pace > 3, is_under = state.at_bench && state.hat.wearer == State::Hat::kTaper;
+    if (is_under) shown.name = goes ? "hat_walks" : "hat_stands", shown.over = 0.25;
+    else if (state.gran.touch >= 0) {
+        if (state.gran.touch < kTouches) shown.name = "touches", shown.lasts = kTouches, shown.part = state.gran.touch / kTouches;
+        else shown.name = "cheers";
+    } else if (!goes) shown.name = "stands", shown.over = 0.25;
+    else if (state.gran.looks_back) shown.name = "looks_back", shown.over = 0.18;
+    else shown.name = one.pace < kCreeps ? "creeps" : one.pace < kWalks ? "walks" : "runs";
+    return shown;
+}
+
+Figures::Shown Figures::shown_of(One&, const State::Hat& hat) const {
+    Shown shown;
+    shown.is_there = hat.wearer == State::Hat::kNobody;
+    shown.half = 5, shown.up = hat.height;
+    shown.name = hat.height > 1 || hat.rolled > 0 ? "flies" : "lies";
+    return shown;
+}
+
 Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& state) const {
-    if (person.kind == Person::kHer) return shown_of_her(one, person, state);
+    if (person.kind == Person::kHer) return state.at_bench ? shown_of_gran(one, person, state) : shown_of_her(one, person, state);
     Shown shown;
     shown.turned = degrees_of(person.dir);
     shown.is_there = !person.inside;
@@ -374,6 +442,12 @@ void Figures::step(const Rules& state, double seconds) {
     for (const Person& one : state.people) go(static_cast<Kind>(kHer + one.kind), 0, one, one, state);
     go(kDog, 0, state.dog, state.dog);
     for (size_t i = 0; i < state.sheep.size(); i++) go(kSheep, static_cast<int>(i), state.sheep[i], state.sheep[i], state);
+    if (state.hero.young) go(kYoung, 0, state.hero, state.hero, state);
+    if (state.at_bench) {
+        Body hat;
+        hat.x = state.hat.at.x, hat.y = state.hat.at.y;
+        go(kHat, 0, hat, state.hat);
+    }
     if (small_one) go(kSmall, 0, *small_one, *small_one, state);
 }
 
@@ -401,6 +475,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     }
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
+        if ((one.kind == kYoung && !state.hero.young) || (one.kind == kHat && !state.at_bench)) continue;
         if ((one.kind >= kHer && one.kind <= kJelle && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
         Stand stand;
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;

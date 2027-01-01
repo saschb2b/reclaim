@@ -389,9 +389,16 @@ void add_pod(const Look& look, Modeller& to) {
     }
 }
 
-void add_bench(Modeller& to) {
-    for (const double x : {-13.0, 13.0}) to.block({x - 2, -8, 0}, {x + 2, -1, 7}, 0.8, wood(Box::kDriftDark, 1, true));
-    to.block({-18, -9.5, 7}, {18, 0.5, 9.6}, 0.9, wood(Box::kDrift));
+// As high as the knee of an old woman. In the yard of the beginning it goes from north to south, and whoever sits on it has the gate behind her.
+void add_bench(Modeller& to, bool goes_south) {
+    constexpr double kHigh = 5.2, kThick = 1.7, kHalf = 18, kFoot = 13;
+    if (goes_south) {
+        for (const double y : {-kFoot, kFoot}) to.block({-3.5, y - 2, 0}, {3.5, y + 2, kHigh - kThick}, 0.8, wood(Box::kDriftDark, 1, true));
+        to.block({-5, -kHalf, kHigh - kThick}, {5, kHalf, kHigh}, 0.7, wood(Box::kDrift));
+        return;
+    }
+    for (const double x : {-kFoot, kFoot}) to.block({x - 2, -8, 0}, {x + 2, -1, kHigh - kThick}, 0.8, wood(Box::kDriftDark, 1, true));
+    to.block({-kHalf, -9.5, kHigh - kThick}, {kHalf, 0.5, kHigh}, 0.7, wood(Box::kDrift));
 }
 
 void add_sign(Modeller& to) {
@@ -584,7 +591,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
         add_tree(thing, look.awake, season, leaves, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
-    case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
+    case Thing::kBench: add_bench(to, thing.look > 0), built.wide = thing.look > 0 ? 7 : 20, built.deep = thing.look > 0 ? 20 : 8; break;
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;

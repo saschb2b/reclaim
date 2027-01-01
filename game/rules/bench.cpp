@@ -71,8 +71,9 @@ void Bench::begin(Round next) {
     Land& land = game.land;
     // Stand where the house, trees and fire of the game stand. Leave a way on either side.
     // The full house in the opening, including the space for the two end doors.
-    for (Thing& t : land.things) if (t.kind == Thing::kHouse) {
-        t.x = 336, t.y = 216, t.wide = 176, t.deep = 88;
+    for (Thing& t : land.things) {
+        if (t.kind == Thing::kHouse) t.x = 336, t.y = 216, t.wide = 176, t.deep = 88;
+        if (t.kind == Thing::kBench) t.look = 0.25;  // a quarter of a turn: she sits with her back to the gate
     }
     for (size_t i = 0; i < land.cells(); i++) {
         const Point p = land.middle(static_cast<int>(i));

@@ -17,10 +17,10 @@ FRONT = vec(0, -.45, .80)  # on a head that is 1 high: here the brim lies over t
 MIDDLE = vec(0, .07, .60)
 
 
-def on_head(w, level, up):
-    """Place and directions of a hat that somebody wears, `level` degrees from how Taper has hers, and so much of a head higher. It lies so that `FRONT` of a head as large as Taper's is this place."""
+def on_head(w, level, up, back=0):
+    """Place and directions of a hat that somebody wears, `level` degrees from how Taper has hers, and so much of a head higher and further back. It lies so that `FRONT` of a head as large as Taper's is this place."""
     size = w.b['head']
-    return w.head_at + w.head_ways @ ((FRONT + (0, 0, up)) * size), w.head_ways @ turn((1, 0, 0), level)
+    return w.head_at + w.head_ways @ ((FRONT + (0, back, up)) * size), w.head_ways @ turn((1, 0, 0), level)
 
 
 def high_of(x, y):
@@ -97,6 +97,48 @@ def alone(w, level=16, up=.03):
     from body import settle
     cut = Cut(MATTERS)
     hat(cut, *on_head(w, level, up), size=w.b['head'])
+    settle(cut)
+    return cut
+
+
+class Lying:
+    """Nobody's head: the hat lies on the ground, its brim level."""
+    head_at, head_ways, b = np.zeros(3), np.eye(3), {'head': 7.2}
+
+
+class Skeleton:
+    """As her_bones.Skeleton, for a thing that does not bend: one bone carries all of it, and two stand at its rim, so that pack.fewer sees it turn. A pose: `at`, and `turned` to the left, up in front and
+    to its right."""
+    names, parents, grown = ['root', 'hat', 'rim', 'side'], [-1, 0, 1, 1], ('hat',)
+    at_rest = np.array(((0, 0, 0), (0, 0, 0), (0, -8.0, 0), (8.0, 0, 0)))
+
+    def __init__(self, of=None):
+        pass
+
+    def pose(self, p):
+        ways, at = taper.angles(*p['turned']), vec(*p['at'])
+        return np.array([np.eye(3), ways, ways, ways]), np.array([np.zeros(3), *(at + ways @ q for q in self.at_rest[1:])]), [1.0]
+
+    def local(self, turns, places):
+        r, t = turns.copy(), places.copy()
+        for i, parent in enumerate(self.parents):
+            if parent >= 0:
+                r[i], t[i] = turns[parent].T @ turns[i], turns[parent].T @ (places[i] - places[parent])
+        return r, t
+
+    def weights(self, light):
+        return np.tile([0.0, 1.0, 0.0, 0.0], (len(light.places), 1))
+
+
+POSES = {'lies': {}}
+
+
+def build(pose='lies'):
+    from body import settle
+    cut = Cut(MATTERS)
+    hat(cut, FRONT * 7.2, turn((1, 0, 0), 25))
+    for job in list(cut.later):
+        cut.later[cut.later.index(job)] = job[0], lambda made=job[1]: [(places - (0, 0, 7.2 * .62), *rest) for places, *rest in made()]
     settle(cut)
     return cut
 
