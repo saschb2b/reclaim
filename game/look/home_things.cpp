@@ -134,9 +134,13 @@ void add_field_wall(const Thing& wall, Corners& to) {
     int n = 0;
     for (double y = from + 2; y < end; n++) {
         const double own = hash(wall.x + n, wall.y, 504), deep = 5.2 + 2.6 * own, far = is_south ? (y - from) / wall.r : (end - y) / wall.r, stands = 1 - smooth(0.62, 1, far + 0.12 * own);
-        const auto tone_of = [&](int which) { return stone(kTones[static_cast<int>(2.99 * hash(n, which, 505))], 0.84 + 0.22 * hash(n, which, 506)); };
+        const auto tone_of = [&](int which) { return stone(kTones[static_cast<int>(2.99 * hash(n, which, 505))], 0.86 + 0.14 * hash(n, which, 506)); };
         for (const int side : {1, -1}) stones.block({side * 2.3 - 2.9, y, 0}, {side * 2.3 + 2.9 + own, y + deep, 3.6 + 1.4 * hash(n, side, 507)}, 1.7, tone_of(side + 2));
-        if (stands > 0.3) stones.block({-3.6 + own, y + 0.8, 3.6}, {3.2 + own, y + deep + 1.6, 3.8 + 3.6 * stands + own}, 1.7, tone_of(7));
+        if (stands > 0.3) {  // The upper ones lie across the gaps, now more to one side and now to the other.
+            const double lies = 2.4 * (hash(n, 8, 506) - 0.5), high = 3.8 + 3.4 * stands + 1.2 * hash(n, 9, 506);
+            stones.block({-3.4 + lies, y + 2.2, 3.4}, {1.6 + lies, y + deep + 1.4, high}, 1.5, tone_of(7));
+            stones.ball({2.9 + lies, y + 3.4 + own, 4.6}, {1.9, 2.5, 0.9 + 1.5 * stands}, tone_of(8));
+        }
         if (stands > 0.75 && n % 3 != 1) stones.ball({0.8 - 1.8 * own, y + deep / 2, 8.4}, {2.7, 2.4 + own, 1.5}, tone_of(9));
         if (stands < 0.5) stones.ball({(own > 0.5 ? 7.0 : -7.2) + 2 * own, y + 2, 0.9}, {2.3, 1.9, 1.6}, tone_of(11));  // where it has fallen
         y += deep + 0.2;
@@ -170,7 +174,12 @@ void add_wood_pile(bool autumn, Corners& to) {
     }
     // Bark lies over the top against the rain, and stones on that, or the wind would have it.
     for (int i = 0; i < 4; i++) add_bark({-20.6 + 5.1 * i, -12.6 + 0.9 * (i % 2), 18.6 - 0.35 * i + 0.5 * (i % 2)}, 10.6 + 1.5 * hash(i, 1, 516), 3.3 + 0.5 * hash(i, 2, 516), i, flat);
-    flat.ball({-17.6, -5.2, 20.6}, {2.5, 1.9, 1.3}, stone(Box::kBoulderDark, 1.1)), flat.ball({-7.9, -8.6, 20.0}, {1.9, 2.2, 1.2}, stone(Box::kBoulder, 0.8));
+    const auto weight = [&](double x, double y, double z, double size, const Paint& paint) {
+        Outline edge;
+        for (int i = 0; i < 7; i++) edge.push_back({x + std::cos(kTau * i / 7) * size * (1 + 0.35 * hash(x, i, 519)), y + std::sin(kTau * i / 7) * size * (0.75 + 0.3 * hash(x, i, 520))});
+        flat.rock(edge, {x + 0.2, y - 0.3, z + size * 1.1}, z - 0.6, z + size * 0.55, paint);
+    };
+    weight(-17.6, -5.4, 20.2, 2.1, stone(Box::kBoulderDark, 1.05)), weight(-7.9, -8.4, 19.7, 1.7, stone(Box::kBoulder, 0.78)), weight(-4.2, -4.4, 19.0, 1.3, stone(Box::kBoulderDark, 0.9));
     // The small stack: twigs, none of them as long as another, with one that is much too long
     for (int i = 0; i < 9; i++) {
         const int row = i < 4 ? 0 : i < 7 ? 1 : 2, at = i < 4 ? i : i < 7 ? i - 4 : i - 7;
@@ -184,6 +193,12 @@ void add_wood_pile(bool autumn, Corners& to) {
         const double angle = 0.5 + 0.5 * hash(i, 1, 510), x = kX - 2.4 + 0.95 * i, y = kY + 2.2 * (hash(i, 2, 510) - 0.5), half = 1.2 + hash(i, 3, 510);
         flat.rod({{{x - std::cos(angle) * half, y - std::sin(angle) * half, 7.9}, 0.16}, {{x + std::cos(angle) * half, y + std::sin(angle) * half, 7.9}, 0.16}}, wood(Box::kIndoors, 0.9, 1));
     }
+    // Chips lie where she stands, pale ones and older ones.
+    for (int i = 0; i < 26; i++) {
+        const double angle = kTau * hash(i, 1, 521), far = 6.6 + 9.5 * hash(i, 2, 521) * hash(i, 3, 521), x = kX + 1.3 * std::cos(angle) * far, y = kY + 3 + 0.8 * std::sin(angle) * far, long_ = 0.5 + 0.7 * hash(i, 4, 521), turn = kPi * hash(i, 5, 521);
+        if (x < 15 && y < 1) continue;
+        flat.rod({{{x - std::cos(turn) * long_, y - std::sin(turn) * long_, 0.15}, 0.34}, {{x + std::cos(turn) * long_, y + std::sin(turn) * long_, 0.3}, 0.2}}, wood(i % 3 ? Box::kPlank : Box::kBlownSand, 0.8 + 0.3 * hash(i, 6, 521), 1));
+    }
     // Her hatchet stands in it. Its handle is dark in the one place where she holds it.
     flat.block({kX - 2.6, kY - 1.1, 7.3}, {kX + 1.4, kY + 0.1, 11.2}, 0.4, iron(1.25));
     flat.rod({{{kX - 1.2, kY - 0.5, 10.4}, 0.6}, {{kX + 5.4, kY + 0.6, 14.4}, 0.55}}, wood(Box::kPlank, 1)), flat.rod({{{kX + 5.2, kY + 0.56, 14.3}, 0.68}, {{kX + 9, kY + 1.1, 16.4}, 0.7}}, wood(Box::kPlankDark, 0.9));
@@ -193,15 +208,23 @@ void add_wood_pile(bool autumn, Corners& to) {
 void add_ash_jar(const Vector& at, bool is_tied, Modeller& to) {
     const double x = at.x, y = at.y, z = at.z;
     // Of her own clay, thrown by hand and not quite even. It has had other things in it before.
-    to.turned(x, y, {{2.3, z}, {3.1, z + 1.2}, {3.75, z + 3.4}, {3.6, z + 5.0}, {2.7, z + 6.5}, {2.2, z + 7.1}, {2.5, z + 7.7}, {0, z + 7.7}}, painted(Box::kHuskLight, Matter::kRough, 1.25, 0.8), 0.95);
-    to.turned(x, y, {{3.45, z + 5.15}, {2.85, z + 6.3}, {2.34, z + 7.0}, {2.66, z + 7.75}, {2.3, z + 7.9}}, clay(Box::kHusk, 1.0), 0.95);  // dipped in glaze as far as she could hold it
+    to.turned(x, y, {{2.3, z}, {3.1, z + 1.2}, {4.15, z + 3.4}, {3.95, z + 4.9}, {2.75, z + 6.5}, {2.2, z + 7.1}, {2.5, z + 7.7}, {0, z + 7.7}}, painted(Box::kHuskLight, Matter::kRough, 1.25, 0.8), 0.95);
+    to.turned(x, y, {{3.9, z + 5.1}, {2.9, z + 6.35}, {2.34, z + 7.0}, {2.66, z + 7.75}, {2.3, z + 7.9}}, clay(Box::kHusk, 1.0), 0.95);  // dipped in glaze as far as she could hold it
     to.plate(oval({x, y}, 2.85, 2.65, 16), {x, y}, z + 7.7, z + 8.7, 0.35, wood(Box::kPlank, 1, 1));
     to.rod({{{x - 0.2, y, z + 8.5}, 0.75}, {{x + 0.1, y, z + 9.7}, 0.6}}, wood(Box::kDriftDark, 1.1, 1));
     if (!is_tied) return;
     // The strip goes over the lid both ways and round the neck, as one ties up a parcel, and its knot sits on top. One sees its hem, and the red of its other side.
-    const Paint blue = cloth(Box::kWrap), red = cloth(Box::kTent, 0.95), pale = cloth(Box::kBlownSand);
+    const Paint red = cloth(Box::kTent, 0.95), pale = cloth(Box::kBlownSand);
+    const auto strip = [&](const std::vector<Vector>& along, const Vector& aside, double light) {  // with a hem on both sides
+        add_band(along, aside, cloth(Box::kWrap, light), to);
+        for (const double side : {-0.86, 0.86}) {
+            std::vector<Vector> hem;
+            for (const Vector& place : along) hem.push_back(place + aside * side + Vector{0, 0.04, 0.05});
+            add_band(hem, aside * 0.13, cloth(Box::kWrap, light * 0.62), to);
+        }
+    };
     const auto over = [&](double turn, double lifts) {
-        constexpr Dot kWay[] = {{0, 9.0}, {1.5, 8.95}, {2.75, 8.75}, {3.15, 8.0}, {2.85, 7.1}, {2.5, 6.5}};  // how far out, and how high
+        constexpr Dot kWay[] = {{0, 9.0}, {1.5, 8.95}, {2.75, 8.75}, {3.1, 8.0}, {2.85, 7.1}, {2.5, 6.5}};  // how far out, and how high
         std::vector<Vector> along;
         for (int i = -5; i <= 5; i++) {
             const Dot& dot = kWay[std::abs(i)];
@@ -210,23 +233,25 @@ void add_ash_jar(const Vector& at, bool is_tied, Modeller& to) {
         }
         return along;
     };
-    add_band(over(0.1, 0), Vector{std::sin(0.1), -std::cos(0.1), 0} * 1.0, cloth(Box::kWrap, 0.86), to);
-    add_band(over(kPi / 2 + 0.07, 0.12), Vector{1, 0, 0} * 1.05, blue, to);
-    to.cord(oval({x, y}, 2.5, 2.38, 18), z + 6.55, 0.5, cloth(Box::kWrap, 0.9), true);
-    const Vector knot{x + 0.1, y + 0.2, z + 9.75};
-    to.ball(knot, {1.15, 0.85, 0.8}, cloth(Box::kWrap, 1.1)), to.ball(knot + Vector{-0.2, 0.5, -0.1}, {0.55, 0.8, 0.85}, cloth(Box::kWrap, 0.95));
-    // One end is torn. The other one is the corner of the wrap, with both its bands, and hangs down in front.
-    const auto hangs = [&](double aside, double from, double till, const Paint& paint) {
+    strip(over(0.1, 0), Vector{std::sin(0.1), -std::cos(0.1), 0} * 0.72, 0.84);
+    strip(over(kPi / 2 + 0.07, 0.12), Vector{1, 0, 0} * 0.72, 0.94);
+    to.cord(oval({x, y}, 2.5, 2.38, 18), z + 6.55, 0.42, cloth(Box::kWrap, 0.8), true);
+    const Vector knot{x, y - 0.1, z + 9.7};
+    for (const double side : {-1.0, 1.0}) to.ball(knot + Vector{side * 1.15, -0.25, 0.2}, {1.05, 0.62, 0.55}, cloth(Box::kWrap, 1.12));  // two short loops
+    to.ball(knot + Vector{0, 0, 0.25}, {0.62, 0.68, 0.72}, cloth(Box::kWrap, 0.8));
+    // One end is torn and short. The other one is the corner of the wrap, with both its bands, and hangs down in front.
+    const auto hangs = [&](double aside, double from, double till) {
         const auto place = [&](double part) {
-            const double out = 0.6 + 3.9 * smooth(0, 0.75, part), down = part < 0.45 ? 0.5 * part : 0.22 + 7.4 * (part - 0.45);
-            return Vector{knot.x + aside * (0.5 + 2.1 * part), knot.y + out, knot.z + 0.1 - down};
+            const double out = 0.5 + 3.7 * smooth(0, 0.75, part), down = part < 0.45 ? 0.3 * part : 0.14 + 7.6 * (part - 0.45);
+            return Vector{knot.x + aside * (0.4 + 2.6 * part), knot.y + out, knot.z - down};
         };
         std::vector<Vector> along;
         for (int i = 0; i <= 4; i++) along.push_back(place(lerp(from, till, i / 4.0)));
-        add_band(along, Vector{1, -0.25 * aside, 0} * (0.95 + 0.2 * till), paint, to);
+        return along;
     };
-    hangs(-1, 0, 0.72, cloth(Box::kWrap, 0.95));
-    hangs(1, 0, 0.66, blue), hangs(1, 0.66, 0.8, red), hangs(1, 0.8, 0.87, pale), hangs(1, 0.87, 1.0, red);
+    const Vector wide{0.66, -0.2, 0};
+    strip(hangs(-1, 0, 0.55), {0.55, 0.16, 0}, 1.0), strip(hangs(1, 0, 0.72), wide, 1.05);
+    add_band(hangs(1, 0.72, 0.84), wide * 1.05, red, to), add_band(hangs(1, 0.84, 0.9), wide * 1.08, pale, to), add_band(hangs(1, 0.9, 1.0), wide * 1.12, red, to);
 }
 
 // Gran sits at its right end and Taper at its left one.
@@ -243,7 +268,7 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
         to.plate(oval({x, y}, 2.5, 2.3, 16), {x, y}, z + 6.3, z + 7.1, 0.3, wood(Box::kPlank, 1.05, 1)), to.ball({x, y, z + 7.6}, {0.7, 0.7, 0.65}, wood(Box::kPlankDark, 1, 1));
         to.rod({{{x - 3.6, y + 0.8, z + 2.5}, 1.05}, {{x - 5.4, y + 1.2, z + 3.9}, 0.8}, {{x - 6.5, y + 1.5, z + 6.2}, 0.6}}, clay(Box::kUmber, 1.18));
         to.rod({{{x - 3.0, y, z + 5.4}, 0.4}, {{x - 2.8, y, z + 9.0}, 0.42}, {{x, y, z + 10.8}, 0.45}, {{x + 2.8, y, z + 9.0}, 0.42}, {{x + 3.0, y, z + 5.4}, 0.4}}, wood(Box::kDriftDark, 1.1, 1));
-        for (int i = 0; i < 6; i++) to.ball({x - 1.9 + 0.76 * i, y, z + 10.75 - 0.27 * (i - 2.5) * (i - 2.5) * 0.45}, {0.46, 0.72, 0.72}, straw(0.66 + 0.14 * (i % 2)));
+        for (int i = 0; i < 9; i++) to.ball({x - 1.8 + 0.45 * i, y, z + 10.72 - 0.05 * (i - 4) * (i - 4)}, {0.42, 0.62, 0.62}, straw(0.56 + 0.06 * (i % 2)));
     }
     for (const int i : {1, 0}) {
         if (autumn && i == 0) continue;  // Nobody has put out a second one.
@@ -284,12 +309,10 @@ Tone worn_yard(double x, double y, const Tone& ground) {
         now = mix(now, now * 0.56, much * (1 - smooth(0.9, 2.3, std::fabs(off))));
         now = mix(now, now * 1.18, 0.6 * much * (1 - smooth(0.4, 1.6, std::fabs(off - 3.0))));  // and what it pushed aside
     }
-    // Chips lie round the block, most of them where she stands.
+    // Where she stands at the block the earth is dark with small stuff.
     const double chips = length((x - kWoodPile.x - 23) / 1.5, y - kWoodPile.y + 2);
     if (chips < 19) {
-        const double own = hash(std::floor(x / 1.6 + 0.5 * std::floor(y / 1.3)), std::floor(y / 1.3), 515);
         now = mix(now, tone(0x7A5A3A), 0.35 * (1 - smooth(6, 19, chips)));
-        if (own < 0.34 * (1 - smooth(5, 19, chips))) now = mix(now, own < 0.1 ? tone(0xE2C795) : tone(0xB98E5C), 0.8);
     }
     return now;
 }
