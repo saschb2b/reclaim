@@ -1,16 +1,18 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
-//   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
+//   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
+//   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
-//   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
+//   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   gaze= (how much of a lookout it is, from 0 to 1)  down= away= shows= ahead= (see game/look/lookout.h)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
+//   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
@@ -21,7 +23,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <set>
 #include <string>
+#include <string_view>
 
 #include "core/png.h"
 #include "game/look/land_view.h"
@@ -101,7 +105,7 @@ int main(int argc, char** argv) {
     else rules.start_heath(land == "awake");
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
-    if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180;
+    if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
     if (number("autumn", 0) > 0) rules.people.clear();
     rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
@@ -111,7 +115,9 @@ int main(int argc, char** argv) {
     rules.cut = {};
     if (given.count("few")) rules.wolves.resize(std::min(rules.wolves.size(), static_cast<size_t>(number("few", 3))));
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
-    if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0));
+    rules.hour = number("hour", 0);
+    if (given.count("inside")) rules.indoors.much = 1;
+    if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     // Some of the pack that have seen her already, all around her
     for (size_t i = 0; i < std::min(rules.wolves.size(), static_cast<size_t>(number("foes", 0))); i++) {
@@ -150,6 +156,17 @@ int main(int argc, char** argv) {
     view.open(size, quality);
     printf("opened in %.2f s\n", now() - begun);
     begun = now();
+    // Linking alone misses the first reflections. Record what the driver actually drew.
+    const bool check_room = number("check_room", 0) != 0;
+    bool late = false;
+    int walking = 0;
+    std::set<std::string_view> drawn;
+    if (check_room) graphics.on_draw = [&](std::string_view name) {
+        if (!name.empty() && drawn.insert(name).second && walking > 0) {
+            printf("step %d first drew with %s\n", walking, std::string(name).c_str());
+            late = true;
+        }
+    };
     view.begin(rules);
     int portions = 0;
     double longest = 0;
@@ -218,17 +235,28 @@ int main(int argc, char** argv) {
             if (std::sscanf(left.substr(0, end).c_str(), "%lf:%d:%lf:%lf:%d", &seconds, &state, &speed, &way, &sign) >= 2) play.push_back({seconds, speed, way, static_cast<reclaim::Beast::Why>(sign), static_cast<reclaim::Beast::State>(state)});
         }
         if (!play.empty()) actor.dir = play[0].way * reclaim::kPi / 180;
+        rules.wolves.clear();  // Nobody else of the pack comes and disturbs it.
+    }
+    std::map<int, double> blows;
+    double stands = 0;
+    for (std::string left = word("struck", ""); !left.empty(); left = left.find(',') == std::string::npos ? "" : left.substr(left.find(',') + 1)) {
+        int when = 0;
+        double way = 0;
+        if (std::sscanf(left.c_str(), "%d:%lf", &when, &way) == 2) blows[when] = way * reclaim::kPi / 180;
     }
     reclaim::Rules posed;
     std::vector<int> did;
     double spent = 0, most = 0, goes = -1;
+    bool runs = false;
     std::vector<double> took;
+    bool entered = false, left = false;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
         if (const auto now_done = acts.find(step); now_done != acts.end()) {
             const std::string& what = now_done->second;
             if (what == "stand") goes = -1;
+            if (what == "run" || what == "walk") runs = what == "run";
             if (!what.empty() && std::isdigit(static_cast<unsigned char>(what[0]))) goes = std::atof(what.c_str());
             pressed.sweep = what == "sweep", pressed.stone = what == "stone", pressed.ember = what == "ember", pressed.roll = what == "roll";
         }
@@ -239,6 +267,7 @@ int main(int argc, char** argv) {
             pressed.sweep = next && next->near < 34;
         }
         if (goes >= 0) pressed.x = std::cos(goes * reclaim::kPi / 180), pressed.y = std::sin(goes * reclaim::kPi / 180);
+        pressed.run = runs;
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;
@@ -262,9 +291,23 @@ int main(int argc, char** argv) {
                 while (playing + 1 < play.size() && played >= play[playing].seconds) played = 0, playing++;
                 const Act& now_does = play[playing];
                 const double wish = std::remainder(now_does.way * reclaim::kPi / 180 - actor.dir, 2 * reclaim::kPi);
-                actor.state = now_does.state, actor.sign = now_does.sign, actor.t = played, actor.under = false, actor.dir += wish * std::min(1.0, 5.0 / 60);
-                actor.x += std::cos(actor.dir) * now_does.speed / 60, actor.y += std::sin(actor.dir) * now_does.speed / 60;
-                played += 1.0 / 60;
+                const auto blow = blows.find(step);
+                constexpr double kStands = 0.1, kFalls = 0.13, kHard = 240, kLess = 15.0 / 60;  // as the rules have it for a blade
+                stands = std::max(0.0, stands - 1.0 / 60);
+                if (blow != blows.end() && actor.hp > 0) {
+                    const double x = std::cos(blow->second), y = std::sin(blow->second);
+                    const bool last = --actor.hp <= 0;
+                    stands = last ? kFalls : kStands, actor.push_x = last ? 0 : x * kHard, actor.push_y = last ? 0 : y * kHard;
+                    posed.events.push_back({reclaim::Event::kHit, actor.x, actor.y, x, y, last});
+                }
+                actor.hit_stop = stands;
+                if (stands <= 0 && actor.hp > 0) {
+                    actor.x += actor.push_x / 60, actor.y += actor.push_y / 60, actor.push_x -= actor.push_x * kLess, actor.push_y -= actor.push_y * kLess;
+                    actor.dir += wish * std::min(1.0, 5.0 / 60);
+                    actor.x += std::cos(actor.dir) * now_does.speed / 60, actor.y += std::sin(actor.dir) * now_does.speed / 60;
+                    played += 1.0 / 60;
+                }
+                actor.state = actor.hp > 0 ? now_does.state : reclaim::Beast::kBeaten, actor.sign = now_does.sign, actor.t = played, actor.under = actor.hp <= 0;
                 posed.wolves = {actor};
             }
             put(posed, "mud", posed.sleepers, 44, step / 60.0);
@@ -273,6 +316,7 @@ int main(int argc, char** argv) {
         view.step(shown, 1.0 / 60);
         rules.events.clear();
         if (given.count("gaze") || given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
+        walking = step;
         const double before = now();
         if (given.count("air")) view.set_air(number("air", 0));
         if (given.count("gaze")) {
@@ -283,7 +327,12 @@ int main(int argc, char** argv) {
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
         draw(shown);
         spent += now() - before, took.push_back(now() - before);
-        if (step > 4) most = std::max(most, now() - before);
+        if (step > 4) most = std::max(most, took.back());
+        if (check_room && step > 0) {
+            if (shown.indoors.much == 1) entered = true;
+            if (entered && shown.indoors.much == 0) left = true;
+            if (took.back() > 0.03) printf("step %d took %.0f ms, inside %.2f\n", step, took.back() * 1000, shown.indoors.much);
+        }
         if (step == steps - 1) save(out);
         if (step >= steps && (step - steps) % every == every - 1) save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");
     }
@@ -291,6 +340,8 @@ int main(int argc, char** argv) {
     std::sort(took.begin(), took.end());
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
+    graphics.on_draw = {};
     window.close();
-    return 0;
+    if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
+    return check_room && (!left || late) ? 1 : 0;
 }

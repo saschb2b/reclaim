@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/her_room.h"
 #include "game/look/sky.h"
 #include "game/look/trees.h"
 #include "view/wind.h"
@@ -15,6 +16,20 @@ namespace {
 
 constexpr double kStepsEachSecond = 60;
 constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h)
+
+// How high the land is around a place: a middle of what lies up to a third of a picture away
+double broad_height(const Land& land, double x, double y) {
+    constexpr int kSteps = 2;
+    constexpr double kStep = 40;
+    double sum = 0, all = 0;
+    for (int down = -kSteps; down <= kSteps; down++) {
+        for (int across = -kSteps; across <= kSteps; across++) {
+            const double much = (kSteps + 1 - std::abs(across)) * (kSteps + 1 - std::abs(down));
+            sum += much * land.height_at(clamp(x + across * kStep, 0, land.width), clamp(y + down * kStep, 0, land.height)), all += much;
+        }
+    }
+    return sum / all;
+}
 
 }  // namespace
 
@@ -58,6 +73,7 @@ void LandView::open(const Size& shown, Quality quality) {
 
 void LandView::close() {
     if (!is_open_) return;
+    first_uses_.stop();
     land_.clear();
     figures_.close();
     lighting_.clear();
@@ -66,7 +82,7 @@ void LandView::close() {
     effects_.clear();
     scene_.close();
     lens_.close();
-    is_open_ = is_ready_ = false;
+    is_open_ = is_ready_ = room_ready_ = false;
 }
 
 void LandView::begin(const Rules& state) {
@@ -77,17 +93,100 @@ void LandView::begin(const Rules& state) {
     above_shades_.close();
     rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
+    // The first fire in the yard and the return of the water used to stop play.
+    // These are the programs the walk first asked for between loading pictures.
+    first_uses_.stop();
+    first_draws_.clear();
+    next_uses_ = FirstUses::kTitle;
+    const auto add = [&](ShaderSet::Kind kind) {
+        if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
+    };
+    if (state.is_home()) {
+        for (const auto kind : {ShaderSet::kPrint, ShaderSet::kOutline, ShaderSet::kFireShadowFigure, ShaderSet::kRoamingShade,
+                                ShaderSet::kFog, ShaderSet::kFireLine}) add(kind);
+    } else {
+        for (const auto kind : {ShaderSet::kFigure, ShaderSet::kRain, ShaderSet::kRill, ShaderSet::kShoreWide,
+                                ShaderSet::kShoreAcross, ShaderSet::kShoreDown, ShaderSet::kShore}) add(kind);
+    }
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
     figures_.begin();
     is_ready_ = false, is_new_ = true;
+    run_.begin(state.hero);
     drawn_ = steps_;
 }
 
-bool LandView::prepare(const Rules& state) {
+// Even a linked program can stall on its first draw. Try each recorded way of drawing it on a tiny surface.
+// The two groups are those of the engine. A single land can use programs from both.
+bool LandView::prepare_draws(bool home) {
+    if (first_draws_.empty()) return false;
+    for (const int shader : first_draws_) {
+        if (graphics_.is_prepared(shader)) continue;
+        graphics_.prepare_shader(shader);
+        return true;
+    }
+    if (!first_uses_.work(quality_, next_uses_, first_draws_, 0)) {
+        if (next_uses_ == FirstUses::kTitle) next_uses_ = FirstUses::kRooms;
+        else {
+            first_uses_.stop();
+            first_draws_.clear();
+            if (!home) prepare_shore();
+        }
+    }
+    return true;
+}
+
+// Water draws its outline into alpha alone and its depths into RGB. Both use the plain program.
+// Even with the shore programs ready, the first such draw can hold up the driver.
+void LandView::prepare_shore() {
+    const Graphics::Settings before = graphics_.settings();
+    beyond::Water water(graphics_, shaders_, rooms_);
+    Atlas atlas;
+    atlas.part = {32, 32};
+    atlas.above = {0, 0, 32, 32};
+    water.open(atlas.part);
+    water.begin(atlas, rooms_.version());
+    water.add_pond(true, {8, 8, 24, 24}, Liquid::kBlue);
+    water.draw(false);
+    uint8_t pixel[4];
+    graphics_.read(water.canvas(), {0, 0, 1, 1}, pixel);
+    water.close();
+    graphics_.set_settings(before);
+}
+
+bool LandView::prepare(const Rules& state, bool title) {
+    return prepare_land(state) || (!title && state.is_home() && prepare_room());
+}
+
+bool LandView::prepare_room() {
+    if (room_ready_) return false;
+    if (first_draws_.empty()) {
+        next_uses_ = FirstUses::kTitle;
+        // She can first see the woman when the roof opens.
+        scene_.living_programs(first_draws_);
+        for (const auto kind : {ShaderSet::kSunbeam, ShaderSet::kSunPatch, ShaderSet::kStillInLight}) {
+            if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
+        }
+        // The two lighter qualities use the outdoor programs in the house too.
+        if (is_full(quality_)) {
+            // The first reflection pass comes as soon as the roof starts to open.
+            for (const auto kind : {ShaderSet::kMeadowMirrored, ShaderSet::kPlantMirrored, ShaderSet::kBodyMirrored}) {
+                first_draws_.push_back(shaders_[kind]);
+            }
+            first_draws_.push_back(shaders_[ShaderSet::kRelief]);
+            first_draws_.push_back(shaders_[ShaderSet::kBody]);
+        }
+    }
+    prepare_draws(true);
+    room_ready_ = first_draws_.empty();
+    return !room_ready_;
+}
+
+bool LandView::prepare_land(const Rules& state) {
     if (land_.step()) return true;
     if (is_ready_) return false;
+    if (prepare_draws(state.is_home())) return true;
     rooms_.stand_at(state.hero.x, state.hero.y);
     light(state, 1);
     if (scene_.shades().prepare(lighting_) || prepare_above(state) || scene_.prepare(scene_.size())) return true;
@@ -105,6 +204,8 @@ TiltedCamera::Point LandView::seen(double x, double y, double z) const {
 
 void LandView::step(const Rules& state, double seconds) {
     steps_++;
+    if (state.cut.on()) run_.begin(state.hero);
+    else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
     deeds_.step(state, seconds);
     figures_.step(state, seconds);
@@ -121,21 +222,67 @@ void LandView::step(const Rules& state, double seconds) {
 
 // She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.
 void LandView::follow(const Rules& state, int passed) {
-    constexpr double kAhead = 26, kSoft = 0.055, kStill = 0.02, kRim = 12;
+    constexpr double kRim = 12, kRises = 0.03;
     const TiltedCamera& camera = scene_.camera;
-    // On higher ground one looks at her over a place further north, by as much as the eye leans.
+    // The camera climbs with the land and not with her: it takes the ground all around her, and follows it slowly. So a step leaves the picture as it is.
+    const double here = state.land.height_at(state.hero.x, state.hero.y), broad = broad_height(state.land, state.hero.x, state.hero.y);
+    if (is_new_ || is_ground_new_) ground_ = broad;
+    is_ground_new_ = false;
+    ground_ += (broad - ground_) * (1 - std::pow(1 - kRises, run_.climbing_steps(passed)));
+    // What stands higher than that is seen over a place further north, by as much as the eye leans.
     constexpr double kLeans = beyond::TiltedCamera::kSine / beyond::TiltedCamera::kCosine;
-    Point to{state.hero.x, state.hero.y - 10 - kLeans * state.land.height_at(state.hero.x, state.hero.y)};
+    Point to{state.hero.x, state.hero.y - 10 - kLeans * (here - ground_)};
     if (state.cut.kind == Cut::kAwake) to = {state.cut.x, state.cut.y};
-    else if (state.hero.moves || state.hero.roll > 0) to = {to.x + std::cos(state.hero.dir) * kAhead, to.y + std::sin(state.hero.dir) * kAhead * 0.7};
+    else {
+        const Point by = run_.offset(state.hero);
+        to.x += by.x, to.y += by.y;
+    }
     const TiltedCamera::Sides& more = camera.sides();
     const double wide = Scene::kWidth / 2 + more.left + kRim, high = Scene::kHeight / 2 + more.top;
     const auto within = [](double at, double least, double most) { return least > most ? (least + most) / 2 : clamp(at, least, most); };
-    to.x = within(to.x, wide, state.land.width - wide), to.y = within(to.y, high + kRim, state.land.height - high - kRim / 2);
-    if (is_new_) look_ = to;
+    const auto inside = [&](Point p) {
+        return Point{within(p.x, wide, state.land.width - wide), within(p.y, high + kRim, state.land.height - high - kRim / 2)};
+    };
+    to = inside(to);
+    if (is_new_) look_ = to, run_.place(to);
     is_new_ = false;
-    const double much = 1 - std::pow(1 - (state.hero.moves || state.hero.roll > 0 || state.cut.on() ? kSoft : kSoft - kStill), passed);
-    look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
+    if (state.cut.on()) {
+        const double much = 1 - std::pow(1 - 0.055, passed);
+        look_.x += (to.x - look_.x) * much, look_.y += (to.y - look_.y) * much;
+        run_.place(look_);
+    }
+    else look_ = inside(run_.follow(look_, to, passed));
+    // In her house the picture stands still. It goes there and back with her, from wherever it is.
+    const Point room = Indoors::at(0, -64);
+    const double in = smooth(0, 1, state.indoors.much);
+    middle_ = {lerp(look_.x, room.x, in), lerp(look_.y, room.y, in)};
+}
+
+// Around the house it gets dark, as it does for whoever comes in from the light. What still moves out there is the wind.
+void LandView::put_dark(const Rules& state) {
+    const double much = smooth(0, 1, state.indoors.much);
+    if (much <= 0) return;
+    constexpr double kStep = 6, kRound = 5, kHigh = 31;
+    constexpr double kSoft = 30, kMost = 0.93;
+    const TiltedCamera& camera = scene_.camera;
+    const Point back = Indoors::at(-Indoors::kHalf, -kHouse.deep), front = Indoors::at(Indoors::kHalf, 0);
+    const double left = camera.project(back.x, back.y, kHigh).x, right = camera.project(front.x, back.y, kHigh).x, top = camera.project(back.x, back.y, kHigh).y, bottom = camera.project(back.x, front.y, 0).y;
+    const auto dark = [&](double x, double y) {
+        const double across = std::max({left + kRound - x, x - right + kRound, 0.0}), down = std::max({top + kRound - y, y - bottom + kRound, 0.0});
+        return static_cast<uint32_t>(255 * much * kMost * smooth(kRound - 2, kRound + kSoft, length(across, down)));
+    };
+    const Graphics::Plain plain = graphics_.plain();
+    constexpr uint32_t kColour = 0x0a0605;
+    for (double y = 0; y < camera.height(); y += kStep) {
+        for (double x = 0; x < camera.width(); x += kStep) {
+            const double across[4] = {x, x + kStep, x + kStep, x}, along[4] = {y, y, y + kStep, y + kStep};
+            uint32_t part[4];
+            for (int i = 0; i < 4; i++) part[i] = dark(across[i], along[i]);
+            if (!(part[0] | part[1] | part[2] | part[3])) continue;
+            Vertex* const corner = graphics_.quads(1, plain.texture);
+            for (int i = 0; i < 4; i++) corner[i] = {static_cast<float>(across[i]), static_cast<float>(along[i]), part[i] << 24 | kColour, plain.u, plain.v};
+        }
+    }
 }
 
 void LandView::light(const Rules& state, int passed) {
@@ -145,7 +292,8 @@ void LandView::light(const Rules& state, int passed) {
     heroes.add(0, state.hero.x, state.hero.y);
     if (const SmallOne* const small = figures_.small_one; small && small->is_there && small->up > 0.5) heroes.add(1, small->x, small->y);  // The grass gives way to it as to her.
     lighting_.heroes = heroes;
-    lighting_.set_land(sky.noon, sky.hour, look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, steps_, passed);
+    lighting_.inside = Hours::window(state, sky.hour);
+    lighting_.set_land(sky.noon, sky.hour, middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, steps_, passed);
 }
 
 void LandView::set_stands(const Rules& state) {
@@ -174,7 +322,10 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
         looks_out_ = looks_out;
     }
     scene_.camera.aim(0);
-    scene_.begin(look_.x - Scene::kWidth / 2.0, look_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    constexpr double kNear = 1.5;
+    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, lerp(1, kNear, smooth(0, 1, state.indoors.much)));
+    scene_.camera.rise(ground_);
+    scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     if (looks_out_) usual_ = scene_.camera, scene_.camera = lifted(usual_, gaze_, state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
@@ -215,6 +366,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
     low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
     if (looks_out_) draw_frame(graphics_, scene_.camera, sky_of(state).hour, smooth(0, 1, gaze_.part));
+    put_dark(state);
     graphics_.reset_target();
     graphics_.set_settings(before);
     if (looks_out_) lens_.focus_on({0, 1, 0.34});

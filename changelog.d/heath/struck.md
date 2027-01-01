@@ -1,0 +1,1 @@
+- **Your blade tears a piece out.** Whoever of the pack you hit is thrown over away from the blade, from whichever side it comes, and a hole stays where it went in. So you see who has already been hit twice. The last blow breaks it, and it falls to the other side.

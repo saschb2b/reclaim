@@ -11,6 +11,7 @@
 #include "view/first_uses.h"
 #include "view/grove.h"
 #include "view/heights.h"
+#include "view/living.h"
 #include "view/shader_set.h"
 #include "view/vista.h"
 
@@ -36,6 +37,9 @@ void test_names(Drawing& drawing) {
     drawing.graphics.add_shader("shd_PixelRender", "void main() {}", "void main() {}");
     Shaders shaders(drawing);
     const std::vector<std::string_view> listed = FirstUses::names();
+    for (const std::string_view name : {"fire along a line", "wide shore", "shore across", "shore down", "threads of water"}) {
+        check(std::find(listed.begin(), listed.end(), name) != listed.end(), "a first draw for " + std::string(name));
+    }
     std::set<std::string_view> known;
     for (int quality = 0; quality < kQualities; quality++) {
         std::string missing;
@@ -49,6 +53,17 @@ void test_names(Drawing& drawing) {
             missing.append(missing.empty() ? " " : ", ").append(name);
         }
         printf("quality %d: %d of %d shaders are not in the list:%s\n", quality + 1, count, all, missing.c_str());
+    }
+    LivingPage living(drawing.graphics);
+    for (const bool shapes : {false, true}) {
+        std::vector<int> programs;
+        living.ask_for(programs, shapes);
+        check(programs.size() == (shapes ? 4u : 3u), "only a page with shapes asks for the last program");
+        for (const int shader : programs) {
+            const auto name = drawing.graphics.shader_name(shader);
+            known.insert(name);
+            check(std::find(listed.begin(), listed.end(), name) != listed.end(), "first draw of " + std::string(name));
+        }
     }
     // Those of our pages lie in the pack, and are not here.
     for (const std::string_view name : listed) {
@@ -93,7 +108,8 @@ int drawings() { return test::calls["DrawArrays"] + test::calls["DrawElements"];
 
 // Mesa translates a shader once more for each way in which it draws, and needs a second for a large one. These are small, and draw in most of the ways.
 const std::set<std::string_view> kSmall = {"shape", "touch", "figure", "rain", "soft down", "glow of a moment", "light of a screen", "shadow of a lamp (box)",
-                                           "bank of clouds, small", "mirrored walls", "marks on the floor", "shade on the skins"};
+                                           "bank of clouds, small", "mirrored walls", "marks on the floor", "shade on the skins",
+                                           "fire along a line", "wide shore", "shore across", "shore down"};
 
 void test_drawing(Drawing& drawing, Quality quality) {
     Graphics& graphics = drawing.graphics;
@@ -102,6 +118,8 @@ void test_drawing(Drawing& drawing, Quality quality) {
     for (const int shader : shaders.of(quality)) {
         if (kSmall.count(graphics.shader_name(shader))) small.push_back(shader);
     }
+    LivingPage living(graphics);
+    living.ask_for(small, quality != Quality::kSmallest);
     for (const int shader : small) {
         while (!graphics.is_prepared(shader)) graphics.prepare_shader(shader);
     }
@@ -125,8 +143,9 @@ void test_drawing(Drawing& drawing, Quality quality) {
     uses.work(quality, FirstUses::kTitle, small, 1000);
     check(uses.done().count > seen, "somebody else may begin anew");
     uses.stop();
+    graphics.submit();  // A surface with depth is freed at submission, after its last draw.
     check(graphics.count_blocks() == blocks && graphics.count_surfaces() == surfaces, "nothing of it is left");
-    check(graphics.target() == 0 && graphics.blending() == blends && graphics.shader() == -1, "everything is set as before");
+    check(graphics.target() == 0 && graphics.blending() == blends && graphics.shader() == -1 && graphics.depth() == 0, "everything is set as before");
     check(graphics.late_shaders().size() == late, "every shader was there");
     const auto error = reinterpret_cast<unsigned (*)()>(test::find_function("glGetError"));
     check(error && error() == 0, "OpenGL takes all of it");
