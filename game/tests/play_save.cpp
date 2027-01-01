@@ -168,6 +168,14 @@ bool yard(const std::string& path) {
         second.open(second.game.opening);
         if (second.game.land.ground[cell] != Ground::kPath) return false;
     }
+    for (auto part : {State::kTwelve, State::kGrown, State::kSwapped}) {
+        b.open(part);
+        if (!save.due(b.game) || !save.write(b.game)) return false;
+        Bench second;
+        if (save.load(second.game) != Read::kReady || second.game.opening != part) return false;
+        second.open(second.game.opening);
+        if (second.game.hero.sits != (part != State::kGrown) || second.game.people.size() != (part == State::kTwelve ? 2u : 1u)) return false;
+    }
     return true;
 }
 

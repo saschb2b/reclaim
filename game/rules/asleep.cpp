@@ -9,19 +9,27 @@ using Gran = State::Gran;
 using Hat = State::Hat;
 }
 
+void Bench::at_gate() {
+    way = {kGate};
+    game.hero.x = kGate.x, game.hero.y = kGate.y;
+    game.wind.a = std::atan2(kSeat.y - kGate.y, kSeat.x - kGate.x);
+    game.hero.dir = game.wind.a;
+}
+
 void Bench::open(State::Part part) {
-    // On Continue she starts this part again, but the broom has already been here.
-    const bool keep = part != State::kSix || game.opening == State::kSix;
+    // The tea table has its place here as soon as the room is ready.
+    if (part == State::kTable) part = State::kTwelve;
+    const bool keep = part == State::kAgain || (part == State::kSix && game.opening == part);
     auto before = std::move(game.land.ground);
     game.events.clear();
-    begin(kSix);
+    begin(part == State::kTwelve ? kTwelve : part == State::kGrown ? kGrown : part == State::kSwapped ? kSwapped : kSix);
     if (keep && before.size() == game.land.cells()) {
         for (size_t i = 0; i < before.size(); i++)
             if (game.land.ground[i] == Ground::kStraw && before[i] == Ground::kPath) game.land.ground[i] = Ground::kPath;
     }
-    if (part != State::kSix) begin(kAgain);
+    if (part == State::kAgain) begin(kAgain);
     game.opening = part;
-    game.hearth_lit = true;
+    game.hearth_lit = part <= State::kTwelve;
     game.people.emplace_back();
     auto& her = game.people.front();
     her.x = gran.x, her.y = gran.y, her.dir = kPi, her.seat = true;
@@ -29,8 +37,41 @@ void Bench::open(State::Part part) {
     returning = false;
     flying = 0;
     held = 0;
-    if (part == State::kTable) game.hat.wearer = Hat::kTaper;
+    enter(kArrives);
+    at_gate();
+    auto& h = game.hero;
+    if (part == State::kTwelve) {
+        h.x = 396, h.y = 226, h.dir = 1.5, h.sits = true;
+        Person harm;
+        harm.kind = Person::kFenna;  // the small stand-in
+        harm.x = kGate.x, harm.y = kGate.y, harm.small = true;
+        game.people.push_back(harm);
+        game.gate = 1;
+    }
+    if (part >= State::kGrown) game.wet = 0.8;
+    if (part == State::kSwapped) {
+        h.x = kSeat.x, h.y = kSeat.y, h.dir = kPi;
+        her.seat = false;
+        game.hat.wearer = Hat::kTaper;
+        game.cup_broken = true;
+        game.begin_talk(Talk::kMyTurn, 0);
+        prints.clear();
+        enter(kCreeps);
+    }
     pose();
+}
+
+void Bench::next_part() {
+    const bool down = held > 0;
+    switch (game.opening) {
+    case State::kSix: open(State::kAgain); break;
+    case State::kAgain: case State::kTable: open(State::kTwelve); break;
+    case State::kTwelve: open(State::kGrown); break;
+    case State::kGrown: open(State::kSwapped); break;
+    case State::kSwapped: game.start_home(); break;
+    default: break;
+    }
+    if (down) held = 60;  // release before leaving another part
 }
 
 void Bench::pose() {
@@ -38,7 +79,8 @@ void Bench::pose() {
     auto& her = game.people.front();
     auto& hat = game.hat;
     const auto& h = game.hero;
-    const auto next = !her.seat ? Gran::kChases : hat.wearer != Hat::kGran ? Gran::kBare :
+    const auto next = game.opening == State::kSwapped ? (game.together ? Gran::kTogether : creep.watched ? Gran::kTree : Gran::kCreeps) :
+        !her.seat ? Gran::kChases : hat.wearer != Hat::kGran ? Gran::kBare :
         peeking && back < 1.5 ? Gran::kPeeks : caught == kJam || scent > 0 ? Gran::kSmells :
         ear.left > 0 ? Gran::kHears : Gran::kAsleep;
     face.since = next == face.pose ? face.since + kStep : 0;
@@ -50,21 +92,18 @@ void Bench::pose() {
         hat.height = next == Gran::kPeeks ? 30 : 22;
     } else if (hat.wearer == Hat::kTaper) {
         hat.at = {h.x, h.y};
-        hat.height = 15;
+        hat.height = game.opening == State::kSwapped ? (hat.lifted ? 28 : 17) : 15;
     }
 }
 
 void Bench::play(Input input) {
     game.events.clear();
-    if (game.opening == State::kTable) {
-        // End of this first play. Leave the two together until the room is ready.
-        if (input.act) open();
-        return;
-    }
-    held = input.skip ? held + 1 : 0;
-    if (held == 60) {
-        open(game.opening == State::kSix ? State::kAgain : State::kTable);
-        held = 60;  // release before skipping another part
+    held = input.skip ? std::min(61, held + 1) : 0;
+    game.skip = held < 60 ? held / 60. : 0;
+    if (held == 60) return next_part();
+    if (game.opening >= State::kTwelve) {
+        later(input);
+        if (game.at_bench) pose();
         return;
     }
     if (chasing()) chase(input);
@@ -77,7 +116,7 @@ void Bench::play(Input input) {
                 returning = true;
                 back = 2;
                 game.gran.touch = -1;
-            } else game.opening = State::kTable;
+            } else return next_part();
         }
     } else play_six(input);
     pose();
@@ -96,6 +135,7 @@ void Bench::play_six(Input input) {
             if (returning) {
                 returning = false;
                 begin(kAgain);
+                at_gate();
                 game.opening = State::kAgain;
             } else game.say(0, "I'm asleep.");
         }
@@ -119,7 +159,7 @@ void Bench::play_six(Input input) {
         game.say(0, caught == kJam ? "Jam." : "Ha!");
         return;
     }
-    if (round == kAgain && game.wind_at(kSeat.x, kSeat.y).x > 12) {
+    if (round == kAgain && game.wind_at(kHouse.hearth.x, kHouse.hearth.y).x > 12 && game.wind.t > 2.45) {
         game.hat.wearer = Hat::kNobody;
         game.say(0, "My hat!");
         return;

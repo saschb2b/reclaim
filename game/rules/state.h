@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/rules/land.h"
+#include "game/rules/numbers.h"
 
 namespace reclaim {
 
@@ -56,6 +57,8 @@ struct Hero : Body {
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
     double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
+    static constexpr double kLeap = 1.5;  // A run is longer steps and not quicker ones.
+    double leap() const { return lerp(1, kLeap, smooth(0, 1, run)); }
     int hp = kHearts;
     static constexpr double kTuck = 0.25, kRise = 0.35, kDodge = kTuck + kRise;
     double roll_phase = 1;
@@ -212,7 +215,7 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards, kTap,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards, kTap, kGate, kCup, kStick, kGranStep,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
     int k = -1;             // kPasses gives the hill that passed the camp
@@ -256,7 +259,7 @@ struct Text {
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
     static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
-    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kMany };
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kMany };
     struct Step {
         enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
         int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
@@ -320,17 +323,22 @@ struct State {
     std::vector<Growth> growth;
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
-    enum Part : uint8_t { kJourney, kSix, kAgain, kTable } opening = kJourney;
+    enum Part : uint8_t { kJourney, kSix, kAgain, kTable, kTwelve, kGrown, kSwapped } opening = kJourney;
     bool at_bench = false;
+    double gate = 0, skip = 0;  // 0 shut, 1 open. How far the hold to skip has come.
+    bool has_stone = false, cup_broken = false;
+    double together = 0;  // seconds with the wrap round both
     struct Gran {
-        enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases } pose = kAsleep;
+        enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases, kCreeps, kTree, kTogether } pose = kAsleep;
         double since = 0, dir = kPi;  // seconds in this pose, and where she turns
         double touch = -1;           // seconds since Taper touched her knee, or -1
+        double phase = 0, frozen = 0;  // left foot touches at 0, right at 0.5. Seconds since she stopped.
         bool looks_back = false;     // Taper looks over her shoulder
     } gran;
     struct Hat {
         enum Wearer { kGran, kTaper, kNobody } wearer = kGran;
         Point at;
+        bool lifted = false;  // Taper looks back under the brim
         double height = 0, rolled = 0;  // pixels above the ground and along it
     } hat;
     std::vector<Noise> heard, ripples;  // in this step

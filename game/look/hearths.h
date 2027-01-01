@@ -17,6 +17,8 @@ public:
 
 private:
     using Fx = beyond::OwnEffects;
+    bool morning_ = false;
+    void morning_smoke(const Rules& state, const Thing& fire, Fx& fx);
     void show_fire(const Rules& state, const Thing& fire, int own, Fx& fx);
     void show_house(const Rules& state, const Thing& house, int own, Fx& fx);
     void show_smoke(const Rules& state, const beyond::Particle& from, int own, float much, Fx& fx);

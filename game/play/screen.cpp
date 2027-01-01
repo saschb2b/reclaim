@@ -11,7 +11,7 @@ void Screen::begin() {
     voices = {};
     now_ = {};
     hops_ = was_hold_ = false, was_home_ = true;
-    place_ = hidden_ = recent_ = step_ = better_ = 0;
+    skip_left_ = place_ = hidden_ = recent_ = step_ = better_ = 0;
     near_ = Act::kNone, side_ = -1;
     for (auto& device : used_) for (int& times : device) times = 0;
 }
@@ -25,6 +25,9 @@ void Screen::resume(const Rules& state) {
 void Screen::step(const Rules& state, const Input& input) {
     meadow.step(state, input);
     step_++;
+    if (state.skip > 0) skip_left_ = 60, skip_part_ = state.opening;
+    else if (skip_part_ != state.opening) skip_left_ = 0;
+    else if (skip_left_ > 0) skip_left_--;
     if (hidden_) hidden_--;
     if (recent_) recent_--;
     if (state.hero.hp != health_) {
@@ -56,7 +59,8 @@ void Screen::step(const Rules& state, const Input& input) {
     Prompt next;
     if (voices.quiet() && (!state.talk.on() || state.talk.runs()) && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
         const double still = state.hero.still * 60;
-        if (near_ != Act::kNone) {
+        if (state.has_stone) next = {"Throw", Key::kStone, {state.hero.x, state.hero.y}, 0, true};
+        else if (near_ != Act::kNone) {
             if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
                 next = {near_ == Act::kLift ? "Lift" : state.near.word, Key::kUse, {state.near.x, state.near.y}, was_hold_ ? state.hold / state.near.hold : 0};
         } else if (state.signs.dodge > 0 || state.signs.run > 0) {
@@ -83,7 +87,7 @@ void Screen::step(const Rules& state, const Input& input) {
         }
     }
     // NovaThing. A word leaves the first thing before it arrives at the next.
-    if (now_.below && (now_.key == Key::kRun ? state.signs.run : state.signs.dodge) <= 0) visibility_ = 0;
+    if (now_.below && now_.key != Key::kStone && (now_.key == Key::kRun ? state.signs.run : state.signs.dodge) <= 0) visibility_ = 0;
     if (visibility_ <= 0 && !next.word.empty()) {
         now_ = next;
         side_ = -1;
@@ -101,6 +105,11 @@ void Screen::step(const Rules& state, const Input& input) {
 }
 
 void Screen::prompt(const Rules& state, const LandView& view) {
+    if (skip_left_ > 0) {
+        const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
+        draw_sign(ink, page, Key::kRoll, "Skip", w_ / 2, h_ - 22 * page.s, smooth(0, 12, skip_left_), state.skip);
+        return;
+    }
     if (!voices.quiet() || visibility_ <= 0) return;
     const auto& p = now_;
     const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
@@ -216,6 +225,25 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
         ink.block(0, 0, w_, h_, 0x100e13, dark);
     } else {
+        if (state.opening == State::kSwapped && !state.hat.lifted && state.talk.which != Talk::kMyTurn) {
+            // A sliver of ground at her boots. Keep the words and signs above the brim.
+            const auto boots = view.seen(state.hero.x, state.hero.y);
+            const double x = boots.x * w_, y = boots.y * h_, r = 21 * s_;
+            constexpr unsigned felt = 0x160f0c;
+            ink.block(0, 0, x - r, h_, felt, 1);
+            ink.block(x + r, 0, w_ - x - r, h_, felt, 1);
+            for (int i = -48; i < 48; i++) {
+                const double across = (i + 0.5) / 48.;
+                const double side = x + r * i / 48., wide = r / 48.;
+                const double d = std::sqrt(1 - across * across) * 0.38 * r;
+                ink.block(side, 0, wide, y - d, felt, 1);
+                ink.block(side, y + d, wide, h_ - y - d, felt, 1);
+                ink.fade(side, y - d, wide, d, felt, 1, false);
+                ink.fade(side, y + d, wide, -d, felt, 1, false);
+            }
+        }
+        if (state.opening == State::kSwapped && !state.hat.lifted && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_)
+            draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
         if (!state.cut.on()) {
             hearts(state, view);
             prompt(state, view);

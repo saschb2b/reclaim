@@ -30,7 +30,8 @@ private:
     double w_ = 0, h_ = 0, stage_ = 0, top_ = 0, s_ = 0, hint_ = 0;
     double hp_ = kHearts, flash_ = 0, shine_ = 0;
     int health_ = kHearts, hidden_ = 0;
-    int recent_ = 0;
+    int recent_ = 0, skip_left_ = 0;
+    State::Part skip_part_ = State::kJourney;
     static constexpr int kPlaceLasts = 300;
     bool was_home_ = true;
     int place_ = 0;  // so many steps the name of the land still stands
