@@ -10,11 +10,11 @@ namespace {
 
 using Step = Talk::Step;
 
-constexpr Step says(const char* text) { return {Step::kSays, false, 0, text}; }
-constexpr Step taper(const char* text) { return {Step::kSays, true, 0, text}; }
-constexpr Step silence(double seconds) { return {Step::kSilent, false, seconds, nullptr}; }
-constexpr Step kDown{Step::kPutsDown, true, 1, nullptr}, kKnock{Step::kKnocks, false, 2, nullptr}, kStool{Step::kPushes, false, 1, nullptr};
-constexpr Step kAround{Step::kWalksRound, false, 3, nullptr}, kNoBarn{Step::kLooksRound, true, 1.4, nullptr}, kSpark{Step::kBeats, false, 1.2, nullptr}, kAtHat{Step::kLooksAtHat, false, 0.8, nullptr};
+constexpr Step says(const char* text) { return {Step::kSays, Talk::kThem, 0, text}; }
+constexpr Step taper(const char* text) { return {Step::kSays, Talk::kTaper, 0, text}; }
+constexpr Step silence(double seconds) { return {Step::kSilent, Talk::kThem, seconds, nullptr}; }
+constexpr Step kDown{Step::kPutsDown, Talk::kTaper, 1, nullptr}, kKnock{Step::kKnocks, Talk::kThem, 2, nullptr}, kStool{Step::kPushes, Talk::kThem, 1, nullptr};
+constexpr Step kAround{Step::kWalksRound, Talk::kThem, 3, nullptr}, kNoBarn{Step::kLooksRound, Talk::kTaper, 1.4, nullptr}, kSpark{Step::kBeats, Talk::kThem, 1.2, nullptr}, kAtHat{Step::kLooksAtHat, Talk::kThem, 0.8, nullptr};
 
 constexpr Step kHat[] = {says("Where did you get that hat?"), taper("From my gran."), says("She still has my goat."), kDown, taper("She's in here."), kKnock,
                          says("And the goat?"), taper("It ate the curtains."), says("Good."), kStool};
@@ -24,13 +24,17 @@ constexpr Step kRike[] = {kNoBarn, taper("What barn?"), says("Well. Rike came by
 constexpr Step kMonday[] = {says("She was going to pay on Monday.")};
 constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat."), says("Does she snore?"), silence(1.5)};
 
+// A talk that one begins ends when Taper goes more than a step away. One that runs by itself goes on wherever she is, whatever she does:
+// nobody is turned round for it, Use does not hurry it, and the signs of other things stay.
+enum Way : uint8_t { kOneBegins, kRuns };
 struct Row {
     Person::Kind with;
     const Step* steps;
     int count;
+    Way way = kOneBegins;
 };
 template <int N>
-constexpr Row row(Person::Kind with, const Step (&steps)[N]) { return {with, steps, N}; }
+constexpr Row row(Person::Kind with, const Step (&steps)[N], Way way = kOneBegins) { return {with, steps, N, way}; }
 
 // As Talk::Which has them. Of two with the same one the first comes first.
 constexpr Row kRows[] = {row(Person::kOkka, kHat), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll)};
@@ -50,6 +54,8 @@ double way(const From& from, const To& to) {
 int Talk::steps_of(int which) { return which >= 0 && which < kMany ? kRows[which].count : 0; }
 
 const Talk::Step* Talk::now() const { return on() && step < steps_of(which) ? &kRows[which].steps[step] : nullptr; }
+
+bool Talk::runs() const { return on() && kRows[which].way == kRuns; }
 
 double Talk::lasts() const {
     const Step* const one = now();
@@ -81,7 +87,7 @@ void Rules::begin_talk(int which, int who) {
     talk = {};
     talk.which = static_cast<int8_t>(which), talk.who = who, talk.step = talked[which];
     talk.from = {hero.x, hero.y};
-    near = {};
+    if (!talk.runs()) near = {};
     people[static_cast<size_t>(who)].talks = 0;  // Afterwards they begin with the first of their own lines.
     begin_step();
 }
@@ -90,11 +96,13 @@ void Rules::begin_talk(int which, int who) {
 void Rules::begin_step() {
     Person& person = people[static_cast<size_t>(talk.who)];
     talk.t = 0;
-    person.dir = way(person, hero);
-    if (!hero.moves && hero.roll <= 0) hero.dir = way(hero, person);
+    if (!talk.runs()) {
+        person.dir = way(person, hero);
+        if (!hero.moves && hero.roll <= 0) hero.dir = way(hero, person);
+    }
     const Talk::Step& now = *talk.now();
     if (now.kind == Talk::Step::kPutsDown && jar.is_down) return end_step();  // It stands there already.
-    if (now.kind == Talk::Step::kSays) say(now.is_taper ? -1 : talk.who, now.text);
+    if (now.kind == Talk::Step::kSays) say(who_does(now), now.text);
     if (now.kind == Talk::Step::kPutsDown) {
         const double far = length(person.x - hero.x, person.y - hero.y), out = std::min(kBefore, far / 2), dir = way(hero, person);
         jar = {true, {hero.x + out * std::cos(dir), hero.y + out * std::sin(dir)}};
@@ -115,7 +123,14 @@ void Rules::end_step() {
     else begin_step();
 }
 
-bool Rules::is_away() const { return length(hero.x - talk.from.x, hero.y - talk.from.y) > kStepAway; }
+int Rules::who_does(const Talk::Step& step) const {
+    if (step.by == Talk::kTaper) return -1;
+    for (size_t i = 0; i < people.size(); i++) if (people[i].kind == step.by) return static_cast<int>(i);
+    return talk.who;
+}
+
+// A hit ends it as well (hurt_hero).
+bool Rules::is_away() const { return !talk.runs() && length(hero.x - talk.from.x, hero.y - talk.from.y) > kStepAway; }
 
 // Returns whether the press belonged to the talk.
 bool Rules::step_talk(double dt, bool use) {
@@ -123,14 +138,16 @@ bool Rules::step_talk(double dt, bool use) {
     if (!talk.on()) return false;
     if (cut.on() || dead > 0 || awake) return talk = {}, false;
     const Talk::Step& now = *talk.now();
+    const bool runs = talk.runs();
     talk.t += dt;
     switch (now.kind) {
     case Talk::Step::kSays:
         // Her line stands until it is read, wherever she goes. The next one is not said.
         if (is_away()) return talked[talk.which] = static_cast<int8_t>(talk.step + 1), talk = {}, false;
+        if (runs) use = false;
         if (use) saying = {};
         if (use || talk.t >= talk.lasts()) end_step();
-        return true;
+        break;
     case Talk::Step::kSilent:
         if (is_away()) {  // It begins again when she is back, unless nothing comes after it.
             if (talk.step + 1 == Talk::steps_of(talk.which)) talked[talk.which] = static_cast<int8_t>(talk.step + 1);
@@ -141,8 +158,8 @@ bool Rules::step_talk(double dt, bool use) {
     case Talk::Step::kWalksRound: walk_round(); break;
     default: break;
     }
-    if (talk.t >= now.lasts) end_step();
-    return true;
+    if (now.kind != Talk::Step::kSays && talk.t >= now.lasts) end_step();
+    return !runs;
 }
 
 // Once round the jar and round Taper, back to the place where the child came from.

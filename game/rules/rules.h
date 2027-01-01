@@ -158,6 +158,7 @@ private:
     void begin_step();
     void end_step();
     bool is_away() const;
+    int who_does(const Talk::Step& step) const;  // one of the people, or -1 for Taper
     bool step_talk(double dt, bool use);
     void walk_round();
 

@@ -236,10 +236,11 @@ struct Text {
 
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
+    static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
     enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kMany };
     struct Step {
         enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
-        bool is_taper;           // who does it: Taper, or the other one
+        int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
         double lasts;            // A line lasts as long as it is.
         const char* text;
     };
@@ -253,6 +254,7 @@ struct Talk {
     double lasts() const;        // of this step, with the breath after a line
     Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
+    bool runs() const;           // by itself: the button and the stick belong to what one plays meanwhile
 };
 
 struct Jar {  // while it is not at her belt
