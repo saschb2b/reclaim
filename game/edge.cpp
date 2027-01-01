@@ -3,6 +3,8 @@
 //   edge                                    walk there: as in the game, N for night or morning, Esc ends it
 //   edge --still WIDE HIGH X Y CLOCK NAME … pictures as NAME.png. X and Y are places of the trial, CLOCK is the day from 0 to 1
 //   edge --film CLOCK SECONDS NAME          NAME.mp4 of the way from her gate
+//   edge --time                             how long a picture takes, with the graphics chip, at the edge with and without the deep
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -221,7 +223,7 @@ Input walk(const Trial& trial, size_t& next) {
 }
 
 struct Order {
-    enum Kind { kWalk, kStill, kFilm } kind = kWalk;
+    enum Kind { kWalk, kStill, kFilm, kTime } kind = kWalk;
     double clock = kMorning, seconds = 20;
     beyond::Size size{1920, 1080};
     std::string name;
@@ -273,6 +275,29 @@ bool run(beyond::World& world, beyond::Window& window, beyond::Drawing& drawing,
         if (!ok) return false;
     }
     if (order.kind == Order::kStill) return true;
+    if (order.kind == Order::kTime) {
+        // In turns, so that whatever else the computer does disturbs both alike
+        trial.stand({1490, 508});
+        view.look_at(trial.r.hero.x, trial.r.hero.y);
+        settle(60);
+        std::vector<double> times[2];
+        uint8_t one[4];
+        const auto deep = view.over_the_edge;
+        for (int i = 0; i < 2000; i++) {
+            trial.step({});
+            view.over_the_edge = i % 2 ? deep : nullptr;
+            const double before = Clock::now();
+            draw();
+            g.read(canvas, {0, 0, 1, 1}, one);  // waits for the chip
+            times[i % 2].push_back((Clock::now() - before) * 1000);
+            g.end_picture();
+        }
+        for (const int i : {0, 1}) {
+            std::sort(times[i].begin(), times[i].end());
+            std::printf("%s the deep: a tenth below %.2f, median %.2f, P99 %.2f ms\n", i ? "With" : "Without", times[i][100], times[i][500], times[i][990]);
+        }
+        return true;
+    }
     settle(40);
     FILE* out = nullptr;
     if (order.kind == Order::kFilm) {
@@ -331,8 +356,10 @@ int main(int argc, char** argv) {
         for (int i = 4; i < argc; i += 4) order.stills.push_back({std::atof(argv[i]), std::atof(argv[i + 1]), std::atof(argv[i + 2]), argv[i + 3]});
     } else if (what == "--film" && argc == 5) {
         order.kind = Order::kFilm, order.clock = std::atof(argv[2]), order.seconds = std::atof(argv[3]), order.name = argv[4];
+    } else if (what == "--time" && argc == 2) {
+        order.kind = Order::kTime;
     } else if (argc > 1) {
-        return std::fprintf(stderr, "edge, edge --still WIDE HIGH X Y CLOCK NAME, or edge --film CLOCK SECONDS NAME\n"), 2;
+        return std::fprintf(stderr, "edge, edge --still WIDE HIGH X Y CLOCK NAME, edge --film CLOCK SECONDS NAME, or edge --time\n"), 2;
     }
     beyond::WindowSettings settings;
     settings.title = "Reclaim - The edge";
