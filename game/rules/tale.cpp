@@ -382,6 +382,7 @@ void Rules::step(double dt, Input input) {
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
+    if (at_bench) return;  // The separate yard has its own story and no map.
     near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
