@@ -1,4 +1,5 @@
 #include "game/look/sky.h"
+#include "game/look/her_room.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,7 +53,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
     if (state.is_home()) {
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn.
         sky.noon = kHomeNoon;
-        hours = state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
+        hours = state.hour > 0 ? state.hour : state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
         if (state.autumn) {
             // Clear, cold and early, the most beautiful morning of the year. The sun has just come over the hills, the shade is blue, and a little mist lies in the grass.
             sky.noon.key = {1.20f, 1.42f, 1.36f}, sky.noon.ambient = {0.32f, 0.48f, 0.82f};
@@ -84,6 +85,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
             sky.noon.mist = std::max(sky.noon.mist, 0.62f * first);
         }
     }
+    if (state.is_home()) sky.noon = Hours::mood(state, sky.noon);
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
     sky.hour = hour_at(hours, shower);
     return sky;

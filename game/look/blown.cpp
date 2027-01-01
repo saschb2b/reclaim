@@ -125,6 +125,7 @@ void Blown::step(const Rules& state, double seconds) {
     }
     bring(state, seconds);
     for (One& one : all_) fly(state, one, seconds);
+    for (One& one : all_) if (state.is_home() && one.rests && one.fades <= 0 && Indoors::has(one.at.x, one.at.y)) one.fades = 0.01;  // Somebody sweeps in there.
     all_.erase(std::remove_if(all_.begin(), all_.end(), [](const One& one) { return one.fades >= 1; }), all_.end());
     size_t loose = static_cast<size_t>(std::count_if(all_.begin(), all_.end(), [](const One& one) { return one.fades <= 0; }));
     for (One& one : all_) if (loose > season_of(autumn_).most && one.rests && one.heap < 0 && one.fades <= 0) one.fades = 0.01, loose--;

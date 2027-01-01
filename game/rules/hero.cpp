@@ -166,6 +166,7 @@ void Rules::shove_back(Point step) {
 
 // She wakes where she rested last, and so does everybody else.
 void Rules::come_back() {
+    leave_mud();
     Hero& h = hero;
     h.blade = {};
     h.roll_phase = 1, h.stumble = h.hit_stop = h.run = 0, h.shove = {};

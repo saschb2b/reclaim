@@ -1,4 +1,5 @@
 #include "game/look/figures.h"
+#include "game/look/heap.h"
 
 #include <algorithm>
 #include <cmath>
@@ -175,7 +176,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         if (goes) is("walks", 0.35);
         else is(beast.drinks && (!state.awake || (state.clock > 0.4 && state.clock < 0.6)) ? "drinks" : "rests", 0.6);
         break;
-    case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
+    case Beast::kGuard: is(goes ? "walks" : standing(beast, state.bowl), 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
         is(goes ? "stalks" : beast.sign == Beast::kSeen ? "watches" : beast.sign == Beast::kHeard ? "hears" : "listens", 0.3);
         if (std::strcmp(shown.name, "listens") == 0) shown.presses = kLongPresses, shown.ahead = kLongAhead;
@@ -238,12 +239,12 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     constexpr double kNear = 95, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
     constexpr double kNeck = 52;
     Shown shown;
-    shown.is_there = !her.inside;
+    shown.is_there = !her.inside || state.indoors.much > 0;
     shown.half = 6;
     shown.turned = degrees_of(her.dir), shown.over = 0.35;
     const double across = state.hero.x - her.x, down = state.hero.y - her.y, far = std::hypot(across, down), there = degrees_of(std::atan2(down, across));
     const bool at_step = std::hypot(kHouse.step.x - her.x, kHouse.step.y - her.y) < 26;
-    if (one.pace > 4 || her.inside) {
+    if (one.pace > 4) {
         shown.name = "walks", shown.over = 0.2;
         return shown;
     }
@@ -486,7 +487,7 @@ void Figures::step(const Rules& state, double seconds) {
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
         if (kind == kWolf) one.bites = !beast.bit || (beast.state != Beast::kLeap && beast.state != Beast::kPant) ? 0 : one.bites + (beast.hit_stop > 0 ? 0 : seconds), feel(one, beast, state, seconds);
         go(kind, number, beast, beast, state);
-        if (kind == kWolf) answer(one, seconds);
+        if (kind == kWolf) answer(one, seconds), breathe(beast, one.living.pose);
         one.in_state += seconds, one.rose += seconds;
         if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };

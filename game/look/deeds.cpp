@@ -162,6 +162,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     case Event::kDull: crumble(state, event, 0.4, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
     case Event::kThud: fx.splash(here, 18); break;
+    case Event::kScrape: fx.stir_up(here, 4, 8, 1.5f, 0.4f); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
     default: break;
