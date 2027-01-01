@@ -62,7 +62,7 @@ Wave plank_step(int k, bool runs) {
     Rolls rolls(static_cast<uint32_t>((runs ? 1570 : 1560) + k));
     Wave to = shot(0.35), scrapes(to.size(), 0.0f);
     const double tune = rolls.between(0.94, 1.07) * (runs ? 1.05 : 1);
-    strike(to, 0.006, 0.31, {{204, 0.050, 0.35}, {372, 0.060, 0.70}, {556, 0.055, 0.90}, {842, 0.050, 1.05}, {1310, 0.032, 0.80}, {2260, 0.009, 0.20}}, tune, 0.0015);
+    strike(to, 0.006, 0.31, {{204, 0.050, 0.35}, {372, 0.060, 0.45}, {556, 0.055, 0.80}, {842, 0.052, 1.25}, {1310, 0.036, 1.10}, {2260, 0.009, 0.20}}, tune, 0.0015);
     strike(to, runs ? 0.020 : 0.034, 0.14, {{620, 0.030, 0.6}, {1560, 0.014, 0.5}}, tune, 0.001);
     for (int i = 0; i < 14; i++) grind(scrapes, rolls, rolls.between(0.002, runs ? 0.05 : 0.10), rolls.part(), rolls.between(0.001, 0.004));
     shape(scrapes, [](double f) { return bell(f, 1400, 1); });
