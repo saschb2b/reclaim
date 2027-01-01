@@ -69,6 +69,7 @@ struct Hero : Body {
     double walked = 0, wet = 0, hidden = 0, still = 0, laid = 0, puff = 0, sown = 0;
     double cool[kSkills] = {};
     bool flies = false, moves = false, sits = false, sails = false;
+    bool braced = false;  // pressing against an edge this step
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
     Point safe{30, 620};         // where there was firm ground last
