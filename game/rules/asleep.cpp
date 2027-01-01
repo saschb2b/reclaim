@@ -29,7 +29,7 @@ void Bench::open(State::Part part) {
     }
     if (part == State::kAgain) begin(kAgain);
     game.opening = part;
-    game.hearth_lit = part <= State::kTwelve;
+    game.hearth_lit = part == State::kSix || part == State::kAgain;
     game.people.emplace_back();
     auto& her = game.people.front();
     her.x = gran.x, her.y = gran.y, her.dir = kPi, her.seat = true;

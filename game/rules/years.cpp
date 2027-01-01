@@ -128,7 +128,7 @@ void Bench::swapped(Input input) {
     game.hat.lifted = look;
     h.dir = look ? 0 : kPi;
     const double was = creep.phase;
-    if (creep.step(her, kSeat, std::max(16., 26 - 2 * static_cast<double>(prints.size())), look, kStep)) {
+    if (creep.step(her, {kSeat.x + 14, kSeat.y}, std::max(16., 26 - 2 * static_cast<double>(prints.size())), look, kStep)) {
         const bool left = creep.phase < 0.5;
         prints.push_back({elapsed, {her.x, her.y + (left ? 3 : -3)}, left});
         if (!game.talk.on()) {
@@ -142,7 +142,7 @@ void Bench::swapped(Input input) {
     game.gran.frozen = creep.frozen;
     if (was > creep.phase || (was < 0.5 && creep.phase >= 0.5)) game.tell(Event::kGranStep, her.x, her.y);
     if (was < 0.25 && creep.phase >= 0.25) game.tell(Event::kStick, her.x, her.y);
-    if (her.x - kSeat.x <= 14 && !look && !game.talk.on()) {
+    if (her.x - kSeat.x <= 14.001 && !look && !game.talk.on()) {
         game.hat.lifted = true;
         game.begin_talk(Talk::kShoulder, 0);
         enter(kWrap);
