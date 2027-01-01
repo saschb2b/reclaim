@@ -59,7 +59,8 @@ def creeps(t, ahead=20.0, **more_):
     lags = .9 * math.sin(TAU * 2 * (t - on / 2))  # she falls back a little while she holds still, and is thrown ahead by the hop
     p = dict(STANDS, hips=(.45 * side, .75 + lags, .42 - .75 * max(beat, 0) ** .8), below=(5 * side, -13 + 4 * beat, 3 * side), above=(-7 * side, -14 + 5 * beat, -9 * side), head=(6 * side, -14 - 4 * beat, 5 * side),
              **both_feet(t, ahead=ahead, on=on, lift=1.7, knee=.5, tip=1.0, sways=0), blow=.15, gust=t)
-    hand = lambda s: arm(s, 4.7 - .15 * beat, .6 - .5 * s * side, 8.7 + 1.0 * s * side - .35 * beat, (.35, -1, .35), (.25, .15, -1))
+    # Both paws ahead of her, and the elbows out: in the yard one sees her from the side, and arms that go straight out to the sides hide behind her there
+    hand = lambda s: arm(s, 2.7 - .15 * beat, -3.5 - .6 * s * side, 9.9 + .7 * s * side - .35 * beat, (1, 0, .2), (.05, -.55, -.85))
     return dict(p, left=hand(1), right=hand(-1), loose=dict(right=0, left=0), fingers={1: .02, -1: .02}, shrug={1: (9, 0), -1: (9, 0)}, swing=(.05 - .06 * beat, .02), shows=dict(shut=0.0), **more_)
 
 

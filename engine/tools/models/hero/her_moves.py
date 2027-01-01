@@ -100,7 +100,7 @@ def listens(t):
 TOES = (.14, -1, 0), (-.84, -1, 0)
 DOZING, PEEKING = (46, -.10, 0), (-6, .06, .04)  # the hat over her eyes, and up on one finger
 SITS = dict(STANDS, hips=(0, .9, -3.75), below=(0, -8, 0), above=(2, 30, -3), head=(-2, -12, 5), neck=(0, -1.35, -.4), feet=((1.9, -5.3, 0), (-2.4, -4.6, 0)), toes=TOES, knees=((.10, -1, .5), (-.30, -1, .5)), swivel={},
-            left=((2.6, -4.6, 8.6), (.75, -.6, .05), (-.15, -.75, -.10), (.95, .45, .05)), right=((-1.9, -4.4, 8.3), (.7, -.7, 0), (-.1, -.35, -1), (-.8, .8, 0)), loose=dict(right=0), fingers={1: 1.0, -1: .30}, blow=.55, tucked=.46, hat=DOZING)
+            left=((2.6, -4.6, 8.6), (.75, -.6, .05), (-.15, -.75, -.10), (.95, .45, .05)), right=((-1.9, -4.4, 8.3), (.7, -.7, 0), (-.1, -.35, -1), (-.8, .8, 0)), loose=dict(right=0), fingers={1: 1.0, -1: .30}, blow=.55, tucked=.46, snug=0.0, hat=DOZING)
 
 
 def asleep(p, t, much=1.0):
@@ -125,7 +125,7 @@ def smells(t):
     return dict(p, gust=t, shows=dict(shut=1.0))
 
 
-HEARS = dict(SITS, above=(-10, 26, 7), head=(-34, -20, 20))  # From behind one sees a hat and a back. So the hat does it: it goes to the side of the sound, and one edge of it goes up
+HEARS = dict(SITS, above=(-10, 26, 7), head=(-34, -20, 20), snug=.8)  # From behind one sees a hat and a back. So the hat does it: it goes to the side of the sound, and one edge of it goes up
 
 
 def hears(way, t):
@@ -137,7 +137,7 @@ def hears(way, t):
 
 
 # To her left: in the yard that is where one sees her face
-PEEKS = dict(SITS, below=(10, -8, 0), above=(50, 12, -4), head=(60, -34, -4), right=((3.0, -6.0, 19.6), (.2, -.2, 1), (.3, -.9, .2), (-.9, -.2, -.6)), fingers={1: 1.0, -1: .7}, hat=PEEKING)
+PEEKS = dict(SITS, below=(10, -8, 0), above=(50, 12, -4), head=(60, -34, -4), right=((3.0, -6.0, 19.6), (.2, -.2, 1), (.3, -.9, .2), (-.9, -.2, -.6)), fingers={1: 1.0, -1: .7}, hat=PEEKING, snug=1.0)
 
 
 def finger(p):

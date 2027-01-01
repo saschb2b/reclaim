@@ -176,7 +176,7 @@ def thin(r, c, much, least, closed=False):
 
 def wrap_as(w, p):
     """A square of felt as heavy as a door. It lies over the shoulder in the wind, and her arm below holds it off: from there it hangs, behind her to her calves, and what nothing holds is blown past her free
-    side. `opens`, 0 to 1: she lifts it with her arm, and there is room for somebody under it. `gust`: where the waves in it are, once round in 1."""
+    side. `snug`, 0 to 1: how close it lies at the back of her neck. `opens`, 0 to 1: she lifts it with her arm, and there is room for somebody under it. `gust`: where the waves in it are, once round in 1."""
     t, a, blow, opens = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow'], float(p.get('opens', 0))
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
     mid, held, hips = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0), w.places[0]
@@ -207,8 +207,12 @@ def wrap_as(w, p):
             [t(2.15, -1.05, 21.15), shoulder + vec(.8, -1.2, -.2), mid + vec(.1, -.3, 1.15), mid + vec(1.1, -.6, -.4), mid + vec(1.3, -.6, -3.9), mid + vec(1.6, -.5, -6.9)],
             [t(2.5, .25, 21.25), shoulder + vec(1.25, .25, -.10), elbow + vec(.35, -.2, .95), elbow + vec(1.05, .1, -.6), elbow + vec(.9, .2, -4.4), vec(elbow[0] + 1.3, elbow[1] + .2, 2.9)],
             [t(1.8, 1.75, 21.1), shoulder + vec(.35, 2.35, -.6), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 2.6, -4.8), vec(elbow[0] - .3, elbow[1] + 3.3, 2.3)]]]
-    sheet = [*(np.array(sheets[0]) * opens + np.array(sheets[1]) * (1 - opens)), *np.array(back)]
-    grid = finer(np.array(sheet).transpose(1, 0, 2), 46, 96)
+    sheet = np.array([*(np.array(sheets[0]) * opens + np.array(sheets[1]) * (1 - opens)), *np.array(back)])
+    if p.get('snug'):  # Her head has gone out of it, and its upper edge goes after her neck: nobody looks into it from above.
+        neck = t(0, .35, 20.0) * .45 + w.head_at * .55
+        for row, much in ((0, .62), (1, .22)):
+            sheet[-4:, row] += (neck - sheet[-4:, row]) * much * p['snug']
+    grid = finer(sheet.transpose(1, 0, 2), 46, 96)
     grid = drawn(grid, (((.13, .55), (.52, .98)), ((.20, .50), (.72, .80)), ((.08, .70), (.30, .99))), .55, 1.3)  # from the shoulder that carries it to her free side
     grid = wavy(grid, 5.5, .80, lead=.12, start=.40, seed=.8)
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]

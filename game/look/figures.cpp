@@ -297,7 +297,10 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
         shown.name = "bare", shown.over = 0.25, shown.looks = clamp(there, -kNeck, kNeck);
         break;
     }
-    case Gran::kChases: shown.name = "stands"; break;
+    case Gran::kChases:
+    case Gran::kCreeps:
+    case Gran::kTree:
+    case Gran::kTogether: shown.name = "stands"; break;  // Nobody does that on a bench.
     }
     return shown;
 }
