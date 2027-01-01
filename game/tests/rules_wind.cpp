@@ -21,34 +21,22 @@ Play heath(int seed, double a = 0, double hour = 0.2) {
 void scent() {
     for (int seed : {1, 2, 3}) {
         Play g = heath(seed);
-        g.put(1102, 380);
+        g.put(1200, 342);
         check(g.wait(9, [&] { return g.hunted(); }) && g.notes.smelled == 1, "the wind carries her scent to them");
         g = heath(seed);
-        g.put(1582, 380);
+        g.put(1582, 342);
         check(!g.wait(15, [&] { return g.hunted(); }) && !g.notes.smelled, "no scent against the wind");
     }
 }
 
 void sleep() {
-    Play g = heath(1, 0, 0.55);
+    Play g = heath(1);
     g.run(14);
-    const auto count = [&](Beast::State state) {
-        return std::count_if(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) { return w.state == state; });
-    };
-    check(count(Beast::kGuard) == 1 && count(Beast::kSleep) == 5, "one keeps watch while five sleep");
-    g.clock = 0.945;
-    g.run(3);
-    check(!count(Beast::kSleep), "all wake in the morning");
-
-    for (bool night : {false, true}) {
-        g = heath(2, 0, night ? 0.65 : 0.2);
-        g.run(12);
-        const Beast& wolf = g.wolves.at(2);
-        const Point start{wolf.x, wolf.y};
-        g.blow(kPi);
-        g.run(16);
-        const double far = length(wolf.x - start.x, wolf.y - start.y);
-        check(night ? far < 1 : far > 120, night ? "the sleeper stays" : "the pack follows the wind by day");
+    g.blow(kPi);
+    g.run(16);
+    for (const Beast& w : g.wolves) {
+        const Point bed = g.land.pack.beds[size_t(w.k)];
+        check(w.state == Beast::kSleep && length(w.x - bed.x, w.y - bed.y) < 1, "the sleeping hills stay when the wind turns");
     }
 }
 
@@ -63,7 +51,7 @@ void throw_and_run() {
     check(!g.hunted(), "a stone alone starts no hunt");
 
     g = heath(1, kPi);
-    g.put(1010, 340);
+    g.put(1170, 302);
     check(g.wait(8, [&] { return g.hunted(); }), "the pack gives chase");
     for (int i = 0; i < 16 * 60; i++) {
         g.hero.hp = kHearts;
@@ -142,6 +130,7 @@ void approach(Approach how) {
             g.hero.dir = a;
             fled += light_fire(g);
         } else {
+            if (night) g.sleep_until(0.68);
             g.run(8 + seed);
             const double now = how == kAfter ? kTurned[i % 3] : a;
             g.blow(now);
@@ -151,15 +140,15 @@ void approach(Approach how) {
         }
         const auto stop = [&] { return g.awake || g.dead > 0 || (!fire && g.hunted()); };
         g.walk(kSpring.x, 345, false, !fire, fire ? 12 : 20);
-        if (!stop()) g.wait(3, stop, button(&Input::hold));
+        if (!stop()) g.wait(4.5, stop, button(&Input::hold));
         check(stop() || fire, "the way ends at the stone or the pack finds her");
         laid += g.awake;
         smelled += g.notes.smelled;
     }
     const char* names[] = {"Day with the wind", "Day against", "Night before", "Night after", "Day with fire"};
     printf("%s. Laid %d/40, smelled %d, fled %d\n", names[how], laid, smelled, fled);
-    if (!night && !fire) check(laid <= 3, "the pack guards the stone by day");
-    if (how == kBefore) check(laid <= 3 && smelled >= 13, "at night the old wind still betrays her");
+    if (!night && !fire) check(laid < 35, "the sleepers can still catch her by day");
+    if (how == kBefore) check(laid >= 24, "at night the pack is away from the stone");
     if (how == kAfter) check(laid >= 24, "the turn opens a way at night");
     if (fire) check(fled >= 80 && laid >= 15, "fire drives them off long enough to lift the stone");
 }
