@@ -1,6 +1,6 @@
 # What the camp says about Gran
 
-29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet, and nothing of it is built. It is for the first day at the camp on the heath, before the water comes. Taper wears Gran's hat and has her in a jar.
+29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet. The talks are built, with a look at the jar, a look at the hat and the child who walks round it. The jar on the ground and the stool cannot be seen yet. It is for the first day at the camp on the heath, before the water comes. Taper wears Gran's hat and has her in a jar.
 
 **Nobody says a kind word about her.** Each of them has something open with her: a goat, a barn, a sack of flour. At the fire stands a stool that nobody sits on, and nobody says whose it is. That is all the camp ever says about missing her.
 

@@ -54,7 +54,7 @@ void Rules::step_hero(double dt, const Input& input) {
             if (!h.moves) h.run = 0;
             // Count the ground she covered in full steps. A wall stops her boots and their sound together.
             h.reach = lerp(20, Hero::kCycle, much) / Hero::kCycle;
-            const double walked = length(h.x - from.x, h.y - from.y) / h.reach;
+            const double walked = length(h.x - from.x, h.y - from.y) / (h.reach * h.leap());
             h.stride += walked;
             h.walked += walked;
             if (h.stride > kStep) {
@@ -143,6 +143,7 @@ bool Rules::hurt_hero(int much, double x, double y, Harm kind) {
     h.hp -= much;
     h.immune = 1;
     hold = 0;
+    if (talk.on()) talk.from.x -= 1000;  // Whoever is hit has gone away from it (Rules::is_away).
     if (kind == kBite && h.run >= 1 - 1e-9 && h.reach >= 1 - 1e-9 && !h.sweep && (h.wet <= 0.05 || is_carried(h.x, h.y))) h.stumble = 0.35;
     h.run = 0;
     const double far = length(h.x - x, h.y - y);

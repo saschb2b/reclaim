@@ -153,20 +153,20 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
 | `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. Run and Dodge each get one chance per journey. |
-| `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
+| `voices.cpp`, `speech.cpp` | The queue of voices is that of NovaMessage: one at a time, and the rules set the reading time. Where they stand is our own, from [the words](research/words.md). `Speech` asks for no picture, so `play_speech` can test it. |
 | `Screen::panel`, `Meadow` | The rows and choices come from Reclaim's rules. Each new press starts a copy of the same moment. Only the picture follows the copy. A fire there cannot burn the real grass. |
 | `page_way.cpp` | Beyond's [PageWay](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/library/page_way.cpp) reads the stick and cross for NovaWay. A sideways press waits up to four steps in a list. A turn up or down cancels it. |
 | `pages.cpp` | NovaPageButton, NovaList, NovaLost and NovaClose. Each page keeps its row. Losing the controller pauses play. Leaving a game takes a second press. |
 | `map_page.cpp`, `page_parts.cpp` | Our own, from [the pages](research/pages.md). The map stays on its sheet from one opening to the next. The land of now follows two tiles a picture, those in the middle first. |
-| `page_view.cpp` | Our own, too. The last view of the land stays sharp behind the title and pause. Pages and the game fade into one another over seven steps, as in Beyond. A new setting is one more `Row` in `pages.h` with its name, value and sentence. `Ink::pad` draws the controller from `tools/pages/pad.py`. |
+| `page_view.cpp` | Our own, too. The last view of the land stays sharp behind the title and pause. Pages and the game fade into one another over seven steps, as in Beyond. A new setting is one more `Row` in `pages.h` with its name, value and sentence. `controllers_drawn.cpp` has the twelve controllers as lines, from Beyond's NovaPadShapes, NovaPad and NovaPen, and the names around them. `Ink::pen` draws them at the size of the screen. |
 
-The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) at weight 740. The [SIL Open Font License](../game/interface/OFL.txt) stays with the font. The pages have two others, [Grenze](https://github.com/google/fonts/tree/main/ofl/grenze) for what one chooses and [Fira Sans Condensed](https://github.com/google/fonts/tree/main/ofl/firasanscondensed) for what one reads. To change them, change the line of `head` or `text` in `tools/letters.py` and run `python3 tools/letters.py head text` with Pillow, its text layout support and NumPy. The signs of the map come from `tools/pages/signs.py` in the same way. As in Beyond's [letter maker](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/tools/letters.py), each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `round.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.
+The game has two kinds of letters, [Grenze](https://github.com/google/fonts/tree/main/ofl/grenze) for what one chooses and [Fira Sans Condensed](https://github.com/google/fonts/tree/main/ofl/firasanscondensed) for what one reads. The [SIL Open Font License](../game/interface/OFL.txt) stays with both. To change them, change the line of `head` or `text` in `tools/letters.py` and run `python3 tools/letters.py head text` with Pillow, its text layout support and NumPy. The signs of the map come from `tools/pages/signs.py` in the same way. As in Beyond's [letter maker](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/tools/letters.py), each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `head.bin` and `text.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.
 
 ## One journey
 
 As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is Reclaim under AppData/Roaming on Windows or XDG_DATA_HOME on Linux (usually ~/.local/share). Starting a new download finds the same journey. A script stays out of that folder.
 
-`game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
+`game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run. For a new journey `Save::set_aside` renames `journey` to `journey.old`. Then the new one is written at once. If the old one cannot be renamed, nothing begins and the title says so.
 
 Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 8) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
@@ -189,5 +189,29 @@ Journey 8 keeps the time left for the first Run and Dodge signs, in seconds. A n
 Journey 9 keeps the start of the sweep, how much of the pause it has spent and which blows have yet to land. Journeys 1 to 8 already dealt every blow at the press. None of those hits plays twice.
 
 Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
+
+Journey 12 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
+
+Journey 13 adds one byte for the part of the opening. The ordinary journey has zero there. The yard extends beyond the gate. Continue starts that part again. At six it keeps the straw she swept away. The value for the tea table is reserved. For now it opens the late summer instead. Older journeys keep their own yard and carry on where they were.
+
+**A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else.
+
+| A talk needs | Where |
+| --- | --- |
+| A number | The end of `Talk::Which`, never between two others: saves count them. `kMany` stays last |
+| Its steps | A row of `says`, `taper`, `silence(seconds)` and what somebody does, and an entry in `kRows` with the person it is with |
+| Who speaks a line | `kThem` is the person it is with, `kTaper` is Taper, and a `Person::Kind` is any third one who is there |
+| How long a line stands | Nothing to write: 1.6 s and 0.055 s for each letter, then 0.3 s until the next |
+| How it begins | `begin_talk(which, who)`, by Use (`talk_with`) or from the story. It begins where `talked[which]` says |
+
+| What happens | `kOneBegins` | `kRuns` |
+| --- | --- | --- |
+| Taper walks, sweeps or throws within a step | It goes on | It goes on |
+| She goes more than a step away, or something hits her | The line stands to its end, a silence breaks off, a movement ends. Then it waits for Use | It goes on |
+| Use | Shows the next line at once | Belongs to the game, and signs stay |
+| They turn to each other | Yes | No, the story turns them |
+| A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
+
+The jar and the stool are plain shapes in `small_things.cpp` (`add_jar`, `add_stool`), and `Deeds::show_talk` puts them where the rules have them.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

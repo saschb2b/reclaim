@@ -32,7 +32,7 @@ void Bench::begin(Round next) {
     scent = elapsed = back = stood = 0;
     ear = {};
     noticed = peeking = false;
-    way = {kGate};
+    way = {kClayGate};
     if (round == kDone) return;
     if (round == kSix) {
         prints.clear();
@@ -44,23 +44,23 @@ void Bench::begin(Round next) {
     if (round == kAgain) {
         // Keep the strip she swept. The same lull as on the heath comes first.
         game.hero = Hero{};
-        game.hero.x = kGate.x, game.hero.y = kGate.y, game.hero.dir = kPi, game.hero.young = true;
+        game.hero.x = kClayGate.x, game.hero.y = kClayGate.y, game.hero.dir = kPi, game.hero.young = true;
         game.puffs.clear();
         game.wind.phase = Wind::kLull, game.wind.t = 0, game.wind.to = 0;
         return;
     }
-    game.start_home();
+    game.start_home(true);
     game.at_bench = true;
     game.cut = {};
     game.story.at = 3;
     game.people.clear();
     game.swept.clear();
     Hero& h = game.hero;
-    h.x = kGate.x, h.y = kGate.y, h.dir = kPi, h.young = round < kGrown;
+    h.x = kClayGate.x, h.y = kClayGate.y, h.dir = kPi, h.young = round < kGrown;
     if (round == kTwelve) {
         h.x = 432, h.y = 174, h.sits = true;
-        for (int i = 1; i <= 46; i++) way.push_back({kGate.x, lerp(kGate.y, h.y, i / 46.)});
-        for (int i = 1; i <= 156; i++) way.push_back({lerp(kGate.x, h.x, i / 156.), h.y});
+        for (int i = 1; i <= 46; i++) way.push_back({kClayGate.x, lerp(kClayGate.y, h.y, i / 46.)});
+        for (int i = 1; i <= 156; i++) way.push_back({lerp(kClayGate.x, h.x, i / 156.), h.y});
     }
     gran.x = kSeat.x, gran.y = kSeat.y, gran.dir = kPi;
     if (round == kSwapped) {
@@ -164,9 +164,9 @@ void Bench::step(Input input) {
             if (!looked) looked = true, say("You looked!");
         }
         if (!back) {
-            if (hat_away()) return begin(kTwelve);
+            if (hat_away() && game.opening == State::kJourney) return begin(kTwelve);
             peeking = false;
-            way = {kGate};
+            way = {game.opening == State::kJourney ? kClayGate : kGate};
             caught = kClear;
             game.puffs.clear(), game.shots.clear();
             ear = {};
@@ -205,13 +205,14 @@ void Bench::step(Input input) {
         }
         return;
     }
-    if (round == kTwelve && input.x > 0 && h.x >= kGate.x && std::abs(h.y - kGate.y) < 24) {
+    if (round == kTwelve && input.x > 0 && h.x >= kClayGate.x && std::abs(h.y - kClayGate.y) < 24) {
         say("Shut the gate!");
         return begin(kGrown);
     }
     double smell = 0;
     game.scent_at(gran, smell);
     scent = std::max(0., scent + kStep * (smell ? std::min(1.6, smell) * 0.72 : -0.13));
+    if (game.opening == State::kAgain && game.wind.phase != Wind::kLull) return;
     if (scent > 0.18) return catch_her(kJam);
     const auto heard = ear.listen(game.heard, gran, false, kStep);
     if (heard == Ear::kFound) return catch_her(kFeet);

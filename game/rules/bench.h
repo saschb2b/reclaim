@@ -15,7 +15,7 @@ struct Creep {
 struct Bench {
     enum Round { kSix, kAgain, kTwelve, kGrown, kSwapped, kDone } round = kSix;
     enum Caught { kClear, kJam, kFeet } caught = kClear;
-    static constexpr Point kSeat = kHouse.bench, kGate{744, 266}, kWood{320, 304};
+    static constexpr Point kSeat = kHouse.bench, kGate{734, 296}, kClayGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
     struct Print {
         double when;
@@ -36,6 +36,9 @@ struct Bench {
 
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);
+    void open(State::Part part = State::kSix);
+    void play(Input input);  // from Play to the end of Gran's turn
+    bool chasing() const { return game.hat.wearer == State::Hat::kNobody; }
     bool hat_away() const { return round == kAgain && caught == kJam; }
     void step(Input input);
     bool near() const {
@@ -43,6 +46,21 @@ struct Bench {
     }
 
 private:
+    int held = 0;
+    enum Stage { kArrives, kSits, kHandsOver, kRuns, kWaits, kCloses, kBreaks, kTakesHat, kCreeps, kWrap } stage = kArrives;
+    double since = 0;
+    void enter(Stage next) { stage = next; since = 0; }
+    void later(Input input);
+    void twelve(Input input);
+    void grown(Input input);
+    void swapped(Input input);
+    void next_part();
+    void at_gate();
+    double flying = 0;
+    bool returning = false;
+    void play_six(Input input);
+    void chase(Input input);
+    void pose();
     void say(const char* words);
     void catch_her(Caught how);
     void record(Point at);

@@ -31,6 +31,7 @@ private:
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
+    void show_talk(const Rules& state, Fx& fx);
     void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
 
     static double lift_of(const Shot& shot);

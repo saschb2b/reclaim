@@ -112,7 +112,8 @@ struct House {
 constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};
 
-Land make_home();
+constexpr int kYardWidth = 960;  // the ground beyond the gate in the first two games
+Land make_home(bool yard = false);
 Land make_heath();
 
 }  // namespace reclaim

@@ -60,6 +60,15 @@ void add_split(const Split& one, bool autumn, Corners& to) {
     piece.plate(cut, {0, 0}, one.length - 0.2, one.length + 0.18, 0.12, wood(fresh, (autumn ? 0.86 : 1.0) + 0.16 * hash(one.own, 2, 502), 1));
 }
 
+// A sheet of bark as it comes off the trunk, still bent the way that it grew, with torn ends. `at` is the middle of its far end.
+void add_bark(const Vector& at, double length, double half, int own, Modeller& to) {
+    const auto place = [&, own](double across, double way) {
+        const double angle = lerp(kPi * 0.93, kPi * 0.07, across), torn = 1.3 * (hash(std::lround(across * 8), way > 0.5, 517 + own) - 0.5);
+        return at + Vector{std::cos(angle) * half + 0.5 * (own % 2 ? way : -way), way * length + (way < 0.01 || way > 0.99 ? torn : 0), std::sin(angle) * half * 0.55 + 0.25 * hash(std::lround(across * 8), std::lround(way * 4), 518 + own)};
+    };
+    to.surface(8, 4, wood(own % 2 ? Box::kUmber : Box::kDriftDark, 0.98 + 0.08 * own, 1), place);
+}
+
 // --- The gate --------------------------------------------------------------------------------------------------------
 
 // Its leaf, from the heel at 0 to the end at Gate::kLeaf. The side that looks at the yard when it is shut is that of the greater y.
@@ -72,14 +81,14 @@ void add_leaf(Modeller& to) {
     board(3, kEnd - 1, 6.6, 2.6, wood(Box::kDrift, 0.98));
     board(3, 19, 10.8, 2.7, wood(Box::kDrift, 0.92)), board(20.2, kEnd - 1, 10.8, 2.7, wood(Box::kPlank, 1.05));  // One broke, and the new half is not grey yet.
     board(3, 25, 15, 2.8, wood(Box::kDrift, 1)), board(24, 29.5, 15, 1.3, wood(Box::kDrift, 1.1)), board(28.5, kEnd - 1, 15, 2.8, wood(Box::kDrift, 1));  // where the goat has been at it
-    for (const double x : {24.6, 26.2, 27.8, 29.2}) to.ball({x, 0, 16.5}, {0.75, 0.8, 0.45 + 0.3 * hash(x, 1, 503)}, wood(Box::kBlownSand, 1.0));
+    for (int i = 0; i < 4; i++) to.block({24.7 + 1.1 * i, -0.66, 15.6}, {25.7 + 1.1 * i, 0.66, 16.1 + 1.1 * hash(i, 1, 503)}, 0.25, wood(Box::kPlank, 0.98));
     // A child rides on it at its far end, where it swings the furthest: there the second board is rubbed down, and above it two hands have held on.
-    to.block({32, -0.95, 8.3}, {45, 0.95, 9.35}, 0.4, wood(Box::kBlownSand, 1.06));
-    for (const double x : {34.5, 41.5}) to.block({x - 1.5, -0.9, 16.8}, {x + 1.5, 0.9, 17.95}, 0.4, wood(Box::kPlankDark, 0.95));
+    to.block({31, -0.78, 8.25}, {45, 0.78, 9.28}, 0.5, wood(Box::kPlank, 1.18));
+    for (const double x : {34.5, 41.5}) to.block({x - 1.7, -0.76, 16.7}, {x + 1.7, 0.76, 17.86}, 0.5, wood(Box::kDriftDark, 1.12));
     to.rod({{{kEnd - 1.2, 0, 1.0}, 1.5}, {{kEnd - 1.2, 0, 19}, 1.35}}, wood(Box::kDriftDark, 1.02));
     to.rod({{{3, -1.3, 3}, 1.0}, {{24, -1.45, 9.6}, 1.05}, {{kEnd - 3, -1.3, 16.4}, 0.95}}, wood(Box::kDriftDark, 0.95));  // the brace goes up from the heel
     // Straw rope holds the two halves of the board together.
-    for (int i = 0; i < 4; i++) to.block({17.0 + 1.45 * i, -1.35, 10.1}, {18.2 + 1.45 * i, 1.35, 14.1}, 0.55, straw(0.95 + 0.1 * (i % 2)));
+    for (int i = 0; i < 6; i++) to.block({17.0 + 0.8 * i, -1.0, 10.5 + 0.2 * (i % 2)}, {17.75 + 0.8 * i, 1.0, 13.8 + 0.2 * (i % 3)}, 0.35, straw(0.7 + 0.12 * (i % 2)));
     for (const double z : {3.0, 15.8}) to.block({-1.6, -1.25, z}, {11, 1.25, z + 1.3}, 0.3, iron());  // what cries
     to.block({kEnd - 8, 0.9, 11.6}, {kEnd + 2.4, 1.9, 12.9}, 0.3, iron(1.1));                              // and what jumps
 }
@@ -160,15 +169,15 @@ void add_wood_pile(bool autumn, Corners& to) {
         }
     }
     // Bark lies over the top against the rain, and stones on that, or the wind would have it.
-    for (int i = 0; i < 3; i++) flat.block({-24 + 7.6 * i, -12.4 + 0.5 * i, 19.0 - 0.5 * i}, {-15.4 + 7.6 * i, -1.8 - 0.7 * i, 20.0 - 0.5 * i}, 0.5, wood(Box::kUmber, 0.85 + 0.12 * i));
-    for (int i = 0; i < 3; i++) flat.ball({-20.5 + 7.4 * i, -7 + 2.2 * (i % 2), 20.6 - 0.5 * i}, {2.3 - 0.3 * i, 1.9, 1.4}, stone(i % 2 ? Box::kBoulderLight : Box::kBoulder));
+    for (int i = 0; i < 4; i++) add_bark({-20.6 + 5.1 * i, -12.6 + 0.9 * (i % 2), 18.6 - 0.35 * i + 0.5 * (i % 2)}, 10.6 + 1.5 * hash(i, 1, 516), 3.3 + 0.5 * hash(i, 2, 516), i, flat);
+    flat.ball({-17.6, -5.2, 20.6}, {2.5, 1.9, 1.3}, stone(Box::kBoulderDark, 1.1)), flat.ball({-7.9, -8.6, 20.0}, {1.9, 2.2, 1.2}, stone(Box::kBoulder, 0.8));
     // The small stack: twigs, none of them as long as another, with one that is much too long
     for (int i = 0; i < 9; i++) {
         const int row = i < 4 ? 0 : i < 7 ? 1 : 2, at = i < 4 ? i : i < 7 ? i - 4 : i - 7;
         piece({left - 15.5 + 1.95 * at + 0.95 * row + 0.5 * hash(i, 1, 509), front - 4.6 - (i == 5 ? 4.5 : 1.6 * hash(i, 2, 509)), 1.0 + 1.6 * row}, 5.2 + (i == 5 ? 5.5 : 0) + 1.2 * hash(i, 3, 509), 0.9 + 0.2 * hash(i, 4, 509), 2, 0, false, 90 + i);
     }
     // The block. Its top is pale and full of cuts, and what has not been stacked yet lies before it.
-    constexpr double kX = 24, kY = -7;
+    constexpr double kX = 22.5, kY = -7;
     flat.turned(kX, kY, {{6.1, 0}, {5.6, 2.5}, {5.4, 7.0}, {5.0, 7.5}, {0, 7.5}}, wood(Box::kUmber, 0.95), 0.9);
     flat.plate(oval({kX, kY}, 4.9, 4.4, 16), {kX, kY}, 7.3, 7.9, 0.2, wood(Box::kPlank, 1.08, 1));
     for (int i = 0; i < 6; i++) {
@@ -178,40 +187,46 @@ void add_wood_pile(bool autumn, Corners& to) {
     // Her hatchet stands in it. Its handle is dark in the one place where she holds it.
     flat.block({kX - 2.6, kY - 1.1, 7.3}, {kX + 1.4, kY + 0.1, 11.2}, 0.4, iron(1.25));
     flat.rod({{{kX - 1.2, kY - 0.5, 10.4}, 0.6}, {{kX + 5.4, kY + 0.6, 14.4}, 0.55}}, wood(Box::kPlank, 1)), flat.rod({{{kX + 5.2, kY + 0.56, 14.3}, 0.68}, {{kX + 9, kY + 1.1, 16.4}, 0.7}}, wood(Box::kPlankDark, 0.9));
-    piece({kWoodPile.x + 14.5, front - 6.5, 1.8}, 8, 2.1, 0, 0.9, false, 120), piece({kWoodPile.x + 16.5, front - 2.6, 1.5}, 8.4, 1.8, 1, kPi, true, 123);
+    piece({kWoodPile.x + 15.4, front + 0.4, 1.5}, 9, 1.9, 1, kPi, true, 123);
 }
 
 void add_ash_jar(const Vector& at, bool is_tied, Modeller& to) {
     const double x = at.x, y = at.y, z = at.z;
     // Of her own clay, thrown by hand and not quite even. It has had other things in it before.
-    to.turned(x, y, {{2.3, z}, {3.1, z + 1.2}, {3.75, z + 3.4}, {3.6, z + 5.0}, {2.7, z + 6.5}, {2.2, z + 7.1}, {2.5, z + 7.7}, {0, z + 7.7}}, painted(Box::kHuskLight, Matter::kRough, 1.02, 0.7), 0.95);
+    to.turned(x, y, {{2.3, z}, {3.1, z + 1.2}, {3.75, z + 3.4}, {3.6, z + 5.0}, {2.7, z + 6.5}, {2.2, z + 7.1}, {2.5, z + 7.7}, {0, z + 7.7}}, painted(Box::kHuskLight, Matter::kRough, 1.25, 0.8), 0.95);
     to.turned(x, y, {{3.45, z + 5.15}, {2.85, z + 6.3}, {2.34, z + 7.0}, {2.66, z + 7.75}, {2.3, z + 7.9}}, clay(Box::kHusk, 1.0), 0.95);  // dipped in glaze as far as she could hold it
     to.plate(oval({x, y}, 2.85, 2.65, 16), {x, y}, z + 7.7, z + 8.7, 0.35, wood(Box::kPlank, 1, 1));
     to.rod({{{x - 0.2, y, z + 8.5}, 0.75}, {{x + 0.1, y, z + 9.7}, 0.6}}, wood(Box::kDriftDark, 1.1, 1));
     if (!is_tied) return;
-    // Over the lid from front to back and from side to side, twice round the neck, and a knot in front. One sees its hem, and the red of its other side.
-    const Paint blue = cloth(Box::kWrap), red = cloth(Box::kTent), pale = cloth(Box::kBlownSand);
-    const auto over = [&](double turn) {
+    // The strip goes over the lid both ways and round the neck, as one ties up a parcel, and its knot sits on top. One sees its hem, and the red of its other side.
+    const Paint blue = cloth(Box::kWrap), red = cloth(Box::kTent, 0.95), pale = cloth(Box::kBlownSand);
+    const auto over = [&](double turn, double lifts) {
+        constexpr Dot kWay[] = {{0, 9.0}, {1.5, 8.95}, {2.75, 8.75}, {3.15, 8.0}, {2.85, 7.1}, {2.5, 6.5}};  // how far out, and how high
         std::vector<Vector> along;
-        for (int i = 0; i <= 8; i++) {
-            const double part = i / 4.0 - 1, side = part < 0 ? -1 : 1, far = std::fabs(part);
-            const double out = far < 0.55 ? far / 0.55 * 3.1 : lerp(3.1, 2.45, (far - 0.55) / 0.45), up = far < 0.55 ? 9.0 + (far < 0.1 ? 0.5 : 0) : lerp(9.0, 6.6, (far - 0.55) / 0.45);
-            along.push_back({x + std::cos(turn) * out * side, y + std::sin(turn) * out * side * 0.95, z + up});
+        for (int i = -5; i <= 5; i++) {
+            const Dot& dot = kWay[std::abs(i)];
+            const double out = i < 0 ? -dot.x : dot.x;
+            along.push_back({x + std::cos(turn) * out, y + std::sin(turn) * out * 0.95, z + dot.y + lifts});
         }
         return along;
     };
-    add_band(over(0.12), Vector{-std::sin(0.12), std::cos(0.12), 0} * 0.95, blue, to);
-    add_band(over(kPi / 2 + 0.06), Vector{1, 0, 0} * 1.05, blue, to);
-    for (const double up : {6.45, 7.05}) to.cord(oval({x, y}, 2.62, 2.5, 18), z + up, 0.48, cloth(Box::kWrap, up > 7 ? 1.08 : 0.92), true);
-    const Vector knot{x + 0.5, y + 2.75, z + 6.7};
-    to.ball(knot, {1.05, 0.8, 0.85}, blue), to.ball(knot + Vector{-0.9, 0.05, 0.25}, {0.7, 0.55, 0.6}, cloth(Box::kWrap, 1.12));
-    // One end is torn, the other one is the corner of the wrap, with both its bands.
+    add_band(over(0.1, 0), Vector{std::sin(0.1), -std::cos(0.1), 0} * 1.0, cloth(Box::kWrap, 0.86), to);
+    add_band(over(kPi / 2 + 0.07, 0.12), Vector{1, 0, 0} * 1.05, blue, to);
+    to.cord(oval({x, y}, 2.5, 2.38, 18), z + 6.55, 0.5, cloth(Box::kWrap, 0.9), true);
+    const Vector knot{x + 0.1, y + 0.2, z + 9.75};
+    to.ball(knot, {1.15, 0.85, 0.8}, cloth(Box::kWrap, 1.1)), to.ball(knot + Vector{-0.2, 0.5, -0.1}, {0.55, 0.8, 0.85}, cloth(Box::kWrap, 0.95));
+    // One end is torn. The other one is the corner of the wrap, with both its bands, and hangs down in front.
     const auto hangs = [&](double aside, double from, double till, const Paint& paint) {
-        const auto place = [&](double part) { return knot + Vector{aside * (0.5 + 1.3 * part), 0.5 + 1.0 * std::sin(part * 2.2), -0.4 - 4.6 * part}; };
-        add_band({place(from), place(lerp(from, till, 0.5)), place(till)}, {0.85 + 0.15 * till, -0.1 * aside, 0.14 * aside}, paint, to);
+        const auto place = [&](double part) {
+            const double out = 0.6 + 3.9 * smooth(0, 0.75, part), down = part < 0.45 ? 0.5 * part : 0.22 + 7.4 * (part - 0.45);
+            return Vector{knot.x + aside * (0.5 + 2.1 * part), knot.y + out, knot.z + 0.1 - down};
+        };
+        std::vector<Vector> along;
+        for (int i = 0; i <= 4; i++) along.push_back(place(lerp(from, till, i / 4.0)));
+        add_band(along, Vector{1, -0.25 * aside, 0} * (0.95 + 0.2 * till), paint, to);
     };
-    hangs(-1, 0, 0.8, cloth(Box::kWrap, 0.95));
-    hangs(1, 0, 0.62, blue), hangs(1, 0.62, 0.76, red), hangs(1, 0.76, 0.84, pale), hangs(1, 0.84, 1.0, red);
+    hangs(-1, 0, 0.72, cloth(Box::kWrap, 0.95));
+    hangs(1, 0, 0.66, blue), hangs(1, 0.66, 0.8, red), hangs(1, 0.8, 0.87, pale), hangs(1, 0.87, 1.0, red);
 }
 
 // Gran sits at its right end and Taper at its left one.
@@ -219,7 +234,8 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     constexpr double kCups[2] = {-54.0, -66.4}, kRow = -61.6;
     const double z = high;
     // Rings of sixty years of cups, all of them where she sits
-    for (int i = 0; i < 4; i++) to.cord(oval({-53.6 + 2.2 * (hash(i, 1, 511) - 0.5), -60.6 + 3.4 * (hash(i, 2, 511) - 0.5)}, 1.9, 1.7, 18), z + 0.02, 0.13, wood(Box::kPlankDark, 0.72, 1), true);
+    constexpr Point kRings[] = {{-53.2, -58.4}, {-50.9, -60.3}, {-55.4, -57.9}};
+    for (const Point& ring : kRings) to.cord(oval({ring.x, ring.y}, 1.75, 1.6, 20), z - 0.1, 0.17, wood(Box::kPlank, 0.62 + 0.05 * (ring.x + 55), 1), true);
     if (autumn || tea.has_pot) {
         // Its lid has broken, so now it has one of wood. Straw round the handle keeps the heat from her hand.
         const double x = autumn ? -68 : -60.2, y = autumn ? -68.6 : -67.0;
@@ -227,7 +243,7 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
         to.plate(oval({x, y}, 2.5, 2.3, 16), {x, y}, z + 6.3, z + 7.1, 0.3, wood(Box::kPlank, 1.05, 1)), to.ball({x, y, z + 7.6}, {0.7, 0.7, 0.65}, wood(Box::kPlankDark, 1, 1));
         to.rod({{{x - 3.6, y + 0.8, z + 2.5}, 1.05}, {{x - 5.4, y + 1.2, z + 3.9}, 0.8}, {{x - 6.5, y + 1.5, z + 6.2}, 0.6}}, clay(Box::kUmber, 1.18));
         to.rod({{{x - 3.0, y, z + 5.4}, 0.4}, {{x - 2.8, y, z + 9.0}, 0.42}, {{x, y, z + 10.8}, 0.45}, {{x + 2.8, y, z + 9.0}, 0.42}, {{x + 3.0, y, z + 5.4}, 0.4}}, wood(Box::kDriftDark, 1.1, 1));
-        to.rod({{{x - 1.8, y, z + 10.0}, 0.72}, {{x, y, z + 10.9}, 0.78}, {{x + 1.8, y, z + 10.0}, 0.72}}, straw(1.05));
+        for (int i = 0; i < 6; i++) to.ball({x - 1.9 + 0.76 * i, y, z + 10.75 - 0.27 * (i - 2.5) * (i - 2.5) * 0.45}, {0.46, 0.72, 0.72}, straw(0.66 + 0.14 * (i % 2)));
     }
     for (const int i : {1, 0}) {
         if (autumn && i == 0) continue;  // Nobody has put out a second one.
@@ -236,25 +252,25 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
         const Paint glaze = i ? clay(Box::kHuskLight, 1.35) : clay(Box::kHusk, 1.15);
         to.turned(x, kRow, {{1.15 * wide, z}, {1.35 * wide + thick, z + 0.5}, {2.05 * wide + thick, z + 1.9}, {2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}, {1.7 * wide, z + 2.0}, {1.1 * wide, z + 0.8}, {0, z + 0.7}}, glaze, i ? 1 : 0.9);
         if (i == 0) to.ball({x + 1.9, kRow + 1.35, z + 3.0}, {0.6, 0.5, 0.35}, painted(Box::kBlownSand, Matter::kRough, 0.95, 1));
-        to.plate(oval({x, kRow}, lerp(0.9, 2.0, full) * wide, lerp(0.85, 1.9, full) * wide * (i ? 1 : 0.9), 16), {x, kRow}, z + 0.72, z + lerp(0.8, 2.7, full), 0.05, painted(Box::kHuskOpen, Matter::kGlass, 0.8, 1));
+        to.plate(oval({x, kRow}, lerp(0.9, 2.0, full) * wide, lerp(0.85, 1.9, full) * wide * (i ? 1 : 0.9), 16), {x, kRow}, z + 0.72, z + lerp(0.8, 2.7, full), 0.05, painted(Box::kHuskOpen, Matter::kGlass, 0.58, 1));
         const double side = i ? 1 : -1;
         if (!autumn && tea.spoon_in[i]) add_spoon({x - 0.4 * side, kRow + 0.2, z + 1.5}, {x + 2.4 * side, kRow - 1.6, z + 6.2}, to);
-        else add_spoon({x + 0.6 * side, kRow + 3.5, z + 0.35}, {x + 5.0 * side, kRow + 4.1, z + 0.5}, to);
+        else add_spoon({x - 3.3 * side, kRow + 0.6, z + 0.35}, {x - 3.9 * side, kRow + 5.2, z + 0.5}, to);
     }
     if (autumn) return;
     // Sugar as it breaks from the loaf
     constexpr double kBowl = -60.4, kBowlRow = -60.6;
     to.turned(kBowl, kBowlRow, {{1.6, z}, {2.5, z + 0.9}, {2.9, z + 1.7}, {2.6, z + 1.8}, {1.8, z + 0.9}, {0, z + 0.8}}, clay(Box::kHuskLight, 1.1));
-    const Paint sugar = painted(Box::kLinen, Matter::kCrystal, 1.05, 1);
+    const auto sugar = [](double light) { return painted(Box::kLinen, Matter::kRough, light, 0.8); };
     for (int i = 0; i < 6; i++) {
         const double angle = i * 1.15, far = i ? 1.15 : 0, size = 0.52 + 0.24 * hash(i, 1, 512);
-        to.block({kBowl + std::cos(angle) * far - size, kBowlRow + std::sin(angle) * far * 0.9 - size, z + 0.9}, {kBowl + std::cos(angle) * far + size, kBowlRow + std::sin(angle) * far * 0.9 + size * 0.9, z + 2.0 + 0.4 * hash(i, 2, 512)}, 0.22, sugar);
+        to.block({kBowl + std::cos(angle) * far - size, kBowlRow + std::sin(angle) * far * 0.9 - size, z + 0.9}, {kBowl + std::cos(angle) * far + size, kBowlRow + std::sin(angle) * far * 0.9 + size * 0.9, z + 1.7 + 0.9 * hash(i, 2, 512)}, 0.3, sugar(0.6 + 0.2 * hash(i, 5, 512)));
     }
     // And the one that matters. Two fingers can hold it back.
     const double goes = smooth(0, 1, tea.sugar), x = lerp(kBowl + 0.2, kCups[1] + 1.6, goes), y = lerp(kBowlRow - 0.2, kRow + 4.9, goes), low = z + lerp(2.1, 0, goes) + 1.0 * std::sin(kPi * goes);
     Outline lump;
-    for (int i = 0; i < 7; i++) lump.push_back({x + std::cos(kTau * i / 7 + 0.3) * (1.35 + 0.35 * hash(i, 3, 512)), y + std::sin(kTau * i / 7 + 0.3) * (1.1 + 0.3 * hash(i, 4, 512))});
-    to.rock(lump, {x - 0.3, y - 0.2, low + 2.3}, low, low + 1.5, sugar);
+    for (int i = 0; i < 5; i++) lump.push_back({x + std::cos(kTau * i / 5 + 0.5) * (1.2 + 0.7 * hash(i, 3, 512)), y + std::sin(kTau * i / 5 + 0.5) * (1.0 + 0.5 * hash(i, 4, 512))});
+    to.rock(lump, {x - 0.5, y - 0.5, low + 2.3}, low, low + 1.3, sugar(0.78));
 }
 
 // --- The ground ------------------------------------------------------------------------------------------------------

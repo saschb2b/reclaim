@@ -38,12 +38,14 @@ void Hearths::show(const Rules& state, Effects& effects) {
         else if (thing.kind == Thing::kHouse && is_lived_in(state)) show_house(state, thing, own, fx);
     }
     if (state.is_home() && state.indoors.much > 0) show_inside(state, fx);
+    morning_ = state.at_bench && state.hearth_lit;
     if (state.autumn) show_falling_leaves(state, fx);
 }
 
 void Hearths::show_fire(const Rules& state, const Thing& fire, int own, Fx& fx) {
     const double restless = 0.86 + 0.09 * std::sin(state.time * 7.3 + own) + 0.05 * std::sin(state.time * 17.1 + own * 3);
-    const double burns = high(state), low = 1 - burns;
+    const double burns = state.at_bench ? 0.22 : high(state), low = 1 - burns;
+    if (state.at_bench) morning_smoke(state, fire, fx);
     Fires::hearth(state, fx.at(fire.x, fire.y, 1.5, 3), own, burns, fx);
     const Colour light = tint(kWarm, kGlows, static_cast<float>(low));
     if (low > 0.4) fx.glow(fx.at(fire.x, fire.y, 3, 3), 11, kGlows, static_cast<float>(0.55 * low * restless));
@@ -69,6 +71,35 @@ void Hearths::show_inside(const Rules& state, Fx& fx) {
     const Particle lamp = fx.at(kHearth.x, kHearth.y + 13, 15);
     fx.lamp(kFires - 1, lamp, static_cast<float>(lerp(140, 170, night)), kWarm * static_cast<float>(lerp(1.2, 1.7, night) * much * restless), 9);
     fx.pool(fx.at(kHearth.x, kHearth.y + 16), 30, kWarm, static_cast<float>(lerp(0.12, 0.26, night) * much * restless));
+}
+
+// A slow fire in the yard. Give each puff the wind at the grate when it left it.
+// The older ones drift on while the new ones rise straight up. On the title the fire
+// has already been burning for a while.
+void Hearths::morning_smoke(const Rules& state, const Thing& fire, Fx& fx) {
+    constexpr int kLife = 174, kEvery = 4;
+    if (morning_ && !fx.every(kEvery)) return;
+    const auto wind = state.wind_at(fire.x, fire.y);
+    const double part = smooth(4, 38, length(wind.x, wind.y));
+    for (int age = 0; age < (morning_ ? 1 : kLife); age += kEvery) {
+        Particle p = fx.at(fire.x, fire.y, 6, 3);
+        p.shape = Particle::kPuff;
+        p.light = Particle::kBurns;
+        p.seed = static_cast<uint8_t>(fx.between(0, 63));
+        p.across = static_cast<float>(wind.x / 42) + fx.around(0, 0.025f);
+        p.down = static_cast<float>(wind.y / 42) + fx.around(0, 0.035f);
+        p.up = static_cast<float>(lerp(0.54, 0.14, part)) * fx.between(0.8f, 1.2f);
+        p.size = fx.between(4.5f, 6.5f);
+        p.grows = 0.070f;
+        p.strength = static_cast<float>(lerp(0.25, 0.50, part));
+        p.life = kLife, p.opens = 4, p.fades = 0.68f;
+        p.colour = p.last = {0.91f, 0.89f, 0.83f};
+        p.age = age;
+        p.x += static_cast<float>(age) * p.across;
+        p.y += static_cast<float>(age) * p.down;
+        p.z += static_cast<float>(age) * p.up;
+        fx.add(p, Particles::kTells);
+    }
 }
 
 void Hearths::show_house(const Rules& state, const Thing& house, int own, Fx& fx) {

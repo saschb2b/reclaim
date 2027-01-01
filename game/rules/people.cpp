@@ -5,11 +5,11 @@ namespace reclaim {
 
 namespace {
 
-constexpr int kStages = 3, kMostLines = 3;  // before the water, with it, and once the old one rests
+constexpr int kStages = 4, kMostLines = 3;  // before the water, with it, once the old one rests, and before the water once they have spoken about Gran (talks.cpp)
 constexpr const char* kLines[][kStages][kMostLines] = {
     {},  // her
     {
-        {"Where did you get that hat?", "She still has my goat."},
+        {"The beans aren't for the dog.", "Sit down. You make a draught."},
         {"I had beans down there."},
         {"Still here? Then fetch wood."},
     },
@@ -22,6 +22,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"Mind the sparks. The barn...", "If you feed him once, he..."},
         {"They drink right beside my...", "A fence would be..."},
         {"Somebody keeps giving him..."},
+        {"If you feed him once, he...", "Not so near the fire, or..."},
     },
     {
         {"Want to buy a mill?", "That tree cost me an axe."},
@@ -35,6 +36,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
+        if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         if (!awake && clock >= kSunset && clock < kDawn) {
             constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             const bool bed = passed == 6 && quiet >= 2.5;
@@ -70,7 +72,7 @@ void Rules::step_people(double dt) {
                 dog.state = Dog::kComes, dog.t = 0;
                 tell(Event::kBark, dog.x, dog.y);
                 for (size_t i = 0; i < people.size(); i++) {
-                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "You didn't feed him, did...");
+                    if (people[i].kind == Person::kTjark && !dog.knows && !talk.on()) say(static_cast<int>(i), "You didn't feed him, did...");
                 }
                 dog.knows++;
             }
@@ -110,15 +112,17 @@ void Rules::step_people(double dt) {
     }
 }
 
-void Rules::talk(Person& person) {
+void Rules::speak_with(Person& person) {
     if (person.kind == Person::kOkka) waits_for_okka = false;
-    const int stage = old_rests() ? 2 : awake ? 1 : 0;
+    const int who = static_cast<int>(&person - people.data());
+    if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
+    const int stage = old_rests() ? 2 : awake ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;
     while (many < kMostLines && lines[many]) many++;
     person.dir = std::atan2(hero.y - person.y, hero.x - person.x);
-    if (many) say(static_cast<int>(&person - people.data()), lines[person.talks++ % many]);
+    if (many) say(who, lines[person.talks++ % many]);
 }
 
 }  // namespace reclaim

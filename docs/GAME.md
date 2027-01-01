@@ -72,9 +72,13 @@ A day lasts eight minutes. On the dry heath the people sleep at night and the pa
 
 The first afternoon waits for Taper. When she comes through the gap there is still sun on the heath. The sun sets once she speaks to Okka or walks past the camp. If she takes another way, it starts to go down by the time she is halfway to the stone. On the following days it keeps its own hours.
 
+## Wide above, deep in the middle
+
+People live on a wide land around one great hole, and Gran's house stands at its edge. Below lie unknown layers, one under the other. *Proposal:* they are the old shores of a lake into which all rivers once fell. When the lake of a land is full it runs over, and its water wakes the next shore below. By day the wind goes down into the hole and takes Taper along. At night it comes out again and carries her home, and whatever lives down there comes up with it. [The deep](THE-DEEP.md) has all of it. *Not built yet.*
+
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *Not built yet.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *The tea table waits for the room. After the last game on the bench, the old opening follows for now.*
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
@@ -141,10 +145,10 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 ## Not decided yet
 
-- *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
+- *Proposal:* what Gran had to do with the dry springs, and why she never told. [One page](WHAT-GRAN-DID.md) has it, and gives away the largest secret of the game.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
-- *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
+- *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
 
@@ -165,7 +169,8 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
 12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
 13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-14. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+14. **The edge, and the first shore below it.** The lake of the heath runs over, and one goes down after the water. Not before somebody who plays the heath would like to stay a little longer. A rough trial of the edge in bare ground comes much earlier, because everything about [the deep](THE-DEEP.md) depends on it.
+15. **The second land above.**
 
 ## Playing
 
@@ -197,7 +202,9 @@ Options and Controls open from the title or while paused. In Options go up or do
 
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
-Words stay clear of the two who speak. Whoever speaks has no name beside the line. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+What somebody says stands above their head, and a thin line leads down to it, so nobody needs a name. Outside of the picture the line points to where they are. Taper says herself what she notices, and nobody else tells anything ([why](research/words.md)). The name of a land stands low on the left when she comes there. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+
+**Two people can speak in turn.** Before the water comes, the four at the camp speak with Taper about Gran ([what they say](ABOUT-GRAN.md)). Use beside somebody begins it, and each talk comes once. The hands stay free all the time. Go more than a step away and the line is said to its end, but not the next one. Come back, press Use, and they go on with it. Use during a line brings the next one at once, but never cuts off a silence or something that somebody does. Okka is the first who is told. Until then the others say only what they always say.
 
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
@@ -205,14 +212,14 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. In the opening the game remembers the beginning of each part. Press Dodge to see the sign. Hold for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
-| [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
+| [The opening](OPENING.md) at Gran's house | Play begins at six. Go after the hat, throw Harm's stone at twelve and try to catch Gran moving under the brim. The figures and the things in the yard still stand in. Old journeys keep their place. |
 | Her house from inside | The roof opens above a fire, a table, two beds, water, peat, a window and two doors. There is a chair and a low stool, large shoes and small ones. One walks in at any hour by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |

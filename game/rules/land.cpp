@@ -341,9 +341,9 @@ static bool is_way_to_door(double x, double y) {
     return false;
 }
 
-Land make_home() {
-    Land land = empty_land(true, 760, 440);
-    const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}};
+Land make_home(bool yard) {
+    Land land = yard ? empty_land(true, kYardWidth, 552) : empty_land(true, 760, 440);
+    const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}, {960, 310}};
     size_t i = 0;
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++, i++) {
@@ -353,7 +353,7 @@ Land make_home() {
                                  length((x - kWoodPile.x - 4) / 1.9, y - kWoodPile.y + 2) < 24;
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
             if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
-            if (x < 14 || y < 34 || y > land.height - 14 || (x > land.width - 10 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
+            if (x < 14 || y < 34 || y > 426 || x >= 760 || (x > 750 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
             land.when[i] = 9;
         }
     }
