@@ -1,0 +1,84 @@
+#include "game/look/prints.h"
+
+#include <cmath>
+
+#include "view/loose_bodies.h"
+#include "view/modeller.h"
+#include "view/paint_box.h"
+
+namespace reclaim {
+
+using namespace beyond;
+
+namespace {
+
+using Box = PaintBox;
+
+// A hollow with an outline around its middle. `edge(a)` is how far that is there, in pixels to the right and ahead of whoever made it.
+template <typename Edge>
+void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
+    struct Ring {
+        double far, out, z, light;  // part of the outline, pixels further out than that, and how high in parts of `deep`
+    };
+    const Ring rings[] = {{0.02, 0, -1, 0.50}, {0.74, 0, -1, 0.42}, {0.96, 0, -0.35, 0.50}, {1, 0.10, 0.10, 0.98}, {1, rim * 0.45, 0.34, 1.12}, {1, rim, 0, 0.98}};
+    constexpr int kRound = 18, kRings = static_cast<int>(std::size(rings)) - 1;
+    ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](double across, double below) {
+        const Ring& ring = rings[static_cast<size_t>(std::lround(below * kRings))];
+        const Dot at = edge(across * kTau);
+        const double far = std::max(std::hypot(at.x, at.y), 0.01), more = ring.far + ring.out / far;
+        return Modeller::Lit{{at.x * more, at.y * more, ring.z * deep}, ring.light};
+    });
+}
+
+}  // namespace
+
+void add_print(const OldPrint& print, Corners& to) {
+    const size_t first = to.size();
+    ModelSpace space;
+    const double ahead_x = std::cos(print.way), ahead_y = std::sin(print.way);
+    space.corner = {print.x, print.y, 0}, space.right = {-ahead_y, ahead_x, 0}, space.down = {-ahead_x, -ahead_y, 0}, space.out = {0, 0, 1};
+    space.whole = true;
+    const double side = print.left ? -1 : 1;
+    if (print.kind == OldPrint::kBoot) {
+        Modeller ground(space, false, to);
+        hollow(ground, print.deep, 0.75, [&](double a) {
+            // Broad at the ball, narrow in the middle, round at the heel. Its inner side is straighter than the outer one.
+            const double down = -std::cos(a), along = -down, waist = 1 - 0.34 * std::exp(-std::pow((along + 0.22) / 0.30, 2)), ball = along > 0 ? 1.20 : 0.90, outer = std::sin(a) * side > 0 ? 1.06 : 0.90;
+            const double wide = std::copysign(std::pow(std::fabs(std::sin(a)), 0.72), std::sin(a));
+            return Dot{wide * waist * ball * outer, down * 2.15};
+        });
+    } else {
+        for (const double half : {-1.0, 1.0}) {
+            ModelSpace own = space;
+            own.corner = space.corner + space.right * (half * 0.52);
+            Modeller ground(own, false, to);
+            hollow(ground, print.deep, 0.42, [&](double a) {
+                // Round behind, and in front a point that leans towards the other half
+                const double along = std::cos(a), narrow = along > 0 ? 1 - 0.55 * along * along : 1;
+                return Dot{std::sin(a) * 0.46 * narrow - half * 0.16 * std::max(along, 0.0), -along * 1.05};
+            });
+        }
+    }
+    go_around(to, first);
+}
+
+std::vector<OldPrint> walk_with_goat(Point from, Point to) {
+    constexpr double kStep = 9.5, kAside = 1.55, kOut = 40, kIn = 8, kGoat = 8.5, kNarrow = 1.25, kHind = 2.9;  // pixels and degrees
+    std::vector<OldPrint> all;
+    const double far = length(to.x - from.x, to.y - from.y), way = std::atan2(to.y - from.y, to.x - from.x);
+    const auto put = [&](OldPrint::Kind kind, double along, double right, double turned, bool left, double deep) {
+        const double bend = 5 * std::sin(along / far * kPi);  // Nobody walks along a ruler.
+        all.push_back({kind, from.x + std::cos(way) * along - std::sin(way) * (right + bend), from.y + std::sin(way) * along + std::cos(way) * (right + bend), way + turned * kPi / 180, left, deep});
+    };
+    for (int i = 0; i * kStep < far; i++) {
+        const bool left = i % 2;
+        const double own = hash(i, 3, 871) - 0.5, other = hash(i, 9, 872) - 0.5;
+        put(OldPrint::kBoot, i * kStep + 0.5 * own, left ? -kAside : kAside, left ? -kIn : kOut, left, 0.75);
+        // Its steps are as long as those of a foot, and its hind hoofs come down a little behind the front ones.
+        put(OldPrint::kHoof, i * kStep + 3.5 + own, kGoat + (left ? -kNarrow : kNarrow), 5 * other, left, 0.5);
+        put(OldPrint::kHoof, i * kStep + 3.5 - kHind + other, kGoat + (left ? -kNarrow : kNarrow) * 0.8, 6 * own, left, 0.5);
+    }
+    return all;
+}
+
+}  // namespace reclaim

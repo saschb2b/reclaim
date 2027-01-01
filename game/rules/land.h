@@ -32,6 +32,15 @@ enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 // What ends the way in a cell. `kSheer`: only the ground itself, and nothing stands there.
 enum Block : uint8_t { kFree, kThere, kSheer };
 
+// What somebody left in the mud while it was soft, long ago. `way` is where they went, in radians.
+struct OldPrint {
+    enum Kind : uint8_t { kBoot, kHoof } kind = kBoot;
+    double x = 0, y = 0, way = 0;
+    bool left = false;
+    double deep = 0.7;        // pixels
+    bool has_heather = false;  // It is so old that some grows in it.
+};
+
 struct Land {
     bool is_home = false;
     int width = 0, height = 0, columns = 0, rows = 0;
@@ -42,6 +51,7 @@ struct Land {
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
+    std::vector<OldPrint> prints;
     Channel channel;
     struct PackWay {
         Line beds, out, home, rounds[3];

@@ -8,6 +8,7 @@
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
+//   goat=880 goat_y=650 (the old prints of somebody with a goat run past there)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
@@ -24,6 +25,7 @@
 
 #include "core/png.h"
 #include "game/look/land_view.h"
+#include "game/look/prints.h"
 #include "game/rules/bank.h"
 #include "game/rules/waterworks.h"
 #include "game/play/engine.h"
@@ -123,6 +125,10 @@ int main(int argc, char** argv) {
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
+    if (given.count("goat")) {  // Someone has walked there with a goat, towards the south.
+        rules.land.prints = reclaim::walk_with_goat({number("goat", 880) + 26, number("goat_y", 650) - 120}, {number("goat", 880) - 8, number("goat_y", 650) + 40});
+        rules.land.prints[19].has_heather = true;
+    }
     if (given.count("bank")) {
         reclaim::Land& heath = rules.land;
         heath.high.clear(), heath.things.clear(), heath.channel.line.clear();
