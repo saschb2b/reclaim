@@ -1,4 +1,5 @@
 #include "game/rules/land.h"
+#include "game/rules/indoors.h"
 
 #include "game/rules/coming.h"
 
@@ -370,6 +371,16 @@ Land make_heath() {
     return kept;
 }
 
+// The feet of many years have worn a way from the yard round each end of the house to its door. It tells from afar where one gets in.
+static bool is_way_to_door(double x, double y) {
+    constexpr double kNarrow = 16;
+    for (const int side : {0, 1}) {
+        const Point door = Indoors::door(side), corner{door.x + (side ? 8 : -8), kHouse.y + kHouse.deep / 2 + 14};
+        if (std::min(beside(x, y, door, corner).far, beside(x, y, corner, {kHouse.x, corner.y + 10}).far) < kNarrow) return true;
+    }
+    return false;
+}
+
 Land make_home() {
     Land land = empty_land(true, 760, 440);
     const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}};
@@ -378,7 +389,7 @@ Land make_home() {
         for (int column = 0; column < land.columns; column++, i++) {
             const double x = (column + 0.5) * kCell, y = (row + 0.5) * kCell;
             const bool on_path = beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
-                                 length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25;
+                                 length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25 || is_way_to_door(x, y);
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
             if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
             if (x < 14 || y < 34 || y > land.height - 14 || (x > land.width - 10 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
@@ -387,6 +398,9 @@ Land make_home() {
     }
     land.grass = land.full;
     add_house(land, kHouse.x, kHouse.y, kHouse.wide, kHouse.deep, 4);
+    Indoors::build(land);
+    // What one sees of it inside, a part for each line in which somebody can stand before it or behind it
+    for (const double foot : {Indoors::kFace, -56.0, -40.0, Indoors::kDoorBack, Indoors::kDoorFront}) land.things.push_back({Thing::kInside, kHouse.x, Indoors::kFront + foot, 0, kHouse.wide, kHouse.deep, foot});
     constexpr Stone kTrees[] = {{120, 130, 1}, {610, 130, 1.1}, {560, 390, 1}, {90, 330, 0.9}, {215, 395, 0.8}, {690, 210, 0.9}, {420, 110, 0.8}};
     for (const Stone& tree : kTrees) {
         land.things.push_back({Thing::kTree, tree.x, tree.y, tree.r, 0, 0, std::floor(1 + 3.99 * hash(tree.x, tree.y))});

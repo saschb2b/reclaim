@@ -161,11 +161,11 @@ struct Garden : Play {
         for (size_t i = 0; i < panel.rows.size() && panel.rows.at(static_cast<size_t>(panel.row)) != Panel::kStay; i++) press(button(&Input::down));
         act();
         if (!over) return false;
+        const double x = hero.x, before = clock;
+        press({-1, 0});
+        if (hero.x >= x || clock == before) return false;
         run(2);
-        act();
-        const double before = clock;
-        run(5);
-        return !over && !panel.open() && clock != before;
+        return over && !panel.open() && wait(1, [&] { return !over; }, {-1, 0});
     }
 };
 

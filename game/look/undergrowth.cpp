@@ -7,6 +7,7 @@
 #include "game/look/things.h"
 #include "game/look/trees.h"
 #include "game/rules/coming.h"
+#include "game/rules/indoors.h"
 
 namespace reclaim {
 
@@ -341,17 +342,11 @@ void Undergrowth::plant_old_yard(Planter& planter) const {
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
     for (int n = 0; n < 70; n++) {
         const Own own{n * 7.3 + 1, 911};
-        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 22 * back;
+        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 12 * back;  // and not before the leaf of a door
         if (!is_here(side, y)) continue;
         if (own(3) < 0.55) planter.add_tuft(side, y, 3.0, 4, 6 + 5 * (1 - back), Planter::kStraw);
         else if (own(3) < 0.95) planter.add_blade(side, y, 6 + 7 * (1 - back), (own(4) - 0.5) * 7, 0.8, Planter::kStraw, 0.55);
         else planter.add_flower(side, y, 8, 0.1, 2.0);
-    }
-    // The wind lays leaves down along its front.
-    for (int n = 0; n < 60; n++) {
-        const Own own{n * 5.7 + 3, 933};
-        const double x = left - 10 + (kHouse.wide + 20) * own(0), y = kHouse.y + 2 + 9 * own(1) * own(1);
-        if (is_here(x, y) && std::fabs(x - kHouse.x) > 9) add_turned(planter, x, y, own(2));
     }
 }
 
@@ -565,7 +560,7 @@ void Undergrowth::plant_yard(Planter& planter) const {
     // Tall ones in a bed on both sides of the house. They stand close, and the highest behind.
     for (int n = 0; n < 110; n++) {
         const Own own{n * 7.3 + 1, 911};
-        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 22 * back;
+        const double side = own(0) < 0.5 ? left - 4 - 24 * own(1) : right + 4 + 26 * own(1), back = own(2), y = kHouse.y - 14 + 12 * back;  // and not before the leaf of a door
         if (!is_here(side, y)) continue;
         planter.set_hue(0.35);
         if (own(3) < 0.35) planter.add_tuft(side, y, 2.6, 5, 9 + 5 * (1 - back));
@@ -578,7 +573,7 @@ void Undergrowth::plant_yard(Planter& planter) const {
         const double x = kHouse.x + (own(0) - 0.5) * 250, y = kHouse.y + 2 + 96 * own(1);
         if (!is_here(x, y) || is_free(x, y)) continue;
         const double from_way = std::min({length(x - 372, y - 214) - 26, std::fabs(y - (208 + 0.12 * (x - 275))) - 9, length(x - kHouse.hearth.x, y - kHouse.hearth.y) - 24, std::fabs(y - 283 - 0.12 * (x - 400)) - 10});
-        if (y < kHouse.y + 9 && std::fabs(x - kHouse.x) < kHouse.wide / 2) continue;
+        if (y < Indoors::kFront + 9 && std::fabs(x - kHouse.x) < kHouse.wide / 2) continue;
         if (own(2) > 0.62 * smooth(0, 22, from_way) * smooth(0.36, 0.58, noise(x / 26, y / 26, 61))) continue;
         planter.set_hue(0.75 + 0.25 * own(3));
         if (own(4) < 0.62) planter.add_tuft(x, y, own.between(5, 1.4, 2.4), 4, own.between(6, 2.6, 5.4), Planter::kStraw);

@@ -68,30 +68,34 @@ Coming coming_at(double x, double y) {
 namespace {
 
 constexpr double kFalls = 0.6 / kDay, kFell = 11 / kDay;  // from the first drops until all of the land is dark
-constexpr double kDriesFirst = 0.16, kLowLater = 0.42, kDries = 0.16;
+constexpr double kDriesFirst = 0.34, kLowLater = 0.42, kDries = 0.16;  // The first evening is dark all over.
+constexpr double kFromRain = 0.56, kFromWater = 0.74;  // so much darker. Clay beside the water has to stand out from the rest.
 constexpr double kAhead = 34 / kDay, kTakes = 22 / kDay;  // The clay takes the water up before that gets there.
 constexpr double kInWater = -2, kCovers = 7 / kDay;  // so near to the bank the picture of the awake land is that of the bed
 constexpr double kApart = 0.25, kGreens = 1.6;
 
 double begins_green(const LandCorner& at) { return at.green + kApart * hash(at.x, at.y, 45); }
 
+// The bed of the awake land is green where it is shallow, and nobody should see that before there is water over it.
+double covers_bed(const LandCorner& at) { return at.water + 14 / kDay * (1 - smooth(6, 20, at.inside)); }
+
 }  // namespace
 
 double wet_there(const LandCorner& at, double days) {
     // Clay takes the water up far beyond its edge, and more slowly than that gets there. And all of the land is dark from the rain, until it dries from its high places down.
     const double fell = smooth(kFalls, kFell, days), dries = kDriesFirst + kLowLater * at.low, wide = 24 + 34 * at.low;
-    const double from_rain = 0.40 * fell * (1 - smooth(dries, dries + kDries, days)), takes = fell * clamp((days + kAhead - at.water) / kTakes, 0, 1);
-    return std::max(from_rain, 0.62 * takes * (0.45 * smooth(-wide, -wide * 0.35, at.inside) + 0.55 * smooth(-wide * 0.45, -2, at.inside)));
+    const double from_rain = kFromRain * fell * (1 - smooth(dries, dries + kDries, days)), takes = fell * clamp((days + kAhead - at.water) / kTakes, 0, 1);
+    return std::max(from_rain, kFromWater * takes * (0.45 * smooth(-wide, -wide * 0.35, at.inside) + 0.55 * smooth(-wide * 0.45, -2, at.inside)));
 }
 
 double green_there(const LandCorner& at, double days) {
-    return at.inside > kInWater ? clamp((days - at.water) / kCovers, 0, 1) : std::pow(clamp((days - begins_green(at)) / kGreens, 0, 1), 0.8);
+    return at.inside > kInWater ? clamp((days - covers_bed(at)) / kCovers, 0, 1) : std::pow(clamp((days - begins_green(at)) / kGreens, 0, 1), 0.8);
 }
 
 Span wet_time(const LandCorner& at) { return {kFalls, std::max({kFell, kDriesFirst + kLowLater * at.low + kDries, at.water - kAhead + kTakes})}; }
 
 Span green_time(const LandCorner& at) {
-    if (at.inside > kInWater) return {at.water, at.water + kCovers};
+    if (at.inside > kInWater) return {covers_bed(at), covers_bed(at) + kCovers};
     return {begins_green(at), begins_green(at) + kGreens};
 }
 

@@ -26,7 +26,8 @@ None of them has a box, a frame or a portrait. Behind the letters it gets a litt
 
 ## The rules
 
-- One line at a time, 32 letters at the most, as [the script](../OPENING.md) has them. A longer one breaks into two lines, never into pages.
+- One person speaks at a time, in rows of 32 letters. Most lines take one or two rows, and four is the most. In a talk the next line comes with the button.
+- While the player creeps, runs or fights, a line has one row, because nobody can read more then.
 - The H is 8.8 high on a page of 400 x 300. That makes whole letters of 46 pixels at 1080p.
 - The words go with the head, and never slide from one person to another. 0.3 seconds lie between two voices.
 - They cover nobody. If somebody stands right behind whoever speaks, they stand below the feet. If somebody walks behind them, they give way slowly and do not come back.

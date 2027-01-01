@@ -23,8 +23,8 @@ public:
     // `rises`: how long the water takes until it stands where it will, in the measure of `when`. If it comes `slowly`, every pixel has its own time, or one would
     // see the cells at its edge.
     void open(double left, double top, int columns, int rows, const std::vector<float>& inside, const std::vector<float>& when, double rises = 0.075, bool slowly = false);
-    // The water has come so far. Only what has changed is sent.
-    void follow(double wake);
+    // The water has come so far. Only what has changed is sent. False: it looks as before
+    bool follow(double wake);
     int texture() const { return texture_; }
     // How deep it is by now, in pixels. Below 0 the ground is so much higher.
     double deep_at(double x, double y) const;
