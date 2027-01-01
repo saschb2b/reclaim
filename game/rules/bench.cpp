@@ -69,6 +69,7 @@ void Bench::begin(Round next) {
         creep = {};
     }
     Land& land = game.land;
+    Gate::leave_out(land);
     // Stand where the house, trees and fire of the game stand. Leave a way on either side.
     // The full house in the opening, including the space for the two end doors.
     for (Thing& t : land.things) if (t.kind == Thing::kHouse) {

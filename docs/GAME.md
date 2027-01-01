@@ -219,7 +219,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
-| [The opening](OPENING.md) at Gran's house | Play begins at six. Go after the hat, throw Harm's stone at twelve and try to catch Gran moving under the brim. The figures and the things in the yard still stand in. Old journeys keep their place. |
+| [The opening](OPENING.md) at Gran's house | Play begins at six. Go after the hat, throw Harm's stone at twelve and try to catch Gran moving under the brim. The hat, the straw and Harm still stand in. The gate, the wood pile, the tea table and the jar are there. Old journeys keep their place. |
 | Her house from inside | The roof opens above a fire, a table, two beds, water, peat, a window and two doors. There is a chair and a low stool, large shoes and small ones. One walks in at any hour by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |

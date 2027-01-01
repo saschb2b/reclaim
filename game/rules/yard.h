@@ -10,6 +10,7 @@ struct Gate {
     static constexpr double kLine = 748, kHinge = 268, kPost = 324, kLeaf = 50;  // from north to south
     static constexpr double kWall = 64;                                         // so far to both sides
     static void build(Land& land);
+    static void leave_out(Land& land);                                          // The trial in clay has its own way in.
     static void open(Land& land, bool is_open);                                 // which cells its leaf fills
     static bool is_open(const Land& land);
     static bool sweeps(double x, double y) { return x < kLine + 3 && y > kHinge - 3 && length(x - kLine, y - kHinge) < kLeaf + 4; }  // Nothing grows where it goes.

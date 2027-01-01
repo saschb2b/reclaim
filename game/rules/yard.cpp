@@ -1,5 +1,7 @@
 #include "game/rules/yard.h"
 
+#include <algorithm>
+
 namespace reclaim {
 
 namespace {
@@ -24,6 +26,12 @@ void Gate::build(Land& land) {
     fill(land, kLine - kHalf, kHinge - 4 - kWall, kLine + kHalf, kHinge + 4, 1);
     fill(land, kLine - kHalf, kPost - 4, kLine + kHalf, kPost + 4 + kWall, 1);
     open(land, true);
+}
+
+void Gate::leave_out(Land& land) {
+    land.things.erase(std::remove_if(land.things.begin(), land.things.end(), [](const Thing& thing) { return thing.kind == Thing::kGate || thing.kind == Thing::kWall; }), land.things.end());
+    fill(land, kLine - kHalf, kHinge - 4 - kWall, kLine + kHalf, kPost + 4 + kWall, 0);
+    fill(land, kLine - kHalf - 48, kHinge - 4, kLine - kHalf, kHinge + 4, 0);
 }
 
 void Gate::open(Land& land, bool is_open) {
