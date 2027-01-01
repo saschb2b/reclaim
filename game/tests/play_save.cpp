@@ -229,8 +229,19 @@ bool talks_on(const std::string& path) {
     g.talked[Talk::kStone] = 100;
     if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talked[Talk::kStone] != Talk::steps_of(Talk::kStone)) return false;
     // So does one that was saved in a step which is no longer there. The talk is over then.
-    g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = Talk::steps_of(Talk::kStone), g.talk.t = 0;
-    return save.write(g) && save.load(loaded) == Read::kReady && !loaded.talk.on();
+    g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = 1, g.talk.t = 0;
+    std::vector<uint8_t> file;
+    if (!save.write(g) || save.load(loaded) != Read::kReady || !loaded.talk.on() || !beyond::read_file(path + "/journey", file)) return false;
+    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 2;  // before time, three places, jar, stool and opening
+    int step = 0;
+    std::memcpy(&step, file.data() + at, sizeof step);
+    if (step != 1) return false;
+    step = 90;
+    std::memcpy(file.data() + at, &step, sizeof step);
+    const auto sum = beyond::crc32({file.data(), end});
+    std::memcpy(file.data() + end, &sum, 4);
+    std::string error;
+    return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady && !loaded.talk.on();
 }
 
 // Settings from before there was any sound get it, and nothing else in them changes.
