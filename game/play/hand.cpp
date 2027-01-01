@@ -32,6 +32,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
     if (size > 1) input.x /= size, input.y /= size;
 
     input.act = tap(Key::kUse);
+    input.skip = state.at_bench && held(Key::kRoll);
     input.hold = held(Key::kUse);
     input.back = state.panel.open() && tap(Key::kBack);
     input.run = !state.panel.open() && held(Key::kRun);

@@ -25,6 +25,7 @@ struct Input {
     bool up = false, down = false, left = false, right = false, back = false;
     bool run = false;
     Point dodge_dir{};  // which way the stick pointed on the press, also for an early tap
+    bool skip = false;            // hold the dodge button in the opening
     bool tapped_dodge = false;  // dismiss its sign even when the move must wait
 };
 
@@ -319,7 +320,18 @@ struct State {
     std::vector<Growth> growth;
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
-    bool at_bench = false;  // the separate yard in clay
+    bool at_bench = false;
+    struct Gran {
+        enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases } pose = kAsleep;
+        double since = 0, dir = kPi;  // seconds in this pose, and where she turns
+        double touch = -1;           // seconds since Taper touched her knee, or -1
+        bool looks_back = false;     // Taper looks over her shoulder
+    } gran;
+    struct Hat {
+        enum Wearer { kGran, kTaper, kNobody } wearer = kGran;
+        Point at;
+        double height = 0, rolled = 0;  // pixels above the ground and along it
+    } hat;
     std::vector<Noise> heard, ripples;  // in this step
     std::vector<Event> events;
     std::vector<Smoke> smoke;
