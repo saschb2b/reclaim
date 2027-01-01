@@ -165,6 +165,23 @@ For [the deep](../THE-DEEP.md). The question: by what does one see that a hole i
 
 **Not found:** a page on how other games show a great depth to a camera from above, and how long the sun stays on the floor of such a hole.
 
+## What holds each shore up
+
+The owner wants each layer of the deep to be built in its own way, so that one would tell them apart without their colours. So two cuts through the land were drawn, and each shore has to answer three questions. Within one cut no answer comes twice. All of it is a proposal.
+
+| | Built of | Held by | The way through |
+| --- | --- | --- | --- |
+| **A, open to the sky** | | | |
+| 1, the harbour | wood: stages, low houses, boats | beams in the old sea wall, so from the side | ladders by day, and at night the boats that rise |
+| 2, the hanging meadows | moss that has grown through old nets | ropes from the rock, so from above | from net to net, and each one sinks under a step |
+| 3, the pillars | single stones, as high as hills | their own foot far below, so from below | plants lie down across the gaps as long as the sun is on them |
+| **B, under the land** | | | |
+| 1, the boats that got stuck | all the boats of the lake, taken down by the last water | each other, jammed between two walls | over, under and through them. At night they lift a little and other gaps open |
+| 2, the roots | the roots of the bushes on the heath | the ground above, out of which they grow | along them and around them, and over nets that catch the drops |
+| 3, the white basins | lime that the water has left | each basin by the rim of the one below it | down from rim to rim with the sun |
+
+**What makes it large** in these pictures: Taper, houses and trees are crumbs, cloud lies below the edge, each wall behind the next is paler, and under the first ground one sees a second one.
+
 ## What was there and is not wanted
 
 One line each, so that nobody paints it twice. What was chosen stands in [the collection](../CONCEPTS.md). The lead's reason for the plants and the houses: they could stand in any land.

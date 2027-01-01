@@ -64,7 +64,7 @@ class View:
             q = np.load(KEEP); p.im, s.P, s.K, c, way, done = q['im'], q['P'], q['K'], q['c'], q['way'], int(q['done']); s.veil = q['veil'] if q['veil'].ndim else None
             if done < 0: return
         else:
-            c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c = c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None]; t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K
+            c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c, s.veil = s.veil(c) if callable(s.veil) else (c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None], s.veil); t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K
         start = time.time()
 
         def keep(n): np.savez(KEEP, im=p.im, P=s.P, K=s.K, c=c, way=way, done=n, veil=0 if s.veil is None else s.veil); print('kept after round', n, flush=True)

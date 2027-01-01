@@ -19,6 +19,7 @@ SMALL = 'small' in sys.argv
 W, H = (800, 448) if SMALL else (1600, 896)
 U = W/400
 deep.W, deep.H = W, H
+LATE = dict(sun=(-.62, -.42, .66), warm=(1.04, .95, .80), cool=(.52, .57, .70)); deep.LIGHT[id(LATE)] = (-.66, -.4, .62)
 FINE = ((46, 7, .6), (18, 2.6, .5), (7, 1.3, .5)) if SMALL else ((86, 11, .6), (34, 4, .5), (13, 2, .5), (5, 1.3, .5))
 deep.SIZES = FINE
 
@@ -58,43 +59,73 @@ def small_tree(v, x, y, z, r, c, g):
     for dx, dy, k, col in ((0, -.5, 1.9, c[2]), (.15, -.95, 1.55, c[1]), (.45, -1.3, .85, c[0])): p.stroke([(X+(dx-.35)*r, Y+dy*r*w()), (X+(dx+.35)*r, Y+dy*r*w())], k*r*w(), f(col), dry=.1, tooth=.1, step=1, pick=0)
 
 
+def puffs(at, seed=4, low=-420, c=0xFAFAF6, shade=0xB4C3D2):
+    """Clouds that float between the edge and the ground below. at: where in the picture, how wide, how high. Each one lays its shade on the land under it"""
+    def veil(P, K, e):
+        def lay_(col):
+            from cut import Scene
+            q = Scene(W, H, 0, 0, seed, (-.75, -.66)); q.C = col.astype(np.float32); under = ((K == 0) | (P[..., 2] < low)).astype(np.float32); all_ = np.zeros((H, W), np.float32); still = np.random.default_rng(seed)
+            for shadow in (1, 0):
+                for k, (x, y, w, h) in enumerate(at):
+                    q.r = np.random.default_rng(seed*50+k)
+                    if shadow: b = q.C.copy(); a = q.cloud((x+.05)*W, (y+.13)*H, w*W*.9, h*H*.8, 0, 0, 30, flat=False, where=under); q.C = b*(1-.30*a[..., None]*(1-np.array((.45, .55, .75))))
+                    else: all_ = np.maximum(all_, q.cloud(x*W, y*H, w*W, h*H, c, shade, 34, flat=False, where=under))
+            return q.C, all_
+        return lay_
+    return veil
+
+
+def at_(u, v, z=0.):
+    """Which place of the world lies at u, v of the picture (0 to 1) if its height is z"""
+    e = Eye.game((0, 0, 0), (W, H)); a, b = (u-.5)*W/e.focal, (.5-v)*H/e.focal; d = e.F+e.R*a+e.U*b; return (e.at+d*(z-e.at[2])/d[2])[:2]
+
+
 def land(p):
-    """A whole land below. She stands on the tip of the headland, and behind her lies Gran's yard"""
-    n, cell, up = 1300, 1.7, 700; xx, yy, s = grid(n, cell, 3, up); o = (-n*cell/2, -n*cell/2+up); g = np.random.default_rng(7)
-    lip = lumps(xx, ((-1200, -96), (-230, -84), (-160, -74), (-100, -58), (-50, -38), (-16, -20), (14, -12), (27, 4), (42, 32), (78, 58), (130, 84), (200, 118), (280, 140), (1200, 300)))+5*np.sin(xx*.075)+3*np.sin(xx*.19+1)+2.5*(s(12, 9)-.5)*4
-    path = [(x, y) for x, y in line([(-152, 52), (-128, 40), (-96, 34), (-70, 20), (-46, 2), (-24, 6), (4, 8)], 40)]; top = heath_floor(xx, yy, s, path); rim = np.clip(1-(yy-lip)/9, 0, 1)[..., None]; top = top*(1-rim*.6)+np.array((.80, .70, .55))*rim*.6; S = np.where(yy > lip, 2.5*(s(40, 5)-.5)*2, -1e9)
-    # Below: an old shore, and far below that the next. A river has run through it, and its bed is still there
-    f = s(300, 11); shore = lumps(xx, ((-1200, 0), (-600, 120), (-330, 210), (-90, 190), (80, 250), (260, 372), (470, 330), (760, 480), (1200, 600)))+34*np.sin(xx*.011)+18*np.sin(xx*.031)+8*np.sin(xx*.08); d = yy-shore; Z = -1000+50*(f-.5)+16*(s(80, 12)-.5); Z = np.where(d < 0, Z-620*np.clip(-d/60, 0, 1), Z); Z += 260*np.clip((yy-980-120*np.sin(xx*.006))/110, 0, 1)
-    k = s(120, 13)[..., None]; C = np.array((.76, .68, .54))*(.80+.36*k); m = np.clip((s(190, 14)[..., None]-.5)*6, 0, 1); C = C*(1-m)+np.array((.56, .55, .42))*(.80+.36*k)*m
-    for u, w in ((40, 8), (84, 7), (140, 9), (214, 8), (300, 8)): r = np.exp(-((d-u-16*np.sin(xx*.016+u))/w)**2)[..., None]*.6; C = C*(1-r)+np.array((.90, .83, .70))*r        # where the water stood, line by line
-    bed = np.abs(xx-300-150*np.sin(yy*.0075+.9)-40*np.sin(yy*.025)); m = np.clip((24-bed)/6, 0, 1)[..., None]*(d > 0)[..., None]; C = C*(1-m)+np.array((.84, .77, .66))*m; m = (np.exp(-((bed-27)/5.)**2)*(d > 0))[..., None]*.8; C = C*(1-m)+np.array((.42, .36, .34))*m; low = (d < -50)[..., None]; C = np.where(low, np.array((.56, .58, .58))*(.84+.32*k), C)
-    L = Land(Z, np.clip(C*(.66, .70, .78), 0, 1), cell, o, deep.layers((0xA08068, 0x866552, 0xB59478, 0x765a4d, 0x957562, 0xC2A384), tall=15), S, 46, np.clip(top, 0, 1)); v = View(p, L, Eye.game((0, 0, 0), (W, H)), MORNING, 1700, 0xC4D2DC, sizes=FINE, veil=drift(-420, s, o, cell, .84, .57, free=((150, 110, 50),))); low_ = lambda x, y: level(Z, L.o, cell, x, y)
-    # what stands down there, the far things first
-    q = []; clump_ = s(130, 21)
-    for _ in range(5200):
-        x, y = g.uniform(-950, 950), g.uniform(-60, 1000); i, j = int((y-o[1])/cell), int((x-o[0])/cell); u = d[i, j]
-        if clump_[i, j] > .55+.16*g.random() and bed[i, j] > 46 and (u > 24 or u < -90): q.append((y, x, 'tree' if g.random() < .88 else 'dead'))
-    for x, y, a in ((150, 372, 30), (205, 430, 52), (590, 452, 160), (-60, 262, 20), (20, 300, 75)): q.append((y, x, a))
-    q += [(y, x, 'house') for x, y in ((392, 430), (480, 436), (330, 476))]
+    """A whole land below. She stands on the tip of the headland. The edge runs from north-west to south-east, and Gran's yard lies behind her"""
+    n, cell, up, one, two = 1300, 2.0, 1060, -1500, -1960; xx, yy, s = grid(n, cell, 3, up); o = (-n*cell/2, -n*cell/2+up); g = np.random.default_rng(7)
+    lip_ = [(-1200, 330)]+[tuple(at_(u, v)) for u, v in ((-.1, -.13), (.0, -.03), (.10, .07), (.20, .13), (.28, .24), (.36, .31), (.43, .40), (.48, .475), (.525, .505), (.565, .50), (.61, .57), (.68, .67), (.75, .76), (.82, .87), (.90, .95), (1., 1.06), (1.1, 1.16))]+[(1200, -560)]
+    lip = lumps(xx, lip_)+4*np.sin(xx*.075)+3*np.sin(xx*.19+1)+2.5*(s(12, 9)-.5)*4; path = [tuple(q) for q in line([at_(u, v) for u, v in ((.80, .24), (.76, .31), (.70, .37), (.64, .43), (.58, .455), (.53, .47))], 40)]
+    top = heath_floor(xx, yy, s, path); rim = np.clip(1-(yy-lip)/9, 0, 1)[..., None]; top = top*(1-rim*.6)+np.array((.80, .70, .55))*rim*.6; S = np.where(yy > lip, 2.5*(s(40, 5)-.5)*2, -1e9)
+    # The land below ends as well: there is a second edge, and under it a second ground
+    f = s(300, 11); shore = lumps(xx, [(-1400, 1500)]+[tuple(at_(u, v, one)) for u, v in ((-.1, .46), (.0, .50), (.07, .60), (.14, .61), (.20, .71), (.29, .75), (.33, .86), (.42, .90), (.47, 1.02), (.6, 1.1))]+[(1400, 300)])+22*np.sin(xx*.021)+14*np.sin(xx*.05); d = yy-shore; Z = one+70*(f-.5)+20*(s(80, 12)-.5); Z = np.where(d < 0, Z+(two-one)*np.clip(-d/46, 0, 1), Z)
+    for u, v, w, h in ((.17, .30, 90, 150), (.335, .50, 60, 110), (.02, .26, 120, 190)): x, y = at_(u, v, one); k = np.hypot((xx-x)/1.5, yy-y)*(1+.22*np.sin(3*np.arctan2(yy-y, xx-x)+u*9)+.1*np.sin(7*np.arctan2(yy-y, xx-x))); Z += h*np.clip((w-k)/16, 0, 1)*(d > 20)
+    k = s(120, 13)[..., None]; C = np.array((.74, .69, .55))*(.80+.36*k); wood = np.clip((s(200, 14)-.47)*7, 0, 1)*np.clip((d-14)/20, 0, 1); C = C*(1-wood[..., None])+np.array((.47, .53, .40))*(.80+.36*k)*wood[..., None]
+    for u, w in ((30, 7), (66, 6), (118, 8), (190, 8), (280, 8)): r = np.exp(-((d-u-16*np.sin(xx*.016+u))/w)**2)[..., None]*.5*(1-wood[..., None]); C = C*(1-r)+np.array((.92, .86, .72))*r        # where the water stood, line by line
+    mid = line([at_(u, v, one) for u, v in ((.34, .16), (.30, .33), (.245, .42), (.26, .55), (.20, .64), (.215, .74))], 300); bed = np.full_like(xx, 1e9)
+    for a, c in mid: q = np.s_[max(int((c-o[1])/cell)-30, 0):int((c-o[1])/cell)+30, max(int((a-o[0])/cell)-30, 0):int((a-o[0])/cell)+30]; bed[q] = np.minimum(bed[q], np.hypot(xx[q]-a-9*np.sin(c*.03), yy[q]-c))
+    m = np.clip((15-bed)/5, 0, 1)[..., None]*(d > 0)[..., None]; C = C*(1-m)+np.array((.93, .87, .76))*m; m = (np.exp(-((bed-17)/4.)**2)*(d > 0))[..., None]*.7; C = C*(1-m)+np.array((.42, .38, .36))*m; deep_ = (d < -40)[..., None]; low_wood = np.clip((s(150, 17)-.5)*7, 0, 1)[..., None]; C = np.where(deep_, np.array((.78, .82, .84))*(1-low_wood)*(.90+.2*k)+np.array((.56, .66, .68))*low_wood, C)
+    sky = ((.035, .33, .16, .11), (.30, .60, .11, .075), (.02, .84, .15, .13), (.21, 1.0, .19, .12), (.505, .93, .10, .06), (.17, .20, .08, .04))
+    near, far_ = deep.layers((0xA08068, 0x866552, 0xB59478, 0x765a4d, 0x957562, 0xC2A384), tall=15), deep.layers((0x9C8C80, 0x8C7E78, 0xA8988A, 0x94857C), tall=120); wall_ = lambda x, y, z: np.where((z < one-60)[..., None], far_(x, y, z), near(x, y, z))
+    L = Land(Z, np.clip(C*(.70, .74, .80), 0, 1), cell, o, wall_, S, 46, np.clip(top, 0, 1)); v = View(p, L, Eye.game((0, 0, 0), (W, H)), LATE, 2100, 0xC4D2DC, sizes=FINE, veil=puffs(sky)); low_ = lambda x, y: level(Z, L.o, cell, x, y)
+    q = []; G = ((0xB5BA8C, 0x7F8C60, 0x4E5E54), (0xA8B182, 0x70805A, 0x475850), (0xBDB288, 0x87845E, 0x565E54))
+    for _ in range(60000):
+        x, y = g.uniform(-800, 800), g.uniform(380, 1850); i, j = int((y-o[1])/cell), int((x-o[0])/cell)
+        if d[i, j] > 16 and bed[i, j] > 22 and g.random() < wood[i, j]*.30+.008: q.append((y, x, 'tree'))
+    for _ in range(16000):
+        x, y = g.uniform(-1400, 200), g.uniform(900, 2350); i, j = int((y-o[1])/cell), int((x-o[0])/cell)
+        if 0 <= i < n and 0 <= j < n and d[i, j] < -50 and g.random() < low_wood[i, j, 0]*.3+.01: q.append((y, x, 'tree'))
+    print(len(q), 'trees')
+    for u, v_ in ((.275, .47), (.288, .455), (.30, .475), (.315, .46)): x, y = at_(u, v_, one); q.append((y, x, 'house'))
+    for u, v_, a in ((.235, .60, 30), (.19, .665, 70), (.10, .585, 10)): x, y = at_(u, v_, one); q.append((y, x, a))
     for y, x, what in sorted(q, key=lambda a: -a[0]):
-        b = Bodies(); z = low_(x, y)
-        if what == 'tree': small_tree(v, x, y, z, g.uniform(7, 15), ((0xB5B68C, 0x858D64, 0x56625A), (0xA8AD82, 0x78825F, 0x4F5B56), (0xBDB288, 0x8E8762, 0x5F6256))[int(g.integers(3))], g); continue
-        if what == 'dead': dead(b, g, 44)
-        elif what == 'house': house = House(b, [(-34, 0), (34, 6)], [15, 18, 18], [12, 13, 13], [26, 34, 34], TURF, name='f', n=8)
-        else: boat(b, what, roll=22, size=1.7)
-        v.put(b, (x, y, z), shadow=(34, 20), least=1.)
+        z = low_(x, y)
+        if what == 'tree': small_tree(v, x, y, z, g.uniform(3.2, 6)*(1 if z > one-200 else .5), G[int(g.integers(3))], g); continue
+        b = Bodies()
+        if what == 'house': House(b, [(-34, 0), (34, 6)], [15, 18, 18], [12, 13, 13], [26, 34, 34], TURF, name='f', n=8)
+        else: boat(b, what, roll=22, size=1.6)
+        v.put(b, (x, y, z), .36, shadow=(14, 9), least=1.)
     # up here
     edge = lambda x: float(np.interp(x, xx[0], lip[0])); z0 = lambda x, y: float(S[int((y-L.o[1])/cell), int((x-L.o[0])/cell)])
-    for _ in range(150):
+    for _ in range(170):
         x = g.uniform(-205, 205); y = edge(x)+(g.uniform(1, 7) if g.random() < .5 else g.uniform(8, 150))
-        if y > 128 or min(np.hypot(x-a, y-c) for a, c in path) < 15 or (x < -96 and 44 < y < 118): continue
+        if y > 128 or min(np.hypot(x-a, y-c) for a, c in path) < 15 or (x > 96 and 44 < y < 118): continue
         b = Bodies(); tuft(b, g, n=int(g.integers(5, 11)), tall=g.uniform(5, 10), col=(0xCDB469, 0xA9924F, 0xE3CE8E, 0x8C7B4C)) if g.random() < .8 else b.ball((0, 0, .8), (g.uniform(1.5, 3.4), g.uniform(1.5, 2.6), 1.7), (0xD3C8B6, 0x9C9088, 0x6B6470)); v.put(b, (x, y, max(z0(x, y), 0)), hide=False)
-    b = Bodies(); h = House(b, [(-262, 92), (-112, 84)], [17, 21, 23, 23], [11, 12, 13, 13], [26, 33, 37, 37], TURF, name='g'); h.stones(g, 120); h.crest(g, .1); h.grass(g, 240, 5, STRAWS); h.rope(g, (.42, .58, .74, .9)); h.smoke(.66); door(b, (h.foot(.72, -1)*.7+h.on(.72, -1)*.3)*[1, 1, 0], h.along[18], -h.side[18], 20, 11, leaf=False); v.put(b, (0, 0, 0), shadow=None, hide=False)
-    wall = [[(-215, edge(-200)+20), (-160, edge(-160)+19), (-110, edge(-110)+20), (-66, edge(-66)+22), (-47, edge(-47)+28)], [(-20, 40), (0, 54), (38, 74), (84, 98), (136, 122), (200, 152)]]
-    for part in wall[::-1]:
-        for a, c in zip(part[:-1], part[1:]): b = Bodies(); row(b, [a, c], g, 3.3, 3); m = np.add(a, c)/2; v.p.stroke([v.e.on((x-7, y+2, .3))[:2] for x, y in line([a, c], 6)], 11*U, 0x9A92A8, multiply=True, dry=.1, tooth=.1); v.put(b, (0, 0, 0), hide=False)
-    b = Bodies(); b.put(-112, 6, 0, -14); [b.limb((x, y, 0), (x, y, 7), 1.2, 1.1, 0x6E5644) for x in (-13, 13) for y in (-2.5, 2.5)]; b.sheet(([(-17, 4, 7.5), (17, 4, 7.5)], [(-17, -4, 7.5), (17, -4, 7.5)]), (0xC9A57A, 0xA17D5A, 0x6B5344)); b.back(); v.put(b, (0, 0, 0), hide=False)
-    v.her((4, 4, 1), 62)
+    b = Bodies(); h = House(b, [(112, 88), (262, 96)], [23, 23, 21, 17], [13, 13, 12, 11], [37, 37, 33, 26], TURF, name='g'); h.stones(g, 120); h.crest(g, .1); h.grass(g, 240, 5, STRAWS); h.rope(g, (.1, .26, .42, .58)); h.smoke(.34); door(b, (h.foot(.28, -1)*.7+h.on(.28, -1)*.3)*[1, 1, 0], h.along[7], -h.side[7], 20, 11, leaf=False); v.put(b, (0, 0, 0), shadow=None, hide=False)
+    wall = [[tuple(at_(a, c)) for a, c in q] for q in (((.205, -.02), (.28, .09), (.36, .19), (.43, .27), (.475, .345)), ((.625, .475), (.68, .565), (.745, .655), (.81, .755), (.88, .83), (.96, .91), (1.05, 1.0)))]
+    for part in wall:
+        for a, c in sorted(zip(part[:-1], part[1:]), key=lambda q: -q[0][1]): b = Bodies(); row(b, [a, c], g, 3.3, 3); v.p.stroke([v.e.on((x-7, y+2, .3))[:2] for x, y in line([a, c], 6)], 11*U, 0x9A92A8, multiply=True, dry=.1, tooth=.1); v.put(b, (0, 0, 0), hide=False)
+    x, y = at_(.655, .40); b = Bodies(); b.put(x, y, 0, -38); [b.limb((x, y, 0), (x, y, 7), 1.2, 1.1, 0x6E5644) for x in (-13, 13) for y in (-2.5, 2.5)]; b.sheet(([(-17, 4, 7.5), (17, 4, 7.5)], [(-17, -4, 7.5), (17, -4, 7.5)]), (0xC9A57A, 0xA17D5A, 0x6B5344)); b.back(); v.put(b, (0, 0, 0), hide=False)
+    x, y = at_(.527, .47); v.her((x, y, 1), 235)
 
 
 def harbour(p, night=False):
