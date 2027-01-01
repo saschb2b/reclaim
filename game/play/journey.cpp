@@ -162,7 +162,7 @@ bool snores(Garden& g) {
     }
     g.run(4);
     if (one.state != Beast::kSleep) return false;
-    g.wind.next = g.wind.t, g.wind.to = 0;
+    g.wind.next = g.wind.t, g.wind.to = std::atan2(one.y - g.hero.y, one.x - g.hero.x);
     if (!g.wait(20, [&] { return one.state != Beast::kSleep; })) return false;
     g.run(1.5);
     return true;

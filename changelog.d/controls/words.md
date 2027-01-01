@@ -1,0 +1,1 @@
+- **Whoever speaks has their words above their head.** You see who it is without a name. If they stand outside of the picture, a thin line points to them. The signs for the buttons have the clean letters of the pages, and a land tells its name when you come to it.
