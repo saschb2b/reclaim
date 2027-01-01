@@ -231,7 +231,7 @@ bool damaged(const std::string& path) {
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
     const double impossible = -0.5;
-    std::memcpy(data.data() + data.size() - 4 - sizeof(double), &impossible, sizeof(double));
+    std::memcpy(data.data() + data.size() - 4 - 3 * sizeof(double), &impossible, sizeof(double));  // the stool, before its place
     sum();
     if (!reject(Read::kDamaged)) return false;
     data.resize(100);
