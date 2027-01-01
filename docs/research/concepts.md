@@ -132,7 +132,19 @@ For the three pairs at night. The question: what does a pair do that one alone c
 
 **What holds for all three:** one sees one of them first and always early enough. The second has given itself away before it comes, by something that also belongs to the land: grit, a heap without a tail, a second track. And the way out is a law of the land and not a door: what has no legs gets up no stones, the wind carries her scent away, and soft mud carries only somebody light.
 
-**The numbers** in `hunt.py` are those of `wolves.cpp` on that day: it sees 82 far at night, gets ready within 60 for 0.42 seconds, leaps 62 far and runs at 126. Today's rules let two attack at a time and circle at 82. They know no pair, no bridge from below, no heap that waits, and no mud in which one sinks.
+**What the rules can do today,** read in `wolves.cpp` and `pack.cpp` on 1 January 2027. ° marks what `hills`, who makes these rules, told us:
+
+- **Sight at night:** 82 ahead, less if she is hidden, and 32 all around.
+- **Going:** 60 a second to the mud and 80 on the hunt and home. After her 126, and only 34 once the trail is shorter than 56.
+- **Leap:** it gets ready within 60 for 0.42 seconds, then leaps 62° in 0.26. Two at most attack at a time°, the others circle at 82.
+- **Ears and nose:** an ordinary step carries 38, a loud one 60, and running doubles it°. Scent drifts with the wind for 2.05 seconds, and twice as long in still air°.
+- **Pairs:** the first ones share a way°. They do not wait for each other yet°.
+
+**What the three strips would need,** and all of it is new:
+
+- **The bridge:** a place where one can lie above and another walk below°. A leap of 62 clears no wider gap°.
+- **The sand:** one that waits as a heap until the other has shown itself. Taper smells nothing, so whatever lies upwind of her has to be heard°.
+- **The lake:** one that stops when it is looked at, and mud that holds the heavy ones back°.
 
 **Not found:** how two wolves share the work, how often they succeed, and what the prey sees first. The page of the Yellowstone park and the study itself did not open.
 
