@@ -104,6 +104,10 @@ add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
 target_compile_options(bench PRIVATE ${strict})
 target_link_libraries(bench PRIVATE game_look)
 
+add_executable(edge edge.cpp play/hand.cpp "${packed}")  # a trial in grey: the edge of the hole, to walk along
+target_compile_options(edge PRIVATE ${strict})
+target_link_libraries(edge PRIVATE game_look)
+
 file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
 add_executable(reclaim WIN32 main.cpp ${play} "${packed}")
 target_compile_options(reclaim PRIVATE ${strict})
