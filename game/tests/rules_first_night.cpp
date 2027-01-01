@@ -13,6 +13,14 @@ Play first() {
     g.cut.kind = Cut::kFade, g.cut.then = Cut::kToHeath;
     check(g.wait(3, [&] { return g.waits_for_okka; }) && g.bowl.waits(), "the first walk brings the bowl");
     g.put(300, 848);
+    Play walk = g;
+    walk.waits_for_okka = false;
+    walk.run((0.62 - walk.clock) * kDay);
+    check(walk.passed == 6 && walk.bowl.holds(walk.wolves[kDigger]) && walk.bowl.holds(walk.wolves[kSnorer]), "watch all six go by and find the last pair at the mud");
+    walk.clock = Rules::kDawn - 0.1 / kDay;
+    walk.run(0.2);
+    check(walk.bowl.state == Bowl::kAfter && walk.bowl.laps == 3 && walk.wolves[kDigger].trip == Beast::kIn && walk.wolves[kSnorer].trip == Beast::kIn,
+          "leave them alone and at first light they go home with half the water");
     g.sleep_until(0.62);
     g.run(3);
     check(g.passed == 6 && g.bowl.holds(g.wolves[kDigger]) && g.bowl.holds(g.wolves[kSnorer]), "sleep through the walk and find two at the mud");
