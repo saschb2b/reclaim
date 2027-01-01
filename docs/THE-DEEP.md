@@ -44,9 +44,25 @@ Each old shore is a ring around the hole and a small land of its own, with every
 - **What she unties on the way down floats in the end.** When the last lake fills, it rises through all shores and carries her up, past everything that she has seen, together with whatever she has set free. So the way up is a present, and never a chore.
 - **Above and below change each other.** A piece from the heath does something new on a shore, and what one learns below opens something up here.
 
+## How each shore is built
+
+The owner wants each layer to have [a structure of its own](DIRECTION.md#what-the-owner-wants). So each shore is the work of something else, and that decides what holds it up, how one walks through it, and what one hears.
+
+| | What has made it | What holds it up | What has fallen | How one gets through | By what one sees its size |
+| --- | --- | --- | --- | --- | --- |
+| **The edge** | The wind, and roots that still hold the earth | A lip of earth over rock, which hangs over the hole | Pieces of meadow. They lie far below, one of them with its fence still on | Along the rim, where the ground may give way | That fence, as thin as a hair |
+| **1 The harbour** | People | A shelf of rock. The stages stand on it with their first posts, and the rest hangs on ropes | Stages and boats, wherever a rope broke | Over things that hang and give way a little | The boat beside her, and the same kind of boat far below |
+| **2 The drip** | Drops, for a very long time | Pillars of lime, and bowls that have grown one below the other | Single pillars, which now lie across like bridges | From the rim of one bowl down to the next, in the mist | A drop: one hears how long it falls |
+| **3 One hour of sun** | The fall. This was once a part of the land above | Slabs as large as hills that lean against each other. The sun comes in between them, and so it is only there for an hour | Everything | Below the slabs and through the gaps | Dead trees on the slabs, still with their roots in the earth and their tops down |
+
+**When the water is back,** the structure stays and does something else. The stages and boats float. The bowls run over, each into the next one. In the third shore the slabs stand in water, and it throws the light further in than the sun ever gets.
+
+[The page for a place](../.claude/skills/environments/SKILL.md#first-a-page) asks these questions again for each part of a shore.
+
 ## Seen from above
 
 - **Ways run where the wall is behind her and the open edge towards us,** so that one looks over her shoulder into the hole.
+- **Whatever hangs comes from the wall behind her.** If it came from above, it would hang between her and our eye.
 - **Far below is pale and soft,** never black, and nothing there is as strong as she is.
 - **The map stays one sheet.** The shores lie in it as rings, the deeper the darker, and the middle stays black until somebody has been there.
 
