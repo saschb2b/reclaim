@@ -53,6 +53,8 @@ public:
     void give(Stand& stand, int top, float feet);
     // Draws them there, onto both of the pages. No `shapes`: 0
     void draw(int colours, int shapes, int top);
+    // For FirstUses, before anybody steps onto the page. Only the programs used by this quality.
+    void ask_for(std::vector<int>& programs, bool shapes);
 
 private:
     enum Shader { kColours, kSlopes, kPaint, kShape, kShaders };

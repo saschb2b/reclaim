@@ -225,6 +225,8 @@ int main(int argc, char** argv) {
     std::vector<int> did;
     double spent = 0, most = 0, goes = -1;
     std::vector<double> took;
+    const bool check_room = number("check_room", 0) != 0;
+    bool entered = false, left = false, late = false;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
@@ -275,13 +277,23 @@ int main(int argc, char** argv) {
         view.step(shown, 1.0 / 60);
         rules.events.clear();
         if (given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
+        const size_t before_draw = graphics.late_shaders().size();
         const double before = now();
         if (given.count("air")) view.set_air(number("air", 0));
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
         draw(shown);
         spent += now() - before, took.push_back(now() - before);
-        if (step > 4 && now() - before > 0.03) printf("step %d took %.0f ms, inside %.2f\n", step, (now() - before) * 1000, shown.indoors.much);
-        if (step > 4) most = std::max(most, now() - before);
+        if (step > 4) most = std::max(most, took.back());
+        if (check_room && step > 0) {
+            if (shown.indoors.much == 1) entered = true;
+            if (entered && shown.indoors.much == 0) left = true;
+            if (took.back() > 0.03) printf("step %d took %.0f ms, inside %.2f\n", step, took.back() * 1000, shown.indoors.much);
+            const auto& names = graphics.late_shaders();
+            for (size_t i = before_draw; i < names.size(); i++) {
+                printf("step %d first asked for %s\n", step, std::string(names[i]).c_str());
+                late = true;
+            }
+        }
         if (step == steps - 1) save(out);
         if (step >= steps && (step - steps) % every == every - 1) save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");
     }
@@ -290,5 +302,6 @@ int main(int argc, char** argv) {
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     window.close();
-    return 0;
+    if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
+    return check_room && (!left || late) ? 1 : 0;
 }

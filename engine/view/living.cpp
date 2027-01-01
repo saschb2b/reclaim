@@ -213,6 +213,12 @@ void LivingPage::add_shaders() {
     shaders_[kShape] = graphics_.add_shader("shape of the living on their page", texts_[4], texts_[6]);
 }
 
+void LivingPage::ask_for(std::vector<int>& programs, bool shapes) {
+    add_shaders();
+    for (const Shader shader : {kColours, kSlopes, kPaint}) programs.push_back(shaders_[shader]);
+    if (shapes) programs.push_back(shaders_[kShape]);
+}
+
 void LivingPage::draw_bodies(int surface, Shader shader) {
     graphics_.set_target(surface);
     graphics_.set_view(0, 0, 1, 1, {0, 0, made_wide_, made_high_});

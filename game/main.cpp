@@ -41,7 +41,7 @@ private:
     void page_land(const reclaim::Rules& state, bool title);
     void fit();
     void show(reclaim::Cost* cost = nullptr);
-    bool prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost = nullptr);
+    bool prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost = nullptr, bool title = false);
     bool picture(const reclaim::Rules& state, reclaim::Trial* before = nullptr);
     bool route(reclaim::Trial& trial, bool keys);
 
@@ -89,7 +89,7 @@ void Play::show(reclaim::Cost* cost) {
     if (cost) cost->mark("Swap");
 }
 
-bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost) {
+bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::Cost* cost, bool title) {
     const double began = Clock::now();
     bool first = true;
     for (;;) {
@@ -109,7 +109,7 @@ bool Play::prepare(reclaim::Trial* trial, const reclaim::Rules& state, reclaim::
         if (first) view_.begin(state);
         first = false;
         do {
-            if (!view_.prepare(state) && !map_.prepare(state)) {
+            if (!view_.prepare(state, title) && !map_.prepare(state)) {
                 if (trial) printf("land ready in %.2f seconds\n", Clock::now() - began);
                 clock_.interrupt();
                 return true;
@@ -124,7 +124,7 @@ bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown
     const auto work = [&](const std::atomic<bool>& stop, std::atomic<bool>& drawing) {
         view_.open(size_, quality);
         view_.begin(rules_);
-        while (!stop && view_.prepare(rules_)) {}
+        while (!stop && view_.prepare(rules_, true)) {}
         while (!stop && map_.prepare(rules_)) {}
         if (stop) return;
         drawing = true;
@@ -333,7 +333,7 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     const double began = Clock::now();
     const bool launch = test == "start" || test == "kept";
     const bool behind = launch && first_picture(cost.quality, [&](bool notice) { cost.loading(notice); });
-    if (!behind && !prepare(nullptr, rules_, &cost)) return false;
+    if (!behind && !prepare(nullptr, rules_, &cost, launch)) return false;
     if (window_.closing()) return false;
     cost.note("load", rules_, 0, began);
     if (launch) {
@@ -438,7 +438,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     if (!trial && first_picture(Quality::kFull, {})) {
         if (window_.closing()) return true;
         clock_.interrupt();
-    } else if (maps ? !stand_on(*trial, false, false) : !prepare(trial, rules_)) return !trial && window_.closing();
+    } else if (maps ? !stand_on(*trial, false, false) : !prepare(trial, rules_, nullptr, !trial || pages)) return !trial && window_.closing();
     if (!trial) speaker_.open(sounds_.mixer);
     if (story && trial->visit == reclaim::EveningRun::kAll) {
         pages_.skip();
@@ -504,6 +504,11 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             }
             if (!was_open && pages_.open()) keep();
             if (was_open && !pages_.open()) {
+                if (!playing && rules_.is_home() && !view_.room_ready()) {
+                    reclaim::first_room(window_, devices_, draw_.graphics, screen_.ink, view_);
+                    if (window_.closing()) return true;
+                    clock_.interrupt();
+                }
                 if (!playing && pages_.continuing) view_.look_at(rules_.hero.x, rules_.hero.y - 10);
                 playing = true;
             }

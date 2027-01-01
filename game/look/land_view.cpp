@@ -82,7 +82,7 @@ void LandView::close() {
     effects_.clear();
     scene_.close();
     lens_.close();
-    is_open_ = is_ready_ = false;
+    is_open_ = is_ready_ = room_ready_ = false;
 }
 
 void LandView::begin(const Rules& state) {
@@ -155,7 +155,31 @@ void LandView::prepare_shore() {
     graphics_.set_settings(before);
 }
 
-bool LandView::prepare(const Rules& state) {
+bool LandView::prepare(const Rules& state, bool title) {
+    return prepare_land(state) || (!title && state.is_home() && prepare_room());
+}
+
+bool LandView::prepare_room() {
+    if (room_ready_) return false;
+    if (first_draws_.empty()) {
+        next_uses_ = FirstUses::kRooms;
+        // She can first see the woman when the roof opens.
+        scene_.living_programs(first_draws_);
+        for (const auto kind : {ShaderSet::kSunbeam, ShaderSet::kSunPatch, ShaderSet::kStillInLight}) {
+            if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
+        }
+        // The two lighter qualities use the outdoor programs in the house too.
+        if (is_full(quality_)) {
+            first_draws_.push_back(shaders_[ShaderSet::kRelief]);
+            first_draws_.push_back(shaders_[ShaderSet::kBody]);
+        }
+    }
+    prepare_draws(true);
+    room_ready_ = first_draws_.empty();
+    return !room_ready_;
+}
+
+bool LandView::prepare_land(const Rules& state) {
     if (land_.step()) return true;
     if (is_ready_) return false;
     if (prepare_draws(state.is_home())) return true;

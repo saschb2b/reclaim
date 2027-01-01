@@ -11,6 +11,7 @@
 #include "view/first_uses.h"
 #include "view/grove.h"
 #include "view/heights.h"
+#include "view/living.h"
 #include "view/shader_set.h"
 #include "view/vista.h"
 
@@ -52,6 +53,17 @@ void test_names(Drawing& drawing) {
             missing.append(missing.empty() ? " " : ", ").append(name);
         }
         printf("quality %d: %d of %d shaders are not in the list:%s\n", quality + 1, count, all, missing.c_str());
+    }
+    LivingPage living(drawing.graphics);
+    for (const bool shapes : {false, true}) {
+        std::vector<int> programs;
+        living.ask_for(programs, shapes);
+        check(programs.size() == (shapes ? 4u : 3u), "only a page with shapes asks for the last program");
+        for (const int shader : programs) {
+            const auto name = drawing.graphics.shader_name(shader);
+            known.insert(name);
+            check(std::find(listed.begin(), listed.end(), name) != listed.end(), "first draw of " + std::string(name));
+        }
     }
     // Those of our pages lie in the pack, and are not here.
     for (const std::string_view name : listed) {

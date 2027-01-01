@@ -31,7 +31,7 @@ void Indoors::build(Land& land) {
     each_cell(from.x, from.y, to.x, to.y, [&](int column, int row) {
         const size_t i = static_cast<size_t>(row * land.columns + column);
         land.solid[i] = is_wall((column + 0.5) * kCell, (row + 0.5) * kCell);
-        land.ground[i] = Ground::kPath, land.full[i] = land.grass[i] = 0;
+        land.ground[i] = Ground::kBoards, land.full[i] = land.grass[i] = 0;
     });
     for (const int side : {0, 1}) open(land, side, false);
 }

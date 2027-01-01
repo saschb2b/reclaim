@@ -124,6 +124,12 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 
 ## The first steps at home
 
+Walk in and out at noon. Try Full and then Smallest (`q=0`). After the first yard picture the walk must ask for no new program. The check fails if Taper misses the room or never comes out. Read the longest time separately. It should stay below 100 ms.
+
+```sh
+python3 tools/reclaim.py time .build/check/game/shot .build/door.png q=2 wide=2560 high=1440 land=home x=474 y=196 wind=0 steps=240 tale=2 told=12 her_x=356 her_y=172 hour=12.2 do=40:180,99:stand,155:0,218:stand check_room=1
+```
+
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
 
 A hidden window starts on the title. Choose Play, walk, sweep and throw. Each run checks that a second pile still lies ahead in the picture when the first clears. A second tap four steps early must still count.

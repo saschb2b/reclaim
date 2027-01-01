@@ -38,6 +38,8 @@ void in_and_out() {
     House g;
     g.blow(0);
     g.run(0.1);
+    const Point floor = Indoors::at(0, -32);
+    check(g.underfoot(floor.x, floor.y) == Footing::kBoards, "boards underfoot even when leaves lie in the yard");
     // A step into the doorway and back again, as often as one likes
     const Input west{-1, 0}, east{1, 0};
     for (int i = 0; i < 4; i++) {

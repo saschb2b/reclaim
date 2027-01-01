@@ -46,6 +46,7 @@ public:
     // They have been moved since then.
     void follow(const std::vector<Stand>& stands);
 
+    void living_programs(std::vector<int>& programs) { living_.ask_for(programs, shapes() != 0); }
     int colours() const { return canvases_[kColours]; }
     int shapes() const { return canvases_[kShapes]; }  // or 0
     int grass() const { return living_.grass(); }      // LivingPage::grass

@@ -34,7 +34,10 @@ public:
     // Another land, or the same one anew
     void begin(const Rules& state);
     // A portion of what is needed before anybody sees it. False if nothing was left to do.
-    bool prepare(const Rules& state);
+    bool prepare(const Rules& state, bool title = false);
+    // The title sees the closed roof. After it, try one link or draw per call before play begins.
+    bool prepare_room();
+    bool room_ready() const { return room_ready_; }
     double done() const { return 0.9 * land_.done() + (is_ready_ ? 0.1 : 0); }
 
     // After every step of the rules, so that nothing of what happens in it is lost
@@ -62,6 +65,7 @@ public:
     std::function<void(const char*)> after;
 
 private:
+    bool prepare_land(const Rules& state);
     bool prepare_draws(bool home);
     void prepare_shore();
     void follow(const Rules& state, int passed);
@@ -87,7 +91,7 @@ private:
     Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
-    bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    bool is_open_ = false, is_ready_ = false, is_new_ = true, room_ready_ = false;
     LowAir low_air_;
     double much_air_ = 0.34;
     RunView run_;

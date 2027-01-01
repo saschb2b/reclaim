@@ -40,6 +40,10 @@ We added the line of fire with the same blend as the other particles.
 `LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
 The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
 
+**Before the roof opens.** The title needs only the yard. When the player leaves the title for home,
+the grass moves again while the game prepares the woman, the window light and the indoor walls.
+`LivingPage::ask_for` names the programs that draw her at this quality. Each link and each first draw gets a turn of its own.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
