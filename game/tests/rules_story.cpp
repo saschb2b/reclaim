@@ -32,11 +32,18 @@ struct Story : Garden {
             run(0.5);
         }
         if (story.at < 1 || !wait(20, [&] { return people.at(0).inside; })) return false;
-        walk(261, 220);
+        walk(Indoors::door(0).x, Indoors::door(0).y);
         act();
         if (story.at != 2 || near.act != Act::kOpen || !saying.there()) return false;
-        walk(399, 218);
-        act();
+        walk(Indoors::door(1).x, Indoors::door(1).y);
+        walk(Indoors::at(50, -20).x, Indoors::at(50, -20).y);
+        if (!wait(4, [&] { return story.at == 3; }) || cut.on() || gust(hero.x, hero.y) > 0) return false;
+        // Out and in again, and it is the same hour. Only what the two of them have in there takes the tale on.
+        walk(Indoors::door(1).x, Indoors::door(1).y);
+        run(9);
+        if (cut.on() || story.at != 3 || dark != 0) return false;
+        walk(Indoors::at(50, -20).x, Indoors::at(50, -20).y);
+        if (!wait(10, [&] { return cut.on(); })) return false;
         settle();
         if (story.at != 4) return false;
         walk(kHouse.step.x + 6, kHouse.step.y + 14);

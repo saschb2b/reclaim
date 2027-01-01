@@ -216,7 +216,10 @@ bool talks_on(const std::string& path) {
     if (g.talk.on() || g.stool != 1 || loaded.stool != 1) return false;
     // A row that has fewer steps one day still opens.
     g.talked[Talk::kStone] = 100;
-    return save.write(g) && save.load(loaded) == Read::kReady && loaded.talked[Talk::kStone] == Talk::steps_of(Talk::kStone);
+    if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talked[Talk::kStone] != Talk::steps_of(Talk::kStone)) return false;
+    // So does one that was saved in a step which is no longer there. The talk is over then.
+    g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = Talk::steps_of(Talk::kStone), g.talk.t = 0;
+    return save.write(g) && save.load(loaded) == Read::kReady && !loaded.talk.on();
 }
 
 // Settings from before there was any sound get it, and nothing else in them changes.

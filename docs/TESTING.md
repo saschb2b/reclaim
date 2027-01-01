@@ -86,7 +86,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_talks` hears every talk to its end, with the time of each step. It leaves Okka's first one at each of its steps and comes back: no line may be missing, and none may come twice. It also hurries through one, and asks for the order in which they come. `play_save` stops in a silence and goes on there.
-- `rules_people` turns the wind on both faces of the heath. On the dry heath the four wait at the fire. In the morning everyone walks to the sheltered side again.
+- `rules_people` turns the wind on both faces of the heath. On the dry heath the four are at the fire before sunset and wait there. In the morning everyone walks to the sheltered side again.
 - `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
@@ -94,6 +94,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_camp` tries both sides of the stone on twenty days and nights. It measures the mean distance to the first head that comes up and the shortest time to a howl. The night runs keep the same wind. For a diversion, throw to one side from 260 pixels out. Wait 1.3 seconds and pass on the other side. Repeat the same walk without the throw.
 - `rules_hunt` starts with all six already chasing. Taper rolls alongside the house or rock and cuts back behind it. She tries each side from twenty head starts. The open run repeats the house run with its walls removed. After eleven seconds she must be unhurt and have had two seconds clear of the whole pack. Other plays watch the pack on the bank, on the scent and asleep.
 - `rules_water` waits through the first rain on dust. It crosses the lake by leaf, glide and bridge. It tries each skill with neither piece, with each alone and with both, on dry and green ground.
+- `rules_indoors` goes into her house and out again, turns round in the doorway, looks for the way past everything that stands in there, and feels for the wind in every corner.
 - `rules_story` starts at her house with seeds 1, 2 and 3. It reads the land and uses the controls all the way. It waits for the wind, takes both pieces, puts the old one back to sleep and stays in the garden. It must be able to play on after the end.
 
 **Two states of the rules** can be compared line by line: `.build/check/game/trace SEED home|dry|green SECONDS` prints what happens in a play. If a change should have changed nothing, both print the same.
@@ -126,6 +127,12 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 
 ## The first steps at home
 
+Walk in and out at noon. Try Full and then Smallest (`q=0`). After the first yard picture the walk must draw with only programs that have drawn before. The check fails if Taper misses the room or never comes out. Read the longest time separately. It should stay below 100 ms.
+
+```sh
+python3 tools/reclaim.py time .build/check/game/shot .build/door.png q=2 wide=2560 high=1440 land=home x=474 y=196 wind=0 steps=240 tale=2 told=12 her_x=356 her_y=172 hour=12.2 do=40:180,99:stand,155:0,218:stand check_room=1
+```
+
 After [building](ENGINE.md#build), start `.build/check/game/reclaim` to play. Its models travel inside it. The [buttons](GAME.md#playing) are a proposal.
 
 A hidden window starts on the title. Choose Play, walk, sweep and throw. Each run checks that a second pile still lies ahead in the picture when the first clears. A second tap four steps early must still count.
@@ -142,7 +149,7 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shot
 
 ## Words while one plays
 
-`play_speech` asks where a line stands: above the head, at the edge for somebody outside of the picture, and clear of whoever stands behind. `--talk` plays two scenes for a film. In the yard Gran speaks from outside of the picture, catches Taper, and both speak in turn. On the heath stand the palest sand at noon and three people close together. `--talk-night` does the same in a wet night. `--talk-okka` plays Okka's two talks with Taper (`okka-0000.png`), then one that Taper leaves in the middle (`away-0000.png`). The run fails if a line leaves the page or covers whoever speaks. `contrast.py` measures the letters against the ground around them.
+`play_speech` asks where a line stands: above the head, at the edge for somebody outside of the picture, and clear of whoever stands behind. `--talk` plays two scenes for a film. In the yard Gran speaks from outside of the picture, catches Taper, and both speak in turn. On the heath stand the palest sand at noon and three people close together. `--talk-night` does the same in a wet night. `--talk-okka` plays Okka's two talks with Taper (`okka-0000.png`), then one that Taper leaves in the middle (`away-0000.png`), then those of the other three (`others-0000.png`). `--talk-rows` saves one still of lines with two, three and four rows, by day on pale sand and at night at the fire, and fails if they cover anybody. The run fails if a line leaves the page or covers whoever speaks. `contrast.py` measures the letters against the ground around them.
 
 ```sh
 mkdir -p .build/shots/talk
