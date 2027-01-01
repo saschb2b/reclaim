@@ -33,19 +33,16 @@ double lowest_of(const Stand& stand) { return stand.wading.deep > 0 ? stand.spot
 
 bool has_side(const Slant& fall) { return fall.across != 0 || fall.down != 0; }
 
-// How far somebody has got up out of the ground. Who has no line yet is a piece of the land.
+// How far somebody has got up out of the ground. Who has no line yet is a piece of the land, and throws no more shadow than that.
 float risen(const Stand& stand) { return stand.living && stand.living->in_ground ? std::clamp(stand.living->line, 0.0f, 1.0f) : 1; }
 
-// The grass around a hump has to have the light of the meadow.
-float shown_of(const Stand& stand) { return 0.35f + 0.65f * risen(stand); }
-
 // How much of the shadow of something is there: it goes while that leaves the floor.
-float grounded(const Stand& stand) { return shown_of(stand) * (1 - part_of(static_cast<float>(stand.touch.parted), static_cast<float>(kStarts), static_cast<float>(kFades))); }
+float grounded(const Stand& stand) { return risen(stand) * (1 - part_of(static_cast<float>(stand.touch.parted), static_cast<float>(kStarts), static_cast<float>(kFades))); }
 
 // Below a flame it is light. So the more of all light there is its own the less it keeps from the floor.
 float kept_by(const Frame& frame, const Stand& stand) {
     constexpr float kClose = 10, kBeside = 20, kMuch = 2.5f;
-    if (!stand.type->shines()) return shown_of(stand);
+    if (!stand.type->shines()) return risen(stand);
     const float x = static_cast<float>(stand.touch.x + stand.spot.aside), y = static_cast<float>(stand.spot.y);
     float shares[Lamps::kMost], own = 0;
     FireShadows::find_shares(frame.lighting, x, y, stand.low ? kLowerFloor : 0, shares);

@@ -341,12 +341,14 @@ void Look::put_wind() const {
 
 void Look::put_heavy() const {
     constexpr int kHeavy = 16;  // as many as the shader has room for
-    float heavy[3 * kHeavy] = {}, *next = heavy;
+    float heavy[4 * kHeavy] = {}, *next = heavy;
     for (const Stand& stand : frame_.stands) {
         if (!stand.living || stand.living->presses <= 0 || next == std::end(heavy)) continue;
         const Living& one = *stand.living;
-        const double way = one.turned * 3.14159265 / 180, ahead = static_cast<double>(one.ahead);
-        for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses)}) *next++ = static_cast<float>(value);
+        const double way = one.turned * 3.14159265 / 180, ahead = static_cast<double>(one.ahead), east = static_cast<double>(one.combs[0]), south = static_cast<double>(one.combs[1]);
+        // How much it combs in steps of 1 / 32, and the way of that, in one number
+        const double much = std::round(std::min(std::hypot(east, south), 1.0) * 32), combs = much > 0 ? much * 8 + std::atan2(south, east) + 3.14159265 : 0;
+        for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses), combs}) *next++ = static_cast<float>(value);
     }
     put(graphics_, "Heavy", heavy);
 }

@@ -11,13 +11,13 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 3. **Never from scratch.** Light, shadow, water, rain, mud, wind, plants, steps in the sand, sound, controllers, files: [the engine](docs/ENGINE.md) very probably has it, polished for weeks. Look there first, and use as much of it as you can. For camps, ways, skills and levels look into Open Work Work.
 4. **Never out of one's own head.** Before a direction, a rule, a land, a body, a page or a number that a player feels, see how others have solved it, why, and where it went wrong for them. Take their reasons, and never clone. The skill `look-first` says how, and [`docs/research/`](docs/research/) has what is known already.
 5. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
-6. `python3 tools/reclaim.py check` runs what can be proven here. A number or a picture proves something, a feeling does not. Say what could not be tried.
+6. `python3 tools/reclaim.py check` runs what can be proven here. Show a number or a picture as proof, and say what could not be tried.
 7. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
 8. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `concepts`, `story`, `rules`, `maps`, `land`, `light`, `water`, `rooms`, `figures`, `sidekick`, `play`, `pages`, `sound`, `keeper` and `moments`.
 
-**Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `look-first` for whoever is about to decide or build something new, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
+**Skills:** `characters` for everybody who lives in this world, `environments` for whoever makes or judges a part of a place, `engine` for its C++ and for new states of it, `look-first` for whoever is about to decide or build something new, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else, `writing` for every sentence that somebody will read.
 
-Correct a document in the change that makes it wrong. Write plain English in short sentences, and write everything in one place only.
+Correct a document in the change that makes it wrong, and write everything in one place only. How a sentence is written, in the game and outside of it, stands in the skill [writing](.claude/skills/writing/SKILL.md).
 
 ## What always holds
 
@@ -28,7 +28,7 @@ Correct a document in the change that makes it wrong. Write plain English in sho
 - **Whoever lives here is modelled in the way of Taper:** people, animals, and the others, who have [got up out of the ground of their land](docs/GAME.md#what-lives-here), with her line, her tones and her care, made by our own scripts (skill `characters`). What they live in is the engine's. Nothing is pixel art, neither figures nor things nor letters, and not for a while either: until somebody has their body they are plain clay, and [the design](docs/GAME.md#what-is-there) says so.
 - **Pictures and sounds are our own.** Nothing generated, nothing of others.
 - **Others' work keeps its notice.** What is adapted from Open Work Work (MIT) says so at the head of its file, with the copyright line.
-- **The story is the owner's.** What an agent proposes is marked as a proposal until the owner has taken it. Texts in the game are placeholders until they are written.
+- **The story is the owner's.** What an agent proposes is marked as a proposal until the owner has taken it. Texts in the game are placeholders until `story` has written them by the skill `writing` and the owner has read them.
 - **Never in a commit:** programs, saves, credentials, device logs, addresses and paths of somebody's computer. This repository is public.
 
 ## Pull requests and merging
@@ -47,6 +47,7 @@ GitHub then merges it as soon as `CI gate` passes, and deletes the branch. No co
 - **Whoever opens it brings it in.** A draft only while work remains, then ready and armed in the same step. A red check is yours until it has merged.
 - Commits name only their author, without `Co-Authored-By` lines.
 - Every description has the one shape of [docs/PULL-REQUESTS.md](docs/PULL-REQUESTS.md), with pictures from the branch `pr-media`. The skill `pr-description` writes and checks it.
+- **Whoever builds an idea from [the collection](docs/CONCEPTS.md)** adds its picture to its row [in the same request](docs/PULL-REQUESTS.md#a-concept-that-becomes-real).
 - What a player notices gets an entry of its own in [changelog.d/](changelog.d/README.md), never in `CHANGELOG.md`.
 - Bring in `main` for a conflict and before the last proof. Never rebase or force-push.
 - After the merge delete the local branch. If it breaks `main`, fix it forward at once.

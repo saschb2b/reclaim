@@ -1,0 +1,1 @@
+- **Listen to the ground.** The pack can hear a step further over dry straw, fallen leaves and heather than on the bare path.
