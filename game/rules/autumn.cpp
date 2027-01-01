@@ -1,4 +1,4 @@
-// The last morning. The room is still a stand-in at the door.
+// The last morning. The prints lead to the house.
 #include "game/rules/bench.h"
 
 namespace reclaim {
@@ -9,7 +9,7 @@ constexpr double kStep = 1. / 60;
 
 void Bench::leaves() {
     const bool again = game.opening == State::kAutumn;
-    // Keep what she has uncovered. Rebuild the yard with its wider house and wood pile.
+    // Keep what she has uncovered. Rebuild the yard with the wood pile and open the door in the lee.
     State saved;
     if (again) saved = std::move(static_cast<State&>(game));
     begin(kGrown);
@@ -32,6 +32,10 @@ void Bench::leaves() {
         harm.x = kGate.x, harm.y = kGate.y, harm.dir = kPi;
         game.people.push_back(harm);
     }
+    Indoors::build(game.land);
+    game.wind.a = 0, game.wind.lee_is_east = true;
+    game.step_indoors(kStep);
+    if (Indoors::has(game.hero.x, game.hero.y)) game.indoors.much = 1;
     game.hat.wearer = State::Hat::kTaper;
     game.hat.at = {game.hero.x, game.hero.y};
     game.hat.height = game.hero.sits ? 17 : 22;
@@ -67,7 +71,9 @@ void Bench::autumn(Input input) {
         input.ember = input.roll = input.stone = false;
         input.sweep &= game.broom;
         game.step(kStep, input);
+        game.step_indoors(kStep);
         game.is_swept();
+        const bool inside = Indoors::has(h.x, h.y);
         const bool swept = std::any_of(game.swept.begin(), game.swept.end(), [](const Swept& heap) { return heap.gone > 0; });
         if (!game.broom) {
             if (offer(kBroom, "Take broom")) game.broom = true;
@@ -75,15 +81,15 @@ void Bench::autumn(Input input) {
             game.show_hint(kSweep);
         } else if (!h.jar) {
             game.hint = kOnNothing;
-            if (offer(kJar, "Take Gran")) h.jar = true, game.jar = {};
+            if (inside && offer(kJar, "Take Gran")) h.jar = true, game.jar = {};
         } else if (!game.knife && !game.hearth_lit) {
-            if (offer(kHouse.hearth, "Blow")) {
-                h.dir = std::atan2(kHouse.hearth.y - h.y, kHouse.hearth.x - h.x);
+            if (inside && offer(kCoals, "Blow")) {
+                h.dir = std::atan2(kCoals.y - h.y, kCoals.x - h.x);
                 game.hearth_lit = true;
-                game.tell(Event::kKindle, kHouse.hearth.x, kHouse.hearth.y);
+                game.tell(Event::kKindle, kCoals.x, kCoals.y);
             }
         } else if (!game.knife) {
-            if (offer(kKnife, "Take knife")) {
+            if (inside && offer(kKnife, "Take knife")) {
                 game.knife = true;
                 game.hearth_lit = false;  // the ember goes with her
             }

@@ -661,7 +661,10 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             if (rules_.talk.on() && rules_.at_bench && rules_.talk.t > 2 && rules_.talk.which != reclaim::Talk::kMyTurn) {
                 const auto& other = rules_.people.at(static_cast<size_t>(rules_.talk.who));
                 const auto middle = view_.seen((rules_.hero.x + other.x) / 2, (rules_.hero.y + other.y) / 2);
-                if (std::abs(middle.x - 0.5) > 0.09 || view_.magnification() < 1.4) return false;
+                if (std::abs(middle.x - 0.5) > 0.09 || view_.magnification() < 1.4) {
+                    std::fprintf(stderr, "Talk %d at step %d, centre %.2f, scale %.2f\n", rules_.talk.which, step, middle.x, view_.magnification());
+                    return false;
+                }
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();

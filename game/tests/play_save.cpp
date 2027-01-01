@@ -190,6 +190,16 @@ bool yard(const std::string& path) {
     morning.open(morning.game.opening);
     if (!morning.game.broom || morning.game.swept.front().gone != 1 || morning.game.prints.size() != 2 ||
         morning.game.prints.back().foot.x != 296 || morning.game.prints.front().when != 1.7 || morning.game.hero.jar) return false;
+    // Come back at the table. The jar still stands there and the door opens onto the same yard.
+    morning.game.hero.sits = false;
+    morning.game.hero.x = 281, morning.game.hero.y = 175;
+    if (!save.write(morning.game) || save.load(b.game) != Read::kReady) return false;
+    b.open(b.game.opening);
+    if (!b.game.jar.is_down || b.game.indoors.much != 1 || !Indoors::is_open(b.game.land, 1)) return false;
+    Input take;
+    take.act = true;
+    b.play(take);
+    if (b.game.jar.is_down || !b.game.hero.jar) return false;
     morning.open(State::kRiver);
     Rules river;
     return save.write(morning.game) && save.load(river) == Read::kReady && river.opening == State::kRiver &&

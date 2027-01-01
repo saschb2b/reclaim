@@ -20,7 +20,7 @@ Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part
 
 bool Hearths::burns(const Thing& fire, const Rules& state) {
     if (fire.kind != Thing::kFire) return false;
-    return state.is_home() ? state.hearth_lit && (!state.autumn || state.at_bench) : state.night() > 0.25 && state.rain < 0.5;
+    return state.is_home() ? state.hearth_lit && !state.autumn : state.night() > 0.25 && state.rain < 0.5;
 }
 
 double Hearths::high(const Rules& state) {
@@ -91,7 +91,7 @@ void Hearths::show_inside(const Rules& state, Fx& fx) {
     const double door = (state.wind.lee_is_east ? 1 : -1) * (Indoors::kHalf - 14);
     fx.pool(fx.at(kHouse.x + door, Indoors::kFront + Indoors::kDoor), 22, Colour{0.62f, 0.74f, 0.95f}, static_cast<float>(0.22 * (1 - clamp(night, 0, 1)) * much));
     if (state.autumn) {  // The hearth is grey. Under the ash it still glows, and nobody sees that before they stand at it.
-        const double near = (1 - smooth(24, 42, length(state.hero.x - kHearth.x, state.hero.y - kHearth.y))) * much * restless;
+        const double near = (state.hearth_lit ? 1.6 : 1 - smooth(24, 42, length(state.hero.x - kHearth.x, state.hero.y - kHearth.y))) * much * restless;
         fx.glow(fx.at(kHearth.x + 2, kHearth.y + 1, 3, 6), 9, kGlows, static_cast<float>(0.95 * near));
         fx.lamp(kFires - 1, fx.at(kHearth.x + 2, kHearth.y + 6, 8), 60, kGlows * static_cast<float>(1.1 * near), 3);
         return;
