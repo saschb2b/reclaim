@@ -14,11 +14,9 @@ using Step = Talk::Step;
 constexpr Step says(const char* text) { return {Step::kSays, Talk::kThem, 0, text}; }
 constexpr Step taper(const char* text) { return {Step::kSays, Talk::kTaper, 0, text}; }
 constexpr Step silence(double seconds) { return {Step::kSilent, Talk::kThem, seconds, nullptr}; }
-constexpr Step kDown{Step::kPutsDown, Talk::kTaper, 1, nullptr}, kKnock{Step::kKnocks, Talk::kThem, 2, nullptr}, kStool{Step::kPushes, Talk::kThem, 1, nullptr};
+using yard_lines::kDown;
 constexpr Step kAround{Step::kWalksRound, Talk::kThem, 3, nullptr}, kNoBarn{Step::kLooksRound, Talk::kTaper, 1.4, nullptr}, kSpark{Step::kBeats, Talk::kThem, 1.2, nullptr}, kAtHat{Step::kLooksAtHat, Talk::kThem, 0.8, nullptr};
 
-constexpr Step kHat[] = {says("Where did you get that hat?"), taper("From my gran."), says("She still has my goat."), kDown, taper("She's in here."), kKnock,
-                         says("And the goat?"), taper("It ate the curtains."), says("Good."), kStool};
 constexpr Step kStone[] = {taper("Did she touch the stone?"), says("She made me smell her hand."), taper("Onions?"), says("Onions.")};
 constexpr Step kBarn[] = {says("Mind the sparks. The barn...")};
 constexpr Step kRike[] = {kNoBarn, taper("What barn?"), says("Well. Rike came by, and..."), kSpark, taper("Who's Rike?"), kAtHat, silence(1)};
@@ -37,10 +35,11 @@ template <int N>
 constexpr Row row(Person::Kind with, const Step (&steps)[N], Way way = kOneBegins) { return {with, steps, N, way}; }
 
 // As Talk::Which has them. Of two with the same one the first comes first.
-constexpr Row kRows[] = {row(Person::kOkka, kHat), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll),
+constexpr Row kRows[] = {row(Person::kOkka, yard_lines::kAtFire), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll),
                          row(Person::kHer, yard_lines::kGotYou, kRuns), row(Person::kHer, yard_lines::kTooBig, kRuns), row(Person::kHer, yard_lines::kButter, kRuns),
                          row(Person::kHer, yard_lines::kUncle, kRuns), row(Person::kHer, yard_lines::kCup, kRuns), row(Person::kHer, yard_lines::kMyTurn, kRuns),
-                         row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kPant, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns)};
+                         row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kPant, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns),
+                         row(Person::kTjark, yard_lines::kAtGate, kRuns)};
 static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines
@@ -82,7 +81,7 @@ int Rules::talk_with(const Person& person) const {
 }
 
 bool Rules::is_told(const Person& person) const {
-    for (int i = 0; i < Talk::kMany; i++) if (kRows[i].with == person.kind && talked[i] < Talk::steps_of(i)) return false;
+    for (int i = 0; i < Talk::kMany; i++) if (kRows[i].way == kOneBegins && kRows[i].with == person.kind && talked[i] < Talk::steps_of(i)) return false;
     return true;
 }
 
@@ -155,7 +154,7 @@ bool Rules::is_away() const { return !talk.runs() && length(hero.x - talk.from.x
 
 // Returns whether the press belonged to the talk.
 bool Rules::step_talk(double dt, bool use) {
-    if (jar.is_down && (cut.on() || dead > 0 || awake || (!talk.on() && length(hero.x - jar.at.x, hero.y - jar.at.y) > kFarthest + kStepAway))) jar = {}, hero.jar = !awake;
+    if (!at_bench && jar.is_down && (cut.on() || dead > 0 || awake || (!talk.on() && length(hero.x - jar.at.x, hero.y - jar.at.y) > kFarthest + kStepAway))) jar = {}, hero.jar = !awake;
     if (!talk.on()) return false;
     if (cut.on() || dead > 0 || awake) return talk = {}, false;
     const Talk::Step& now = *talk.now();
@@ -165,7 +164,8 @@ bool Rules::step_talk(double dt, bool use) {
     case Talk::Step::kSays:
         // Her line stands until it is read, wherever she goes. The next one is not said.
         if (is_away()) return talked[talk.which] = static_cast<int8_t>(talk.step + 1), talk = {}, false;
-        if (runs && !use) {
+        if ((runs || (opening == kRiver && talk.which == Talk::kHat)) && !use) {
+            talk.t = std::min(talk.t, talk.lasts());
             saying.t = std::min(saying.t, saying.lasts - kBreath);
             break;
         }

@@ -155,7 +155,13 @@ public:
         }
         if (file_[4] >= 13) {
             field(r.opening);
-            if (r.opening > State::kSwapped || (r.opening != State::kJourney) != (home && width == kYardWidth)) return false;
+            const bool yard = r.opening != State::kJourney && r.opening != State::kRiver;
+            if (r.opening > State::kRiver || yard != (home && width == kYardWidth) || (home && r.opening == State::kRiver)) return false;
+            if (r.opening == State::kAutumn) {
+                fields(r.broom, r.knife, r.gate, r.prints);
+                if (!r.autumn || r.people.size() != 1 || r.gate < 0 || r.gate > 1) return false;
+                for (const auto& print : r.prints) if (m.at(print.foot.x, print.foot.y) < 0 || print.when < 0) return false;
+            }
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
@@ -260,6 +266,7 @@ private:
     void field(Growth& v) { fields(v.kind, v.x, v.y, v.r, v.t, v.lasts, v.held, v.look); }
     void field(Leaf& v) { fields(v.x, v.y, v.across, v.down, v.r, v.look); }
     void field(Ring& v) { fields(v.x, v.y, v.t, v.lasts, v.r, v.hard); }
+    void field(State::Print& v) { fields(v.when, v.foot, v.left); }
     void field(Swept& v) { fields(v.x, v.y, v.gone, v.dir); }
     void field(Place& v) { fields(v.x, v.y, v.seat, v.kind); }
     void field(Text& v) { fields(v.text, v.t, v.lasts, v.who, v.at); }

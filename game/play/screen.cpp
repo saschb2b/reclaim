@@ -61,7 +61,7 @@ void Screen::step(const Rules& state, const Input& input) {
         const double still = state.hero.still * 60;
         if (state.has_stone) next = {"Throw", Key::kStone, {state.hero.x, state.hero.y}, 0, true};
         else if (near_ != Act::kNone) {
-            if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
+            if (state.at_bench || state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
                 next = {near_ == Act::kLift ? "Lift" : state.near.word, Key::kUse, {state.near.x, state.near.y}, was_hold_ ? state.hold / state.near.hold : 0};
         } else if (state.signs.dodge > 0 || state.signs.run > 0) {
             const Key key = state.signs.dodge > 0 ? Key::kRoll : Key::kRun;
@@ -81,7 +81,7 @@ void Screen::step(const Rules& state, const Input& input) {
                     else nearer(leaf.x, leaf.y);
                 }
                 // Bare ground teaches the next stroke, even if the first came before her words.
-                if (state.is_home() && (cleared || best >= 40)) next = {};
+                if (state.is_home() && !state.at_bench && (cleared || best >= 40)) next = {};
             }
             if (skill == kEmber) for (const Thing& t : state.land.things) if (t.kind == Thing::kFire) nearer(t.x, t.y);
         }
@@ -111,7 +111,7 @@ void Screen::prompt(const Rules& state, const LandView& view) {
         draw_sign(ink, page, Key::kRoll, "Skip", w_ / 2, h_ - 22 * page.s, smooth(0, 12, skip_left_), state.skip);
         return;
     }
-    if (state.at_bench && state.talk.on() && state.saying.there()) {
+    if ((state.at_bench || state.opening == State::kRiver) && state.talk.on() && state.saying.there()) {
         const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
         draw_sign(ink, page, Key::kUse, "Next", w_ / 2, h_ - 22 * page.s, smooth(0.3, 0.6, state.talk.t));
         return;

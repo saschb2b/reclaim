@@ -147,7 +147,7 @@ bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown
 }
 
 void Play::props(const reclaim::Rules& state) {
-    if (!state.at_bench) return;
+    if (!state.at_bench && state.opening != reclaim::State::kRiver) return;
     if (!pages_.open() || pages_.page() == reclaim::Pages::kHome)
         drift_ = std::fmod(drift_ + std::cos(state.wind.a) * state.wind.strong, 560.);
     const auto was = draw_.graphics.settings();
@@ -498,7 +498,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     }
     else if (!pages_.continuing && trial && !trial->asleep && !pages) rules_.start_home();
     else if (!pages_.continuing) bench_.open();
-    else if (rules_.opening != reclaim::State::kJourney) bench_.open(rules_.opening);
+    else if (rules_.opening != reclaim::State::kJourney && rules_.opening != reclaim::State::kRiver) bench_.open(rules_.opening);
     else screen_.resume(rules_);
     if (goes_along_) view_.go_with(&small_);
     bool playing = false;
@@ -645,8 +645,9 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
-            if (!rules_.at_bench || step > 10800)
-                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && !rules_.at_bench;
+            const bool told = rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
+            if (told || step > 14400)
+                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && told;
             continue;
         }
         if (trial && trial->shows_controls) {

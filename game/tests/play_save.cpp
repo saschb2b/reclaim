@@ -180,7 +180,19 @@ bool yard(const std::string& path) {
         second.open(second.game.opening);
         if (second.game.hero.sits != (part != State::kGrown) || second.game.people.size() != (part == State::kTwelve ? 2u : 1u)) return false;
     }
-    return true;
+    b.prints = {{1.7, {348, 247}, true}, {3, {296, 253}, false}};
+    b.open(State::kAutumn);
+    b.game.swept.front().gone = 1;
+    b.game.broom = true;
+    Bench morning;
+    if (!save.write(b.game) || save.load(morning.game) != Read::kReady) return false;
+    morning.open(morning.game.opening);
+    if (!morning.game.broom || morning.game.swept.front().gone != 1 || morning.game.prints.size() != 2 ||
+        morning.game.prints.back().foot.x != 296 || morning.game.prints.front().when != 1.7 || morning.game.hero.jar) return false;
+    morning.open(State::kRiver);
+    Rules river;
+    return save.write(morning.game) && save.load(river) == Read::kReady && river.opening == State::kRiver &&
+           river.hero.jar && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
 }
 
 // Left in the middle of a talk, it goes on in the same step.

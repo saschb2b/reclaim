@@ -19,7 +19,7 @@ Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part
 
 bool Hearths::burns(const Thing& fire, const Rules& state) {
     if (fire.kind != Thing::kFire) return false;
-    return state.is_home() ? state.hearth_lit && !state.autumn : state.night() > 0.25 && state.rain < 0.5;
+    return state.is_home() ? state.hearth_lit && (!state.autumn || state.at_bench) : state.night() > 0.25 && state.rain < 0.5;
 }
 
 double Hearths::high(const Rules& state) {
@@ -43,7 +43,7 @@ void Hearths::show(const Rules& state, Effects& effects) {
 void Hearths::show_fire(const Rules& state, const Thing& fire, int own, Fx& fx) {
     const double restless = 0.86 + 0.09 * std::sin(state.time * 7.3 + own) + 0.05 * std::sin(state.time * 17.1 + own * 3);
     const double burns = state.at_bench ? 0.22 : high(state), low = 1 - burns;
-    if (state.at_bench) morning_smoke(state, fire, fx);
+    if (state.at_bench && !state.autumn) morning_smoke(state, fire, fx);
     Fires::hearth(state, fx.at(fire.x, fire.y, 1.5, 3), own, burns, fx);
     const Colour light = tint(kWarm, kGlows, static_cast<float>(low));
     if (low > 0.4) fx.glow(fx.at(fire.x, fire.y, 3, 3), 11, kGlows, static_cast<float>(0.55 * low * restless));

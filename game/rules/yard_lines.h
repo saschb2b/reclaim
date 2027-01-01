@@ -38,6 +38,15 @@ inline constexpr Step kMoved[] = {taper("You moved."), gran("That was the wind."
 inline constexpr Step kPant[] = {taper("Trees don't pant."), gran("Old ones do.")};
 inline constexpr Step kShoulder[] = {gran("Got you."), taper("Doesn't count. I was asleep.")};
 
+inline constexpr Step kAtGate[] = {taper("Butter."), harm("My mother sends it.")};
+
+constexpr Step okka(const char* words) { return {Step::kSays, Talk::kThem, 0, words}; }
+inline constexpr Step kDown{Step::kPutsDown, Talk::kTaper, 1, nullptr};
+inline constexpr Step kKnock{Step::kKnocks, Talk::kThem, 2, nullptr};
+inline constexpr Step kStool{Step::kPushes, Talk::kThem, 1, nullptr};
+inline constexpr Step kAtFire[] = {okka("Where did you get that hat?"), taper("From my gran."), okka("She still has my goat."), kDown,
+                                  taper("She's in here."), kKnock, okka("And the goat?"), taper("It ate the curtains."), okka("Good."), kStool};
+
 // Single replies in the bench study.
 inline constexpr Step kTreeOnce = kTree[0];
 inline constexpr Step kWind = kMoved[1];
