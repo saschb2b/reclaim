@@ -103,7 +103,7 @@ def strokes(mask, way, r, least, most, long, enough, over, rounds=26):
         if left.sum() < total*(1-enough): return
         d = distance_transform_edt(np.pad(left, 1))[1:-1, 1:-1]; top = float(d.max())
         if top*q*2 < least: return
-        c = np.argwhere(d > max(top*.62, least/2/q)); c = c[r.permutation(len(c))[:60]]
+        c = np.argwhere(d > max(top*.62, least/2/q)); c = c[r.permutation(len(c))[:max(60, int(len(c)/max(top, 1)**2*.5))]]
         for i, j in c:
             if not left[i, j]: continue
             w = min(float(d[i, j]), most/2/q); f = F[i, j]; l = np.hypot(*f); f = np.array([1., .15]) if l < .05 else f/l; n = int(long*w/2)+2; step = max(w*.4, 1.); a = _trace(m, F, float(j), float(i), f[0], f[1], step, int(n*r.uniform(.6, 1.1)), w*over); b = _trace(m, F, float(j), float(i), -f[0], -f[1], step, int(n*r.uniform(.6, 1.1)), w*over); p = np.array(b[::-1]+a[1:], float)
@@ -111,10 +111,11 @@ def strokes(mask, way, r, least, most, long, enough, over, rounds=26):
             _rub(left, p, w*1.02); yield p[::2 if len(p) > 6 else 1]*q+[x0, y0], w*q*2.15
 
 
-def lay(p, want, way, mask=None, sizes=((64, 9, .6), (24, 3.4, .5), (8, 1.5, .5)), miss=(.07, .05), jitter=.04):
-    """Paints what `want` says: broad first, then smaller and only where the paint has missed it. sizes: the broadest and the narrowest brush of each round, and how much of the edge it may cross"""
+def lay(p, want, way, mask=None, sizes=((64, 9, .6), (24, 3.4, .5), (8, 1.5, .5)), miss=(.07, .05), jitter=.04, rest=None):
+    """Paints what `want` says: broad first, then smaller and only where the paint has missed it. sizes: the broadest and the narrowest brush of each round, and how much of the edge it may cross. rest(n) hears that round n is done"""
     r = p.rng; H, W = want.shape[:2]; mask = np.ones((H, W), bool) if mask is None else mask
     for n, (most, least, over) in enumerate(sizes):
+        if rest and rest(n): continue
         s = gaussian_filter(want, (most*.05+.4,)*2+(0,)); f = mask if n == 0 else mask & (gaussian_filter(np.abs(gaussian_filter(p.im, (.8, .8, 0))-s).sum(-1), 1.) > miss[min(n-1, len(miss)-1)]*3); a = s[f]
         if len(a) < 40: return
         k = (8, 12, 14)[min(n, 2)]; c = a[r.integers(len(a), size=2500)]; m = c[r.integers(len(c), size=k)]

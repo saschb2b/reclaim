@@ -2,7 +2,9 @@
 
 The edge in the morning, the evening on which it comes up, the harbour, the pool of sun, and the whole world on one sheet.
 """
+import os
 import sys
+import time
 
 import numpy as np
 
@@ -15,6 +17,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from shape import Bodies
 
 W, H = 900, 504
+KEEP = None                 # a file for the painted ground, so that a large picture can be made in two goes
 SIZES = None                # the brushes of `far.lay`, if they are not its own
 STRAW, HEATH, EARTH, CLAY, CHALK = (.80, .67, .42), (.56, .46, .42), (.52, .40, .32), (.66, .54, .44), (.76, .70, .60)
 
@@ -55,7 +58,24 @@ LIGHT = {id(MORNING): (.72, -.3, .6), id(LOW): (.8, .1, .5), id(EVENING): (-.8, 
 class View:
     """A land, the eye and the light: paints the ground, then whatever stands there, each with its shadow and its share of the air"""
     def __init__(s, p, L, e, light, soft=640, col=0xDCE3E2, sky=(0xC9D6DC, 0xF0E4CC), above=10, far=9000, sizes=None, veil=None):
-        s.p, s.e, s.soft, s.col, s.above, s.light = p, e, soft, rgb(col), above, LIGHT.get(id(light), (.8, .1, .5)); s.night = light is NIGHT; c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c = c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None]; t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K; lay(p, c, way, **({'sizes': sizes or SIZES} if sizes or SIZES else {}))
+        s.p, s.e, s.soft, s.col, s.above, s.light = p, e, soft, rgb(col), above, LIGHT.get(id(light), (.8, .1, .5)); s.night = light is NIGHT
+        done = 0
+        if KEEP and os.path.exists(KEEP):
+            q = np.load(KEEP); p.im, s.P, s.K, c, way, done = q['im'], q['P'], q['K'], q['c'], q['way'], int(q['done']); s.veil = q['veil'] if q['veil'].ndim else None
+            if done < 0: return
+        else:
+            c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c = c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None]; t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K
+        start = time.time()
+
+        def keep(n): np.savez(KEEP, im=p.im, P=s.P, K=s.K, c=c, way=way, done=n, veil=0 if s.veil is None else s.veil); print('kept after round', n, flush=True)
+
+        def rest(n):
+            """Large pictures are made in several goes: after 40 seconds it keeps what it has and stops"""
+            if KEEP and n > done and time.time()-start > 40: keep(n); sys.exit()
+            return n < done
+        if KEEP and not done: keep(0)
+        lay(p, c, way, rest=rest, **({'sizes': sizes or SIZES} if sizes or SIZES else {}))
+        if KEEP: keep(-1); sys.exit()
     def haze(s, x, y, z): return 1-np.exp(np.minimum(z+s.above, 0)/s.soft)
     def free(s, q):
         X, Y, _ = s.e.on(q); i, j = int(Y), int(X)
@@ -443,7 +463,6 @@ def page(folder, path):
 
 
 if __name__ == '__main__':
-    import time
     from PIL import Image
     if sys.argv[2] == 'page': print(page(sys.argv[1], f'{sys.argv[1]}/../deep.png')); sys.exit()
     for a in sys.argv[2:]: i = int(a); t = time.time(); p = Paper(W, H, 0x6A7284 if i in DARK else 0xC9A884 if 6 <= i <= 12 else 0xE6DCC6, 40+i); ALL[i-1](p); Image.fromarray((np.clip(p.im, 0, 1)*255).astype(np.uint8)).save(f'{sys.argv[1]}/{i:02}.png'); print(i, ALL[i-1].__name__, p.marks, 'strokes', round(time.time()-t, 1), 's', flush=True)

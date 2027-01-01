@@ -1,4 +1,4 @@
-"""python tools/paint/below.py OUT.png NAME: the chosen ideas for the deep, painted properly. NAME: land, day, night, pool, stones, shells. With `small` it is half as large, for a quick look.
+"""python tools/paint/below.py OUT.png NAME: the chosen ideas for the deep, painted properly. NAME: land, day, night, pool, stones, shells. A large one takes several goes: call it again until the picture is there. With `small` it is half as large, for a quick look.
 
 All from the game's own eye: 56 degrees down, 460 away, 400 wide. Taper is 22 high. What lies far below is smaller there by itself.
 """
@@ -108,7 +108,7 @@ def harbour(p, night=False):
     m = np.clip((s(50, 3)[..., None]-.58)*8, 0, 1)*(u > 92)[..., None]; C = C*(1-m)+np.array((.60, .50, .46))*m; C = np.where(mole[..., None], np.array((.66, .60, .54))*(.78+.35*fine), C); rim = np.clip(1-u/7, 0, 1)[..., None]*~mole[..., None]; C = C*(1-rim*.5)+np.array((.86, .77, .63))*rim*.5
     top = np.where((u > 0) | mole, S+1.6*(s(26, 5)-.5), -1e9); f = s(260, 11); shore = lumps(xx, ((-750, -40), (-300, 60), (0, 20), (260, 120), (750, 60)))+26*np.sin(xx*.013); d = yy-shore; Z = -560+36*(f-.5); Z = np.where(d < 0, Z-420*np.clip(-d/50, 0, 1), Z); q = s(90, 13)[..., None]; G = np.array((.74, .67, .55))*(.82+.34*q)
     for a, w in ((26, 6), (64, 6), (110, 7), (170, 7)): r = np.exp(-((d-a-12*np.sin(xx*.02+a))/w)**2)[..., None]*.6; G = G*(1-r)+np.array((.88, .82, .70))*r
-    G = np.where((d < -44)[..., None], np.array((.60, .62, .62))*(.84+.32*q), G); light = NIGHT if night else MORNING; v = View(p, Land(Z, np.clip(G, 0, 1), cell, o, deep.layers((0xA08068, 0x866552, 0xB59478, 0x765A4D, 0x957562, 0xC2A384), tall=15), top, 54, np.clip(C*(1. if night else .86), 0, 1)), Eye.game((0, 0, 0), (W, H)), light, 640 if night else 980, 0x53617E if night else 0xD3DEE4, sizes=FINE, veil=drift(-260, s, o, cell, .6, .6)); z0 = lambda x, y: max(level(top, o, cell, x, y), 0); tree = ((0xB5B68C, 0x858D64, 0x56625A), (0xBDB288, 0x8E8762, 0x5F6256))
+    G = np.where((d < -44)[..., None], np.array((.60, .62, .62))*(.84+.32*q), G); light = NIGHT if night else MORNING; v = View(p, Land(Z, np.clip(G*(1. if night else np.array((.74, .78, .86))), 0, 1), cell, o, deep.layers((0xA08068, 0x866552, 0xB59478, 0x765A4D, 0x957562, 0xC2A384), tall=15), top, 54, np.clip(C*(1. if night else .86), 0, 1)), Eye.game((0, 0, 0), (W, H)), light, 640 if night else 980, 0x53617E if night else 0xD3DEE4, sizes=FINE, veil=drift(-260, s, o, cell, .6, .6)); z0 = lambda x, y: max(level(top, o, cell, x, y), 0); tree = ((0xB5B68C, 0x858D64, 0x56625A), (0xBDB288, 0x8E8762, 0x5F6256))
     if night: tree = tuple(tuple(mixed(c, 0x2B3550, .55) for c in q) for q in tree)
     for _ in range(420):
         x, y = g.uniform(-480, 480), g.uniform(-120, 300); i, j = int((y-o[1])/cell), int((x-o[0])/cell)
@@ -181,4 +181,4 @@ ALL = dict(land=land, day=day, night=night, pool=pool, stones=stones, shells=she
 
 if __name__ == '__main__':
     import time
-    t = time.time(); p = Paper(W, H, dict(night=0x5E6880, pool=0x6A7284).get(sys.argv[2], 0xC9B89C), 51); ALL[sys.argv[2]](p); p.save(sys.argv[1]); print(sys.argv[2], p.marks, 'strokes', round(time.time()-t), 's')
+    t = time.time(); deep.KEEP = None if SMALL else sys.argv[1]+'.npz'; p = Paper(W, H, dict(night=0x5E6880, pool=0x6A7284).get(sys.argv[2], 0xC9B89C), 51); ALL[sys.argv[2]](p); p.save(sys.argv[1]); print(sys.argv[2], p.marks, 'strokes', round(time.time()-t), 's')
