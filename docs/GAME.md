@@ -206,7 +206,11 @@ What somebody says stands above their head, and a thin line leads down to it, so
 
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
-When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it.
+When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it. With the wind on Dodge the sign reads Glide.
+
+Walk into a ledge at an angle and Taper follows its edge. Press squarely against it and she leans forward. Let go and she stands.
+
+Choose Stay in the green garden and the words go away. You can walk at once.
 
 ## Going on later
 

@@ -6,7 +6,7 @@ namespace reclaim {
 void Rules::step_hero(double dt, const Input& input) {
     constexpr double kPace = 98, kRun = 150, kStep = 30;
     Hero& h = hero;
-    h.moves = false;
+    h.moves = h.braced = false;
     h.immune = std::max(0.0, h.immune - dt);
     h.stumble = h.stumble > dt + 1e-9 ? h.stumble - dt : 0;
     if (h.hit_stop > 0 && !(input.roll && h.stumble <= 0 && h.roll <= 0 && h.cool[kRoll] <= dt)) return;
@@ -51,7 +51,7 @@ void Rules::step_hero(double dt, const Input& input) {
             const double speed = lerp(30, pace, much) * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
             const Point from{h.x, h.y};
             h.moves = walk_hero(std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt);
-            if (!h.moves) h.run = 0;
+            if (!h.moves) h.run = 0, h.braced = true;
             // Count the ground she covered in full steps. A wall stops her boots and their sound together.
             h.reach = lerp(20, Hero::kCycle, much) / Hero::kCycle;
             const double walked = length(h.x - from.x, h.y - from.y) / (h.reach * h.leap());
@@ -70,7 +70,7 @@ void Rules::step_hero(double dt, const Input& input) {
         if (input.stone && h.cool[kThrow] <= 0 && hold <= 0) throw_it(kThrow);
         if (input.ember && h.cool[kEmber] <= 0 && hold <= 0) throw_it(kEmber);
     }
-    h.still = h.moves || h.roll > 0 ? 0 : h.still + dt;
+    h.still = h.moves || h.braced || h.roll > 0 ? 0 : h.still + dt;
     if (fire[static_cast<size_t>(land.at(h.x, h.y))] > 0) hurt_hero(1, h.x, h.y, kGround);
     if (h.roll > 0) return;
     if (depth_at(h.x, h.y) > kDeep && !is_carried(h.x, h.y)) fall_in();
