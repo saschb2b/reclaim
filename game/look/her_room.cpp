@@ -149,7 +149,7 @@ void add_back(const Look& look, Modeller& to) {
     add_wall(In::kBeds[0][1], kBack, In::kBeds[1][0], In::kFace, to);
     add_wall(kInner - 2, kBack, In::kHalf, In::kDoorBack, to);
     add_long_knife({kInner - 2.6, In::kDoorBack - 2.4, 22}, !look.is_packed, to);
-    if (!look.is_packed) add_ember_pot({kMouth - 11.6, In::kFace + 5.4, 1.8}, false, to);  // It waits at the edge of the hearth.
+    if (!look.is_packed) add_ember_pot({kMouth - 11.6, In::kFace + 5.4, 1.8}, look.lit, to);  // It waits at the edge of the hearth.
     for (const double x : {-39.0, 4.0, 43.0, 78.5}) add_post(x, In::kFace + 1.4, x, to);
     for (const double x : {-78.5, -44.0}) add_post(x, kBack + 2, x, to);
 }

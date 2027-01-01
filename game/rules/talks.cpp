@@ -189,14 +189,15 @@ bool Rules::step_talk(double dt, bool use) {
     return !runs;
 }
 
-// Once round the jar and round Taper, back to the place where the child came from.
+// Once round the jar and round Taper, back to the place where the child came from. Closer on both sides, because the others sit there.
 void Rules::walk_round() {
     constexpr double kBehind = 14;
     Person& person = people[static_cast<size_t>(talk.who)];
     const double far = length(talk.start.x - talk.round.x, talk.start.y - talk.round.y), dir = way(talk.round, talk.start);
     const double r = (far + kBehind) / 2, x = talk.round.x + (r - kBehind) * std::cos(dir), y = talk.round.y + (r - kBehind) * std::sin(dir);
     const double a = dir + kTau * smooth(0, 1, talk.t / talk.lasts());
-    const Point to{x + r * std::cos(a), y + r * std::sin(a)};
+    const double along = r * std::cos(a - dir), aside = 0.62 * r * std::sin(a - dir);
+    const Point to{x + along * std::cos(dir) - aside * std::sin(dir), y + along * std::sin(dir) + aside * std::cos(dir)};
     if (length(to.x - person.x, to.y - person.y) > 0.01) person.dir = way(person, to);
     if (fits(to.x, to.y, 4, kOnFoot)) person.x = to.x, person.y = to.y;
 }

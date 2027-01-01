@@ -116,20 +116,29 @@ struct FirstGame {
         } else if (along < 4) {
             if (watch == 35) in.sweep = true;
             if (watch > 70) return follow({h.x, h.y}, {298. + along * 32, 263});
-        } else if (along == 4) return follow({h.x, h.y}, {396, 238});
-        else if (!h.jar) {
-            if (watch > 48) in.act = true, watch = 0;
-        } else if (along == 5) return follow({h.x, h.y}, {427, 235});
+        } else if (along < 9) {
+            constexpr Point way[] = {{470, 260}, {470, 193}, {393, 191}, {281, 191}, {281, 175}};
+            return follow({h.x, h.y}, way[along - 4]);
+        } else if (!h.jar) {
+            if (watch > 76) in.act = true, watch = 0;
+        } else if (along < 12) {
+            constexpr Point way[] = {{281, 190}, {320, 190}, {320, 176}};
+            return follow({h.x, h.y}, way[along - 9]);
+        } else if (!g.hearth_lit && !g.knife) {
+            if (watch > 55) in.act = true, watch = 0;
+        } else if (along == 12) return follow({h.x, h.y}, {320, 191});
+        else if (along == 13) return follow({h.x, h.y}, {402, 191});
         else if (!g.knife) {
             if (watch > 55) in.act = true, watch = 0;
-        } else if (along == 6) return follow({h.x, h.y}, {427, 296});
+        } else if (along == 14) return follow({h.x, h.y}, {470, 196});
+        else if (along == 15) return follow({h.x, h.y}, {470, 296});
         else if (!g.talked[Talk::kAtGate] || g.gate == 1) in.x = 1;
         return in;
     }
     int bank = 0, pause = 0;
     Input river(const Rules& g) {
         const auto& h = g.hero;
-        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {342, 862}};
+        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {484, 840}, {484, 771}, {347, 782}, {342, 842}};
         if (bank < int(std::size(way))) {
             if (++pause < (bank ? 50 : 135)) return {};
             const double x = way[bank].x - h.x, y = way[bank].y - h.y, far = length(x, y);

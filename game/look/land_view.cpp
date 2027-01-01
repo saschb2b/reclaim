@@ -115,6 +115,7 @@ void LandView::begin(const Rules& state) {
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
+    snorer_ = {};
     figures_.begin();
     is_ready_ = false, is_new_ = true;
     run_.begin(state.hero);
@@ -200,8 +201,7 @@ bool LandView::prepare_land(const Rules& state) {
 
 TiltedCamera::Point LandView::seen(double x, double y, double z) const {
     TiltedCamera::Point at = scene_.camera.project(x, y, z);
-    at.x = 0.5 + (at.x / scene_.camera.width() - 0.5) * closer_;
-    at.y = 0.5 + (at.y / scene_.camera.height() - 0.5) * closer_;
+    at.x /= scene_.camera.width(), at.y /= scene_.camera.height();
     return at;
 }
 
@@ -213,6 +213,7 @@ void LandView::step(const Rules& state, double seconds) {
     else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
     deeds_.step(state, seconds);
+    snorer_.step(state, seconds);
     figures_.step(state, seconds);
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
@@ -266,6 +267,10 @@ void LandView::follow(const Rules& state, int passed) {
                            within(lerp(to.y, company_.y, part), d, state.land.height - d)};
         const double ease = is_new_ || !attention_ ? 1 : 1 - std::pow(0.90, passed);
         look_ = {lerp(look_.x, target.x, ease), lerp(look_.y, target.y, ease)};
+        const Point room = Indoors::at(0, -64);
+        const double in = smooth(0, 1, state.indoors.much);
+        middle_ = {lerp(look_.x, room.x, in), lerp(look_.y, room.y, in)};
+        closer_ = lerp(closer_, camera.width() / 270., in);
         is_new_ = false;
         return;
     }
@@ -341,7 +346,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
     constexpr double kNear = 1.5;
-    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, lerp(1, kNear, smooth(0, 1, state.indoors.much)));
+    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
     scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
@@ -379,9 +384,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     lens_.focus_on({0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
     from.is_whole = true;
-    const float extra = static_cast<float>((closer_ - 1) / 2);
-    const float dx = extra * (to.right - to.left), dy = extra * (to.bottom - to.top);
-    lens_.draw(from, {to.left - dx, to.top - dy, to.right + dx, to.bottom + dy});
+    lens_.draw(from, to);
     graphics_.set_settings(before);
     graphics_.release_recordings();
     if (after) after("Lens");

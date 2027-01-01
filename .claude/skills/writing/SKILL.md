@@ -34,7 +34,7 @@ It is the same in every land. People here work outdoors and have known each othe
 4. **Write it long,** in a file that you throw away afterwards. Everybody says straight out what they want, know and feel, in whole sentences. Nobody is funny yet.
 5. **Take out** what the player can see or knows already. Leave the other sentences whole. At least one thing that matters is still said straight out.
 6. **Read it aloud,** first all of it, then the lines of each person alone.
-7. **Count, and have it told back.** [How](#does-it-work) stands below.
+7. **Count, have it told back, and let `story` compare it with [the people](../../../docs/PEOPLE.md).** [How](#does-it-work) stands below.
 8. **Give it to the owner.** They decide.
 
 Steps 2 to 5 have [a page to fill in, with an example](references/scene.md). A scene that the whole game rests on is written twice, by a Claude and by a Codex. Neither sees the other's version, because each program has habits of its own. The lead chooses.
@@ -74,6 +74,6 @@ Look for the cause in this order: what each person wants, what is true about the
 
 ## Who keeps it
 
-- `story` writes the scenes and keeps the page about the people. Everybody else who needs a line asks them.
+- `story` writes the scenes and keeps [the page about the people](../../../docs/PEOPLE.md). Everybody else who needs a line asks them.
 - A line stands in one script under `docs/` and in one file of the code, with the name of its speaker. Whoever changes one changes both.
 - When the owner says that something sounds wrong, or right, it goes onto [the page with the sentences](references/tells.md) in the same change.

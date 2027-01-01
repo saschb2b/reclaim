@@ -170,9 +170,9 @@ bool leave(bool keys) {
         b.open(State::kAutumn);
         auto& g = b.game;
         Hand hand;
-        bool wrong = false, gate = false, heard = false;
+        bool wrong = false, gate = false, heard = false, table = false, coals = false;
         int swept = 0;
-        for (int i = 0; i < 4200 && g.opening != State::kJourney; ++i) {
+        for (int i = 0; i < 5400 && g.opening != State::kJourney; ++i) {
             Input in = walk.press(b);
             if (i == seed) in.sweep = in.stone = true;
             if (i == seed + 210) in.sweep = true;  // no broom yet
@@ -189,9 +189,13 @@ bool leave(bool keys) {
                 if (e.kind == Event::kGate) gate = true;
                 if (e.kind == Event::kBreath) heard = true;
             }
+            if (g.at_bench && g.indoors.much == 1) {
+                if (g.hero.jar) table = true;
+                if (g.hearth_lit) coals = true;
+            }
             if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && !g.knife))) wrong = true;
         }
-        if (!wrong && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
+        if (!wrong && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
         else {
             std::printf("seed %d at %.1f %.1f part %d, leg %d, bank %d, swept %d, gate %d, heard %d, wrong %d\n",
                         seed, g.hero.x, g.hero.y, g.opening, walk.along, walk.bank, swept, gate, heard, wrong);
@@ -224,7 +228,6 @@ bool film(bool keys) {
             g.step(1. / 60, in);
             for (const Event& e : g.events) if (e.kind == Event::kBreath) ++breaths;
         }
-        if (i % 120 == 0 && i > 7100) std::printf("%.2f part %d at %.0f %.0f leg %d bank %d\n", i / 60., g.opening, g.hero.x, g.hero.y, walk.along, walk.bank);
         if (g.saying.there() && !g.saying.t) std::printf("%.2f %s\n", i / 60., g.saying.text.c_str());
     }
     devices.stop();

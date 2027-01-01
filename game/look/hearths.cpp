@@ -20,7 +20,7 @@ Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part
 
 bool Hearths::burns(const Thing& fire, const Rules& state) {
     if (fire.kind != Thing::kFire) return false;
-    return state.is_home() ? state.hearth_lit && (!state.autumn || state.at_bench) : state.night() > 0.25 && state.rain < 0.5;
+    return state.is_home() ? state.hearth_lit && !state.autumn : state.night() > 0.25 && state.rain < 0.5;
 }
 
 double Hearths::high(const Rules& state) {
@@ -37,8 +37,8 @@ void Hearths::show(const Rules& state, Effects& effects) {
         if (burns(thing, state)) show_fire(state, thing, own, fx);
         else if (thing.kind == Thing::kHouse && is_lived_in(state)) show_house(state, thing, own, fx);
     }
-    if (state.is_home() && state.indoors.much > 0) show_inside(state, fx);
     morning_ = state.at_bench && state.hearth_lit;
+    if (state.is_home() && state.indoors.much > 0) show_inside(state, fx);
     if (state.autumn) show_falling_leaves(state, fx);
 }
 
@@ -51,26 +51,6 @@ void Hearths::show_fire(const Rules& state, const Thing& fire, int own, Fx& fx) 
     if (low > 0.4) fx.glow(fx.at(fire.x, fire.y, 3, 3), 11, kGlows, static_cast<float>(0.55 * low * restless));
     fx.pool(fx.at(fire.x, fire.y), static_cast<float>(lerp(20, 34, burns)), light, static_cast<float>(0.22 * restless));
     fx.lamp(kFires + own % 30, fx.at(fire.x, fire.y + 3, 15), static_cast<float>(lerp(82, 185, burns)), light * static_cast<float>(lerp(0.70, 1.55, burns) * restless), 5);
-}
-
-// The fire that never goes out, and what it does to the room
-void Hearths::show_inside(const Rules& state, Fx& fx) {
-    constexpr int kOwn = 77;
-    const double restless = 0.88 + 0.08 * std::sin(state.time * 6.1) + 0.05 * std::sin(state.time * 15.7), much = smooth(0.2, 1, state.indoors.much), night = state.night();
-    if (much < 0.05) return;
-    // The day lies on the boards at the open door.
-    const double door = (state.wind.lee_is_east ? 1 : -1) * (Indoors::kHalf - 14);
-    fx.pool(fx.at(kHouse.x + door, Indoors::kFront + Indoors::kDoor), 22, Colour{0.62f, 0.74f, 0.95f}, static_cast<float>(0.22 * (1 - clamp(night, 0, 1)) * much));
-    if (state.autumn) {  // The hearth is grey. Under the ash it still glows, and nobody sees that before they stand at it.
-        const double near = (1 - smooth(24, 42, length(state.hero.x - kHearth.x, state.hero.y - kHearth.y))) * much * restless;
-        fx.glow(fx.at(kHearth.x + 2, kHearth.y + 1, 3, 6), 9, kGlows, static_cast<float>(0.95 * near));
-        fx.lamp(kFires - 1, fx.at(kHearth.x + 2, kHearth.y + 6, 8), 60, kGlows * static_cast<float>(1.1 * near), 3);
-        return;
-    }
-    Fires::hearth(state, fx.at(kHearth.x, kHearth.y + 1, 3, 6), kOwn, 0.8 * much, fx);
-    const Particle lamp = fx.at(kHearth.x, kHearth.y + 13, 15);
-    fx.lamp(kFires - 1, lamp, static_cast<float>(lerp(140, 170, night)), kWarm * static_cast<float>(lerp(1.2, 1.7, night) * much * restless), 9);
-    fx.pool(fx.at(kHearth.x, kHearth.y + 16), 30, kWarm, static_cast<float>(lerp(0.12, 0.26, night) * much * restless));
 }
 
 // A slow fire in the yard. Give each puff the wind at the grate when it left it.
@@ -100,6 +80,26 @@ void Hearths::morning_smoke(const Rules& state, const Thing& fire, Fx& fx) {
         p.z += static_cast<float>(age) * p.up;
         fx.add(p, Particles::kTells);
     }
+}
+
+// The fire that never goes out, and what it does to the room
+void Hearths::show_inside(const Rules& state, Fx& fx) {
+    constexpr int kOwn = 77;
+    const double restless = 0.88 + 0.08 * std::sin(state.time * 6.1) + 0.05 * std::sin(state.time * 15.7), much = smooth(0.2, 1, state.indoors.much), night = state.night();
+    if (much < 0.05) return;
+    // The day lies on the boards at the open door.
+    const double door = (state.wind.lee_is_east ? 1 : -1) * (Indoors::kHalf - 14);
+    fx.pool(fx.at(kHouse.x + door, Indoors::kFront + Indoors::kDoor), 22, Colour{0.62f, 0.74f, 0.95f}, static_cast<float>(0.22 * (1 - clamp(night, 0, 1)) * much));
+    if (state.autumn) {  // The hearth is grey. Under the ash it still glows, and nobody sees that before they stand at it.
+        const double near = (state.hearth_lit ? 1.6 : 1 - smooth(24, 42, length(state.hero.x - kHearth.x, state.hero.y - kHearth.y))) * much * restless;
+        fx.glow(fx.at(kHearth.x + 2, kHearth.y + 1, 3, 6), 9, kGlows, static_cast<float>(0.95 * near));
+        fx.lamp(kFires - 1, fx.at(kHearth.x + 2, kHearth.y + 6, 8), 60, kGlows * static_cast<float>(1.1 * near), 3);
+        return;
+    }
+    Fires::hearth(state, fx.at(kHearth.x, kHearth.y + 1, 3, 6), kOwn, 0.8 * much, fx);
+    const Particle lamp = fx.at(kHearth.x, kHearth.y + 13, 15);
+    fx.lamp(kFires - 1, lamp, static_cast<float>(lerp(140, 170, night)), kWarm * static_cast<float>(lerp(1.2, 1.7, night) * much * restless), 9);
+    fx.pool(fx.at(kHearth.x, kHearth.y + 16), 30, kWarm, static_cast<float>(lerp(0.12, 0.26, night) * much * restless));
 }
 
 void Hearths::show_house(const Rules& state, const Thing& house, int own, Fx& fx) {

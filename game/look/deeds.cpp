@@ -119,7 +119,7 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) stands(state.jar.at, 3.3, add_jar);
+    if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
@@ -183,6 +183,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     case Event::kDull: crumble(state, event, 0.4, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
     case Event::kThud: fx.splash(here, 18); break;
+    case Event::kScrape: fx.stir_up(here, 4, 8, 1.5f, 0.4f); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
     default: break;
