@@ -207,14 +207,14 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. At six the game remembers the beginning of each part. Hold Dodge for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
-| [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
+| [The opening](OPENING.md) at Gran's house | Play begins at six. Creep up on Gran and go after the hat. The table and later years still wait. Old journeys keep the path, the door, the step and the fire. |
 | Her house from inside | Not there. The picture goes black for a moment |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |

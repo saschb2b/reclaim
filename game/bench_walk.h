@@ -86,4 +86,29 @@ struct BenchWalk {
     }
 };
 
+// Come back once for jam, then stop at the sound of the straw. Run after the hat where it lands.
+struct FirstGame {
+    BenchWalk hands;
+    int wait = 0;
+    bool again = false;
+    Input press(const Bench& b) {
+        const auto& g = b.game;
+        if (g.talk.on() || g.opening == State::kTable) return {};
+        if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
+        if (g.opening == State::kSix && !b.catches) return b.elapsed < 1.8 ? Input{} : Input{-1, 0};
+        if (g.opening == State::kAgain && !again) hands = {}, again = true;
+        if (b.chasing()) {
+            const auto& h = g.hero;
+            Input in;
+            in.run = true;
+            if (h.y < 296) in.y = 1;
+            else if (std::abs(g.hat.at.x - h.x) > 3) in.x = sign(g.hat.at.x - h.x);
+            else in.y = sign(g.hat.at.y - h.y);
+            return in;
+        }
+        if (!again && b.near() && wait++ < 78) return {};
+        return hands.press(b, again ? BenchWalk::kWest : BenchWalk::kWait);
+    }
+};
+
 }  // namespace reclaim

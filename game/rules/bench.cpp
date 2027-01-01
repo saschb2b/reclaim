@@ -164,7 +164,7 @@ void Bench::step(Input input) {
             if (!looked) looked = true, say("You looked!");
         }
         if (!back) {
-            if (hat_away()) return begin(kTwelve);
+            if (hat_away() && game.opening == State::kJourney) return begin(kTwelve);
             peeking = false;
             way = {kGate};
             caught = kClear;
@@ -212,6 +212,7 @@ void Bench::step(Input input) {
     double smell = 0;
     game.scent_at(gran, smell);
     scent = std::max(0., scent + kStep * (smell ? std::min(1.6, smell) * 0.72 : -0.13));
+    if (game.opening == State::kAgain && game.wind.phase != Wind::kLull) return;
     if (scent > 0.18) return catch_her(kJam);
     const auto heard = ear.listen(game.heard, gran, false, kStep);
     if (heard == Ear::kFound) return catch_her(kFeet);

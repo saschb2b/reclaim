@@ -24,6 +24,9 @@ constexpr Step kRike[] = {kNoBarn, taper("What barn?"), says("Well. Rike came by
 constexpr Step kMonday[] = {says("She was going to pay on Monday.")};
 constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat."), says("Does she snore?"), silence(1.5)};
 
+constexpr Step kGotYou[] = {taper("Got you!"), says("Doesn't count. I was asleep."), taper("Again!")};
+constexpr Step kTooBig[] = {taper("I can't see you."), says("Give it back.")};
+
 // A talk that one begins ends when Taper goes more than a step away. One that runs by itself goes on wherever she is, whatever she does:
 // nobody is turned round for it, Use does not hurry it, and the signs of other things stay.
 enum Way : uint8_t { kOneBegins, kRuns };
@@ -37,7 +40,8 @@ template <int N>
 constexpr Row row(Person::Kind with, const Step (&steps)[N], Way way = kOneBegins) { return {with, steps, N, way}; }
 
 // As Talk::Which has them. Of two with the same one the first comes first.
-constexpr Row kRows[] = {row(Person::kOkka, kHat), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll)};
+constexpr Row kRows[] = {row(Person::kOkka, kHat), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll),
+                         row(Person::kHer, kGotYou, kRuns), row(Person::kHer, kTooBig, kRuns)};
 static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines

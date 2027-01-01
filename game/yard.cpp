@@ -9,6 +9,7 @@
 #include "game/play/engine.h"
 #include "game/play/hand.h"
 #include "game/play/ink.h"
+#include "game/play/yard_props.h"
 #include "system/clock.h"
 #include "system/window.h"
 
@@ -21,11 +22,8 @@ using beyond::Clock;
 constexpr int kHeight = 512;
 int width_of(bool plan) { return plan ? 1792 : 1536; }  // Fit both ends of the long way on the plan.
 
-struct Clay {
-    beyond::Drawing& draw;
+struct Clay : YardProps {
     Ink ink;
-    LandView& view;
-    int width;
     Rules still{7};
     double drift = 0;
 
@@ -58,22 +56,6 @@ struct Clay {
         while (view.prepare(still)) {}
     }
 
-    Point project(double x, double y) const {
-        const auto p = view.seen(x + Bench::kSeat.x, y + Bench::kSeat.y);
-        return {p.x * width, p.y * kHeight};
-    }
-    void oval(double x, double y, double a, double b, unsigned c, double alpha = 1) {
-        draw.set_colour(static_cast<int>(((c & 255) << 16) | (c & 0xff00) | (c >> 16)));
-        draw.set_alpha(alpha);
-        const Point p = project(x, y);
-        draw.ellipse(p.x - 2.2 * a, p.y - 2.2 * b, p.x + 2.2 * a, p.y + 2.2 * b, false);
-        draw.set_alpha(1);
-    }
-    void line(double x, double y, double u, double v, double thick, unsigned colour) {
-        draw.set_colour(static_cast<int>(((colour & 255) << 16) | (colour & 0xff00) | (colour >> 16)));
-        const Point a = project(x, y), b = project(u, v);
-        draw.pen({float(a.x), float(a.y), float(b.x), float(b.y)}, 0, 0, 1, 1, thick * 2.2);
-    }
     void yard(const Bench& b, bool plan) {
         // Keep the bench in view even as she goes behind the house.
         const Hero& h = b.game.hero;
@@ -81,30 +63,7 @@ struct Clay {
         view.step(still, 1. / 60);
         view.look_at(plan ? 444 : clamp(h.x, 356, 482), plan ? 244 : clamp(h.y - 14, 143, 321));
         view.draw(still, {0, 0, static_cast<float>(width), kHeight});
-        const Land& land = b.game.land;
-        for (size_t i = 0; i < land.cells(); i++) {
-            if (land.ground[i] != Ground::kStraw) continue;
-            const Point p = land.middle(static_cast<int>(i));
-            for (int s = 0; s < 6; s++) {
-                const double u = p.x - Bench::kSeat.x - 4 + hash(p.x, p.y, s) * 8;
-                const double v = p.y - Bench::kSeat.y - 4 + hash(p.y, p.x, s) * 8;
-                if (std::abs(u) < 20 && v > -20 && v < 1) continue;  // the top of the bench
-                line(u - 2, v, u + 2, v + 3 - 6 * hash(s, p.x), 0.7, s % 2 ? 0xffdd85 : 0xe7b344);
-            }
-        }
-        // Split logs beside the way home, and two posts where the path enters the yard.
-        for (int j = 0; j < 5; j++) for (int n = 0; n < 2; n++) {
-            const double x = Bench::kWood.x - Bench::kSeat.x - 16 + j * 8;
-            const double y = Bench::kWood.y - Bench::kSeat.y - n * 6;
-            line(x, y - 10, x, y + 9, 8, 0x502e20);
-            line(x, y - 10, x, y + 9, 6, 0x91603c);
-            oval(x, y + 9, 3.5, 3, 0xd79c5d);
-            oval(x, y + 9, 2, 1.7, 0xae6d3e);
-        }
-        for (double y : {10., 90.}) {
-            line(494, y, 494, y - 22, 6, 0x543d2f);
-            oval(494, y - 22, 3, 2, 0xd5a060);
-        }
+        ground(b.game.land);
         const double wind = std::cos(b.game.wind.a) * b.game.wind.strong;
         for (int i = 0; i < 22; i++) {
             const double t = std::fmod(b.elapsed * 0.45 + i / 22., 1.);
@@ -116,13 +75,6 @@ struct Clay {
             const double x = 502 - t * 8, y = 8 + hash(i, 7) * 91 + std::abs(wind) * 2 * std::sin(t);
             line(x, y, x + 3, y + std::sin(t), 0.55, 0xffdf8a);
         }
-    }
-
-    void draw_hat(double x, double y) {
-        oval(x, y - 13, 10, 5, 0x724422);
-        oval(x, y - 14, 10, 4.5, 0xe6a24c);
-        oval(x, y - 16, 6, 4, 0x91482d);
-        oval(x, y - 18, 5.7, 4.2, 0xffc56b);
     }
 
     void person(double x, double y, double dir, double phase, bool gran, bool hat, bool tree, bool ear) {
@@ -200,7 +152,7 @@ bool run(beyond::World& world, beyond::Window& window, beyond::Drawing& drawing,
     beyond::ShaderSet shaders(drawing.graphics);
     LandView view(world, drawing, shaders);
     const int width = width_of(plan);
-    Clay clay{drawing, Ink(drawing.graphics, devices), view, width};
+    Clay clay{{drawing, view, width, kHeight, 2.2}, Ink(drawing.graphics, devices)};
     if (!clay.ink.open()) return false;
     auto& g = drawing.graphics;
     g.set_window(width, kHeight);

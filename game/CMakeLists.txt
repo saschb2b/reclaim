@@ -128,6 +128,12 @@ target_link_libraries(test_play_controllers PRIVATE game_rules system)
 add_test(NAME play_controllers COMMAND test_play_controllers)
 
 target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+add_executable(test_play_asleep tests/play_asleep.cpp play/journey.cpp play/hand.cpp)
+target_include_directories(test_play_asleep PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_asleep PRIVATE ${strict})
+target_link_libraries(test_play_asleep PRIVATE game_rules system)
+add_test(NAME play_asleep COMMAND test_play_asleep)
+
 add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)
 target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_journey PRIVATE ${strict})

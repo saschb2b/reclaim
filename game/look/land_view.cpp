@@ -36,8 +36,9 @@ LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
     : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), above_lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
       scene_(drawing.graphics, shaders, rooms_), above_shades_(drawing.graphics, rooms_, 1 << 28), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
 
-void LandView::open(const Size& shown, Quality quality) {
-    if (is_open_ && shown == shown_ && quality == quality_) return;
+void LandView::open(const Size& shown, Quality quality, bool yard) {
+    if (is_open_ && shown == shown_ && quality == quality_ && yard == yard_) return;
+    yard_ = yard;
     const bool is_other = !is_open_ || quality != quality_;
     if (is_other) {
         close();
@@ -47,7 +48,9 @@ void LandView::open(const Size& shown, Quality quality) {
     }
     shown_ = shown;
     // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
-    const double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
+    double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
+    // Keep the gate and bench in the same picture. A narrow window follows her a little way.
+    if (yard) part = std::max(shown.height / 358., std::min(part, shown.width / 610.));
     const Size own{static_cast<int>(std::lround(Scene::kWidth * part)), static_cast<int>(std::lround(Scene::kHeight * part))};
     const Fitting fitting = fit_to(own, quality, steps_in(own));
     const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
@@ -211,6 +214,12 @@ void LandView::follow(const Rules& state, int passed) {
     const auto inside = [&](Point p) {
         return Point{within(p.x, wide, state.land.width - wide), within(p.y, high + kRim, state.land.height - high - kRim / 2)};
     };
+    if (yard_) {
+        to = {clamp(456., to.x - wide + 36, to.x + wide - 48), clamp(219., to.y - high + 47, to.y + high - 60)};
+        look_ = {within(to.x, wide - kRim, state.land.width - wide + kRim), within(to.y, high, state.land.height - high)};
+        is_new_ = false;
+        return;
+    }
     to = inside(to);
     if (is_new_) look_ = to, run_.place(to);
     is_new_ = false;

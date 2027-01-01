@@ -3,6 +3,7 @@
 #include <filesystem>
 
 #include "game/play/journey.h"
+#include "game/rules/bench.h"
 #include "game/play/save.h"
 #include "core/zip.h"
 #include "system/real_files.h"
@@ -113,7 +114,7 @@ bool older(const std::string& path) {
         std::string error;
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
-    if (!shorten(10, 113 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (!shorten(10, 1 + 107 + Talk::kMany + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -128,11 +129,11 @@ bool older(const std::string& path) {
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 12) return false;
-    for (uint8_t version = 11; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 13) return false;
+    for (uint8_t version = 12; version > 0; version--) {
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 11 ? 113 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 12 ? 1 : version == 11 ? 107 + Talk::kMany : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         if (!shorten(version, drop)) return false;
         if (loaded.talk.on() || loaded.jar.is_down || loaded.stool != 0 || loaded.talked[Talk::kHat] != 0) return false;
@@ -144,6 +145,25 @@ bool older(const std::string& path) {
             loaded.breezes.seed() != (version >= 2 ? 81 : r.dice.seed()) || loaded.wind.a != r.wind.a ||
             loaded.wolves.front().rising != (version >= 3 ? 0.25 : 0) || loaded.sheep.front().bolt != (version >= 3 ? 0.75 : 0) ||
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
+    }
+    return true;
+}
+
+bool yard(const std::string& path) {
+    Save save(path);
+    Bench b;
+    if (save.load(b.game) != Read::kReady || b.game.opening != State::kJourney) return false;
+    b.open();
+    const auto cell = static_cast<size_t>(b.game.land.at(Bench::kSeat.x - 32, Bench::kSeat.y));
+    for (auto part : {State::kSix, State::kAgain}) {
+        if (part == State::kAgain) b.open(part);
+        if (!save.due(b.game) || !save.write(b.game) || save.due(b.game)) return false;
+        Bench second;
+        if (save.load(second.game) != Read::kReady || second.game.opening != part) return false;
+        second.open(second.game.opening);
+        if (second.game.hero.x != Bench::kGate.x || second.game.people.size() != 1 || second.game.cut.on()) return false;
+        if (second.game.land.ground[cell] != (part == State::kSix ? Ground::kStraw : Ground::kPath)) return false;
+        b.game.land.ground[cell] = Ground::kPath;
     }
     return true;
 }
@@ -160,7 +180,7 @@ bool talks_on(const std::string& path) {
     if (!g.wait(30, [&] { return g.talk.on() && g.talk.now()->kind == Talk::Step::kKnocks && g.talk.t > 1; })) return false;
     Save save(path);
     Play loaded;
-    if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||
+    if (save.load(loaded) != Read::kReady || !save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||
         loaded.talked[Talk::kHat] != g.talked[Talk::kHat]) return false;
     for (int i = 0; i < 60 * 30 && g.talk.on(); i++) {
         g.press(), loaded.press();
@@ -231,7 +251,13 @@ bool damaged(const std::string& path) {
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
     const double impossible = -0.5;
-    std::memcpy(data.data() + data.size() - 4 - sizeof(double), &impossible, sizeof(double));
+    // After the stool come its two coordinates, the opening part and the checksum.
+    std::memcpy(data.data() + data.size() - 5 - 3 * sizeof(double), &impossible, sizeof(double));
+    sum();
+    if (!reject(Read::kDamaged)) return false;
+    const double restored = 0;
+    std::memcpy(data.data() + data.size() - 5 - 3 * sizeof(double), &restored, sizeof(double));
+    data[data.size() - 5] = 255;
     sum();
     if (!reject(Read::kDamaged)) return false;
     data.resize(100);
@@ -256,7 +282,13 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
-        ok &= plays(path, keys) && older(path) && talks_on(path) && begins_again(path) && damaged(path);
+        if (!plays(path, keys)) return std::puts("journey failed"), 1;
+        for (auto test : {older, yard, talks_on, begins_again, damaged}) {
+            if (test(path)) continue;
+            std::puts(test == older ? "older" : test == yard ? "opening" : test == talks_on ? "talk" : test == begins_again ? "again" : "damaged");
+            ok = false;
+            break;
+        }
     }
     fs::remove_all(root, error);
     return ok && !error ? 0 : 1;

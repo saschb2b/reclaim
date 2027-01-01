@@ -69,6 +69,7 @@ public:
     Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
 
 private:
+    friend struct Bench;
     void new_game(bool home);
     Point last_view{-1, -1};
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
