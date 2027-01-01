@@ -50,10 +50,12 @@ Coming coming_at(double x, double y) {
     if (water_at(x, y).when > 1.55) return {kNeverComes, kNeverComes, kNeverComes};
     const double nearest = std::max({upper, lower, lake});
     double water = nearest >= 0 ? std::min({upper >= 0 ? by_upper : 9, lower >= 0 ? by_lower : 9, lake >= 0 ? by_lake : 9}) : std::min({by_upper, by_lower, by_lake});
-    // The ditch begins at the edge of the lake, so it runs when that is full.
+    // The ditch begins at the edge of the lake, so it runs when that is full. It is narrow, so its front is short, and its own banks wait for it.
     if (const Ditch ditch = ditch_at(x, y); nearest < 0 && ditch.inside > -40) {
-        const double by_ditch = mouth / kDay + kBrim + (ditch.along * kDitchLong / kRuns + late(ditch.inside, 12)) / kDay;
-        water = ditch.inside >= 0 ? by_ditch : std::min(water, by_ditch);
+        constexpr double kWide = 12, kFringe = 1.4, kOwnBank = -14;
+        const double edge = clamp(1 - ditch.inside / kWide + 0.3 * strays, 0, 1.3) * kFringe + std::max(0.0, -ditch.inside) * kSeeps;
+        const double by_ditch = mouth / kDay + kBrim + (ditch.along * kDitchLong / kRuns + edge) / kDay;
+        water = ditch.inside > kOwnBank ? by_ditch : std::min(water, by_ditch);
     }
     // The rain and the damp of the first night are enough for the first shoots. What lies further from all water has them later, and nowhere is there a line.
     const auto far = [](double inside) { return std::max(0.0, -inside) / 900 * 1.6; };

@@ -68,7 +68,8 @@ struct Garden : Play {
             for (size_t i = 0; i < panel.rows.size() && panel.rows.at(static_cast<size_t>(panel.row)) != Panel::kWindRow; i++) press(button(&Input::down));
             press(button(&Input::roll));
             if (!has(kWind, kRoll) || !panel.open()) return false;
-            while (panel.row != 0) press(button(&Input::up));
+            for (size_t i = 0; i < panel.rows.size() && panel.row != 0; i++) press(button(&Input::up));
+            if (panel.row != 0) return false;
             act();
             settle();
         }
