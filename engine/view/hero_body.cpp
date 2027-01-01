@@ -207,6 +207,7 @@ bool HeroBody::read(Bytes file, std::string& error) {
         tuft.bone = static_cast<int>(number(0, 0));
         for (int k = 0; k < 3; k++) tuft.at[k] = number(1 + k, 0), tuft.way[k] = number(4 + k, tuft.way[k]);
         tuft.wide = number(7, tuft.wide), tuft.high = number(8, tuft.high), tuft.count = static_cast<int>(number(9, 4)), tuft.number = number(10, 0);
+        tuft.other = static_cast<int>(number(11, static_cast<float>(tuft.bone))), tuft.part = number(12, 0);
     }
     const Value* const sides = field(field(&doc, "extras"), "shares");
     for (size_t i = 0; i < shares.size(); i++) {
