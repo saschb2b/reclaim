@@ -54,7 +54,9 @@ def drift(high, s, o, cell, much=.72, least=.56, free=()):
 def small_tree(v, x, y, z, r, c, g):
     """So far below that three dabs are a tree"""
     if not v.free((x, y, z+4)): return
-    X, Y, q = v.e.on((x, y, z)); a = max(float(v.haze(x, y, z)), float(v.veil[min(max(int(Y), 0), H-1), min(max(int(X), 0), W-1)])*.9); r *= q; f = lambda c: mixed(c, v.col, a*.85); w = lambda: g.uniform(.8, 1.15); p = v.p
+    X, Y, q = v.e.on((x, y, z))
+    if v.veil[min(max(int(Y), 0), H-1), min(max(int(X), 0), W-1)] > .4: return
+    a = max(float(v.haze(x, y, z)), float(v.veil[min(max(int(Y), 0), H-1), min(max(int(X), 0), W-1)])*.9); r *= q; f = lambda c: mixed(c, v.col, a*.85); w = lambda: g.uniform(.8, 1.15); p = v.p
     p.stroke([(X-r*.2, Y+r*.1), (X-r*2.1, Y+r*.5)], r*1.3, mixed(0x8C90A6, 0xFFFFFF, a*.7), multiply=True, dry=.1, tooth=.08, step=1)
     for dx, dy, k, col in ((0, -.5, 1.9, c[2]), (.15, -.95, 1.55, c[1]), (.45, -1.3, .85, c[0])): p.stroke([(X+(dx-.35)*r, Y+dy*r*w()), (X+(dx+.35)*r, Y+dy*r*w())], k*r*w(), f(col), dry=.1, tooth=.1, step=1, pick=0)
 
@@ -87,14 +89,14 @@ def land(p):
     lip = lumps(xx, lip_)+4*np.sin(xx*.075)+3*np.sin(xx*.19+1)+2.5*(s(12, 9)-.5)*4; path = [tuple(q) for q in line([at_(u, v) for u, v in ((.80, .24), (.76, .31), (.70, .37), (.64, .43), (.58, .455), (.53, .47))], 40)]
     top = heath_floor(xx, yy, s, path); rim = np.clip(1-(yy-lip)/9, 0, 1)[..., None]; top = top*(1-rim*.6)+np.array((.80, .70, .55))*rim*.6; S = np.where(yy > lip, 2.5*(s(40, 5)-.5)*2, -1e9)
     # The land below ends as well: there is a second edge, and under it a second ground
-    f = s(300, 11); shore = lumps(xx, [(-1400, 1500)]+[tuple(at_(u, v, one)) for u, v in ((-.1, .46), (.0, .50), (.07, .60), (.14, .61), (.20, .71), (.29, .75), (.33, .86), (.42, .90), (.47, 1.02), (.6, 1.1))]+[(1400, 300)])+22*np.sin(xx*.021)+14*np.sin(xx*.05); d = yy-shore; Z = one+70*(f-.5)+20*(s(80, 12)-.5); Z = np.where(d < 0, Z+(two-one)*np.clip(-d/46, 0, 1), Z)
+    f = s(300, 11); shore = lumps(xx, [(-1400, 1500)]+[tuple(at_(u, v, one)) for u, v in ((-.1, .40), (.0, .45), (.07, .53), (.14, .55), (.20, .65), (.29, .69), (.34, .80), (.43, .86), (.48, .99), (.6, 1.1))]+[(1400, 300)])+22*np.sin(xx*.021)+14*np.sin(xx*.05); d = yy-shore; Z = one+70*(f-.5)+20*(s(80, 12)-.5); Z = np.where(d < 0, Z+(two-one)*np.clip(-d/46, 0, 1), Z)
     for u, v, w, h in ((.17, .30, 90, 150), (.335, .50, 60, 110), (.02, .26, 120, 190)): x, y = at_(u, v, one); k = np.hypot((xx-x)/1.5, yy-y)*(1+.22*np.sin(3*np.arctan2(yy-y, xx-x)+u*9)+.1*np.sin(7*np.arctan2(yy-y, xx-x))); Z += h*np.clip((w-k)/16, 0, 1)*(d > 20)
     k = s(120, 13)[..., None]; C = np.array((.74, .69, .55))*(.80+.36*k); wood = np.clip((s(200, 14)-.47)*7, 0, 1)*np.clip((d-14)/20, 0, 1); C = C*(1-wood[..., None])+np.array((.47, .53, .40))*(.80+.36*k)*wood[..., None]
     for u, w in ((30, 7), (66, 6), (118, 8), (190, 8), (280, 8)): r = np.exp(-((d-u-16*np.sin(xx*.016+u))/w)**2)[..., None]*.5*(1-wood[..., None]); C = C*(1-r)+np.array((.92, .86, .72))*r        # where the water stood, line by line
     mid = line([at_(u, v, one) for u, v in ((.34, .16), (.30, .33), (.245, .42), (.26, .55), (.20, .64), (.215, .74))], 300); bed = np.full_like(xx, 1e9)
     for a, c in mid: q = np.s_[max(int((c-o[1])/cell)-30, 0):int((c-o[1])/cell)+30, max(int((a-o[0])/cell)-30, 0):int((a-o[0])/cell)+30]; bed[q] = np.minimum(bed[q], np.hypot(xx[q]-a-9*np.sin(c*.03), yy[q]-c))
     m = np.clip((15-bed)/5, 0, 1)[..., None]*(d > 0)[..., None]; C = C*(1-m)+np.array((.93, .87, .76))*m; m = (np.exp(-((bed-17)/4.)**2)*(d > 0))[..., None]*.7; C = C*(1-m)+np.array((.42, .38, .36))*m; deep_ = (d < -40)[..., None]; low_wood = np.clip((s(150, 17)-.5)*7, 0, 1)[..., None]; C = np.where(deep_, np.array((.78, .82, .84))*(1-low_wood)*(.90+.2*k)+np.array((.56, .66, .68))*low_wood, C)
-    sky = ((.035, .33, .16, .11), (.30, .60, .11, .075), (.02, .84, .15, .13), (.21, 1.0, .19, .12), (.505, .93, .10, .06), (.17, .20, .08, .04))
+    sky = ((.035, .33, .16, .11), (.29, .60, .11, .07), (.245, .93, .09, .06), (.03, 1.0, .11, .09), (.505, .93, .10, .06), (.17, .20, .08, .04))
     near, far_ = deep.layers((0xA08068, 0x866552, 0xB59478, 0x765a4d, 0x957562, 0xC2A384), tall=15), deep.layers((0x9C8C80, 0x8C7E78, 0xA8988A, 0x94857C), tall=120); wall_ = lambda x, y, z: np.where((z < one-60)[..., None], far_(x, y, z), near(x, y, z))
     L = Land(Z, np.clip(C*(.70, .74, .80), 0, 1), cell, o, wall_, S, 46, np.clip(top, 0, 1)); v = View(p, L, Eye.game((0, 0, 0), (W, H)), LATE, 2100, 0xC4D2DC, sizes=FINE, veil=puffs(sky)); low_ = lambda x, y: level(Z, L.o, cell, x, y)
     q = []; G = ((0xB5BA8C, 0x7F8C60, 0x4E5E54), (0xA8B182, 0x70805A, 0x475850), (0xBDB288, 0x87845E, 0x565E54))
@@ -105,8 +107,8 @@ def land(p):
         x, y = g.uniform(-1400, 200), g.uniform(900, 2350); i, j = int((y-o[1])/cell), int((x-o[0])/cell)
         if 0 <= i < n and 0 <= j < n and d[i, j] < -50 and g.random() < low_wood[i, j, 0]*.3+.01: q.append((y, x, 'tree'))
     print(len(q), 'trees')
-    for u, v_ in ((.275, .47), (.288, .455), (.30, .475), (.315, .46)): x, y = at_(u, v_, one); q.append((y, x, 'house'))
-    for u, v_, a in ((.235, .60, 30), (.19, .665, 70), (.10, .585, 10)): x, y = at_(u, v_, one); q.append((y, x, a))
+    for u, v_ in ((.425, .615), (.442, .595), (.458, .625), (.412, .64)): x, y = at_(u, v_, one); q.append((y, x, 'house'))
+    for u, v_, a in ((.365, .80, 30), (.335, .735, 70), (.395, .85, 10)): x, y = at_(u, v_, one); q.append((y, x, a))
     for y, x, what in sorted(q, key=lambda a: -a[0]):
         z = low_(x, y)
         if what == 'tree': small_tree(v, x, y, z, g.uniform(3.2, 6)*(1 if z > one-200 else .5), G[int(g.integers(3))], g); continue

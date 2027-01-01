@@ -54,7 +54,9 @@ class Scene:
         q = np.array([rgb(k) for k in c]); i = ((s.y+tilt*s.x+16*np.sin(s.x*.005+1)+7*np.sin(s.x*.017)+30*s.n(220))/bed).astype(int) % 19; o = s.r.integers(len(q), size=19); col = q[o[i]]*(.9+.22*s.n(26)[..., None]); s.set(m, col, (1, .04)); e = np.clip(gaussian_filter(m, 9), 0, 1); s.set(m*np.clip((.86-e)*2.4, 0, .5), 0xA98468)
     def cloud(s, x, y, w, h, c=0xF1F0EA, shade=0xB7C2CE, n=26, much=.96, flat=True, where=None):
         """flat: with a level foot, as from the side. where: only there. Gives how much of it lies on each point"""
-        all_ = np.zeros((s.H, s.W), np.float32); s, part = s.part((np.abs(s.x-x) < w*1.7+h) & (np.abs(s.y-y) < h*1.7)); z = np.zeros((s.H, s.W), np.float32); g = s.r
+        all_ = np.zeros((s.H, s.W), np.float32); q = s.part((np.abs(s.x-x) < w*1.7+h) & (np.abs(s.y-y) < h*1.7))
+        if q is None: return all_
+        s, part = q; z = np.zeros((s.H, s.W), np.float32); g = s.r
         for _ in range(n):
             a = g.normal()*.42; R = h*g.uniform(.3, .62)*(1-.6*min(abs(a), 1)); X, Y = x+a*w, y-R*.45+g.normal()*h*.10; i0, i1, j0, j1 = [int(np.clip(k, 0, e)) for k, e in ((Y-R-s.y[0, 0], s.H), (Y+R-s.y[0, 0], s.H), (X-R*1.5-s.x[0, 0], s.W), (X+R*1.5-s.x[0, 0], s.W))]
             if i1 > i0 and j1 > j0: d = R*R-((s.x[i0:i1, j0:j1]-X)/1.4)**2-(s.y[i0:i1, j0:j1]-Y)**2; z[i0:i1, j0:j1] = np.maximum(z[i0:i1, j0:j1], np.sqrt(np.maximum(d, 0)))
@@ -99,7 +101,7 @@ class Scene:
         for k in range(4): s.line(q+(0, k*tall/3), w*(1.6 if k in (0, 3) else 1), c, air)
         for k in range(many): i = k/(many-1)*13.9; j = int(i); f = i-j; o = q[j]*(1-f)+q[j+1]*f; s.line([o, o+(tall*.1, tall)], w, c, air)
         return q
-    def dots(s, pts, w=3.2, c=RUST):
+    def dots(s, pts, w=3.6, c=0xE0793C):
         q = curve(pts, 4.)[:, :2]
         for j in range(0, len(q)-4, 7): s.p.ink(q[j:j+5], w, c, press=(1, 1, 1))
     def say(s, x, y, t, size):
@@ -122,12 +124,27 @@ def heath(s, xs, y, n, tall, seed=2, a=0.):
 
 def ring(s, Y, A, mid, wide, c, air, into, band=16, top=0xB9A77C, size=40, ragged=7):
     """A shore on the far side of the hole: a narrow strip of ground that bends away, and the wall below it"""
-    u = np.clip((s.x-mid)/wide, -1, 1); f = Y-A*np.sqrt(1-u*u)+ragged*2*(s.n(70)[0]-.5)*2+ragged*(s.n(16)[1]-.5); s.rock(under(s, f), c, size, 3.4, .8, air, into); m = under(s, f-band*(.5+.5*np.sqrt(1-u*u)))*(1-under(s, f)); k = air if not np.ndim(air) else air[..., None]; s.set(m, mixed(top, 0xFFFFFF, .05)*(1-k)+rgb(into)*k, (1, .05)); return f
+    u = np.clip((s.x-mid)/wide, -1, 1); f = Y-A*np.sqrt(1-u*u)+ragged*2*(s.n(70)[0]-.5)*2+ragged*(s.n(16)[1]-.5); s.rock(under(s, f), c, size, 3.4, .8, air, into); m = under(s, f-band*(.5+.5*np.sqrt(1-u*u)))*(1-under(s, f)); k = air if not np.ndim(air) else air[..., None]; s.set(m, mixed(top, 0xFFFFFF, .05)*(1-k)+rgb(into)*k, (1, .05)); return f[0]
 
 
 def fall(s, x, y, l, w, a=.2, c=0xFBFBF6):
     """Water or dust that falls and never lands: broad and white above, nothing below"""
     for k in range(9): f = k/9; s.p.stroke([(x+s.r.normal()*w*.2, y+l*f), (x+s.r.normal()*w*.25, y+l*(f+.2))], w*(1+1.2*f), c, load=(1-a)*(1-f)**1.3, dry=.1, tooth=.3, step=3, pick=0)
+
+
+def bed(s, roof, x, y, w, a_, sag, lean=0.):
+    """One meadow: a net slung from two points, moss all over it, and its ropes run up to the rock"""
+    g = s.r; w_ = s.W; e = .17; rim = lambda t: np.array([x+np.cos(t)*w*.5, y+np.sin(t)*w*e*.5-abs(np.cos(t))**2*sag*.55+np.cos(t)*lean*w]); n = max(int(w/13), 7)
+    hooks = [(x+k*w, max(roof[int(np.clip(x+k*w, 0, w_-1))]-4, -6)) for k in (-.30, .04, .34)]
+    for t in np.linspace(np.pi+.25, 2*np.pi-.25, n): q = rim(t); h = hooks[int(np.argmin([abs(q[0]-k[0]) for k in hooks]))]; s.line([h, (h[0]*.35+q[0]*.65, h[1]*.45+q[1]*.55), q], 1.1, 0x9A8A6A, min(a_+.15, 1))
+    for k in range(8): f = k/7; c = mixed(0x4B3E2E, 0x6E8447, max(0, 1-f*1.7)) if k else 0x6A9048; wd = w*(1-f**2*.62); s.line([(x-wd*.5, y-sag*.5*(1-f)**2+sag*.85*f-lean*wd), (x-wd*.25, y+sag*(.12+.82*f)), (x+wd*.25, y+sag*(.12+.82*f)), (x+wd*.5, y-sag*.5*(1-f)**2+sag*.85*f+lean*wd)], max(sag*.26, 3), c, a_, press=(.5, 1, 1, .5), tooth=.25)
+    for k, c in ((0, 0x77984C), (1, 0x93B25A), (2, 0xB3C870)): s.line([rim(np.pi-.1)+(w*.04*k, 2), (x-w*.2, y+sag*.10-k*w*.016), (x+w*.2, y+sag*.10-k*w*.016), rim(.1)+(-w*.04*k, 2)], w*e*(.8-.26*k), c, a_, press=(.3, 1, 1, .3), tooth=.3)
+    for k in np.linspace(-.42, .42, n): s.line([(x+k*w, y+sag*(.30-1.3*k*k)), (x+k*w*.9, y+sag*(.95-1.6*k*k))], 1.1, 0xCDBB8C, a_)
+    for f in (.45, .75): s.line([(x-w*.46*(1.1-f*.5), y-sag*.05), (x, y+sag*(.2+.78*f)), (x+w*.46*(1.1-f*.5), y-sag*.05)], 1.1, 0xCDBB8C, a_)
+    for t in np.linspace(.2, np.pi-.2, max(n//2, 4)): q = rim(t); h = hooks[int(np.argmin([abs(q[0]-k[0]) for k in hooks]))]; s.line([h, (h[0]*.35+q[0]*.65, h[1]*.45+q[1]*.55), q], 1.5, 0xE6D6AA, a_)
+    for _ in range(int(w*.5)): k = g.uniform(-.46, .46); s.line([(x+k*w, y-k*k*sag*1.6+g.uniform(-.05, .09)*w*e*4), (x+k*w+g.normal()*2, y-k*k*sag*1.6-g.uniform(3, 10)*w/200)], max(1.5*w/220, 1), (0x6F9646, 0x9FB95C, 0xC3D07C)[g.integers(3)], a_)
+    for _ in range(max(int(w/32), 2)): k = g.uniform(-.4, .4); s.tree(x+k*w, y-k*k*sag*1.6, g.uniform(.07, .12)*w+5, 0x72924A, a_)
+    for _ in range(int(w/12)): k = g.uniform(-.35, .35); z = g.uniform(5, 30+w*.16); s.line([(x+k*w, y+sag*.9+z), (x+k*w, y+sag*.9+z+5)], 1.3, 0xF4FBFB, a_*.5)
 
 
 # ---- the first version: open to the sky, and every shore is held from another side
@@ -138,7 +155,8 @@ def a(path):
     deep = smooth(300, 1500, s.y); mist = (rgb(0xD3DEE0)[None, None]*(1-deep[..., None])+rgb(0x56687C)*deep[..., None]); s.air = 0xD3DEE0
     far = [(326, 26, 1330, 900, 0xA98C74, .62, 0xD3DEE0, 12), (500, 40, 1310, 760, 0x9C7E68, .52, 0xCBD8DC, 20), (716, 56, 1290, 680, 0x87766C, .48, 0xB9CAD2, 24), (960, 60, 1270, 620, 0x6F6C72, .5, 0x8FA4B4, 26)]; f = [ring(s, *q[:5], q[5], q[6], q[7], ragged=13) for q in far]
     dark = smooth(1060, 1500, s.y)*.94; s.veil(dark, 0x3A4759); s.veil(smooth(330, 900, s.y)*(1-smooth(900, 1300, s.y))*.22, 0xDCE6E8)
-    for x, y, w, h in ((1480, 610, 360, 74), (1130, 690, 300, 60), (1640, 846, 420, 96), (1250, 905, 460, 100), (1010, 1000, 260, 60), (1560, 1010, 340, 70)): s.cloud(x, y, w, h, 0xF4F3EC, 0xA9B8C6)
+    hid = np.zeros((H, W), np.float32)
+    for x, y, w, h in ((1480, 610, 360, 74), (1130, 690, 300, 60), (1640, 846, 420, 96), (1250, 905, 460, 100), (1010, 1000, 260, 60), (1560, 1010, 340, 70)): hid = np.maximum(hid, s.cloud(x, y, w, h, 0xF4F3EC, 0xA9B8C6))
     # the third: pillars that stand on their own foot, far below
     g = np.random.default_rng(4); pil = []; lit = lambda x, y: np.exp(-((x-1236)/140)**4-((y-1236)/74)**4)
     for z, n in ((.34, 26), (.5, 19), (.72, 14), (1., 9)):
@@ -156,28 +174,27 @@ def a(path):
     g = np.random.default_rng(8); s.r = g
     for (Y, A, mid, wide, c, air, into, band), fy in zip(far, f):
         s.air = into
-        for x in g.uniform(760, 1900, 90): (s.tree if g.random() < .8 else lambda x, y, h, c, a: s.hut(x, y, h*1.5, a))(x, float(fy[int(x)])-g.uniform(0, band*.6), g.uniform(7, 12), 0x7F8A62, air*.75) if fy[int(x)] < Y-3 else None
+        for x in g.uniform(760, 1900, 90): (s.tree if g.random() < .8 else lambda x, y, h, c, a: s.hut(x, y, h*1.5, a))(x, float(fy[int(x)])-g.uniform(0, band*.6), g.uniform(7, 12), 0x7F8A62, air*.75) if fy[int(x)] < Y-3 and hid[int(fy[int(x)])-4, int(x)] < .2 and not (x < 900 and 640 < fy[int(x)]) else None
     s.air = 0xD3DEE0
-    for x, k, l, w in ((1010, 0, 190, 7), (1560, 0, 230, 9), (1290, 1, 250, 9), (1760, 1, 180, 6), (1120, 2, 200, 8)): fall(s, x, float(f[k][x])-2, l, w, .15)
+    for x, k, l, w in ((1010, 0, 150, 5), (1790, 1, 130, 5)): fall(s, x, float(f[k][x])-2, l, w, .5, 0xEFE8DA)
     outline(s, L[1:-2]); outline(s, R[:-2], seed=5)
     heath(s, (10, 560), top, 46, 17); [s.hut(x, top(x)+1, 17) for x in (120, 146, 168)]
-    s.hut(664, top(664)+3, 24, roof=0xB9784A); [s.line([(x, top(x)+2), (x, top(x)-5)], 1.6, 0x6E5644) for x in range(684, 704, 5)]; s.her(648, top(648)+3, 9)
+    heath(s, (1970, 2095), lambda x: 296, 9, 16, 4); s.hut(664, top(664)+3, 24, roof=0xB9784A); [s.line([(x, top(x)+2), (x, top(x)-5)], 1.6, 0x6E5644) for x in range(684, 704, 5)]; s.her(648, top(648)+3, 9)
     # 1: wood, held by the wall
-    for y, l, k in ((420, 120, 1), (474, 210, 0), (528, 150, 1), (580, 250, 0)):
+    for y, l, k in ((420, 120, 1), (474, 210, 0), (528, 150, 1), (566, 250, 0)):
         x0 = 706; s.line([(x0-26, y), (x0+l, y)], 4.6, 0xA98660, press=(1, 1, 1)); s.line([(x0-26, y+3.4), (x0+l, y+3.4)], 1.8, 0x5A4438, press=(1, 1, 1))
-        for x in np.arange(x0+22, x0+l, 32): s.line([(x0-4, y+6+(x-x0)*.34), (x, y+2)], 2.4, 0x6E5644); s.line([(x, y+2), (x-5, y+9)], 1.4, 0x6E5644)
+        for x in np.arange(x0+22, x0+l, 32): s.line([(x0-4, min(y+6+(x-x0)*.34, 606)), (x, y+2)], 2.4, 0x6E5644); s.line([(x, y+2), (x-5, y+9)], 1.4, 0x6E5644)
         for i in range(int(l/58)+k): x = x0+20+i*50+g.uniform(0, 9); s.hut(x, y-2, g.uniform(22, 30), roof=(0x9A6A4C, 0x86603F, 0xB07A52)[g.integers(3)])
         for i in range(int(l/70)+1): x = x0+l-8-i*64; d = g.uniform(20, 44); s.line([(x-6, y), (x-6, y+d)], 1, 0xD9C59C); s.line([(x+8, y), (x+8, y+d)], 1, 0xD9C59C); s.hull(x+1, y+d, 27, g.normal()*5)
-    for y0, y1, x in ((420, 474, 742), (474, 528, 770), (528, 580, 750), (312, 420, 722)): s.line([(x-6, y0), (x+4, y1)], 1.4, 0x6E5644); s.line([(x-1, y0), (x+9, y1)], 1.4, 0x6E5644); [s.line([(x-6+10*q, y0+(y1-y0)*q), (x-1+10*q, y0+(y1-y0)*q)], 1.1, 0x6E5644) for q in np.arange(.06, 1, .1)]
+    for y0, y1, x in ((420, 474, 742), (474, 528, 770), (528, 566, 750), (312, 420, 722)): s.line([(x-6, y0), (x+4, y1)], 1.4, 0x6E5644); s.line([(x-1, y0), (x+9, y1)], 1.4, 0x6E5644); [s.line([(x-6+10*q, y0+(y1-y0)*q), (x-1+10*q, y0+(y1-y0)*q)], 1.1, 0x6E5644) for q in np.arange(.06, 1, .1)]
     [s.hut(x, 612, w) for x, w in ((762, 30), (806, 26), (838, 22))]
     # 2: meadows that hang from the rock above them
-    for i, (x0, x1, y, sag) in enumerate(((430, 590, 812, 26), (560, 760, 850, 34), (700, 880, 800, 26), (470, 650, 930, 30), (640, 850, 956, 34))):
-        for x in np.linspace(x0, x1, 7): u = (x-x0)/(x1-x0); yy = y+sag*4*u*(1-u); r0 = np.interp(x, (400, 560, 700, 850, 890), (778, 722, 698, 682, 650)); s.line([(x+(x-650)*.02, r0), (x, yy)], 1.5, 0xCDB98C)
-        t = np.linspace(0, 1, 12); q = np.c_[x0+(x1-x0)*t, y+sag*4*t*(1-t)]; s.line(q+(0, 9), 11, 0x55462F, press=(.5, 1, .5)); s.line(q, 11, 0x6E8F4C, press=(.7, 1, .7)); s.line(q-(0, 4), 4, 0xA9BE66, press=(.5, 1, .5)); s.net(tuple(q[0]+(0, 9)), tuple(q[-1]+(0, 9)), sag, 0xC9B48A, 1, 12, 13)
-        for _ in range(9): u = g.uniform(.05, .95); x = x0+(x1-x0)*u; yy = y+sag*4*u*(1-u); s.tree(x, yy-4, g.uniform(8, 14), 0x7E9A50); s.line([(x+5, yy+22), (x+5, yy+22+g.uniform(16, 60))], 1, 0xE4F0F2, load=.7)
+    roof = np.interp(np.arange(W), (400, 440, 560, 700, 850, 890), (790, 752, 722, 698, 682, 650)); s.air = 0x93A7B0
+    for q in ((640, 776, 74, .5, 9), (770, 790, 84, .5, 10), (500, 812, 92, .4, 13), (700, 846, 104, .3, 14, .02), (838, 800, 96, .3, 13, -.02), (456, 890, 90, .25, 14), (590, 884, 120, .15, 17, -.02), (792, 900, 130, .15, 18), (520, 968, 130, .05, 20, .02), (676, 972, 150, 0, 23), (846, 984, 120, 0, 18, .02)): bed(s, roof, *q)
+    s.air = 0xD3DEE0
     # 3: a plant lies over each gap as long as the sun is on it
     near = sorted([q for q in pil if lit(*q[:2]) > .4], key=lambda q: q[0]); print(len(near), 'in the sun')
-    for (xa, ya, wa, _), (xb, yb, wb, _) in zip(near[:-1], near[1:]): xb-xa < 170 and [s.line([(xa+wa*.3, ya+k*2), ((xa+xb)/2, min(ya, yb)-9+k*3), (xb-wb*.3, yb+k*2)], 2.8, (0x6F9646, 0xA5BE5C, 0x5F8040)[k], press=(1, .8, .4)) for k in range(3)]
+    for (xa, ya, wa, _), (xb, yb, wb, _) in zip(near[:-1], near[1:]): 28 < xb-xa < 170 and abs(ya-yb) < 60 and [s.line([(xa+wa*.3, ya+k*2), ((xa+xb)/2, min(ya, yb)-9+k*3), (xb-wb*.3, yb+k*2)], 2.8, (0x6F9646, 0xA5BE5C, 0x5F8040)[k], press=(1, .8, .4)) for k in range(3)]
     for x, y, w, z in pil:
         on = lit(x, y) > .4; [s.line([(x+u*w*.45, y+2), (x+u*w*.45+g.normal()*2, y-g.uniform(4, 13 if on else 7)*z)], 1.5, (0x7E9E48, 0xB9CC6A)[g.integers(2)] if on else 0x7D7768, .5*(1-z)) for u in g.uniform(-1, 1, int(16*z))]
         if g.random() < .6: s.tree(x+g.uniform(-.3, .3)*w, y, 14*z+2, 0x7E9A50, .5*(1-z), bare=not on)
@@ -225,15 +242,15 @@ def b(path):
     s.hut(806, top(806)+3, 24, roof=0xB9784A); [s.line([(k, top(k)+2), (k, top(k)-5)], 1.6, 0x6E5644) for k in range(826, 846, 5)]; s.her(790, top(790)+3, 9)
     # 1: every boat of the lake went down here with the last water, and there they stuck
     jam = []
-    for k in range(230):
-        u = g.uniform(-1, 1); v = g.uniform(0, 1); gap = -.22 < u+.25*(v-.5) < .12
-        if not gap: jam.append((1016+u*146, 560-150*np.sqrt(max(1-(abs(u)-.05)**2*.2, 0))*v+70*u*u-20, g.uniform(34, 58), g.normal()*26+(28 if u < 0 else -28), g.random()))
-    for bx, by, l, an, c in sorted(jam, key=lambda q: q[1]): s.hull(np.clip(bx, 866+l*.42, 1172-l*.42), by, l, an, (0x8E6C50, 0xA98662, 0x9A9488, 0x7A6254, 0xB08E6A, 0x6F7C80)[int(c*6)], 0, .27)
+    for k in range(190):
+        u, v = g.uniform(-1, 1), g.random(); lo = 566+64*u*u; hi = 424+10*np.sin(u*5+1)
+        if abs(u+.28*(v-.5)-.04) > .11+.04*np.sin(v*7): jam.append((v, 1018+u*146, lo+(hi-lo)*v, g.uniform(40, 62)*(1-.15*v), g.normal()*10+(15 if u < 0 else -15)*(1-v), int(g.integers(6))))
+    for v, bx, by, l, an, c in sorted(jam, key=lambda q: -q[0]): s.hull(np.clip(bx, 866+l*.46, 1174-l*.46), by, l, an, (0x8E6C50, 0xA98662, 0x9A9488, 0x7A6254, 0xB08E6A, 0x6F7C80)[c], .3*v, .27)
     for _ in range(26): u = g.uniform(-.9, .9); -.25 < u < .15 or s.line([(1016+u*140, 590+50*u*u), (1016+u*140+g.normal()*3, 610+60*u*u+g.uniform(10, 60))], 1, 0xD9C59C)
-    s.hut(900, 404, 22); s.hut(1136, 410, 20); s.hut(930, 400, 18, roof=0xB07A52)
+    for bx, c, h in ((896, 0, 1), (946, 1, 1), (988, 0, 0), (1092, 1, 1), (1140, 0, 1)): by = 420+8*np.sin(bx*.05); s.hull(bx, by, 48, g.normal()*3, (0xA98662, 0x9A9488)[c]); h and s.hut(bx, by-1, 27, 0, (0x9A6A4C, 0xB07A52)[c])
     for bx, by, w in bas:
-        if sun(bx, by) > .3: [s.line([(bx+u*w*.9, by+6), (bx+u*w*.9+g.normal()*3, by-g.uniform(5, 15))], 2, (0x6F9646, 0xA5C05C, 0x86A84C)[g.integers(3)]) for u in np.r_[g.uniform(-1, -.5, 9), g.uniform(.5, 1, 9)]]
-    s.dots([(846, 256), (880, 360), (920, 430), (890, 540), (930, 630)]); s.dots([(1150, 620), (1290, 740), (1310, 840), (1400, 860), (1470, 905), (1480, 1000), (1400, 1020), (1250, 1080), (1080, 1120), (900, 1130), (760, 1180), (820, 1270), (1000, 1340), (1200, 1400), (1500, 1460), (1640, 1476)])
+        if sun(bx, by) > .3: [s.line([(bx+u*w*.9, by+6), (bx+u*w*.9+g.normal()*3, by-g.uniform(2, 8))], 1.5, (0x6F9646, 0xA5C05C, 0x86A84C)[g.integers(3)]) for u in np.r_[g.uniform(-1, -.5, 9), g.uniform(.5, 1, 9)]]
+    s.dots([(846, 256), (868, 350), (930, 404), (1020, 416), (1096, 440), (1130, 540), (1160, 640), (1290, 740), (1310, 840), (1400, 860), (1470, 905), (1480, 1000), (1400, 1020), (1250, 1080), (1080, 1120), (900, 1130), (760, 1180), (820, 1270), (1000, 1340), (1200, 1400), (1500, 1460), (1640, 1476)])
     s.line([(1690, 1490), (1696, 1490)], 6, 0xFFC36A); [p.words(u, v, t, z, 0xF2E7CF, True, 'mm') for u, v, t, z in ((780, 470, '1', 76), (1880, 940, '2', 76), (120, 1180, '3', 76), (1560, 1380, '?', 110))]; s.say(560, 164, 'Gran’s house', 38); p.ink([(706, 186), (760, 200), (796, 228)], 2); return p
 
 
@@ -263,20 +280,7 @@ def a2(path):
     s = Scene(w_, h_, 0x8FA6AC, 0xC9D8D6, 4, (.9, -.3)); s.air = 0xB6C8CC; s.rock(s.poly([(-9, -9), (420, -9), (340, 200), (400, 330), (280, 460), (-9, 460)], 9), 0x6A8072, 40, 2.5, .8, np.clip((s.x-20)/420, .25, .85), 0xB6C8CC)
     for x, y, w, h in ((640, 380, 360, 70), (420, 448, 420, 80), (130, 420, 300, 70)): s.cloud(x, y, w, h, 0xEDF1EE, 0xA3B6BE)
     roof = np.interp(np.arange(w_), (0, 90, 200, 300, 460, 560, 640, 760, 800), (70, 84, 50, 74, 84, 48, 66, 22, -10))+26*(s.n(40)[2]-.5)+16*(s.n(12)[9]-.5); s.rock(1-under(s, roof[None]), 0x6A625C, 30, 1.2, 1, lip=3); p = s.paint(path, **SMALL); g = s.r
-    def bed(x, y, w, a_, sag, lean=0.):
-        """One meadow: a net slung from two points, moss all over it, and its ropes run up to the rock"""
-        e = .17; rim = lambda t: np.array([x+np.cos(t)*w*.5, y+np.sin(t)*w*e*.5-abs(np.cos(t))**2*sag*.55+np.cos(t)*lean*w]); n = max(int(w/13), 7)
-        hooks = [(x+k*w, max(roof[int(np.clip(x+k*w, 0, w_-1))]-4, -6)) for k in (-.30, .04, .34)]
-        for t in np.linspace(np.pi+.25, 2*np.pi-.25, n): q = rim(t); h = hooks[int(np.argmin([abs(q[0]-k[0]) for k in hooks]))]; s.line([h, (h[0]*.35+q[0]*.65, h[1]*.45+q[1]*.55), q], 1.1, 0x9A8A6A, min(a_+.15, 1))
-        for k in range(8): f = k/7; c = mixed(0x4B3E2E, 0x6E8447, max(0, 1-f*1.7)) if k else 0x6A9048; wd = w*(1-f**2*.62); s.line([(x-wd*.5, y-sag*.5*(1-f)**2+sag*.85*f-lean*wd), (x-wd*.25, y+sag*(.12+.82*f)), (x+wd*.25, y+sag*(.12+.82*f)), (x+wd*.5, y-sag*.5*(1-f)**2+sag*.85*f+lean*wd)], max(sag*.26, 3), c, a_, press=(.5, 1, 1, .5), tooth=.25)
-        for k, c in ((0, 0x77984C), (1, 0x93B25A), (2, 0xB3C870)): s.line([rim(np.pi-.1)+(w*.04*k, 2), (x-w*.2, y+sag*.10-k*w*.016), (x+w*.2, y+sag*.10-k*w*.016), rim(.1)+(-w*.04*k, 2)], w*e*(.8-.26*k), c, a_, press=(.3, 1, 1, .3), tooth=.3)
-        for k in np.linspace(-.42, .42, n): s.line([(x+k*w, y+sag*(.30-1.3*k*k)), (x+k*w*.9, y+sag*(.95-1.6*k*k))], 1.1, 0xCDBB8C, a_)
-        for f in (.45, .75): s.line([(x-w*.46*(1.1-f*.5), y-sag*.05), (x, y+sag*(.2+.78*f)), (x+w*.46*(1.1-f*.5), y-sag*.05)], 1.1, 0xCDBB8C, a_)
-        for t in np.linspace(.2, np.pi-.2, max(n//2, 4)): q = rim(t); h = hooks[int(np.argmin([abs(q[0]-k[0]) for k in hooks]))]; s.line([h, (h[0]*.35+q[0]*.65, h[1]*.45+q[1]*.55), q], 1.5, 0xE6D6AA, a_)
-        for _ in range(int(w*.5)): k = g.uniform(-.46, .46); s.line([(x+k*w, y-k*k*sag*1.6+g.uniform(-.05, .09)*w*e*4), (x+k*w+g.normal()*2, y-k*k*sag*1.6-g.uniform(3, 10)*w/200)], max(1.5*w/220, 1), (0x6F9646, 0x9FB95C, 0xC3D07C)[g.integers(3)], a_)
-        for _ in range(max(int(w/32), 2)): k = g.uniform(-.4, .4); s.tree(x+k*w, y-k*k*sag*1.6, g.uniform(.07, .12)*w+5, 0x72924A, a_)
-        for _ in range(int(w/12)): k = g.uniform(-.35, .35); z = g.uniform(5, 70); s.line([(x+k*w, y+sag*.9+z), (x+k*w, y+sag*.9+z+5)], 1.3, 0xF4FBFB, a_*.5)
-    for q in ((500, 132, 70, .66, 9), (404, 150, 90, .6, 12), (610, 164, 84, .62, 12), (700, 130, 96, .56, 12), (272, 160, 110, .46, 16), (120, 172, 130, .36, 20, .03), (556, 222, 150, .4, 20, -.03), (722, 226, 170, .24, 26), (366, 236, 160, .3, 24, .02), (176, 276, 210, .14, 34, -.02), (620, 322, 240, .06, 38, .02), (28, 356, 200, .04, 34), (380, 352, 290, 0, 46, -.01)): bed(*q)
+    for q in ((500, 132, 70, .66, 9), (404, 150, 90, .6, 12), (610, 164, 84, .62, 12), (700, 130, 96, .56, 12), (272, 160, 110, .46, 16), (120, 172, 130, .36, 20, .03), (556, 222, 150, .4, 20, -.03), (722, 226, 170, .24, 26), (366, 236, 160, .3, 24, .02), (176, 276, 210, .14, 34, -.02), (620, 322, 240, .06, 38, .02), (28, 356, 200, .04, 34), (380, 352, 290, 0, 46, -.01)): bed(s, roof, *q)
     s.her(420, 352, 12); return p
 
 
@@ -368,7 +372,7 @@ def page(folder, path):
         out = ['']
         for k in t.split(): out = out+[k] if f.getlength(out[-1]+' '+k) > w else out[:-1]+[(out[-1]+' '+k).strip()]
         return out
-    m, W, top, each = 56, 3720, 210, 1790; im = Image.fromarray((np.clip(Paper(W, top+2*each, 0xEFE4CC, 9).im, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im); ink, mark = (46, 38, 32), (196, 87, 28); d.text((m, 78), 'The whole deep from the side', font=letters(92, True), fill=ink, anchor='lm'); d.text((m, 162), 'Two rough versions. The dotted line is the way down. The question mark is the last shore, which nobody has seen.', font=letters(40), fill=ink, anchor='lm')
+    m, W, top, each = 56, 3720, 210, 1790; im = Image.fromarray((np.clip(Paper(W, top+2*each, 0xEFE4CC, 9).im, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im); ink, mark = (46, 38, 32), (196, 87, 28); d.text((m, 78), 'The whole deep from the side', font=letters(92, True), fill=ink, anchor='lm'); d.text((m, 162), 'Two rough versions. The orange line is the way down. The question mark is the last shore, which nobody has seen.', font=letters(40), fill=ink, anchor='lm')
     for i, v in enumerate('ab'):
         y = top+i*each; n, name, what = TEXT[v]; d.text((m, y+54), n, font=letters(92, True), fill=mark, anchor='lm'); d.text((m+70, y+54), name, font=letters(66, True), fill=ink, anchor='lm'); d.text((m+90+letters(66, True).getlength(name), y+60), what, font=letters(38), fill=ink, anchor='lm'); im.paste(Image.open(f'{folder}/cut-{v}.png').convert('RGB'), (m, y+110)); x = m+2100+50
         for k in range(3):
