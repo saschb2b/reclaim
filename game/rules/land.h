@@ -114,6 +114,7 @@ struct House {
 constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};
 
+void dig_ditch(Land& land);
 Land make_home();
 Land make_heath();
 

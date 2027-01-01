@@ -7,7 +7,6 @@
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
-//   line=34 line_x= line_y= (those of pack= walk one behind the other instead, so far apart, and the first of them is there)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
@@ -194,8 +193,6 @@ int main(int argc, char** argv) {
             wolf.t = std::fmod(seconds, lasts), wolf.under = false, wolf.has_aim = true, wolf.fresh = 0;
             wolf.x = shown.hero.x + (static_cast<double>(which % 3) - 1) * apart, wolf.y = shown.hero.y + 0.65 * apart + static_cast<double>(which / 3) * number("rows", 38);
             wolf.dir = (given.count("face") ? number("face", 0) : 30 + 60 * static_cast<double>(which)) * reclaim::kPi / 180;
-            // One behind the other, the first one here and the others so far apart to the north of it
-            if (given.count("line")) wolf.x = number("line_x", 484), wolf.y = number("line_y", 800) - static_cast<double>(which) * number("line", 40), wolf.dir = reclaim::kPi / 2;
             from = end + 1;
         }
     };

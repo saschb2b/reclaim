@@ -1,4 +1,4 @@
-// The ditch that somebody dug by hand, from where the lower brook begins to a bed of beans in the lee of a house, and the boards by which a cart gets over it.
+// The ditch that somebody dug by hand, from the west bank of the lake to a bed of beans in the lee of a house, and the boards by which a cart gets over it.
 // It is dry and cracked, and it runs again when the water is back.
 #pragma once
 
@@ -14,6 +14,12 @@ struct Boards {
     double lift(double at_x, double at_y) const { return wide > 0 && std::fabs(at_x - x) < wide / 2 ? high * smooth(-6, 1, deep / 2 - std::fabs(at_y - y)) : 0; }
 };
 constexpr Boards kCrossing{484, 800, 48, 36, 2.8};
+
+// The new bed is beside the mill house. The old one, kBed, is in the lake.
+constexpr Point kNewBed{460, 884};
+inline double bed_edge(double x, double y) {
+    return std::min(20 - std::fabs(x - kNewBed.x), 16 - std::fabs(y - kNewBed.y));
+}
 
 struct Ditch {
     double inside = -1e9;  // how far from its nearer bank, below 0 outside of it

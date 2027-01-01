@@ -211,26 +211,6 @@ void raise(Land& land) {
     }
 }
 
-// The old ditch beside the camp, and the boards over it
-void dig(Land& land) {
-    for (size_t i = 0; i < land.cells(); i++) {
-        const Point here = land.middle(static_cast<int>(i));
-        const Ditch ditch = ditch_at(here.x, here.y);
-        const bool is_board = kCrossing.carry(here.x, here.y);
-        if ((ditch.inside < -3 && !is_board) || land.solid[i]) continue;
-        land.full[i] = land.reed[i] = 0;
-        if (is_board) {
-            land.ground[i] = Ground::kBoards, land.depth[i] = 0;
-            continue;
-        }
-        land.ground[i] = Ground::kBed;
-        const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
-        if (land.depth[i] < deep) land.depth[i] = deep, land.when[i] = static_cast<float>(ditch.when);
-    }
-    land.boards = kCrossing;
-    land.things.push_back({Thing::kBoards, kCrossing.x, kCrossing.y, 0, kCrossing.wide, kCrossing.deep, 0});
-}
-
 Land build_heath() {
     Land land = empty_land(false, 1920, 1200);
     size_t i = 0;
@@ -267,8 +247,10 @@ Land build_heath() {
         }
     }
     raise(land);
-    dig(land);
     land.grass = land.full;
+    dig_ditch(land);
+    land.boards = kCrossing;
+    land.things.push_back({Thing::kBoards, kCrossing.x, kCrossing.y, 0, kCrossing.wide, kCrossing.deep, 0});
     add_ledges(land);
     for (const Stone& stone : kRocks) if (const Edge edge = edge_at(stone.x); edge.high <= 0 || std::fabs(stone.y - edge.y) > 60) add_rock(land, stone);
     for (double x = 20; x < land.width; x += 38 + 22 * hash(x, 1)) land.things.push_back({Thing::kCrag, x, 34 + 26 * noise(x / 60, 0, 3), 22 + 14 * hash(x, 2), 0, 0, hash(x, 3)});
@@ -313,6 +295,32 @@ Land build_heath() {
 
 }  // namespace
 
+// The old ditch beside the camp, and the boards over it
+void dig_ditch(Land& land) {
+    static const Line kWay{{508, 726}, {498, 752}, {484, 800}, {495, 841}, {529, 876}, {585, 883}};
+    for (size_t i = 0; i < land.cells(); i++) {
+        const Point here = land.middle(static_cast<int>(i));
+        if (here.x < 400 || here.x > 740 || here.y < 700 || here.y > 925 || land.solid[i]) continue;
+        const Ditch ditch = ditch_at(here.x, here.y);
+        const bool is_board = kCrossing.carry(here.x, here.y);
+        if (ditch.inside < -3 && !is_board) {
+            if (bed_edge(here.x, here.y) >= 0) land.ground[i] = Ground::kBare;
+            else if (land.ground[i] == Ground::kGrass && beside(here.x, here.y, kWay).far < 18) land.ground[i] = Ground::kPath;
+            else continue;
+            land.grass[i] = land.full[i] = land.reed[i] = 0;
+            continue;
+        }
+        land.grass[i] = land.full[i] = land.reed[i] = 0;
+        if (is_board) {
+            land.ground[i] = Ground::kBoards, land.depth[i] = 0;
+            continue;
+        }
+        land.ground[i] = Ground::kBed;
+        const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
+        if (land.depth[i] < deep) land.depth[i] = deep, land.when[i] = static_cast<float>(ditch.when);
+    }
+}
+
 Water water_at(double x, double y) {
     const double wobble = (noise(x / 38, y / 38, 5) - 0.5) * 14;
     const Beside up = beside(x, y, kUpperBrook), low = beside(x, y, kLowerBrook);
@@ -335,7 +343,10 @@ double dune_at(double x, double y) {
     return wave * (2.2 + 4.0 * noise(x / 95, y / 70, 15)) * smooth(-14, 34, sand_at(x, y));
 }
 
-double Land::height_at(double x, double y) const { return std::max(ground_at(x, y), boards.lift(x, y)); }
+double Land::height_at(double x, double y) const {
+    const double lift = boards.lift(x, y), below = ground_at(x, y);
+    return lift > 0 ? std::max(below, lift) : below;
+}
 
 double Land::ground_at(double x, double y) const {
     if (high.empty()) return 0;
