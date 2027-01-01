@@ -32,7 +32,11 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `small_ones.py` | The first sheet: sixteen who could go with Taper. It takes numbers, to paint only some of them again |
 | `what_grows.py` | The second sheet, on two pages: nine trees, and nine plants that close the ground. Each dry and after the water |
 | `houses.py` | The third sheet: six houses, and six things that people have put between them |
+| `gate.py` | The fourth sheet: eight ways in which the old gate at the spring could be shut, and how each opens |
 | `evening.py` | One whole picture in coloured chalk: the six on their way to the last mud, seen from the notch in the south. The way, the heights and the place of the eye come from the plan of the land |
+| `thirst.py` | How gate number 6 opens, in five moments, with its roots from the ground and its tree from far away. The wall is laid out of single stones, and the roots look for their way through its joints |
+
+None of them uses more than two processes, so that others can work on the same computer.
 
 `python tools/paint/three_hands.py OUT.png` shows all three hands. It needs numpy, scipy, numba and Pillow.
 
@@ -79,4 +83,75 @@ For the third sheet. The question: what does a house look like where there is ha
 
 **Not found:** where the door of a real house lies towards the wind, with a source that I could open. And no maker who says how a village is told apart from above.
 
+## How people held water back by hand
+
+For the fourth sheet, the old gate at the spring. The question: with stone, wood and rope only, how does one shut a spring, and how does it open again? Whatever has a link was opened. **Mine** is what I made of it, with the number on the sheet.
+
+| What | How it works | Mine |
+| --- | --- | --- |
+| [Paddles and rymers](https://en.wikipedia.org/wiki/Flash_lock) on English rivers | Boards stand against upright timbers, and the water presses them on. One takes them out singly, "allowing a very fine adjustment" | 2: poles lean on a beam, and nothing ties them |
+| [A needle sluice](https://en.wikipedia.org/wiki/Sluice) | Thin needles against a frame, held by the water alone | 2 |
+| [A sluice below Jerusalem](https://armstronginstitute.org/744-king-hezekiahs-ingenious-sluice-gate), as its finders suppose | A wooden gate slides up between the walls on a rope of wool, pulled from a shaft above. It held the water about 1.5 m high | 4: a beam pulls the gate up. 8: a rope, and somebody pulls it |
+| [Channels in New Mexico](https://en.wikipedia.org/wiki/Acequia) | Gates lead water from a common ditch to single fields, and one person says who has it on which day | 3: five mouths, one for each part of the land |
+| [Channels in Oman](https://en.wikipedia.org/wiki/Aflaj_Irrigation_Systems_of_Oman) | Water from a spring runs by its own weight and is shared out among all | 3 |
+| [Bridges of slabs](https://en.wikipedia.org/wiki/Clapper_bridge) | Flat stones of over 4 m on piers or on the banks | 1: the gate lies down and is one |
+| [Holy wells of Sardinia](https://en.wikipedia.org/wiki/Nuragic_holy_well) | Steps lead down to the water, built with large stones | 7: turned round. The steps lead up, and the water comes down them |
+
+**The rule of that page, mine:** the gate tells a mistake that nobody has noticed, not a riddle. So each has a line that says what nobody knows, and once one has seen it open, one wonders how one could miss it.
+
+**From far away it is an outline and nothing else.** The six sleepers are round and low, so the gate is whatever is straight, tall or torn. That is why each one is painted small and in one tone as well.
+
+**Mine, without a source:** 5, a gate that turns with the wind like a vane, and 6, a tree that holds a gate shut. **Not found:** how Romans shared water between pipes, because the page is gone.
+
 **Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.
+
+## How roots hold a wall
+
+For the gate that has grown shut. The first picture had an octopus on a box. The question: what do real roots do on stone? Whatever has a link was opened.
+
+| What happens | Where from | In the picture |
+| --- | --- | --- |
+| A temple "was built without mortar", and "trees took root in the loosened stones". Roots coil "more like reptiles than plants" | [Ta Prohm](https://en.wikipedia.org/wiki/Ta_Prohm) | Large stones without mortar. The thin roots go from joint to joint, a few thick ones straight over them |
+| A strangler fig sends its roots down and wraps its host. When that has rotted, a tree with a hollow middle is left | [Strangler fig](https://en.wikipedia.org/wiki/Strangler_fig) | When they let go they keep their bend, and hang in front of the hole as a curtain that has been pulled aside |
+| A birch on a rock reaches the ground "in rock cracks or down the sides" | [Yellow birches](https://www.mountaintimes.info/yellow-birches-grow-amazing-feet/) | They run on over the ground and part there |
+
+**Not found:** a page that measures how such roots lie in the joints of a wall, or what is left when they go. That they lift the stones and hold them up at the same time I only read in a search. The rest is mine, and rough.
+
+## What was there and is not wanted
+
+One line each, so that nobody paints it twice. What was chosen stands in [the collection](../CONCEPTS.md). The lead's reason for the plants and the houses: they could stand in any land.
+
+**Plants**, on the sheets with [trees](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/grows-trees.jpg) and with [what grows low](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/grows-ground.jpg):
+
+- 1, Lies down: a tree that fell over and grew on along the ground.
+- 2, Flag: a tree with boughs on one side only. From above one cannot count such trees.
+- 3, Ramp: a thicket that the wind has cut off like a roof.
+- 5, Only the root: a dead trunk with young rods round its foot.
+- 6, Ring: a shrub whose middle has died.
+- 7, Up to its neck: a shrub in a hill of sand. That is a round back with green on it, and only the sleepers have one.
+- 8, Went on: a fallen tree whose boughs became a row of trees. From above one cannot count them.
+- 10, Shoulder: a shrub, bare towards the wind and thick behind.
+- 11, Candle: one tall dry stalk with cups that rattle.
+- 12, Over the stone: a mat that climbs a stone from behind.
+- 15, Heather in waves: rows that die in front and grow on behind.
+- 16, Cushions: hard round cushions with tails of sand.
+- 17, Thatch: old grass combed flat, with green below it.
+
+**Houses and things**, on the sheets with [houses](https://raw.githubusercontent.com/saschb2b/reclaim/aa8856fb9fb7de670e54a2c29b86b32d7fc068c5/prs/concepts/houses/houses-houses.jpg) and with [what stands between them](https://raw.githubusercontent.com/saschb2b/reclaim/aa8856fb9fb7de670e54a2c29b86b32d7fc068c5/prs/concepts/houses/houses-between.jpg):
+
+- 3, Hand in hand: three houses wall to wall, the smallest towards the wind.
+- 4, The sheep first: a bent house with the sheep at the end that has the wind.
+- 7, Scales: a small wall for each single plant.
+- 8, Always longer: a well whose beam and rope were made longer again and again.
+- 10, Let it in: a rack without walls, for hay and peat, later for fish.
+
+**Gates**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0003e42c9b0795d73060a6374dc460955475226a/prs/concepts/gate/gate.jpg):
+
+- 1, It lies down: a slab between two stones that becomes a bridge.
+- 2, One by one: fifteen poles that lean on a beam.
+- 3, Hand: five mouths, each with a stone in it.
+- 4, A stone each: a beam under a pile that everybody added to. Without the gate it may come back as a pile for luck beside a road.
+- 7, Up to it: a wide stair with a lid, and the water comes down it.
+- 8, The small part: a huge leaning stone with a small plug.
+
+**The small ones**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/small.jpg): three of the sixteen are still in the race, 6, 7 and 12.

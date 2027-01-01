@@ -26,7 +26,7 @@ void Rules::plan_wind() {
 // One sees the front of it cross the land. In her yard the story alone calls the lull.
 void Rules::step_wind(double dt) {
     constexpr double kMean = 0.85, kStill = 0.03;
-    if (!is_home() && cut.on()) return;
+    if (!is_home() && (cut.on() || waits_for_okka)) return;
     wind.t += dt;
     if (wind.phase == Wind::kBlows) {
         wind.strong += (kMean - wind.strong) * std::min(1.0, dt);
@@ -89,7 +89,7 @@ Point Rules::wind_at(double x, double y) const {
 void Rules::step_scent(double dt) {
     constexpr double kOften = 0.18, kLasts = 2.05, kSwift = 5.0, kStrays = 34;
     hero.puff -= dt;
-    if (hero.puff <= 0 && !hero.sits && depth_at(hero.x, hero.y) < 0.1 && !is_home() && !cut.on()) {
+    if (hero.puff <= 0 && !hero.sits && depth_at(hero.x, hero.y) < 0.1 && (!is_home() || at_bench) && !cut.on()) {
         hero.puff = kOften;
         puffs.push_back({hero.x, hero.y, hero.x, hero.y});
     }

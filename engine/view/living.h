@@ -45,6 +45,7 @@ struct Living {
     };
     static constexpr size_t kGaps = 3;  // The shader has room for so many (hero_shaders.h).
     std::vector<Gap> gaps{};
+    float lain = 0;          // What grows on its left side is pressed flat, up to 1, because it has lain on that.
     float combs[2] = {};     // Which way the grass there is combed, on it too, to the east and to the south, up to 1
 };
 

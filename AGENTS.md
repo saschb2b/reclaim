@@ -15,7 +15,7 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 7. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
 8. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `concepts`, `story`, `rules`, `maps`, `land`, `light`, `water`, `rooms`, `figures`, `sidekick`, `play`, `pages`, `sound`, `keeper` and `moments`.
 
-**Skills:** `characters` for everybody who lives in this world, `engine` for its C++ and for new states of it, `look-first` for whoever is about to decide or build something new, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
+**Skills:** `characters` for everybody who lives in this world, `environments` for whoever makes or judges a part of a place, `engine` for its C++ and for new states of it, `look-first` for whoever is about to decide or build something new, `moments` for calling the agent who fills a place with joy, `orchestrate` for whoever leads the team, `parts` for whoever is one of it, `pr-description` for the text of a request, `review-pr` for the request of somebody else.
 
 Correct a document in the change that makes it wrong. Write plain English in short sentences, and write everything in one place only.
 
@@ -47,6 +47,7 @@ GitHub then merges it as soon as `CI gate` passes, and deletes the branch. No co
 - **Whoever opens it brings it in.** A draft only while work remains, then ready and armed in the same step. A red check is yours until it has merged.
 - Commits name only their author, without `Co-Authored-By` lines.
 - Every description has the one shape of [docs/PULL-REQUESTS.md](docs/PULL-REQUESTS.md), with pictures from the branch `pr-media`. The skill `pr-description` writes and checks it.
+- **Whoever builds an idea from [the collection](docs/CONCEPTS.md)** adds its picture to its row [in the same request](docs/PULL-REQUESTS.md#a-concept-that-becomes-real).
 - What a player notices gets an entry of its own in [changelog.d/](changelog.d/README.md), never in `CHANGELOG.md`.
 - Bring in `main` for a conflict and before the last proof. Never rebase or force-push.
 - After the merge delete the local branch. If it breaks `main`, fix it forward at once.

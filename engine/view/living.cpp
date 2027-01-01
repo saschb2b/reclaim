@@ -188,6 +188,8 @@ void LivingPage::plant(One& one, const Stand& stand, const TiltedCamera& camera)
         card.wide = static_cast<double>(tuft.wide), card.high = static_cast<double>(tuft.high) * std::min(1.0, 0.25 + 0.85 * way.y), card.count = tuft.count;
         card.high *= 1 - 0.35 * std::min(much, 1.0);
         card.lean = std::clamp(dot(way, one.right) * card.high * 0.7 + east * card.high * 0.9, -MeadowCard::kFarthest, MeadowCard::kFarthest);
+        const double flat = static_cast<double>(living.lain) * std::clamp(static_cast<double>(tuft.at[0]) / 4 + 0.5, 0.0, 1.0);
+        card.high *= 1 - 0.74 * flat, card.lean *= 1 + 0.8 * flat;
         card.number = static_cast<double>(tuft.number), card.hue = hue;
         const bool blooms = tufts++ % 5 < (grows == kHeather ? 3 : grows == kEars ? 1 : 0);
         if (grows == kShort) card.high *= 0.72;
