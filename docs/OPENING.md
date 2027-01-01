@@ -8,7 +8,8 @@ The hero is Taper. Her grandmother dies, and Taper calls her Gran. Everybody who
 
 ## How to read it
 
-- **A line is short.** It has 32 letters at the most and stays for three seconds or so. One can read it out of the corner of the eye. Only one stands on the screen at a time.
+- **What Gran says while you creep is short.** It has one row of 32 letters and stays for three seconds or so, and one can read it out of the corner of the eye. In a talk a person may fill [up to four rows](research/words.md#the-rules).
+- **The lines are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. What happens still holds. The words get written again.
 - **A dash is a pause.** Each stands for about a second in which nobody says anything.
 - **Nobody hears everything.** What Gran says while you creep depends on what you do. A line comes once and does not come back.
 - **The hand is free,** unless it says that it is not.

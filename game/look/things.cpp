@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/boards.h"
+#include "game/look/her_room.h"
 #include "game/look/trees.h"
 #include "game/look/yard.h"
 #include "view/cactus.h"
@@ -234,7 +236,7 @@ struct Roof {
 // Bundles of reed in rows, each of which lies over the upper ends of the one below it. No two of them are as long, as thick or as light as each other, and in the
 // wet land moss sits between them. In front it ends close to the wall, so that one sees who lives there.
 void add_roof(const Roof& roof, bool is_old, double own, Modeller& to) {
-    constexpr int kRows = 5;
+    const int kRows = std::max(5, static_cast<int>(std::lround(std::hypot(roof.front - roof.back, 2 * roof.rises) / 13)));  // as long as reed grows
     constexpr double kBundle = 4.6, kThick = 1.9;
     const Box::Colour straw = is_old ? Box::kThatchOld : Box::kThatch;
     const Paint below = thatch(Box::kThatchDark, 0.62);
@@ -287,15 +289,31 @@ void add_roof(const Roof& roof, bool is_old, double own, Modeller& to) {
     }
 }
 
+// Her doors are in both ends, as in every house that stands across the wind. From here one sees the leaf of the open one stand out, and the stone before each.
+void add_her_doors(const Look& look, double half, Modeller& to) {
+    constexpr double kBack = Indoors::kDoorBack, kFront = Indoors::kDoorFront, kTall = 23;
+    for (const int side : {-1, 1}) {
+        const bool is_open = (side > 0) == look.lee_is_east;
+        const auto put = [&](double from, double back, double low, double till, double front, double high, const Paint& paint) { to.block({std::min(side * from, side * till), back, low}, {std::max(side * from, side * till), front, high}, 0.6, paint); };
+        put(half - 0.5, kBack - 1.6, 0, half + 1.2, kFront + 1.6, kTall + 1.6, wood(Box::kPlankDark, 1, true));
+        put(half, kBack, 0, half + 1.5, kFront, kTall, is_open ? painted(Box::kIndoors, Matter::kEarth, 0.35) : wood(Box::kTentDark, 0.95, true));
+        if (!is_open) put(half + 1.2, kBack - 1, 11, half + 2.6, kFront + 1, 13.4, wood(Box::kDrift));
+    }
+}
+
 // A low house of clay below a thick roof of reed. It has a door on both sides, and only the one in the lee is open.
 void add_house(const Thing& thing, const Look& look, Modeller& to) {
     const bool is_hers = thing.look > 3.5;
-    const double half = thing.wide / 2, back = -thing.deep, high = is_hers ? 31 : 26, rises = is_hers ? 27 : 23, out = is_hers ? 6 : 5;
-    to.block({-half, back, 0}, {half, 0, high}, 1.6, painted(Box::kDaub, Matter::kPlaster, 1, 0.70));
+    const double half = thing.wide / 2, back = -thing.deep, high = is_hers ? 31 : 26, rises = is_hers ? 36 : 23, out = is_hers ? 6 : 5;
+    if (look.inside >= 1) return add_sill(to);
+    const size_t first = to.corners().size();
+    to.block({-half, look.inside > 0 ? -Indoors::kThick : back, 0}, {half, 0, high}, 1.6, painted(Box::kDaub, Matter::kPlaster, 1, 0.70));
     to.block({-half - 0.8, -1.2, 0}, {half + 0.8, 0.8, 4}, 1.2, stone(Box::kBoulderDark));  // a foot of field stones
     for (const double x : {-half + 1.5, -half * 0.36, half * 0.36, half - 1.5}) to.block({x - 1.3, -0.6, 0}, {x + 1.3, 0.9, high}, 0.6, wood(Box::kDriftDark, 1, true));
+    if (is_hers) add_her_doors(look, half, to);
     for (const int side : {-1, 1}) {
-        const double x = side * (half - (is_hers ? 14 : 11)), wide = is_hers ? 6 : 5.4, tall = is_hers ? 21 : 18;
+        if (is_hers) break;
+        const double x = side * (half - 11), wide = 5.4, tall = 18;
         const bool is_open = (side > 0) == look.lee_is_east;
         to.block({x - wide - 1.4, -0.4, 0}, {x + wide + 1.4, 1.1, tall + 1.4}, 0.6, wood(Box::kPlankDark, 1, true));
         if (is_open) {
@@ -311,13 +329,23 @@ void add_house(const Thing& thing, const Look& look, Modeller& to) {
         to.block({-9, -0.4, 8}, {9, 1.2, 20}, 0.6, wood(Box::kPlankDark));
         to.block({-7.4, 0.4, 9.4}, {7.4, 1.6, 18.6}, 0.3, painted(look.lit ? Box::kDimGlow : Box::kNight, look.lit ? Matter::kFire : Matter::kGlass));
         to.block({-0.8, 1.0, 9.4}, {0.8, 2.0, 18.6}, 0.3, wood(Box::kPlankDark));
-        to.block({half - 24, 2, 0}, {half - 4, 13, 2.6}, 1.0, stone(Box::kHerStone));
+        const double step = kHouse.step.x - kHouse.x;
+        to.block({step - 10, 2, 0}, {step + 10, 13, 2.6}, 1.0, stone(Box::kHerStone));
         add_her_things(look, half, to);
     }
+    // The front sinks, and the roof goes back over the house like a blanket.
+    const size_t roof = to.corners().size();
+    const float opens = static_cast<float>(look.inside), foot = static_cast<float>(thing.y);
+    for (size_t i = first; i < roof && opens > 0; i++) to.corners()[i].z *= 1 - 0.84f * opens;
     add_roof({half + out, back - out, 2.6, high - 2.5, rises, is_hers ? 15.0 : 13.0, back / 2 - 1}, look.awake > 0.5, thing.x + thing.y, to);
-    const double x = half * 0.38, ridge = high - 2.5 + rises, middle = back / 2 - 1;
+    const double x = is_hers ? kHearth.x - thing.x : half * 0.38, ridge = high - 2.5 + rises, middle = back / 2 - 1;
     to.block({x - 3.4, middle - 4, ridge - 6}, {x + 3.4, middle + 2, ridge + 8}, 1.0, stone(Box::kBoulder));
     to.block({x - 4.2, middle - 4.8, ridge + 6.4}, {x + 4.2, middle + 2.8, ridge + 8.8}, 0.8, stone(Box::kBoulderDark));
+    for (size_t i = roof; i < to.corners().size() && opens > 0; i++) {
+        Corner& corner = to.corners()[i];
+        corner.y = foot + static_cast<float>(back) + (corner.y - foot - static_cast<float>(back)) * (1 - opens);
+        corner.z *= 1 - 0.35f * opens;
+    }
 }
 
 // The mill at the brook. Its wheel stands still as long as there is no water.
@@ -495,7 +523,7 @@ Tree bush(double size, bool is_dry) {
 }
 
 bool changes(Thing::Kind kind) {
-    return kind == Thing::kHouse || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
+    return kind == Thing::kHouse || kind == Thing::kInside || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
         kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge || kind == Thing::kBank;
 }
 
@@ -518,6 +546,7 @@ void add_loose(double x, double y, double z, double r, double own, Corners& to) 
 
 double foot_of(const Land& land, const Thing& thing) { 
     if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
+    if (thing.kind == Thing::kBoards) return 0;  // They lie from one bank to the other.
     if (thing.kind != Thing::kBank) return land.height_at(thing.x, thing.y);
     const double turn = (thing.look - 0.5) * kTau;
     return land.height_at(thing.x - std::cos(turn) * kCell, thing.y - std::sin(turn) * kCell) - thing.deep;
@@ -555,6 +584,11 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kRock: add_rock(thing, to), built.wide = thing.r * 1.25, built.deep = thing.r * 0.8; break;
     case Thing::kCrag: add_crag(thing, to), built.wide = thing.r * 1.3, built.deep = thing.r * 0.6; break;
     case Thing::kHouse: add_house(thing, look, to), built.wide = thing.wide * 0.62, built.deep = 12; break;
+    case Thing::kInside: {
+        Modeller room(space_at(kHouse.x, Indoors::kFront), true, built.body);
+        add_inside(thing.look, look, room);
+        break;
+    }
     case Thing::kMill: add_mill(look, to), built.wide = 16, built.deep = 6; break;
     case Thing::kFire: add_fireplace(look, true, to), built.wide = 16, built.deep = 10; break;
     case Thing::kThorn:
@@ -591,6 +625,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kDrift: add_drift(thing, look, to); break;
     case Thing::kBank: add_bank_piece(thing, look, to, rough), built.wide = thing.deep > 6 ? 17 : 0, built.deep = 10; break;
     case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
+    case Thing::kBoards: add_boards(thing, to); break;
     }
     return built;
 }

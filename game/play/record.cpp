@@ -175,6 +175,8 @@ public:
         for (const auto& one : r.shots) if (one.kind >= kSkills) return false;
         for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
             for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
+        // Older journeys still have grass where the ditch now runs.
+        if (read_ && !home && m.ground[size_t(m.at(kCrossing.x, kCrossing.y))] != Ground::kBoards) dig_ditch(m);
         if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
         return true;
     }

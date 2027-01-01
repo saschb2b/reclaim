@@ -1,4 +1,4 @@
-// Scenes in which people speak, for films of the words: two while Taper walks, Okka's talks, once heard and once left in the middle, and those of the other three. Nobody holds a controller here.
+// Scenes in which people speak, for films of the words: two while Taper walks, Okka's talks, once heard and once left in the middle, those of the other three, and lines of up to four rows by day and at the fire. Nobody holds a controller here.
 #pragma once
 
 #include <functional>
@@ -10,7 +10,7 @@ namespace reclaim {
 
 class Spoken {
 public:
-    enum Place { kYard, kHeath, kOkka, kAway, kOthers };
+    enum Place { kYard, kHeath, kOkka, kAway, kOthers, kDay, kFire };
     // `night`: dark, and it rains
     Spoken(Rules& state, Place place, bool night);
     // One step of the scene, before that of the picture. Gives what she does, or false at the end.
@@ -25,6 +25,7 @@ private:
     bool okka(Input& input);
     bool away(Input& input);
     bool others(Input& input);
+    bool rows(const Voices& voices);
     void weather();
     Rules& state_;
     Place place_;

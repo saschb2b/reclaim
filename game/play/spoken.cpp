@@ -20,10 +20,19 @@ Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(pl
         state.wolves.clear();
         state.clock = 0.25;
         stand(kSand.x, kSand.y, 0);
+        if (place == kDay) {  // Nobody else near, and the palest sand there is
+            for (size_t i = 0; i < state.people.size(); i++) state.people[i].y = kSand.y + (i ? 300 : 4), state.people[i].x = kSand.x - 22;
+            return;
+        }
         if (place != kHeath) {  // As Taper comes upon them on the first evening
             constexpr Point kSeats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             state.clock = 0.47;
             for (size_t i = 0; i < std::size(kSeats); i++) state.people[i].x = kSeats[i].x, state.people[i].y = kSeats[i].y;
+        }
+        if (place == kFire) {
+            state.clock = 0.62;
+            stand(kBeside.x, kBeside.y, kPi);
+            return;
         }
         if (place == kOthers) {
             state.stool = 1, state.stool_at = {348, 830};
@@ -65,7 +74,7 @@ void Spoken::stand(double x, double y, double dir) {
 bool Spoken::step(const Voices& voices, Input& input) {
     jumped_ = t_ == 0 && beat_ == 0;
     const int before = beat_;
-    const bool goes_on = place_ == kYard ? yard(voices, input) : place_ == kHeath ? heath(voices, input) : place_ == kOkka ? okka(input) : place_ == kAway ? away(input) : others(input);
+    const bool goes_on = place_ == kYard ? yard(voices, input) : place_ == kHeath ? heath(voices, input) : place_ == kOkka ? okka(input) : place_ == kAway ? away(input) : place_ == kOthers ? others(input) : rows(voices);
     t_ = beat_ == before ? t_ + 1 : 0;
     state_.events.clear();
     state_.step(1.0 / 60, input);
@@ -140,6 +149,20 @@ bool Spoken::others(Input& input) {
     }
     input.act = t_ == 60;
     if (t_ > 60 && !state_.talk.on()) beat_++;
+    return true;
+}
+
+// Two rows, three, four and four
+bool Spoken::rows(const Voices& voices) {
+    constexpr struct { int who; const char* text; } kLines[] = {
+        {0, "Everybody here did. So you're her granddaughter!"},
+        {0, "Everybody here did. So you're her granddaughter! Where is she? Is she coming?"},
+        {kTaper, "Not really. She was old, and she got tired very quickly. One morning I went to wake her, and she was dead."},
+        {0, "I always thought that she would come back one day. I was going to shout at her, and then we'd be friends again."},
+    };
+    if (beat_ == static_cast<int>(std::size(kLines))) return false;
+    if (t_ == 40) say(kLines[beat_].who, kLines[beat_].text);
+    if (t_ > 60 && voices.quiet()) beat_++;
     return true;
 }
 
