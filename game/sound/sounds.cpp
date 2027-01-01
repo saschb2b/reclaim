@@ -356,6 +356,15 @@ void Sounds::sleep(double seconds, const Rules& state) {
     for (const int side : {0, 1}) if (snores_[side] >= 0) mixer.set_gain(snores_[side], loud::kSnore * near * part[side], 1000 * seconds);
 }
 
+// The one that fell breathes as the one that snores, and quieter. The rest is rough until the mud has its own voice.
+void Sounds::heap(const Rules& state) {
+    for (const Event& event : state.events) {
+        if (event.kind == Event::kScrape) shot(one_of(kEarthSteps, kEarthEnd, last_blow_), loud::kEarth, event.x, event.y, state, 0.64);
+        if (event.kind == Event::kLap) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 0.55 * loud::kWade, event.x, event.y, state, 1.45);
+        if (event.kind == Event::kHeapBreath) shot(one_of(kSnores, kSnoreEnd, last_heap_), 0.35 * loud::kSnore, event.x, event.y, state, 1.0);
+    }
+}
+
 void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (!made_.load(std::memory_order_acquire)) return;
     if (!begun_) begin();
@@ -367,6 +376,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     pass(seconds, state);
     lay_ear(seconds, state);
     sleep(seconds, state);
+    heap(state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;

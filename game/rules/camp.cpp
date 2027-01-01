@@ -42,6 +42,7 @@ void Rules::call_pack(const Beast& caller, bool hit) {
     for (Beast& w : wolves) {
         if (&w == &caller || w.hp <= 0 || w.under || (w.state == Beast::kRest && w.rising > 0)) continue;
         if (w.state != Beast::kRest && w.state != Beast::kGuard && w.state != Beast::kSleep && w.state != Beast::kAlert) continue;
+        if (hit && caller.k == kDigger && bowl.holds(caller) && w.k == kSnorer && w.ear.follows) continue;
         if (!hit && (w.trip == Beast::kOut || w.trip == Beast::kIn)) continue;
         if (length(w.x - caller.x, w.y - caller.y) > (hit ? kHelp : kCall)) continue;
         chase(w, caller.aim);

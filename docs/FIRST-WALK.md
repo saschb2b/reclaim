@@ -1,5 +1,7 @@
 # From the gate to the camp
 
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+
 29 December 2026, by `story`. The first two minutes after [the opening](OPENING.md). **The lead has decided for the goat.** The owner has not read it yet. The two other ways stand [below](#the-other-two). **Still a trial:** whether one can read hoofs beside a foot from above. If not, this is open again.
 
 **In the plan of the large land it is a short walk:** out of the gap in the bank, up the dead bed of the river to the last mud, then along the old shore to the smoke. Whoever goes straight needs about 20 seconds, and misses nothing that they need. The two minutes are for those who stop.

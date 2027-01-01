@@ -58,8 +58,12 @@ bool yard(Garden& g, EveningRun visit) {
         g.run(0.5);
     }
     if (g.story.at < 1 || !g.wait(20, [&] { return g.people.front().inside; })) return false;
-    g.walk(399, 218);
-    g.act();
+    // Into the house and a while by the fire
+    const Point door = Indoors::door(1), within = Indoors::at(50, -20);
+    g.walk(door.x, door.y);
+    g.walk(within.x, within.y);
+    if (!g.wait(4, [&] { return g.story.at == 3; })) return false;
+    if (!g.wait(10, [&] { return g.cut.on(); })) return false;
     g.settle();
     if (g.story.at != 4) return false;
     g.walk(kHouse.step.x + 6, kHouse.step.y + 14);
@@ -171,7 +175,7 @@ bool snores(Garden& g) {
     }
     g.run(4);
     if (one.state != Beast::kSleep) return false;
-    g.wind.next = g.wind.t, g.wind.to = 0;
+    g.wind.next = g.wind.t, g.wind.to = std::atan2(one.y - g.hero.y, one.x - g.hero.x);
     if (!g.wait(20, [&] { return one.state != Beast::kSleep; })) return false;
     g.run(1.5);
     return true;
