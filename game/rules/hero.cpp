@@ -25,7 +25,7 @@ void Rules::step_hero(double dt, const Input& input) {
     }
     const int here = land.at(h.x, h.y);
     const size_t i = static_cast<size_t>(here);
-    const double depth = depth_of(here);
+    const double depth = depth_at(h.x, h.y);
     h.wet = depth;
     const bool hedge = growth_at(Growth::kHedge, h.x, h.y), reed = !hedge && is_wet(here) && static_cast<double>(land.reed[i]) > 0.35 && fire[i] <= 0;
     h.hidden = hedge ? 1 : reed ? 0.9 : static_cast<double>(land.grass[i]) > 0.6 && !is_green(here) ? 0.45 : 0;

@@ -225,10 +225,12 @@ double LandModel::at_corner(const std::vector<float>& of, const Piece& piece, do
 }
 
 void LandModel::read(Piece& piece) const {
+    constexpr double kSteep = 1.6;  // The banks of the ditch go down faster than those of the lake.
     for (int row = 0; row <= piece.rows; row++) {
         for (int column = 0; column <= piece.columns; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell;
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
+            if (const Ditch ditch = ditch_at(x, y); land_.boards.wide > 0 && kSteep * ditch.inside > water.inside) water = {kSteep * ditch.inside, ditch.when};
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
             piece.inside.push_back(static_cast<float>(water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};
@@ -408,7 +410,7 @@ void LandModel::build(size_t number) {
         for (int column = -kAround; column <= columns + kAround; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell, inside = land_.is_home ? -999 : water_at(x, y).inside;
             const double dune = land_.is_home ? 0 : dune_at(x, y);
-            ground.form.heights.push_back(static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + cover_->raises(cover_->at(x, y)) + land_.height_at(x, y)));
+            ground.form.heights.push_back(static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + cover_->raises(cover_->at(x, y)) + land_.ground_at(x, y)));
         }
     }
     ReliefBuilder relief(grid, {}, true);
@@ -439,8 +441,8 @@ void LandModel::build(size_t number) {
         const Look look = look_of(thing, first_);
         Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
-        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them.
-        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : 0);
+        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them. Whoever steps on boards comes after them.
+        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : thing.kind == Thing::kBoards ? -thing.deep / 2 - 6 : 0);
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
         if (built.wide > 0) {
             const double turn = (thing.look - 0.5) * kTau, out = thing.kind == Thing::kBank ? 14 : 0, x = thing.x + std::cos(turn) * out, y = thing.y + std::sin(turn) * out;  // Below a bank it lies at the foot.

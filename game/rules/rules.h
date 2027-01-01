@@ -32,6 +32,7 @@ public:
     static constexpr double kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
+<<<<<<< HEAD
     bool is_wet(int cell) const { return awake && wake >= static_cast<double>(land.when[static_cast<size_t>(cell)]); }     // There is water, or the ground beside it has drunk.
     bool is_green(int cell) const { return awake && wake >= static_cast<double>(land.green[static_cast<size_t>(cell)]); }  // Something fresh grows there.
     bool is_damp(int cell) const { return is_wet(cell) || is_green(cell); }
@@ -39,6 +40,11 @@ public:
     bool is_isle() const { return awake && wake >= kIsleIsOne; }
     bool turns_mill() const { return depth_at(kWheel.x, kWheel.y) > 0.3; }
     double depth_at(double x, double y) const { return depth_of(land.at(x, y)); }
+=======
+    bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
+    double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
+    double depth_at(double x, double y) const { return land.boards.carry(x, y) ? 0 : depth_of(land.at(x, y)); }
+>>>>>>> origin/main
     double gust(double x, double y) const;           // how strong the wind is there, about 0 to 1
     Point wind_at(double x, double y) const;         // and how far it carries something in a second
     const Growth* growth_at(Growth::Kind kind, double x, double y) const;

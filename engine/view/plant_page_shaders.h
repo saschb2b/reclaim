@@ -81,6 +81,7 @@ void main() {
     float known = (Drawn.w + max(dot(normal, Drawn.xyz), 0.0)) * (1.0 - 0.22 * Night.z);
     leveled = 0.72;  // as in kPlantFull
     shed = limited(dull_light(at, normal, Strength.z, (1.0 - 0.75 * Shaded.x) * moonlight(at.xy), 0.35) + sun_on(at) + least_on(normal)) * ((1.0 - Shaded.y) * left * (1.0 + 0.45 * turned) / known);
+    shed *= mix(vec3(0.50, 0.38, 0.30), vec3(1.0), in_Colour.b);  // Its light is 1, but 0 for the pale picture of dead wood that shall have its bark.
 #ifndef SMALL
     ground = moonlit = vec3(0.0);
 #endif

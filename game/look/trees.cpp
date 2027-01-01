@@ -238,10 +238,11 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     const double left = mirrored ? thing.x + tree.middle : thing.x - tree.middle, foot = thing.y + tree.stands;
     if (!leaves) {
         const Nets& own = nets(kind, variant, size);
-        const bool lives = sleeps || green > 0.45;
+        const bool lives = green > 0.45;  // The living trunk is open at its top, which only a crown can hide.
         const auto add = [&](const std::vector<Corner>& part, double much) {
             const size_t first = to.size();
             plant_there(part, left, foot, 0, mirrored, number, to);
+            for (size_t i = first; i < to.size() && sleeps && (&part == &own.dead_foot || &part == &own.boughs); i++) to[i].colour &= ~0xff0000u;  // It has its bark (kPlantNetVertex).
             swell(to, first, much, thing.x, foot);
         };
         add(own.dead_foot, lives ? 0 : 1), add(own.foot, lives ? 1 : 0);
