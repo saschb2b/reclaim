@@ -561,7 +561,10 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     const double when = state.land.is_home ? kNever : is_slow ? coming.green + 0.5 : std::min(water_at(thing.x, thing.y).when, kNever);
     look.awake = state.awake ? smooth(when, when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
-    if (is_slow && thing.kind == Thing::kTree) look.sleeps = !stays_dead(state.land, thing), look.awake *= look.sleeps;
+    if (is_slow && thing.kind == Thing::kTree) {
+        // It shows buds on the first day, short strands on the second, and is full on the third.
+        look.sleeps = !stays_dead(state.land, thing), look.awake = state.awake && look.sleeps ? clamp((state.wake - coming.green - 0.30) / 2.0, 0, 1) : 0;
+    }
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;

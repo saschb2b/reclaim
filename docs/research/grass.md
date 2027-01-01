@@ -30,3 +30,7 @@ A shoot has a fifth of its height soon, half of it after half a day, and then th
 **What I expect.** Whoever sees the five pictures mixed up puts them in the right order. In the second and the third one still sees that this was a dry land.
 
 **Not found:** somebody who took one picture of the same tuft each day.
+
+### The trees, in the same three days
+
+They follow the rule of the grass: the wind has decided the shape, and only what is alive changes. The bare boughs stay where they are. On the first day small pale buds sit on them. On the second day strands come out of the boughs and get longer from above, each leaf narrow and pale before it is full. Between them one still sees the wood. On the third day the crown is full and the dry twigs beyond it are gone. Reed comes up through the water in the second day. It is darker than the grass at the bank, and darkest at its foot.
