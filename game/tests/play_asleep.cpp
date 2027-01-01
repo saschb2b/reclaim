@@ -42,10 +42,25 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
             devices.stop();
             return false;
         }
+        // A straight walk can make two sounds while the wind is still falling.
+        // Whoever Gran heard must get a second try, even if the gust came on the way back.
+        if (b.back) {
+            FirstGame retry;
+            for (int i = 0; i < 1200 && !g.talk.on(); ++i) {
+                press(devices, keys, retry.press(b));
+                devices.begin_step(tick++);
+                b.play(hand.read(devices, g));
+            }
+            if (!g.talk.on() || b.catches != 1) {
+                std::printf("could not try again after seed %d, way %d, part %d\n", seed, way, part);
+                devices.stop();
+                return false;
+            }
+        }
     }
     devices.stop();
     std::printf("%s part %d way %d: %d/40, nose %d ear %d, %.2f seconds\n", keys ? "keys" : "pad", part, way, won, smell, feet, steps / 2400.);
-    if (part == State::kAgain) return won == 40;
+    if (part == State::kAgain) return way == BenchWalk::kStraight ? feet > 0 && won > 0 && !smell : won == 40;
     if (way == BenchWalk::kStraight) return smell == 40;
     if (way == BenchWalk::kStraw) return won == 6;
     return won == 40;

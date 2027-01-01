@@ -18,6 +18,7 @@ struct LooseBodies {
         double row = 0;                  // and where its turn is: whoever stands further to the south is before it
         bool lies = false;               // flat on the floor, under everybody's feet
         bool grows = false;              // made of leaves and wood, which the wind moves
+        bool is_land = false;            // It belongs to the land and is as dark as that. All others are lighter in the dark, so that one finds them (OnThings).
         uint32_t first = 0, count = 0;   // quads
     };
     // Corners go around a quad. What has not changed since the last picture keeps its number, and is not sent again.

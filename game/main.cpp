@@ -490,7 +490,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         pages_.continuing = pages_.journey == Read::kReady;
         pages_.unsaved = save.blocked();
     }
-    if (!trial || trial->sound) sounds_.make();
+    if (!trial || trial->sound || trial->asleep) sounds_.make();
     sounds_.set_volume(options.sound);
     if (trial && (trial->buttons || trial->turns)) {
         rules_.start_heath();
@@ -515,6 +515,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         return route(*trial, keys);
     }
     reclaim::FirstGame walk;
+    reclaim::Tape yard_sound;
+    if (trial && trial->asleep) sounds_.wait();
     int step = 0;
     for (;;) {
         take_events(window_, devices_);
@@ -622,17 +624,24 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             changed = true;
             if (home != rules_.is_home()) break;
         }
-        speaker_.update(sounds_.mixer, steps * kStep);
+        if (trial && trial->asleep) yard_sound.step(sounds_.mixer);
+        else speaker_.update(sounds_.mixer, steps * kStep);
         if (!changed) continue;
         if (story && !pages_.open()) return route(*trial, keys);
         if (trial && trial->asleep && step % 2) continue;
         const double began = Clock::now();
         if (!picture(rules_)) return false;
         if (trial && trial->asleep) {
+            if (step == 90 || step == 120) {
+                for (auto point : {reclaim::Bench::kGate, reclaim::Bench::kSeat}) {
+                    const auto seen = view_.seen(point.x, point.y);
+                    if (seen.x < 0.035 || seen.x > 0.965 || seen.y < 0.15 || seen.y > 0.9) return false;
+                }
+            }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
             if (rules_.opening == reclaim::State::kTable || step > 3600)
-                return trial->finish_yard() && rules_.opening == reclaim::State::kTable;
+                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && rules_.opening == reclaim::State::kTable;
             continue;
         }
         if (trial && trial->shows_controls) {

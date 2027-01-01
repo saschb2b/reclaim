@@ -27,7 +27,8 @@ struct YardProps {
         const Point a = project(x, y), b = project(u, v);
         draw.pen({float(a.x), float(a.y), float(b.x), float(b.y)}, 0, 0, 1, 1, thick * scale);
     }
-    void ground(const Land& land) {
+    void ground(const Land& land, const Hero* girl = nullptr) {
+        draw.set_alpha(0.65);
         for (size_t i = 0; i < land.cells(); i++) {
             if (land.ground[i] != Ground::kStraw) continue;
             const Point p = land.middle(static_cast<int>(i));
@@ -35,9 +36,12 @@ struct YardProps {
                 const double u = p.x - Bench::kSeat.x - 4 + hash(p.x, p.y, s) * 8;
                 const double v = p.y - Bench::kSeat.y - 4 + hash(p.y, p.x, s) * 8;
                 if (std::abs(u) < 20 && v > -20 && v < 1) continue;  // the top of the bench
+                if (girl && std::abs(u + Bench::kSeat.x - girl->x) < 10 && v + Bench::kSeat.y < girl->y && v + Bench::kSeat.y > girl->y - 21) continue;
+                if (u > -6 && u < 185 && v < -24) continue;
                 line(u - 2, v, u + 2, v + 3 - 6 * hash(s, p.x), 0.7, s % 2 ? 0xffdd85 : 0xe7b344);
             }
         }
+        draw.set_alpha(1);
         // Split logs beside the way home, and two posts where the path enters the yard.
         for (int j = 0; j < 5; j++) for (int n = 0; n < 2; n++) {
             const double x = Bench::kWood.x - Bench::kSeat.x - 16 + j * 8;
@@ -52,15 +56,8 @@ struct YardProps {
             oval(494, y - 22, 3, 2, 0xd5a060);
         }
     }
-    void draw_hat(double x, double y) {
-        oval(x, y - 13, 10, 5, 0x724422);
-        oval(x, y - 14, 10, 4.5, 0xe6a24c);
-        oval(x, y - 16, 6, 4, 0x91482d);
-        oval(x, y - 18, 5.7, 4.2, 0xffc56b);
-    }
-
     void show(const Rules& g, double drift) {
-        ground(g.land);
+        ground(g.land, &g.hero);
         const double wind = std::cos(g.wind.a) * g.wind.strong;
         for (int i = 0; i < 50; i++) {
             const double t = std::fmod(drift + 13. * i + 64000., 560.);

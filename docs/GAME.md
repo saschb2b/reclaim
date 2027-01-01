@@ -74,7 +74,7 @@ The first afternoon waits for Taper. When she comes through the gap there is sti
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *Not built yet.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *So far one can play up to the table.*
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
@@ -129,7 +129,7 @@ Whoever lives here is modelled in Taper's way, and the land has shaped all of th
 
 Taper does not stay alone. On her way she comes upon a small one of the others, cute as a chick and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on: one is glad to be told what is, and never what to do. At times it hops up onto her, and she sees a little of what it sees. She looks after it, and it looks after her, and what is between the two grows from land to land.
 
-*Proposal:* the pack hears it under the sand and digs it out. Taper drives them off and stands between it and the wind. There it opens its eyes for the first time, looks up, and sees her. When she takes a step, it follows. Out there it creeps under her cloak whenever she stands for long, and from land to land it does so less.
+*Proposal:* the pack hears it under the sand and digs it out. Taper drives them off and stands between it and the wind. There it opens its eyes for the first time, looks up, and sees her. When she takes a step, it follows. [The first night](FIRST-NIGHT.md) tells it step by step. Out there it creeps under her cloak whenever she stands for long, and from land to land it does so less.
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 

@@ -19,13 +19,13 @@ public:
         bool home = r.is_home();
         int seed = r.dice.seed();
         fields(home, seed);
-        if (read_) {
-            r.dice = Dice(seed);
-            r.land = home ? make_home() : make_heath();
-        }
         auto& m = r.land;
         int width = m.width, height = m.height;
         fields(width, height);
+        if (read_) {
+            r.dice = Dice(seed);
+            m = home ? make_home(file_[4] >= 13 && width == kYardWidth) : make_heath();
+        }
         if (!ok_ || width != m.width || height != m.height) return false;
         // The grass can burn and grow back. Even the bed of the lake can become an island.
         cells(m.grass, m.cells());
@@ -155,7 +155,7 @@ public:
         }
         if (file_[4] >= 13) {
             field(r.opening);
-            if (r.opening > State::kTable || (!home && r.opening != State::kJourney)) return false;
+            if (r.opening > State::kTable || (r.opening != State::kJourney) != (home && width == kYardWidth)) return false;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
