@@ -13,7 +13,7 @@ constexpr double kMiddleX = 640, kMiddleY = 630, kWide = 262, kDeep = 176, kFray
 }  // namespace
 
 Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(works) {
-    if (land.is_home || !works.is_there()) return;
+    if (land.is_home) return;
     trodden_.assign(static_cast<size_t>(land.columns * land.rows), 0);
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++) {
@@ -46,6 +46,18 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
         const double r = std::max(thing.r, 6.0);
         holds_.push_back({thing.x, thing.y - r * 0.3, r * 1.25, r * 0.85, hash(thing.x, thing.y, 601), false});
     }
+    // Loose stones lie where nothing has closed over them, two or three together and then none for a while.
+    constexpr double kApart = 27;
+    for (double y = kMiddleY - kDeep; y < kMiddleY + kDeep; y += 0.7 * kApart) {
+        for (double x = kMiddleX - kWide; x < kMiddleX + kWide; x += kApart) {
+            const double at_x = x + kApart * hash(x, y, 671), at_y = y + 0.7 * kApart * hash(x, y, 672), r = 2.8 + 5.0 * std::pow(hash(x, y, 673), 2);
+            if (noise(at_x / 60, at_y / 45, 674) < 0.38 || works.beside(at_x, at_y).out() < 14 || there_at(at_x, at_y) < 0.6 || trodden_at(at_x, at_y) > 0.62 + 0.36 * hash(x, y, 676)) continue;
+            const int column = static_cast<int>(at_x) / kCell, row = static_cast<int>(at_y) / kCell;
+            if (land.solid[static_cast<size_t>(row * land.columns + column)]) continue;
+            loose_.push_back({at_x, at_y, r, hash(x, y, 675)});
+            holds_.push_back({at_x, at_y, r * 1.3, r * 0.95, hash(x, y, 675), false});
+        }
+    }
     // The clumps: a few large ones close together, and nothing at all in other places
     constexpr double kApartX = 46, kApartY = 31;
     for (double y = kMiddleY - kDeep; y < kMiddleY + kDeep; y += kApartY) {
@@ -62,10 +74,34 @@ Cover::Cover(const Land& land, const OldWorks& works) : land_(land), works_(work
             if (own(5) < 0.42 && large > 25) groups_.push_back({at_x + large * 0.42, at_y - 2, large * 0.24, own(6)});
         }
     }
+    sort_holds();
+}
+
+namespace {
+constexpr double kEast = 7.5, kWest = 2.3, kBeside = 2.3;  // So many times as large as a hold is what it changes around it.
+constexpr int kSquaresAcross = static_cast<int>(2 * kWide + 48) / 16 + 1, kSquaresDown = static_cast<int>(2 * kDeep + 48) / 16 + 1;
+}  // namespace
+
+void Cover::sort_holds() {
+    near_.assign(static_cast<size_t>(kSquaresAcross * kSquaresDown), {});
+    for (size_t i = 0; i < holds_.size(); i++) {
+        const Hold& hold = holds_[i];
+        const auto square = [](double at, double from, int all) { return std::clamp(static_cast<int>(std::floor((at - from) / kSquare)), 0, all - 1); };
+        const double west = kMiddleX - kWide - 24, north = kMiddleY - kDeep - 24;
+        const int left = square(hold.x - kWest * hold.wide, west, kSquaresAcross), right = square(hold.x + (hold.grows ? 3.4 : kEast) * hold.wide, west, kSquaresAcross);
+        const int top = square(hold.y - kBeside * hold.deep, north, kSquaresDown), bottom = square(hold.y + kBeside * hold.deep, north, kSquaresDown);
+        for (int row = top; row <= bottom; row++) for (int column = left; column <= right; column++) near_[static_cast<size_t>(row * kSquaresAcross + column)].push_back(static_cast<uint16_t>(i));
+    }
+}
+
+const std::vector<uint16_t>& Cover::holds_at(double x, double y) const {
+    const int column = std::clamp(static_cast<int>((x - kMiddleX + kWide + 24) / kSquare), 0, kSquaresAcross - 1), row = std::clamp(static_cast<int>((y - kMiddleY + kDeep + 24) / kSquare), 0, kSquaresDown - 1);
+    return near_[static_cast<size_t>(row * kSquaresAcross + column)];
 }
 
 bool Cover::is_stone(double x, double y) const {
     if (works_.is_stone(x, y)) return at(x, y).drift < 0.7;
+    if (std::any_of(loose_.begin(), loose_.end(), [&](const Loose& one) { return length(x - one.x, (y - one.y) * 1.3) < one.r; })) return true;
     return std::any_of(stones_.begin(), stones_.end(), [&](const Hold& one) { return length((x - one.x) / one.wide, (y - one.y) / one.deep) < 1; });
 }
 
@@ -117,9 +153,10 @@ Cover::Spot Cover::at(double x, double y) const {
     const double rag = noise(x / 9, y / 7, 603) - 0.5, fine = noise(x / 3.2, y / 2.6, 604) - 0.5;
     spot.trodden = smooth(0.30, 0.78, trodden_at(x, y) + 0.30 * rag);
     double calm = 0, kinds = 0, most = 0;
-    for (const Hold& hold : holds_) {
+    for (const uint16_t which : holds_at(x, y)) {
+        const Hold& hold = holds_[which];
         const double u = (x - hold.x) / hold.wide, v = (y - hold.y) / hold.deep, far = length(u, v);
-        if (far > 3.4) continue;
+        if (far > (hold.grows ? 3.4 : 7.5)) continue;
         const double inside = 1 - far + 0.62 * rag + 0.22 * fine;
         if (hold.grows) {
             const double carpet = smooth(0.02, 0.16, inside);
@@ -128,11 +165,11 @@ Cover::Spot Cover::at(double x, double y) const {
             if (carpet * (0.3 + high) > most) most = carpet * (0.3 + high), kinds = hold.own < 0.60 ? 0 : 1;
             spot.carpet = std::max(spot.carpet, carpet), spot.high = std::max(spot.high, high);
         }
-        constexpr double kLong = 2.2;
+        const double long_ = hold.grows ? 1.3 : 5.2 + 1.6 * hold.own;  // A stone lets nothing through, so its tail is the longest.
         if (!hold.grows) spot.washed = std::max(spot.washed, 0.8 * smooth(1.35, 1.0, far + 0.3 * rag));
-        const double behind = (u - 0.35) / kLong;
+        const double behind = (u - 0.35) / long_;
         if (behind > 0 && behind < 1) {
-            const double tail = smooth(0.02, 0.26, 0.92 * (1 - behind) + 0.55 * rag - std::fabs(v));
+            const double tail = smooth(0.03, 0.17, 0.96 * (1 - behind) + 0.24 * rag - std::fabs(v)) * (hold.grows ? smooth(0, 0.35, behind + 0.5 * rag) : 1);
             spot.sand = std::max(spot.sand, tail);
             calm += tail * (1 - 0.6 * behind);
         }
@@ -168,7 +205,7 @@ Cover::Spot Cover::at(double x, double y) const {
         spot.trodden *= 1 - spot.inside;
     }
     // Sand lies against its windy edge and has run over it here and there, and on the other side the turf has. At the foot of the far wall lies what has come down.
-    if (beside.out() < 24) {
+    if (beside.out() < 24 && (beside.along < works_.bridge_begins() - 12 || beside.along > works_.bridge_ends() + 14)) {
         const double broad = noise(beside.along / 27, beside.across < 0 ? 7.0 : 2.0, 647) + 0.22 * fine, over = smooth(0.42, 0.58, broad), fallen = smooth(0.40, 0.62, noise(beside.along / 15, 9.0, 648) + 0.3 * rag);
         const double on_edge = smooth(-9, 1, beside.out()) * smooth(24, 7, beside.out()) * (1 - spot.trodden), at_foot = beside.across < 0 ? smooth(-11, -3, beside.out()) * smooth(6, -1, beside.out()) * fallen * smooth(5, 14, beside.deep) : 0;
         spot.drift = std::max(over * on_edge, at_foot);
@@ -176,7 +213,7 @@ Cover::Spot Cover::at(double x, double y) const {
         else if (beside.out() > -2) spot.carpet = std::max(spot.carpet, smooth(0.35, 0.6, spot.drift)), spot.high = std::max(spot.high, 0.3 * spot.drift), kinds = spot.drift > 0.4 ? 1 : kinds;
     }
     spot.lichen = spot.moss * smooth(0.50, 0.66, noise(x / 12, y / 9, 609) + 0.22 * fine) * (1 - spot.damp);
-    spot.carpet *= 1 - spot.trodden, spot.moss *= 1 - 0.85 * spot.trodden, spot.washed *= 1 - 0.7 * spot.trodden, spot.lichen *= 1 - spot.trodden;
+    spot.carpet *= 1 - spot.trodden, spot.moss *= 1 - 0.85 * spot.trodden, spot.washed *= 1 - 0.55 * spot.trodden, spot.sand *= 1 - 0.12 * spot.trodden * (1 - spot.inside), spot.lichen *= 1 - spot.trodden;
     spot.washed *= (1 - spot.carpet) * (1 - spot.moss), spot.sand *= 1 - spot.carpet;
     spot.grass = kinds;
     return spot;
@@ -194,10 +231,10 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     const double cut = smooth(0.034, 0.012, rill(x, y)), lit = smooth(0.034, 0.012, rill(x, y - 1.5)) * (1 - cut);
 
     // Dry
-    Tone a = mix(tone(0x9C825A), tone(0xAD946A), smooth(0.25, 0.75, 0.6 * broad + 0.4 * fine));
-    a = mix(a, tone(0xB39A70), 0.8 * spot.trodden);
-    a = mix(a, mix(tone(0x6E5A42), tone(0x826B4E), fine), 0.90 * spot.washed);
-    a = mix(a, mix(tone(0xBFA271), tone(0xD2B783), smooth(0.2, 0.8, broad)), 0.88 * spot.sand);
+    Tone a = mix(tone(0x8A7454), tone(0x9C8560), smooth(0.25, 0.75, 0.6 * broad + 0.4 * fine));
+    a = mix(a, tone(0xA58C64), 0.8 * spot.trodden);
+    a = mix(a, mix(tone(0x5F4C38), tone(0x786147), fine), 0.92 * spot.washed);
+    a = mix(a, mix(tone(0xD2B682), tone(0xE4CC9A), smooth(0.2, 0.8, broad)), 0.92 * spot.sand);
     a = a * (1 + 0.075 * waves * (0.30 + 0.70 * spot.sand) * (1 - spot.washed) * (1 - spot.moss));
     a = a * (1 + bare * (0.16 * lit - 0.34 * cut)) * (0.965 + 0.07 * grit);
     // Stones that were too heavy for the wind, each with a side in the light and one in the shade
@@ -231,6 +268,10 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     const Spot sunward = at(x - 2.6, y - 2.2);
     const double shade = clamp(sunward.carpet * (0.35 + 0.65 * sunward.high) - 0.8 * spot.carpet, 0, 1);
     a = a * (1 - 0.50 * shade), b = b * (1 - 0.40 * shade);
+
+    // A tail of sand is a low ridge: light where it looks to the sun, and with a sharp dark side.
+    const double ridge = (spot.sand - sunward.sand) * (1 - spot.inside) * (1 - spot.carpet);
+    a = a * (1 + (ridge > 0 ? 0.16 : 0.34) * ridge);
 
     if (own >= 0) {  // a slab, and what has come over it
         const Tone stone = mix(tone(0x7A715E), tone(0x968B75), own);

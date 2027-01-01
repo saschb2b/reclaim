@@ -23,7 +23,7 @@ void water() {
         return cells;
     };
     check(deep() == 0, "the lake bed is dry");
-    check(g.wait(3, [&] { return g.awake; }, button(&Input::hold)) && !g.hero.jar, "she leaves the ashes under the stone");
+    check(g.wait(4.5, [&] { return g.awake; }, button(&Input::hold)) && !g.hero.jar, "she leaves the ashes under the stone");
     g.run(6);
     check(g.rain > 0 && deep() == 0, "first it rains on dust");
     check(g.wait(24, [&] { return g.panel.open(); }) && g.panel.kind == Panel::kBind && g.have[kWind], "the land gives the wind");

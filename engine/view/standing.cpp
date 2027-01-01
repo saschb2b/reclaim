@@ -612,6 +612,14 @@ void Standing::use(const Frame& frame, Using what) {
     prepare(frame, what);
 }
 
+// The light that lies on something even in the dark: more on things than on the land around them.
+void Standing::put_least(const Frame& frame, bool things, bool grown) {
+    constexpr float kLeast = 0.05f;  // Nobody gets lost in the dark.
+    const OnThings more = things ? frame.lighting.on_things(grown) : OnThings{};
+    put(graphics_, "Least", {more.above.red, more.above.green, more.above.blue, things ? kLeast + more.everywhere : kLeast * frame.lighting.open()});
+    put(graphics_, "Edge", {more.lighter, more.more});
+}
+
 // What stays the same for a whole picture.
 void Standing::prepare(const Frame& frame, Using what) {
     const Look look(graphics_, shaders_, frame);
@@ -628,10 +636,7 @@ void Standing::prepare(const Frame& frame, Using what) {
     if (what == kBodies || what == kScenery) put(graphics_, "BodyFlags", {0, 0, 0});
     if (frame.kinds && what == kScenery) frame.kinds->put_scenery(frame.camera, rooms_);
     put(graphics_, "Rain", frame.lighting.rain() ? 1.0f : 0.0f);
-    constexpr float kLeast = 0.05f;  // Nobody gets lost in the dark.
-    const OnThings more = things ? frame.lighting.on_things(what == kGrownThings) : OnThings{};
-    put(graphics_, "Least", {more.above.red, more.above.green, more.above.blue, things ? kLeast + more.everywhere : kLeast * frame.lighting.open()});
-    put(graphics_, "Edge", {more.lighter, more.more});
+    put_least(frame, things, what == kGrownThings);
     put(graphics_, "Veil", {0, 0, 0, 0});
     put(graphics_, "There", 1.0f);
     if (what != kPaintedThings) return;
@@ -1063,11 +1068,13 @@ void Standing::draw_broken(const Frame& frame, double until, bool only_glass) {
             put_kept_lamps(frame, {run->x, run->y, kLies}, run->is_low);
         }
         marks_.put_on_scenery(graphics_, run->y, run->y, run->is_low);
-        put(graphics_, "Own", kOwn);
+        put(graphics_, "Own", run->is_land ? 0.0f : kOwn);
+        if (run->is_land) put_least(frame, false);
         put_veil(run->y);
         if (shaders_.has_rows()) graphics_.set_alpha_mark(row_of(frame, run->x, run->y, 0));
         if (!is_painted) put(graphics_, "BodyFlags", {2.0f, 1.0f, 1.0f});
         broken_.draw(*run, look.picture(Props::kBodies), shaders_.have_all(), frame.density);
+        if (run->is_land) put_least(frame, true);
         if (!is_painted) put(graphics_, "BodyFlags", {0, 0, 0});
         if (is_painted) continue;
         look.put_flat(Atlas::kScenery, frame.density);

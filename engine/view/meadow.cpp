@@ -26,12 +26,12 @@ void MeadowCard::add_to(std::vector<Corner>& corners) const {
 Meadow::Growing Meadow::growing_of(float v, float& when) {
     const float from = v < 0 ? -1 - v : v;
     when = (from - std::floor(from)) * 4;
-    return static_cast<Growing>(static_cast<int>(v < 0 ? std::floor(from / 256) * 2 : std::floor(from / 2)));
+    return static_cast<Growing>(static_cast<int>(v < 0 ? std::floor(std::fmod(from, kOnRock) / 256) * 2 : std::floor(from / 2)));
 }
 
 float Meadow::changed(Growing how, double when, float v) {
     if (v >= 0) return growing(how, when, std::fmod(std::floor(v), 2.0f) < 1);
-    return growing(how, when, -1 - std::floor(std::fmod(-1 - v, 256.0f)));
+    return growing(how, when, -1 - std::floor(std::fmod(-1 - v, 256.0f))) - (-1 - v >= kOnRock ? kOnRock : 0);
 }
 
 Props::Range Meadow::between(Layer layer, double from, double to) const {

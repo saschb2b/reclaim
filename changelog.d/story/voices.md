@@ -1,0 +1,1 @@
+- **Each of the four at the camp talks in a way of their own.** One of them never gets to the end of a sentence.

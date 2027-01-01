@@ -43,6 +43,11 @@ public:
     };
     const std::vector<Group>& groups() const { return groups_; }
     const OldWorks& works() const { return works_; }
+    // Stones too heavy for the wind. Sand lies behind each of them, and before it the ground is bare.
+    struct Loose {
+        double x, y, r, own;
+    };
+    const std::vector<Loose>& loose() const { return loose_; }
 
 private:
     struct Hold {                    // what holds up the wind: a clump, or a stone
@@ -59,9 +64,14 @@ private:
     const Land& land_;
     const OldWorks& works_;
     std::vector<Hold> holds_, stones_;
+    std::vector<Loose> loose_;
     std::vector<Bank> banks_;
     std::vector<Group> groups_, roots_;
     std::vector<float> trodden_;     // for each cell
+    static constexpr int kSquare = 16;            // pixels
+    std::vector<std::vector<uint16_t>> near_;     // which of the holds reach into each square of the place
+    void sort_holds();
+    const std::vector<uint16_t>& holds_at(double x, double y) const;
 };
 
 }  // namespace reclaim

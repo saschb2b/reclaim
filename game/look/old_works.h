@@ -21,6 +21,7 @@ public:
         double out() const { return std::fabs(across) - half; }  // below 0: in it
     };
     Beside beside(double x, double y) const;
+    double bridge_begins() const { return bridge_from_; }
     double bridge_ends() const { return bridge_to_; }
     bool is_there() const { return !line_.empty(); }
     double water_in(double x, double y) const;  // how far inside the water a place lies when it runs there again

@@ -1,0 +1,1 @@
+- **The first fire and rain come more smoothly.** The game gets their light and the edges of the water ready while the land loads.

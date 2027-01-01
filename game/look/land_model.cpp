@@ -1,4 +1,3 @@
-#include "game/look/fallen.h"
 #include "game/look/land_model.h"
 
 #include <algorithm>
@@ -7,6 +6,7 @@
 #include <utility>
 
 #include "game/look/cover.h"
+#include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
@@ -341,61 +341,6 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
     prepare_burnt(piece);
 }
 
-// --- What grows ------------------------------------------------------------------------------------------------------
-
-void LandModel::plant(Piece& piece, RoomModel& model) {
-    using U = Undergrowth;
-    Planter planter(piece.top, piece.rows * kCell);
-    U(land_, *cover_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.inside).plant(planter);
-    model.meadow = planter.take();
-    const bool leaves = rooms_.has_leaves();
-    std::vector<const Thing*> ledges;
-    for (const Thing& thing : land_.things) {
-        const double wide = std::fabs(thing.r) + (thing.kind == Thing::kBank ? 10 : 0);
-        if ((thing.kind == Thing::kLedge || thing.kind == Thing::kBank) && thing.x + wide > piece.left && thing.x - wide < piece.left + piece.columns * kCell) ledges.push_back(&thing);
-    }
-    // The ground is raised a little where something grows, and all of it stands on that.
-    piece.raised.clear();
-    for (int row = 0; row <= piece.rows; row++) for (int column = 0; column <= piece.columns; column++) piece.raised.push_back(static_cast<float>(cover_->raises(cover_->at(piece.left + column * kCell, piece.top + row * kCell))));
-    model.meadow.take_out([&](const Corner& root) {  // Nothing grows out of a stone.
-        const double x = static_cast<double>(root.x), y = static_cast<double>(root.y);
-        return cover_->is_stone(x, y) || std::any_of(ledges.begin(), ledges.end(), [&](const Thing* ledge) { return turf_over(land_, *ledge, x, y) == -2; });
-    });
-    piece.grass = model.meadow.corners;
-
-    // Which of them wait for the water, and in which cell each stands that can burn
-    const size_t cells = static_cast<size_t>(piece.columns * piece.rows);
-    std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
-    piece.starts.assign(cells + 1, 0);
-    for (size_t card = 0; card < cell_of.size(); card++) {
-        Corner* const corner = &piece.grass[card * 4];
-        const double at_x = static_cast<double>(corner->x), at_y = static_cast<double>(corner->y);
-        const float grows = corner->z;
-        double high = land_.height_at(at_x, at_y) + at_corner(piece.raised, piece, at_x, at_y);
-        for (const Thing* const ledge : ledges) high = std::max(high, turf_over(land_, *ledge, at_x, at_y));
-        const float ground = static_cast<float>(high);
-        for (int i = 0; i < 4; i++) corner[i].z = ground;
-        if (grows < U::kIsDry / 2) continue;
-        const bool is_awake = grows > (U::kIsDry + U::kIsAwake) / 2;
-        const double x = static_cast<double>(corner->x), y = static_cast<double>(corner->y);
-        const Meadow::Growing how = is_awake ? Meadow::kComes : Meadow::kGoes;
-        const double when = std::max(at_corner(piece.when, piece, x, y) + 0.05 * hash(x, y, 44), 0.0);
-        // In the pictures of the lighter qualities straw is greener than the straw of the others.
-        const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
-        for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour &= ~0xffu;
-        for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v);
-        const size_t cell = static_cast<size_t>(std::clamp(static_cast<int>((y - piece.top) / kCell), 0, piece.rows - 1) * piece.columns + std::clamp(static_cast<int>((x - piece.left) / kCell), 0, piece.columns - 1));
-        cell_of[card] = static_cast<uint32_t>(cell);
-        piece.starts[cell + 1]++;
-    }
-    for (size_t i = 0; i < cells; i++) piece.starts[i + 1] += piece.starts[i];
-    piece.cards.resize(piece.starts[cells]);
-    std::vector<uint32_t> next = piece.starts;
-    for (size_t card = 0; card < cell_of.size(); card++) if (cell_of[card] != ~0u) piece.cards[next[cell_of[card]]++] = static_cast<uint32_t>(card);
-    piece.singed.assign(piece.cards.size(), 0);
-    model.meadow.corners = piece.grass;
-}
-
 // --- A piece ---------------------------------------------------------------------------------------------------------
 
 void LandModel::build(size_t number) {
@@ -521,6 +466,14 @@ void LandModel::build(size_t number) {
         slots_.push_back(slot);
     }
     if (works_->is_there()) works_->build(builder, {static_cast<float>(model->left), static_cast<float>(model->top), static_cast<float>(model->right), static_cast<float>(model->bottom)}, leaves);
+    for (const Cover::Loose& one : cover_->loose()) {
+        if (one.x < model->left || one.x >= model->right || one.y < model->top || one.y >= model->bottom) continue;
+        PropBuilder::Order order;
+        order.group = Props::kOnUpper, order.row = builder.row_of(one.y), order.y = one.y, order.x = one.x;
+        Corners corners;
+        add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
+        builder.add_body(order, corners);
+    }
     plant(piece, *model);
     if (leaves) {
         builder.finish();
