@@ -65,6 +65,17 @@ bool Save::write(const Options& values) {
     return !options_locked_ && put("options", data);
 }
 
+bool Save::set_aside() {
+    if (locked_) return true;
+    const std::string from = folder_ + "journey";
+    std::error_code error;
+    if (!std::filesystem::exists(std::filesystem::u8path(from), error)) return !error;
+    std::string reason;
+    if (!beyond::rename_file(from, folder_ + "journey.old", reason)) return false;
+    beyond::keep_names(folder_);
+    return true;
+}
+
 bool Save::due(const Rules& state) {
     const bool now = ++steps_ >= 45 * 60 || state.is_home() != home_ || state.awake != awake_ || state.dark != dark_ ||
                      rests_ != state.notes.rests || state.autumn != autumn_ || state.panel.open() != panel_ ||
