@@ -95,6 +95,56 @@ def run(t, high=1.0):
     return p
 
 
+# The run, the walk's sister: the same clock and the same foot at the same moment, but every step carries her half as far again (`Hero::reach`), so her legs go no quicker. A foot is down for a quarter of the time
+# and not for a third, and after each push she flies. Both arms work, her hand leaves the grip.
+# `against`: how hard the air meets her, 1 against a strong wind and 0 with it. The game has both and goes between them (`HeroMoment::lee`).
+FAST = 43.2  # pixels from one left foot to the next
+LEAP = ((0, -4.9, .10, -.10), (.08, -1.45, 0, 0), (.16, 2.0, 0, .10), (.25, 5.7, 1.0, .75), (.35, 6.4, 4.2, 1.55), (.47, 5.1, 4.4, 1.60), (.60, .2, 3.3, 1.30), (.73, -4.4, 3.2, .45), (.88, -6.3, 1.9, -.15), (1, -4.9, .10, -.10))
+PUMPS = ((0, -1.7, -5.9, 20.6, -.7, .2, -1), (.24, -4.4, -2.4, 15.6, -.8, .7, -.3), (.5, -6.4, 3.6, 17.4, -.9, 1, .4), (.76, -4.9, -1.9, 15.4, -.6, 1, -.3), (1, -1.7, -5.9, 20.6, -.7, .2, -1))
+
+
+def flies(t, against=1):
+    p = dict(REST)
+    feet, toes, knees = [], [], []
+    for s in (1, -1):
+        y, z, down = path(LEAP, (t + (0 if s > 0 else .5)) % 1)
+        feet.append((s * .85, y, max(z, 0)))
+        toes.append((s * .08, -math.cos(down), -math.sin(down)))
+        knees.append((s * .14, -1, .1))
+    bounce = math.cos(two * 2 * (t - .13))  # 1: lowest, on one leg. -1: in the air
+    turn = math.cos(two * t)
+    p.update(feet=tuple(feet), toes=tuple(toes), knees=tuple(knees), hips=(.2 * math.cos(two * (t - .13)), -.2, -.35 - 1.30 * bounce), below=(-12 * turn, 25 + 2 * bounce, 4 * math.cos(two * (t - .13))),
+             above=(24 * math.cos(two * (t - .03)), 36 + 2 * bounce, -9 * math.cos(two * (t - .13))), head=(-12 * turn, -52 - 3 * bounce, 9 * math.cos(two * (t - .13))))
+    for name, s, at in (('right', -1, t + .03), ('left', 1, t + .53)):
+        x, y, z, *elbow = path(PUMPS, at % 1)
+        p[name] = 'worn', (-s * x, y, z), (-s * .10, .3, .9), (-s * .2, -.9, .1), (-s * elbow[0], *elbow[1:])
+    # From behind one sees a hat and a coat. So she rocks, and the heel that flies up takes its side of the coat along and shows its sole.
+    p['coat'] = {}
+    for s in (1, -1):
+        kicks = max(math.cos(two * (t + (0 if s > 0 else .5) - .44)), 0) ** 1.5
+        p['coat'][s] = (s * (1.2 + 4.2 * kicks), 0, 1.6 * kicks)
+    p['loose'], p['fingers'] = dict(right=.3, left=.3), {-1: .8, 1: .8}
+    p['shrug'] = {-1: (4 - 7 * bounce, 15 * math.cos(two * (t + .08))), 1: (4 - 7 * bounce, -15 * math.cos(two * (t + .08)))}
+    p['hat'] = 13 + 17 * against + (1 + 2 * against) * math.sin(two * 2 * (t - .10))  # the air lifts it in front, and her neck stops it behind
+    p['wind'] = (0, 7 + 7 * against - .8 * bounce, 6 + 6 * against + 2.2 * math.sin(two * 2 * (t - .10)))
+    p['wick'] = (0, 7 + 7 * against, 4 + 5 * against + 2.4 * math.sin(two * 2 * (t - .05)))
+    return p
+
+
+# Out of the run into standing. The rules stop her in one step, so her feet stand at once, and all that is loose goes on: she throws a foot ahead and leans back over the other one, her weight comes after it,
+# coat and hat pass her, and she stands up out of that. The first pose is one that every moment of the run can fall into.
+def thrown(s, x, y, z):
+    return 'worn', (s * x, y, z), (-s * .3, -.5, .8), (s * .5, -.8, .3), (s * .9, .5, -.6)
+
+
+BRAKES = dict(REST, feet=((1.6, -4.9, 0), (-1.5, 3.4, 1.0)), toes=((.15, -1, .10), (-.15, -.85, -.55)), knees=((.2, -1, .1), (-.2, -1, .1)), hips=(0, .7, -1.7), below=(-6, -5, 2), above=(6, 6, -2), head=(-4, -12, 0),
+              right=thrown(-1, 5.7, -4.2, 18.0), left=thrown(1, 5.7, -4.2, 17.4), fingers={-1: .3, 1: .3}, loose=dict(right=.4, left=.4), shrug={-1: (8, 8), 1: (8, 8)}, hat=8, wind=(0, 1.0, 1.5), wick=(0, 2, 2))
+SINKS = dict(BRAKES, feet=((1.6, -4.9, 0), (-1.5, 3.4, .8)), hips=(.3, -1.3, -2.5), below=(-3, 9, 2), above=(3, 19, -2), head=(-2, -24, 0), right=thrown(-1, 5.9, -2.6, 15.0), left=thrown(1, 5.9, -2.6, 14.4), shrug={-1: (-2, 4), 1: (-2, 4)}, hat=-7,
+             wind=(0, -6.5, 1.6), wick=(0, -7, 2))
+RISES = dict(REST, feet=((1.7, -2.4, 0), (-1.6, 1.6, .7)), hips=(.2, -.7, -.6), below=(0, 3, 0), above=(0, 5, 0), head=(0, -8, 0), right=thrown(-1, 5.6, .2, 12.6), left='grip', fingers={-1: .5}, loose=dict(right=.6, left=0), hat=0, wind=(0, 1.6, .2), wick=(0, 2, 0))
+brakes = keys(((0, BRAKES), (.32, SINKS), (.66, RISES), (1, idle(0))))
+
+
 # The blow. In the game the blade points to her right in the first picture, straight ahead from the sixth to the ninth and to her left from the twelfth on; it hits from the third to the tenth.
 # As the poses have it (turned over) it goes from the left hip across the front to the right. `edge`: her knuckles lead, so the sharp side does, too.
 
@@ -690,6 +740,9 @@ MOVES = {
     'wary': dict(pose=wary, seconds=1.7, loop=True, look=.8),
     'weary': dict(pose=weary, seconds=2.6, loop=True),
     'walk': dict(pose=run, seconds=.32, loop=True, ahead=90),
+    'run': dict(pose=flies, seconds=.288, loop=True, ahead=150),
+    'run_after': dict(pose=brakes, seconds=26 / 60, faces=((0, 'wide', 'raised', 'pressed'), (.6, 'open', 'open', 'small'))),
+    'run_lee': dict(pose=lambda t: flies(t, 0), seconds=.288, loop=True, ahead=150),
     **{name: dict(pose=lambda t, drawn=drawn: dodge(t, drawn), seconds=.6, cloth=True, air=lambda t: 110 if t < TOUCHES else 40, look=0, faces=((0, 'squint', 'firm', 'pressed'), (.45, 'firm', 'firm', 'pressed'), (.86, 'open', 'raised', 'smirk')))
        for name, drawn in (('dodge', False), ('dodge_drawn', True))},
     'blow': dict(pose=led(blow, 14), seconds=14 / 60),

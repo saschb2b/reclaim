@@ -72,6 +72,10 @@ A day lasts eight minutes. On the dry heath the people sleep at night and the pa
 
 The first afternoon waits for Taper. When she comes through the gap there is still sun on the heath. The sun sets once she speaks to Okka or walks past the camp. If she takes another way, it starts to go down by the time she is halfway to the stone. On the following days it keeps its own hours.
 
+## Wide above, deep in the middle
+
+People live on a wide land around one great hole, and Gran's house stands at its edge. Below lie unknown layers, one under the other. *Proposal:* they are the old shores of a lake into which all rivers once fell. When the lake of a land is full it runs over, and its water wakes the next shore below. By day the wind goes down into the hole and takes Taper along. At night it comes out again and carries her home, and whatever lives down there comes up with it. [The deep](THE-DEEP.md) has all of it. *Not built yet.*
+
 ## Home
 
 The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *So far one can play up to the table.*
@@ -144,7 +148,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
-- *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
+- *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
 
@@ -165,7 +169,8 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
 12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
 13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-14. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+14. **The edge, and the first shore below it.** The lake of the heath runs over, and one goes down after the water. Not before somebody who plays the heath would like to stay a little longer. A rough trial of the edge in bare ground comes much earlier, because everything about [the deep](THE-DEEP.md) depends on it.
+15. **The second land above.**
 
 ## Playing
 
