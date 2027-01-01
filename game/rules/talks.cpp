@@ -42,7 +42,7 @@ static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines
 constexpr double kStepAway = Hero::kCycle / 2;
-constexpr double kBefore = 9;    // So far before her feet she puts the jar.
+constexpr double kFarthest = 14;  // from her feet to the jar at most
 
 template <class From, class To>
 double way(const From& from, const To& to) {
@@ -98,7 +98,7 @@ bool Rules::stool_place(Point& at) const {
     if (stool >= 1) return true;
     for (const Person& one : people) {
         if (one.kind != Person::kOkka) continue;
-        const Point was{one.x + (one.x > kFire.x ? 4 : -4), one.y + 11};  // on the side away from the fire
+        const Point was{one.x + (one.x > kFire.x ? -11 : 11), one.y + 11};  // on the side of the fire
         at = {was.x + (at.x - was.x) * stool, was.y + (at.y - was.y) * stool};
         return true;
     }
@@ -117,15 +117,14 @@ void Rules::begin_step() {
     if (now.kind == Talk::Step::kPutsDown && jar.is_down) return end_step();  // It stands there already.
     if (now.kind == Talk::Step::kSays) say(who_does(now), now.text);
     if (now.kind == Talk::Step::kPutsDown) {
-        const double far = length(person.x - hero.x, person.y - hero.y), out = std::min(kBefore, far / 2), dir = way(hero, person);
-        jar = {true, {hero.x + out * std::cos(dir), hero.y + out * std::sin(dir)}};
+        // Between the two and a little nearer to whoever looks at the picture, so that neither hides it
+        constexpr double kAside = 8;
+        const double out = std::min(kFarthest - 4, length(person.x - hero.x, person.y - hero.y) / 2), dir = way(hero, person), side = std::cos(dir) < 0 ? -1 : 1;
+        jar = {true, {hero.x + out * std::cos(dir) - side * kAside * std::sin(dir), hero.y + out * std::sin(dir) + side * kAside * std::cos(dir)}};
         hero.jar = false;
     }
     if (Point was; now.kind == Talk::Step::kPushes && stool <= 0 && stool_place(was)) {
-        // Beside Taper, on the side on which it stands
-        constexpr double kBeside = 12;
-        const double dir = way(person, hero), side = std::sin(way(person, was) - dir) > 0 ? 1 : -1;
-        stool_at = {hero.x - side * kBeside * std::sin(dir), hero.y + side * kBeside * std::cos(dir)};
+        stool_at = {hero.x + (hero.x > was.x ? -3 : 3), hero.y + 16};  // right before her feet
     }
     if (now.kind == Talk::Step::kWalksRound) talk.start = {person.x, person.y}, talk.round = {hero.x, hero.y};
 }
@@ -153,7 +152,7 @@ bool Rules::is_away() const { return !talk.runs() && length(hero.x - talk.from.x
 
 // Returns whether the press belonged to the talk.
 bool Rules::step_talk(double dt, bool use) {
-    if (jar.is_down && (cut.on() || dead > 0 || awake || (!talk.on() && length(hero.x - jar.at.x, hero.y - jar.at.y) > kBefore + kStepAway))) jar = {}, hero.jar = !awake;
+    if (jar.is_down && (cut.on() || dead > 0 || awake || (!talk.on() && length(hero.x - jar.at.x, hero.y - jar.at.y) > kFarthest + kStepAway))) jar = {}, hero.jar = !awake;
     if (!talk.on()) return false;
     if (cut.on() || dead > 0 || awake) return talk = {}, false;
     const Talk::Step& now = *talk.now();

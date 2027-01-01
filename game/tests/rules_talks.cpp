@@ -72,7 +72,7 @@ void hear_okka() {
     check(first.all == kHat, "every line of it, in turn");
     check(g.stool == 1 && g.jar.is_down && !g.hero.jar, "the stool is pushed and the jar stands there");
     Point stool;
-    check(g.stool_place(stool) && std::fabs(length(stool.x - g.hero.x, stool.y - g.hero.y) - 12) < 0.01 && length(stool.x - g.jar.at.x, stool.y - g.jar.at.y) > 8, "beside Taper, and not on the jar");
+    check(g.stool_place(stool) && length(stool.x - g.hero.x, stool.y - g.hero.y) < 17 && length(stool.x - g.jar.at.x, stool.y - g.jar.at.y) > 7, "before Taper, and not on the jar");
     check(g.near.act == Act::kNone || g.near.act == Act::kTalk, "and the sign may come back");
     g.press(kUse);
     const Heard second = listen(g);

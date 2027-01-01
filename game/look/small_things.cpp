@@ -73,14 +73,14 @@ void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
 
 void add_jar(const Vector& at, Corners& to) {
     const size_t first = to.size();
-    Modeller jar(space_at(at), true, to);
-    const Paint clay = painted(Box::kPlankDark, Matter::kRough, 0.95, 0.7), cloth = painted(Box::kLinen, Matter::kCloth, 0.95, 0.8);
+    Modeller jar(space_at(at, {}, 1.15), true, to);
+    const Paint clay = painted(Box::kUmber, Matter::kRough, 0.95, 0.7), cloth = painted(Box::kLinen, Matter::kCloth, 0.95, 0.8);
     jar.ball({0, 0, 3.3}, {3.3, 3.0, 3.4}, clay);
     jar.plate(oval({0, 0}, 1.9, 1.7, 14), {0, 0}, 5.8, 7.0, 0.3, clay);
     jar.plate(oval({0, 0}, 2.5, 2.2, 14), {0, 0}, 7.0, 7.8, 0.4, painted(Box::kPlank, Matter::kWood, 0.95, 0.8));
     jar.ball({0, 0, 8.3}, {0.8, 0.8, 0.7}, painted(Box::kPlank, Matter::kWood, 0.95, 0.8));
-    jar.cord(oval({0, 0}, 2.1, 1.9, 14), 6.3, 0.5, cloth, true);
-    jar.rod({{{0.6, 1.9, 6.2}, 0.5}, {{1.6, 2.9, 4.8}, 0.45}, {{1.5, 3.3, 3.2}, 0.3}}, cloth);
+    jar.cord(oval({0, 0}, 2.1, 1.9, 14), 6.3, 0.35, cloth, true);
+    jar.rod({{{0.6, 1.9, 6.2}, 0.35}, {{1.6, 2.9, 4.8}, 0.35}, {{1.5, 3.3, 3.2}, 0.25}}, cloth);
     go_around(to, first);
 }
 

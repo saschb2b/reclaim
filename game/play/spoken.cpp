@@ -5,7 +5,7 @@ namespace reclaim {
 namespace {
 
 constexpr int kGran = 0, kTaper = -1;
-constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{346, 846};
+constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{356, 836};
 
 }  // namespace
 
