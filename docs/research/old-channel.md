@@ -6,23 +6,26 @@ The first place that gets finished, as the measure for all others. It lies on to
 
 1. **The law is the wind, and one sees it:** sand lies against the western kerb and runs along the floor the way the wind blows. Everything on the rim leans that way (*wished*).
 2. **What it costs:**
-   - *The bed* hides her where it is 18 deep or more. That is so for about 70 on each side of the bridge. Dry skins lie there, and a step on them is heard 60 far instead of 38 (*wished*). Along the shaded wall the stone is bare, so whoever looks walks quietly.
+   - *The bed* hides her where it is 18 deep or more. That is so for about 70 on each side of the bridge. Dry skins lie there, and a step on them is heard 60 far instead of 38. Along the shaded wall the floor is bare, and whoever walks there is quiet. A run is heard there too.
    - *The road* is quick and open. She sees the whole line, and they see her.
+   - *At night* a pair stops on the bridge. If a hill hears the skins crack, it stops over her and sand falls down. If she stands still it walks on after three seconds. At the next crack it jumps down.
    - By day nobody comes. Then one finds the bed, learns where it crackles, and walks on.
-3. **What one sees first:** the arch, dark in a light wall. Then the way down. From here the road goes to the stone, and the other way to the camp.
-4. **What stays quiet:** the roadway on the bridge, and the strip along the wall.
-5. **Only here:** a straight line that people drew, and somebody heavy right above her head.
+3. **What holds it up:** the walls of the channel. They stand on the floor of the bed and hold back the earth on both sides. The arch rests on them and carries the road.
+4. **How one sees its size:** a hill walks over the bridge while she stands below. The bed is 48 wide and she is about 10 (*from the old plan, to be measured in the pictures*).
+5. **What one sees first:** the arch, dark in a light wall. Then the way down. From here the road goes to the stone, and the other way to the camp.
+6. **What stays quiet:** the roadway on the bridge, and the strip along the wall.
+7. **Only here:** a straight line that people drew, and somebody heavy right above her head.
 
 | Layer, from below | There today | Missing | Who |
 | --- | --- | --- | --- |
-| Ground | The bed, 48 wide and 24 deep | It is in no land yet. One has to get through below the bridge, and see where one gets down | `maps`, `rules` |
-| Light | Sun from one side | The bed in shade, the bridge in a pool of light | `light` |
+| Ground | The bed lies in the heath, 48 wide and 24 deep. One walks through below the bridge. A trodden way leads down | Nothing | `environments` |
+| Light | The bed in shade, the bridge in the sun | Nothing known | `light` |
 | Old stones | Walls, kerb, paving, arch | Earth that climbs over the kerb. An arch without torn edges | `land` |
 | Sand and moss | A little green in the shade | A tongue of sand from the west, moss all along the shaded wall | `land` |
 | Low plants | Grass and heather in patches | A closed carpet up to the edge of the road. **Rolled up** on the floor | `land` |
 | High plants | Three dead trees | One tree less in front of the bed. **Hair** on the rim, in two groups | `land` |
 | What people left | Nothing | **Hold on,** the rope along the road, which ends at the bridge | `rooms` |
-| Small things | Nothing | Dust that falls from the arch when one of the six steps on it | `moments`, `sound` |
+| Small things | Sand falls from the bridge while a hill stands over her | Its sound, and a little dust when one of the six walks over | `moments`, `sound` |
 
 **From [the concepts](../CONCEPTS.md) these three and no more.** The others would be wrong here:
 - The stone again, Two and Fist each want to be looked at alone.
