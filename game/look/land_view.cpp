@@ -224,6 +224,9 @@ void LandView::follow(const Rules& state, int passed) {
 void LandView::light(const Rules& state, int passed) {
     Sky sky = sky_of(state);
     sky.noon.clouds *= static_cast<float>(much_clouds_);
+    // The lighter qualities light what stands at its corners alone, and the rim of a cloud would end at each wall. They keep faint ones without a rim.
+    constexpr float kFaint = 0.24f;
+    if (!beyond::is_full(quality_)) sky.noon.clouds = std::min(sky.noon.clouds, kFaint), sky.noon.clouds_single = 0;
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
