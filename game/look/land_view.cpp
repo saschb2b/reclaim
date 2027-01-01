@@ -266,6 +266,7 @@ void LandView::follow(const Rules& state, int passed) {
                            within(lerp(to.y, company_.y, part), d, state.land.height - d)};
         const double ease = is_new_ || !attention_ ? 1 : 1 - std::pow(0.90, passed);
         look_ = {lerp(look_.x, target.x, ease), lerp(look_.y, target.y, ease)};
+        middle_ = look_;
         is_new_ = false;
         return;
     }

@@ -1,4 +1,4 @@
-// Journeys 1 to 13. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 14. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 13;
+constexpr uint8_t kJourney = 14;
 
 class Record {
 public:
@@ -24,7 +24,7 @@ public:
         fields(width, height);
         if (read_) {
             r.dice = Dice(seed);
-            m = home ? make_home(file_[4] >= 13 && width == kYardWidth) : make_heath();
+            m = home ? make_home(file_[4] >= 14 && width == kYardWidth) : make_heath();
         }
         if (!ok_ || width != m.width || height != m.height) return false;
         // The grass can burn and grow back. Even the bed of the lake can become an island.
@@ -140,6 +140,12 @@ public:
             }
         }
         if (file_[4] >= 12) {
+            Bowl& b = r.bowl;
+            fields(b.state, b.laps, b.seconds);
+            if (b.state > Bowl::kAfter || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
+                (b.state != Bowl::kAfter && (b.state == Bowl::kHalf) != (b.laps == 3)) || (home && b.state != Bowl::kAway)) return false;
+        } else if (r.waits_for_okka) r.bowl.state = Bowl::kWaiting;
+        if (file_[4] >= 13) {
             // Count them, so that a file with fewer or more talks still opens.
             uint8_t many = Talk::kMany;
             field(many);
@@ -154,7 +160,7 @@ public:
             if (read_ && t.which >= 0 && t.which < Talk::kMany && t.step >= Talk::steps_of(t.which)) t = {};  // The talk has become shorter since.
             if (t.on() && (t.which < 0 || t.which >= Talk::kMany || t.who < 0 || size_t(t.who) >= r.people.size() || t.step < 0 || t.step >= Talk::steps_of(t.which))) return false;
         }
-        if (file_[4] >= 13) {
+        if (file_[4] >= 14) {
             field(r.opening);
             const bool yard = r.opening != State::kJourney && r.opening != State::kRiver;
             if (r.opening > State::kRiver || yard != (home && width == kYardWidth) || (home && r.opening == State::kRiver)) return false;

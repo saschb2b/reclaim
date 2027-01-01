@@ -47,7 +47,7 @@ What one sees, in plain sentences.
 
 The middle of the scene:
 
-> **Gran:** There's something about that night that I've never told anybody. I'd like to tell you now.
+> **Gran:** There's something about that night that I've never told anybody, because I'm not proud of it. I'd like to tell you now.
 > **Taper:** Could we talk about it tomorrow?
 > **Gran:** I'd rather do it tonight. If we go in, I'll start cooking, and then I won't say it.
 > **Taper:** Please, Gran. You've just told me that you're going to die. I can't listen to any more tonight.
