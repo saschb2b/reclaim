@@ -2,7 +2,6 @@
 
 #include <cmath>
 
-#include "view/loose_bodies.h"
 #include "view/modeller.h"
 #include "view/paint_box.h"
 
@@ -24,7 +23,7 @@ void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
     constexpr int kRound = 18, kRings = static_cast<int>(std::size(rings)) - 1;
     ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](double across, double below) {
         const Ring& ring = rings[static_cast<size_t>(std::lround(below * kRings))];
-        const Dot at = edge(across * kTau);
+        const Dot at = edge(-across * kTau);
         const double far = std::max(std::hypot(at.x, at.y), 0.01), more = ring.far + ring.out / far;
         return Modeller::Lit{{at.x * more, at.y * more, ring.z * deep}, ring.light};
     });
@@ -33,7 +32,6 @@ void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
 }  // namespace
 
 void add_print(const OldPrint& print, Corners& to) {
-    const size_t first = to.size();
     ModelSpace space;
     const double ahead_x = std::cos(print.way), ahead_y = std::sin(print.way);
     space.corner = {print.x, print.y, 0}, space.right = {-ahead_y, ahead_x, 0}, space.down = {-ahead_x, -ahead_y, 0}, space.out = {0, 0, 1};
@@ -59,7 +57,6 @@ void add_print(const OldPrint& print, Corners& to) {
             });
         }
     }
-    go_around(to, first);
 }
 
 std::vector<OldPrint> walk_with_goat(Point from, Point to) {
