@@ -160,7 +160,7 @@ bool talks_on(const std::string& path) {
     if (!g.wait(30, [&] { return g.talk.on() && g.talk.now()->kind == Talk::Step::kKnocks && g.talk.t > 1; })) return false;
     Save save(path);
     Play loaded;
-    if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||
+    if (save.load(loaded) != Read::kReady || !save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||
         loaded.talked[Talk::kHat] != g.talked[Talk::kHat]) return false;
     for (int i = 0; i < 60 * 30 && g.talk.on(); i++) {
         g.press(), loaded.press();
