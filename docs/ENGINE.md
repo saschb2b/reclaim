@@ -35,6 +35,11 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
+We added the line of fire with the same blend as the other particles.
+`LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
+The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
@@ -102,6 +107,7 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
 | In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
+| A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
 | Taper can see [further ahead on a run](research/running-camera.md) | `RunView` measures her steps. `LandView::follow` aims a little further along the way and keeps the same height and borders. |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |

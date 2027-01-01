@@ -1,4 +1,4 @@
-// Journeys 1 to 10. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 11. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 10;
+constexpr uint8_t kJourney = 11;
 
 class Record {
 public:
@@ -119,6 +119,26 @@ public:
             fields(ear.at, ear.drawn, ear.follows, ear.left);
             if (!ok_ || ear.left < 0 || ear.left > Ear::kSpell || (ear.drawn && !ear.follows)) return false;
         }
+        if (file_[4] >= 11) {
+            fields(r.passed, r.quiet, r.waits_for_okka);
+            if (r.passed < 0 || r.passed > 6 || r.quiet < 0) return false;
+        }
+        for (Beast& wolf : r.wolves) {
+            if (home || wolf.k < 0 || size_t(wolf.k) >= m.pack.beds.size()) return false;
+            if (file_[4] >= 11) {
+                fields(wolf.trip, wolf.next, wolf.boards);
+                if (wolf.boards < 0 || wolf.boards > 46) return false;
+                const auto& way = m.pack;
+                const auto& line = wolf.trip == Beast::kRange ? way.rounds[wolf.k / 2] : wolf.trip == Beast::kIn ? way.home : way.out;
+                if (wolf.trip > Beast::kIn || wolf.next < 0 || size_t(wolf.next) >= line.size()) return false;
+            } else if (read_ && !r.awake) {
+                wolf.post = m.pack.beds[size_t(wolf.k)];
+                if (!wolf.under && !wolf.rising && (wolf.state == Beast::kGuard || wolf.state == Beast::kRest || wolf.state == Beast::kSleep)) {
+                    wolf.state = Beast::kSleep;
+                    wolf.x = wolf.post.x, wolf.y = wolf.post.y;
+                }
+            }
+        }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
             if (one.left <= 0 || one.left > kFireWarning) return false;
@@ -137,10 +157,11 @@ public:
         }
         for (int i = 0; i < kPieces; i++) if (r.on[i] < (r.have[i] ? 0 : -1) || r.on[i] >= kSkills) return false;
         for (int cell : r.burning) if (cell < 0 || size_t(cell) >= m.cells()) return false;
-        for (const auto& person : r.people) if (person.kind > Person::kJelle) return false;
+        for (const auto& person : r.people) if (person.kind > Person::kJelle || (!home && person.kind == Person::kHer)) return false;
         for (const auto& one : r.shots) if (one.kind >= kSkills) return false;
         for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
             for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
+        if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
         return true;
     }
 
@@ -201,7 +222,8 @@ private:
     void body(Body& v) { fields(v.x, v.y, v.dir, v.stride, v.held, v.side, v.bend, v.destination, v.follow_until); }
     void field(Beast& v) {
         body(v);
-        fields(v.kind, v.state, v.number, v.k, v.hp, v.t, v.cool, v.hurt, v.push_x, v.push_y, v.under, v.bit, v.may, v.keeps, v.drinks);
+        bool kept_watch = false;  // the old sentry, through journey 10
+        fields(v.kind, v.state, v.number, v.k, v.hp, v.t, v.cool, v.hurt, v.push_x, v.push_y, v.under, v.bit, v.may, kept_watch, v.drinks);
         fields(v.suspects, v.why, v.sign, v.outside, v.has_aim, v.aim, v.post, v.from, v.to, v.has_from, v.wind, v.lost, v.look, v.near, v.fresh, v.speed, v.z, v.start);
     }
     void field(Person& v) {

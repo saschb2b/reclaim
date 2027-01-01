@@ -36,6 +36,9 @@ void test_names(Drawing& drawing) {
     drawing.graphics.add_shader("shd_PixelRender", "void main() {}", "void main() {}");
     Shaders shaders(drawing);
     const std::vector<std::string_view> listed = FirstUses::names();
+    for (const std::string_view name : {"fire along a line", "wide shore", "shore across", "shore down", "threads of water"}) {
+        check(std::find(listed.begin(), listed.end(), name) != listed.end(), "a first draw for " + std::string(name));
+    }
     std::set<std::string_view> known;
     for (int quality = 0; quality < kQualities; quality++) {
         std::string missing;
@@ -93,7 +96,8 @@ int drawings() { return test::calls["DrawArrays"] + test::calls["DrawElements"];
 
 // Mesa translates a shader once more for each way in which it draws, and needs a second for a large one. These are small, and draw in most of the ways.
 const std::set<std::string_view> kSmall = {"shape", "touch", "figure", "rain", "soft down", "glow of a moment", "light of a screen", "shadow of a lamp (box)",
-                                           "bank of clouds, small", "mirrored walls", "marks on the floor", "shade on the skins"};
+                                           "bank of clouds, small", "mirrored walls", "marks on the floor", "shade on the skins",
+                                           "fire along a line", "wide shore", "shore across", "shore down"};
 
 void test_drawing(Drawing& drawing, Quality quality) {
     Graphics& graphics = drawing.graphics;
