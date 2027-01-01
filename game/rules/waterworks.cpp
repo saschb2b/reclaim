@@ -7,7 +7,7 @@ namespace reclaim {
 std::vector<Channel::Section> channel_of_the_heath() {
     constexpr double kBroad = 48, kFloor = -24;
     constexpr double kLine[][3] = {{498, 574, 0}, {526, 583, 4}, {556, 594, 17}, {582, 606, 24}, {604, 622, 24}, {613.7, 632.9, 24}, {614.3, 633.7, 0}, {641.7, 671.9, 0}, {642.3, 672.7, 24},
-                                   {650, 684, 24}, {670, 704, 22}, {698, 722, 13}, {730, 736, 5}, {764, 744, 13}, {800, 750, 9}, {850, 756, 0}};
+                                   {650, 684, 24}, {670, 704, 22}, {694, 720, 14}, {720, 732, 2.5}, {744, 740, 2.5}, {768, 745, 13}, {800, 750, 9}, {850, 756, 0}};
     std::vector<Channel::Section> line;
     for (const auto& one : kLine) line.push_back({one[0], one[1], kBroad, one[2], kFloor});
     return line;
@@ -35,6 +35,7 @@ void add_bridge(Land& land) {
         const Channel::Section &from = line[k - 1], &to = line[k];
         if (from.deep > 0 || to.deep > 0 || line[k - 2].deep < Channel::kCover || line[k + 1].deep < Channel::kCover) continue;
         if (land.bridge.empty()) land.bridge.assign(land.cells(), kNoBridge);
+        land.deck = land.height_at((from.x + to.x) / 2, (from.y + to.y) / 2);
         const double span = length(to.x - from.x, to.y - from.y), c = (to.x - from.x) / span, s = (to.y - from.y) / span;
         for (size_t i = 0; i < land.cells(); i++) {
             const Point p = land.middle(static_cast<int>(i));

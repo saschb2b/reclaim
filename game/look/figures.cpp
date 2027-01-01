@@ -64,11 +64,11 @@ void shape(int number, HeroPose& pose) {
 void lay(const Land& land, double x, double y, double turned, HeroPose& pose, double less = 0.2) {
     constexpr size_t kRings = 4;
     constexpr double kMost = 9;
-    const double a = turned * kPi / 180, own = land.height_at(x, y);
+    const double a = turned * kPi / 180, own = land.height_at(x, y, false);
     for (size_t i = 1; i < pose.bones.size() && i <= kAround * kRings; i++) {
         float* const at = pose.bones[i].at;
         const double left = static_cast<double>(at[0]), ahead = static_cast<double>(at[2]), ring = static_cast<double>((i - 1) / kAround);
-        const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left);
+        const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left, false);
         at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - less * ring));
     }
 }
@@ -532,7 +532,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
+        stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y, false);
         stand.touch.x = one.x, stand.touch.y = foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         if (one.kind == kWolf && one.blow.is_on()) {  // Its rim is off the ground on the side of the blade.
             constexpr double kAside = 5;

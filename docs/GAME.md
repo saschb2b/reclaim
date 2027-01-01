@@ -220,7 +220,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
 | Her house from inside | Not there. The picture goes black for a moment |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
-| The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
+| The ground in layers, as in [the direction](DIRECTION.md) | One place, where the way crosses an old channel. One can walk below its bridge. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |
 | The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |

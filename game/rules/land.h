@@ -47,6 +47,7 @@ struct Land {
     std::vector<Thing> things;
     Channel channel;
     std::vector<uint8_t> bridge;     // a `Bridge` for each cell. Empty: there is none
+    double deck = 0;                 // how high its road lies
     struct PackWay {
         Line beds, out, home, rounds[3];
         int boards = 0;  // where the outward way passes the fire
@@ -70,7 +71,8 @@ struct Land {
     }
     // Whoever comes along the floor of the channel stays low below the bridge. Everywhere else the place alone decides.
     bool is_low(bool was, double x, double y) const { return bridge_at(x, y) == kPassage ? was : channel.at(x, y).low(); }
-    double height_at(double x, double y, bool low) const { return low && bridge_at(x, y) == kPassage ? channel.at(x, y).floor : height_at(x, y); }
+    // For whoever stands there: on the floor of the channel or on the road
+    double height_at(double x, double y, bool low) const { return bridge_at(x, y) != kPassage ? height_at(x, y) : low ? channel.at(x, y).floor : deck; }
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }
     // All cells whose middle is so close to a place: act(cell, x, y)
     template <typename Act>

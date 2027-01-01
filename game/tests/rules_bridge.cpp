@@ -167,6 +167,72 @@ void evening() {
     check(crossed == 120 && !called && !bitten, "all six pass overhead and none finds her");
 }
 
+// From the fork before the bridge to the heath behind it, forty times each way. On the floor she keeps to the shaded wall or walks over the curled mud.
+enum Way { kRoad, kQuiet, kLoud };
+struct Trip {
+    int there = 0, called = 0, bitten = 0, heard = 0, above = 0;
+    double seconds = 0;
+};
+Trip travel(Way way, double from, double till) {
+    static const Line kLines[] = {
+        {{628, 652}, {668, 624}, {753, 569}, {815, 512}},
+        {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {712, 716}, {683, 702}, {662, 680}, {648, 672}, {628, 652}, {611, 622}, {590, 598}, {560, 580}, {526, 583}, {498, 574}},
+        {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {698, 726}, {664, 706}, {644, 684}, {628, 652}, {598, 628}, {574, 610}, {556, 594}, {526, 583}, {498, 574}},
+    };
+    Trip sum;
+    for (int seed = 1; seed <= 40; seed++) {
+        Play g(31 * seed);
+        g.start_heath();
+        g.clock = lerp(from, till, std::fmod(seed * 0.61803, 1));  // not in step with their rounds
+        g.place_pack();
+        g.put(588, 684);
+        bool there = true, called = false, above = false;
+        const double start = g.time;
+        for (const Point& to : kLines[way]) {
+            bool near = false;
+            for (int i = 0; i < 8 * 60 && there && !near; i++) {
+                g.press(g.to(to.x, to.y));
+                called |= g.hunted();
+                for (const Beast& w : g.wolves) above |= g.is_below(g.hero) && g.land.bridge_at(w.x, w.y) == kPassage;
+                near = length(g.hero.x - to.x, g.hero.y - to.y) < 7;
+                there = g.hero.hp == kHearts;
+            }
+            there = there && near;
+        }
+        const double took = g.time - start;
+        g.run(4);  // a hunt goes on behind her
+        called |= g.hunted();
+        sum.there += there, sum.called += called, sum.bitten += g.hero.hp < kHearts, sum.above += above, sum.heard += g.notes.heard > 0, sum.seconds += took / 40;
+    }
+    return sum;
+}
+
+void trips() {
+    int bitten[3]{};
+    for (const bool is_dusk : {true, false}) for (const Way way : {kRoad, kQuiet, kLoud}) {
+        const Trip one = is_dusk ? travel(way, 0.535, 0.56) : travel(way, 0.6, 0.88);
+        printf("%s, %s. %d/40 there, %d hunted, %d bitten, %d heard, %d with one overhead, %.1f s\n", is_dusk ? "Dusk" : "Night",
+               way == kRoad ? "road" : way == kQuiet ? "floor, by the wall" : "floor, over the mud", one.there, one.called, one.bitten, one.heard, one.above, one.seconds);
+        if (!is_dusk) bitten[way] = one.bitten;
+    }
+    check(bitten[kRoad] > 2 * bitten[kQuiet] && bitten[kRoad] > 2 * bitten[kLoud], "at night the floor is the safer way");
+}
+
+// The night is filled in for whoever sleeps through it. Then the pair of the mud goes on over the bridge, too.
+void slept() {
+    std::vector<Point> at;
+    for (const double clock : {0.620, 0.625, 0.631, 0.638, 0.646}) {
+        Play g(31);
+        g.start_heath();
+        g.clock = clock;
+        g.place_pack();
+        at.push_back({g.wolves[0].x, g.wolves[0].y});
+    }
+    bool moves = false;
+    for (const Point& one : at) moves |= length(one.x - at[0].x, one.y - at[0].y) > 60;
+    check(moves, "nobody waits on the bridge all night");
+}
+
 // At first light all six come home past the bed and over the bridge's southern road.
 void morning() {
     Play g(31);
@@ -189,5 +255,7 @@ int main() {
     floor();
     evening();
     morning();
+    slept();
+    trips();
     return beyond::result();
 }

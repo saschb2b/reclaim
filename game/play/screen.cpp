@@ -105,7 +105,7 @@ void Screen::prompt(const Rules& state, const LandView& view) {
     const auto& p = now_;
     const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
     const double high = 11 * page.s;
-    const auto hero = view.seen(state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y) + 13);
+    const auto hero = view.seen(state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y, state.is_low(state.hero)) + 13);
     const auto place = view.seen(p.at.x, p.at.y, state.land.height_at(p.at.x, p.at.y) + 7);
     const double x = place.x * w_, y = place.y * h_, half = draw_sign(ink, page, p.key, p.word, 0, 0) / 2;
     const double gap = p.below ? 2.8 * high : 3.5 * stage_ / 224 + high * 1.15;

@@ -23,9 +23,10 @@ double leave(const Land::PackWay& way, int k) {
 void Rules::place_pack() {
     passed = 0, quiet = 0;
     if (awake || clock < kSunset || clock >= kDawn) return;
-    const double until = clock;
+    const double until = clock, now = time;
     constexpr double dt = 1.0 / 30;
     for (clock = kSunset; clock < until; clock += dt / kDay) {
+        time += dt;  // They look for a better way every now and then.
         if (passed) quiet += dt;
         for (Beast& w : wolves) {
             if (w.under || (w.trip == Beast::kBed && w.state != Beast::kSleep)) continue;
@@ -33,7 +34,8 @@ void Rules::place_pack() {
             else w.t += dt, pack_day(w, dt, true);
         }
     }
-    clock = until;
+    clock = until, time = now;
+    for (Beast& w : wolves) w.follow_until = 0;
     if (passed == 6 && quiet >= 2.5) {
         for (Person& one : people) one.inside = true, one.walks = one.seat = false;
     }

@@ -61,6 +61,12 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
     }
 }
 
+double OldWorks::deck_order(const Land& land) {
+    const auto& line = land.channel.line;
+    for (size_t i = 2; i + 1 < line.size(); i++) if (line[i].deep <= 0 && line[i - 1].deep <= 0) return line[i - 1].y - 22;
+    return -1;
+}
+
 OldWorks::Place OldWorks::place(double along) const {
     size_t i = 0;
     while (i + 2 < begins_.size() && begins_[i + 1] <= along) i++;
@@ -144,14 +150,6 @@ void OldWorks::pave(GroundPlan& plan, const std::function<double(double, double)
             along += long_;
         }
     }
-    // The bridge: five rows from one bank to the other
-    for (int row = 0; row < 4; row++) {
-        for (double across = -34; across < 34;) {
-            const double own = hash(across, row, 506), deep = 10 + 5 * own;
-            if (own < 0.80) put(bridge_from_ + 2 + 10.0 * row, across + deep / 2, 9.8, deep - 1.2, own, true);
-            across += deep;
-        }
-    }
 }
 
 void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) const {
@@ -192,7 +190,7 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
     // The bridge. One sees its face where the channel goes on: an arch, and it is dark below.
     const Place end = place(bridge_to_ + 5), begin = place(bridge_from_ - 4);
     const Point across{end.way.y, -end.way.x};  // from the near bank to the far one
-    add(end.at, across, 0, end.at.y + 14, [&](Modeller& to) {
+    add(end.at, across, 0, end.at.y + 3, [&](Modeller& to) {
         constexpr double kArch = 17, kTall = 15, kFoot = -kFloor + 1;
         // Its stones, course by course, and in the middle the dark under it
         for (int course = 0; course < 3; course++) {
@@ -209,6 +207,20 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
             const Dot a = at(from, 1), b = at(till, 1), c = at(till, 1.30), d = at(from, 1.30), e = at(from, 0), f = at(till, 0);
             to.surface(1, 1, painted(Box::kIndoors, Matter::kEarth, 0.22), [&](double x, double y) { return Vector{lerp(lerp(a.x, b.x, x), lerp(e.x, f.x, x), y), 0.9, lerp(lerp(a.y, b.y, x), lerp(e.y, f.y, x), y)}; });
             to.surface(1, 1, stone(own, 0.95), [&](double x, double y) { return Vector{lerp(lerp(d.x, c.x, x), lerp(a.x, b.x, x), y), 1.5 + 0.7 * own, lerp(lerp(d.y, c.y, x), lerp(a.y, b.y, x), y)}; });
+        }
+    });
+    // Its road: pale stones from one bank to the other, without a gap. Whoever is below them is behind them.
+    const double road = bridge_to_ - bridge_from_ + 8, deck = deck_order(land_);
+    const Place middle_of = place((bridge_from_ + bridge_to_) / 2);
+    add(middle_of.at, across, 0, deck, [&](Modeller& to) {
+        to.block({-31, -road / 2, -2}, {31, road / 2, 0.2}, 0.1, stone(0.5, 0.8), 0);
+        constexpr double kRow = 9.5;
+        for (int row = 0; row * kRow < road - 2; row++) {
+            for (double from = -33; from < 31;) {
+                const double own = hash(from, row, 506), till = std::min(from + 11 + 6 * own, 33.0), near = -road / 2 + row * kRow;
+                to.block({from + 0.3, near + 0.3, -1}, {till - 0.3, std::min(near + kRow, road / 2) - 0.3, 0.5 + 0.5 * own}, 0.5, stone(own, 1.12), 0);
+                from = till;
+            }
         }
     });
     // Low stones on both of its sides, so that no cart goes over the edge

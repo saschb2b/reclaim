@@ -193,7 +193,7 @@ void LandView::follow(const Rules& state, int passed) {
     constexpr double kRim = 12, kRises = 0.03;
     const TiltedCamera& camera = scene_.camera;
     // The camera climbs with the land and not with her: it takes the ground all around her, and follows it slowly. So a step leaves the picture as it is.
-    const double here = state.land.height_at(state.hero.x, state.hero.y), broad = broad_height(state.land, state.hero.x, state.hero.y);
+    const double here = state.land.height_at(state.hero.x, state.hero.y, state.is_low(state.hero)), broad = broad_height(state.land, state.hero.x, state.hero.y);
     if (is_new_ || is_ground_new_) ground_ = broad;
     is_ground_new_ = false;
     ground_ += (broad - ground_) * (1 - std::pow(1 - kRises, run_.climbing_steps(passed)));

@@ -1,0 +1,1 @@
+- **An old channel lies beside the road to the stone.** You can walk along its floor and below the bridge while the pack walks over it. Dried mud cracks loudly under your feet there, and the ground along the shaded wall is quiet.

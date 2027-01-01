@@ -14,7 +14,7 @@ const Line kPaths[] = {
 };
 
 // Before the bridge a trodden way leaves the road and goes down into the old channel.
-const Line kWayDown{{588, 684}, {628, 722}, {682, 752}, {738, 738}};
+const Line kWayDown{{588, 684}, {628, 722}, {682, 754}, {722, 756}, {734, 738}};
 
 struct Stone {
     double x, y, r;
