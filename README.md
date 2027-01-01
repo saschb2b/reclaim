@@ -29,6 +29,7 @@ Taper starts at home. See [how to play](docs/GAME.md#playing) for the buttons an
 | --- | --- |
 | [The game](docs/GAME.md) | What it is, how a land works, how the pieces combine, the first land |
 | [The direction](docs/DIRECTION.md) | What the owner loves, what they refused and what is decided |
+| [Concepts](docs/CONCEPTS.md) | The good ideas in pictures, from the first paint to the game |
 | [The niche](docs/research/niche.md) | What is out there already, and why this game and not another |
 | [How a land becomes believable](docs/research/maps.md) | What others know about maps, what real heaths do, and what our camera shows |
 | [One land](docs/research/one-land.md) | The plan of the new heath: its ways, the first water, the old channel |
@@ -49,4 +50,4 @@ Nothing here begins from scratch.
 
 [GPL-3.0](LICENSE), like the engine. The owner may also publish it under other terms.
 
-The [Nunito font](game/interface/OFL.txt) has its own licence. The [button signs by Kenney](game/interface/buttons/LICENSE.txt) are CC0.
+The [fonts Grenze and Fira Sans Condensed](game/interface/OFL.txt) have their own licence. The [button signs by Kenney](game/interface/buttons/LICENSE.txt) are CC0.

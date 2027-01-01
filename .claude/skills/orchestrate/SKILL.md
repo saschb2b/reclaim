@@ -80,7 +80,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 - **They wait inside their turn** for what they have started. Nobody wakes them when it ends.
 - **You do not poll.** They report.
 - **Stop whoever goes in circles** or is no longer needed.
-- **The owner pays for every word.** Fewer members with better briefs, spread over all allowances.
+- **The owner pays for every word.** Fewer members, better briefs, all allowances. Fifteen on Claude emptied a week's in one evening: warn them first.
 - **Leave nothing lying around:** branches, checkouts, build folders.
 
 ## Handing over

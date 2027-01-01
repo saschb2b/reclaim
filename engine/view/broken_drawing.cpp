@@ -214,7 +214,7 @@ void BrokenDrawing::add_loose(const Frame& frame, const LooseBodies& loose) {
             Run run;
             run.room = rooms_.room_at(body.x, body.y);
             if (!run.room) continue;
-            run.part = kUpper, run.lies = body.lies, run.shows = FlyingShard::kPaints, run.grows = body.grows, run.mesh = mesh;
+            run.part = kUpper, run.lies = body.lies, run.shows = FlyingShard::kPaints, run.grows = body.grows, run.is_land = body.is_land, run.mesh = mesh;
             run.row = turn_of(kUpper, body.lies ? -kInfinity : body.row);
             run.x = body.x, run.y = body.y, run.first = body.first, run.count = body.count;
             add_to(runs_, run);

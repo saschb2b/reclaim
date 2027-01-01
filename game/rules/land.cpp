@@ -191,7 +191,7 @@ double earth_at(double x, double below) {  // above 0: it lies there
 void raise(Land& land) {
     constexpr double kTooSteep = 0.62;  // pixels up for each pixel ahead
     const int wide = land.columns + 1;
-    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell)));
+    for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(step_at(column * kCell, row * kCell) - ditch_at(column * kCell, row * kCell).deep));
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++) {
             const Point here = land.middle(row * land.columns + column);
@@ -248,6 +248,8 @@ Land build_heath() {
     }
     raise(land);
     land.grass = land.full;
+    land.boards = kCrossing;
+    land.things.push_back({Thing::kBoards, kCrossing.x, kCrossing.y, 0, kCrossing.wide, kCrossing.deep, 0});
     add_ledges(land);
     for (const Stone& stone : kRocks) if (const Edge edge = edge_at(stone.x); edge.high <= 0 || std::fabs(stone.y - edge.y) > 60) add_rock(land, stone);
     for (double x = 20; x < land.width; x += 38 + 22 * hash(x, 1)) land.things.push_back({Thing::kCrag, x, 34 + 26 * noise(x / 60, 0, 3), 22 + 14 * hash(x, 2), 0, 0, hash(x, 3)});
@@ -272,13 +274,54 @@ Land build_heath() {
     block(land, kSpring.x, kSpring.y - 2, 9);
     block(land, kFire.x, kFire.y - 2, 8);
     block(land, 1052, 750, 8);
+    // From the stone down the road, east of the camp and up the lower brook to the last mud.
+    land.pack.beds = {{1054, 302}, {1132, 302}, {1186, 246}, {1264, 246}, {1318, 286}, {1378, 342}};
+    land.pack.out = {{1220, 370}, {1125, 356}, {1056, 369}, {955, 401}, {879, 449}, {753, 569}, {674, 633}, {576, 690},
+                     {498, 752}, {484, 800}, {495, 841}, {529, 876}, {585, 883}, {725, 839}, {830, 790}};
+    land.pack.boards = 9;
+    // Short hunting grounds on this heath, round the mud, across the sands and along the road.
+    land.pack.rounds[2] = {{674, 633}, {753, 569}, {879, 449}, {955, 401}, {879, 449}, {753, 569}};
+    land.pack.rounds[1] = {{1150, 808}, {1360, 825}, {1500, 924}, {1320, 980}, {1080, 890}};
+    land.pack.rounds[0] = {{720, 812}, {598, 732}, {680, 658}, {812, 699}, {925, 795}};
+    // At first light they come back over the lip of the step.
+    land.pack.home = {{830, 790}, {676, 710}, {547, 639}, {483, 591}, {434, 588}, {418, 565}, {420, 538}, {466, 459},
+                      {478, 451}, {507, 454}, {560, 494}, {726, 532}, {775, 528}, {894, 432}, {1054, 371}, {1125, 356}, {1220, 370}};
     add_sands(land);
     add_trees(land);
+    dig_ditch(land);  // An old crown may still lean over the footpath to the boards.
     land.mark_shelter();
     return land;
 }
 
 }  // namespace
+
+// The old ditch beside the camp, and the boards over it
+void dig_ditch(Land& land) {
+    static const Line kWay{{508, 726}, {498, 752}, {484, 800}, {495, 841}, {529, 876}, {585, 883}};
+    for (size_t i = 0; i < land.cells(); i++) {
+        const Point here = land.middle(static_cast<int>(i));
+        if (here.x < 400 || here.x > 740 || here.y < 700 || here.y > 925 || land.solid[i]) continue;
+        const Ditch ditch = ditch_at(here.x, here.y);
+        const bool is_board = kCrossing.carry(here.x, here.y);
+        if (ditch.inside < -3 && !is_board) {
+            if (land.ground[i] != Ground::kGrass) continue;
+            const Beside way = beside(here.x, here.y, kWay);
+            const double half = 11 + 12 * noise(here.x / 16, here.y / 17, 8);
+            if (way.far >= half * (1 - smooth(0.54, 0.96, way.along))) continue;
+            land.ground[i] = Ground::kPath;
+            land.grass[i] = land.full[i] = land.reed[i] = 0;
+            continue;
+        }
+        land.grass[i] = land.full[i] = land.reed[i] = 0;
+        if (is_board) {
+            land.ground[i] = Ground::kBoards, land.depth[i] = 0;
+            continue;
+        }
+        land.ground[i] = Ground::kBed;
+        const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
+        if (land.depth[i] < deep) land.depth[i] = deep, land.when[i] = static_cast<float>(ditch.when);
+    }
+}
 
 Water water_at(double x, double y) {
     const double wobble = (noise(x / 38, y / 38, 5) - 0.5) * 14;
@@ -303,6 +346,11 @@ double dune_at(double x, double y) {
 }
 
 double Land::height_at(double x, double y) const {
+    const double lift = boards.lift(x, y), below = ground_at(x, y);
+    return lift > 0 ? std::max(below, lift) : below;
+}
+
+double Land::ground_at(double x, double y) const {
     if (high.empty()) return 0;
     const double across = clamp(x / kCell, 0, columns - 0.001), down = clamp(y / kCell, 0, rows - 0.001);
     const int column = static_cast<int>(across), row = static_cast<int>(down);

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <initializer_list>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -30,9 +31,15 @@ void darken_aside(Ink& ink, const PageSize& page);
 // Words below each other, of which one is chosen. Gives where the first of them stands.
 double draw_words(Ink& ink, const PageSize& page, const std::vector<std::string_view>& words, int chosen);
 // Of Taper's colour, and it runs out to the right.
-void draw_line(Ink& ink, const PageSize& page, double left, double y, double wide);
+void draw_line(Ink& ink, const PageSize& page, double left, double y, double wide, double alpha = 1);
+// Words in lines that are at most so wide
+std::vector<std::string> split(const Ink& ink, Face face, std::string_view words, double high, double wide);
 // As many lines as it needs. Gives where the next one would be.
 double draw_sentence(Ink& ink, const PageSize& page, std::string_view words, double left, double y, double wide);
+// What a button does here: its sign and a word, around their middle. `hold`: so much of a long press is done. Gives how wide it is, also without light.
+double draw_sign(Ink& ink, const PageSize& page, Key key, std::string_view word, double middle, double y, double alpha = 0, double hold = 0);
+// The name of a place, low on the left
+void draw_place(Ink& ink, const PageSize& page, std::string_view name, double alpha);
 // Dark from below, and the buttons on it: going back on the left if there is a way back, and what else one can do on the right.
 void draw_foot(Ink& ink, const PageSize& page, const Deed& back, std::initializer_list<Deed> others);
 

@@ -58,7 +58,7 @@ def pool(b, points, z, wet, g, dry=BED):
         for i in range(1, 8): b.pen([c[i], c[i]+[g.normal()*2, (-1)**i*s[1]*.6, 0], c[i]+[g.normal()*4+3, (-1)**i*s[1]*1.25, 0]], .55, 0x6B5348)
 
 
-def bed(b, points, wide, wet, g, edge=True, z=.35):
+def bed(b, points, wide, wet, g, edge=True, z=.35, drift=True):
     """The channel: earth and blown sand, or water. The stones on both sides stay"""
     P = np.array(points, float); d = np.gradient(P, axis=0); d /= np.hypot(*d.T)[:, None]; n = np.c_[-d[:, 1], d[:, 0]]; w = np.broadcast_to(wide, len(P))/2; L, R = [[v3(*(p+s*m*q), z) for p, m, q in zip(P, n, w)] for s in (1, -1)]; col = WATER if wet else BED
     for i in range(len(P)-1): b.sheet((L[i:i+2], R[i:i+2]), col, col, flow=(*d[i], 0), group='bed')
@@ -66,7 +66,7 @@ def bed(b, points, wide, wet, g, edge=True, z=.35):
     for _ in range(int(len(P)*4)):
         i = int(g.integers(len(P)-1)); t, u = g.random(), g.uniform(-.7, .7); q = v3(*(P[i]*(1-t)+P[i+1]*t+n[i]*w[i]*u), z+.4); e = v3(*d[i], 0)*g.uniform(4, 8)
         if wet: b.pen([q, q+e*.5+[.3, 0, 0], q+e], .75, FOAM[int(g.integers(3))])
-    if not wet: [b.ball((*(P[i]*(1-t)+P[i+1]*t-n[i]*w[i]*.35), 0), (w[i]*.9, 6, 1.1), SAND, flow=(1, 0, 0), group='drift') for i, t in ((len(P)-2, .3),)]
+    if not wet and drift: [b.ball((*(P[i]*(1-t)+P[i+1]*t-n[i]*w[i]*.35), 0), (w[i]*.9, 6, 1.1), SAND, flow=(1, 0, 0), group='drift') for i, t in ((len(P)-2, .3),)]
 
 
 def fall(b, a, c, top, low, g, out=4.):

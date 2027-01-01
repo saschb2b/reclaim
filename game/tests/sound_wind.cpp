@@ -6,7 +6,7 @@
 #include <numeric>
 #include <tuple>
 
-#include "game/look/fallen.h"
+#include "game/rules/fallen.h"
 #include "game/sound/sounds.h"
 #include "game/sound/speaker.h"
 #include "game/sound/tape.h"

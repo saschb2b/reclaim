@@ -7,17 +7,18 @@
 #include <vector>
 
 #include "game/rules/channel.h"
+#include "game/rules/ditch.h"
 
 namespace reclaim {
 
 constexpr int kCell = 8;  // pixels, as large as a tile of the view
 
-enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand };
+enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards };
 
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank, kBoards };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
@@ -43,6 +44,11 @@ struct Land {
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
     Channel channel;
+    Boards boards;
+    struct PackWay {
+        Line beds, out, home, rounds[3];
+        int boards = 0;  // where the outward way passes the fire
+    } pack;
 
     void mark_shelter();
     size_t cells() const { return solid.size(); }
@@ -55,7 +61,8 @@ struct Land {
         const int cell = at(x, y);
         return cell >= 0 && solid[static_cast<size_t>(cell)] == kSheer;
     }
-    double height_at(double x, double y) const;  // of the ground there, in pixels. Whoever wants to know asks here, the picture too
+    double height_at(double x, double y) const;  // of what one stands on there, in pixels. Whoever wants to know asks here, the picture too
+    double ground_at(double x, double y) const;  // and of the ground itself, which is lower below the boards
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }
     // All cells whose middle is so close to a place: act(cell, x, y)
     template <typename Act>
@@ -70,6 +77,9 @@ struct Land {
         }
     }
 };
+
+inline bool keeps_its_leaves(const Thing& tree) { return static_cast<int>(tree.look) == 3; }  // A fir.
+bool heather_at(const Land& land, double x, double y, bool autumn = false);
 
 struct Oval {
     double x, y, wide, deep;
@@ -104,6 +114,7 @@ struct House {
 constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};
 
+void dig_ditch(Land& land);
 Land make_home();
 Land make_heath();
 
