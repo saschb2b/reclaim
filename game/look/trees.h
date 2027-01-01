@@ -15,8 +15,6 @@ namespace reclaim {
 // `green` says how much of its leaves is there, from 0 to 1. The middle of its trunk is where the thing stands.
 // Without `leaves` it is a few nets that show pictures of it (view/plant_page.h), as in the lighter qualities.
 // How far the leaves have turned after she has died
-// A fir stays as it is in the autumn, and nothing falls from it.
-inline bool keeps_its_leaves(const Thing& tree) { return static_cast<int>(tree.look) == 3; }
 inline beyond::Season late_autumn() { return {beyond::Season::kAutumn, 0.62f}; }
 
 // One that `sleeps` has its bark, some moss and a few small leaves before it is green.

@@ -68,9 +68,13 @@ A land is built once and has one number for how awake it is, between dry and gre
 
 ## Day and night
 
-A day has three and a half minutes. Everybody sleeps once a day, and not all at the same time: on the heath the people at night and the pack by day. So there is always somebody to creep past and somebody to meet. With the two faces of a land that makes four: the dry day, the dry night, the green day, the green night. At a fire one sleeps until morning or until night. That is a choice, and never a bar that wants to be filled.
+A day lasts eight minutes. On the dry heath the people sleep at night and the pack by day. So there is always somebody to creep past and somebody to meet. With the two faces of a land that makes four times to visit it. At a fire one sleeps until morning or until night.
 
-*Proposal:* eight minutes, so that the evening is a time of its own and not a change of colour. In a night of today, 80 seconds long, the pack could not even walk to the mud. *Don't Starve*, where the night also hunts you, [has eight as well](https://dontstarve.wiki.gg/wiki/Day-Night_Cycle), with the dusk as a part of its own. Whoever does not want to wait sleeps.
+The first afternoon waits for Taper. When she comes through the gap there is still sun on the heath. The sun sets once she speaks to Okka or walks past the camp. If she takes another way, it starts to go down by the time she is halfway to the stone. On the following days it keeps its own hours.
+
+## Wide above, deep in the middle
+
+People live on a wide land around one great hole, and Gran's house stands at its edge. Below lie unknown layers, one under the other. *Proposal:* they are the old shores of a lake into which all rivers once fell. When the lake of a land is full it runs over, and its water wakes the next shore below. By day the wind goes down into the hole and takes Taper along. At night it comes out again and carries her home, and whatever lives down there comes up with it. [The deep](THE-DEEP.md) has all of it. *Not built yet.*
 
 ## Home
 
@@ -78,18 +82,19 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
-**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name.
+**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name. On the heath it is [Okka, and she asks about her goat](ABOUT-GRAN.md). *Not built yet.*
 
 ## The first land: the heath
 
 - *Proposal:* **The wind has a day of its own.** By day it mostly comes from the west, at night from the east. It turns at dusk and at dawn, and now and then in between, after five quiet seconds. Behind a steep back it is calm for about seven times its height. A house or a rock gives a much shorter stretch of calm. Both stop a scent. In still air a scent hangs twice as long.
 - *Proposal:* **Over a rise.** A crest can hide her and the pack from each other. A sound can cross it, and so can a scent if the wind takes it there. In the same dry grass a fire runs uphill faster than it runs down.
 - **The pack** lies in the lee of the stone. Whoever comes with the wind is smelled, whoever comes against it is not. A stone that falls somewhere is heard, and they go and look.
+- *Proposal:* **[What Gran hears](research/bench.md) is what the pack hears.** A step carries further on dry straw, fallen leaves, heather and loose boards than on bare earth. Sweep once and there is a quiet way. The path is quiet too, and open to the eye. One step turns an ear. A second while it listens gives the place away. A knock holds the ear there for a moment. The nose and eyes still work. *For another day:* the water could soften the land until neither side hears the other coming.
 - *Proposal:* **Before the howl.** A nose tests the wind. An eye follows her. An ear turns to the sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
-- **The pack has a day of its own.** By day the six lie around the stone, asleep, and are hills. In their sleep they smell and hear as Gran does on the bench, and one of them snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet and the goal is taken. At night the stone stands alone, with six dents around it, and the ways are dangerous. When the lake is back they walk the same way at dusk, and stand at the shore beside Taper. *Built so far* is the other way round: guards by day, asleep at night.
-- *Proposal:* **Nobody goes to bed before the sixth.** The one that snores oversleeps every evening. The way to the mud leads past the camp, where they sit with their backs to it and count by ear. Five go by, then nothing, and nobody moves until the last one has come, late and in a hurry. In the morning it is also the last one home.
-- *Proposal:* **At night they hunt in pairs,** and each pair has its own piece of the way. One has the road and the bridge over the old channel, and whoever goes underneath hears it above.
+- **The pack has a day of its own.** By day the six lie around the stone, asleep, and are hills. They smell and hear in their sleep. Gran on her bench only pretends to sleep, so she can hear a step farther away. One hill snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet and the goal is taken. At night the stone stands alone, with six dents around it, and the ways are dangerous. Taper needs four seconds with her hand on the stone. *Planned for the large heath.* When the lake is back they walk the same way at dusk and stand at the shore beside Taper.
+- **[Nobody goes to bed before the sixth](EVENING.md).** The one that snores oversleeps every evening. The way to the mud leads past the camp, where they sit with their backs to it and count by ear. Five go by, then nothing, and nobody moves until the last one has come, late and in a hurry. If one lies in a heap the four stay up. In the morning the late one is also the last one home. The walk and the count are in the game. The talk at the fire is still to come.
+- **At night they hunt in pairs.** One pair has the mud, one the sand and one the old road. The fifth hunts alone until the sixth has drunk. *Planned for the large heath.* The road crosses the old channel on a bridge. Whoever goes underneath hears the pair above.
 - **Fire** needs dry grass and wind. It opens a way by day, and it burns whoever stands on the wrong side.
 - *Proposal:* **Before the flame.** Dry grass smokes for half a second before it catches. Even while it smokes, its heat travels ahead. Where the fire jumps, an ember gives the same warning in flight. Wet grass neither smokes nor passes on the heat. The pack and the sheep turn at the smoke.
 - **Sand** lies in long drifts behind the larger rocks. They point to where the lee mostly is, so the land itself teaches its law.
@@ -128,7 +133,7 @@ Whoever lives here is modelled in Taper's way, and the land has shaped all of th
 
 Taper does not stay alone. On her way she comes upon a small one of the others, cute as a chick and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on: one is glad to be told what is, and never what to do. At times it hops up onto her, and she sees a little of what it sees. She looks after it, and it looks after her, and what is between the two grows from land to land.
 
-*Proposal:* the pack hears it under the sand and digs it out. Taper drives them off and stands between it and the wind. There it opens its eyes for the first time, looks up, and sees her. When she takes a step, it follows. Out there it creeps under her cloak whenever she stands for long, and from land to land it does so less.
+*Proposal:* the pack hears it under the sand and digs it out. Taper drives them off and stands between it and the wind. There it opens its eyes for the first time, looks up, and sees her. When she takes a step, it follows. [The first night](FIRST-NIGHT.md) tells it step by step. Out there it creeps under her cloak whenever she stands for long, and from land to land it does so less.
 
 *Proposal:* it gives the first sentence of this page a body. It is the part of the land that goes with her. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 
@@ -143,7 +148,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 - *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
-- *Proposal:* the next lands are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
+- *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
 
@@ -164,13 +169,14 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
 12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
 13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
-14. **The second land.** Not before somebody who plays the heath would like to stay a little longer.
+14. **The edge, and the first shore below it.** The lake of the heath runs over, and one goes down after the water. Not before somebody who plays the heath would like to stay a little longer. A rough trial of the edge in bare ground comes much earlier, because everything about [the deep](THE-DEEP.md) depends on it.
+15. **The second land above.**
 
 ## Playing
 
 *Proposal.* Start `reclaim` and choose Play. Walk with the left stick or the cross. Letters on the controller below are for Xbox. The picture shows the signs of the controller in your hands. F11 or Alt and Enter switches to full screen and back.
 
-Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. Each step carries just as far.
+Push the stick a little and Taper takes shorter steps. On dry ground she starts at 30 pixels a second and goes up to 98. The pack hears fewer steps in a minute. On the same ground each walking step carries just as far.
 
 | What | Controller | Keyboard |
 | --- | --- | --- |
