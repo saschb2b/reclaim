@@ -49,4 +49,4 @@ Nothing here begins from scratch.
 
 [GPL-3.0](LICENSE), like the engine. The owner may also publish it under other terms.
 
-The [Nunito font](game/interface/OFL.txt) has its own licence. The [button signs by Kenney](game/interface/buttons/LICENSE.txt) are CC0.
+The [fonts Grenze and Fira Sans Condensed](game/interface/OFL.txt) have their own licence. The [button signs by Kenney](game/interface/buttons/LICENSE.txt) are CC0.

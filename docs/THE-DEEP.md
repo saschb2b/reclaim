@@ -20,7 +20,7 @@ All rivers of this land once ended in one lake in its middle, so deep that nobod
 
 **The breath.** By day the wind goes down into the hole, and at night it comes out. That is why it blows from the west by day on the heath and from the east at night. By day Taper opens her coat and glides down. At night the breath carries her home. She is not the only one: in the evening everything that lives down there comes up with it, and at first light it sinks back.
 
-**Gran.** Above, people tell you who she was. Below, you find what she never told anybody. Beside the first step down somebody once pressed a hand into the wet clay. There is another one on each shore.
+**Gran.** Above, people tell you who she was. Below, you find what she never told anybody. Her house stands on a headland, so her bench looks at the hole over a low wall, and the wind that goes down by day passes her on its way. Beside the first step down somebody once pressed a hand into the wet clay, as high as a shoulder. There is only this one.
 
 **The land itself.** On the large heath a boat will lie on its side, with a furrow behind it. Somebody dragged it after the water. Whoever has wondered about it up there finds the answer below.
 
@@ -71,4 +71,4 @@ Each old shore is a ring around the hole and a small land of its own, with every
 *Whoever wants to find out by playing stops here.*
 
 - Whatever lies down in this land [becomes land](GAME.md#what-lives-here). So what lies at the bottom is the largest that has ever lain down, and the breath is its sleep. The last act is the game from the bench: one creeps up on somebody who sleeps.
-- Gran knew it. Perhaps she closed the springs because of those who had gone down there, and whom the water would have woken or drowned. `story` looks for the reason that one believes of her, and that does not make her a saint.
+- Gran knew it. Perhaps she closed the springs because of those who had gone down there, and whom the water would have woken or drowned. [What Gran did](WHAT-GRAN-DID.md) gives the reason that `story` believes of her. It does not make her a saint.
