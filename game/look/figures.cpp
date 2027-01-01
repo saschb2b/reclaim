@@ -131,7 +131,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         one.lies = One::kAsleep;
         is("sleeps", 0.3);
         shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
-        if (one.number == snores_) {  // It lets its breath go from 0.42 to 0.78 (hollow.py), and the grass before it bows.
+        if (one.number == kSnorer) {  // It lets its breath go from 0.42 to 0.78 (hollow.py), and the grass before it bows.
             constexpr double kReaches = 18;
             is("snores", 1.2);
             if (std::strcmp(one.shown.name, "snores") == 0) shown.blows = smooth(0.42, 0.47, one.phase) * (1 - smooth(0.6, 0.8, one.phase));
@@ -156,7 +156,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     switch (beast.state) {
     case Beast::kRest:
         if (goes) is("walks", 0.35);
-        else is(beast.drinks && state.awake && state.clock > 0.4 && state.clock < 0.6 ? "drinks" : "rests", 0.6);
+        else is(beast.drinks && (!state.awake || (state.clock > 0.4 && state.clock < 0.6)) ? "drinks" : "rests", 0.6);
         break;
     case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
@@ -339,6 +339,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || one.kind == kSmall};
+    if (one.kind == kWolf && one.number == kSnorer) one.living.lain = one.living.line;  // It oversleeps, and one sees on which side.
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
@@ -354,6 +355,10 @@ void Figures::lay_bed(One& one, const Beast& beast, const Land& land, double sec
         }
         one.bed_x = one.x, one.bed_y = one.y, one.bed.turned = one.living.turned, one.bed.number = one.number;
         one.torn = std::max(one.torn - seconds / kCloses, 0.0), one.bed.size = std::min(one.bed.size + static_cast<float>(seconds / kGrows), 1.0f);
+    } else if (!one.has_bed && beast.trip != Beast::kBed && !beast.under) {  // It has got up before anybody looked.
+        const Point& slept = land.pack.beds[static_cast<size_t>(beast.k)];
+        one.has_bed = true, one.torn = 1, one.bed = bed_, one.bed.size = 1;
+        one.bed_x = slept.x, one.bed_y = slept.y, one.bed.turned = 360 * hash(one.number, 65), one.bed.number = one.number;
     } else one.torn = std::min(one.torn + seconds / kOpens, 1.0);
     if (!one.has_bed) return;
     const HeroBody::Movement* const opens = bed_.kind->body.movement("opens");
@@ -388,17 +393,6 @@ void Figures::step(const Rules& state, double seconds) {
         one.in_state += seconds, one.rose += seconds;
         if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };
-    // One of them snores, and no other one does. From far away it is the nearest sleeper. The first one that she comes near stays the one.
-    constexpr double kNear = 130, kClearly = 40;
-    double nearest = 1e9, own = 1e9;
-    int which = snores_;
-    for (const Beast& wolf : state.wolves) {
-        if (wolf.state != Beast::kSleep) continue;
-        const double far = std::hypot(wolf.x - state.hero.x, wolf.y - state.hero.y);
-        if (wolf.k == snores_) own = far;
-        if (far < nearest) nearest = far, which = wolf.k;
-    }
-    if (!has_met_snorer_ && (nearest < kNear || nearest < own - kClearly)) snores_ = which, has_met_snorer_ = nearest < kNear;
     for (const Beast& wolf : state.wolves) go_beast(kWolf, wolf.k, wolf);
     for (const Beast& one : state.sleepers) go_beast(kMud, one.k, one);
     for (const Beast& one : state.old) go_beast(kOld, 0, one);
