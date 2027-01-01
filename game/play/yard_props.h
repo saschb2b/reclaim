@@ -65,10 +65,6 @@ struct YardProps {
             for (int i = -3; i <= 3; i++) line(18, 12, 16 + i, 19, 1.1, 0xdaad5d);
         }
         if (!g.knife) line(165, -26, 166, -14, 1.8, 0xc3bdb3);
-        if (g.gate < 1) {
-            const double a = g.gate * 0.5 * kPi;
-            line(498, 12, 498 + 56 * std::sin(a), 12 + 56 * std::cos(a), 3, 0x68422b);
-        }
         // A step only shows after the covering heap has scattered.
         const auto open = [&](double x) {
             for (const auto& heap : g.swept) if (heap.gone < 0.18 && std::abs(heap.x - x) <= 12) return false;

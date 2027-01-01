@@ -113,7 +113,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.inside == b.inside && a.pane == b.pane && a.gate == b.gate && a.tea == b.tea;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea;
 }
 
 // What stands there stands on the ground.
@@ -589,7 +589,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     look.awake = state.awake ? smooth(when, when + 0.22, state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
     if (thing.kind == Thing::kGate) look.gate = state.gate;
-    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar;
+    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar, look.is_packed = state.knife;
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
@@ -598,7 +598,7 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
     if (state.land.is_home) {
-        look.pane = state.dark > 0.7 ? Look::kDark : state.dark > 0.35 ? Look::kLate : Look::kDay;
+        look.pane = thing.kind == Thing::kInside && state.indoors.much > 0 ? static_cast<int>(std::lround(20 * clamp(state.dark, 0, 1))) : 0;
         look.inside = thing.kind == Thing::kHouse ? smooth(0, 1, state.indoors.much) : thing.kind == Thing::kInside && state.indoors.much > 0 ? 1 : 0;
     }
     return look;

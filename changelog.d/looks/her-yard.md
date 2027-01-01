@@ -1,1 +1,2 @@
 - **Gran's yard has a gate that drags, wood that she split herself and a table set for tea.** Each of them shows who has used it.
+- **The window in Gran's house shows the hour.** It is pale by day, and in the evening a warm strip stays low in it.

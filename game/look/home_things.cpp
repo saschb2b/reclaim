@@ -118,6 +118,11 @@ void add_gate(double open, Corners& to) {
     const double angle = lerp(kPi / 2, kPi * 0.985, open), sinks = 0.034;
     Modeller leaf(space_at({Gate::kLine - 0.4 + 2.4 * std::cos(angle), Gate::kHinge + 2.4 * std::sin(angle), 1.6}, {std::cos(angle), std::sin(angle), -sinks}, {-std::sin(angle), std::cos(angle), 0}, {0, 0, 1}), true, to);
     add_leaf(leaf);
+    // Loose earth lies along the outer side of what its end has scraped.
+    for (int i = 0; i < 34; i++) {
+        const double way = lerp(0.12, 1.32, hash(i, 1, 523)), out = Gate::kLeaf + 4.2 + 3.2 * hash(i, 2, 523), size = 0.35 + 0.55 * hash(i, 3, 523) * hash(i, 4, 523);
+        posts.ball({-std::cos(way) * out, std::sin(way) * out, 0.1}, {size * 1.3, size, size * 0.7}, painted(Box::kBlownSand, Matter::kEarth, 0.62 + 0.22 * hash(i, 5, 523), 0.8));
+    }
     const double far = Gate::kPost - Gate::kHinge;
     posts.rod({{{0.3, far + 0.6, 0}, 3.0}, {{0, far + 0.3, 12}, 2.6}, {{0.3, far + 0.6, 21}, 2.4}}, wood(Box::kDriftDark, 1.04));
     posts.ball({0.3, far + 0.6, 21.2}, {2.3, 2.2, 0.9}, wood(Box::kDrift, 1.15));
@@ -264,11 +269,12 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     if (autumn || tea.has_pot) {
         // Its lid has broken, so now it has one of wood. Straw round the handle keeps the heat from her hand.
         const double x = autumn ? -68 : -60.2, y = autumn ? -68.6 : -67.0;
-        to.turned(x, y, {{2.4, z}, {3.7, z + 1.1}, {4.5, z + 3.1}, {4.1, z + 4.9}, {2.7, z + 6.1}, {2.3, z + 6.5}, {0, z + 6.5}}, clay(Box::kUmber, 1.18), 0.95);
-        to.plate(oval({x, y}, 2.5, 2.3, 16), {x, y}, z + 6.3, z + 7.1, 0.3, wood(Box::kPlank, 1.05, 1)), to.ball({x, y, z + 7.6}, {0.7, 0.7, 0.65}, wood(Box::kPlankDark, 1, 1));
-        to.rod({{{x - 3.6, y + 0.8, z + 2.5}, 1.05}, {{x - 5.4, y + 1.2, z + 3.9}, 0.8}, {{x - 6.5, y + 1.5, z + 6.2}, 0.6}}, clay(Box::kUmber, 1.18));
-        to.rod({{{x - 3.0, y, z + 5.4}, 0.4}, {{x - 2.8, y, z + 9.0}, 0.42}, {{x, y, z + 10.8}, 0.45}, {{x + 2.8, y, z + 9.0}, 0.42}, {{x + 3.0, y, z + 5.4}, 0.4}}, wood(Box::kDriftDark, 1.1, 1));
-        for (int i = 0; i < 9; i++) to.ball({x - 1.8 + 0.45 * i, y, z + 10.72 - 0.05 * (i - 4) * (i - 4)}, {0.42, 0.62, 0.62}, straw(0.56 + 0.06 * (i % 2)));
+        const auto part = [&](double across, double down, double up) { return Vector{x + 0.75 * across, y + 0.75 * down, z + 0.75 * up}; };
+        to.turned(x, y, {{1.8, z}, {2.8, z + 0.8}, {3.38, z + 2.3}, {3.08, z + 3.7}, {2.0, z + 4.6}, {1.7, z + 4.9}, {0, z + 4.9}}, clay(Box::kUmber, 1.18), 0.95);
+        to.plate(oval({x, y}, 1.9, 1.75, 16), {x, y}, z + 4.7, z + 5.3, 0.25, wood(Box::kPlank, 1.05, 1)), to.ball(part(0, 0, 7.6), {0.55, 0.55, 0.5}, wood(Box::kPlankDark, 1, 1));
+        to.rod({{part(-3.6, 0.8, 2.5), 0.8}, {part(-5.4, 1.2, 3.9), 0.6}, {part(-6.5, 1.5, 6.2), 0.45}}, clay(Box::kUmber, 1.18));
+        to.rod({{part(-3.0, 0, 5.4), 0.32}, {part(-2.8, 0, 9.0), 0.33}, {part(0, 0, 10.8), 0.35}, {part(2.8, 0, 9.0), 0.33}, {part(3.0, 0, 5.4), 0.32}}, wood(Box::kDriftDark, 1.1, 1));
+        for (int i = 0; i < 9; i++) to.ball(part(-1.8 + 0.45 * i, 0, 10.72 - 0.05 * (i - 4) * (i - 4)), {0.32, 0.5, 0.5}, straw(0.56 + 0.06 * (i % 2)));
     }
     for (const int i : {1, 0}) {
         if (autumn && i == 0) continue;  // Nobody has put out a second one.
@@ -298,6 +304,38 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     to.rock(lump, {x - 0.5, y - 0.5, low + 2.3}, low, low + 1.3, sugar(0.78));
 }
 
+// --- What goes with her ----------------------------------------------------------------------------------------------
+
+// Of thick clay, and small enough for one hand. A rope of straw lies round it, because it gets hot. The ember breathes through the holes in its lid, and there the clay is black.
+void add_ember_pot(const Vector& at, bool glows, Modeller& to) {
+    const double x = at.x, y = at.y, z = at.z;
+    to.turned(x, y, {{1.7, z}, {2.5, z + 0.9}, {2.75, z + 2.2}, {2.4, z + 3.4}, {2.1, z + 3.8}, {0, z + 3.8}}, painted(Box::kTentDark, Matter::kRough, 1.0, 0.75), 0.95);
+    for (const double up : {1.5, 2.25}) to.cord(oval({x, y}, 2.72, 2.58, 18), z + up, 0.42, straw(up > 2 ? 0.82 : 0.68), true);
+    to.turned(x, y, {{2.35, z + 3.7}, {2.4, z + 4.1}, {1.6, z + 4.7}, {0, z + 4.95}}, painted(Box::kTentDark, Matter::kRough, 0.82, 0.9), 0.95);
+    for (int i = 0; i < 5; i++) {
+        const double angle = kTau * i / 5 + 0.5, across = x + 1.45 * std::cos(angle), down = y + 1.38 * std::sin(angle);
+        to.ball({across, down, z + 4.62}, {0.5, 0.48, 0.16}, painted(Box::kCoal, Matter::kEarth, 0.7, 1));
+        to.ball({across, down, z + 4.72}, {0.26, 0.25, 0.12}, glows ? painted(Box::kEmber, Matter::kFire, 1.0, 1) : painted(Box::kCoal, Matter::kEarth, 0.4, 1));
+    }
+    to.ball({x, y, z + 5.2}, {0.6, 0.6, 0.5}, painted(Box::kTentDark, Matter::kRough, 0.9, 1));
+}
+
+// As long as an arm, for reed and for boughs. So many years on the whetstone have made its blade narrow in the middle. `at` is its hook, which stays when the knife has gone.
+void add_long_knife(const Vector& at, bool is_there, Modeller& to) {
+    const double x = at.x, y = at.y, z = at.z;
+    to.rod({{{x + 3, y, z + 0.3}, 0.5}, {{x, y, z}, 0.45}, {{x - 0.5, y, z + 1.3}, 0.35}}, iron(0.9));
+    if (!is_there) return;
+    to.cord(oval({x, y + 0.5}, 0.55, 0.4, 10), z - 0.5, 0.16, straw(0.8), true);
+    to.rod({{{x, y + 0.5, z - 0.8}, 0.62}, {{x + 0.15, y + 0.5, z - 3}, 0.72}, {{x, y + 0.5, z - 5}, 0.66}}, wood(Box::kPlankDark, 0.95, 1));
+    for (int i = 0; i < 4; i++) to.ball({x + 0.1, y + 0.5, z - 1.9 - 0.62 * i}, {0.82, 0.82, 0.36}, cloth(Box::kWrap, 0.8 + 0.1 * (i % 2)));  // bound with a strip of an old wrap
+    constexpr double kWide[] = {1.75, 1.6, 1.38, 1.3, 1.42, 1.62, 1.3, 0.55}, kPiece = 1.35;
+    for (int i = 0; i < 8; i++) {
+        const double high = z - 5 - kPiece * i;
+        to.block({x - 0.8, y + 0.3, high - kPiece - 0.05}, {x - 0.8 + kWide[i], y + 0.75, high}, 0.08, painted(Box::kIron, Matter::kIron, 0.95, 1));
+        to.block({x - 0.8 + kWide[i] - 0.1, y + 0.36, high - kPiece - 0.05}, {x - 0.8 + kWide[i] + 0.16, y + 0.69, high}, 0.05, painted(Box::kPaleSteel, Matter::kSteel, 1.15, 1));  // its edge
+    }
+}
+
 // --- The ground ------------------------------------------------------------------------------------------------------
 
 Tone worn_yard(double x, double y, const Tone& ground) {
@@ -305,9 +343,9 @@ Tone worn_yard(double x, double y, const Tone& ground) {
     // The end of the leaf has scraped a quarter of a ring into the earth, deepest where it drags on the last piece.
     const double far = length(x - Gate::kLine, y - Gate::kHinge), around = std::atan2(y - Gate::kHinge, Gate::kLine - x);
     if (around > -0.05 && around < kPi / 2 + 0.06 && x < Gate::kLine + 4) {
-        const double off = far - (Gate::kLeaf + 1.4) + 0.8 * (noise(x / 5, y / 5, 513) - 0.5), much = 0.5 + 0.5 * noise(around * 5, 2, 514);
-        now = mix(now, now * 0.56, much * (1 - smooth(0.9, 2.3, std::fabs(off))));
-        now = mix(now, now * 1.18, 0.6 * much * (1 - smooth(0.4, 1.6, std::fabs(off - 3.0))));  // and what it pushed aside
+        const double off = far - (Gate::kLeaf + 0.4) + 1.6 * (noise(x / 9, y / 9, 513) - 0.5), drags = lerp(0.35, 1, smooth(0, 1.3, around)), much = drags * (0.55 + 0.45 * noise(x / 4, y / 4, 514));
+        now = mix(now, now * 0.74, much * (1 - smooth(0.8, 4.2, std::fabs(off))));
+        now = mix(now, now * (1.1 + 0.16 * noise(x / 1.7, y / 1.7, 522)), much * (1 - smooth(0.8, 3.2, std::fabs(off - 5.6))));  // and what it has pushed aside
     }
     // Where she stands at the block the earth is dark with small stuff.
     const double chips = length((x - kWoodPile.x - 23) / 1.5, y - kWoodPile.y + 2);

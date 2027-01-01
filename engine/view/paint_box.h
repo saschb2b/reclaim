@@ -54,6 +54,7 @@ public:
         kBoulderLight = kOfLand, kBoulder, kBoulderDark, kLichen, kDrift, kDriftDark, kThatch, kThatchDark, kThatchOld, kDaub, kDaubDark, kIndoors,
         kHerStone, kHerStoneDark, kMark, kMarkAwake, kHusk, kHuskLight, kHuskOpen, kHeart, kTent, kTentDark, kLampIron, kPlank, kPlankDark, kBlownSand,
         kWrap,  // the cloth of the woman who raised Taper
+        kSkyDay, kSkyDayHigh, kSkyWarm, kSkyLate, kSkyLateHigh, kSkyNight, kSkyMorning, kSkyMorningHigh,  // behind a pane, low and high
         kColours
     };
     // The slates of the houses and the ropes of wood around them have the colours of their tiles.
