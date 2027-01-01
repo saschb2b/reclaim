@@ -52,10 +52,49 @@ void edge() {
     }
 }
 
+void tooth() {
+    // The last cell that sticks out of an otherwise straight ledge. Start caught on it, or one step away.
+    const Play ground = rock();
+    int past = 0;
+    for (int front : {-1, 1}) for (int side : {-1, 1}) for (double strength : {0.1, 1.}) for (double from : {5.4, 8.}) {
+        Play g = ground;
+        g.land.solid[static_cast<size_t>(g.land.at(884, 516))] = kSheer;
+        g.put(884 + side * 0.5, 516 - front * from);
+        const Input stick{side * 0.32 * strength, front * 0.948 * strength};
+        for (int step = 0; step < 60 && side * (g.hero.x - 884) <= 9; step++) {
+            g.press(stick);
+            check(front * (g.hero.y - 516) < 0 && g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero), "stay on this side of the lip");
+        }
+        past += side * (g.hero.x - 884) > 9;
+    }
+    check(past == 16, "both directions on both banks, with a light push and a full one");
+}
+
+void ledge() {
+    // At the lip above the spring path. One cell fits between the corners of her footprint.
+    Play g(7);
+    g.start_heath();
+    g.put(668.5, 558.6);
+    g.run(0.5, {0, 1});
+    check(g.hero.braced && g.hero.x == 668.5 && g.hero.y == 558.6, "a square push stays on this side");
+    g.press();
+    check(!g.hero.braced && !g.hero.moves, "let go");
+    for (int step = 0; step < 60; ++step) {
+        const Point last{g.hero.x, g.hero.y};
+        g.press({0.320, 0.948});
+        check(g.hero.moves && length(g.hero.x - last.x, g.hero.y - last.y) <= 98. / 60 + 1e-8, "one step along the edge");
+        check(g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero), "both boots stay on the ground");
+    }
+    printf("At the ledge, from 668.5, 558.6 to %.1f, %.1f in a second.\n", g.hero.x, g.hero.y);
+    check(g.hero.x > 696, "follow the ledge to the east");
+}
+
 }  // namespace
 
 int main() {
     corners();
     edge();
+    tooth();
+    ledge();
     return beyond::result();
 }
