@@ -306,18 +306,21 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
 
 // --- What goes with her ----------------------------------------------------------------------------------------------
 
-// Of thick clay, and small enough for one hand. A rope of straw lies round it, because it gets hot. The ember breathes through the holes in its lid, and there the clay is black.
+// Of thick clay, and small enough for one hand. A rope of straw lies round it, because it gets hot. The ember breathes through the slits in its lid.
 void add_ember_pot(const Vector& at, bool glows, Modeller& to) {
     const double x = at.x, y = at.y, z = at.z;
-    to.turned(x, y, {{1.7, z}, {2.5, z + 0.9}, {2.75, z + 2.2}, {2.4, z + 3.4}, {2.1, z + 3.8}, {0, z + 3.8}}, painted(Box::kTentDark, Matter::kRough, 1.0, 0.75), 0.95);
+    const auto fired = [](double light, double foot) { return painted(Box::kDaubDark, Matter::kRough, light, foot); };
+    to.turned(x, y, {{1.7, z}, {2.5, z + 0.9}, {2.75, z + 2.2}, {2.4, z + 3.4}, {2.1, z + 3.8}, {0, z + 3.8}}, fired(0.9, 0.7), 0.95);
     for (const double up : {1.5, 2.25}) to.cord(oval({x, y}, 2.72, 2.58, 18), z + up, 0.42, straw(up > 2 ? 0.82 : 0.68), true);
-    to.turned(x, y, {{2.35, z + 3.7}, {2.4, z + 4.1}, {1.6, z + 4.7}, {0, z + 4.95}}, painted(Box::kTentDark, Matter::kRough, 0.82, 0.9), 0.95);
-    for (int i = 0; i < 5; i++) {
-        const double angle = kTau * i / 5 + 0.5, across = x + 1.45 * std::cos(angle), down = y + 1.38 * std::sin(angle);
-        to.ball({across, down, z + 4.62}, {0.5, 0.48, 0.16}, painted(Box::kCoal, Matter::kEarth, 0.7, 1));
-        to.ball({across, down, z + 4.72}, {0.26, 0.25, 0.12}, glows ? painted(Box::kEmber, Matter::kFire, 1.0, 1) : painted(Box::kCoal, Matter::kEarth, 0.4, 1));
+    // Its lid is dark with soot towards the middle. Three slits are cut into it, side by side.
+    to.turned(x, y, {{2.3, z + 3.7}, {2.4, z + 4.1}, {1.9, z + 4.5}, {0, z + 4.7}}, fired(0.72, 0.9), 0.95);
+    to.plate(oval({x, y}, 1.75, 1.6, 16), {x, y}, z + 4.3, z + 4.78, 0.2, painted(Box::kSootyStone, Matter::kRough, 0.62, 1));
+    for (int i = -1; i <= 1; i++) {
+        const double half = i ? 0.75 : 1.05;
+        to.rod({{{x + 0.85 * i, y - half, z + 4.78}, 0.2}, {{x + 0.85 * i, y + half, z + 4.78}, 0.2}}, glows ? painted(Box::kEmber, Matter::kFire, 1.0, 1) : painted(Box::kCoal, Matter::kEarth, 0.35, 1));
     }
-    to.ball({x, y, z + 5.2}, {0.6, 0.6, 0.5}, painted(Box::kTentDark, Matter::kRough, 0.9, 1));
+    // One lifts it by a loop of clay at its edge, where it stays cool.
+    to.rod({{{x + 1.5, y + 1.3, z + 4.3}, 0.3}, {{x + 2.0, y + 1.7, z + 5.2}, 0.32}, {{x + 2.4, y + 2.0, z + 4.2}, 0.3}}, fired(0.95, 1));
 }
 
 // As long as an arm, for reed and for boughs. So many years on the whetstone have made its blade narrow in the middle. `at` is its hook, which stays when the knife has gone.
