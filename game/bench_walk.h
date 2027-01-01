@@ -124,7 +124,12 @@ struct FirstGame {
         if (g.opening >= State::kTwelve) return years(b);
         if (g.talk.on() || g.opening == State::kJourney) return {};
         if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
-        if (g.opening == State::kSix && !b.catches) return b.elapsed < 1.8 ? Input{} : Input{-1, 0};
+        if (g.opening == State::kSix && !b.catches) {
+            Input in;
+            in.skip = b.elapsed > 0.35 && b.elapsed < 0.95;  // let go before the line fills
+            if (b.elapsed >= 1.8) in.x = -1;
+            return in;
+        }
         if (g.opening == State::kAgain && !again) hands = {}, again = true;
         if (b.chasing()) {
             const auto& h = g.hero;

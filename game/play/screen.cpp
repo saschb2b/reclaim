@@ -11,7 +11,7 @@ void Screen::begin() {
     voices = {};
     now_ = {};
     hops_ = was_hold_ = false, was_home_ = true;
-    place_ = hidden_ = recent_ = step_ = better_ = 0;
+    skip_left_ = place_ = hidden_ = recent_ = step_ = better_ = 0;
     near_ = Act::kNone, side_ = -1;
     for (auto& device : used_) for (int& times : device) times = 0;
 }
@@ -25,6 +25,9 @@ void Screen::resume(const Rules& state) {
 void Screen::step(const Rules& state, const Input& input) {
     meadow.step(state, input);
     step_++;
+    if (state.skip > 0) skip_left_ = 60, skip_part_ = state.opening;
+    else if (skip_part_ != state.opening) skip_left_ = 0;
+    else if (skip_left_ > 0) skip_left_--;
     if (hidden_) hidden_--;
     if (recent_) recent_--;
     if (state.hero.hp != health_) {
@@ -102,9 +105,9 @@ void Screen::step(const Rules& state, const Input& input) {
 }
 
 void Screen::prompt(const Rules& state, const LandView& view) {
-    if (state.skip > 0) {
+    if (skip_left_ > 0) {
         const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
-        draw_sign(ink, page, Key::kRoll, "Skip", w_ / 2, h_ - 22 * page.s, 1, state.skip);
+        draw_sign(ink, page, Key::kRoll, "Skip", w_ / 2, h_ - 22 * page.s, smooth(0, 12, skip_left_), state.skip);
         return;
     }
     if (!voices.quiet() || visibility_ <= 0) return;
@@ -239,6 +242,8 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
                 ink.fade(side, y + d, wide, -d, felt, 1, false);
             }
         }
+        if (state.opening == State::kSwapped && !state.hat.lifted && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_)
+            draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
         if (!state.cut.on()) {
             hearts(state, view);
             prompt(state, view);
