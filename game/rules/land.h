@@ -13,7 +13,7 @@ namespace reclaim {
 
 constexpr int kCell = 8;  // pixels, as large as a tile of the view
 
-enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kBoards };
+enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards };
 
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
@@ -45,6 +45,10 @@ struct Land {
     std::vector<Thing> things;
     Channel channel;
     Boards boards;
+    struct PackWay {
+        Line beds, out, home, rounds[3];
+        int boards = 0;  // where the outward way passes the fire
+    } pack;
 
     void mark_shelter();
     size_t cells() const { return solid.size(); }
@@ -73,6 +77,9 @@ struct Land {
         }
     }
 };
+
+inline bool keeps_its_leaves(const Thing& tree) { return static_cast<int>(tree.look) == 3; }  // A fir.
+bool heather_at(const Land& land, double x, double y, bool autumn = false);
 
 struct Oval {
     double x, y, wide, deep;

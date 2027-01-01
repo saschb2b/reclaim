@@ -293,6 +293,18 @@ Land build_heath() {
     block(land, kSpring.x, kSpring.y - 2, 9);
     block(land, kFire.x, kFire.y - 2, 8);
     block(land, 1052, 750, 8);
+    // From the stone down the road, east of the camp and up the lower brook to the last mud.
+    land.pack.beds = {{1054, 302}, {1132, 302}, {1186, 246}, {1264, 246}, {1318, 286}, {1378, 342}};
+    land.pack.out = {{1220, 370}, {1125, 356}, {1056, 369}, {955, 401}, {879, 449}, {753, 569}, {674, 633}, {576, 690},
+                     {498, 752}, {484, 800}, {495, 841}, {529, 876}, {585, 883}, {725, 839}, {830, 790}};
+    land.pack.boards = 9;
+    // Short hunting grounds on this heath, round the mud, across the sands and along the road.
+    land.pack.rounds[2] = {{674, 633}, {753, 569}, {879, 449}, {955, 401}, {879, 449}, {753, 569}};
+    land.pack.rounds[1] = {{1150, 808}, {1360, 825}, {1500, 924}, {1320, 980}, {1080, 890}};
+    land.pack.rounds[0] = {{720, 812}, {598, 732}, {680, 658}, {812, 699}, {925, 795}};
+    // At first light they come back over the lip of the step.
+    land.pack.home = {{830, 790}, {676, 710}, {547, 639}, {483, 591}, {434, 588}, {418, 565}, {420, 538}, {466, 459},
+                      {478, 451}, {507, 454}, {560, 494}, {726, 532}, {775, 528}, {894, 432}, {1054, 371}, {1125, 356}, {1220, 370}};
     add_sands(land);
     add_trees(land);
     land.mark_shelter();
