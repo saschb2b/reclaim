@@ -13,17 +13,19 @@ namespace {
 
 using Box = PaintBox;
 
+// The ground hides whatever lies lower than it does. So all of this lies over it: the floor of the hollow right on top, and the edge as high as it should be deep.
+//
 // A hollow with an outline around its middle. `edge(a)` is how far that is there, in pixels to the right and ahead of whoever made it.
 template <typename Edge>
 void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
     struct Ring {
         double far, out, z, light;  // part of the outline, pixels further out than that, and how high in parts of `deep`
     };
-    const Ring rings[] = {{0.02, 0, -1, 0.50}, {0.74, 0, -1, 0.42}, {0.96, 0, -0.35, 0.50}, {1, 0.10, 0.10, 0.98}, {1, rim * 0.45, 0.34, 1.12}, {1, rim, 0, 0.98}};
+    const Ring rings[] = {{0.02, 0, 0.1, 0.50}, {0.74, 0, 0.1, 0.42}, {0.96, 0, 0.6, 0.50}, {1, 0.10, 0.9, 0.98}, {1, rim * 0.45, 1, 1.12}, {1, rim, 0.04, 0.98}};
     constexpr int kRound = 18, kRings = static_cast<int>(std::size(rings)) - 1;
-    ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](double across, double below) {
-        const Ring& ring = rings[static_cast<size_t>(std::lround(below * kRings))];
-        const Dot at = edge(-across * kTau);
+    ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](int column, int row) {
+        const Ring& ring = rings[static_cast<size_t>(row)];
+        const Dot at = edge(-column * kTau / kRound);
         const double far = std::max(std::hypot(at.x, at.y), 0.01), more = ring.far + ring.out / far;
         return Modeller::Lit{{at.x * more, at.y * more, ring.z * deep}, ring.light};
     });
