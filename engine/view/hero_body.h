@@ -82,9 +82,10 @@ public:
 
     const Movement* movement(std::string_view name) const;  // or nullptr
     std::vector<Eye> eyes;
-    // What grows on somebody who has got up out of a meadow: tufts like those of the meadow (view/meadow.h), each on one bone. The engine draws them with it (living.h).
+    // What grows on somebody who has got up out of a meadow: tufts like those of the meadow (view/meadow.h). Each hangs on two bones, as the skin below it does. The engine draws them with it (living.h).
     struct Tuft {
-        int bone = 0;
+        int bone = 0, other = 0;
+        float part = 0;                        // of the other one
         float at[3] = {}, way[3] = {0, 1, 0};  // its root, and which way is up there
         float wide = 2, high = 9;
         int count = 4;

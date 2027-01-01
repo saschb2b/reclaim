@@ -10,9 +10,12 @@ const std::vector<Pages::Row> Pages::kRows = {Row::kFull, Row::kSync, Row::kSoun
 
 const std::vector<Pages::Word>& Pages::words() const {
     static const std::vector<Word> home = {Word::kPlay, Word::kOptions, Word::kControls, Word::kQuit}, none,
+        again = {Word::kPlay, Word::kNew, Word::kOptions, Word::kControls, Word::kQuit}, anew = {Word::kStay, Word::kBegin},
         pause = {Word::kPlay, Word::kMap, Word::kOptions, Word::kControls, Word::kTitle, Word::kQuit},
         title = {Word::kStay, Word::kLeave}, desktop = {Word::kStay, Word::kQuit};
-    return page_ == kHome ? home : page_ == kPause ? pause : page_ != kLeave ? none : desktop_ ? desktop : title;
+    if (page_ == kHome) return continuing ? again : home;
+    if (page_ == kPause) return pause;
+    return page_ != kLeave ? none : asks_ == Asks::kNew ? anew : asks_ == Asks::kDesktop ? desktop : title;
 }
 
 int Pages::count() const { return static_cast<int>(page_ == kOptions ? kRows.size() : words().size()); }
@@ -29,18 +32,23 @@ void Pages::apply(const Options& values) {
 
 void Pages::go(Page page) {
     changed_ = true;
-    const bool restart = page == kHome && page_ == kLeave && !desktop_;
+    const bool restart = page == kHome && page_ == kLeave && asks_ == Asks::kTitle;
     fade_ = restart ? 0 : 7;
     if (page_ == kPlay || page == kLeave || restart) rows_[page] = 0;
     map_of_pause_ = page == kMap && page_ == kPause;
     page_ = page;
 }
 
-void Pages::ask() {
+void Pages::ask(Asks what) {
     if (page_ == kLeave) return;
-    desktop_ = true;
+    asks_ = what;
     return_ = open() ? page_ : kPause;
     go(kLeave);
+}
+
+void Pages::begin(bool can) {
+    stuck_ = !can;
+    go(can ? kPlay : kHome);
 }
 
 void Pages::change(Row row, int by) {
@@ -60,6 +68,7 @@ void Pages::change(Row row, int by) {
 }
 
 Pages::Action Pages::choose(Word word) {
+    stuck_ = false;
     switch (word) {
     case Word::kPlay: go(kPlay); break;
     case Word::kMap: go(kMap); break;
@@ -70,9 +79,12 @@ Pages::Action Pages::choose(Word word) {
         go(word == Word::kOptions ? kOptions : kControls);
         break;
     case Word::kTitle:
-        ask();
-        desktop_ = false;
+        ask(Asks::kTitle);
         break;
+    case Word::kNew:
+        ask(Asks::kNew);
+        break;
+    case Word::kBegin: return kNew;
     case Word::kQuit:
         if (page_ != kPause) return kQuit;
         ask();

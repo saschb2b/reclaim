@@ -162,6 +162,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     case Event::kDull: crumble(state, event, 0.4, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
     case Event::kThud: fx.splash(here, 18); break;
+    case Event::kScrape: fx.stir_up(here, 4, 8, 1.5f, 0.4f); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
     default: break;
@@ -348,7 +349,7 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         case Growth::kHedge: add_hedge(one, there, z, to), body.grows = true; break;
         case Growth::kThorn: add_thorns(one, there, z, to); break;
         case Growth::kLily: add_lily(one, there, z, to); break;
-        case Growth::kRaft: add_raft(one, there, to), body.lies = true; break;
+        case Growth::kRaft: add_raft(one, there, to), body.lies = body.is_land = true; break;
         }
         bodies_.still.add(body, from);
     }
@@ -360,7 +361,7 @@ void Deeds::show_leaves(const Rules& state, Fx& fx) {
     for (const Leaf& leaf : state.leaves) {
         const size_t from = bodies_.moving.corners.size();
         LooseBodies::Body body;
-        body.x = leaf.x, body.y = leaf.y, body.lies = true;
+        body.x = leaf.x, body.y = leaf.y, body.lies = body.is_land = true;
         add_pad(leaf, leaf.look * 1.9 + 0.12 * std::sin(state.time * 0.4 + leaf.look), bodies_.moving.corners);
         bodies_.moving.add(body, from);
         // Behind it the water closes.

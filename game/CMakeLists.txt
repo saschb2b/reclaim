@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -44,6 +44,22 @@ target_compile_definitions(test_sound_strikes PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_strikes PRIVATE ${strict})
 target_link_libraries(test_sound_strikes PRIVATE game_sound system)
 add_test(NAME sound_strikes COMMAND test_sound_strikes)
+add_executable(test_sound_ground tests/sound_ground.cpp)  # that straw, leaves and heather are louder than earth, on a small speaker, too
+target_compile_definitions(test_sound_ground PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_ground PRIVATE ${strict})
+target_link_libraries(test_sound_ground PRIVATE game_sound system)
+add_test(NAME sound_ground COMMAND test_sound_ground)
+add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
+target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_snore PRIVATE ${strict})
+target_link_libraries(test_sound_snore PRIVATE game_sound system)
+add_test(NAME sound_snore COMMAND test_sound_snore)
+
+add_executable(test_sound_passing tests/sound_passing.cpp)  # whether one can count the six with closed eyes
+target_compile_definitions(test_sound_passing PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_passing PRIVATE ${strict})
+target_link_libraries(test_sound_passing PRIVATE game_sound system)
+add_test(NAME sound_passing COMMAND test_sound_passing)
 
 add_executable(test_sound_home tests/sound_home.cpp)  # what the gate, the tea, the stick and the cup of the opening have to tell
 target_compile_options(test_sound_home PRIVATE ${strict})
@@ -95,6 +111,10 @@ add_custom_command(OUTPUT "${packed}"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   DEPENDS ${models} play/models.cmake VERBATIM)
 
+add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
+target_compile_options(bench PRIVATE ${strict})
+target_link_libraries(bench PRIVATE game_look)
+
 file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
 add_executable(reclaim WIN32 main.cpp ${play} "${packed}")
 target_compile_options(reclaim PRIVATE ${strict})
@@ -115,6 +135,18 @@ target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/t
 target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)
 add_test(NAME play_hand COMMAND test_play_hand)
+
+add_executable(test_play_speech tests/play_speech.cpp play/speech.cpp)  # where the words of somebody stand
+target_include_directories(test_play_speech PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_speech PRIVATE ${strict})
+target_link_libraries(test_play_speech PRIVATE game_rules view system)
+add_test(NAME play_speech COMMAND test_play_speech)
+
+add_executable(test_play_controllers tests/play_controllers.cpp play/controllers_drawn.cpp)
+target_include_directories(test_play_controllers PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_controllers PRIVATE ${strict})
+target_link_libraries(test_play_controllers PRIVATE game_rules system)
+add_test(NAME play_controllers COMMAND test_play_controllers)
 
 target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)

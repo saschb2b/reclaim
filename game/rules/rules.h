@@ -10,6 +10,9 @@
 
 namespace reclaim {
 
+enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather, kBoards };
+double carries(Footing ground);
+
 class Rules : public State {
 public:
     explicit Rules(int32_t seed = 7) : dice(seed) {}
@@ -17,17 +20,20 @@ public:
     void start_home();
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
+    void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
+    const Puff* scent_at(const Body& who, double& smell) const;
+    Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    static constexpr double kDawn = 0.94;
+    static constexpr double kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
     double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
-    double depth_at(double x, double y) const { return depth_of(land.at(x, y)); }
+    double depth_at(double x, double y) const { return land.boards.carry(x, y) ? 0 : depth_of(land.at(x, y)); }
     double gust(double x, double y) const;           // how strong the wind is there, about 0 to 1
     Point wind_at(double x, double y) const;         // and how far it carries something in a second
     const Growth* growth_at(Growth::Kind kind, double x, double y) const;
@@ -37,6 +43,7 @@ public:
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
+    bool is_hunted() const;
     struct Made {
         const char *name, *text;
     };
@@ -86,7 +93,7 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r) { heard.push_back({x, y, r * (1 - 0.55 * rain)}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
@@ -122,7 +129,11 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
+    void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
+    void take_post(Beast& wolf);
+    void step_bowl(double dt);
+    void leave_mud();
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();
     void step_wolf(Beast& wolf, double dt);
@@ -147,7 +158,9 @@ private:
     void step_home(double dt);
     void step_evening(double dt);
     void step_beside(double dt);
-    void enter(int side);
+    void step_indoors(double dt);
+    void go_in(Person& her, double dt);
+    void knock();
     void step_people(double dt);
     void talk(Person& person);
     void let_water_come();

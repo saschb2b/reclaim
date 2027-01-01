@@ -260,6 +260,19 @@ void Rills::close() {
     models_.clear();
 }
 
+// Those of rooms that are not there any more
+void Rills::forget() {
+    const auto is_gone = [&](const Model& model) {
+        bool is_there = false;
+        rooms_.each_model([&](const RoomModel& room) { is_there = is_there || room.serial == model.serial; });
+        return !is_there;
+    };
+    for (const Model& model : models_) {
+        if (model.mesh && is_gone(model)) graphics_.remove_block(model.mesh);
+    }
+    models_.erase(std::remove_if(models_.begin(), models_.end(), is_gone), models_.end());
+}
+
 const Rills::Model* Rills::find(const RoomModel& room) const {
     const auto known = std::find_if(models_.begin(), models_.end(), [&](const Model& model) { return model.serial == room.serial; });
     return known == models_.end() ? nullptr : &*known;
@@ -279,7 +292,7 @@ bool Rills::prepare() {
 const Rills::Model& Rills::model_of(const RoomModel& room) {
     if (const Model* const known = find(room)) return *known;
     const size_t most = room.floor == kOwnLand ? 16 : 4;  // rooms
-    if (models_.size() == most) close();
+    if (models_.size() >= most) forget();
     Rings rings;
     rings.read(&shaders_.noise());
     Model model;

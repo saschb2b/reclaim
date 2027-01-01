@@ -1,0 +1,3 @@
+- **Five hills pass the fire at dusk.** The one that snores comes late, in a hurry. The four at the fire wait for it before they go to bed.
+- **The stone is alone at night.** By day the six sleep around it and the wind can give you away. Once they have drunk they hunt in pairs along the way.
+- **A day lasts eight minutes.** The first afternoon waits until you speak to Okka or go on past the camp. At the fire you can sleep until morning or night.

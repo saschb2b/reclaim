@@ -30,7 +30,22 @@ enum Sounding {
     kPeats = kMissEnd, kPeatEnd = kPeats + 8,                   // into a body of peat,
     kClinks = kPeatEnd, kClinkEnd = kClinks + 5,                // on stone,
     kLasts = kClinkEnd, kLastEnd = kLasts + 4,                  // and the blow after which it falls apart
-    kSoundings = kLastEnd
+    kStrawSteps = kLastEnd, kStrawEnd = kStrawSteps + 6,        // the loud grounds,
+    kHeatherSteps = kStrawEnd, kHeatherEnd = kHeatherSteps + 6,
+    kStrawRuns = kHeatherEnd, kHeatherRuns = kStrawRuns + kRunsOfEach,  // and when she runs over them
+    kSnores = kHeatherRuns + kRunsOfEach, kSnoreEnd = kSnores + 4,                // one breath of somebody large who is asleep
+    kHillSteps = kSnoreEnd, kHillEnd = kHillSteps + 7,           // a hill that walks,
+    kHurries = kHillEnd, kHurriesEnd = kHurries + 7,            // the one that is late,
+    kBoards = kHurriesEnd, kBoardsEnd = kBoards + 6,            // the front feet of each on the boards beside the camp,
+    kOffBoards = kBoardsEnd, kOffBoardsEnd = kOffBoards + 6,    // and its hind feet
+    kPlankSteps = kOffBoardsEnd, kPlankEnd = kPlankSteps + 6,   // she herself on them
+    kPlankRuns = kPlankEnd,
+    kGateOpens = kPlankRuns + kRunsOfEach, kGateShuts,          // the opening: her gate,
+    kPours, kPoursEnd = kPours + 3,                             // tea, one cup after the other,
+    kSugar = kPoursEnd, kCupDown, kCupBreaks,
+    kSticks, kSticksEnd = kSticks + 4,                          // her stick,
+    kGoats = kSticksEnd, kGoatsEnd = kGoats + 3,                // and a goat that nobody sees
+    kSoundings = kGoatsEnd
 };
 
 Wave make_sound(int which);

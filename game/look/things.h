@@ -22,6 +22,8 @@ struct Look {
     bool taken = false;      // the pod has given what was in it
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
+    double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
+    enum Pane : uint8_t { kDay, kLate, kDark } pane = kDay;  // what is behind its window
 };
 
 // The bodies of a thing, and what it has of plants. `change` is true for what looks different from time to time: it has a place of its own in the mesh.
@@ -32,6 +34,12 @@ struct Built {
 // `leaves`: with every leaf of its plants, or as nets with pictures of them (view/plant_page.h)
 Built build(const Thing& thing, const Look& look, bool leaves);
 bool changes(Thing::Kind kind);
+
+// What has broken off where a ledge ends and no other one goes on: `side` is -1 for its left end. Blocks lean against it and get lower, so that it goes into the ground.
+void add_ledge_end(const Thing& ledge, int side, Corners& to);
+
+// A stone that lies loose, half sunken into what the wind has left
+void add_loose(double x, double y, double z, double r, double own, Corners& to);
 
 // How high its foot stands. A ledge and a bank are where their turf goes on behind them at the same height.
 double foot_of(const Land& land, const Thing& thing);
