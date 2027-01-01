@@ -52,7 +52,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Clean pages.** Title, pause, options and saves are "clean overall in the gaming sense", as in Horizon: the picture of the game, white words, one thin line under the chosen one, and the buttons at the edge.
 
-**What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
+**What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine". The controllers come from there as well: "Why did you not take over the nice outlines that we have for the controllers from the Beyond project? There we have taken great care of the controllers and their outlines."
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
 
