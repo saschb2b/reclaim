@@ -24,6 +24,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Two people one cares for.** The beginning has to "convey the relationship for the two", and we learn from others "how to write good stories, especially introduction stories". What an agent wrote first "still feels like AI slop". Of three new ones they chose [the one in which the two play with each other](OPENING.md): "Yes, I also like the sleep one more. It's a playful twist, it's building up a relationship, it's also explaining or teaching game mechanics in a very playful way, and then it introduces the game twist, the hook, the drive to move on. And I think this is a very elegant solution that can be pushed further."
 
+**Words that a person would say.** After the second version the owner said: "It still feels very inhumane in the way you write. You try to make jokes and small connections, but it's not how a good story writer would write or how good stories in games are made." They wanted research on "how they are written, how they are structured, how they are approached, how they are defined in itself and how they are maintained and how we can be measured", and out of it a skill, "so that going forward, every story branch that we are building, every communication that we are having, every sentence that we are reading" has "one consistency above it". That is the skill [writing](../.claude/skills/writing/SKILL.md), and [the research](research/writing.md) stands beside it.
+
 **Rooms that are the opposite of outside.** "I would love to see the inner house." Beyond had "great indoors", and "I really love how indoors is a total contrast to outdoors because it's most calm and cozy and has a totally different vibe".
 
 **No land is ever done.** Other games end an area with its great moment, and "it's uninteresting after that". Here it is "a new game plus for that area": another angle, another way to play, more to unlock. The place of the ashes is a part of the green. Who wants to move on moves on.
@@ -52,7 +54,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Clean pages.** Title, pause, options and saves are "clean overall in the gaming sense", as in Horizon: the picture of the game, white words, one thin line under the chosen one, and the buttons at the edge.
 
-**What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine".
+**What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine". The controllers come from there as well: "Why did you not take over the nice outlines that we have for the controllers from the Beyond project? There we have taken great care of the controllers and their outlines."
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
 
@@ -77,6 +79,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 - **An area that is dead after its finish.**
 - **A dash instead of a roll,** and a button that does a second thing nobody has asked for.
 - **Words that sound written by an AI:** short wise sentences, and riddles that only say that they are riddles.
+- **A joke in every line,** and "small connections" between things that only the writer enjoys.
 - **Green by magic.**
 - **Retro pixel figures,** and every word that lets somebody expect them.
 
@@ -105,6 +108,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | The six hills of the heath [sleep by day and hunt at night](GAME.md#the-first-land-the-heath) |
 | | Which of the painted plants and houses get built, the lead chooses: "You decide what's matching the best vibe here for our game." The owner may still say no to any of them |
 | 1 January 2027 | The world is [wide above and deep in the middle](THE-DEEP.md): a land where people live, and unknown layers below it. How it is mixed with Gran and the water is still a proposal |
+| | Every text that somebody reads, in the game and around it, follows the skill [writing](../.claude/skills/writing/SKILL.md). This comes before any other decision about the story |
 
 ## Taste
 

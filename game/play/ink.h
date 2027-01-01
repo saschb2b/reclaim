@@ -5,22 +5,24 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "draw/graphics.h"
 #include "game/play/buttons.h"
+#include "game/rules/numbers.h"
 
 namespace reclaim {
 
 constexpr unsigned kCream = 0xfff2d6, kGold = 0xffbf68, kWhite = 0xf4f0e6;
-enum class Face { kRound, kHead, kText };  // the play screen, and on a page what one chooses and what one reads. tools/letters.py says which letters these are.
+enum class Face { kHead, kText };  // what one chooses and what somewhere is called, and what one reads. tools/letters.py says which letters these are.
 enum class Sign { kHome, kFlame, kSpiral, kSeed, kHer, kStick, kKey };  // in the order of tools/pages/signs.py
 
 class Ink {
 public:
     Ink(beyond::Graphics& graphics, const beyond::Input& devices) : g_(graphics), devices_(devices) {}
     bool open();
-    double width(std::string_view words, double high) const;
-    void text(std::string_view words, double middle, double y, double high, unsigned colour = kCream, double alpha = 1, double revealed = 1);
+    double width(std::string_view words, double high, Face face = Face::kText) const { return wide(face, words, high); }
+    void text(std::string_view words, double middle, double y, double high, unsigned colour = kCream, double alpha = 1, double revealed = 1, Face face = Face::kText);
     void block(double x, double y, double wide, double high, unsigned colour, double alpha);
     void fade(double x, double y, double wide, double high, unsigned colour, double alpha, bool across);
     void heart(double x, double y, double size, double full, double flash, double gleam, double alpha);
@@ -29,13 +31,19 @@ public:
     // For the pages. Words begin at `left`, with the middle of an H at y. Below words and signs lies a soft shade, so that they stand on the land without a rim.
     bool on_land = true;  // a page with a dark ground needs none
     double wide(Face face, std::string_view words, double high) const { return line(letters(face), words, high, 0, 0, 0, 0); }
-    void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1);
+    // On whole pixels, unless they go with somebody.
+    void write(Face face, std::string_view words, double left, double y, double high, unsigned colour = kWhite, double alpha = 1, double revealed = 1, bool stands = true);
+    // A thin white line with a little dark round it
+    void stroke(double x, double y, double to_x, double to_y, double thick, double alpha);
+    // The lower left corner gets darker, and nobody sees where that ends.
+    void corner(double wide, double high, double height, double alpha);
     void sign(Sign sign, double x, double y, double side, double turn = 0, unsigned colour = kWhite, double alpha = 1);
-    // The controller of our own on the Controls page, without its buttons (tools/pages/pad.py). `stick_above`: where the left stick is
-    static constexpr double kPadWide = 512, kPadHigh = 300;
-    void pad(double left, double top, double wide, bool stick_above);
+    // A line through these points of the screen, as sharp as the screen is. If the last one is the first one, it closes.
+    void pen(const std::vector<Point>& path, double thick, unsigned colour, double alpha);
     // What one presses, as a controller or a keyboard has it, from its left edge on. Gives how wide it is. With no alpha it is only measured.
-    double button(Key key, double left, double y, double high, double alpha = 1);
+    double button(Key key, double left, double y, double high, double alpha = 1, unsigned colour = kWhite);
+    // One key with this name in it. A wide key is a long one.
+    void key(std::string_view name, double left, double y, double wide, double high, double alpha = 1, unsigned colour = kWhite);
     void loading(int width, int height, double seconds, double done);
 
 private:
@@ -55,10 +63,10 @@ private:
     double key_width(Key key, double high) const;
     beyond::Graphics& g_;
     const beyond::Input& devices_;
-    std::array<Letters, 3> faces_;
+    std::array<Letters, 2> faces_;
     std::map<std::string, int> textures_;
     double last_ = 0, part_ = 0, there_ = 0;
-    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, pad_ = 0, glass_ = 0, shadow_ = 0;
+    int type_ = 0, heart_ = 0, glyph_ = 0, signs_ = 0, glass_ = 0, shadow_ = 0;
 };
 
 }  // namespace reclaim

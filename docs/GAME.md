@@ -145,7 +145,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 ## Not decided yet
 
-- *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
+- *Proposal:* what Gran had to do with the dry springs, and why she never told. [One page](WHAT-GRAN-DID.md) has it, and gives away the largest secret of the game.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
 - *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
@@ -167,7 +167,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 9. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
 10. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
 11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them. [The people](PEOPLE.md) says who they are, and it tells the secret.
 13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
 14. **The edge, and the first shore below it.** The lake of the heath runs over, and one goes down after the water. Not before somebody who plays the heath would like to stay a little longer. A rough trial of the edge in bare ground comes much earlier, because everything about [the deep](THE-DEEP.md) depends on it.
 15. **The second land above.**
@@ -202,7 +202,7 @@ Options and Controls open from the title or while paused. In Options go up or do
 
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
-Words stay clear of the two who speak. Whoever speaks has no name beside the line. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+What somebody says stands above their head, and a thin line leads down to it, so nobody needs a name. Outside of the picture the line points to where they are. Taper says herself what she notices, and nobody else tells anything ([why](research/words.md)). The name of a land stands low on the left when she comes there. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
 
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
@@ -210,7 +210,7 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
@@ -218,13 +218,15 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
 | [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
-| Her house from inside | Not there. The picture goes black for a moment |
+| Her house from inside | The roof opens above a fire, a table, two beds, water, peat, a window and two doors. There is a chair and a low stool, large shoes and small ones. One walks in at any hour by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |
 | The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
+| Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hill, awake it goes on its rim, and beaten its roof falls in and it lies there as a low patch of broken turf. On each grows something else. There are six, and by day they sleep around the stone. The sixth oversleeps, and its grass is flat on one side |
+| The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
+| The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

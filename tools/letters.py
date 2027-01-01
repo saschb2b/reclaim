@@ -1,4 +1,4 @@
-"""Pack the letters, the signs of the map, the controller and the glass heart for Reclaim: python tools/letters.py [round head text signs pad heart]
+"""Pack the letters, the signs of the map and the glass heart for Reclaim: python tools/letters.py [head text signs heart]
 
 Run offline with Pillow and NumPy. The build takes the finished sheets. The distance field and pair measurements follow Beyond's engine/tools/letters.py.
 """
@@ -11,16 +11,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from pages.pad import HIGH as PAD_HIGH, WIDE as PAD_WIDE, pictures as pad_pictures
 from pages.signs import FINER as SIGN_FINER, SIGNS as MAP_SIGNS, sign as map_sign
 
 HERE = Path(__file__).resolve().parents[1] / 'game' / 'interface'
 # What the letters are for: the font, its weight, its size, and how much wider than usual the letters stand. At the right size an H is 40 high.
 # To give the pages other letters, change `head` or `text` here and run this.
 FACES = {
-    'round': ('Nunito.ttf', 740, 56, 0),                # the play screen
-    'head': ('Grenze.ttf', 480, 66, 1.2),               # the pages: words that one chooses, and names on the map
-    'text': ('FiraSansCondensed.ttf', 400, 58, 0.8),    # the pages: sentences, and what a button does
+    'head': ('Grenze.ttf', 480, 66, 1.2),               # words that one chooses, and what somewhere is called
+    'text': ('FiraSansCondensed.ttf', 400, 58, 0.8),    # sentences, and what a button does
 }
 SIGNS = ''.join(chr(i) for i in [*range(32, 127), *range(160, 384)]) + 'ẞȘșȚț‘’“”„…–—€'
 FINER, SPREAD = 4, 7
@@ -112,14 +110,9 @@ def make(what):
             for i, glyph in enumerate(pool.imap(one_sign, range(len(MAP_SIGNS)))):
                 sheet.paste(glyph, (i * SIDE, 0))
             sheet.convert('RGB').save(HERE / 'signs.png')
-    if 'pad' in what:
-        sheet = Image.new('L', (PAD_WIDE, 3 * PAD_HIGH))
-        for i, large in enumerate(pad_pictures(FINER)):
-            sheet.paste(cell(large, FINER), (0, i * PAD_HIGH))
-        sheet.convert('RGB').save(HERE / 'pad.png')
     if 'heart' in what:
         heart()
 
 
 if __name__ == '__main__':
-    make(sys.argv[1:] or [*FACES, 'signs', 'pad', 'heart'])
+    make(sys.argv[1:] or [*FACES, 'signs', 'heart'])
