@@ -109,7 +109,7 @@ void Bench::play(Input input) {
     if (chasing()) chase(input);
     else if (game.talk.on()) {
         const int which = game.talk.which;
-        game.step(kStep, {});
+        listen(input);
         if (game.gran.touch >= 0) game.gran.touch += kStep;
         if (!game.talk.on()) {
             if (which == Talk::kGotYou) {
@@ -137,7 +137,7 @@ void Bench::play_six(Input input) {
                 begin(kAgain);
                 at_gate();
                 game.opening = State::kAgain;
-            } else game.say(0, "I'm asleep.");
+            } else call(yard_lines::kAsleep);
         }
         return;
     }
@@ -147,24 +147,24 @@ void Bench::play_six(Input input) {
             game.step(kStep, {});
             game.puffs.clear();
         }
-        if (first) game.say(0, "I'm asleep.");
+        if (first) call(yard_lines::kAsleep);
         elapsed += kStep;
         return;
     }
     const bool touch = input.act;
     input.act = false;
     step(input);
-    if (first) game.say(0, "I'm asleep.");
+    if (first) call(yard_lines::kAsleep);
     if (back) {
-        game.say(0, caught == kJam ? "Jam." : "Ha!");
+        call(caught == kJam ? yard_lines::kJam : yard_lines::kFeet);
         return;
     }
     if (round == kAgain && game.wind_at(kHouse.hearth.x, kHouse.hearth.y).x > 12 && game.wind.t > 2.45) {
         game.hat.wearer = Hat::kNobody;
-        game.say(0, "My hat!");
+        call(yard_lines::kHat);
         return;
     }
-    if (line_left == 2 && !line.empty()) game.say(0, line);
+    if (line_left == 2 && !line.empty()) game.say(speaker, line);
     if (round != kSix || !near()) return;
     game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
     if (!touch) return;

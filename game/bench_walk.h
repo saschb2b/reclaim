@@ -121,8 +121,13 @@ struct FirstGame {
     }
     Input press(const Bench& b) {
         const auto& g = b.game;
+        if (g.talk.on()) {
+            Input reading = g.opening == State::kSwapped ? years(b) : Input{};
+            reading.act = g.talk.t + 1. / 60 >= g.talk.lasts();
+            return reading;
+        }
         if (g.opening >= State::kTwelve) return years(b);
-        if (g.talk.on() || g.opening == State::kJourney) return {};
+        if (g.opening == State::kJourney) return {};
         if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
         if (g.opening == State::kSix && !b.catches) {
             Input in;

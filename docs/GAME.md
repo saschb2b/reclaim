@@ -80,6 +80,8 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *The tea table waits for the room. After the last game on the bench, the old opening follows for now.*
 
+In the yard, press Use for the next line of a conversation. A call across the yard passes on its own. Hold Dodge for one second to leave this part. Let go before leaving the next one.
+
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
 **Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name. On the heath it is [Okka, and she asks about her goat](ABOUT-GRAN.md). *Not built yet.*

@@ -33,8 +33,9 @@ void Bench::twelve(Input input) {
             game.hint = kOnNothing;
         }
     }
-    input.stone = input.sweep = input.act = false;
-    game.step(kStep, stage == kRuns || stage == kWaits ? input : Input{});
+    input.stone = input.sweep = false;
+    if (stage == kRuns || stage == kWaits) game.step(kStep, input);
+    else listen(input);
     const auto heard = ear.listen(game.heard, gran, false, kStep);
     switch (stage) {
     case kArrives:
@@ -55,7 +56,7 @@ void Bench::twelve(Input input) {
         break;
     case kHandsOver:
         if (heard == Ear::kKnock) {
-            game.say(0, "Get off my wood!");
+            call(yard_lines::kWood);
             boy.seat = h.sits = false;
             enter(kRuns);
         } else if (game.shots.empty()) game.has_stone = true;
@@ -64,7 +65,7 @@ void Bench::twelve(Input input) {
         boy.walks = true;
         if (game.walk_to(boy, kGate.x + 14, kGate.y, 150, kStep) < 3) {
             boy.inside = true;
-            game.say(0, "Shut the gate!");
+            call(yard_lines::kGate);
             enter(kWaits);
         }
         break;
@@ -98,7 +99,7 @@ void Bench::grown(Input input) {
         enter(kBreaks);
         return;
     }
-    game.step(kStep, {});
+    listen(input);
     game.gran.touch += kStep;
     if (game.talk.on()) return;
     auto& her = game.people.front();
@@ -114,7 +115,7 @@ void Bench::grown(Input input) {
 void Bench::swapped(Input input) {
     auto& her = game.people.front();
     auto& h = game.hero;
-    game.step(kStep, {});
+    listen(input);
     elapsed += kStep;
     if (stage == kWrap) {
         if (game.talk.on()) return;

@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "game/rules/rules.h"
+#include "game/rules/yard_lines.h"
 
 namespace reclaim {
 
@@ -24,21 +25,7 @@ constexpr Step kRike[] = {kNoBarn, taper("What barn?"), says("Well. Rike came by
 constexpr Step kMonday[] = {says("She was going to pay on Monday.")};
 constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat."), says("Does she snore?"), silence(1.5)};
 
-constexpr Step kGotYou[] = {taper("Got you!"), says("Doesn't count. I was asleep."), taper("Again!")};
-constexpr Step kTooBig[] = {taper("I can't see you."), says("Give it back.")};
-
-constexpr Step gran(const char* text) { return {Step::kSays, Person::kHer, 0, text}; }
-constexpr Step kButter[] = {gran("Butter."), says("Every time.")};
-constexpr Step kUncle[] = {says("My uncle says it's just hills."), taper("Gran?"), gran("His uncle's an idiot."), taper("Did one snore or not?")};
-constexpr Step kCup[] = {says("How long have you been there?"), taper("Just got here."), says("It was the ugly one anyway.")};
-constexpr Step kMyTurn[] = {says("My turn."), says("No peeking.")};
-constexpr Step kTree[] = {says("I'm a tree.")};
-constexpr Step kMoved[] = {taper("You moved."), says("That was the wind.")};
-constexpr Step kPant[] = {taper("Trees don't pant."), says("Old ones do.")};
-constexpr Step kShoulder[] = {says("Got you."), taper("Doesn't count. I was asleep.")};
-
-// A talk that one begins ends when Taper goes more than a step away. One that runs by itself goes on wherever she is, whatever she does:
-// nobody is turned round for it, Use does not hurry it, and the signs of other things stay.
+// In the yard the people can keep moving as they speak. Each line waits for a press.
 enum Way : uint8_t { kOneBegins, kRuns };
 struct Row {
     Person::Kind with;
@@ -51,9 +38,9 @@ constexpr Row row(Person::Kind with, const Step (&steps)[N], Way way = kOneBegin
 
 // As Talk::Which has them. Of two with the same one the first comes first.
 constexpr Row kRows[] = {row(Person::kOkka, kHat), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll),
-                         row(Person::kHer, kGotYou, kRuns), row(Person::kHer, kTooBig, kRuns), row(Person::kHer, kButter, kRuns),
-                         row(Person::kHer, kUncle, kRuns), row(Person::kHer, kCup, kRuns), row(Person::kHer, kMyTurn, kRuns),
-                         row(Person::kHer, kTree, kRuns), row(Person::kHer, kMoved, kRuns), row(Person::kHer, kPant, kRuns), row(Person::kHer, kShoulder, kRuns)};
+                         row(Person::kHer, yard_lines::kGotYou, kRuns), row(Person::kHer, yard_lines::kTooBig, kRuns), row(Person::kHer, yard_lines::kButter, kRuns),
+                         row(Person::kHer, yard_lines::kUncle, kRuns), row(Person::kHer, yard_lines::kCup, kRuns), row(Person::kHer, yard_lines::kMyTurn, kRuns),
+                         row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kPant, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns)};
 static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines
@@ -178,7 +165,10 @@ bool Rules::step_talk(double dt, bool use) {
     case Talk::Step::kSays:
         // Her line stands until it is read, wherever she goes. The next one is not said.
         if (is_away()) return talked[talk.which] = static_cast<int8_t>(talk.step + 1), talk = {}, false;
-        if (runs) use = false;
+        if (runs && !use) {
+            saying.t = std::min(saying.t, saying.lasts - kBreath);
+            break;
+        }
         if (use) saying = {};
         if (use || talk.t >= talk.lasts()) end_step();
         break;
