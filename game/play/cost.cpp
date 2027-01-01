@@ -126,6 +126,7 @@ Cost::~Cost() {
 
 void Cost::begin() {
     if (graphics_.driver_time.on) {
+        late_before_ = graphics_.late_shaders().size();
         stages_.clear();
         graphics_.driver_time.take();
         cpu_ = thread_seconds();
@@ -185,6 +186,10 @@ void Cost::note(const char* kind, const Rules& state, int step, double began) {
     if (before_) {
         for (const Stage& stage : stages_) {
             std::fprintf(file_, "stage,%d,%s,,,,,%.6f,,%.6f,%.6f\n", step, stage.name, stage.wall * 1000, stage.driver * 1000, stage.cpu * 1000);
+        }
+        const auto& late = graphics_.late_shaders();
+        for (size_t i = late_before_; i < late.size(); i++) {
+            std::fprintf(file_, "late,%d,\"%.*s\",,,,,,,,\n", step, static_cast<int>(late[i].size()), late[i].data());
         }
         before_ = 0;
     }

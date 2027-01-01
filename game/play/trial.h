@@ -14,7 +14,7 @@ class LandView;
 class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
-    bool film = false, buttons = false;
+    bool film = false, buttons = false, turns = false;
     bool talks = false, night = false;  // people speak while she walks, by day or in a wet night
     bool sound = false;  // of the last evening, into a file beside its pictures
     std::string path(const std::string& name) const { return folder_ + "/" + name; }
