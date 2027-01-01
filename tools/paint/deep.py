@@ -15,6 +15,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from shape import Bodies
 
 W, H = 900, 504
+SIZES = None                # the brushes of `far.lay`, if they are not its own
 STRAW, HEATH, EARTH, CLAY, CHALK = (.80, .67, .42), (.56, .46, .42), (.52, .40, .32), (.66, .54, .44), (.76, .70, .60)
 
 
@@ -54,7 +55,7 @@ LIGHT = {id(MORNING): (.72, -.3, .6), id(LOW): (.8, .1, .5), id(EVENING): (-.8, 
 class View:
     """A land, the eye and the light: paints the ground, then whatever stands there, each with its shadow and its share of the air"""
     def __init__(s, p, L, e, light, soft=640, col=0xDCE3E2, sky=(0xC9D6DC, 0xF0E4CC), above=10, far=9000, sizes=None, veil=None):
-        s.p, s.e, s.soft, s.col, s.above, s.light = p, e, soft, rgb(col), above, LIGHT.get(id(light), (.8, .1, .5)); s.night = light is NIGHT; c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c = c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None]; t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K; lay(p, c, way, **({'sizes': sizes} if sizes else {}))
+        s.p, s.e, s.soft, s.col, s.above, s.light = p, e, soft, rgb(col), above, LIGHT.get(id(light), (.8, .1, .5)); s.night = light is NIGHT; c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c = c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None]; t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K; lay(p, c, way, **({'sizes': sizes or SIZES} if sizes or SIZES else {}))
     def haze(s, x, y, z): return 1-np.exp(np.minimum(z+s.above, 0)/s.soft)
     def free(s, q):
         X, Y, _ = s.e.on(q); i, j = int(Y), int(X)
@@ -63,7 +64,7 @@ class View:
         """shadow: how long and how broad it is on the ground"""
         if hide and not s.free(np.add(at, (0, 0, 6))): return
         X, Y, q = s.e.on(at); a = float(s.haze(*at))
-        if s.veil is not None: a = max(a, float(s.veil[min(max(int(Y), 0), H-1), min(max(int(X), 0), W-1)])*.85)
+        if s.veil is not None and at[2] < -200: a = max(a, float(s.veil[min(max(int(Y), 0), H-1), min(max(int(X), 0), W-1)])*.85)
         if shadow:
             l, w = shadow; d = np.array([-s.light[0], -s.light[1]]); d /= np.hypot(*d); g = (at[0], at[1], at[2]-lift); pts = [s.e.on((g[0]+d[0]*t*l, g[1]+d[1]*t*l, g[2]+.3))[:2] for t in (0, .5, 1)]; s.p.stroke(pts, max(w*q*min(1, .15+1.25*np.sin(np.radians(s.e.pitch))), 1.2), mixed(mixed(0x8C86A0, 0x6E7898, .5 if s.night else 0), 0xFFFFFF, a), multiply=True, dry=.1, tooth=.08, step=2)
         clip = None
@@ -83,7 +84,7 @@ class View:
         n = int(far/step)
         for i in range(n)[::-1] if f[1] > .5 else range(n) if f[1] < -.5 else range(n):
             if g.random() < .05+.3*(i > n-4): continue
-            d = o+f*i*step+u*g.normal()*.3; s.line([d-c*(wide/2+g.uniform(0, 1.8)), d+c*(wide/2+g.uniform(0, 1.8))+f*g.normal()*.5], step*.86, tone((0xA98660, 0xB99772, 0x94755A)[g.integers(3)]))
+            d = o+f*i*step+u*g.normal()*.3; s.line([d-c*(wide/2+g.uniform(0, 1.8)), d+c*(wide/2+g.uniform(0, 1.8))+f*g.normal()*.5], step*(.86 if step < 4 else .72), tone((0xA98660, 0xB99772, 0x94755A)[g.integers(3)]))
         for d, deep in legs: [s.line([o+f*d+c*k*wide*.52-u*2, o+f*d+c*k*wide*.52+u*7], 2.6, tone(0x7A6049)) for k in (-1, 1)]
     def house(s, at, wide=40):
         """A low house with its eaves towards the eye, row by row from the ground to the ridge"""
@@ -132,7 +133,7 @@ def dead(b, g, tall=30, col=0x6B5A50):
 def level(Z, o, cell, x, y): i, j = int((y-o[1])/cell), int((x-o[0])/cell); return float(Z[min(max(i, 0), Z.shape[0]-1), min(max(j, 0), Z.shape[1]-1)])
 
 
-def low(at, pitch=12, yaw=0, focal=780, mid=(.5, .5)): return Eye(at, pitch, yaw, focal, (W, H), mid)
+def low(at, pitch=12, yaw=0, focal=780, mid=(.5, .5)): return Eye(at, pitch, yaw, focal*W/900, (W, H), mid)
 
 
 # ---- the edge, in the morning
@@ -266,16 +267,17 @@ def n5(p):
     yard(v)
 
 
-def n6(p):
+def n6(p, near=None):
     """The chips of a thousand shells, one flock. It turns, and is bright; it turns again, and is gone"""
     v = rest(p, flat=True); g = np.random.default_rng(9); t = np.sort(g.random(6400)); a = t*7.4+.6; R = 90+330*t; x, y, z = np.cos(a)*R*(1+.3*t)-30, 720+np.sin(a)*R*.9, -330+620*t**.8+34*np.sin(a*2); wid = 12+34*np.sin(np.pi*t)**.7; x, y, z = x+g.normal(size=6400)*wid, y+g.normal(size=6400)*wid, z+g.normal(size=6400)*wid*.45; turn = np.sin(a*1.5+.5+g.normal(size=6400)*.25)
     for i in np.argsort(-y):
         X, Y, q = v.e.on((x[i], y[i], z[i]))
         if v.free((x[i], y[i], z[i])): d = np.array([np.sin(a[i]), .5*np.cos(a[i])])*q*g.uniform(3.2, 5.6); c = mixed(0x6F5A66, 0xFFE9C4, np.clip(turn[i]*.9+.45, 0, 1)); p.stroke([(X-d[0], Y-d[1]), (X+d[0], Y+d[1])], q*g.uniform(2.4, 3.8), c, dry=.1, tooth=.08, step=1, pick=0)
     yard(v)
+    if near: near(v, g)
 
 
-def n7(p):
+def n7(p, near=None):
     """Flat stones, one on the other. The lowest climbs up and lies down on top, and so the whole pile walks"""
     v = rest(p, flat=True); g = np.random.default_rng(12); cols = (0xB9A48C, 0xA08A76, 0xCBB79C, 0x8D7B70, 0xD6C6AC)
     for x, y, m, s, z in ((-420, 1000, 9, 4.2, -330), (150, 1150, 11, 4.6, -330), (-190, 520, 8, 2.6, -230), (330, 420, 10, 2.4, -130), (226, 250, 7, 1.9, -125), (-176, 64, 6, .9, 0), (-118, 58, 9, .8, 0), (24, 60, 11, 1.05, 0), (78, 66, 7, .95, 0), (146, 58, 12, 1., 0)):
@@ -283,6 +285,7 @@ def n7(p):
         for i in range(m): w = (13-7*i/m+g.normal()*1.6)*s; th = g.uniform(3.2, 5)*s; h += th*.9; b.ball((np.sin(i*.55+x)*3.4*s+sway*i*s*1.3, 0, h), (w, w*.75, th), cols[g.integers(5)], rot=(0, 0, g.normal()*6+sway*8)); h += th*.85
         k = 15*s*(1 if sway > 0 else -1); hh = h*g.uniform(.2, .8); b.ball((k+sway*hh*.2, -4, hh), (8*s, 6*s, 3.6*s), cols[g.integers(5)], rot=(0, 0, 62*np.sign(k))); v.put(b, (x, y, z), shadow=(h*1.4, 20*s) if z == 0 else None, hide=False, least=1.2)
     yard(v)
+    if near: near(v, g, cols)
 
 
 # ---- the harbour on the first shore
@@ -401,10 +404,26 @@ def s3(p):
 ALL = [e1, e2, e3, e4, e5, n1, n2, n3, n4, n5, n6, n7, h1, h2, h3, h4, s1, s2, s3]; DARK = (15, 16, 17, 18, 19)
 
 
-NAMES = (('Shore below shore', 'the game’s own eye; boats give the size', ''), ('A whole land below', 'the game’s own eye; trees like crumbs', 'deep at one glance, from where we play'), ('The shade goes down', 'low, once, when the gate opens', 'one sees the morning climb down'), ('Full of morning', 'only the tops look out, by noon it is empty', ''), ('The river that never lands', 'water above, only air below', ''),
-         ('The old lake, for one night', 'mist up to its old shore, boats on it', ''), ('The river goes home', 'its own wet bed, uphill, past the gate', ''), ('The skins of the mud', 'get up, drink, lie down elsewhere', ''), ('What the breath rolls up', 'rope and roots; at dawn along the fence', ''), ('Shores on roots', 'reeds and all, they wade past', ''), ('A thousand shells', 'one flock, bright whenever it turns', 'one stays until the last one is down'), ('Stones that climb over themselves', 'the lowest goes on top, so they walk', 'slow, funny, and never twice the same'),
-         ('Under the stages, the boats', 'by day, the game’s own eye', 'the drop is part of every step'), ('Steps that end in the air', 'by day, from the side', ''), ('At night they rise', 'the breath lifts them, tight on their ropes', 'the same place, turned upside down'), ('A boat over her head', 'by night, the game’s own eye', ''),
-         ('An hour of sun goes by', 'a green trail closes behind it', ''), ('Its rim wakes them', 'the game’s own eye; dark again behind', 'a place that one has to walk with'), ('Who goes with it', 'plants that pulled out their roots', ''), ('The whole world', 'wide above, deep in the middle, home at the edge', ''))
+NAMES = (('Shore below shore', 'the old shores as steps, with boats on them', ''),
+         ('A whole land below', 'the ground ends, and far below are trees and a river bed', 'chosen'),
+         ('The shade goes down', 'the morning sun on one wall of the hole', 'for the moment when the gate opens'),
+         ('Full of morning', 'mist fills the hole, and five tops look out', ''),
+         ('The river that never lands', 'a river falls over the edge and becomes mist', ''),
+         ('The old lake, for one night', 'mist up to the old shore, with boats on it', 'open'),
+         ('The river goes home', 'its wet bed comes up and moves past the gate', 'open'),
+         ('The skins of the mud', 'dry pieces of mud go to the water and drink', ''),
+         ('Balls of rope and roots', 'the wind rolls them up the wall to the fence', ''),
+         ('Shores on roots', 'pieces of the shore with reeds walk past', ''),
+         ('A thousand shells', 'one flock. It is bright when it turns', 'chosen'),
+         ('Stones that climb over themselves', 'the lowest stone climbs on top, so the pile walks', 'chosen'),
+         ('The harbour by day', 'the boats hang below the landing stages', 'chosen'),
+         ('The harbour from the side', 'stages and steps that end in the air', ''),
+         ('The harbour at night', 'the wind from below lifts the boats on their ropes', 'chosen'),
+         ('A boat above her', 'the same night, from the game’s view', ''),
+         ('An hour of sun', 'the sun moves over the ground, plants go with it', ''),
+         ('The pool of sun', 'at its edge plants wake up, behind it they close', 'chosen'),
+         ('The plants that walk', 'they stand on their own roots', ''),
+         ('The whole world', 'home at the edge, the heath to the left, the shores as rings', 'chosen'))
 GROUPS = {1: 'The edge, in the morning', 6: 'The evening on which it comes up', 13: 'The harbour on the first shore', 17: 'The pool of sun', 20: 'The world'}
 
 
@@ -412,13 +431,14 @@ def page(folder, path):
     """All on one sheet. The world takes the room of four"""
     from PIL import Image, ImageDraw
     from brush import letters
-    gap, head, foot, top = 36, 62, 138, 190; cw, ch = W+gap, H+head+foot; im = Image.fromarray((np.clip(Paper(gap+4*cw, top+6*ch+20, 0xEFE4CC, 9).im, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im); ink, mark = (46, 38, 32), (196, 87, 28); d.text((gap, 74), 'The deep: twenty rough ideas', font=letters(84, True), fill=ink, anchor='lm'); d.text((gap, 146), 'Rough on purpose, for one choice. A star is what I would take.', font=letters(38), fill=ink, anchor='lm')
+    gap, head, foot, top = 36, 62, 138, 190; cw, ch = W+gap, H+head+foot; im = Image.fromarray((np.clip(Paper(gap+4*cw, top+6*ch+20, 0xEFE4CC, 9).im, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im); ink, mark = (46, 38, 32), (196, 87, 28); d.text((gap, 74), 'The deep', font=letters(84, True), fill=ink, anchor='lm'); d.text((gap, 146), 'Twenty rough ideas. A star marks what was chosen on 1 January 2027.', font=letters(38), fill=ink, anchor='lm')
     at = {i: ((i-1) % 4, (i-1)//4) for i in range(1, 17)}; at.update({20: (0, 4), 17: (2, 4), 18: (3, 4), 19: (2, 5)})
     for i, (cx, cy) in at.items():
         x, y = gap+cx*cw, top+cy*ch+head; q = Image.open(f'{folder}/{i:02}.png').convert('RGB'); im.paste(q, (x, y)); name, what, why = NAMES[i-1]; y += q.size[1]
         if i in GROUPS: d.text((x, y-q.size[1]-30), GROUPS[i], font=letters(44, True), fill=mark, anchor='lm')
         d.text((x, y+44), str(i), font=letters(74, True), fill=ink, anchor='lm'); k = x+(50 if i < 10 else 84); d.text((k, y+30), name, font=letters(42, True), fill=ink, anchor='lm'); d.text((k, y+72), what, font=letters(31), fill=ink, anchor='lm')
-        if why: d.polygon([(k+14+np.sin(a*np.pi/5)*(14 if a % 2 == 0 else 6), y+110-np.cos(a*np.pi/5)*(14 if a % 2 == 0 else 6)) for a in range(10)], fill=mark); d.text((k+38, y+110), why, font=letters(31), fill=mark, anchor='lm')
+        if why == 'chosen': d.polygon([(k+14+np.sin(a*np.pi/5)*(14 if a % 2 == 0 else 6), y+110-np.cos(a*np.pi/5)*(14 if a % 2 == 0 else 6)) for a in range(10)], fill=mark)
+        if why: d.text((k+38*(why == 'chosen'), y+110), why, font=letters(31), fill=mark, anchor='lm')
     im.save(path); return im.size
 
 

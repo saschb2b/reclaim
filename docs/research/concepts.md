@@ -202,4 +202,14 @@ One line each, so that nobody paints it twice. What was chosen stands in [the co
 - 7, Up to it: a wide stair with a lid, and the water comes down it.
 - 8, The small part: a huge leaning stone with a small plug.
 
+**The deep**, on [the sheet with twenty rough ideas](https://raw.githubusercontent.com/saschb2b/reclaim/d6642fe8db177254d25e376f4f56f311b5ada5a5/prs/concepts/the-deep/deep-sheet.jpg):
+
+- 4, Full of morning: mist fills the hole, and five tops look out.
+- 5, The river that never lands: a river falls over the edge and becomes mist.
+- 8, The skins of the mud: dry pieces of mud go to the water and drink.
+- 9, What the breath rolls up: balls of rope and roots along the fence.
+- 10, Shores on roots: pieces of the shore with reeds walk past.
+
+Nobody has decided yet about 6, the old lake for one night, and 7, the river goes home. 3, The shade goes down, is kept for the moment when the gate opens.
+
 **The small ones**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/small.jpg): three of the sixteen are still in the race, 6, 7 and 12.
