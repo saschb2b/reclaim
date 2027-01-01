@@ -56,6 +56,7 @@ void evening(bool missing, bool trace) {
         const Beast& one = g.wolves.at(size_t(before));
         printf("Past the fire %d at %.2f, gap %.2f\n", g.passed, g.time, gap);
         check(g.passed == before + 1 && length(one.x - here.x, one.y - here.y) < 4, "count a real passage in order");
+        check(g.land.boards.carry(one.x, one.y) && g.underfoot(one.x, one.y) == Footing::kBoards, "the knock comes from wood");
         check(!before || std::abs(gap - (before == kSnorer ? 8 : 3)) < 0.4, "one at a time, then a long silence");
         for (const Person& p : g.people) check(p.seat && !p.inside && !p.walks, "the four wait together");
         last = g.time;
@@ -93,6 +94,43 @@ void on_the_boards() {
         }
     }
     check(feet == 6 && g.passed == feet, "standing on the boards cannot stop the line");
+}
+
+void against_the_line() {
+    Play line(31);
+    line.start_heath();
+    line.clock = Rules::kSunset;
+    const Boards& bridge = line.land.boards;
+    line.put(bridge.x - 48, bridge.y);
+    for (int k = 0; k <= kSnorer; k++) {
+        const auto& one = line.wolves[size_t(k)];
+        check(line.wait(23, [&] { return length(one.x - bridge.x, one.y - bridge.y) < (k == kSnorer ? 30 : 24); }), "it comes down the road");
+        for (int side : {-1, 1}) {
+            Play g = line;
+            g.put(bridge.x + side * 18, bridge.y + 34);
+            check(g.wait(0.55, [&] { return g.passed == k + 1; }, {0, -1}), "they pass each other");
+            const auto& hill = g.wolves[size_t(k)];
+            check(bridge.carry(g.hero.x, g.hero.y) && bridge.carry(hill.x, hill.y), "room on the planks for both");
+            g.run(0.4, {0, -1});
+            check(g.hero.y < bridge.y - bridge.deep / 2 && g.hero.hp == kHearts && !g.hunted(), "she gets across beside it");
+        }
+    }
+}
+
+void ditch() {
+    Play g(31);
+    g.start_heath();
+    check(g.underfoot(540, 792) == Footing::kEarth && g.land.height_at(540, 792) < 0, "dry bed below both banks");
+    g.awake = true, g.wake = 1;
+    check(g.underfoot(540, 792) == Footing::kWater && g.underfoot(436, 880) == Footing::kWater, "the ditch runs to the mill house");
+    check(g.depth_at(kBed.x, kBed.y) > kDeep, "her old bed is under the lake");
+    for (int side : {-1, 0, 1}) {
+        const double x = kCrossing.x + side * 22;
+        check(g.depth_at(x, kCrossing.y) == 0 && g.underfoot(x, kCrossing.y) == Footing::kBoards && g.land.height_at(x, kCrossing.y) > 0, "dry wood to either side");
+    }
+    g.put(540, 822);
+    g.run(0.8, {0, -1});
+    check(g.hero.y < 775, "she can wade beside the bridge");
 }
 
 void thirsty() {
@@ -165,6 +203,8 @@ int main(int argc, char**) {
     evening(true, false);
     first_day();
     on_the_boards();
+    against_the_line();
+    ditch();
     thirsty();
     sleep();
     return beyond::result();
