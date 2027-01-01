@@ -13,16 +13,16 @@ using Step = Talk::Step;
 constexpr Step says(const char* text) { return {Step::kSays, false, 0, text}; }
 constexpr Step taper(const char* text) { return {Step::kSays, true, 0, text}; }
 constexpr Step silence(double seconds) { return {Step::kSilent, false, seconds, nullptr}; }
-constexpr Step kDown{Step::kPutsDown, true, 1, nullptr}, kStool{Step::kPushes, false, 1, nullptr}, kAround{Step::kWalksRound, false, 3, nullptr};
-constexpr Step kAtJar{Step::kLooksAtJar, false, 0.8, nullptr}, kAtHat{Step::kLooksAtHat, false, 0.8, nullptr};
+constexpr Step kDown{Step::kPutsDown, true, 1, nullptr}, kKnock{Step::kKnocks, false, 2, nullptr}, kStool{Step::kPushes, false, 1, nullptr};
+constexpr Step kAround{Step::kWalksRound, false, 3, nullptr}, kNoBarn{Step::kLooksRound, true, 1.4, nullptr}, kSpark{Step::kBeats, false, 1.2, nullptr}, kAtHat{Step::kLooksAtHat, false, 0.8, nullptr};
 
-constexpr Step kHat[] = {says("Where did you get that hat?"), taper("From my gran."), says("She still has my goat."), kDown, taper("She's in here."), kAtJar,
-                         silence(2.5), says("And the goat?"), taper("It ate the curtains."), says("Good."), kStool};
+constexpr Step kHat[] = {says("Where did you get that hat?"), taper("From my gran."), says("She still has my goat."), kDown, taper("She's in here."), kKnock,
+                         says("And the goat?"), taper("It ate the curtains."), says("Good."), kStool};
 constexpr Step kStone[] = {taper("Did she touch the stone?"), says("She made me smell her hand."), taper("Onions?"), says("Onions.")};
-constexpr Step kBarn[] = {says("Mind the sparks. We had a barn.")};
-constexpr Step kRike[] = {taper("What happened to it?"), says("Rike came by."), taper("Who's Rike?"), kAtHat, silence(1)};
-constexpr Step kMonday[] = {says("She was going to pay on Monday."), silence(1), says("Want to buy a mill?")};
-constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat.")};
+constexpr Step kBarn[] = {says("Mind the sparks. The barn...")};
+constexpr Step kRike[] = {kNoBarn, taper("What barn?"), says("Well. Rike came by, and..."), kSpark, taper("Who's Rike?"), kAtHat, silence(1)};
+constexpr Step kMonday[] = {says("She was going to pay on Monday.")};
+constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat."), says("Does she snore?"), silence(1.5)};
 
 struct Row {
     Person::Kind with;
@@ -59,7 +59,7 @@ double Talk::lasts() const {
 Talk::Step::Kind Talk::looks() const {
     const Step* one = now();
     if (one && one->kind == Step::kSilent && step > 0) one--;
-    return one && (one->kind == Step::kLooksAtJar || one->kind == Step::kLooksAtHat) ? one->kind : Step::kSays;
+    return one && one->kind == Step::kLooksAtHat ? one->kind : Step::kSays;
 }
 
 int Rules::talk_with(const Person& person) const {
@@ -72,11 +72,17 @@ int Rules::talk_with(const Person& person) const {
     return Talk::kNothing;
 }
 
+bool Rules::is_told(const Person& person) const {
+    for (int i = 0; i < Talk::kMany; i++) if (kRows[i].with == person.kind && talked[i] < Talk::steps_of(i)) return false;
+    return true;
+}
+
 void Rules::begin_talk(int which, int who) {
     talk = {};
     talk.which = static_cast<int8_t>(which), talk.who = who, talk.step = talked[which];
     talk.from = {hero.x, hero.y};
     near = {};
+    people[static_cast<size_t>(who)].talks = 0;  // Afterwards they begin with the first of their own lines.
     begin_step();
 }
 
@@ -87,8 +93,9 @@ void Rules::begin_step() {
     person.dir = way(person, hero);
     if (!hero.moves && hero.roll <= 0) hero.dir = way(hero, person);
     const Talk::Step& now = *talk.now();
+    if (now.kind == Talk::Step::kPutsDown && jar.is_down) return end_step();  // It stands there already.
     if (now.kind == Talk::Step::kSays) say(now.is_taper ? -1 : talk.who, now.text);
-    if (now.kind == Talk::Step::kPutsDown && !jar.is_down) {
+    if (now.kind == Talk::Step::kPutsDown) {
         const double far = length(person.x - hero.x, person.y - hero.y), out = std::min(kBefore, far / 2), dir = way(hero, person);
         jar = {true, {hero.x + out * std::cos(dir), hero.y + out * std::sin(dir)}};
         hero.jar = false;
@@ -125,7 +132,10 @@ bool Rules::step_talk(double dt, bool use) {
         if (use || talk.t >= talk.lasts()) end_step();
         return true;
     case Talk::Step::kSilent:
-        if (is_away()) return talk = {}, false;  // It begins again when she is back.
+        if (is_away()) {  // It begins again when she is back, unless nothing comes after it.
+            if (talk.step + 1 == Talk::steps_of(talk.which)) talked[talk.which] = static_cast<int8_t>(talk.step + 1);
+            return talk = {}, false;
+        }
         break;
     case Talk::Step::kPushes: stool = std::min(1.0, talk.t / now.lasts); break;
     case Talk::Step::kWalksRound: walk_round(); break;

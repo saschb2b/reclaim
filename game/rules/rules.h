@@ -37,6 +37,7 @@ public:
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
     int talk_with(const Person& person) const;       // the one that is next with somebody, or Talk::kNothing
+    bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     struct Made {
         const char *name, *text;

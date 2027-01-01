@@ -125,7 +125,7 @@ bool older(const std::string& path) {
     return true;
 }
 
-// Left in the middle of a talk, it goes on in the same silence.
+// Left in the middle of a talk, it goes on in the same step.
 bool talks_on(const std::string& path) {
     Play g(3);
     g.start_heath();
@@ -134,7 +134,7 @@ bool talks_on(const std::string& path) {
     g.put_near(okka.x, okka.y + 14);
     g.press();
     g.press(button(&Input::act));
-    if (!g.wait(30, [&] { return g.talk.on() && g.talk.now()->kind == Talk::Step::kSilent && g.talk.t > 1; })) return false;
+    if (!g.wait(30, [&] { return g.talk.on() && g.talk.now()->kind == Talk::Step::kKnocks && g.talk.t > 1; })) return false;
     Save save(path);
     Play loaded;
     if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||

@@ -267,12 +267,14 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.half = 6;
     const bool sits = person.seat || (person.kind == Person::kJelle && !state.awake);  // He sits at a wheel that does not turn.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
-    // What they do in a talk (Talk::Step). A movement of their own for the foot at the stool can go here.
+    // What they do in a talk (Talk::Step). Movements of their own for the knuckle on the lid, the foot at the stool and the hand on the sleeve can go here.
     if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
-        const auto looks = state.talk.looks();
-        if (looks == Talk::Step::kLooksAtJar) shown.nods = 26;
-        if (looks == Talk::Step::kLooksAtHat) shown.nods = person.small ? -14 : -6;
-        if (looks == Talk::Step::kLooksAtJar && state.jar.is_down) shown.looks = clamp(std::remainder(degrees_of(std::atan2(state.jar.at.y - person.y, state.jar.at.x - person.x)) - shown.turned, 360.0), -52, 52);
+        using Step = Talk::Step;
+        const auto now = state.talk.now()->kind;
+        if (now == Step::kKnocks || now == Step::kPushes) shown.nods = 26;
+        if (now == Step::kBeats) shown.nods = 22, shown.looks = 34;  // at the sleeve
+        if (state.talk.looks() == Step::kLooksAtHat) shown.nods = -10;
+        if (now == Step::kKnocks && state.jar.is_down) shown.looks = clamp(std::remainder(degrees_of(std::atan2(state.jar.at.y - person.y, state.jar.at.x - person.x)) - shown.turned, 360.0), -52, 52);
     }
     return shown;
 }

@@ -238,7 +238,7 @@ struct Text {
 struct Talk {
     enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kMany };
     struct Step {
-        enum Kind : uint8_t { kSays, kSilent, kPutsDown, kPushes, kWalksRound, kLooksAtJar, kLooksAtHat } kind;
+        enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
         bool is_taper;           // who does it: Taper, or the other one
         double lasts;            // A line lasts as long as it is.
         const char* text;
@@ -251,7 +251,7 @@ struct Talk {
     bool on() const { return which != kNothing; }
     const Step* now() const;     // or nullptr
     double lasts() const;        // of this step, with the breath after a line
-    Step::Kind looks() const;    // kLooksAtJar or kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
+    Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
 };
 

@@ -76,17 +76,20 @@ void hear_okka() {
     const Heard second = listen(g);
     check(second.all == "T Did she touch the stone?\nO She made me smell her hand.\nT Onions?\nO Onions.\n", "her second one");
     g.press(kUse);
-    check(!g.talk.on() && g.saying.there(), "after it she says what she always says");
+    check(!g.talk.on() && g.saying.text == "The beans aren't for the dog.", "after it she says something else");
     g.put_near(300, 880);
     g.press();
     check(!g.jar.is_down && g.hero.jar, "the jar comes along by itself");
 }
 
-void go_away() {
+constexpr const char* kRike = "T What barn?\nO Well. Rike came by, and...\nT Who's Rike?\n";
+
+void go_away(Talk::Which which, Person::Kind kind_of, const char* lines) {
     // At each step of it. What has begun ends, and nothing is lost or said twice.
-    for (int at = 0; at < Talk::steps_of(Talk::kHat); at++) {
+    for (int at = 0; at < Talk::steps_of(which); at++) {
         Play g = camp();
-        go_to(g, Person::kOkka);
+        for (int i = 0; i < which; i++) g.talked[i] = static_cast<int8_t>(Talk::steps_of(i));
+        go_to(g, kind_of);
         const Point stood{g.hero.x, g.hero.y};
         g.press(kUse);
         std::string all, last;
@@ -105,27 +108,28 @@ void go_away() {
         g.put(stood.x - 30, stood.y + 30);
         g.press();
         if (kind == Step::kSays) {
-            check(!g.talk.on() && g.talked[Talk::kHat] == at + 1, "the next line waits");
+            check(!g.talk.on() && g.talked[which] == at + 1, "the next line waits");
             check(g.saying.text == line && !g.wait(left - 0.1, [&] { return g.saying.text != line; }), "the line is said to its end");
         } else if (kind == Step::kSilent) {
-            check(!g.talk.on() && g.talked[Talk::kHat] == at, "a silence begins again");
+            const bool is_last = at + 1 == Talk::steps_of(which);
+            check(!g.talk.on() && g.talked[which] == at + is_last, "a silence begins again, unless it was the end");
         } else {
             check(g.talk.on(), "what somebody does goes on");
             g.run(g.talk.lasts());
-            check(!g.talk.on() && g.talked[Talk::kHat] == at + 1, "to its end, and then it waits");
+            check(!g.talk.on() && g.talked[which] == at + 1, "to its end, and then it waits");
         }
         g.run(6);
         check(g.hero.jar && !g.jar.is_down, "the jar is with her");
         check(!g.saying.there(), "nobody speaks to her back");
-        if (g.talked[Talk::kHat] < Talk::steps_of(Talk::kHat)) {
+        if (g.talked[which] < Talk::steps_of(which)) {
             g.put(stood.x, stood.y);
             g.press();
             g.press(kUse);
-            check(g.talk.on() && g.talk.step == g.talked[Talk::kHat], "it goes on where it was");
+            check(g.talk.on() && g.talk.step == g.talked[which], "it goes on where it was");
             hear();
             while (g.talk.on()) g.press(), hear();
         }
-        check(all == kHat, "nothing is missing and nothing comes twice, left at step " + std::to_string(at));
+        check(all == lines, "nothing is missing and nothing comes twice, left at step " + std::to_string(at));
     }
 }
 
@@ -142,7 +146,7 @@ void hurry() {
         if (now.kind == Step::kSays) check(!g.talk.on() || g.talk.step == step + 1, "the button brings the next line at once");
         else check(g.talk.step != step ? t > now.lasts - 0.03 : g.talk.t > t, "and never cuts off a silence");
     }
-    check(seconds > 5.2 && seconds < 5.6, "only the silences and what they do are left");
+    check(seconds > 3.9 && seconds < 4.3, "only the silences and what they do are left");
 }
 
 void take_turns() {
@@ -157,10 +161,10 @@ void take_turns() {
         Person::Kind kind;
         const char* all;
     } kNext[] = {
-        {Person::kTjark, "O Mind the sparks. We had a barn.\n"},
-        {Person::kTjark, "T What happened to it?\nO Rike came by.\nT Who's Rike?\n"},
-        {Person::kJelle, "O She was going to pay on Monday.\nO Want to buy a mill?\n"},
-        {Person::kFenna, "O Is she all in there?\nT Not the hat.\n"},
+        {Person::kTjark, "O Mind the sparks. The barn...\n"},
+        {Person::kTjark, kRike},
+        {Person::kJelle, "O She was going to pay on Monday.\n"},
+        {Person::kFenna, "O Is she all in there?\nT Not the hat.\nO Does she snore?\n"},
     };
     for (const auto& one : kNext) {
         go_to(g, one.kind);
@@ -185,6 +189,12 @@ void take_turns() {
         const Person& after = g.people[static_cast<size_t>(find(g, one.kind))];
         check(length(after.x - before.x, after.y - before.y) < 0.01, "and everybody is back at their place");
     }
+    go_to(g, Person::kTjark);
+    g.press(kUse);
+    check(!g.talk.on() && g.saying.text == "If you feed him once, he...", "Tjark does not begin with the barn again");
+    go_to(g, Person::kJelle);
+    g.press(kUse);
+    check(g.saying.text == "Want to buy a mill?", "and Jelle comes round to the mill");
     // Once the water is there nobody speaks of her.
     Play green(3);
     green.start_heath(true);
@@ -195,7 +205,8 @@ void take_turns() {
 
 int main() {
     hear_okka();
-    go_away();
+    go_away(Talk::kHat, Person::kOkka, kHat);
+    go_away(Talk::kRike, Person::kTjark, kRike);
     hurry();
     take_turns();
     return beyond::result();

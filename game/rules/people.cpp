@@ -5,11 +5,11 @@ namespace reclaim {
 
 namespace {
 
-constexpr int kStages = 3, kMostLines = 3;  // before the water, with it, and once the old one rests
+constexpr int kStages = 4, kMostLines = 3;  // before the water, with it, once the old one rests, and before the water once they have spoken about Gran (talks.cpp)
 constexpr const char* kLines[][kStages][kMostLines] = {
     {},  // her
     {
-        {"Where did you get that hat?", "She still has my goat."},
+        {"The beans aren't for the dog.", "Sit down. You make a draught."},
         {"I had beans down there."},
         {"Still here? Then fetch wood."},
     },
@@ -22,6 +22,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"Mind the sparks. We had a barn.", "Don't feed the dog."},
         {"Those six drink here at dusk.", "I need a fence."},
         {"Who keeps feeding the dog?"},
+        {"If you feed him once, he...", "Not so near the fire, or..."},
     },
     {
         {"Want to buy a mill?", "The tree out there broke my axe."},
@@ -99,7 +100,7 @@ void Rules::step_people(double dt) {
 void Rules::speak_with(Person& person) {
     const int who = static_cast<int>(&person - people.data());
     if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
-    const int stage = old_rests() ? 2 : awake ? 1 : 0;
+    const int stage = old_rests() ? 2 : awake ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;
