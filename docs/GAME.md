@@ -224,7 +224,9 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Rabbits, fish and what one eats | Not there |
 | The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
+| Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hill, awake it goes on its rim, and beaten its roof falls in and it lies there as a low patch of broken turf. On each grows something else. There are six, and by day they sleep around the stone. The sixth oversleeps, and its grass is flat on one side |
+| The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
+| The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |
