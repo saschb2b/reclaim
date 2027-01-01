@@ -8,4 +8,6 @@ namespace reclaim {
 Wave hill_step(int k, bool hurries);
 Wave hill_boards(int k, bool leaves);  // its front feet step on the boards over a dry ditch, or its hind feet leave them
 
+Wave plank_step(int k, bool runs);       // she herself on them, light and quick
+
 }  // namespace reclaim
