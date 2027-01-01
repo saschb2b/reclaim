@@ -149,7 +149,7 @@ public:
                 if (read_) steps = static_cast<int8_t>(std::clamp(int{steps}, 0, Talk::steps_of(i)));
             }
             auto& t = r.talk;
-            fields(t.which, t.who, t.step, t.t, t.from, t.start, t.round, r.jar.is_down, r.jar.at, r.stool);
+            fields(t.which, t.who, t.step, t.t, t.from, t.start, t.round, r.jar.is_down, r.jar.at, r.stool, r.stool_at);
             if (t.t < 0 || t.t > 60 || r.stool < 0 || r.stool > 1 || (r.jar.is_down && m.at(r.jar.at.x, r.jar.at.y) < 0)) return false;
             if (t.on() && (t.which < 0 || t.which >= Talk::kMany || t.who < 0 || size_t(t.who) >= r.people.size() || t.step < 0 || t.step >= Talk::steps_of(t.which))) return false;
         }

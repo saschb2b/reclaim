@@ -92,6 +92,19 @@ void Rules::begin_talk(int which, int who) {
     begin_step();
 }
 
+bool Rules::stool_place(Point& at) const {
+    if (is_home() || awake) return false;
+    at = stool_at;
+    if (stool >= 1) return true;
+    for (const Person& one : people) {
+        if (one.kind != Person::kOkka) continue;
+        const Point was{one.x + (one.x > kFire.x ? 4 : -4), one.y + 11};  // on the side away from the fire
+        at = {was.x + (at.x - was.x) * stool, was.y + (at.y - was.y) * stool};
+        return true;
+    }
+    return false;
+}
+
 // They turn to each other for each of them, so nobody looks past somebody who has moved.
 void Rules::begin_step() {
     Person& person = people[static_cast<size_t>(talk.who)];
@@ -107,6 +120,12 @@ void Rules::begin_step() {
         const double far = length(person.x - hero.x, person.y - hero.y), out = std::min(kBefore, far / 2), dir = way(hero, person);
         jar = {true, {hero.x + out * std::cos(dir), hero.y + out * std::sin(dir)}};
         hero.jar = false;
+    }
+    if (Point was; now.kind == Talk::Step::kPushes && stool <= 0 && stool_place(was)) {
+        // Beside Taper, on the side on which it stands
+        constexpr double kBeside = 12;
+        const double dir = way(person, hero), side = std::sin(way(person, was) - dir) > 0 ? 1 : -1;
+        stool_at = {hero.x - side * kBeside * std::sin(dir), hero.y + side * kBeside * std::cos(dir)};
     }
     if (now.kind == Talk::Step::kWalksRound) talk.start = {person.x, person.y}, talk.round = {hero.x, hero.y};
 }
@@ -154,7 +173,10 @@ bool Rules::step_talk(double dt, bool use) {
             return talk = {}, false;
         }
         break;
-    case Talk::Step::kPushes: stool = std::min(1.0, talk.t / now.lasts); break;
+    case Talk::Step::kKnocks:
+        for (const double at : {0.8, 1.05}) if (talk.t >= at && talk.t - dt < at) tell(Event::kTap, jar.at.x, jar.at.y);
+        break;
+    case Talk::Step::kPushes: stool = std::min(0.999, smooth(0, 1, talk.t / now.lasts)); break;
     case Talk::Step::kWalksRound: walk_round(); break;
     default: break;
     }

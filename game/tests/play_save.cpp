@@ -113,7 +113,7 @@ bool older(const std::string& path) {
         std::string error;
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
-    if (!shorten(10, 97 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (!shorten(10, 113 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -132,7 +132,7 @@ bool older(const std::string& path) {
     for (uint8_t version = 11; version > 0; version--) {
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 11 ? 97 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 11 ? 113 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         if (!shorten(version, drop)) return false;
         if (loaded.talk.on() || loaded.jar.is_down || loaded.stool != 0 || loaded.talked[Talk::kHat] != 0) return false;
