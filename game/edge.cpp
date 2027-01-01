@@ -129,7 +129,7 @@ struct Trial {
         return {across, down * 0.5, across * 0.5, down + kLower};
     }
     void open(const beyond::Size& size) {
-        view.room = room();
+        view.slack = room();
         view.over_the_edge = [this](const beyond::Hour& hour) {
             deep.draw(graphics, view.camera(), hour, r.time);
             draw_rope(hour);

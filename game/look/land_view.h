@@ -65,7 +65,7 @@ public:
     std::function<void(const char*)> after;
     // For a trial, so the game leaves both as they are. The camera may draw back by so much, which has to be said before open(), and what lies beyond the edge of the land is
     // drawn over the scene.
-    beyond::TiltedCamera::Sides room;
+    beyond::TiltedCamera::Sides slack;
     void draw_back(const beyond::TiltedCamera::Sides& more);  // no more than that, and only until the next open()
     std::function<void(const beyond::Hour&)> over_the_edge;
 

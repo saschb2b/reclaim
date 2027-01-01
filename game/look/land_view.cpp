@@ -53,7 +53,7 @@ void LandView::open(const Size& shown, Quality quality) {
     const Fitting fitting = fit_to(own, quality, steps_in(own));
     const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
     const TiltedCamera::Sides more = sides_of(placing, fitting.scene);
-    const TiltedCamera::Sides most{more.left + room.left, more.top + room.top, more.right + room.right, more.bottom + room.bottom};
+    const TiltedCamera::Sides most{more.left + slack.left, more.top + slack.top, more.right + slack.right, more.bottom + slack.bottom};
     usual_ = more;
     scene_.camera.show_beside(more);
     scene_.atlas.show_beside(most);
