@@ -40,6 +40,7 @@ public:
         bool has_glass = false;          // An eye behind him sees that after all that is solid.
         FlyingShard::Shows shows = FlyingShard::kClay;
         bool grows = false;              // It has the leaves and the wood of a plant.
+        bool is_land = false;            // see LooseBodies::Body
         double x = 0, y = 0;             // where it is, more or less,
         double from = 0;                 // and the y of its first piece
         int mesh = 0;
