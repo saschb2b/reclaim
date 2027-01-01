@@ -47,7 +47,7 @@ struct Two {
         for (Sounds& one : sounds) one.wait();
         rules.start_heath();
         rules.people.clear();
-        sleeper = rules.wolves.front();
+        sleeper = rules.wolves[kSnorer];
         rules.wolves.clear();
         sleeper.x = kSleeps.x, sleeper.y = kSleeps.y, sleeper.state = Beast::kSleep, sleeper.under = false, sleeper.suspects = 0, sleeper.rising = 0;
         beyond::Wind::across = 1, beyond::Wind::down = 0;

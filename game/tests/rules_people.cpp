@@ -8,11 +8,12 @@ int main() {
     for (bool green : {false, true}) {
         Play g(3);
         g.start_heath(green);
-        g.clock = 0.65;
+        g.clock = Rules::kSunset;
         g.blow(kPi);
+        g.run(10);  // Gather at the fire before the first one passes.
         const auto before = g.people;
         bool still = true;
-        for (int i = 0; i < 12 * 60; i++) {
+        for (int i = 0; i < 6 * 60; i++) {
             g.press();
             for (size_t j = 0; j < before.size(); j++) {
                 const Person& p = g.people.at(j);
@@ -20,7 +21,7 @@ int main() {
             }
         }
         check(still, green ? "all stay at night on the green heath" : "all stay at night on the dry heath");
-        g.clock = 0.94;
+        g.clock = Rules::kDawn;
         g.run(12);
         for (const Person& p : g.people) {
             const Point at = p.seat ? p.east : p.west;

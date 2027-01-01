@@ -50,8 +50,8 @@ void add_turned(Planter& planter, double x, double y, double own) {
 
 double bald_at(double x, double y) { return smooth(0.44, 0.62, noise(x / 34, y / 34, 40) + 0.2 * (noise(x / 17, y / 17, 32) - 0.5)); }
 
-Undergrowth::Undergrowth(const Land& land, int column, int row, int columns, int rows, const std::vector<float>& inside)
-    : land_(land), column_(column), row_(row), columns_(columns), rows_(rows), inside_(inside) {
+Undergrowth::Undergrowth(const Land& land, const Cover& cover, int column, int row, int columns, int rows, const std::vector<float>& inside)
+    : land_(land), cover_(cover), column_(column), row_(row), columns_(columns), rows_(rows), inside_(inside) {
     constexpr double kFar = 60;
     const double left = column * kCell - kFar, top = row * kCell - kFar, right = (column + columns) * kCell + kFar, bottom = (row + rows) * kCell + kFar;
     for (const Thing& thing : land.things) {
@@ -106,17 +106,25 @@ Undergrowth::Place Undergrowth::place_at(double x, double y) const {
     place.used = static_cast<double>(used_[static_cast<size_t>(r * columns_ + c)]);
     place.thick = patch(x, y, 46, 0.40, 0.62, 41);
     place.full = static_cast<double>(land_.full[cell(c, r)]);
+    if (const Cover::Spot spot = cover_.at(x, y); spot.there > 0) {
+        // What was calm while it was dry is thick now, and the windy side is still the thinnest.
+        const double calm = std::max({spot.carpet, 0.85 * spot.moss, 0.55 * spot.sand}), bare = std::max(spot.trodden, 0.85 * spot.washed);
+        place.shade = std::max(place.shade, spot.foot);  // Below an edge it is as damp as below a tree.
+        place.thick = lerp(place.thick, calm, spot.there), place.used = lerp(place.used, std::max(bare, 0.55 * (1 - calm)), spot.there), place.full = lerp(place.full, spot.carpet * (0.3 + 0.7 * spot.high), spot.there);
+    }
     return place;
 }
 
 void Undergrowth::plant(Planter& planter) const {
     for (int row = 0; row < rows_; row++) {
         for (int column = 0; column < columns_; column++) {
-            plant_dry(planter, column, row);
+            const double x = (column_ + column + 0.5) * kCell, y = (row_ + row + 0.5) * kCell;
+            cover_.at(x, y).there > hash(x, y, 651) ? plant_cover(planter, column, row) : plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
         }
     }
+    plant_groups(planter), plant_joints(planter);
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kLedge) plant_brim(planter, thing), plant_sods(planter, thing);
@@ -189,6 +197,102 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     if (dice() < 0.10) planter.add_flower(across(), down(), 4 + 3 * dice(), dice(), 2.0);
     planter.set_hue(0.62);
     if (dice() < 0.8) planter.add_blades(across(), down(), 2.2 + 3.0 * full * (0.6 + 0.6 * dice()), 0.92);
+}
+
+// The same plants as elsewhere, but each where something keeps the wind from it. All of them lean away from it.
+void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
+    planter.set_hue(0.75);
+    // First what closes the carpet: broad low cards in rows, so near to each other that no earth is seen between them. Each stands for many small twigs.
+    constexpr int kRows = 3;
+    for (int n = 0; n < kRows; n++) {
+        const Own own{x0 + n * 2.13, y0 + n * 1.31};
+        const double x = x0 + kCell * own(41), y = y0 + kCell * (n - 0.6 + 2.2 * own(42)) / kRows;
+        const Cover::Spot spot = cover_.at(x, y);
+        if (0.15 + 0.5 * own(43) > spot.carpet) continue;
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        const bool is_grass = spot.grass > 0.5;
+        if (!is_grass && n + 1 < kRows) {  // Heather that the wind clips is a cushion, close to the next one.
+            planter.add_moss(x, y, own.between(59, 2.6, 4.2) * (0.7 + 0.5 * spot.carpet), own(44) < 0.90 ? MeadowCard::kDry : MeadowCard::kDeep);
+            if (own(60) < 0.7) planter.add_moss(x + kCell * (own(61) - 0.5), y + 3 * (own(62) - 0.5), own.between(63, 1.8, 3.2), MeadowCard::kDry);
+            continue;
+        }
+        MeadowCard card;
+        card.kind = is_grass || own(44) < 0.85 ? MeadowCard::kStraw : MeadowCard::kBlades;
+        card.x = x, card.y = y, card.count = 5 + static_cast<int>(3.99 * own(57)), card.wide = 0.72 * card.count * own.between(45, 0.85, 1.1);
+        card.high = (is_grass ? 2.6 + 4.4 * spot.high : 3.3 + 3.2 * spot.high) * own.between(46, 0.65, 1.45) * (0.6 + 0.4 * spot.carpet);
+        card.lean = own.between(58, 0.2, 1.4) + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : own.between(48, 0.72, 0.95);
+        card.light = is_grass ? own.between(49, 0.62, 0.86) : own.between(49, card.kind == MeadowCard::kStraw ? 0.42 : 0.30, card.kind == MeadowCard::kStraw ? 0.60 : 0.42);
+        planter.add(card);
+    }
+    constexpr int kParts = 3;
+    for (int n = 0; n < kParts; n++) {
+        const Own own{x0 + n * 1.37, y0 + n * 0.71};
+        const double x = x0 + kCell * own(1), y = y0 + 0.4 + (kCell - 0.8) * own(2);
+        const Cover::Spot spot = cover_.at(x, y);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        if (own(3) < spot.carpet) {
+            if (spot.grass > 0.5) {  // Tufts rise out of it where it is calm.
+                if (own(15) > 0.25 + 0.9 * spot.high) continue;
+                const double high = 2.6 + 11.0 * spot.high * own.between(4, 0.75, 1.1);
+                planter.add_tuft(x, y, own.between(5, 1.6, 3.0), 4, high, Planter::kStraw);
+                continue;
+            }
+            // Shoots with bells in the lee, and a few of these where the wind clips it
+            if (own(6) > 0.30 + 1.2 * spot.high) continue;
+            const double high = 3.0 + 4.8 * spot.high * own.between(4, 0.75, 1.15), leans = 0.4 + 1.8 * own(5);
+            for (int bell = 0; bell < 2; bell++) {
+                const double part = 1 - 0.24 * bell;
+                MeadowCard bloom;
+                bloom.kind = MeadowCard::kPetals;
+                bloom.x = x + leans * part * part + (own(20 + bell) - 0.5) * 1.6, bloom.y = y + 0.1, bloom.wide = own.between(24 + bell, 0.55, 0.85), bloom.high = high * part;
+                bloom.number = own(28 + bell), bloom.hue = own.between(32, 0.60, 0.80), bloom.light = 0.62 + 0.12 * bell;
+                planter.add(bloom);
+            }
+            continue;
+        }
+        if (n > 0) continue;
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(spot.damp > 0.3 ? kStays : kIsDry));
+        if (spot.damp > 0.3) {  // the last green of the land
+            if (own(7) < 0.34) planter.add_fern(x, y, own.between(8, 5.5, 8.5));
+            else if (own(7) < 0.70) planter.add_moss(x, y, own.between(8, 1.4, 2.8), MeadowCard::kDeep);
+            continue;
+        }
+        if (own(9) < 0.24 * spot.moss) planter.add_moss(x, y, own.between(10, 1.2, 2.8), spot.lichen > 0.4 ? MeadowCard::kPale : MeadowCard::kDry);
+        else if (own(9) < 0.12 * spot.sand * (1 - spot.inside)) planter.add_tuft(x, y, 1.5, 4, own.between(10, 3.2, 5.4), Planter::kStraw);  // the first that settles on sand
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
+        if (own(11) < 0.02 + 0.30 * spot.washed) planter.add_pebble(x, y, own.between(12, 0.7, 1.9), own(13) < 0.6 ? Planter::kOchre : Planter::kGrey);
+    }
+}
+
+// Where two stones meet earth has gathered, and at their foot what the wind has brought. There it begins to grow, dry and green.
+void Undergrowth::plant_joints(Planter& planter) const {
+    for (const OldWorks::Joint& joint : cover_.works().joints()) {
+        const Own own{joint.at.x, joint.at.y};
+        if (!is_here(joint.at.x, joint.at.y) || own(50) > (joint.is_foot ? 0.62 : 0.45)) continue;
+        const double x = joint.at.x, y = joint.at.y, high = joint.is_foot ? own.between(51, 2.0, 3.8) : own.between(51, 2.6, 4.8);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
+        if (own(52) < 0.5) planter.add_moss(x + own(53) - 0.5, y - 0.3, own.between(54, 1.2, 2.6), own(55) < 0.5 ? MeadowCard::kDry : MeadowCard::kDeep);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+        planter.add_tuft(x, y, own.between(56, 1.2, 2.2), 5, high, Planter::kStraw);
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+        planter.add_tuft(x, y, own.between(56, 1.2, 2.2), 5, high * 1.1, Planter::kGreen);
+    }
+}
+
+// A few high ones rise together out of a carpet, never alone out of bare earth.
+void Undergrowth::plant_groups(Planter& planter) const {
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
+    for (const Cover::Group& group : cover_.groups()) {
+        for (int n = 0; n < 7; n++) {
+            const Own own{group.x + n * 3.1, group.y};
+            const double turn = kTau * own(1), far = std::sqrt(own(2)), x = group.x + std::cos(turn) * far * group.wide, y = group.y + std::sin(turn) * far * group.wide * 0.6;
+            if (!is_here(x, y) || cover_.at(x, y).carpet < 0.7) continue;
+            const double high = own.between(3, 11, 16) * (1 - 0.3 * far);
+            planter.add_tuft(x, y, 2.6, 5, high * 0.75, Planter::kStraw);
+            for (int blade = 0; blade < 2; blade++) planter.add_blade(x + blade - 0.5, y + 0.1, high * own.between(4 + blade, 0.85, 1.1), own.between(6 + blade, 1.5, 5.0), 0.9, Planter::kStraw, 1.05);
+        }
+    }
 }
 
 // The autumn after her: the grass has gone pale and lies, the bells of the heather are brown, one or two flowers are late, and every tree stands in its own leaves.

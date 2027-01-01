@@ -1,1 +1,1 @@
-- **One of the pack snores.** Whoever comes against the wind hears it from far away, and whoever comes with the wind does not hear it at all. When the wolf wakes it breaks off.
+- **One of the pack snores.** Whoever comes against the wind hears it from far away, and whoever comes with the wind does not hear it at all. When the hill wakes it breaks off.

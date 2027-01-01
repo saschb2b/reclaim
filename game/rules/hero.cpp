@@ -54,7 +54,7 @@ void Rules::step_hero(double dt, const Input& input) {
             if (!h.moves) h.run = 0;
             // Count the ground she covered in full steps. A wall stops her boots and their sound together.
             h.reach = lerp(20, Hero::kCycle, much) / Hero::kCycle;
-            const double walked = length(h.x - from.x, h.y - from.y) / h.reach;
+            const double walked = length(h.x - from.x, h.y - from.y) / (h.reach * h.leap());
             h.stride += walked;
             h.walked += walked;
             if (h.stride > kStep) {
@@ -175,10 +175,10 @@ void Rules::come_back() {
     for (Beast& wolf : wolves) {
         if (wolf.hp <= 0 || wolf.under || wolf.rising > 0) continue;
         wolf.hp = 4;
-        lie_to(wolf);
+        if (!wolf.hunts() && wolf.state != Beast::kAlert) continue;
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
-        wolf.suspects = wolf.t = 0;
+        wolf.state = !awake && wolf.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
+        wolf.suspects = wolf.t = 0, wolf.has_aim = false, wolf.ear = {};
     }
     for (Beast& one : sleepers) {
         if (one.hp > 0) one.state = Beast::kUnder, one.x = one.post.x, one.y = one.post.y;

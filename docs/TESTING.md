@@ -76,12 +76,14 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
-- `rules_waking` wakes the pack with a blow and with the rain. It watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
+- `rules_waking` wakes the pack with a blow and with the rain. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
 - `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds the waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
 - `rules_bank` builds a bank that breaks off to the east, then one to the west. A guard stands 60 pixels below it, at eleven places. Before the edge he sees her, 24 pixels behind it he does not, and both ends of each line agree.
 - `rules_hill` gives one awake guard the same forty crossings on level grass and at three places on a rise. It checks sight from both ends of each line. It tries a stone and a nose separately. In the hollow a spark has five seconds to reach two lines three cells away, uphill and downhill. A miss costs the whole five seconds. The same seeds run at four hours, with the wind dying across the slope.
+- `rules_evening` follows a full evening and one with a missing hill. It counts front and rear feet at the boards, checks the gap before the last one and waits until all six are home. It also tries the first afternoon, a blow on the way and sleeping through dusk.
+- `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
-- `rules_people` turns the wind at night on both faces of the heath. The people must stay until morning.
+- `rules_people` turns the wind on both faces of the heath. On the dry heath the four wait at the fire. In the morning everyone walks to the sheltered side again.
 - `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the six older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
@@ -112,6 +114,12 @@ ffmpeg -framerate 30 -i .build/shots/buttons/buttons-%04d.png -c:v libx264 -thre
 ```
 
 Only the film shows the presses at the top. `play_hand` checks the same turn and release on a pad and the keys. It tests a dodge during a sweep and one six steps early with a change of direction. `look_walk` follows both soles through a run as well as a walk.
+
+## The view on a run
+
+`reclaim --turns FOLDER` drives a hidden pad for ten seconds on the heath. Each line starting with `turn` gives the step, Taper's x and y, facing, stride, seconds left in a dodge and the picture centre in land pixels. The two dodges start on steps 132 and 314. The four short taps at rest start on step 432. Compare the first six numbers of each line before comparing the two views. Taper must take the same steps in both.
+
+`reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
 
 ## The first steps at home
 
@@ -159,7 +167,7 @@ The film of the last evening has its sound with it. Pictures and sound come from
 ```sh
 mkdir -p .build/shots/heard
 python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/heard
-# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav. --heard-snores goes up to the sleeping pack, and --heard-dry goes from straw over bare earth into heather
+# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav. --heard-snores goes along the road past the sleeping pack, up to the sixth, and --heard-dry goes from straw over bare earth into heather
 ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -threads 4 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
 ```
 
@@ -246,6 +254,8 @@ python3 tools/reclaim.py heavy .build/check/game/shot OUT.png q=3 land=dry x=640
 python3 tools/reclaim.py heavy --short .build/check/game/shot OUT.png land=dry x=1300 y=520 clock=0.72 steps=660 look_x=1330 look_y=345   # the pack at the stone, which has gone to sleep and does not know that she is there
 ```
 
+**To judge a place, make a sheet.** `python3 tools/reclaim.py sheet .build/sheets/stone.png x=1190 y=360` puts its hours, dry and with water, beside small grey copies and counts what can be counted. [How one reads it](../.claude/skills/environments/references/numbers.md).
+
 **Set `RECLAIM_KEPT` to a file in `.build/`,** and a picture takes ten seconds instead of forty: the driver's work on the shaders stays there. One file for each quality.
 
 `q` is the quality from 0 to 3, `land` is `dry`, `awake` or `home`, `clock` the time of the day from 0 to 1 (at home how dark it is), `walk` a direction in degrees, `act` one of `sweep`, `stone`, `ember` and `roll`. `do=20:stone,60:sweep` does several, each in its step (`90:180` lets her walk to the west from then on, `120:stand` stops her), `foe=24` lays a wolf so far before her, and `wind_on=sweep` or `root_on=stone` puts a piece on a skill. All other words stand at the head of `game/shot.cpp`. It also says how long the land took to load and how long a picture takes.
@@ -256,7 +266,9 @@ What a program cannot prove: whether it is fun, whether one understands it witho
 
 ## Downloads
 
-Each merge and each run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days. The checks run on the same files before upload.
+A successful build of main or a run by hand makes the [two downloads](../README.md#try-the-game). GitHub keeps them for 14 days.
+The checks run on the same files before upload. A build of main runs to the end. If several merges wait, only the newest stays in the queue.
+The others get no download. Runs by hand are separate.
 A request that changes how they are made runs both builds too. The rules run on both systems. Each starts the program alone in a folder and asks for its commit with `--version`.
 Before upload, Linux plays [the first steps](#the-first-steps-at-home) with Mesa and keeps the pictures separately. The Windows runner lacks the OpenGL driver for this.
 Start its download with `--pad` and an empty folder on a PC with graphics and look at Taper.

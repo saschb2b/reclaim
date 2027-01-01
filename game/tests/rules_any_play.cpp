@@ -40,7 +40,7 @@ void play(Where where, int seed) {
     double dir = 0;
     std::string bad;
     int step = 0;
-    for (; step < 240 * 60 && bad.empty(); step++) {
+    for (; step < kDay * 60 && bad.empty(); step++) {
         if (dice() < 0.02) dir = dice() * kTau;
         if (where != kAtHome && dice() < 0.0006) {  // and somewhere else
             const double x = 200 + dice() * 1500, y = 200 + dice() * 850;

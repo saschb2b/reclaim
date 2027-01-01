@@ -143,15 +143,13 @@ bool blows(Garden& g) {
     return true;
 }
 
-// At night against the wind up to the pack, until one hears that a hill is asleep. Then it gets calm, the wind turns, and they have her in the nose.
+// By day against the wind along the road, past the pack in its beds, until one hears the sixth hill. Then it gets calm, the wind turns, and it has her in the nose.
 bool snores(Garden& g) {
     g.start_heath();
-    g.clock = 0.75;
-    g.wolves.erase(g.wolves.begin() + 1);  // the one that walks round the stone
+    g.clock = 0.3;
     g.wind.a = kPi, g.wind.strong = 0.85, g.wind.phase = Wind::kBlows, g.wind.t = 0, g.wind.next = 1e9;
-    for (Beast& wolf : g.wolves) g.lie_to(wolf), wolf.x = wolf.post.x, wolf.y = wolf.post.y, wolf.state = Beast::kSleep, wolf.t = 0;
-    const Beast& one = g.wolves.front();
-    g.put_near(one.x - 420, one.y + 30);
+    const Beast& one = g.wolves[kSnorer];
+    g.put_near(one.x - 420, one.y + 50);
     g.run(3);
     for (int i = 0; i < 20 * 60 && length(one.x - g.hero.x, one.y - g.hero.y) > 90; i++) {
         Line path = g.way(one.x, one.y, false);
@@ -247,14 +245,41 @@ void press(beyond::Input& devices, bool keys, Input in) {
 
 }  // namespace
 
-// A real press and release for each move, including a press in the open that must do nothing.
-bool run_to_fenna(beyond::Input& devices, Rules& state, const Picture& picture) {
-    constexpr int start = 40, dodge = 148;
+static void take_pad(beyond::Input& devices) {
     devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
     // Take up the pad as on the title. Measure in play, after the device change.
     devices.controllers.tap(0, beyond::Controllers::kFirstButton + binding(Key::kUse).pad);
     devices.begin_step(0);
     devices.begin_step(1);
+}
+
+// Two dodges, a hard reversal, a flick in mid-run, four taps at rest and a right angle.
+bool turns(beyond::Input& devices, Rules& state, const Picture& picture) {
+    take_pad(devices);
+    Hand hand;
+    for (int step = 0; step < 600; ++step) {
+        Input aim;
+        if (step >= 24 && step < 200) aim.x = 1;
+        else if (step >= 200 && step < 378) aim.x = step == 260 || step == 261 ? 1 : -1;
+        else if (step >= 432 && step < 480 && step % 12 < 2) aim.x = step / 12 % 2 ? -1 : 1;
+        else if (step >= 480 && step < 528) aim.x = 1;
+        else if (step >= 528 && step < 564) aim.y = -1;
+        aim.run = aim.x || aim.y;
+        aim.roll = step == 132 || step == 314;
+        press(devices, false, aim);
+        devices.begin_step(step + 2);
+        const Input input = hand.read(devices, state);
+        state.events.clear();
+        state.step(1. / 60, input);
+        if (!picture(state, input, step)) return false;
+    }
+    return true;
+}
+
+// A real press and release for each move, including a press in the open that must do nothing.
+bool run_to_fenna(beyond::Input& devices, Rules& state, const Picture& picture) {
+    constexpr int start = 40, dodge = 148;
+    take_pad(devices);
     Hand hand;
     int strike = -1, stop = -1;
     bool struck = false, spoke = false;

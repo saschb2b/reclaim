@@ -135,6 +135,8 @@ public:
     // Move the picture on the canvas without moving the eye (room_slide.h).
     void slide(double across, double down);
     double rim() const { return rim_; }
+    // The game's camera stands so much higher, with all that it sees at that height as large as the floor is at 0. For a land that climbs. After aim(), which takes it back.
+    void rise(double height);
     double upright() const { return upright_; }  // how much what stands is stretched to keep its shape
 
     // For a moment everything is so much larger around a point of the picture, which stays where it is. 1 and more, so nothing comes
@@ -228,7 +230,7 @@ private:
     double width_ = kWidth, height_ = kHeight, cosine_ = kCosine, sine_ = kSine, away_ = 460, north_ = 0, south_ = kHeight, west_ = 0, east_ = 0;
     bool is_map_ = false;
     double low_ = 0, beyond_ = 0, around_ = 0, turn_ = 0, turned_cosine_ = 1, turned_sine_ = 0;
-    double rim_ = 1;
+    double rim_ = 1, risen_ = 0;
     double shift_ = 0, across_ = 1, down_ = 1, upright_ = 1;  // of the lens, from the camera's distance and tilt
     Sides more_;                                              // than aim() and take() give it,
     double off_x_ = 0, off_y_ = 0;                            // and where the axis of the lens meets the picture then, from -1 to 1

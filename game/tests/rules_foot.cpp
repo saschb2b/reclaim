@@ -22,6 +22,52 @@ void first_sound() {
     check(ear.listen({step}, sleeper, true, 0.1) == Ear::kFirst, "after the knock a new first step");
 }
 
+void boards() {
+    Play g;
+    g.start_heath();
+    g.put(698, 700);
+    const auto here = static_cast<size_t>(g.land.at(700, 700));
+    g.land.ground[here] = Ground::kBoards;
+    check(g.underfoot(700, 700) == Footing::kBoards, "a board has a sound of its own");
+    for (bool run : {false, true}) {
+        g.hero.stride = 30;
+        g.hero.run = run ? 1 : 0;
+        Input step{1, 0};
+        step.run = run;
+        g.press(step);
+        check(g.heard.size() == 1 && g.heard.front().r == (run ? 120 : 60) && !g.heard.front().knock,
+              "a foot on a board carries like straw and counts as a step");
+    }
+}
+
+void after_a_knock() {
+    Play g;
+    g.start_heath();
+    g.blow(-kPi / 2);
+    g.land.each(700, 700, 80, [&](int cell, double, double) {
+        const size_t i = static_cast<size_t>(cell);
+        g.land.solid[i] = 0;
+        g.land.ground[i] = Ground::kStraw;
+    });
+    g.put(700, 700);
+    g.wolves.resize(1);
+    Beast& wolf = g.wolves.front();
+    wolf.x = 700, wolf.y = 744, wolf.post = {700, 744}, wolf.dir = kPi / 2;
+    wolf.state = Beast::kAlert, wolf.sign = Beast::kHeard, wolf.suspects = 0.6;
+    wolf.aim = {700, 810}, wolf.has_aim = true;
+    wolf.t = 1.5;
+    wolf.ear.listen({{700, 810, 140, true}}, wolf, false, 0);
+    wolf.ear.left = 0.01;
+    g.press({});
+    check(!wolf.ear.drawn && wolf.y > 744, "when the ear is free it still walks to the stone");
+    g.hero.stride = 30;
+    g.press({1, 0});
+    check(wolf.ear.left > 0 && wolf.aim.y == 810, "one step cannot give her place away after the knock");
+    g.hero.stride = 30;
+    g.press({1, 0});
+    check(wolf.ear.follows && wolf.aim.y == 700, "two steps bring it round");
+}
+
 // The same crossing, once in the open, once on dry stubble and once in tall cover.
 // The wind takes her scent away. Half the time she passes behind the watcher.
 void pass(bool night, double high) {
@@ -40,7 +86,7 @@ void pass(bool night, double high) {
         g.wolves.resize(1);
         Beast& w = g.wolves.front();
         w.x = w.y = 700, w.post = {700, 700}, w.wind = g.wind.a;
-        w.state = night ? Beast::kSleep : Beast::kRest;
+        w.state = night ? Beast::kGuard : Beast::kSleep;
         w.dir = i % 2 ? kPi : kPi / 2;
         w.t = 0;
         g.put(550, 675 - i / 2);
@@ -60,7 +106,7 @@ void pass(bool night, double high) {
     }
     printf("%s %s, 40 walks at the same pace. Eye %d, ear %d, hunt %d, hurt %d.\n",
            night ? "Night" : "Day", !high ? "path" : high > 0.6 ? "cover" : "stubble", eyes, ears, howls, hurt);
-    if (night) check(high ? ears > 0 : ears == 0, "a dry step reaches the sleeper where a quiet one cannot");
+    if (!night) check(high ? ears > 0 : ears == 0, "a dry step reaches the sleeper where a quiet one cannot");
 }
 
 int approach(Play& g, bool round, int start, int foot, int frame) {
@@ -112,6 +158,8 @@ void floor(bool straw, bool round) {
 
 int main() {
     first_sound();
+    boards();
+    after_a_knock();
     for (bool night : {false, true}) for (double high : {0., 0.2, 0.8}) pass(night, high);
     floor(true, false);
     floor(true, true);

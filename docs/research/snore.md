@@ -1,6 +1,6 @@
 # Hearing that a hill is asleep
 
-Written on 29 December 2026 by `sound`. The question: **how does one hear from far away that one of the hills is no hill?** By day the pack lies round the stone as hills, and one of them snores. In the game of today it sleeps at night.
+Written on 29 December 2026 by `sound`. The question: **how does one hear from far away that one of the hills is no hill?** By day the pack lies round the stone as hills, and one of them snores.
 
 What has a link is a finding, and I have opened that page or measured that recording. **Mine** is what I think myself. Nobody of us can hear, so nothing here has been heard.
 
@@ -16,7 +16,7 @@ What has a link is a finding, and I have opened that page or measured that recor
 - **The wind decides who hears it.** Sound that goes against the wind is bent up, over the head of whoever stands there. So whoever comes against the wind hears the hill before it comes into the picture, and the pack does not smell them. Whoever comes with the wind hears nothing, and is smelled. Nobody has to explain that.
 - **In the calm before the wind turns** one hears it best. That is the moment in which one has to go.
 - **When something disturbs it** the next breath does not come. When it wakes the snore breaks off.
-- **Only one snores,** and it is the same one that one sees breathe: from far away the nearest, and then the first one that she comes near. Six would be a joke.
+- **Only one snores,** the sixth, which is late for everything, and it is the same one that one sees breathe deeply. Six would be a joke.
 
 | From 300 pixels away | In the usual wind | In a light one |
 | --- | --- | --- |

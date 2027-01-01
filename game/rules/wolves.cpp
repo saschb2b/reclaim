@@ -10,19 +10,17 @@ constexpr int kTough = 4;
 constexpr double kBladeStop = 0.07, kStruckStop = 0.10, kLastStop = 0.10, kFallStop = 0.13;
 constexpr double kDullStop = 0.10, kBiteStop = 0.08, kOtherStop = 0.05;
 constexpr double kWarning = 1.55;
-constexpr Point kHeap[] = {{4, 2}, {0, -16}, {40, -16}, {-36, -22}, {24, 34}, {-26, 30}};                    // how they lie together,
 constexpr Point kRidge[] = {{560, 110}, {610, 150}, {650, 96}, {700, 140}, {530, 160}, {740, 100}};          // where they live once there is water,
 constexpr Point kDrink[] = {{900, 610}, {880, 640}, {925, 598}, {1010, 560}, {985, 566}, {860, 668}};        // and where they drink in the evening
 constexpr int kWolves = 6;
 
 }  // namespace
 
-// The pack lies in the lee of the stone, as everybody here lives in the lee: what comes near the stone, the wind brings to them.
-// By day they get up when it turns. At night they do not notice.
+// A change of wind leaves the hills where they are.
 void Rules::lie_to(Beast& wolf) {
-    const Point& at = (awake ? kRidge : kHeap)[wolf.k];
+    wolf.trip = Beast::kBed, wolf.next = 0, wolf.drinks = false, wolf.boards = 0;
     wolf.wind = wind.a;
-    wolf.post = awake ? at : Point{kSpring.x + std::cos(wind.a) * 112 + at.x, kSpring.y + std::sin(wind.a) * 100 + at.y};
+    wolf.post = awake ? kRidge[wolf.k] : land.pack.beds[static_cast<size_t>(wolf.k)];
     set_free(wolf.post.x, wolf.post.y, 6, kOnFoot);
 }
 
@@ -31,7 +29,7 @@ void Rules::make_wolves() {
     for (int k = 0; k < kWolves; k++) {
         Beast wolf;
         wolf.k = wolf.number = k;
-        wolf.keeps = k == 1 && !awake;
+        wolf.state = awake ? Beast::kRest : Beast::kSleep;
         wolf.hp = kTough;
         wolf.dir = dice.roll() * kTau;
         wolf.t = dice.roll() * 3;
@@ -137,7 +135,9 @@ bool Rules::sense(Beast& wolf, double dt) {
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
     const auto sound = wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
-    if (!sure && sound != Ear::kQuiet) {
+    // A first footstep can interrupt a walk, but it takes two to replace a place it already knows.
+    const bool listening = sound == Ear::kFirst && wolf.state == Beast::kAlert;
+    if (!sure && !listening && sound != Ear::kQuiet) {
         wolf.suspects = std::max(wolf.suspects, 0.7), wolf.has_aim = true, wolf.aim = wolf.ear.at, wolf.why = Beast::kHeard;
     }
     if (dead > 0 || hero.sits) return false;
@@ -199,7 +199,9 @@ void Rules::step_wolf(Beast& w, double dt) {
     push(w, dt, kOnFoot, 6);
     hold_in_thorns(w);
     if (w.under) return;
-    const bool sure = w.state != Beast::kReturn && sense(w, dt);
+    // Only a blow takes a thirsty hill out of line. It can still follow the one who struck it.
+    const bool passing = w.trip == Beast::kOut || w.trip == Beast::kIn;
+    const bool sure = w.state != Beast::kReturn && (!passing || w.hunts()) && sense(w, dt);
     const double home = length(w.x - w.post.x, w.y - w.post.y);
     w.look -= dt;
     if (w.look <= 0) {  // Fire scares them more than anything.
@@ -225,7 +227,7 @@ void Rules::step_wolf(Beast& w, double dt) {
     }
     case Beast::kWary:  // After a fire they keep away for a while.
         w.dir += turn(w.dir, std::atan2(w.post.y - w.y, w.post.x - w.x)) * std::min(1.0, dt * 5);
-        if (w.t > 13 + w.k || (w.near < 60 && w.suspects >= 1)) w.state = Beast::kReturn, w.t = 0, lie_to(w);
+        if (w.t > 13 + w.k || (w.near < 60 && w.suspects >= 1)) w.state = Beast::kReturn, w.t = 0;
         break;
     case Beast::kRest:
     case Beast::kGuard:
@@ -235,28 +237,15 @@ void Rules::step_wolf(Beast& w, double dt) {
             w.state = Beast::kAlert, w.sign = w.why, w.t = 0;
             return;
         }
-        if (w.state == Beast::kSleep) {
-            if (!is_night()) w.state = Beast::kRest, w.t = 0, w.rising = 1.5;
-            return;
-        }
-        if (is_night() && !w.keeps && w.t > 2 + w.k) {
-            w.state = Beast::kSleep, w.suspects = 0;
-            return;
-        }
-        if (!awake && !is_night() && w.wind != wind.a && wind.phase != Wind::kLull && w.t > 1.5 + w.k * 0.6) lie_to(w);
-        if (w.keeps && !awake) {  // One of them always walks round the stone.
-            const double a = std::atan2(w.y - kSpring.y, w.x - kSpring.x) + 0.3;
-            w.state = Beast::kGuard;
-            walk_to(w, kSpring.x + std::cos(a) * 112, kSpring.y + std::sin(a) * 82, 27, dt);
-        } else if (awake && clock > 0.4 && clock < 0.6) {
+        if (!awake) {
+            pack_day(w, dt);
+        } else if (clock > 0.4 && clock < 0.6) {
             const Point& at = kDrink[w.k];
             if (length(at.x - w.x, at.y - w.y) > 8) walk_to(w, at.x, at.y, 74, dt);
             else w.drinks = true;
         } else if (home > 12) {
+            w.drinks = false;
             walk_to(w, w.post.x, w.post.y, 58, dt);
-        } else if (w.t > 3.4 && !w.keeps && !is_night()) {
-            w.t = dice.roll();
-            w.dir += (dice.roll() - 0.5) * 3;
         }
         break;
     case Beast::kAlert:
@@ -274,8 +263,9 @@ void Rules::step_wolf(Beast& w, double dt) {
         else if (!sure && w.t >= kWarning && w.suspects < 0.1) w.state = Beast::kReturn, w.t = 0;
         break;
     case Beast::kReturn:
-        if (walk_to(w, w.post.x, w.post.y, 66, dt) < 10 || w.t > 22) {
-            w.state = Beast::kRest, w.t = 0, w.suspects = 0, w.has_aim = false, w.ear = {};
+        if (walk_to(w, w.post.x, w.post.y, 66, dt) < (!awake && w.trip == Beast::kBed ? 1.5 : 10) || w.t > 22) {
+            w.state = !awake && w.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
+            w.t = 0, w.suspects = 0, w.has_aim = false, w.ear = {};
         }
         break;
     case Beast::kChase:
@@ -289,7 +279,6 @@ void Rules::step_wolf(Beast& w, double dt) {
         w.lost = sure ? 0 : w.lost + dt;
         if (too_far(w, home, dt) || dead > 0 || (w.state == Beast::kListen && !sure && w.t > 3.75)) {
             w.state = Beast::kReturn, w.t = 0, w.suspects = 0, w.has_aim = false;
-            if (!is_night()) lie_to(w);
         } else if (w.state == Beast::kListen && !sure) {
             w.dir += turn(w.dir, wind.a + kPi + 0.6 * std::sin(w.t * 4) * w.side) * std::min(1.0, dt * 5);
         } else if (!sure && (w.lost > 3 || trail < 10)) {
