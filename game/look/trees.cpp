@@ -204,10 +204,10 @@ double along_of(const Corner& corner) { return (static_cast<int>(corner.u) >> 3 
 double flex_of(const Corner& corner) { return (static_cast<int>(corner.v) & 31) / 31.0; }
 // A young leaf is lighter than it will be.
 void make_young(Corner& corner, double much) {
-    const int first = static_cast<int>(corner.u), own = first >> 7 & 63, lighter = std::min(own + static_cast<int>(26 * much), 63);
+    const int first = static_cast<int>(corner.u), own = first >> 7 & 63, lighter = std::min(own + static_cast<int>(36 * much), 63);
     corner.u = static_cast<float>(first + ((lighter - own) << 7));
     const double light = (corner.colour >> 16 & 255) / 255.0;
-    corner.colour = (corner.colour & ~0xff0000u) | static_cast<uint32_t>(std::lround(255 * lerp(light, std::max(light, 0.80), 0.7 * much))) << 16;
+    corner.colour = (corner.colour & ~0xff0000u) | static_cast<uint32_t>(std::lround(255 * lerp(light, std::max(light, 0.88), 0.8 * much))) << 16;
 }
 // It grows from its stalk, and is narrow at first.
 void grow_leaf(Corner* quad, double much, double wide) {
@@ -269,6 +269,9 @@ void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double o
         if (static_cast<PlantShape>(of[at].colour >> 24 & 7) != PlantShape::kLeaf || is_wood(of[at])) continue;
         nearest = std::min(nearest, flex_of(of[at])), farthest = std::max(farthest, flex_of(of[at]));
     }
+    // Young leaves are narrow on all of the tree, so one sees the boughs and the sky between the strands until it is full.
+    const double slim = 0.42, old = smooth(0.58, 1, much);
+    double before = 1, strand = 0;
     for (size_t at = first; at < of.size(); at += 4) {
         const uint32_t colour = of[at].colour;
         const bool is_inside = static_cast<PlantShape>(colour >> 24 & 7) == PlantShape::kHollow;
@@ -279,10 +282,12 @@ void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double o
         }
         double flex = 0;
         for (size_t i = at; i < at + 4; i++) flex += flex_of(of[i]) / 4;
+        if (flex <= before || farthest <= nearest) strand = hash(static_cast<double>(at - first), own, 81);  // It begins at the bough again.
+        before = flex;
         const double out = farthest > nearest ? (flex - nearest) / (farthest - nearest) : number, lies_low = 1 - smooth(0.25, 0.60, (colour >> 16 & 255) / 255.0);
-        const double when = 0.14 + 0.44 * out + 0.10 * number + 0.06 * lies_low, age = smooth(when, when + 0.26, much);
-        for (size_t i = at; i < at + 4; i++) make_young(of[i], 1 - smooth(when + 0.10, when + 0.26, much));
-        grow_leaf(&of[at], age, 0.35 + 0.65 * age);
+        const double when = 0.12 + 0.50 * strand + 0.18 * out + 0.02 * number + 0.04 * lies_low, age = smooth(when, when + 0.14, much);
+        for (size_t i = at; i < at + 4; i++) make_young(of[i], 1 - old);
+        grow_leaf(&of[at], age, (0.5 + 0.5 * age) * lerp(slim * lerp(0.35, 1.30, smooth(0.15, 0.50, out)), 1, old));  // Where it comes out of the bough a young strand is a bare twig.
     }
 }
 

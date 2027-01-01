@@ -79,6 +79,7 @@ vec2 bent(float lean) {
 #endif
 }
 // How much of its height it has, so many days of ours after it began: a fifth soon, half before the first day is over, all of it after two
+const float kStaysLight = 0.36;  // So much of the yellow of a shoot is left for good.
 float grown(float days) { return 0.56 * pow(clamp(days / 0.7, 0.0, 1.0), 0.38) + 0.44 * smoothstep(0.45, 2.0, days); }
 // The place of this corner. `up` is what a pixel of height adds to it.
 vec3 unfold(vec3 up) {
@@ -107,7 +108,9 @@ vec3 unfold(vec3 up) {
         if (grows > 6.5) there = smoothstep(0.0, 0.0012, since) * (1.0 - smoothstep(0.0055, 0.0085, since));
         wide *= Grows > 0.1 && grows < 2.5 ? smoothstep(0.0, 0.22, there) * (0.62 + 0.38 * there) : there;
         high *= there;
-        if (Grows > 0.1 && grows < 2.5) young = (1.0 - smoothstep(0.10, 1.75, since)) * smoothstep(0.45, 0.95, in_Colour.g);  // What grows darker, as reed does, never gets so pale.
+        float full = Grows > 0.1 && grows < 2.5 ? smoothstep(1.2, 2.4, since) : 0.0;  // On the third day it is higher and thicker, but no darker.
+        high *= 1.0 + 0.20 * full, wide *= 1.0 + 0.16 * full;
+        if (Grows > 0.1 && grows < 2.5) young = max(1.0 - smoothstep(0.10, 1.75, since), kStaysLight) * smoothstep(0.45, 0.95, in_Colour.g);  // What grows darker, as reed does, never gets so pale.
         if (Grows > 0.1 && grows > 3.5 && grows < 5.5) {
             // Old straw drinks the first rain and gets dark. Then it is grey, sinks, and lies down when the green is higher.
             sodden = smoothstep(0.004, 0.05, Wake) * (1.0 - 0.50 * smoothstep(0.35, 0.75, Wake));
@@ -336,7 +339,7 @@ vec4 clover() {
         return vec4(colour * (0.80 + 0.20 * cos(turn * 9.0) * smoothstep(0.2, 0.7, far)), clamp((0.74 + 0.08 * cos(turn * 9.0) - far) * size + 0.5, 0.0, 1.0));
     }
     float lobe = abs(cos(turn * 1.5 + on.w * 6.0)), edge = 0.42 + 0.58 * sqrt(lobe) - 0.12 * smoothstep(0.90, 1.0, lobe);
-    vec3 colour = mix(vec3(0.14, 0.44, 0.22), vec3(0.36, 0.72, 0.34), far * lobe);
+    vec3 colour = mix(vec3(0.17, 0.43, 0.16), vec3(0.45, 0.73, 0.27), far * lobe);
     // Every leaf has a pale mark.
     colour = mix(colour, vec3(0.64, 0.86, 0.58), 0.7 * smoothstep(0.10, 0.0, abs(far - 0.42 * edge - 0.08)) * smoothstep(0.35, 0.7, lobe));
     return vec4(colour, clamp((edge - far) * size + 0.5, 0.0, 1.0));
