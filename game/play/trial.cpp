@@ -3,9 +3,38 @@
 #include <cstdio>
 
 #include "core/png.h"
+#include "system/clock.h"
 #include "game/look/land_view.h"
+#include "system/real_files.h"
 
 namespace reclaim {
+
+bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
+    if (size.width != 2560 || size.height != 1440) return false;
+    if (!film_out_) {
+        const char* command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.mp4";
+#ifdef _WIN32
+        film_out_ = _popen(command, "wb");
+#else
+        film_out_ = popen(command, "w");
+#endif
+        if (!film_out_) return false;
+        pixels_.resize(static_cast<size_t>(size.width * size.height * 4));
+    }
+    graphics.read(canvas, {0, 0, size.width, size.height}, pixels_.data());
+    costs_.push_back((beyond::Clock::now() - began) * 1000);
+    return std::fwrite(pixels_.data(), 1, pixels_.size(), film_out_) == pixels_.size();
+}
+
+bool Trial::finish_yard() {
+    std::sort(costs_.begin(), costs_.end());
+    std::printf("%zu pictures including readback. Half below %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2]);
+#ifdef _WIN32
+    return _pclose(film_out_) == 0;
+#else
+    return pclose(film_out_) == 0;
+#endif
+}
 
 void Trial::start(beyond::Input& devices, bool keys, bool wait) {
     // Choose Play at 12. The second hand first walks out of reach, listens and comes back.
@@ -170,6 +199,93 @@ bool Trial::page(int step, const Pages& menu, const State& state, beyond::Graphi
     case 491: return take(Pages::kLeave, "leave");
     default: return true;
     }
+}
+
+void Trial::resume(beyond::Input& devices, bool keys) {
+    std::vector<beyond::ScriptedPress> presses;
+    const auto tap = [&](int step, Key action) { presses.push_back({step, keys ? binding(action).script_key() : binding(action).pad, step + 2}); };
+    tap(12, Key::kUse);  // Continue
+    tap(38, Key::kPause);
+    tap(60, Key::kUp);
+    tap(68, Key::kUp);
+    tap(76, Key::kUse);  // Back to title
+    tap(90, Key::kDown);
+    tap(98, Key::kUse);  // Leave
+    tap(120, Key::kDown);
+    tap(136, Key::kUse);  // New journey
+    tap(156, Key::kBack);
+    tap(172, Key::kUse);
+    tap(186, Key::kUse);  // The answer that is chosen keeps the old one.
+    tap(202, Key::kUse);
+    tap(216, Key::kDown);
+    tap(224, Key::kUse);
+    if (keys) devices.add_keys(presses);
+    else devices.controllers.add_script(presses, beyond::ControllerKind::kXbox);
+}
+
+bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    const auto shown = menu.page();
+    const auto take = [&](Pages::Page expected, const char* name) { return shown == expected && save(name, graphics, canvas, width, height); };
+    const auto is_there = [&](const char* name) {
+        std::vector<uint8_t> file;
+        return beyond::read_file(path(name), file) && file == old_;
+    };
+    switch (step) {
+    case 11: return beyond::read_file(path("journey"), old_);
+    case 50: return take(Pages::kPause, "resumed");
+    case 115: return take(Pages::kHome, "title");
+    case 132: return take(Pages::kHome, "new");
+    case 150: return take(Pages::kLeave, "begin");
+    case 168:
+    case 198: return shown == Pages::kHome && is_there("journey");
+    case 222: return shown == Pages::kLeave && is_there("journey");
+    case 230: return shown == Pages::kPlay && state.is_home() && state.time < 1 && is_there("journey.old") && !is_there("journey");
+    case 330: return take(Pages::kPlay, "begun");
+    case kAgain: return state.is_home() && take(Pages::kPlay, "home");
+    default: return true;
+    }
+}
+
+void Trial::controls(beyond::Input& devices) {
+    const auto tap = [](int step, Key action) { return beyond::ScriptedPress{step, binding(action).pad, step + 2}; };
+    devices.controllers.add_script({tap(12, Key::kDown), tap(20, Key::kDown), tap(28, Key::kUse)});
+}
+
+bool Trial::controls(int step, beyond::Input& devices, const Pages& menu, beyond::Graphics& graphics, int canvas, int width, int height, bool& done) {
+    using beyond::Controllers;
+    using beyond::ControllerKind;
+    struct Hands { const char* name; ControllerKind kind; bool is_small; std::vector<int> held; double x, y; };
+    static const std::vector<Hands> looks = [] {
+        std::vector<Hands> all;
+        for (const bool is_small : {false, true}) for (int i = 0; i < beyond::kControllerKinds; i++) all.push_back({is_small ? "small" : "kind", static_cast<ControllerKind>(i), is_small, {}, 0, 0});
+        for (const auto kind : {ControllerKind::kXbox, ControllerKind::kPlayStation5, ControllerKind::kSteamDeck}) all.push_back({"held", kind, false, {3, 7}, 0.7, -0.6});
+        for (const auto kind : {ControllerKind::kNintendo, ControllerKind::kPlayStation3, ControllerKind::kJoyCons}) all.push_back({"held", kind, false, {0, 5, 8, 12}, 0, 0});
+        return all;
+    }();
+    done = false;
+    if (step < kFirstLook) return true;
+    if (menu.page() != Pages::kControls) return false;
+    const int at = (step - kFirstLook) / kLook, now = (step - kFirstLook) % kLook, count = static_cast<int>(looks.size());
+    if (at < count) {
+        const Hands& look = looks[static_cast<size_t>(at)];
+        if (now == 0) {
+            std::vector<beyond::ScriptedPress> presses;
+            for (const int button : look.held) presses.push_back({step + 2, button, step + kLook - 2});
+            devices.controllers.add_script(std::move(presses), look.kind, look.is_small);
+            if (look.x != 0) devices.controllers.push_sticks({{step + 2, 0, look.x, step + kLook - 2}, {step + 2, 1, look.y, step + kLook - 2}});
+        }
+        char name[32];
+        std::snprintf(name, sizeof name, "%s-%02d", look.name, static_cast<int>(look.kind));
+        return now != kLook - 5 || save(name, graphics, canvas, width, height);
+    }
+    // Three keys held down, and all of them let go again
+    if (at == count && now == 0) {
+        std::vector<beyond::ScriptedPress> presses;
+        for (const Key key : {Key::kRun, Key::kUp, Key::kSweep}) presses.push_back({step + 2, binding(key).script_key(), step + kLook - 2});
+        devices.add_keys(presses);
+    }
+    done = at > count && now == kLook - 5;
+    return now != kLook - 5 || (!devices.shows_controller() && save(done ? "keys" : "keys-held", graphics, canvas, width, height));
 }
 
 void Trial::maps(beyond::Input& devices, bool keys) {

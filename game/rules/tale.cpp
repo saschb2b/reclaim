@@ -31,7 +31,7 @@ void Rules::new_game(bool home) {
 }
 
 void Rules::say(int who, const std::string& text) {
-    saying = {text, 0, 1.6 + static_cast<double>(text.size()) * 0.055, who, {}};
+    saying = {text, 0, Text::needs(text.size()), who, {}};
     if (who >= 0 && static_cast<size_t>(who) < people.size()) saying.at = {people[static_cast<size_t>(who)].x, people[static_cast<size_t>(who)].y};
 }
 
@@ -224,7 +224,7 @@ void Rules::do_near(const Near& what) {
     case Act::kTake:
         hero.jar = true;
         return remark("To the thorn tree, then.");
-    case Act::kTalk: return talk(people[which]);
+    case Act::kTalk: return speak_with(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
     case Act::kReach:
@@ -332,7 +332,7 @@ void Rules::step_panel(const Input& input) {
 
 // Let the way open before offering a run. A sleeping hill must get up close enough to see.
 void Rules::first_signs() {
-    if (cut.on() || dead > 0 || saying.there() || caption.there() || near.act != Act::kNone) return;
+    if (cut.on() || dead > 0 || talk.on() || saying.there() || caption.there() || near.act != Act::kNone) return;
     if (signs.dodge < 0) {
         for (const Beast& w : wolves) {
             if (w.state == Beast::kAlert && w.rising > 0 && length(w.x - hero.x, w.y - hero.y) < 120) {
@@ -382,7 +382,9 @@ void Rules::step(double dt, Input input) {
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
-    near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
+    const bool talks = step_talk(dt, input.act);
+    if (at_bench) return;
+    near = talks || cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;
@@ -392,7 +394,7 @@ void Rules::step(double dt, Input input) {
         }
     } else {
         hold = 0;
-        if (input.act) do_near(near);
+        if (input.act && !talks) do_near(near);
     }
     for (Ring& ring : rings) ring.t += dt;
     rings.erase(std::remove_if(rings.begin(), rings.end(), [](const Ring& ring) { return ring.t >= ring.lasts; }), rings.end());
@@ -405,7 +407,7 @@ void Rules::step(double dt, Input input) {
     if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
-        clock += dt / kDay;
+        if (!talk.on() || talk.runs() || clock >= kSunset) clock += dt / kDay;  // The evening waits for two who talk.
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }

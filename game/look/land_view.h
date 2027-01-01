@@ -29,7 +29,7 @@ public:
     LandView& operator=(const LandView&) = delete;
 
     // For a place of this size in the window. What was there before goes with another quality.
-    void open(const beyond::Size& shown, beyond::Quality quality);
+    void open(const beyond::Size& shown, beyond::Quality quality, bool yard = false);
     void close();
     // Another land, or the same one anew
     void begin(const Rules& state);
@@ -86,7 +86,7 @@ private:
     Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
-    bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    bool yard_ = false, is_open_ = false, is_ready_ = false, is_new_ = true;
     LowAir low_air_;
     double much_air_ = 0.34;
     RunView run_;
