@@ -222,8 +222,7 @@ void Blown::lay(LooseBodies::Block& to, Floor floor, const void* self) {
         const size_t from = to.corners.size();
         for (const One* const one : leaves) to.corners.insert(to.corners.end(), one->corners.begin(), one->corners.end());
         LooseBodies::Body body;
-        body.x = (place.second + 0.5) * kPatch, body.y = (place.first + 0.5) * kPatch, body.lies = true;
-        body.row = place.first * kPatch;  // Whoever stands on that patch comes after all of it, or it lies on her head.
+        body.x = (place.second + 0.5) * kPatch, body.y = (place.first + 0.5) * kPatch, body.row = body.y, body.lies = true;
         to.add(body, from);
     }
 }
