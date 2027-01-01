@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/rules/land.h"
+#include "game/rules/numbers.h"
 
 namespace reclaim {
 
@@ -55,6 +56,8 @@ struct Hero : Body {
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
     double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
+    static constexpr double kLeap = 1.5;  // A run is longer steps and not quicker ones.
+    double leap() const { return lerp(1, kLeap, smooth(0, 1, run)); }
     int hp = kHearts;
     static constexpr double kTuck = 0.25, kRise = 0.35, kDodge = kTuck + kRise;
     double roll_phase = 1;
@@ -290,6 +293,7 @@ struct State {
     std::vector<Growth> growth;
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
+    bool at_bench = false;  // the separate yard in clay
     std::vector<Noise> heard, ripples;  // in this step
     std::vector<Event> events;
     std::vector<Smoke> smoke;

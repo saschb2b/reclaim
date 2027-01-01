@@ -14,19 +14,19 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"Still here? Then fetch wood."},
     },
     {
-        {"I threw a stone. They ran to it.", "One of them snores."},
-        {"Something in there has no eyes!", "I stood still. It swam past.", "I'm not allowed on the leaves."},
-        {"The island moved. I saw it!"},
+        {"Why are they allowed up?", "Why do they run to a stone?", "Did you know they're warm?"},
+        {"How does it see without eyes?", "How long can you stand still?", "Are you allowed on the leaves?"},
+        {"Did the island just move?"},
     },
     {
-        {"Mind the sparks. We had a barn.", "Don't feed the dog."},
-        {"Those six drink here at dusk.", "I need a fence."},
-        {"Who keeps feeding the dog?"},
+        {"Mind the sparks. The barn...", "If you feed him once, he..."},
+        {"They drink right beside my...", "A fence would be..."},
+        {"Somebody keeps giving him..."},
     },
     {
-        {"Want to buy a mill?", "The tree out there broke my axe."},
-        {"Not for sale any more.", "Something bit my wheel."},
-        {"Can you stop my wheel at night?"},
+        {"Want to buy a mill?", "That tree cost me an axe."},
+        {"Not for sale any more.", "A bitten wheel. Who pays that?"},
+        {"I'd pay you to stop it at night."},
     },
 };
 
@@ -83,7 +83,7 @@ void Rules::step_people(double dt) {
                 dog.state = Dog::kComes, dog.t = 0;
                 tell(Event::kBark, dog.x, dog.y);
                 for (size_t i = 0; i < people.size(); i++) {
-                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "Did you feed him?");
+                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "You didn't feed him, did...");
                 }
                 dog.knows++;
             }
