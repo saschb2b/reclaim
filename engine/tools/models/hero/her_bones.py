@@ -133,7 +133,10 @@ class Skeleton:
             if s in self.fingers:
                 for name, (at, turned) in zip(('finger', 'tip', 'thumb'), hands.joints(hands.BARE, a['closed'])):
                     out[name + e] = a['at'] + a['ways'] @ at * a['big'], a['ways'] @ turned
-            out['leg' + e], out['shin' + e] = (l['hip'], frame(l['knee'] - l['hip'], l['pole'])), (l['knee'], frame(l['ankle'] - l['knee'], l['pole']))
+            # To where the knee really points. With a thigh that is as high as her hips the pole itself is on the wrong side of it.
+            line = unit(l['ankle'] - l['hip'])
+            bends = l['pole'] - line * (l['pole'] @ line)
+            out['leg' + e], out['shin' + e] = (l['hip'], frame(l['knee'] - l['hip'], bends)), (l['knee'], frame(l['ankle'] - l['knee'], bends))
             out['foot' + e] = l['ankle'], np.stack([np.cross(l['way'], l['up']), l['way'], l['up']], axis=1)
         skirt = self.of.skirt_as(w, p)
         cloth = [('skirt', self.skirt, skirt, self.on_skirt)]
@@ -244,9 +247,15 @@ def weights(skeleton, light):
             give(who, 'plait' + e, 1 - on), give(who, 'tail' + e, on)
     who = group('skirt')
     row, column, _ = nearest(q[who], skeleton.skirt)
-    high, thighs, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
-    give(who, 'hips', high), give(who, 'leg_r', thighs[:, 0]), give(who, 'leg_l', thighs[:, 1])
-    out[np.ix_(who, [NAMES.index(f'skirt{i}') for i in range(ROUND)])] = ring
+    if getattr(skeleton.of, 'SHORT', False):  # It ends above the knees, so her thighs carry it along, each on its side
+        hips_at, hips_ways = rest['hips']
+        much = .85 * smooth(.10, .95, row / (skeleton.skirt.shape[0] - 1))
+        left = smooth(-.75, .75, (q[who] - hips_at) @ hips_ways[:, 0])
+        give(who, 'hips', 1 - much), give(who, 'leg_l', much * left), give(who, 'leg_r', much * (1 - left))
+    else:
+        high, thighs, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
+        give(who, 'hips', high), give(who, 'leg_r', thighs[:, 0]), give(who, 'leg_l', thighs[:, 1])
+        out[np.ix_(who, [NAMES.index(f'skirt{i}') for i in range(ROUND)])] = ring
     if hasattr(skeleton, 'wrap'):
         give(group('wrap fist'), 'hand_l', 1.0), give(group('wrap knot'), 'chest', 1.0)
         who = group('wrap', 'wrap edge')

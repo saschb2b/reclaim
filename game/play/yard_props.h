@@ -56,6 +56,13 @@ struct YardProps {
             oval(494, y - 22, 3, 2, 0xd5a060);
         }
     }
+    void draw_hat(double x, double y) {
+        oval(x, y - 13, 10, 5, 0x724422);
+        oval(x, y - 14, 10, 4.5, 0xe6a24c);
+        oval(x, y - 16, 6, 4, 0x91482d);
+        oval(x, y - 18, 5.7, 4.2, 0xffc56b);
+    }
+
     void show(const Rules& g, double drift) {
         ground(g.land, &g.hero);
         const double wind = std::cos(g.wind.a) * g.wind.strong;

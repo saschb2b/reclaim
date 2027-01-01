@@ -18,6 +18,7 @@ from taper import MATTERS as HERS_LATER
 from ways import between, smooth, unit, vec
 
 FINGERS = (-1, 1)  # both of her hands open and close
+SHORT = True  # her smock ends above her knees
 MATTERS = {**{name: HERS_LATER[name] for name in ('skin', 'shade', 'shade2', 'blush', 'lip', 'lip line', 'teeth', 'mouth', 'tongue in mouth', 'white', 'iris', 'iris dark', 'iris light', 'pupil', 'glint', 'spark', 'brow', 'line', 'hair', 'hair2', 'hair3', 'hair light', 'lining', 'boots', 'sole')},
            'jam': (188, 22, 52), 'jam2': (226, 60, 78), 'smock': (54, 150, 112), 'smock2': (34, 112, 90), 'patch': (232, 190, 96), 'patch thread': (120, 74, 40), 'trousers': (92, 70, 124), 'ribbon': (250, 112, 24)}
 
@@ -39,7 +40,7 @@ POSES = {'stand': STANDS}
 # ---- Her head ----
 
 FACES['young'] = dict(FACES['taper'], eye=(.156, -.207, .410), eye_scale=1.20, turn_out=14, iris=.74, pupil=.50, open_up=.62, open_down=.46, lashes=1.0, slant=0.0,
-                      lips=.60, mouth_wide=.100, smile=.034, smirk=.016, nose_high=.60, ears=(1, -1), ear=1.05, brows=((.064, .566, .010), (.132, .598, .017), (.212, .598, .013), (.280, .558, .004)))
+                      lips=.60, mouth_wide=.100, smile=.034, smirk=.016, nose_high=.60, ears=(1, -1), ear=1.05, brows=((.070, .600, .009), (.134, .616, .015), (.210, .600, .012), (.276, .556, .004)))
 FELT = dict(FEELINGS, rest={}, shut=dict(shut=1.0, brow_add=((-.006,) * 4,) * 2), glad=dict(FEELINGS['glad'], mouth_wide=.155, smile=.060, mouth_up=.006, gape=(.010, .100, 2.6, .30)))
 
 # It is all round her mouth, and goes up one cheek, where the back of a hand has been. Large, or nobody would see it in the game: there her face is twenty pixels wide
@@ -85,7 +86,7 @@ def hair():
 def plaits(w, p):
     """The bones of both plaits: where they begin and where the ribbon is. `swing`: how far they go up and to the back, in units of a head."""
     out = {}
-    up, back = p.get('swing', (0, 0))
+    up, back = p.get('swing', (0, 0))  # Below the large hat there is no room beside her head, so they hang
     for s, e in ((-1, '_r'), (1, '_l')):
         high = .055 if s > 0 else -.02
         root = w.on_head(s * PLAIT['root'][0], *PLAIT['root'][1:])

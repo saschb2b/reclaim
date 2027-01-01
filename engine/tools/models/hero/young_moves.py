@@ -11,7 +11,7 @@ from moves import mix, soft
 from young import STANDS, arm
 
 TAU = 2 * math.pi
-HAT = 20, -.30, 0  # the large one: it comes down to her shoulders
+HAT = 25, .03, 0  # the large one: it comes down to her shoulders
 
 
 def up_to(t, start, end):
@@ -53,12 +53,12 @@ def both_feet(t, **how):
 
 def creeps(t, ahead=20.0, **more_):
     """One hop from the tips of these toes to the tips of those. Her body comes down softly, waits above the foot, and goes."""
-    on = .36
+    on = .27
     beat = math.cos(TAU * 2 * (t - on / 2))  # 1 in the middle of each hold, -1 in the middle of each hop
     side = math.cos(TAU * (t - on / 2))  # 1: on her left leg
     lags = .9 * math.sin(TAU * 2 * (t - on / 2))  # she falls back a little while she holds still, and is thrown ahead by the hop
     p = dict(STANDS, hips=(.45 * side, .75 + lags, .42 - .75 * max(beat, 0) ** .8), below=(5 * side, -13 + 4 * beat, 3 * side), above=(-7 * side, -14 + 5 * beat, -9 * side), head=(6 * side, -14 - 4 * beat, 5 * side),
-             **both_feet(t, ahead=ahead, on=on, lift=2.7, knee=.8, tip=1.0, sways=0), blow=.15, gust=t)
+             **both_feet(t, ahead=ahead, on=on, lift=1.7, knee=.5, tip=1.0, sways=0), blow=.15, gust=t)
     hand = lambda s: arm(s, 4.7 - .15 * beat, .6 - .5 * s * side, 8.7 + 1.0 * s * side - .35 * beat, (.35, -1, .35), (.25, .15, -1))
     return dict(p, left=hand(1), right=hand(-1), loose=dict(right=0, left=0), fingers={1: .02, -1: .02}, shrug={1: (9, 0), -1: (9, 0)}, swing=(.05 - .06 * beat, .02), shows=dict(shut=0.0), **more_)
 
@@ -77,11 +77,11 @@ def goes(t, ahead, on, lift, lean, drives, bounce, low):
 
 
 def walks(t):
-    return dict(goes(t, 28.8, .22, 1.9, 5, .8, .75, -.30), shows=dict(shut=lids(t, .5, lasts=.0)))
+    return goes(t, 28.8, .165, 1.3, 5, .8, .75, -.30)
 
 
 def runs(t):
-    return goes(t, 40.0, .17, 2.6, 17, 1.25, 1.15, -.35)
+    return goes(t, 40.0, .12, 1.8, 17, 1.25, 1.15, -.35)
 
 
 def looks_back(t):
@@ -117,7 +117,7 @@ def cheers(t):
 
 def hidden(p, much=1.0):
     """Below the large hat she sees nothing but her own boots, so her hands look for her."""
-    return dict(p, hat=HAT, head=(p['head'][0], -4, p['head'][2] * .5), neck=(0, -.35, -.9 * much))
+    return dict(p, hat=HAT, head=(p['head'][0], -4, p['head'][2] * .5), neck=(0, -.35, -1.5 * much), swing=(-.42, 0))
 
 
 def hat_stands(t):

@@ -144,7 +144,7 @@ def finger(p):
     """The finger is where the brim is, in the middle over her face."""
     at, ways = hats.on_head(person(p), *p['hat'])
     way = unit(ways @ vec(-.35, -.85, .40))
-    return dict(p, right=(tuple(float(v) for v in at + ways @ vec(-.9, -2.0, .15) - (0, 0, 1.0)), tuple(float(v) for v in np.cross(way, (0, 0, 1))), tuple(float(v) for v in unit(way * .6 + vec(0, 0, .8))), p['right'][3]))
+    return dict(p, right=(tuple(float(v) for v in at + ways @ vec(-.9, -2.0, .15) - (0, 0, 1.5)), tuple(float(v) for v in np.cross(way, (0, 0, 1))), tuple(float(v) for v in unit(way * .6 + vec(0, 0, .8))), p['right'][3]))
 
 
 PEEKING_NOW = finger(PEEKS)
