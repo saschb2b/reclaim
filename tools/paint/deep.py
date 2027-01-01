@@ -84,6 +84,14 @@ class View:
             if g.random() < .05+.3*(i > n-4): continue
             d = o+f*i*step+u*g.normal()*.3; s.line([d-c*(wide/2+g.uniform(0, 1.8)), d+c*(wide/2+g.uniform(0, 1.8))+f*g.normal()*.5], step*.86, tone((0xA98660, 0xB99772, 0x94755A)[g.integers(3)]))
         for d, deep in legs: [s.line([o+f*d+c*k*wide*.52-u*2, o+f*d+c*k*wide*.52+u*7], 2.6, tone(0x7A6049)) for k in (-1, 1)]
+    def house(s, at, wide=40):
+        """A low house with its eaves towards the eye, row by row from the ground to the ridge"""
+        x, y, z = at; f = lambda c: mixed(c, 0x2B3550, .5 if s.night else 0); w = wide/2; s.p.stroke([s.e.on((x-w*1.2, y-6, z+.5))[:2], s.e.on((x-w*2.1, y+2, z+.5))[:2]], 20*s.e.on(at)[2]*min(1, .15+np.sin(np.radians(s.e.pitch))), 0x9A92A8, multiply=True, dry=.1, tooth=.1) if not s.night else None
+        for k in range(5): s.line([(x-w, y-9, z+2+k*4.6), (x+w, y-9, z+2+k*4.6)], 6, f((0xC7AD8A, 0xD3BA97)[k % 2]))
+        for k in range(4): s.line([(x-5, y-9.5, z+1+k*3.6), (x+4, y-9.5, z+1+k*3.6)], 4.4, f(0x4E3B33))
+        s.line([(x+w*.5, y-9.5, z+11), (x+w*.72, y-9.5, z+11)], 5, f(0x5C483D))
+        for k in range(7): q = k/6; s.line([(x-w-4+(k % 2), y-14+18*q, z+20+19*q), (x, y-14+18*q, z+20+19*q-.8), (x+w+4-(k % 3), y-14+18*q, z+20+19*q)], 5.4, f((0x8E6248, 0x9F7052, 0x845A44)[k % 3]))
+        s.line([(x-w-5, y+4, z+40), (x+w+5, y+4, z+40)], 2.6, f(0xC08E62))
     def line(s, pts, w, col, **k): q = [s.e.on(a) for a in pts]; s.p.stroke([a[:2] for a in q], max(w*np.mean([a[2] for a in q]), 1), col, dry=.1, tooth=.1, step=2, pick=0, **k)
 
 
@@ -170,11 +178,11 @@ def e4(p):
 
 def e5(p):
     """A river goes over the edge as it always did. It never lands: on the third shore it is only air"""
-    Z, C, o, r, a = hole(900, 5, (-60, 1130), 1050, [(-210, 90), (-470, 150), (-760, 200), (-1000, 300)], 17, 8); yy, xx = np.mgrid[0:900, 0:900]*5+o[0]; y0 = 1420; row = Z[int((y0-o[1])/5)]; x0 = xx[0][np.nonzero((row < -60) & (xx[0] < 0))[0][0]]; bed = (np.abs(yy-y0-30*np.sin(xx*.01)*(xx < x0-60)) < 24) & (xx < x0); C[bed] = (.62, .74, .80); Z[bed] -= 6; v = View(p, Land(Z, C, 5, o, WALL), low((-150, -140, 104), 17, -8, 640, (.5, .55)), LOW, 1100, 0xD5DDE0); g = np.random.default_rng(3); 
-    for i in range(260):
-        t = g.random()**.8; s = 16+190*t**2.4; z = -4-720*t; q = [(x0+14+50*t+g.normal()*s*.4+k*g.normal()*2, y0-10+g.normal()*s*.4, z-k*60*(1.3-t)) for k in (0, .5, 1)]
+    Z, C, o, r, a = hole(900, 5, (-60, 1130), 1050, [(-210, 90), (-470, 150), (-760, 200), (-1000, 300)], 17, 8); yy, xx = np.mgrid[0:900, 0:900]*5+o[0]; y0 = 1180; row = Z[int((y0-o[1])/5)]; x0 = xx[0][np.nonzero((row < -60) & (xx[0] < 0))[0][0]]; bed = (np.abs(yy-y0-30*np.sin(xx*.01)*(xx < x0-60)) < 46) & (xx < x0); C[bed] = (.62, .74, .80); Z[bed] -= 6; v = View(p, Land(Z, C, 5, o, WALL), low((-150, -140, 104), 17, -8, 640, (.5, .55)), LOW, 1100, 0xD5DDE0); g = np.random.default_rng(3); 
+    for i in range(420):
+        t = g.random()**.8; s = 34+230*t**2.2; z = -4-560*t; q = [(x0+26+150*t**.6+g.normal()*s*.4+k*g.normal()*2, y0-10+g.normal()*s*.4, z-k*60*(1.3-t)) for k in (0, .5, 1)]
         if not v.free(q[-1]): continue
-        e = [v.e.on(k) for k in q]; X = [k[:2] for k in e]; p.stroke(X, max((3+s*.5)*e[0][2], 1.4), mixed(0xF4F6F4, 0xD5DDE0, t), load=.9*(1-t)**.7+.12, dry=.3, tooth=.5, step=2)
+        e = [v.e.on(k) for k in q]; X = [k[:2] for k in e]; p.stroke(X, max((7+s*.3)*e[0][2], 1.6), mixed(0xF4F6F4, 0xD5DDE0, t), load=.9*(1-t)**.7+.12, dry=.3, tooth=.4, step=2)
     v.her((-130, 34, level(Z, o, 5, -130, 34)), 150)
 
 
@@ -201,7 +209,7 @@ def yard(v, y=-6, closed=True):
 
 def n1(p):
     """The old lake, for one night: mist up to its old shore, and the boats swim on it"""
-    Z, C, o, xx, yy, lip = rim(1, y0=60, deep=-200); f = -9+1.1*np.sin(xx*.012+yy*.045+2*np.sin(xx*.011))+5*(spot(800, 46, 4)-.5)-620*np.clip(spot(800, 34, 14)-.60, 0, .3); m = Z < f; C[m] = (.74, .80, .86); Z = np.maximum(Z, f); v = View(p, Land(Z, C, 3, o, WALL), low((0, -150, 92), 14, 0, 640, (.5, .55)), EVENING, 9000, sky=DUSK)
+    Z, C, o, xx, yy, lip = rim(1, y0=60, deep=-200); f = -9+1.1*np.sin(xx*.012+yy*.045+2*np.sin(xx*.011))+5*(spot(800, 46, 4)-.5)-900*np.clip(spot(800, 34, 14)-.76, 0, .3); m = Z < f; C[m] = (.74, .80, .86); Z = np.maximum(Z, f); v = View(p, Land(Z, C, 3, o, WALL), low((0, -150, 92), 14, 0, 640, (.5, .55)), EVENING, 9000, sky=DUSK)
     for x, y, a, s in ((150, 420, 20, 1.2), (-210, 620, 70, 1.3), (40, 900, 10, 1.4), (-60, 300, 150, 1.2)): b = Bodies(); boat(b, a, roll=6, z=-2); v.put(b, (x, y, -8), s, shadow=(26, 9), hide=False)
     v.stage((-92, 34, 4), 150, 20, legs=((60, 16), (104, 16), (146, 16)), seed=4); v.her((-92, 84, 5), 170)
 
@@ -283,13 +291,6 @@ def cliff(seed, lip=0, slab=True, n=800, cell=1.8):
     Z, C, o, r, a = hole(n, cell, (0, -420), 900, ((-430, 200), (-620, 200), (-800, 500)), seed); yy, xx = np.mgrid[0:n, 0:n]*cell+o[0]; e = lip+9*np.sin(xx*.03+seed)+6*np.sin(xx*.08); S = np.where(yy > e, 1.5*np.sin(xx*.05)+np.clip(yy-130, 0, 200)*1.6, -1e9); c2 = np.array((.74, .63, .50))*(.8+.35*spot(n, 30, 4)[..., None]); return Land(Z, C, cell, o, WALL, S, 40, c2)
 
 
-def house(b, g, wide=34, col=0xD3B994, roof=0x96654A):
-    up, down = (0, 0, 1), (0, -1, -.9); n = 5
-    row = lambda a, c: [tuple(np.array(a)+(np.array(c)-np.array(a))*k/n) for k in range(n+1)]
-    b.sheet((row((-wide/2, -9, 0), (wide/2, -9, 0)), row((-wide/2, -9, 24), (wide/2, -9, 24))), col, flow=up); b.sheet((row((wide/2, -9, 0), (wide/2, 16, 0)), row((wide/2, -9, 24), (wide/2, 4, 38))), 0xA98E72, flow=up); b.sheet((row((-wide/2, -9, 0), (-wide/2, 16, 0)), row((-wide/2, -9, 24), (-wide/2, 4, 38))), 0xC8A987, flow=up)
-    b.sheet((row((-wide/2-4, -14, 21), (wide/2+4, -14, 21)), row((-wide/2-4, 4, 39), (wide/2+4, 4, 39))), roof, flow=down); b.sheet((row((-wide/2-4, 22, 21), (wide/2+4, 22, 21)), row((-wide/2-4, 4, 39), (wide/2+4, 4, 39))), 0x7A5140, flow=down); b.limb((-wide/2-4, 4, 39.5), (wide/2+4, 4, 39.5), 1.3, 1.3, 0xB98058); b.sheet(([(-5, -9.6, 0), (4, -9.6, 0)], [(-5, -9.6, 15), (4, -9.6, 15)]), 0x4E3B33, flow=up)
-
-
 def h1(p):
     """By day, from the game's eye: landing stages over nothing, and under them hang the boats"""
     v = View(p, cliff(4, 34), Eye.game((0, -20, 0), (W, H)), MORNING, 900); g = np.random.default_rng(3); xs = (-128, -20, 92)
@@ -298,7 +299,7 @@ def h1(p):
             bx, by = x+s*24, 30-far*.72; b = Bodies(); boat(b, 78+s*8); v.put(b, (bx, by, -d), 1.1, hide=False)
             for e in (-14, 14): v.line([(bx, by+e, -d+8), (x+s*6, by+e*.5, 0)], .8, ROPE)
     for x, far in zip(xs, (62, 88, 54)): v.stage((x, 42, 2), far+6, 16, 180, legs=((6, 14), (far, 14)), seed=x % 7)
-    for x in (-70, 40, 150): b = Bodies(); house(b, g, 40); v.put(b, (x, 84, 0), hide=False, shadow=(30, 24))
+    for x in (-70, 40, 150): v.house((x, 84, 0))
     v.her((-18, -34, 2), 0)
 
 
@@ -312,7 +313,7 @@ def h2(p):
             b = Bodies(); boat(b, g.normal()*14, roll=8); v.put(b, (x0+dx, y-4, -d), 1.25, hide=False)
             for a in (-17, 17): v.line([(x0+dx+a, y-4, -d+8), (x0+dx+a*.3, y, 0)], .7, ROPE)
         v.stage((x0-6, y, 2), l, 24, 90, legs=((10, 34), (l*.55, 26)), seed=y % 5)
-    for y in (300, 130): b = Bodies(); house(b, g, 46); v.put(b, (-160, y, 0), 1.1, hide=False)
+    for y in (300, 130): v.house((-160, y, 0), 50)
     v.her((18, 82, 3), 95)
 
 
@@ -325,7 +326,7 @@ def h3(p):
             lean = 16+g.normal()*4
             for a in (-12, 12): v.line([(x0+dx, y, 3), (x0+dx+lean*.4+a*.5, y, d*.55), (x0+dx+lean+a, y, d+2)], .8, 0xB9AE9A)
             b = Bodies(); boat(b, g.normal()*12, pitch=-9+g.normal()*5, roll=-12); v.put(b, (x0+dx+lean, y, d), 1.3, hide=False)
-    for y in (300, 130): b = Bodies(); house(b, g, 46); v.put(b, (-160, y, 0), 1.1, hide=False)
+    for y in (300, 130): v.house((-160, y, 0), 50)
     v.her((10, 76, 3), 95)
 
 
@@ -347,7 +348,7 @@ DIM = dict(sun=(.25, .3, 1.), warm=(.14, .15, .15), cool=(.46, .52, .60)); LIGHT
 
 def floor(pool, n=800, cell=3., seed=3, hilly=34, size=1.):
     """The ground down there, and where the sun falls on it. Behind the pool it is still green, before it nothing is awake yet"""
-    yy, xx = np.mgrid[0:n, 0:n]*cell; xx -= n*cell/2; yy -= 300; x, y, R = pool; Z = (spot(n, 60, seed)-.5)*hilly+(spot(n, 14, seed+1)-.5)*4; d = np.hypot(xx-x, (yy-y)*1.15)/R*wobble(np.arctan2(yy-y, xx-x), 5, .8); back = np.exp(-np.clip(x-xx, 0, 1e9)/(R*1.5))*(np.abs(yy-y) < R*(.9+.08*np.sin(xx*.06)))*(xx < x); g = np.clip(np.where(d < 1, 1, back*.85), 0, 1)[..., None]; C = np.array((.52, .47, .46))*(.75+.5*spot(n, 24, seed+2)[..., None]); grn = np.array((.50, .56, .34))*(.75+.5*spot(n, 8, seed+3)[..., None]); C = C*(1-g)+grn*g; lit = np.clip((1-d)*14, 0, 1)[..., None]; C = C*(1-lit)+lit*(np.array((1.42, 1.16, .56))*(.82+.34*spot(n, 9, seed+5)[..., None])); return Z, C, (-n*cell/2, -300.), d
+    yy, xx = np.mgrid[0:n, 0:n]*cell; xx -= n*cell/2; yy -= 300; x, y, R = pool; Z = (spot(n, 60, seed)-.5)*hilly+(spot(n, 14, seed+1)-.5)*4; d = np.hypot(xx-x, (yy-y)*1.15)/R*wobble(np.arctan2(yy-y, xx-x), 5, .8); back = np.exp(-np.clip(x-xx, 0, 1e9)/(R*1.5))*(np.abs(yy-y) < R*(.9+.08*np.sin(xx*.06)))*(xx < x); g = np.clip(np.where(d < 1, 1, back*.85), 0, 1)[..., None]; C = np.array((.52, .47, .46))*(.75+.5*spot(n, 24, seed+2)[..., None]); grn = np.array((.50, .56, .34))*(.75+.5*spot(n, 8, seed+3)[..., None]); C = C*(1-g)+grn*g; lit = np.clip((1-d)*14, 0, 1)[..., None]; C = C*(1-lit)+lit*(np.array((1.16, .98, .60))*(.82+.34*spot(n, 9, seed+5)[..., None])); return Z, C, (-n*cell/2, -300.), d
 
 
 def walker(b, g, tall, leaves=4, kind=0):
@@ -357,14 +358,16 @@ def walker(b, g, tall, leaves=4, kind=0):
     b.tube([(0, 0, 6*k), (lean[0]*.2, lean[1]*.2, tall*.5), tuple(top)], (1.6*k, 1.2*k, .9*k), 0x7F8E4A, n=7)
     for i in range(leaves):
         a = i*2.4+g.uniform(0, .6); h = g.uniform(.45, 1) if kind else g.uniform(.82, 1); l = tall*g.uniform(.34, .5); u = np.array([np.cos(a), np.sin(a), 0]); c = np.array([0, 0, 1.])*tall*h+np.r_[lean*h**2, 0]; n_ = np.array([-u[1], u[0], 0]); m = [c+u*l*s+np.array([0, 0, 1])*l*(.5*s-.55*s*s) for s in np.linspace(0, 1, 7)]; w = l*(.36 if kind else .5)*np.sin(np.pi*np.linspace(.06, .97, 7)**.8); col = (0xA3B655, 0x8CA548, 0xC0C76C)[int(g.integers(3))]; b.sheet(([q+n_*v_ for q, v_ in zip(m, w)], m), col, 0x6F8440); b.sheet((m, [q-n_*v_ for q, v_ in zip(m, w)]), col, 0x6F8440)
-    if g.random() < .5: b.ball(top+(0, 0, 2.5*k), 2.6*k, (0xF2E3B0, 0xE9B04C, 0xF4EFDC)[int(g.integers(3))])
+    if g.random() < .5:
+        c = (0xF2DF9C, 0xE9B04C, 0xF1E6C4)[int(g.integers(3))]
+        for a in np.arange(7)*.898: b.ball(top+(np.cos(a)*3*k, np.sin(a)*3*k, 1.6*k), (1.9*k, .8*k, .4*k), c, rot=(np.degrees(a), 0, 0))
 
 
 def s1(p):
     """From far: one hour of sun goes over the ground of the deep, and a green trail closes behind it"""
-    Z, C, o, d = floor((60, 640, 150), hilly=60); v = View(p, Land(Z, C, 3, o, WALL), low((0, -260, 190), 15, 0, 620, (.5, .36)), DIM, 9000, sky=(0x3E4856, 0x66727E)); g = np.random.default_rng(4); a, b_ = v.e.on((-70, 640, 0)), v.e.on((200, 640, 0)); yy, xx = np.mgrid[0:H, 0:W]; t = np.clip(1-yy/v.e.on((60, 640, 0))[1], 0, 1); l, r = a[0]+t*210, b_[0]+t*150; f = np.clip((xx-l)/30, 0, 1)*np.clip((r-xx)/30, 0, 1)*(yy < a[1]+18); p.im[:] = np.clip(p.im+gaussian_filter(f, 5)[..., None]*np.array((.20, .18, .12))*(.5+.5*t[..., None]), 0, 1)
-    q = [(60+np.cos(u)*150*k-16, 640+np.sin(u)*122*k) for u, k in zip(g.uniform(0, 6.3, 46), g.uniform(.1, 1.02, 46)**.6)]+[(g.uniform(-330, -100), 640+g.normal()*50) for _ in range(7)]
-    for x, y in sorted(q, key=lambda a: -a[1]): b = Bodies(); walker(b, g, g.uniform(24, 66), int(g.integers(3, 6)), int(g.integers(2))); v.put(b, (x, y, level(Z, o, 3, x, y)), 1., shadow=(10, 14), hide=False)
+    Z, C, o, d = floor((70, 400, 150), hilly=44); v = View(p, Land(Z, C, 3, o, WALL), low((0, -260, 190), 15, 0, 620, (.5, .36)), DIM, 9000, sky=(0x3E4856, 0x66727E)); g = np.random.default_rng(4); a, b_ = v.e.on((-70, 400, 0)), v.e.on((200, 400, 0)); yy, xx = np.mgrid[0:H, 0:W]; t = np.clip(1-yy/v.e.on((60, 400, 0))[1], 0, 1); l, r = a[0]+t*210, b_[0]+t*150; f = np.clip((xx-l)/30, 0, 1)*np.clip((r-xx)/30, 0, 1)*(yy < a[1]+18); p.im[:] = np.clip(p.im+gaussian_filter(f, 5)[..., None]*np.array((.34, .30, .20))*(.5+.5*t[..., None]), 0, 1)
+    q = [(60+np.cos(u)*150*k-16, 400+np.sin(u)*122*k) for u, k in zip(g.uniform(0, 6.3, 46), g.uniform(.1, 1.02, 46)**.6)]+[(g.uniform(-330, -100), 400+g.normal()*50) for _ in range(7)]
+    for x, y in sorted(q, key=lambda a: -a[1]): b = Bodies(); walker(b, g, g.uniform(18, 58), int(g.integers(3, 6)), int(g.integers(2))); v.put(b, (x, y, level(Z, o, 3, x, y)), 1., shadow=(10, 14), hide=False)
     v.her((-90, -20, level(Z, o, 3, -90, -20)), 150)
 
 
