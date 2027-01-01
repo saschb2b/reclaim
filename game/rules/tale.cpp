@@ -102,9 +102,9 @@ void Rules::place_ashes() {
 }
 
 // As if the stone had been lifted long ago.
-void Rules::bring_all_water() {
-    awake = true, wake = 0, garden = std::max(garden, 1), have[kWind] = true, hero.jar = false;
-    let_water_come(), step_water(kLongAgo * kDay);
+void Rules::bring_all_water(double days) {
+    awake = true, wake = 0, have[kWind] = true, hero.jar = false;
+    let_water_come(), step_water(days * kDay);
 }
 
 void Rules::let_water_come() {

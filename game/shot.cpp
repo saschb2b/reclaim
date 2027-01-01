@@ -149,9 +149,9 @@ int main(int argc, char** argv) {
     reclaim::Rules rules;
     const std::string land = word("land", "dry");
     if (land == "home") rules.start_home();
-    else rules.start_heath(land == "awake");
+    else rules.start_heath(land == "awake" && !given.count("days"));
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
-    if (given.count("days")) rules.wake = number("days", 0), rules.awake = true;
+    if (given.count("days")) rules.bring_all_water(number("days", 0));
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180;
     if (number("autumn", 0) > 0) rules.people.clear();
     rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;

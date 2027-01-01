@@ -68,9 +68,9 @@ int main(int argc, char** argv) {
         graphics.keep_programs(std::move(programs), "shot", true);
     }
     reclaim::Rules rules;
-    rules.start_heath(given["land"] == "awake");
+    rules.start_heath(given["land"] == "awake" && !given.count("days"));
     rules.clock = number("clock", 0.33);
-    if (given.count("days")) rules.wake = number("days", 0), rules.awake = true;
+    if (given.count("days")) rules.bring_all_water(number("days", 0));
     rules.cut = {};
 
     ShaderSet shaders(graphics);
