@@ -54,7 +54,7 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
         w.trip = Beast::kIn, w.next = 0, w.drinks = false;
     }
     if (w.drinks) {
-        if (w.t < (w.trip == Beast::kRange ? 2 : 3)) return;
+        if (w.t < (w.trip == Beast::kRange ? 1.5 : 3)) return;
         w.drinks = false;
         if (w.trip == Beast::kRange) w.next = (w.next + 1) % static_cast<int>(way.rounds[w.k / 2].size());
         else w.trip = Beast::kRange, w.next = 0;

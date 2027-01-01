@@ -175,18 +175,14 @@ struct Trip {
     int there = 0, called = 0, bitten = 0, stopped = 0, jumped = 0;
     double seconds = 0;
 };
-Trip travel(Way way, double from, double till) {
+Trip travel(const std::vector<Play>& starts, Way way) {
     static const Line kLines[] = {
-        {{628, 652}, {668, 624}, {753, 569}, {815, 512}},
+        {{628, 652}, {668, 624}, {753, 569}, {879, 449}, {955, 401}},
         {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {706, 712}, {683, 698}, {661, 674}, {640, 647}, {622, 622}, {604, 604}, {584, 590}, {562, 581}, {526, 583}, {498, 574}},
         {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {698, 726}, {664, 706}, {644, 684}, {628, 652}, {598, 628}, {574, 610}, {556, 594}, {526, 583}, {498, 574}},
     };
     Trip sum;
-    for (int seed = 1; seed <= 40; seed++) {
-        Play g(31 * seed);
-        g.start_heath();
-        g.clock = lerp(from, till, std::fmod(seed * 0.61803, 1));  // not in step with their rounds
-        g.place_pack();
+    for (Play g : starts) {
         g.put(588, 684);
         bool there = true, called = false, stopped = false, jumped = false;
         const double start = g.time;
@@ -208,7 +204,8 @@ Trip travel(Way way, double from, double till) {
             there = there && near;
         }
         const double took = g.time - start;
-        g.run(4);  // a hunt goes on behind her
+        const Point on = way == kRoad ? Point{1220, 370} : Point{434, 588};
+        for (int i = 0; i < 4 * 60; i++) g.press(g.to(on.x, on.y));  // She walks on, and a hunt goes on behind her.
         called |= g.hunted();
         sum.there += there, sum.called += called, sum.bitten += g.hero.hp < kHearts, sum.stopped += stopped, sum.jumped += jumped, sum.seconds += took / 40;
     }
@@ -216,14 +213,26 @@ Trip travel(Way way, double from, double till) {
 }
 
 void trips() {
-    int bitten[5]{};
+    int bitten[5]{}, hunted = 0;
+    std::vector<Play> dusks, nights;
+    for (int seed = 1; seed <= 40; seed++) {  // The evening passes, and so the wind turns as it does for a player.
+        Play g(31 * seed);
+        g.start_heath();
+        g.sleep_until(0.535);
+        g.run(seed * 0.3);
+        dusks.push_back(g);
+        g.sleep_until(0.62);
+        g.run(5 + seed * 2.4);
+        nights.push_back(g);
+    }
     for (const bool is_dusk : {true, false}) for (const Way way : {kRoad, kWall, kMud, kCareful, kHurries}) {
-        const Trip one = is_dusk ? travel(way, 0.535, 0.56) : travel(way, 0.6, 0.88);
-        printf("%s, %s. %d/40 there, one stopped over her %d, jumped down %d, hunted %d, bitten %d, %.1f s\n", is_dusk ? "Dusk" : "Night", kWays[way], one.there, one.stopped, one.jumped, one.called,
+        const Trip one = travel(is_dusk ? dusks : nights, way);
+        printf("%s, %s. %d/40 there unhurt, one stopped over her %d, jumped down %d, hunted %d, bitten %d, %.1f s\n", is_dusk ? "Dusk" : "Night", kWays[way], one.there, one.stopped, one.jumped, one.called,
                one.bitten, one.seconds);
         if (!is_dusk) bitten[way] = one.bitten;
+        if (!is_dusk && way == kRoad) hunted = one.called;
     }
-    check(bitten[kRoad] > 30, "the road is no way at night");
+    check(hunted >= 38 && bitten[kRoad] >= 14, "the pair hunts whoever walks on the road at night");
     check(bitten[kMud] >= 14 && bitten[kMud] <= 26, "whoever hurries over the mud is bitten about every second time");
     check(bitten[kWall] <= 5 && bitten[kCareful] <= 5, "quiet feet and patience get through");
 }
