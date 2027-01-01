@@ -402,8 +402,10 @@ void Rules::step(double dt, Input input) {
         step_home(dt);
         return remember();
     }
-    if (waits_for_okka && (hero.x > kFire.x + 120 || length(hero.x - kSpring.x, hero.y - kSpring.y) <
+    const bool passed_camp = opening == kRiver ? hero.y < kFire.y - 100 || hero.x > kFire.x + 350 : hero.x > kFire.x + 120;
+    if (waits_for_okka && (passed_camp || length(hero.x - kSpring.x, hero.y - kSpring.y) <
                          0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
+    if (opening == kRiver && !waits_for_okka && !talk.on()) opening = kJourney;
     if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;

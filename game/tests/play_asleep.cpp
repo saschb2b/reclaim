@@ -67,6 +67,21 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
     return won == 40;
 }
 
+bool read_at_leisure() {
+    Bench b;
+    b.open(State::kTwelve);
+    b.play({});
+    auto& g = b.game;
+    if (g.talk.which != Talk::kButter || g.saying.who != 0) return false;
+    const auto first = g.saying.text;
+    for (int i = 0; i < 1800; ++i) b.play({});
+    if (g.saying.text != first || g.talk.step || g.has_stone) return false;
+    Input next;
+    next.act = true;
+    b.play(next);
+    return g.talk.step == 1 && g.saying.who == 1 && g.saying.there();
+}
+
 bool waits() {
     Bench b;
     b.open();
@@ -84,7 +99,10 @@ bool waits() {
     if (b.game.opening != State::kSwapped) return false;
     b.play({});
     for (int i = 0; i < 60; ++i) b.play(skip);
-    return !b.game.at_bench && b.game.opening == State::kJourney;
+    if (b.game.opening != State::kAutumn) return false;
+    b.play({});
+    for (int i = 0; i < 60; ++i) b.play(skip);
+    return !b.game.at_bench && b.game.opening == State::kRiver && b.game.hero.jar;
 }
 
 bool years(bool keys, State::Part part, int how) {
@@ -107,7 +125,7 @@ bool years(bool keys, State::Part part, int how) {
                 if (g.hero.sits && !g.has_stone) in.stone = i == seed;  // too early
                 if (g.has_stone && in.stone) in.x = how ? 1 : -1;
                 if (!g.hero.sits && delay++ < how * 240 + seed) in = {};
-            } else if (part == State::kGrown) {
+            } else if (part == State::kGrown && !g.talk.on()) {
                 if (!b.near()) in.act = i == seed;
                 else if (delay++ < how * 300 + seed) walk.touched = 0, in.act = false;
             } else if (how && g.talk.which == Talk::kTree && delay++ < seed) in = {};
@@ -129,13 +147,59 @@ bool years(bool keys, State::Part part, int how) {
         }
         const bool right = part == State::kTwelve ? gate && knocked && g.opening == State::kGrown :
                            part == State::kGrown ? cup && g.opening == State::kSwapped :
-                           stick && step && g.opening == State::kJourney && (how ? b.prints.size() >= 3 : b.prints.empty());
+                           stick && step && g.opening == State::kAutumn && (how ? b.prints.size() >= 3 : b.prints.empty());
         if (right) ++passed;
         else if (seed == 1) std::printf("part %d stopped at %.0f %.0f, %d %d %d %d %d, %zu prints\n", part,
             g.hero.x, g.hero.y, knocked, gate, cup, step, stick, b.prints.size());
     }
     devices.stop();
     std::printf("%s part %d way %d: %d/40 in %.2f seconds\n", keys ? "keys" : "pad", part, how, passed, tick / 2400.);
+    return passed == 40;
+}
+
+bool leave(bool keys) {
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    int tick = 0, passed = 0;
+    for (int seed = 1; seed <= 40; ++seed) {
+        Bench b(seed);
+        FirstGame walk;
+        walk.looks = seed % 2;
+        if (walk.looks) b.prints.push_back({1, {369, 253}, false});
+        b.open(State::kAutumn);
+        auto& g = b.game;
+        Hand hand;
+        bool wrong = false, gate = false, heard = false;
+        int swept = 0;
+        for (int i = 0; i < 4200 && g.opening != State::kJourney; ++i) {
+            Input in = walk.press(b);
+            if (i == seed) in.sweep = in.stone = true;
+            if (i == seed + 210) in.sweep = true;  // no broom yet
+            press(devices, keys, in);
+            devices.begin_step(tick++);
+            const auto real = hand.read(devices, g);
+            if (g.at_bench) b.play(real);
+            else {
+                g.events.clear();
+                g.step(1. / 60, real);
+            }
+            for (const Event& e : g.events) {
+                if (e.kind == Event::kLeaves) swept++;
+                if (e.kind == Event::kGate) gate = true;
+                if (e.kind == Event::kBreath) heard = true;
+            }
+            if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && !g.knife))) wrong = true;
+        }
+        if (!wrong && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
+        else {
+            std::printf("seed %d at %.1f %.1f part %d, leg %d, bank %d, swept %d, gate %d, heard %d, wrong %d\n",
+                        seed, g.hero.x, g.hero.y, g.opening, walk.along, walk.bank, swept, gate, heard, wrong);
+            break;
+        }
+    }
+    devices.stop();
+    std::printf("%s from the empty bench through Okka: %d/40 in %.2f seconds\n", keys ? "keys" : "pad", passed, tick / 2400.);
     return passed == 40;
 }
 
@@ -149,22 +213,32 @@ bool film(bool keys) {
     Hand hand;
     auto& g = b.game;
     int i = 0;
-    for (; i < 10800 && g.at_bench; i++) {
+    int breaths = 0;
+    for (; i < 14400 && g.opening != State::kJourney; i++) {
         press(devices, keys, walk.press(b));
         devices.begin_step(i);
-        b.play(hand.read(devices, g));
+        const Input in = hand.read(devices, g);
+        if (g.at_bench) b.play(in);
+        else {
+            g.events.clear();
+            g.step(1. / 60, in);
+            for (const Event& e : g.events) if (e.kind == Event::kBreath) ++breaths;
+        }
+        if (i % 120 == 0 && i > 7100) std::printf("%.2f part %d at %.0f %.0f leg %d bank %d\n", i / 60., g.opening, g.hero.x, g.hero.y, walk.along, walk.bank);
         if (g.saying.there() && !g.saying.t) std::printf("%.2f %s\n", i / 60., g.saying.text.c_str());
     }
     devices.stop();
-    std::printf("old story after %.2f seconds, caught %d\n", i / 60., b.catches);
-    return !g.at_bench && b.catches == 1 && b.prints.size() == 3;
+    std::printf("at the fire after %.2f seconds, caught %d, breaths %d\n", i / 60., b.catches, breaths);
+    return g.talked[Talk::kHat] == Talk::steps_of(Talk::kHat) && g.stool == 1 && breaths == 1 &&
+           !g.at_bench && b.catches == 1 && b.prints.size() == 3;
 }
 }  // namespace
 
 int main() {
-    bool ok = waits();
+    bool ok = waits() && read_at_leisure();
     for (bool keys : {false, true}) {
         ok &= film(keys);
+        ok &= leave(keys);
         for (auto part : {State::kTwelve, State::kGrown, State::kSwapped})
             for (int how : {0, 1}) ok &= years(keys, part, how);
         for (auto part : {State::kSix, State::kAgain})

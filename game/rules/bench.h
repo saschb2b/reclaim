@@ -2,6 +2,7 @@
 #pragma once
 
 #include "game/rules/rules.h"
+#include "game/rules/yard_lines.h"
 
 namespace reclaim {
 
@@ -17,11 +18,8 @@ struct Bench {
     enum Caught { kClear, kJam, kFeet } caught = kClear;
     static constexpr Point kSeat = kHouse.bench, kGate{734, 296}, kClayGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
-    struct Print {
-        double when;
-        Point foot;
-        bool left;
-    };
+    using Print = State::Print;
+    static constexpr Point kBroom{268, 264}, kJar{396, 226}, kKnife{415, 222}, kGap{402, 1152};
     Rules game;
     Body gran;
     Ear ear;
@@ -33,6 +31,7 @@ struct Bench {
     bool cup = true, noticed = false, looked = false, peeking = false;
     bool released = false, goat = false, broom = false, woodpile = false, ran = false, soap = false;
     std::string line;
+    int speaker = 0;
 
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);
@@ -51,6 +50,9 @@ private:
     double since = 0;
     void enter(Stage next) { stage = next; since = 0; }
     void later(Input input);
+    void leaves();
+    void autumn(Input input);
+    void river();
     void twelve(Input input);
     void grown(Input input);
     void swapped(Input input);
@@ -61,7 +63,9 @@ private:
     void play_six(Input input);
     void chase(Input input);
     void pose();
-    void say(const char* words);
+    void say(Talk::Step words);
+    void call(Talk::Step words) { game.say(game.who_does(words), words.text); }
+    void listen(Input input) { Input reply; reply.act = input.act; game.step(1. / 60, reply); }
     void catch_her(Caught how);
     void record(Point at);
     void swap(const Input& input);

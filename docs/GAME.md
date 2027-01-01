@@ -78,7 +78,11 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *The tea table waits for the room. After the last game on the bench, the old opening follows for now.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *The tea table waits for the room. For now the jar stands on the step and the gate opens onto the lower brook. The long road and the view from the gap wait for the large heath.*
+
+When she looks back under the brim, Gran stops. Her foot leaves a deep print. In the autumn Taper can sweep the leaves off that very place. The stick lifts the brim. Use gets her up.
+
+In the yard, press Use for the next line of a conversation. A call across the yard passes on its own. Hold Dodge for one second to leave this part. Let go before leaving the next one.
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
@@ -226,7 +230,9 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Rabbits, fish and what one eats | Not there |
 | The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
+| Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hill, awake it goes on its rim, and beaten its roof falls in and it lies there as a low patch of broken turf. On each grows something else. There are six, and by day they sleep around the stone. The sixth oversleeps, and its grass is flat on one side |
+| The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
+| The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

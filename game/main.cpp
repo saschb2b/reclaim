@@ -147,12 +147,12 @@ bool Play::first_picture(Quality quality, const std::function<void(bool)>& shown
 }
 
 void Play::props(const reclaim::Rules& state) {
-    if (!state.at_bench) return;
+    if (!state.at_bench && state.opening != reclaim::State::kRiver) return;
     if (!pages_.open() || pages_.page() == reclaim::Pages::kHome)
         drift_ = std::fmod(drift_ + std::cos(state.wind.a) * state.wind.strong, 560.);
     const auto was = draw_.graphics.settings();
     draw_.graphics.set_view(0, 0, float(size_.width), float(size_.height), {0, 0, size_.width, size_.height});
-    reclaim::YardProps{draw_, view_, size_.width, size_.height, size_.width / view_.camera().width()}.show(state, drift_);
+    reclaim::YardProps{draw_, view_, size_.width, size_.height, size_.width * view_.magnification() / view_.camera().width()}.show(state, drift_);
     draw_.graphics.set_settings(was);
 }
 
@@ -498,7 +498,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     }
     else if (!pages_.continuing && trial && !trial->asleep && !pages) rules_.start_home();
     else if (!pages_.continuing) bench_.open();
-    else if (rules_.opening != reclaim::State::kJourney) bench_.open(rules_.opening);
+    else if (rules_.opening != reclaim::State::kJourney && rules_.opening != reclaim::State::kRiver) bench_.open(rules_.opening);
     else screen_.resume(rules_);
     if (goes_along_) view_.go_with(&small_);
     bool playing = false;
@@ -643,10 +643,16 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                     if (seen.x < 0.035 || seen.x > 0.965 || seen.y < 0.15 || seen.y > 0.9) return false;
                 }
             }
+            if (rules_.talk.on() && rules_.at_bench && rules_.talk.t > 2 && rules_.talk.which != reclaim::Talk::kMyTurn) {
+                const auto& other = rules_.people.at(static_cast<size_t>(rules_.talk.who));
+                const auto middle = view_.seen((rules_.hero.x + other.x) / 2, (rules_.hero.y + other.y) / 2);
+                if (std::abs(middle.x - 0.5) > 0.09 || view_.magnification() < 1.4) return false;
+            }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
-            if (!rules_.at_bench || step > 10800)
-                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && !rules_.at_bench;
+            const bool told = rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
+            if (told || step > 14400)
+                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && told;
             continue;
         }
         if (trial && trial->shows_controls) {

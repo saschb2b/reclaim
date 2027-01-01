@@ -104,6 +104,9 @@ bool older(const std::string& path) {
     Rules night;
     night.start_heath();
     night.clock = 0.62;
+    const auto boards = size_t(night.land.at(kCrossing.x, kCrossing.y));
+    night.land.ground[boards] = Ground::kGrass;
+    night.land.grass[boards] = night.land.full[boards] = 1;
     std::vector<uint8_t> file;
     if (!save.write(night) || !beyond::read_file(path + "/journey", file)) return false;
     const auto shorten = [&](uint8_t version, size_t drop) {
@@ -115,6 +118,7 @@ bool older(const std::string& path) {
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
     if (!shorten(10, 1 + 107 + Talk::kMany + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (loaded.land.ground[boards] != Ground::kBoards || loaded.land.grass[boards] != 0) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -176,7 +180,19 @@ bool yard(const std::string& path) {
         second.open(second.game.opening);
         if (second.game.hero.sits != (part != State::kGrown) || second.game.people.size() != (part == State::kTwelve ? 2u : 1u)) return false;
     }
-    return true;
+    b.prints = {{1.7, {348, 247}, true}, {3, {296, 253}, false}};
+    b.open(State::kAutumn);
+    b.game.swept.front().gone = 1;
+    b.game.broom = true;
+    Bench morning;
+    if (!save.write(b.game) || save.load(morning.game) != Read::kReady) return false;
+    morning.open(morning.game.opening);
+    if (!morning.game.broom || morning.game.swept.front().gone != 1 || morning.game.prints.size() != 2 ||
+        morning.game.prints.back().foot.x != 296 || morning.game.prints.front().when != 1.7 || morning.game.hero.jar) return false;
+    morning.open(State::kRiver);
+    Rules river;
+    return save.write(morning.game) && save.load(river) == Read::kReady && river.opening == State::kRiver &&
+           river.hero.jar && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
 }
 
 // Left in the middle of a talk, it goes on in the same step.

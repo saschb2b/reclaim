@@ -40,6 +40,7 @@ LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
 void LandView::open(const Size& shown, Quality quality, bool yard) {
     if (is_open_ && shown == shown_ && quality == quality_ && yard == yard_) return;
     yard_ = yard;
+    closer_ = 1, attention_ = 0;
     const bool is_other = !is_open_ || quality != quality_;
     if (is_other) {
         close();
@@ -199,7 +200,8 @@ bool LandView::prepare_land(const Rules& state) {
 
 TiltedCamera::Point LandView::seen(double x, double y, double z) const {
     TiltedCamera::Point at = scene_.camera.project(x, y, z);
-    at.x /= scene_.camera.width(), at.y /= scene_.camera.height();
+    at.x = 0.5 + (at.x / scene_.camera.width() - 0.5) * closer_;
+    at.y = 0.5 + (at.y / scene_.camera.height() - 0.5) * closer_;
     return at;
 }
 
@@ -245,7 +247,25 @@ void LandView::follow(const Rules& state, int passed) {
     };
     if (yard_) {
         to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
-        look_ = {within(to.x, wide - kRim, state.land.width - wide + kRim), within(to.y, high, state.land.height - high)};
+        // Stay with the two of them between replies. Only a walk takes the view away.
+        const Hero& h = state.hero;
+        const bool seated = h.sits && (state.opening == State::kSwapped || state.autumn);
+        const bool talking = state.talk.on() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
+        if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x, h.y};
+        else if (talking) {
+            const auto& other = state.people[size_t(state.talk.who)];
+            company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
+        } else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
+        const bool near = seated || talking || (state.autumn && !h.jar);
+        if (is_new_ || (!near && length(h.x - company_.x, h.y - company_.y) > 250)) attention_ = near ? 1 : 0;
+        if (near || h.moves) attention_ = clamp(attention_ + (near ? 1 : -1) * passed / 105., 0, 1);
+        const double part = smooth(0, 1, attention_);
+        closer_ = lerp(1, std::max(1.55, camera.width() / 460.), part);
+        const double w = (wide - kRim) / closer_, d = high / closer_;
+        const Point target{within(lerp(to.x, company_.x, part), w, state.land.width - w),
+                           within(lerp(to.y, company_.y, part), d, state.land.height - d)};
+        const double ease = is_new_ || !attention_ ? 1 : 1 - std::pow(0.90, passed);
+        look_ = {lerp(look_.x, target.x, ease), lerp(look_.y, target.y, ease)};
         is_new_ = false;
         return;
     }
@@ -359,7 +379,9 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     lens_.focus_on({0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
     from.is_whole = true;
-    lens_.draw(from, to);
+    const float extra = static_cast<float>((closer_ - 1) / 2);
+    const float dx = extra * (to.right - to.left), dy = extra * (to.bottom - to.top);
+    lens_.draw(from, {to.left - dx, to.top - dy, to.right + dx, to.bottom + dy});
     graphics_.set_settings(before);
     graphics_.release_recordings();
     if (after) after("Lens");

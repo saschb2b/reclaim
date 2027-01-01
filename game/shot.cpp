@@ -12,6 +12,7 @@
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
+//   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
@@ -241,6 +242,14 @@ int main(int argc, char** argv) {
             if (std::sscanf(left.substr(0, end).c_str(), "%lf:%d:%lf:%lf:%d", &seconds, &state, &speed, &way, &sign) >= 2) play.push_back({seconds, speed, way, static_cast<reclaim::Beast::Why>(sign), static_cast<reclaim::Beast::State>(state)});
         }
         if (!play.empty()) actor.dir = play[0].way * reclaim::kPi / 180;
+        rules.wolves.clear();  // Nobody else of the pack comes and disturbs it.
+    }
+    std::map<int, double> blows;
+    double stands = 0;
+    for (std::string left = word("struck", ""); !left.empty(); left = left.find(',') == std::string::npos ? "" : left.substr(left.find(',') + 1)) {
+        int when = 0;
+        double way = 0;
+        if (std::sscanf(left.c_str(), "%d:%lf", &when, &way) == 2) blows[when] = way * reclaim::kPi / 180;
     }
     reclaim::Rules posed;
     std::vector<int> did;
@@ -289,9 +298,23 @@ int main(int argc, char** argv) {
                 while (playing + 1 < play.size() && played >= play[playing].seconds) played = 0, playing++;
                 const Act& now_does = play[playing];
                 const double wish = std::remainder(now_does.way * reclaim::kPi / 180 - actor.dir, 2 * reclaim::kPi);
-                actor.state = now_does.state, actor.sign = now_does.sign, actor.t = played, actor.under = false, actor.dir += wish * std::min(1.0, 5.0 / 60);
-                actor.x += std::cos(actor.dir) * now_does.speed / 60, actor.y += std::sin(actor.dir) * now_does.speed / 60;
-                played += 1.0 / 60;
+                const auto blow = blows.find(step);
+                constexpr double kStands = 0.1, kFalls = 0.13, kHard = 240, kLess = 15.0 / 60;  // as the rules have it for a blade
+                stands = std::max(0.0, stands - 1.0 / 60);
+                if (blow != blows.end() && actor.hp > 0) {
+                    const double x = std::cos(blow->second), y = std::sin(blow->second);
+                    const bool last = --actor.hp <= 0;
+                    stands = last ? kFalls : kStands, actor.push_x = last ? 0 : x * kHard, actor.push_y = last ? 0 : y * kHard;
+                    posed.events.push_back({reclaim::Event::kHit, actor.x, actor.y, x, y, last});
+                }
+                actor.hit_stop = stands;
+                if (stands <= 0 && actor.hp > 0) {
+                    actor.x += actor.push_x / 60, actor.y += actor.push_y / 60, actor.push_x -= actor.push_x * kLess, actor.push_y -= actor.push_y * kLess;
+                    actor.dir += wish * std::min(1.0, 5.0 / 60);
+                    actor.x += std::cos(actor.dir) * now_does.speed / 60, actor.y += std::sin(actor.dir) * now_does.speed / 60;
+                    played += 1.0 / 60;
+                }
+                actor.state = actor.hp > 0 ? now_does.state : reclaim::Beast::kBeaten, actor.sign = now_does.sign, actor.t = played, actor.under = actor.hp <= 0;
                 posed.wolves = {actor};
             }
             put(posed, "mud", posed.sleepers, 44, step / 60.0);

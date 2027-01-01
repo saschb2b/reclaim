@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/boards.h"
 #include "game/look/her_room.h"
 #include "game/look/trees.h"
 #include "game/look/home_things.h"
@@ -547,6 +548,7 @@ void add_loose(double x, double y, double z, double r, double own, Corners& to) 
 
 double foot_of(const Land& land, const Thing& thing) { 
     if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
+    if (thing.kind == Thing::kBoards) return 0;  // They lie from one bank to the other.
     if (thing.kind != Thing::kBank) return land.height_at(thing.x, thing.y);
     const double turn = (thing.look - 0.5) * kTau;
     return land.height_at(thing.x - std::cos(turn) * kCell, thing.y - std::sin(turn) * kCell) - thing.deep;
@@ -628,6 +630,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kDrift: add_drift(thing, look, to); break;
     case Thing::kBank: add_bank_piece(thing, look, to, rough), built.wide = thing.deep > 6 ? 17 : 0, built.deep = 10; break;
     case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
+    case Thing::kBoards: add_boards(thing, to); break;
     }
     return built;
 }
