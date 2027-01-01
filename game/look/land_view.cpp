@@ -162,7 +162,7 @@ bool LandView::prepare(const Rules& state, bool title) {
 bool LandView::prepare_room() {
     if (room_ready_) return false;
     if (first_draws_.empty()) {
-        next_uses_ = FirstUses::kRooms;
+        next_uses_ = FirstUses::kTitle;
         // She can first see the woman when the roof opens.
         scene_.living_programs(first_draws_);
         for (const auto kind : {ShaderSet::kSunbeam, ShaderSet::kSunPatch, ShaderSet::kStillInLight}) {
@@ -170,6 +170,10 @@ bool LandView::prepare_room() {
         }
         // The two lighter qualities use the outdoor programs in the house too.
         if (is_full(quality_)) {
+            // The first reflection pass comes as soon as the roof starts to open.
+            for (const auto kind : {ShaderSet::kMeadowMirrored, ShaderSet::kPlantMirrored, ShaderSet::kBodyMirrored}) {
+                first_draws_.push_back(shaders_[kind]);
+            }
             first_draws_.push_back(shaders_[ShaderSet::kRelief]);
             first_draws_.push_back(shaders_[ShaderSet::kBody]);
         }
