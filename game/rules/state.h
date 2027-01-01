@@ -78,6 +78,7 @@ struct Hero : Body {
 struct Noise {
     double x, y, r;
     bool knock = false;
+    bool low = false;  // on the floor of the old channel
 };
 
 // One step to listen. Two to know where. A stone holds the ear, never the nose or the eye.
@@ -98,6 +99,7 @@ struct Beast : Body {
         kUnder, kRise, kStuck, kBack, kDigs, kGone,                                                      // of what sleeps in the mud, which leaps, too
         kBulge, kJump, kMouth, kHome, kTired, kRests,                                                    // and of the old one
         kListen, kBank,  // a wolf checks a lost trail or paces the water's edge
+        kOver, kDrops,   // stands on the bridge over her, and jumps down to her
     } state = kRest;
     int number = 0;              // of all, for what hits each of them once
     int k = 0;                   // of its kind
@@ -218,7 +220,7 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards, kTrickles,  // sand from between the stones of the bridge, because somebody has stopped on it
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
     int k = -1;             // kPasses gives the hill that passed the camp

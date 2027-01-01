@@ -114,6 +114,7 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     const Particle here = fx.at(event.x, event.y);
     switch (event.kind) {
     case Event::kFoot: {
+        if (state.is_below(state.hero) && length(event.x - state.hero.x, event.y - state.hero.y) < 8) break;  // nobody sees it below the bridge
         const bool is_soft = !is_grass(state, event.x, event.y);
         fx.stir_up(here, 1, 5, is_soft ? 2.0f : 1.4f, is_soft ? 0.42f : 0.16f);
         if (is_soft) fx.crumbs(here, 1, 0.45f, 0.9f, 0.6f);
@@ -161,7 +162,21 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
     case Event::kHit: crumble(state, event, 1, fx); break;
     case Event::kDull: crumble(state, event, 0.4, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
-    case Event::kThud: fx.splash(here, 18); break;
+    case Event::kThud:
+        if (fx.is_water(event.x, event.y)) fx.splash(here, 18);
+        else fx.stir_up(here, 12, 16, 3.0f, 0.55f), fx.crumbs(here, 8, 1.1f, 1.6f, 1.0f);
+        break;
+    case Event::kTrickles: {  // over both edges of the bridge, down into the bed
+        const Point down = state.land.channel.at(event.x, event.y).down;
+        for (const double side : {-1.0, 1.0}) {
+            double x = event.x, y = event.y;
+            for (int i = 0; i < 12 && state.land.bridge_at(x, y) == kPassage; i++) x += down.x * side * 3, y += down.y * side * 3;
+            const Particle edge = fx.at(x, y, std::max(0.0, fx.floor_at(event.x, event.y) - fx.floor_at(x, y)));
+            fx.crumbs(edge, 4, 0.18f, 0.1f, 0.8f);
+            fx.stir_up(fx.at(x, y), 2, 5, 1.8f, 0.4f);
+        }
+        break;
+    }
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
     default: break;

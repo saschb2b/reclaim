@@ -13,17 +13,19 @@ std::vector<Channel::Section> channel_of_the_heath() {
     return line;
 }
 
+bool is_mud_below(const Land& land, double x, double y) { return land.channel.at(x, y).across(x, y) > -7; }
+
 namespace {
 
 // The mud has dried in the sun. In the shade of the left wall it has stayed whole, and there a step is quiet.
 void cover_floor(Land& land) {
-    constexpr double kOpens = 3, kSun = -7;
+    constexpr double kOpens = 3;
     for (size_t i = 0; i < land.cells(); i++) {
         const Point p = land.middle(static_cast<int>(i));
         const Channel::Reach bed = land.channel.at(p.x, p.y);
         if (!bed.inside() || bed.depth < kOpens || land.solid[i] == kSheer) continue;
         land.grass[i] = land.full[i] = land.reed[i] = 0;
-        land.ground[i] = bed.depth >= Channel::kCover && bed.across(p.x, p.y) > kSun ? Ground::kSkins : Ground::kBare;
+        land.ground[i] = bed.depth >= Channel::kCover && is_mud_below(land, p.x, p.y) ? Ground::kSkins : Ground::kBare;
     }
 }
 

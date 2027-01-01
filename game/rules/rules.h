@@ -97,7 +97,7 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock, land.is_low(hero.low, x, y)}); }  // Rain is louder than a step.
     Point near_water(double x, double y, double deep = 0.3) const;
 
     // hero.cpp, skills.cpp
@@ -133,6 +133,9 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
+    bool is_over(const Beast& wolf) const;
+    std::vector<Noise> heard_by(const Beast& wolf) const;
+    bool listen_down(Beast& wolf, double dt);
     void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
     void pace_bank(Beast& wolf, double ahead, double dt);

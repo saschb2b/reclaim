@@ -135,7 +135,7 @@ bool Rules::sense(Beast& wolf, double dt) {
         wolf.suspects += std::min(1.6, smell) * dt * (is_asleep ? 0.72 : 0.95);
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
-    const auto sound = wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
+    const auto sound = wolf.ear.listen(heard_by(wolf), wolf, is_asleep || wolf.rising > 0, dt);
     // A first footstep can interrupt a walk, but it takes two to replace a place it already knows.
     const bool listening = sound == Ear::kFirst && wolf.state == Beast::kAlert;
     if (!sure && !listening && sound != Ear::kQuiet) {
@@ -200,6 +200,7 @@ void Rules::step_wolf(Beast& w, double dt) {
     push(w, dt, kOnFoot, 6);
     hold_in_thorns(w);
     if (w.under) return;
+    if (!awake && (w.trip == Beast::kRange || w.state == Beast::kDrops) && listen_down(w, dt)) return;
     // Only a blow takes a thirsty hill out of line. It can still follow the one who struck it.
     const bool passing = w.trip == Beast::kOut || w.trip == Beast::kIn;
     const bool sure = w.state != Beast::kReturn && (!passing || w.hunts()) && sense(w, dt);

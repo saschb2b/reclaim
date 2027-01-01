@@ -11,4 +11,7 @@ std::vector<Channel::Section> channel_of_the_heath();
 // Sinks it into the ground. Its sides are too steep to walk. Nothing grows in it, and below the sun the mud on its floor has curled up into loud skins.
 void lay_channel(Land& land, std::vector<Channel::Section> line);
 
+// Whether the curled mud lies there, on the floor below the bridge too. The strip along the left wall is free of it.
+bool is_mud_below(const Land& land, double x, double y);
+
 }  // namespace reclaim

@@ -45,10 +45,10 @@ void both_ends() {
         with.run = how == 1, with.roll = how == 2;
         check(along(g, east, with), "she gets through below the bridge");
         check(!g.is_below(g.hero) && is_in(g), "and comes out in the channel");
+        g.run(1);  // out of the roll
         g.put(from.x, from.y);
         const Point other = east ? kEast : kWest;
-        const bool was_below = g.wait(8, [&] { return g.is_below(g.hero); }, g.to(other.x, other.y));
-        check(was_below && g.underfoot(g.hero.x, g.hero.y) == Footing::kStone, "the sun has never dried the mud below the bridge");
+        check(g.wait(8, [&] { return g.is_below(g.hero) && carries(g.underfoot(g.hero.x, g.hero.y)) == 60; }, g.to(other.x, other.y)), "the mud goes on below the bridge");
     }
 }
 
@@ -167,16 +167,18 @@ void evening() {
     check(crossed == 120 && !called && !bitten, "all six pass overhead and none finds her");
 }
 
-// From the fork before the bridge to the heath behind it, forty times each way. On the floor she keeps to the shaded wall or walks over the curled mud.
-enum Way { kRoad, kQuiet, kLoud };
+// From the fork before the bridge to the heath behind it, forty times each way. On the floor she keeps to the shaded wall, walks over the curled mud, or does that
+// and stands still whenever somebody is on the bridge.
+enum Way { kRoad, kWall, kMud, kCareful, kHurries };
+constexpr const char* kWays[] = {"road", "along the wall", "over the mud", "over the mud, and she waits", "along the wall, but she runs"};
 struct Trip {
-    int there = 0, called = 0, bitten = 0, heard = 0, above = 0;
+    int there = 0, called = 0, bitten = 0, stopped = 0, jumped = 0;
     double seconds = 0;
 };
 Trip travel(Way way, double from, double till) {
     static const Line kLines[] = {
         {{628, 652}, {668, 624}, {753, 569}, {815, 512}},
-        {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {712, 716}, {683, 702}, {662, 680}, {648, 672}, {628, 652}, {611, 622}, {590, 598}, {560, 580}, {526, 583}, {498, 574}},
+        {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {706, 712}, {683, 698}, {661, 674}, {640, 647}, {622, 622}, {604, 604}, {584, 590}, {562, 581}, {526, 583}, {498, 574}},
         {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {698, 726}, {664, 706}, {644, 684}, {628, 652}, {598, 628}, {574, 610}, {556, 594}, {526, 583}, {498, 574}},
     };
     Trip sum;
@@ -186,14 +188,20 @@ Trip travel(Way way, double from, double till) {
         g.clock = lerp(from, till, std::fmod(seed * 0.61803, 1));  // not in step with their rounds
         g.place_pack();
         g.put(588, 684);
-        bool there = true, called = false, above = false;
+        bool there = true, called = false, stopped = false, jumped = false;
         const double start = g.time;
-        for (const Point& to : kLines[way]) {
+        for (const Point& to : kLines[way == kHurries ? kWall : std::min<int>(way, kMud)]) {
             bool near = false;
-            for (int i = 0; i < 8 * 60 && there && !near; i++) {
-                g.press(g.to(to.x, to.y));
+            for (int i = 0; i < 25 * 60 && there && !near; i++) {
+                const bool is_watched = std::any_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) {
+                    return w.state == Beast::kOver || (!w.hunts() && length(w.x - kOver.x, w.y - kOver.y) < 62);
+                });
+                const bool waits = way == kCareful && is_watched && g.is_low(g.hero) && length(g.hero.x - kOver.x, g.hero.y - kOver.y) < 92;
+                Input in = waits ? Input{} : g.to(to.x, to.y);
+                in.run = way == kHurries;
+                g.press(in);
                 called |= g.hunted();
-                for (const Beast& w : g.wolves) above |= g.is_below(g.hero) && g.land.bridge_at(w.x, w.y) == kPassage;
+                for (const Beast& w : g.wolves) stopped |= w.state == Beast::kOver, jumped |= w.state == Beast::kDrops;
                 near = length(g.hero.x - to.x, g.hero.y - to.y) < 7;
                 there = g.hero.hp == kHearts;
             }
@@ -202,20 +210,22 @@ Trip travel(Way way, double from, double till) {
         const double took = g.time - start;
         g.run(4);  // a hunt goes on behind her
         called |= g.hunted();
-        sum.there += there, sum.called += called, sum.bitten += g.hero.hp < kHearts, sum.above += above, sum.heard += g.notes.heard > 0, sum.seconds += took / 40;
+        sum.there += there, sum.called += called, sum.bitten += g.hero.hp < kHearts, sum.stopped += stopped, sum.jumped += jumped, sum.seconds += took / 40;
     }
     return sum;
 }
 
 void trips() {
-    int bitten[3]{};
-    for (const bool is_dusk : {true, false}) for (const Way way : {kRoad, kQuiet, kLoud}) {
+    int bitten[5]{};
+    for (const bool is_dusk : {true, false}) for (const Way way : {kRoad, kWall, kMud, kCareful, kHurries}) {
         const Trip one = is_dusk ? travel(way, 0.535, 0.56) : travel(way, 0.6, 0.88);
-        printf("%s, %s. %d/40 there, %d hunted, %d bitten, %d heard, %d with one overhead, %.1f s\n", is_dusk ? "Dusk" : "Night",
-               way == kRoad ? "road" : way == kQuiet ? "floor, by the wall" : "floor, over the mud", one.there, one.called, one.bitten, one.heard, one.above, one.seconds);
+        printf("%s, %s. %d/40 there, one stopped over her %d, jumped down %d, hunted %d, bitten %d, %.1f s\n", is_dusk ? "Dusk" : "Night", kWays[way], one.there, one.stopped, one.jumped, one.called,
+               one.bitten, one.seconds);
         if (!is_dusk) bitten[way] = one.bitten;
     }
-    check(bitten[kRoad] > 2 * bitten[kQuiet] && bitten[kRoad] > 2 * bitten[kLoud], "at night the floor is the safer way");
+    check(bitten[kRoad] > 30, "the road is no way at night");
+    check(bitten[kMud] >= 14 && bitten[kMud] <= 26, "whoever hurries over the mud is bitten about every second time");
+    check(bitten[kWall] <= 5 && bitten[kCareful] <= 5, "quiet feet and patience get through");
 }
 
 // The night is filled in for whoever sleeps through it. Then the pair of the mud goes on over the bridge, too.

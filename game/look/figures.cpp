@@ -192,6 +192,11 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         once("pants", 0.7, beast.t / 0.7);
         if (beast.bit) once("bites", kBites, one.bites / kBites, 0.02);
         break;
+    case Beast::kOver: is("hears", 0.2); break;
+    case Beast::kDrops:
+        if (beast.t < 0.35) once("crouches", 0.35, beast.t / 0.35, 0.1);
+        else once("leaps", 0.3, (beast.t - 0.35) / 0.3, 0.03), shown.up = kLeaps * std::sin(3.14159 * shown.part);
+        break;
     case Beast::kFlee: is("flees", 0.15); break;
     case Beast::kWary: is(goes ? "walks" : "keeps_away", 0.4); break;
     default: is(goes ? "walks" : "stands", 0.35); break;
