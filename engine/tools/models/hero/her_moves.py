@@ -56,7 +56,7 @@ def foot(t, side):
     else:
         k = (t - on) / (1 - on)
         y, z, toes = STEP - 2 * STEP * soft(k), LIFT * math.sin(math.pi * k), -.55 * (1 - k) ** 2 + .35 * k * k
-    return (side * 1.55, y * .96 + .15, z), (side * .16, -1, toes)
+    return (side * 1.55, y * .96 + .15, z), (.14 if side > 0 else -.84, -1, toes)  # the right one turns out
 
 
 def walks(t):
@@ -92,6 +92,109 @@ def listens(t):
     """On her knees, her ear on the step and her palm beside it. She breathes with what breathes down there: slower than any human being, once in a round."""
     p = more(KNEELS, hips=(0, .05 * wave(t), .10 * wave(t)), above=(0, -1.2 * wave(t), 0), head=(0, 0, .8 * wave(t)))
     return dict(p, gust=t, shows=dict(shut=1.0))
+
+
+# ---- On her bench ----
+# Her right boot turns out, 40 degrees, and the left one 8: one sees it under the hem, in every step, and later in old prints
+TOES = (.14, -1, 0), (-.84, -1, 0)
+DOZING, PEEKING = (46, -.10), (4, .06)  # the hat over her eyes, and up on one finger
+SITS = dict(STANDS, hips=(0, .9, -3.75), below=(0, -8, 0), above=(2, 30, -3), head=(-2, -12, 5), neck=(0, -1.35, -.4), feet=((1.9, -5.3, 0), (-2.4, -4.6, 0)), toes=TOES, knees=((.10, -1, .5), (-.30, -1, .5)), swivel={},
+            left=((2.6, -4.6, 8.6), (.75, -.6, .05), (-.15, -.75, -.10), (.95, .45, .05)), right=((-1.9, -4.4, 8.3), (.7, -.7, 0), (-.1, -.35, -1), (-.8, .8, 0)), loose=dict(right=0), fingers={1: 1.0, -1: .30}, blow=.55, tucked=.46, hat=DOZING)
+
+
+def asleep(p, t, much=1.0):
+    """As one pretends it: a breath that is a little too deep."""
+    breath = (.5 - .5 * math.cos(TAU * t)) ** 1.4 * much
+    p = more(p, hips=(0, 0, .03 * breath), above=(0, -2.6 * breath, 0), head=(0, 2.0 * breath, 1.0 * breath))
+    return dict(p, right=moved(p['right'], 0, 0, .10 * breath), left=moved(p['left'], 0, 0, .12 * breath), gust=t, shows=dict(shut=1.0))
+
+
+def dozes(t):
+    return asleep(SITS, t)
+
+
+SMELLS = dict(SITS, above=(2, 21, -3), head=(-2, -33, 2), neck=(0, -1.5, -.1))
+
+
+def smells(t):
+    """Her nose goes up below the brim and says twice what it has found."""
+    up = soft(float(np.clip(t / .22, 0, 1)))
+    sniffs = sum(math.exp(-((t - at) / .035) ** 2) for at in (.36, .50))
+    p = more(mix(SITS, SMELLS, up), head=(0, -5 * sniffs, 0), above=(0, -2 * sniffs, 0))
+    return dict(p, hat=(46 - 6 * sniffs, -.10), gust=t, shows=dict(shut=1.0))
+
+
+HEARS = dict(SITS, above=(-10, 26, 7), head=(-34, -20, 20))  # From behind one sees a hat and a back. So the hat does it: it goes to the side of the sound, and one edge of it goes up
+
+
+def hears(way, t):
+    """`way`: -1 to her right, 1 to her left. She listens with one ear, and nothing else of her moves."""
+    p = more(HEARS, head=(0, 0, 1.5 * wave(t)))
+    if way > 0:
+        p = dict(p, above=(12, 26, -9), head=(36, -20, -20))
+    return dict(p, gust=t, shows=dict(shut=1.0))
+
+
+PEEKS = dict(SITS, below=(-10, -8, 0), above=(-52, 14, 4), head=(-62, -36, 4), right=((-6.0, .2, 19.6), (.2, -.2, 1), (.3, -.9, .2), (-.8, .3, -.6)), fingers={1: 1.0, -1: .7}, hat=PEEKING)
+
+
+def finger(p):
+    """The finger is where the brim is, in the middle over her face."""
+    from her import person
+    at = person(p).on_head(-.10, -.92, .80 + p['hat'][1])
+    return dict(p, right=(tuple(float(v) for v in at + vec(0, 0, -.9)), *p['right'][1:]))
+
+
+PEEKING_NOW = finger(PEEKS)
+
+
+def peeks(t):
+    """One finger holds the hat up. One eye would do, but she wants to see all of it."""
+    return dict(more(PEEKING_NOW, head=(1.2 * wave(t), .8 * wave(t, 2), 0)), gust=t, shows=dict(shut=lids(t, .55)))
+
+
+CAUGHT = finger(dict(SITS, above=(0, 20, 0), head=(0, -30, 0), right=PEEKS['right'], fingers={1: 1.0, -1: .6}, hat=PEEKING))
+
+
+def drops(t):
+    """And the hat is down again, as if nothing had been. Her hand finds her knee a little too late."""
+    down = soft(float(np.clip((t - .10) / .22, 0, 1)))
+    p = through(((0, PEEKING_NOW), (.22, CAUGHT), (.45, mix(CAUGHT, SITS, .45)), (.85, SITS), (1, SITS)), t)
+    p = finger(dict(p, hat=mix(PEEKING, DOZING, down))) if t < .30 else p
+    return dict(p, hat=mix(PEEKING, DOZING, down), gust=t, shows=dict(shut=float(t > .16)))
+
+
+def bare(t):
+    """The hat is gone. Her hand is where it was, and she looks after it."""
+    p = dict(SITS, above=(-6, 14, 0), head=(-14, -26, 4), right=((-3.9, -1.6, 20.6), (.3, -.6, .5), (.5, -.3, .9), (-.9, .4, -.5)), fingers={1: 1.0, -1: .10}, hat=None, blow=.9)
+    return dict(more(p, head=(6 * wave(t), 1.5 * wave(t, 2), 0)), right=moved(p['right'], .2 * wave(t, 2), 0, .25 * wave(t, 2, .2)), gust=2 * t % 1, shows=dict(shut=lids(t, .4)))
+
+
+def touched(t):
+    """Got you. She laughs without opening her eyes: it does not count."""
+    shakes = max(0, math.sin(TAU * 4 * t)) * (1 - t)
+    p = more(SITS, above=(0, -10, 0), head=(4 * math.sin(math.pi * t), -16, 0))
+    return dict(more(p, hips=(0, 0, .10 * shakes), above=(0, 3 * shakes, 0)), hat=(34, -.06), gust=t, shows=dict(glad=1.0))
+
+
+CHASE, FAST = 5.2, .58  # how long half a step is, and for how long a foot is on the ground
+
+
+def chases(t):
+    """After her hat, as fast as sixty-six years and a heavy wrap let her: her free arm is there before her, and the foot that turns out does not turn in for it."""
+    def foot_(t, side):
+        on = FAST
+        if t < on:
+            y, z, toes = -CHASE + 2 * CHASE * t / on, 0, .25 * max(1 - t / .10, 0) - .75 * max((t / on - .68) / .32, 0)
+        else:
+            k = (t - on) / (1 - on)
+            y, z, toes = CHASE - 2 * CHASE * soft(k), 1.7 * math.sin(math.pi * k), -.75 * (1 - k) ** 2 + .25 * k * k
+        way = TOES[0] if side > 0 else TOES[1]
+        return (side * 1.55, y * .96 + .15, z), (*way[:2], toes)
+    left, right = foot_(t % 1, 1), foot_((t + .5) % 1, -1)
+    beat, over = wave(t, 2, .02), wave(t, 1, .05)
+    p = dict(STANDS, hips=(.75 * over, -.5, -.55 + .24 * beat), below=(9 * wave(t, 1, .25), -6, -4 * over), above=(-8 * wave(t, 1, .25), 36, 4 * over), head=(-2 * wave(t, 1, .25), -52, 2 * over), feet=(left[0], right[0]), toes=(left[1], right[1]), knees=((.12, -1, 0), (-.30, -1, 0)), blow=1.0, gust=t, tucked=.46)
+    return dict(p, right=((-3.6 + .3 * over, -6.2 + .5 * beat, 13.2 + .5 * beat), (.3, -1, .2), (.15, -1, .25), (-.9, .5, -.4)), fingers={1: 1.0, -1: .04}, loose=dict(right=0), left=moved(STANDS['left'], .2 * over, 0, .25 * beat))
 
 
 # Up from there as an old woman does it: she pushes herself off the step, brings one foot ahead, and then a hand on that knee has to help. Her back is the last that comes up.
@@ -157,6 +260,8 @@ def holds(t):
     return dict(p, shows=dict(glad=1.0))
 
 
-MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60), watches=dict(pose=watches, seconds=7.0, loop=True),
+MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), watches=dict(pose=watches, seconds=7.0, loop=True),
              listens=dict(pose=listens, seconds=5.0, loop=True), at_right=dict(pose=lambda t: touches(AT_RIGHT, t), seconds=5.4, loop=True), at_left=dict(pose=lambda t: touches(AT_LEFT, t), seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
-             gets_up=dict(pose=gets_up, seconds=2.2))
+             gets_up=dict(pose=gets_up, seconds=2.2),
+             dozes=dict(pose=dozes, seconds=3.8, loop=True), smells=dict(pose=smells, seconds=1.8), hears_right=dict(pose=lambda t: hears(-1, t), seconds=3.0, loop=True), hears_left=dict(pose=lambda t: hears(1, t), seconds=3.0, loop=True),
+             peeks=dict(pose=peeks, seconds=3.4, loop=True), drops=dict(pose=drops, seconds=1.1), touched=dict(pose=touched, seconds=1.6), bare=dict(pose=bare, seconds=2.4, loop=True), chases=dict(pose=chases, seconds=.62, loop=True, ahead=2 * CHASE * .96 / FAST / .62))

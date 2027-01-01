@@ -53,7 +53,7 @@ BUILD = dict(HERS, hips=9.8, neck=16.1, head=6.9, leg=(4.30, 4.10), arm=(3.75, 3
              thigh=(1.40, 1.00), calf=1.02, ankle=.68, neck_thick=.128, hand=1.30, upper=(.80, .66), fore=(.80, .54), deltoid=.98, girdle=(.80, .70), slope=(.56, .56, .48, .38), foot=(4.3, 1.22))
 
 # Taper's own stance, the same leg and the same tilt, but calmer: she needs less of it
-STANDS = dict(hips=(.70, -.60, -.18), below=(-5, -15, 6), above=(5, 27, -5), head=(-7, -50, 6), neck=(0, -1.45, -.45), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
+STANDS = dict(hips=(.70, -.60, -.18), below=(-5, -15, 6), above=(5, 27, -5), head=(-7, -50, 6), neck=(0, -1.45, -.45), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.14, -1, 0), (-.84, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
               left=((4.7, -4.4, 10.8), (.70, -.68, .10), (-.15, -.75, -.10), (.95, .45, .05)), right=((-5.2, -.9, 8.7), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: 1.0, -1: .38}, blow=1.0, opens=0.0)
 POSES = {
     # Somebody is cold and has not said so. The arm goes up, and she looks at them and not at the wind
@@ -247,7 +247,7 @@ def skirt_as(w, p):
     apart = lambda q, one, two: np.linalg.norm(q - one - np.clip(((q - one) @ (two - one)) / max((two - one) @ (two - one), 1e-6), 0, 1)[..., None] * (two - one), axis=-1)
     knees = {s: w.legs[s]['knee'] for s in (1, -1)}
     free = max((1, -1), key=lambda s: -knees[s][1] + abs(knees[s][0] - hip[0]) * .3)  # the leg that does not carry her
-    rows, lowest = [], 2.2 - 1.7 * smooth(8.6, 6.4, hip[2])  # on the ground when she kneels
+    rows, lowest = [], p.get('hem', 2.2) - 1.7 * smooth(8.6, 6.4, hip[2])  # on the ground when she kneels
     heights = np.linspace(hip[2] - .4, lowest, 26)
     for z in heights:
         far = smooth(hip[2] - .4, lowest, z)
