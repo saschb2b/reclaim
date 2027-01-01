@@ -333,7 +333,7 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
 
 // Her legs are short: she hops when she creeps, and what is a walk for Taper is half a run for her.
 Figures::Shown Figures::shown_of(One& one, const Hero& young, const Rules& state) const {
-    constexpr double kCreeps = 40, kWalks = 120, kTouches = 2.0;
+    constexpr double kCreeps = 64, kWalks = 120, kTouches = 2.0;  // pixels in a second: up to half a push she creeps
     Shown shown;
     shown.is_there = young.young;
     shown.turned = degrees_of(young.dir), shown.half = 4, shown.over = 0.12;
