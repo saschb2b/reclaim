@@ -167,7 +167,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 9. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
 10. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
 11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them. [The people](PEOPLE.md) says who they are, and it tells the secret.
 13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
 14. **The edge, and the first shore below it.** The lake of the heath runs over, and one goes down after the water. Not before somebody who plays the heath would like to stay a little longer. A rough trial of the edge in bare ground comes much earlier, because everything about [the deep](THE-DEEP.md) depends on it.
 15. **The second land above.**
