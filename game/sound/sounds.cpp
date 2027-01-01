@@ -248,6 +248,8 @@ void Sounds::fight(const Rules& state) {
             const bool wet = event.kind == Event::kPlop;
             shot(wet ? one_of(kWadeSteps, kWadeEnd, last_blow_) : one_of(kStoneSteps, kStoneEnd, last_blow_), (wet ? loud::kWade : loud::kStone) * std::sqrt(carries / kCarries), event.x, event.y, state, rolls_.between(1.10, 1.25));
         }
+        if (event.kind == Event::kLap) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 0.55 * loud::kWade, event.x, event.y, state, 1.45);
+        if (event.kind == Event::kHeapBreath) shot(kDeepLeft, 0.35 * loud::kBreath, event.x, event.y, state, 1.6);
         if (event.kind == Event::kSplash) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 1.5 * loud::kWade, event.x, event.y, state, 0.78);
         if (!hits && event.kind != Event::kDull) continue;
         if (!event.blade) {  // a stone or a gust has hit it, somewhere

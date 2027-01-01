@@ -38,6 +38,7 @@ private:
         double up = 0;        // so high in the air it is,
         double sunk = 0;      // and so deep in the water
         double buried = 0;    // or in loose ground, which hides that part of it
+        double breath = 0;    // how far the heap has filled with air
         double looks = 0;     // so far to its left it turns its head, in degrees
         bool is_there = true, is_danger = false;
         bool is_around = false;  // She holds her wrap open around Taper.

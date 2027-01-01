@@ -87,7 +87,7 @@ void Rules::start_heath(bool is_awake) {
 
 // The ashes go into the ground, and the water comes back.
 void Rules::place_ashes() {
-    hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
+    bowl = {}, hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
@@ -142,7 +142,7 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
-        clock = 0.47, waits_for_okka = true;
+        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
         signs = learned;
         break;
@@ -413,6 +413,7 @@ void Rules::step(double dt, Input input) {
     if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
     else if (passed) quiet += dt;
     step_people(dt);
+    step_bowl(dt);
     step_wolves(dt);
     if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();
