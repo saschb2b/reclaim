@@ -52,9 +52,11 @@ void LandView::open(const Size& shown, Quality quality) {
     const Fitting fitting = fit_to(own, quality, steps_in(own));
     const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
     const TiltedCamera::Sides more = sides_of(placing, fitting.scene);
+    const TiltedCamera::Sides most{more.left + room.left, more.top + room.top, more.right + room.right, more.bottom + room.bottom};
+    usual_ = more;
     scene_.camera.show_beside(more);
-    scene_.atlas.show_beside(more);
-    rooms_.see_beside(more);
+    scene_.atlas.show_beside(most);
+    rooms_.see_beside(most);
     if (is_other) {
         scene_.open(quality);
         effects_.open(quality, shaders_.noise());
@@ -68,6 +70,10 @@ void LandView::open(const Size& shown, Quality quality) {
     scene_.choose_hero(0, Taper::kName);
     if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
+}
+
+void LandView::draw_back(const TiltedCamera::Sides& more) {
+    scene_.camera.show_beside({usual_.left + more.left, usual_.top + more.top, usual_.right + more.right, usual_.bottom + more.bottom});
 }
 
 void LandView::close() {
@@ -280,6 +286,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const Size size = scene_.size();
     graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
     graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
+    if (over_the_edge) over_the_edge(sky_of(state).hour);
     low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
     graphics_.reset_target();
     graphics_.set_settings(before);
