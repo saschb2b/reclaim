@@ -29,7 +29,7 @@ vec3 least_on(vec3 facing) { return Least.rgb * smoothstep(-0.10, 0.80, facing.z
 )";
 
 // So dense are the clouds between a place and the main light, from 0 to 1. `Cover`: one over how wide their picture lies there, from where to where in it
-// they get dense, and how much they do that in two steps with a torn edge, which has a lighter rim.
+// they get dense, and how much they are single clouds with a torn rim, below which nothing else throws a shadow.
 constexpr const char* kCloudCover = R"(
 uniform vec4 Cover;
 uniform vec3 CloudsAt;  // so far they have gone (Clouds in wind.h), and how much they are of the large picture (Mood::clouds_large)
@@ -37,11 +37,8 @@ float cover_at(vec2 from) {
     vec2 at = from * Cover.x + CloudsAt.xy;
     float dense = noise(at).g;
     if (CloudsAt.z > 0.0) dense = mix(dense, noise(at * (2.0 / 3.0) + 0.23).g, CloudsAt.z);
-    float soft = smoothstep(Cover.y, Cover.z, dense);
-    if (Cover.w <= 0.0) return soft;
-    dense += (noise(at * 9.0).r - 0.5) * 0.07;
-    float first = smoothstep(Cover.y, Cover.y + 0.05, dense);
-    return mix(soft, 0.66 * first + 0.34 * smoothstep(Cover.z, Cover.z + 0.05, dense) - 0.14 * smoothstep(Cover.y - 0.07, Cover.y, dense) * (1.0 - first), Cover.w);
+    if (Cover.w > 0.0) dense += (noise(at * 5.0).r - 0.5) * 0.05 * Cover.w;
+    return smoothstep(Cover.y, Cover.z, dense);
 }
 // Below a cloud with an edge there is hardly any sun, so nothing throws a shadow there either: how much of the light is left of which a shadow can take something.
 float left_by_clouds(vec2 from, float much) { return Cover.w > 0.0 && much > 0.0 ? clamp(1.0 - much * cover_at(from), 0.0, 1.0) : 1.0; }

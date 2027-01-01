@@ -33,7 +33,7 @@ void hours_differ(bool awake) {
     check(warm(morning.ambient) < 0.8f * warm(late.ambient), "and the shade is colder in the morning");
     check(late.clouds_from > noon.clouds_from + 0.2f, "late in the day hardly a cloud is in the way of the long shadows");
     check(night.clouds_large == 1 && noon.clouds_large == 0 && late.clouds_large == 0, "only at night the clouds are few and large");
-    check(night.clouds_from > 0.5f, "and less than half of the ground lies below them");
+    check(night.clouds_from + night.clouds_till > 1.0f, "and less than half of the ground lies below them");
     check(grey(dusk.ambient) * dusk.walls > 0.35f * grey(noon.ambient) * noon.walls, "at dusk one sees what stands");
 }
 

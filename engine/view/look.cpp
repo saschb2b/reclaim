@@ -305,7 +305,7 @@ void Look::put_back() const {
 void Look::put_clouds(const Mood& mood) const {
     const Clouds::Way way = Clouds::at(frame_.time);
     put(graphics_, "CloudsAt", {way.across, way.down, mood.clouds_large});
-    put(graphics_, "Cover", {1 / mood.clouds_wide, mood.clouds_from, mood.clouds_till, mood.clouds_steps});
+    put(graphics_, "Cover", {1 / mood.clouds_wide, mood.clouds_from, mood.clouds_till, mood.clouds_single});
 }
 
 void Look::put_ways(const RoomModel& room) const {

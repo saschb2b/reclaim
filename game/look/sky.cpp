@@ -38,7 +38,7 @@ constexpr struct {
 // from it are the clouds, what stands alone, and the walls of what was dug. All colours of an hour are in hours.cpp, this is what our land adds to them.
 struct Order {
     double hours;
-    float clouds, from, till, edge;  // so much of the main light they take, and how dense they have to be for it (Mood::clouds_from). A half of the ground is over 0.50
+    float clouds, from, till, edge;  // so much of the main light they take, how dense they have to be for it, and how much they are single ones (Mood::clouds_from). A half of the ground is over 0.50
     float large;               // 1: few and large ones, 0: more of them and smaller
     float in_shade;            // how light level ground looks in the shade of something
     float upright;             // what comes from everywhere and from the ground onto what stands is multiplied with this
@@ -48,21 +48,21 @@ struct Order {
 };
 constexpr Order kOrders[] = {
     // Night: the moon, and few large clouds
-    {0, 0.80f, 0.51f, 0.63f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
-    {4.5, 0.60f, 0.56f, 0.72f, 0.5f, 1, 0.50f, 0.8f, 1.4f, 1, 1.6f, 0.05f, {1, 1, 1}, {0.80f, 0.80f, 0.80f}, {1, 1, 1}},
+    {0, 0.80f, 0.38f, 0.74f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
+    {4.5, 0.60f, 0.38f, 0.82f, 0.5f, 1, 0.50f, 0.8f, 1.4f, 1, 1.6f, 0.05f, {1, 1, 1}, {0.80f, 0.80f, 0.80f}, {1, 1, 1}},
     // Morning: the land is still cool and grey, the first sun on it is pale as straw, and the last mist lies where it is low
-    {6.3, 0.88f, 0.50f, 0.62f, 1, 0.5f, 0.36f, 0.9f, 1.7f, 1.3f, 2.2f, 0.2f, {0.82f, 1.32f, 1.50f}, {0.70f, 0.88f, 0.98f}, {0.72f, 1.12f, 1.70f}},
-    {8.5, 0.86f, 0.50f, 0.62f, 1, 0, 0.38f, 0.9f, 1.3f, 1.2f, 1.2f, 0.4f, {0.96f, 1.22f, 1.34f}, {0.70f, 0.80f, 0.86f}, {0.84f, 1.04f, 1.30f}},
+    {6.3, 0.86f, 0.32f, 0.78f, 1, 0.5f, 0.42f, 0.9f, 1.7f, 1.3f, 2.2f, 0.2f, {0.82f, 1.32f, 1.50f}, {0.90f, 1.10f, 1.28f}, {0.72f, 1.12f, 1.70f}},
+    {8.5, 0.86f, 0.32f, 0.78f, 1, 0, 0.44f, 0.9f, 1.3f, 1.2f, 1.2f, 0.4f, {0.96f, 1.22f, 1.34f}, {0.92f, 1.10f, 1.26f}, {0.84f, 1.04f, 1.30f}},
     // Noon: shadows are short and hard, and clouds go over the open land
-    {12, 0.86f, 0.50f, 0.64f, 1, 0, 0.38f, 1, 0.9f, 1, 0.5f, 0.8f, {1.18f, 1.18f, 1.18f}, {0.64f, 0.64f, 0.64f}, {1, 1, 1}},
-    {15, 0.84f, 0.66f, 0.80f, 1, 0, 0.32f, 1, 1, 1.2f, 0.5f, 0.9f, {1.12f, 1.12f, 1.12f}, {0.64f, 0.62f, 0.62f}, {1, 1, 1}},
+    {12, 0.88f, 0.32f, 0.78f, 1, 0, 0.46f, 1, 0.9f, 1, 0.5f, 0.8f, {1.12f, 1.10f, 1.06f}, {0.97f, 1.10f, 1.34f}, {1, 1, 1}},
+    {15, 0.86f, 0.46f, 0.92f, 1, 0, 0.38f, 1, 1, 1.2f, 0.5f, 0.9f, {1.10f, 1.08f, 1.05f}, {0.82f, 0.88f, 1.06f}, {1, 1, 1}},
     // Late: hardly a cloud, and everything that stands draws a long line over warm ground
-    {16.8, 0.80f, 0.90f, 1.02f, 1, 0, 0.20f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.14f, 1.08f, 1.02f}, {0.64f, 0.55f, 0.58f}, {1, 1, 1}},
-    {18.8, 0.70f, 0.90f, 1.02f, 0.8f, 0, 0.24f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {1.08f, 1.02f, 0.96f}, {0.74f, 0.62f, 0.64f}, {1, 1, 1}},
+    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.20f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.14f, 1.08f, 1.02f}, {0.64f, 0.55f, 0.58f}, {1, 1, 1}},
+    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.24f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {1.08f, 1.02f, 0.96f}, {0.74f, 0.62f, 0.64f}, {1, 1, 1}},
     // Dusk: no sun and no edges. What is left of the light goes from one side to the other
     {19.6, 0.70f, 0.30f, 0.66f, 0.15f, 1, 0.60f, 0.55f, 1.4f, 1, 1.2f, 0.7f, {1.42f, 1.42f, 1.42f}, {1.04f, 0.98f, 1.02f}, {1, 1, 1}},
     {20.4, 0.70f, 0.32f, 0.66f, 0.15f, 1, 0.56f, 0.60f, 1.3f, 1, 1.2f, 0.5f, {1.48f, 1.48f, 1.48f}, {1.04f, 1.02f, 1.04f}, {1, 1, 1}},
-    {21.3, 0.80f, 0.51f, 0.63f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
+    {21.3, 0.80f, 0.38f, 0.74f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
 };
 
 Order order_at(double hours) {
@@ -125,7 +125,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         const auto now = [&](float usual, float mine) { return usual + (mine - usual) * open; };
         const auto seen_in = [&](const Colour& colour, const Colour& by) { return Colour{colour.red * now(1, by.red), colour.green * now(1, by.green), colour.blue * now(1, by.blue)}; };
         air = seen_in(air, order.air);
-        sky.noon.clouds = now(sky.noon.clouds, order.clouds), sky.noon.clouds_from = order.from, sky.noon.clouds_till = order.till, sky.noon.clouds_steps = order.edge;
+        sky.noon.clouds = now(sky.noon.clouds, order.clouds), sky.noon.clouds_from = order.from, sky.noon.clouds_till = order.till, sky.noon.clouds_single = order.edge;
         sky.noon.clouds_wide = kCloudsWide, sky.noon.clouds_large = order.large;
         sky.noon.in_shade = now(sky.noon.in_shade, order.in_shade);
         sky.noon.key = seen_in(sky.noon.key, order.key), sky.noon.ambient = seen_in(sky.noon.ambient, order.ambient), sky.noon.haze = seen_in(sky.noon.haze, order.air);

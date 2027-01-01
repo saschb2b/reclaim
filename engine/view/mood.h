@@ -39,9 +39,9 @@ struct Mood {
     // Under the open sky:
     Colour ground = {};          // comes back from there onto what stands upright
     Colour shade = {1, 1, 1};    // has what is left of the light without the main one, for the lighter qualities, which only darken there
-    // Shadows of clouds: how wide their picture lies on the ground in pixels, from where to where in it they get dense, and how much they do that in
-    // two steps with an edge instead of softly. And how light level ground looks in the shade of something, beside what lies in the sun.
-    float clouds_wide = 720, clouds_from = 0.45f, clouds_till = 0.70f, clouds_steps = 0;
+    // Shadows of clouds: how wide their picture lies on the ground in pixels, from where to where in it they get dense, and how much they are
+    // single clouds: then their rim is torn, and nothing else throws a shadow below them. And how light level ground looks in the shade of something, beside what lies in the sun.
+    float clouds_wide = 720, clouds_from = 0.45f, clouds_till = 0.70f, clouds_single = 0;
     float clouds_large = 0;  // So much they are of a second picture that is half as wide again, so that they are few and large.
     float in_shade = 0.54f;
 };
