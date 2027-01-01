@@ -12,7 +12,7 @@ Play throw_back(int seed) {
     g.clock = 0.2;
     g.blow(0);
     g.wolves.clear();
-    g.put(700, 700);
+    g.put(690, 790);
     g.hero.dir = kPi;
     g.press(button(&Input::ember));
     check(g.wait(3, [&] { return !g.smoke.empty(); }), "the first grass smokes");
@@ -62,11 +62,11 @@ int chased() {
         g.start_heath();
         g.clock = 0.2;
         g.blow(0);
-        g.put(510, 700);
+        g.put(240, 240);
         g.hero.dir = 0;
         g.wolves.resize(1);
         auto& w = g.wolves.front();
-        w.x = 630 + seed * 3, w.y = 700 + 48 * (g.dice.roll() - 0.5);
+        w.x = 360 + seed * 3, w.y = 240 + 48 * (g.dice.roll() - 0.5);
         w.post = {w.x, w.y}, w.state = Beast::kChase, w.dir = kPi;
         w.aim = {g.hero.x, g.hero.y}, w.has_aim = true;
         g.press(button(&Input::ember));
@@ -100,7 +100,7 @@ void signs() {
     g = Play(2);
     g.start_heath();
     g.blow(0);
-    g.put(700, 700);
+    g.put(690, 790);
     g.on[kWind] = kEmber;
     g.hero.dir = 0;
     g.press(button(&Input::ember));

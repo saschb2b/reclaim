@@ -25,10 +25,10 @@ void first_sound() {
 void boards() {
     Play g;
     g.start_heath();
-    g.put(698, 700);
-    const auto here = static_cast<size_t>(g.land.at(700, 700));
+    g.put(318, 240);
+    const auto here = static_cast<size_t>(g.land.at(320, 240));
     g.land.ground[here] = Ground::kBoards;
-    check(g.underfoot(700, 700) == Footing::kBoards, "a board has a sound of its own");
+    check(g.underfoot(320, 240) == Footing::kBoards, "a board has a sound of its own");
     for (bool run : {false, true}) {
         g.hero.stride = 30;
         g.hero.run = run ? 1 : 0;
@@ -44,28 +44,28 @@ void after_a_knock() {
     Play g;
     g.start_heath();
     g.blow(-kPi / 2);
-    g.land.each(700, 700, 80, [&](int cell, double, double) {
+    g.land.each(320, 240, 80, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
         g.land.solid[i] = 0;
         g.land.ground[i] = Ground::kStraw;
     });
-    g.put(700, 700);
+    g.put(320, 240);
     g.wolves.resize(1);
     Beast& wolf = g.wolves.front();
-    wolf.x = 700, wolf.y = 744, wolf.post = {700, 744}, wolf.dir = kPi / 2;
+    wolf.x = 320, wolf.y = 284, wolf.post = {320, 284}, wolf.dir = kPi / 2;
     wolf.state = Beast::kAlert, wolf.sign = Beast::kHeard, wolf.suspects = 0.6;
-    wolf.aim = {700, 810}, wolf.has_aim = true;
+    wolf.aim = {320, 350}, wolf.has_aim = true;
     wolf.t = 1.5;
-    wolf.ear.listen({{700, 810, 140, true}}, wolf, false, 0);
+    wolf.ear.listen({{320, 350, 140, true}}, wolf, false, 0);
     wolf.ear.left = 0.01;
     g.press({});
-    check(!wolf.ear.drawn && wolf.y > 744, "when the ear is free it still walks to the stone");
+    check(!wolf.ear.drawn && wolf.y > 284, "when the ear is free it still walks to the stone");
     g.hero.stride = 30;
     g.press({1, 0});
-    check(wolf.ear.left > 0 && wolf.aim.y == 810, "one step cannot give her place away after the knock");
+    check(wolf.ear.left > 0 && wolf.aim.y == 350, "one step cannot give her place away after the knock");
     g.hero.stride = 30;
     g.press({1, 0});
-    check(wolf.ear.follows && wolf.aim.y == 700, "two steps bring it round");
+    check(wolf.ear.follows && wolf.aim.y == 240, "two steps bring it round");
 }
 
 // The same crossing, once in the open, once on dry stubble and once in tall cover.
@@ -77,7 +77,7 @@ void pass(bool night, double high) {
         g.start_heath();
         g.clock = night ? 0.75 : 0.2;
         g.blow(-kPi / 2);
-        g.land.each(700, 700, 230, [&](int cell, double, double) {
+        g.land.each(320, 240, 230, [&](int cell, double, double) {
             const size_t j = static_cast<size_t>(cell);
             g.land.solid[j] = g.land.shelter[j] = 0;
             g.land.ground[j] = high ? Ground::kGrass : Ground::kPath;
@@ -85,11 +85,11 @@ void pass(bool night, double high) {
         });
         g.wolves.resize(1);
         Beast& w = g.wolves.front();
-        w.x = w.y = 700, w.post = {700, 700}, w.wind = g.wind.a;
+        w.x = 320, w.y = 240, w.post = {320, 240}, w.wind = g.wind.a;
         w.state = night ? Beast::kGuard : Beast::kSleep;
         w.dir = i % 2 ? kPi : kPi / 2;
         w.t = 0;
-        g.put(550, 675 - i / 2);
+        g.put(170, 215 - i / 2);
         g.hero.stride = i * 0.75;
         bool first = true, hunted = false;
         for (int t = 0; t < 300; t++) {

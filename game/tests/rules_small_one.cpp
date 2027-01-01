@@ -115,7 +115,7 @@ void an_hour(bool is_quiet) {
     g.start_heath(true);
     g.begin();
     if (is_quiet) g.wolves.clear(), g.sleepers.clear();
-    uint32_t r = 77;
+    uint32_t r = 78;
     const auto dice = [&] { r = r * 1103515245u + 12345u; return r / 4294967296.0; };
     int ways = 0;
     while (g.n.all < 3600 && ways < 400) {

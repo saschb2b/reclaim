@@ -1,0 +1,193 @@
+// The road crosses the old channel on a bridge. She can walk below it while the six walk above.
+#include "play.h"
+
+using namespace reclaim;
+using beyond::check;
+
+namespace {
+
+constexpr Point kWest{582, 606}, kEast{698, 722}, kOver{628, 652}, kNorth{700, 612}, kSouth{576, 690};
+constexpr Point kUpstream{606, 625}, kDownstream{650, 684};
+
+Play begin(int seed = 1, double clock = 0.3) {
+    Play g(seed);
+    g.start_heath();
+    g.clock = clock;
+    g.blow(0);
+    return g;
+}
+
+bool is_in(const Play& g) { return g.land.channel.at(g.hero.x, g.hero.y).inside(); }
+
+// Straight along the floor, from one bend to the next
+bool along(Play& g, bool east, Input with = {}) {
+    Line way{kWest, kUpstream, kDownstream, {670, 704}, kEast};
+    if (!east) std::reverse(way.begin(), way.end());
+    for (const Point& to : way) {
+        const bool there = g.wait(6, [&] {
+            Input in = g.to(to.x, to.y);
+            in.run = with.run, in.roll = with.roll;
+            g.press(in);
+            return length(g.hero.x - to.x, g.hero.y - to.y) < 9 || g.hero.hp < kHearts;
+        });
+        if (!there || g.hero.hp < kHearts) return false;
+    }
+    return true;
+}
+
+void both_ends() {
+    for (const bool east : {true, false}) for (const int how : {0, 1, 2}) {
+        Play g = begin();
+        g.wolves.clear();
+        const Point from = east ? kWest : kEast;
+        g.put(from.x, from.y);
+        Input with;
+        with.run = how == 1, with.roll = how == 2;
+        check(along(g, east, with), "she gets through below the bridge");
+        check(!g.is_below(g.hero) && is_in(g), "and comes out in the channel");
+        g.put(from.x, from.y);
+        const Point other = east ? kEast : kWest;
+        const bool was_below = g.wait(8, [&] { return g.is_below(g.hero); }, g.to(other.x, other.y));
+        check(was_below && g.underfoot(g.hero.x, g.hero.y) == Footing::kStone, "the sun has never dried the mud below the bridge");
+    }
+}
+
+void road() {
+    Play g = begin();
+    g.wolves.clear();
+    g.put(kNorth.x, kNorth.y);
+    check(g.walk(kSouth.x, kSouth.y), "the road goes on over the bridge");
+    bool low = false;
+    g.put(kOver.x, kOver.y);
+    check(!g.is_low(g.hero), "on the bridge she is not below it");
+    for (int i = 0; i < 16; i++) {  // No way down over its edge, on foot, with a roll or shoved by a blow
+        const double a = i * kTau / 16;
+        for (const int how : {0, 1, 2}) {
+            g.put(kOver.x, kOver.y);
+            g.hero.low = false, g.hero.roll = 0, g.hero.immune = 0, g.hero.hp = kHearts;
+            for (double& left : g.hero.cool) left = 0;
+            Input in{std::cos(a), std::sin(a)};
+            in.roll = how == 1;
+            if (how == 2) g.hurt_hero(1, g.hero.x - std::cos(a) * 6, g.hero.y - std::sin(a) * 6);
+            else g.wait(0.7, [&] { low |= g.is_low(g.hero); return false; }, in);
+            low |= g.is_low(g.hero);
+            check(!g.is_blocked(g.hero.x, g.hero.y, Rules::kOnFoot), "she stands on the road");
+        }
+    }
+    check(!low, "nobody falls from the bridge into the channel");
+}
+
+// Shoved and rolled about below it, she stays down there.
+void lips() {
+    Play g = begin();
+    g.wolves.clear();
+    for (const Point& from : {kUpstream, kDownstream}) for (int i = 0; i < 16; i++) for (const int how : {0, 1, 2}) {
+        g.put(from.x, from.y);
+        g.hero.roll = 0, g.hero.hp = kHearts;
+        check(g.wait(2, [&] { return g.is_below(g.hero); }, g.to(kOver.x, kOver.y)), "she walks in from the channel");
+        g.run(0.1, g.to(kOver.x, kOver.y));
+        for (double& left : g.hero.cool) left = 0;
+        g.hero.immune = 0;
+        const double a = i * kTau / 16;
+        Input in{std::cos(a), std::sin(a)};
+        in.roll = how == 1;
+        if (how == 2) g.hurt_hero(1, g.hero.x - std::cos(a) * 6, g.hero.y - std::sin(a) * 6);
+        else g.run(0.5, in);
+        check(g.is_below(g.hero) || (is_in(g) && !g.land.bridge_at(g.hero.x, g.hero.y)), "a wall on each side keeps her in the channel");
+    }
+}
+
+void apart() {
+    Play g = begin(1, 0.7);
+    g.put(kUpstream.x, kUpstream.y);
+    check(g.wait(2, [&] { return g.is_below(g.hero) && length(g.hero.x - kOver.x, g.hero.y - kOver.y) < 6; }, g.to(kOver.x, kOver.y)), "she stands below");
+    g.wolves.resize(1);
+    Beast& w = g.wolves[0];
+    w.x = kOver.x + 3, w.y = kOver.y, w.hp = 4, w.rising = 0;
+    w.state = Beast::kGuard, w.post = {w.x, w.y}, w.dir = std::atan2(g.hero.y - w.y, g.hero.x - w.x), w.trip = Beast::kRange;
+    check(!g.is_in_view(w, g.hero) && !g.is_in_view(g.hero, w), "neither sees the other through the road");
+    const Point before{g.hero.x, g.hero.y}, above{w.x, w.y};
+    w.state = Beast::kLeap, w.t = 0, w.bit = false;
+    g.press(button(&Input::sweep));
+    g.run(0.1);
+    check(g.hero.hp == kHearts && w.hp == 4, "no bite and no blade goes through it");
+    check(length(g.hero.x - before.x, g.hero.y - before.y) < 0.01, "and nobody is pushed aside by steps overhead");
+    check(!w.bit && length(w.x - above.x, w.y - above.y) > 1, "the leap goes on over her");
+    g.hero.low = false, g.hero.sweep = 0;
+    w.x = g.hero.x + 8, w.y = g.hero.y - 4, w.state = Beast::kLeap, w.t = w.hit_stop = 0, w.dir = kPi, g.hero.immune = 0;
+    g.run(0.1);
+    check(g.hero.hp < kHearts, "on the road the same leap hits");
+}
+
+void winds() {
+    Play g = begin();
+    g.wolves.clear();
+    g.blow(kPi / 4);
+    g.put(kUpstream.x - 12, kUpstream.y - 10);
+    g.run(1.6);
+    check(std::any_of(g.puffs.begin(), g.puffs.end(), [](const Puff& p) { return p.low && p.x > 645 && p.y > 675; }), "her scent goes on below the bridge");
+    check(std::none_of(g.puffs.begin(), g.puffs.end(), [&](const Puff& p) { return !p.low && g.land.bridge_at(p.x, p.y) == kPassage; }), "and never comes up through the road");
+    check(g.gust(606, 625) > 0.2 && g.gust(650, 684) > 0.2, "the wind follows the bed on both sides of it");
+}
+
+void floor() {
+    const Land land = make_heath();
+    int loud = 0, quiet = 0;
+    Play g = begin();
+    for (size_t i = 0; i < land.cells(); i++) {
+        const Point p = land.middle(static_cast<int>(i));
+        if (land.ground[i] == Ground::kSkins) loud++, check(carries(g.underfoot(p.x, p.y)) == 60, "curled mud is loud");
+        else if (land.channel.at(p.x, p.y).low() && !land.solid[i] && !land.bridge[i]) quiet++, check(carries(g.underfoot(p.x, p.y)) == 38, "the shaded strip is quiet");
+    }
+    printf("Floor: %d loud cells, %d quiet ones\n", loud, quiet);
+    check(loud > quiet && quiet > 20, "most of the floor is loud and one strip is not");
+}
+
+// The evening walk, with her below. Counts how many of the six are overhead at once.
+void evening() {
+    int crossed = 0, bitten = 0, called = 0, most = 0;
+    for (int seed = 1; seed <= 20; seed++) {
+        Play g(31 * seed);
+        g.start_heath();
+        g.clock = 0.53;
+        g.place_pack();
+        g.put(kUpstream.x, kUpstream.y);
+        g.wait(2, [&] { return length(g.hero.x - kOver.x, g.hero.y - kOver.y) < 4; }, g.to(kOver.x, kOver.y));
+        uint32_t seen = 0;
+        g.wait(40, [&] {
+            int over = 0;
+            for (const Beast& w : g.wolves) if (g.land.bridge_at(w.x, w.y) == kPassage) seen |= 1u << w.number, over++;
+            most = std::max(most, over);
+            return g.hunted();
+        });
+        for (int k = 0; k < 6; k++) crossed += (seen >> k) & 1;
+        called += g.hunted(), bitten += g.hero.hp < kHearts;
+    }
+    printf("Evening: %d of 120 walked over her, %d hunts, %d bites, most at once %d\n", crossed, called, bitten, most);
+    check(crossed == 120 && !called && !bitten, "all six pass overhead and none finds her");
+}
+
+// At first light all six come home past the bed and over the bridge's southern road.
+void morning() {
+    Play g(31);
+    g.start_heath();
+    g.clock = 0.9;
+    g.place_pack();
+    g.put(40, 620);
+    const bool home = g.wait(110, [&] { return std::all_of(g.wolves.begin(), g.wolves.end(), [](const Beast& w) { return w.trip == Beast::kBed && w.state == Beast::kSleep; }); });
+    check(home, "all six find their beds again");
+}
+
+}  // namespace
+
+int main() {
+    both_ends();
+    road();
+    lips();
+    apart();
+    winds();
+    floor();
+    evening();
+    morning();
+    return beyond::result();
+}

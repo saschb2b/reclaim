@@ -58,20 +58,20 @@ void Rules::step_weather(double dt) {
     go(wet, rain > 0.25 ? 1 : 0, rain > 0.25 ? kSoaks : kDries);
 }
 
-double Rules::local_wind(double x, double y, Point& direction) const {
+double Rules::local_wind(double x, double y, Point& direction, bool low) const {
     constexpr double kFront = 300;  // pixels in a second
     const double c = std::cos(wind.a), s = std::sin(wind.a), on_way = x * c + y * s, across = y * c - x * s;
     double strong = wind.strong;
     if (wind.phase == Wind::kComes) strong = std::max(0.03, strong * smooth(0, 160, wind.t * kFront - (on_way - std::min(0.0, c * land.width) - std::min(0.0, s * land.height))));
     direction = {c, s};
     const auto bed = land.channel.at(x, y);
-    if (bed.low() && depth_at(x, y) <= kDeep) {
+    if (land.is_low(low, x, y) && depth_at(x, y) <= kDeep) {
         const double along = c * bed.down.x + s * bed.down.y;
         direction = {bed.down.x * sign(along), bed.down.y * sign(along)};
         strong *= std::abs(along);
     }
     const double phase = time * 0.62 - on_way / 230 + 0.35 * std::sin(across / 90 + time * 0.23), part = phase - std::floor(phase);
-    return strong * lee(x, y, direction.x, direction.y) * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
+    return strong * lee(x, y, direction.x, direction.y, land.is_low(low, x, y)) * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
 }
 
 double Rules::gust(double x, double y) const {
@@ -79,9 +79,9 @@ double Rules::gust(double x, double y) const {
     return local_wind(x, y, direction);
 }
 
-Point Rules::wind_at(double x, double y) const {
+Point Rules::wind_at(double x, double y, bool low) const {
     Point direction;
-    const double g = 76 * local_wind(x, y, direction);
+    const double g = 76 * local_wind(x, y, direction, low);
     return {direction.x * g, direction.y * g};
 }
 
@@ -92,16 +92,17 @@ void Rules::step_scent(double dt) {
     if (hero.puff <= 0 && !hero.sits && depth_at(hero.x, hero.y) < 0.1 && (!is_home() || at_bench) && !cut.on()) {
         hero.puff = kOften;
         puffs.push_back({hero.x, hero.y, hero.x, hero.y});
+        puffs.back().low = is_low(hero);
     }
     for (Puff& puff : puffs) {
-        const Point way = wind_at(puff.x, puff.y);
+        const Point way = wind_at(puff.x, puff.y, puff.low);
         const double aside = (dice.roll() - 0.5) * kStrays, along = (dice.roll() - 0.5) * kStrays;
         const double x = puff.x + (way.x * kSwift + aside) * dt, y = puff.y + (way.y * kSwift + along) * dt;
         if (stops_scent(puff.x, puff.y, x, y)) {
             puff.strong = 0;
             continue;
         }
-        puff.x = x, puff.y = y;
+        puff.x = x, puff.y = y, puff.low = land.is_low(puff.low, x, y);
         puff.t += length(way.x, way.y) < 10 ? dt * 0.5 : dt;  // In still air a scent hangs twice as long.
         puff.r = 6 + puff.t * 6;
         puff.strong = 1 - puff.t / kLasts;

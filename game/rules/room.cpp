@@ -29,6 +29,7 @@ void Rules::make_room() {
             if (std::abs(dx) >= space || std::abs(dy) >= space) continue;
             const double far = length(dx, dy);
             if (far >= space - 0.01) continue;
+            if (b.body == &hero && is_apart(*a.body)) continue;
             const double nx = far > 0 ? dx / far : (i % 2 ? 1.0 : -1.0), ny = far > 0 ? dy / far : 0;
             const auto give = [&](const Walker& one, double amount) {
                 if (one.weight == 3 || !amount) return false;

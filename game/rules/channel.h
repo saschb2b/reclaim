@@ -14,7 +14,8 @@ struct Channel {
     static constexpr double kCover = 18;
     struct Reach {
         Point centre, down;
-        double far = 1e9, width = 0, depth = 0, along = 0;
+        double far = 1e9, width = 0, depth = 0, along = 0, floor = 0;
+        double across(double x, double y) const { return (y - centre.y) * down.x - (x - centre.x) * down.y; }  // below 0 on the left bank
         bool inside() const { return along > 0 && along < 1 && far < width / 2; }
         bool low() const { return inside() && depth >= kCover; }
     };

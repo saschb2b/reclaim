@@ -5,6 +5,7 @@ namespace reclaim {
 
 bool Rules::is_blocked(double x, double y, How how) const {
     const int cell = land.at(x, y);
+    if (const Bridge bridge = land.bridge_at(x, y); bridge && (how == kAsHero || how == kFlying) && is_low(hero)) return bridge == kPier;
     if (cell < 0 || land.solid[static_cast<size_t>(cell)]) return true;
     if (how == kFlying || how == kLeaping) return false;
     const double depth = depth_of(cell);
@@ -16,10 +17,20 @@ bool Rules::fits(double x, double y, double r, How how) const {
     return !(is_blocked(x, y, how) || is_blocked(x - r, y - r * 0.6, how) || is_blocked(x + r, y - r * 0.6, how) || is_blocked(x - r, y + r * 0.6, how) || is_blocked(x + r, y + r * 0.6, how));
 }
 
+bool Rules::is_low(const Body& who) const {
+    return land.is_low(&who == &hero && hero.low, who.x, who.y) && depth_at(who.x, who.y) <= kDeep;
+}
+
+bool Rules::is_apart(const Body& other) const {
+    return (land.bridge_at(hero.x, hero.y) == kPassage || land.bridge_at(other.x, other.y) == kPassage) && is_low(hero) != is_low(other);
+}
+
 bool Rules::go(Body& body, double across, double down, double r, How how) {
+    const bool low = is_low(body);
     bool went = false;
     if (across != 0 && fits(body.x + across, body.y, r, how)) body.x += across, went = true;
     if (down != 0 && fits(body.x, body.y + down, r, how)) body.y += down, went = true;
+    if (&body == &hero) hero.low = land.is_low(low, hero.x, hero.y);
     return went;
 }
 
@@ -65,6 +76,22 @@ void Rules::set_free(double& x, double& y, double r, How how) const {
     }
 }
 
+// Only the bed of the lake changes its ground in play.
+void Rules::move_into(const Land& built) {
+    bool is_new = false;
+    for (size_t i = 0; i < land.cells(); i++) {
+        if (built.ground[i] == Ground::kBed || built.ground[i] == land.ground[i]) continue;
+        is_new = true;
+        land.ground[i] = built.ground[i], land.full[i] = built.full[i], land.reed[i] = built.reed[i];
+        land.grass[i] = std::min(land.grass[i], land.full[i]);
+    }
+    if (!is_new) return;
+    set_free(hero.x, hero.y, 5, kAsHero);
+    set_free(hero.safe.x, hero.safe.y, 5, kAsHero);
+    set_free(rest.x, rest.y, 5, kAsHero);
+    for (Beast& one : wolves) if (!one.under) set_free(one.x, one.y, 6, kOnFoot);
+}
+
 // Straight there, and round what is in the way. Gives how far it still was.
 double Rules::walk_to(Body& body, double x, double y, double speed, double dt, How how, double r) {
     const double far = length(x - body.x, y - body.y);
@@ -95,22 +122,23 @@ bool Rules::is_in_view(const Body& from, const Body& to) const {
     // Trace the very same line from either end, even along the edge of a cell.
     if (from.x > to.x || (from.x == to.x && from.y > to.y)) return is_in_view(to, from);
     const double far = length(to.x - from.x, to.y - from.y);
-    const bool below = land.channel.at(from.x, from.y).low() && depth_at(from.x, from.y) <= kDeep;
-    if (below != (land.channel.at(to.x, to.y).low() && depth_at(to.x, to.y) <= kDeep)) return false;
+    const bool below = is_low(from);
+    if (below != is_low(to)) return false;
     if (below && far > 96) return false;
     // A lip above the line between their eyes hides them from each other.
     if (!land.high.empty()) {
-        const double a = land.height_at(from.x, from.y) + 12, b = land.height_at(to.x, to.y) + 12;
+        const double a = land.height_at(from.x, from.y, below) + 12, b = land.height_at(to.x, to.y, below) + 12;
         const double steps = std::ceil(far / (kCell * 0.5));
         for (double i = 1; i < steps; i++) {
             const double t = i / steps;
-            if (land.height_at(lerp(from.x, to.x, t), lerp(from.y, to.y, t)) >= lerp(a, b, t)) return false;
+            if (land.height_at(lerp(from.x, to.x, t), lerp(from.y, to.y, t), below) >= lerp(a, b, t)) return false;
         }
     }
     const double many = std::ceil(far / kCell);
     for (double k = 1; k < many; k++) {
         const int cell = land.at(lerp(from.x, to.x, k / many), lerp(from.y, to.y, k / many));
         if (cell < 0 || !land.solid[static_cast<size_t>(cell)]) continue;
+        if (below && !land.bridge.empty() && land.bridge[static_cast<size_t>(cell)] == kPassage) continue;
         if (land.ground[static_cast<size_t>(cell)] == Ground::kWall) {
             const Point p = land.middle(cell);
             const auto bed = land.channel.at(p.x, p.y);

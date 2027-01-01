@@ -21,6 +21,7 @@ public:
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
+    void move_into(const Land& built);  // a journey from before the land got a new way or an old channel
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -35,13 +36,16 @@ public:
     double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
     double depth_at(double x, double y) const { return depth_of(land.at(x, y)); }
     double gust(double x, double y) const;           // how strong the wind is there, about 0 to 1
-    Point wind_at(double x, double y) const;         // and how far it carries something in a second
+    Point wind_at(double x, double y, bool low = false) const;         // and how far it carries something in a second
     const Growth* growth_at(Growth::Kind kind, double x, double y) const;
     bool is_carried(double x, double y) const;       // by a leaf or a path on the water
     enum How { kAsHero, kFlying, kOnFoot, kSwimming, kLeaping };
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
+    bool is_low(const Body& who) const;              // on the dry floor of the channel. Only she can walk on below its bridge
+    bool is_below(const Body& who) const { return is_low(who) && land.bridge_at(who.x, who.y) == kPassage; }
+    bool is_apart(const Body& other) const;          // one of them is on the bridge and the other below
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
     struct Made {
@@ -73,8 +77,8 @@ private:
     // wind.cpp, fire.cpp
     void plan_wind();
     void step_wind(double dt);
-    double local_wind(double x, double y, Point& direction) const;
-    double lee(double x, double y, double c, double s) const;
+    double local_wind(double x, double y, Point& direction, bool low = false) const;
+    double lee(double x, double y, double c, double s, bool low = false) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
     void step_scent(double dt);

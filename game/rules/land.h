@@ -12,7 +12,7 @@ namespace reclaim {
 
 constexpr int kCell = 8;  // pixels, as large as a tile of the view
 
-enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards };
+enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards, kSkins };  // kSkins: dry mud that has cracked and curled up
 
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
@@ -32,6 +32,9 @@ enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 // What ends the way in a cell. `kSheer`: only the ground itself, and nothing stands there.
 enum Block : uint8_t { kFree, kThere, kSheer };
 
+// Where the road crosses the channel. In `kPassage` one can walk on the road and below it. A `kPier` holds the road up.
+enum Bridge : uint8_t { kNoBridge, kPassage, kPier };
+
 struct Land {
     bool is_home = false;
     int width = 0, height = 0, columns = 0, rows = 0;
@@ -43,6 +46,7 @@ struct Land {
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
     Channel channel;
+    std::vector<uint8_t> bridge;     // a `Bridge` for each cell. Empty: there is none
     struct PackWay {
         Line beds, out, home, rounds[3];
         int boards = 0;  // where the outward way passes the fire
@@ -60,6 +64,13 @@ struct Land {
         return cell >= 0 && solid[static_cast<size_t>(cell)] == kSheer;
     }
     double height_at(double x, double y) const;  // of the ground there, in pixels. Whoever wants to know asks here, the picture too
+    Bridge bridge_at(double x, double y) const {
+        const int cell = bridge.empty() ? -1 : at(x, y);
+        return cell < 0 ? kNoBridge : static_cast<Bridge>(bridge[static_cast<size_t>(cell)]);
+    }
+    // Whoever comes along the floor of the channel stays low below the bridge. Everywhere else the place alone decides.
+    bool is_low(bool was, double x, double y) const { return bridge_at(x, y) == kPassage ? was : channel.at(x, y).low(); }
+    double height_at(double x, double y, bool low) const { return low && bridge_at(x, y) == kPassage ? channel.at(x, y).floor : height_at(x, y); }
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }
     // All cells whose middle is so close to a place: act(cell, x, y)
     template <typename Act>

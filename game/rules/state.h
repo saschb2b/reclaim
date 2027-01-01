@@ -71,6 +71,7 @@ struct Hero : Body {
     bool flies = false, moves = false, sits = false, sails = false;
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
+    bool low = false;            // on the floor of the old channel, also below its bridge
     Point safe{30, 620};         // where there was firm ground last
 };
 
@@ -158,6 +159,7 @@ struct Wind {
 
 struct Puff {  // of the hero's scent
     double x, y, from_x, from_y, t = 0, r = 6, strong = 1;
+    bool low = false;            // drifts along the floor of the channel
 };
 struct Shot {
     Skill kind;
@@ -165,12 +167,14 @@ struct Shot {
     bool wind = false, root = false, over = false;
     double sown = 0;
     uint32_t hit = 0;            // a bit for each beast
+    bool low = false;            // flies below the bridge
 };
 struct Gust {  // of a sweep that leaves the blade
     double x, y, across, down, r = 14, t = 0;
     bool root = false, over = false;
     double sown = 12;
     uint32_t hit = 0;
+    bool low = false;
 };
 struct Spark {
     double x, y, t = 2.6, next = 0;
