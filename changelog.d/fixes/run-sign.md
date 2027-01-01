@@ -1,1 +1,1 @@
-- **The first Run sign moves aside when a hunter comes through.**
+- **The word beside each button is visible again.** The first Run sign moves aside when a hunter comes through.
