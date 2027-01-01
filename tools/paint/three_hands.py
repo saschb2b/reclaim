@@ -34,6 +34,6 @@ def one(what):
 
 if __name__ == '__main__':
     todo = [(n, c, *o) for o in ((14, 720, (.36, .86)), (56, 760, (.34, .62))) for n, c in (('ink', 0xEFE4CC), ('gouache', 0xE9DDC2), ('chalk', 0xA38F78))]
-    with cf.ProcessPoolExecutor(6) as ex: r = list(ex.map(one, todo))
+    with cf.ProcessPoolExecutor(2) as ex: r = list(ex.map(one, todo))
     say = (('Ink and thin colour', 'A line that comes and goes. Good for faces, small things and maps.'), ('Thick colour', 'No line, only light and dark. Good for trees, ground and whole lands.'), ('Chalk', 'Black, white and one colour. Good for outlines and for how somebody attacks.'))
     sheet(sys.argv[1], 'The same tree in three hands', 'A tree in the wind, and Taper holds on to her hat. Above from the ground, below as the game sees it.', [(np.vstack([r[i], r[i+3]]), *say[i]) for i in range(3)], 3)
