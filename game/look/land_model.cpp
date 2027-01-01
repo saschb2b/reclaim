@@ -230,7 +230,7 @@ void LandModel::read(Piece& piece) const {
         for (int column = 0; column <= piece.columns; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell;
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
-            if (const Ditch ditch = ditch_at(x, y); land_.boards.wide > 0 && kSteep * ditch.inside > water.inside) water = {kSteep * ditch.inside, ditch.when};
+            if (land_.boards.wide > 0) water.inside = std::max(water.inside, kSteep * ditch_at(x, y).inside);
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
             piece.inside.push_back(static_cast<float>(water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};

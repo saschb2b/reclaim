@@ -322,7 +322,7 @@ void dig_ditch(Land& land) {
         }
         land.ground[i] = Ground::kBed;
         const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
-        if (land.depth[i] < deep) land.depth[i] = deep, land.when[i] = static_cast<float>(ditch.when);
+        land.depth[i] = std::max(land.depth[i], deep);
     }
 }
 

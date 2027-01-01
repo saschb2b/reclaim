@@ -25,7 +25,7 @@ double front(double along, double wide, const Stop (&stops)[N]) {
     return seconds;
 }
 constexpr Stop kUpperStops[] = {{0.30, 3}, {0.68, 4}}, kLowerStops[] = {{0.36, 4}, {0.74, 4}};
-constexpr double kUpperLong = 353, kLowerLong = 555, kMargins = 5;  // seconds from the point of the tongue to where it reaches both banks
+constexpr double kUpperLong = 353, kLowerLong = 555, kDitchLong = 377, kMargins = 5;  // seconds from the point of the tongue to where it reaches both banks
 
 }  // namespace
 
@@ -49,7 +49,12 @@ Coming coming_at(double x, double y) {
     if (lake > 0 && thread.far < 9) by_lake = std::min(by_lake, (on_thread(thread.along) + 4 * std::pow(thread.far / 9, 2)) / kDay);
     if (water_at(x, y).when > 1.55) return {kNeverComes, kNeverComes, kNeverComes};
     const double nearest = std::max({upper, lower, lake});
-    const double water = nearest >= 0 ? std::min({upper >= 0 ? by_upper : 9, lower >= 0 ? by_lower : 9, lake >= 0 ? by_lake : 9}) : std::min({by_upper, by_lower, by_lake});
+    double water = nearest >= 0 ? std::min({upper >= 0 ? by_upper : 9, lower >= 0 ? by_lower : 9, lake >= 0 ? by_lake : 9}) : std::min({by_upper, by_lower, by_lake});
+    // The ditch begins at the edge of the lake, so it runs when that is full.
+    if (const Ditch ditch = ditch_at(x, y); nearest < 0 && ditch.inside > -40) {
+        const double by_ditch = mouth / kDay + kBrim + (ditch.along * kDitchLong / kRuns + late(ditch.inside, 12)) / kDay;
+        water = ditch.inside >= 0 ? by_ditch : std::min(water, by_ditch);
+    }
     // The rain and the damp of the first night are enough for the first shoots. What lies further from all water has them later, and nowhere is there a line.
     const auto far = [](double inside) { return std::max(0.0, -inside) / 900 * 1.6; };
     const double full = lake > std::max({upper, lower, 0.0}) ? std::max(water + kWaterRises, mouth / kDay + kBrim) : water + kWaterRises;

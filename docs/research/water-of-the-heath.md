@@ -27,6 +27,7 @@ For a stone that is lifted in the afternoon. The first number is in days of ours
 | 24 to 62 s | Brown and quick, up to both banks. All the ground is dark from the rain and dries from its high places down | A thread looks for the old way over the bed, fills the deepest place and finds the way out | Walk before it on the dry bed |
 | 62 to 93 s, **the camp** | | **The lower brook begins.** At 78 s the wheel turns | Whoever ran ahead stands there with the people of the camp, who came down to the mill when the rain began |
 | From 93 s, evening | | It rises, in the lowest lines first, with a wide dark rim of wet clay. Full at 0.44 | **No task** |
+| 0.49, evening | | **The ditch beside the camp runs,** 16 s from the full lake below the boards to the house by the mill | Walk beside it once more, or over the boards |
 | 0.36 to 0.7, night | The first shoots, too dark to see | Full since 0.44. The large leaves come up from 0.36 on | What sleeps in the mud hears. At 0.5 the isle is an isle, and the pod opens |
 | 0.6, **first morning** | Cold low light and mist over the water, so one sees at once that a night has passed. Shoots on the bare wet earth between the straw and along the two lines of leaves, none in the water | Still and brown, a thin green rim | |
 | 0.85 to 1, second morning hours | The spring runs clear | | |
