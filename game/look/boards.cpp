@@ -22,7 +22,7 @@ struct Plank {
 };
 void add_plank(const Plank& one, Modeller& to) {
     const double top = kCrossing.high - 0.5 * hash(one.own, 1, 621), worn = 1.1 + 0.55 * hash(one.own, 2, 621), round = 0.55;
-    const Box::Colour colour = one.own < 0.28 ? Box::kGreyWood : one.own < 0.89 ? Box::kAsh : Box::kDarkGreyWood;
+    const Box::Colour colour = one.own < 0.25 ? Box::kGreyWood : one.own < 0.52 ? Box::kAsh : one.own < 0.82 ? Box::kMauve : Box::kPaleIron;
     Paint side = painted(Box::kDarkGreyWood, Matter::kWood, 0.68, 1, kLies);
     Paint face = painted(colour, Matter::kWood, 0.94 + 0.14 * hash(one.own, 3, 621), 1, kLies);
     side.fibres = face.fibres = Modeller::kAlongSecond;
@@ -48,6 +48,25 @@ void add_plank(const Plank& one, Modeller& to) {
         const double light = (edge ? 0.60 : 1) * (0.78 + 0.52 * feet + 0.4 * grain - 0.51 * crack);
         return Modeller::Lit{at(across, along, edge ? top - round : top + 0.18 * grain - 0.36 * crack), light};
     });
+    // A streak follows the hollow of the plank. Its width goes to nothing at both ends.
+    const auto streak = [&](double x, double from, double until, double half, Box::Colour ink) {
+        Paint fibre = painted(ink, Matter::kWood, 0.86, 1, kLies);
+        fibre.fibres = Modeller::kAlongSecond;
+        to.surface(1, kAlong, fibre, [&](double side_of, double t) {
+            const double along = std::min(from, until) + std::abs(until - from) * t;
+            const double bend = 0.045 * std::sin(5 * along + 11 * x + one.own);
+            const double across = x + bend + (2 * side_of - 1) * half * (0.05 + std::sin(kPi * t));
+            return at(across, along, top + 0.16);
+        });
+    };
+    for (int i = 0; i < 4; i++) {
+        const double x = -0.55 + 0.36 * i + 0.15 * hash(one.own, i, 624);
+        const double start = -0.92 + 0.63 * hash(one.own, i, 625);
+        const double end = 0.3 + 0.63 * hash(one.own, i, 626);
+        streak(x, start, end, 0.038 + 0.039 * hash(one.own, i, 627), i == 1 || i == 2 ? Box::kGreyLinen : Box::kDarkGreyWood);
+    }
+    const double end = one.own < 0.5 ? 1 : -1;
+    streak(-0.54 + 0.17 * split, end * 0.36, end, 0.062, Box::kSootyStone);
     Paint cut = painted(Box::kDarkGreyWood, Matter::kWood, 0.8, 0.6, kLies);
     cut.fibres = Modeller::kCutEnd;
     to.surface(1, 1, cut, [&](double x, double y) { return at(2 * x - 1, 1, top - y * kThick - (y > 0 ? 0 : 0.2)); });
