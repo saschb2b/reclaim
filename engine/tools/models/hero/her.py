@@ -291,7 +291,12 @@ def skirt_as(w, p):
     if 'gust' in p:
         gust = 2 * math.pi * p['gust']
         grid = grid + normal * (smooth(.4, 1, r) * tight * .10 * (np.sin(3 * a - gust) - np.sin(3 * a)))[..., None]
-    return worn(grid, .60, 8)
+    grid = worn(grid, .60, 8)
+    if p.get('tucked'):  # On her free side the hem is up in her sash, so that one sees that boot
+        k = p['tucked'] * smooth(-.35, .75, -ways[:, 0] - .25 * ways[:, 1])
+        top = grid[8, :, 2]
+        grid[8:, :, 2] = top - (top - grid[8:, :, 2]) * (1 - k)
+    return grid
 
 
 def skirt(cut, w, p):
