@@ -35,6 +35,11 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
+We added the line of fire with the same blend as the other particles.
+`LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
+The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
@@ -102,7 +107,9 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
 | In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
+| A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
+| Taper can see [further ahead on a run](research/running-camera.md) | `RunView` measures her steps. `LandView::follow` aims a little further along the way and keeps the same height and borders. |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
@@ -177,8 +184,28 @@ Journey 8 keeps the time left for the first Run and Dodge signs, in seconds. A n
 
 Journey 9 keeps the start of the sweep, how much of the pause it has spent and which blows have yet to land. Journeys 1 to 8 already dealt every blow at the press. None of those hits plays twice.
 
-Journey 10 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
+Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
-**A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. The jar (`State::jar`) and the stool (`State::stool`, from 0 to 1) wait there for their picture.
+Journey 12 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
+
+**A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. 
+
+| A talk needs | Where |
+| --- | --- |
+| A number | The end of `Talk::Which`, never between two others: saves count them. `kMany` stays last |
+| Its steps | A row of `says`, `taper`, `silence(seconds)` and what somebody does, and an entry in `kRows` with the person it is with |
+| Who speaks a line | `kThem` is the person it is with, `kTaper` is Taper, and a `Person::Kind` is any third one who is there |
+| How long a line stands | Nothing to write: 1.6 s and 0.055 s for each letter, then 0.3 s until the next |
+| How it begins | `begin_talk(which, who)`, by Use (`talk_with`) or from the story. It begins where `talked[which]` says |
+
+| What happens | `kOneBegins` | `kRuns` |
+| --- | --- | --- |
+| Taper walks, sweeps or throws within a step | It goes on | It goes on |
+| She goes more than a step away, or something hits her | The line stands to its end, a silence breaks off, a movement ends. Then it waits for Use | It goes on |
+| Use | Shows the next line at once | Belongs to the game, and signs stay |
+| They turn to each other | Yes | No, the story turns them |
+| A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
+
+The jar (`State::jar`) and the stool (`State::stool`, from 0 to 1) wait there for their picture.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

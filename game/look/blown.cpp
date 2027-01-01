@@ -5,7 +5,7 @@
 #include <map>
 #include <utility>
 
-#include "game/look/fallen.h"
+#include "game/rules/fallen.h"
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
 

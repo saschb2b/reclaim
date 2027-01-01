@@ -40,8 +40,10 @@ def pauses(label, rows):
         return f'{label} has no pictures between loads.'
     worst = max(play, key=lambda r: float(r['ms']))
     late = sum(float(r['ms']) > 1000/60 for r in play)
+    first = [f"{r['land']} at {r['step']}" for r in rows if r['kind'] == 'late' and r['step'] not in arrivals]
+    note = ' Shaders prepared during play include ' + ', '.join(first) + '.' if first else ''
     return (f"{label} late pictures away from arrivals: {late}. Worst was {float(worst['ms']):.2f} ms "
-            f"in {worst['land']} at {worst['x']},{worst['y']} on step {worst['step']}.")
+            f"in {worst['land']} at {worst['x']},{worst['y']} on step {worst['step']}.{note}")
 
 
 def part(name):

@@ -14,7 +14,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
         {"Still here? Then fetch wood."},
     },
     {
-        {"I threw a stone. They ran to it.", "One of them's up all night."},
+        {"I threw a stone. They ran to it.", "One of them snores."},
         {"Something in there has no eyes!", "I stood still. It swam past.", "I'm not allowed on the leaves."},
         {"The island moved. I saw it!"},
     },
@@ -37,6 +37,21 @@ void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
+        if (!awake && clock >= kSunset && clock < kDawn) {
+            constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            const bool bed = passed == 6 && quiet >= 2.5;
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seats[one.kind - Person::kOkka];
+            one.wait = one.long_way = 0;
+            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
+            one.seat = !bed && !one.walks;
+            if (one.seat) one.dir = kPi;
+            one.inside = bed && !one.walks;
+            number++;
+            continue;
+        }
+        if (one.inside || (one.seat && one.kind != Person::kOkka)) {
+            one.inside = false, one.walks = true, one.seat = one.kind == Person::kOkka;
+        }
         // Finish a walk begun by day. A turn at night can wait until morning.
         if (is_night()) one.wait = 0;
         else if (one.is_east != wind.lee_is_east && wind.phase != Wind::kLull) {
@@ -98,6 +113,7 @@ void Rules::step_people(double dt) {
 }
 
 void Rules::speak_with(Person& person) {
+    if (person.kind == Person::kOkka) waits_for_okka = false;
     const int who = static_cast<int>(&person - people.data());
     if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
     const int stage = old_rests() ? 2 : awake ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;

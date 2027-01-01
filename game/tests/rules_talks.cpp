@@ -133,6 +133,22 @@ void go_away(Talk::Which which, Person::Kind kind_of, const char* lines) {
     }
 }
 
+// What one does meanwhile does not matter, as long as she stays. A bite does.
+void fight() {
+    Play g = camp();
+    go_to(g, Person::kOkka);
+    const double clock = g.clock;
+    g.press(kUse);
+    g.press(button(&Input::sweep));
+    check(g.talk.on() && g.hero.sweep > 0, "she can sweep meanwhile");
+    g.run(0.5);
+    check(g.talk.on() && g.clock == clock, "the talk goes on, and the day waits for it");
+    const std::string line = g.saying.text;
+    check(g.hurt_hero(1, g.hero.x - 5, g.hero.y), "something hits her");
+    g.press();
+    check(!g.talk.on() && g.saying.text == line && g.talked[Talk::kHat] == 1, "the line is said, and the next one waits");
+}
+
 void hurry() {
     Play g = camp();
     go_to(g, Person::kOkka);
@@ -207,6 +223,7 @@ int main() {
     hear_okka();
     go_away(Talk::kHat, Person::kOkka, kHat);
     go_away(Talk::kRike, Person::kTjark, kRike);
+    fight();
     hurry();
     take_turns();
     return beyond::result();
