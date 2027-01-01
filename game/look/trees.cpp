@@ -295,6 +295,19 @@ void swell(std::vector<Corner>& of, size_t first, double much, double x, double 
     }
 }
 
+// The picture of a crown cannot get its leaves one by one. Where it sleeps it begins as a low cap on the boughs, and gets longer and wider from there. It fills the last corners again.
+static void let_hang(std::vector<Corner>& to, size_t first, const std::vector<Corner>& crown, double green, double left, double foot, bool mirrored, int number, double x) {
+    const double comes = smooth(0.16, 0.26, green), wide = comes * lerp(0.62, 1, smooth(0.2, 0.95, green)), tall = comes * lerp(0.30, 1, smooth(0.25, 1, green));
+    to.resize(first);
+    plant_there(crown, left, foot, 0, mirrored, number, to);
+    float top = -1e9f;
+    for (size_t i = first; i < to.size(); i++) top = std::max(top, to[i].z);
+    for (size_t at = first; at + 4 <= to.size(); at += 4) {
+        if (comes <= 0) fold(&to[at], 0);
+        else for (size_t i = at; i < at + 4; i++) to[i].x = static_cast<float>(lerp(x, static_cast<double>(to[i].x), wide)), to[i].z = static_cast<float>(lerp(0.8 * static_cast<double>(top), static_cast<double>(to[i].z), tall));
+    }
+}
+
 void add_tree_from_above(const Thing& thing, double green, const Season& season, std::vector<Corner>& to) {
     const ForestKind kind = kind_of(thing);
     const Tree& tree = forest_tree(kind);
@@ -314,14 +327,16 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     const double left = mirrored ? thing.x + tree.middle : thing.x - tree.middle, foot = thing.y + tree.stands;
     if (!leaves) {
         const Nets& own = nets(kind, variant, size);
-        const bool lives = sleeps || green > 0.45;
+        const bool lives = green > (sleeps ? 0.60 : 0.45);  // The living trunk is open at its top, which only a crown can hide.
         const auto add = [&](const std::vector<Corner>& part, double much) {
             const size_t first = to.size();
             plant_there(part, left, foot, 0, mirrored, number, to);
+            for (size_t i = first; i < to.size() && sleeps && (&part == &own.dead_foot || &part == &own.boughs); i++) to[i].colour &= ~0xff0000u;  // It has its bark (kPlantNetVertex).
             swell(to, first, much, thing.x, foot);
         };
         add(own.dead_foot, lives ? 0 : 1), add(own.foot, lives ? 1 : 0);
-        add(own.boughs, 1 - smooth(0.6, 0.9, green)), add(own.crown, smooth(0.05, 0.85, green));
+        add(own.boughs, 1 - smooth(0.6, 0.9, green)), add(own.crown, sleeps ? 0 : smooth(0.05, 0.85, green));
+        if (sleeps) let_hang(to, to.size() - own.crown.size(), own.crown, green, left, foot, mirrored, number, thing.x);
         return;
     }
     const Grown& parts = grown(kind, variant, size, season);
