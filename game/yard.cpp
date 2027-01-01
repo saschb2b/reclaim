@@ -32,25 +32,6 @@ struct Clay : YardProps {
         still = b.game;
         still.hero.x = 24, still.hero.y = 48;
         still.hearth_lit = true;
-        // The camera needs to see a little of the path outside the gate. Continue the
-        // last cell of each row for the picture alone, without moving the gate.
-        Land& land = still.land;
-        constexpr int extra = 16;
-        const auto extend = [&](auto& cells, int columns) {
-            for (int end = static_cast<int>(cells.size()); end > 0; end -= columns)
-                cells.insert(cells.begin() + end, extra, cells[static_cast<size_t>(end - 1)]);
-        };
-        extend(land.solid, land.columns);
-        extend(land.ground, land.columns);
-        for (auto* cells : {&land.grass, &land.full, &land.depth, &land.when, &land.reed}) extend(*cells, land.columns);
-        extend(land.high, land.columns + 1);
-        land.columns += extra;
-        land.width += extra * kCell;
-        land.mark_shelter();
-        still.fire.resize(land.cells());
-        still.ash.resize(land.cells());
-        still.tag.resize(land.cells());
-        still.seen.resize(land.cells());
         view.open({width, kHeight}, beyond::Quality::kFull);
         view.begin(still);
         while (view.prepare(still)) {}

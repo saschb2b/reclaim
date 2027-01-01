@@ -17,7 +17,7 @@ class Rules : public State {
 public:
     explicit Rules(int32_t seed = 7) : dice(seed) {}
 
-    void start_home();
+    void start_home(bool yard = false);
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
@@ -70,7 +70,7 @@ public:
 
 private:
     friend struct Bench;
-    void new_game(bool home);
+    void new_game(Land place);
     Point last_view{-1, -1};
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 

@@ -101,7 +101,11 @@ std::string_view Pages::trouble() const {
 // The title, pause and the question before one leaves: the game stays sharp, and the words stand low on the left.
 void Pages::draw_beside(const PageSize& page, const Rules& rules) {
     const double s = page.s, left = kEdge * s;
-    darken_aside(ink_, page);
+    const bool yard = page_ == kHome && rules.at_bench;
+    if (yard) {
+        ink_.fade(0, 0, page.w, page.h * 0.41, 0x090808, 0.65, false);
+        ink_.fade(0, page.h, page.w, -page.h * 0.48, 0x090808, 0.85, false);
+    } else darken_aside(ink_, page);
     if (page_ != kHome) draw_foot(ink_, page, {{Key::kBack}, "Back"}, {{{Key::kUse}, "Choose"}});
     else draw_foot(ink_, page, {{}, ""}, {{{Key::kUse}, "Choose"}});
     std::vector<std::string_view> names;
@@ -110,12 +114,12 @@ void Pages::draw_beside(const PageSize& page, const Rules& rules) {
     std::string small(trouble());
     if (page_ == kHome) {
         if (small.empty() && continuing) small = place_and_hour(rules);
-        ink_.write(Face::kHead, "Reclaim", left, first - (small.empty() ? 38 : 53) * s, 27 * s);
+        ink_.write(Face::kHead, "Reclaim", left, yard ? 42 * s : first - (small.empty() ? 38 : 53) * s, 27 * s);
     } else if (page_ == kLeave) {
         ink_.write(Face::kHead, asks_ == Asks::kNew ? "Begin a new journey?" : asks_ == Asks::kDesktop ? "Quit Reclaim?" : "Back to the title?", left, first - 45 * s, 13 * s);
         small = asks_ == Asks::kNew ? "It takes the place of the old one." : unsaved ? "Could not save. Leave anyway?" : "Your journey is kept.";
     }
-    ink_.write(Face::kText, small, left, first - 23 * s, kSmall * s);
+    ink_.write(Face::kText, small, left, yard ? 72 * s : first - 23 * s, kSmall * s);
 }
 
 void Pages::draw_options(const PageSize& page) {

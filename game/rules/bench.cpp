@@ -49,7 +49,7 @@ void Bench::begin(Round next) {
         game.wind.phase = Wind::kLull, game.wind.t = 0, game.wind.to = 0;
         return;
     }
-    game.start_home();
+    game.start_home(true);
     game.at_bench = true;
     game.cut = {};
     game.story.at = 3;

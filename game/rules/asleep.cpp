@@ -10,14 +10,16 @@ using Hat = State::Hat;
 }
 
 void Bench::open(State::Part part) {
+    // On Continue she starts this part again, but the broom has already been here.
+    const bool keep = part != State::kSix || game.opening == State::kSix;
     auto before = std::move(game.land.ground);
     game.events.clear();
     begin(kSix);
-    if (part != State::kSix) {
-        for (size_t i = 0; i < before.size() && i < game.land.cells(); i++)
+    if (keep && before.size() == game.land.cells()) {
+        for (size_t i = 0; i < before.size(); i++)
             if (game.land.ground[i] == Ground::kStraw && before[i] == Ground::kPath) game.land.ground[i] = Ground::kPath;
-        begin(kAgain);
     }
+    if (part != State::kSix) begin(kAgain);
     game.opening = part;
     game.hearth_lit = true;
     game.people.emplace_back();

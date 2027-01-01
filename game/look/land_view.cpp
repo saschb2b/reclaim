@@ -50,7 +50,7 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
     // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
     double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
     // Keep the gate and bench in the same picture. A narrow window follows her a little way.
-    if (yard) part = std::max(shown.height / 358., std::min(part, shown.width / 610.));
+    if (yard) part = std::max(shown.height / 425., std::min(part, shown.width / 658.));
     const Size own{static_cast<int>(std::lround(Scene::kWidth * part)), static_cast<int>(std::lround(Scene::kHeight * part))};
     const Fitting fitting = fit_to(own, quality, steps_in(own));
     const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
@@ -215,7 +215,7 @@ void LandView::follow(const Rules& state, int passed) {
         return Point{within(p.x, wide, state.land.width - wide), within(p.y, high + kRim, state.land.height - high - kRim / 2)};
     };
     if (yard_) {
-        to = {clamp(456., to.x - wide + 36, to.x + wide - 48), clamp(219., to.y - high + 47, to.y + high - 60)};
+        to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
         look_ = {within(to.x, wide - kRim, state.land.width - wide + kRim), within(to.y, high, state.land.height - high)};
         is_new_ = false;
         return;

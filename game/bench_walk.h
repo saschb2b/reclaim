@@ -101,7 +101,9 @@ struct FirstGame {
             const auto& h = g.hero;
             Input in;
             in.run = true;
-            if (h.y < 296) in.y = 1;
+            // From the near side go round the wood pile before turning east.
+            if (h.x < Bench::kWood.x && h.y < Bench::kWood.y + 22) in.y = 1;
+            else if (h.y < 296) in.y = 1;
             else if (std::abs(g.hat.at.x - h.x) > 3) in.x = sign(g.hat.at.x - h.x);
             else in.y = sign(g.hat.at.y - h.y);
             return in;
