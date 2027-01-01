@@ -15,16 +15,19 @@
 
 namespace reclaim {
 
+class Figures;
+
 class Deeds {
 public:
     void begin();
-    void step(const Rules& state, double seconds);           // after every step of the rules, so that nothing of it is lost
+    void step(const Rules& state, const Figures& figures, double seconds);  // after every step of the rules, so that nothing of it is lost
     void show(const Rules& state, beyond::Effects& effects);  // between Effects::begin and end
     const beyond::LooseBodies& bodies() const { return bodies_; }
 
 private:
     using Fx = beyond::OwnEffects;
-    void answer(const Rules& state, const Event& event, Fx& fx);
+    struct Told;
+    void answer(const Rules& state, const Told& told, Fx& fx);
     void show_stroke(const Rules& state, Fx& fx);
     void show_blade(const Rules& state, double from, double to, Fx& fx);
     void show_shots(const Rules& state, Fx& fx);
@@ -33,7 +36,7 @@ private:
     void show_leaves(const Rules& state, Fx& fx);
     Point where_met(const Rules& state, const Event& event) const;
     beyond::Vector way_of(const Event& event) const;
-    void tear(const Rules& state, const Event& event);
+    void tear(const Rules& state, const Told& told);
     void step_sods(const Rules& state, double seconds);
     void show_sods(const Rules& state, Fx& fx);
     void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
@@ -49,6 +52,8 @@ private:
     struct Told {                    // since the last picture
         Event event;
         double waits = 0;            // seconds until one sees it
+        bool has_gap = false;        // A piece is missing on whoever was hit,
+        beyond::Vector gap;          // and it was there.
     };
     struct Mark {                    // where she has swept bare ground
         double x = 0, y = 0, dir = 0, lies = 0;
