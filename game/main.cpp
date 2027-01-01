@@ -152,7 +152,7 @@ void Play::props(const reclaim::Rules& state) {
         drift_ = std::fmod(drift_ + std::cos(state.wind.a) * state.wind.strong, 560.);
     const auto was = draw_.graphics.settings();
     draw_.graphics.set_view(0, 0, float(size_.width), float(size_.height), {0, 0, size_.width, size_.height});
-    reclaim::YardProps{draw_, view_, size_.width, size_.height, size_.width / view_.camera().width()}.show(state, drift_);
+    reclaim::YardProps{draw_, view_, size_.width, size_.height, size_.width * view_.magnification() / view_.camera().width()}.show(state, drift_);
     draw_.graphics.set_settings(was);
 }
 
@@ -637,6 +637,11 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                     const auto seen = view_.seen(point.x, point.y);
                     if (seen.x < 0.035 || seen.x > 0.965 || seen.y < 0.15 || seen.y > 0.9) return false;
                 }
+            }
+            if (rules_.talk.on() && rules_.at_bench && rules_.talk.t > 2 && rules_.talk.which != reclaim::Talk::kMyTurn) {
+                const auto& other = rules_.people.at(static_cast<size_t>(rules_.talk.who));
+                const auto middle = view_.seen((rules_.hero.x + other.x) / 2, (rules_.hero.y + other.y) / 2);
+                if (std::abs(middle.x - 0.5) > 0.09 || view_.magnification() < 1.4) return false;
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
