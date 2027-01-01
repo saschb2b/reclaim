@@ -159,7 +159,7 @@ ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -threads
 python3 tools/reclaim.py build hear
 mkdir -p .build/sounds
 python3 tools/reclaim.py heavy --short .build/check/game/hear .build/sounds                # every sound alone, and how long each took to make
-python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run, twitch and heath
+python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run, twitch and heath, and hills for the dusk at the camp
 ```
 
 The film of the last evening has its sound with it. Pictures and sound come from the same steps and begin at the same one. The pictures need about 4 GB, so delete them afterwards.

@@ -46,7 +46,7 @@ private:
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
     void fight(const Rules& state);
-    void pass(const Rules& state);
+    void pass(double seconds, const Rules& state);
     void lay_ear(double seconds, const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
@@ -69,6 +69,7 @@ private:
     struct Way { double x = 0, y = 0, left = 0; bool walks = false; };
     Way ways_[6];                 // of each hill on its way to the mud: where it was, and how far it is to its next step
     int last_hill_ = -1;
+    double counts_ = 0;           // from 0 to 1: she stands at the fire, and the pack goes by
     double lays_ = 0;             // from 0 to 1: her ear is on the ground
     double breathes_ = 0;         // seconds left of the breath below
     int breath_[2] = {-1, -1};

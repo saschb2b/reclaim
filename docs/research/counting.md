@@ -18,14 +18,19 @@ The six walk 180 pixels apart and pass 170 pixels beside the fire. So whoever is
 
 **Old boards lie over a dry ditch in the way, just behind the fire.** Each hill gives one hollow double knock: its front comes onto them, its end leaves them. The ditch once brought water to Okka's beans. Now it is dry, somebody has laid boards over it, and since then the camp hears who comes home. The lead has decided it. After the water it is a small bridge. Taper knocks on them too, light and quick.
 
-| | Steps alone | With boards |
+**The boards alone were not enough.** My first trial had an evening of its own, and that one was too quiet. In the evening of the game each knock was only 1 to 4 dB louder than wind and fire, and the test counted none. Three things mend it:
+
+- **At the fire the wind steps back** by half while the pack goes by, as it does for an ear on the ground. Everybody there is quiet and counts.
+- **The fire of the camp** is half as loud as the hearth at home. One sits closer to it.
+- **The boards** are about three times as loud, and the wind does not carry their knock away.
+
+| Counted in the evening of the game | Steps alone | With boards |
 | --- | --- | --- |
-| A hill beside the moment between two of them | 0 dB louder | 10 dB louder, on a small speaker 12 |
-| How many the test counts | none of six | five, and then one |
+| On the first evening, with the wind from the hills, and in a light wind | none | all six, also on a small speaker |
 
 - **What had to change:** a step on the way is less than a third as loud as in the first try, and its grind is over after 0.2 seconds in place of 0.55.
 - **The sixth** is faster. Its two knocks come after 0.58 seconds in place of 0.77, and its steps are quick and uneven. It needs no sound of its own.
-- **It can go wrong** when the fire cracks loudly in the long gap. On twelve fires the test counts right each time. In a first trial with another fire one crack was as loud as a hill. An ear tells a crack from boards, I expect.
+- **It can go wrong** when the fire cracks loudly in the long gap. In a first trial one crack was as loud as a hill. In the evening of the game the test counts right in three winds. An ear tells a crack from boards, I expect.
 
 **Mine:** in a wet land the boards sound duller, and there is water below them. That is not made yet.
 
