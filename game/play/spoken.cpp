@@ -20,8 +20,8 @@ Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(pl
         state.wolves.clear();
         state.clock = 0.25;
         stand(kSand.x, kSand.y, 0);
-        if (place == kDay) {  // Nobody else near, and the palest sand there is
-            for (size_t i = 0; i < state.people.size(); i++) state.people[i].y = kSand.y + (i ? 300 : 4), state.people[i].x = kSand.x - 22;
+        if (place == kDay) {  // beside Okka on the bare ground of the camp
+            stand(state.people.front().x + 25, state.people.front().y - 4, kPi);
             return;
         }
         if (place != kHeath) {  // As Taper comes upon them on the first evening
