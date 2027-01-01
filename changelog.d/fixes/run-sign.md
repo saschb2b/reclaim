@@ -1,1 +1,1 @@
-The first Run sign moves out of the way when it would hide a hunter.
+- **The first Run sign moves aside when a hunter comes through.**

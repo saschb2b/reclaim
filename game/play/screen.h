@@ -18,6 +18,7 @@ public:
     void step(const Rules& state, const Input& input);
     void draw(const Rules& state, const LandView& view, beyond::Size size);
     bool sweep_sign() const { return visibility_ > 0 && now_.key == Key::kSweep; }
+    void begin();  // a new journey: nothing is known of the last one
 
 private:
     void prompt(const Rules& state, const LandView& view);

@@ -75,8 +75,7 @@ bool Ink::open() {
     glyph_ = g_.add_shader("Button", kVertex, kGlyph);
     glass_ = texture("heart");
     signs_ = texture("signs");
-    pad_ = texture("pad");
-    if (!glass_ || !signs_ || !pad_ || !open(faces_[0], "round") || !open(faces_[1], "head") || !open(faces_[2], "text")) return false;
+    if (!glass_ || !signs_ || !open(faces_[0], "head") || !open(faces_[1], "text")) return false;
     beyond::Pixels soft{64, 64, {}};
     for (int j = 0; j < 64; j++) for (int i = 0; i < 64; i++) {
         const double r = std::hypot(i - 31.5, j - 31.5) / 32;
@@ -138,28 +137,19 @@ double Ink::line(const Letters& letters, std::string_view words, double high, do
     return pen * s;
 }
 
-double Ink::width(std::string_view words, double high) const { return line(letters(Face::kRound), words, high, 0, 0, 0, 0); }
-
-void Ink::text(std::string_view words, double middle, double y, double high, unsigned colour, double alpha, double revealed) {
-    if (alpha <= 0 || revealed <= 0) return;
-    const double w = width(words, high), x = std::round(middle - w / 2);
-    g_.set_shader(type_);
-    const float edge[] = {float(high * 14 / 40), 0.05f};
-    g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(letters(Face::kRound), words, high, x, std::round(y) + 1, paint(0x0e0907, alpha), w * revealed);
-    line(letters(Face::kRound), words, high, x, std::round(y), paint(colour, alpha), w * revealed);
-    g_.set_shader(-1);
+void Ink::text(std::string_view words, double middle, double y, double high, unsigned colour, double alpha, double revealed, Face face) {
+    write(face, words, middle - width(words, high, face) / 2, y, high, colour, alpha, revealed);
 }
 
-void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha, bool stands) {
-    if (alpha <= 0 || words.empty()) return;
-    const double x = stands ? std::round(left) : left, middle = stands ? std::round(y) : y;
-    shade(x + wide(face, words, high) / 2, y, wide(face, words, high) + 3 * high, 3.4 * high, 0.5 * alpha);
+void Ink::write(Face face, std::string_view words, double left, double y, double high, unsigned colour, double alpha, double revealed, bool stands) {
+    if (alpha <= 0 || revealed <= 0 || words.empty()) return;
+    const double x = stands ? std::round(left) : left, middle = stands ? std::round(y) : y, all = wide(face, words, high), shown = revealed < 1 ? all * revealed : 1e9;
+    shade(x + all / 2, y, all + 3 * high, 3.4 * high, (stands ? 0.5 : 0.63) * alpha);  // a voice has no dark side of the picture to help it
     g_.set_shader(type_);
     const float edge[] = {float(high * 14 / 40), 0.05f};
     g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-    line(letters(face), words, high, x, middle, paint(kShade, 0.55 * alpha), 1e9);
-    line(letters(face), words, high, x, middle, paint(colour, alpha), 1e9);
+    line(letters(face), words, high, x, middle, paint(kShade, (stands ? 0.55 : 0.85) * alpha), shown);
+    line(letters(face), words, high, x, middle, paint(colour, alpha), shown);
     g_.set_shader(-1);
 }
 
@@ -222,42 +212,67 @@ void Ink::sign(Sign sign, double x, double y, double side, double turn, unsigned
     g_.set_shader(-1);
 }
 
-void Ink::pad(double left, double top, double wide, bool stick_above) {
-    constexpr unsigned kBody = 0x1f1c19, kRim = 0x57524b, kParts = 0x6b655d;
-    const double high = wide * kPadHigh / kPadWide, field = 14 * wide / kPadWide;  // the pixels in which the distance goes from 0 to 1 (tools/letters.py)
-    g_.set_shader(type_);
-    const auto cell = [&](int which, unsigned colour, double bolder) {
-        const float edge[] = {float(field), float(bolder)};
-        g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-        quad(pad_, left, top, wide, high, paint(colour, 1), 0, static_cast<float>(which) / 3, 1, 1.f / 3);
-        g_.submit();
+// Each side of the line runs out over one pixel. Two parts of it share their corners, so nothing lies on itself.
+void Ink::pen(const std::vector<Point>& given, double thick, unsigned colour, double alpha) {
+    std::vector<Point> path;
+    for (const Point& one : given) if (path.empty() || length(one.x - path.back().x, one.y - path.back().y) > 0.05) path.push_back(one);
+    if (path.size() < 2 || alpha <= 0) return;
+    const bool closed = path.size() > 3 && length(path.front().x - given.back().x, path.front().y - given.back().y) < 0.06;
+    if (closed && length(path.front().x - path.back().x, path.front().y - path.back().y) < 0.06) path.pop_back();
+    const size_t count = path.size();
+    const auto across = [&](size_t i) {  // of the part from this point to the next one
+        const Point &a = path[i % count], &b = path[(i + 1) % count];
+        const double far = length(b.x - a.x, b.y - a.y);
+        return Point{(b.y - a.y) / far, (a.x - b.x) / far};
     };
-    cell(0, kRim, std::max(1.0, wide / 640));
-    cell(0, kBody, 0);
-    cell(stick_above ? 1 : 2, kParts, 0);
+    std::vector<Point> aside(count);
+    for (size_t i = 0; i < count; i++) {
+        const bool first = !closed && i == 0, last = !closed && i + 1 == count;
+        const Point one = across(first ? 0 : i + count - 1), two = across(last ? i - 1 : i);
+        const Point sum{one.x + two.x, one.y + two.y};
+        const double by = std::max(0.3, (sum.x * sum.x + sum.y * sum.y) / 2);
+        aside[i] = first ? two : last ? one : Point{sum.x / by, sum.y / by};
+    }
+    const auto p = g_.plain();
+    const double full = std::max(0.0, thick / 2 - 0.5), ends[] = {-thick / 2 - 0.5, -full, full, thick / 2 + 0.5};
+    const uint32_t light = paint(colour, alpha * std::min(1.0, thick)), none = paint(colour, 0);
+    for (size_t i = 0; i + (closed ? 0 : 1) < count; i++) {
+        const size_t k = (i + 1) % count;
+        const auto at = [&](size_t which, double side, uint32_t tint) -> beyond::Vertex {
+            return {float(path[which].x + aside[which].x * side), float(path[which].y + aside[which].y * side), tint, p.u, p.v};
+        };
+        for (int band = 0; band < 3; band++) {
+            const uint32_t from = band == 0 ? none : light, to = band == 2 ? none : light;
+            auto* out = g_.quads(1, p.texture);
+            out[0] = at(i, ends[band], from), out[1] = at(i, ends[band + 1], to), out[2] = at(k, ends[band + 1], to), out[3] = at(k, ends[band], from);
+        }
+    }
+}
+
+// The key fills 0.72 of its field. Its two ends keep their shape, and what lies between them is as wide as it has to be.
+void Ink::key(std::string_view name, double left, double y, double across, double high, double alpha, unsigned tint) {
+    const double letters = high * 0.50, words = wide(Face::kText, name, letters);
+    const double side = high / 0.72, end = side * 96 / 72 * 0.5, outside = end - high / 2, middle = across - high;
+    g_.set_shader(type_);
+    const float edge[] = {float(side * 14 / 72), 0.05f};
+    g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
+    const uint32_t colour = paint(tint, alpha);
+    part(Sign::kKey, left - outside + end / 2, y, side, 0, colour, 0, 0.5);
+    if (middle > 0) part(Sign::kKey, left + across / 2, y, side, 0, colour, 0.49, 0.51, middle / (0.02 * 2 * end));
+    part(Sign::kKey, left + across + outside - end / 2, y, side, 0, colour, 0.5, 1);
+    line(faces_[static_cast<size_t>(Face::kText)], name, letters, left + (across - words) / 2, std::round(y), paint(0x1c1612, alpha), 1e9);
     g_.set_shader(-1);
 }
 
-double Ink::button(Key key, double left, double y, double high, double alpha) {
+double Ink::button(Key key, double left, double y, double high, double alpha, unsigned tint) {
     if (!devices_.shows_controller()) {
         const std::string_view name = key_name(key);
-        const double letters = high * 0.50, words = wide(Face::kText, name, letters), across = std::max(high, words + high * 0.55);
-        if (alpha <= 0) return across;
-        // The key fills 0.72 of its field. Its two ends keep their shape, and what lies between them is as wide as the name needs.
-        const double side = high / 0.72, end = side * 96 / 72 * 0.5, outside = end - high / 2, middle = across - high;
-        g_.set_shader(type_);
-        const float edge[] = {float(side * 14 / 72), 0.05f};
-        g_.set_uniform(g_.find_uniform(type_, "u_Edge"), edge, 2);
-        const uint32_t colour = paint(kWhite, alpha);
-        part(Sign::kKey, left - outside + end / 2, y, side, 0, colour, 0, 0.5);
-        if (middle > 0) part(Sign::kKey, left + across / 2, y, side, 0, colour, 0.49, 0.51, middle / (0.02 * 2 * end));
-        part(Sign::kKey, left + across + outside - end / 2, y, side, 0, colour, 0.5, 1);
-        line(faces_[static_cast<size_t>(Face::kText)], name, letters, left + (across - words) / 2, std::round(y), paint(0x1c1612, alpha), 1e9);
-        g_.set_shader(-1);
+        const double across = std::max(high, wide(Face::kText, name, high * 0.50) + high * 0.55);
+        if (alpha > 0) this->key(name, left, y, across, high, alpha, tint);
         return across;
     }
     if (key == Key::kMove) {
-        sign(Sign::kStick, left + high / 2, y, high / 0.88, 0, kWhite, alpha);
+        sign(Sign::kStick, left + high / 2, y, high / 0.88, 0, tint, alpha);
         return high;
     }
     // Those of the shoulders are flat, and their letters small. So they are drawn larger.
@@ -267,7 +282,7 @@ double Ink::button(Key key, double left, double y, double high, double alpha) {
     const float delta = float(0.25 / side), step[] = {delta, delta};
     g_.set_shader(glyph_);
     g_.set_uniform(g_.find_uniform(glyph_, "u_Step"), step, 2);
-    quad(id, left + across / 2 - side / 2, y - side / 2, side, side, paint(kWhite, alpha));
+    quad(id, left + across / 2 - side / 2, y - side / 2, side, side, paint(tint, alpha));
     g_.set_shader(-1);
     return across;
 }

@@ -59,6 +59,19 @@ void on(int width, int height) {
     const Box high_up = body(x, 32 * page.s, page);
     words = speech.place(high_up, {}, wide, high, page);
     check(inside(words, page) && !words.meets(high_up), "words go below the feet at the upper edge");
+
+    // Whoever speaks walks out at each edge: the words never cover them, and stay on the page.
+    for (const Point& way : {Point{0, -1}, Point{0, 1}, Point{-1, 0}, Point{1, 0}}) {
+        speech.begin();
+        for (int i = 0; i < 400; i++) {
+            const Box goes = body(x + way.x * i * 2 * page.s, y + way.y * i * 2 * page.s, page);
+            words = speech.place(goes, {}, wide, high, page);
+            if (inside(words, page) && !words.meets(goes)) continue;
+            check(false, "words keep clear of whoever leaves the picture");
+            break;
+        }
+        check(way.y == 0 || speech.there() == 1, "words are all there again after they have changed sides");
+    }
 }
 
 }  // namespace

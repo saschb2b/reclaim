@@ -91,6 +91,7 @@ void SmallOne::step(const Rules& game, double dt) {
     if (is_elsewhere) does = kSunk, t = 9, up = 0;
     t += dt, since_shown_ += dt, since_warned_ += dt;
     choose(game, dt);
+    if ((does == kTurns || does == kWarns) && t == 0) return;  // Stay in sight for the first beat.
     const Hero& h = game.hero;
     if (does == kSunk) {
         walks = false;

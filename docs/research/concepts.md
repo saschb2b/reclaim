@@ -34,6 +34,7 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `houses.py` | The third sheet: six houses, and six things that people have put between them |
 | `gate.py` | The fourth sheet: eight ways in which the old gate at the spring could be shut, and how each opens |
 | `evening.py` | One whole picture in coloured chalk: the six on their way to the last mud, seen from the notch in the south. The way, the heights and the place of the eye come from the plan of the land |
+| `thirst.py` | How gate number 6 opens, in five moments, with its roots from the ground and its tree from far away. The wall is laid out of single stones, and the roots look for their way through its joints |
 
 None of them uses more than two processes, so that others can work on the same computer.
 
@@ -103,6 +104,18 @@ For the fourth sheet, the old gate at the spring. The question: with stone, wood
 **Mine, without a source:** 5, a gate that turns with the wind like a vane, and 6, a tree that holds a gate shut. **Not found:** how Romans shared water between pipes, because the page is gone.
 
 **Not found:** a maker who says in their own words how they choose between twenty sketches. Not opened, because their pages refuse programs: Muddy Colors and Proko on thumbnails.
+
+## How roots hold a wall
+
+For the gate that has grown shut. The first picture had an octopus on a box. The question: what do real roots do on stone? Whatever has a link was opened.
+
+| What happens | Where from | In the picture |
+| --- | --- | --- |
+| A temple "was built without mortar", and "trees took root in the loosened stones". Roots coil "more like reptiles than plants" | [Ta Prohm](https://en.wikipedia.org/wiki/Ta_Prohm) | Large stones without mortar. The thin roots go from joint to joint, a few thick ones straight over them |
+| A strangler fig sends its roots down and wraps its host. When that has rotted, a tree with a hollow middle is left | [Strangler fig](https://en.wikipedia.org/wiki/Strangler_fig) | When they let go they keep their bend, and hang in front of the hole as a curtain that has been pulled aside |
+| A birch on a rock reaches the ground "in rock cracks or down the sides" | [Yellow birches](https://www.mountaintimes.info/yellow-birches-grow-amazing-feet/) | They run on over the ground and part there |
+
+**Not found:** a page that measures how such roots lie in the joints of a wall, or what is left when they go. That they lift the stones and hold them up at the same time I only read in a search. The rest is mine, and rough.
 
 ## What was there and is not wanted
 
