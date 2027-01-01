@@ -51,9 +51,9 @@ struct YardProps {
             oval(x, y + 9, 3.5, 3, 0xd79c5d);
             oval(x, y + 9, 2, 1.7, 0xae6d3e);
         }
-        for (double y : {-6., 78.}) {
-            line(494, y, 494, y - 22, 6, 0x543d2f);
-            oval(494, y - 22, 3, 2, 0xd5a060);
+        for (double y : {18., 74.}) {
+            line(498, y, 498, y - 22, 6, 0x543d2f);
+            oval(498, y - 22, 3, 2, 0xd5a060);
         }
     }
     void draw_hat(double x, double y) {

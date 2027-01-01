@@ -66,7 +66,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
         if (!left) continue;
         if (state.hero.hit_stop > 0 && i != kRoll) continue;
         left--;
-        if (state.hero.stumble > 1.0 / 60 + 1e-9 || state.cut.on() || state.hero.sits || state.hero.roll > 0 || state.hero.cool[i] > 1.0 / 60) continue;
+        if (state.hero.stumble > 1.0 / 60 + 1e-9 || state.cut.on() || (state.hero.sits && !(state.has_stone && i == kThrow)) || state.hero.roll > 0 || state.hero.cool[i] > 1.0 / 60) continue;
         *use[i] = true;
         if (i == kRoll) input.dodge_dir = dodge_dir_;
         left = 0;

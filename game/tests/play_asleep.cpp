@@ -71,14 +71,17 @@ bool waits() {
     b.open();
     Input skip;
     skip.skip = true;
-    for (auto part : {State::kSix, State::kAgain}) {
+    for (auto part : {State::kSix, State::kAgain, State::kTwelve, State::kGrown}) {
         for (int i = 0; i < 1800; ++i) b.play({});
         if (b.game.opening != part || b.catches || b.chasing()) return false;
         for (int i = 0; i < 59; ++i) b.play(skip);
         if (b.game.opening != part) return false;
         for (int i = 0; i < 100; ++i) b.play(skip);
     }
-    return b.game.opening == State::kTable;
+    if (b.game.opening != State::kSwapped) return false;
+    b.play({});
+    for (int i = 0; i < 60; ++i) b.play(skip);
+    return !b.game.at_bench && b.game.opening == State::kJourney;
 }
 
 bool film(bool keys) {
@@ -91,15 +94,15 @@ bool film(bool keys) {
     Hand hand;
     auto& g = b.game;
     int i = 0;
-    for (; i < 3600 && g.opening != State::kTable; i++) {
+    for (; i < 10800 && g.at_bench; i++) {
         press(devices, keys, walk.press(b));
         devices.begin_step(i);
         b.play(hand.read(devices, g));
         if (g.saying.there() && !g.saying.t) std::printf("%.2f %s\n", i / 60., g.saying.text.c_str());
     }
     devices.stop();
-    std::printf("table after %.2f seconds, caught %d\n", i / 60., b.catches);
-    return g.opening == State::kTable && b.catches == 1 && g.hat.wearer == State::Hat::kTaper;
+    std::printf("old story after %.2f seconds, caught %d\n", i / 60., b.catches);
+    return !g.at_bench && b.catches == 1 && b.prints.size() == 3;
 }
 }  // namespace
 

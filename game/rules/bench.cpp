@@ -32,7 +32,7 @@ void Bench::begin(Round next) {
     scent = elapsed = back = stood = 0;
     ear = {};
     noticed = peeking = false;
-    way = {kGate};
+    way = {kClayGate};
     if (round == kDone) return;
     if (round == kSix) {
         prints.clear();
@@ -44,7 +44,7 @@ void Bench::begin(Round next) {
     if (round == kAgain) {
         // Keep the strip she swept. The same lull as on the heath comes first.
         game.hero = Hero{};
-        game.hero.x = kGate.x, game.hero.y = kGate.y, game.hero.dir = kPi, game.hero.young = true;
+        game.hero.x = kClayGate.x, game.hero.y = kClayGate.y, game.hero.dir = kPi, game.hero.young = true;
         game.puffs.clear();
         game.wind.phase = Wind::kLull, game.wind.t = 0, game.wind.to = 0;
         return;
@@ -56,11 +56,11 @@ void Bench::begin(Round next) {
     game.people.clear();
     game.swept.clear();
     Hero& h = game.hero;
-    h.x = kGate.x, h.y = kGate.y, h.dir = kPi, h.young = round < kGrown;
+    h.x = kClayGate.x, h.y = kClayGate.y, h.dir = kPi, h.young = round < kGrown;
     if (round == kTwelve) {
         h.x = 432, h.y = 174, h.sits = true;
-        for (int i = 1; i <= 46; i++) way.push_back({kGate.x, lerp(kGate.y, h.y, i / 46.)});
-        for (int i = 1; i <= 156; i++) way.push_back({lerp(kGate.x, h.x, i / 156.), h.y});
+        for (int i = 1; i <= 46; i++) way.push_back({kClayGate.x, lerp(kClayGate.y, h.y, i / 46.)});
+        for (int i = 1; i <= 156; i++) way.push_back({lerp(kClayGate.x, h.x, i / 156.), h.y});
     }
     gran.x = kSeat.x, gran.y = kSeat.y, gran.dir = kPi;
     if (round == kSwapped) {
@@ -166,7 +166,7 @@ void Bench::step(Input input) {
         if (!back) {
             if (hat_away() && game.opening == State::kJourney) return begin(kTwelve);
             peeking = false;
-            way = {kGate};
+            way = {game.opening == State::kJourney ? kClayGate : kGate};
             caught = kClear;
             game.puffs.clear(), game.shots.clear();
             ear = {};
@@ -205,7 +205,7 @@ void Bench::step(Input input) {
         }
         return;
     }
-    if (round == kTwelve && input.x > 0 && h.x >= kGate.x && std::abs(h.y - kGate.y) < 24) {
+    if (round == kTwelve && input.x > 0 && h.x >= kClayGate.x && std::abs(h.y - kClayGate.y) < 24) {
         say("Shut the gate!");
         return begin(kGrown);
     }

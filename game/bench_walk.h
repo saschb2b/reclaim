@@ -91,9 +91,38 @@ struct FirstGame {
     BenchWalk hands;
     int wait = 0;
     bool again = false;
+    int wait_stone = 0, touched = 0, behind = 0, peeks = 0;
+    int looks = 3;
+    bool holds = false;
+    Input years(const Bench& b) {
+        const auto& g = b.game;
+        const auto& h = g.hero;
+        Input in;
+        if (g.opening == State::kTwelve) {
+            if (g.has_stone) in.stone = ++wait_stone == 90;
+            else if (!h.sits && h.x < Bench::kGate.x) {
+                if (h.y < Bench::kGate.y - 14) in.y = 1;
+                else in.x = 1, in.run = true;
+            }
+        } else if (g.opening == State::kGrown) {
+            if (g.cup_broken) return {};
+            if (b.near()) in.act = ++touched == 120;
+            else if (h.x < 530 && h.y > Bench::kSeat.y + 12) in.y = -1;
+            else in.x = -1;
+        } else if (g.opening == State::kSwapped) {
+            if (g.talk.which == Talk::kMyTurn || g.talk.which == Talk::kShoulder || g.together) return {};
+            if (holds && !g.talk.on() && ++behind >= 22) holds = false, behind = 0;
+            if (!holds && peeks < looks && ++behind > (peeks == 1 ? 76 : 59)) {
+                peeks++, holds = true, behind = 0;
+            }
+            if (holds) in.x = 1;
+        }
+        return in;
+    }
     Input press(const Bench& b) {
         const auto& g = b.game;
-        if (g.talk.on() || g.opening == State::kTable) return {};
+        if (g.opening >= State::kTwelve) return years(b);
+        if (g.talk.on() || g.opening == State::kJourney) return {};
         if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
         if (g.opening == State::kSix && !b.catches) return b.elapsed < 1.8 ? Input{} : Input{-1, 0};
         if (g.opening == State::kAgain && !again) hands = {}, again = true;

@@ -155,7 +155,7 @@ public:
         }
         if (file_[4] >= 13) {
             field(r.opening);
-            if (r.opening > State::kTable || (r.opening != State::kJourney) != (home && width == kYardWidth)) return false;
+            if (r.opening > State::kSwapped || (r.opening != State::kJourney) != (home && width == kYardWidth)) return false;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;

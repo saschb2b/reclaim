@@ -608,7 +608,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                 step++;
                 continue;
             }
-            const bool home = rules_.is_home();
+            const bool home = rules_.is_home(), yard = rules_.at_bench;
             rules_.events.clear();
             const auto input = hand_.read(devices_, rules_);
             if (rules_.at_bench) bench_.play(input);
@@ -617,7 +617,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             if (!trial && save.due(rules_)) keep();
             screen_.step(rules_, input);
             if (pages_.vibrates()) hand_.feel(devices_, rules_);
-            if (home != rules_.is_home() && !prepare(trial, rules_)) return !trial && window_.closing();
+            if ((home != rules_.is_home() || yard != rules_.at_bench) && !prepare(trial, rules_)) return !trial && window_.closing();
             view_.step(screen_.meadow.shown(rules_), kStep);
             sounds_.step(rules_, kStep, static_cast<float>(view_.steps()));
             step++;
@@ -640,8 +640,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
-            if (rules_.opening == reclaim::State::kTable || step > 3600)
-                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && rules_.opening == reclaim::State::kTable;
+            if (!rules_.at_bench || step > 10800)
+                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && !rules_.at_bench;
             continue;
         }
         if (trial && trial->shows_controls) {
