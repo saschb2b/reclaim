@@ -206,6 +206,6 @@ Journey 12 keeps how far each talk has come, the step and its time, and where th
 | They turn to each other | Yes | No, the story turns them |
 | A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
 
-The jar (`State::jar`) and the stool (`State::stool`, from 0 to 1) wait there for their picture.
+The jar and the stool are plain shapes in `small_things.cpp` (`add_jar`, `add_stool`), and `Deeds::show_talk` puts them where the rules have them.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

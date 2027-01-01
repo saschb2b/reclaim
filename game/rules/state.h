@@ -212,7 +212,7 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards, kTap,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
     int k = -1;             // kPasses gives the hill that passed the camp
@@ -356,7 +356,8 @@ struct State {
     Talk talk;
     int8_t talked[Talk::kMany] = {};  // so many steps of each are over
     Jar jar;
-    double stool = 0;            // how far Okka has pushed it, from 0 to 1
+    double stool = 0;            // how far Okka has pushed it, from 0 to 1,
+    Point stool_at;              // and where it stands after that (Rules::stool_place)
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
     struct FirstSigns {

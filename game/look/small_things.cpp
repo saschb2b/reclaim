@@ -71,6 +71,28 @@ void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
     go_around(to, first);
 }
 
+void add_jar(const Vector& at, Corners& to) {
+    const size_t first = to.size();
+    Modeller jar(space_at(at), true, to);
+    const Paint clay = painted(Box::kPlankDark, Matter::kRough, 0.95, 0.7), cloth = painted(Box::kLinen, Matter::kCloth, 0.95, 0.8);
+    jar.ball({0, 0, 3.3}, {3.3, 3.0, 3.4}, clay);
+    jar.plate(oval({0, 0}, 1.9, 1.7, 14), {0, 0}, 5.8, 7.0, 0.3, clay);
+    jar.plate(oval({0, 0}, 2.5, 2.2, 14), {0, 0}, 7.0, 7.8, 0.4, painted(Box::kPlank, Matter::kWood, 0.95, 0.8));
+    jar.ball({0, 0, 8.3}, {0.8, 0.8, 0.7}, painted(Box::kPlank, Matter::kWood, 0.95, 0.8));
+    jar.cord(oval({0, 0}, 2.1, 1.9, 14), 6.3, 0.5, cloth, true);
+    jar.rod({{{0.6, 1.9, 6.2}, 0.5}, {{1.6, 2.9, 4.8}, 0.45}, {{1.5, 3.3, 3.2}, 0.3}}, cloth);
+    go_around(to, first);
+}
+
+void add_stool(const Vector& at, Corners& to) {
+    const size_t first = to.size();
+    Modeller stool(space_at(at), true, to);
+    const Paint leg = painted(Box::kDriftDark, Matter::kWood, 0.9, 0.75), seat = painted(Box::kPlank, Matter::kWood, 0.95, 0.75);
+    for (const Vector& foot : {Vector{0, -3.4, 0}, Vector{-3.9, 2.2, 0}, Vector{3.9, 2.2, 0}}) stool.rod({{foot, 0.75}, {{foot.x * 0.6, foot.y * 0.6, 6}, 0.85}}, leg);
+    stool.plate(oval({0, 0}, 5.0, 4.4, 16), {0, 0}, 5.8, 7.6, 0.5, seat);
+    go_around(to, first);
+}
+
 // Bent canes that go into the ground again, with hooks as long as a finger.
 void add_thorns(const Growth& one, double there, double z, Corners& to) {
     const size_t first = to.size();
