@@ -87,7 +87,8 @@ void Rules::start_heath(bool is_awake) {
 
 // The ashes go into the ground, and the water comes back.
 void Rules::place_ashes() {
-    bowl = {}, hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
+    if (bowl.waits()) bowl.state = Bowl::kSaved;
+    hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;

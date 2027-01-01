@@ -156,7 +156,9 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         else is(beast.drinks && state.awake && state.clock > 0.4 && state.clock < 0.6 ? "drinks" : "rests", 0.6);
         break;
     case Beast::kGuard:
-        if (!goes && state.bowl.holds(beast) && beast.k == kDigger) is("drinks", 0.35);
+        if (!goes && state.bowl.holds(beast) && beast.k == kDigger) {
+            is(!state.bowl.laps && std::fmod(beast.t, 2.8) < 0.7 ? "listens" : "drinks", 0.35);
+        }
         else is(goes ? "walks" : "stands", 0.35);
         break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground

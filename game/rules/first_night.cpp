@@ -33,7 +33,12 @@ void Rules::step_bowl(double dt) {
             bowl.state = Bowl::kSaved;
             return;
         }
-        if (!bowl.holds(*late) || length(late->x - digs->x, late->y - digs->y) > 60) return;
+        if (!bowl.holds(*late)) return;
+        if (late->state == Beast::kAlert && late->sign == Beast::kHeard && late->ear.follows) return;
+        if (length(late->x - digs->x, late->y - digs->y) > 52) {
+            late->post = {digs->x, digs->y};
+            return;
+        }
         if (bowl.state != Bowl::kLooking) {
             bowl.state = Bowl::kLooking, bowl.seconds = 0;
             late->state = Beast::kRest, late->ear = {}, late->suspects = late->t = 0;
@@ -49,7 +54,9 @@ void Rules::step_bowl(double dt) {
         return;
     }
     const Point mud = land.pack.out.back();
-    if (!bowl.holds(*digs) || !settled(*digs) || late->hunts() || length(hero.x - mud.x, hero.y - mud.y) > 150) return;
+    if (!bowl.holds(*digs) || !settled(*digs) || late->hunts()) return;
+    if (bowl.seconds < kWatch - 1 && std::fmod(digs->t, 2.8) < dt) tell(Event::kScrape, digs->x - 12, digs->y);
+    if (length(hero.x - mud.x, hero.y - mud.y) > 150) return;
     if (!late->under && !bowl.holds(*late)) return;
     bowl.seconds += dt;
     if (bowl.seconds < kWatch + bowl.laps * kBetween) return;

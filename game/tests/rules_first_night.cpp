@@ -43,6 +43,7 @@ void watch(Play g) {
 }
 
 void dawn(Play g) {
+    check(g.wait(3, [&] { return has(g, Event::kScrape); }), "she can hear digging from the camp");
     g.run(25);
     check(g.bowl.laps == 0, "nobody has seen the water yet");
     g.sleep_until(0.04);
@@ -73,18 +74,24 @@ void heap(Play g) {
     Beast& digs = g.wolves[kDigger];
     Beast& late = g.wolves[kSnorer];
     const Point at = g.land.pack.out.back();
-    g.put(at.x - 105, at.y - 44);
+    g.put(at.x - 75, at.y - 59);
     g.hero.dir = 0;
     g.press(button(&Input::stone));
     check(g.wait(1, [&] { return has(g, Event::kKnock); }), "a real throw lands beyond them");
     check(late.ear.drawn && !digs.ear.drawn, "only the late one follows the stone");
     check(g.wait(3, [&] { return length(late.x - digs.x, late.y - digs.y) > 68; }), "the late one leaves");
     check(length(digs.x - at.x, digs.y - at.y) < 15, "the digger stays");
-    g.put(digs.x - 20, digs.y);
-    g.hero.dir = 0;
-    digs.hp = 1;
-    g.press(button(&Input::sweep));
-    check(g.wait(0.4, [&] { return digs.under; }), "the last blow leaves a heap");
+    int hits = 0;
+    bool called = false;
+    for (int step = 0; step < 5 * 60 && !digs.under; step++) {
+        Input in = g.to(digs.x, digs.y);
+        in.sweep = length(digs.x - g.hero.x, digs.y - g.hero.y) < 27;
+        g.press(in);
+        if (has(g, Event::kHit)) hits++;
+        called |= has(g, Event::kHowl);
+    }
+    printf("At the mud %d blows, %d hearts left, called %d\n", hits, g.hero.hp, int(called));
+    check(digs.under && hits == 4 && !called, "four blows leave a heap before the late one returns");
     check(!late.hunts(), "the blow does not recall the late one");
     bool howled = false, fled = false, looked = false, breathed = false;
     int breaths = 0;
