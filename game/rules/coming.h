@@ -1,17 +1,21 @@
 // How the water comes back when it takes its time: two clocks for every place. One says when the water gets there, the other when something begins to grow. Both
 // count days of ours (State::kDay) since the stone was lifted, so whoever sleeps finds what whoever waits has seen.
-//
-// A trial: only a picture asks for it (shot.cpp, days=). The game still has the quick way of Land::when.
 #pragma once
 
 #include "game/rules/land.h"
+#include "game/rules/state.h"
 
 namespace reclaim {
 
 struct Coming {
     double water, green;  // beside the water the first is when the ground gets wet
+    double full = 0;      // when that water is as deep there as it will be
 };
-constexpr double kNeverComes = 3.95;  // later than all that a card of the meadow can wait for
+constexpr double kNeverComes = 3.95;       // later than all that a card of the meadow can wait for
+constexpr double kLongAgo = 3.9;           // Nothing comes any more. The clock stops there.
+constexpr double kWaterRises = 9 / kDay;        // so long the water of a brook rises behind its front
+constexpr double kIsleIsOne = 0.50;        // from here on nobody gets there on foot, and the pod opens
+constexpr Point kWheel{478, 957};          // where the brook turns the wheel of the mill
 Coming coming_at(double x, double y);
 void let_it_come_slowly(Land& land);
 

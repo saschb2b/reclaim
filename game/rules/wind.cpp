@@ -49,8 +49,8 @@ void Rules::step_wind(double dt) {
 void Rules::step_weather(double dt) {
     constexpr double kFrom = 0.285, kTo = 0.345, kGathers = 0.03, kComes = 3.5, kSoaks = 8, kDries = 60;
     if (pours > 0 && !cut.on()) pours = std::max(0.0, pours - dt);
-    const bool is_first = cut.kind == Cut::kAwake || pours > 0, is_afternoon = awake && !is_home();
-    const bool falls = cut.kind == Cut::kAwake ? cut.t > 1.4 : pours > 7 || (is_afternoon && !is_first && clock > kFrom && clock < kTo);
+    const bool is_first = cut.kind == Cut::kAwake || pours > 0, is_afternoon = awake && wake > 0.5 && !is_home();  // not on the day of the first rain
+    const bool falls = cut.kind == Cut::kAwake ? cut.t > 0.3 : pours > 7 || (is_afternoon && !is_first && clock > kFrom && clock < kTo);
     const bool gathers = is_first || (is_afternoon && clock > kFrom - kGathers && clock < kTo + 0.01);
     const auto go = [&](double& value, double to, double takes) { value += clamp(to - value, -dt / takes, dt / takes); };
     go(clouds, gathers ? 1 : 0.3, kComes);

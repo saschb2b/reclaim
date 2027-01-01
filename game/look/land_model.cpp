@@ -546,7 +546,7 @@ void LandModel::build(size_t number) {
             model->floods.push_back(at_corner(piece.inside, piece, piece.left + (cell % columns + 0.5) * kCell, piece.top + (cell / columns + 0.5) * kCell) > -3);
         }
         piece.pool = std::make_unique<Pool>(graphics_);
-        piece.pool->open(piece.left, piece.top, columns, rows, piece.inside, piece.when, land_.comes_slowly ? 0.035 : 0.075, land_.comes_slowly);
+        piece.pool->open(piece.left, piece.top, columns, rows, piece.inside, piece.when, land_.comes_slowly ? 1.6 * kWaterRises : 0.075, land_.comes_slowly);
         model->pools[1] = {piece.pool->texture(), {static_cast<float>(model->left), static_cast<float>(model->top), static_cast<float>(model->right), static_cast<float>(model->bottom)}};
     }
     rooms_.show(std::move(model));
@@ -565,8 +565,8 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
-    if (thing.kind == Thing::kMill) look.turned = state.awake && state.wake > (is_slow ? coming.water + 0.02 : 0.72) ? std::fmod(state.time * 1.1, kTau) : 0.3;
-    if (thing.kind == Thing::kPod && is_slow) look.awake = state.awake ? smooth(0.60, 0.68, state.wake) : 0;  // in the first night, when the isle is one
+    if (thing.kind == Thing::kMill) look.turned = state.turns_mill() ? std::fmod(state.time * 1.1, kTau) : 0.3;
+    if (thing.kind == Thing::kPod && is_slow) look.awake = state.awake ? smooth(kIsleIsOne - 0.01, kIsleIsOne + 0.02, state.wake) : 0;
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
     look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;

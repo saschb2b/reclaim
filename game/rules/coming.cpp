@@ -3,16 +3,14 @@
 #include <algorithm>
 #include <cmath>
 
-#include "game/rules/state.h"
-
 namespace reclaim {
 
 namespace {
 
-constexpr double kRuns = 27;                   // pixels of the front in a second, however long a day is
-constexpr double kRainFirst = 8;               // seconds before the spring runs over
-constexpr double kBrim = 0.55;                 // days until the lake is full
-constexpr double kNextDay = 0.85;              // when it runs over: in the morning after
+constexpr double kRuns = 24;                   // pixels of the front in a second, however long a day is
+constexpr double kRainFirst = 2.2;             // seconds before the spring runs over
+constexpr double kBrim = 0.44;                 // days until the lake is full
+constexpr double kHollow = 20;                 // seconds that its deepest place takes before the thread finds the way out
 constexpr double kSeeps = 2.1;                 // seconds for each pixel beyond its banks, or the lake would have its water from the brook, through dry land
 constexpr double kFirstShoots = 0.36;          // They come in the first night, and nobody sees the first of them before it gets light.
 
@@ -32,7 +30,9 @@ constexpr double kUpperLong = 353, kLowerLong = 555, kMargins = 5;  // seconds f
 }  // namespace
 
 Coming coming_at(double x, double y) {
-    static const Line kThread{{1010, 610}, {1004, 648}, {968, 684}, {918, 716}, {880, 770}};  // on the bed, from its mouth to where the lake is deepest
+    // On the bed of the lake: where the old brook ran, from its mouth to the deepest place and on to the way out
+    static const Line kThread{{1010, 610}, {1004, 648}, {968, 684}, {918, 716}, {880, 770}, {806, 806}, {735, 835}};
+    constexpr double kThreadLong = 383, kDeepest = 0.57;
     const double wobble = (noise(x / 38, y / 38, 5) - 0.5) * 14;
     const Beside up = beside(x, y, kUpperBrook), low = beside(x, y, kLowerBrook), thread = beside(x, y, kThread);
     const double half = lerp(9, 25, smooth(0, 0.3, up.along)), upper = half + wobble * 0.4 - up.far, lower = 25 + wobble * 0.4 - low.far;
@@ -42,25 +42,28 @@ Coming coming_at(double x, double y) {
     const auto late = [&](double inside, double wide) { return kMargins * std::pow(clamp(1 - inside / wide + strays * smooth(0, 0.5, inside / wide), 0, 1.3), 1.25) + std::max(0.0, -inside) * kSeeps; };
     const double mouth = kRainFirst + front(1, kUpperLong, kUpperStops);
     const double by_upper = (kRainFirst + front(up.along, kUpperLong, kUpperStops) + late(upper, half)) / kDay;
-    const double by_lower = kNextDay + (front(low.along, kLowerLong, kLowerStops) + late(lower, 25)) / kDay;
-    double by_lake = mouth / kDay + 0.02 + kBrim * std::pow(clamp(1 - lake / 58, 0, 1), 1.25) + std::max(0.0, -lake) * 0.0015;
-    if (lake > 0 && thread.far < 9) by_lake = std::min(by_lake, (mouth + thread.along * 210 / kRuns + 4 * std::pow(thread.far / 9, 2)) / kDay);
-    if (water_at(x, y).when > 1.55) return {kNeverComes, kNeverComes};
+    const auto on_thread = [&](double along) { return mouth + along * kThreadLong / kRuns + kHollow * smooth(kDeepest - 0.02, kDeepest + 0.03, along); };
+    const double by_lower = (on_thread(1) + front(low.along, kLowerLong, kLowerStops) + late(lower, 25)) / kDay;
+    // Then it rises. What lies nearest to the thread is the lowest ground.
+    double by_lake = (on_thread(thread.along) + 6 + std::max(0.0, thread.far - 9) * 0.35) / kDay + kBrim * std::pow(clamp(1 - lake / 58, 0, 1), 1.25) + std::max(0.0, -lake) * 0.0015;
+    if (lake > 0 && thread.far < 9) by_lake = std::min(by_lake, (on_thread(thread.along) + 4 * std::pow(thread.far / 9, 2)) / kDay);
+    if (water_at(x, y).when > 1.55) return {kNeverComes, kNeverComes, kNeverComes};
     const double nearest = std::max({upper, lower, lake});
     const double water = nearest >= 0 ? std::min({upper >= 0 ? by_upper : 9, lower >= 0 ? by_lower : 9, lake >= 0 ? by_lake : 9}) : std::min({by_upper, by_lower, by_lake});
     // The rain and the damp of the first night are enough for the first shoots. What lies further from all water has them later, and nowhere is there a line.
     const auto far = [](double inside) { return std::max(0.0, -inside) / 900 * 1.6; };
-    return {std::min(water, kNeverComes), std::min({kFirstShoots + far(std::max(upper, lake)), by_lower + 0.35 + far(lower), kNeverComes})};
+    const double full = lake > std::max({upper, lower, 0.0}) ? std::max(water + kWaterRises, mouth / kDay + kBrim) : water + kWaterRises;
+    return {std::min(water, kNeverComes), std::min({kFirstShoots + far(std::max(upper, lake)), by_lower + 0.35 + far(lower), kNeverComes}), full};
 }
 
 // --- How it looks at one corner ---------------------------------------------------------------------------------------
 
 namespace {
 
-constexpr double kFalls = 0.006, kFell = 0.04;       // from the first drops until all of the land is dark
+constexpr double kFalls = 0.6 / kDay, kFell = 11 / kDay;  // from the first drops until all of the land is dark
 constexpr double kDriesFirst = 0.16, kLowLater = 0.42, kDries = 0.16;
-constexpr double kAhead = 0.24, kTakes = 1.0 / 7;    // The clay takes the water up before that gets there.
-constexpr double kInWater = -2, kCovers = 1.0 / 30;  // so near to the bank the picture of the awake land is that of the bed
+constexpr double kAhead = 34 / kDay, kTakes = 22 / kDay;  // The clay takes the water up before that gets there.
+constexpr double kInWater = -2, kCovers = 7 / kDay;  // so near to the bank the picture of the awake land is that of the bed
 constexpr double kApart = 0.25, kGreens = 1.6;
 
 double begins_green(const LandCorner& at) { return at.green + kApart * hash(at.x, at.y, 45); }
@@ -89,7 +92,8 @@ void let_it_come_slowly(Land& land) {
     land.comes_slowly = true;
     for (size_t i = 0; i < land.cells(); i++) {
         const Point at = land.middle(static_cast<int>(i));
-        land.when[i] = static_cast<float>(coming_at(at.x, at.y).water);
+        const Coming coming = coming_at(at.x, at.y);
+        land.when[i] = static_cast<float>(coming.water), land.fills[i] = static_cast<float>(coming.full - coming.water), land.green[i] = static_cast<float>(coming.green);
     }
 }
 

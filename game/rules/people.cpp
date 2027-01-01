@@ -47,6 +47,19 @@ void Rules::step_people(double dt) {
             number++;
             continue;
         }
+        // The first water of their lives comes down to the mill, and nobody stays where they were.
+        constexpr double kFirstGoes = 9 / kDay, kNextGoes = 3.5 / kDay, kStay = 0.3;
+        if (awake && wake < kStay) {
+            constexpr Point kBank[] = {{424, 926}, {448, 900}, {404, 948}, {440, 944}};
+            const Point& at = kBank[one.kind - Person::kOkka];
+            one.wait = 0;
+            if (wake < kFirstGoes + kNextGoes * number++) continue;
+            one.inside = one.seat = false, one.long_way += dt;
+            one.walks = one.long_way < 24 && walk_to(one, at.x, at.y, 56, dt, kOnFoot, 5) >= 4;
+            if (!one.walks) one.dir = std::atan2(kWheel.y - one.y, kWheel.x - one.x), one.long_way = 24;
+            continue;
+        }
+        if (one.long_way >= 24) one.long_way = 0, one.walks = true, one.seat = one.kind == Person::kOkka;
         if (one.inside || (one.seat && one.kind != Person::kOkka)) {
             one.inside = false, one.walks = true, one.seat = one.kind == Person::kOkka;
         }
@@ -112,7 +125,7 @@ void Rules::step_people(double dt) {
 
 void Rules::talk(Person& person) {
     if (person.kind == Person::kOkka) waits_for_okka = false;
-    const int stage = old_rests() ? 2 : awake ? 1 : 0;
+    const int stage = old_rests() ? 2 : turns_mill() ? 1 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;

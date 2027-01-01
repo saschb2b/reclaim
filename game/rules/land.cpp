@@ -1,5 +1,7 @@
 #include "game/rules/land.h"
 
+#include "game/rules/coming.h"
+
 namespace reclaim {
 
 const Line kUpperBrook{{1230, 342}, {1195, 410}, {1120, 490}, {1050, 560}, {1010, 615}};
@@ -34,7 +36,7 @@ Land empty_land(bool is_home, int width, int height) {
     const size_t cells = static_cast<size_t>(land.columns * land.rows);
     land.solid.assign(cells, 0);
     land.ground.assign(cells, Ground::kGrass);
-    for (std::vector<float>* const one : {&land.grass, &land.full, &land.depth, &land.when, &land.reed}) one->assign(cells, 0);
+    for (std::vector<float>* const one : {&land.grass, &land.full, &land.depth, &land.when, &land.fills, &land.green, &land.reed}) one->assign(cells, 0);
     return land;
 }
 
@@ -287,6 +289,7 @@ Land build_heath() {
     add_sands(land);
     add_trees(land);
     land.mark_shelter();
+    let_it_come_slowly(land);
     return land;
 }
 
@@ -341,7 +344,7 @@ Land make_home() {
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
             if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
             if (x < 14 || y < 34 || y > land.height - 14 || (x > land.width - 10 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
-            land.when[i] = 9;
+            land.when[i] = land.green[i] = 9;
         }
     }
     land.grass = land.full;

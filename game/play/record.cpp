@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 11;
+constexpr uint8_t kJourney = 12;
 
 class Record {
 public:
@@ -51,6 +51,9 @@ public:
         uint32_t sweep = static_cast<uint32_t>(r.sweep_at);
         fields(r.spread, sweep, r.awake, r.wake, r.clouds, r.rain, r.wet, r.pours, r.garden);
         if (read_) r.sweep_at = sweep;
+        const bool was_quick = read_ && file_[4] < 12 && r.awake;  // All of the water came within half a minute, and after that nothing did.
+        if (was_quick) r.wake = kLongAgo;
+        if (!ok_ || r.wake < 0 || r.wake > kLongAgo) return false;
         fields(r.have[0], r.have[1], r.on[0], r.on[1], r.hold);
         // The rules find what is near again on the next step. A hint may use that hold right away.
         auto& p = r.panel;
@@ -58,6 +61,7 @@ public:
         fields(p.kind, p.place, p.row, p.rows, c.kind, c.then, c.t, c.hold, c.end, c.x, c.y, c.until, c.text);
         fields(r.saying, r.caption, r.hint, r.hint_t, r.dead, r.dark, r.story.at, r.story.t, r.story.told, r.told);
         fields(r.autumn, r.hearth_lit, r.over, r.over_t, r.swept, r.places, r.rest, r.wakes_old);
+        if (was_quick && c.kind == Cut::kAwake) c = {}, r.have[kWind] = true, r.on[kWind] = std::max<int8_t>(r.on[kWind], kSweep), r.garden = std::max(r.garden, 1);
         auto& n = r.notes;
         fields(n.smelled, n.seen, n.heard, n.fires, n.rests, n.fell, n.dry, n.green);
         // Keep version 1 whole. Its single die gives the first weather after the saved wind.
