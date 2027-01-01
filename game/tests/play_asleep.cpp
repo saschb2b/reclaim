@@ -62,7 +62,8 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
     std::printf("%s part %d way %d: %d/40, nose %d ear %d, %.2f seconds\n", keys ? "keys" : "pad", part, way, won, smell, feet, steps / 2400.);
     if (part == State::kAgain) return way == BenchWalk::kStraight ? feet > 0 && won > 0 && !smell : won == 40;
     if (way == BenchWalk::kStraight) return smell == 40;
-    if (way == BenchWalk::kStraw) return won == 6;
+    // The gate sets where her first foot falls. A few lucky steps are possible.
+    if (way == BenchWalk::kStraw) return won > 0 && won < 8 && feet == 40 - won;
     return won == 40;
 }
 

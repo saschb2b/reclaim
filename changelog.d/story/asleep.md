@@ -1,1 +1,1 @@
-- **Creep up on Gran.** Play starts in her summer yard. Go round the bench and stop when she hears straw. Then the wind turns.
+- **Creep up on Gran.** Play starts in her summer yard. Try again years later and let her have a turn. Hold Dodge to leave a part.
