@@ -105,7 +105,7 @@ vec3 unfold(vec3 up) {
         if (grows > 6.5) there = smoothstep(0.0, 0.0012, since) * (1.0 - smoothstep(0.0055, 0.0085, since));
         wide *= Grows > 0.1 && grows < 2.5 ? smoothstep(0.0, 0.22, there) * (0.62 + 0.38 * there) : there;
         high *= there;
-        if (Grows > 0.1 && grows < 2.5) young = 1.0 - smoothstep(0.10, 1.75, since);
+        if (Grows > 0.1 && grows < 2.5) young = (1.0 - smoothstep(0.10, 1.75, since)) * smoothstep(0.45, 0.95, in_Colour.g);  // What grows darker, as reed does, never gets so pale.
         if (Grows > 0.1 && grows > 3.5 && grows < 5.5) {
             // Old straw drinks the first rain and gets dark. Then it is grey, sinks, and lies down when the green is higher.
             sodden = smoothstep(0.004, 0.05, Wake) * (1.0 - 0.50 * smoothstep(0.35, 0.75, Wake));
