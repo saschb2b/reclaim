@@ -118,6 +118,8 @@ void test_drawing(Drawing& drawing, Quality quality) {
     for (const int shader : shaders.of(quality)) {
         if (kSmall.count(graphics.shader_name(shader))) small.push_back(shader);
     }
+    LivingPage living(graphics);
+    living.ask_for(small, quality != Quality::kSmallest);
     for (const int shader : small) {
         while (!graphics.is_prepared(shader)) graphics.prepare_shader(shader);
     }
@@ -142,7 +144,7 @@ void test_drawing(Drawing& drawing, Quality quality) {
     check(uses.done().count > seen, "somebody else may begin anew");
     uses.stop();
     check(graphics.count_blocks() == blocks && graphics.count_surfaces() == surfaces, "nothing of it is left");
-    check(graphics.target() == 0 && graphics.blending() == blends && graphics.shader() == -1, "everything is set as before");
+    check(graphics.target() == 0 && graphics.blending() == blends && graphics.shader() == -1 && graphics.depth() == 0, "everything is set as before");
     check(graphics.late_shaders().size() == late, "every shader was there");
     const auto error = reinterpret_cast<unsigned (*)()>(test::find_function("glGetError"));
     check(error && error() == 0, "OpenGL takes all of it");
