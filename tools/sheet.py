@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STATES = {'dry': ['land=dry'], 'the water comes': ['land=awake', 'wake=0.3', 'rain=1', 'wet=1'], 'long after': ['land=awake', 'wake=1.5']}
+STATES = {'dry': ['land=dry'], 'the water comes': ['land=dry', 'days=0.1', 'rain=1', 'wet=0.36'], 'long after': ['land=awake']}
 HOURS = {'morning': 0.02, 'day': 0.3, 'dusk': 0.55, 'night': 0.75}
 PASSAGE = [(0, 0), (0.2, 0.4), (0.4, 0.8), (0.6, 0.2), (0.8, 0.6)]  # so far have the clouds gone in five pictures, spread over the whole sky. The middle one counts, or a single cloud would decide
 # name: (which way is good, the limit under a sky with clouds, the limit under an empty one, what it says)

@@ -304,7 +304,7 @@ struct State {
     double spread = 0;
     size_t sweep_at = 0;
     bool awake = false;          // the heath
-    double wake = 0;             // and how far that has got, as Land::when
+    double wake = 0;             // and the days since then, up to kLongAgo (coming.h)
     double clouds = 0.3, rain = 0, wet = 0;  // from 0 to 1: how much of the sky they cover, how hard it rains, and how wet all is by now
     double pours = 0;            // seconds that the first rain goes on after the water has come
     int garden = 0;              // how much grows around the stone

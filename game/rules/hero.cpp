@@ -25,10 +25,10 @@ void Rules::step_hero(double dt, const Input& input) {
     }
     const int here = land.at(h.x, h.y);
     const size_t i = static_cast<size_t>(here);
-    const double depth = depth_of(here);
+    const double depth = depth_at(h.x, h.y);
     h.wet = depth;
     const bool hedge = growth_at(Growth::kHedge, h.x, h.y), reed = !hedge && is_wet(here) && static_cast<double>(land.reed[i]) > 0.35 && fire[i] <= 0;
-    h.hidden = hedge ? 1 : reed ? 0.9 : static_cast<double>(land.grass[i]) > 0.6 && !is_wet(here) ? 0.45 : 0;
+    h.hidden = hedge ? 1 : reed ? 0.9 : static_cast<double>(land.grass[i]) > 0.6 && !is_green(here) ? 0.45 : 0;
 
     if (input.roll && h.roll <= 0 && h.cool[kRoll] <= 1e-9 && hold <= 0) {
         h.run = 0;
@@ -133,6 +133,7 @@ void Rules::fall_in() {
     tell(Event::kSplash, hero.x, hero.y);
     ripple(hero.x, hero.y, 150);
     hero.x = hero.safe.x, hero.y = hero.safe.y;
+    set_free(hero.x, hero.y, 5, kOnFoot);  // By now the water can be there, too.
     hero.roll = 0, hero.roll_phase = 1, hero.immune = 0;
     hurt_hero(1, hero.x, hero.y);
 }

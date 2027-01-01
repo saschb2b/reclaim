@@ -77,15 +77,14 @@ void Rules::start_heath(bool is_awake) {
     dog.x = dog.home.x, dog.y = dog.home.y;
     places = {{kFire.x, kFire.y, {300, 848}, Place::kAtFire}, {kShelter.x, kShelter.y, {kShelter.x + 4, kShelter.y + 20}, Place::kAtShelter}};
     if (!is_awake) return remember();
-    awake = true, wake = 1.5, garden = 1, have[kWind] = true, hero.jar = false;
-    let_water_come();
+    bring_all_water();
     hero.x = kSpring.x + 44, hero.y = kSpring.y + 20;
     rest = {hero.x, hero.y};
     make_wolves();
     remember();
 }
 
-// The ashes go into the ground, and the water comes back.
+// The ashes go into the ground, and the water comes back. From here on the clock of the water runs, and nobody has to wait for it (coming.h).
 void Rules::place_ashes() {
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
     puffs.clear();
@@ -99,26 +98,71 @@ void Rules::place_ashes() {
         if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
         wolf.state = Beast::kReturn, wolf.t = -20;
     }
+    let_water_come();
+}
+
+// As if the stone had been lifted long ago.
+void Rules::bring_all_water(double days) {
+    awake = true, wake = 0, have[kWind] = true, hero.jar = false;
+    let_water_come(), step_water(days * kDay);
 }
 
 void Rules::let_water_come() {
     make_sleepers();
+    places.erase(std::remove_if(places.begin(), places.end(), [](const Place& one) { return one.kind == Place::kAtGarden; }), places.end());
     leaves.clear();
-    int k = 0;
-    for (const Point& at : kPads) {
-        Leaf leaf{at.x, at.y};
-        leaf.look = k++;
+    sheep.clear();
+    places.push_back({kSpring.x, kSpring.y, {kSpring.x + 34, kSpring.y + 24}, Place::kAtGarden});
+}
+
+// The clock of the water, while she plays and while she sleeps. Every large leaf comes up once, in the first night, when it is deep enough for it there.
+void Rules::pass_days(double days) {
+    const double before = wake;
+    wake = std::min(kLongAgo, wake + days);
+    constexpr double kFirstLeaf = 0.36, kNextLeaf = 0.012, kFloats = 0.3, kSmall = 5, kGrowsIn = 40;
+    for (int k = 0; k < static_cast<int>(std::size(kPads)); k++) {
+        const int cell = land.at(kPads[k].x, kPads[k].y);
+        const size_t i = static_cast<size_t>(cell);
+        const double floats = static_cast<double>(land.when[i]) + static_cast<double>(land.fills[i]) * std::min(1.0, kFloats / static_cast<double>(land.depth[i]));
+        const double comes = std::max(floats, kFirstLeaf + kNextLeaf * k);
+        if (comes < before || comes >= wake) continue;
+        Leaf leaf{kPads[k].x, kPads[k].y};
+        leaf.look = k, leaf.r = std::min(leaf.r, kSmall + (wake - comes) * kDay * (leaf.r - kSmall) / kGrowsIn);
         leaves.push_back(leaf);
     }
-    k = 0;
-    sheep.clear();
-    for (const Point& at : {Point{560, 770}, Point{590, 792}, Point{530, 800}, Point{604, 758}}) {
-        Sheep one;
-        one.x = at.x, one.y = at.y, one.home = at, one.dir = k, one.t = k, one.look = k;
-        sheep.push_back(one);
-        k++;
+    for (Leaf& leaf : leaves) leaf.r = std::min(Leaf().r, leaf.r + days * kDay * (Leaf().r - kSmall) / kGrowsIn);
+}
+
+// What the water changes, each at its own place and when it is there. All of it asks the clock, so it does not matter whether she walked, fought or slept.
+void Rules::step_water(double dt) {
+    if (!awake || is_home()) return;
+    pass_days(dt / kDay);
+    const bool is_over = wake >= kLongAgo;
+    if (is_green(land.at(kSpring.x, kSpring.y + 20))) garden = std::max(garden, 1);
+
+    // The sheep walk over from the camp when there is something to eat.
+    constexpr Point kPasture[] = {{560, 770}, {590, 792}, {530, 800}, {604, 758}}, kFold{352, 800};
+    if (sheep.empty() && !is_night() && is_green(land.at(kPasture[0].x, kPasture[0].y))) {
+        int k = 0;
+        for (const Point& at : kPasture) {
+            Sheep one;
+            one.x = is_over ? at.x : kFold.x + 12 * (k % 2), one.y = is_over ? at.y : kFold.y + 14 * k;
+            one.home = one.to = at, one.goes = !is_over, one.dir = k, one.t = is_over ? k : 30, one.look = k;
+            sheep.push_back(one);
+            k++;
+        }
     }
-    places.push_back({kSpring.x, kSpring.y, {kSpring.x + 34, kSpring.y + 24}, Place::kAtGarden});
+
+    // It rises under whoever stands there. That is no fall, it only carries them to the bank.
+    if (wake > 1.2) return;
+    const auto save = [&](Body& body) { if (depth_at(body.x, body.y) > kDeep) set_free(body.x, body.y, 5, kOnFoot); };
+    for (Person& one : people) save(one);
+    save(dog);
+    for (Sheep& one : sheep) save(one);
+    for (Beast& wolf : wolves) if (!wolf.under && !wolf.rising) save(wolf);
+    const int cell = land.at(hero.x, hero.y);
+    const bool rises = is_wet(cell) && wake < static_cast<double>(land.when[static_cast<size_t>(cell)] + land.fills[static_cast<size_t>(cell)]);
+    if (rises && hero.roll <= 0 && depth_of(cell) > kDeep && !is_carried(hero.x, hero.y)) tell(Event::kSplash, hero.x, hero.y), save(hero);
 }
 
 void Rules::do_then(Cut::Then then, double until) {
@@ -167,23 +211,16 @@ void Rules::step_cut(double dt) {
         if (cut.t > 1.2 + cut.hold) cut = {};
         return;
     }
-    // First it only rains. Then the camera goes with the water: down the brook, into the lake, out past the mill, and home.
-    static const Line kLakeWay{{1010, 615}, {960, 730}, {735, 835}};
-    constexpr double kOnlyRain = 8;
-    if (cut.t > kOnlyRain) wake = std::min(1.5, wake + dt * (wake < 0.28 ? 0.055 : wake < 0.5 ? 0.062 : wake < 0.72 ? 0.075 : 0.22));
-    const Point to = wake < 0.28 ? along(kUpperBrook, (wake - 0.02) / 0.26) : wake < 0.5 ? along(kLakeWay, (wake - 0.28) / 0.22) : wake < 0.72 ? along(kLowerBrook, (wake - 0.5) / 0.2 * 0.7) : Point{hero.x, hero.y};
+    // It begins to rain, the spring runs over, and the camera shows that to her. Then it is hers again, and she can go beside the water or ahead of it.
+    constexpr double kLooks = 4, kRainsOn = 48;
+    const Point to = cut.t < kLooks - 0.9 ? Point{kSpring.x - 6, kSpring.y + 34} : Point{hero.x, hero.y - 10};
     cut.x += (to.x - cut.x) * std::min(1.0, dt * 2.6), cut.y += (to.y - cut.y) * std::min(1.0, dt * 2.6);
-    const auto save = [&](Body& body) { if (depth_at(body.x, body.y) > kDeep) set_free(body.x, body.y, 5, kOnFoot); };
-    save(hero);
-    for (Person& one : people) save(one);
-    save(dog);
-    for (Beast& wolf : wolves) if (!wolf.under && !wolf.rising) save(wolf);
-    if (wake > 0.6 && sleepers.empty()) let_water_come();
-    if (wake < 1.5 || (cut.end += dt) <= 1.6) return;
+    if (cut.t < kLooks) return;
     cut = {};
-    pours = 26;
-    garden = 1, have[kWind] = true, hero.safe = {hero.x, hero.y};
-    open_panel(Panel::kBind, kWind, Place::kAtFire);
+    pours = kRainsOn;
+    have[kWind] = true;
+    if (on[kWind] == kOnNothing) on[kWind] = kSweep;
+    show_hint(static_cast<Skill>(on[kWind]));
 }
 
 // --- What lies within reach -----------------------------------------------------------------------------------------
@@ -206,7 +243,7 @@ Near Rules::reach() const {
     for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     for (size_t i = 0; i < places.size(); i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
     if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 4);
-    if (!have[kRoot]) add(kPod.x, kPod.y, 32, awake ? "Reach in" : "Knock", Act::kReach, 0, awake ? 1 : 0);
+    if (!have[kRoot]) add(kPod.x, kPod.y, 32, is_isle() ? "Reach in" : "Knock", Act::kReach, 0, is_isle() ? 1 : 0);
     add(kSign.x, kSign.y + 10, 30, "Read", Act::kRead);
     return best;
 }
@@ -228,7 +265,7 @@ void Rules::do_near(const Near& what) {
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
     case Act::kReach:
-        if (!awake) return remark("It rattles."), tell(Event::kKnock, kPod.x, kPod.y);
+        if (!is_isle()) return remark("It rattles."), tell(Event::kKnock, kPod.x, kPod.y);
         have[kRoot] = true;
         garden = std::max(garden, 2);
         tell(Event::kGain, kPod.x, kPod.y);
@@ -256,6 +293,7 @@ void Rules::sleep_until(double until) {
 void Rules::begin_until(double until) {
     waits_for_okka = false;
     const bool dawn = clock < kDawn && (until < clock || until >= kDawn);
+    if (awake) pass_days((until < clock ? 1 : 0) + until - clock);  // The water does not sleep.
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
     puffs.clear();
@@ -376,6 +414,7 @@ void Rules::step(double dt, Input input) {
     step_weather(dt);
     step_fire(dt);
     step_growth(dt);
+    if (cut.kind != Cut::kFade) step_water(dt);
     step_leaves(dt);
     if (cut.kind != Cut::kAwake) step_hero(dt, input);
     step_scent(dt);

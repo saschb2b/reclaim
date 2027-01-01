@@ -54,7 +54,7 @@ With two pieces these are 12 things to do, with three they are 28, with four 60.
 
 ## The same land twice
 
-When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the springs run, the lake fills, and the green follows the water.
+When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the spring runs over and its front goes down the dry bed, more slowly than she walks, so she can go beside it or wait for it at the camp. The lake fills until the evening, and the green comes in days.
 
 After that the law turns round. What was dry and open is water now, and the same wind drives leaves over it that carry you. What slept in the mud is awake. Fire dies in the wet grass unless the wind carries it. Every afternoon there is a shower, and for so long nobody hears your steps.
 
@@ -64,7 +64,7 @@ The garden around the stone shows how far you have come in the second game. It g
 
 *Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges that stand over nothing, a landing stage in a dry lake, a gate that somebody has shut. They go under the ground and come up again further on, sand and heather cover them, and nobody says a word about them. When the water is back it runs exactly there, and what made no sense makes sense. While a channel is dry it hides her from eyes on the bank. A crosswind goes overhead. A wind along the floor carries her scent out to the pack at the mouth. When water returns it carries leaves, and whoever stands on one.
 
-A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
+A land is built once and counts the days since its water was let go. Each place in it knows after how long its water comes and its green begins.
 
 ## Day and night
 
@@ -145,7 +145,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 ## Not decided yet
 
-- *Proposal:* she herself had closed the springs, one in each land, and left in the night the brooks stopped. The last stone lies under her own doorstep, where something breathes far below.
+- *Proposal:* what Gran had to do with the dry springs, and why she never told. [One page](WHAT-GRAN-DID.md) has it, and gives away the largest secret of the game.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the woman into it and hopes, and she never says so. The woman does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. When the jar is empty, she is with Taper after all.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
 - *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
@@ -202,7 +202,7 @@ Options and Controls open from the title or while paused. In Options go up or do
 
 Use never dodges, even in the open or during a hunt. Hold Run and the full pace rises to 150 pixels a second in 0.35 seconds. At speed Taper takes a wider turn. Release it and she walks again at once. A dodge takes the direction of the thumb on the press. A tap for a skill up to a tenth of a second early still counts. [What other games tried](research/buttons.md).
 
-Words stay clear of the two who speak. Whoever speaks has no name beside the line. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
+What somebody says stands above their head, and a thin line leads down to it, so nobody needs a name. Outside of the picture the line points to where they are. Taper says herself what she notices, and nobody else tells anything ([why](research/words.md)). The name of a land stands low on the left when she comes there. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
 
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
@@ -210,7 +210,7 @@ When a piece comes along, press a skill button to see what the piece makes of it
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
@@ -224,7 +224,9 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Rabbits, fish and what one eats | Not there |
 | The sidekick | A plain lump to try out, on the heath only, with rules of its own in `game/rules/small_one.h`. It is there if one starts the game with `RECLAIM_SMALL_ONE=1` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
-| People, wolves, the ones in the mud, the old one, sheep, the dog | In the picture as plain clay, in their true size and with a posture for what they do. Only the woman at home has a body of her own |
+| Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hill, awake it goes on its rim, and beaten its roof falls in and it lies there as a low patch of broken turf. On each grows something else. There are six, and by day they sleep around the stone. The sixth oversleeps, and its grass is flat on one side |
+| The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
+| The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
 | Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |

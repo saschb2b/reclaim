@@ -16,6 +16,7 @@ bool heather_at(const Land& land, double x, double y, bool autumn) {
 Footing Rules::underfoot(double x, double y) const {
     const int cell = land.at(x, y);
     if (cell < 0) return Footing::kEarth;
+    if (land.boards.carry(x, y)) return Footing::kBoards;
     if (depth_of(cell) > 0.05) return is_carried(x, y) ? Footing::kGrass : Footing::kWater;
     if (fallen_at(*this, x, y) >= 0.3) return Footing::kFallen;
     const size_t i = static_cast<size_t>(cell);
@@ -26,7 +27,7 @@ Footing Rules::underfoot(double x, double y) const {
     case Ground::kWall: case Ground::kRock: return Footing::kStone;
     case Ground::kGrass:
         if (land.grass[i] <= 0.08f) return Footing::kEarth;
-        if (is_wet(cell)) return Footing::kGrass;
+        if (is_green(cell)) return Footing::kGrass;
         if (heather_at(land, x, y, autumn)) return Footing::kHeather;
         return is_home() && !autumn ? Footing::kGrass : Footing::kStraw;
     default: return Footing::kEarth;

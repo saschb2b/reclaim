@@ -53,11 +53,31 @@ struct Garden : Play {
             if (!alarm()) wait(4.5, [&] { return awake || alarm(); }, button(&Input::hold));
             if (!awake) for (int i = 0; i < 12 * 60 && dead <= 0; i++) press(to(700, 600));
         }
-        return awake && wait(30, [&] { return panel.open(); }) && bind_roll(kWind);
+        return awake && wait(6, [&] { return !cut.on(); }) && wind_on_roll();
+    }
+
+    // The water needs its time. She puts the wind on the roll where she rests, and sleeps there until the pod on the isle opens and it is day.
+    bool wind_on_roll() {
+        for (int rests = 0; rests < 5 && (!is_isle() || is_night() || !has(kWind, kRoll)); rests++) {
+            if (!walk(1264, 350)) {
+                if (dead > 0) run(3);
+                continue;
+            }
+            act();
+            if (panel.kind != Panel::kResting) return false;
+            for (size_t i = 0; i < panel.rows.size() && panel.rows.at(static_cast<size_t>(panel.row)) != Panel::kWindRow; i++) press(button(&Input::down));
+            press(button(&Input::roll));
+            if (!has(kWind, kRoll) || !panel.open()) return false;
+            for (size_t i = 0; i < panel.rows.size() && panel.row != 0; i++) press(button(&Input::up));
+            if (panel.row != 0) return false;
+            act();
+            settle();
+        }
+        return is_isle() && has(kWind, kRoll);
     }
 
     bool bind_roll(Piece piece) {
-        if (!have[piece] || panel.kind != Panel::kBind || panel.rows.front() != (piece == kWind ? Panel::kWindRow : Panel::kRootRow)) return false;
+        if (!have[piece] || panel.kind != Panel::kBind || panel.rows.front() != Panel::kRootRow) return false;
         for (int i = 0; i < kSkills && !has(piece, kRoll); i++) press(button(&Input::right));
         act();
         return has(piece, kRoll) && !panel.open();

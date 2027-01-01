@@ -1,0 +1,1 @@
+- **Eight loose boards cross the dry ditch beside the fire.** You can walk beside each hill as it passes. When the lake fills, the ditch carries water to the house by the mill.
