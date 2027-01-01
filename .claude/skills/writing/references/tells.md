@@ -24,7 +24,7 @@ Every sentence on the left is our own. Most of them were written by the lead or 
 | **Three in a row,** or a pair that only sounds good | "One is grief, and three are signposts." | "One handprint is enough. Three would look like a way that one has to follow." |
 | **Not this but that** | "A number or a picture proves something, a feeling does not." | "Show a number or a picture as proof." |
 | **Mystery about the work** | "The goat stays a goat." | "The goat has no second meaning." |
-| **A word that only its maker knows.** Two of three readers stopped here | "She touches her shoulder, with the button from the old game." | "She touches her shoulder. It is the same button as in the game on this bench, when Taper was six." |
+| **A word that only its maker knows.** Two of three readers stopped here | "She touches her shoulder, with the button from the old game." | "She touches her shoulder. When Taper was six, the two had a game on this bench: Gran pretended to be asleep, and Taper crept up and touched her." |
 
 ## Before you let it go
 
