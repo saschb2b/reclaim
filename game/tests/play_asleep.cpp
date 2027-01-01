@@ -75,13 +75,67 @@ bool waits() {
         for (int i = 0; i < 1800; ++i) b.play({});
         if (b.game.opening != part || b.catches || b.chasing()) return false;
         for (int i = 0; i < 59; ++i) b.play(skip);
-        if (b.game.opening != part) return false;
-        for (int i = 0; i < 100; ++i) b.play(skip);
+        if (b.game.opening != part || b.game.skip < 0.98) return false;
+        b.play({});
+        if (b.game.skip || b.game.opening != part) return false;
+        for (int i = 0; i < 120; ++i) b.play(skip);
     }
     if (b.game.opening != State::kSwapped) return false;
     b.play({});
     for (int i = 0; i < 60; ++i) b.play(skip);
     return !b.game.at_bench && b.game.opening == State::kJourney;
+}
+
+bool years(bool keys, State::Part part, int how) {
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    int tick = 0, passed = 0;
+    for (int seed = 1; seed <= 40; ++seed) {
+        Bench b(seed);
+        b.open(part);
+        auto& g = b.game;
+        FirstGame walk;
+        walk.looks = how ? 3 : 0;
+        Hand hand;
+        bool knocked = false, cup = false, gate = false, stick = false, step = false;
+        int delay = 0;
+        for (int i = 0; i < 3600 && g.opening == part; ++i) {
+            Input in = walk.press(b);
+            if (part == State::kTwelve) {
+                if (g.hero.sits && !g.has_stone) in.stone = i == seed;  // too early
+                if (g.has_stone && in.stone) in.x = how ? 1 : -1;
+                if (!g.hero.sits && delay++ < how * 240 + seed) in = {};
+            } else if (part == State::kGrown) {
+                if (!b.near()) in.act = i == seed;
+                else if (delay++ < how * 300 + seed) walk.touched = 0, in.act = false;
+            } else if (how && g.talk.which == Talk::kTree && delay++ < seed) in = {};
+            press(devices, keys, in);
+            devices.begin_step(tick++);
+            const double x = g.people.front().x;
+            b.play(hand.read(devices, g));
+            if (g.gran.frozen && g.people.front().x != x) {
+                devices.stop();
+                return false;
+            }
+            for (const Event& e : g.events) {
+                if (e.kind == Event::kKnock && length(e.x - Bench::kWood.x, e.y - Bench::kWood.y) < 33 && b.ear.drawn) knocked = true;
+                if (e.kind == Event::kGate) gate = true;
+                if (e.kind == Event::kCup && in.act) cup = true;
+                if (e.kind == Event::kStick) stick = true;
+                if (e.kind == Event::kGranStep) step = true;
+            }
+        }
+        const bool right = part == State::kTwelve ? gate && knocked && g.opening == State::kGrown :
+                           part == State::kGrown ? cup && g.opening == State::kSwapped :
+                           stick && step && g.opening == State::kJourney && (how ? b.prints.size() >= 3 : b.prints.empty());
+        if (right) ++passed;
+        else if (seed == 1) std::printf("part %d stopped at %.0f %.0f, %d %d %d %d %d, %zu prints\n", part,
+            g.hero.x, g.hero.y, knocked, gate, cup, step, stick, b.prints.size());
+    }
+    devices.stop();
+    std::printf("%s part %d way %d: %d/40 in %.2f seconds\n", keys ? "keys" : "pad", part, how, passed, tick / 2400.);
+    return passed == 40;
 }
 
 bool film(bool keys) {
@@ -110,6 +164,8 @@ int main() {
     bool ok = waits();
     for (bool keys : {false, true}) {
         ok &= film(keys);
+        for (auto part : {State::kTwelve, State::kGrown, State::kSwapped})
+            for (int how : {0, 1}) ok &= years(keys, part, how);
         for (auto part : {State::kSix, State::kAgain})
             for (auto way : {BenchWalk::kStraight, BenchWalk::kStraw, BenchWalk::kWest, BenchWalk::kWait})
                 ok &= tries(keys, way, part);

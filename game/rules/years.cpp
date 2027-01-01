@@ -132,8 +132,8 @@ void Bench::swapped(Input input) {
         const bool left = creep.phase < 0.5;
         prints.push_back({elapsed, {her.x, her.y + (left ? 3 : -3)}, left});
         if (!game.talk.on()) {
-            for (int line : {Talk::kTree, Talk::kMoved, Talk::kPant}) if (!game.talked[line]) {
-                game.begin_talk(line, 0);
+            for (int which : {Talk::kTree, Talk::kMoved, Talk::kPant}) if (!game.talked[which]) {
+                game.begin_talk(which, 0);
                 break;
             }
         }
