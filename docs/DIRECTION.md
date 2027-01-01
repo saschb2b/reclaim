@@ -28,6 +28,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **No land is ever done.** Other games end an area with its great moment, and "it's uninteresting after that". Here it is "a new game plus for that area": another angle, another way to play, more to unlock. The place of the ashes is a part of the green. Who wants to move on moves on.
 
+**Wide above, deep in the middle.** "I would like to have still a proper wide map, but to also go down." Above is "our main entry point, the civilization, the contact points, more like the overworld, where we live, where we have been born, where we have been raised". In its middle is "this dive below", "these unknown layers" that one goes down into, "to progress further and discover, and mystery". They named the anime Made in Abyss, because its concept "is very similar to where my vision wants to be": there "brave adventurers go down to see what each layer gives them". Ours is no copy of it. It has to go together with the journey with Gran and with the water, as "a beautiful mix of both of these concepts into one cohesive, nice game design that is incredible to look at, to feel, to traverse, to explore". [The deep](THE-DEEP.md) is the lead's proposal for it.
+
 **The world of Beyond, and as much of its engine as possible.** Its clouds, its light and "the lighting and shadow system that we worked really, really hard on", its water, the mud that collects the rain, the footsteps, the lush forest, the sand and the cacti.
 
 **Taper is the measure for everything that lives.** She is "the visual guidance" for villagers and friends, "but also for like enemies and bosses". "So this is the art style I want to have for living things." Whoever stands beside her looks as if the same hand had made them.
@@ -54,7 +56,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
 
-**Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them, and [the list](CONCEPTS.md) has those that were kept.
+**Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them. What came of it "is to be collected in the repo as well. would be nice to accumulate over time and to later have progression. only keep the 'good' ones". So [the collection](CONCEPTS.md) shows each of them from the first paint to the game.
 
 **A way to make good places that does not get lost.** After the layers of Path of Exile 2 the owner wanted a skill "that clarifies and persists how good environments could and should be designed, so that we have the structure, the workflow, the guardrails, quality gates".
 
@@ -102,6 +104,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | The opening is ["Asleep"](OPENING.md). It is Taper's grandmother who dies, and Taper brings her ashes to the stone that she told of |
 | | The six hills of the heath [sleep by day and hunt at night](GAME.md#the-first-land-the-heath) |
 | | Which of the painted plants and houses get built, the lead chooses: "You decide what's matching the best vibe here for our game." The owner may still say no to any of them |
+| 1 January 2027 | The world is [wide above and deep in the middle](THE-DEEP.md): a land where people live, and unknown layers below it. How it is mixed with Gran and the water is still a proposal |
 
 ## Taste
 
@@ -133,3 +136,4 @@ Each has a proposal in [GAME.md](GAME.md#not-decided-yet), and the work goes on 
 2. Whether a hero who swings a knife fits a story about ashes and water.
 3. Who the sidekick is to Taper, and what becomes of it in the end.
 4. The name of the game.
+5. Whether [the deep](THE-DEEP.md) is as the lead has drawn it: a wind that goes in by day and out at night in place of a curse, and traces that get younger the deeper one is.

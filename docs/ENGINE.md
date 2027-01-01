@@ -35,6 +35,11 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
+We added the line of fire with the same blend as the other particles.
+`LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
+The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
@@ -90,15 +95,21 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
-| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
+| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose`. They are lighter in the dark, so that one finds them. What belongs to the land says `is_land` and gets as dark as that |
 | One fire along a line, and not many flames side by side: the front of one in the grass | `FireLine` in `view/fire_line.h`, handed over with `OwnEffects::fire`. In the game `Fires` in `game/look/fires.h` makes it of the cells that burn, with its light and its smoke. `Fires::hearth` is a small one with a number for how high it burns |
 | Grass that burns, tuft by tuft, from brown over black to nothing | `Meadow::kBurns` in `view/meadow.h`. In the game `game/look/land_burnt.cpp` says how far each tuft is, and paints the soot |
 | Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
 | The ground has hills. What grows on one asks for the shade up there | `GroundForm::heights` in `view/ground_form.h`, `rooted` in `view/meadow_shaders.h` |
+| One place of the heath is laid in layers by the wind: bare stony earth before whatever stands in its way, sand behind it, moss, heather and grass where it is calm. Ground, height and plants all ask the same map what covers a spot. Why it is so stands in [ground.md](research/ground.md) | `Cover::at` in `game/look/cover.h`. Its place is given at the head of `cover.cpp` |
+| No plant stands on a stone: such cards are taken out, not hidden | `Meadow::take_out` in `view/meadow.h`, `Cover::is_stone` |
+| An old stone channel that the ground has nearly closed, with water in it later. Only a trial: `shot OUT.png channel=1` lays it, the heath of the game has none | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
 | A second set of shadows for the same rooms, in another light: the map has its own | `ShadeMaps::change_places` in `view/shade_maps.h` |
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
 | In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
+| A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
+| The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
+| Taper can see [further ahead on a run](research/running-camera.md) | `RunView` measures her steps. `LandView::follow` aims a little further along the way and keeps the same height and borders. |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
@@ -172,5 +183,7 @@ Journey 7 keeps the phase of a dodge, the stumble and pause after a bite and the
 Journey 8 keeps the time left for the first Run and Dodge signs, in seconds. A negative one means the chance has yet to come. Zero means the sign is gone for good. Older journeys wait for the first chance after loading.
 
 Journey 9 keeps the start of the sweep, how much of the pause it has spent and which blows have yet to land. Journeys 1 to 8 already dealt every blow at the press. None of those hits plays twice.
+
+Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

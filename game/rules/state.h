@@ -6,12 +6,14 @@
 #include <vector>
 
 #include "game/rules/land.h"
+#include "game/rules/numbers.h"
 
 namespace reclaim {
 
-constexpr double kDay = 210;    // seconds from one morning to the next
+constexpr double kDay = 480;    // seconds from one morning to the next
 constexpr double kDeep = 0.52;  // from here on nobody can stand in the water
 constexpr int kHearts = 6;
+constexpr int kSnorer = 5;  // Beast::k of the sixth hill, last to leave and last to come home
 
 enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
 enum Piece : uint8_t { kWind, kRoot, kPieces };  // of the land, which one carries on a skill
@@ -54,6 +56,8 @@ struct Hero : Body {
     static constexpr double kCycle = 28.8;  // pixels from one left foot to the next at full pace
     double reach = 1;  // share of that step on this frame
     double run = 0;    // how far she has come up to speed on this hold, from 0 to 1
+    static constexpr double kLeap = 1.5;  // A run is longer steps and not quicker ones.
+    double leap() const { return lerp(1, kLeap, smooth(0, 1, run)); }
     int hp = kHearts;
     static constexpr double kTuck = 0.25, kRise = 0.35, kDodge = kTuck + kRise;
     double roll_phase = 1;
@@ -70,7 +74,23 @@ struct Hero : Body {
     Point safe{30, 620};         // where there was firm ground last
 };
 
+struct Noise {
+    double x, y, r;
+    bool knock = false;
+};
+
+// One step to listen. Two to know where. A stone holds the ear, never the nose or the eye.
+struct Ear {
+    enum Heard : uint8_t { kQuiet, kFirst, kFound, kKnock };
+    static constexpr double kSpell = 1.55, kSleeping = 0.6;
+    double left = 0;
+    bool drawn = false, follows = false;
+    Point at;
+    Heard listen(const std::vector<Noise>& sounds, const Body& who, bool asleep, double dt);
+};
+
 struct Beast : Body {
+    Ear ear;
     enum Kind : uint8_t { kWolf, kMud, kOld } kind = kWolf;
     enum State : uint8_t {
         kRest, kGuard, kSleep, kAlert, kChase, kCrouch, kLeap, kPant, kFlee, kWary, kReturn, kBeaten,  // of wolves
@@ -85,7 +105,10 @@ struct Beast : Body {
     double cool = 0, hurt = 0, push_x = 0, push_y = 0;
     bool swept = false;
     bool under = false;          // nobody sees it
-    bool bit = false, may = false, keeps = false, drinks = false;
+    bool bit = false, may = false, drinks = false;
+    enum Trip : uint8_t { kBed, kOut, kRange, kIn } trip = kBed;
+    double boards = 0;  // distance left for the last feet to cross
+    int next = 0;  // next bend on this leg, held through a fight
     double suspects = 0;         // from 0 to 1: then it is sure
     enum Why : uint8_t { kNothing, kSmelled, kSeen, kHeard } why = kNothing;
     Why sign = kNothing;         // first visible warning, held through kAlert
@@ -183,9 +206,6 @@ struct Ring {
     double x, y, t, lasts, r;
     bool hard = false;
 };
-struct Noise {
-    double x, y, r;
-};
 struct Swept {  // a leaf on the path at home
     double x, y, gone = 0, dir = 0;
 };
@@ -194,9 +214,10 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
+    int k = -1;             // kPasses gives the hill that passed the camp
     bool blade = false;     // a sweep reached this place, even if a thrown stone arrived in the same step
     bool last_hit = false;  // kHit and kDull give the direction of the blow in to_x and to_y
 };
@@ -257,6 +278,9 @@ struct State {
     double time = 0, clock = 0.12;
     Wind wind;
     Hero hero;
+    bool waits_for_okka = false;  // only on first coming through the gap
+    int passed = 0;  // how many the four have heard this evening
+    double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
     std::vector<Beast> old;      // none or one
     std::vector<Person> people;
@@ -269,6 +293,7 @@ struct State {
     std::vector<Growth> growth;
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
+    bool at_bench = false;  // the separate yard in clay
     std::vector<Noise> heard, ripples;  // in this step
     std::vector<Event> events;
     std::vector<Smoke> smoke;

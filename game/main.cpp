@@ -197,6 +197,29 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 
 bool Play::route(reclaim::Trial& trial, bool keys) {
     pages_.skip();  // Nobody steps the pages from here on, so a page that fades would stay on every picture.
+    if (trial.turns) {
+        reclaim::Cost timing(trial.path("picture-time.csv").c_str(), draw_.graphics, "frames");
+        if (!timing.ready()) return false;
+        return reclaim::turns(devices_, rules_, [&](const reclaim::Rules& state, const reclaim::Input& press, int step) {
+            take_events(window_, devices_);
+            if (window_.closing()) return false;
+            const double start = Clock::now();
+            timing.begin();
+            screen_.step(state, press);
+            view_.step(state, 1. / 60);
+            if (!picture(state)) return false;
+            show(&timing);
+            timing.note("frame", state, step, start);
+            const auto& eye = view_.camera();
+            const auto& h = state.hero;
+            printf("turn %d %.17g %.17g %.17g %.17g %.17g %.17g %.17g\n", step, h.x, h.y, h.dir, h.stride, h.roll,
+                   eye.x + eye.sides().left + Scene::kWidth / 2., eye.y + eye.sides().top + Scene::kHeight / 2.);
+            if (!trial.film || step % 2) return true;
+            char name[32];
+            std::snprintf(name, sizeof name, "turn-%04d", step / 2);
+            return trial.save(name, draw_.graphics, canvas_, size_.width, size_.height);
+        });
+    }
     if (trial.buttons) {
         using reclaim::Key;
         Key shown = Key::kUse;
@@ -403,7 +426,10 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     if (!trial || trial->sound) sounds_.make();
     sounds_.set_volume(options.sound);
     sounds_.seen = &view_.snorer();
-    if (trial && trial->buttons) rules_.start_heath();
+    if (trial && (trial->buttons || trial->turns)) {
+        rules_.start_heath();
+        if (trial->turns) rules_.hero.x = 480, rules_.hero.y = 700, rules_.hero.dir = 0;
+    }
     else if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);
     if (goes_along_) view_.go_with(&small_);
@@ -545,7 +571,8 @@ int main(int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     using reclaim::EveningRun;
     const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--heard-blows" ? EveningRun::kBlows : mode == "--heard-snores" ? EveningRun::kSnores : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
-    const bool story = mode == "--buttons" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
+    const bool turns = mode == "--turns" || mode == "--turn-film";
+    const bool story = turns || mode == "--buttons" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool maps = mode == "--map" || mode == "--map-keys";
@@ -556,7 +583,7 @@ int main(int argc, char** argv) {
     const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool scripted = cost || walk || ((story || keys || pages || maps || wait || mode == "--pad") && (argc == 3 || small || large));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--pieces|--pages|--pages-keys|--map|--map-keys|--resume FOLDER [small|large] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -584,9 +611,10 @@ int main(int argc, char** argv) {
         devices.start(!settings.hidden);
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "");
-        trial.film = mode == "--pieces";
+        trial.film = mode == "--pieces" || mode == "--turn-film";
         trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows" || mode == "--heard-snores";
         trial.buttons = mode == "--buttons";
+        trial.turns = turns;
         trial.push = push;
         if (cost) {
             reclaim::Cost log(argv[2], drawing.graphics, argv[5]);

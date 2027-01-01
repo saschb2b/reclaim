@@ -95,6 +95,10 @@ add_custom_command(OUTPUT "${packed}"
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   DEPENDS ${models} play/models.cmake VERBATIM)
 
+add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
+target_compile_options(bench PRIVATE ${strict})
+target_link_libraries(bench PRIVATE game_look)
+
 file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
 add_executable(reclaim WIN32 main.cpp ${play} "${packed}")
 target_compile_options(reclaim PRIVATE ${strict})

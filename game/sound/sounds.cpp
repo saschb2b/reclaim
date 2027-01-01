@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "game/look/fallen.h"
+#include "game/rules/fallen.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
 
