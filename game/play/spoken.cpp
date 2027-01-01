@@ -5,7 +5,7 @@ namespace reclaim {
 namespace {
 
 constexpr int kGran = 0, kTaper = -1;
-constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{356, 836};
+constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{351, 814};
 
 }  // namespace
 
@@ -20,8 +20,13 @@ Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(pl
         state.wolves.clear();
         state.clock = 0.25;
         stand(kSand.x, kSand.y, 0);
+        if (place != kHeath) {  // As Taper comes upon them on the first evening
+            constexpr Point kSeats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            state.clock = 0.47;
+            for (size_t i = 0; i < std::size(kSeats); i++) state.people[i].x = kSeats[i].x, state.people[i].y = kSeats[i].y;
+        }
         if (place == kOthers) {
-            state.clock = 0.47, state.stool = 1, state.stool_at = {353, 852};
+            state.stool = 1, state.stool_at = {348, 830};
             state.talked[Talk::kHat] = static_cast<int8_t>(Talk::steps_of(Talk::kHat));
             state.talked[Talk::kStone] = static_cast<int8_t>(Talk::steps_of(Talk::kStone));
             return;
@@ -127,9 +132,10 @@ bool Spoken::okka(Input& input) {
 // Fenna, Tjark twice, and Jelle, one after the other
 bool Spoken::others(Input& input) {
     constexpr Person::Kind kOrder[] = {Person::kFenna, Person::kTjark, Person::kTjark, Person::kJelle};
+    constexpr Point kSpots[] = {{345, 792}, {357, 846}, {357, 846}, {334, 772}};
     if (beat_ == 4) return t_ < 60;
     if (t_ == 0 && (beat_ == 0 || kOrder[beat_] != kOrder[beat_ - 1])) {
-        for (const Person& one : state_.people) if (one.kind == kOrder[beat_]) stand(one.x + 20, one.y + 10, kPi);
+        stand(kSpots[beat_].x, kSpots[beat_].y, kPi);
         jumped_ = true;
     }
     input.act = t_ == 60;
