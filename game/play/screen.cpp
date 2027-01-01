@@ -91,9 +91,10 @@ void Screen::step(const Rules& state, const Input& input) {
     if (visibility_ <= 0 && !next.word.empty()) {
         now_ = next;
         side_ = -1;
+        above_run_ = 0;
     }
     const bool same = next.word == now_.word && next.key == now_.key &&
-                      length(next.at.x - now_.at.x, next.at.y - now_.at.y) < 12;
+                      (next.key == Key::kRun || length(next.at.x - now_.at.x, next.at.y - now_.at.y) < 12);
     if (same && !next.word.empty()) {
         now_ = next;
         visibility_ = std::min(1., visibility_ + 1. / (hops_ ? 8 : 14));
@@ -123,18 +124,45 @@ void Screen::prompt(const Rules& state, const LandView& view) {
     const auto place = view.seen(p.at.x, p.at.y, state.land.height_at(p.at.x, p.at.y) + 7);
     const double x = place.x * w_, y = place.y * h_, half = draw_sign(ink, page, p.key, p.word, 0, 0) / 2;
     const double gap = p.below ? 2.8 * high : 3.5 * stage_ / 224 + high * 1.15;
-    const Point choices[] = {{x, y - gap}, {x, y + gap}, {x - half - gap, y}, {x + half + gap, y}};
+    Point choices[] = {{x, y - gap}, {x, y + gap}, {x - half - gap, y}, {x + half + gap, y}};
     const int first = p.below || std::sin(state.hero.dir) > 0.5 ? 1 : 0;
+    std::vector<Box> others;
+    if (p.key == Key::kRun) {
+        // As for a voice, keep the head and feet clear. A hunter can land on either side of her.
+        const auto leave_clear = [&](const Body& one, double across, double deep, double tall) {
+            const double ground = state.land.height_at(one.x, one.y);
+            const auto back = view.seen(one.x, one.y - deep, ground + tall);
+            const auto front = view.seen(one.x, one.y + deep, ground);
+            const auto side = view.seen(one.x + across, one.y + deep, ground);
+            const double by = std::abs(side.x - front.x);
+            others.push_back({(std::min(back.x, front.x) - by) * w_, back.y * h_, (std::max(back.x, front.x) + by) * w_, front.y * h_});
+        };
+        for (const Person& one : state.people) if (!one.inside) leave_clear(one, 6, 0, one.seat || one.small ? 19 : 25);
+        for (const Beast& wolf : state.wolves) if (!wolf.under) leave_clear(wolf, 15, 11, wolf.state == Beast::kLeap ? 26 : 19);
+        for (const Beast& one : state.sleepers) if (one.state != Beast::kUnder && one.state != Beast::kGone) leave_clear(one, 8, 8, 19 + one.z);
+        for (const Beast& one : state.old) if (one.state != Beast::kUnder && one.state != Beast::kRests) leave_clear(one, 30, 30, 26 + one.z);
+        // Two can cross at once. Allow room above the second instead of swapping sides in mid-leap.
+        double room = std::max(above_run_, gap);
+        for (const Box& body : others) {
+            const Box above{x - half, y - room - high, x + half, y - room + high};
+            if (above.meets(body)) room = y - body.top + high + page.s;
+        }
+        above_run_ = std::min(room, 3 * gap);  // never follow somebody off into the distance
+        choices[0].y = y - above_run_;
+    }
     const auto fits = [&](int i) {
         const auto at = choices[i];
         if ((health_ < kHearts || recent_) && at.x + half > w_ - high * 12 && at.y < high * 5) return false;
         if (at.x < half + high || at.x > w_ - half - high || at.y < high || at.y > h_ - 2 * high) return false;
+        const Box sign{at.x - half, at.y - high, at.x + half, at.y + high};
+        for (const Box& body : others) if (sign.meets(body)) return false;
         return std::abs(at.x - hero.x * w_) > half + high || std::abs(at.y - hero.y * h_) > high * 2.2;
     };
     int best = -1;
     for (int i : {first, 1 - first, 2, 3}) if (fits(i)) { best = i; break; }
     if (best < 0) return;
-    if (p.below || side_ < 0 || !fits(side_) || (step_ % 6 == 0 && step_ >= better_)) side_ = best;
+    // Once Run has moved, let it stay there until somebody gets in its way again.
+    if (side_ < 0 || !fits(side_) || (p.key != Key::kRun && (p.below || (step_ % 6 == 0 && step_ >= better_)))) side_ = best;
     if (side_ == best) better_ = step_ + 60;
     const auto at = choices[side_];
     draw_sign(ink, page, p.key, p.word, at.x, at.y, smooth(0, 1, visibility_), p.hold);
