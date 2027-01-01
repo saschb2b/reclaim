@@ -156,7 +156,7 @@ int main(int argc, char** argv) {
     begun = now();
     // Linking alone misses the first reflections. Record what the driver actually drew.
     const bool check_room = number("check_room", 0) != 0;
-    bool entered = false, left = false, late = false;
+    bool late = false;
     int walking = 0;
     std::set<std::string_view> drawn;
     if (check_room) graphics.on_draw = [&](std::string_view name) {
@@ -238,6 +238,7 @@ int main(int argc, char** argv) {
     std::vector<int> did;
     double spent = 0, most = 0, goes = -1;
     std::vector<double> took;
+    bool entered = false, left = false;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
