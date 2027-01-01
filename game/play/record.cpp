@@ -1,4 +1,4 @@
-// Journeys 1 to 11. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 12. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 11;
+constexpr uint8_t kJourney = 12;
 
 class Record {
 public:
@@ -147,6 +147,12 @@ public:
             if (one.left <= 0 || one.left > kFireWarning || one.radius < 0 || one.radius > 9 || one.tag > 3) return false;
         }
         if (r.story.phase > State::Story::kAfter || r.wrap < 0 || r.wrap > 1 || r.story.held < 0 || r.story.held > 26) return false;
+        if (file_[4] >= 12) {
+            Bowl& b = r.bowl;
+            fields(b.state, b.laps, b.seconds);
+            if (b.state > Bowl::kAfter || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
+                (b.state != Bowl::kAfter && (b.state == Bowl::kHalf) != (b.laps == 3)) || (home && b.state != Bowl::kAway)) return false;
+        } else if (r.waits_for_okka) r.bowl.state = Bowl::kWaiting;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();
         if (home && r.story.at < 9 && r.people.empty()) return false;
@@ -161,6 +167,8 @@ public:
         for (const auto& one : r.shots) if (one.kind >= kSkills) return false;
         for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
             for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
+        // Older journeys still have grass where the ditch now runs.
+        if (read_ && !home && m.ground[size_t(m.at(kCrossing.x, kCrossing.y))] != Ground::kBoards) dig_ditch(m);
         if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
         return true;
     }

@@ -21,6 +21,7 @@ void Land::mark_shelter() {
 }
 
 double Rules::lee(double x, double y, double c, double s) const {
+    if (land.is_home && Indoors::has(x, y)) return 0;
     double left = 1;
     for (double d = 4; d <= 56; d += kCell) {
         const int i = land.at(x - d * c, y - d * s);
