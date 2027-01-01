@@ -4,7 +4,26 @@
 namespace reclaim {
 
 namespace {
-constexpr Point kDoors[] = {{kHouse.x - kHouse.wide / 2 - 10, kHouse.y + 16}, {kHouse.x + kHouse.wide / 2 + 10, kHouse.y + 16}};  // west, east
+constexpr Point kByFire = Indoors::at(25, -44);  // where she stands in there: beside her chair
+constexpr double kByTheFire = 8;                  // seconds that the two of them have there, before the tale goes on
+}  // namespace
+
+// The door in the lee is open at any hour and the other one is shut, for the wind stands on it. Nobody is shut out of the doorway in which she stands. Going in and out changes nothing.
+void Rules::step_indoors(double dt) {
+    const bool is_in = Indoors::has(hero.x, hero.y);
+    const bool in_door = is_in && std::fabs(hero.x - kHouse.x) > Indoors::kHalf - Indoors::kThick - 6;
+    if (!in_door) for (const int side : {0, 1}) Indoors::open(land, side, (side == 1) == wind.lee_is_east);
+    // The roof begins to give way while she is still on the stone and walks towards the open door, and so it is out of her way when she goes below it.
+    constexpr double kStone = 16;
+    const bool is_east = hero.x > kHouse.x, comes = hero.still == 0 && std::cos(hero.dir) * (is_east ? -1 : 1) > 0.5;
+    const bool on_stone = comes && std::fabs(std::fabs(hero.x - kHouse.x) - Indoors::kHalf) < kStone && std::fabs(hero.y - Indoors::door(0).y) < 8 && Indoors::is_open(land, is_east);
+    indoors.step(is_in || on_stone, dt);
+    constexpr double kSettles = 1.2;
+    for (Person& her : people) her.inside = Indoors::has(her.x, her.y);
+    if (story.at == 2 && indoors.since > kSettles && people.front().inside) story.at = 3, story.t = 0;
+    if (story.at != 3) return;
+    if (!is_in) story.t = 0;  // She waits at the fire for whoever goes out again.
+    else if (story.t > kByTheFire) fade("", Cut::kEvening);
 }
 
 void Rules::start_home() {
@@ -37,6 +56,7 @@ bool Rules::is_swept() {
 
 void Rules::step_home(double dt) {
     if (cut.on()) return;
+    step_indoors(dt);
     enum Told : uint32_t { kPath = 1, kUnder = 2, kLull = 4, kTurns = 8, kEar = 16, kBelow = 32 };
     constexpr int kHer = 0;
     // The twelve seconds run only while she is neither opening nor holding.
@@ -62,7 +82,10 @@ void Rules::step_home(double dt) {
     case 2:
         if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
         if (once(kTurns, 5)) say(kHer, "Take the other door!");
-        if (goes_in && walk_to(people[kHer], kDoors[1].x, kDoors[1].y, 27, dt) < 9) people[kHer].inside = true;
+        if (goes_in) go_in(people[kHer], dt);
+        break;
+    case 3:
+        go_in(people[kHer], dt);
         break;
     case 4:
         if (once(kEar, 0.4)) say(kHer, "Put your ear on the step.");
@@ -118,7 +141,7 @@ void Rules::step_evening(double dt) {
     auto& phase = story.phase;
     if (phase == Story::kComes && story.t < kGetsUp) return;  // She rises at the step.
     // At the step she kneels closer to the wall than she can walk. Take one short step out first.
-    if (!fits(her.x, her.y, 6, kOnFoot)) {
+    if (!her.inside && !fits(her.x, her.y, 6, kOnFoot)) {
         walk_to(her, her.x, kHouse.step.y + 16, 27, dt, kOnFoot, 3);
         return;
     }
@@ -173,11 +196,12 @@ void Rules::step_evening(double dt) {
     }
 }
 
-void Rules::enter(int side) {
-    if (story.at != 2 || !(story.told & 8)) return remark(autumn ? "Not yet." : "Later.");
-    if ((side == 1) != wind.lee_is_east) return say(-1, "The wind's holding it.");
-    story.at = 3;
-    fade("", Cut::kInside);
+// To the fire, where she looks at whoever comes
+void Rules::go_in(Person& her, double dt) {
+    if (walk_to(her, kByFire.x, kByFire.y, 27, dt) < 2) her.dir = std::atan2(hero.y - her.y, hero.x - her.x);
 }
+
+// At the door on which the wind stands
+void Rules::knock() { say(-1, "The wind's holding it."); }
 
 }  // namespace reclaim

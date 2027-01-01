@@ -1,5 +1,7 @@
 # The evening at the camp
 
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+
 29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet. **Still a trial:** whether one can count six by ear. Nothing of it is built.
 
 **The habit:** the six get up at dusk and walk past the camp to the last mud. Nobody in the camp goes to bed before the sixth has gone past.

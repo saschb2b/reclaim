@@ -131,6 +131,9 @@ private:
     bool sense(Beast& wolf, double dt);
     void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
+    void take_post(Beast& wolf);
+    void step_bowl(double dt);
+    void leave_mud();
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();
     void step_wolf(Beast& wolf, double dt);
@@ -155,7 +158,9 @@ private:
     void step_home(double dt);
     void step_evening(double dt);
     void step_beside(double dt);
-    void enter(int side);
+    void step_indoors(double dt);
+    void go_in(Person& her, double dt);
+    void knock();
     void step_people(double dt);
     void talk(Person& person);
     void let_water_come();
