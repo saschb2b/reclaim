@@ -190,7 +190,7 @@ Journey 9 keeps the start of the sweep, how much of the pause it has spent and w
 
 Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
-Journey 12 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
+Journey 12 keeps the last mud and how much of it the two of the first night have left. Journey 13 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
 
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. 
 
