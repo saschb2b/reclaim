@@ -54,7 +54,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
 
-**Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them, and [the list](CONCEPTS.md) has those that were kept.
+**Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them. What came of it "is to be collected in the repo as well. would be nice to accumulate over time and to later have progression. only keep the 'good' ones". So [the collection](CONCEPTS.md) shows each of them from the first paint to the game.
 
 **A way to make good places that does not get lost.** After the layers of Path of Exile 2 the owner wanted a skill "that clarifies and persists how good environments could and should be designed, so that we have the structure, the workflow, the guardrails, quality gates".
 
@@ -100,6 +100,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Before any direction one looks at how others have solved it, for everything in the game and not only for figures |
 | | After the first play: dodging, running and attacking each have a button of their own, and the dodge is measured by Path of Exile 2 |
 | | The opening is ["Asleep"](OPENING.md). It is Taper's grandmother who dies, and Taper brings her ashes to the stone that she told of |
+| | The six hills of the heath [sleep by day and hunt at night](GAME.md#the-first-land-the-heath) |
+| | Which of the painted plants and houses get built, the lead chooses: "You decide what's matching the best vibe here for our game." The owner may still say no to any of them |
 
 ## Taste
 

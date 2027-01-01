@@ -91,11 +91,10 @@ void Rules::place_ashes() {
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
-    remark("I left a part of her there.");
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
-        wolf.keeps = false, wolf.suspects = 0;
+        wolf.suspects = 0;
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
         if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
         wolf.state = Beast::kReturn, wolf.t = -20;
@@ -143,6 +142,8 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
+        clock = 0.47, waits_for_okka = true;
+        plan_wind();
         signs = learned;
         break;
     }
@@ -182,7 +183,6 @@ void Rules::step_cut(double dt) {
     cut = {};
     pours = 26;
     garden = 1, have[kWind] = true, hero.safe = {hero.x, hero.y};
-    remark("A part of the land came with me.");
     open_panel(Panel::kBind, kWind, Place::kAtFire);
 }
 
@@ -200,12 +200,12 @@ Near Rules::reach() const {
             if (story.at < 4 || story.at >= 9) add(kHouse.x + (side ? 1 : -1) * (kHouse.wide / 2 + 10), kHouse.y + 16, 24, "Open", Act::kOpen, side);
         }
         if (story.at == 4 || story.at == 9) add(kHouse.step.x, kHouse.step.y + 6, 34, "Listen", Act::kListen, 0, 1.1);
-        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take", Act::kTake);
+        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     for (size_t i = 0; i < places.size(); i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
-    if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 2.4);
+    if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 4);
     if (!have[kRoot]) add(kPod.x, kPod.y, 32, awake ? "Reach in" : "Knock", Act::kReach, 0, awake ? 1 : 0);
     add(kSign.x, kSign.y + 10, 30, "Read", Act::kRead);
     return best;
@@ -219,24 +219,23 @@ void Rules::do_near(const Near& what) {
         hero.laid = 1.6;
         tell(Event::kBreath, hero.x, hero.y);
         if (story.at == 4) story.at = 5, story.t = 0;
-        else remark("It still breathes.");
+        else remark("Still there.");
         return;
     case Act::kTake:
         hero.jar = true;
-        return remark("Her writing. \"Take me back to my stones. A little of me at each.\"");
+        return remark("To the thorn tree, then.");
     case Act::kTalk: return talk(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
     case Act::kReach:
-        if (!awake) return remark("Hard as stone. Something rattles inside."), tell(Event::kKnock, kPod.x, kPod.y);
+        if (!awake) return remark("It rattles."), tell(Event::kKnock, kPod.x, kPod.y);
         have[kRoot] = true;
         garden = std::max(garden, 2);
         tell(Event::kGain, kPod.x, kPod.y);
-        remark("It takes root wherever I let it.");
         open_panel(Panel::kBind, kRoot, Place::kAtFire);
         wakes_old = 1.2;
         return;
-    case Act::kRead: return remark("The next land is not built yet. The heath goes on, though.");
+    case Act::kRead: return remark("No way on yet.");
     case Act::kNone: return;
     }
 }
@@ -255,6 +254,7 @@ void Rules::sleep_until(double until) {
 }
 
 void Rules::begin_until(double until) {
+    waits_for_okka = false;
     const bool dawn = clock < kDawn && (until < clock || until >= kDawn);
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
@@ -264,17 +264,17 @@ void Rules::begin_until(double until) {
     std::fill(fire.begin(), fire.end(), 0.0f);
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;
-    wind = {};  // They lay down in the last wind of the day.
+    wind = {};
     if (dawn) raise_pack();
     for (Beast& wolf : wolves) {
-        if (wolf.under || wolf.rising > 0) continue;
-        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0;
+        if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
+        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
         lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
+        wolf.state = awake ? Beast::kRest : Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
-    // At night the wind has turned while she slept. The pack still lies in the old lee.
+    place_pack();
     if (is_night()) wind.a = kPi, wind.lee_is_east = false;
     plan_wind();
 }
@@ -400,22 +400,26 @@ void Rules::step(double dt, Input input) {
         step_home(dt);
         return remember();
     }
-    if (!cut.on()) {
+    if (waits_for_okka && (hero.x > kFire.x + 120 || length(hero.x - kSpring.x, hero.y - kSpring.y) <
+                         0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
+    if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
         clock += dt / kDay;
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
+    if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
+    else if (passed) quiet += dt;
     step_people(dt);
     step_wolves(dt);
     if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();
     step_sleepers(dt);
     step_old(dt);
-    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old(), remark("Something turned over in the lake.");
-    if (old_rests() && garden < 3) garden = 3, remark("It sleeps again. This time in the water.");
-    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("Not yet. I have not found her stone.");
+    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old();
+    if (old_rests() && garden < 3) garden = 3;
+    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("The thorn tree's the other way.");
     if (hero.x < 14) hero.x = 14;
     remember();
 }
