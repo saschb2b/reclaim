@@ -249,6 +249,35 @@ struct Text {
     int who = -1;                // -1: the hero, else one of the people
     Point at;                    // where that one stood
     bool there() const { return !text.empty(); }
+    static double needs(size_t letters) { return 1.6 + static_cast<double>(letters) * 0.055; }  // seconds to read them
+};
+
+// Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
+struct Talk {
+    static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kMany };
+    struct Step {
+        enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
+        int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
+        double lasts;            // A line lasts as long as it is.
+        const char* text;
+    };
+    int8_t which = kNothing;
+    int who = -1, step = 0;      // one of the people, and how far they have come
+    double t = 0;                // since this step began
+    Point from;                  // where Taper stood when they began to speak
+    Point start, round;          // where the child began her walk, and what she walks round
+    bool on() const { return which != kNothing; }
+    const Step* now() const;     // or nullptr
+    double lasts() const;        // of this step, with the breath after a line
+    Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
+    static int steps_of(int which);
+    bool runs() const;           // by itself: the button and the stick belong to what one plays meanwhile
+};
+
+struct Jar {  // while it is not at her belt
+    bool is_down = false;
+    Point at;
 };
 
 struct Cut {  // while nobody plays
@@ -312,6 +341,10 @@ struct State {
     Panel panel;
     Cut cut;
     Text saying, caption;
+    Talk talk;
+    int8_t talked[Talk::kMany] = {};  // so many steps of each are over
+    Jar jar;
+    double stool = 0;            // how far Okka has pushed it, from 0 to 1
     int hint = kOnNothing;       // the skill whose button is shown
     double hint_t = 0;
     struct FirstSigns {

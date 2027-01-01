@@ -143,6 +143,7 @@ bool Rules::hurt_hero(int much, double x, double y, Harm kind) {
     h.hp -= much;
     h.immune = 1;
     hold = 0;
+    if (talk.on()) talk.from.x -= 1000;  // Whoever is hit has gone away from it (Rules::is_away).
     if (kind == kBite && h.run >= 1 - 1e-9 && h.reach >= 1 - 1e-9 && !h.sweep && (h.wet <= 0.05 || is_carried(h.x, h.y))) h.stumble = 0.35;
     h.run = 0;
     const double far = length(h.x - x, h.y - y);

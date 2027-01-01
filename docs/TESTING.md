@@ -83,8 +83,9 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_evening` follows a full evening and one with a missing hill. It counts front and rear feet at the boards, checks the gap before the last one and waits until all six are home. It also tries the first afternoon, a blow on the way and sleeping through dusk.
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
+- `rules_talks` hears every talk to its end, with the time of each step. It leaves Okka's first one at each of its steps and comes back: no line may be missing, and none may come twice. It also hurries through one, and asks for the order in which they come. `play_save` stops in a silence and goes on there.
 - `rules_people` turns the wind on both faces of the heath. On the dry heath the four wait at the fire. In the morning everyone walks to the sheltered side again.
-- `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the six older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
+- `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
 - `rules_routes` sends six hunters each way past a rock, a house and a deep brook. A stall means closing less than one cell in any 31 steps at 60 steps a second. It counts each hunter once per chase and stops at circling distance. It times the whole first second of each chase eleven times after a warm-up. The first step includes choosing the way for all six. Time is for comparison on the same machine and cannot fail the test.
@@ -137,6 +138,17 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-pad .build/shots
 python3 tools/reclaim.py heavy .build/check/game/reclaim --wait-keys .build/shots/wait-keys small
 ```
 
+## Words while one plays
+
+`play_speech` asks where a line stands: above the head, at the edge for somebody outside of the picture, and clear of whoever stands behind. `--talk` plays two scenes for a film. In the yard Gran speaks from outside of the picture, catches Taper, and both speak in turn. On the heath stand the palest sand at noon and three people close together. `--talk-night` does the same in a wet night. `--talk-okka` plays Okka's two talks with Taper (`okka-0000.png`), then one that Taper leaves in the middle (`away-0000.png`). The run fails if a line leaves the page or covers whoever speaks. `contrast.py` measures the letters against the ground around them.
+
+```sh
+mkdir -p .build/shots/talk
+python3 tools/reclaim.py heavy .build/check/game/reclaim --talk .build/shots/talk large
+python3 tools/pages/contrast.py .build/shots/talk
+python3 tools/reclaim.py heavy ffmpeg -framerate 30 -i .build/shots/talk/yard-%04d.png -c:v libx264 -pix_fmt yuv420p .build/shots/talk/yard.mp4
+```
+
 ## The last evening
 
 These three runs press Play on the title and stop in autumn. One stays for six seconds and walks off. One keeps moving by the fire. The third takes one step while the wrap opens, stops and gets a second chance. The first run writes 30 pictures a second from just before the fire.
@@ -185,6 +197,13 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --pages .build/shots/pa
 python3 tools/reclaim.py heavy .build/check/game/reclaim --pages-keys .build/shots/pages-keys small
 ```
 
+This run opens Controls with each of the twelve controllers in the hands, then with small ones that have no sticks, with buttons held down, and with keys. `huge` is 2560 by 1440. `play_controllers` looks at the same twelve without a picture: every line has to lead to its button and cross no other, and the names have to keep apart and stay on the page.
+
+```sh
+mkdir -p .build/shots/controls
+python3 tools/reclaim.py heavy .build/check/game/reclaim --controls .build/shots/controls small
+```
+
 ## The map
 
 These two runs begin on the dry heath, with the way to the lake behind her. They open the map, go to the village, come nearer, go away again and close it with each of its buttons. Then they open it at her home and on the heath with its water. The clock and Taper must stand still behind it. Each run says how long the map took to open. That counts until the picture is there. `large` is 1920 by 1080, `small` 640 by 480.
@@ -206,14 +225,15 @@ python3 tools/pages/seams.py .build/shots/seams/dry-sheet.png .build/shots/seams
 
 ## Going on later
 
-`play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write.
+`play_save` plays the journey with the controller and keys. At each save a second game starts from disk and takes the same presses until the next save. Both files must then be byte for byte the same. The test also changes the settings and checks that broken, short and unknown files survive a refused load and write. It begins two new journeys after one another and compares the file that was set aside byte for byte.
 
-For a picture of Continue, give the test a new empty folder. This leaves a journey in the garden. A separate hidden run reads only from there. It chooses Continue and pauses. Neither program touches the player's folder.
+For a picture of Continue, give the test a new empty folder. This leaves a journey in the garden. A separate hidden run reads only from there. It chooses Continue and pauses. Then it goes back to the title and chooses New journey. It goes back once, keeps the old one once and then begins. At each of these the old file has to be there, whole. `--resume-keys` does the same with keys. Neither program touches the player's folder.
 
 ```sh
 mkdir -p .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/test_play_save .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/load small
+python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/shots/load large
 ```
 
 ## To the green garden

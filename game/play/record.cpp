@@ -1,4 +1,4 @@
-// Journeys 1 to 11. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 12. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 11;
+constexpr uint8_t kJourney = 12;
 
 class Record {
 public:
@@ -138,6 +138,20 @@ public:
                     wolf.x = wolf.post.x, wolf.y = wolf.post.y;
                 }
             }
+        }
+        if (file_[4] >= 12) {
+            // Count them, so that a file with fewer or more talks still opens.
+            uint8_t many = Talk::kMany;
+            field(many);
+            for (int i = 0; i < many && ok_; i++) {
+                int8_t none = 0, &steps = i < Talk::kMany ? r.talked[i] : none;
+                field(steps);
+                if (read_) steps = static_cast<int8_t>(std::clamp(int{steps}, 0, Talk::steps_of(i)));
+            }
+            auto& t = r.talk;
+            fields(t.which, t.who, t.step, t.t, t.from, t.start, t.round, r.jar.is_down, r.jar.at, r.stool);
+            if (t.t < 0 || t.t > 60 || r.stool < 0 || r.stool > 1 || (r.jar.is_down && m.at(r.jar.at.x, r.jar.at.y) < 0)) return false;
+            if (t.on() && (t.which < 0 || t.which >= Talk::kMany || t.who < 0 || size_t(t.who) >= r.people.size() || t.step < 0 || t.step >= Talk::steps_of(t.which))) return false;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;

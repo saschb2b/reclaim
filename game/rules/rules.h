@@ -42,6 +42,8 @@ public:
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
+    int talk_with(const Person& person) const;       // the one that is next with somebody, or Talk::kNothing
+    bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
     struct Made {
@@ -157,7 +159,17 @@ private:
     void step_beside(double dt);
     void enter(int side);
     void step_people(double dt);
-    void talk(Person& person);
+    void speak_with(Person& person);
+
+    // talks.cpp
+    void begin_talk(int which, int who);
+    void begin_step();
+    void end_step();
+    bool is_away() const;
+    int who_does(const Talk::Step& step) const;  // one of the people, or -1 for Taper
+    bool step_talk(double dt, bool use);
+    void walk_round();
+
     void let_water_come();
     Near reach() const;
     void do_near(const Near& what);
