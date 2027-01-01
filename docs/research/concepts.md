@@ -136,9 +136,9 @@ For the three pairs at night. The question: what does a pair do that one alone c
 
 - **Sight at night:** 82 ahead, less if she is hidden, and 32 all around.
 - **Going:** 60 a second to the mud and 80 on the hunt and home. After her 126, and only 34 once the trail is shorter than 56.
-- **Leap:** it gets ready within 60 for 0.42 seconds, then leaps 62° in 0.26. Two at most attack at a time°, the others circle at 82.
-- **Ears and nose:** an ordinary step carries 38, a loud one 60, and running doubles it°. Scent drifts with the wind for 2.05 seconds, and twice as long in still air°.
-- **Pairs:** the first ones share a way°. They do not wait for each other yet°.
+- **Leap:** it gets ready within 60 for 0.42 seconds and turns after her for the first 0.25 of them. Then it leaps straight ahead, 62 in 0.26, bites within 14, and pants for 0.7. Two at most attack at a time°, the others circle at 82.
+- **Ears and nose:** a step carries 38 on plain ground, 60 in heather, straw and leaves, and 84 in water, and running doubles it°. Scent lives for 2.05 seconds in the wind and comes 410 to 690 far if nothing is in its way°, and twice as long in still air°. From the first scent to the howl she has at least 1.55. The howl carries 150, a blow 105°.
+- **Pairs:** two share a way and can call each other°. They neither wait for each other nor attack together yet°.
 
 **What the three strips would need,** and all of it is new:
 

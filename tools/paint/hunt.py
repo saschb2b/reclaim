@@ -171,13 +171,43 @@ def l5(b, m, g):
     m.way([(12, -4, .5), (-4, -20, .5), (-26, -52, .5), (-54, -62, .5)], OUT, True, 1.5)
 
 
+# ---- the open heath. She has slipped through between them, and they have lost her and each other. A proposal: nobody has chosen this strip
+
+def heath(b, m, g, way=True):
+    """Tufts that lean with the wind, and the one track that both of them know"""
+    for _ in range(46):
+        x, y = g.uniform(-100, 100), g.uniform(-100, 86)
+        if abs(y-4-12*np.sin(x*.03)) > 13:
+            for _ in range(4): a = g.uniform(-4, 4); m.lines([(x+a, y, .3), (x+a-1.5, y, 3), (x+a-4.5, y, g.uniform(4, 6.5))], (0xA79FA6, 0x4A4356)[int(g.integers(2))], .6)
+    if way: trail(m, [(x, 4+12*np.sin(x*.03)) for x in range(-104, 105, 8)], 0xB9AFB8)
+
+
+def on_way(x): return x, 4+12*np.sin(x*.03)
+
+
+def r1(b, m, g): heath(b, m, g); sleeper(b, -46, 34, 3, g, -18, 1.); sleeper(b, 52, -34, 1, g, 158, 1.); taper(b, 6, -62, looks=10, wind=(-1, 0), blow=1.6); m.way([(-2, 46, .4), (2, 14, .4), (5, -18, .4), (6, -44, .4)], OUT, True, 1.5)
+
+
+def r2(b, m, g): heath(b, m, g); sleeper(b, -64, 40, 3, g, 120, 1.); sleeper(b, 62, -46, 1, g, -50, 1.); m.way([(-22, 12, .4), (-34, 22, .4), (-44, 30, .4)], PALE); m.way([(20, -14, .4), (34, -26, .4), (44, -34, .4)], PALE); taper(b, -34, -74, looks=200, wind=(-1, 0))
+
+
+def r3(b, m, g): heath(b, m, g); x, y = on_way(-58); sleeper(b, x, y, 3, g, 8, 1.); [m.ring((x+22, y), r, SIGN, .9, (-.75, .75)) for r in (16, 26, 36, 46)]; sleeper(b, 66, -42, 1, g, 140, 1.); taper(b, -66, -80, looks=240, wind=(-1, 0)); m.way([(-54, -76, .4), (-70, -84, .4), (-92, -92, .4)], OUT, True, 1.5)
+
+
+def r4(b, m, g): heath(b, m, g); x, y = on_way(0); sleeper(b, x-10, y+15, 3, g, 4, 0); sleeper(b, x+10, y-17, 1, g, 184, 0); m.way([(-92, 2, .4), (-66, 6, .4), (-46, 14, .4)], PALE, True); m.way([(84, -44, .4), (64, -34, .4), (46, -22, .4)], PALE, True)
+
+
+def r5(b, m, g): heath(b, m, g); sleeper(b, *on_way(30), 3, g, 17, 1.); sleeper(b, *on_way(-38), 1, g, 14, 1.); m.way([(62, 16, .4), (78, 14, .4), (94, 9, .4)], PALE, True)
+
+
 STRIPS = (('The bridge', 'one above, one below', ((b1, 'a hill lies on a bridge'), (b2, 'grit falls, and steps behind her'), (b3, 'one drives'), (b4, 'one drops'), (b5, 'out: up the stones, and over them'))),
           ('The sand and the wall', 'one shows itself, one waits', ((s1, 'one stands in the wind'), (s2, 'one heap has no tail'), (s3, 'where it is calm her scent stays'), (s4, 'the heap gets up'), (s5, 'out: where the wind blows'))),
-          ('The floor of the lake', 'always on both sides of her', ((l1, 'one, far away'), (l2, 'a hill now, but two tracks'), (l3, 'whoever is looked at lies still'), (l4, 'the other leaps'), (l5, 'out: the soft mud carries only her'))))
+          ('The floor of the lake', 'always on both sides of her', ((l1, 'one, far away'), (l2, 'a hill now, but two tracks'), (l3, 'whoever is looked at lies still'), (l4, 'the other leaps'), (l5, 'out: the soft mud carries only her'))),
+          ('They find each other again', 'a proposal', ((r1, 'she slips through between them'), (r2, 'each of them looks alone'), (r3, 'one blows, and the other hears it'), (r4, 'they lie down, side by side'), (r5, 'then on, one behind the other'))))
 
 
 def frame(what):
-    s, i = what; f = STRIPS[s][2][i][0]; g = np.random.default_rng(300+s*10); b = Bodies(); b.deep = 2.4; m = Marks(); f(b, m, g); (road, lambda m: m.lines([(x, 47, 40.5) for x in range(-110, 111, 20)], PALE, 1.1), lambda m: None)[s](m); p = Paper(W, H, NIGHT, 20+s*5+i); v = Seen(b, (W, H), K, (.5, .5 if s else .56), 56, far=92, near=125, light=(.55, .35, .72), wind=(-1, 0))
+    s, i = what; f = STRIPS[s][2][i][0]; g = np.random.default_rng(300+s*10); b = Bodies(); b.deep = 2.4; m = Marks(); f(b, m, g); (road, lambda m: m.lines([(x, 47, 40.5) for x in range(-110, 111, 20)], PALE, 1.1), lambda m: None, lambda m: None)[s](m); p = Paper(W, H, NIGHT, 20+s*5+i); v = Seen(b, (W, H), K, (.5, .5 if s else .56), 56, far=92, near=125, light=(.55, .35, .72), wind=(-1, 0))
     kind = lambda *names: np.isin(v.what, [i+1 for i, q in enumerate(b.stuff) if q[1] in names]); mud = kind('mud')
     if s == 0:                                                                                                             # the old channel lies deep, and it is dark in it
         for q, w in hand.pulls((v.what == 0) & (abs(v.gx) < 24.5), v.way, p.rng, least=2*K, most=9*K, long=8, enough=.9, over=.4): p.chalk(q, w, 0x25212E, load=.62, tooth=.85)

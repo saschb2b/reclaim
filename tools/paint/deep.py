@@ -53,8 +53,8 @@ LIGHT = {id(MORNING): (.72, -.3, .6), id(LOW): (.8, .1, .5), id(EVENING): (-.8, 
 
 class View:
     """A land, the eye and the light: paints the ground, then whatever stands there, each with its shadow and its share of the air"""
-    def __init__(s, p, L, e, light, soft=640, col=0xDCE3E2, sky=(0xC9D6DC, 0xF0E4CC), above=10, far=9000):
-        s.p, s.e, s.soft, s.col, s.above, s.light = p, e, soft, rgb(col), above, LIGHT.get(id(light), (.8, .1, .5)); s.night = light is NIGHT; c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K; lay(p, c, way)
+    def __init__(s, p, L, e, light, soft=640, col=0xDCE3E2, sky=(0xC9D6DC, 0xF0E4CC), above=10, far=9000, sizes=None, veil=None):
+        s.p, s.e, s.soft, s.col, s.above, s.light = p, e, soft, rgb(col), above, LIGHT.get(id(light), (.8, .1, .5)); s.night = light is NIGHT; c, way, P, K, _ = L.seen(e, light['sun'], *[light[k] for k in ('warm', 'cool') if k in light], far=far); c = fog(c, P, K, lambda x, y, z: s.haze(x, y, z), s.col); s.veil = None if veil is None else veil(P, K, e); c = c if veil is None else c*(1-s.veil[..., None])+rgb(0xEEF1EF)*s.veil[..., None]; t = np.linspace(0, 1, H)[:, None, None]**.8; up = rgb(sky[0])*(1-t)+rgb(sky[1])*t; c = np.where((K == 0)[..., None], up, c); way[K == 0] = (1, .06); s.P, s.K = P, K; lay(p, c, way, **({'sizes': sizes} if sizes else {}))
     def haze(s, x, y, z): return 1-np.exp(np.minimum(z+s.above, 0)/s.soft)
     def free(s, q):
         X, Y, _ = s.e.on(q); i, j = int(Y), int(X)
@@ -63,6 +63,7 @@ class View:
         """shadow: how long and how broad it is on the ground"""
         if hide and not s.free(np.add(at, (0, 0, 6))): return
         X, Y, q = s.e.on(at); a = float(s.haze(*at))
+        if s.veil is not None: a = max(a, float(s.veil[min(max(int(Y), 0), H-1), min(max(int(X), 0), W-1)])*.85)
         if shadow:
             l, w = shadow; d = np.array([-s.light[0], -s.light[1]]); d /= np.hypot(*d); g = (at[0], at[1], at[2]-lift); pts = [s.e.on((g[0]+d[0]*t*l, g[1]+d[1]*t*l, g[2]+.3))[:2] for t in (0, .5, 1)]; s.p.stroke(pts, max(w*q*min(1, .15+1.25*np.sin(np.radians(s.e.pitch))), 1.2), mixed(mixed(0x8C86A0, 0x6E7898, .5 if s.night else 0), 0xFFFFFF, a), multiply=True, dry=.1, tooth=.08, step=2)
         clip = None
