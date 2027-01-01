@@ -1,6 +1,7 @@
 #include "game/sound/makers.h"
 
 #include "game/sound/strikes.h"
+#include "game/sound/passing.h"
 #include "game/sound/tools.h"
 
 namespace reclaim {
@@ -361,6 +362,8 @@ Wave made(int which) {
     if (which < kStoneSteps) return sand_step(which - kSandSteps, false);
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
+    if (which >= kBoards) return hill_boards((which - kBoards) % 6, which >= kOffBoards);
+    if (which >= kHillSteps) return which < kHillEnd ? hill_step(which - kHillSteps, false) : hill_step(which - kHurries, true);
     if (which >= kMisses) return which < kMissEnd ? miss(which - kMisses) : which < kPeatEnd ? peat(which - kPeats, false) : which < kClinkEnd ? clink(which - kClinks) : peat(which - kLasts, true);
     const int run = which - kRuns, k = run % kRunsOfEach;
     return run < kRunsOfEach ? earth_step(k, true) : run < 2 * kRunsOfEach ? grass_step(k, true) : run < 3 * kRunsOfEach ? sand_step(k, true) : stone_step(k, true);
@@ -383,6 +386,7 @@ const char* name_of_sound(int which) {
     if (which < kCracks) return kNames[which];
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    if (which >= kHillSteps) return which < kHillEnd ? "step-hill" : which < kHurriesEnd ? "step-hill-late" : which < kBoardsEnd ? "boards" : "boards-end";
     if (which >= kMisses) return which < kMissEnd ? "miss" : which < kPeatEnd ? "hit" : which < kClinkEnd ? "hit-stone" : "last-hit";
     constexpr const char* kRunNames[] = {"step-earth-run", "step-grass-run", "step-sand-run", "step-stone-run"};
     return kRunNames[(which - kRuns) / kRunsOfEach];

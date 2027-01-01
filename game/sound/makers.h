@@ -30,7 +30,11 @@ enum Sounding {
     kPeats = kMissEnd, kPeatEnd = kPeats + 8,                   // into a body of peat,
     kClinks = kPeatEnd, kClinkEnd = kClinks + 5,                // on stone,
     kLasts = kClinkEnd, kLastEnd = kLasts + 4,                  // and the blow after which it falls apart
-    kSoundings = kLastEnd
+    kHillSteps = kLastEnd, kHillEnd = kHillSteps + 7,           // a hill that walks,
+    kHurries = kHillEnd, kHurriesEnd = kHurries + 7,            // the one that is late,
+    kBoards = kHurriesEnd, kBoardsEnd = kBoards + 6,            // the front feet of each on the boards beside the camp,
+    kOffBoards = kBoardsEnd, kOffBoardsEnd = kOffBoards + 6,    // and its hind feet
+    kSoundings = kOffBoardsEnd
 };
 
 Wave make_sound(int which);
