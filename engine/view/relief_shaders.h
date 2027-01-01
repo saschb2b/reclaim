@@ -801,7 +801,8 @@ void main() {
             // On dust every drop leaves a dark spot, until all of them have grown together. Then it goes soft, and whatever a foot has pressed into it is full first.
             vec2 lot = world.xy * vec2(0.36, 0.40) + 0.9 * noise(world.xy / 9.0).rg, one = floor(lot);
             vec3 drop = fract(sin(vec3(dot(one, vec2(12.99, 78.23)), dot(one, vec2(39.35, 11.14)), dot(one, vec2(73.16, 52.24)))) * vec3(438.55, 224.63, 317.21));
-            float wide = 0.10 + 0.24 * drop.x * drop.x, came = smoothstep(0.0, 0.12, Soaked.x * 2.4 - 0.10 - 1.4 * fract(drop.x * 7.0 + drop.y));
+            // Only half of the places ever get one, or what stays dry between them would be a net. And while it dries there are none.
+            float wide = 0.10 + 0.24 * drop.x * drop.x, came = step(0.5, fract(drop.z * 5.0 + drop.y * 3.0)) * smoothstep(0.0, 0.05, Soaked.y) * smoothstep(0.0, 0.12, Soaked.x * 2.4 - 0.10 - 1.4 * fract(drop.x * 7.0 + drop.y));
             float drops = came * (1.0 - smoothstep(wide, wide + 0.16, length(fract(lot) - 0.5 - (drop.yz - 0.5) * (0.86 - 2.0 * wide))));
             float all = smoothstep(0.22, 0.58, Soaked.x + 0.40 * (0.5 - noise(world.xy / 21.0).b)), spots = max(drops * 0.62, all) * bare, soft = smoothstep(0.30, 0.85, Soaked.x) * bare;
             colour *= mix(vec3(1.0), vec3(0.66, 0.59, 0.54), spots);

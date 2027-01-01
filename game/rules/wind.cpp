@@ -55,7 +55,9 @@ void Rules::step_weather(double dt) {
     const auto go = [&](double& value, double to, double takes) { value += clamp(to - value, -dt / takes, dt / takes); };
     go(clouds, gathers ? 1 : 0.3, kComes);
     go(rain, falls ? 1 : 0, kComes);
-    go(wet, rain > 0.25 ? 1 : 0, rain > 0.25 ? kSoaks : kDries);
+    // The dry ground drinks most of the first rain. So the front is the first water that lies there, and no puddle takes that from it.
+    constexpr double kDrinks = 0.55;
+    go(wet, rain <= 0.25 ? 0 : is_first ? kDrinks : 1, rain > 0.25 ? kSoaks : kDries);
 }
 
 double Rules::local_wind(double x, double y, Point& direction) const {
