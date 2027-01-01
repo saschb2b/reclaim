@@ -76,6 +76,7 @@ private:
     void draw_storeys(const Frame& frame, OfStoreys what);
     void begin_storey(const Frame& frame, const RoomModel& room, Using with);
     void prepare(const Frame& frame, Using what);
+    void put_least(const Frame& frame, bool things, bool grown = false);
     void put_kept_lamps(const Frame& frame, const Vector& middle, bool low) const;
     void put_weathercock(const Frame& frame);
     void put_veil(double row);

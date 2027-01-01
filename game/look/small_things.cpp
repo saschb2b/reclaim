@@ -64,12 +64,12 @@ void add_pebble(const Vector& at, const Turn& turn, double size, double look, Co
     go_around(to, first);
 }
 
-void add_sod(const Vector& at, const Turn& turn, double size, double look, bool green, double light, Corners& to) {
+void add_sod(const Vector& at, const Turn& turn, double size, double look, bool green, Corners& to) {
     const size_t first = to.size();
     const auto own = [&](int which) { return hash(look * 97, which, 613); };
     Modeller sod(space_at(at, turn, size), false, to);
-    const Paint earth = painted(Box::kUmber, Matter::kRough, 0.46 * light, 0.8), root = painted(Box::kBark, Matter::kRough, 0.8 * light, 0.9);
-    const Paint turf = painted(green ? Box::kDarkReed : Box::kOlive, Matter::kLeaves, 0.62 * light, 0.7), blade = painted(green ? Box::kReed : Box::kThatchDark, Matter::kLeaves, 0.80 * light, 0.6);
+    const Paint earth = painted(Box::kUmber, Matter::kRough, 0.46, 0.8), root = painted(Box::kBark, Matter::kRough, 0.8, 0.9);
+    const Paint turf = painted(green ? Box::kDarkReed : Box::kOlive, Matter::kLeaves, 0.62, 0.7), blade = painted(green ? Box::kReed : Box::kThatchDark, Matter::kLeaves, 0.80, 0.6);
     Outline around;  // a thick lump with corners, as it breaks
     for (int i = 0; i < 7; i++) {
         const double way = kTau * (i + 0.5 * own(40 + i)) / 7, far = 0.82 + 0.26 * own(60 + i);

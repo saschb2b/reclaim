@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "game/look/fallen.h"
+#include "game/rules/fallen.h"
 #include "game/look/things.h"
 #include "game/look/trees.h"
 
@@ -173,8 +173,8 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         for (int n = 3 + static_cast<int>(6 * much); n > 0; n--) planter.add_tuft(across(), down(), 1.8 + 2.2 * dice(), 4 + static_cast<int>(3 * dice()), 3.5 + 7 * much * (0.5 + 0.7 * dice()), Planter::kStraw);
         return;
     }
-    const double heather = smooth(0.52, 0.66, noise(x0 / 110, y0 / 110, 35) + (noise(x0 / 17, y0 / 17, 32) - 0.5) * 0.24);
-    const bool is_heather = dice() < heather;
+    const bool is_heather = heather_at(land_, x0, y0);
+    ++salt;  // The first draw chose heather. Keep the others where they were.
     const int tufts = is_heather ? 1 : 1 + static_cast<int>(full * 1.8 + dice());
     for (int n = 0; n < tufts; n++) planter.add_tuft(across(), down(), 1.6 + 1.6 * dice(), 3 + static_cast<int>(3 * dice()), 2.6 + 11.5 * full * (0.65 + 0.45 * dice()), Planter::kStraw);
     if (is_heather) {  // small bells along each twig
@@ -310,8 +310,8 @@ void Undergrowth::plant_autumn(Planter& planter, int column, int row) const {
     const double heap = smooth(0.34, 0.66, noise(x0 / 19, y0 / 15, 65)), many = 11 * below * (0.40 + 0.60 * heap) + 0.40 * heap;
     for (int n = 0; n < static_cast<int>(many + own(1)); n++) add_turned(planter, across(100 + n), down(120 + n), own(140 + n));
     if (ground != Ground::kGrass || length(x0 + 4 - kHouse.hearth.x, (y0 + 4 - kHouse.hearth.y) * 1.3) < 25) return;
-    const double full = static_cast<double>(land_.full[i]), heather = smooth(0.52, 0.66, noise(x0 / 110, y0 / 110, 35) + (noise(x0 / 17, y0 / 17, 32) - 0.5) * 0.24);
-    const bool is_heather = own(2) < heather;
+    const double full = static_cast<double>(land_.full[i]);
+    const bool is_heather = heather_at(land_, x0, y0, true);
     const int tufts = is_heather ? 2 : 2 + static_cast<int>(full * 1.6 + own(3));
     for (int n = 0; n < tufts; n++) planter.add_tuft(across(50 + n), down(54 + n), own.between(58 + n, 1.8, 3.4), 3 + static_cast<int>(3 * own(62 + n)), 2.4 + 9.0 * full * own.between(66 + n, 0.6, 1.1), Planter::kStraw);
     if (is_heather) {

@@ -34,6 +34,10 @@ It draws at full quality in a hidden window. The clock starts when the view rece
 That includes waiting for the chip. It leaves out the rules, controller, monitor refresh and the time we take to write the readings.
 We count the first picture of each land. Its preparation has its own clock.
 
+A `late` row names a shader first prepared while drawing that picture. The report lists these away from arrivals.
+In the quick walk a name can appear later because the walk skips pictures. Use `full` for the step.
+The driver can also hold up the first draw of a program that was already linked. Look at the time even when the list is empty.
+
 The median is the middle picture. P99 is the time that covers 99 in 100 pictures, rounded up to a whole rank.
 Look at the worst picture too. A single long stop can disappear even in P99. The place is where she stood, in game coordinates.
 The short run can miss a stop. Its pictures also have more steps of movement to catch up with.
@@ -223,7 +227,7 @@ Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,7
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
 Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
-If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ãƒâ€” 2.3 / (8 Ãƒâ€” 1.6), or 17.25.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
 

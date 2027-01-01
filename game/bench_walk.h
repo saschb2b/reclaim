@@ -1,0 +1,89 @@
+// The same buttons in the film and in the test. The walker knows the ground and sees Gran tip an ear.
+#pragma once
+
+#include "game/rules/bench.h"
+
+namespace reclaim {
+
+struct BenchWalk {
+    enum Way { kStraight, kStraw, kWest, kNorth, kSweepOnce, kWait, kThrowAtWood, kLeave, kTouch, kRacket, kStand, kTurn, kStill };
+    int leg = 0, pause = 0;
+    Input press(const Bench& b, Way way) {
+        const Hero& h = b.game.hero;
+        const double x = h.x - Bench::kSeat.x, y = h.y - Bench::kSeat.y;
+        Input in;
+        if (way == kStraight) {
+            in.x = -1;
+            in.act = true;
+            return in;
+        }
+        if (way == kLeave) return x < 488 || y >= 16 ? Input{1, 0} : Input{0, 1};
+        if (way == kThrowAtWood && leg == 0) {
+            // Go behind the house and come down on the far side of the bench.
+            if (x > 0 && y > -164) return x < 196 ? Input{1, 0} : Input{0, -1};
+            if (x > -87) return {-1, 0};
+            leg++;
+        }
+        if (way == kThrowAtWood && leg == 1) {
+            if (y < 55) return {0, 1};
+            if (x < -42) return {1, 0};
+            leg++;
+        }
+        if (way == kTurn) {
+            const double t = b.elapsed;
+            return {(t > 1 && t < 2.3) || (t > 3 && t < 4.2) || (t > 5 && t < 6.5) ? 1. : 0., 0};
+        }
+        if (way == kStill) return {};
+        if (b.round == Bench::kGrown) {
+            if (way == kRacket && b.noticed && x < 82) return {1, 0};
+            if (!b.near() && !b.noticed) return {-1, 0};
+            if (way == kRacket) in.sweep = true;
+            if (way == kTouch) in.act = true;
+            return in;
+        }
+        if (pause > 0) {
+            pause--;
+            return {};
+        }
+        if ((way == kWait || way == kNorth) && b.ear.left > 0) return {};
+        if (leg == 0) {
+            if (way == kNorth) {
+                if (x > 183) {
+                    if (y > -72) return {0, -1};
+                    return {-1, 0};
+                }
+                if (y < -26) return {0, 1};
+            } else if (y < 74) return {0, 1};
+            leg++;
+        }
+        if (leg == 1) {
+            if (x > (way == kWest ? -110 : -41)) return {-1, 0};
+            leg++;
+        }
+        if (leg == 2) {
+            if (way == kThrowAtWood) {
+                if (y > 56) return {0, -1};
+                in.x = 1;
+                in.stone = true;
+                pause = 32;
+            }
+            if (way == kSweepOnce) {
+                if (y > 40) return {0, -1};
+                if (b.ear.left > 0) return {};
+                in.sweep = true;
+                pause = 100;
+            }
+            leg++;
+            if (in.stone || in.sweep) return in;
+        }
+        if (leg == 3) {
+            if (std::abs(y) > 1) return {0, -sign(y)};
+            leg++;
+        }
+        if (b.near()) in.act = true;
+        else in.x = 1;
+        return in;
+    }
+};
+
+}  // namespace reclaim

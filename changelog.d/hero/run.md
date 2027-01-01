@@ -1,0 +1,1 @@
+- **You see when Taper runs.** Her steps get half as long again, both arms work, and the air folds her hat back to her neck. Into the wind it lies flat, with the wind behind her it stays on. When you let go she needs a step to stop.

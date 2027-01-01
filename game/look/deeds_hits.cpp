@@ -119,8 +119,8 @@ void Deeds::show_sods(const Rules& state, Fx& fx) {
         const double size = sod.size * (1 - smooth(kLies - 3, kLies, sod.lies)), z = fx.floor_at(sod.at.x, sod.at.y);
         const size_t from = bodies_.moving.corners.size();
         LooseBodies::Body body;
-        body.x = sod.at.x, body.y = sod.at.y, body.row = sod.at.y + 1;
-        add_sod({sod.at.x, sod.at.y, z + sod.at.z + size * 0.5}, turn_around(sod.axis, sod.turned), size, sod.look, state.awake || state.is_home(), 1 - 0.66 * state.night(), bodies_.moving.corners);
+        body.x = sod.at.x, body.y = sod.at.y, body.row = sod.at.y + 1, body.is_land = true;
+        add_sod({sod.at.x, sod.at.y, z + sod.at.z + size * 0.5}, turn_around(sod.axis, sod.turned), size, sod.look, state.awake || state.is_home(), bodies_.moving.corners);
         bodies_.moving.add(body, from);
         const double high = clamp(sod.at.z / 20, 0, 1);
         bodies_.shades.push_back({sod.at.x + 0.5, sod.at.y + 0.8, size * (1.25 + 0.4 * high), size * (0.8 + 0.3 * high), 0.6 - 0.35 * high});

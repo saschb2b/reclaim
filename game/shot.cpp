@@ -1,6 +1,6 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
 //   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  wake= (-1 to 1.5)
-//   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops)
+//   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
 //   hp=1 (so many blows each of the pack still takes)  old_at=44 (the old one lies on dry ground so far before her, where no blade gets into it)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
@@ -229,6 +229,7 @@ int main(int argc, char** argv) {
     reclaim::Rules posed;
     std::vector<int> did;
     double spent = 0, most = 0, goes = -1;
+    bool runs = false;
     std::vector<double> took;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
@@ -236,6 +237,7 @@ int main(int argc, char** argv) {
         if (const auto now_done = acts.find(step); now_done != acts.end()) {
             const std::string& what = now_done->second;
             if (what == "stand") goes = -1;
+            if (what == "run" || what == "walk") runs = what == "run";
             if (!what.empty() && std::isdigit(static_cast<unsigned char>(what[0]))) goes = std::atof(what.c_str());
             pressed.sweep = what == "sweep", pressed.stone = what == "stone", pressed.ember = what == "ember", pressed.roll = what == "roll";
         }
@@ -246,6 +248,7 @@ int main(int argc, char** argv) {
             pressed.sweep = next && next->near < 34;
         }
         if (goes >= 0) pressed.x = std::cos(goes * reclaim::kPi / 180), pressed.y = std::sin(goes * reclaim::kPi / 180);
+        pressed.run = runs;
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
         if (is_still) rules.clock = hour;

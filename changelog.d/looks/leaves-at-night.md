@@ -1,0 +1,1 @@
+- **The large leaves on the lake get dark with the evening.** They glowed green at night, in rain and in mist, while everything around them was dark and blue.
