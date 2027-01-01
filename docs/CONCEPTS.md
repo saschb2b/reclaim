@@ -58,7 +58,7 @@ What the people of the heath have built. The wind turns at night, so Prow and Do
 
 | What it is, and why | Painted | Model | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Game&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; |
 | --- | --- | --- | --- |
-| **The sleeping hill**<br>By day a hill among others. At dusk the ground tears, and it gets up. Where others have a face it is hollow.<br><br>*Why:* no animal has to be the enemy. It is the land itself, and it is thirsty. | | | <img src="concepts/sleeping-hill-3-game.jpg" width="300" alt="Six mounds of grass, asleep on the left, and awake with dark hollows on the right"><br>29 December 2026 |
+| **The sleeping hill**<br>By day a hill among others. At dusk the ground tears, and it gets up. Where others have a face it is hollow.<br><br>*Why:* no animal has to be the enemy. It is the land itself, and it is thirsty. | | | <img src="concepts/sleeping-hill-3-game.jpg" width="300" alt="Six mounds of grass, asleep on the left, and awake with dark hollows on the right"><br>29 December 2026<br><br><img src="concepts/sleeping-hill-4-game.jpg" width="300" alt="Sunset at the stone. Three hills are on their way, two tear themselves out of the ground, and the sixth still sleeps in the grass"><br>1 January 2027 |
 
 ## Moments
 

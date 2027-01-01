@@ -1,0 +1,2 @@
+- **A hill is a hill until the ground cracks.** Who sleeps on the heath looks like any other hill, on bare ground and on a slope too. It breathes so slowly that you only see it if you stand close and wait. When it wakes the earth breaks open around it first, and then you see what is getting up.
+- **The sixth hill snores.** The grass before it bows every time. It is also the one that oversleeps, and when it comes past the camp its grass is still flat on the side on which it has lain.

@@ -16,6 +16,7 @@ uniform vec3 Grown;           // Those bones
 varying vec2 on;
 #ifdef GROUND
 varying float over_ground;
+varying vec3 rests;
 #endif
 #ifdef SLOPES
 varying vec3 across, above, towards;
@@ -39,6 +40,7 @@ void main() {
     on = in_TextureCoord;
 #ifdef GROUND
     over_ground = there.y;
+    rests = in_Position;
 #endif
 #ifdef SLOPES
     across = back(Right.xyz, turn);
@@ -55,13 +57,25 @@ varying vec2 on;
 uniform sampler2D gm_BaseTexture;
 #ifdef GROUND
 varying float over_ground;
+varying vec3 rests;
 uniform float Ground;  // Below this he is in the ground.
+uniform vec4 Gaps[3];  // Here a piece is missing: around this place at rest, and so far. Behind the last of them all are 0.
+// How far it is to the torn edge of one. Below 0 nothing is there.
+float to_gap() {
+    float least = 9.0;
+    for (int i = 0; i < 3; i++) {
+        if (Gaps[i].w <= 0.0) break;
+        vec3 way = rests - Gaps[i].xyz;
+        least = min(least, length(way) - Gaps[i].w * (1.0 + 0.16 * sin(way.x * 2.3 + way.y * 1.7) + 0.13 * sin(way.z * 2.9 - way.x * 1.3)));
+    }
+    return least;
+}
 #endif
 #ifdef SLOPES
 varying vec3 across, above, towards;
 void main() {
 #ifdef GROUND
-    if (over_ground < Ground) discard;
+    if (over_ground < Ground || to_gap() < 0.0) discard;
 #endif
     vec4 shape = texture2D(gm_BaseTexture, on);
     vec3 way = vec3(shape.r, shape.b, 1.0 - shape.g) * 2.0 - 1.0, seen = vec3(dot(across, way), dot(above, way), dot(towards, way));
@@ -72,9 +86,13 @@ void main() {
 #else
 void main() {
 #ifdef GROUND
-    if (over_ground < Ground) discard;
+    float gap = to_gap();
+    if (over_ground < Ground || gap < 0.0) discard;
 #endif
     gl_FragColor = texture2D(gm_BaseTexture, on);
+#ifdef GROUND
+    if (gap < 1.1) gl_FragColor.rgb = vec3(0.64, 0.60, 0.50);  // Torn earth is pale.
+#endif
 }
 #endif
 )";
