@@ -27,7 +27,7 @@ bool pass(Play g, Point side, int way) {
         if (g.hunted() || !g.walk(x + side.x * 115 + side.y * cross, y + side.y * 115 - side.x * cross, false, true, 8)) return false;
     }
     if (!g.walk(x, y, false, true, 10)) return false;
-    g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+    g.wait(4.5, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
     return g.awake;
 }
 
@@ -57,7 +57,7 @@ void hours() {
             for (int way = 0; way < kCount; way++) works |= score[0][hour][way][side] >= 5 && score[1][hour][way][side] >= 5;
             open += works;
         }
-        check(open > 0 && open < 4, std::string(kNames[hour]) + " has a way in and a side to avoid");
+        check(hour < 2 ? open < 4 : open == 4, std::string(kNames[hour]) + " reflects who is still at the stone");
         for (int way = 0; way < kCount; way++) {
             printf("%s %s. N E S W, day one, two, both", kNames[hour], kWays[way]);
             for (int side = 0; side < 4; side++) {

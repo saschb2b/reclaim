@@ -20,6 +20,7 @@ public:
     void start_home();
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
+    void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -27,7 +28,7 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    static constexpr double kDawn = 0.94;
+    static constexpr double kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
@@ -128,6 +129,7 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
+    void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();

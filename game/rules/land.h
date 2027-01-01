@@ -43,6 +43,10 @@ struct Land {
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
     Channel channel;
+    struct PackWay {
+        Line beds, out, home, rounds[3];
+        int boards = 0;  // where the outward way passes the fire
+    } pack;
 
     void mark_shelter();
     size_t cells() const { return solid.size(); }

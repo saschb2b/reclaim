@@ -9,9 +9,10 @@
 
 namespace reclaim {
 
-constexpr double kDay = 210;    // seconds from one morning to the next
+constexpr double kDay = 480;    // seconds from one morning to the next
 constexpr double kDeep = 0.52;  // from here on nobody can stand in the water
 constexpr int kHearts = 6;
+constexpr int kSnorer = 5;  // Beast::k of the sixth hill, last to leave and last to come home
 
 enum Skill : uint8_t { kSweep, kThrow, kEmber, kRoll, kSkills };
 enum Piece : uint8_t { kWind, kRoot, kPieces };  // of the land, which one carries on a skill
@@ -101,7 +102,10 @@ struct Beast : Body {
     double cool = 0, hurt = 0, push_x = 0, push_y = 0;
     bool swept = false;
     bool under = false;          // nobody sees it
-    bool bit = false, may = false, keeps = false, drinks = false;
+    bool bit = false, may = false, drinks = false;
+    enum Trip : uint8_t { kBed, kOut, kRange, kIn } trip = kBed;
+    double boards = 0;  // distance left for the last feet to cross
+    int next = 0;  // next bend on this leg, held through a fight
     double suspects = 0;         // from 0 to 1: then it is sure
     enum Why : uint8_t { kNothing, kSmelled, kSeen, kHeard } why = kNothing;
     Why sign = kNothing;         // first visible warning, held through kAlert
@@ -207,9 +211,10 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
+    int k = -1;             // kPasses gives the hill that passed the camp
     bool blade = false;     // a sweep reached this place, even if a thrown stone arrived in the same step
     bool last_hit = false;  // kHit and kDull give the direction of the blow in to_x and to_y
 };
@@ -270,6 +275,9 @@ struct State {
     double time = 0, clock = 0.12;
     Wind wind;
     Hero hero;
+    bool waits_for_okka = false;  // only on first coming through the gap
+    int passed = 0;  // how many the four have heard this evening
+    double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
     std::vector<Beast> old;      // none or one
     std::vector<Person> people;
