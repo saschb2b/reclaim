@@ -25,7 +25,7 @@ The first place that gets finished, as the measure for all others. It lies on to
 | Low plants | Grass and heather in patches | A closed carpet up to the edge of the road. **Rolled up** on the floor | `land` |
 | High plants | Three dead trees | One tree less in front of the bed. **Hair** on the rim, in two groups | `land` |
 | What people left | Nothing | **Hold on,** the rope along the road, which ends at the bridge | `rooms` |
-| Small things | Sand falls from the bridge while a hill stands over her | Its sound, and a little dust when one of the six walks over | `moments`, `sound` |
+| Small things | Below the bridge one hears each step of a hill on the stones. Sand falls while one stands over her, and one hears that too | A little dust when one of the six walks over | `moments`, `sound` |
 
 **From [the concepts](../CONCEPTS.md) these three and no more.** The others would be wrong here:
 - The stone again, Two and Fist each want to be looked at alone.

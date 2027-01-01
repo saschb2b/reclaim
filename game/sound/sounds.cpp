@@ -12,7 +12,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kWoods = 0.044, kOverhead = 1.0, kTrickle = 0.6, kMudCracks = 0.42;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -228,6 +228,9 @@ void Sounds::walk(const Rules& state) {
         const double lie = wades ? 0 : std::sqrt(fallen_at(state, event.x, event.y));
         mixer.play(one_of(from, to, last_foot_), 60, false, loud * (1 - 0.65 * lie) * much, 0, pitch, left_foot_ ? -0.09 : 0.09);
         if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, loud * lie * loud::kLeaf, 0, pitch * (runs ? 1.12 : 1), left_foot_ ? -0.09 : 0.09);
+        // Dried mud breaks under the foot: two dry cracks, one after the other
+        if (!wades && lie <= 0.1 && state.underfoot(event.x, event.y) == Footing::kFallen)
+            for (const double bright : {0.52, 0.74}) mixer.play(one_of(kCracks, kCracksEnd, last_crack_), 60, false, loud * loud::kMudCracks, 0, bright * rolls_.between(0.92, 1.08), left_foot_ ? -0.12 : 0.12);
         foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
     }
 }
@@ -275,6 +278,29 @@ void Sounds::fight(const Rules& state) {
         const double blades = cell >= 0 ? static_cast<double>(state.land.grass[static_cast<size_t>(cell)]) : 0, lie = fallen_at(state, x, y);
         if (blades > 0.25) mixer.play(one_of(kGrassSteps, kGrassEnd, last_foot_), 60, false, much * 0.45 * std::min(blades, 1.0), 0, rolls_.between(0.80, 0.90), across);
         if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, much * std::sqrt(lie), 0, rolls_.between(0.85, 0.95), across);
+    }
+}
+
+// Whoever stands in the bed hears a hill walk on the bridge: each step comes down through the stones, dull and heavy. On the road nobody hears it.
+void Sounds::overhead(const Rules& state) {
+    constexpr double kStrides = 17;
+    for (const Beast& hill : state.wolves) {
+        if (hill.k < 0 || hill.k >= 6) continue;
+        Tread& tread = treads_[hill.k];
+        const double gone = length(hill.x - tread.x, hill.y - tread.y);
+        tread.x = hill.x, tread.y = hill.y;
+        if (state.land.bridge_at(hill.x, hill.y) != kPassage || state.is_low(hill) || !state.is_low(state.hero) || gone > 20) {
+            tread.left = 0;  // The first step on the bridge is heard at once.
+            continue;
+        }
+        if (gone <= 0 || (tread.left -= gone) > 0) continue;
+        tread.left += kStrides * rolls_.between(0.9, 1.1);
+        shot(one_of(kStoneSteps, kStoneEnd, last_foot_), loud::kOverhead, hill.x, hill.y, state, rolls_.between(0.50, 0.56));
+        shot(one_of(kPeats, kPeatEnd, last_blow_), 0.5 * loud::kOverhead, hill.x, hill.y, state, rolls_.between(0.42, 0.48));
+    }
+    for (const Event& event : state.events) {
+        if (event.kind == Event::kTrickles) shot(one_of(kSandSteps, kSandEnd, last_leaf_), loud::kTrickle, event.x, event.y, state, rolls_.between(1.5, 1.8));
+        if (event.kind == Event::kThud && state.land.channel.at(event.x, event.y).low()) shot(one_of(kLasts, kLastEnd, last_blow_), 0.75 * loud::kLast, event.x, event.y, state, 0.62);
     }
 }
 
@@ -335,6 +361,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     burn(seconds, state);
     walk(state);
     fight(state);
+    overhead(state);
     lay_ear(seconds, state);
     sleep(seconds, state);
     heap(state);

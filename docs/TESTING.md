@@ -83,6 +83,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_hill` gives one awake guard the same forty crossings on level grass and at three places on a rise. It checks sight from both ends of each line. It tries a stone and a nose separately. In the hollow a spark has five seconds to reach two lines three cells away, uphill and downhill. A miss costs the whole five seconds. The same seeds run at four hours, with the wind dying across the slope.
 - `rules_first_night` follows a stone past the last pair, waits for three laps, takes a bite, listens to the heap and waits for dawn. A place at the end of their way stands for the bowl.
 - `rules_evening` follows a full evening and one with a missing hill. It counts front and rear feet at the boards, checks the gap before the last one and waits until all six are home. It also tries the first afternoon, a blow on the way and sleeping through dusk. She walks against each of the six on either side of the boards and wades beside them when the ditch fills.
+- `sound_bridge` lets two listeners hear the same night, and only for one of them a hill walks over the bridge. Below it the steps and the sand stand out from the wind. On the road nothing of them is heard.
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. At night it takes the way down, waits beside the old channel until the pair of the road is on the other side of the bridge, and runs. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_people` turns the wind on both faces of the heath. On the dry heath the four wait at the fire. In the morning everyone walks to the sheltered side again.
@@ -187,7 +188,7 @@ The film of the last evening has its sound with it. Pictures and sound come from
 ```sh
 mkdir -p .build/shots/heard
 python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/heard
-# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav. --heard-snores goes along the road past the sleeping pack, up to the sixth
+# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav. --heard-below stands at night below the bridge of the old channel and writes below-%04d.png and below.wav. --heard-snores goes along the road past the sleeping pack, up to the sixth
 ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -threads 4 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
 ```
 

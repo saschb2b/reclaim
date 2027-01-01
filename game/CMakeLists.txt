@@ -49,6 +49,11 @@ target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_snore PRIVATE ${strict})
 target_link_libraries(test_sound_snore PRIVATE game_sound system)
 add_test(NAME sound_snore COMMAND test_sound_snore)
+add_executable(test_sound_bridge tests/sound_bridge.cpp)  # that one hears who walks over the bridge when one stands below it
+target_compile_definitions(test_sound_bridge PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_bridge PRIVATE ${strict})
+target_link_libraries(test_sound_bridge PRIVATE game_sound system)
+add_test(NAME sound_bridge COMMAND test_sound_bridge)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)

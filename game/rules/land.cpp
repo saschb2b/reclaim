@@ -288,7 +288,7 @@ Land build_heath() {
     land.pack.boards = 9;
     // Short hunting grounds on this heath, round the mud, across the sands and along the road.
     land.pack.rounds[2] = {{674, 633}, {753, 569}, {879, 449}, {955, 401}, {879, 449}, {753, 569}, {634, 648}, {588, 682}, {622, 657}};
-    land.pack.rounds[1] = {{1150, 808}, {1360, 825}, {1500, 924}, {1320, 980}, {1080, 890}};
+    land.pack.rounds[1] = {{1150, 808}, {1360, 825}, {1500, 924}, {1290, 960}, {1080, 890}};
     land.pack.rounds[0] = {{790, 800}, {860, 720}, {880, 780}, {860, 830}, {810, 830}};
     // At first light they come back over the lip of the step.
     land.pack.home = {{830, 790}, {710, 834}, {500, 640}, {492, 591}, {434, 588}, {418, 565}, {420, 538}, {466, 459},
