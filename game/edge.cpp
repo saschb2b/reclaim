@@ -85,8 +85,8 @@ Land make_land(const Line& way) {
         if (std::fabs(x) < 55 && y < 0 && y > -46) land.solid[i] = kThere;
     }
     put({Thing::kBench, kBench.x, kBench.y, 0, 0, 0, 0}, 10);
-    // The low wall of loose stones, before the hole in the west
-    for (double y = 250; y < 480; y += 10) put({Thing::kRock, TheDeep::west(y) + 24 + 3 * hash(y, 1), y + 3 * hash(y, 2), 5.0 + 2.5 * hash(y, 3)}, 6);
+    // The low wall of loose stones, before the hole in the south-west
+    for (double x = 210; x < 500; x += 8.5) put({Thing::kRock, x + 3 * hash(x, 1), TheDeep::coast(x) - 30 + 3 * hash(x, 2), 5.0 + 2.5 * hash(x, 3)}, 6);
     for (const double y : {366.0, 424.0}) put({Thing::kRock, 640, y, 7}, 6);  // her gate
     for (double y = 380; y > -260; y -= 26) for (const double side : {-1.0, 1.0}) {
         const double x = bed_at(y) + side * (47 + 8 * hash(y, side));
@@ -104,7 +104,8 @@ struct Trial {
     TheDeep deep;
     Point leads{0, 1};
     double near = 0;
-    double spread = 0.68;  // so much more than usual the camera sees at the edge
+    double spread = 0.75;  // so much more than usual the camera sees at the edge
+    static constexpr double kLower = 42;  // and so much more of that lies below her
 
     Trial(beyond::Graphics& g, LandView& v) : graphics(g), view(v) {
         r.start_heath();
@@ -125,7 +126,7 @@ struct Trial {
     double wanted() const { return smooth(190, 45, -TheDeep::beyond(r.hero.x, r.hero.y)); }
     TiltedCamera::Sides room() const {  // the most of it, wherever the hole lies
         const double across = 398 * spread, down = 224 * spread;
-        return {across, down * 0.5, across * 0.5, down};
+        return {across, down * 0.5, across * 0.5, down + kLower};
     }
     void open(const beyond::Size& size) {
         view.room = room();
@@ -142,7 +143,7 @@ struct Trial {
     void lean() {
         const double across = 398 * spread * near, down = 224 * spread * near;
         const double left = clamp(0.5 - 0.5 * leads.x, 0.5, 1), below = clamp(0.5 + 0.5 * leads.y, 0.5, 1);
-        view.draw_back({across * left, down * (1 - below), across * (1 - left), down * below});
+        view.draw_back({across * left, down * (1 - below) - kLower * near, across * (1 - left), down * below + kLower * near});
     }
     void step(const Input& input) {
         const double clock = r.clock;
@@ -175,9 +176,13 @@ struct Trial {
     }
     // From her bench over the wall, and down to a bell that nobody has seen yet
     void draw_rope(const beyond::Hour& hour) {
-        constexpr struct { double x, y, z; } kRope[] = {{326, 366, 9}, {312, 367, 5}, {296, 368, 6}, {280, 369, 11}, {268, 370, 8}, {255, 371, 1}};
+        const Point out = TheDeep::outward(place(kBench).x, place(kBench).y), from = place({kBench.x - 12, kBench.y + 2});
+        constexpr struct { double far, z; } kRope[] = {{0, 9}, {10, 4}, {17, 6}, {24, 11}, {30, 9}, {40, 1}, {47, -3}};
         const uint32_t colour = colour_of(hour, 0.86, 0.76, 0.56, 1);
-        for (size_t i = 1; i < std::size(kRope); i++) line(place({kRope[i - 1].x, kRope[i - 1].y}), kRope[i - 1].z, place({kRope[i].x, kRope[i].y}), kRope[i].z, 1.4, colour);
+        for (size_t i = 1; i < std::size(kRope); i++) {
+            const auto at = [&](size_t n) { return Point{from.x + out.x * kRope[n].far, from.y + out.y * kRope[n].far}; };
+            line(at(i - 1), kRope[i - 1].z, at(i), kRope[i].z, 1.4, colour);
+        }
     }
     void draw_straw(const beyond::Hour& hour) {
         const bool is_night = r.is_night();
