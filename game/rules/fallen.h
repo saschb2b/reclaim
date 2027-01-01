@@ -3,7 +3,6 @@
 
 #include <algorithm>
 
-#include "game/look/trees.h"
 #include "game/rules/indoors.h"
 #include "game/rules/rules.h"
 

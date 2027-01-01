@@ -6,8 +6,8 @@
 #include <utility>
 
 #include "game/look/cover.h"
-#include "game/look/fallen.h"
 #include "game/look/her_room.h"
+#include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"

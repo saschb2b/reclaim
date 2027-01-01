@@ -1,0 +1,171 @@
+// The six are there whether or not she sits by the fire.
+#include "play.h"
+
+using namespace reclaim;
+using beyond::check;
+
+namespace {
+
+void path(const Play& g, const Line& line) {
+    for (size_t i = 1; i < line.size(); i++) {
+        const Point a = line[i - 1], b = line[i];
+        const double far = length(b.x - a.x, b.y - a.y);
+        for (double d = 0; d < far; d += 2) {
+            check(g.fits(lerp(a.x, b.x, d / far), lerp(a.y, b.y, d / far), 12, Rules::kOnFoot), "room for the line");
+        }
+    }
+}
+
+void evening(bool missing, bool trace) {
+    Play g(31);
+    g.start_heath();
+    g.clock = Rules::kSunset - 0.001;
+    g.put(300, 848);
+    const auto& way = g.land.pack;
+    path(g, way.out);
+    path(g, way.home);
+    check(kDay == 480, "an eight minute day");
+    check(g.wolves.size() == 6 && std::all_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) {
+        return w.state == Beast::kSleep && g.fits(w.x, w.y, 12, Rules::kOnFoot);
+    }), "all six sleep by day");
+    if (missing) {
+        Beast& w = g.wolves[kSnorer];
+        w.hp = 0, w.under = true, w.state = Beast::kBeaten;
+    }
+    double last = 0;
+    int rear = 0;
+    for (int i = 0; i < 60 * 60; i++) {
+        const int before = g.passed;
+        g.press();
+        if (trace && i % 12 == 0) {
+            printf("Frame %d %d", i / 12, g.passed);
+            for (const Beast& w : g.wolves) printf(" %.1f %.1f %.2f %d", w.x, w.y, w.dir, int(w.state));
+            for (const Person& p : g.people) printf(" %.1f %.1f %d", p.x, p.y, int(p.inside));
+            printf("\n");
+        }
+        for (const Event& e : g.events) if (e.kind == Event::kLeavesBoards) {
+            const double after = 46. / (e.k == kSnorer ? 80 : 60);
+            check(e.k == rear++ && std::abs(g.time - last - after) < 0.06, "last feet follow the first across the same boards");
+        }
+        if (before == g.passed) continue;
+        check(std::any_of(g.events.begin(), g.events.end(), [&](const Event& e) {
+            return e.kind == Event::kPasses && e.k == before;
+        }), "sound gets the right hill");
+        const double gap = g.time - last;
+        const Point here = way.out[size_t(way.boards)];
+        const Beast& one = g.wolves.at(size_t(before));
+        printf("Past the fire %d at %.2f, gap %.2f\n", g.passed, g.time, gap);
+        check(g.passed == before + 1 && length(one.x - here.x, one.y - here.y) < 4, "count a real passage in order");
+        check(!before || std::abs(gap - (before == kSnorer ? 8 : 3)) < 0.4, "one at a time, then a long silence");
+        for (const Person& p : g.people) check(p.seat && !p.inside && !p.walks, "the four wait together");
+        last = g.time;
+    }
+    check(rear == g.passed && g.passed == (missing ? 5 : 6), "nobody counts a heap");
+    for (const Person& p : g.people) check(p.inside != missing, "bed only after the sixth");
+    if (missing) return;
+    g.run((0.89 - g.clock) * kDay);
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kRange, "all drank and went hunting");
+    int last_home = -1;
+    for (int i = 0; i < 60 * 68; i++) {
+        g.press();
+        for (const Beast& w : g.wolves) if (w.state == Beast::kSleep && w.t == 0) last_home = w.k;
+    }
+    for (const Beast& w : g.wolves) {
+        printf("Morning %d at %.1f %.1f, state %d leg %d bend %d\n", w.k, w.x, w.y, int(w.state), int(w.trip), w.next);
+        check(w.state == Beast::kSleep && length(w.x - w.post.x, w.y - w.post.y) < 11, "home in its own bed");
+    }
+    check(last_home == kSnorer, "the snorer comes home last");
+}
+
+void on_the_boards() {
+    Play g(31);
+    g.start_heath();
+    g.clock = Rules::kSunset;
+    const auto& way = g.land.pack;
+    const Point here = way.out[size_t(way.boards)];
+    g.put(here.x, here.y);
+    int feet = 0;
+    for (int step = 0; step < 45 * 60; step++) {
+        g.press();
+        for (const Event& e : g.events) if (e.kind == Event::kPasses) {
+            check(std::abs(e.x - here.x) < 24 && std::abs(e.y - here.y) < 18, "they stay on the boards beside her");
+            feet++;
+        }
+    }
+    check(feet == 6 && g.passed == feet, "standing on the boards cannot stop the line");
+}
+
+void thirsty() {
+    Play g(19);
+    g.start_heath();
+    g.clock = Rules::kSunset;
+    g.put(955, 421);
+    g.blow(kPi / 2);
+    g.run(22);
+    check(!g.hunted() && g.hero.hp == kHearts && g.passed, "they walk past her even in her scent");
+    check(g.wait(19, [&] {
+        const auto& w = g.wolves[kSnorer];
+        return w.trip == Beast::kOut && length(w.x - g.hero.x, w.y - g.hero.y) < 26;
+    }), "she can meet the late one by itself");
+    Beast& late = g.wolves[kSnorer];
+    g.hero.dir = std::atan2(late.y - g.hero.y, late.x - g.hero.x);
+    g.press(button(&Input::sweep));
+    g.run(0.3);
+    check(late.hunts() && std::count_if(g.wolves.begin(), g.wolves.end(), [](const Beast& w) { return w.hunts(); }) == 1,
+          "only a blow makes the late one hunt");
+}
+
+void first_day() {
+    Play g(17);
+    g.start_home();
+    g.cut = {};
+    g.cut.kind = Cut::kFade, g.cut.then = Cut::kToHeath;
+    g.run(45);
+    check(g.waits_for_okka && g.clock == 0.47 && g.wind.phase == Wind::kBlows, "the first afternoon waits");
+    Play past = g;
+    past.put_near(464, 780);
+    past.run(1);
+    check(!past.waits_for_okka && past.clock > 0.47, "going past the fire starts the clock too");
+    const auto& okka = g.people.front();
+    g.put_near(okka.x - 12, okka.y);
+    g.press(button(&Input::act));
+    check(!g.waits_for_okka && g.saying.there(), "talking to Okka starts the clock");
+    g.run(21);
+    check(g.wolves.front().trip == Beast::kOut, "the first hill gets up");
+    g.sleep_until(0.62);
+    g.run(2);
+    g.sleep_until(0.04);
+    g.run(2);
+    check(!g.waits_for_okka && g.clock > 0.04, "no second wait");
+}
+
+void sleep() {
+    Play g(17);
+    g.start_heath();
+    g.put(300, 848);
+    g.sleep_until(0.62);
+    check(!g.wait(2, [&] {
+        return std::any_of(g.events.begin(), g.events.end(), [](const Event& e) { return e.kind == Event::kPasses; });
+    }), "no delayed footsteps after sleep");
+    for (const Person& p : g.people) check(p.inside, "the four went to bed while she slept");
+    check(g.passed == 6 && g.is_night(), "the six have already passed while she slept");
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kRange, "wake with the hunt under way");
+    g.run(8);
+    check(g.passed == 6 && !g.hunted() && g.hero.hp == kHearts, "no overdue wave of hunters at the fire");
+    g.sleep_until(0.04);
+    g.run(2);
+    check(!g.passed && !g.is_night(), "morning clears the count");
+    for (const Beast& w : g.wolves) check(w.state == Beast::kSleep, "sleep through the way home");
+}
+
+}  // namespace
+
+int main(int argc, char**) {
+    evening(false, argc > 1);
+    evening(true, false);
+    first_day();
+    on_the_boards();
+    thirsty();
+    sleep();
+    return beyond::result();
+}
