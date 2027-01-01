@@ -54,8 +54,8 @@ void Pool::open(double left, double top, int columns, int rows, const std::vecto
 }
 
 
-void Pool::follow(double wake) {
-    if (!texture_ || wake == wake_) return;
+bool Pool::follow(double wake) {
+    if (!texture_ || wake == wake_) return false;
     const int across = wide();
     int first = rows_ * kCell, last_row = 0;
     for (int row = 0; row < rows_; row++) {
@@ -65,14 +65,16 @@ void Pool::follow(double wake) {
             if (!fine_.empty()) {
                 const double last = static_cast<double>(last_[static_cast<size_t>(row * columns_ + column)]);
                 if (wake < when || wake_ > last + rises_) continue;
+                bool is_other = false;
                 for (int py = 0; py < kCell; py++) {
                     const size_t at = static_cast<size_t>((row * kCell + py) * across + column * kCell);
                     for (size_t px = at; px < at + static_cast<size_t>(kCell); px++) {
                         const double part = clamp((wake - static_cast<double>(fine_[px])) / rises_, 0, 1);
-                        shown_[px] = kIsThere | static_cast<uint32_t>(std::max(deep_[px] - static_cast<int>(std::lround(255 * (1 - part) * (1 - 0.6 * part))), 0));
+                        const uint32_t deep = kIsThere | static_cast<uint32_t>(std::max(deep_[px] - static_cast<int>(std::lround(255 * (1 - part) * (1 - 0.6 * part))), 0));
+                        is_other = is_other || deep != shown_[px], shown_[px] = deep;
                     }
                 }
-                first = std::min(first, row * kCell), last_row = std::max(last_row, (row + 1) * kCell);
+                if (is_other) first = std::min(first, row * kCell), last_row = std::max(last_row, (row + 1) * kCell);
                 continue;
             }
             if (before == now) continue;
@@ -85,8 +87,10 @@ void Pool::follow(double wake) {
             first = std::min(first, row * kCell), last_row = std::max(last_row, (row + 1) * kCell);
         }
     }
-    if (first < last_row) graphics_.fill_texture(texture_, first, last_row - first, &shown_[static_cast<size_t>(first * across)]);
     wake_ = wake;
+    if (first >= last_row) return false;
+    graphics_.fill_texture(texture_, first, last_row - first, &shown_[static_cast<size_t>(first * across)]);
+    return true;
 }
 
 double Pool::deep_at(double x, double y) const {

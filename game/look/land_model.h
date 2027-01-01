@@ -65,6 +65,7 @@ private:
         size_t piece = 0;
         uint32_t body = 0, bodies = 0, plant = 0, plants = 0;  // quads
         Look shown;
+        int state = -1;  // in which of its states it is there, if it gets green slowly
         double turned = 0;
         bool has_shade = false;  // of its leaves
         bool is_laid = false;    // It is as the map shows it.

@@ -115,6 +115,17 @@ bool is_same(const Look& a, const Look& b) {
     return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane;
 }
 
+// What gets green in days would have to be made anew in every picture. Nobody sees it grow, so it has a few states in a day, and each thing changes at a moment of its own.
+int state_of(const Thing& thing, double wake) {
+    constexpr double kStates = 32;
+    return static_cast<int>(std::floor(wake * kStates + hash(thing.x, thing.y, 79)));
+}
+bool is_only_older(const Look& now, const Look& shown) {
+    Look other = now;
+    other.awake = shown.awake;
+    return is_same(other, shown);
+}
+
 // What stands there stands on the ground.
 Built built_on(const Land& land, const Thing& thing, const Look& look, bool leaves) {
     Built built = build(thing, look, leaves);
@@ -662,17 +673,21 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
     Wake::at = static_cast<float>(wake);
     Wake::grows = land_.comes_slowly ? 2.0f : 0.05f, Wake::brown = land_.comes_slowly ? static_cast<float>(1 - smooth(0.9, 2.1, wake)) : 0;
     if (wake != wake_) {
+        // The clock runs for days, and the water is there on the first evening. Whoever draws what is around it has to look again only when it has moved.
+        bool has_moved = land_.is_home;
         for (Piece& piece : pieces_) {
             if (!piece.model || land_.is_home) continue;
             for (int row = 0; row < piece.rows; row++) {
                 for (int column = 0; column < piece.columns; column++) {
                     const double x = piece.left + (column + 0.5) * kCell, y = piece.top + (row + 0.5) * kCell;
-                    piece.model->wet[static_cast<size_t>(row * piece.columns + column)] = at_corner(piece.inside, piece, x, y) > 0 && at_corner(piece.when, piece, x, y) <= wake;
+                    auto&& wet = piece.model->wet[static_cast<size_t>(row * piece.columns + column)];
+                    const bool now = at_corner(piece.inside, piece, x, y) > 0 && at_corner(piece.when, piece, x, y) <= wake;
+                    has_moved = has_moved || static_cast<bool>(wet) != now, wet = now;
                 }
             }
         }
-        for (Piece& piece : pieces_) if (piece.pool) piece.pool->follow(wake);
-        rooms_.change_water();
+        for (Piece& piece : pieces_) if (piece.pool && piece.pool->follow(wake)) has_moved = true;
+        if (has_moved) rooms_.change_water();
         wake_ = wake;
     }
     pictures_++;
@@ -681,12 +696,16 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
         if (!pieces_[slot.piece].model) continue;
         // A tree has thousands of leaves, and nobody sees how each of them unfolds. So they take turns.
         if (slot.thing.kind == Thing::kTree && (number + pictures_) % 4 && pictures_ % slots_.size() != number) continue;
-        const Look look = look_of(slot.thing, state);
         constexpr float kFar = 130;
         const float x = static_cast<float>(slot.thing.x), y = static_cast<float>(slot.thing.y);
         const bool is_near = x > seen.left - kFar && x < seen.right + kFar && y > seen.top - kFar && y < seen.bottom + kFar;
         // What is further away changes later, one after the other, so that all of it has when somebody comes there.
-        if ((is_near || pictures_ % slots_.size() == number) && !is_same(look, slot.shown)) put(slot, look);
+        const bool is_its_turn = is_near || pictures_ % slots_.size() == number;
+        if (const Look look = is_its_turn ? look_of(slot.thing, state) : slot.shown; !is_same(look, slot.shown)) {
+            const bool is_quick = !land_.comes_slowly || slot.thing.kind == Thing::kStone || slot.thing.kind == Thing::kPod;
+            const int now = state_of(slot.thing, wake);
+            if (is_quick || slot.state != now || !is_only_older(look, slot.shown)) put(slot, look), slot.state = now;
+        }
         constexpr double kHasLeaves = 0.8;
         if (slot.thing.kind == Thing::kTree && !slot.has_shade && slot.shown.awake > kHasLeaves) grow_shade(slot);
     }
