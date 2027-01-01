@@ -12,7 +12,7 @@ namespace reclaim {
 
 constexpr int kCell = 8;  // pixels, as large as a tile of the view
 
-enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw };
+enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards };
 
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {

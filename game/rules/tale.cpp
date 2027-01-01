@@ -267,26 +267,14 @@ void Rules::begin_until(double until) {
     wind = {};
     if (dawn) raise_pack();
     for (Beast& wolf : wolves) {
-        if (wolf.under || wolf.rising > 0) continue;
-        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0;
+        if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
+        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
         lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
         wolf.state = awake ? Beast::kRest : Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
-    // No deferred chase or procession when she wakes. Walk just the skipped way, without cries or bites.
-    passed = 0, quiet = 0;
-    if (!awake && is_night()) {
-        for (clock = kSunset; clock < until; clock += 1.0 / (30 * kDay)) {
-            if (passed) quiet += 1.0 / 30;
-            for (Beast& w : wolves) {
-                if (w.under) continue;
-                if (w.rising > 0) w.rising = std::max(0.0, w.rising - 1.0 / 30);
-                else w.t += 1.0 / 30, pack_day(w, 1.0 / 30);
-            }
-        }
-        clock = until;
-    }
+    place_pack();
     if (is_night()) wind.a = kPi, wind.lee_is_east = false;
     plan_wind();
 }
@@ -394,6 +382,7 @@ void Rules::step(double dt, Input input) {
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
+    if (at_bench) return;  // The separate yard has its own story and no map.
     near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {

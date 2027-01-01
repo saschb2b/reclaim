@@ -8,14 +8,16 @@ on:
 permissions:
   contents: read
 concurrency:
-  # main's run goes on to its end, and of a request only its newest state is checked
-  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # Each request keeps its newest run. On main the running build finishes and only the newest waits.
+  group: checks-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   # The tools, the documents and their links, the entries for players
   unit:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    outputs:
+      systems: ${{ steps.build.outputs.systems }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
@@ -23,24 +25,39 @@ jobs:
         timeout-minutes: 2 # one in fifty stands still
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.sources.outcome != 'success'
         timeout-minutes: 5
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
       - run: python -m unittest discover -v
+      - name: Choose the builds
+        id: build
+        shell: bash
+        run: |
+          systems='["ubuntu-24.04","windows-2025"]'
+          # On a request HEAD is the trial merge. Its first parent is the base.
+          paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
+          if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet HEAD^ -- "${paths[@]}"; then
+            systems='["ubuntu-24.04"]'
+            if git diff --quiet HEAD^ -- engine game ':!engine/docs'; then systems='[]'; fi
+          fi
+          echo "systems=$systems" >> "$GITHUB_OUTPUT"
 
   # The engine and the game with their tests. A draft is built where it is made.
   engine:
+    needs: unit
+    if: ${{ !github.event.pull_request.draft && needs.unit.outputs.systems != '[]' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: ${{ fromJSON(needs.unit.outputs.systems) }}
     runs-on: ${{ matrix.os }}
-    if: ${{ !github.event.pull_request.draft }}
     timeout-minutes: 60
     defaults:
       run:
@@ -55,35 +72,24 @@ jobs:
         timeout-minutes: 2 # one in fifty stands still
         with:
           persist-credentials: false
-          fetch-depth: 2 # the first parent of a merge is what it is merged into
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.sources.outcome != 'success'
         timeout-minutes: 5
         with:
           persist-credentials: false
-          fetch-depth: 2 # the first parent of a merge is what it is merged into
-      - id: engine
-        run: |
-          if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
-            paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
-            if [[ $RUNNER_OS == Linux ]]; then paths+=(engine game ':!engine/docs'); fi
-            git diff --quiet HEAD^ -- "${paths[@]}" && exit 0
-          fi
-          echo changed=true >> "$GITHUB_OUTPUT"
       - name: Get the Linux build tools and software renderer
-        if: steps.engine.outputs.changed && runner.os == 'Linux'
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
       - name: Use MinGW on Windows
-        if: steps.engine.outputs.changed && runner.os == 'Windows'
+        if: runner.os == 'Windows'
         run: |
           echo CC=gcc >> "$GITHUB_ENV"
           echo CXX=g++ >> "$GITHUB_ENV"
           g++ --version
       - name: Try the compiler cache twice
         id: compiler
-        if: steps.engine.outputs.changed
         run: |
           install_cache=(sudo apt-get install -y --no-install-recommends ccache)
           if [[ $RUNNER_OS == Windows ]]; then install_cache=(choco install ccache -y --no-progress); fi
@@ -96,12 +102,11 @@ jobs:
           echo "::warning::Could not install ccache. Building without it."
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: sdl
-        if: steps.engine.outputs.changed
         with:
           path: .build/sdl2
           key: sdl-${{ matrix.os }}-${{ hashFiles('tools/sdl2.sh') }}
       - name: Build SDL2 into a static library
-        if: steps.engine.outputs.changed && steps.sdl.outputs.cache-hit != 'true'
+        if: steps.sdl.outputs.cache-hit != 'true'
         run: sh tools/sdl2.sh
       # What main has compiled already is taken from there, so a small change is not a build of everything
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -111,7 +116,6 @@ jobs:
           key: objects-${{ matrix.os }}-${{ github.sha }}
           restore-keys: objects-${{ matrix.os }}-
       - name: Build
-        if: steps.engine.outputs.changed
         run: |
           launcher="${{ steps.compiler.outputs.launcher }}"
           cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$GITHUB_SHA" -DCMAKE_CXX_COMPILER_LAUNCHER="$launcher"
@@ -126,13 +130,11 @@ jobs:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}
       - name: Run the tests
-        if: steps.engine.outputs.changed
         run: |
           tests=()
           if [[ $RUNNER_OS == Windows ]]; then tests=(-R '^(rules_|play_)'); fi
           ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4 "${tests[@]}"
       - name: Start the download in an empty folder
-        if: steps.engine.outputs.changed
         run: |
           mkdir download
           if [[ $RUNNER_OS == Windows ]]; then
@@ -148,14 +150,14 @@ jobs:
             if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
           fi
       - name: Walk, sweep twice and throw a stone
-        if: steps.engine.outputs.changed && runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request'
         run: |
           mkdir pictures
           cd download
           LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./reclaim --pad ../pictures
           file ../pictures/sweep.png | grep 'PNG image data, 1280 x 720'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.engine.outputs.changed && github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request'
         with:
           name: Reclaim-${{ runner.os }}-${{ github.sha }}
           path: download
@@ -163,7 +165,7 @@ jobs:
           overwrite: true
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.engine.outputs.changed && runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request'
         with:
           name: pictures-${{ github.sha }}
           path: pictures
@@ -180,8 +182,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          for result in $RESULTS; do
-            [ "$result" = success ] || [ "$result" = skipped ] || exit 1
-          done
+          test "$UNIT" = success
+          test "$ENGINE" = "$EXPECTED"
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          UNIT: ${{ needs.unit.result }}
+          ENGINE: ${{ needs.engine.result }}
+          EXPECTED: ${{ (github.event.pull_request.draft || needs.unit.outputs.systems == '[]') && 'skipped' || 'success' }}

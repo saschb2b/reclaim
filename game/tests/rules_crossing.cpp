@@ -58,8 +58,8 @@ void night(Play g, Hand hand, Score& score) {
                 const double x = w.x - g.hero.x, y = w.y - g.hero.y;
                 return length(x, y) < 170 && x * in.x + y * in.y > 0;
             });
-            if (near && wait < 6 && !g.hunted()) in = {}, wait += 1.0 / 60;
-            if (g.hunted()) in.run = true;
+            if (next == 6 && near && wait < 6 && !g.hunted()) in = {}, wait += 1.0 / 60;
+            else if (near || g.hunted()) in.run = true;
         }
         g.press(in);
     }
@@ -86,5 +86,7 @@ int main() {
     }
     check(days[kRun].hurt >= 38, "a dash in the usual wind costs a bite before the lift");
     check(days[kListen].won >= 38, "a southerly turn opens the stone");
+    for (const Score& road : nights) check(road.won >= 38, "the old road can be crossed");
+    check(nights[kListen].hurt < nights[kWalk].hurt, "a pause and a quick crossing save bites");
     return beyond::result();
 }

@@ -77,17 +77,35 @@ void evening(bool missing, bool trace) {
     check(last_home == kSnorer, "the snorer comes home last");
 }
 
+void on_the_boards() {
+    Play g(31);
+    g.start_heath();
+    g.clock = Rules::kSunset;
+    const auto& way = g.land.pack;
+    const Point here = way.out[size_t(way.boards)];
+    g.put(here.x, here.y);
+    int feet = 0;
+    for (int step = 0; step < 45 * 60; step++) {
+        g.press();
+        for (const Event& e : g.events) if (e.kind == Event::kPasses) {
+            check(std::abs(e.x - here.x) < 24 && std::abs(e.y - here.y) < 18, "they stay on the boards beside her");
+            feet++;
+        }
+    }
+    check(feet == 6 && g.passed == feet, "standing on the boards cannot stop the line");
+}
+
 void thirsty() {
     Play g(19);
     g.start_heath();
     g.clock = Rules::kSunset;
-    g.put(680, 616);
+    g.put(955, 421);
     g.blow(kPi / 2);
     g.run(22);
     check(!g.hunted() && g.hero.hp == kHearts && g.passed, "they walk past her even in her scent");
     check(g.wait(19, [&] {
         const auto& w = g.wolves[kSnorer];
-        return w.trip == Beast::kOut && length(w.x - g.hero.x, w.y - g.hero.y) < 33;
+        return w.trip == Beast::kOut && length(w.x - g.hero.x, w.y - g.hero.y) < 26;
     }), "she can meet the late one by itself");
     Beast& late = g.wolves[kSnorer];
     g.hero.dir = std::atan2(late.y - g.hero.y, late.x - g.hero.x);
@@ -129,6 +147,7 @@ void sleep() {
     check(!g.wait(2, [&] {
         return std::any_of(g.events.begin(), g.events.end(), [](const Event& e) { return e.kind == Event::kPasses; });
     }), "no delayed footsteps after sleep");
+    for (const Person& p : g.people) check(p.inside, "the four went to bed while she slept");
     check(g.passed == 6 && g.is_night(), "the six have already passed while she slept");
     for (const Beast& w : g.wolves) check(w.trip == Beast::kRange, "wake with the hunt under way");
     g.run(8);
@@ -145,6 +164,7 @@ int main(int argc, char**) {
     evening(false, argc > 1);
     evening(true, false);
     first_day();
+    on_the_boards();
     thirsty();
     sleep();
     return beyond::result();

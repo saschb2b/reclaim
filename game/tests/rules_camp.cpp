@@ -9,9 +9,9 @@ namespace {
 Play camp(int run, bool night) {
     Play g(31 * (run / 2 + 1));
     g.start_heath();
-    g.clock = night ? 0.65 : 0.2;
+    if (night) g.sleep_until(0.65);
+    else g.clock = 0.2;
     g.blow(run % 2 ? kPi : 0);
-    g.make_wolves();
     g.run(10 + run / 2);
     return g;
 }
@@ -48,9 +48,13 @@ double first_sign(bool night, bool against) {
     const double mean = sum / std::max(1, signs);
     printf("%s %s. First sign at %.1f px. Nose %d, eye %d, ear %d, quiet %d. Shortest warning %.2f s\n",
            night ? "Night" : "Day", against ? "against" : "with", mean, nose, eye, ear, 40 - signs, shortest);
-    check(signs == 40 && shortest >= 1.5 && shortest < 10, "a visible warning and time to act");
-    if (!against) check(nose >= 36, "the wind tells them first");
-    else if (!night) check(eye + ear >= 36, "against the wind she can get close");
+    // The west approach starts by the last bend of the road. A passing pair may hear a step there.
+    if (night) check(!nose && !eye && shortest == 100, "no sentry at the stone or howl on the way in");
+    else {
+        check(shortest >= 1.5 && shortest < 10, "a visible warning and time to act");
+        if (!against) check(nose >= 36, "the wind tells them first");
+        else check(!eye && ear >= 18 && signs < 40, "only her steps wake the sleepers against the wind");
+    }
     return mean;
 }
 
@@ -78,10 +82,11 @@ int stone(bool thrown, bool north) {
 
 // Start on the same step twice. Stand still once, then step across the wind instead.
 void warning(bool asleep) {
-    Play g = camp(0, asleep);
+    Play g = camp(0, false);
     g.wolves.resize(1);
     Beast& w = g.wolves.front();
-    check((w.state == Beast::kSleep) == asleep, "the right start for a warning");
+    w.state = asleep ? Beast::kSleep : Beast::kGuard;
+    w.x = w.post.x = 1300, w.dir = 0;
     w.y = w.post.y = 356;  // Clear of the stone. Its lee now hides her scent.
     g.put_near(w.x - 180, w.y);
     check(g.wait(3, [&] { return w.state == Beast::kAlert; }) && w.sign == Beast::kSmelled, "the nose comes up");
@@ -97,7 +102,7 @@ void warning(bool asleep) {
 }
 
 void sentry() {
-    Play g = camp(0, true);
+    Play g = camp(0, false);
     g.wolves.resize(4);
     for (Beast& w : g.wolves) {
         w.state = Beast::kSleep;
@@ -140,7 +145,7 @@ void sentry() {
 
 int main() {
     const double with = first_sign(false, false), against = first_sign(false, true);
-    check(with > 2.5 * against && with < 4 * against, "by day they smell her about three times as far as they see her");
+    check(with > 4 * against, "the wind gives her away much further than her feet");
     first_sign(true, false);
     first_sign(true, true);
     warning(false);
@@ -148,7 +153,7 @@ int main() {
     sentry();
     for (bool north : {false, true}) {
         const int plain = stone(false, north), thrown = stone(true, north);
-        check(thrown >= plain + 5 && thrown < 20, "a stone opens a narrow way");
+        check(thrown <= plain && thrown < 5, "a loud throw wakes the sleepers on this approach");
     }
     return beyond::result();
 }

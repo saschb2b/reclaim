@@ -10,7 +10,7 @@
 
 namespace reclaim {
 
-enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather };
+enum class Footing : uint8_t { kEarth, kGrass, kSand, kStone, kWater, kStraw, kFallen, kHeather, kBoards };
 double carries(Footing ground);
 
 class Rules : public State {
@@ -20,6 +20,7 @@ public:
     void start_home();
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
+    void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -42,6 +43,7 @@ public:
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
+    bool is_hunted() const;
     struct Made {
         const char *name, *text;
     };
@@ -127,7 +129,7 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
-    void pack_day(Beast& wolf, double dt);
+    void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();

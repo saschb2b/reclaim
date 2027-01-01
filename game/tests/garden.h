@@ -33,7 +33,7 @@ struct Garden : Play {
     bool stone() {
         walk(kFire.x, kFire.y + 26);
         if (!rest_until_night()) return false;
-        // The pack sleeps where the last wind left it. Wait for a turn, then approach from downwind.
+        // The road belongs to the pack. Come downwind once they have left the stone.
         for (int tries = 0; tries < 8 && !awake; tries++) {
             if (dead > 0) run(3);
             if (!is_night() || clock > 0.85) {
@@ -42,7 +42,7 @@ struct Garden : Play {
                 if (!rest_until_night()) return false;
             }
             const auto ready = [&] {
-                return wind.phase != Wind::kLull && std::fabs(turn(wind.a, wolves.at(2).wind)) >= 1.2 && wind.t < wind.next - 14;
+                return wind.phase != Wind::kLull && std::cos(wind.a) < 0 && wind.t < wind.next - 14;
             };
             for (int i = 0; i < 16 && clock < 0.85 && is_night() && !ready(); i++) run(4);
             if (!is_night() || !ready()) continue;
