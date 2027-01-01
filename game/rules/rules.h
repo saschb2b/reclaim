@@ -155,7 +155,9 @@ private:
     void step_home(double dt);
     void step_evening(double dt);
     void step_beside(double dt);
-    void enter(int side);
+    void step_indoors(double dt);
+    void go_in(Person& her, double dt);
+    void knock();
     void step_people(double dt);
     void talk(Person& person);
     void let_water_come();

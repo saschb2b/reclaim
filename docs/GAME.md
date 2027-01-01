@@ -167,7 +167,7 @@ Stores such as Steam ask whether players see or read something made by an AI, an
 9. **One opens a map** and sees the land itself from above, as far as one has seen it and as it is now. When the water is back, the lake is on it.
 10. **One hears the wind turn.** The wind in the grass, steps on each ground, the breath under her doorstep, a pack that wakes up.
 11. **The first small joys** out of [the list](JOYS.md), those that the owner has chosen.
-12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them.
+12. **The people of the camp are somebody.** Okka, Fenna, Tjark and Jelle have bodies, a day, a pot on the fire, and habits that one learns from them. [The people](PEOPLE.md) says who they are, and it tells the secret.
 13. **One wants to stay in the green heath.** The second game there gets as much to do as the first one, with fish in the lake and new ones that get up out of the wet ground.
 14. **The edge, and the first shore below it.** The lake of the heath runs over, and one goes down after the water. Not before somebody who plays the heath would like to stay a little longer. A rough trial of the edge in bare ground comes much earlier, because everything about [the deep](THE-DEEP.md) depends on it.
 15. **The second land above.**
@@ -222,7 +222,7 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
 | [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
-| Her house from inside | Not there. The picture goes black for a moment |
+| Her house from inside | The roof opens above a fire, a table, two beds, water, peat, a window and two doors. There is a chair and a low stool, large shoes and small ones. One walks in at any hour by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |

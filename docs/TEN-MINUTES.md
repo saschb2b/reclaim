@@ -2,6 +2,8 @@
 
 *What one sees, hears and presses. The reasons stand in [the opening](OPENING.md).*
 
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+
 ## 1
 
 A yard on a summer morning. A bench, a wood pile, a house. On the bench sits an old woman with a wide hat. Over it the title: RECLAIM. **Play.**

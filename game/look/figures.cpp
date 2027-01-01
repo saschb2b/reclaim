@@ -238,12 +238,12 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     constexpr double kNear = 95, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
     constexpr double kNeck = 52;
     Shown shown;
-    shown.is_there = !her.inside;
+    shown.is_there = !her.inside || state.indoors.much > 0;
     shown.half = 6;
     shown.turned = degrees_of(her.dir), shown.over = 0.35;
     const double across = state.hero.x - her.x, down = state.hero.y - her.y, far = std::hypot(across, down), there = degrees_of(std::atan2(down, across));
     const bool at_step = std::hypot(kHouse.step.x - her.x, kHouse.step.y - her.y) < 26;
-    if (one.pace > 4 || her.inside) {
+    if (one.pace > 4) {
         shown.name = "walks", shown.over = 0.2;
         return shown;
     }

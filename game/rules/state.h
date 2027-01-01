@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "game/rules/indoors.h"
 #include "game/rules/land.h"
 #include "game/rules/numbers.h"
 
@@ -257,7 +258,7 @@ struct Text {
 
 struct Cut {  // while nobody plays
     enum Kind : uint8_t { kNone, kFade, kAwake } kind = kNone;
-    enum Then : uint8_t { kNothing, kInside, kAutumn, kToHeath, kUntil } then = kNothing;
+    enum Then : uint8_t { kNothing, kEvening, kAutumn, kToHeath, kUntil } then = kNothing;
     double t = 0, hold = 0, end = 0, x = 0, y = 0;
     double until = 0;            // which time of the day, for kUntil
     std::string text;
@@ -324,7 +325,9 @@ struct State {
         double run = -1, dodge = -1;
     } signs;
     double dead = 0, dark = 0;
+    double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
+    Indoors indoors;             // how far she is in her house
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {
