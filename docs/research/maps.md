@@ -95,3 +95,6 @@ Each can be checked against a picture, a drawing or a count.
 10. **Each place answers three questions:** why here, which wind, where is the water. Whoever lives there does something with the answer.
 11. **No dead end without something at its end, and none longer than 20 seconds.**
 12. **Rules place grass, stones and trees, and a hand places what has a name.** So a hill can move without anybody planting again.
+13. **Walking, never longer than four seconds without a fold, a bank or a hollow that could hide her.** Fewer and larger forms do it, not more bumps, and trees do not count. A program checks it.
+14. **The shape of what matters belongs to nothing else.** If six round backs are the promise of a land, nothing else in it is a round back: no boulder, no isle, no hill.
+15. **The further away, the paler.** What stands in front of a mountain is lost if both are equally dark. Do not move the mountain. Give the air dust.

@@ -27,7 +27,7 @@ A stranger answers. Questions 3 to 5 come before they read the page.
 
 1. **C** By day, dry: dark and light lie [inside their limits](numbers.md#the-limits), under an empty sky and in the middle of five clouds. Banks, rock and clouds are enough for that. If it needs trees, the shapes are wrong.
 2. **C** A program gets through on each way that the page names, and not where it should not.
-3. **L** On the small grey picture: where would you go, and what do you see first?
+3. **L** On the small grey picture: where would you go, what do you see first, and what holds this place up?
 4. **L** What do you think one decides here? And from where does the wind come, or whatever else the law of this land is: by what do you see it?
 5. **L** If one fights here: where, and is there room for her and three others? Which part could be left out, and nobody would miss it?
 6. **L** Now read the page. Where do your answers differ from it?
