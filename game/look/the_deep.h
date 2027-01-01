@@ -1,6 +1,11 @@
 // A trial in grey: what lies beyond the edge of the ground, below the camera's side of a way (docs/THE-DEEP.md). Only the program `edge` draws it. Old shores lie inside
 // each other, each lower and further in, and below them is pale haze.
 //
+// Open, for whoever builds it for real:
+// - It takes 3.5 ms of a picture at 1080p on a Radeon RX 7900 XTX. That is too much, so it has to be baked.
+// - The pattern on the rock is stretched from top to bottom, and the edges of the ledges look like a saw.
+// - The clouds are white spots with a hard rim. They should be softer, and a little darker than the ground in the sun, so that Taper stays the brightest.
+//
 // One ray for each pixel finds them, so what lies deeper slides past slower, as it does for an eye.
 #pragma once
 
