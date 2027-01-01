@@ -6,7 +6,7 @@ Whatever has a link is a finding, and I have read that page. ° marks what only 
 
 ## Its story, so that everything fits together
 
-A lake stood here, and at its highest it cut the long wall in the north. Then it broke out through the notch in the south and fell. Where it stood still it left a shore, so the hollow has five of them inside each other, and the wall is the oldest. In the dead bed of the river that ran out there, Taper comes in. Upstream leads to the spring, and she needs no sign for that.
+A lake stood here, and at its highest it cut the long wall in the north. Then it broke out through the notch in the south and fell. Where it stood still it left a shore, so the hollow has five of them inside each other, and the wall is the oldest. In the dead bed of the river that ran out there, Taper comes in. Upstream leads to the spring, and she needs no sign for that. The dead river goes on from there, and ends at the edge of [the hole](../THE-DEEP.md). So this hollow with its five shores is the hole in small: whoever has learnt to read it here knows what they see there.
 
 - **Below the wall:** the last mud (2420, 2810), a low isle (2320, 2430), the camp (1500, 2300), and in the east the sand that the wind has carried out of the lake (4560, 2480).
 - **Above it:** the high heath with the spring (3180, 770). North of the spring a low rise (3185, 590) carries the stone, the thorn tree and the six, and the mountains stand behind it.
@@ -203,7 +203,7 @@ It runs 2770 pixels and falls 363. The bed is cut so that a brook 28 wide and 2 
 
 The banks stand 12 over the bed. The speeds come from its slope and its width with one simple rule. They say how the bed is meant, and how fast it feels is for `water` to try.
 
-Afterwards the lake rises to the old shores at 32, 58, 84 and 108, one with each deed. At 84 the boats float. Only when it is full does it run over the sill in the notch (2590, 3440), which lies at 100. So whoever stands there on the morning after the first water still stands before a dry bed.
+Afterwards the lake rises to the old shores at 32, 58, 84 and 108, one with each deed. At 84 the boats float. Only when it is full does it run over the sill in the notch (2590, 3440), which lies at 100, down the dead river and over the edge of the hole. So whoever stands there on the morning after the first water still stands before a dry bed.
 
 ## The old channel
 
