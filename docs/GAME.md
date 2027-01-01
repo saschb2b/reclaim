@@ -74,7 +74,7 @@ The first afternoon waits for Taper. When she comes through the gap there is sti
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *Not built yet.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *So far one can play up to the table.*
 
 **The game on the bench is the law of the heath.** Gran has the nose and the ears of the pack, by the same rules. So whoever could reach the bench can reach the stone, and nobody has to teach it.
 
