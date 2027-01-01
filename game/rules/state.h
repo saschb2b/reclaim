@@ -291,6 +291,7 @@ struct State {
     std::vector<Growth> growth;
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
+    bool at_bench = false;  // the separate yard in clay
     std::vector<Noise> heard, ripples;  // in this step
     std::vector<Event> events;
     std::vector<Smoke> smoke;
