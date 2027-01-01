@@ -143,6 +143,7 @@ void test_drawing(Drawing& drawing, Quality quality) {
     uses.work(quality, FirstUses::kTitle, small, 1000);
     check(uses.done().count > seen, "somebody else may begin anew");
     uses.stop();
+    graphics.submit();  // A surface with depth is freed at submission, after its last draw.
     check(graphics.count_blocks() == blocks && graphics.count_surfaces() == surfaces, "nothing of it is left");
     check(graphics.target() == 0 && graphics.blending() == blends && graphics.shader() == -1 && graphics.depth() == 0, "everything is set as before");
     check(graphics.late_shaders().size() == late, "every shader was there");

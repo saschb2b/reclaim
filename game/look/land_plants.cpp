@@ -28,7 +28,8 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     for (int row = 0; row <= piece.rows; row++) for (int column = 0; column <= piece.columns; column++) piece.raised.push_back(static_cast<float>(cover_->raises(cover_->at(piece.left + column * kCell, piece.top + row * kCell))));
     model.meadow.take_out([&](const Corner& root) {  // Nothing grows out of a stone, or on her floor.
         const double x = static_cast<double>(root.x), y = static_cast<double>(root.y);
-        return (land_.is_home && Floor::has(x, y)) || cover_->is_stone(x, y) || std::any_of(ledges.begin(), ledges.end(), [&](const Thing* ledge) { return turf_over(land_, *ledge, x, y) == -2; });
+        if ((land_.is_home && Floor::has(x, y)) || land_.boards.carry(x, y)) return true;
+        return cover_->is_stone(x, y) || std::any_of(ledges.begin(), ledges.end(), [&](const Thing* ledge) { return turf_over(land_, *ledge, x, y) == -2; });
     });
     piece.grass = model.meadow.corners;
 
