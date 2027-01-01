@@ -136,6 +136,23 @@ For the three pairs at night. The question: what does a pair do that one alone c
 
 **Not found:** how two wolves share the work, how often they succeed, and what the prey sees first. The page of the Yellowstone park and the study itself did not open.
 
+## What makes a depth readable
+
+For [the deep](../THE-DEEP.md). The question: by what does one see that a hole is deep, when one looks into it from above? Whatever has a link was opened.
+
+| Where | What makes the depth readable there | In the thumbnails |
+| --- | --- | --- |
+| [Chand Baori](https://en.wikipedia.org/wiki/Chand_Baori), a stepwell | The same small step again and again, 3,500 on 13 floors | The same shore again and again, always narrower and paler. Real steps were too tidy and looked like a carpet |
+| [Xiaozhai Tiankeng](https://en.wikipedia.org/wiki/Xiaozhai_Tiankeng), a fallen cave roof, over 500 m deep | Two bowls inside each other with "a sloping ledge" between them. The eye gets a stop halfway | Each old shore is such a ledge |
+| [Sarisariñama](https://en.wikipedia.org/wiki/Sarisari%C3%B1ama), a hole with a forest at its bottom | Something whose size one knows stands above and below | Trees and boats, the same above and far down |
+| [Cave of Swallows](https://en.wikipedia.org/wiki/Cave_of_Swallows), 333 m of free fall | The birds rise "in concentric circles" and take time for it | The flock of shells comes up in a turn and not straight |
+| [Far air](https://en.wikipedia.org/wiki/Aerial_perspective) | What is far loses contrast and goes towards the colour of the air | Pale at the bottom and never black |
+| [How we see depth](https://en.wikipedia.org/wiki/Depth_perception) | Covering only says what is in front. Known size and a pattern that gets finer say how far | A bare hole stayed flat in our first try. With trees in it, it was deep at once |
+
+**From the game's own eye**, 56 degrees down and 460 away, as in the thumbnails 1, 2, 7, 8, 13, 16 and 18: what lies 430 below her is about half as large there, **calculated** with that eye. The wall on our side always hides itself, so a hole that opens behind her shows little of its wall. It is deepest where the ground ends **below** her in the picture and the land goes on far under it. So the ways belong to the far side of the hole, with the open edge towards us.
+
+**Not found:** a page on how other games show a great depth to a camera from above, and how long the sun stays on the floor of such a hole.
+
 ## What was there and is not wanted
 
 One line each, so that nobody paints it twice. What was chosen stands in [the collection](../CONCEPTS.md). The lead's reason for the plants and the houses: they could stand in any land.
