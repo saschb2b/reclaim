@@ -37,4 +37,4 @@ Nothing here gets a round back with grass on it. Only the six have one, and here
 | On the day when the water comes | *Not known:* `water` | |
 | Long after it (*wished*) | The bed is full, the skins lie flat and close the ground, the posts of the rope have leaves | Nobody hides below any more. She rides a leaf under the bridge |
 
-**Gates:** 1 was "on" on 29 December 2026 for the large land. This page asks again, for today's heath.
+**Gates:** 1 is on for today's heath, 1 January 2027, by the lead: one can choose, and one sees why each way could be wrong. The crackling skins are the price of the bed.
