@@ -62,7 +62,7 @@ double draw_sign(Ink& ink, const PageSize& page, Key key, std::string_view word,
     const double wide = sign + kGap * s + ink.wide(Face::kText, word, high), left = middle - wide / 2;
     if (alpha <= 0) return wide;
     ink.button(key, left, y, button, alpha);
-    ink.write(Face::kText, word, left + sign + kGap * s, y, high, kWhite, alpha, false);
+    ink.write(Face::kText, word, left + sign + kGap * s, y, high, kWhite, alpha, 1, false);
     if (hold > 0) {
         const double under = y + 9 * s, thick = std::max(1.0, 0.8 * s);
         ink.block(left, under, wide, thick, kWhite, 0.35 * alpha);

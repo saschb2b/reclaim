@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "game/look/land_view.h"
 #include "game/play/loading.h"
 #include "system/clock.h"
 #include "system/loading_panel.h"
@@ -52,7 +53,7 @@ void first_still(Graphics& graphics, Ink& ink, int width, int height) {
     graphics.remove_texture(texture);
 }
 
-bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
+bool first_view(Window& window, beyond::Input& devices, Graphics& graphics, Ink& ink,
                 const std::function<void(const std::atomic<bool>&, std::atomic<bool>&)>& work, const std::function<void(bool)>& shown) {
     const Pixels still = words(graphics, ink, false), slow = words(graphics, ink, true);
     std::atomic<bool> stop{false}, drawing{false};
@@ -90,6 +91,20 @@ bool first_view(Window& window, Input& devices, Graphics& graphics, Ink& ink,
         } while (!done);
         if (!panel.open()) other.stop();
     });
+}
+
+// Between Play and the first step, keep the same grass moving as on the way to the title.
+void first_room(Window& window, beyond::Input& devices, Graphics& graphics, Ink& ink, LandView& view) {
+    const auto work = [&](const std::atomic<bool>& stop, std::atomic<bool>& drawing) {
+        drawing = true;
+        while (!stop && view.prepare_room()) {}
+    };
+    if (first_view(window, devices, graphics, ink, work, {})) return;
+    // Some windows cannot lend their context. Show the still before the first link and keep taking events.
+    first_still(graphics, ink, window.width(), window.height());
+    graphics.end_picture();
+    window.swap();
+    while (!window.closing() && view.prepare_room()) take_events(window, devices);
 }
 
 }  // namespace reclaim

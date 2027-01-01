@@ -56,7 +56,7 @@ private:
     Place place_ = kTitle;
     std::vector<Use> uses_;
     size_t next_ = 0;                  // of them
-    int canvas_ = 0, small_ = 0, mesh_ = 0;
+    int canvas_ = 0, small_ = 0, deep_ = 0, mesh_ = 0;
     Done done_;
 };
 

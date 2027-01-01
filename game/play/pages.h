@@ -34,7 +34,7 @@ public:
     void begin(bool can);
     int land(int w, int h);
     void draw(int canvas, const Rules& rules);
-    void skip() { page_ = kPlay; }
+    void skip() { page_ = kPlay, fade_ = 0; }
     // Around the picture of the map and of the game: all pages fade into one another, and into the game.
     void remember(int canvas);  // what is on it now
     void fade(int canvas);
