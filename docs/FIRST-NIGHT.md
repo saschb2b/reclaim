@@ -2,7 +2,7 @@
 
 *It goes on where [the first ten minutes](TEN-MINUTES.md) end: everybody is in bed, and somebody digs in the dark. Parts 1 to 4 are only what one sees, hears and presses. After them comes what happens if it goes wrong, and what it needs.*
 
-29 December 2026, by `story`. *Proposal, and nothing of it is built.* It is written for the small one with [the last sip](research/last-sip.md) on its head. The owner has not chosen its body yet.
+29 December 2026, by `story`. Decided by the lead on 1 January 2027, with the two things that `story` asked about: the water may be lost and made good with dew, and being caught may be the shortest way through. *Nothing of it is built, and the owner may still say no.* It is written for the small one with [the last sip](research/last-sip.md) on its head. The owner has not chosen its body yet.
 
 ## 1
 

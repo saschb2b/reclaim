@@ -35,6 +35,11 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
+We added the line of fire with the same blend as the other particles.
+`LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
+The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
@@ -102,7 +107,9 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
 | In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
+| A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
+| Taper can see [further ahead on a run](research/running-camera.md) | `RunView` measures her steps. `LandView::follow` aims a little further along the way and keeps the same height and borders. |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
@@ -176,5 +183,7 @@ Journey 7 keeps the phase of a dodge, the stumble and pause after a bite and the
 Journey 8 keeps the time left for the first Run and Dodge signs, in seconds. A negative one means the chance has yet to come. Zero means the sign is gone for good. Older journeys wait for the first chance after loading.
 
 Journey 9 keeps the start of the sweep, how much of the pause it has spent and which blows have yet to land. Journeys 1 to 8 already dealt every blow at the press. None of those hits plays twice.
+
+Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

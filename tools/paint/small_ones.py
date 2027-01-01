@@ -309,6 +309,6 @@ def picture(what):
 
 if __name__ == '__main__':
     pick = [int(a)-1 for a in sys.argv[2:]] or list(range(len(WHO))); todo = [(i, m) for i in pick for m in ('large', 'game', 'asleep')]
-    with cf.ProcessPoolExecutor(6) as ex: r = dict(zip(todo, ex.map(picture, todo)))
+    with cf.ProcessPoolExecutor(2) as ex: r = dict(zip(todo, ex.map(picture, todo)))
     from sheet import page
     page(sys.argv[1], 'Somebody small who goes along', 'Large, as small as in the game beside Taper, and asleep. Out of the ground of the heath, about a third as high as she is.', [(i+1, WHO[i][1:], [r[i, m] for m in ('large', 'game', 'asleep')]) for i in pick], min(4, len(pick)), TONE)

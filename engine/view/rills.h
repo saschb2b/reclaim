@@ -27,12 +27,14 @@ public:
     bool prepare();
     void close();
     void draw(const Frame& frame);  // those on the upper floor
+    int count() const { return static_cast<int>(models_.size()); }  // of the rooms that it knows
 
 private:
     struct Model {
         int serial = 0, mesh = 0;   // of the room, and 0 if it has none
         uint32_t quads = 0;
     };
+    void forget();
     const Model* find(const RoomModel& room) const;
     const Model& model_of(const RoomModel& room);
 

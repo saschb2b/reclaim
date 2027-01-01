@@ -58,6 +58,9 @@ class CostTests(unittest.TestCase):
     def test_arrivals_are_left_out_only_for_pauses_in_play(self):
         rows = [dict(kind='frame', step=i, ms=t, land='heath', x=9, y=2) for i, t in enumerate([99, 2, 55, 24])]
         rows += [dict(kind='load', step=0), dict(kind='load', step=2)]
+        rows += [dict(kind='late', step=2, land='lens'), dict(kind='late', step=3, land='wide shore')]
+        self.assertNotIn('lens', cost.pauses('720p', rows))
+        self.assertIn('wide shore at 3', cost.pauses('720p', rows))
         self.assertIn('away from arrivals: 1', cost.pauses('720p', rows))
         self.assertIn('24.00 ms', cost.pauses('720p', rows))
         self.assertEqual(cost.distribution(cost.frames(rows))[2]['ms'], 99)
