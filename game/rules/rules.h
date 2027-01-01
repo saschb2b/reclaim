@@ -60,6 +60,7 @@ public:
     int kindle(double x, double y, double r, uint8_t tag);
     void throw_it(Skill kind);
     void place_ashes();
+    void bring_all_water();
     void wake_old();
     void make_wolves();
     void lie_to(Beast& wolf);

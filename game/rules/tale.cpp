@@ -77,8 +77,7 @@ void Rules::start_heath(bool is_awake) {
     dog.x = dog.home.x, dog.y = dog.home.y;
     places = {{kFire.x, kFire.y, {300, 848}, Place::kAtFire}, {kShelter.x, kShelter.y, {kShelter.x + 4, kShelter.y + 20}, Place::kAtShelter}};
     if (!is_awake) return remember();
-    awake = true, wake = 0, garden = 1, have[kWind] = true, hero.jar = false;
-    let_water_come(), step_water(kLongAgo * kDay);
+    bring_all_water();
     hero.x = kSpring.x + 44, hero.y = kSpring.y + 20;
     rest = {hero.x, hero.y};
     make_wolves();
@@ -102,8 +101,15 @@ void Rules::place_ashes() {
     let_water_come();
 }
 
+// As if the stone had been lifted long ago.
+void Rules::bring_all_water() {
+    awake = true, wake = 0, garden = std::max(garden, 1), have[kWind] = true, hero.jar = false;
+    let_water_come(), step_water(kLongAgo * kDay);
+}
+
 void Rules::let_water_come() {
     make_sleepers();
+    places.erase(std::remove_if(places.begin(), places.end(), [](const Place& one) { return one.kind == Place::kAtGarden; }), places.end());
     leaves.clear();
     sheep.clear();
     places.push_back({kSpring.x, kSpring.y, {kSpring.x + 34, kSpring.y + 24}, Place::kAtGarden});

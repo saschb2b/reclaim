@@ -61,7 +61,7 @@ public:
         fields(p.kind, p.place, p.row, p.rows, c.kind, c.then, c.t, c.hold, c.end, c.x, c.y, c.until, c.text);
         fields(r.saying, r.caption, r.hint, r.hint_t, r.dead, r.dark, r.story.at, r.story.t, r.story.told, r.told);
         fields(r.autumn, r.hearth_lit, r.over, r.over_t, r.swept, r.places, r.rest, r.wakes_old);
-        if (was_quick && c.kind == Cut::kAwake) c = {}, r.have[kWind] = true, r.on[kWind] = std::max<int8_t>(r.on[kWind], kSweep), r.garden = std::max(r.garden, 1);
+        const bool was_coming = was_quick && c.kind == Cut::kAwake;
         auto& n = r.notes;
         fields(n.smelled, n.seen, n.heard, n.fires, n.rests, n.fell, n.dry, n.green);
         // Keep version 1 whole. Its single die gives the first weather after the saved wind.
@@ -166,6 +166,7 @@ public:
         for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
             for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
         if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
+        if (was_coming) c = {}, r.bring_all_water(), r.on[kWind] = std::max<int8_t>(r.on[kWind], kSweep);
         return true;
     }
 

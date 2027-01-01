@@ -56,7 +56,7 @@ void Rules::step_weather(double dt) {
     go(clouds, gathers ? 1 : 0.3, kComes);
     go(rain, falls ? 1 : 0, kComes);
     // The dry ground drinks most of the first rain. So the front is the first water that lies there, and no puddle takes that from it.
-    constexpr double kDrinks = 0.55;
+    constexpr double kDrinks = 0.36;
     go(wet, rain <= 0.25 ? 0 : is_first ? kDrinks : 1, rain > 0.25 ? kSoaks : kDries);
 }
 
