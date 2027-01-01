@@ -258,7 +258,7 @@ void LandView::follow(const Rules& state, int passed) {
         const Hero& h = state.hero;
         const bool seated = h.sits && (state.opening == State::kSwapped || state.autumn);
         const bool talking = state.talk.on() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
-        if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x, h.y};
+        if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
         else if (talking) {
             const auto& other = state.people[size_t(state.talk.who)];
             company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
