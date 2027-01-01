@@ -11,6 +11,7 @@
 #include "game/look/land_model.h"
 #include "game/look/low_air.h"
 #include "game/look/run_view.h"
+#include "game/look/snorer.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/first_uses.h"
@@ -59,6 +60,7 @@ public:
     void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
     int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     // The timing run listens after each part of the picture.
@@ -88,6 +90,7 @@ private:
     Taper taper_;
     Deeds deeds_;
     Hearths hearths_;
+    Snorer snorer_;
     Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;

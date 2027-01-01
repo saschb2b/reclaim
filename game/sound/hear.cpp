@@ -1,7 +1,7 @@
 // Writes what one hears into files. It never opens the sound device.
 //
 //   hear FOLDER             every sound alone, NAME.wav
-//   hear OUT.wav stay       the last evening as the script of a player goes through it (game/play/journey.h), without a picture. Also `run` and `twitch`, `heath` for a walk over each ground, and `blows` for a short fight
+//   hear OUT.wav stay       the last evening as the script of a player goes through it (game/play/journey.h), without a picture. Also `run` and `twitch`, `heath` for a walk over each ground, `blows` for a short fight, and `snores` for the way up to the sleeping pack
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -39,8 +39,8 @@ int each(const std::string& folder) {
 
 int main(int argc, char** argv) {
     if (argc == 2) return each(argv[1]);
-    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows\n"), 1;
-    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : EveningRun::kMorning;
+    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows|snores\n"), 1;
+    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : !std::strcmp(argv[2], "snores") ? EveningRun::kSnores : EveningRun::kMorning;
     beyond::Input devices;
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);

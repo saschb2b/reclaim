@@ -30,7 +30,8 @@ enum Sounding {
     kPeats = kMissEnd, kPeatEnd = kPeats + 8,                   // into a body of peat,
     kClinks = kPeatEnd, kClinkEnd = kClinks + 5,                // on stone,
     kLasts = kClinkEnd, kLastEnd = kLasts + 4,                  // and the blow after which it falls apart
-    kSoundings = kLastEnd
+    kSnores = kLastEnd, kSnoreEnd = kSnores + 4,                // one breath of somebody large who is asleep
+    kSoundings = kSnoreEnd
 };
 
 Wave make_sound(int which);
