@@ -37,12 +37,12 @@ void hollow(const ModelSpace& space, Corners& to, double deep, double rim, doubl
     };
     rings(2, painted(Box::kPlankDark, Matter::kRough, 0.80, 1), [](const Dot&, double, double, int row) { return row == 0 ? Dot{0.02, 0.42} : row == 1 ? Dot{0.80, 0.42} : Dot{1, 0.46}; });
     rings(1, painted(Box::kLampIron, Matter::kRough, 0.60, 1), [&](const Dot&, double far, double sunny, int row) {
-        const double wide = std::min(0.75 * smooth(-0.35, 0.8, sunny), 0.75 * far);
+        const double wide = std::min(1.15 * smooth(-0.6, 0.7, sunny), 0.85 * far);
         return row == 0 ? Dot{1 - wide / far, 0.47} : Dot{1, 0.52};
     });
     if (rim <= 0) return;
     rings(2, painted(Box::kDaubDark, Matter::kRough, 0.95, 1), [&](const Dot& at, double far, double sunny, int row) {
-        const double left = smooth(0.38, 0.62, noise(own * 97 + 4 + 1.5 * at.x, own * 53 + 4 + 1.5 * at.y, 873)) * (0.12 + 0.88 * smooth(0.3, -0.5, sunny));
+        const double left = smooth(0.48, 0.66, noise(own * 97 + 4 + 1.5 * at.x, own * 53 + 4 + 1.5 * at.y, 873)) * smooth(0.1, -0.6, sunny);
         return row == 0 ? Dot{1, 0.52} : row == 1 ? Dot{1 + 0.6 * rim * left / far, 0.56} : Dot{1 + rim * left / far, 0.30};
     });
 }
