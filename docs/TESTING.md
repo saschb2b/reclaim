@@ -42,6 +42,19 @@ See [the measurements](COST.md) for what the numbers mean.
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
 
+**Let GitHub compile, and look here.** Commit, push, and ask for the program:
+
+```sh
+python3 tools/reclaim.py build --github shot                     # what you have pushed
+python3 tools/reclaim.py build --github shot --of origin/main    # the one from before your change
+```
+
+It prints where the program lies, in `.build/github/` under the first eight letters of the commit. The two stay side by side, so you can take the same picture with both. Whatever somebody has built already comes at once.
+For another commit than yours it also brings the models and words of that commit. It prints the line that the program needs to find them.
+It needs `gh`, and somebody who is signed in there. Such a build runs no test, so it never counts as [the whole check](#the-whole-check).
+
+Compile here only when you try one small thing many times and look after each change, or when you need a test program.
+
 | What you need | Command |
 | --- | --- |
 | The picture tool, the film of [the small one](GAME.md#the-sidekick), the game or the trace | `python3 tools/reclaim.py build shot`, `python3 tools/reclaim.py build small_walk`, `python3 tools/reclaim.py build reclaim` or `python3 tools/reclaim.py build trace` |
@@ -51,9 +64,12 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | One picture, trial or prebuilt test. Up to four at once, for two minutes each. | `python3 tools/reclaim.py heavy --short .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
-Builds and checks queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
+Builds and checks here queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
 Draw the pictures inside the queue, then leave it and encode the film with four threads.
 `cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
+
+**A film shows only what you have changed,** at 1280x720. A place belongs to one job for three minutes at most, so draw a long film in parts and let others through in between.
+Whoever needs the whole opening films it once, at the end. One such film at 2560x1440 held a place for a quarter of an hour while eighteen jobs waited.
 
 Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
 The oldest ticket goes first. Closing the program gives up its place or ticket. A job started by a heavy one shares its place.
@@ -283,7 +299,7 @@ done
 
 ## Pictures of the game
 
-`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py build shot` builds it into `.build/check/game/`.
+`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py build --github shot` brings it, and `python3 tools/reclaim.py build shot` builds it here into `.build/check/game/`.
 
 ```sh
 export RECLAIM_FILES=$PWD/game
