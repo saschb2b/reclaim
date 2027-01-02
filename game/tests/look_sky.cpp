@@ -30,11 +30,24 @@ float warm(const Colour& colour) { return colour.red / colour.blue; }
 void hours_differ(bool awake) {
     const Mood morning = mood_at(kMorning, awake), noon = mood_at(kNoon, awake), late = mood_at(kLate, awake), dusk = mood_at(kDusk, awake), night = mood_at(kNight, awake);
     check(warm(morning.key) < 0.6f * warm(late.key), "the first sun is pale beside the last one");
-    check(warm(morning.ambient) < 0.8f * warm(late.ambient), "and the shade is colder in the morning");
+    check(warm(late.ambient) < 0.5f * warm(late.key), "late in the day the sun is warm and the shade is cool");
     check(late.clouds_from > noon.clouds_from + 0.2f, "late in the day hardly a cloud is in the way of the long shadows");
     check(night.clouds_large == 1 && noon.clouds_large == 0 && late.clouds_large == 0, "only at night the clouds are few and large");
     check(night.clouds_from + night.clouds_till > 1.0f, "and less than half of the ground lies below them");
     check(grey(dusk.ambient) * dusk.walls > 0.35f * grey(noon.ambient) * noon.walls, "at dusk one sees what stands");
+}
+
+// From gold to grey and not through violet, a little darker with each step, so that the fire is the only warm thing in the end
+void evening_goes_one_way(bool awake) {
+    Mood before = mood_at(0.43, awake);
+    for (const double clock : {0.47, 0.50, 0.53, 0.56, 0.60}) {
+        const Mood now = mood_at(clock, awake);
+        const std::string at = " at " + std::to_string(clock);
+        check(grey(now.key) < grey(before.key) && grey(now.ambient) < grey(before.ambient), "the evening gets darker" + at);
+        check(warm(now.key) < warm(before.key), "and cooler" + at);
+        check(now.key.green > 0.95f * 0.5f * (now.key.red + now.key.blue), "and never violet" + at);
+        before = now;
+    }
 }
 
 // The clock begins again at 1, and all of a day takes about as long as three songs.
@@ -54,7 +67,7 @@ void nothing_jumps(bool awake) {
 }  // namespace
 
 int main() {
-    for (const bool awake : {false, true}) hours_differ(awake), nothing_jumps(awake);
+    for (const bool awake : {false, true}) hours_differ(awake), evening_goes_one_way(awake), nothing_jumps(awake);
     Rules state;
     state.start_heath(false);
     check(sky_of_map(state).noon.clouds == 0, "no cloud lies on the picture of all of the land");

@@ -1,0 +1,1 @@
+- **The evening on the heath is golden and no longer orange.** Straw, grass and grey wood keep their own colours, and one sees every stone in the shade. It gets darker and cooler step by step, and somebody lights the fire in the camp before the sun is gone. It grows as the light goes.

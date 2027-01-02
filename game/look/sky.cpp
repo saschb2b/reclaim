@@ -57,13 +57,16 @@ constexpr Order kOrders[] = {
     // Noon: shadows are short and hard, and clouds go over the open land
     {12, 0.88f, 0.32f, 0.78f, 1, 0, 0.46f, 1, 0.9f, 1, 0.5f, 0.8f, {1.12f, 1.10f, 1.06f}, {0.97f, 1.10f, 1.34f}, {1, 1, 1}},
     {15, 0.86f, 0.46f, 0.92f, 1, 0, 0.38f, 1, 1, 1.2f, 0.5f, 0.9f, {1.10f, 1.08f, 1.05f}, {0.82f, 0.88f, 1.06f}, {1, 1, 1}},
-    // Late: hardly a cloud, and everything that stands draws a long line over warm ground
-    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.20f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.14f, 1.08f, 1.02f}, {0.64f, 0.55f, 0.58f}, {1, 1, 1}},
-    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.24f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {1.08f, 1.02f, 0.96f}, {0.74f, 0.62f, 0.64f}, {1, 1, 1}},
-    // Dusk: no sun and no edges. What is left of the light goes from one side to the other
-    {19.6, 0.70f, 0.30f, 0.66f, 0.15f, 1, 0.60f, 0.55f, 1.4f, 1, 1.2f, 0.7f, {1.42f, 1.42f, 1.42f}, {1.04f, 0.98f, 1.02f}, {1, 1, 1}},
-    {20.4, 0.70f, 0.32f, 0.66f, 0.15f, 1, 0.56f, 0.60f, 1.3f, 1, 1.2f, 0.5f, {1.48f, 1.48f, 1.48f}, {1.04f, 1.02f, 1.04f}, {1, 1, 1}},
-    {21.3, 0.80f, 0.38f, 0.74f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
+    // Late: hardly a cloud, and everything that stands draws a long line over warm ground. The sun is gold and not orange, so that every thing keeps its own colour,
+    // and one sees each stone in the shade, which has the grey blue of the sky.
+    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.82f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {0.95f, 1.41f, 1.68f}, {1.29f, 1.56f, 2.18f}, {1.00f, 1.08f, 1.25f}},
+    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.82f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {0.69f, 1.33f, 1.95f}, {1.33f, 1.62f, 2.16f}, {0.90f, 1.10f, 1.45f}},
+    {19.2, 0.70f, 0.55f, 0.95f, 0.5f, 0.5f, 0.78f, 0.62f, 1.35f, 1.15f, 1.05f, 0.85f, {0.58f, 1.13f, 1.56f}, {1.19f, 1.40f, 1.68f}, {0.88f, 1.10f, 1.30f}},
+    // Dusk: no sun and no edges. What is left of the light goes from one side to the other. From here each step is darker and cooler, and green is never the least of
+    // the three colours, or all of it turns violet. Grey wood stays grey, and the fire is the only warm thing.
+    {19.6, 0.70f, 0.30f, 0.66f, 0.15f, 1, 0.68f, 0.55f, 1.4f, 1, 1.2f, 0.7f, {0.94f, 1.76f, 1.79f}, {1.12f, 1.28f, 1.26f}, {0.85f, 1.10f, 1.20f}},
+    {20.4, 0.70f, 0.32f, 0.66f, 0.15f, 1, 0.55f, 0.60f, 1.3f, 1, 1.2f, 0.5f, {2.02f, 1.79f, 1.14f}, {1.11f, 1.13f, 0.94f}, {1, 1, 1}},
+    {21.3, 0.80f, 0.38f, 0.74f, 1, 1, 0.46f, 1, 1, 1, 0.7f, 0.25f, {2.09f, 1.67f, 1.04f}, {1.12f, 1.09f, 0.82f}, {1, 1, 1}},
 };
 
 Order order_at(double hours) {
