@@ -62,14 +62,16 @@ bool Rules::come_back(double days) {
     after_days.sits = true;
     h.moves = h.braced = false, h.run = 0;
     if (!h.jar) return true;
-    // A little before her and on the side that whoever looks at the picture can see
-    const double side = std::cos(h.dir) < 0 ? -1 : 1;
-    for (const double s : {side, -side}) {
-        const Point at{h.x + 5 * std::cos(h.dir) - s * 10 * std::sin(h.dir), h.y + 5 * std::sin(h.dir) + s * 10 * std::cos(h.dir)};
-        if (!fits(at.x, at.y, 3, kOnFoot)) continue;
-        jar = {true, at}, h.jar = false;
-        break;
+    // Beside her, on the side that whoever looks at the picture can see, and where the lowest grass stands before it
+    const auto tall = [&](double x, double y) { const int cell = land.at(x, y); return cell < 0 ? 1.0 : static_cast<double>(land.grass[static_cast<size_t>(cell)]); };
+    double least = 1e9;
+    for (int k = 0; k <= 8; k++) {
+        const double a = kPi * (0.1 + 0.1 * k), apart = std::fabs(turn(h.dir, a));
+        const Point at{h.x + 11.5 * std::cos(a), h.y + 11.5 * std::sin(a)};
+        const double hides = tall(at.x, at.y) + tall(at.x, at.y + 9) + 0.1 * std::fabs(apart - 1.1);  // a little before her, if nothing speaks against it
+        if (hides < least && fits(at.x, at.y, 3, kOnFoot)) least = hides, jar = {true, at};
     }
+    h.jar = !jar.is_down;
     return true;
 }
 
