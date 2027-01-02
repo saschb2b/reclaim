@@ -172,6 +172,19 @@ def bare(t):
     return dict(more(p, head=(6 * wave(t), 1.5 * wave(t, 2), 0)), right=moved(p['right'], .2 * wave(t, 2), 0, .25 * wave(t, 2, .2)), gust=2 * t % 1, shows=dict(shut=lids(t, .4)))
 
 
+YIELDS = dict(SITS, above=(4, 31, 1), head=(6, -12, -10), shrug={1: (-10, 0)})  # below the small hand on her left shoulder
+
+
+def yields(t):
+    """The hand comes down at .6 of it (young_moves.touches). The shoulder gives way, and her head comes a little to that side. Nobody is awake here."""
+    gives = soft(float(np.clip((t - .60) / .22, 0, 1))) + .22 * math.sin(math.pi * float(np.clip((t - .70) / .30, 0, 1)))
+    return dict(mix(dict(SITS, shrug={1: (0, 0)}), YIELDS, gives), gust=t, shows=dict(shut=1.0))
+
+
+def yielded(t):
+    return asleep(YIELDS, t, .4)
+
+
 def touched(t):
     """Got you. She laughs without opening her eyes: it does not count."""
     shakes = max(0, math.sin(TAU * 4 * t)) * (1 - t)
@@ -266,4 +279,4 @@ MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=w
              listens=dict(pose=listens, seconds=5.0, loop=True), at_right=dict(pose=lambda t: touches(AT_RIGHT, t), seconds=5.4, loop=True), at_left=dict(pose=lambda t: touches(AT_LEFT, t), seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
              gets_up=dict(pose=gets_up, seconds=2.2),
              dozes=dict(pose=dozes, seconds=3.8, loop=True), smells=dict(pose=smells, seconds=1.8), hears_right=dict(pose=lambda t: hears(-1, t), seconds=3.0, loop=True), hears_left=dict(pose=lambda t: hears(1, t), seconds=3.0, loop=True),
-             peeks=dict(pose=peeks, seconds=3.4, loop=True), drops=dict(pose=drops, seconds=1.1), touched=dict(pose=touched, seconds=1.6), bare=dict(pose=bare, seconds=2.4, loop=True), chases=dict(pose=chases, seconds=.62, loop=True, ahead=2 * CHASE * .96 / FAST / .62))
+             peeks=dict(pose=peeks, seconds=3.4, loop=True), drops=dict(pose=drops, seconds=1.1), yields=dict(pose=yields, seconds=.7), yielded=dict(pose=yielded, seconds=3.8, loop=True), touched=dict(pose=touched, seconds=1.6), bare=dict(pose=bare, seconds=2.4, loop=True), chases=dict(pose=chases, seconds=.62, loop=True, ahead=2 * CHASE * .96 / FAST / .62))

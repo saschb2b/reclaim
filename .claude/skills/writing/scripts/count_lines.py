@@ -12,7 +12,8 @@ import textwrap
 from pathlib import Path
 
 SHORT, LONG, OFTEN = 4, 12, 3  # words of a short line, words of a whole thought, parts in which a word may not come back
-ROW, ROWS = 32, 4  # letters in a row on the screen, rows that one person may fill at once
+WORDS, LETTERS = 23, 115  # the most that one person may say at once
+ROW, ROWS = 32, 4  # letters in a row on the screen, and rows. Long words leave gaps, so a line can need a fifth row with fewer letters.
 COMMON = set('''about after again against all always and another any anybody anything are ask back because been before behind being bring but call came can come cannot could did
 didn does doesn don done down each even evening ever every everybody everything first for from gave get getting give goes going gone good got had has have haven having hear heard her here
 hers herself him himself his how into isn its just keep know last later let like little long look made make many may maybe more morning most much must myself need never next night nobody
@@ -66,8 +67,9 @@ def returning(found):
 def remarks(lines):
     """What to look at again in one part. Two or three lines say nothing about a scene."""
     for name, said in lines:
-        if (rows := len(textwrap.wrap(said, ROW))) > ROWS:
-            yield f'{name} fills {rows} rows at once: "{" ".join(said.split()[:5])} ..."'
+        many, rows = len(words(said)), len(textwrap.wrap(said, ROW))
+        if many > WORDS or len(said) > LETTERS or rows > ROWS:
+            yield f'{name} says {many} words with {len(said)} letters at once, which need {rows} rows: "{" ".join(said.split()[:5])} ..."'
     count, _, _, longest, short, _ = measure(lines)
     if count < 4:
         return

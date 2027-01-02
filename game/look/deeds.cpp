@@ -75,6 +75,12 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
         }
     }
     last_shots_ = state.shots;
+    // A drink leaves small rings. They spread out from the wet side of the rim.
+    for (const Beast& w : state.wolves) {
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest || std::fmod(w.t, 1.2) >= seconds) continue;
+        const double x = w.x + 15 * std::cos(w.dir), y = w.y + 15 * std::sin(w.dir);
+        if (state.depth_at(x, y) > 0) rings_.push_back({x, y, 0, 1.4, 33, false});
+    }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
@@ -252,7 +258,7 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
             if (i % 2) continue;
             Particle blade = there;
             blade.z += 4, blade.up = fx.between(0.6f, 1.2f), blade.across = as_float(std::cos(way) * 0.9), blade.down = as_float(std::sin(way) * 0.9);
-            fx.leaf(blade, fx.between(0.8f, 1.4f), state.awake || state.is_home() ? kFresh : kStraw, true);
+            fx.leaf(blade, fx.between(0.8f, 1.4f), state.is_home() || state.is_green(state.land.at(there_x, there_y)) ? kFresh : kStraw, true);
         } else if (is_wet) {
             fx.drops(there, 1, 9, 4);
         } else {
@@ -332,7 +338,7 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
             } else if (is_grass(state, x, y)) {
                 Particle blade = there;
                 blade.z += 4, blade.up = fx.between(0.5f, 1.3f), blade.across = as_float(gust.across / 60), blade.down = as_float(gust.down / 60);
-                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.awake ? kFresh : kStraw, fx.chance() < 0.6f);
+                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.is_green(state.land.at(x, y)) ? kFresh : kStraw, fx.chance() < 0.6f);
             } else {
                 fx.roll_dust(there, way + aside * 0.5, as_float(speed * 0.16), 2.8f, 0.42f);
             }

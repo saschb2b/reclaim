@@ -1,5 +1,5 @@
-"""The hat, which is a thing of its own: first it is Gran's, and one day Taper's. Waxed canvas with a wide brim, as taper.py has it, but whole, for the piece is not burnt out of it yet. Nothing is stuck into it
-and no wick is wound round it: its band is a strip of the cloth that her sash is made of.
+"""The hat, which is a thing of its own: first it is Gran's, and one day Taper's. Waxed canvas with a wide brim, as taper.py has it, and with the same piece burnt out of it: it has always been like
+that, and nobody explains it. Only what Taper works with is not on it yet: no wick is wound round it and nothing is stuck into it. Its band is a strip of the cloth that her sash is made of.
 
 It is as large on a child as on a grown-up. So it comes down to the shoulders of a girl of six."""
 import math
@@ -11,8 +11,9 @@ from cut import Cut
 from sculpt import painted, skin
 from ways import smooth, turn, vec
 
-MATTERS = {name: taper.MATTERS[name] for name in ('hat', 'pan', 'seam', 'under', 'under2', 'binding')} | {'ribbon': (178, 82, 50), 'ribbon2': (140, 60, 40)}
+MATTERS = {name: taper.MATTERS[name] for name in ('hat', 'pan', 'seam', 'under', 'under2', 'binding', 'char', 'scorch', 'ember')} | {'ribbon': (178, 82, 50), 'ribbon2': (140, 60, 40)}
 LARGE = 7.2 / 7.7  # as it is on Taper
+TURNED = 180.0  # Gran has the burnt side at the back, and the whole one over her eyes. Taper turns it round one day, because she has to see
 FRONT = vec(0, -.45, .80)  # on a head that is 1 high: here the brim lies over the brow, and around this place the hat is pulled down or pushed up
 MIDDLE = vec(0, .07, .60)
 
@@ -23,39 +24,33 @@ def on_head(w, level, up, back=0):
     return w.head_at + w.head_ways @ ((FRONT + (0, back, up)) * size), w.head_ways @ turn((1, 0, 0), level)
 
 
-def high_of(x, y):
-    """How high the brim lies, and how far it is from there to its edge: the same waves as on Taper's (taper.brim), without what is burnt."""
-    high, burnt, _, inner = taper.brim(x, y)
-    a, r = np.arctan2(x, -y / 1.03), np.hypot(x, y / 1.03)
-    b = math.radians(taper.BITE)
-    across = math.cos(b) * x + math.sin(b) * y
-    t = np.clip((r - 3.3) / 4.95, 0, 1.25)
-    return high - (.34 + .28 * smooth(-1, 1, across)) * t * np.exp(-np.maximum(burnt, 0) / .55), inner
-
-
 def hat(cut, at, ways, head=7.2, size=None):
     """`at`, `ways`: as `on_head` has them, on a head of this `size`."""
     size = size or head
     seat = taper.angles(0, -25, -7)  # how it sits on Taper (taper.hat_at)
     middle = at + ways @ ((MIDDLE - FRONT) * size - MIDDLE * head + vec(0, .066, .580) * head)
-    ways = ways @ seat
+    ways = ways @ seat @ turn((0, 0, 1), TURNED)
 
     def sheet(q):
         x, y, z = q.T
-        high, inner = high_of(x, y)
+        high, burnt, sparks, inner = taper.brim(x, y)
         flat = np.abs(z - high) - .19 - .07 * smooth(.5, .15, np.abs(inner - .22))
-        out = np.maximum(-inner, 3.0 - np.hypot(x, y))
+        out = np.maximum(np.maximum(-burnt, -sparks), np.maximum(-inner, 3.0 - np.hypot(x, y)))
         h = np.maximum(.16 - np.abs(flat - out), 0) / .16
         return np.maximum(flat, out) + h * h * .04
 
     def colours(q, way):
         x, y, _ = q.T
-        _, inner = high_of(x, y)
+        _, burnt, sparks, inner = taper.brim(x, y)
+        n, m = taper.uneven(x, y), taper.uneven(x + 7, y - 3, 1.9)
         above = way[:, 2] > .25
         name = np.where(above, 'hat', 'under').astype('<U10')
         name[(np.abs((np.degrees(np.arctan2(x, -y)) - 38) % 60 - 30) * np.hypot(x, y) < 2.2) & above] = 'seam'
         name[(np.abs((np.hypot(x, y) - .6) % 1.05 - .5) < .085) & ~above] = 'under2'
         name[inner < .46] = 'binding'
+        name[(burnt < 1.25 + .42 * n + .22 * m) & above | (sparks < .34 + .08 * m) & above] = 'scorch'
+        name[(burnt < .72 + .30 * n + .20 * m) | (sparks < .17)] = 'char'
+        name[(burnt < .11 + .05 * m) & (n + .5 * m > -1.02)] = 'ember'
         return name
 
     def crown(q):

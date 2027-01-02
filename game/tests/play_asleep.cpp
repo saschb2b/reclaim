@@ -172,6 +172,7 @@ bool leave(bool keys) {
         Hand hand;
         bool wrong = false, gate = false, heard = false, table = false, coals = false;
         int swept = 0;
+        double room = 1000;
         for (int i = 0; i < 5400 && g.opening != State::kJourney; ++i) {
             Input in = walk.press(b);
             if (i == seed) in.sweep = in.stone = true;
@@ -190,12 +191,23 @@ bool leave(bool keys) {
                 if (e.kind == Event::kBreath) heard = true;
             }
             if (g.at_bench && g.indoors.much == 1) {
-                if (g.hero.jar) table = true;
+                if (g.hero.jar && !table) {
+                    table = true;
+                    if (g.hero.x < Bench::kJar.x + 9) wrong = true;  // come to the free end
+                }
                 if (g.hearth_lit) coals = true;
+            }
+            if (g.talk.which == Talk::kHat) {
+                for (const Person& one : g.people) {
+                    room = std::min(room, length(one.x - g.hero.x, one.y - g.hero.y));
+                    for (const Person& other : g.people)
+                        if (&one != &other) room = std::min(room, length(one.x - other.x, one.y - other.y));
+                }
             }
             if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && !g.knife))) wrong = true;
         }
-        if (!wrong && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
+        if (seed == 1 || room < 24) std::printf("closest at the fire %.1f pixels\n", room);
+        if (!wrong && room >= 24 && room < 30 && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
         else {
             std::printf("seed %d at %.1f %.1f part %d, leg %d, bank %d, swept %d, gate %d, heard %d, wrong %d\n",
                         seed, g.hero.x, g.hero.y, g.opening, walk.along, walk.bank, swept, gate, heard, wrong);
@@ -237,8 +249,48 @@ bool film(bool keys) {
 }
 }  // namespace
 
+// From wherever she reaches Gran, her hand comes to lie on the same spot, and it stays there as long as the button is down.
+bool holds_on() {
+    int tried = 0, longest = 0;
+    for (int i = 0; i < 24; i++) {
+        Bench b(7);
+        b.open(State::kSix);
+        auto& g = b.game;
+        for (int k = 0; k < 3; k++) b.play({-1, 0});
+        const double a = i * kPi / 12;
+        const Point from{Bench::kSeat.x + 28 * std::cos(a), Bench::kSeat.y + 28 * std::sin(a)};
+        if (!g.fits(from.x, from.y, 5, Rules::kOnFoot)) continue;
+        g.hero.x = from.x, g.hero.y = from.y;
+        b.ear = {};
+        Input press;
+        press.act = press.hold = true;
+        b.play(press);
+        if (b.back) continue;  // Gran was faster.
+        tried++;
+        press.act = false;
+        int steps = 0;
+        while (g.gran.touch < 0 && steps < 200) b.play(press), steps++;
+        longest = std::max(longest, steps);
+        for (int k = 0; k < 300; k++) b.play(press);
+        const bool lies = g.hero.x == Bench::kShoulder.x && g.hero.y == Bench::kShoulder.y && !g.hero.moves && !g.talk.on() && g.gran.let_go < 0;
+        b.play({});
+        if (!lies || !g.talk.on() || g.gran.let_go < 0) {
+            std::printf("her hand does not stay, from %.0f %.0f: she is at %.1f %.1f after %d steps\n", from.x, from.y, g.hero.x, g.hero.y, steps);
+            return false;
+        }
+        for (int k = 0; k < 2000 && g.opening == State::kSix; k++) {
+            Input read;
+            read.act = k % 20 == 0;
+            b.play(read);
+        }
+        if (g.opening != State::kAgain || g.gran.touch >= 0) return std::printf("she does not run back\n"), false;
+    }
+    std::printf("Her hand lay on the shoulder from %d sides, after %.1f seconds at most.\n", tried, longest / 60.);
+    return tried >= 10;
+}
+
 int main() {
-    bool ok = waits() && read_at_leisure();
+    bool ok = waits() && read_at_leisure() && holds_on();
     for (bool keys : {false, true}) {
         ok &= film(keys);
         ok &= leave(keys);

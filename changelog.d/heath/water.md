@@ -1,0 +1,1 @@
+- **The water comes back at its own pace.** Lift the stone and the spring runs over. Walk beside the brown front down the old bed, or run ahead and watch it reach the mill. The lake fills until the evening, and the green takes days.

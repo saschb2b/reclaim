@@ -110,7 +110,7 @@ struct Beast : Body {
     bool swept = false;
     bool under = false;          // no longer in reach
     bool bit = false, may = false, drinks = false;
-    enum Trip : uint8_t { kBed, kOut, kRange, kIn } trip = kBed;
+    enum Trip : uint8_t { kBed, kOut, kRange, kIn, kToLake, kShore } trip = kBed;
     double boards = 0;  // distance left for the last feet to cross
     int next = 0;  // next bend on this leg, held through a fight
     double suspects = 0;         // from 0 to 1: then it is sure
@@ -329,6 +329,7 @@ struct State {
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
     Bowl bowl;
+    int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
@@ -358,7 +359,8 @@ struct State {
     struct Gran {
         enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases, kCreeps, kTree, kTogether } pose = kAsleep;
         double since = 0, dir = kPi;  // seconds in this pose, and where she turns
-        double touch = -1;           // seconds since Taper touched her knee, or -1
+        double touch = -1;           // seconds since Taper began to lay her hand on her shoulder, or -1
+        double let_go = -1;          // seconds since she took it away, or -1
         double phase = 0, frozen = 0;  // left foot touches at 0, right at 0.5. Seconds since she stopped.
         bool looks_back = false;     // Taper looks over her shoulder
     } gran;
@@ -378,7 +380,7 @@ struct State {
     double spread = 0;
     size_t sweep_at = 0;
     bool awake = false;          // the heath
-    double wake = 0;             // and how far that has got, as Land::when
+    double wake = 0;             // and the days since then, up to kLongAgo (coming.h)
     double clouds = 0.3, rain = 0, wet = 0;  // from 0 to 1: how much of the sky they cover, how hard it rains, and how wet all is by now
     double pours = 0;            // seconds that the first rain goes on after the water has come
     int garden = 0;              // how much grows around the stone
@@ -405,6 +407,7 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
+    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

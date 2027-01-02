@@ -11,7 +11,7 @@ bool Rules::ignite(int cell, uint8_t given, bool warn) {
     if (cell < 0 || static_cast<size_t>(cell) >= land.cells()) return false;
     const size_t i = static_cast<size_t>(cell);
     if (fire[i] > 0 || (warn && (tag[i] & kSmoking)) || land.solid[i]) return false;
-    const bool damp = is_wet(cell), reed = damp && land.reed[i] > 0.3f;
+    const bool damp = is_damp(cell), reed = is_wet(cell) && land.reed[i] > 0.3f;
     if (static_cast<double>(land.grass[i]) < 0.16 && !reed) return false;
     if (depth_of(cell) > 0.05 && !reed) return false;
     if (warn && !damp) {
@@ -50,7 +50,7 @@ void Rules::step_embers(double dt) {
     // Count only time after the first picture of the warning.
     for (Smoke& one : smoke) {
         uint8_t& seed = tag[static_cast<size_t>(one.cell)];
-        const bool out = rain > 0.4 || is_wet(one.cell);
+        const bool out = rain > 0.4 || is_damp(one.cell);
         one.left -= dt;
         if (!out && one.left > 1e-9) continue;
         one.left = 0;
@@ -85,7 +85,7 @@ void Rules::step_fire(double dt) {
         for (size_t k = 0; k < hot; k++) {
             const int cell = k < flames ? burning[k] : smoke[k - flames].cell;
             const size_t i = static_cast<size_t>(cell);
-            if ((k < flames && fire[i] <= 0) || rain > 0.4 || is_wet(cell)) continue;
+            if ((k < flames && fire[i] <= 0) || rain > 0.4 || is_damp(cell)) continue;
             const uint8_t given = static_cast<uint8_t>(tag[i] & ~kSmoking);
             const Point at = land.middle(cell);
             const double g = gust(at.x, at.y), here = land.height_at(at.x, at.y);
@@ -100,7 +100,7 @@ void Rules::step_fire(double dt) {
                 const int column = cell % columns + across;
                 if (column < 0 || column >= columns || dice.roll() >= chance) continue;
                 const int next = cell + across + down * columns;
-                if (next >= 0 && static_cast<size_t>(next) < land.cells() && !is_wet(next)) ignite(next, given, true);
+                if (next >= 0 && static_cast<size_t>(next) < land.cells() && !is_damp(next)) ignite(next, given, true);
             }
             if (dice.roll() < 0.018 * g) {  // It jumps.
                 const double x = at.x + c * (24 + dice.roll() * 24), y = at.y + s * (24 + dice.roll() * 24);
@@ -119,7 +119,7 @@ void Rules::step_fire(double dt) {
     const double often = 20 * dt;
     for (size_t k = 0; k < part; k++) {
         const size_t i = (sweep_at + k) % cells;
-        const bool damp = is_wet(static_cast<int>(i));
+        const bool damp = is_green(static_cast<int>(i));
         if (fire[i] <= 0 && land.grass[i] < land.full[i]) {
             const double full = static_cast<double>(land.full[i]);
             land.grass[i] = static_cast<float>(std::min(full, static_cast<double>(land.grass[i]) + full * often / (damp ? 14 : 60)));
