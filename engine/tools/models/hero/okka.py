@@ -235,12 +235,12 @@ def build(pose='neutral', **more):
     cut.begin('apron')
     cut.cloth(front, .16, linen, 'apron hem')
     for s in two:
-        shape, sole, _ = w.boot(s, .50)
+        shape, sole, _ = w.boot(s, .22)
         l = w.legs[s]
         around = [l['ankle'], l['knee'], l['foot'], l['foot'] + l['way'] * w.b['foot'][0] * .75]
         put(cut, f'boot{s}', shape, around, 2.0, 'boots', .13)
         put(cut, f'sole{s}', sole, around[2:], 2.0, 'sole', .13)
-        put(cut, f'leg{s}', limb(l['hip'], l['ankle'], 1.1, .80), [l['hip'], l['knee'], l['ankle']], 1.6, 'stocking', .2)
+        put(cut, f'leg{s}', limb(l['hip'], l['ankle'], 1.25, .92), [l['hip'], l['knee'], l['ankle']], 1.6, 'stocking', .2)
     # The knot of her cloth: two short ends and the corner below them
     h = w.on_head
     knot = [both(.12, ball(h(0, .545, .19), vec(.085, .075, .075) * w.b['head']), *[chain(between([h(0, .54, .19), h(s * .13, .60, .15), h(s * .24, .63, .00)], 10), np.interp(np.linspace(0, 1, 10), (0, .5, 1), (.30, .52, .12)), .04, .45, [w.head_ways @ vec(0, 1, .2)] * 9) for s in two]),
