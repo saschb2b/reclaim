@@ -97,8 +97,10 @@ jobs:
       - name: Get the Linux build tools and software renderer
         if: runner.os == 'Linux'
         run: |
+          packages=(ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri)
+          if [[ $LOOKS == *.mp4* ]]; then packages+=(ffmpeg); fi
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
       - name: Use MinGW on Windows
         if: runner.os == 'Windows'
         run: |
@@ -168,7 +170,7 @@ jobs:
             if [[ ! ${words[0]} ]]; then continue; fi
             echo "> ${words[*]}" | tee -a said.txt
             start=$SECONDS
-            timeout 600 "../.build/check/game/${words[0]}" "${words[@]:1}" < /dev/null 2>&1 | tee -a said.txt || failed=1
+            timeout 1200 "../.build/check/game/${words[0]}" "${words[@]:1}" < /dev/null 2>&1 | tee -a said.txt || failed=1
             echo "$((SECONDS - start)) seconds" | tee -a said.txt
           done <<< "$LOOKS"
           exit $failed
