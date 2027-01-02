@@ -158,12 +158,6 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     if (state.bucket.is_there) stands(state.bucket.at, Bucket::kHalf, [&](const Vector& at, auto& to) { add_bucket(state.bucket, at.z, to); });
     if (state.basket_stands && !state.basket) stands(state.basket_at, 4, [&](const Vector& at, auto& to) { add_bean_basket(at, 1.3, to); });
-    if (state.basket) {
-        constexpr double kAhead = 4.7, kRimHigh = 7.6;
-        const Hero& hero = state.hero;
-        const Point at{hero.x + std::cos(hero.dir) * kAhead, hero.y + std::sin(hero.dir) * kAhead};
-        stands(at, 4, [&](const Vector& place, auto& to) { add_bean_basket(place + Vector{0, 0, kRimHigh - kBasketHigh}, hero.dir, to); });
-    }
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
     const Person& one = state.people[static_cast<size_t>(state.talk.who)];

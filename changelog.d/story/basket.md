@@ -1,0 +1,1 @@
+- **Taper carries the basket with the beans in both arms.** She is six, and it is nearly as wide as she is. After the chase Gran has her hat on again when she stands and walks.

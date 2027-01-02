@@ -115,7 +115,8 @@ def shaded(cut, part, places, is_open, out):
 
 
 def flushed(cut, part, matter, places, colour, out):
-    """Warmth under the skin: `cut.flush` = (part, matter, a place, ways, size, the spots), each spot (its middle, its size, its colour, how much), in the head's own measures. Life sits where
+    """Warmth under the skin: `cut.flush` = (part, matter, a place, ways, size, the spots), each spot (its middle, its size, its colour, how much), in the head's own measures and on both sides of it, or only
+    where it stands if a fifth word says so. Life sits where
     the blood is near: cheeks, tip of the nose, ears."""
     if not getattr(cut, 'flush', None):
         return colour
@@ -123,8 +124,8 @@ def flushed(cut, part, matter, places, colour, out):
     ear, _, hollow = eared(cut, part, places, out)
     here = np.flatnonzero((part == cut.parts[of]) & (matter == cut.names.index(skin)))
     q, out = (places[here] - at) @ ways / size, colour.copy()
-    for middle, wide, tone, much in spots:
-        far = np.linalg.norm((np.abs(q) * (1, 0, 0) + q * (0, 1, 1) - middle) / wide, axis=1)
+    for middle, wide, tone, much, *one in spots:
+        far = np.linalg.norm(((q if one else np.abs(q) * (1, 0, 0) + q * (0, 1, 1)) - middle) / wide, axis=1)
         k = much * np.clip((1 - far) / .55, 0, 1)[:, None]
         k = k * k * (3 - 2 * k) if much == 1 else k
         out[here] = out[here] * (1 - k) + np.array(tone) / 255 * k
