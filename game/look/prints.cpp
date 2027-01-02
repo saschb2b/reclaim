@@ -19,16 +19,20 @@ using Box = PaintBox;
 template <typename Edge>
 void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
     struct Ring {
-        double far, out, z, light;  // part of the outline, pixels further out than that, and how high in parts of `deep`
+        double far, out, z;  // part of the outline, pixels further out than that, and how high in parts of `deep`
     };
-    const Ring rings[] = {{0.02, 0, 0.5, 0.42}, {0.80, 0, 0.5, 0.33}, {0.98, 0, 0.7, 0.30}, {1, 0.10, 0.9, 0.80}, {1, rim * 0.45, 1, 1.0}, {1, rim, 0.04, 0.9}};
-    constexpr int kRound = 18, kRings = static_cast<int>(std::size(rings)) - 1;
-    ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](int column, int row) {
-        const Ring& ring = rings[static_cast<size_t>(row)];
-        const Dot at = edge(-column * kTau / kRound);
-        const double far = std::max(std::hypot(at.x, at.y), 0.01), more = ring.far + ring.out / far;
-        return Modeller::Lit{{at.x * more, at.y * more, ring.z * deep}, ring.light};
-    });
+    constexpr int kRound = 18;
+    const auto rings = [&](const Ring* ring, int count, const Modeller::Paint& paint) {
+        ground.lit_surface(kRound, count - 1, paint, false, [&](int column, int row) {
+            const Ring& here = ring[row];
+            const Dot at = edge(-column * kTau / kRound);
+            const double more = here.far + here.out / std::max(std::hypot(at.x, at.y), 0.01);
+            return Modeller::Lit{{at.x * more, at.y * more, here.z * deep}, 1};
+        });
+    };
+    // Its floor is darker than any mud, in a colour of its own: less light on the same one hardly shows on the land.
+    const Ring floor[] = {{0.02, 0, 0.5}, {0.80, 0, 0.5}, {1, 0.02, 0.9}}, brim[] = {{1, 0, 0.9}, {1, rim * 0.45, 1}, {1, rim, 0.04}};
+    rings(floor, 3, painted(Box::kUmber, Matter::kRough, 0.60, 1)), rings(brim, 3, painted(Box::kDrift, Matter::kRough, 0.95, 1));
 }
 
 }  // namespace
