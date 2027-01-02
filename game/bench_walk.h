@@ -88,6 +88,7 @@ struct BenchWalk {
 
 // Come back once for jam, then stop at the sound of the straw. Run after the hat where it lands.
 struct FirstGame {
+    static constexpr int kLimit = 6 * 60 * 60;  // six minutes including the time to read each reply
     BenchWalk hands;
     int wait = 0;
     bool again = false;

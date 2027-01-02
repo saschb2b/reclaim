@@ -267,7 +267,7 @@ bool film(bool keys) {
     auto& g = b.game;
     int i = 0;
     int breaths = 0;
-    for (; i < 14400 && g.opening != State::kJourney; i++) {
+    for (; i < FirstGame::kLimit && g.opening != State::kJourney; i++) {
         press(devices, keys, walk.press(b));
         devices.begin_step(i);
         const Input in = hand.read(devices, g);
