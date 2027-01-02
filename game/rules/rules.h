@@ -35,7 +35,7 @@ public:
     Point seat_of(Person::Kind who) const;                                     // at the fire, on the side where they sit now
     static constexpr double kLakeWalk = kSunset - 47 / kDay;
     double pack_leaves() const { return awake ? kLakeWalk : kSunset; }
-    bool is_first_afternoon() const { return bowl.tonight() && clock < kLate; }
+    bool is_first_afternoon() const { return arrives && bowl.tonight() && clock < kLate; }
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= static_cast<double>(land.when[static_cast<size_t>(cell)]); }     // There is water, or the ground beside it has drunk.

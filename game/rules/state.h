@@ -329,6 +329,7 @@ struct State {
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
+    bool arrives = false;         // and until it is late there
     Bowl bowl;
     int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening

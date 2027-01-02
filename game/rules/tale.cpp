@@ -189,7 +189,7 @@ void Rules::do_then(Cut::Then then, double until) {
         start_heath();
         clock = kLate, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
-        clock = kArrives;
+        clock = kArrives, arrives = true;
         signs = learned;
         break;
     }
