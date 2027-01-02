@@ -3,6 +3,7 @@
 #include "game/rules/yard.h"
 
 #include "game/rules/coming.h"
+#include "game/rules/wash.h"
 
 namespace reclaim {
 
@@ -277,11 +278,14 @@ Land build_heath() {
         land.things.push_back({Thing::kBeans, x, BeanBed::kTop, 0, BeanBed::kWide, BeanBed::kDeep, 0});
         for (int pair = 0; pair < BeanBed::kPairs; pair++) land.things.push_back({Thing::kBeans, x, BeanBed::kTop + 9 + pair * BeanBed::kStep, 0, 0, 0, static_cast<double>(ridge * BeanBed::kPairs + pair)});
     }
+    land.things.push_back({Thing::kDryBeans, Wash::kBeans.x, Wash::kBeans.y, 0, Wash::kWide, Wash::kDeep, 0});
+    land.things.push_back({Thing::kTub, Wash::kTub.x, Wash::kTub.y, 0, 0, 0, 0});
     land.things.push_back({Thing::kFire, kFire.x, kFire.y, 0, 0, 0, 0});
     land.things.push_back({Thing::kThorn, kSpring.x, kSpring.y - 30, 0, 0, 0, 0});
     land.things.push_back({Thing::kStone, kSpring.x, kSpring.y, 0, 0, 0, 0});
     land.things.push_back({Thing::kPod, 1052, 756, 0, 0, 0, 0});
     land.things.push_back({Thing::kSign, kSign.x, kSign.y, 0, 0, 0, 0});
+    block(land, Wash::kTub.x, Wash::kTub.y, 6);
     block(land, kSpring.x, kSpring.y - 34, 9);
     block(land, kSpring.x, kSpring.y - 2, 9);
     block(land, kFire.x, kFire.y - 2, 8);
