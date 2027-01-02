@@ -148,7 +148,7 @@ add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
 target_compile_options(bench PRIVATE ${strict})
 target_link_libraries(bench PRIVATE game_look)
 
-add_executable(edge edge.cpp play/hand.cpp "${packed}")  # a trial in grey: the edge of the hole, to walk along
+add_executable(edge edge.cpp play/hand.cpp "${packed}")  # the way along the edge of the hole, to walk there, and its pictures
 target_compile_options(edge PRIVATE ${strict})
 target_link_libraries(edge PRIVATE game_look)
 
