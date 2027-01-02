@@ -86,5 +86,7 @@ The owner wants each layer to have [a structure of its own](DIRECTION.md#what-th
 
 *Whoever wants to find out by playing stops here.*
 
+**There is a newer answer,** and it needs nobody who sleeps at the bottom: [the circle](THE-CIRCLE.md). The two points below stay until the owner has decided.
+
 - Whatever lies down in this land [becomes land](GAME.md#what-lives-here). So what lies at the bottom is the largest that has ever lain down, and the breath is its sleep. The last act is the game from the bench: one creeps up on somebody who sleeps.
 - Gran knew it. Perhaps she closed the springs because of those who had gone down there, and whom the water would have woken or drowned. [What Gran did](WHAT-GRAN-DID.md) gives the reason that `story` believes of her.

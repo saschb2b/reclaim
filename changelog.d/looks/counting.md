@@ -1,0 +1,1 @@
+- **One can count the hills with closed eyes.** At dusk old boards beside the camp knock under each that passes. The fire there crackles now, and while the pack goes by the wind steps back for whoever stands at it.
