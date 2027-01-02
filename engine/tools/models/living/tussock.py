@@ -14,15 +14,15 @@ from clay import wave
 from lumps import SMALL, on, surface_way, tones
 from rig import LEFT, RUN, STEPS, UP, Rig, ball, bent, limb, pictures, skin, together, unit, vec, write
 
-INKS = dict(eye=(16, 13, 14), glint=(214, 220, 214), nose=(40, 33, 31), claw=(150, 138, 118))
+INKS = dict(eye=(16, 13, 14), glint=(214, 220, 214), nose=(40, 33, 31), claw=(74, 66, 58))
 # From wet earth over its own brown to straw, and at the end the pale line on its head
 COLOURS = ((0, (40, 32, 27)), (.16, (66, 53, 42)), (.30, (98, 81, 61)), (.42, (110, 89, 55)), (.58, (141, 118, 72)), (.74, (162, 142, 97)), (.88, (182, 168, 134)), (1, (206, 196, 172)))
 UNDER = 24
 SIDES = (('l', 1), ('r', -1))
-SPINE = (vec(0, 2.72, -3.0), vec(0, 2.86, -1.5), vec(0, 2.66, .1), vec(0, 2.46, 1.35))
+SPINE = (vec(0, 2.37, -3.0), vec(0, 2.51, -1.5), vec(0, 2.31, .1), vec(0, 2.16, 1.30))
 THICK = (1.40, 1.62, 1.42, 1.14)
-HEAD, SNOUT = vec(0, 2.72, 2.85), vec(0, 2.08, 4.62)
-EYE = .42
+HEAD, SNOUT = vec(0, 2.58, 2.80), vec(0, 1.94, 4.40)          # a cub's: large, broad, and with a short blunt snout
+EYE = .46
 COAT = ('top', 'l', 'r')
 
 
@@ -45,12 +45,12 @@ class Tussock(Rig):
 
     def line_at(self, p):
         """How much of the pale line is here, from 0 to 1. It begins behind its nose, goes over its crown and ends at its neck."""
-        wide = np.interp(p[:, 2], (.6, 1.4, 2.6, 3.6, 4.5), (.10, .34, .44, .30, .16))
-        return soft(wide + .10, wide - .10, np.abs(p[:, 0])) * soft(.5, 1.1, p[:, 2]) * (p[:, 1] > np.interp(p[:, 2], (1, 3, 4.6), (2.6, 2.7, 2.1)))
+        wide = np.interp(p[:, 2], (.6, 1.4, 2.6, 3.6, 4.4), (.10, .38, .54, .36, .20))
+        return soft(wide + .10, wide - .10, np.abs(p[:, 0])) * soft(.5, 1.1, p[:, 2]) * (p[:, 1] > np.interp(p[:, 2], (1, 3, 4.4), (2.3, 2.6, 2.0)))
 
     def skin_ink(self, p, n, bone):
         on_leg = np.isin(bone, [i for i, name in enumerate(self.bones) if name.split('_')[0] in ('arm', 'fore', 'hand', 'thigh', 'shin', 'foot')])
-        tone = .16 + .06 * soft(2.4, 3.2, p[:, 2]) + .035 * tones(p, 4) + .04 * n[:, 1] - .07 * on_leg + .16 * np.isin(bone, [self.bones.index(name) for name in ('root', 'waist', 'chest')]) * soft(.2, .8, n[:, 1]) * soft(1.6, .9, p[:, 2])
+        tone = .16 + .06 * soft(2.4, 3.2, p[:, 2]) + .035 * tones(p, 4) + .04 * n[:, 1] - .07 * on_leg + .30 * soft(0, -.8, n[:, 1]) * ~on_leg + .16 * np.isin(bone, [self.bones.index(name) for name in ('root', 'waist', 'chest')]) * soft(.2, .8, n[:, 1]) * soft(1.6, .9, p[:, 2])
         return self.shade(tone + (.90 - tone) * self.line_at(p))
 
     def body(self):
@@ -114,7 +114,7 @@ class Tussock(Rig):
         way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-6)
         aside = np.cross(up, way)
         long = np.where(on_head, np.interp(at[:, 2], (1.8, 3.6, 4.4), (.52, .32, .18)), .42) * (.7 + .6 * dice.random(n))
-        long = np.where(is_ear[which][stays], .22, long)
+        long = np.where(is_ear[which][stays], .11, long)
         wide, rows = .055 + .03 * dice.random(n), []
         for side in (-1, 1):
             far = long * (.7 + .6 * dice.random(n))
@@ -123,7 +123,7 @@ class Tussock(Rig):
         # Its cheeks are paler than its neck, and around an eye it is palest, or nobody sees at night where it looks. Its ears have a pale edge.
         by_eye = np.min([np.linalg.norm(at - self.eye_at(d), axis=1) for _, d in SIDES], axis=0)
         face = on_head * soft(2.2, 3.0, at[:, 2])
-        tip = .20 + .06 * face + .05 * face * soft(1.05, .55, by_eye) + .55 * is_ear[which][stays] * soft(.60, .78, at[:, 1] - self.at['ear_l'][1]) + .05 * tones(at, 4) + dice.normal(0, .035, n)
+        tip = .20 + .06 * face + .05 * face * soft(1.05, .55, by_eye) + .55 * is_ear[which][stays] * soft(.62, .82, at[:, 1] - self.at['ear_l'][1]) + .05 * tones(at, 4) + dice.normal(0, .035, n)
         root = tip * .55
         root, tip = root + (.82 - root) * pale, tip + (.97 - tip) * pale
         lit = up + .35 * UP
@@ -201,7 +201,7 @@ class Tussock(Rig):
         return corner, quads, np.repeat(lit, count, axis=0), weights, RUN + np.round(np.clip(tone, 0, 1) * (STEPS - 1)).astype(int).reshape(-1)
 
     def eye_at(self, d):
-        return HEAD + vec(.50 * d, .22, .86)
+        return HEAD + vec(.72 * d, .16, 1.06)
 
     def palette(self):
         return np.array(list(INKS.values()) + on_run(COLOURS, np.linspace(0, 1, UNDER)) + on_run(COLOURS, np.linspace(0, 1, STEPS)), float)
@@ -225,19 +225,19 @@ class Tussock(Rig):
 
 # --- Its body --------------------------------------------------------------------------------------------------------------
 
-FORE = {s: (vec(.92 * d, 2.15, 1.15), vec(1.12 * d, 1.25, .80), vec(1.08 * d, .42, 1.15), vec(1.08 * d, .10, 1.45)) for s, d in SIDES}
-HIND = {s: (vec(.90 * d, 2.25, -2.35), vec(1.22 * d, 1.35, -1.75), vec(1.18 * d, .42, -2.55), vec(1.18 * d, .10, -2.20)) for s, d in SIDES}
+FORE = {s: (vec(.92 * d, 1.80, 1.15), vec(1.12 * d, 1.05, .80), vec(1.08 * d, .42, 1.15), vec(1.08 * d, .10, 1.45)) for s, d in SIDES}
+HIND = {s: (vec(.90 * d, 1.90, -2.35), vec(1.22 * d, 1.13, -1.75), vec(1.18 * d, .42, -2.55), vec(1.18 * d, .10, -2.20)) for s, d in SIDES}
 
 
 def made():
     r = Tussock()
-    r.bone('root', None, (0, 2.6, -2.4))
-    r.bone('waist', 'root', (0, 2.8, -1.1))
-    r.bone('chest', 'waist', (0, 2.65, .2))
-    r.bone('head', 'chest', (0, 2.5, 1.75))
-    r.bone('tail', 'root', (0, 3.05, -4.05))
+    r.bone('root', None, (0, 2.25, -2.4))
+    r.bone('waist', 'root', (0, 2.45, -1.1))
+    r.bone('chest', 'waist', (0, 2.3, .2))
+    r.bone('head', 'chest', (0, 2.2, 1.65))
+    r.bone('tail', 'root', (0, 2.70, -4.05))
     for s, d in SIDES:
-        r.bone('ear_' + s, 'head', HEAD + (.80 * d, .74, -.45))
+        r.bone('ear_' + s, 'head', HEAD + (1.16 * d, .66, -.28))
         r.bone('lid_' + s, 'head', r.eye_at(d))
     for s, d in SIDES:
         for names, parent, places, bends in ((('arm_', 'fore_', 'hand_'), 'chest', FORE[s], -1), (('thigh_', 'shin_', 'foot_'), 'root', HIND[s], 1)):
@@ -251,24 +251,24 @@ def made():
     r.lump('root', limb(SPINE[0], SPINE[1], THICK[0], THICK[1]))
     r.lump('waist', limb(SPINE[1], SPINE[2], THICK[1], THICK[2]))
     r.lump('chest', limb(SPINE[2], SPINE[3], THICK[2], THICK[3]))
-    r.lump('head', together([limb(SPINE[3] + (0, 0, .3), HEAD, 1.0, 1.0), ball(HEAD + (0, .06, .08), (1.16, 1.02, 1.12)), ball(HEAD + (0, -.28, .55), (.92, .66, .80)), limb(HEAD + (0, -.10, .6), SNOUT, .70, .34)], .35))
+    r.lump('head', together([limb(SPINE[3] + (0, 0, .3), HEAD, 1.05, 1.15), ball(HEAD + (0, .06, .05), (1.48, 1.22, 1.30)), ball(HEAD + (0, -.34, .62), (1.20, .80, .92)), limb(HEAD + (0, -.26, .7), SNOUT, .78, .46)], .35))
     r.lump('tail', limb(r.at['tail'] + (0, -.1, .3), r.at['tail'] + (0, .75, -.95), .44, .24))
     for s, d in SIDES:
-        r.lump('ear_' + s, ball(r.at['ear_' + s] + (.12 * d, .24, .05), (.52, .52, .24)))
+        r.lump('ear_' + s, ball(r.at['ear_' + s] + (.26 * d, .26, .05), (.60, .62, .26)))
         for names, (a, b, c, tip), thick in ((('arm_', 'fore_', 'hand_'), FORE[s], (.62, .50, .40)), (('thigh_', 'shin_', 'foot_'), HIND[s], (.82, .56, .40))):
             r.lump(names[0] + s, limb(a, b, thick[0], thick[1]))
             r.lump(names[1] + s, limb(b, c, thick[1], thick[2]))
             r.lump(names[2] + s, limb(c, tip + (0, .20, .18), thick[2], .36, flat=.8, over=(0, 1, 0)))
             for k in (-1, 0, 1):
                 start = tip + (k * .24, .20, .38 - .05 * abs(k))
-                r.stone(names[2] + s, limb(start, start + (.03 * k, -.12, .42), .12, .05), 'claw', start, .7, .10)
+                r.stone(names[2] + s, limb(start, start + (.03 * k, -.12, .20), .11, .07), 'claw', start, .7, .10)
         eye, out = r.eye_at(d), unit(vec(.80 * d, .28, .55))
         r.stone('head', ball(eye, EYE), 'eye', eye, EYE + .15, .13)
         light = eye + unit(out + vec(.30, .50, 0)) * (EYE - .03)
         r.stone('head', ball(light, .075), 'glint', light, .2, .055, out)
-    r.stone('head', ball(SNOUT + (0, .10, .24), (.27, .21, .20)), 'nose', SNOUT + (0, .1, .2), .5, .10)
+    r.stone('head', ball(SNOUT + (0, .14, .34), (.33, .25, .22)), 'nose', SNOUT + (0, .14, .3), .6, .10)
     for s, d in SIDES:                          # a mouth that one sees only from near
-        mouth = [SNOUT + (.03 * d, -.20, .28), SNOUT + (.25 * d, -.26, -.05), SNOUT + (.52 * d, -.22, -.55)]
+        mouth = [SNOUT + (.03 * d, -.22, .40), SNOUT + (.34 * d, -.30, .05), SNOUT + (.72 * d, -.26, -.45)]
         r.stone('head', together([limb(a, b, .045) for a, b in zip(mouth, mouth[1:])], .02), 'nose', mouth[1], .7, .08)
     lids(r)
     moves(r)
@@ -316,26 +316,26 @@ def moves(r):
     def stands(u):
         """It breathes, sniffs to both sides with its nose low, and its ears go."""
         air, side = .5 - .5 * np.cos(4 * np.pi * u), bump(.10, .18, .36, .46, u) - bump(.58, .66, .82, .90, u)
-        return pose(r, (0, .05 * air, 0), chest=(0, 7 * side, 0), head=(4 - 8 * abs(side), 26 * side, 6 * side), tail=(4 * air, 10 * wave(3 * u)), ears=6 * bump(.48, .5, .52, .55, u), shut=blinks(u, .07, .5, .93), coat=.04 * air)
+        return pose(r, (0, .05 * air, 0), chest=(0, 7 * side, 0), head=(-6 - 6 * abs(side), 26 * side, 6 * side), tail=(4 * air, 10 * wave(3 * u)), ears=6 * bump(.48, .5, .52, .55, u), shut=blinks(u, .07, .5, .93), coat=.04 * air)
     r.move('stands', 4.2, (stands, 64), loop=True)
 
     def gazes(u):
         """Straight up on its hind legs, nose in the air, and its paws hang before its chest."""
         air, tilt = .5 - .5 * np.cos(4 * np.pi * u), 12 * soft(.05, .2, u) - 12 * soft(.55, .7, u)
         hangs = {f'arm_{s}': bent(88 + 3 * air, 0, 8 * d) for s, d in SIDES} | {f'fore_{s}': bent(-66, 0, 0) for s, _ in SIDES} | {f'hand_{s}': bent(34, 0, 0) for s, _ in SIDES}
-        return pose(r, (0, .40 + .05 * air, .1), root=(-80, 0, 0), waist=(-4, 0, 0), chest=(4, 0, 0), head=(50 - 2 * air, 0, tilt), tail=(-64, 8 * wave(4 * u)), fore=(None, None), hind=((.15, 0, 0), (.15, 0, 0)), shut=blinks(u, .32, .85), coat=.05, **hangs)
+        return pose(r, (0, .22 + .05 * air, .1), root=(-80, 0, 0), waist=(-4, 0, 0), chest=(4, 0, 0), head=(50 - 2 * air, 0, tilt), tail=(-64, 8 * wave(4 * u)), fore=(None, None), hind=((.55, 0, 0, .1), (.55, 0, 0, -.1)), shut=blinks(u, .32, .85), coat=.05, **hangs)
     r.move('gazes', 2.6, (gazes, 40), loop=True)
 
     def afraid(u):
         """Like a balloon: every blade stands up, its back is round, its head low, and it trembles."""
         shakes = wave(9 * u)
-        return pose(r, (.03 * shakes, .12, -.2), root=(6, 0, 0), waist=(6, 0, 0), chest=(4, 0, 0), head=(10, 0, 1.5 * shakes), tail=(34, 4 * shakes), ears=-22, coat=1 + .05 * shakes, fore=((.25, 0, 0, .1), (.25, 0, 0, -.1)), hind=((.2, 0, 0), (.2, 0, 0)))
+        return pose(r, (.03 * shakes, .12, -.2), root=(6, 0, 0), waist=(6, 0, 0), chest=(4, 0, 0), head=(-14, 0, 1.5 * shakes), tail=(34, 4 * shakes), ears=-22, coat=1 + .05 * shakes, fore=((.25, 0, 0, .1), (.25, 0, 0, -.1)), hind=((.2, 0, 0), (.2, 0, 0)))
     for name in ('hides', 'braces'):
         r.move(name, .6, (afraid, 20), loop=True)
 
     def lies(u):
         """Flat on its belly, with its chin on the ground"""
-        return pose(r, (0, -1.45, 0), root=(2, 6, 0), waist=(3, -8, 0), chest=(2, 8, 4), head=(0, -10, 4), tail=(-55, 20), shut=1, fore=((1.35, 0, 0), (1.55, 0, 0)), hind=((-.1, 0, 0, .7), (-1.1, 0, 0, -.7)))
+        return pose(r, (0, -1.10, 0), root=(2, 6, 0), waist=(3, -8, 0), chest=(2, 8, 4), head=(0, -10, 4), tail=(-55, 20), shut=1, fore=((1.35, 0, 0), (1.55, 0, 0)), hind=((-.1, 0, 0, .7), (-1.1, 0, 0, -.7)))
     r.move('lies', 1, (lies, 1), loop=True)
 
 
