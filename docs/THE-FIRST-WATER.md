@@ -223,11 +223,11 @@ The owner wants a land to get a second game when its water is back. These are th
 
 **No choice breaks anything for good.** One can change a board at any time. The beans only hang their leaves until water comes back, and the wheel turns again as soon as it gets some. Nobody at the camp is angry about a board.
 
-**They belong together.** A lump far away from the lake can only stay awake if water gets there. So one leads the water to it first. To reach some of the boards one needs a leaf.
+**They belong together.** A lump far away from the lake can only stay awake if water gets there. So one leads the water to it, before or after one has woken it up. Every board can be reached on foot. One needs a leaf for two of the lumps: the one on the island, and the one in the wall of the old channel below the bridge.
 
 **There is still something to fight.** Beyond the last channel the ground stays thirsty, as [the circle](THE-CIRCLE.md#what-one-sees-of-it-while-playing) says. On this first evening nothing attacks anybody.
 
-`rules` decides how many boards and lumps there are. I have counted nothing.
+[The plan for leading the water](https://github.com/saschb2b/reclaim/pull/292) says where everything is. There are five boards, water for two of them, and four lumps. On the first evening everything is wet, so the boards only matter from the next day on.
 
 ## If the water came at night
 
