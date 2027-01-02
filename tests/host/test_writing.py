@@ -156,6 +156,12 @@ class BoardTests(unittest.TestCase):
             with self.subTest(page.name):
                 self.assertEqual(self.remarks(page), [])
 
+    def test_a_row_is_as_long_as_leaves_the_fewest_gaps(self):
+        for chapters, wide in (((2,), 2), ((4,), 2), ((6,), 3), ((8,), 2), ((9,), 3), ((2, 6, 2), 2)):
+            with self.subTest(chapters):
+                cells = [(chapter, '', '', 1, '') for chapter, many in enumerate(chapters) for _ in range(many)]
+                self.assertEqual(board.columns_for(cells), wide)
+
     @unittest.skipUnless(HAS_PICTURES, 'needs Pillow')
     def test_it_makes_a_sheet(self):
         page = self.page(shape=(160, 90))
