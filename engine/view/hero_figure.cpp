@@ -207,7 +207,7 @@ HeroBody::Turned HeroFigure::face(double around, const TiltedCamera& camera, con
     const double half = std::copysign(std::min(std::abs(around), kPi - std::abs(around)) * share * steep * (1 - std::min(std::abs(motion_.aside()) / kTurnsAway, 1.0)) / 2, around);
     const double away = std::min(std::cos(around), 0.0), bows = is_bare() ? 0 : static_cast<double>(body_.bows) * kPi / 180 * std::clamp((camera.cosine() - kLevel) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
     const double beside = std::abs(std::sin(around)), lifts = kLifts * (is_bare() || motion_.has_hat_off() ? kBare : 1) * (1 - kAside * beside);
-    const double lift = (lifts * (away < 0 ? beside : 1) * steep + bows * away * away) * (1 - motion_.holds()) / 2;  // A load needs the crown level from every side.
+    const double lift = (lifts * (away < 0 ? beside : 1) * steep + bows * away * away) * (1 - motion_.holds()) * (1 - std::min(motion_.nods() / kTurnsAway, 1.0)) / 2 - motion_.nods() * kPi / 360;  // A load needs the crown level from every side.
     const auto part = [](double number) { return static_cast<float>(number); };
     aside_ = -half * 360 / kPi;
     const double after = half + (feels_.turned() + motion_.leads() + motion_.aside()) * kPi / 360, leans = feels_.tilted() * (1 - motion_.holds()) * kPi / 360;

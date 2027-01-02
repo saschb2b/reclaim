@@ -154,6 +154,11 @@ Moment Taper::moment(const Rules& state) const {
         shown.act = Moment::kPush, part = std::fmod(state.time / length_of(Moment::kPush), 1);
     } else if (state.kneels()) {  // on the seat beside Gran, or on her heels: at the fire, and beside a jar
         shown.act = state.hero.sits && state.at_bench ? Moment::kBench : Moment::kSit, shown.aside = hero.aside;
+        if (state.after_days.sits && state.jar.is_down) {  // First she looks at Gran's jar, and then to where she wants to go.
+            const double looks = smooth(0.5, 1.1, state.after_days.t) - smooth(2.6, 3.4, state.after_days.t);
+            const double to_jar = -std::remainder(std::atan2(state.jar.at.y - hero.y, state.jar.at.x - hero.x) - hero.dir, kTau) * 180 / kPi;
+            shown.aside = clamp(to_jar, -65, 65) * looks, shown.nods = 30 * looks;
+        }
     } else if (const Talk::Step* const now = state.talk.now(); now && now->kind == Talk::Step::kPutsDown && !hero.moves) {
         shown.act = Moment::kPickUp, part = 1 - std::fabs(2 * state.talk.t / now->lasts - 1);  // down on her knees, and up again
     } else if (now && now->kind == Talk::Step::kLooksRound && !hero.moves) {

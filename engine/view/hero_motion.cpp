@@ -381,7 +381,8 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
     const auto comes_to = [&](double& now, float wish) { now = is_new ? static_cast<double>(wish) : now + std::clamp(static_cast<double>(wish) - now, -0.12 * passed, 0.12 * passed); };
     const bool sits = moment.act == HeroMoment::kSit || moment.act == HeroMoment::kBench;
     constexpr double kTurnsTo = 0.07;  // of what is left, in a step: nobody hurries here
-    aside_ = is_new ? (sits ? moment.aside : 0) : aside_ + ((sits ? moment.aside : 0) - aside_) * (1 - std::pow(1 - kTurnsTo, passed));
+    const double turns = is_new ? 1 : 1 - std::pow(1 - kTurnsTo, passed);
+    aside_ += ((sits ? moment.aside : 0) - aside_) * turns, nods_ += ((sits ? moment.nods : 0) - nods_) * turns;
     comes_to(looks_, next->looks), comes_to(holds_, next->holds);
     const double going = next->ahead > 0 ? 1 : 0;
     going_ = is_new ? going : going_ + std::clamp(going - going_, -0.16 * passed, 0.16 * passed);

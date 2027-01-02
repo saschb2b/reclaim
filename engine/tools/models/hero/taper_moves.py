@@ -556,8 +556,8 @@ ON_TOES = dict(ON_ONE_KNEE, hips=(.05, 1.0, -4.2), below=(0, 4, 0), above=(0, 9,
                right=((-1.9, -3.2, 5.9), (.60, -.74, -.18), (-.15, -.22, -1), (-1, .45, 0)), left=((1.9, -3.7, 6.5), (-.62, -.72, -.15), (.12, -.22, -1), (1, .45, 0)))
 UNTUCKS = mix(ON_TOES, AT_THE_JAR, .5)  # her toes go out behind her, and her knees stay where they are
 UNTUCKS = dict(UNTUCKS, feet=tuple((x, y + .45, z) for x, y, z in UNTUCKS['feet']))
-SITS_DOWN = 3.4  # seconds: down by 1.1, then she looks at the jar for a second and a half, and lifts her head
-sits_first = keys(((0, dict(REST, tops=((0, 0, 1), (0, 0, 1)))), (.12, ON_ONE_KNEE), (.21, ON_TOES), (.265, UNTUCKS), (.32, AT_THE_JAR), (.76, AT_THE_JAR), (1, FAR_AHEAD)))
+SITS_DOWN = 1.4  # seconds. Whether she then looks at a jar or ahead, the game says (HeroMoment::aside and nods).
+sits_first = keys(((0, dict(REST, tops=((0, 0, 1), (0, 0, 1)))), (.28, ON_ONE_KNEE), (.50, ON_TOES), (.64, UNTUCKS), (.80, dict(FAR_AHEAD, hips=(0, 1.5, -5.25), above=(0, 6, 0), head=(0, -6, 0))), (1, FAR_AHEAD)))
 
 
 def sits(t):
