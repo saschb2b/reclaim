@@ -47,6 +47,14 @@ void add_ledge_end(const Thing& ledge, int side, Corners& to);
 // A stone that lies loose, half sunken into what the wind has left
 void add_loose(double x, double y, double z, double r, double own, Corners& to);
 
+// The logs and stumps around the fire of the camp, one after the other. `back` is where its turn is: whoever sits on it has to come after it.
+struct CampWood {
+    Point at;
+    double back = 0;
+    Corners body;
+};
+std::vector<CampWood> camp_wood(const Land& land);
+
 // How high its foot stands. A ledge and a bank are where their turf goes on behind them at the same height.
 double foot_of(const Land& land, const Thing& thing);
 constexpr double kWallFrom = 30;  // A step of the ground is lower than that, and what is higher is a wall.
