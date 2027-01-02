@@ -155,7 +155,7 @@ struct Person : Body {
     int talks = 0, stage = -1;
 
     // What the hands are doing. A question can stop them in the middle of a pour.
-    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters } work = kIdle;
+    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire } work = kIdle;
     double worked = 0;
     bool paused = false;
     Work hands() const {

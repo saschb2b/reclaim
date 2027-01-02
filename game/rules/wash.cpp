@@ -39,6 +39,12 @@ bool Rules::wash(Person& one, double dt) {
         one.worked = one.long_way = one.wait = 0;
         one.inside = one.seat = false;
     }
+    if (one.work == Person::kBackToFire) {
+        const Point& seat = one.is_east ? one.west : one.east;
+        if (length(one.x - seat.x, one.y - seat.y) < 4) one.work = Person::kIdle;
+        else one.walks = true;  // A question on the way back interrupted her walk.
+        return false;
+    }
     const bool full = one.work == Person::kCarries || one.work == Person::kWaters;
     const Point object = full ? Wash::kBeans : Wash::kTub;
     const Point at = approach(one, hero, object, full ? 10 : 13);
@@ -53,7 +59,7 @@ bool Rules::wash(Person& one, double dt) {
     }
     one.work = Person::kWaters;
     if (one.worked < Wash::kPour) return true;
-    one.work = Person::kIdle, one.worked = 0;
+    one.work = Person::kBackToFire, one.worked = 0;
     one.seat = one.walks = true;  // find her place out of the smoke again
     return false;
 }
