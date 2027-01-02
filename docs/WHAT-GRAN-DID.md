@@ -2,6 +2,8 @@
 
 > **This page gives away the largest secret of the game.** Whoever wants to play first stops here.
 
+**There is a newer answer.** Since 2 January 2027 the proposal is [the circle](THE-CIRCLE.md), which came out of an idea of the owner. This page stays until they have decided.
+
 1 January 2027, by `story`. *Proposal, all of it.* The story is the owner's, and only the shape of [the deep](THE-DEEP.md) is decided.
 
 ## Three reasons

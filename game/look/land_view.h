@@ -65,6 +65,11 @@ public:
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
+    // For a trial, so the game leaves both as they are. The camera may draw back by so much, which has to be said before open(), and what lies beyond the edge of the land is
+    // drawn over the scene.
+    beyond::TiltedCamera::Sides slack;
+    void draw_back(const beyond::TiltedCamera::Sides& more);  // no more than that, and only until the next open()
+    std::function<void(const beyond::Hour&)> over_the_edge;
 
 private:
     bool prepare_land(const Rules& state);
@@ -108,6 +113,7 @@ private:
     const std::vector<beyond::Fall> falls_;
     beyond::Stage stage_;
     beyond::Size before_above_{};
+    beyond::TiltedCamera::Sides usual_;
 };
 
 }  // namespace reclaim
