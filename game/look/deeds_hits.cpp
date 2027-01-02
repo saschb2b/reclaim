@@ -164,7 +164,7 @@ void Deeds::show_earth(const Rules& state, Fx& fx) {
         Particle piece = from;
         piece.across = as_float(across), piece.down = as_float(down), piece.up = up;
         piece.size = size, piece.shape = Particle::kStone;
-        piece.seed = static_cast<uint8_t>(fx.between(Particle::kBlock, 63)), piece.turn = fx.between(0, as_float(kTau)), piece.spin = fx.around(0, 0.4f);
+        piece.seed = static_cast<uint8_t>(fx.between(0, Particle::kGlazed - 1)), piece.turn = fx.between(0, as_float(kTau)), piece.spin = fx.around(0, 0.4f);
         piece.weight = 0.05f, piece.bounce = 0.25f, piece.life = static_cast<int>(fx.between(28, 60)), piece.fades = 0.3f;
         piece.colour = piece.last = kEarth * fx.between(0.75f, 1.15f);
         fx.add(piece);
