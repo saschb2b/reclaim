@@ -10,8 +10,8 @@ This page is ours. The others in this folder come from Beyond as they are there 
 | The game's camera | 56 degrees down. Something 10 units high shows about 6, one that is 10 units further south about 8 |
 | True size | 5 pixels for a unit in a picture of 1280x960, so Taper is about 100 pixels high. Show a figure three times as large beside it |
 | Ground | Peat, dust, sand, mud, grass, shallow water, boards, by day, at night beside a fire, and in the rain |
-| Light | The engine's own, in steps. No part of a figure throws a shadow on another part |
-| Line | Near-black, .34 units around and .18 inside, for everybody (`kAround` and `kInside` in `engine/view/hero_figure.cpp`) |
+| Light | Still in steps, and no part of a figure throws a shadow on another part. `light` makes it soft, so paint no light and no shade into a picture |
+| Line | Still near-black, .34 units around and .18 inside. It goes, so a shape has to be clear without it (`kAround` and `kInside` in `engine/view/hero_figure.cpp`) |
 
 ## Taper's numbers
 
