@@ -2,7 +2,7 @@
 
 python tools/paint/bottom.py OUT.png wide|foot|boat|near [small]
 
-`wide` is the white basin from above, `foot` is its wall from the huts beside it, `boat` is what stands in the middle, as the game sees it, and `near` is the same from closer.
+`wide` is the white basin from above, `foot` is its wall from the ground in front of it, `boat` is what stands in the middle, as the game sees it, and `near` is the same from closer.
 Nothing here is generated or traced. Large pictures are painted in turns: call it again until OUT.png is there."""
 import os, sys, time
 import numpy as np
@@ -77,19 +77,6 @@ def wide(path, low=False):
         if len(Q) < 6: continue
         T = np.array([px(v_) for v_ in Q]); T[:, 0] = gaussian_filter(T[:, 0], 7, mode='nearest'); T = list(np.maximum.accumulate(gaussian_filter(T, (1.5, 0), mode='nearest'), 0)*(0, 1)+T*(1, 0)); wid = g.uniform(.7, 1.3)*K_; s.p.stroke(T, wid*1.8, 0xB2C8CE, load=.6, dry=.1, tooth=.15, step=2, pick=0); s.p.stroke(T, wid, 0xFBFFFD, dry=.1, tooth=.1, step=2, pick=0)
         x, y, _ = Q[-1]; R2 = [(x+(k**1.2)*16*np.cos(a1)+10*np.sin(k*1.3+a0*9), y+(k**1.2)*16*np.sin(a1), 6) for k in range(9)]; s.p.stroke([px(v_) for v_ in R2], 1.3*K_, 0x8FA7B2, dry=.1, tooth=.1, step=2, pick=0)
-    def scale(x, y): return e.on((x, y, 4))
-    def man(x, y, c, sit=False):
-        X0, Y0, k = scale(x, y); h = 13*k; h_ = h*(.62 if sit else 1); s.p.stroke([(X0+h*.1, Y0), (X0+h*.9, Y0+h*.16)], h*.24, 0x2E3844, dry=.1, tooth=.1, step=1, pick=0, load=.8); s.p.stroke([(X0, Y0), (X0, Y0-h_*.66)], h*.42, c, press=(1.15, 1, .7), dry=.1, tooth=.1, step=1, pick=0); s.p.stroke([(X0-.1*h, Y0-h_*.86), (X0+.1*h, Y0-h_*.86)], h*.28, 0xC99A78 if g.random() < .5 else 0x4A3A3C, dry=.1, tooth=.1, step=1, pick=0)
-    def hut(x, y, flip=1, l0=66):
-        X0, Y0, k = scale(x, y); l = l0*.62*k; L_ = lambda q, w_, c_, **kw: s.p.stroke(q, max(w_, 1), c_, **{**dict(dry=.1, tooth=.1, step=1, pick=0), **kw}); L_([(X0-l*.4, Y0+l*.03), (X0+l*.66, Y0+l*.05)], l*.10, 0x2E3844); [L_([(X0+q*l, Y0-l*.02), (X0+q*l+l*.05, Y0-l*.02)], l*.08, 0x8E8C8A) for q in (-.42, -.25, .28, .42)]
-        for q in range(5): f = q/4; L_([(X0-l*(.50-.10*f), Y0-l*(.07+.24*f)), (X0, Y0-l*(.11+.26*f)), (X0+l*(.50-.10*f), Y0-l*(.07+.24*f))], l*.10, mixed(0x65503F, 0xB79B7E, f), press=(.5, 1, .5))
-        L_([(X0-l*.52, Y0-l*.30), (X0, Y0-l*.38), (X0+l*.52, Y0-l*.30)], l*.03, 0xD3BD9C); L_([(X0+flip*l*.1, Y0), (X0+flip*l*.1, Y0-l*.18)], l*.12, 0x2E2C34, press=(1, 1, 1))
-    for h_ in ((-62, -856, 1, 60), (-118, -866, 1, 70), (4, -858, -1, 52), (-160, -890, 1, 64), (54, -880, -1, 62)): hut(*h_)
-    fx, fy = -40, -925; X0, Y0, k = scale(fx, fy); m = np.exp(-(((xx2*K_-X0)/(46*k))**2+((yy2*K_-Y0)/(15*k))**2))[..., None]*.55; s.p.im[:] = s.p.im*(1-m)+np.clip(s.p.im*np.array((1.95, 1.4, .95)), 0, 1)*m
-    COATS = (0x7C5A4A, 0x4F6470, 0x8A7350, 0x5E5668, 0x9A6A48, 0x58705F)
-    for i, (x, y, sit) in enumerate(((-47, -909, 1), (-62, -915, 1), (-27, -910, 1), (-14, -918, 1), (86, -900, 0), (94, -902, 0), (-98, -895, 0), (-17, -932, 1), (-66, -930, 1), (-56, -944, 1), (-32, -946, 1), (26, -915, 0))): man(x, y, COATS[i % 6], sit)
-    for o_, h, w_, c_ in ((-2.5, 8, 5.4, 0xE0702A), (2.5, 9, 5.4, 0xE8862E), (0, 13, 4.6, 0xF6B548), (0, 7, 3.4, 0xFFE7A0)): s.p.stroke([(X0+o_*k, Y0), (X0+o_*k*.5, Y0-h*k)], w_*k, c_, press=(1, .8, .3), dry=.1, tooth=.1, step=1, pick=0)
-    for q in range(7): s.p.stroke([(X0+q*2*k, Y0-(24+q*19)*k), (X0+(6+q*5+g.normal()*3)*k, Y0-(44+q*20)*k)], (8+3*q)*k, 0xA9B3B9, load=.30-.035*q, dry=.3, tooth=.3, step=2, pick=0)
     return p
 
 
@@ -127,7 +114,7 @@ def lime_wall(R, TOP):
 
 
 def foot(s, e, c, way, P, K, K_, lev, path, CUPS):
-    """We stand beside the huts, and the wall goes up out of the picture. Nobody sees what is behind it"""
+    """We stand in front of it, and the wall goes up out of the picture. Nobody sees what is behind it, and only Taper is there"""
     from far import fog
     W_, H_ = s.W, s.H; g = s.r; X, Y = s.x/K_, s.y/K_; R, TOP = 650, 362; ground = gaussian_filter((K > 0).astype(np.float32), .7*K_)[..., None]; r_ = np.hypot(P[..., 0], P[..., 1]); on_wall = (K > 0) & (r_ < R+215) & (P[..., 2] > 2)
     s.veil(np.clip((Y-20)/300, 0, 1), 0x6C8093, .6); s.veil(np.exp(-(((X-400)/430)**2+((Y-70)/110)**2)), 0xB9C8CC, .60)          # the air is a little lighter up there
@@ -167,30 +154,23 @@ def foot(s, e, c, way, P, K, K_, lev, path, CUPS):
                 if q and (z > q[-1][2]+2 or z < 9): break
                 q.append((x, y, min(z, h)+.6))
             if len(q) > 12 and not -70 < cx < 120: T = np.array([px(a) for a in q[:int(g.integers(13, 31))]]); T = gaussian_filter(T, (2.2, 0), mode='nearest'); T[:, 1] = np.maximum.accumulate(T[:, 1]); w_ = g.uniform(.7, 1.3)*K_; L_(T, w_*2.4, 0xCFD9D6, load=.35, step=2); L_(T, w_*.8, 0xF4F6F0, load=.7, step=2, press=(1, 1, .4))
-    # the fire lights the foot of the wall, and the one who knocks throws a shadow that is much larger
+    # her fire lights the foot of the wall, and there her shadow is much larger than she is
     Xf, Yf, kf = e.on((20, -740, 0)); yy, xx = np.mgrid[0:H_, 0:W_]; u, w = (xx-Xf)/kf, (Yf-yy)/kf; wall_ = gaussian_filter(on_wall.astype(np.float32), .8*K_); m = 1.1*np.exp(-((u/96)**2+((w-16)/66)**2))*(w > -6)*wall_; m = (m*(.9+.2*s.n(20*K_)))[..., None]
     from PIL import Image, ImageDraw
     im = Image.new('L', (W_, H_)); dr = ImageDraw.Draw(im); S = 5.8; sx, sy = Xf+9*kf, Yf+3*kf; P2 = lambda a, b: (sx+a*S*kf, sy-b*S*kf); ln = lambda q, w_: (dr.line([P2(*a) for a in q], fill=255, width=int(w_*S*kf), joint='curve'), [dr.ellipse([P2(*a)[0]-w_*S*kf/2, P2(*a)[1]-w_*S*kf/2, P2(*a)[0]+w_*S*kf/2, P2(*a)[1]+w_*S*kf/2], fill=255) for a in q])
-    ln([(-.85, -.2), (-.55, 3.6)], 1.25); ln([(.75, -.2), (.5, 3.6)], 1.25); ln([(0, 3.4), (0, 6.5)], 2.5); ln([(-.75, 6.9), (.75, 6.9)], 1.5); ln([(0, 7.0), (0, 8.2)], .8); ln([(-.05, 8.75), (.05, 9.15)], 1.75); ln([(-.55, 9.25), (.5, 9.5)], 1.1); ln([(-1.0, 6.7), (-1.75, 4.6), (-1.5, 3.3)], .8); ln([(1.0, 6.9), (2.35, 8.3), (2.2, 10.6)], .85); ln([(2.1, 10.75), (2.35, 10.8)], .95)
+    fill = lambda q: dr.polygon([P2(*a) for a in q], fill=255)          # both arms are round the empty jar, so one sees only her elbows
+    ln([(-.62, -.2), (-.5, 3.6)], .92); ln([(.55, -.2), (.45, 3.6)], .92); fill([(-.85, 7.3), (.85, 7.3), (.95, 5.4), (1.75, 2.5), (.9, 2.2), (-.1, 2.45), (-1.0, 2.1), (-1.6, 2.4), (-.95, 5.4)]); ln([(-.55, 6.95), (.55, 6.95)], 1.0); ln([(0, 7.0), (0, 8.3)], .62); ln([(0, 8.5), (.05, 8.9)], 1.55)
+    ln([(-.8, 6.8), (-1.5, 5.4), (-.9, 4.5)], .62); ln([(.8, 6.8), (1.5, 5.4), (.9, 4.5)], .62); ln([(.55, 8.2), (.95, 7.4), (.85, 6.3), (1.15, 5.6)], .42)
+    fill([(-3.1, 8.95), (-2.2, 9.35), (-1.0, 9.65), (1.0, 9.75), (2.3, 9.6), (3.2, 9.35), (2.2, 9.2), (.9, 9.1), (-1.0, 9.0), (-2.2, 8.9)]); fill([(-1.15, 9.5), (-.95, 10.5), (-.6, 10.85), (.65, 10.95), (.98, 10.6), (1.15, 9.6)])
     sh = gaussian_filter(np.asarray(im).astype(np.float32)/255, .40*kf)[..., None]*np.clip(wall_, 0, 1)[..., None]; I = s.p.im; lit = np.clip(I*np.array((1.34, 1.08, .78))+np.array((.10, .045, 0)), 0, 1); dark = gaussian_filter(I, (5*K_, 5*K_, 0))*np.array((.42, .41, .47)); s.p.im[:] = I*(1-m)+lit*m; s.p.im[:] = s.p.im*(1-sh*.93)+dark*sh*.93
-    M = 8/22.                                                     # how large people are beside this wall
-    def man(x, y, col, sit=False, knock=None, h0=8.4):
-        X0, Y0, k = e.on((x, y, max(lev(x, y), -6))); h = h0*k; h_ = h*(.64 if sit else 1); L_([(X0, Y0), (X0+h*.7, Y0+h*.07)], h*.16, 0x2B3644, load=.8); sk = 0xC99A78 if g.random() < .6 else 0x8D6248
-        if not sit: [L_([(X0+q*h, Y0), (X0+q*h, Y0-h*.3)], h*.13, 0x3B3440, press=(1, 1, 1)) for q in (-.08, .09)]
-        L_([(X0, Y0-h_*(.1 if sit else .22)), (X0, Y0-h_*.70)], h*(.40 if sit else .32), col, press=(1.2, 1, .8)); knock and (L_([(X0+h*.08, Y0-h*.64), (X0+h*.22, Y0-h*.84), (X0+h*.20, Y0-h*1.06)], h*.12, col, press=(1, 1, .9)), L_([(X0+h*.20, Y0-h*1.05), (X0+h*.20, Y0-h*1.13)], h*.13, sk)); L_([(X0-h*.02, Y0-h_*.88), (X0+h*.03, Y0-h_*.88)], h*.24, sk if not knock else 0x3A2C2E); L_([(X0-h*.06, Y0-h_*.96), (X0+h*.08, Y0-h_*.96)], h*.15, 0x3A2C2E)
-    def hut(x, y, flip=1, l0=28):
-        X0, Y0, k = e.on((x, y, max(lev(x, y), -6))); l = l0*k; L_([(X0-l*.45, Y0+l*.02), (X0+l*.7, Y0+l*.035)], l*.07, 0x2B3644); L_([(X0-l*.40, Y0-l*.05), (X0+l*.40, Y0-l*.05)], l*.13, 0x34303A, press=(1, 1, 1)); [L_([(X0+q*l, Y0-l*.03), (X0+q*l+l*.05, Y0-l*.03)], l*.08, 0x8E8C8A) for q in (-.42, -.30, -.18, .24, .34, .43)]
-        for q in range(7): f = q/6; L_([(X0-l*(.52-.13*f), Y0-l*(.12+.20*f)), (X0-l*.2, Y0-l*(.11+.24*f)), (X0+l*.2, Y0-l*(.11+.24*f)), (X0+l*(.52-.13*f), Y0-l*(.12+.20*f))], l*.052, mixed(mixed(0x594639, 0xA58A6E, f), 0x8B98A0, .25*(q % 2)), press=(.6, 1, .6))
-        L_([(X0-l*.56, Y0-l*.33), (X0-l*.2, Y0-l*.372), (X0+l*.2, Y0-l*.372), (X0+l*.56, Y0-l*.33)], l*.03, 0xD3BD9C); L_([(X0+flip*l*.1, Y0), (X0+flip*l*.1, Y0-l*.17)], l*.12, 0x1F1D26, press=(1, 1, 1)); L_([(X0+flip*l*.17, Y0-l*.19), (X0+flip*l*.19, Y0-l*.02)], l*.035, 0x8A6B58)
-    for h_ in ((-84, -842, 1, 27), (-122, -868, 1, 31), (-46, -822, 1, 23), (98, -846, -1, 29), (128, -876, -1, 31)): hut(*h_)
     fx, fy = 22, -872; X0, Y0, k = e.on((fx, fy, lev(fx, fy))); yy, xx = np.mgrid[0:H_, 0:W_]; m = np.exp(-(((xx-X0)/(46*k))**2+((yy-Y0)/(9*k))**2))[..., None]*.62; s.p.im[:] = s.p.im*(1-m)+np.clip(s.p.im*np.array((2.2, 1.5, .95))+.03, 0, 1)*m
-    COATS = (0x7C5A4A, 0x4F6470, 0x8A7350, 0x5E5668, 0x9A6A48, 0x58705F); C_ = [(8, -862, 1), (36, -860, 1), (14, -856, 1), (29, -855, 1), (-30, -838, 0), (74, -850, 0), (79, -851, 0), (5, -874, 1), (40, -872, 1), (11, -885, 1), (33, -886, 1)]
-    for i, (x, y, sit) in enumerate(C_[:7]): man(x, y, COATS[i % 6], sit)
     a1 = np.radians(-88.6); rr = R+30
     while lev(np.cos(a1)*rr, np.sin(a1)*rr) > 3: rr += 1
-    x, y = np.cos(a1)*(rr+2), np.sin(a1)*(rr+2); man(x, y, 0x5E3A34, knock=True, h0=9.)
+    from people import COAT, CREAM, BRIM, TROUSERS
+    x, y = np.cos(a1)*(rr+34), np.sin(a1)*(rr+34); Xt, Yt, kt = e.on((x, y, max(lev(x, y), -6))); h = 9.4*kt; at = lambda *q: [(Xt+a*h, Yt-b*h) for a, b in q]          # she stands with her back to us and looks up at it
+    L_(at((0, 0), (-.1, .5)), h*.20, 0x2B3644, load=.8); [L_(at((a, 0), (a*.8, .36)), h*.12, TROUSERS, press=(1, 1, 1)) for a in (-.09, .09)]; L_(at((0, .22), (0, .76)), h*.36, COAT, press=(1.25, 1, .75)); [L_(at((a*.17, .70), (a*.25, .36)), h*.10, COAT, press=(1, 1, .9)) for a in (-1, 1)]
+    L_(at((-.30, .89), (0, .91), (.30, .89)), h*.09, CREAM, press=(.6, 1, .6)); L_(at((0, .92), (0, 1.06)), h*.24, CREAM, press=(1, 1, 1)); L_(at((-.11, .945), (.11, .945)), h*.05, BRIM, press=(1, 1, 1))
     for o_, h, w_, c_ in ((-1.4, 5, 3.0, 0xE0702A), (1.4, 5.6, 3.0, 0xE8862E), (0, 8, 2.6, 0xF6B548), (0, 4.2, 1.9, 0xFFE7A0)): L_([(X0+o_*k, Y0), (X0+o_*k*.5, Y0-h*k)], w_*k, c_, press=(1, .8, .3))
-    for i, (x, y, sit) in enumerate(C_[7:]): man(x, y, COATS[(i+3) % 6], sit)
     return p
 
 
