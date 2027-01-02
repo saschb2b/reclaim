@@ -33,6 +33,9 @@ void Bench::open(State::Part part) {
     if (part == State::kAgain) begin(kAgain);
     game.opening = part;
     game.hearth_lit = part == State::kSix || part == State::kAgain;
+    game.bucket.is_there = game.basket_stands = game.hearth_lit;
+    game.bucket.at = {496, 292};
+    game.basket_at = {474, 275};
     game.people.emplace_back();
     auto& her = game.people.front();
     her.x = gran.x, her.y = gran.y, her.dir = kPi, her.seat = true;
@@ -112,6 +115,9 @@ void Bench::play(Input input) {
         if (game.at_bench && !game.autumn) pose();
         return;
     }
+    game.bucket.step(kStep);
+    if (stage == kToBasket || stage == kBesideHouse || stage == kBehindHouse) return round_house();
+    if (!back) pass_bucket(input);
     if (chasing()) chase(input);
     else if (game.hat.wearer == Hat::kTaper) bring_hat(input);
     else if (game.talk.on() && !game.talk.across()) {
@@ -123,7 +129,7 @@ void Bench::play(Input input) {
                 returning = true;
                 back = 2;
                 game.gran.touch = game.gran.let_go = -1;
-            } else if (which == Talk::kBasket) return next_part();
+            } else if (which == Talk::kBasket) enter(kToBasket);
         }
     } else play_six(input);
     pose();
@@ -244,7 +250,7 @@ void Bench::chase(Input input) {
         her.x += 16, her.y += 8;
     }
     if (!her.seat && length(hat.at.x - her.x, hat.at.y - her.y) > 27)
-        game.walk_to(her, hat.at.x - 22, hat.at.y, 74, kStep);
+        game.walk_to(her, std::min(hat.at.x - 22, game.basket_at.x - 18), hat.at.y, 74, kStep);
     if (hat.height > 8 || length(hat.at.x - h.x, hat.at.y - h.y) > 16) return;
     hat.wearer = Hat::kTaper;
     if (!game.talk.on()) game.begin_talk(Talk::kTooBig, 0);
@@ -262,6 +268,53 @@ void Bench::bring_hat(Input input) {
         game.hat.wearer = Hat::kGran;
         game.begin_talk(Talk::kBasket, 0);
     }
+}
+
+// A boot taps the pail once. A straight push slides round its rim, even on keys.
+void Bench::pass_bucket(Input& input) {
+    auto& pail = game.bucket;
+    const Hero& h = game.hero;
+    const double push = length(input.x, input.y);
+    if (!pail.is_there || !push) return;
+    const double x = pail.at.x - h.x, y = pail.at.y - h.y, d = length(x, y);
+    const double into = x * input.x + y * input.y;
+    if (d > Bucket::kHalf + 4 || into <= 0) return;
+    if (pail.since >= Bucket::kRocks) {
+        pail.knock(std::atan2(input.y, input.x));
+        game.tell(Event::kTap, pail.at.x, pail.at.y);
+    }
+    const double along = (x * input.y < y * input.x ? -push : push) / d;
+    input.x = -y * along, input.y = x * along;
+}
+
+// Gran takes the inside of the bend. The basket is wide, so Taper needs the outside.
+void Bench::round_house() {
+    auto& h = game.hero;
+    auto& her = game.people.front();
+    game.step(kStep, {});
+    const bool behind = stage == kBehindHouse;
+    constexpr double kPace = 54;
+    const Point to = stage == kToBasket ? Point{game.basket_at.x, game.basket_at.y + 4} :
+        behind ? Point{kHouse.x + 38, kHouse.y - 78} : Point{game.basket_at.x, kHouse.y - 78};
+    const Point from{h.x, h.y};
+    const double left = game.walk_to(h, to.x, to.y, kPace, kStep);
+    h.moves = left > 1;
+    h.walked += length(h.x - from.x, h.y - from.y);
+    if (stage == kToBasket) {
+        if (left <= 1) {
+            game.basket = true;
+            game.basket_stands = false;
+            enter(kBesideHouse);
+        }
+    } else {
+        const double rest = game.walk_to(her, to.x - 20, to.y + 18, kPace, kStep);
+        her.walks = rest > 1;
+        if (left <= 1 && rest <= 1) {
+            if (behind) return next_part();
+            enter(kBehindHouse);
+        }
+    }
+    pose();
 }
 
 }  // namespace reclaim
