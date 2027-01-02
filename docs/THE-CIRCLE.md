@@ -197,7 +197,7 @@ Everybody hears or sees these things early, and nobody stresses them. The small 
 3. "It takes forty people to keep a spring."
 4. In the harbour Taper asks when the old man died, and somebody says: "We don't say that here."
 5. Okka says: "Don't lie down up there." One thinks of the hills. Somebody else says that children can sleep there, because they never lie still.
-6. Okka says that Rike left in the night in which her mother died. Jelle remembers that the mill wheel was wet on one morning, long ago. It was the same night, and nobody in the game puts the two together.
+6. Okka says that Rike left in the night in which her mother died. Jelle remembers that the mill wheel was wet on one morning, long ago. It was the same night. Okka puts the two together at the mill, on [the evening with the water](THE-FIRST-WATER.md#wheel), and she says nothing.
 7. On the heath one jar of ashes fills a whole lake. In the harbour a funeral lifts the spring by the width of a hand.
 
 ## What must not happen

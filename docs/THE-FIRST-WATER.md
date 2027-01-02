@@ -215,9 +215,13 @@ The owner wants a land to get a second game when its water is back. These are th
 
 | | For the first time | What it is good for on all later days | In the game today |
 | --- | --- | --- | --- |
-| **Lead the water** | `Wheel`. A second board beside it leads to Okka's beans | In the old channels stand more such boards. Each lets the water go to one side and keeps it from the other. Where it runs the hills sleep, and something grows. Where it is missing the ground gets up at night | The ditch and the channel are there. The boards are new |
+| **Lead the water** | `Wheel`. A second board beside it leads to Okka's beans, and then the mill gets less | In the old channels stand more such boards. Each lets the water go to one side and keeps it from the other. Where it runs the hills sleep, and something grows. Where it is missing the ground gets up at night | The ditch and the channel are there. The boards are new |
 | **Ride on the large leaves** | `GoodNight`. The first one lies beside the shore | One sweeps, and the wind pushes the leaf across the lake. So one gets to the island, where nobody could go in and out before | There. [A leaf shows when it is going to sink](https://github.com/saschb2b/reclaim/pull/269) |
 | **Wake up whoever has dried out** | `OneMore` | Dry lumps lie all over the heath, below roots and in old walls. On the dry heath one goes past them and has nothing to give. Now the bottle is full. Each one that wakes up runs to the nearest wet ground, and sits there on the next day | Only the small one can wake up so far |
+
+**There is one stream, and it is never enough for all channels at once.** Whoever leads it to the beans takes it from the mill, and the wheel stands still again. So the player practises in small what the whole story asks at the end: who gets the water? The rule also goes on working if the heath loses a part of its water later. Then there is less to share out, and the boards stay the same.
+
+**No choice breaks anything for good.** One can change a board at any time. The beans only hang their leaves until water comes back, and the wheel turns again as soon as it gets some. Nobody at the camp is angry about a board.
 
 **They belong together.** A lump far away from the lake can only stay awake if water gets there. So one leads the water to it first. To reach some of the boards one needs a leaf.
 
@@ -250,7 +254,7 @@ Without the walking. I have counted three seconds for each line and added what o
 
 - **Water:** it has to get from the spring to the mill and fill the lake by dark. The game does that in about 90 seconds already, and [the times](research/water-of-the-heath.md#the-line-of-time) stand in the research.
 - **Hills:** five lie at the shore with their grass in the water. The sixth runs in, drinks and lies down. In the game they stand there and drink, [as in the picture](CONCEPTS.md).
-- **The board at the mill,** and a second one that leads to the beans.
+- **The board at the mill,** and a second one that leads to the beans. If both are up, the water is not enough for both.
 - **Taper:** pulls a board up with somebody, carries four cups, and lays her hand on a hill.
 - **Fenna:** jumps with both feet, pours water over her head, and falls asleep standing.
 - **Tjark and Jelle:** jump, pull the board, and turn their stools round.
@@ -260,11 +264,22 @@ Without the walking. I have counted three seconds for each line and added what o
 
 ## What may go wrong
 
-- **Jelle's wet wheel** may say too much. Until now [the people](PEOPLE.md#who-knows-what) had it that nobody puts it together with the night in which Geske died. Here Okka does, and she says nothing about it.
+- **Jelle's wet wheel** may say too much. On this evening Okka puts it together with the night in which Geske died, as [the people](PEOPLE.md#who-knows-what) say. She says nothing about it, and one only sees her hold on to the post.
 - **Okka is interrupted twice.** A third time would look like a trick, so at the fire she stops by herself. The reason is always the same: she sees how glad they are.
 - **Somebody may be angry with her.** Then one line is missing that shows how hard it is for her. The full cup has to do that.
 - **The feast could get too long** for somebody who wants to try out the lake. They can leave at any time, and the others go on without them.
 - **Two things that give water to somebody who does not wake up** stand beside each other at the end: the small one and Okka's cup. Nobody points at it.
+
+## What two readers said
+
+Two Claudes that knew nothing else read the day and this evening in one go. No person has read it yet.
+
+- **Where the water comes from:** both say that it comes from the dead, and that Gran's ashes made the spring run. One is about 80 percent sure. It also thinks that the spring gives water whenever it gets a dead person.
+- **Both guess that Okka's mother lay down there,** and that her death had to do with water. They took it from "don't lie down up there", "I thought it didn't work any more", and Jelle's wet wheel. Nobody had told them.
+- **Neither knows** what Rike did in that night, or whether the mother went up because she wanted to.
+- **Both say why Okka is silent:** she sees how glad the others are. Neither is angry with her.
+- **Both liked** the sixth hill that is late, and the full cup in front of the jar.
+- **One thing felt arranged** to each of them. For one it was that Fenna comes just when Okka begins to speak. For the other it was that Jelle remembers the wet wheel just then.
 
 ## What I left out
 
