@@ -1,4 +1,4 @@
-"""python tools/paint/below.py OUT.png NAME: the chosen ideas for the deep, painted properly. NAME: land, day, night, pool, stones, shells. A large one takes several goes: call it again until the picture is there. With `small` it is half as large, for a quick look.
+"""python tools/paint/below.py OUT.png NAME: the chosen ideas for the deep, painted properly. NAME: land, drip, day, night, pool, stones, shells. A large one takes several goes: call it again until the picture is there. With `small` it is half as large, for a quick look.
 
 All from the game's own eye: 56 degrees down, 460 away, 400 wide. Taper is 22 high. What lies far below is smaller there by itself.
 """
@@ -175,6 +175,53 @@ def day(p): harbour(p)
 def night(p): harbour(p, True)
 
 
+FOG = dict(sun=(-.5, -.45, .74), warm=(.66, .67, .62), cool=(.50, .56, .64)); deep.LIGHT[id(FOG)] = (-.5, -.45, .74)
+# the basins of the second shore: where, how high their rim is, how wide, how old (0 thin and white, 1 thick and grown over), and into which one they run over
+BOWLS = ((-182, 46, 44, 30, .25, 5), (-112, 44, 40, 38, .95, 6), (-30, 42, 44, 24, 0., 7), (36, 42, 36, 40, .55, 8), (112, 42, 42, 27, .05, 9), (-158, -4, 14, 27, .6, 11), (-92, -10, 6, 24, 0., 12), (-14, -14, 8, 43, 1., 13), (66, -12, 12, 26, .2, 14), (134, -14, 10, 38, .85, 15), (172, 44, 34, 34, .75, 9),
+         (-186, -56, -16, 36, .1, 17), (-106, -58, -22, 29, .7, 18), (-42, -70, -24, 24, .05, 19), (40, -62, -22, 34, .4, 19), (104, -72, -28, 30, 0., 20), (172, -66, -24, 36, .65, 21), (-150, -112, -52, 34, .85, None), (-72, -118, -54, 30, .2, None), (4, -116, -54, 36, .95, None), (74, -120, -58, 28, .1, None), (140, -124, -60, 34, .5, None))
+
+
+def drip(p):
+    """The second shore from the game's own view. The meadows hang behind her, over the highest basins, so that nothing is ever between her and the eye"""
+    from cut import lime
+    n, cell, up = 900, .7, 20; xx, yy, s = grid(n, cell, 5, up); o = (-n*cell/2, -n*cell/2+up); g = np.random.default_rng(9); base = .42*yy-26+5*(s(40, 1)-.5); base = base+np.clip(yy-78-9*np.sin(xx*.035)-6*np.sin(xx*.09), 0, 60)*6; Z = base.copy(); k = s(30, 2)[..., None]; fine = s(7, 3)[..., None]; C = np.array((.60, .63, .60))*(.82+.2*k+.14*fine); rock = np.clip((base-34)/20, 0, 1)[..., None]*(yy > 70)[..., None]; C = C*(1-rock)+np.array((.40, .43, .40))*(.7+.35*k+.25*fine)*rock; out = []
+    for i, (x, y, z, r, age, to) in enumerate(BOWLS):
+        q = [(m, g.uniform(.02, b), g.uniform(0, 6.3)) for m, b in ((2, .09), (3, .07), (5, .03))]; f = lambda t, q=q: 1+sum(a*np.sin(m*t+u) for m, a, u in q); out.append(f); t = np.arctan2(yy-y, xx-x); d = np.hypot(xx-x, yy-y)/f(t); rim = r*(.09+.24*age); inner = r-rim; flute = (1.1-.5*age)*np.sin(t*(26-10*age)+4*np.sin(t*3+i))+.8*np.sin(t*11+i); spread = 3.2-1.5*age
+        lip = z+1.6*np.sqrt(np.clip(1-((d-inner-rim*.5)/(rim*.56))**2, 0, 1))*(1+age); side = z-np.clip(d-r+1.1+flute*.5*np.clip((d-r)/5, 0, 1), 0, None)*spread-.06*np.clip(d-r, 0, None)**2*0; h = np.where(d < inner, z-1.8, np.where(d < r, lip, side))
+        if to is not None:                                        # the place where it runs over is a little lower, and smooth from the water
+            a = np.arctan2(BOWLS[to][1]-y, BOWLS[to][0]-x); w = np.abs(np.arctan2(np.sin(t-a), np.cos(t-a)))*r < 3.6+1.5*age; h = np.where(w & (d >= inner) & (d < r), z-1.5, h)
+        m = h > Z-.01; m &= (d < r) | (h > base); Z = np.where(m, h, Z); c = mixed(lime(age), 0x6E7884, .04); tone = np.ones_like(d)*(.90+.12*fine[..., 0]); side_ = (d >= r); tone = np.where(side_, .86+.10*np.sin(t*(26-10*age)+4*np.sin(t*3+i))-.16*np.clip((d-r)/14, 0, 1), tone)
+        if age > .4 and m.any(): tone = np.where((d >= inner) & (d < r), tone-.13*(np.sin((d-inner)/rim*6.28*(1.5+2*age)+.7*np.sin(t*7)) > .72), tone)
+        c_ = c*tone[..., None]; moss = np.clip((s(9, 4)+.25*s(3, 6)-1.02+.52*age)*6, 0, 1)*(d > inner+1.2)*np.clip((r+15-d)/9, 0, 1)*(age > .5); c_ = c_*(1-moss[..., None])+np.array((.42, .53, .28))*(.75+.5*fine)*moss[..., None]; wet = (d < inner)[..., None]; deep_ = np.clip((inner-d)/(inner*.55), 0, 1)[..., None]; water = mixed(0xB4CDC9, 0x7FA098, age)*(1-deep_)+mixed(0x86B1AD, 0x345F5E, age)*deep_; C = np.where(m[..., None], np.where(wet, water*(.96+.08*k), c_), C)
+    low = np.clip(1-(Z-base)/10, 0, 1)*np.clip((70-yy)/20, 0, 1); C = C*(1-.22*low[..., None])                # it is darker between them
+    nets = ((-108, 50, 90, 128, 40, 11), (48, 50, 90, 136, 40, 12), (178, 58, 98, 84, 32, 9))
+    for x, y, z, w, l, sag in nets: a = np.hypot((xx-x-14)/(w*.55), (yy-y-12)/(l*.9)); C = C*(1-.24*np.clip((1.15-a)/.4, 0, 1)[..., None]*np.array((1, .9, .75)))
+    wall = lambda x, y, z: C[np.clip(((np.asarray(y)-o[1])/cell+.5).astype(int), 0, n-1), np.clip(((np.asarray(x)-o[0])/cell+.5).astype(int), 0, n-1)]; sky = ((.05, .98, .13, .10), (.93, 1.0, .13, .11), (.45, 1.07, .20, .09), (-.01, .55, .05, .06), (1.0, .50, .05, .06))
+    v = View(p, Land(Z, np.clip(C, 0, 1), cell, o, wall), Eye.game((0, 8, 0), (W, H)), FOG, 95, 0xC6D3D4, above=30, sizes=FINE, veil=puffs(sky, 9, 60, 0xDCE4E2, 0xB3C3C8)); z0 = lambda x, y: level(Z, o, cell, x, y); on = lambda i, t, k=1.: (BOWLS[i][0]+np.cos(t)*BOWLS[i][3]*out[i](t)*k, BOWLS[i][1]+np.sin(t)*BOWLS[i][3]*out[i](t)*k)
+    for i in np.argsort([-b[1] for b in BOWLS]):
+        x, y, z, r, age, to = BOWLS[i]; a = float(np.clip(1-np.exp(min(z+38, 0)/95), 0, 1))
+        for _ in range(int(3+r*.12)): t, k = g.uniform(0, 6.3), g.uniform(0, .5); q = on(i, t, k); v.line([(q[0]-2.5, q[1], z-1.6), (q[0]+g.uniform(2, 5), q[1], z-1.6)], .5, mixed(0xF6FFFC, 0xC6D3D4, a))
+        if age > .5:
+            for t in g.uniform(0, 6.3, int(30*age)): q = on(i, t, g.uniform(1-.2*age, 1.0)); b = Bodies(); tuft(b, g, n=int(g.integers(3, 7)), tall=g.uniform(2.5, 5.5), col=(0x7E9E4E, 0x9DB862, 0x5F8040, 0xB9CC7A)); v.put(b, (*q, max(z0(*q), z)), hide=False, least=1.)
+        if to is not None:                                        # it runs over into the next one
+            X, Y, Z2, r2 = BOWLS[to][:4]; t = np.arctan2(Y-y, X-x); w = 3.4+1.6*age; A, B, E = (np.array(q) for q in (on(i, t, 1-(.09+.24*age)-.06), on(i, t, 1.), on(to, np.arctan2(y-Y, x-X), .70))); q, h = [(*A, z-1.2), (*B, z-.6)], z-.6
+            for u in np.linspace(.12, 1, 9): c = B*(1-u)+E*u; h = max(min(h, z0(*c)+.6), Z2-1); q.append((*c, h if u < 1 else Z2-1))        # down its own side, never up again
+            for o_, k, c in ((0, 1, 0xB9DADB), (-.5, .55, 0xE6F5F3), (.6, .25, 0xFFFFFF)): v.line([(a_+o_, b_, c_) for a_, b_, c_ in q], w*k, c, press=(.7, .8, 1.5))
+            for k in (1, 1.8): v.p.stroke([v.e.on((E[0]+np.cos(u)*w*1.5*k, E[1]+np.sin(u)*w*1.1*k, Z2-1.5))[:2] for u in np.linspace(-2.9, .1, 9)], 1.1*U*.4, 0xF6FFFC, dry=.1, tooth=.1, step=2, pick=0)
+    fall = lambda x, y, z: [v.line([(x, y, h), (x, y, max(h-g.uniform(3, 5.5), z))], .62, 0xFFFFFF) for h in np.arange(NZ-3-g.uniform(0, 6), z+3, -g.uniform(8, 11))]+[v.p.stroke([v.e.on((x+np.cos(u)*q, y+np.sin(u)*q, z+.2))[:2] for u in np.linspace(0, 6.28, 14)], max(.35*U, 1), 0xFFFFFF, dry=.1, tooth=.1, step=2, pick=0) for q in (2.2, 4.6)]
+    for x, y, z, w, l, sag in sorted(nets, key=lambda q: -q[1]):
+        hang = lambda u, v_: (x+u*w/2*(1-.10*v_*v_), y+v_*l/2*(1-.25*u*u), z-sag*(1-u*u)*(1-.55*v_*v_)+2*np.sin(u*5+x)); NZ = z-sag
+        for u in g.uniform(-.74, .74, int(w/7)):                  # the drops fall from the lower edge, straight into the water below it
+            q = hang(u, -.95); i = min(range(len(BOWLS)), key=lambda i: np.hypot(BOWLS[i][0]-q[0], BOWLS[i][1]-q[1]+4)); X, Y, Z2, r = BOWLS[i][:4]; c = (np.clip(q[0], X-r*.55, X+r*.55), np.clip(q[1]+g.uniform(-6, 12), Y-r*.5, Y+r*.5)); NZ = q[2]; fall(*c, Z2-1.5)
+        for u in np.linspace(-.9, .9, int(w/13)): e = hang(u, -.9); h = (-.55, .1, .7)[int(np.clip((u+1)*1.5, 0, 2))]; v.line([(x+h*w/2+4, y+90, z+150), (x+(h*.4+u*.6)*w/2, y+l*.9, z+62), (e[0], y+l*.35, z+6)], .8, 0xCDBB8C)
+        b = Bodies(); V = np.linspace(-1, 1, 7); P = np.linspace(-1, 1, 15); [b.sheet(([hang(a, c) for a in P], [hang(a, c2) for a in P]), (0x93AE5A, 0x77954C, 0x56703C), 0x4B4230, group='net') for c, c2 in zip(V[:-1], V[1:])]; v.put(b, (0, 0, 0), hide=False)
+        for _ in range(int(w*2.6)): u, c = g.uniform(-.97, .97), g.uniform(-1, .95); q = hang(u, c); k = (0x6F9646, 0x9FB95C, 0xC3D07C, 0x5F8040)[g.integers(4)]; h = g.uniform(2.5, 6); v.line([q, (q[0]+g.normal()*1.2, q[1], q[2]+h)], .8, k, press=(1, .8, .3))
+        for _ in range(int(w/22)): q = hang(g.uniform(-.75, .75), g.uniform(-.2, .8)); b = Bodies(); r = g.uniform(4, 6.5); b.limb((0, 0, 0), (0, 0, 7), 1.1, .8, 0x6B5243); b.ball((0, 0, 9+r*.4), (r, r, r*.8), 0x6E8E48); b.ball((-r*.5, -1, 8+r*.2), (r*.6, r*.6, r*.5), 0x8AA95A); v.put(b, q, hide=False)
+        for j, drop in enumerate((0, 4.5, 9, 13)): v.line([(a_, b_-.5, c_-drop*(1-.5*u*u)) for u in np.linspace(-1, 1, 17) for a_, b_, c_ in [hang(u, -1)]], (1.7, .7, .7, .9)[j], 0xDCCB9C)
+        for u in np.linspace(-.96, .96, int(w/4.6)): a_, b_, c_ = hang(u, -1); q = 13*(1-.5*u*u); v.line([(a_, b_-.5, c_), (a_+.8, b_-.5, c_-q)], .65, 0xCDBB8C); g.random() < .55 and v.line([(a_+.8, b_-.5, c_-q-.4), (a_+.8, b_-.5, c_-q-1.8)], 1.3, 0xFFFFFF)
+    i = 7; q = on(i, -2.35, .84); v.her((*q, z0(*q)), 60)
+
+
 def near_pile(v, g, cols):
     """One of them, near enough to see it: the lowest stone has let go, one climbs, and one lies down on top"""
     b = Bodies(); h, s = 0, 1.9
@@ -210,7 +257,7 @@ def shells(p): deep.n6(p, near_shells)
 def pool(p): deep.s2(p)
 
 
-ALL = dict(land=land, day=day, night=night, pool=pool, stones=stones, shells=shells)
+ALL = dict(land=land, drip=drip, day=day, night=night, pool=pool, stones=stones, shells=shells)
 
 if __name__ == '__main__':
     import time
