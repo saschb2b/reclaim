@@ -16,6 +16,7 @@ enum Sounding {
     kAir,                        // at the ear that stands in the wind
     kFlames, kGlow,              // of a fire: what flutters, and what hisses
     kFar,                        // woods beyond the hills, of which the air has left the low part
+    kHardWind, kBehindHat,         // the night on the dry lake: its wind, and what is left of it behind a hat
     kCatches,                    // it takes hold
     kDeepLeft, kDeepRight,       // one breath of what lies under the step, for each ear
     kCracks, kCracksEnd = kCracks + 10,
@@ -48,14 +49,17 @@ enum Sounding {
     kCrustCracks = kGoatsEnd,                                   // the dry earth on the small one: it cracks,
     kCrustFalls, kCrustFallsEnd = kCrustFalls + 3,              // comes off in three pieces,
     kCrustShakes = kCrustFallsEnd,                              // and the rest is shaken off
-    kSoundings
+    kFirstBreath,                                               // Then it breathes for the first time.
+    kCrumbs, kCrumbsEnd = kCrumbs + 8,                          // what the wind pulls off a dry one,
+    kCork = kCrumbsEnd, kSip, kLastDrops, kLastDropsEnd = kLastDrops + 3,  // and the last water in the bottle
+    kSoundings = kLastDropsEnd
 };
 
 Wave make_sound(int which);
 const char* name_of_sound(int which);
-constexpr bool is_loop(int which) { return which <= kFar; }
+constexpr bool is_loop(int which) { return which <= kBehindHat; }
 
 // So many seconds until each loop begins again. No two share a factor: what sounds together now does not come together again for hours.
-constexpr int kLoopSeconds[] = {11, 13, 9, 17, 19, 25, 16, 7, 23};
+constexpr int kLoopSeconds[] = {11, 13, 9, 17, 19, 25, 16, 7, 23, 29, 31};
 
 }  // namespace reclaim
