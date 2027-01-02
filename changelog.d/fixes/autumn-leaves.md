@@ -1,0 +1,1 @@
+- **Autumn at Gran's house no longer stutters.** It did at the start of the morning, and again whenever a leaf flew up or came down.

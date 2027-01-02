@@ -108,18 +108,6 @@ struct YardProps {
             const double y = 18 + hash(i, 7) * 70 + 3 * std::abs(wind) * std::sin(t / 7);
             line(t - 62, y, t - 59, y + std::sin(t / 4), 0.55, 0xffdf8a);
         }
-        const auto& hat = g.hat;
-        auto at = view.seen(hat.at.x, hat.at.y, hat.height);
-        const double x = at.x * width + (hat.wearer == State::Hat::kGran ? 6 * scale : 0), y = at.y * height;
-        const auto ring = [&](double above, double a, double b, int colour) {
-            draw.set_colour(colour);
-            const double centre = y - above * scale;
-            draw.ellipse(x - a * scale, centre - b * scale, x + a * scale, centre + b * scale, false);
-        };
-        ring(0, 12, 6, 0x224472);
-        ring(1, 12, 6, 0x4ca2e6);
-        ring(3, 7, 5, 0x2d4891);
-        ring(5, 7, 5, 0x6bc5ff);
     }
 };
 }  // namespace reclaim

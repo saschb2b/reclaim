@@ -20,15 +20,20 @@ WORKFLOW = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
 
 class GitHub:
     """Answers as GitHub does, and remembers what it was asked."""
-    def __init__(self, laid=False, ends='success', knows=True, says=''):
-        self.laid, self.ends, self.knows, self.says, self.going, self.calls = laid, ends, knows, says, False, []
+    def __init__(self, laid=False, ends=('success',), knows=True, says=''):
+        self.laid, self.ends, self.knows, self.says, self.going, self.calls = laid, list(ends), knows, says, False, []
+        self.pictures = {'noon.png': b'picture', away.SAID: b'> shot noon.png\n9 seconds\n'}
 
     def __call__(self, *words, may_fail=False):
         words = [str(word) for word in words]
         self.calls.append(words[:2] if words[0] != 'api' else ['api'])
         if words[:2] == ['workflow', 'run']:
-            self.going, self.ref = self.knows, words[words.index('--ref') + 1]
-            return self.says if self.knows else None
+            self.going, self.given = True, words
+            return self.says
+        if words[:2] == ['run', 'download'] and 'Pictures' in words:
+            for name, what in self.pictures.items():
+                (Path(words[-1]) / name).write_bytes(what)
+            return '' if self.pictures else None
         if words[:2] == ['run', 'download']:
             for name in ('shot', 'reclaim'):
                 (Path(words[-1]) / (name + away.SYSTEMS[sys.platform][1])).write_bytes(b'program')
@@ -39,8 +44,11 @@ class GitHub:
             return '77' if self.laid else ''
         if '/workflows/' in words[1]:
             return '77' if self.going else ''
-        self.going, self.laid = False, self.ends == 'success'
-        return self.ends
+        if '/commits/' in words[1]:
+            return COMMIT if self.knows else None
+        self.going, end = False, self.ends.pop(0)
+        self.laid = end == 'success'
+        return end
 
 
 @unittest.skipUnless(sys.platform in away.SYSTEMS, 'GitHub builds for Windows and Linux')
@@ -53,8 +61,8 @@ class AwayTests(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def ask(self, hub, names=('shot',), changed='', heads=f'{COMMIT}\trefs/heads/land/straw', of='HEAD'):
-        answers = {'fetch': '', 'status': changed, 'ls-remote': heads}
+    def ask(self, hub, names=('shot',), changed='', of='HEAD'):
+        answers = {'fetch': '', 'status': changed}
 
         def git(*words, **_):
             if words[0] == 'rev-parse':
@@ -75,7 +83,9 @@ class AwayTests(unittest.TestCase):
     def test_it_builds_once_and_then_it_is_here(self):
         hub = GitHub()
         result, said = self.ask(hub)
-        self.assertEqual((result, hub.ref), (0, 'land/straw'))
+        self.assertEqual(result, 0)
+        self.assertIn(f'commit={COMMIT}', hub.given)
+        self.assertEqual(hub.given[hub.given.index('--ref') + 1], 'main', 'the recipe is always the newest one')
         self.assertIn(f'.build/github/{COMMIT[:8]}/shot', said)
         calls = len(hub.calls)
         self.assertEqual(self.ask(hub, ('shot', 'reclaim'))[0], 0)
@@ -84,6 +94,45 @@ class AwayTests(unittest.TestCase):
     def test_a_newer_program_says_which_run_it_is(self):
         hub = GitHub(says='https://github.com/some/where/actions/runs/88')
         self.assertIn('/runs/88', self.ask(hub)[1])
+
+    def order(self, hub, *looks, changed=''):
+        said = io.StringIO()
+        git = lambda *words, **_: {'status': changed, 'rev-parse': COMMIT}.get(words[0], '')
+        with mock.patch.object(away, 'gh', hub), contextlib.redirect_stdout(said):
+            try:
+                result = away.draw(git, 'some/where', self.root / 'mine', looks or ['shot noon.png'], 'HEAD')
+            except SystemExit as stop:
+                result = str(stop.code)
+        return result, said.getvalue()
+
+    def test_github_draws_what_one_orders(self):
+        (self.root / 'mine').mkdir()
+        (self.root / 'mine/noon.png').write_bytes(b'the one from before')
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        result, said = self.order(hub, 'shot noon.png', 'shot night.png clock=0.9')
+        self.assertEqual(result, 0)
+        self.assertIn('looks=shot noon.png\nshot night.png clock=0.9', hub.given)
+        self.assertIn(f'commit={COMMIT}', hub.given)
+        self.assertEqual([one.name for one in (self.root / 'mine').iterdir()], ['noon.png'], 'nothing else stays there')
+        self.assertEqual((self.root / 'mine/noon.png').read_bytes(), b'picture')
+        self.assertIn('9 seconds', said)
+
+    def test_a_picture_that_fails_does_not_keep_the_others(self):
+        says = 'https://github.com/some/where/actions/runs/88'
+        result, said = self.order(GitHub(says=says, ends=['failure']))
+        self.assertEqual(result, 1)
+        self.assertIn('noon.png', said)
+        hub = GitHub(says=says, ends=['failure'])
+        hub.pictures = {}
+        result, said = self.order(hub)
+        self.assertEqual(result, 1)
+        self.assertIn('expected a hat', said)
+
+    def test_it_draws_only_what_you_have_pushed(self):
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        self.assertIn('only here', self.order(hub, changed=' M game/look/hat.cpp')[0])
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+        self.assertIn('newer', self.order(GitHub())[0])
 
     def test_what_somebody_has_built_is_only_brought(self):
         hub = GitHub(laid=True)
@@ -96,8 +145,16 @@ class AwayTests(unittest.TestCase):
         self.assertEqual(self.ask(hub)[0], 0)
         self.assertNotIn(['workflow', 'run'], hub.calls)
 
+    def test_a_run_that_something_newer_has_stopped_is_asked_for_again(self):
+        hub = GitHub(ends=['cancelled'] * 9)
+        self.assertIn('three times', self.ask(hub)[0])
+        self.assertEqual(hub.calls.count(['workflow', 'run']), away.TRIES)
+        hub = GitHub(ends=['cancelled', 'success'])
+        self.assertEqual(self.ask(hub)[0], 0)
+        self.assertEqual(hub.calls.count(['workflow', 'run']), 2)
+
     def test_it_says_what_does_not_compile(self):
-        result, said = self.ask(GitHub(ends='failure'))
+        result, said = self.ask(GitHub(ends=['failure']))
         self.assertEqual(result, 1)
         self.assertIn('hat.cpp:7:9: error: expected a hat', said)
         self.assertNotIn('ninja', said)
@@ -105,8 +162,9 @@ class AwayTests(unittest.TestCase):
     def test_it_never_builds_something_else_than_you_have(self):
         hub = GitHub()
         self.assertIn('only here', self.ask(hub, changed=' M game/look/hat.cpp')[0])
-        self.assertIn('Push it first', self.ask(hub, heads='')[0])
-        self.assertIn('newest `main`', self.ask(GitHub(knows=False))[0])
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+        hub = GitHub(knows=False)
+        self.assertIn('Push it first', self.ask(hub)[0])
         self.assertNotIn(['workflow', 'run'], hub.calls)
         self.assertEqual(self.ask(GitHub(), changed=' M game/look/hat.cpp', of='origin/main')[0], 0, 'an older commit has nothing to do with what is changed here')
 
@@ -136,11 +194,17 @@ class WorkflowTests(unittest.TestCase):
         self.assertRegex(gate, r"name: \$\{\{ inputs\.programs && 'Programs only' \|\|")
         self.assertEqual(WORKFLOW.count("'CI gate'"), 1)
 
+    def test_programs_of_another_commit_never_go_into_the_cache_of_main(self):
+        save = WORKFLOW[WORKFLOW.index('actions/cache/save@'):]
+        self.assertRegex(save, r"if: .*github\.ref == 'refs/heads/main' && !inputs\.programs\n")
+        self.assertEqual(WORKFLOW.count('ref: ${{ inputs.commit }}'), 2)
+
     def test_the_command_offers_what_github_lays_down(self):
         laid = re.search(r'\n      PROGRAMS: (.+)', WORKFLOW)[1].split()
         offered = next(action for action in reclaim.arguments()._subparsers._group_actions[0].choices['build']._actions if action.dest == 'names').choices
         self.assertEqual(set(offered) - {'rules'}, set(laid))
-        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot']):
+        self.assertEqual(reclaim.PROGRAMS, tuple(laid))
+        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot'], ['draw', 'there', 'noon.png'], ['heavy', '--first', 'shot']):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 reclaim.main(words)
 
