@@ -286,10 +286,53 @@ bool film(bool keys) {
 }
 }  // namespace
 
+// From wherever she reaches Gran, her hand comes to lie on the same spot, and it stays there as long as the button is down.
+bool holds_on() {
+    int tried = 0, longest = 0;
+    for (int i = 0; i < 24; i++) {
+        Bench b(7);
+        b.open(State::kSix);
+        auto& g = b.game;
+        for (int k = 0; k < 3; k++) b.play({-1, 0});
+        Input next;
+        next.act = true;
+        for (int k = 0; k < 1800 && g.talk.on(); k++) b.play(next);
+        const double a = i * kPi / 12;
+        const Point from{Bench::kSeat.x + 28 * std::cos(a), Bench::kSeat.y + 28 * std::sin(a)};
+        if (!g.fits(from.x, from.y, 5, Rules::kOnFoot)) continue;
+        g.hero.x = from.x, g.hero.y = from.y;
+        b.ear = {};
+        Input press;
+        press.act = press.hold = true;
+        b.play(press);
+        if (b.back) continue;  // Gran was faster.
+        tried++;
+        press.act = false;
+        int steps = 0;
+        while (g.gran.touch < 0 && steps < 200) b.play(press), steps++;
+        longest = std::max(longest, steps);
+        for (int k = 0; k < 300; k++) b.play(press);
+        const bool lies = g.hero.x == Bench::kShoulder.x && g.hero.y == Bench::kShoulder.y && !g.hero.moves && !g.talk.on() && g.gran.let_go < 0;
+        b.play({});
+        if (!lies || !g.talk.on() || g.gran.let_go < 0) {
+            std::printf("her hand does not stay, from %.0f %.0f: she is at %.1f %.1f after %d steps\n", from.x, from.y, g.hero.x, g.hero.y, steps);
+            return false;
+        }
+        for (int k = 0; k < 2000 && g.opening == State::kSix; k++) {
+            Input read;
+            read.act = k % 20 == 0;
+            b.play(read);
+        }
+        if (g.opening != State::kAgain || g.gran.touch >= 0) return std::printf("she does not run back\n"), false;
+    }
+    std::printf("Her hand lay on the shoulder from %d sides, after %.1f seconds at most.\n", tried, longest / 60.);
+    return tried >= 10;
+}
+
 int main() {
     const bool turns = morning(true), straight = morning(false);
     std::printf("three catches and a wait, with a look %d, without %d\n", turns, straight);
-    bool ok = waits() && read_at_leisure() && turns && straight;
+    bool ok = waits() && read_at_leisure() && turns && straight && holds_on();
     for (bool keys : {false, true}) {
         ok &= film(keys);
         ok &= leave(keys);

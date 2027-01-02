@@ -18,6 +18,8 @@ struct Bench {
     enum Caught { kClear, kJam, kFeet } caught = kClear;
     static constexpr Point kSeat = kHouse.bench, kGate{734, 296}, kClayGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
+    // From here her hand lies on Gran's shoulder, and nowhere else: docs/research/creeping.md. Nothing stands between it and kBeside.
+    static constexpr Point kShoulder{kSeat.x + 5.6, kSeat.y + 5.2}, kBeside{kSeat.x + 16, kSeat.y + 8};
     using Print = State::Print;
     static constexpr Point kBroom{268, 264}, kJar = Indoors::at(-58.4, -64.4), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
     Rules game;
@@ -60,7 +62,10 @@ private:
     void at_gate();
     double flying = 0;
     bool returning = false;
+    enum Hand { kFree, kAround, kLast, kLies } hand = kFree;  // on the way to her shoulder
+    double reaches = 0;  // seconds on that way
     void play_six(Input input);
+    void touch_her(const Input& input);
     void chase(Input input);
     void bring_hat(Input input);
     void pose();
