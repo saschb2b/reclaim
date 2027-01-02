@@ -1,0 +1,1 @@
+- **The wet ground beside the camp fire has no straight edge any more.** After the rain it dries slowly around the old ditch, and now it fades out on all sides.
