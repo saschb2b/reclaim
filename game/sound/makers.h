@@ -45,7 +45,10 @@ enum Sounding {
     kSugar = kPoursEnd, kCupDown, kCupBreaks,
     kSticks, kSticksEnd = kSticks + 4,                          // her stick,
     kGoats = kSticksEnd, kGoatsEnd = kGoats + 3,                // and a goat that nobody sees
-    kSoundings = kGoatsEnd
+    kCrustCracks = kGoatsEnd,                                   // the dry earth on the small one: it cracks,
+    kCrustFalls, kCrustFallsEnd = kCrustFalls + 3,              // comes off in three pieces,
+    kCrustShakes = kCrustFallsEnd,                              // and the rest is shaken off
+    kSoundings
 };
 
 Wave make_sound(int which);

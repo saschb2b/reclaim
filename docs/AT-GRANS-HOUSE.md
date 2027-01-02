@@ -2,7 +2,7 @@
 
 > **This page tells the beginning of the game, line by line.** Whoever wants to play first stops here.
 
-2 January 2027, by `story`. *Proposal, all of it.* The owner reads these four scenes by playing them. The page replaces the old lines of [the opening](OPENING.md). What happens is mostly the same, and what is different stands [at the end](#what-is-different-from-the-old-opening).
+2 January 2027, by `story`. *Proposal, all of it.* The owner reads these five scenes by playing them. The page replaces the old lines of [the opening](OPENING.md). What happens is mostly the same, and what is different stands [at the end](#what-is-different-from-the-old-opening).
 
 **How to read it.** Somebody speaks, or nobody speaks for a moment, or somebody does something. The stick stays free all the time. While the player creeps or runs, a line has one row of 32 letters. At the gate and in a talk it may have [up to four](research/words.md#the-rules).
 
@@ -373,11 +373,147 @@ The player goes back through the yard alone. It is nearly night, and the wind ha
 
 Gran has waited at the door. They go in together, and it gets dark. What happened in the morning one hears later, when Taper tells it to Okka.
 
+## 5. The gate, three weeks later, an autumn morning
+
+**The player:** sits on the empty bench, sweeps leaves, draws water, takes the jar, the ember and the knife, and goes out through the gate.
+**Before:** Taper lives in the house alone. **Afterwards:** she is on her way with the jar. All the water that she has is in Harm's bottle, and she has said that she will find some.
+**True:** a woman whose well had run dry [looked at her tank every day](https://opb.org/article/2021/08/24/homes-lose-running-water-in-klamath-basin-as-houses-compete-with-farmers-ranchers): "I keep thinking today's going to be the day that the [water] tank gets filled", and then: "But it isn't." A couple had water only because ["some friends would bring water"](https://www.cbsnews.com/sacramento/news/drained-well-leaves-stanislaus-county-couple-begging-for-water/). Another woman [took her grandmother's ashes](https://thespinoff.co.nz/society/18-07-2018/travelling-with-the-dead-one-final-journey-with-my-grandmother) halfway round the world, to the place where she had been happiest. I have read the first two only through a helper.
+
+| | Wants now | If they do not get it | Why today | Does not say |
+| --- | --- | --- | --- | --- |
+| **Imke,** Harm's mother. The name is a proposal | That Taper is content with half a barrel | She has to tell a family with a baby that there is nothing left | The harbour has given her less than ever | That the harbour has most water after a funeral. She looks at the jar and thinks of it |
+| **Harm** | That Taper stays, at least over the winter | He does not know whether she comes back at all | She has the jar in her arms | That he would like to live in the house with her. He nearly says it, and Taper thinks that he means the work |
+| **Taper** | To get away before she puts it off again | She stays, and the jar stays on the table | Three weeks are over, and every morning she has said "tomorrow" | That she had asked Gran to wait until breakfast |
+
+**Said straight out:** "I don't want you to go."
+**The joke:** Taper has given away the water that she wanted to drink on the way. Harm notices it before she does.
+**What comes back:** the bottle. The last sip in it is the one on [the first night](FIRST-NIGHT.md#bottle).
+
+Each heading below is the name of a step. Only `Table`, `HalfBarrel`, `HarmsBottle` and `Edge` have a fixed place. In between the player does things in any order, and only the jar, the ember and the knife have to be taken.
+
+### Table
+
+It begins with the table in the house. On it stand one cup and a jar with a lid, tied up in a strip of Gran's wrap. There are two stools. One sees them for a few seconds, and then the yard.
+
+### EmptyBench
+
+Leaves lie all over the yard. Taper sits on the bench with Gran's hat over her eyes, and the place beside her is empty.
+
+**The player:** can push up the hat and turn round as often as they like. Nobody is there. They get up with the button.
+**If not:** she stays there, and the leaves blow.
+
+### Prints
+
+The broom leans at the wood pile. It has not rained since that evening. The mud has been hard since then, so nobody has left newer prints in it. Under the leaves are two lines:
+
+- **From the bench to the door, side by side:** Gran on the left, with the hole of her stick beside each step, and Taper on the right.
+- **From the door to the gate and back:** Taper alone, when she shut the gate that evening.
+
+**The player:** sweeps the leaves off them, as much as they like.
+**If not:** the wind uncovers the first steps beside the bench.
+
+### Well
+
+The well stands at the low wall, where the land ends. Behind the wall there is only pale haze. A bowl for the hens stands beside it.
+
+**The player:** holds the button, and Taper pulls up the bucket. The rope is so long that it takes about six seconds. A finger of water is in the bucket. She tips it into the bowl, and the hens come.
+**If not:** nothing is lost. Imke asks about the well later.
+
+If they pull it up again, the bucket is wet, and nothing is in it.
+
+### TakeGran
+
+In the house one bed has no blanket. Taper blows on the hearth until something glows, and puts the ember into a small pot. She takes the long knife from beside the door. The sign beside the jar says:
+
+> *Take Gran*
+
+**The player:** carries the jar in both arms across the yard.
+**If not:** the cart waits. They can go back to the bench with the jar, too.
+
+### HalfBarrel
+
+It begins when Taper comes near the gate with the jar. Outside stands the cart. Of all the barrels on it only one is wet. Imke sits in front, and Harm stands inside the gate, with his hand on it.
+
+> **Imke:** Morning, Taper. I'm sorry, I've only got half a barrel for you today. They gave me less than ever.
+> **Imke:** Is there anything left in your well?
+> **Taper:** A little every morning. Who gets the other half?
+> **Imke:** The farm at the bridge. They've got the baby now.
+> **Taper:** Then give them all of it. But leave a bucket for the hens, please.
+> **Imke:** And what about you?
+> **Taper:** I won't be here. I'm taking Gran up to the heath, to the old spring. I promised it to her.
+
+Imke looks at the jar for a little too long. Then she looks at her barrels.
+
+> **Imke:** That's kind of you. I don't know if I can come again before winter.
+> **Imke:** You can't live here without water, Taper. Nobody can.
+> **Taper:** Then I'll find some.
+> **Imke:** Where? That spring was dry before you were born.
+> **Taper:** I don't know yet.
+> **Imke:** Look after yourself. She was always good to us.
+
+She climbs down and fills a bucket for the hens. That takes a while, and Harm stays with Taper.
+
+**The player:** walks about freely while the others talk.
+**If not:** nobody hurries them. Whoever walks away hears the line to its end, and the talk goes on when they come back.
+
+### HarmsBottle
+
+> **Harm:** You could go next year, when it's warm again.
+> **Taper:** I've said "tomorrow" every morning for three weeks. If I don't go today, I'll never go.
+> **Harm:** I don't want you to go.
+
+For a moment nobody says anything. One hears the water run into the bucket.
+
+> **Harm:** It's a long winter if you're on your own. I was thinking that maybe I could...
+
+He looks over at the house.
+
+> **Taper:** You don't have to look after everything. It'd be a great help if you fed the hens.
+> **Harm:** I'll feed them, and I'll shut them in at night. What have you got to drink?
+> **Taper:** I was going to take some out of the barrel.
+> **Harm:** You've just given it away.
+> **Taper:** Oh. Yes, I have.
+> **Harm:** Here, have mine. It's small, but it's full.
+> **Taper:** Don't you need it?
+> **Harm:** I'll be home by noon, and you won't.
+
+Taper has the jar in both arms. So he ties the bottle to the strap of her bag himself, and he takes his time.
+
+> **Harm:** I miss her, too. She always gave me a second plate, even when I said I was full.
+> **Taper:** She did that to everybody.
+> **Harm:** I want that bottle back.
+> **Taper:** You'll get it back.
+
+Harm takes his hand off the gate and opens it wide.
+
+**The player:** goes through.
+**If not:** he stands there and holds the gate open, and says nothing more.
+
+### Edge
+
+Behind the gate [the way](https://github.com/saschb2b/reclaim/pull/227) runs along the edge. Nobody says a word. Dry leaves blow past Taper, over the edge and down. First one sees only rock and haze. About ten seconds later the way comes to a nose of land, and there one sees all the way down. At the very bottom water glitters, and it is the only water in the picture.
+
+The rock goes straight down here, and there is no way to the water.
+
+**The player:** walks on or stays. They can always move, and nobody points at the water.
+**If not:** nothing happens. Then the way turns off towards the heath.
+
+Taper has said that she will find some water, and here the player sees where it is. She does not say so. She goes to the heath first, because she has promised it.
+
+### What it needs
+
+- **The well stands in the yard from the first scene on.** On washing day the full buckets stand beside it. When Taper is twelve, one need not do anything there.
+- **Harm's bottle** is small enough for one hand, and one sees how much is in it. In the morning it is full, and on the first night a finger of water is left. It hangs on her bag from here on.
+- **Imke, the cart and one wet barrel.** Until they have their bodies they are plain clay.
+- **Saved are** the swept leaves, the bowl of the hens, and that Taper has the bottle.
+
 ## What is different from the old opening
 
 - **Gran plays because she wants to sit down,** and Taper plays for the story. So the two scenes hang together.
 - **The sugar, the onions, the goat and "You'll carry me" are gone.** Gran asks for it on the last evening instead.
-- **"My turn", the game with the tree, moves from the last evening to the year in which Taper is twelve.** On the last evening Gran says that she is going to die, and nobody plays after that.
+- **"My turn", the game with the tree, moves from the last evening to the year in which Taper is twelve.** On the last evening Gran says that she is going to die, and nobody plays after that. So the single deep prints in the autumn are gone. Under the leaves one finds the prints of two people who walk to the house.
+- **At the gate there is too little water.** Taper gives her half barrel away and says that she will find some. Harm says that he does not want her to go, and he gives her his bottle.
+- **Nobody jokes about butter.** Harm says that he misses Gran.
 
 ## What three readers said
 
@@ -387,8 +523,13 @@ Three programs that knew nothing else, two Claudes and a Codex, told the first t
 - **They want to know** what happened at the stone, and why Gran stays up afterwards.
 - **They stopped** where it was unclear whether the player or Taper was meant, and at the rule about the cup. Both are mended. One wondered why Gran fills the cup again when an empty one means bedtime. She does it because she does not want to go on with the story.
 
-Three others read all four scenes later, together with what came after them.
+Two others, both Claudes, read only the gate.
+
+- **Both say the same about the bottle:** it is Harm's way of saying "come back".
+- **Both found one line that sounded like a plan for a game.** Taper said that all the water must have gone somewhere. It is out, because one sees it a minute later.
+- **Both want to know** what Gran wanted to say, and whether one can get down to the water.
+- **They stopped** at prints that nobody had trodden over in three weeks. That is mended.
 
 ## What comes next
 
-The gate, on the morning when Taper leaves with the jar, gets written again.
+The way to the camp and the evening there get written again. [The first night](FIRST-NIGHT.md) is written already.
