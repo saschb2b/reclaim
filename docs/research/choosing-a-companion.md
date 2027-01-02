@@ -65,6 +65,31 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 
 **Expected:** when ten people see the three for five seconds, nobody is chosen by more than six and nobody by fewer than two. If one of the three gets nobody, it changes or it goes.
 
+## Which real animal each of them learns from
+
+2 January 2027, by `sidekick`. The chick became somebody when it got the body of a golden plover. So each of the other two gets one real young animal as well, and we take from it how it stands, how it looks up and what it does when it is afraid. I looked at twelve sheets of photos and opened 24 of them. The lead has said yes to both. Of badgers I have seen [two](https://commons.wikimedia.org/wiki/File:Badger_cubs.webm) [films](https://commons.wikimedia.org/wiki/File:Badgers_at_Play.webm) since then, of beavers none, so how Last sip walks is still open.
+
+**Tussock is a badger cub.**
+
+- It is long and low. [Its hair hangs down at its sides and hides half of its legs, and its tail stands up](https://www.inaturalist.org/observations/65266196), so in dry grass it is a clump of grass that walks.
+- It looks up by [standing on its hind legs, straight and with its nose in the air](https://www.inaturalist.org/observations/381731187).
+- Startled by growling, a cub ["puffs up like a balloon"](https://www.countryfile.com/animals/badger-defence-mechanism). That is the sign that was planned for Tussock: its grass stands up.
+- Cubs [chase each other to and fro and play tag around a tree](https://badgerland.co.uk/animals/family/cubs.html), but outside they stay close to their mother. Running ahead and coming back fits.
+- In the films it is a wedge: thin at the nose, highest at the rump, its head lower than its back. When it turns, its whole back bends to that side. In a run its tail stands straight out behind it.
+- **What we leave:** the black and white mask. It gets one pale line from its nose to its neck, because from above one sees by it where it looks.
+
+Not taken: a wild boar piglet has the best stripes and the best run, but it is short and high. When there is danger it [stands still and trusts its colours](https://hogeveluwe.nl/en/news/2018-07-25-spotted-little-boars-in-pyjamas), and one would not see that from above. That page, too, I know only from the summary of a search. A young stoat is the longest and quickest, but it is thin and smooth, and there is no place for grass.
+
+**Last sip is a beaver kit.**
+
+- It [sits low and wide and holds its two small hands before its chest](https://www.inaturalist.org/observations/331144635). Hands over the water are already there.
+- It looks up by [standing on its hind legs, and its flat tail holds it](https://www.inaturalist.org/observations/20512909).
+- Grown ones [carry mud against the chest with their front paws](https://www.smithsonianmag.com/blogs/national-zoo-conservation-biology-institute/2026/04/03/9-fascinating-facts-about-north-americas-master-builder-the-beaver/) and [walk upright with it](https://www.aphis.usda.gov/sites/default/files/baker-and-hill-beaver-chapter.pdf). I know both only from the summary of a search. On land a beaver waddles.
+- When it is afraid, it covers its water and keeps its eyes open. That is ours and no beaver's.
+- **What we leave:** the fur and the teeth. Its skin is wet clay, so the three differ in what they are made of: down, grass, bare clay.
+
+Not taken: a pond turtle that has just hatched has the clearest shape from above, but it pulls in its head when it is afraid, and then nobody is left to look at. A toad has the right skin, but I doubt that many would carry it in their arms.
+
 ## Doubts
 
 - **People will say "Pokémon".** Three small ones are enough for that. It gets worse with a fire, a plant and a water one, so there are none.
