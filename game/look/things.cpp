@@ -585,6 +585,22 @@ void add_loose(double x, double y, double z, double r, double own, Corners& to) 
     add_boulder(there, 0, 0, r, r * (0.75 + 0.3 * own), own * 9, stone(own < 0.5 ? Box::kBoulderLight : Box::kBoulder, 0.86 + 0.16 * own));
 }
 
+std::vector<CampWood> camp_wood(const Land& land) {
+    std::vector<CampWood> all;
+    if (std::none_of(land.things.begin(), land.things.end(), [](const Thing& thing) { return thing.kind == Thing::kFire && thing.x == kFire.x && thing.y == kFire.y; })) return all;
+    const auto lies = [&](const Point& from, double north, auto&& add) {
+        constexpr double kRow = 8;  // Things take turns in rows of a tile, and nobody may sit in the row of his own wood.
+        CampWood one;
+        one.at = {kFire.x + from.x, kFire.y + from.y}, one.back = kFire.y + north - kRow;
+        Modeller there(space_at(one.at.x, one.at.y, land.height_at(one.at.x, one.at.y)), true, one.body);
+        add(there);
+        all.push_back(std::move(one));
+    };
+    for (const auto& [from, along] : kLogs) lies(from, std::min(from.y, along.y), [&, from = from, along = along](Modeller& to) { add_log({along.x - from.x, along.y - from.y}, to); });
+    for (const Point& seat : kStumps) lies(seat, seat.y, [](Modeller& to) { add_stump(to); });
+    return all;
+}
+
 double foot_of(const Land& land, const Thing& thing) { 
     if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
     if (thing.kind == Thing::kBoards) return 0;  // They lie from one bank to the other.
