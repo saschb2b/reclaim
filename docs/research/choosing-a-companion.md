@@ -41,13 +41,25 @@ Whatever has a link is a finding. Helpers have read these pages, and I have not 
 | Warns | Flaps | Its grass stands up, and it points | Covers its water |
 | Sleeps as | A lump of clay with a shoot | A clump of grass | A puddle |
 
-- **The night.** The pack digs out a nest with three lumps. When it is gone, all three wake in the lee of the old boat. Each does what it always does, and there is no hurry. Taper kneels down in front of one and holds out her hand. It comes, and that is the choice.
-- **The others come along,** too. Nobody is left in the dark. At the camp they live with Fenna, and every evening they are busy with something else.
-- **One may change one's mind until the first evening.** Whoever gets Taper's water then stays with her. Watering is in the story anyway, and now it also means yes.
+- **The night, as `story` and the lead have it now.** Two hills dig out a nest. One sees all three alive, each in its own way. Then the hills drink them dry, and three dry lumps lie in the wind. Taper has one sip left. Whoever gets it wakes up, and that is the choice. It stays.
+- **The other two come along,** as lumps, one under each arm. Fenna waters them the same night, and they live with her.
 - **The same for all:** the story, the water, what they notice and when, how far one sees it, and that they cannot be lost.
 - **Different:** body, gait, sleep, voice, the sign for a warning, and the place on Taper.
 
-**What they share.** The rules, all scenes of the story, the eyes, the colours and the tools that make them. They do not share what makes them different: the chick has thirteen movements, and each of the others needs its own. My guess is that each costs a little more than half of the chick. Nobody has measured that.
+**How each carries its water, and gives it.** From our camera one sees the top of them, so that is where the water is. One reads four amounts: full, half, a sip, none.
+
+| | Chick | Tussock | Last sip |
+| --- | --- | --- | --- |
+| Carries it | In the dent on its head | As drops in the grass on its back | In its bowl |
+| Full | A wide blue spot, and the shoot stands up | Green and upright, with blue drops | Blue up to the brim |
+| A sip | A small spot, and the shoot begins to hang | Yellow and lying, with one or two drops | A spot in a wide dark ring of wet clay |
+| Gives it to a jar | Leans over it, and two drops run out of the dent | Shakes itself once above it | Puts its bowl to the rim and tips it |
+| To a plant | The same, at its foot | Lies down over it, and the drops run off | The same, at its foot |
+| To a person | Into a hand that is held out low | Strokes along the hand, which is wet then | Lifts its bowl, and one drinks |
+
+Each gives a quarter at a time and never the last of it. The chick does this in the game, for a jar. The other two are only ideas.
+
+**What they share.** The rules, all scenes of the story, the eyes, the colours and the tools that make them. They do not share what makes them different: the chick has fourteen movements, and each of the others needs its own. My guess is that each costs a little more than half of the chick. Nobody has measured that.
 
 **What I would throw away:** different powers, numbers, a page to choose from, a question "are you sure?", a swap at any time, and the two others as helpers in a fight.
 
@@ -57,7 +69,7 @@ Whatever has a link is a finding. Helpers have read these pages, and I have not 
 
 - **People will say "Pokémon".** Three small ones are enough for that. It gets worse with a fire, a plant and a water one, so there are none.
 - **Last sip lost before.** Of three strangers [none would have taken it along](last-sip.md). Low, wide and carried is a new try.
-- **All three wake up, so no one wakes up for her alone.** That was the best of [the first night](../FIRST-NIGHT.md). It has to come back in the moment in which one of them takes her hand.
+- **Once all three were to wake up by themselves.** Then nobody would have woken up for her alone, and that was the best of [the first night](../FIRST-NIGHT.md). So now there is one sip.
 
 ## Not found
 

@@ -133,13 +133,15 @@ void FigurePage::draw(std::vector<Stand>& stands, const TiltedCamera& camera, co
 // with every step of it would be made anew each time.
 int FigurePage::fine_for(const std::vector<Stand>& stands, const TiltedCamera& camera, float dense) {
     constexpr int kFinest = 24, kSteps = 4;
+    constexpr double kEnough = 1.25;  // from near by, where one would see the corners of its squares otherwise
+    constexpr int kFinestNear = 40;
     constexpr double kLarger = 1.6;  // than it has to be, before it shrinks
     double size = camera.is_around() ? 0 : 1;
     for (const Stand& stand : stands) {
         if (camera.is_around() && own_of(stand)) size = std::max(size, camera.project(stand.middle, stand.spot.y, stand.spot.z).size);
     }
     const double wanted = std::max(2 * static_cast<double>(dense) * size, 1.0);
-    if (!camera.is_around()) return std::min(static_cast<int>(std::lround(wanted)), kFinest);
+    if (!camera.is_around()) return std::max(std::min(static_cast<int>(std::lround(wanted)), kFinest), std::min(static_cast<int>(std::lround(kEnough * static_cast<double>(dense) * camera.near())), kFinestNear));
     if (size <= 0 || (wanted <= fine_ && fine_ <= wanted * kLarger)) return std::max(fine_, 1);
     return std::min((static_cast<int>(std::ceil(wanted)) + kSteps - 1) / kSteps * kSteps, kFinest);
 }
