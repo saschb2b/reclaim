@@ -178,6 +178,7 @@ void Figures::draw_card(const Frame& frame, const Stand& stand, float mark, floa
     const double thick = figure.own ? 0 : fine * static_cast<double>(stand.type->thick);
     put(graphics_, "Side", {static_cast<float>(aside * thick), static_cast<float>(kThick * thick), 0.42f});
     // Between dark grass one would have to look for whoever is drawn with a black line. So the moon draws a thin one of its own on the heads and shoulders of all who live there.
+    // On one of ours it lies softly on all that looks up (kCardFull).
     const float night = night_around(frame, stand);
     const double wide = 0.70 * fine;
     put(graphics_, "Rim", {night > 0 ? static_cast<float>(-key_on_card(frame.lighting, frame.camera).across * wide * 0.7) : 0, night > 0 ? static_cast<float>(wide) : 0});
@@ -461,6 +462,7 @@ void Figures::put_light(const Frame& frame, const Stand& stand, float shade) {
     if (!has_shape && !plain && !shines) light.around = light.around + light.key * 0.8f + light.lamp * 0.62f;
     else if (!plain && !shines) light.around = light.around + light.key * (kFolds * thrown_back(frame.lighting, frame.camera));
     put(graphics_, "FigureLight", {light.around.red, light.around.green, light.around.blue, plain || shines ? own : 0.0f});
+    if (card) put(graphics_, "Own", stand.figure.own && !plain ? 1.0f : 0.0f);
     put(graphics_, "FigureKey", light.key * clear);
     put(graphics_, "FigureLamp", light.lamp * clear);
     const float round = stand.type->round;

@@ -20,6 +20,7 @@ struct Hour {
     double adventure = 0, date = 0;  // the same inputs that choose showers, for the clouds between them. Day zero begins in the forest
     float clock = 12;       // from 0 to 24
     bool winter = false;    // snow lies there: the sun stays lower, and what falls is snow
+    float high = 1;         // so much higher the sun stands than on a usual day, as in June: shadows are that much shorter, and their edges firmer
     // What lights the land. It comes up on the right and goes down on the left, over the far end of the picture, because shadows fall towards us.
     struct Orb {
         float way[3] = {0, 0, 1};  // to where it stands: to the right, down in the picture and up. 1 long, and below the hills the last one is below 0

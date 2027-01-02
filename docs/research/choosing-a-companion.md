@@ -67,7 +67,7 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 
 ## Which real animal each of them learns from
 
-2 January 2027, by `sidekick`. The chick became somebody when it got the body of a golden plover. So each of the other two gets one real young animal as well, and we take from it how it stands, how it looks up and what it does when it is afraid. I looked at twelve sheets of photos and opened 24 of them. **I have seen no film,** so how the two walk is still open. *Both are proposals.*
+2 January 2027, by `sidekick`. The chick became somebody when it got the body of a golden plover. So each of the other two gets one real young animal as well, and we take from it how it stands, how it looks up and what it does when it is afraid. I looked at twelve sheets of photos and opened 24 of them. The lead has said yes to both. Of badgers I have seen [two](https://commons.wikimedia.org/wiki/File:Badger_cubs.webm) [films](https://commons.wikimedia.org/wiki/File:Badgers_at_Play.webm) since then, of beavers none, so how Last sip walks is still open.
 
 **Tussock is a badger cub.**
 
@@ -75,6 +75,7 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 - It looks up by [standing on its hind legs, straight and with its nose in the air](https://www.inaturalist.org/observations/381731187).
 - Startled by growling, a cub ["puffs up like a balloon"](https://www.countryfile.com/animals/badger-defence-mechanism). That is the sign that was planned for Tussock: its grass stands up.
 - Cubs [chase each other to and fro and play tag around a tree](https://badgerland.co.uk/animals/family/cubs.html), but outside they stay close to their mother. Running ahead and coming back fits.
+- In the films it is a wedge: thin at the nose, highest at the rump, its head lower than its back. When it turns, its whole back bends to that side. In a run its tail stands straight out behind it.
 - **What we leave:** the black and white mask. It gets one pale line from its nose to its neck, because from above one sees by it where it looks.
 
 Not taken: a wild boar piglet has the best stripes and the best run, but it is short and high. When there is danger it [stands still and trusts its colours](https://hogeveluwe.nl/en/news/2018-07-25-spotted-little-boars-in-pyjamas), and one would not see that from above. That page, too, I know only from the summary of a search. A young stoat is the longest and quickest, but it is thin and smooth, and there is no place for grass.

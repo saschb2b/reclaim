@@ -487,4 +487,4 @@ Two others, both Claudes, read only the gate.
 
 ## What comes next
 
-The way to the camp and the evening there get written again. [The first night](FIRST-NIGHT.md) is written already.
+[The first evening](FIRST-EVENING.md) on the heath, after it [the first night](FIRST-NIGHT.md), then [the next day](THE-NEXT-DAY.md), and [the evening with the water](THE-FIRST-WATER.md).

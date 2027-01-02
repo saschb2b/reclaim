@@ -38,7 +38,7 @@ Whatever has a link is a finding. Helpers have read these pages, I have not open
 ## What makes such a turn work in a game
 
 - It should feel "[simultaneously unexpected and inevitable](https://kotaku.com/the-art-of-the-plot-twist-1452230075)". A turn without any sign before it comes "out of nowhere".
-- One can "[prime the player for a false outcome while subtly indicating the true one](https://gamedeveloper.com/design/7-great-examples-of-foreshadowing-in-games-that-devs-should-study)". **Mine:** every clue of ours has a plain reason that is enough by itself. One does not lie down at the spring because of the hills.
+- One can "[prime the player for a false outcome while subtly indicating the true one](https://gamedeveloper.com/design/7-great-examples-of-foreshadowing-in-games-that-devs-should-study)". **Mine:** every clue of ours has a plain reason that is enough by itself. Rike seems to have left because of a quarrel.
 - **The rules of play can prepare it.** [An article on this](https://gamedeveloper.com/design/mechanical-foreshadowing) describes a spell that works everywhere except on sick ground, until the sickness spreads. It warns that a clue that players have forgotten is worse than none. **Mine:** so the grass grows each time that Taper gets hurt, and nobody can forget it.
 - **People like to build up a place by bringing others there.** In Breath of the Wild one does that with the village Tarrey Town, and one does not have to. One of the writers of a magazine [names it as their favourite quest](https://www.nintendolife.com/features/talking-point-which-is-your-favourite-quest-in-zelda-breath-of-the-wild), and a reader below says that it "has the best setup and payoff". **Mine:** that is how our story can end in something one does.
 
