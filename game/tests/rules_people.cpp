@@ -50,7 +50,7 @@ int main() {
         g.put_near(300, 700);
         g.waits_for_okka = false;
         double smoke = 0, walks = 0;
-        bool sat = false, passes = false, ready = false;
+        bool sat = false, passes = false, ready = false, on_wood = true;
         while (g.clock < 0.62 && !passes) {
             g.press();
             int sit = 0;
@@ -58,11 +58,13 @@ int main() {
             for (const Person& p : g.people) if (p.seat && length(p.x - kFire.x, p.y - kFire.y) < 56) sit++, is_lee |= (p.x - kFire.x) * std::cos(g.wind.a) > 4;
             if (g.clock > Rules::kToTheFire && is_lee) smoke += 1.0 / 60;
             sat |= sit == 4;
+            if (sit == 4) for (const Person& p : g.people) on_wood &= Rules::to_wood({p.x, p.y}) < 6;  // figures.cpp
             if (sat && sit < 4) walks += 1.0 / 60;
             for (const Event& e : g.events) if (e.kind == Event::kPasses) passes = true, ready = sit == 4;
         }
         printf("Seed %u: %.1f s with somebody in the smoke, %.1f s on the way round the fire, %s when the first hill comes by\n", seed, smoke, walks, ready ? "all sit" : "not all sit");
         check(sat && smoke < 4, "nobody sits in the smoke for longer than a moment");
+        check(on_wood, "a log or a stump is under everybody who sits at the fire");
         check(passes && ready && walks > 1, "they have walked round the fire before the first hill comes by");
     }
     for (bool green : {false, true}) {
