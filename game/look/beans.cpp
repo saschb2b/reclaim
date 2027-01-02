@@ -81,7 +81,7 @@ void add_pole(const Pole& pole, bool is_mended, bool fine, Modeller& to) {
 // Three small leaves on one stalk, as all beans have them. `down` is where its tip hangs.
 void add_leaf(const Vector& from, double way, double size, double own, bool fine, Modeller& to) {
     const Box::Colour colour = own < 0.22 ? Box::kLeaf : own < 0.62 ? Box::kLeafGreen : Box::kForest;
-    const Paint green = open_to_light(colour, Matter::kLeaves, 0.72 + 0.34 * hash(own, 1, 743));
+    const Paint green = open_to_light(colour, Matter::kLeaves, 0.58 + 0.30 * hash(own, 1, 743));
     const double stalk = 0.7 * size;
     const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.35 * size};
     for (int leaf = fine ? -1 : 0; leaf <= (fine ? 1 : 0); leaf++) {
@@ -109,7 +109,7 @@ void add_vine(const Pole& pole, double climbs, double grown, double own, bool fi
         const double z = climbs * i / knots;
         stem.push_back({around(z, pole.thick + 0.42), 0.46 - 0.24 * i / knots});
     }
-    to.rod(stem, open_to_light(Box::kLeafGreen, Matter::kLeaves, 1.15));
+    to.rod(stem, open_to_light(Box::kLeafGreen, Matter::kLeaves, 0.95));
     for (int i = 0; i * kLeaves < whole - 1; i++) {
         const double z = 1.2 + i * kLeaves, age = climbs - z, dice = hash(pole.own, i, 744);
         if (age < 0 || (i > 1 && dice > (fine ? 0.92 : 0.85))) continue;
