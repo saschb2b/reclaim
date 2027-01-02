@@ -394,12 +394,12 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 // that stood still for a while it has cut a small step, so one sees that it has gone down slowly.
                 const double down = clamp(inside / (inside - water) + 0.22 * (noise(x / 21, y / 15, 65) - 0.5) + 0.10 * (fine - 0.5), 0, 1), skin = smooth(0.10, 0.25, down) * (1 - smooth(0.45, 0.70, down));
                 const double way = (inside + 5 * (noise(x / 40, y / 32, 67) - 0.5) + 1.6 * (noise(x / 7, y / 6, 69) - 0.5)) / 4.2, part = way - std::floor(way), stood = 0.35 + 0.65 * hash(std::floor(way), 3, 70);
-                Tone left = mix(tone(0xB6A27E), tone(0x8C7557), smooth(0.20, 0.75, down));
+                Tone left = mix(tone(0xB6A27E), tone(0x7C6247), smooth(0.48, 0.72, down));
                 left = mix(left, tone(0x6B7438), 0.40 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
-                left = mix(left, tone(0x3E2E21), 0.72 * (1 - smooth(0.5, 1.9, clod_at(x + 4 * fine, y).crack)) * (1 - smooth(0.25, 0.50, down)));
+                left = mix(left, tone(0x3E2E21), 0.72 * (1 - smooth(0.5, 1.9, clod_at(x + 4 * fine, y).crack)) * (1 - smooth(0.45, 0.72, down)));
                 left = mix(left, tone(0x54412E), 0.62 * stood * smooth(0.55, 0.86, part) * (1 - smooth(0.95, 1, part)) * smooth(0.10, 0.30, down));
                 left = mix(left, tone(0xCDBB95), 0.35 * stood * (1 - smooth(0.05, 0.22, part)) * smooth(0.10, 0.30, down));
-                left = mix(left, tone(0x36291E), 0.9 * smooth(0.80, 0.97, down));
+                left = mix(left, tone(0x36291E), 0.9 * smooth(0.84, 0.97, down));
                 b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
             }
             if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
