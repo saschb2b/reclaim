@@ -1,6 +1,6 @@
 # From the gate to the camp
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. The new ones stand in the script [on the heath](ON-THE-HEATH.md#1-the-way-to-the-camp-late-in-the-afternoon). What happens still holds.
 
 29 December 2026, by `story`. The first two minutes after [the opening](OPENING.md). **The lead has decided for the goat.** The owner has not read it yet. The two other ways stand [below](#the-other-two). **Still a trial:** whether one can read hoofs beside a foot from above. If not, this is open again.
 

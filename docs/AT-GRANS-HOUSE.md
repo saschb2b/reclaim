@@ -58,14 +58,14 @@ After that she says nothing more about it. She wets a finger and holds it up int
 | Steps again before she has settled | **Gran:** I can hear you in the straw! |
 | Runs | **Gran:** I can hear you running. |
 | Takes the broom and sweeps | **Gran:** Is that my broom? **Taper:** The straw's so loud. |
-| Stands behind the wood pile | **Gran:** I can't smell you any more. |
+| Stands behind the wood pile | **Gran:** I've lost you. Where are you? |
 | Does nothing for a while | **Gran:** Come whenever you like. |
 
 **When Taper stands beside Gran,** the button puts her hand on Gran's shoulder. Gran pushes up the hat.
 
 > **Taper:** I've got you! I was really quiet!
 > **Gran:** You were! You've never managed that before. How did you do it?
-> **Taper:** I looked where the smoke goes, and then I went round the other way.
+> **Taper:** I saw where the smoke was going, so I came from the other side.
 > **Gran:** That was clever. So which story do you want tonight?
 > **Taper:** The one about the hills.
 > **Gran:** That one again? All right, after supper.
@@ -113,7 +113,7 @@ Only the fire gives light. On the table stand the pot, two cups and a bowl. Tape
 
 The cup is empty after five sips. The heap of beans gets smaller while Gran tells her story.
 
-> **Gran:** I know. So, there's an old spring up on the heath, with no water in it any more.
+> **Gran:** I know, I promised. So, there's an old spring up on the heath, with no water in it any more.
 > **Gran:** Beside it there's a big stone, and next to the stone there's a thorn tree.
 > **Taper:** And six hills, and they're alive.
 > **Gran:** Yes. They sleep in the daytime, and at night they get up and walk around.
@@ -268,7 +268,7 @@ The player can sit down next to her, or stay on their feet.
 > **Gran:** I'd like to tell you now.
 > **Taper:** Could we talk about it tomorrow?
 > **Gran:** I'd rather do it tonight. If we go in, I'll start cooking, and then I won't say it.
-> **Taper:** Please, Gran. You've just told me that you're going to die. I can't listen to any more tonight.
+> **Taper:** Please, Gran. You've just told me you're going to die. I can't take any more tonight.
 > **Taper:** I'll stay at home tomorrow, and you can tell me at breakfast.
 > **Gran:** All right. At breakfast.
 
@@ -310,7 +310,7 @@ In the house one bed has no blanket. Taper blows on the hearth until something g
 
 The player carries the jar in both arms across the yard. Outside the gate stands the cart with its barrels. Imke sits on it, and Harm waits at the gate.
 
-> **Harm:** Good morning. Did you sleep at all?
+> **Harm:** Morning. My mother wants to ask you something. Did you sleep at all?
 > **Taper:** A bit. I have to go today, or I'll never go.
 > **Imke:** I've got room for her on the cart, Taper. We're going down to the harbour this morning.
 > **Imke:** They lay them beside the spring there, with all the others. My father's there, too.
@@ -322,7 +322,7 @@ Imke looks at the jar, and then at her barrels.
 
 > **Imke:** Then I can't promise you water for the winter. I'm sorry, I'm not the one who decides that.
 > **Taper:** Who does?
-> **Imke:** The people in the harbour. They give us water, and we bring them our dead. It's always been like that.
+> **Imke:** The people in the harbour. We get our water from them, and they get our dead. It's always been like that.
 > **Taper:** I'll see about the water when I'm back.
 > **Imke:** All right. She was always good to us. Look after yourself.
 
@@ -351,6 +351,8 @@ Behind the gate the way runs along an edge for a moment. There is no other side 
 - **Gran plays because she wants to sit down,** and Taper plays for the story. So the two scenes hang together.
 - **The sugar, the onions, the goat and "You'll carry me" are gone.** Gran asks for it on the last evening instead.
 - **"My turn", the game with the tree, moves from the last evening to the year in which Taper is twelve.** On the last evening Gran says that she is going to die, and nobody plays after that. So the single deep prints in the autumn are gone. Under the leaves one finds the prints of two people who walk to the house.
+- **At the gate Imke wants to take the jar along.** So Taper gives something up for her promise, and she does not know yet what it means.
+- **Nobody jokes about butter.** Harm says that he misses Gran.
 
 ## What three readers said
 
@@ -359,3 +361,5 @@ Three programs that knew nothing else, two Claudes and a Codex, told the first t
 - **All say the same:** grandmother and granddaughter, Taper wants to win and to hear the end, and Gran stops at the stone.
 - **They want to know** what happened at the stone, and why Gran stays up afterwards.
 - **They stopped** where it was unclear whether the player or Taper was meant, and at the rule about the cup. Both are mended. One wondered why Gran fills the cup again when an empty one means bedtime. She does it because she does not want to go on with the story.
+
+Three others read the whole beginning, up to the first night. What they said stands [on the other page](ON-THE-HEATH.md#what-three-readers-said).

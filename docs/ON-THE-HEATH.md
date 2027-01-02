@@ -13,7 +13,7 @@ Nobody speaks on the whole way.
 
 Taper comes through a gap in a bank, with the jar in both arms. Behind it lies wide dry land. Far away, against the sky, stand a thorn tree and a stone, and around them six hills with grass on them. The wind comes from there and brings one sound, once: somebody snores. Then it drops, and when it comes back it comes from the side.
 
-The player walks up the river bed. The mud is as hard as stone. In it are prints, so old that heather grows out of one of them. They come towards the player: two feet with long steps, one of them turned out, and beside them the small hoofs of a goat. Further up there are only the feet, and they are twice as deep, because somebody has carried the goat. Then comes a long skid, and a round dent where somebody sat down. The prints begin at a grey post on the bank, with an end of cut rope on it. Behind the post one sees the smoke of the camp.
+The player walks up the river bed. The mud is as hard as stone. In it are prints, so old that heather grows out of one of them. Whoever made them came down from the camp, so they point towards the player, and one reads them from their end. There are two feet with long steps, one of them turned out, and beside them the small hoofs of a goat. Further up there are only the feet, and they are twice as deep, because somebody has carried the goat. Then comes a long skid, and a round dent where somebody sat down. The prints begin at a grey post on the bank, with an end of cut rope on it. Behind the post one sees the smoke of the camp.
 
 Whoever runs straight to the smoke misses nothing that they need.
 
@@ -46,7 +46,7 @@ She walks past Taper and looks along the path. Nobody else is on it. She waits t
 
 Okka does not turn round. For a while nobody says anything. The player can go to her or wait by the fire.
 
-> **Taper:** I'm sorry. I didn't know there was anybody here I should tell.
+> **Taper:** I'm sorry. I'd have sent word if I'd known about you.
 
 Okka comes back to the fire and sits down.
 
@@ -90,7 +90,7 @@ Each of the four talks has a reason of its own, and only two of them are about G
 
 Fenna sits in the sand beside her house. She has one big stone in front of her and six small ones around it.
 
-> **Fenna:** Hello, I'm Fenna. Do you want to play? That big one's the stone, and these are the hills.
+> **Fenna:** Hello, I'm Fenna. My dad's busy. Do you want to play? That big one's the stone, and these are the hills.
 > **Taper:** I'm Taper. Do you know a lot about the hills?
 > **Fenna:** I watch them every evening. One of them always gets up late.
 > **Taper:** My gran was up there once, when she was young. She went at night.
@@ -138,7 +138,7 @@ He looks for the next nail for longer than he needs to.
 
 Jelle stands at a mill beside the dry river bed and greases the wheel.
 
-> **Jelle:** You must be Rike's granddaughter. I'm Jelle. I'm sorry that she's dead.
+> **Jelle:** You must be Rike's granddaughter. I'm Jelle. I was sorry to hear she's died.
 > **Taper:** Thank you. Did you know her well?
 > **Jelle:** I was only a boy. She taught me how to whistle with two fingers. My mother wasn't happy about it.
 > **Taper:** I didn't know she could do that. Does the mill still work?
@@ -155,7 +155,7 @@ Jelle stands at a mill beside the dry river bed and greases the wheel.
 > **Taper:** Thank you. Are there only four of you?
 > **Okka:** Yes. When I was little there were sixty of us, and there was a lake down there.
 > **Taper:** Why did they all leave?
-> **Okka:** There wasn't enough water. It takes forty people to keep a spring, and then there were only thirty of us.
+> **Okka:** There wasn't enough water. It takes forty people to keep a spring, my mother used to say, and we were thirty.
 > **Okka:** And your gran took my goat with her. I was angry about that for a whole year.
 > **Taper:** She never told me about a goat.
 > **Okka:** No, I don't suppose she did.
@@ -206,7 +206,7 @@ Okka is the last one. She lights a small flame at the fire.
 
 > **Okka:** You can sleep in the house next to mine. It's empty, but it's dry.
 > **Taper:** Thank you, Okka. Can we talk about the stone tomorrow?
-> **Okka:** Yes, tomorrow. They're down at the mud now, so please stay up here tonight.
+> **Okka:** Yes, tomorrow. They're down at the mud now. Please stay up here tonight, they'd go for you.
 > **Okka:** And if you do go up there one day, don't lie down.
 > **Taper:** Why not?
 > **Okka:** It's not a good place to sleep. Good night.
@@ -223,7 +223,7 @@ Now the player is alone with the dog and the fire. The jar stands beside the sto
 [The first night](FIRST-NIGHT.md) has every step, what happens if it goes wrong, and what each part needs. Here are only the order and the new lines.
 
 1. **To the boat.** The jar stays at the fire, and the dog lies down beside it. The wind blows into the player's face and brings the digging. At the last mud lies an old boat on its side. Behind it two of the hills stand on four legs. One digs, and one drinks and listens. The digger pulls a lump of clay out of the hole, as big as a loaf of bread. In a dent on top of it is water. Two small hands come up out of the clay and cover it.
-2. **The fight.** A stone lures one of the two away. The other one turns round and comes. Whoever has beaten it sees it fall apart into earth and grass, and the heap goes on breathing. The late one runs off.
+2. **The fight.** A stone lures the late one away, and the digger stays. When Taper strikes it, it turns round and comes at her. When it is beaten it falls apart into earth and grass, and the heap goes on breathing. Then the late one comes back, sees that, and runs off.
 
    > **Taper:** It's all right. They're gone.
 
@@ -239,6 +239,16 @@ Now the player is alone with the dog and the fire. The jar stands beside the sto
 
    > **Taper:** You can take your hands away. I won't drink it. I've got some water up at the fire.
 
-   It thinks about it. Then it takes one hand away, and one sees the water. If the two hills have drunk from it before, it leaves both hands where they are.
+   It thinks about it. Then it takes one hand away, and one sees the water. If the hills were able to drink from its bowl before, it leaves both hands where they are.
 
 Then the player goes back to the fire, and it walks in front of them. What it does from then on every evening stands in [the circle](THE-CIRCLE.md#what-one-sees-of-it-while-playing).
+
+## What three readers said
+
+Two Claudes and a Codex, none of whom knew anything, read both pages from the bench to the first night and told them back. No person has read them yet.
+
+- **All three say the same about the two that matter:** Gran wanted to tell something, and Taper asked her to wait. At the fire Taper leaves that out when Okka asks.
+- **They noticed by themselves** that Harm nearly says something, that Tjark looks for his nail for too long, and that Okka does not say why one must not lie down. Two named the knocking.
+- **Two of them guess that Gran fell asleep on her watch.** Nobody guesses that somebody died there because of the water. All of them want to know what Okka's mother's death has to do with it.
+- **They stopped** at the old prints, in the fight, and at the question whose mother Imke is and whose father Tjark. All of this is mended.
+- **Two found the sentence about the forty people stiff.** Okka now says it as something that her mother used to say. It has to come back twice, so it stays.

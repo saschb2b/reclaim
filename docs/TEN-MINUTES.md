@@ -2,7 +2,7 @@
 
 *What one sees, hears and presses. The reasons stand in [the opening](OPENING.md).*
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. The new ones stand in the script [at home](AT-GRANS-HOUSE.md) and [on the heath](ON-THE-HEATH.md). What happens still holds.
 
 ## 1
 
