@@ -63,8 +63,8 @@ void add_split(const Split& one, bool autumn, Corners& to) {
 // A sheet of bark as it comes off the trunk, still bent the way that it grew, with torn ends. `at` is the middle of its far end.
 void add_bark(const Vector& at, double length, double half, int own, Modeller& to) {
     const auto place = [&, own](double across, double way) {
-        const double angle = lerp(kPi * 0.93, kPi * 0.07, across), torn = 1.3 * (hash(std::lround(across * 8), way > 0.5, 517 + own) - 0.5);
-        return at + Vector{std::cos(angle) * half + 0.5 * (own % 2 ? way : -way), way * length + (way < 0.01 || way > 0.99 ? torn : 0), std::sin(angle) * half * 0.55 + 0.25 * hash(std::lround(across * 8), std::lround(way * 4), 518 + own)};
+        const double angle = lerp(kPi * 0.93, kPi * 0.07, across), torn = 1.3 * (hash(std::round(across * 8), way > 0.5, 517 + own) - 0.5);
+        return at + Vector{std::cos(angle) * half + 0.5 * (own % 2 ? way : -way), way * length + (way < 0.01 || way > 0.99 ? torn : 0), std::sin(angle) * half * 0.55 + 0.25 * hash(std::round(across * 8), std::round(way * 4), 518 + own)};
     };
     to.surface(8, 4, wood(own % 2 ? Box::kUmber : Box::kDriftDark, 0.98 + 0.08 * own, 1), place);
 }
