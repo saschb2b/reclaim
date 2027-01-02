@@ -26,8 +26,8 @@ void Rules::step_indoors(double dt) {
     else if (story.t > kByTheFire) fade("", Cut::kEvening);
 }
 
-void Rules::start_home() {
-    new_game(true);
+void Rules::start_home(bool yard) {
+    new_game(make_home(yard));
     hero.x = 372, hero.y = 292, hero.dir = kPi, hero.young = true;
     remember();
     wind.a = kPi, wind.lee_is_east = false, wind.next = 1e9;
