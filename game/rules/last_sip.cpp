@@ -2,6 +2,15 @@
 
 namespace reclaim {
 
+// The last drop lands before the earth cracks. She smiles only when they see each other.
+void LastSip::pose(Hero& hero) const {
+    hero.along = at < 0 || !busy() ? 0 : place(at) - middle.x;
+    if (!busy() || !hero.sits) hero.care = Hero::kNotNow;
+    else if (phase == kPour && ticks <= drops[2]) hero.care = Hero::kPours;
+    else if (phase == kWake && ticks >= 60 * SmallOne::kWaking) hero.care = Hero::kIsSeen;
+    else hero.care = Hero::kKneels;
+}
+
 // Start just after the hills have gone. The walk to the lake comes before this.
 void Rules::start_sip() {
     start_heath();

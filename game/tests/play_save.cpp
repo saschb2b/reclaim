@@ -116,9 +116,15 @@ bool at_lake(const std::string& path, bool keys) {
         play(1, button(&Input::act));
         if (g.sip.phase != S::kPour || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
         if (g.hero.care != Hero::kPours || g.hero.along != (who - 1) * 10) return fail(__LINE__);
-        play(S::wakes, {1});
-        if (g.sip.phase != S::kWake || !g.hero.sits) return fail(__LINE__);
-        play(288, {1});
+        play(S::drops[2], {1});
+        if (g.hero.care != Hero::kPours) return fail(__LINE__);
+        play(1, {1});
+        if (g.hero.care != Hero::kKneels) return fail(__LINE__);
+        play(S::wakes - S::drops[2] - 1, {1});
+        if (g.sip.phase != S::kWake || !g.hero.sits || g.hero.care != Hero::kKneels) return fail(__LINE__);
+        play(287, {1});
+        if (g.hero.care != Hero::kKneels) return fail(__LINE__);
+        play(1, {1});
         if (!reload() || g.sip.ticks != 288 || !g.hero.sits || g.hero.care != Hero::kIsSeen || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         for (int i = 0; i < 3; i++) {
             small.at_lake(g, i, 1. / 60);

@@ -343,10 +343,7 @@ struct LastSip {
     double hand = middle.x;
     bool busy() const { return phase == kKneel || phase == kChoose || phase == kPour || phase == kWake; }
     bool given() const { return phase == kPour || phase == kWake || phase == kSeen; }
-    void pose(Hero& hero) const {
-        hero.care = !busy() || !hero.sits ? Hero::kNotNow : phase == kPour ? Hero::kPours : phase == kWake ? Hero::kIsSeen : Hero::kKneels;
-        hero.along = at < 0 || !busy() ? 0 : place(at) - middle.x;
-    }
+    void pose(Hero& hero) const;
 };
 
 struct State {
