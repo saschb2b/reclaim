@@ -189,7 +189,7 @@ void Rules::do_then(Cut::Then then, double until) {
         start_heath();
         clock = kLate, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
-        clock = kArrives, arrives = true;
+        clock = kFirstHour, arrives = true;
         signs = learned;
         break;
     }
@@ -455,7 +455,7 @@ void Rules::step(double dt, Input input) {
     if (!cut.on() && is_first_afternoon()) {
         // All the way through the dry land the sun stands high. Near the fire it begins to go down, and it is late when she has met them.
         constexpr double kNear = 150, kTakes = 20;
-        if (!waits_for_okka || clock > kArrives || length(hero.x - kFire.x, hero.y - kFire.y) < kNear) clock = std::min(kLate, clock + dt * (kLate - kArrives) / kTakes);
+        if (!waits_for_okka || clock > kFirstHour || length(hero.x - kFire.x, hero.y - kFire.y) < kNear) clock = std::min(kLate, clock + dt * (kLate - kFirstHour) / kTakes);
         notes.dry += waits_for_okka ? 0 : dt;
     } else if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;

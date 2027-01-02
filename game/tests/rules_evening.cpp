@@ -161,11 +161,11 @@ void first_day() {
     g.cut = {};
     g.cut.kind = Cut::kFade, g.cut.then = Cut::kToHeath;
     g.run(45);
-    check(g.waits_for_okka && g.clock == Rules::kArrives && g.wind.phase == Wind::kBlows, "she comes under a high sun, and the first afternoon waits");
+    check(g.waits_for_okka && g.clock == Rules::kFirstHour && g.wind.phase == Wind::kBlows, "she comes under a high sun, and the first afternoon waits");
     Play past = g;
     past.put_near(464, 780);
     past.run(1);
-    check(!past.waits_for_okka && past.clock > Rules::kArrives, "going past the fire starts the clock too");
+    check(!past.waits_for_okka && past.clock > Rules::kFirstHour, "going past the fire starts the clock too");
     past.run(20);
     check(past.clock >= Rules::kLate && past.clock < Rules::kSunset, "and then the sun goes down");
     const auto& okka = g.people.front();

@@ -166,7 +166,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         sky.noon.ground = sky.noon.ground * now(1, order.upright), sky.noon.walls *= now(1, order.upright);
         sky.noon.haze_strength *= order.haze, sky.noon.beam_strength *= order.beams;
         // The first time Taper sees the heath it is a strange land: bleached and dusty, with hardly a shadow. That goes as the sun goes down at the fire.
-        if (const float pale = state.is_first_afternoon() ? static_cast<float>(1 - smooth(Rules::kArrives, 0.42, clock)) : 0; pale > 0) {
+        if (const float pale = state.is_first_afternoon() ? static_cast<float>(1 - smooth(Rules::kFirstHour, 0.42, clock)) : 0; pale > 0) {
             Mood bleached = sky.noon;
             const auto times = [](Colour& colour, const Colour& by) { colour = {colour.red * by.red, colour.green * by.green, colour.blue * by.blue}; };
             times(bleached.key, {0.98f, 1.24f, 1.66f}), times(bleached.ambient, {1.20f, 1.30f, 1.36f});
