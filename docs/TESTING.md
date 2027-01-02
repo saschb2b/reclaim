@@ -51,7 +51,7 @@ python3 tools/reclaim.py draw .build/shots/hat 'shot noon.png x=300 y=760 clock=
 python3 tools/reclaim.py draw .build/shots/before 'shot noon.png x=300 y=760 clock=0.5' --of origin/main    # as it was before your change
 ```
 
-They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is.
+They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is. A picture takes about 50 seconds. If nobody in it moves, add `steps=10`, and it takes half of that.
 
 **Look here only** when you try one small thing many times, when you measure, or when it is urgent. Ask for the program then:
 
