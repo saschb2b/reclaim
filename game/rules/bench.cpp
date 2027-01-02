@@ -70,6 +70,7 @@ void Bench::begin(Round next) {
         creep = {};
     }
     Land& land = game.land;
+    Gate::leave_out(land);
     // Both doors stay shut during the game in the yard.
     for (size_t i = 0; i < land.cells(); i++) {
         const Point p = land.middle(static_cast<int>(i));

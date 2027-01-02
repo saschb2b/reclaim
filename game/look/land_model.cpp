@@ -9,6 +9,7 @@
 #include "game/look/her_room.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
+#include "game/look/home_things.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -112,7 +113,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea;
 }
 
 // What gets green in days would have to be made anew in every picture. Nobody sees it grow, so it has a few states in a day, and each thing changes at a moment of its own.
@@ -385,6 +386,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, tone(0xC6CED2), 0.42 * smooth(0.40, 0.72, 0.7 * broad + 0.3 * fine) * (1 - litter_here));  // the first frost
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
+            if (land_.is_home) a = worn_yard(x, y, a), b = worn_yard(x, y, b);
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
             if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
             if (edge > 0) a = mix(a, tone(0x4E3B2B), 0.52 * edge), b = mix(b, tone(0x24381F), 0.50 * edge);
@@ -656,6 +658,8 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
     const bool is_slow = state.land.comes_slowly;
     look.awake = state.awake ? smooth(growth.when, growth.when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
+    if (thing.kind == Thing::kGate) look.gate = state.gate;
+    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar, look.is_packed = state.knife;
     if (is_slow && thing.kind == Thing::kTree) {
         // It shows buds on the first day, short strands on the second, and many long ones on the third.
         look.sleeps = growth.sleeps, look.awake = state.awake && growth.sleeps ? clamp((state.wake - growth.when + 0.20) / 2.0, 0, 1) : 0;
@@ -666,10 +670,10 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
     if (thing.kind == Thing::kMill) look.turned = state.turns_mill() ? std::fmod(state.time * 1.1, kTau) : 0.3;
     if (thing.kind == Thing::kPod && is_slow) look.awake = state.awake ? smooth(kIsleIsOne - 0.01, kIsleIsOne + 0.02, state.wake) : 0;
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
-    look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
+    look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : thing.kind == Thing::kInside ? state.autumn && state.hearth_lit : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
     if (state.land.is_home) {
-        look.pane = state.dark > 0.7 ? Look::kDark : state.dark > 0.35 ? Look::kLate : Look::kDay;
+        look.pane = thing.kind == Thing::kInside && state.indoors.much > 0 ? static_cast<int>(std::lround(20 * clamp(state.dark, 0, 1))) : 0;
         look.inside = thing.kind == Thing::kHouse ? smooth(0, 1, state.indoors.much) : thing.kind == Thing::kInside && state.indoors.much > 0 ? 1 : 0;
     }
     return look;

@@ -45,16 +45,6 @@ void add_fireplace(const Look& look, bool has_kettle, Modeller& to) {
 }
 
 void add_her_things(const Look& look, double half, Modeller& to) {
-    // Wood for the winter, with its cut ends to the front. In the autumn after her most of it is still there.
-    constexpr int kAcross = 5;
-    for (int row = 0; row < 4; row++) {
-        for (int i = 0; i < kAcross - row % 2; i++) {
-            const double own = hash(i, row, 213), x = -half * 0.58 + (i + 0.5 * (row % 2)) * 4.1, z = 1.9 + row * 3.4, thick = 1.75 + 0.4 * own, front = 6.4 + 1.6 * hash(i, row, 214);
-            if (row == 3 && i > 1) continue;
-            to.rod({{{x, 1, z}, thick}, {{x, front, z}, thick}}, wood(own > 0.5 ? Box::kDriftDark : Box::kDrift, 0.85));
-            to.ball({x, front, z}, {thick * 0.86, 0.5, thick * 0.86}, wood(Box::kPlank, 1.0 + 0.2 * own));
-        }
-    }
     // Her broom beside the window, and a pail
     const double at = half * 0.30;
     to.rod({{{at, 5.4, 5}, 0.6}, {{at + 3.4, 1.8, 25}, 0.55}}, wood(Box::kDrift));
