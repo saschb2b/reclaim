@@ -13,6 +13,18 @@ struct Creep {
     bool step(Body& who, Point to, double pace, bool seen, double dt);
 };
 
+// The same walk leaves the same marks, however often they stopped.
+struct WalkHome {
+    static constexpr double kRadius = 20, kArm = 18;
+    static constexpr double kBend = kHouse.hearth.x - (kHouse.bench.x + 18);
+    static constexpr double kLength = kBend + kRadius * kPi;
+    static constexpr int kSteps = int(kLength / Hero::kCycle + 0.5);
+    static constexpr double kStride = kLength / kSteps;
+    Point gran, taper, stick;
+    double dir;
+    static WalkHome at(double distance);
+};
+
 struct Bench {
     enum Round { kSix, kAgain, kTwelve, kGrown, kSwapped, kDone } round = kSix;
     enum Caught { kClear, kJam, kFeet } caught = kClear;

@@ -155,6 +155,7 @@ bool years(bool keys, State::Part part, int how) {
         bool threw = false, knocked = false, won = false, gate = false, stick = false, step = false;
         bool horse = false, never = false, sways = false, promise = false, home = false, wrong = false;
         int delay = 0, beats = 0, last_beat = -1;
+        Point hole;
         for (int i = 0; i < 10800 && g.opening == part; ++i) {
             Input in = walk.press(b);
             if (part == State::kTwelve) {
@@ -207,6 +208,8 @@ bool years(bool keys, State::Part part, int how) {
                 if (g.gran.pose == State::Gran::kTogether && (e.kind == Event::kFoot || e.kind == Event::kStick || e.kind == Event::kGranStep)) {
                     constexpr Event::Kind order[] = {Event::kFoot, Event::kStick, Event::kGranStep};
                     if (last_beat == i || before == g.together || e.kind != order[beats % 3]) wrong = true;
+                    if (e.kind == Event::kStick) hole = {e.x, e.y};
+                    if (e.kind == Event::kGranStep && std::abs(length(hole.x - e.x, hole.y - e.y) - 6) > 0.5) wrong = true;
                     ++beats;
                     last_beat = i;
                 }
@@ -216,7 +219,7 @@ bool years(bool keys, State::Part part, int how) {
         }
         const bool right = part == State::kTwelve ? step && horse && !stick && never != walk.stay && sways == walk.stay &&
                                won == walk.stay && threw == walk.stay && knocked == walk.stay && g.opening == State::kGrown :
-                           promise && home && stick && beats >= 6 && !knocked && g.opening == State::kAutumn;
+                           promise && home && stick && beats == 3 * WalkHome::kSteps && !knocked && g.opening == State::kAutumn;
         if (right && gate && !wrong) ++passed;
         else {
             std::printf("seed %d part %d at %.0f %.0f, Gran %.0f %.0f, knock %d won %d gate %d stick %d horse %d never %d sways %d promise %d home %d wrong %d\n",

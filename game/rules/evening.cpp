@@ -6,7 +6,6 @@ namespace reclaim {
 namespace {
 constexpr double kStep = 1. / 60;
 constexpr Point kDoor = Indoors::door(1);
-constexpr double kRadius = 20, kArm = 18;  // clear the hearth even on the inside of the bend
 constexpr double kSlow = 30;  // Taper's slow walk
 }
 
@@ -53,7 +52,7 @@ void Bench::grown(Input input) {
         if (!offer(kSeat, "Help up")) break;
         her.seat = h.sits = false;
         h.x = her.x = kSeat.x + 18;
-        her.y = kHouse.hearth.y - 2 + kRadius, h.y = her.y + kArm;
+        her.y = kHouse.hearth.y - 2 + WalkHome::kRadius, h.y = her.y + WalkHome::kArm;
         her.dir = h.dir = 0;
         game.begin_talk(Talk::kSlippery, 0);
         enter(kHelping);
@@ -100,36 +99,43 @@ void Bench::grown(Input input) {
     }
 }
 
+WalkHome WalkHome::at(double distance) {
+    const double a = clamp((distance - kBend) / kRadius, 0, kPi);
+    const double x = kHouse.bench.x + 18 + std::min(kBend, distance);
+    const auto at_radius = [&](double r) {
+        return Point{x + r * std::sin(a), kHouse.hearth.y - 2 + r * std::cos(a)};
+    };
+    return {at_radius(kRadius), at_radius(kRadius + kArm), at_radius(kRadius - 6), -a};
+}
+
 // One arm between them. The stick gives the pace and letting go stops both.
 // At the corner Gran turns first and Taper takes the outside of the bend.
 void Bench::together(Input input) {
     auto& h = game.hero;
     auto& her = game.people.front();
-    constexpr double bend = kHouse.hearth.x - (kSeat.x + 18);
-    const double forward = game.together > bend + kRadius * kPi / 2 ? std::abs(input.x) : input.x;
+    const double forward = her.dir < -kPi / 2 ? std::abs(input.x) : input.x;
     const double pace = clamp(std::max(forward, -input.y), 0, 1) * kSlow;
     her.walks = h.moves = pace > 0;
     if (!h.moves) return;
     const double before = game.together;
-    game.together += pace * kStep;
-    const Point from{h.x, h.y};
-    const auto place = [&](Body& body, double radius) {
-        const double a = clamp((game.together - bend) / kRadius, 0, kPi);
-        body.x = kSeat.x + 18 + std::min(bend, game.together) + radius * std::sin(a);
-        body.y = kHouse.hearth.y - 2 + radius * std::cos(a);
-        body.dir = -a;
-    };
-    place(her, kRadius);
-    place(h, kRadius + kArm);
-    h.walked += length(h.x - from.x, h.y - from.y);
+    game.together = std::min(WalkHome::kLength, before + pace * kStep);
+    const auto now = WalkHome::at(game.together);
+    h.walked += length(now.taper.x - h.x, now.taper.y - h.y);
+    h.x = now.taper.x, h.y = now.taper.y;
+    her.x = now.gran.x, her.y = now.gran.y;
+    her.dir = h.dir = now.dir;
     her.stride = game.together;
-    // Her stick lands between the two steps. The beat waits when they stop.
+    // Leave room for one whole step after the last knock.
     const double was = game.gran.phase;
-    game.gran.phase = std::fmod(game.together / Hero::kCycle, 1.);
-    if (!before || game.gran.phase < was) game.tell(Event::kFoot, h.x, h.y);
-    if (was < 0.25 && game.gran.phase >= 0.25) game.tell(Event::kStick, her.x, her.y);
+    game.gran.phase = std::fmod(game.together / WalkHome::kStride, 1.);
+    if (!before || (game.gran.phase < was && game.together < WalkHome::kLength)) game.tell(Event::kFoot, h.x, h.y);
+    if (was < 0.25 && game.gran.phase >= 0.25) {
+        const double foot = (std::floor(before / WalkHome::kStride) + 0.5) * WalkHome::kStride;
+        const Point hole = WalkHome::at(foot).stick;
+        game.tell(Event::kStick, hole.x, hole.y);
+    }
     if (was < 0.5 && game.gran.phase >= 0.5) game.tell(Event::kGranStep, her.x, her.y);
-    if (game.together < bend + kRadius * kPi) return;
+    if (game.together < WalkHome::kLength) return;
     her.walks = h.moves = false;
     her.dir = -kPi / 2, h.dir = kPi / 2;
     game.wind.phase = Wind::kLull, game.wind.t = 0, game.wind.to = 0;
