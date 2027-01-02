@@ -117,9 +117,10 @@ Land make() {
         const double x = kCorner.x + 560 + 27 * i + 12 * hash(i, 1);
         put(Thing::kBush, x, coast(x) - 24 - 76 * hash(i, 2) * hash(i, 5), 11 + 8 * hash(i, 3), hash(i, 4), 9);
     }
-    for (double y = kMouth.y - 96; y > kCorner.y - 260; y -= 27) for (const double side : {-1.0, 1.0}) {
-        const double x = bed(y) + side * (kBedHalf + 8 + 9 * hash(y, side));
-        if (beyond(x, y) < -16 && far_from(steps, {x, y}) > 24) put(Thing::kRock, x, y + 9 * hash(side, y), 7 + 8 * hash(y, side, 5), hash(y, side, 6), 9);
+    // Stones that the river has left, a few together and then none for a while
+    for (const double side : {-1.0, 1.0}) for (double y = kMouth.y - 96; y > kCorner.y - 260; y -= hash(y, side, 7) < 0.6 ? 11 + 9 * hash(y, side, 8) : 45 + 80 * hash(y, side, 8)) {
+        const double size = 5 + 11 * std::pow(hash(y, side, 5), 2), x = bed(y) + side * (kBedHalf + 2 + size + 20 * std::pow(hash(y, side), 2));
+        if (beyond(x, y) < -16 && far_from(steps, {x, y}) > 24) put(Thing::kRock, x, y, size, hash(y, side, 6), size + 1);
     }
     land.mark_shelter();
     return land;
