@@ -10,6 +10,7 @@
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
+#include "game/look/mud_cracks.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -113,7 +114,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea && a.in_bed == b.in_bed;
 }
 
 // What gets green in days would have to be made anew in every picture. Nobody sees it grow, so it has a few states in a day, and each thing changes at a moment of its own.
@@ -251,7 +252,8 @@ void LandModel::read(Piece& piece) const {
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
             if (land_.boards.wide > 0) water.inside = bed_at(x, y);
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
-            piece.inside.push_back(static_cast<float>(water.inside));
+            piece.bed.push_back(static_cast<float>(water.inside));
+            piece.inside.push_back(static_cast<float>(land_.shores_lost ? std::min(water.inside, inside_now(x, y, land_.shores_lost)) : water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};
             piece.when.push_back(static_cast<float>(coming.water)), piece.green.push_back(static_cast<float>(coming.green));
             if (land_.comes_slowly) piece.low.push_back(static_cast<float>(low_at(x, y, water.inside)));
@@ -315,7 +317,7 @@ LandModel::Share LandModel::share_at(double x, double y, double inside) const {
     return share;
 }
 
-double LandModel::shore_at(const Piece& piece, double x, double y) const { return at_corner(piece.inside, piece, x + 0.5, y + 0.5) + (noise(x / 5, y / 5, 34) - 0.5) * 3; }
+double LandModel::shore_at(const Piece& piece, double x, double y) const { return at_corner(piece.bed, piece, x + 0.5, y + 0.5) + (noise(x / 5, y / 5, 34) - 0.5) * 3; }
 
 // The painter of the engine has made soil and sand of it, with all their small heights. Here they get the colours of this land, dry and awake.
 void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) {
@@ -388,6 +390,20 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             }
             if (land_.is_home) a = worn_yard(x, y, a), b = worn_yard(x, y, b);
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
+            if (const double water = !land_.shores_lost ? inside : inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); inside > -3 && water < inside - 1) {
+                // What the lake has left: pale mud at its old shore, torn by cracks (mud_cracks.h), a thin green skin on it here and there, and black mud only beside the water. Each time
+                // that stood still for a while it has cut a small step, so one sees that it has gone down slowly.
+                const double down = way_down(x, y, inside, water), skin = smooth(0.10, 0.25, down) * (1 - smooth(0.45, 0.70, down));
+                const double way = (inside + 5 * (noise(x / 40, y / 32, 67) - 0.5) + 1.6 * (noise(x / 7, y / 6, 69) - 0.5)) / 4.2, part = way - std::floor(way), stood = 0.35 + 0.65 * hash(std::floor(way), 3, 70);
+                Tone left = mix(tone(0xB6A27E), tone(0x7C6247), smooth(0.40, 0.76, down));
+                const double alike = plate_at(x, y) - 0.5;  // No two of its plates have dried alike.
+                left = mix(left, alike < 0 ? tone(0x8E7A5C) : tone(0xD2C29E), 0.44 * std::fabs(alike) * (1 - smooth(0.45, 0.80, down)));
+                left = mix(left, tone(0x6B7438), 0.40 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
+                left = mix(left, tone(0x54412E), 0.62 * stood * smooth(0.55, 0.86, part) * (1 - smooth(0.95, 1, part)) * smooth(0.10, 0.30, down));
+                left = mix(left, tone(0xCDBB95), 0.35 * stood * (1 - smooth(0.05, 0.22, part)) * smooth(0.10, 0.30, down));
+                left = mix(left, tone(0x36291E), 0.9 * smooth(0.84, 0.97, down));
+                b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
+            }
             if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
             if (edge > 0) a = mix(a, tone(0x4E3B2B), 0.52 * edge), b = mix(b, tone(0x24381F), 0.50 * edge);
             if (land_.is_home && Floor::has(x, y)) {
@@ -569,6 +585,18 @@ void LandModel::build(size_t number) {
         add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
         builder.add_body(order, corners);
     }
+    for (const MudCrack& crack : mud_cracks(land_, model->left, model->top, model->right, model->bottom)) {
+        const double x = crack.knots[1].x, y = crack.knots[1].y;
+        const auto lies_on_it = [&](const Cover::Loose& stone) {
+            return std::any_of(std::begin(crack.knots), std::end(crack.knots), [&](const MudCrack::Knot& knot) { return length(knot.x - stone.x, knot.y - stone.y) < stone.r + 0.6; });
+        };
+        if (std::any_of(cover_->loose().begin(), cover_->loose().end(), lies_on_it)) continue;
+        PropBuilder::Order order;
+        order.group = Props::kOnUpper, order.row = builder.row_of(y), order.y = y, order.x = x;
+        Corners corners;
+        add_mud_crack(crack, land_.height_at(x, y), corners);
+        builder.add_body(order, corners);
+    }
     for (const CampWood& one : camp_wood(land_)) {
         if (one.at.x < model->left || one.at.x >= model->right || one.at.y < model->top || one.at.y >= model->bottom) continue;
         PropBuilder::Order order;
@@ -669,7 +697,7 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
     look.awake = state.awake ? smooth(growth.when, growth.when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
     if (thing.kind == Thing::kGate) look.gate = state.gate;
-    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar, look.is_packed = state.knife;
+    if (thing.kind == Thing::kInside) look.tea = state.tea, look.in_bed = state.in_bed, look.taken = state.hero.jar, look.is_packed = state.knife;
     if (is_slow && thing.kind == Thing::kTree) {
         // It shows buds on the first day, short strands on the second, and many long ones on the third.
         look.sleeps = growth.sleeps, look.awake = state.awake && growth.sleeps ? clamp((state.wake - growth.when + 0.20) / 2.0, 0, 1) : 0;

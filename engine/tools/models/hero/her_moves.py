@@ -275,7 +275,12 @@ def holds(t):
     return dict(p, shows=dict(glad=1.0))
 
 
-MOVES = dict(stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), watches=dict(pose=watches, seconds=7.0, loop=True),
+def worn(pose, hat=(12, -.03, .02)):
+    """The same with her hat on, which lies a little forward so that the wind does not get under it."""
+    return lambda t: dict(pose(t), hat=hat)
+
+
+MOVES = dict(stands_in_hat=dict(pose=worn(stands), seconds=5.4, loop=True), walks_in_hat=dict(pose=worn(walks), seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), watches=dict(pose=watches, seconds=7.0, loop=True),
              listens=dict(pose=listens, seconds=5.0, loop=True), at_right=dict(pose=lambda t: touches(AT_RIGHT, t), seconds=5.4, loop=True), at_left=dict(pose=lambda t: touches(AT_LEFT, t), seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
              gets_up=dict(pose=gets_up, seconds=2.2),
              dozes=dict(pose=dozes, seconds=3.8, loop=True), smells=dict(pose=smells, seconds=1.8), hears_right=dict(pose=lambda t: hears(-1, t), seconds=3.0, loop=True), hears_left=dict(pose=lambda t: hears(1, t), seconds=3.0, loop=True),

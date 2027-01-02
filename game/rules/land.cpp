@@ -7,6 +7,7 @@
 namespace reclaim {
 
 const Line kUpperBrook{{1230, 342}, {1195, 410}, {1120, 490}, {1050, 560}, {1010, 615}};
+const Line kThread{{1010, 610}, {1004, 648}, {968, 684}, {918, 716}, {880, 770}, {806, 806}, {735, 835}};
 const Line kLowerBrook{{735, 835}, {600, 885}, {480, 960}, {420, 1060}, {390, 1210}};
 
 namespace {
@@ -341,6 +342,16 @@ Water water_at(double x, double y) {
         0.5 + 0.2 * low.along + std::max(0.0, -lower) / 900,
     });
     return {std::max({upper, lower, lake}), when};
+}
+
+double inside_now(double x, double y, int shores_lost) {
+    const double full = water_at(x, y).inside;
+    if (shores_lost <= 0 || full < -kShore) return full;
+    const double wobble = (noise(x / 38, y / 38, 5) - 0.5) * 14;
+    const Beside up = beside(x, y, kUpperBrook), low = beside(x, y, kLowerBrook), thread = beside(x, y, kThread);
+    const double upper = lerp(9, 25, smooth(0, 0.3, up.along)) + wobble * 0.4 - up.far, lower = 25 + wobble * 0.4 - low.far;
+    const double wide = lerp(11, 24, std::max(1 - smooth(0, 0.14, thread.along), smooth(0.86, 1, thread.along)));
+    return std::min(full, std::max({upper, lower, wide + wobble * 0.5 - thread.far, full - kShore * shores_lost}));
 }
 
 double sand_at(double x, double y) { return kSands.inside(x, y) + 62 * (noise(x / 74, y / 74, 11) - 0.5) + 16 * (noise(x / 15, y / 15, 12) - 0.5); }
