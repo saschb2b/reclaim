@@ -14,6 +14,16 @@ struct Blade {
         const double part = 0.5 + std::sin(std::asin(clamp(aside * side(dir) / kHalf, -1, 1)) / 3);
         return kWaits + kLasts * part;
     }
+    // Where the edge first touches something round that does not let it in: how far before its middle, in radians, and how far out on the blade
+    struct Touch {
+        double before = 0, out = 0;
+    };
+    static Touch touches(double far, double radius) {
+        if (far <= radius) return {kHalf, 0};
+        const double along = std::sqrt(far * far - radius * radius);
+        if (along <= kReach) return {std::asin(radius / far), along};
+        return {std::acos(clamp((kReach * kReach + far * far - radius * radius) / (2 * kReach * far), -1, 1)), kReach};
+    }
 };
 
 }  // namespace reclaim

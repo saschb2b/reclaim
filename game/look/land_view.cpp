@@ -214,9 +214,9 @@ void LandView::step(const Rules& state, double seconds) {
     if (state.cut.on()) run_.begin(state.hero);
     else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
-    deeds_.step(state, seconds);
     snorer_.step(state, seconds);
     figures_.step(state, seconds);
+    deeds_.step(state, figures_, seconds);  // What a blow tears out flies from where it is missing now.
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;

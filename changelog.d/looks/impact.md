@@ -1,0 +1,1 @@
+- **A blow tears out a piece.** Turf flies the way the blade went, falls and lies there for a while with its roots up. The last blow tears out more. From something too hard for it the blade comes back.
