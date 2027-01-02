@@ -88,3 +88,11 @@ The answer of somebody who had not built it, on the pictures of c3a53a25:
 > Not to be judged from pictures: the sound of the skins, the pair on the bridge, whether she is really hidden, the ways a program walked.
 
 Question 2 is answered by `rules_bridge`: a program gets through on each way, by day, at dusk and at night.
+
+**What was changed after it:**
+
+- The near edge has its stones without a gap, from the bridge to the way down.
+- The bed stays deep 20 pixels longer, and its floor is darker. The cracks in the mud stay clear.
+- Flat stones lead from the road into the bed.
+
+**What still fails:** dark, by day under an empty sky, is below 0.15. Even a black bed would not bring it there, because the bed is only 7 % of the picture. The rest is the sand of the road. It is open and lit so that one sees the hills come, and nobody should fill it with things. We tried three rocks beside it. They brought 0.01, and their tails of sand lay across the bed. A higher bank west of the road could throw the shade that is missing. It would move the ways of the six, so it belongs to the large land and to `maps`.
