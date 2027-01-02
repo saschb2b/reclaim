@@ -382,16 +382,19 @@ static bool is_way_to_door(double x, double y) {
 
 Land make_home(bool yard) {
     Land land = yard ? empty_land(true, kYardWidth, 552) : empty_land(true, 760, 440);
+    // Where they go to pick the beans, and the short grass either side of the worn strip.
+    const Line beans{{468, 284}, {471, 225}, {465, 152}, {468, 100}, {425, 93}, {374, 94}};
     const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}, {960, 310}};
     size_t i = 0;
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++, i++) {
             const double x = (column + 0.5) * kCell, y = (row + 0.5) * kCell;
-            const bool on_path = beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
+            const double edge = yard ? beside(x, y, beans).far - (8 + 3 * (noise(x / 20, y / 20, 84) - 0.5)) : 14;
+            const bool on_path = edge < 0 || beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
                                  length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25 || is_way_to_door(x, y) || Gate::sweeps(x, y) ||
                                  length((x - kWoodPile.x - 4) / 1.9, y - kWoodPile.y + 2) < 24;
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
-            if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
+            if (!on_path) land.full[i] = static_cast<float>(smooth(0, 14, edge) * clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
             if (x < 14 || y < 34 || y > 426 || x >= 760 || (x > 750 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
             land.when[i] = land.green[i] = 9;
         }

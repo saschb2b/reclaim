@@ -34,7 +34,7 @@ void Bench::open(State::Part part) {
     game.opening = part;
     game.hearth_lit = part == State::kSix || part == State::kAgain;
     game.bucket.is_there = game.basket_stands = game.hearth_lit;
-    game.bucket.at = {496, 292};
+    game.bucket.at = {520, 305};
     game.basket_at = {474, 275};
     game.people.emplace_back();
     auto& her = game.people.front();
@@ -117,7 +117,7 @@ void Bench::play(Input input) {
     }
     game.bucket.step(kStep);
     if (stage == kToBasket || stage == kBesideHouse || stage == kBehindHouse) return round_house();
-    if (!back) pass_bucket(input);
+    if (!back && (chasing() || game.under_brim() || !game.talk.on() || game.talk.across())) pass_bucket(input);
     if (chasing()) chase(input);
     else if (game.hat.wearer == Hat::kTaper) bring_hat(input);
     else if (game.talk.on() && !game.talk.across()) {
@@ -132,6 +132,7 @@ void Bench::play(Input input) {
             } else if (which == Talk::kBasket) enter(kToBasket);
         }
     } else play_six(input);
+    if (game.bucket.is_there && !game.bucket.since) game.tell(Event::kTap, game.bucket.at.x, game.bucket.at.y);
     pose();
 }
 
@@ -279,10 +280,7 @@ void Bench::pass_bucket(Input& input) {
     const double x = pail.at.x - h.x, y = pail.at.y - h.y, d = length(x, y);
     const double into = x * input.x + y * input.y;
     if (d > Bucket::kHalf + 4 || into <= 0) return;
-    if (pail.since >= Bucket::kRocks) {
-        pail.knock(std::atan2(input.y, input.x));
-        game.tell(Event::kTap, pail.at.x, pail.at.y);
-    }
+    if (pail.since >= Bucket::kRocks) pail.knock(std::atan2(input.y, input.x));
     const double along = (x * input.y < y * input.x ? -push : push) / d;
     input.x = -y * along, input.y = x * along;
 }
@@ -307,7 +305,8 @@ void Bench::round_house() {
             enter(kBesideHouse);
         }
     } else {
-        const double rest = game.walk_to(her, to.x - 20, to.y + 18, kPace, kStep);
+        const Point beside = behind ? Point{to.x + 19, to.y + 2} : Point{to.x - 12, to.y + 16};
+        const double rest = game.walk_to(her, beside.x, beside.y, kPace, kStep);
         her.walks = rest > 1;
         if (left <= 1 && rest <= 1) {
             if (behind) return next_part();
