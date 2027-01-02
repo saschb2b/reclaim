@@ -206,6 +206,6 @@ int main(int argc, char** argv) {
         std::filesystem::rename(both, out);
     }
     printf("she is at %.0f %.0f with %d hearts\n", play.hero.x, play.hero.y, play.hero.hp);
-    if (!is_told) stage.window.close();
+    if (!is_told) stage.view->close(), stage.window.close();  // in this order, as in shot.cpp
     return 0;
 }
