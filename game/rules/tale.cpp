@@ -88,16 +88,16 @@ void Rules::start_heath(bool is_awake) {
 void Rules::place_ashes() {
     if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
+    passed = 0, quiet = 0;
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
-        wolf.suspects = 0;
+        wolf.suspects = 0, wolf.ear = {};
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
-        if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
-        wolf.state = Beast::kReturn, wolf.t = -20;
+        if (wolf.state != Beast::kSleep) wolf.state = Beast::kReturn, wolf.t = -20;
     }
     let_water_come();
 }
@@ -308,9 +308,12 @@ void Rules::begin_until(double until) {
     for (Beast& wolf : wolves) {
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
         wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
-        lie_to(wolf);
+        if (awake && (wolf.trip == Beast::kShore || wolf.trip == Beast::kRange || (dawn && (wolf.trip == Beast::kToLake || wolf.trip == Beast::kOut)))) {
+            wolf.post = shore(wolf.k);
+            wolf.trip = Beast::kShore, wolf.next = 0, wolf.drinks = false;
+        } else lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = awake ? Beast::kRest : Beast::kSleep;
+        wolf.state = Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
     place_pack();

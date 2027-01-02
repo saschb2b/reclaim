@@ -110,7 +110,7 @@ struct Beast : Body {
     bool swept = false;
     bool under = false;          // no longer in reach
     bool bit = false, may = false, drinks = false;
-    enum Trip : uint8_t { kBed, kOut, kRange, kIn } trip = kBed;
+    enum Trip : uint8_t { kBed, kOut, kRange, kIn, kToLake, kShore } trip = kBed;
     double boards = 0;  // distance left for the last feet to cross
     int next = 0;  // next bend on this leg, held through a fight
     double suspects = 0;         // from 0 to 1: then it is sure
@@ -329,6 +329,7 @@ struct State {
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
     Bowl bowl;
+    int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
