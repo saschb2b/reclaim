@@ -35,23 +35,44 @@ Paint stone(Box::Colour colour, double light = 1, bool mossy = false) { return p
 Paint wood(Box::Colour colour, double light = 1, bool upright = false) { return painted(colour, Matter::kWood, light, 0.75, upright ? kGrownUp : 0); }
 Paint thatch(Box::Colour colour, double light = 1) { return painted(colour, Matter::kSand, light, 0.70); }
 
-// A boulder of a few flat faces. `own` tells them apart.
+// A boulder that ice has carried here. It has worn off all edges, but not the sides: each of them is broad and has its own slant, and no two boulders have the same ones. `own` tells them
+// apart. It lies deeper in the ground than one thinks, so that it is widest a little above the grass.
 void add_boulder(Modeller& to, double x, double y, double r, double high, double own, const Paint& paint) {
-    Outline outline;
-    constexpr int kSides = 9;
+    constexpr int kSides = 10;
+    constexpr double kBuried = 0.3;  // so much of it lies below the ground
+    const double seed = std::floor(own * 997), turn = own * 7, wide = r * (1.10 + 0.20 * hash(seed, 1, 701)), half = high / (2 - 2 * kBuried), middle = high - half;
+    struct Side {
+        Vector way;
+        double far;
+    };
+    Side sides[kSides];
     for (int i = 0; i < kSides; i++) {
-        const double angle = kTau * i / kSides + own, far = r * (0.82 + 0.30 * hash(own * 97, i, 41));
-        outline.push_back({x + std::cos(angle) * far, y + std::sin(angle) * far * 0.72});
+        // Six stand around it, three slope down from its top, and the last one is the top. That one is flat: only the six sleepers have a round back.
+        const double angle = turn + kTau * (i < 6 ? i / 6.0 : (i - 6) / 3.0 + 0.1) + 0.7 * (hash(seed, i, 702) - 0.5), rises = i < 6 ? -0.15 + 0.45 * hash(seed, i, 703) : i < 9 ? 0.65 + 0.35 * hash(seed, i, 703) : 1.35 + 0.15 * hash(seed, i, 703);
+        sides[i] = {{std::cos(angle) * std::cos(rises), std::sin(angle) * std::cos(rises), std::sin(rises)}, i == 9 ? 0.64 + 0.12 * hash(seed, i, 704) : 0.78 + 0.26 * hash(seed, i, 704)};
     }
-    to.rock(outline, {x + r * (hash(own * 31, 1, 42) - 0.5) * 0.5, y - r * 0.16, high}, 0, high * 0.62, paint);
+    const bool is_small = r < 7 || !to.is_fine();
+    to.shell(is_small ? 10 : 26, is_small ? 4 : 8, paint, [&](double across, double below) {
+        const double angle = -kPi / 2 - kTau * across, falls = (0.0004 + 0.9996 * below) * (kPi / 2 + 0.52);
+        const Vector way{std::cos(angle) * std::sin(falls), std::sin(angle) * std::sin(falls), std::cos(falls)};
+        // All sides take part, and the nearest one most: where two of them meet, that rounds the edge.
+        double sum = 0;
+        for (const Side& side : sides) sum += std::pow(std::max(dot(way, side.way), 0.0) / side.far, 12);
+        const double far = std::pow(std::max(sum, 1e-9), -1.0 / 12), blunt = far < 0.92 ? far : 0.92 + 0.13 * std::tanh((far - 0.92) / 0.13);  // no corner sticks out like a beak
+        const double out = blunt * (1 + 0.07 * (noise(way.x * 2.4 + seed, way.y * 2.4 + way.z * 2 + 40, 705) - 0.5));
+        return Vector{x + way.x * out * wide, y + way.y * out * wide * 0.74, std::max(middle + way.z * out * half, -0.4)};
+    });
 }
 
+// Some lie alone, and some have others beside them, now on this side and now on that.
 void add_rock(const Thing& thing, Modeller& to) {
     const double r = thing.r, own = thing.look * 6 + thing.x * 0.01;
-    const bool mossy = hash(thing.x, thing.y, 7) > 0.45;
-    if (r > 15) add_boulder(to, -r * 0.55, -r * 0.75, r * 0.62, r * 0.85, own + 2, stone(Box::kBoulderDark));
-    add_boulder(to, 0, -r * 0.42, r * 0.98, r * (1.05 + 0.4 * thing.look), own, stone(Box::kBoulder, 1, mossy));
-    if (r > 11) add_boulder(to, r * 0.72, -r * 0.05, r * 0.40, r * 0.42, own + 4, stone(Box::kBoulderLight));
+    const auto dice = [&](int salt) { return hash(thing.x, thing.y, salt); };
+    const double side = dice(706) < 0.5 ? -1 : 1, other = dice(707) < 0.3 ? side : -side;
+    const bool mossy = dice(7) > 0.45;
+    if (r > 15 && dice(708) < 0.65) add_boulder(to, side * r * (0.62 + 0.40 * dice(709)), -r * (0.70 + 0.25 * dice(710)), r * (0.45 + 0.25 * dice(711)), r * (0.42 + 0.25 * dice(712)), own + 2, stone(Box::kBoulderDark));
+    add_boulder(to, 0, -r * 0.42, r, r * (0.58 + 0.28 * thing.look), own, stone(Box::kBoulder, 1, mossy));
+    if (r > 11 && dice(713) < 0.55) add_boulder(to, other * r * (0.90 + 0.30 * dice(714)), r * (0.12 - 0.30 * dice(715)), r * (0.22 + 0.22 * dice(716)), r * (0.18 + 0.20 * dice(717)), own + 4, stone(Box::kBoulderLight));
 }
 
 void add_crag(const Thing& thing, Modeller& to) {

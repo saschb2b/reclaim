@@ -1,0 +1,1 @@
+- **Boulders look as if ice had left them.** They are wide and low, they sit deep in the ground, and no two of them are the same. Before, all had the same flat cuts and the same two small stones beside them.
