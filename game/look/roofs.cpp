@@ -74,8 +74,8 @@ public:
 
     // Every few stalks lie in a bundle, and those are deeper or higher than the ones beside them.
     double relief(double along, double down) const {
-        const double one = noise(along / 0.8, down * length_ / 14 + roof_.own, 614) - 0.5, few = noise(along / 2.3, down * length_ / 11 + roof_.own, 626) - 0.5, bundle = noise(along / 6.5, down * length_ / 18 + roof_.own, 615) - 0.5;
-        return (0.9 * one + 0.30 * few + 0.22 * bundle) * smooth(0, 0.12, down);
+        const double one = noise(along / 0.8, down * length_ / 7 + roof_.own, 614) - 0.5, few = noise(along / 2.3, down * length_ / 11 + roof_.own, 626) - 0.5, bundle = noise(along / 6.5, down * length_ / 18 + roof_.own, 615) - 0.5;
+        return (0.50 * one + 0.10 * few + 0.10 * bundle) * smooth(0, 0.12, down);
     }
 
     // One layer of it between these places along the eaves and down the slope. `lies(along, down)` is how far above the skin it is. It
@@ -142,7 +142,7 @@ void add_roof(const Roof& roof, Modeller& to) {
     const auto flat = [](double, double) { return 0.0; };
     // No two bundles have had the same weather, and near the eaves it stays wet for longest.
     const auto weather = [&](double along, double down) {
-        const double stalk = 0.42 * (noise(along / 0.8, down * long_ / 14 + own, 616) - 0.5) + 0.12 * (noise(along / 2.3, down * long_ / 11 + own, 626) - 0.5);
+        const double stalk = 0.40 * (noise(along / 0.8, down * long_ / 7 + own, 616) - 0.5) + 0.10 * (noise(along / 2.3, down * long_ / 6 + own, 626) - 0.5);
         return 0.98 + stalk + 0.20 * (noise(along / 17, down * long_ / 20 + own, 617) - 0.5) - 0.10 * smooth(0.7, 1.0, down) - 0.40 * smooth(1.1, 1.6, down);
     };
     const Paint old = straw(roof.is_old ? Box::kOldStraw : Box::kDaubDark, 0.98);
@@ -161,14 +161,14 @@ void add_roof(const Roof& roof, Modeller& to) {
             return clamp(std::min(5.0 * (end - down), 3.0 * (1 - far)), -1, 0.45);
         };
         const auto younger = [&](double along, double down) { return weather(along, down) + 0.05; };
-        skin.lay(straw(roof.is_old ? Box::kDaubDark : Box::kBlownSand, roof.is_old ? 1.0 : 0.88), centre - wide * part * 1.15, centre + wide * part * 1.15, 0.02, std::min(tall * 1.5, 0.99), 0.8 * coarse, 3.0 * coarse, lies, younger, to);
+        skin.lay(straw(roof.is_old ? Box::kOldStraw : Box::kBlownSand, roof.is_old ? 1.18 : 0.80), centre - wide * part * 1.15, centre + wide * part * 1.15, 0.02, std::min(tall * 1.5, 0.99), 0.8 * coarse, 3.0 * coarse, lies, younger, to);
     }
 
     // Moss is a flat stain with a ragged edge, most where it stays wet, and here and there a low cushion. So much of every roof has it.
     if (roof.is_old) {
-        constexpr double kPart = 0.17;
+        constexpr double kPart = 0.11;
         const auto grows = [&](double along, double down) {
-            return 0.9 * noise(along / 15, down * long_ / 13 + own, 620) + 0.50 * noise(along / 3.4, down * long_ / 6 + own, 621) + 0.75 * noise(along / 1.1, down * long_ / 3.2 + own, 622) + 0.16 * smooth(0.45, 1.0, down);
+            return 0.9 * noise(along / 15, down * long_ / 13 + own, 620) + 0.40 * noise(along / 3.4, down * long_ / 5 + own, 621) + 1.0 * noise(along / 1.2, down * long_ / 2.0 + own, 622) + 0.16 * smooth(0.45, 1.0, down);
         };
         std::vector<double> all;
         for (double along = back; along < around - back; along += 2.3) {
