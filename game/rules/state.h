@@ -347,7 +347,6 @@ struct State {
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
     Bowl bowl;
-    int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
@@ -425,9 +424,13 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
-    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double gate = 1;             // of the yard, from 0, shut, to 1
     Tea tea;                     // what stands on her table
+    bool in_bed = false;         // Taper lies in her own one, with her head at its left end
+    Bucket bucket;               // on the path in the yard
+    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
+    bool basket_stands = false;  // Or else it stands on the ground at `basket_at`, if it is there at all.
+    Point basket_at;
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

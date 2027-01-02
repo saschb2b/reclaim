@@ -394,7 +394,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     put_dark(state);
     graphics_.reset_target();
     graphics_.set_settings(before);
-    lens_.focus_on({0.22, 0.86, 0.34});
+    lens_.focus_on(over_the_edge ? beyond::Lens::Rows{0.05, 0.98, 0.34} : beyond::Lens::Rows{0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
     from.is_whole = true;
     lens_.draw(from, to);

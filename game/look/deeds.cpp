@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/figures.h"
+#include "game/look/pail_and_basket.h"
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
 
@@ -158,6 +159,8 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
     };
     if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
+    if (state.bucket.is_there) stands(state.bucket.at, Bucket::kHalf, [&](const Vector& at, auto& to) { add_bucket(state.bucket, at.z, to); });
+    if (state.basket_stands && !state.basket) stands(state.basket_at, 4, [&](const Vector& at, auto& to) { add_bean_basket(at, 1.3, to); });
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
     const Person& one = state.people[static_cast<size_t>(state.talk.who)];
