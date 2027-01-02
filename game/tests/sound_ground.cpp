@@ -75,7 +75,7 @@ int main() {
     sounds.wait();
     struct Ground { const char* name; Footing footing; bool is_loud; Step walks, runs; };
     Ground grounds[] = {{"earth", Footing::kEarth, false, {}, {}}, {"grass", Footing::kGrass, false, {}, {}}, {"sand", Footing::kSand, false, {}, {}}, {"stone", Footing::kStone, false, {}, {}},
-                        {"straw", Footing::kStraw, true, {}, {}}, {"leaves", Footing::kFallen, true, {}, {}}, {"heather", Footing::kHeather, true, {}, {}}};
+                        {"straw", Footing::kStraw, true, {}, {}}, {"leaves", Footing::kFallen, true, {}, {}}, {"heather", Footing::kHeather, true, {}, {}}, {"boards", Footing::kBoards, true, {}, {}}};
     bool all_there = true, all_run = true;
     double loudest = -99, quietest = 99, loudest_small = -99, quietest_small = 99;
     int most = 0;
@@ -94,10 +94,10 @@ int main() {
         small = one.is_loud ? std::min(small, one.walks.small) : std::max(small, one.walks.small);
     }
     const Step &earth = grounds[0].walks;
-    check(all_there, "straw, leaves and heather are somewhere in the land");
-    check(quietest > earth.whole + 3, "each of the three is louder than earth");
+    check(all_there, "straw, leaves, heather and boards are somewhere in the land");
+    check(quietest > earth.whole + 3, "each of them is louder than earth");
     check(quietest_small > earth.small + 5, "and more so on a small speaker");
-    check(quietest > loudest, "none of the three is as quiet as something quiet");
+    check(quietest > loudest, "none of them is as quiet as something quiet");
     check(all_run, "whoever runs is louder on each ground");
     check(most < 32700, "nothing is cut off, not even when she runs");
     printf("%d wrong\n", wrong);

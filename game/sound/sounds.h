@@ -48,6 +48,7 @@ private:
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
     void fight(const Rules& state);
+    void pass(double seconds, const Rules& state);
     void lay_ear(double seconds, const Rules& state);
     void sleep(double seconds, const Rules& state);
     void heap(const Rules& state);
@@ -63,11 +64,16 @@ private:
     double far_[2] = {};          // of the woods beyond the hills
     Rolls rolls_{5};
     double fire_ = 0, crack_in_ = 0;
+    bool at_home_ = true;
     int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1, last_blow_ = -1;
     bool left_foot_ = false;
     double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;  // seconds since her last step
     int swish_ = -1;                                                // of a blade that is still on its way
     bool landed_ = false;
+    struct Way { double x = 0, y = 0, left = 0; bool walks = false; };
+    Way ways_[6];                 // of each hill on its way to the mud: where it was, and how far it is to its next step
+    int last_hill_ = -1;
+    double counts_ = 0;           // from 0 to 1: she stands at the fire, and the pack goes by
     double lays_ = 0;             // from 0 to 1: her ear is on the ground
     double breathes_ = 0;         // seconds left of the breath below
     int breath_[2] = {-1, -1};
