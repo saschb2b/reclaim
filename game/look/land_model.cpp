@@ -11,6 +11,7 @@
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
 #include "game/look/mud_cracks.h"
+#include "game/look/mud_plates.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -31,23 +32,6 @@ using namespace beyond;
 namespace {
 
 constexpr double kNever = 1.55;  // where no water and no green comes
-
-// How far from the next crack in dried mud a place is, in pixels, and a number for the clod that it lies on
-struct Clod {
-    double crack, own;
-};
-Clod clod_at(double x, double y) {
-    constexpr double kWide = 13;
-    const double column = std::floor(x / kWide), row = std::floor(y / kWide);
-    double first = 1e9, second = 1e9, own = 0;
-    for (int i = 0; i < 9; i++) {
-        const double c = column + i % 3 - 1, r = row + i / 3 - 1;
-        const double far = length((c + 0.15 + 0.7 * hash(c, r, 61)) * kWide - x, ((r + 0.15 + 0.7 * hash(c, r, 62)) * kWide - y) * 1.15);
-        if (far < first) second = first, first = far, own = hash(c, r, 63);
-        else if (far < second) second = far;
-    }
-    return {second - first, own};
-}
 
 // The corners of a body are given like those of a picture, and the mesh has them around each quad (PropBuilder::keep).
 void go_around(Corners& corners) {
@@ -369,13 +353,12 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             b = mix(b, tone(0x6F7355), rock);
             double light = 1;
             if (inside > -9) {
-                const Clod clod = clod_at(x + 4 * fine, y);
                 const double bed = smooth(-3, 2.5, inside);
                 Tone mud = mix(tone(0xA8946F), tone(0x7E6A4E), smooth(0, 26, inside));
                 mud = mix(mud, tone(0xBFB496), 0.55 * smooth(0.62, 0.80, noise(x / 46, y / 46, 36)));  // salt
-                const double crack = 1 - smooth(0.5, 1.9, clod.crack);
-                mud = mix(mud, tone(0x4E3B2B), 0.80 * crack * smooth(1, 9, inside));
-                light = lerp(1, 0.93 + 0.14 * clod.own, bed);
+                // Between its pieces one sees down to what has not dried. Here and there the wind has filled that with dust.
+                const double dust = smooth(0.50, 0.66, noise(x / 23, y / 16, 678) + 0.25 * (fine - 0.5));
+                mud = mix(mud, mix(tone(0x4A3A2B), tone(0xA08C6A), 0.85 * dust), smooth(2, 7, inside));
                 a = mix(a, mud, bed);
                 b = mix(b, tone(0x4B4A2E), 0.75 * smooth(-9, -2, inside));  // wet soil at the shore
                 b = mix(b, mix(tone(0xA8935F), tone(0x5E5A3E), smooth(2, 20, inside)), bed);
@@ -401,6 +384,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 left = mix(left, tone(0x6B7438), 0.40 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
                 left = mix(left, tone(0x54412E), 0.62 * stood * smooth(0.55, 0.86, part) * (1 - smooth(0.95, 1, part)) * smooth(0.10, 0.30, down));
                 left = mix(left, tone(0xCDBB95), 0.35 * stood * (1 - smooth(0.05, 0.22, part)) * smooth(0.10, 0.30, down));
+                left = mix(left, tone(0x4A3A2B), 0.85 * smooth(2, 6, inside) * (1 - smooth(0.42, 0.74, down)));  // between its pieces (mud_plates.h)
                 left = mix(left, tone(0x36291E), 0.9 * smooth(0.84, 0.97, down));
                 b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
             }
@@ -581,16 +565,23 @@ void LandModel::build(size_t number) {
         add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
         builder.add_body(order, corners);
     }
-    for (const MudCrack& crack : mud_cracks(land_, model->left, model->top, model->right, model->bottom)) {
-        const double x = crack.knots[1].x, y = crack.knots[1].y;
-        const auto lies_on_it = [&](const Cover::Loose& stone) {
-            return std::any_of(std::begin(crack.knots), std::end(crack.knots), [&](const MudCrack::Knot& knot) { return length(knot.x - stone.x, knot.y - stone.y) < stone.r + 0.6; });
-        };
-        if (std::any_of(cover_->loose().begin(), cover_->loose().end(), lies_on_it)) continue;
+    // Its mud has dried in pieces (mud_plates.h). Where there is water when somebody comes, there are none.
+    const auto dry_at = [&](double x, double y) {
+        const double bed = water_at(x, y).inside;
+        if (land_.is_home || bed < 0.5 || land_.boards.lift(x, y) > 0) return 0.0;
+        if (!land_.shores_lost) return first_.awake && come(first_) >= coming_at(x, y).water ? 0.0 : smooth(1, 9, bed);
+        const double now = inside_now(x, y, land_.shores_lost);
+        return now > -1 || now > bed - 1 ? 0.0 : smooth(1, 6, bed) * (1 - smooth(0.34, 0.80, way_down(x, y, bed, now)));
+    };
+    for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, dry_at)) {
+        const double across = (plate.x - piece.left) / kCell + kAround, down = (plate.y - piece.top) / kCell + kAround;
+        const int column = static_cast<int>(across), row = static_cast<int>(down);
+        const float* const at = &ground.form.heights[static_cast<size_t>(row * (columns + 2 * kAround + 1) + column)];
+        const float* const below = at + columns + 2 * kAround + 1;
         PropBuilder::Order order;
-        order.group = Props::kOnUpper, order.row = builder.row_of(y), order.y = y, order.x = x;
+        order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
         Corners corners;
-        add_mud_crack(crack, land_.height_at(x, y), corners);
+        add_mud_plate(plate, lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column), lerp(static_cast<double>(below[0]), static_cast<double>(below[1]), across - column), down - row), corners);
         builder.add_body(order, corners);
     }
     plant(piece, *model);

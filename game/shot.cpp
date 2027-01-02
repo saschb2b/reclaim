@@ -10,7 +10,7 @@
 //   lost= (how many shores the lake has sunk)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
-//   look_x= look_y= (the middle of the picture, if that is not where she is)
+//   look_x= look_y= (the middle of the picture, if that is not where she is)  near=3 (the camera comes so many times as near)
 //   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
@@ -485,6 +485,7 @@ int main(int argc, char** argv) {
         const double before = now();
         if (given.count("air")) view.set_air(number("air", 0));
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
+        if (given.count("near")) view.look_closely(number("look_x", shown.hero.x), number("look_y", shown.hero.y), number("near", 1));
         draw(shown);
         spent += now() - before, took.push_back(now() - before);
         if (step > 4) most = std::max(most, took.back());
