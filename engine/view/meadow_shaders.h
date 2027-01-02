@@ -383,15 +383,15 @@ vec4 ivy() {
 // Loose straw: long thin stalks over each other, some of them broken, each with its shadow on what lies below it. The wider the card, the more of them.
 vec4 stalks() {
     vec2 at = vec2(on.x * card.x, on.y * card.y * 0.5), to_light = vec2(cos(on.w * 6.28), -sin(on.w * 6.28));
-    float half_long = card.y * 0.5, many = floor(card.x * 2.2 + 0.5), sunny = dot(kToLight, vec2(to_light.x, -to_light.y)), there = 0.0, shade = 0.0;
+    float half_long = card.y * 0.5, many = floor(card.x * 2.7 + 0.5), sunny = dot(kToLight, vec2(to_light.x, -to_light.y)), there = 0.0, shade = 0.0;
     vec3 colour = vec3(0.0);
     for (int i = 0; i < 8; i++) {
         if (float(i) > many - 0.5) break;
         float own = random(float(i) + 1.0), other = fract(own * 57.31), third = fract(own * 411.7);
         float reach = half_long * (0.46 + 0.52 * other), along = (at.y - (third * 2.0 - 1.0) * (half_long - reach)) / reach;
         // Each is bent a little, and every third one is broken in its middle.
-        float bend = (own - 0.5) * 2.0 * (along * along - 0.4), broken = step(0.66, third) * max(along - 0.1, 0.0) * 0.26 * reach * sign(other - 0.5);
-        float middle = ((float(i) + 0.5) / many * 2.0 - 1.0) * card.x * 0.60 + (other - 0.5) * 0.22 * at.y + bend + broken;
+        float bend = (own - 0.5) * 2.0 * (along * along - 0.4), broken = step(0.66, third) * max(along - 0.1, 0.0) * 0.17 * reach * sign(other - 0.5);
+        float middle = ((float(i) + 0.5) / many * 2.0 - 1.0) * card.x * 0.74 + (other - 0.5) * 0.14 * at.y + bend + broken;
         float thick = 0.085 + 0.055 * third, aside = at.x - middle;
         if (abs(aside) > thick + 0.62 || abs(along) > 1.2) continue;  // Neither it nor its shadow gets here.
         float ends = clamp((1.0 - abs(along)) * reach * Canvas.z + 0.5, 0.0, 1.0);
