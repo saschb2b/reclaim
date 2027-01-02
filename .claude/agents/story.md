@@ -23,7 +23,7 @@ You make somebody care. When the old woman dies after ten minutes, whoever plays
 - Look first how others have begun and ended such a scene, and for real accounts of it.
 - Write down three versions that differ in what happens. Choose one before you polish any words.
 - Write the chosen scene as one plays it, with a clock: who walks where, what the hands do, what is said, and how long nobody speaks.
-- Say what is in each picture of [its storyboard](../skills/writing/references/storyboard.md), and `concepts` paints it.
+- Write the shots of [its storyboard](../skills/writing/references/storyboard.md): for each one the camera, what one sees, and one plain sentence. `concepts` draws them.
 - Let three readers tell it back. When it is built, play it and change it again.
 - The owner's own words come first. What you add is a proposal and says so in [the game](../../docs/GAME.md). In the end the owner decides.
 - Use words that a child understands, and somebody whose first language is another one.

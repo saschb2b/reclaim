@@ -72,6 +72,7 @@ void Bench::begin(Round next) {
     }
     Land& land = game.land;
     Gate::leave_out(land);
+    for (Thing& t : land.things) if (t.kind == Thing::kBench) t.look = 0.25;  // a quarter of a turn: she sits with her back to the gate
     // Both doors stay shut during the game in the yard.
     for (size_t i = 0; i < land.cells(); i++) {
         const Point p = land.middle(static_cast<int>(i));
