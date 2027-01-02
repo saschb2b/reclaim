@@ -23,7 +23,7 @@ std::string wrong(const Rules& g) {
     for (const Sheep& one : g.sheep) if (!is_somewhere(one)) return "a sheep is nowhere";
     if (!is_somewhere(g.dog)) return "the dog is nowhere";
     const int cell = g.land.at(hero.x, hero.y);
-    if (cell < 0 || g.land.solid[static_cast<size_t>(cell)]) return "the hero is inside something";
+    if (cell < 0 || g.is_blocked(hero.x, hero.y, Rules::kFlying)) return "the hero is inside something";
     const bool plays = !g.cut.on() && !g.panel.open() && g.dead <= 0;
     if (plays && hero.roll <= 0 && hero.immune <= 0 && g.depth_at(hero.x, hero.y) > kDeep && !g.is_carried(hero.x, hero.y)) return "the hero stands in deep water";
     if (g.growth.size() > 90 || g.puffs.size() >= 60 || g.shots.size() >= 60 || g.rings.size() > 90) return "something piles up";

@@ -94,6 +94,8 @@ Loading the land does not count. We saw 0.22 seconds for a warm draw and over ni
 We cannot ask the driver what it kept. A very slow repeat can show the line too.
 Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new-downloads).
 
+The [wave that bends the grass](../engine/core/gust.h) takes the wind direction and the number of steps from the game. The pack, the picture and the sound use that wave together. The shaders keep the same numbers in `kGusts`.
+
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 
 | What | Where |
@@ -104,6 +106,7 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A bare tree throws its boughs and not a blot | `RoomShadeBuilder::sweep` in `view/room_shade.h` |
 | How far the water has come. What grows says when it comes or goes | `Wake::at` in `view/wind.h`, `Meadow::Growing` in `view/meadow.h` |
 | What time it is and how wet, and light and shadows follow | `Lighting::set_land` in `view/lighting.h`, `Shower` in `view/hours.h` |
+| A sun that stands higher than usual, as in June: shorter shadows with firmer edges. At 1 all is as in Beyond | `Hour::high` in `view/hours.h` |
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
@@ -114,10 +117,11 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | The ground has hills. What grows on one asks for the shade up there | `GroundForm::heights` in `view/ground_form.h`, `rooted` in `view/meadow_shaders.h` |
 | One place of the heath is laid in layers by the wind: bare stony earth before whatever stands in its way, sand behind it, moss, heather and grass where it is calm. Ground, height and plants all ask the same map what covers a spot. Why it is so stands in [ground.md](research/ground.md) | `Cover::at` in `game/look/cover.h`. Its place is given at the head of `cover.cpp` |
 | No plant stands on a stone: such cards are taken out, not hidden | `Meadow::take_out` in `view/meadow.h`, `Cover::is_stone` |
-| An old stone channel that the ground has nearly closed, with water in it later. Only a trial: `shot OUT.png channel=1` lays it, the heath of the game has none | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
+| An old stone channel that the ground has nearly closed, with water in it later. The road goes over it on a bridge, and she can walk below: `Rules::is_below` | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
 | A second set of shadows for the same rooms, in another light: the map has its own | `ShadeMaps::change_places` in `view/shade_maps.h` |
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
-| In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
+| In a land of our own the sky of the night lies softly on the heads and shoulders of all who live there, but not beside a fire | `Edge` in `view/figure_shaders.h`, `Figures::night_around` |
+| Whoever lives in our land has no black lines and no steps of light. The place lights one side softly, and by that one finds them | `Own` in `view/figure_shaders.h`, `kHeroPaintFragment` in `view/hero_shaders.h` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
 | A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |

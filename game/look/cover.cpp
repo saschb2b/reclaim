@@ -196,13 +196,18 @@ Cover::Spot Cover::at(double x, double y) const {
         const double filled = smooth(17, 7, beside.deep), sand = smooth(-13, 7, beside.across + 13 * rag);
         // Where it has filled up something grows again, in a few clumps, and low before the wall, so that one sees that.
         const double before_wall = smooth(5, -7, beside.across), clump = smooth(0.46, 0.60, noise(x / 24, y / 17, 646) + 0.25 * rag - 0.12 * before_wall);
-        spot.carpet *= 1 - spot.inside * (1 - 0.9 * filled * clump), spot.high *= 1 - spot.inside * lerp(0.4, 0.85, before_wall);
+        const double way_down = smooth(works_.bridge_ends() + 24, works_.bridge_ends() + 44, beside.along) * smooth(21, 15, beside.deep);  // trodden bare
+        spot.carpet *= 1 - spot.inside * (1 - 0.9 * filled * clump * (1 - way_down)), spot.high *= 1 - spot.inside * lerp(0.4, 0.85, before_wall);
         spot.sand = lerp(spot.sand, std::max(sand, filled * 0.7), spot.inside);
         spot.washed *= 1 - spot.inside;
         spot.moss = lerp(spot.moss, std::max(0.9 * smooth(0.52, 0.68, noise(x / 15, y / 11, 607)) * (1 - sand), filled * smooth(0.45, 0.6, noise(x / 19, y / 15, 608))), spot.inside);
         spot.wall = spot.inside * smooth(-13, -22, beside.across) * smooth(8, 20, beside.deep);
         spot.damp = spot.inside * smooth(-4, -17, beside.across) * smooth(works_.bridge_ends() + 58, works_.bridge_ends() + 20, beside.along) * smooth(works_.bridge_ends(), works_.bridge_ends() + 5, beside.along);
         spot.trodden *= 1 - spot.inside;
+        if (way_down > 0) spot.sand *= 1 - 0.8 * way_down, spot.moss *= 1 - way_down, spot.trodden = std::max(spot.trodden, way_down * spot.inside);
+        const int cell = land_.at(x + 7 * rag, y + 7 * rag);
+        spot.skins = cell >= 0 && land_.ground[static_cast<size_t>(cell)] == Ground::kSkins ? spot.inside : 0;
+        spot.shade = spot.inside * smooth(5, 16, beside.deep);
     }
     // Sand lies against its windy edge and has run over it here and there, and on the other side the turf has. At the foot of the far wall lies what has come down.
     if (beside.out() < 24 && (beside.along < works_.bridge_begins() - 12 || beside.along > works_.bridge_ends() + 14)) {
@@ -278,9 +283,23 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
         const double free = 1 - clamp(std::max({0.94 * spot.sand, 0.9 * spot.moss, 0.95 * spot.carpet}), 0, 1);
         a = mix(a, stone, free * (0.80 + 0.2 * fine)), b = mix(b, mix(stone, tone(0x66745A), 0.5), free * (0.75 + 0.2 * fine));
     }
+    if (spot.skins > 0) {  // plates of dry mud with their edges curled up, and dark cracks between them
+        constexpr double kPlate = 6.5;
+        double near = 9, next = 9, tilt = 0, which = 0;
+        for (int i = 0; i < 9; i++) {
+            const double c = std::floor(x / kPlate) + i % 3 - 1, r = std::floor(y / kPlate) + i / 3 - 1;
+            const double dx = x / kPlate - c - 0.15 - 0.7 * hash(c, r, 681), dy = y / kPlate - r - 0.15 - 0.7 * hash(c, r, 682), far = length(dx, dy);
+            if (far < near) next = near, near = far, tilt = -(dx + dy), which = hash(c, r, 683);
+            else next = std::min(next, far);
+        }
+        const double edge = next - near, crack = smooth(0.16, 0.05, edge), curl = smooth(0.42, 0.16, edge);
+        const Tone plate = mix(tone(0x9C8E76), tone(0xB9AA8C), which) * (1 + 0.34 * curl * clamp(1.6 * tilt, -1, 1));
+        a = mix(a, mix(plate, tone(0x2E261D), crack), 0.94 * spot.skins);
+    }
     if (spot.inside > 0) {
         a = mix(a, tone(0x5E5140), 0.30 * spot.inside * (1 - spot.sand)), a = mix(a, tone(0x47532F), 0.85 * spot.damp), a = a * (1 - 0.40 * spot.wall);
         b = mix(b, tone(0x4B5038), 0.6 * spot.inside), b = b * (1 - 0.3 * spot.wall);
+        a = mix(a, Tone(a * 0.34), spot.shade), b = mix(b, Tone(b * 0.5), spot.shade);  // The land around it takes most of the sky.
     }
     a = a * (1 - 0.30 * spot.root);
     a = mix(a, mix(tone(0x46372A), tone(0x57452F), fine), 0.88 * spot.foot), b = mix(b, mix(tone(0x263520), tone(0x34472A), fine), 0.85 * spot.foot);

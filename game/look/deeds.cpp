@@ -18,6 +18,8 @@ constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWar
 constexpr Colour kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
 constexpr double kStoneSize = 2.7;
 constexpr double kDrivenBack = 0.15;  // It drives her back for so many seconds, and her heels stir the ground up where she comes to a stop (taper.cpp).
+constexpr double kSeat = 7, kJar = 10;  // So far around her, when she sits, and around the jar the grass lies flat, in pixels. Otherwise it hides the jar.
+constexpr double kGetsUp = 0.8;         // and it takes so many seconds to stand again
 constexpr int kEmbers = 100;  // lamps
 constexpr int kBlade = 900;   // OwnEffects::band
 
@@ -52,6 +54,12 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     blown_.walk(state, seconds);
     small_ = figures.small_one;
     if (small_) shed(*small_);
+    const auto rests = [&](Rest& rest, bool is_there, const Point& at) {
+        if (is_there) rest = {at, 1};
+        else rest.much = std::max(rest.much - seconds / kGetsUp, 0.0);
+    };
+    rests(seat_, state.after_days.sits, {state.hero.x, state.hero.y});
+    rests(jar_, state.jar.is_down && !state.at_bench, state.jar.at);
     for (const Event& event : state.events) {
         if (events_.size() < 200) {
             Told told;
@@ -114,6 +122,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     Fx fx(effects);
     bodies_.moving.clear();
     bodies_.shades.clear();
+    bodies_.weights.clear();
     for (const Told& told : events_) if (told.waits <= 0) answer(state, told, fx);
     events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
     for (const Ripple& drink : drinks_) {
@@ -157,6 +166,8 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
+    bodies_.weights.push_back({seat_.at.x, seat_.at.y, kSeat * seat_.much});
+    bodies_.weights.push_back({jar_.at.x, jar_.at.y, kJar * jar_.much});
     if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     if (state.bucket.is_there) stands(state.bucket.at, Bucket::kHalf, [&](const Vector& at, auto& to) { add_bucket(state.bucket, at.z, to); });
@@ -176,6 +187,7 @@ void Deeds::answer(const Rules& state, const Told& told, Fx& fx) {
     const Particle here = fx.at(event.x, event.y);
     switch (event.kind) {
     case Event::kFoot: {
+        if (state.is_below(state.hero) && length(event.x - state.hero.x, event.y - state.hero.y) < 8) break;  // nobody sees it below the bridge
         const bool is_soft = !is_grass(state, event.x, event.y);
         fx.stir_up(here, 1, 5, is_soft ? 2.0f : 1.4f, is_soft ? 0.42f : 0.16f);
         if (is_soft) fx.crumbs(here, 1, 0.45f, 0.9f, 0.6f);
@@ -223,7 +235,32 @@ void Deeds::answer(const Rules& state, const Told& told, Fx& fx) {
     case Event::kHit: crumble(state, event, event.last_hit ? 1.6 : 1, fx), tear(state, told); break;
     case Event::kDull: crumble(state, event, 1, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
-    case Event::kThud: fx.splash(here, 18); break;
+    case Event::kThud:
+        if (fx.is_water(event.x, event.y)) fx.splash(here, 18);
+        else fx.stir_up(here, 12, 16, 3.0f, 0.55f), fx.crumbs(here, 8, 1.1f, 1.6f, 1.0f);
+        break;
+    case Event::kTrickles: {  // over the near edge of the bridge, down into the bed, in three thin streams
+        constexpr Colour kSand{1.05f, 0.90f, 0.64f};
+        constexpr double kBefore = 40;  // pixels, so that they are in front of the arch
+        constexpr int kGrains = 7;
+        const Channel::Reach bed = state.land.channel.at(event.x, event.y);
+        const Point along = bed.down;
+        const double side = along.y < 0 ? -1 : 1, across = clamp(bed.across(event.x, event.y), -9, 9);  // over the bed and not over the road
+        double x = bed.centre.x - along.y * across, y = bed.centre.y + along.x * across;
+        for (int i = 0; i < 24 && state.land.bridge_at(x, y) == kPassage; i++) x += along.x * side * 2, y += along.y * side * 2;
+        for (const double beside : {-7.0, 1.0, 6.0}) for (int i = 0; i < kGrains; i++) {
+            Particle grain = fx.at(x - along.y * beside, y + along.x * beside, 0, kBefore);
+            grain.x += fx.around(0, 0.7f), grain.y += fx.around(0, 0.5f);
+            grain.z = static_cast<float>(state.land.deck) - 2;
+            grain.shape = Particle::kStreak;
+            grain.age = -2 * i;  // one after the other
+            grain.up = -0.2f, grain.weight = 0.09f;
+            grain.size = fx.between(0.35f, 0.7f), grain.life = 22, grain.fades = 0.2f;  // so long it falls
+            grain.colour = grain.last = kSand * fx.between(0.75f, 1.15f);
+            fx.add(grain);
+        }
+        break;
+    }
     case Event::kScrape: fx.stir_up(here, 4, 8, 1.5f, 0.4f); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;

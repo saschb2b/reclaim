@@ -25,6 +25,7 @@ void Rules::sweep_it() {
         ripple(h.x - std::cos(h.dir) * 16, h.y - std::sin(h.dir) * 16, 100);
     }
     each_foe([&](Beast& foe) {
+        if (is_apart(foe)) return;
         const double far = length(foe.x - h.x, foe.y - h.y);
         const double aside = turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x));
         if (far >= Blade::kReach + size_of(foe) || (far >= 14 && std::fabs(aside) >= 1.1)) return;
@@ -38,9 +39,9 @@ void Rules::sweep_it() {
     });
     if (has(kWind, kSweep)) {
         Gust gust{h.x + std::cos(h.dir) * 16, h.y + std::sin(h.dir) * 16, std::cos(h.dir) * 175, std::sin(h.dir) * 175};
-        gust.root = root;
+        gust.root = root && !is_below(h), gust.low = is_low(h);
         gusts.push_back(gust);
-    } else if (root) {
+    } else if (root && !is_below(h)) {
         for (const double a : {-0.75, 0.0, 0.75}) grow(Growth::kHedge, h.x + std::cos(h.dir + a) * 27, h.y + std::sin(h.dir + a) * 27, 12, 8);
     }
 }
@@ -68,19 +69,21 @@ void Rules::step_blade(double dt) {
 
 void Rules::step_gusts(double dt) {
     for (Gust& one : gusts) {
-        const Point way = wind_at(one.x, one.y);
+        const Point way = wind_at(one.x, one.y, one.low);
         one.t += dt;
         one.across += (way.x * 3.6 - one.across * 0.7) * dt, one.down += (way.y * 3.6 - one.down * 0.7) * dt;
         one.x += one.across * dt, one.y += one.down * dt;
+        one.low = land.is_low(one.low, one.x, one.y);
+        const bool passes = one.low && land.bridge_at(one.x, one.y) == kPassage;
         const double speed = length(one.across, one.down);
         const int cell = land.at(one.x, one.y);
         one.r = std::min(42.0, one.r + speed * 0.09 * dt + 5 * dt);
-        if (one.t > 2 || speed < 46 || cell < 0 || land.solid[static_cast<size_t>(cell)]) {
+        if (one.t > 2 || speed < 46 || cell < 0 || (land.solid[static_cast<size_t>(cell)] && !passes)) {
             one.over = true;
             continue;
         }
         each_foe([&](Beast& foe) {
-            if (one.hit & bit(foe) || length(foe.x - one.x, foe.y - one.y) >= one.r + size_of(foe)) return;
+            if (one.hit & bit(foe) || length(foe.x - one.x, foe.y - one.y) >= one.r + size_of(foe) || (passes && !is_low(foe))) return;
             one.hit |= bit(foe);
             strike(foe, 1, one.x - one.across, one.y - one.down, 150);
         });
@@ -102,24 +105,26 @@ void Rules::throw_it(Skill kind) {
     tell(Event::kThrows, hero.x, hero.y);
     Shot shot{kind, hero.x, hero.y, std::cos(hero.dir) * speed, std::sin(hero.dir) * speed};
     shot.lasts = is_stone ? (by_wind ? 2.7 : 0.72) : 0.55;
-    shot.wind = by_wind, shot.root = has(kRoot, kind);
+    shot.wind = by_wind, shot.root = has(kRoot, kind) && !is_below(hero), shot.low = is_low(hero);
     shots.push_back(shot);
 }
 
 void Rules::step_shots(double dt) {
     for (Shot& one : shots) {
-        const Point way = wind_at(one.x, one.y);
+        const Point way = wind_at(one.x, one.y, one.low);
         const bool is_stone = one.kind == kThrow;
         const double takes = is_stone ? (one.wind ? 7 : 1.7) : 3, slows = one.wind && is_stone ? 0.9 : 0.35;
         one.t += dt;
         one.across += (way.x * takes - one.across * slows) * dt, one.down += (way.y * takes - one.down * slows) * dt;
         one.x += one.across * dt, one.y += one.down * dt;
+        one.low = land.is_low(one.low, one.x, one.y);
+        const bool passes = one.low && land.bridge_at(one.x, one.y) == kPassage;
         const int cell = land.at(one.x, one.y);
         bool lands = one.t >= one.lasts;
-        if (cell < 0 || land.solid[static_cast<size_t>(cell)]) lands = true, one.x -= one.across * dt * 2, one.y -= one.down * dt * 2;
+        if (cell < 0 || (land.solid[static_cast<size_t>(cell)] && !passes)) lands = true, one.x -= one.across * dt * 2, one.y -= one.down * dt * 2;
         if (is_stone) {
             each_foe([&](Beast& foe) {
-                if (one.hit & bit(foe) || length(foe.x - one.x, foe.y - one.y) > 6 + size_of(foe)) return;
+                if (one.hit & bit(foe) || length(foe.x - one.x, foe.y - one.y) > 6 + size_of(foe) || (passes && !is_low(foe))) return;
                 one.hit |= bit(foe);
                 strike(foe, one.wind && length(one.across, one.down) > 300 ? 2 : 1, one.x - one.across, one.y - one.down, 90);
                 if (!one.wind) lands = true;

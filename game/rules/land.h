@@ -13,7 +13,7 @@ namespace reclaim {
 
 constexpr int kCell = 8;  // pixels, as large as a tile of the view
 
-enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards };
+enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, kStraw, kBoards, kSkins };  // kSkins: dry mud that has cracked and curled up
 
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
@@ -34,6 +34,9 @@ enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 // What ends the way in a cell. `kSheer`: only the ground itself, and nothing stands there.
 enum Block : uint8_t { kFree, kThere, kSheer };
 
+// Where the road crosses the channel. In `kPassage` one can walk on the road and below it. A `kPier` holds the road up.
+enum Bridge : uint8_t { kNoBridge, kPassage, kPier };
+
 struct Land {
     bool is_home = false, comes_slowly = false;  // the second: its water takes days (coming.h)
     int shores_lost = 0;  // how far the lake has sunk: 0 is full, and each one lays `kShore` of its bed bare (Rules::sink_lake)
@@ -46,6 +49,8 @@ struct Land {
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
     Channel channel;
+    std::vector<uint8_t> bridge;     // a `Bridge` for each cell. Empty: there is none
+    double deck = 0;                 // how high its road lies
     Boards boards;
     struct PackWay {
         Line beds, out, home, rounds[3];
@@ -65,6 +70,14 @@ struct Land {
     }
     double height_at(double x, double y) const;  // of what one stands on there, in pixels. Whoever wants to know asks here, the picture too
     double ground_at(double x, double y) const;  // and of the ground itself, which is lower below the boards
+    Bridge bridge_at(double x, double y) const {
+        const int cell = bridge.empty() ? -1 : at(x, y);
+        return cell < 0 ? kNoBridge : static_cast<Bridge>(bridge[static_cast<size_t>(cell)]);
+    }
+    // Whoever comes along the floor of the channel stays low below the bridge. Everywhere else the place alone decides.
+    bool is_low(bool was, double x, double y) const { return bridge_at(x, y) == kPassage ? was : channel.at(x, y).low(); }
+    // For whoever stands there: on the floor of the channel or on the road
+    double height_at(double x, double y, bool low) const { return bridge_at(x, y) != kPassage ? height_at(x, y) : low ? channel.at(x, y).floor : deck; }
     Point middle(int cell) const { return {(cell % columns + 0.5) * kCell, (cell / columns + 0.5) * kCell}; }
     // All cells whose middle is so close to a place: act(cell, x, y)
     template <typename Act>
@@ -94,8 +107,10 @@ constexpr Oval kLake{1000, 770, 290, 165}, kIsle{1050, 765, 72, 48};
 constexpr Oval kSands{1585, 900, 300, 235};      // where the wind has laid what it took from everywhere else
 constexpr Point kFords[] = {{1140, 468}, {655, 862}};
 constexpr Point kFire{300, 822};                 // where the people of the heath sit
-// What they sit on, seen from the fire: two logs, each from its far end to its near one, and three stumps. Every seat of Rules::seat_of lies on one of them.
-constexpr struct { Point from, to; } kLogs[] = {{{40.3, -13.5}, {32.6, 26.5}}, {{-40, -34}, {-41.2, 10}}};
+constexpr Point kBookSeat{255, 748};             // the middle of the short log at the house
+// From the fire, two logs and three stumps around it and one short log at the house.
+constexpr struct { Point from, to; } kLogs[] = {{{40.3, -13.5}, {32.6, 26.5}}, {{-40, -34}, {-41.2, 10}},
+    {{kBookSeat.x - 9 - kFire.x, kBookSeat.y - kFire.y}, {kBookSeat.x + 9 - kFire.x, kBookSeat.y - kFire.y}}};
 constexpr Point kStumps[] = {{25, -30}, {0, -43}, {-26, -46}};
 constexpr Point kPod{1052, 764}, kShelter{668, 600}, kSign{1862, 508};
 constexpr Point kBed{905, 742};                  // of the old one

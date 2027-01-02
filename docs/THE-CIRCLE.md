@@ -83,11 +83,11 @@ Since then it does the same with everybody who is laid beside a spring and told 
 
 ### What each place has kept of that farewell
 
-Every place has one part of it, and nobody knows any more that the parts belong together. Taper lays down a part of the ashes in the way of each place. So the player does something different each time, and learns a habit of the people there.
+Every place has one part of it, and nobody knows any more that the parts belong together. Taper lays down a part of the ashes in the way of each place. So the player learns a habit of the people in each place, and from the harbour on they take part in it.
 
 | | What they do for their dead | What the player does for Gran |
 | --- | --- | --- |
-| **The heath** | Somebody stays awake beside them for the first night | Keeps watch at the stone until it gets light |
+| **The heath** | Somebody stays awake beside them for the first night | Only hears about it on [the next day](THE-NEXT-DAY.md): Gran went up with Okka's mother. The player sits through such a night at the drip |
 | **1 The harbour** | Everybody eats and sings together | Carries the bowls around and sits down with them |
 | **2 The drip** | They spread a blanket on the ground | Spreads it, and sits beside it with Antje |
 | **3 The pillars** | They plant beans with them, for the way | Plants them, after the jar has come back |
@@ -196,8 +196,8 @@ Everybody hears or sees these things early, and nobody stresses them. The small 
 2. The cart that brings the water takes the jars with the dead along on its way back.
 3. "It takes forty people to keep a spring."
 4. In the harbour Taper asks when the old man died, and somebody says: "We don't say that here."
-5. Okka says: "Don't lie down up there." One thinks of the hills. Somebody else says that children can sleep there, because they never lie still.
-6. Okka says that Rike left in the night in which her mother died. Jelle remembers that the mill wheel was wet on one morning, long ago. It was the same night, and nobody in the game puts the two together.
+5. When the water comes, Okka says: "I thought it didn't work any more." So there was a custom, and she does not say which.
+6. Okka says that Rike left in the night in which her mother died. Jelle remembers that the mill wheel was wet on one morning, long ago. It was the same night. Okka puts the two together at the mill, on [the evening with the water](THE-FIRST-WATER.md#wheel), and she says nothing.
 7. On the heath one jar of ashes fills a whole lake. In the harbour a funeral lifts the spring by the width of a hand.
 
 ## What must not happen

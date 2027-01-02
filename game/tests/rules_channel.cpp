@@ -1,4 +1,4 @@
-// The ruined works belong to this trial only. Follow the old brook from the spring into the lake.
+// This course belongs to the trial only. rules_bridge has the channel of the heath. Follow the old brook from the spring into the lake.
 #include "play.h"
 
 using namespace reclaim;
@@ -9,7 +9,7 @@ namespace {
 void cut(Play& g, std::vector<Channel::Section> line) {
     Land& l = g.land;
     for (size_t i = 1; i < line.size(); i++) check(line[i].floor <= line[i - 1].floor, "the old floor runs downhill");
-    l.channel.line = std::move(line);
+    l.channel.line = std::move(line), l.bridge.clear();
     for (size_t i = 0; i < l.cells(); i++) {
         const Point p = l.middle(static_cast<int>(i));
         const auto bed = l.channel.at(p.x, p.y);
@@ -141,7 +141,7 @@ void shelter() {
     g.run(0.5, {1, 0});
     check(g.hero.x < 664, "no climbing a wall");
     g.start_heath();
-    check(g.land.channel.line.empty(), "the next heath has no trial channel");
+    check(g.land.channel.line.front().x == 498, "the next heath has its own channel again");
 }
 
 void mouth() {

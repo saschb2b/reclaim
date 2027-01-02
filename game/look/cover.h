@@ -24,6 +24,7 @@ public:
         double grass = 0;            // 0 for a carpet of heather, 1 for one of grass
         double trodden = 0;
         double damp = 0;
+        double skins = 0, shade = 0;   // dry mud that has curled up, and how much of the light its walls take
         double inside = 0, deep = 0; // in the old channel, and how deep it is there in pixels
         double foot = 0;             // below an edge, where it is in the shade all day
         double root = 0;             // between the roots of a tree

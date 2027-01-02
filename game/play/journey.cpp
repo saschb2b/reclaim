@@ -181,6 +181,64 @@ bool snores(Garden& g) {
     return true;
 }
 
+// At night in the old channel, beside the bridge. The pair of the road walks over it. Then a step on the dry mud: one stops, and sand falls. She stands still and it goes on.
+// The next time she walks on, and it jumps down to her.
+bool below(Garden& g) {
+    g.start_heath();
+    g.clock = 0.66;
+    g.wind.a = kPi, g.wind.strong = 0.6, g.wind.phase = Wind::kBlows, g.wind.t = 0, g.wind.next = 1e9;
+    g.place_pack();
+    g.put_near(654, 686);
+    const auto is_over = [&] { return std::any_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) { return g.land.bridge_at(w.x, w.y) == kPassage; }); };
+    const auto does = [&](Beast::State what) { return std::any_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) { return w.state == what; }); };
+    const auto steps_until = [&](double most, auto stops) {
+        for (int i = 0; i < most * 60; i++) {
+            if (stops()) return true;
+            const bool back = i / 40 % 2;
+            g.press(back ? g.to(654, 686) : g.to(672, 704));
+        }
+        return false;
+    };
+    double empty = 0;
+    const auto is_gone = [&] { return (empty = is_over() ? 0 : empty + 1. / 60) > 1.2; };  // both of them
+    for (int twice = 0; twice < 2; twice++) if (!g.wait(25, is_gone) || !g.wait(25, is_over)) return false;
+    if (!g.wait(25, is_gone)) return false;
+    if (!g.wait(25, is_over) || !steps_until(4, [&] { return does(Beast::kOver); })) return false;
+    if (!g.wait(10, [&] { return !does(Beast::kOver); }) || !g.wait(25, [&] { return !is_over(); })) return false;
+    if (!g.wait(25, is_over) || !steps_until(6, [&] { return does(Beast::kDrops); })) return false;
+    g.run(2.5);
+    return true;
+}
+
+// At dusk from the fork down into the old channel. Three of the six walk over her. Then up on the other side, and by the road over the bridge towards the others.
+bool dusk(Garden& g) {
+    g.start_heath();
+    g.clock = 0.53;
+    g.wind.a = 0, g.wind.strong = 0.6, g.wind.phase = Wind::kBlows, g.wind.t = 0, g.wind.next = 1e9;
+    g.place_pack();
+    g.put_near(588, 684);
+    const auto goes = [&](const Line& way) {
+        for (const Point& to : way) {
+            int i = 0;
+            for (; i < 12 * 60 && length(g.hero.x - to.x, g.hero.y - to.y) > 6; i++) g.press(g.to(to.x, to.y));
+            if (i == 12 * 60) return false;
+        }
+        return true;
+    };
+    if (!goes({{628, 722}, {668, 758}, {698, 778}, {734, 738}, {698, 726}, {664, 706}, {650, 686}})) return false;
+    uint32_t over = 0;
+    const auto passed = [&] {
+        for (const Beast& w : g.wolves) if (g.land.bridge_at(w.x, w.y) == kPassage) over |= 1u << w.k;
+        int many = 0;
+        for (uint32_t left = over; left; left &= left - 1) many++;
+        return many;
+    };
+    if (!g.wait(40, [&] { return passed() >= 3; })) return false;
+    if (!goes({{664, 706}, {698, 726}, {734, 738}, {747, 690}, {740, 580}, {668, 624}, {628, 652}, {588, 684}})) return false;
+    g.run(2);
+    return g.hero.hp == kHearts;
+}
+
 // From the straw over bare earth, where nobody hears her, into the heather. There at her usual pace and back running.
 bool dry(Garden& g) {
     constexpr double kLine = 640, kStraw = 640, kHeather = 1400;
@@ -380,6 +438,8 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
     if (visit == EveningRun::kHills) return reached(hills(g), "hills");
     if (visit == EveningRun::kBlows) return reached(blows(g), "blows");
     if (visit == EveningRun::kSnores) return reached(snores(g), "snores");
+    if (visit == EveningRun::kBelow) return reached(below(g), "below");
+    if (visit == EveningRun::kDusk) return reached(dusk(g), "dusk");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
     return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");

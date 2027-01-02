@@ -6,11 +6,13 @@
 // The shaders work out the same (kGusts in shaders.h): whoever changes one changes the other.
 #pragma once
 
+#include "core/gust.h"
+
 namespace beyond {
 
 struct Wind {
     inline static float across = -0.96f, down = 0.28f;     // its direction in the room, 1 long. A land of our own turns it (ShaderSet::turn_wind)
-    static constexpr float kPace = 2.8f;                     // how far a gust gets in a step
+    static constexpr float kPace = GustWave::kPace;                     // how far a gust gets in a step
 
     // How strong it is at a place, from 0 in a lull to 1 in the strongest gusts. Times the wind of a room's mood that is what moves.
     // `time` counts the pictures as in the shaders.

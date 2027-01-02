@@ -1,0 +1,2 @@
+- **An old channel lies beside the road to the stone.** You can walk along its floor and below the bridge while the pack walks over it. Dried mud cracks loudly under your feet there, and the ground along the shaded wall is quiet if you walk.
+- **At night a hill on the bridge can hear you below.** Below the bridge you hear its steps on the stones. If dried mud cracks, it stops over you and sand falls down. Stand still until it goes on, or it jumps down to you.

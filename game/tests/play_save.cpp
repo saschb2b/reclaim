@@ -1,4 +1,5 @@
 // Repeat the real hand from the first save onwards. After each rest let a new game take over.
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 
@@ -72,13 +73,13 @@ bool older(const std::string& path) {
         loaded.wolves.front().rising != 0.25 || loaded.sheep.front().bolt != 0.75) return false;
 
     // Continue while the wind carries a coal and grass has started to smoke.
-    const int cell = r.land.at(700, 700);
+    const int cell = r.land.at(240, 240);
     r.tag[static_cast<size_t>(cell)] = kSmoking;
     r.smoke.push_back({cell, 0.25});
-    r.embers.push_back({{700, 700}, {740, 700}, 9, 3, 0.125});
+    r.embers.push_back({{240, 240}, {280, 240}, 9, 3, 0.125});
     if (!save.write(r) || save.load(loaded) != Read::kReady || loaded.smoke.size() != 1 || loaded.embers.size() != 1 ||
         loaded.smoke.front().left != 0.25 || loaded.smoke.front().cell != r.smoke.front().cell ||
-        loaded.embers.front().at().x != 730 || loaded.embers.front().radius != 9 || loaded.embers.front().tag != 3) return false;
+        loaded.embers.front().at().x != 270 || loaded.embers.front().radius != 9 || loaded.embers.front().tag != 3) return false;
     r.hero.blade.from = {720, 680};
     r.hero.blade.pause = 0.07;
     r.hero.blade.touches.push_back({2, 0.11, true});
@@ -231,6 +232,26 @@ bool yard(const std::string& path) {
            river.hero.jar && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
 }
 
+// How long nobody has played is the date of the file. Once she sits there, whoever plays and saves has to be away again before she does it a second time.
+bool after_days(const std::string& path) {
+    std::error_code error;
+    if (!fs::create_directory(fs::u8path(path), error)) return false;
+    Save save(path);
+    if (save.days_away() != 0) return false;
+    Rules g(5), loaded;
+    g.start_heath();
+    g.hero.x = 640, g.hero.y = 420;
+    if (save.load(loaded) != Read::kEmpty || !save.write(g) || save.days_away() > 0.01) return false;
+    const auto put_back = [&](int hours) { fs::last_write_time(fs::u8path(path + "/journey"), fs::file_time_type::clock::now() - std::chrono::hours(hours), error); };
+    put_back(47);
+    if (save.load(loaded) != Read::kReady || loaded.come_back(save.days_away())) return false;
+    put_back(49);
+    if (!loaded.come_back(save.days_away()) || !loaded.jar.is_down || loaded.hero.jar) return false;
+    if (!save.write(loaded) || save.load(loaded) != Read::kReady || loaded.come_back(save.days_away()) || loaded.after_days.sits || loaded.jar.is_down || !loaded.hero.jar) return false;
+    put_back(-49);
+    return save.days_away() == 0;
+}
+
 // Left in the middle of a talk, it goes on in the same step.
 bool talks_on(const std::string& path) {
     Play g(3);
@@ -359,6 +380,7 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
+        if (!after_days(path + "/days")) std::puts("days"), ok = false;
         if (!plays(path, keys)) return std::puts("journey failed"), 1;
         for (auto test : {older, yard, talks_on, begins_again, damaged}) {
             if (test(path)) continue;

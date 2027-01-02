@@ -59,6 +59,7 @@ private:
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
     void fight(const Rules& state);
+    void overhead(const Rules& state);
     void pass(double seconds, const Rules& state);
     void lay_ear(double seconds, const Rules& state);
     void sleep(double seconds, const Rules& state);
@@ -85,6 +86,8 @@ private:
     double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;  // seconds since her last step
     int swish_ = -1;                                                // of a blade that is still on its way
     bool landed_ = false;
+    struct Tread { double x = 0, y = 0, left = 0; };
+    Tread treads_[6];             // of each hill: where it was, and how far it still is to its next step on the bridge
     struct Way { double x = 0, y = 0, left = 0; bool walks = false; };
     Way ways_[6];                 // of each hill on its way to the mud: where it was, and how far it is to its next step
     int last_hill_ = -1;
