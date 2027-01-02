@@ -196,6 +196,10 @@ Journey 12 keeps the last mud and how much of it the two of the first night have
 
 Journey 14 counts the days since the stone was lifted, up to 3.9. Earlier journeys counted to 1.5 in half a minute, so one with its water back loads with all of it there, and one from the middle of that film gets the wind at once.
 
+**The morning at six** comes from [the script at Gran's house](AT-GRANS-HOUSE.md). Write each line once there. Keep its passage name, for example `### Jam`. Move the whole passage where you like in that scene. Write `> **Gran:** words` or `> **Taper:** words` on a line of its own. In a conversation, `> *Silence 1.5 s*` waits a second and a half. Plain sentences are for the reader alone.
+
+At build time [the reader](../tools/lines.py) checks each line against the widths and letter pairs that the game uses. Four rows fit. It names the line on the page when it cannot read it. The game needs neither the file nor Python. A new passage belongs in `CALLS` for one line or in `TALKS` for a row of steps. A deed such as `> *Knock*` names a step in the rules. Its length stays there. The names follow the idea of [named passages in Yarn Spinner](https://docs.yarnspinner.dev/write-yarn-scripts/scripting-fundamentals/lines-nodes-and-options). Only the names connect the two, so no change of order on the page changes the numbers in a save.
+
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. 
 
 | A talk needs | Where |
