@@ -2,7 +2,7 @@
 
 > **This page gives away a scene of the first hour.** Whoever wants to play first stops here.
 
-**State:** decided. The owner said yes on 2 January 2027. It belongs to [the first night](../FIRST-NIGHT.md), and where the two differ, this page is the newer one.
+**State:** decided. The owner said yes on 2 January 2027. It belongs to [the first night](../FIRST-NIGHT.md), which says step by step what the game does.
 
 **Before:** Taper is alone with the jar. **Afterwards:** somebody goes with her, and the player has decided who gets the last water.
 
