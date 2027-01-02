@@ -1,10 +1,18 @@
 name: Checks
+run-name: ${{ inputs.looks && format('Pictures of {0}', inputs.commit || github.sha) || inputs.programs && format('Programs for {0} of {1}', inputs.programs, inputs.commit || github.sha) || '' }}
 on:
   push:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch: # by hand, on any branch
+    inputs:
+      programs:
+        description: Windows or Linux. Builds only the programs there, without a single test. `reclaim.py build --github` asks for it
+      commit:
+        description: Which commit the programs are made of, in full. Without it the newest of the branch
+      looks:
+        description: Beside Linux. One picture on each line, such as `shot noon.png clock=0.5`. `reclaim.py draw` asks for it
 permissions:
   contents: read
 concurrency:
@@ -14,6 +22,8 @@ concurrency:
 jobs:
   # The tools, the documents and their links, the entries for players
   unit:
+    name: unit
+    if: ${{ !inputs.programs }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
@@ -50,13 +60,15 @@ jobs:
           echo "systems=$systems" >> "$GITHUB_OUTPUT"
 
   # The engine and the game with their tests. A draft is built where it is made.
+  # Programs alone need only this one job. Twenty run for us at once, and each other job would wait for a place of its own.
   engine:
+    name: ${{ inputs.looks && 'Pictures' || inputs.programs && 'Programs' || 'engine' }} (${{ matrix.os }})
     needs: unit
-    if: ${{ !github.event.pull_request.draft && needs.unit.outputs.systems != '[]' }}
+    if: ${{ !cancelled() && (inputs.programs || needs.unit.result == 'success' && !github.event.pull_request.draft && needs.unit.outputs.systems != '[]') }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.unit.outputs.systems) }}
+        os: ${{ fromJSON(inputs.programs == 'Windows' && '["windows-2025"]' || inputs.programs && '["ubuntu-24.04"]' || needs.unit.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -65,6 +77,9 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.build/ccache
       CCACHE_MAXSIZE: 600M
+      PROGRAMS: shot small_walk reclaim trace hear
+      COMMIT: ${{ inputs.commit || github.sha }}
+      LOOKS: ${{ inputs.looks }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
@@ -72,16 +87,20 @@ jobs:
         timeout-minutes: 2 # one in fifty stands still
         with:
           persist-credentials: false
+          ref: ${{ inputs.commit }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.sources.outcome != 'success'
         timeout-minutes: 5
         with:
           persist-credentials: false
+          ref: ${{ inputs.commit }}
       - name: Get the Linux build tools and software renderer
         if: runner.os == 'Linux'
         run: |
+          packages=(ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri)
+          if [[ $LOOKS == *.mp4* ]]; then packages+=(ffmpeg); fi
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
       - name: Use MinGW on Windows
         if: runner.os == 'Windows'
         run: |
@@ -118,23 +137,75 @@ jobs:
       - name: Build
         run: |
           launcher="${{ steps.compiler.outputs.launcher }}"
-          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$GITHUB_SHA" -DCMAKE_CXX_COMPILER_LAUNCHER="$launcher"
+          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$COMMIT" -DCMAKE_CXX_COMPILER_LAUNCHER="$launcher"
           if [[ $launcher ]]; then ccache --zero-stats || echo "::warning::Could not reset cache statistics."; fi
           targets=(all)
           if [[ $RUNNER_OS == Linux ]]; then targets+=(engine_tests); fi
+          if [[ "${{ inputs.programs != '' }}" == true ]]; then
+            targets=()
+            if [[ $LOOKS ]]; then PROGRAMS=$(sed 's/ .*//' <<< "$LOOKS" | sort -u); fi
+            for name in $PROGRAMS; do # an older commit may not have all of them
+              if ninja -C .build/check -t query "$name" > /dev/null 2>&1; then targets+=("$name"); fi
+            done
+          fi
           ninja -C .build/check -k 0 "${targets[@]}"
           if [[ $launcher ]]; then ccache --show-stats || echo "::warning::Could not read cache statistics."; fi
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.compiler.outputs.launcher && github.ref == 'refs/heads/main'
+        if: steps.compiler.outputs.launcher && github.ref == 'refs/heads/main' && !inputs.programs
         with:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}
+      # Mesa draws them with the processor, so they say nothing about how fast the game is
+      - name: Draw the pictures
+        if: inputs.looks
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+          SDL_AUDIODRIVER: dummy
+          RECLAIM_FILES: ${{ github.workspace }}/game
+        run: |
+          mkdir pictures
+          cd pictures
+          failed=0
+          while read -ra words; do
+            if [[ ! ${words[0]} ]]; then continue; fi
+            echo "> ${words[*]}" | tee -a said.txt
+            start=$SECONDS
+            timeout 1200 "../.build/check/game/${words[0]}" "${words[@]:1}" < /dev/null 2>&1 | tee -a said.txt || failed=1
+            echo "$((SECONDS - start)) seconds" | tee -a said.txt
+          done <<< "$LOOKS"
+          exit $failed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.looks && !cancelled()
+        with:
+          name: Pictures
+          path: pictures
+          if-no-files-found: error
+          retention-days: 1
+      # Whoever takes pictures, films or measurements gets them from here instead of compiling
+      - name: Lay the programs together
+        if: github.event_name != 'pull_request' && !inputs.looks
+        run: |
+          mkdir programs
+          if [[ $RUNNER_OS == Windows ]]; then end=.exe; fi
+          for name in $PROGRAMS; do
+            if [[ -f .build/check/game/$name$end ]]; then cp ".build/check/game/$name$end" programs/; fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && !inputs.looks
+        with:
+          name: Programs-${{ runner.os }}-${{ env.COMMIT }}
+          path: programs
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
       - name: Run the tests
+        if: ${{ !inputs.programs }}
         run: |
           tests=()
           if [[ $RUNNER_OS == Windows ]]; then tests=(-R '^(rules_|play_)'); fi
           ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4 "${tests[@]}"
       - name: Start the download in an empty folder
+        if: ${{ !inputs.programs }}
         run: |
           mkdir download
           if [[ $RUNNER_OS == Windows ]]; then
@@ -150,14 +221,14 @@ jobs:
             if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
           fi
       - name: Walk, sweep twice and throw a stone
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request' && !inputs.programs
         run: |
           mkdir pictures
           cd download
           LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./reclaim --pad ../pictures
           file ../pictures/sweep.png | grep 'PNG image data, 1280 x 720'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !inputs.programs
         with:
           name: Reclaim-${{ runner.os }}-${{ github.sha }}
           path: download
@@ -165,7 +236,7 @@ jobs:
           overwrite: true
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request' && !inputs.programs
         with:
           name: pictures-${{ github.sha }}
           path: pictures
@@ -174,10 +245,11 @@ jobs:
           retention-days: 14
 
   # The one check that `main` asks for. A draft has only the quick ones, and cannot be merged with them.
+  # Programs without a test never carry its name. GitHub would take it for a passed check of that commit.
   gate:
-    name: ${{ github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
+    name: ${{ inputs.programs && 'Programs only' || github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
     needs: [unit, engine]
-    if: ${{ always() && !(cancelled() && github.event.pull_request.draft) }}
+    if: ${{ always() && !inputs.programs && !(cancelled() && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

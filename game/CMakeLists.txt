@@ -96,6 +96,12 @@ target_compile_options(test_look_impact PRIVATE ${strict})
 target_link_libraries(test_look_impact PRIVATE game_look)
 add_test(NAME look_impact COMMAND test_look_impact)
 
+add_executable(test_look_growing tests/look_growing.cpp)
+target_include_directories(test_look_growing PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_growing PRIVATE ${strict})
+target_link_libraries(test_look_growing PRIVATE game_look)
+add_test(NAME look_growing COMMAND test_look_growing)
+
 add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
 target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_definitions(test_look_bodies PRIVATE RECLAIM_FOLDER="${PROJECT_SOURCE_DIR}")
@@ -182,3 +188,9 @@ target_include_directories(test_play_save PRIVATE ${PROJECT_SOURCE_DIR}/engine/t
 target_compile_options(test_play_save PRIVATE ${strict})
 target_link_libraries(test_play_save PRIVATE game_rules system)
 add_test(NAME play_save COMMAND test_play_save)
+
+add_executable(test_play_stop tests/play_stop.cpp play/film.cpp)
+target_include_directories(test_play_stop PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_stop PRIVATE ${strict})
+target_link_libraries(test_play_stop PRIVATE game_rules system)
+add_test(NAME play_stop COMMAND test_play_stop)
