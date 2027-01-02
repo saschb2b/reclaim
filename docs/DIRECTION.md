@@ -40,6 +40,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Taper is the measure for everything that lives.** She is "the visual guidance" for villagers and friends, "but also for like enemies and bosses". "So this is the art style I want to have for living things." Whoever stands beside her looks as if the same hand had made them.
 
+**People as they are, and no toys.** In the first painted board of the story everybody had a ball for a head, two dots for a face, and tubes for arms. The owner refused them: "They do look like Playmobil figures." They want people "in a more natural way, more so as our character was". "I don't want to have characters here that look like baby toys. We are building here an actual game with a heartbreaking story." So a face and a back show how old somebody is and what they feel, in a sketch as well as in the game.
+
 **The engine makes everything they live in.** "And for everything else, you already have built very good out of the engine. This will be the environment and the things they live in."
 
 **Life that comes out of a substance.** The first figures of clay gave the owner the idea: no real animals as enemies, and no "full-fledged fantasy-driven things" either, but a world of our own "where creatures and living things are coming into existence from a substance". It needs no name. "It's a mystery. So we keep a mystery around it, how life comes to be. But for her it's all natural, it's her world, she knows it just like this." Later they found a reason why it gets up in one place and not in another. Where the land is not supplied with what it lives on, "the environment itself turns into these monsters", and "it can only be at ease if we are on a regular basis supplying it".
@@ -86,6 +88,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 - **A joke in every line,** and "small connections" between things that only the writer enjoys.
 - **Green by magic.**
 - **Retro pixel figures,** and every word that lets somebody expect them.
+- **People that look like toys:** a ball for a head, two dots for a face, arms like tubes.
 
 ## What is decided
 
