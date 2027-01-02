@@ -81,7 +81,8 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
     for (const Stand& stand : stands) {
         if (!stand.living) continue;
         const Living& living = *stand.living;
-        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, 0, 0, 0, living.holds.kind && living.holds.kind->is_there() && living.holds.part >= 0 ? &living.holds : nullptr};
+        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, 0, 0, 0, {}};
+        for (size_t i = 0; i < living.holds.size(); i++) one.holds[i] = living.holds[i].is_there() ? &living.holds[i] : nullptr;
         for (size_t i = 0; i < std::min(living.gaps.size(), Living::kGaps); i++) std::copy_n(living.gaps[i].at, 3, &one.gaps[4 * i]), one.gaps[4 * i + 3] = living.gaps[i].wide;
         const HeroBody& body = living.kind->body;
         const double turned = -(living.turned + (camera.is_around() ? camera.turn() : 0)) * 3.14159265358979 / 180, level = camera.sine(), high = camera.cosine();
@@ -104,12 +105,13 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
                 make_room({moved(0), moved(1), moved(2)});
             }
         }
-        if (one.holds) {  // However it is turned, it stays within this ball.
-            const HeroBody::Bone& bone = one.holds->kind->body.bones[static_cast<size_t>(one.holds->part)];
+        for (const Living::Holds* const held : one.holds) {  // However it is turned, it stays within this ball.
+            if (!held) continue;
+            const HeroBody::Bone& bone = held->kind->body.bones[static_cast<size_t>(held->part)];
             double reach = 0;
             for (int k = 0; k < 3; k++) reach += std::pow(std::max(std::fabs(static_cast<double>(bone.low[k])), std::fabs(static_cast<double>(bone.high[k]))), 2);
             reach = std::sqrt(reach);
-            const Vector at{static_cast<double>(one.holds->at[0]), static_cast<double>(one.holds->at[1]), static_cast<double>(one.holds->at[2])};
+            const Vector at{static_cast<double>(held->at[0]), static_cast<double>(held->at[1]), static_cast<double>(held->at[2])};
             for (const Vector& way : {one.right, one.up}) make_room(at + way * reach), make_room(at - way * reach);
         }
         one.left = static_cast<int>(std::floor(left)) - 1, one.top = static_cast<int>(std::floor(top)) - 1;
@@ -283,7 +285,9 @@ void LivingPage::draw_bodies(int surface, Shader shader) {
         uint32_t quads = 0;
         for (const HeroBody::Part& part : one.kind->body.parts) quads += part.quads;
         graphics_.draw_mesh(one.kind->mesh, 0, quads, shader == kColours ? one.kind->colour : one.kind->shape);
-        if (one.holds) draw_held(one, shader);
+        for (const Living::Holds* const held : one.holds) {
+            if (held) draw_held(*held, shader);
+        }
     }
     graphics_.set_depth(0);
     graphics_.set_filter(false);
@@ -291,12 +295,12 @@ void LivingPage::draw_bodies(int surface, Shader shader) {
 }
 
 // On the same piece of the page and with the same depths, right after the one who holds it. So Right, Up and Eye stay as they are.
-void LivingPage::draw_held(const One& one, Shader shader) {
-    const LivingKind& kind = *one.holds->kind;
-    const size_t bone = static_cast<size_t>(one.holds->part);
+void LivingPage::draw_held(const Living::Holds& held, Shader shader) {
+    const LivingKind& kind = *held.kind;
+    const size_t bone = static_cast<size_t>(held.part);
     HeroPose pose = kind.body.at_rest();
-    pose.bones[bone].turn = one.holds->turn;
-    std::copy_n(one.holds->at, 3, pose.bones[bone].at);
+    pose.bones[bone].turn = held.turn;
+    std::copy_n(held.at, 3, pose.bones[bone].at);
     std::vector<float> turns;
     kind.body.turns(pose, {}, turns);
     const auto uniform = [&](const char* name) { return graphics_.find_uniform(graphics_.shader(), name); };

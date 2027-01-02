@@ -467,8 +467,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
 
 // What somebody holds goes where the hands are now, so it comes with them from one movement to the next (held.py has where a hand has it).
 void Figures::hold(One& one, const Rules& state) const {
-    Living::Holds& holds = one.living.holds;
-    holds = {};
+    one.living.holds = {};
     if (one.kind != kYoung || !state.basket || !one.living.kind) return;
     const HeroBody& body = one.living.kind->body;
     std::vector<float> rows;
@@ -480,6 +479,7 @@ void Figures::hold(One& one, const Rules& state) const {
         return Vector{part(0), part(1), part(2)};
     };
     const Vector middle = (place("hand_l") + place("hand_r")) * 0.5 + Vector{0, 0.33, 1.81};  // from her wrists to the middle of the rim
+    Living::Holds& holds = one.living.holds[0];
     holds.kind = &kinds_[kHeld], holds.part = kinds_[kHeld].body.bone("basket");
     holds.at[0] = static_cast<float>(middle.x), holds.at[1] = static_cast<float>(middle.y), holds.at[2] = static_cast<float>(middle.z);
 }
