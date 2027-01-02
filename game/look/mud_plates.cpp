@@ -170,14 +170,14 @@ void add_mud_plate(const MudPlate& plate, double z, Corners& to) {
     const double tilt_x = 0.7 * (own(5) - 0.5) * plate.dry / most, tilt_y = 0.7 * (own(6) - 0.5) * plate.dry / most;
     const int corners = static_cast<int>(plate.out_x.size());
     const auto at_ring = [&](int column, int row) {
-        constexpr double kIn[] = {0.45, 0, 0.22, 1.5}, kLight[] = {0.22, 0.60, 1, 1};
+        constexpr double kIn[] = {0.45, 0, 0.22}, kLight[] = {0.22, 0.60, 1, 1};
         const size_t at = static_cast<size_t>(column % corners);
-        const double far = std::max(length(plate.out_x[at], plate.out_y[at]), 0.01), part = std::max(1 - kIn[row] / far, 0.35);
+        const double far = std::max(length(plate.out_x[at], plate.out_y[at]), 0.01), in = row < 3 ? kIn[row] : 1.4 + 3.4 * hash(plate.own, static_cast<double>(at), 682), part = std::max(1 - in / far, 0.35);
         const double x = plate.out_x[at] * part, y = plate.out_y[at] * part, lifts = curl * (0.5 + noise((plate.x + x) / 4, (plate.y + y) / 4, 677));
-        const double up = row == 0 ? -0.2 : high + x * tilt_x + y * tilt_y + (row == 1 ? lifts - 0.40 * std::min(high, 1.0) : row == 2 ? lifts : 0.2 * lifts - dent);
+        const double up = row == 0 ? -0.2 : high + x * tilt_x + y * tilt_y + (row == 1 ? lifts - 0.40 * std::min(high, 1.0) : row == 2 ? lifts : 0.45 * lifts - 0.6 * dent);
         return Modeller::Lit{{x, y, up}, kLight[row] * light};
     };
-    // From its foot, which lies under the edge, over that down into the dent. What faces away from us is left out, nobody sees it in a crack.
+    // From its foot, which lies under the edge, over that down into the dent, here sooner and there later. What faces away from us is left out, nobody sees it in a crack.
     there.lit_surface(corners, 3, paint, true, at_ring);
     // The dent itself, in strips from one side to the other
     there.lit_surface((corners - 1) / 2, 1, paint, false, [&](int column, int row) { return at_ring(row ? column : corners - 1 - column, 3); });
