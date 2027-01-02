@@ -19,7 +19,7 @@
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
-//   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
+//   people=WHO:X:Y:DEGREES:SITS,... (1 Okka, 2 Fenna, 3 Tjark, 4 Jelle, 9 the dog: each is there, looks that way, and sits if the last one is 1)  sits=1 (Taper does)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
 //   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)  basket=1 (she carries it)
@@ -502,15 +502,16 @@ int main(int argc, char** argv) {
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
             else if (given.count("her_x") && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0), rules.people[0].dir = rules.gran.dir;
         }
-        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || !play.empty();
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("people") || !play.empty();
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
-            if (given.count("okka")) {  // X:Y:DEGREES:SITS
+            for (std::string left = word("people", ""); !left.empty(); left = left.find(',') == std::string::npos ? "" : left.substr(left.find(',') + 1)) {
                 double x = 0, y = 0, way = 90;
-                int sits = 0;
-                std::sscanf(word("okka", "").c_str(), "%lf:%lf:%lf:%d", &x, &y, &way, &sits);
-                for (reclaim::Person& one : posed.people) if (one.kind == reclaim::Person::kOkka) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = false;
+                int who = 1, sits = 0;
+                std::sscanf(left.c_str(), "%d:%lf:%lf:%lf:%d", &who, &x, &y, &way, &sits);
+                if (who == 9) posed.dog.x = x, posed.dog.y = y, posed.dog.dir = way * reclaim::kPi / 180, posed.dog.there = true;
+                for (reclaim::Person& one : posed.people) if (one.kind == who) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = one.inside = false;
             }
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
             put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);
@@ -539,6 +540,7 @@ int main(int argc, char** argv) {
             }
             put(posed, "mud", posed.sleepers, 44, step / 60.0);
         }
+        if (given.count("sits")) (is_posed ? posed : rules).hero.sits = true;
         const reclaim::Rules& shown = is_posed ? posed : rules;
         view.step(shown, 1.0 / 60);
         if (given.count("clouds_by")) beyond::Clouds::own.across = std::fmod(beyond::Clouds::own.across + static_cast<float>(number("clouds_by", 0)), 3.0f);
