@@ -85,7 +85,7 @@ void add_leaf(const Vector& from, double way, double size, double own, bool fine
     const double stalk = 0.7 * size;
     const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.35 * size};
     for (int leaf = fine ? -1 : 0; leaf <= (fine ? 1 : 0); leaf++) {
-        const double turn = way + 1.25 * leaf, long_ = size * (leaf ? 0.88 : 1.05) * (fine ? 1 : 1.5), half = 0.46 * long_, out_x = std::cos(turn), out_y = std::sin(turn);
+        const double turn = way + 1.25 * leaf, long_ = size * (leaf ? 0.88 : 1.05) * (fine ? 1 : 1.9), half = 0.46 * long_, out_x = std::cos(turn), out_y = std::sin(turn);
         to.surface(2, fine ? 3 : 2, green, [&](double across, double along) {
             const double wide = half * std::sin(kPi * std::pow(0.10 + 0.90 * along, 0.72)), side = 2 * across - 1, far = long_ * along;
             // It is folded along its middle, and its tip hangs.
@@ -112,7 +112,7 @@ void add_vine(const Pole& pole, double climbs, double grown, double own, bool fi
     to.rod(stem, open_to_light(Box::kLeafGreen, Matter::kLeaves, 1.15));
     for (int i = 0; i * kLeaves < whole - 1; i++) {
         const double z = 1.2 + i * kLeaves, age = climbs - z, dice = hash(pole.own, i, 744);
-        if (age < 0 || (i > 1 && dice > (fine ? 0.92 : 0.6))) continue;
+        if (age < 0 || (i > 1 && dice > (fine ? 0.92 : 0.85))) continue;
         const double size = (i < 2 ? 2.4 : 2.1 + 1.1 * hash(pole.own, i, 745)) * smooth(-1.5, 9, age) * (1 - 0.15 * z / whole), way = i * 2.4 + own * 9 + 0.6 * dice;
         add_leaf(around(z, pole.thick + 0.4), way, size, hash(pole.own, i, 746), fine, to);
         // Red flowers on a stalk of their own, and below them the first beans. They hang on the side that has room.
@@ -121,7 +121,7 @@ void add_vine(const Pole& pole, double climbs, double grown, double own, bool fi
             constexpr Vector kOpen[] = {{-0.9, 1.6, 0}, {0.8, 1.9, 0.6}, {0.1, 1.2, 2.3}};  // the oldest ones first, and the last one is still a bud
             for (int flower = 0; flower < 3; flower++) {
                 const double r = flower == 2 ? 0.34 : 0.62;
-                to.ball({at.x + kOpen[flower].x, at.y + kOpen[flower].y, at.z + kOpen[flower].z}, {r * 1.2, r, r * 0.8}, open_to_light(flower ? Box::kCoral : Box::kScarlet, Matter::kLeaves, 1.0));
+                to.ball({at.x + kOpen[flower].x, at.y + kOpen[flower].y, at.z + kOpen[flower].z}, {r * 1.55, r, r * 0.62}, open_to_light(flower == 1 ? Box::kBlush : Box::kCoral, Matter::kCloth, 0.95));
             }
         } else if (grown > 0.94 && z > 7 && z < 24 && dice < 0.27) {
             for (const double side : {-0.5, 0.6}) to.rod({{{at.x + side, at.y + 1.7, at.z}, 0.24}, {{at.x + 1.5 * side, at.y + 2.0, at.z - 2.4}, 0.34}, {{at.x + 1.2 * side, at.y + 1.9, at.z - 4.8 - side}, 0.15}}, open_to_light(Box::kLeafGreen, Matter::kLeaves, 1.35));
