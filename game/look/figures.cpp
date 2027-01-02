@@ -174,7 +174,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     switch (beast.state) {
     case Beast::kRest:
         if (goes) is("walks", 0.35);
-        else is(beast.drinks && (!state.awake || (state.clock > 0.4 && state.clock < 0.6)) ? "drinks" : "rests", 0.6);
+        else is(beast.drinks ? "drinks" : "rests", 0.6);
         break;
     case Beast::kGuard: is(goes ? "walks" : standing(beast, state.bowl), 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground

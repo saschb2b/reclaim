@@ -95,10 +95,9 @@ void Rules::place_ashes() {
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
-        wolf.suspects = 0;
+        wolf.suspects = 0, wolf.ear = {};
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
-        if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
-        wolf.state = Beast::kReturn, wolf.t = -20;
+        if (wolf.state != Beast::kSleep) wolf.state = Beast::kReturn, wolf.t = -20;
     }
 }
 
@@ -270,9 +269,11 @@ void Rules::begin_until(double until) {
     for (Beast& wolf : wolves) {
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
         wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
-        lie_to(wolf);
+        if (awake && (wolf.trip == Beast::kShore || wolf.trip == Beast::kRange)) {
+            wolf.trip = Beast::kShore, wolf.next = 0, wolf.drinks = false;
+        } else lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = awake ? Beast::kRest : Beast::kSleep;
+        wolf.state = Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
     place_pack();

@@ -1,0 +1,98 @@
+// Stay by the shore through sunset, then try the same evening with one shore after another dry.
+#include "play.h"
+
+using namespace reclaim;
+using beyond::check;
+
+namespace {
+
+Play evening() {
+    Play g(31);
+    g.start_heath(true);
+    g.clock = Rules::kSunset - 0.1 / kDay;
+    g.put(771, 675);
+    return g;
+}
+
+void watch(const Play& base) {
+    int bites = 0, all = 0, drinks = 0;
+    for (int seed = 0; seed < 40; seed++) {
+        Play g = base;
+        g.blow(seed * kTau / 40);
+        g.put(771 - seed % 5 * 3, 675 - seed % 4 * 3);
+        bool drank[6] = {};
+        bool noticed = false;
+        double last = 0;
+        for (int step = 0; step < 70 * 60; step++) {
+            const int count = g.passed;
+            g.press();
+            if (g.passed != count) {
+                if (!seed) printf("Board %d at %.2f, gap %.2f\n", g.passed, g.time, g.time - last);
+                if (g.passed == 6) check(std::abs(g.time - last - 8) < 0.5, "the last one still comes late");
+                last = g.time;
+            }
+            for (const Beast& w : g.wolves) {
+                if (w.drinks && !drank[w.k]) {
+                    drank[w.k] = true, drinks++;
+                    if (!seed) printf("Drink %d at %.2f, %.0f %.0f\n", w.k, g.time, w.x, w.y);
+                }
+                noticed |= w.hunts() || w.ear.follows || w.suspects > 0;
+            }
+        }
+        bites += kHearts - g.hero.hp;
+        bool slept = true;
+        for (const Beast& w : g.wolves) {
+            if (!seed) printf("Hill %d %.1f %.1f trip %d bend %d state %d\n", w.k, w.x, w.y, int(w.trip), w.next, int(w.state));
+            slept &= drank[w.k] && w.trip == Beast::kShore && w.state == Beast::kSleep;
+        }
+        all += slept && !noticed && g.passed == 6;
+        if (!seed) {
+            for (const Person& p : g.people) {
+                printf("Watcher %d %.0f %.0f\n", int(p.kind), p.x, p.y);
+                check(!p.inside && !p.seat && !p.walks && p.x >= 380 && p.x <= g.people[1].x, "Fenna leads the four towards the lake");
+            }
+            g.run((Rules::kDawn - g.clock) * kDay + 4);
+            for (const Beast& w : g.wolves) check(w.state == Beast::kSleep && w.trip == Beast::kShore, "still at the lake at dawn");
+        }
+    }
+    printf("At the shore %d/40 quiet evenings, %d bites, %d/240 drank\n", all, bites, drinks);
+    check(all == 40 && !bites && drinks == 240, "all six drink and lie down beside her");
+}
+
+void levels(Play g) {
+    g.sleep_until(0.62);
+    g.run(18);
+    for (int lost = 0; lost <= 6; lost++) {
+        Play level = g;
+        level.shores_lost = lost;
+        level.run(2);
+        int hunting = 0;
+        for (const Beast& w : level.wolves) hunting += w.trip == Beast::kRange;
+        printf("Shores lost %d, hunters %d\n", lost, hunting);
+        check(hunting == lost, "one hunter for each shore");
+    }
+    g.sleep_until(0.04);
+    g.run(3);
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep, "sleeping through the night leaves them at the lake");
+}
+
+void strike(Play g) {
+    auto& w = g.wolves.front();
+    check(g.wait(50, [&] { return w.drinks; }), "the first begins to drink");
+    g.put(w.x - 20, w.y);
+    g.hero.dir = 0;
+    g.press(button(&Input::sweep));
+    check(g.wait(1, [&] { return w.hunts(); }) && w.hp < 4, "the one she struck defends itself");
+    g.run(2);
+    for (const Beast& other : g.wolves) if (other.k) check(!other.hunts(), "no other hill comes to help");
+}
+
+}  // namespace
+
+int main() {
+    const Play base = evening();
+    levels(base);
+    strike(base);
+    watch(base);
+    return beyond::result();
+}

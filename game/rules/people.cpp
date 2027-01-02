@@ -34,15 +34,21 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 
 void Rules::step_people(double dt) {
     int number = 0;
+    const bool watch = awake && (passed || std::any_of(wolves.begin(), wolves.end(), [](const Beast& w) {
+        return w.trip == Beast::kToLake || w.trip == Beast::kOut;
+    }));
     for (Person& one : people) {
-        if (!awake && clock >= kSunset && clock < kDawn) {
+        if ((!awake || watch) && clock >= kSunset && clock < kDawn) {
             constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
-            const bool bed = passed == 6 && quiet >= 2.5;
-            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seats[one.kind - Person::kOkka];
+            constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
+            const bool bed = !watch && passed == 6 && quiet >= 2.5;
+            const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : (follow ? bank : seats)[one.kind - Person::kOkka];
             one.wait = one.long_way = 0;
             one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
-            one.seat = !bed && !one.walks;
-            if (one.seat) one.dir = kPi;
+            one.seat = !bed && !follow && !one.walks;
+            if (!one.walks && watch) one.dir += turn(one.dir, passed ? -0.25 : kPi) * std::min(1.0, dt * 5);
+            else if (one.seat) one.dir = kPi;
             one.inside = bed && !one.walks;
             number++;
             continue;

@@ -130,7 +130,7 @@ public:
                 if (wolf.boards < 0 || wolf.boards > 46) return false;
                 const auto& way = m.pack;
                 const auto& line = wolf.trip == Beast::kRange ? way.rounds[wolf.k / 2] : wolf.trip == Beast::kIn ? way.home : way.out;
-                if (wolf.trip > Beast::kIn || wolf.next < 0 || size_t(wolf.next) >= line.size()) return false;
+                if (wolf.trip > Beast::kShore || (!r.awake && wolf.trip > Beast::kIn) || wolf.next < 0 || size_t(wolf.next) >= line.size()) return false;
             } else if (read_ && !r.awake) {
                 wolf.post = m.pack.beds[size_t(wolf.k)];
                 if (!wolf.under && !wolf.rising && (wolf.state == Beast::kGuard || wolf.state == Beast::kRest || wolf.state == Beast::kSleep)) {

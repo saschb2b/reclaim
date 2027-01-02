@@ -39,7 +39,9 @@ void chase(Beast& w, Point mark) {
 
 // One call, never a chain. A howl reaches the camp. A blow calls only those still close enough to help.
 void Rules::call_pack(const Beast& caller, bool hit) {
+    if (awake && caller.trip != Beast::kRange) return;
     for (Beast& w : wolves) {
+        if (awake && w.trip != Beast::kRange) continue;
         if (&w == &caller || w.hp <= 0 || w.under || (w.state == Beast::kRest && w.rising > 0)) continue;
         if (w.state != Beast::kRest && w.state != Beast::kGuard && w.state != Beast::kSleep && w.state != Beast::kAlert) continue;
         if (hit && caller.k == kDigger && bowl.holds(caller) && w.k == kSnorer && w.ear.follows) continue;

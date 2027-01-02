@@ -10,8 +10,6 @@ constexpr int kTough = 4;
 constexpr double kBladeStop = 0.07, kStruckStop = 0.10, kLastStop = 0.10, kFallStop = 0.13;
 constexpr double kDullStop = 0.10, kBiteStop = 0.08, kOtherStop = 0.05;
 constexpr double kWarning = 1.55;
-constexpr Point kRidge[] = {{560, 110}, {610, 150}, {650, 96}, {700, 140}, {530, 160}, {740, 100}};          // where they live once there is water,
-constexpr Point kDrink[] = {{900, 610}, {880, 640}, {925, 598}, {1010, 560}, {985, 566}, {860, 668}};        // and where they drink in the evening
 constexpr int kWolves = 6;
 
 }  // namespace
@@ -20,7 +18,7 @@ constexpr int kWolves = 6;
 void Rules::lie_to(Beast& wolf) {
     wolf.trip = Beast::kBed, wolf.next = 0, wolf.drinks = false, wolf.boards = 0;
     wolf.wind = wind.a;
-    wolf.post = awake ? kRidge[wolf.k] : land.pack.beds[static_cast<size_t>(wolf.k)];
+    wolf.post = land.pack.beds[static_cast<size_t>(wolf.k)];
     set_free(wolf.post.x, wolf.post.y, 6, kOnFoot);
 }
 
@@ -29,7 +27,7 @@ void Rules::make_wolves() {
     for (int k = 0; k < kWolves; k++) {
         Beast wolf;
         wolf.k = wolf.number = k;
-        wolf.state = awake ? Beast::kRest : Beast::kSleep;
+        wolf.state = Beast::kSleep;
         wolf.hp = kTough;
         wolf.dir = dice.roll() * kTau;
         wolf.t = dice.roll() * 3;
@@ -203,7 +201,8 @@ void Rules::step_wolf(Beast& w, double dt) {
     if (w.under) return;
     // Only a blow takes a thirsty hill out of line. It can still follow the one who struck it.
     const bool passing = w.trip == Beast::kOut || w.trip == Beast::kIn;
-    const bool sure = w.state != Beast::kReturn && (!passing || w.hunts()) && sense(w, dt);
+    const bool notices = awake ? w.trip == Beast::kRange : !passing;
+    const bool sure = w.state != Beast::kReturn && (notices || w.hunts()) && sense(w, dt);
     const double home = length(w.x - w.post.x, w.y - w.post.y);
     w.look -= dt;
     if (w.look <= 0) {  // Fire scares them more than anything.
@@ -234,21 +233,12 @@ void Rules::step_wolf(Beast& w, double dt) {
     case Beast::kRest:
     case Beast::kGuard:
     case Beast::kSleep:
-        if (sure || w.suspects >= 0.6) {
+        if (sure || (notices && w.suspects >= 0.6)) {
             if (w.state == Beast::kSleep) w.rising = 1.45;
             w.state = Beast::kAlert, w.sign = w.why, w.t = 0;
             return;
         }
-        if (!awake) {
-            pack_day(w, dt);
-        } else if (clock > 0.4 && clock < 0.6) {
-            const Point& at = kDrink[w.k];
-            if (length(at.x - w.x, at.y - w.y) > 8) walk_to(w, at.x, at.y, 74, dt);
-            else w.drinks = true;
-        } else if (home > 12) {
-            w.drinks = false;
-            walk_to(w, w.post.x, w.post.y, 58, dt);
-        }
+        pack_day(w, dt);
         break;
     case Beast::kAlert:
         if (w.sign == Beast::kHeard && sure) w.sign = w.why, w.t = 0;
@@ -265,8 +255,8 @@ void Rules::step_wolf(Beast& w, double dt) {
         else if (!sure && w.t >= kWarning && w.suspects < 0.1) w.state = Beast::kReturn, w.t = 0;
         break;
     case Beast::kReturn:
-        if (walk_to(w, w.post.x, w.post.y, 66, dt) < (!awake && w.trip == Beast::kBed ? 1.5 : 10) || w.t > 22) {
-            w.state = !awake && w.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
+        if (walk_to(w, w.post.x, w.post.y, 66, dt) < (w.trip == Beast::kBed ? 1.5 : 10) || w.t > 22) {
+            w.state = w.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
             w.t = 0, w.suspects = 0, w.has_aim = false, w.ear = {};
         }
         break;
