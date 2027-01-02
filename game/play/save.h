@@ -26,6 +26,7 @@ public:
     bool write(const Options& options);
     Read load(Rules& into);
     bool write(Rules& state);
+    double days_away() const;  // since the journey was written, by the date of its file. 0 if there is none or if the clock was put back
     // For a new journey: the old one is called `journey.old` from now on, and one that lay there goes. A file that nobody could read stays where it is.
     // False if the old one could not be moved. Then it is as it was.
     bool set_aside();
