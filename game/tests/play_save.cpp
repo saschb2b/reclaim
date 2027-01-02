@@ -128,7 +128,7 @@ bool older(const std::string& path) {
         std::string error;
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
-    if (!shorten(10, 1 + 107 + Talk::kMany + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (!shorten(10, 2 + 107 + Talk::kMany + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     if (loaded.land.ground[boards] != Ground::kBoards || loaded.land.grass[boards] != 0) return false;
     // A day after the stone a save comes back in the middle of it. In the older ones all of the water came in the one film, so it is all there.
     Rules brook;
@@ -142,6 +142,7 @@ bool older(const std::string& path) {
     // The lake comes back as low as it was.
     Rules low;
     low.start_heath(true);
+    low.on[kWind] = kRoll;
     low.sink_lake(1);
     if (!save.write(low) || save.load(loaded) != Read::kReady || loaded.land.shores_lost != 1 || loaded.land.depth != low.land.depth) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
@@ -256,7 +257,7 @@ bool talks_on(const std::string& path) {
     g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = 1, g.talk.t = 0;
     std::vector<uint8_t> file;
     if (!save.write(g) || save.load(loaded) != Read::kReady || !loaded.talk.on() || !beyond::read_file(path + "/journey", file)) return false;
-    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 2;  // before time, three places, jar, stool and opening
+    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 3;  // before time, three places, jar, stool, opening and the lake
     int step = 0;
     std::memcpy(&step, file.data() + at, sizeof step);
     if (step != 1) return false;
