@@ -133,6 +133,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_dodge` puts three hunters ahead of her on the same forty stretches of grass by day and at night. Reach the other side without a bite. Try walking, running, running with a dodge at the leap and pressing dodge all the time. It also checks the road, gaps, fire, the end of protection and who stops when a blow lands. A second trial watches forty blade contacts on both sides. A bite or a dodge can interrupt a sweep. A dodge leaves only the blows that landed.
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).
+- `rules_away` comes back to the heath after days. Taper may sit only where it is quiet. She is pushed after 0, 1, 90 and 200 steps, beside a second Taper who never sat, and both have to be at the same place in each of the next sixty steps. It also counts the sentences that are not written yet. `play_save` puts the date of the file back by 47 and by 49 hours.
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
 - `rules_waking` wakes the pack with a blow and before sunset. The rain leaves it asleep. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
 - `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds the waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
@@ -324,6 +325,12 @@ mkdir -p .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/test_play_save .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/load small
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/shots/load large
+```
+
+`reclaim --away FOLDER large X Y CLOCK STORY` makes a journey on the heath, with Taper at that place and hour and so far in the story, from 0 to 7 (`Away::Place`), and opens it as if two days had gone by. It saves the title, Taper on the ground, her sentence and her first steps (`continue`, `sits`, `says` and `walks`). GitHub can draw it, too:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/back 'reclaim --away day large 852 644 0.22 1' 'reclaim --away night large 852 644 0.66 1'
 ```
 
 ## To the green garden

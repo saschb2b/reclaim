@@ -37,6 +37,13 @@ public:
     static constexpr int kAgain = 470;
     void resume(beyond::Input& devices, bool keys);
     bool again(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height);
+    // A journey from a file goes on as after days away. She sits, says her sentence and gets up with the first push.
+    static constexpr int kSaysIt = 200, kPushes = 260, kStands = 300;
+    bool away = false;
+    bool make_journey(double x, double y, double clock, int story);
+    bool is_shown(int step) const { return step % 10 == 0 || step == kPushes + 1; }  // Where a processor draws, every picture costs a second or more.
+    void come_back(beyond::Input& devices);
+    bool came_back(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height);
     // The Controls page with each of the twelve controllers in the hands, with the small ones, with buttons held down, and with keys
     static constexpr int kFirstLook = 45, kLook = 16;
     bool shows_controls = false;
