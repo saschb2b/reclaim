@@ -153,6 +153,15 @@ struct Person : Body {
     bool seat = false, small = false, walks = false, inside = false;
     double wait = 0, long_way = 0;
     int talks = 0, stage = -1;
+
+    // What the hands are doing. A question can stop them in the middle of a pour.
+    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire } work = kIdle;
+    double worked = 0;
+    bool paused = false;
+    Work hands() const {
+        if (!paused) return work;
+        return work == kCarries || work == kWaters ? kHolds : kIdle;
+    }
 };
 
 struct Dog : Body {
@@ -422,6 +431,7 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
+    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double gate = 1;             // of the yard, from 0, shut, to 1
     Tea tea;                     // what stands on her table
     double wrap = 0;             // how far she has opened her arms
