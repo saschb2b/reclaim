@@ -1,6 +1,7 @@
 #include "game/play/trial.h"
 
 #include <cstdio>
+#include <filesystem>
 
 #include "core/png.h"
 #include "game/bench_walk.h"
@@ -275,6 +276,42 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     case kAgain: return state.is_home() && take(Pages::kPlay, "home");
     default: return true;
     }
+}
+
+// Its own journey, so that it needs no file from anywhere: on the heath, at that place and hour, and so far in the story
+bool Trial::make_journey(double x, double y, double clock, int story) {
+    std::error_code error;
+    std::filesystem::create_directories(std::filesystem::u8path(folder_), error);
+    Save save(folder_);
+    Rules game;
+    if (error || save.load(game) == Read::kDamaged) return false;
+    game = Rules();
+    game.start_heath();
+    game.clock = clock;
+    if (story == Away::kToTheFire) game.waits_for_okka = true;
+    if (story == Away::kToTheStone) game.notes.rests = 1;
+    if (story == Away::kAtTheStone) game.hero.x = kSpring.x, game.hero.y = kSpring.y + 40, game.remember();
+    if (story >= Away::kWaterComes) game.bring_all_water(story == Away::kWaterComes ? 0.2 : kLongAgo), game.on[kWind] = kSweep;
+    if (story >= Away::kOldAwake) game.have[kRoot] = true, game.on[kRoot] = kThrow, game.wake_old();
+    if (story == Away::kOldRests) game.old.front().state = Beast::kRests, game.garden = 3;
+    game.hero.x = x, game.hero.y = y, game.hero.safe = {x, y};
+    game.place_pack();
+    game.remember();
+    return game.place_in_story() == story && game.fits(x, y, 5, Rules::kAsHero) && save.write(game);
+}
+
+void Trial::come_back(beyond::Input& devices) {
+    devices.controllers.add_script({{12, binding(Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
+    devices.controllers.push_sticks({{kPushes, 0, 1, kStands + 10}});
+}
+
+bool Trial::came_back(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    if (step == 40) printf("she %s\n", state.after_days.sits ? "sits" : "stands");
+    if (step == 40) return menu.page() == Pages::kPlay && save("sits", graphics, canvas, width, height);
+    if (step == kSaysIt) return save("says", graphics, canvas, width, height);
+    if (step == kPushes) stood_ = {state.hero.x, state.hero.y};
+    if (step == kPushes + 1) printf("she walked %.2f px with the first push\n", length(state.hero.x - stood_.x, state.hero.y - stood_.y));
+    return step != kStands || (!state.after_days.sits && save("walks", graphics, canvas, width, height));
 }
 
 void Trial::controls(beyond::Input& devices) {
