@@ -157,7 +157,7 @@ class Skeleton:
                 middle = laid
             hung('coat' + e, 'hips', top, middle - top)
             hung('hem' + e, 'coat' + e, middle, end - middle)
-        at, ways = self.hero.hat_at(w, p.get('load', 0), p.get('hat', 0))
+        at, ways = (np.asarray(q, float) for q in p.get('hat_off') or self.hero.hat_at(w, p.get('load', 0), p.get('hat', 0)))
         k = w.b['head'] / 7.7
         out['hat'] = at + ways[:, 2] * self.hero.HIGH * k, ways
         out['crown'] = out['hat']
@@ -291,7 +291,7 @@ def weights(skeleton, light):
     on = smooth(chin - .95, chin - .05, q[who, 2])
     eyes, nose = in_face(skeleton.hero, in_head(who))
     give(who, 'head', on * (1 - eyes - nose)), give(who, 'eyes', on * eyes), give(who, 'nose', on * nose), give(who, 'chest', 1 - on)
-    give(group('ear', 'ear drop'), 'head', 1.0)
+    give(group('ear', 'ear drop', 'hair top'), 'head', 1.0)
     give(group('tapers'), 'hat', 1.0)
     # Only the fold above the band opens. Its lower edge stays stitched to the wick.
     who = group('hat')
@@ -385,7 +385,7 @@ def weights(skeleton, light):
     give(group(*[n for n in light.names if n.startswith('knife')]), 'knife', 1.0)
     give(group(*[n for n in light.names if n.startswith('shield')]), 'shield', 1.0)
     give(group('flame'), 'flame', 1.0)
-    give(group('bow'), 'hand_r', 1.0)
+    give(group('bow', 'bottle'), 'hand_r', 1.0)
     who = group('string')
     if len(who):
         far = np.linalg.norm(q[who] - joint('string'), axis=1)
