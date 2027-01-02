@@ -29,7 +29,7 @@ bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size
 bool Trial::finish_yard() {
     std::sort(costs_.begin(), costs_.end());
     if (FILE* f = std::fopen(path("yard-time.txt").c_str(), "w")) {
-        std::fprintf(f, "%zu pictures including readback. Half below %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2]);
+        std::fprintf(f, "%zu pictures including readback. Half below %.2f ms. P99 %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2], costs_[costs_.size() * 99 / 100]);
         std::fclose(f);
     }
 #ifdef _WIN32
