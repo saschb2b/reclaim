@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/home_things.h"
 #include "game/rules/indoors.h"
 #include "view/hour_rooms.h"
 #include "view/paint_box.h"
@@ -43,14 +44,23 @@ void add_post(double x, double y, double own, Modeller& to) {
     to.rod({{{x + lean, y, kHigh - 2}, 1.7}, {{x + lean * 1.4, y - 5, kHigh + 7}, 1.4}}, wood(Box::kDriftDark, 0.42));
 }
 
+// The warm strip of the evening begins at a dark of 0.46, is at its strongest at 0.58 and has gone at 0.72.
+Box::SkyHour sky_of(const Look& look) {
+    const double dark = look.pane / 20.0;
+    if (look.autumn) return Box::kColdMorning;
+    return dark < 0.33 ? Box::kByDay : dark < 0.46 ? Box::kLate : dark < 0.53 ? Box::kWarmBegins : dark < 0.63 ? Box::kWarmest : dark < 0.73 ? Box::kWarmGoes : Box::kAtNight;
+}
+
 void add_window(const Look& look, Modeller& to) {
     const double left = kWindow - 11, right = kWindow + 11, low = 11, high = 25, y = kBack + 0.4;
     to.block({left - 2, y - 0.6, low - 2}, {right + 2, y + 1.2, high + 2}, 0.8, wood(Box::kDriftDark, 0.95));
     // The pane is horn and skin, so one sees the hour in it and nothing else.
-    to.block({left, y, low}, {right, y + 1.5, high}, 0.3, painted(look.pane == Look::kDark ? Box::kNight : look.pane == Look::kLate ? Box::kSlateViolet : Box::kPaleGlass, Matter::kFire, look.pane == Look::kDark ? 0.6 : look.pane == Look::kLate ? 0.9 : 0.95));
+    constexpr int kRows = Box::kSkyRows;
+    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, i / double(kRows))}, {right, y + 1.5, lerp(low, high, (i + 1) / double(kRows))}, 0, painted(Box::of_sky(sky_of(look), i), Matter::kFire, 0, 1));
     for (const double x : {kWindow - 3.7, kWindow + 3.7}) to.block({x - 0.5, y + 1.0, low}, {x + 0.5, y + 2.2, high}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left, y + 1.0, (low + high) / 2 - 0.5}, {right, y + 2.2, (low + high) / 2 + 0.5}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left - 3, y, low - 3.4}, {right + 3, y + 4.6, low - 1.6}, 0.8, wood(Box::kPlank, 0.9));  // a sill to put something on
+    if (!look.autumn) add_ash_jar({-49.4, -76.6, low - 1.6}, false, to);  // It stands there with something else in it, as long as she is there.
 }
 
 void add_hearth(const Look& look, Modeller& to) {
@@ -85,27 +95,46 @@ void add_hearth(const Look& look, Modeller& to) {
 }
 
 // A bed in the wall, with its quilt and the wool that one draws before it
-void add_bed(double left, double right, bool is_hers, bool has_quilt, Modeller& to) {
-    const double back = kBack + 1, front = In::kFace, middle = (left + right) / 2;
+void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_child, Modeller& to) {
+    const double back = kBack + 1, front = In::kFace;
     to.block({left, back, 0}, {right, front - 0.4, 5}, 0.8, wood(Box::kPlankDark, 0.9));
     to.block({left + 1, back + 1, 4}, {right - 1, front - 1.2, 8}, 1.8, wool(Box::kGreyLinen, 0.85), 0.8);
     to.block({left + 1.6, back + 1.6, 7}, {left + 9, front - 3, 10.6}, 1.9, wool(Box::kLinen, 0.92), 0.8);  // the pillow
     // The quilt is of patches of what the two of them have worn.
     constexpr Box::Colour kHers[] = {Box::kTent, Box::kDaubDark, Box::kTentDark, Box::kHuskLight}, kChild[] = {Box::kHuskLight, Box::kTent, Box::kLichen, Box::kDaub};
     constexpr int kAcross = 5, kDown = 3;
-    const double from = left + 9.6, till = right - 0.6;
+    const double from = left + (has_child ? 11 : 9.6), till = right - 0.6;
+    // Over somebody who sleeps it lies like a low hill, the highest above the hands on the chest.
+    const auto lies = [&](double x, double y) {
+        const double over = std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2)), down = lerp(1, 0.62, smooth(from + 6, till - 2, x)) * (1 - 0.8 * smooth(till - 3.5, till, x));
+        return 8.6 + 3.0 * over * down;
+    };
+    const auto way_in = [&](double x) { return smooth(from, from + 3, x) * (1 - smooth(till - 3, till, x)); };
     for (int row = 0; row < kDown && has_quilt; row++) {
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
             const int which = static_cast<int>(4 * hash(i + 7 * row, is_hers, 407));
+            if (has_child) {
+                to.surface(5, 5, wool(kChild[which], 0.86 + 0.2 * hash(i, row, 409)), [&](double across, double way) {
+                    const double px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), seam = 0.34 * std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.5);
+                    const double folds = 0.9 * (noise(px / 2.1 + py / 5, py / 4.5, 561) - 0.5) + 0.5 * (noise(px / 1.1, py / 1.6, 562) - 0.5);  // washed thin, it falls into creases
+                    return Vector{px, py, lies(px, py) - 0.3 + seam + folds * (0.45 + 0.55 * way_in(px))};
+                });
+                continue;
+            }
             to.block({x, y, 6.6}, {x + wide + 0.3, y + deep + 0.3, 9.4 + 0.7 * hash(i, row, 408)}, 1.1, wool(is_hers ? kHers[which] : kChild[which], 0.86 + 0.2 * hash(i, row, 409)), 0.7);
         }
+    }
+    if (has_child && has_quilt) {  // Its upper edge is folded back, as one does it for a child.
+        to.surface(6, 16, wool(Box::kLinen, 0.84), [&](double across, double way) {
+            const double y = lerp(back + 1.6, front - 1.2, way), ragged = 0.9 * (noise(y / 1.9, 3, 563) - 0.5), x = from - 0.5 + across * (3.1 + ragged);
+            return Vector{x, y, lies(x, y) + 0.15 + 0.55 * std::sin(kPi * std::min(across * 1.1, 1.0)) + 0.5 * (noise(x / 1.4, y / 1.8, 564) - 0.5)};
+        });
     }
     to.block({left, front - 1.6, 0}, {right, front + 0.6, 7.6}, 0.9, wood(Box::kPlank, 0.95));  // the board over which one climbs in
     to.block({left - 1, front - 1.6, kHigh - 5}, {right + 1, front + 1.0, kHigh - 1.6}, 1.0, wood(Box::kDriftDark, 0.9));
     // The curtain is drawn aside.
     for (int i = 0; i < 4; i++) to.rod({{{right - 1.2 - 1.7 * i, front + 0.2, kHigh - 4}, 1.0}, {{right - 1.2 - 1.3 * i, front + 0.5, 8}, 1.2}}, wool(is_hers ? Box::kTentDark : Box::kLichen, 0.8 + 0.12 * (i % 2)));
-    (void)middle;
 }
 
 // Two pegs on the post between the beds. The high one is for a hat, and on the low one hangs the wrap of a child, of the same wool as the large one.
@@ -126,30 +155,30 @@ void add_back(const Look& look, Modeller& to) {
     add_wall(-In::kHalf, kBack - 1, -kInner, In::kDoorBack, to);
     // Between hearth and beds the wall is as thick as they are deep.
     add_hearth(look, to);
-    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, to);  // In the autumn its blanket is gone, and only that says it.
-    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, to);
+    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, false, to);  // In the autumn its blanket is gone, and only that says it.
+    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, look.in_bed, to);
     add_wall(-40, kBack, kMouth - 15, In::kFace, to);
     add_wall(kMouth + 15, kBack, In::kBeds[0][0], In::kFace, to);
     add_pegs(to);
     add_wall(In::kBeds[0][1], kBack, In::kBeds[1][0], In::kFace, to);
     add_wall(kInner - 2, kBack, In::kHalf, In::kDoorBack, to);
+    add_long_knife({kInner - 2.6, In::kDoorBack - 2.4, 22}, !look.is_packed, to);
+    if (!look.is_packed) add_ember_pot({kMouth - 11.6, In::kFace + 5.4, 1.8}, look.lit, to);  // It waits at the edge of the hearth.
     for (const double x : {-39.0, 4.0, 43.0, 78.5}) add_post(x, In::kFace + 1.4, x, to);
     for (const double x : {-78.5, -44.0}) add_post(x, kBack + 2, x, to);
 }
 
-void add_table(Modeller& to) {
+void add_table(const Look& look, Modeller& to) {
+    constexpr double kTable = 12.6;
     const auto stool = [&](double x) {
         for (const double aside : {-2.4, 2.4}) to.rod({{{x + aside * 1.2, -66, 0}, 0.8}, {{x + aside, -67, 6.4}, 0.8}}, wood(Box::kDriftDark, 0.8));
         to.turned(x, -68, {{4.0, 6}, {4.3, 6.8}, {4.0, 8}, {0, 8.2}}, wood(Box::kPlank, 0.95), 0.85);
     };
-    stool(-76.0), stool(-44.0);
-    for (const double x : {-70.0, -50.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
-    to.block({-72, -72, 10.4}, {-48, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-72, -64, 10.4}, {-48, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
-    for (const double x : {-66.0, -54.0}) {  // two bowls and two spoons
-        to.turned(x, -64, {{1.6, 12.6}, {3.0, 14.6}, {2.6, 14.8}, {1.8, 13.4}, {0, 13.2}}, painted(Box::kHusk, Matter::kGlaze, 1.05));
-        to.rod({{{x - 1, -60.4, 12.9}, 0.35}, {{x + 2.4, -59.6, 12.9}, 0.5}}, wood(Box::kDrift));
-    }
-    to.turned(-60, -68, {{1.8, 12.6}, {2.6, 14.4}, {2.2, 17.0}, {1.3, 18.6}, {1.5, 19.2}, {0, 18.8}}, painted(Box::kHuskLight, Matter::kGlaze, 0.95));
+    stool(-73.0), stool(-47.0);
+    for (const double x : {-67.0, -53.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
+    to.block({-69, -72, 10.4}, {-51, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-69, -64, 10.4}, {-51, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
+    add_tea(look.tea, look.autumn, kTable, to);
+    if (look.autumn && !look.taken) add_ash_jar({-60.2, -63.6, kTable}, true, to);
 }
 
 void add_peat(Modeller& to) {
@@ -283,7 +312,7 @@ void add_inside(double foot, const Look& look, Modeller& to) {
     if (foot == In::kDoorBack) return add_porch(look, to);
     if (look.inside <= 0) return;
     if (foot == In::kFace) add_back(look, to);
-    else if (foot == -56) add_table(to), add_peat(to);
+    else if (foot == -56) add_table(look, to), add_peat(to);
     else if (foot == -40) add_water(to), add_chair(to), add_low_stool(to);
     else add_doors(look, to), add_chest(to), add_clogs(to);
 }

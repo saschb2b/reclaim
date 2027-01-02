@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/figures.h"
+#include "game/look/pail_and_basket.h"
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
 
@@ -134,14 +135,16 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) {
-        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
-        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
-            at.z += 12.6;  // on the table
-            add_jar(at, to);
-        });
-    }
+    if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
+    if (state.bucket.is_there) stands(state.bucket.at, Bucket::kHalf, [&](const Vector& at, auto& to) { add_bucket(state.bucket, at.z, to); });
+    if (state.basket_stands && !state.basket) stands(state.basket_at, 4, [&](const Vector& at, auto& to) { add_bean_basket(at, 1.3, to); });
+    if (state.basket) {
+        constexpr double kAhead = 4.7, kRimHigh = 7.6;
+        const Hero& hero = state.hero;
+        const Point at{hero.x + std::cos(hero.dir) * kAhead, hero.y + std::sin(hero.dir) * kAhead};
+        stands(at, 4, [&](const Vector& place, auto& to) { add_bean_basket(place + Vector{0, 0, kRimHigh - kBasketHigh}, hero.dir, to); });
+    }
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
     const Person& one = state.people[static_cast<size_t>(state.talk.who)];

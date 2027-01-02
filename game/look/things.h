@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/rules/land.h"
+#include "game/rules/yard.h"
 #include "view/modeller.h"
 #include "view/plants.h"
 
@@ -20,11 +21,15 @@ struct Look {
     double turned = 0;       // of the mill's wheel
     bool lit = false;        // the fire, or the window
     bool taken = false;      // the pod has given what was in it
+    bool is_packed = false;  // The long knife and the pot for the ember have gone with her.
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
     bool sleeps = false;     // a tree without leaves has its bark, and is not dead
     double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
-    enum Pane : uint8_t { kDay, kLate, kDark } pane = kDay;  // what is behind its window
+    double gate = 1;         // how far that of the yard is open
+    Tea tea;                 // what is on her table
+    bool in_bed = false;     // somebody lies under the quilt of the child
+    int pane = 0;            // what is behind its window: how dark it is at home, in twentieths
 };
 
 // The bodies of a thing, and what it has of plants. `change` is true for what looks different from time to time: it has a place of its own in the mesh.

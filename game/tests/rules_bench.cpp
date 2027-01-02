@@ -147,9 +147,32 @@ void play(Bench::Round round, BenchWalk::Way way, const char* name) {
     if (way != BenchWalk::kStraw) check(won == (way == BenchWalk::kStraight ? 0 : 40), name);
 }
 
+void bucket() {
+    Bucket one;
+    one.at = {300, 250};
+    one.knock(0);
+    double most = 0, least = 0;
+    for (int i = 0; i < 90; i++) one.step(1.0 / 60), most = std::max(most, one.leans()), least = std::min(least, one.leans());
+    check(most > 0.1 && least < -0.04, "the bucket rocks to both sides");
+    check(one.leans() == 0 && std::abs(one.at.x - 302) < 0.01 && one.at.y == 250, "and stands still two pixels further on");
+}
+
+void last_morning() {
+    Bench b;
+    b.open(State::kAutumn);
+    check(b.game.gate == 0 && !Gate::is_open(b.game.land), "the gate is shut when the last morning begins");
+    b.game.gate = 1;
+    b.open(State::kAutumn);
+    check(b.game.gate == 1 && Gate::is_open(b.game.land), "and stays open when one comes back to it");
+    const Land& land = b.game.land;
+    check(land.solid[static_cast<size_t>(land.at(kWoodPile.x, kWoodPile.y - 11))] && !land.solid[static_cast<size_t>(land.at(kWoodPile.x, kWoodPile.y - 19))], "nothing unseen behind the wood pile");
+}
+
 }  // namespace
 
 int main() {
+    bucket();
+    last_morning();
     passage();
     west();
     south();
