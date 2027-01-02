@@ -37,7 +37,8 @@ On a PC that several share, run only the tests that your change touches, and tak
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
 When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
-Give it two programs built with the paired clock. The report gives the difference and a range for it.
+Both programs need the moving clock. Add `yard`, `heath`, `dry`, `awake` or `lake` to compare just that place.
+Run it directly so others can draw between turns. It says when the range is too wide to call.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
