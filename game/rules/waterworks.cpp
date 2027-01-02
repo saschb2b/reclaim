@@ -25,10 +25,15 @@ const Line& steps_through_channel() {
 
 double beside_steps(double x, double y) { return beside(x, y, steps_through_channel()).far; }
 
-bool leads_into_channel(double x, double y) {
-    const double ragged = 3 * noise(x / 20, y / 20, 8);
-    // High grass right before it would hide it from whoever looks from the south.
-    return beside(x, y - 5, way_into_channel()).far < 15 + ragged || beside_steps(x, y) < 10 + ragged;
+void clear_way_into_channel(Land& land) {
+    for (size_t i = 0; i < land.cells(); i++) {
+        const Point p = land.middle(static_cast<int>(i));
+        const double ragged = 3 * noise(p.x / 20, p.y / 20, 8);
+        // High grass right before it would hide it from whoever looks from the south.
+        if (beside(p.x, p.y - 5, way_into_channel()).far >= 15 + ragged && beside_steps(p.x, p.y) >= 10 + ragged) continue;
+        if (land.solid[i] || land.ground[i] == Ground::kBare || land.ground[i] == Ground::kSkins) continue;  // The floor of the channel stays as it is.
+        land.ground[i] = Ground::kPath, land.grass[i] = land.full[i] = land.reed[i] = 0;
+    }
 }
 
 bool is_mud_below(const Land& land, double x, double y) { return land.channel.at(x, y).across(x, y) > -7; }

@@ -235,12 +235,11 @@ Land build_heath() {
             land.depth[i] = static_cast<float>(depth);
             bool on_path = false;
             for (const Line& path : kPaths) on_path = on_path || beside(x, y, path).far < 13 + 4 * noise(x / 20, y / 20, 8);
-            const bool on_steps = leads_into_channel(x, y);
-            on_path = on_path || on_steps;
+            on_path = on_path || beside(x, y, way_into_channel()).far < 9 + 3 * noise(x / 20, y / 20, 8) || beside_steps(x, y) < 10 + 3 * noise(x / 20, y / 20, 8);
             const bool is_bare = length(x - kFire.x, (y - kFire.y) * 1.2) < 118 + 26 * noise(x / 30, y / 30, 4) || length(x - 420, y - 950) < 46;
             const bool on_isle = kIsle.inside(x, y) > -4;
             const double sand = sand_at(x, y);
-            land.ground[i] = water.inside > -3 && !on_steps ? Ground::kBed : on_path ? Ground::kPath : is_bare ? Ground::kBare : sand > 0 ? Ground::kSand : Ground::kGrass;
+            land.ground[i] = water.inside > -3 ? Ground::kBed : on_path ? Ground::kPath : is_bare ? Ground::kBare : sand > 0 ? Ground::kSand : Ground::kGrass;
             if (land.ground[i] == Ground::kGrass) {
                 const double tall = (0.32 + 0.95 * noise(x / 85, y / 85, 1) * (0.6 + 0.6 * noise(x / 24, y / 24, 2))) * (1 - 0.5 * smooth(-40, 0, sand));
                 land.full[i] = static_cast<float>(clamp(on_isle ? tall * 0.6 : tall, 0.15, 1));
@@ -300,6 +299,7 @@ Land build_heath() {
     add_sands(land);
     add_trees(land);
     dig_ditch(land);  // An old crown may still lean over the footpath to the boards.
+    clear_way_into_channel(land);  // Last, because a wider way would move every tree that is chosen after it.
     land.mark_shelter();
     let_it_come_slowly(land);
     return land;
@@ -329,7 +329,7 @@ void dig_ditch(Land& land) {
             land.ground[i] = Ground::kBoards, land.depth[i] = 0;
             continue;
         }
-        if (!leads_into_channel(here.x, here.y)) land.ground[i] = Ground::kBed;
+        land.ground[i] = Ground::kBed;
         const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
         land.depth[i] = std::max(land.depth[i], deep);
     }
