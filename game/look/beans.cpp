@@ -242,33 +242,36 @@ void add_withered(const Pole& pole, double climbs, double from, double own, bool
     for (int i = 0; i + 2 <= knots; i += 2) {
         std::vector<Modeller::Knot> stem;
         for (int k = i; k <= std::min(i + 2, knots); k++) stem.push_back({around(pole, own, lerp(from, climbs, 1.0 * k / knots), pole.thick + 0.2), 0.25 - 0.13 * k / knots});
-        to.add_rod(stem, open_to_light(Box::kDriftDark, Matter::kGrass, 0.72));
+        to.add_rod(stem, open_to_light(Box::kBrown, Matter::kGrass, 0.95));
     }
     const int leaves = static_cast<int>((climbs - from) * (fine ? 0.62 : 0.4));
     for (int i = 0; i < leaves; i++) {
         const double dice = dice_of(pole.own, i, 761), z = from + (climbs - from) * (i + 0.2 + 0.7 * dice_of(pole.own, i, 762)) / leaves, way = dice * kTau;
         const Vector on = around(pole, own, z, pole.thick + 0.3), out{on.x + std::cos(way) * 1.1, on.y + std::sin(way) * 1.1, on.z - 0.5};
-        to.add_rod({{on, 0.10}, {{between(on, out, 0.6).x, between(on, out, 0.6).y, on.z + 0.15}, 0.09}, {out, 0.07}}, open_to_light(Box::kDriftDark, Matter::kGrass, 0.80));
+        to.add_rod({{on, 0.10}, {{between(on, out, 0.6).x, between(on, out, 0.6).y, on.z + 0.15}, 0.09}, {out, 0.07}}, open_to_light(Box::kBrown, Matter::kGrass, 0.95));
         if (dice_of(pole.own, i, 763) < 0.2) {
-            to.add_rod({{out, 0.12}, {{out.x + 0.2, out.y, out.z - 2.0}, 0.26}, {{out.x - 0.1, out.y, out.z - 4.0}, 0.10}}, open_to_light(Box::kDrift, Matter::kGrass, 1.0));
+            to.add_rod({{out, 0.12}, {{out.x + 0.2, out.y, out.z - 2.0}, 0.26}, {{out.x - 0.1, out.y, out.z - 4.0}, 0.10}}, open_to_light(Box::kStraw, Matter::kGrass, 0.9));
             continue;
         }
         // It hangs, and its two halves have rolled towards each other. So it is narrow, and no two of them point the same way.
         const double one = dice_of(pole.own, i, 764);
-        to.add_blade(out, way, 1.15 + 0.4 * one, 0.5 * (dice - 0.5), 1.7 + 1.1 * one, open_to_light(one < 0.5 ? Box::kDriftDark : Box::kUmber, Matter::kGrass, 0.78 + 0.5 * dice_of(pole.own, i, 765)), 0.5);
+        to.add_blade(out, way, 1.15 + 0.4 * one, 0.5 * (dice - 0.5), 2.1 + 1.3 * one, open_to_light(one < 0.4 ? Box::kTan : one < 0.8 ? Box::kBrown : Box::kStraw, Matter::kGrass, 0.62 + 0.4 * dice_of(pole.own, i, 765)), 0.55);
     }
 }
 
 // The bed is a low heap of earth from west to east, cracked and pale. Where she has poured it is dark, and it dries from its edge.
 void add_dry_bed(const Thing& thing, double wet, bool fine, Modeller& to) {
-    const int across = fine ? 30 : 15, down = fine ? 9 : 5;
-    to.lit_surface(across, down, painted(Box::kUmber, Matter::kEarth, 1.0, 1, kLies), false, [&](int column, int row) {
+    const int across = fine ? 44 : 18, down = fine ? 11 : 5;
+    to.lit_surface(across, down, painted(Box::kBlownSand, Matter::kEarth, 1.0, 1, kLies), false, [&](int column, int row) {
         const double along = 2.0 * column / across - 1, side = 2.0 * row / down - 1, own = hash(column, row, 766);
-        const double ends = std::sqrt(std::max(1 - 0.80 * along * along, 0.0)), stray = 0.80 + 0.40 * noise(thing.x + along * 5, side > 0 ? 3 : 8, 767);
-        const double x = along * thing.wide / 2, y = side * thing.deep / 2 * ends * stray;
-        const double high = 1.7 * ends * (1 - smooth(0.25, 1, std::fabs(side))) * (1 - smooth(0.8, 1, std::fabs(along))) * (0.75 + 0.5 * own);
-        const double far = length((x - kLives) / 6.5, (y + 1) / 4.0) + 0.45 * (noise(x / 2.5, y / 2.5, 768) - 0.5);
-        return Modeller::Lit{{x, y, high - 0.12}, (1.12 + 0.24 * (own - 0.5)) * (1 - 0.56 * (1 - smooth(wet - 0.25, wet + 0.25, far)) * smooth(0, 0.3, wet))};
+        // Nobody has dug here for long, so its edge runs out into the ground beside it.
+        const double ends = std::sqrt(std::max(1 - along * along, 0.0)), at = along * thing.wide / 2;
+        const double stray = 0.62 + 0.38 * noise(thing.x + at / 6, side > 0 ? 3 : 8, 767) + 0.34 * noise(thing.x + at / 1.6, side > 0 ? 13 : 18, 767);
+        const double x = at, y = side * thing.deep / 2 * ends * stray;
+        const double high = 1.5 * ends * (1 - smooth(0.15, 1, std::fabs(side))) * (0.6 + 0.8 * own);
+        const double far = length((x - kLives) / 6.5, (y + 1) / 4.0) + 0.55 * (noise(x / 2.0, y / 2.0, 768) - 0.5);
+        const double dry = lerp(0.60 + 0.26 * (own - 0.5), 0.74, smooth(0.55, 1, std::max(std::fabs(side), std::fabs(along))));
+        return Modeller::Lit{{x, y, high - 0.06}, dry * (1 - 0.55 * (1 - smooth(wet - 0.25, wet + 0.25, far)) * smooth(0, 0.3, wet))};
     });
 }
 

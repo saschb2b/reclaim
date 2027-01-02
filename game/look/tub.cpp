@@ -69,7 +69,7 @@ void add_tub(double taken, bool fine, Modeller& to) {
     // Washing water is dull: soap and dust are in it, and light does not get to its bottom.
     const double wide = lerp(kFoot, kRim, level / kHigh) - kThick + 0.12;
     const int around = fine ? 20 : 12;
-    to.lit_surface(around, 3, painted(Box::kAsh, Matter::kWet, 1, 1, kLies), false, [&](int column, int row) {
+    to.lit_surface(around, 3, painted(Box::kAsh, Matter::kGlass, 1, 1, kLies), false, [&](int column, int row) {
         const double far = wide * (1 - row / 3.0), angle = kTau * column / around;
         // The near wall keeps some of the sky from it.
         return Modeller::Lit{{std::cos(angle) * far, std::sin(angle) * far, level}, 0.60 - 0.14 * std::max(std::sin(angle), 0.0) * (1 - row / 3.0)};
