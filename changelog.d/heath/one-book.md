@@ -1,0 +1,1 @@
+- **Fenna learns to read.** Okka shows her a word and waits until Fenna finds it too. You can stop either of them to talk.

@@ -85,7 +85,7 @@ Taper has no answer to that.
 - **It stays open whether Gran was at the stone.** Taper asks, and gets the hand and the onions, as at the table. She was young then, and it was the same trick.
 - **The name explains itself.** "Not this time, Rike." may come before or after. No line says that Rike is Gran. Tjark looks at the hat.
 - **The barn:** Gran came by with embers, and Taper has some from the same hearth. Nobody says so.
-- **After the water** nobody speaks of her any more. Okka has lost her beans.
+- **After the water** nobody speaks of her any more. Okka says, "There's water for the beans now. I hope it lasts."
 
 **What it needs:** two people who talk in turn. Today each says one line of their own when one presses the button. A jar that Taper can put down, and a foot that pushes a stool.
 
