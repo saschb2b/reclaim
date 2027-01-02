@@ -8,7 +8,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
-//   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
+//   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -191,11 +191,10 @@ int main(int argc, char** argv) {
     rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
     rules.gate = number("gate", 1);
-    if (given.count("tea")) {  // tea=GRAN,TAPER,SUGAR from 0 to 1, and a spoon is in each cup that is below 0
-        double told[3] = {0.9, 0.9, 0};
-        std::sscanf(word("tea", "").c_str(), "%lf,%lf,%lf", &told[0], &told[1], &told[2]);
-        for (int i = 0; i < 2; i++) rules.tea.in_cup[i] = std::fabs(told[i]), rules.tea.spoon_in[i] = told[i] < 0;
-        rules.tea.sugar = told[2];
+    if (given.count("tea")) {  // tea=CUP,PODS,HAS_CUP,HAS_POT
+        int told[4] = {0, 0, 1, 1};
+        std::sscanf(word("tea", "").c_str(), "%d,%d,%d,%d", &told[0], &told[1], &told[2], &told[3]);
+        rules.tea.cup = told[0], rules.tea.pods = told[1], rules.tea.has_cup = told[2] != 0, rules.tea.has_pot = told[3] != 0;
     }
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);

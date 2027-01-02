@@ -20,15 +20,13 @@ struct Gate {
 constexpr Point kWoodPile{320, 311};  // its foot in front
 void build_wood_pile(Land& land);
 
-// What happens on the table. 0 is Gran, who sits beside the fire, and 1 is Taper, below the window.
+// What is on the table in the evening. Gran takes beans out of their pods, and Taper may stay up until her cup is empty.
 struct Tea {
-    double in_cup[2] = {0.9, 0.9};         // from 0 to 1
-    bool spoon_in[2] = {false, false};     // in the cup: whoever does that has had enough
-    double sugar = 0;                      // the largest piece: 0 in the bowl, 1 beside Taper's cup
-    bool has_pot = true;                   // it stands there, and nobody has it in the hand
-    bool operator==(const Tea& other) const {
-        return in_cup[0] == other.in_cup[0] && in_cup[1] == other.in_cup[1] && spoon_in[0] == other.spoon_in[0] && spoon_in[1] == other.spoon_in[1] && sugar == other.sugar && has_pot == other.has_pot;
-    }
+    int cup = 0;          // Taper's: 5 is full, 0 is empty
+    int pods = 0;         // the heap in front of Gran: 4 is all of it, 1 is what stays that evening. On other days there are no beans, and no bowl
+    bool has_cup = true;  // on the table, and not in Taper's hands
+    bool has_pot = true;  // on the table, and not in Gran's hand
+    bool operator==(const Tea& other) const { return cup == other.cup && pods == other.pods && has_cup == other.has_cup && has_pot == other.has_pot; }
 };
 
 }  // namespace reclaim

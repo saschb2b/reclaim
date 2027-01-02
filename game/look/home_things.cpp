@@ -95,11 +95,6 @@ void add_leaf(Modeller& to) {
 
 // --- On the table ----------------------------------------------------------------------------------------------------
 
-void add_spoon(const Vector& bowl, const Vector& end, Modeller& to) {
-    to.ball(bowl, {0.85, 0.62, 0.32}, wood(Box::kPlank, 1.0, 1));
-    to.rod({{{bowl.x, bowl.y, bowl.z + 0.1}, 0.3}, {end, 0.36}}, wood(Box::kPlank, 1.08, 1));
-}
-
 // A broad band of cloth along some places, so flat as a strip that has been torn off
 void add_band(const std::vector<Vector>& along, const Vector& aside, const Paint& paint, Modeller& to) {
     const int many = static_cast<int>(along.size()) - 1;
@@ -259,57 +254,94 @@ void add_ash_jar(const Vector& at, bool is_tied, Modeller& to) {
     add_band(hangs(1, 0.72, 0.84), wide * 1.05, red, to), add_band(hangs(1, 0.84, 0.9), wide * 1.08, pale, to), add_band(hangs(1, 0.9, 1.0), wide * 1.12, red, to);
 }
 
-// Gran sits at its right end and Taper at its left one.
+namespace {
+
+// A dish that is open at the top. What is added later covers what was there: so first its inside, then what is in it, and then the wall in front of both.
+template <typename Fill>
+void add_dish(double x, double y, double z, double foot, double rim, double high, const Paint& paint, Modeller& to, Fill&& fill) {
+    const double inside = rim * 0.87;
+    to.turned(x, y, {{rim, z + high}, {inside, z + high + 0.05}, {lerp(foot, inside, 0.55), z + high * 0.5}, {foot * 0.92, z + 0.6}, {0, z + 0.5}}, paint, 0.95);
+    fill();
+    to.turned(x, y, {{foot, z}, {foot + 0.2, z + 0.4}, {lerp(foot, rim, 0.7), z + high * 0.55}, {rim, z + high}, {inside, z + high + 0.05}}, paint, 0.95);
+}
+
+// A pod of beans. One sees where each of them lies in it.
+void add_pod(const Vector& middle, double way, double rises, double size, double light, Modeller& to) {
+    const Vector along{std::cos(way) * size, std::sin(way) * size, rises}, aside{-std::sin(way) * 0.32 * size, std::cos(way) * 0.32 * size, 0};
+    const Paint green = painted(Box::kLeafGreen, Matter::kRough, light, 0.72);
+    to.rod({{middle - along, 0.2}, {middle - along * 0.55 + aside, 0.5}, {middle + aside * 1.3, 0.56}, {middle + along * 0.55 + aside, 0.5}, {middle + along, 0.16}}, green);
+    for (const double part : {-0.5, 0.0, 0.5}) to.ball(middle + along * part + aside * 1.2 + Vector{0, 0, 0.16}, {0.5, 0.5, 0.52}, painted(Box::kLeafGreen, Matter::kRough, light * 1.12, 0.8));
+}
+
+// And an open one: two thin halves that hang together at one end. Inside they are pale.
+void add_husk(const Vector& middle, double way, double light, Modeller& to) {
+    for (const double side : {-1.0, 1.0}) {
+        const double turn = way + side * 0.2;
+        const Vector along{std::cos(turn), std::sin(turn), 0}, aside{-std::sin(turn), std::cos(turn), 0};
+        to.surface(4, 6, painted(Box::kPaleMossStone, Matter::kRough, light, 1), [&](double across, double length_) {
+            const double part = 1 - 2 * length_, wide = 0.62 * std::sqrt(std::max(0.0, 1 - part * part)), off = 2 * across - 1;
+            return middle + along * (part * 1.9) + aside * (off * wide + side * 0.5 * (part + 1)) + Vector{0, 0, 0.12 + 0.42 * off * off * wide};
+        });
+    }
+}
+
+// How many pods each size of the heap has. She has taken the beans out of all the others.
+constexpr int kHeap[] = {0, 6, 13, 21, 30};
+
+}  // namespace
+
+// On an evening Gran sits at its left end and takes beans out of their pods, and Taper has the right one. In the last autumn a single cup stands there.
 void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
-    constexpr double kCups[2] = {-54.0, -66.4}, kRow = -61.6;
     const double z = high;
     // Sixty years of cups have stained the wood where she sits. They are only colour, and one of them never closed.
-    constexpr Vector kRings[] = {{-53.2, -58.4, 1}, {-50.9, -60.3, 0.66}, {-55.4, -57.9, 0.94}};  // its middle, and how much of it there is
+    constexpr Vector kRings[] = {{-66.6, -58.6, 1}, {-64.9, -58.2, 0.66}, {-66.9, -61.6, 0.94}};  // its middle, and how much of it there is
     for (const Vector& ring : kRings) {
-        to.surface(1, 24, wood(Box::kPlankDark, 0.98 + 0.03 * (ring.x + 55), 1), [&](double across, double way) {
+        to.surface(1, 24, wood(Box::kPlankDark, 0.98 + 0.03 * (ring.x + 66), 1), [&](double across, double way) {
             const double angle = ring.x + kTau * ring.z * way, out = 1.68 + (across - 0.5) * (0.16 + 0.16 * noise(way * 5, ring.x, 525)) * (ring.z < 1 ? smooth(0, 0.12, way) * smooth(0, 0.12, 1 - way) : 1);
             return Vector{ring.x + std::cos(angle) * out, ring.y + std::sin(angle) * out * 0.92, z + 0.03};
         });
     }
     if (autumn || tea.has_pot) {
-        // Its lid has broken, so now it has one of wood. Straw round the handle keeps the heat from her hand.
-        const double x = autumn ? -68 : -60.2, y = autumn ? -68.6 : -67.0;
-        const auto part = [&](double across, double down, double up) { return Vector{x + 0.75 * across, y + 0.75 * down, z + 0.75 * up}; };
+        // Its lid has broken, so now it has one of wood. Straw round the handle keeps the heat from her hand. The spout looks to Taper's cup.
+        const double x = autumn ? -65.0 : -58.4, y = -69.0;
+        to.rod({{{x - 2.7, y, z + 4.0}, 0.42}, {{x - 4.9, y + 0.3, z + 4.1}, 0.5}, {{x - 5.1, y + 0.3, z + 2.4}, 0.5}, {{x - 3.0, y, z + 1.4}, 0.42}}, clay(Box::kUmber, 1.1));
+        for (int i = 0; i < 5; i++) to.ball({x - 5.05 + 0.05 * std::abs(i - 2), y + 0.3, z + 2.3 + 0.45 * i}, {0.68, 0.68, 0.3}, straw(0.56 + 0.06 * (i % 2)));
         to.turned(x, y, {{1.8, z}, {2.8, z + 0.8}, {3.38, z + 2.3}, {3.08, z + 3.7}, {2.0, z + 4.6}, {1.7, z + 4.9}, {0, z + 4.9}}, clay(Box::kUmber, 1.18), 0.95);
-        to.plate(oval({x, y}, 1.9, 1.75, 16), {x, y}, z + 4.7, z + 5.3, 0.25, wood(Box::kPlank, 1.05, 1)), to.ball(part(0, 0, 7.6), {0.55, 0.55, 0.5}, wood(Box::kPlankDark, 1, 1));
-        to.rod({{part(-3.6, 0.8, 2.5), 0.8}, {part(-5.4, 1.2, 3.9), 0.6}, {part(-6.5, 1.5, 6.2), 0.45}}, clay(Box::kUmber, 1.18));
-        to.rod({{part(-3.0, 0, 5.4), 0.32}, {part(-2.8, 0, 9.0), 0.33}, {part(0, 0, 10.8), 0.35}, {part(2.8, 0, 9.0), 0.33}, {part(3.0, 0, 5.4), 0.32}}, wood(Box::kDriftDark, 1.1, 1));
-        for (int i = 0; i < 9; i++) to.ball(part(-1.8 + 0.45 * i, 0, 10.72 - 0.05 * (i - 4) * (i - 4)), {0.32, 0.5, 0.5}, straw(0.56 + 0.06 * (i % 2)));
+        to.plate(oval({x, y}, 1.9, 1.75, 16), {x, y}, z + 4.7, z + 5.3, 0.25, wood(Box::kPlank, 1.05, 1)), to.ball({x, y, z + 5.7}, {0.55, 0.55, 0.5}, wood(Box::kPlankDark, 1, 1));
+        to.rod({{{x + 2.6, y + 0.5, z + 1.9}, 0.8}, {{x + 3.9, y + 0.9, z + 2.9}, 0.6}, {{x + 4.7, y + 1.2, z + 4.5}, 0.45}}, clay(Box::kUmber, 1.18));
     }
-    for (const int i : {1, 0}) {
-        if (autumn && i == 0) continue;  // Nobody has put out a second one.
-        const double x = kCups[i], full = autumn ? 0 : clamp(tea.in_cup[i], 0, 1), wide = i ? 1 : 1.16, thick = i ? 0 : 0.35;
-        // Hers is the ugly one: brown, crooked, and with a piece out of its rim.
-        const Paint glaze = i ? clay(Box::kHuskLight, 1.35) : clay(Box::kHusk, 1.15);
-        // What is added later covers what was there. So first its inside, then the tea, and then the wall in front of both.
-        const double flat = i ? 1 : 0.9, high_up = z + lerp(0.8, 2.7, full), wet = lerp(1.1, 1.96, clamp((high_up - z - 0.8) / 2.0, 0, 1)) * wide;
-        to.turned(x, kRow, {{2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}, {1.7 * wide, z + 2.0}, {1.1 * wide, z + 0.8}, {0, z + 0.7}}, glaze, flat);
-        to.turned(x, kRow, {{wet, high_up}, {0, high_up + 0.01}}, painted(Box::kHuskOpen, Matter::kGlass, 0.46, 1), flat);
-        to.turned(x, kRow, {{1.15 * wide, z}, {1.35 * wide + thick, z + 0.5}, {2.05 * wide + thick, z + 1.9}, {2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}}, glaze, flat);
-        if (i == 0) to.ball({x + 2.0, kRow + 1.3, z + 3.0}, {0.5, 0.42, 0.24}, painted(Box::kDaubDark, Matter::kRough, 0.8, 1));
-        const double side = i ? 1 : -1;
-        if (!autumn && tea.spoon_in[i]) add_spoon({x - 0.4 * side, kRow + 0.2, high_up + 0.1}, {x + 2.4 * side, kRow - 1.6, z + 6.2}, to);
-        else add_spoon({x - 3.3 * side, kRow + 0.6, z + 0.35}, {x - 3.9 * side, kRow + 5.2, z + 0.5}, to);
+    if (tea.pods > 0 && !autumn) {
+        // The bowl fills up as the heap gets smaller.
+        constexpr double kBowl = -65.4, kBowlRow = -66.0;
+        const int done = kHeap[4] - kHeap[std::min(tea.pods, 4)];
+        add_dish(kBowl, kBowlRow, z, 1.7, 3.0, 1.9, wood(Box::kDriftDark, 1.05), to, [&] {
+            for (int i = 0; i < 8 + done * 2; i++) {
+                const double angle = i * 2.4, far = 0.36 * std::sqrt(static_cast<double>(i)) * (1 - 0.1 * hash(i, 1, 526)), lies = 0.75 + 0.012 * done * (1.4 - 0.3 * far) + 0.35 * smooth(1.2, 2.4, far);
+                to.ball({kBowl + std::cos(angle) * far, kBowlRow + std::sin(angle) * far * 0.9, z + lies}, {0.42, 0.34, 0.3}, painted(Box::kLinen, Matter::kGlaze, 0.8 + 0.16 * hash(i, 2, 526), 0.9));
+            }
+        });
     }
-    if (autumn) return;
-    // Sugar as it breaks from the loaf
-    constexpr double kBowl = -60.4, kBowlRow = -60.6;
-    to.turned(kBowl, kBowlRow, {{1.6, z}, {2.5, z + 0.9}, {2.9, z + 1.7}, {2.6, z + 1.8}, {1.8, z + 0.9}, {0, z + 0.8}}, clay(Box::kHuskLight, 1.1));
-    const auto sugar = [](double light) { return painted(Box::kLinen, Matter::kRough, light, 0.8); };
-    for (int i = 0; i < 6; i++) {
-        const double angle = i * 1.15, far = i ? 1.15 : 0, size = 0.52 + 0.24 * hash(i, 1, 512);
-        to.block({kBowl + std::cos(angle) * far - size, kBowlRow + std::sin(angle) * far * 0.9 - size, z + 0.9}, {kBowl + std::cos(angle) * far + size, kBowlRow + std::sin(angle) * far * 0.9 + size * 0.9, z + 1.7 + 0.9 * hash(i, 2, 512)}, 0.3, sugar(0.6 + 0.2 * hash(i, 5, 512)));
+    if (autumn || tea.has_cup) {
+        // Inside it is pale, so that one sees from far away how much is left.
+        const double x = autumn ? -54.4 : -53.5, y = autumn ? -61.0 : -65.8, full = autumn ? 0 : clamp(tea.cup / 5.0, 0, 1);
+        add_dish(x, y, z, 1.25, 2.4, 3.2, clay(Box::kHuskLight, 1.45), to, [&] {
+            // A dry ring stays at its bottom.
+            const double level = z + lerp(0.62, 2.85, full), wet = full > 0 ? lerp(1.2, 2.02, full) : 0.8;
+            to.turned(x, y, {{wet, level}, {0, level + 0.01}}, painted(Box::kUmber, Matter::kGlass, full > 0 ? 0.62 : 0.9, 1), 0.95);
+        });
     }
-    // And the one that matters. Two fingers can hold it back.
-    const double goes = smooth(0, 1, tea.sugar), x = lerp(kBowl + 0.2, kCups[1] + 1.6, goes), y = lerp(kBowlRow - 0.2, kRow + 4.9, goes), low = z + lerp(2.1, 0, goes) + 1.0 * std::sin(kPi * goes);
-    Outline lump;
-    for (int i = 0; i < 5; i++) lump.push_back({x + std::cos(kTau * i / 5 + 0.5) * (1.2 + 0.7 * hash(i, 3, 512)), y + std::sin(kTau * i / 5 + 0.5) * (1.0 + 0.5 * hash(i, 4, 512))});
-    to.rock(lump, {x - 0.5, y - 0.5, low + 2.3}, low, low + 1.3, sugar(0.78));
+    if (autumn || tea.pods <= 0) return;
+    const int pods = kHeap[std::min(tea.pods, 4)];
+    for (int i = 0; i < pods; i++) {
+        // The lowest ones lie next to each other, and the others across them.
+        const int layer = i < 11 ? 0 : i < 20 ? 1 : i < 26 ? 2 : 3, first = layer == 0 ? 0 : layer == 1 ? 11 : layer == 2 ? 20 : 26, many = layer == 0 ? std::min(pods, 11) : layer == 1 ? 9 : layer == 2 ? 6 : 4;
+        const double angle = kTau * (i - first) / many + layer * 0.7, far = (pods < 11 ? 1.5 : 2.5) * (1 - 0.27 * layer) * (0.55 + 0.6 * hash(i, 1, 527));
+        add_pod({-62.6 + std::cos(angle) * far * 1.15, -60.2 + std::sin(angle) * far * 0.85, z + 0.5 + 0.72 * layer}, angle + 1.2 + 1.3 * hash(i, 2, 527), 0.3 * (hash(i, 3, 527) - 0.5) * (layer > 0), 1.75 + 0.35 * hash(i, 4, 527), 0.78 + 0.1 * layer + 0.14 * hash(i, 5, 527), to);
+    }
+    for (int i = 0; i < 3 + (kHeap[4] - pods) / 2; i++) {
+        const double angle = i * 2.4, far = 0.62 * std::sqrt(static_cast<double>(i));
+        add_husk({-55.3 + std::cos(angle) * far, -59.3 + std::sin(angle) * far * 0.8, z + 0.05 * i}, kTau * hash(i, 1, 528), 0.86 + 0.2 * hash(i, 2, 528), to);
+    }
 }
 
 // --- What goes with her ----------------------------------------------------------------------------------------------

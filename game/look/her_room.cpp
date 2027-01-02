@@ -155,11 +155,11 @@ void add_table(const Look& look, Modeller& to) {
         for (const double aside : {-2.4, 2.4}) to.rod({{{x + aside * 1.2, -66, 0}, 0.8}, {{x + aside, -67, 6.4}, 0.8}}, wood(Box::kDriftDark, 0.8));
         to.turned(x, -68, {{4.0, 6}, {4.3, 6.8}, {4.0, 8}, {0, 8.2}}, wood(Box::kPlank, 0.95), 0.85);
     };
-    stool(-76.0), stool(-44.0);
-    for (const double x : {-70.0, -50.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
-    to.block({-72, -72, 10.4}, {-48, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-72, -64, 10.4}, {-48, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
+    stool(-73.0), stool(-47.0);
+    for (const double x : {-67.0, -53.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
+    to.block({-69, -72, 10.4}, {-51, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-69, -64, 10.4}, {-51, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
     add_tea(look.tea, look.autumn, kTable, to);
-    if (look.autumn && !look.taken) add_ash_jar({-58.4, -64.4, kTable}, true, to);
+    if (look.autumn && !look.taken) add_ash_jar({-60.2, -63.6, kTable}, true, to);
 }
 
 void add_peat(Modeller& to) {
