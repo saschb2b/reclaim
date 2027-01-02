@@ -441,4 +441,4 @@ Two others, both Claudes, read only the gate.
 
 ## What comes next
 
-The way to the camp and the evening there get written again. [The first night](FIRST-NIGHT.md) is written already.
+[The first evening](FIRST-EVENING.md) on the heath, and after it [the first night](FIRST-NIGHT.md).
