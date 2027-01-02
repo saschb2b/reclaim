@@ -12,6 +12,8 @@
 - "Do I want to save my people in order to sacrifice everyone that I discovered over the layers here? Or do I just leave it like it is? Or maybe there's a third variant."
 - "Some passing ritual that they thought would be nice, but the land in itself interpreted it totally different."
 
+[How others keep one line](research/drive.md).
+
 ## What comes back five times
 
 Somebody gives water to someone who lies still.
