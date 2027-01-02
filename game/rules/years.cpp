@@ -93,7 +93,7 @@ void Bench::grown(Input input) {
         game.near = {};
         h.dir = std::atan2(gran.y - h.y, gran.x - h.x);
         h.moves = false;
-        game.gran.touch = 0;
+        game.gran.touch = game.gran.let_go = 0;
         game.cup_broken = true;
         game.tell(Event::kCup, gran.x, gran.y);
         game.begin_talk(Talk::kCup, 0);
@@ -101,7 +101,7 @@ void Bench::grown(Input input) {
         return;
     }
     listen(input);
-    game.gran.touch += kStep;
+    game.gran.touch += kStep, game.gran.let_go += kStep;
     if (game.talk.on()) return;
     auto& her = game.people.front();
     if (stage == kBreaks) {
