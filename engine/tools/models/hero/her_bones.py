@@ -1,4 +1,4 @@
-"""The skeleton of the woman who raised Taper: her body, a second and a third face, and the bones of her cloth. Her wrap and her skirt are worked out for every moment (her.wrap_as, her.skirt_as), and each
+"""The skeleton of the woman who raised Taper, and of Taper at six (young.py): a body, a second and a third face, a hat, and the bones of the cloth. Her wrap and her skirt are worked out for every moment (her.wrap_as, her.skirt_as), and each
 of their bones lies then where its piece of the cloth has gone. At rest no bone is turned: that is how she stands in the wind.
 
 Places are as in body.Person: x to her left, y behind her, z up. She is not turned over, so what a pose calls `right` is her right."""
@@ -8,20 +8,23 @@ import numpy as np
 
 import hands
 import her
+import hats
 from bones import about, shortest
 from ways import frame, smooth, unit, vec
 
 SIDE = {-1: '_r', 1: '_l'}
 ACROSS, DOWN, ROUND = (0, .30, .60, 1), (.02, .36, .68, 1), 4  # where the bones of the wrap lie on it, and how many the hem of the skirt has
-BONES = [('root', None), ('hips', 'root'), ('waist', 'hips'), ('chest', 'waist'), ('head', 'chest'), ('glad', 'head'), ('shut', 'head'),
-         *[(n + '_r', o) for n, o in (('cap', 'chest'), ('arm', 'cap_r'), ('fore', 'arm_r'), ('hand', 'fore_r'), ('finger', 'hand_r'), ('tip', 'finger_r'), ('thumb', 'hand_r'))],
-         *[(n + '_l', o) for n, o in (('cap', 'chest'), ('arm', 'cap_l'), ('fore', 'arm_l'), ('hand', 'fore_l'))],
-         *[(n + e, o + e if o != 'hips' else o) for e in ('_r', '_l') for n, o in (('leg', 'hips'), ('shin', 'leg'), ('foot', 'shin'))],
-         *[(f'skirt{i}', 'hips') for i in range(ROUND)],
-         *[(f'wrap{i}{j}', 'chest' if i < 2 else f'wrap{i - 1}{j}') for i in range(4) for j in range(4)]]
-NAMES = [n for n, _ in BONES]
-PARENTS = [NAMES.index(p) if p else -1 for _, p in BONES]
-HIDDEN = .80  # a face that she does not show lies inside her head
+HIDDEN, GROWN = .80, ('glad', 'shut', 'hat')  # a face that she does not show lies inside her head, and a hat that she does not wear is as small as a seed in there
+
+
+def bones_of(fingers=(-1,), cloth='wrap'):
+    """Name and parent of each. `fingers`: which hands open and close. `cloth`: 'wrap', or 'plaits' for somebody who has those and no wrap."""
+    arm = lambda e: [(n + e, o if o == 'chest' else o + e) for n, o in (('cap', 'chest'), ('arm', 'cap'), ('fore', 'arm'), ('hand', 'fore'), ('finger', 'hand'), ('tip', 'finger'), ('thumb', 'hand'))]
+    return [('root', None), ('hips', 'root'), ('waist', 'hips'), ('chest', 'waist'), ('head', 'chest'), ('glad', 'head'), ('shut', 'head'), *arm('_r')[:7 if -1 in fingers else 4], *arm('_l')[:7 if 1 in fingers else 4],
+            *[(n + e, o + e if o != 'hips' else o) for e in ('_r', '_l') for n, o in (('leg', 'hips'), ('shin', 'leg'), ('foot', 'shin'))],
+            *[(f'skirt{i}', 'hips') for i in range(ROUND)],
+            *([(f'wrap{i}{j}', 'chest' if i < 2 else f'wrap{i - 1}{j}') for i in range(4) for j in range(4)] if cloth == 'wrap' else [(n + e, o if o == 'head' else o + e) for e in ('_r', '_l') for n, o in (('plait', 'head'), ('tail', 'plait'))]),
+            ('hat', 'head')]
 
 
 def on_net(r, c):
@@ -83,20 +86,27 @@ def carried(before, now, shares, still, rounds=6):
 
 
 class Skeleton:
-    def __init__(self, pose='stand'):
-        self.rest = None
-        p = dict(her.POSES[pose])
-        w = her.person(p)
-        self.wrap, self.skirt = her.wrap_as(w, p), her.skirt_as(w, p)
-        self.on_wrap = on_net(*grid_of(self.wrap))
+    def __init__(self, pose='stand', of=her):
+        """`of`: the module that builds her."""
+        self.rest, self.of = None, of
+        self.fingers = getattr(of, 'FINGERS', (-1,))
+        bones = bones_of(self.fingers, 'wrap' if hasattr(of, 'wrap_as') else 'plaits')
+        self.names = [n for n, _ in bones]
+        self.parents = [self.names.index(p) if p else -1 for _, p in bones]
+        p = dict(of.POSES[pose])
+        w = of.person(p)
+        self.skirt = of.skirt_as(w, p)
+        if hasattr(of, 'wrap_as'):
+            self.wrap = of.wrap_as(w, p)
+            self.on_wrap = on_net(*grid_of(self.wrap))
         r, c = np.meshgrid(np.linspace(0, 1, self.skirt.shape[0]), np.arange(self.skirt.shape[1]) / self.skirt.shape[1], indexing='ij')
         _, self.on_thighs, self.on_skirt = on_ring(r.ravel(), c.ravel())
         self.rest = self.joints(p)
-        self.at_rest = np.array([self.rest[n][0] for n in NAMES])
+        self.at_rest = np.array([self.rest[n][0] for n in self.names])
 
     def joints(self, p):
         """Of every bone its joint and its directions."""
-        w, first = her.person(p), self.rest is None
+        w, first = self.of.person(p), self.rest is None
         out = {'root': (vec(0, 0, 0), np.eye(3)), 'hips': (w.places[0], w.frames[0]), 'waist': (w.places[12], w.frames[12]), 'chest': (w.places[24], w.frames[24]), 'head': (w.head_at, w.head_ways)}
         middle = w.head_at + w.head_ways @ vec(0, .05, .42) * w.b['head']
         out['glad'] = out['shut'] = middle, w.head_ways
@@ -120,13 +130,24 @@ class Skeleton:
             out['twist' + e] = twist
             out['arm' + e], out['fore' + e], out['hand' + e] = (a['shoulder'], upper), (a['elbow'], fore), (a['wrist'], a['ways'])
             out['palm' + e] = a['at'], a['big']
-            if s < 0:
+            if s in self.fingers:
                 for name, (at, turned) in zip(('finger', 'tip', 'thumb'), hands.joints(hands.BARE, a['closed'])):
                     out[name + e] = a['at'] + a['ways'] @ at * a['big'], a['ways'] @ turned
-            out['leg' + e], out['shin' + e] = (l['hip'], frame(l['knee'] - l['hip'], l['pole'])), (l['knee'], frame(l['ankle'] - l['knee'], l['pole']))
+            # To where the knee really points. With a thigh that is as high as her hips the pole itself is on the wrong side of it.
+            line = unit(l['ankle'] - l['hip'])
+            bends = l['pole'] - line * (l['pole'] @ line)
+            out['leg' + e], out['shin' + e] = (l['hip'], frame(l['knee'] - l['hip'], bends)), (l['knee'], frame(l['ankle'] - l['knee'], bends))
             out['foot' + e] = l['ankle'], np.stack([np.cross(l['way'], l['up']), l['way'], l['up']], axis=1)
-        wrap, skirt = her.wrap_as(w, p), her.skirt_as(w, p)
-        for name, before, now, shares in (('wrap', self.wrap, wrap, self.on_wrap), ('skirt', self.skirt, skirt, self.on_skirt)):
+        skirt = self.of.skirt_as(w, p)
+        cloth = [('skirt', self.skirt, skirt, self.on_skirt)]
+        if hasattr(self.of, 'wrap_as'):
+            cloth.append(('wrap', self.wrap, self.of.wrap_as(w, p), self.on_wrap))
+        else:
+            out.update(self.of.plaits(w, p))
+        # A hat that nobody wears hides in her head, and one that she wears sits as the pose has it
+        sits = p.get('hat')
+        out['hat'] = hats.on_head(w, *(sits or (0, 0, 0))) if first or sits else (middle, w.head_ways)
+        for name, before, now, shares in cloth:
             before, now = before.reshape(-1, 3), now.reshape(-1, 3)
             if not first:
                 goes = lambda bone: (before - self.rest[bone][0]) @ (out[bone][1] @ self.rest[bone][1].T).T + out[bone][0]
@@ -140,19 +161,19 @@ class Skeleton:
                 else:
                     turned, way = ways[i]
                     out[bone] = turned @ self.rest[bone][0] + way, turned
-        out['cloth'] = wrap, skirt
+        out['cloth'] = {name: now for name, _, now, _ in cloth}
         return out
 
     def pose(self, p):
         """Turns and places of all bones in space, and how large both of her other faces are."""
         now = self.joints(p)
-        turns = np.array([now[n][1] @ self.rest[n][1].T for n in NAMES])
+        turns = np.array([now[n][1] @ self.rest[n][1].T for n in self.names])
         shows = p.get('shows', {})
-        return turns, np.array([now[n][0] for n in NAMES]), [HIDDEN + (1 - HIDDEN) * shows.get(n, 0) for n in ('glad', 'shut')]
+        return turns, np.array([now[n][0] for n in self.names]), [*[HIDDEN + (1 - HIDDEN) * shows.get(n, 0) for n in ('glad', 'shut')], 1.0 if p.get('hat') else .02]
 
     def local(self, turns, places):
         r, t = turns.copy(), places.copy()
-        for i, parent in enumerate(PARENTS):
+        for i, parent in enumerate(self.parents):
             if parent >= 0:
                 r[i], t[i] = turns[parent].T @ turns[i], turns[parent].T @ (places[i] - places[parent])
         return r, t
@@ -168,7 +189,7 @@ def nearest(q, net):
 
 def weights(skeleton, light):
     """Of each corner how much every bone has of it. `light`: light_show.Light."""
-    q, rest = light.places, skeleton.rest
+    q, rest, NAMES, k = light.places, skeleton.rest, skeleton.names, skeleton.of.BUILD['arm'][0] / her.BUILD['arm'][0]  # what follows was measured on her, and a child is smaller
     of = np.full(len(q), -1)
     of[light.triangles.reshape(-1)] = np.repeat(light.group, 3)
     out = np.zeros((len(q), len(NAMES)))
@@ -194,41 +215,53 @@ def weights(skeleton, light):
     who = group('face', 'breast')  # her neck goes with both
     on = smooth(-1.5, .35, (q[who] - joint('head')) @ up)
     give(who, 'head', on), give(who, 'chest', 1 - on)
-    give(group('hair'), 'head', 1.0), give(group('glad'), 'glad', 1.0), give(group('shut'), 'shut', 1.0)
+    give(group('hair'), 'head', 1.0), give(group('glad'), 'glad', 1.0), give(group('shut'), 'shut', 1.0), give(group('hat'), 'hat', 1.0)
     who = group('dress')
     left = np.ones(len(who))
     for s in (-1, 1):
         e = SIDE[s]
         shoulder, elbow = joint('cap' + e), joint('fore' + e)
         way = unit(elbow - shoulder)
-        along = (q[who] - shoulder) @ way
-        beside = np.linalg.norm(q[who] - shoulder - along[:, None] * way, axis=1)
-        on = smooth(-.65, .85, along) * np.where(along > 2.4, 1, smooth(1.75, 1.05, beside)) * (beside < 2.3) * (((q[who] - joint('chest')) @ rest['chest'][1][:, 0]) * s > .6)
+        along = (q[who] - shoulder) @ way / k
+        beside = np.linalg.norm(q[who] - shoulder - along[:, None] * way * k, axis=1) / k
+        on = smooth(-.65, .85, along) * np.where(along > 2.4, 1, smooth(1.75, 1.05, beside)) * (beside < 2.3) * (((q[who] - joint('chest')) @ rest['chest'][1][:, 0]) * s > .6 * k)
         turns = smooth(.50, 2.9, along)
         give(who, 'cap' + e, on * (1 - turns))
-        limb(who, ['arm' + e, 'fore' + e], on * turns, (.60,))
+        limb(who, ['arm' + e, 'fore' + e], on * turns, (.60 * k,))
         left = left - on
     spine(who, left.clip(0))
     for s, name in ((-1, 'arm-1'), (1, 'arm1')):
         who, e, rests = group(name), SIDE[s], 1.0
-        if s < 0:
+        if s in skeleton.fingers:
             first, second, thumb = hands.shares(hands.BARE, (q[who] - rest['palm' + e][0]) @ rest['hand' + e][1] / rest['palm' + e][1])
             give(who, 'finger' + e, first), give(who, 'tip' + e, second), give(who, 'thumb' + e, thumb)
             rests = 1 - first - second - thumb
-        limb(who, ['arm' + e, 'fore' + e, 'hand' + e], rests, (.60, .40))
+        limb(who, ['arm' + e, 'fore' + e, 'hand' + e], rests, (.60 * k, .40 * k))
         who, e = group(f'boot{s}'), SIDE[s]
         on = smooth(.30, 1.35, (q[who] - joint('foot' + e)) @ rest['foot' + e][1][:, 2])
         give(who, 'shin' + e, on), give(who, 'foot' + e, 1 - on)
+        limb(group(f'leg{s}'), ['leg' + e, 'shin' + e, 'foot' + e], 1.0, (.45, .30))
+        who = group(f'plait{s}')
+        if len(who):
+            on = smooth(-.5, .5, (q[who] - joint('tail' + e)) @ unit(joint('tail' + e) - joint('plait' + e)))
+            give(who, 'plait' + e, 1 - on), give(who, 'tail' + e, on)
     who = group('skirt')
     row, column, _ = nearest(q[who], skeleton.skirt)
-    high, thighs, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
-    give(who, 'hips', high), give(who, 'leg_r', thighs[:, 0]), give(who, 'leg_l', thighs[:, 1])
-    out[np.ix_(who, [NAMES.index(f'skirt{i}') for i in range(ROUND)])] = ring
-    give(group('wrap fist'), 'hand_l', 1.0), give(group('wrap knot'), 'chest', 1.0)
-    who = group('wrap', 'wrap edge')
-    row, column, _ = nearest(q[who], skeleton.wrap)
-    net = on_net(row / (skeleton.wrap.shape[0] - 1), column / (skeleton.wrap.shape[1] - 1))
-    out[np.ix_(who, [NAMES.index(f'wrap{i}{j}') for i in range(4) for j in range(4)])] = net
+    if getattr(skeleton.of, 'SHORT', False):  # It ends above the knees, so her thighs carry it along, each on its side
+        hips_at, hips_ways = rest['hips']
+        much = .85 * smooth(.10, .95, row / (skeleton.skirt.shape[0] - 1))
+        left = smooth(-.75, .75, (q[who] - hips_at) @ hips_ways[:, 0])
+        give(who, 'hips', 1 - much), give(who, 'leg_l', much * left), give(who, 'leg_r', much * (1 - left))
+    else:
+        high, thighs, ring = on_ring(row / (skeleton.skirt.shape[0] - 1), column / skeleton.skirt.shape[1])
+        give(who, 'hips', high), give(who, 'leg_r', thighs[:, 0]), give(who, 'leg_l', thighs[:, 1])
+        out[np.ix_(who, [NAMES.index(f'skirt{i}') for i in range(ROUND)])] = ring
+    if hasattr(skeleton, 'wrap'):
+        give(group('wrap fist'), 'hand_l', 1.0), give(group('wrap knot'), 'chest', 1.0)
+        who = group('wrap', 'wrap edge')
+        row, column, _ = nearest(q[who], skeleton.wrap)
+        net = on_net(row / (skeleton.wrap.shape[0] - 1), column / (skeleton.wrap.shape[1] - 1))
+        out[np.ix_(who, [NAMES.index(f'wrap{i}{j}') for i in range(4) for j in range(4)])] = net
     least = np.sort(out, axis=1)[:, -3][:, None]
     out = np.where(out >= least, out, 0).clip(0)
     lost = np.flatnonzero((out.sum(axis=1) < 1e-6) & (of >= 0))

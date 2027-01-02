@@ -53,7 +53,7 @@ BUILD = dict(HERS, hips=9.8, neck=16.1, head=6.9, leg=(4.30, 4.10), arm=(3.75, 3
              thigh=(1.40, 1.00), calf=1.02, ankle=.68, neck_thick=.128, hand=1.30, upper=(.80, .66), fore=(.80, .54), deltoid=.98, girdle=(.80, .70), slope=(.56, .56, .48, .38), foot=(4.3, 1.22))
 
 # Taper's own stance, the same leg and the same tilt, but calmer: she needs less of it
-STANDS = dict(hips=(.70, -.60, -.18), below=(-5, -15, 6), above=(5, 27, -5), head=(-7, -50, 6), neck=(0, -1.45, -.45), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.34, -1, 0), (-.62, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
+STANDS = dict(hips=(.70, -.60, -.18), below=(-5, -15, 6), above=(5, 27, -5), head=(-7, -50, 6), neck=(0, -1.45, -.45), feet=((1.75, .45, 0), (-2.25, -.95, 0)), toes=((.14, -1, 0), (-.84, -1, 0)), knees=((.20, -1, 0), (-.45, -1, 0)),
               left=((4.7, -4.4, 10.8), (.70, -.68, .10), (-.15, -.75, -.10), (.95, .45, .05)), right=((-5.2, -.9, 8.7), (.1, -1, -.1), (.02, -.1, -1), (-.6, 1, 0)), swivel={1: 0}, loose=dict(right=.9), fingers={1: 1.0, -1: .38}, blow=1.0, opens=0.0)
 POSES = {
     # Somebody is cold and has not said so. The arm goes up, and she looks at them and not at the wind
@@ -176,7 +176,7 @@ def thin(r, c, much, least, closed=False):
 
 def wrap_as(w, p):
     """A square of felt as heavy as a door. It lies over the shoulder in the wind, and her arm below holds it off: from there it hangs, behind her to her calves, and what nothing holds is blown past her free
-    side. `opens`, 0 to 1: she lifts it with her arm, and there is room for somebody under it. `gust`: where the waves in it are, once round in 1."""
+    side. `snug`, 0 to 1: how close it lies at the back of her neck. `opens`, 0 to 1: she lifts it with her arm, and there is room for somebody under it. `gust`: where the waves in it are, once round in 1."""
     t, a, blow, opens = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow'], float(p.get('opens', 0))
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
     mid, held, hips = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0), w.places[0]
@@ -207,8 +207,12 @@ def wrap_as(w, p):
             [t(2.15, -1.05, 21.15), shoulder + vec(.8, -1.2, -.2), mid + vec(.1, -.3, 1.15), mid + vec(1.1, -.6, -.4), mid + vec(1.3, -.6, -3.9), mid + vec(1.6, -.5, -6.9)],
             [t(2.5, .25, 21.25), shoulder + vec(1.25, .25, -.10), elbow + vec(.35, -.2, .95), elbow + vec(1.05, .1, -.6), elbow + vec(.9, .2, -4.4), vec(elbow[0] + 1.3, elbow[1] + .2, 2.9)],
             [t(1.8, 1.75, 21.1), shoulder + vec(.35, 2.35, -.6), elbow + vec(-.7, 2.3, .3), elbow + vec(-.5, 2.7, -1.8), elbow + vec(-.4, 2.6, -4.8), vec(elbow[0] - .3, elbow[1] + 3.3, 2.3)]]]
-    sheet = [*(np.array(sheets[0]) * opens + np.array(sheets[1]) * (1 - opens)), *np.array(back)]
-    grid = finer(np.array(sheet).transpose(1, 0, 2), 46, 96)
+    sheet = np.array([*(np.array(sheets[0]) * opens + np.array(sheets[1]) * (1 - opens)), *np.array(back)])
+    if p.get('snug'):  # Her head has gone out of it, and its upper edge goes after her neck: nobody looks into it from above.
+        neck = t(0, .35, 20.0) * .45 + w.head_at * .55
+        for row, much in ((0, .62), (1, .22)):
+            sheet[-4:, row] += (neck - sheet[-4:, row]) * much * p['snug']
+    grid = finer(sheet.transpose(1, 0, 2), 46, 96)
     grid = drawn(grid, (((.13, .55), (.52, .98)), ((.20, .50), (.72, .80)), ((.08, .70), (.30, .99))), .55, 1.3)  # from the shoulder that carries it to her free side
     grid = wavy(grid, 5.5, .80, lead=.12, start=.40, seed=.8)
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
@@ -247,7 +251,7 @@ def skirt_as(w, p):
     apart = lambda q, one, two: np.linalg.norm(q - one - np.clip(((q - one) @ (two - one)) / max((two - one) @ (two - one), 1e-6), 0, 1)[..., None] * (two - one), axis=-1)
     knees = {s: w.legs[s]['knee'] for s in (1, -1)}
     free = max((1, -1), key=lambda s: -knees[s][1] + abs(knees[s][0] - hip[0]) * .3)  # the leg that does not carry her
-    rows, lowest = [], 2.2 - 1.7 * smooth(8.6, 6.4, hip[2])  # on the ground when she kneels
+    rows, lowest = [], p.get('hem', 2.2) - 1.7 * smooth(8.6, 6.4, hip[2])  # on the ground when she kneels
     heights = np.linspace(hip[2] - .4, lowest, 26)
     for z in heights:
         far = smooth(hip[2] - .4, lowest, z)
@@ -291,7 +295,12 @@ def skirt_as(w, p):
     if 'gust' in p:
         gust = 2 * math.pi * p['gust']
         grid = grid + normal * (smooth(.4, 1, r) * tight * .10 * (np.sin(3 * a - gust) - np.sin(3 * a)))[..., None]
-    return worn(grid, .60, 8)
+    grid = worn(grid, .60, 8)
+    if p.get('tucked'):  # On her free side the hem is up in her sash, so that one sees that boot
+        k = p['tucked'] * smooth(-.35, .75, -ways[:, 0] - .25 * ways[:, 1])
+        top = grid[8, :, 2]
+        grid[8:, :, 2] = top - (top - grid[8:, :, 2]) * (1 - k)
+    return grid
 
 
 def skirt(cut, w, p):
