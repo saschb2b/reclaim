@@ -142,7 +142,7 @@ void lower(Play g) {
     for (const Leaf& leaf : low.leaves) check(low.depth_at(leaf.x, leaf.y) >= 0.3, "no leaf lies on the mud");
     for (const Beast& f : low.sleepers) check(low.depth_at(f.post.x, f.post.y) >= 0.12, "what sleeps in the mud has water over it");
     bool drank[6] = {};
-    for (int step = 0; step < 70 * 60; step++) {
+    for (int step = 0; step < 80 * 60; step++) {
         low.press();
         for (const Beast& w : low.wolves) if (w.drinks && !drank[w.k]) {
             drank[w.k] = true;

@@ -446,6 +446,13 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
             planter.add(card);
         }
     }
+    if (!land_.shores_lost || inside_now(x0 + 4, y0 + 4, land_.shores_lost) > 0) return;
+    // Long after the lake has left it, last year's stalks still stand: bleached, each on its own way down, and some have snapped.
+    for (int n = 0; n < 4; n++) {
+        if (own(100 + n) > 0.62) continue;
+        const double x = x0 + 8 * own(104 + n), y = y0 + 0.5 + 7 * own(108 + n), high = (own(112 + n) < 0.3 ? 4 : 8) + 6 * own(116 + n) * much;
+        planter.add_blade(x, y, high, (own(120 + n) - 0.5) * 9, 1.0, Planter::kStraw, own.between(124 + n, 0.75, 1.05));
+    }
 }
 
 // The first of all that comes, where the earth is bare and has stayed wet: along the lines that the water has left, and further up between the straw. They stand in small
