@@ -89,7 +89,9 @@ double wet_there(const LandCorner& at, double days) {
 }
 
 double green_there(const LandCorner& at, double days) {
-    return at.inside > kInWater ? clamp((days - covers_bed(at)) / kCovers, 0, 1) : std::pow(clamp((days - begins_green(at)) / kGreens, 0, 1), 0.8);
+    if (at.inside > kInWater) return clamp((days - covers_bed(at)) / kCovers, 0, 1);
+    const double part = clamp((days - begins_green(at)) / kGreens, 0, 1);
+    return part <= 0 || part >= 1 ? part : std::pow(part, 0.8);
 }
 
 Span wet_time(const LandCorner& at) { return {kFalls, std::max({kFell, kDriesFirst + kLowLater * at.low + kDries, at.water - kAhead + kTakes})}; }

@@ -57,13 +57,21 @@ private:
         std::vector<float> raised;                // how much the ground is raised there by what covers it (cover.h),
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
+        std::vector<std::pair<float, uint32_t>> floods;  // its cells that will lie in the water, in the order in which that comes,
+        size_t flooded = 0;                              // and how many of them do by now
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
+    };
+    // When something begins to get green, and whether it is a tree that only sleeps. That never changes, and it takes long to find out.
+    struct Growth {
+        double when = 0;
+        bool sleeps = false;
     };
     // Something that looks different from time to time, with its places in the mesh of its piece
     struct Slot {
         Thing thing;
         size_t piece = 0;
         uint32_t body = 0, bodies = 0, plant = 0, plants = 0;  // quads
+        Growth growth;
         Look shown;
         int state = -1;  // in which of its states it is there, if it gets green slowly
         double turned = 0;
@@ -101,7 +109,8 @@ private:
     void let_light_in(beyond::HeightMap& heights, const beyond::RoomModel& model) const;
     void put(Slot& slot, const Look& look);
     void fill(const Slot& slot, Built built);
-    static Look look_of(const Thing& thing, const Rules& state);
+    static Growth growth_of(const Thing& thing, const Land& land);
+    static Look look_of(const Thing& thing, const Growth& growth, const Rules& state);
     double at_corner(const std::vector<float>& of, const Piece& piece, double x, double y) const;
 
     beyond::Graphics& graphics_;
@@ -116,6 +125,7 @@ private:
     bool is_joined_ = false;
     double wake_ = -1;                            // up to here the picture knows
     uint32_t pictures_ = 0;
+    std::vector<uint8_t> much_;                   // how much is covered at the corners that somebody sees of a piece
     std::vector<uint8_t> changed_;                // the cells of a piece that fire has changed in this picture
 };
 
