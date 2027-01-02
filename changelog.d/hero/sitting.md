@@ -1,0 +1,2 @@
+- **Gran and Taper sit side by side.** On the last evening Gran is awake on her bench, her hat pushed back. Taper sits down beside her with her feet on the ground, and each can turn her head to the other.
+- **Taper sits down at the fire.** She sits on her heels with her hands in her lap, and looks far ahead.
