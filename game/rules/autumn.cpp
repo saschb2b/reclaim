@@ -35,6 +35,7 @@ void Bench::leaves() {
         game.people.push_back(harm);
     }
     Indoors::build(game.land);
+    Gate::open(game.land, game.gate > 0.5);  // The ground agrees with the gate before her first step.
     game.wind.a = 0, game.wind.lee_is_east = true;
     game.step_indoors(kStep);
     if (Indoors::has(game.hero.x, game.hero.y)) game.indoors.much = 1;
