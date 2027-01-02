@@ -147,6 +147,15 @@ bool blows(Garden& g) {
     return true;
 }
 
+// At dusk beside the fire, until the sixth hill has passed and everybody goes to bed.
+bool hills(Garden& g) {
+    g.start_heath();
+    g.clock = 0.51;
+    g.put(300, 848);
+    g.run(44);
+    return g.passed == 6;
+}
+
 // By day against the wind along the road, past the pack in its beds, until one hears the sixth hill. Then it gets calm, the wind turns, and it has her in the nose.
 bool snores(Garden& g) {
     g.start_heath();
@@ -366,6 +375,7 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
     };
     if (visit == EveningRun::kGrounds) return reached(grounds(g), "grounds");
     if (visit == EveningRun::kDry) return reached(dry(g), "dry");
+    if (visit == EveningRun::kHills) return reached(hills(g), "hills");
     if (visit == EveningRun::kBlows) return reached(blows(g), "blows");
     if (visit == EveningRun::kSnores) return reached(snores(g), "snores");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");

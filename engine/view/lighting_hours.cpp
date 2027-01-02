@@ -99,7 +99,7 @@ void Lighting::tell_time(Room& room, const RoomModel& model) const {
         constexpr float kNoon = 12, kAround = 0.25f;
         room.moved = std::min(std::fabs(hour_.clock - kNoon) / kAround, 1.0f);
         room.mood = at_hour(room.mood, hour_);
-        room.overcast = room.mood.clouds * room.moved;
+        room.overcast = room.mood.clouds * (room.mood.clouds_single > 0 ? 1 : room.moved);  // An edge that stops at a stone would look wrong at noon, too.
         constexpr float kWhite = 1.14f, kMost = 0.9f;  // The redder it is, the more. The light of the moon stays as it is.
         room.low = low_sun(hour_);
         room.grey = grey_of(hour_);
