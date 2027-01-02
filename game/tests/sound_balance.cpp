@@ -125,8 +125,8 @@ int main() {
         place(rules, grounds[6]), place(quiet, grounds[0]);
         const auto calm = [](std::vector<double> of) { std::sort(of.begin(), of.end()); return of[of.size() / 2]; };
         for (const double wind : {0.5, 0.85}) {
-            const double stands = calm(play(sounds, rules, 240, [](int) {}, wind)), on_straw = calm(steps_on(sounds, rules, Footing::kStraw, false, wind, 0)), walk = calm(steps_on(sounds, rules, Footing::kStraw, false, wind));
-            const double there = calm(play(sounds, quiet, 240, [](int) {}, wind)), on_earth = calm(steps_on(sounds, quiet, Footing::kEarth, false, wind, 0));
+            const double stands = calm(play(sounds, rules, 24 * kBetween, [](int) {}, wind)), on_straw = calm(steps_on(sounds, rules, Footing::kStraw, false, wind, 0)), walk = calm(steps_on(sounds, rules, Footing::kStraw, false, wind));
+            const double there = calm(play(sounds, quiet, 24 * kBetween, [](int) {}, wind)), on_earth = calm(steps_on(sounds, quiet, Footing::kEarth, false, wind, 0));
             printf("wind of %.2f: %.1f LUFS, while she walks on straw %.1f and with her steps %.1f. On earth it changes by %.1f dB\n", wind, stands, on_straw, walk, on_earth - there);
             check(on_straw < stands - 7 && std::fabs(on_earth - there) < 1.5, "the wind steps back on dry ground, and not on earth");
             check(walk > on_straw + 8, "so one hears each step on straw, without a loud one");
