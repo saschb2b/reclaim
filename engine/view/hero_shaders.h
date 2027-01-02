@@ -111,35 +111,78 @@ void main() {
 #endif
 )";
 
-// Into the cell: his own shade in steps, and the lines around and inside of him, where something is much nearer than what is beside it.
+// Into the cell. His body is drawn with hard edges, so each point here is a soft middle of itself and the four beside it, and where he ends he goes over into what is behind him. What
+// lies in a fold or under something has less light. That goes over softly, too, and keeps some of its colour, because light there comes from cloth and skin.
 constexpr const char* kHeroPaintFragment = R"(
 varying vec2 place;
 varying vec4 tint;
 uniform sampler2D gm_BaseTexture;
 uniform sampler2D Slopes;
 uniform sampler2D Depths;
-uniform vec4 Lines;       // so wide they are around him, across and down, and inside of him
-uniform float Step;       // so much nearer is something that has a line
+uniform vec2 Point;       // one point of these pictures
+uniform vec2 Near;        // so far around something it takes light from what is behind it
+uniform float Step;       // and so much nearer it has to be
 uniform float Flash;      // 1 in a picture in which lightning goes through him: light lines on a dark body
+vec2 around(int i) { return i == 0 ? vec2(0.0) : i == 1 ? vec2(1.0, 0.0) : i == 2 ? vec2(-1.0, 0.0) : i == 3 ? vec2(0.0, 1.0) : vec2(0.0, -1.0); }
 float far_at(vec2 aside) { return texture2D(Depths, place + aside).r; }
-float nearest(vec2 wide) {
-    vec2 aslant = wide * 0.7071;
-    float straight = min(min(far_at(vec2(wide.x, 0.0)), far_at(vec2(-wide.x, 0.0))), min(far_at(vec2(0.0, wide.y)), far_at(vec2(0.0, -wide.y))));
-    return min(straight, min(min(far_at(aslant), far_at(-aslant)), min(far_at(vec2(aslant.x, -aslant.y)), far_at(vec2(-aslant.x, aslant.y)))));
+// How much of what is around this place stands before it
+float behind_others() {
+    float here = far_at(vec2(0.0)), much = 0.0;
+    for (int i = 0; i < 5; i++) {
+        float turn = float(i) * 2.513 + 0.39, wide = 0.5 + 0.12 * float(i);
+        much += smoothstep(0.5 * Step, 3.0 * Step, here - far_at(vec2(cos(turn), sin(turn)) * wide * Near));
+    }
+    return much * 0.2;
+}
+// How much of the light from above something else of him takes: a hat from a face, and its crown from its brim. The further away that is the softer it gets.
+float in_shade() {
+    const vec3 kFrom = vec3(-0.42, -0.72, 0.55);  // across and down the picture, and towards the eye
+    const float kPixel = 1.0 / 128.0;             // one of the game, as a part of the depth
+    float here = far_at(vec2(0.0)), most = 0.0;
+    for (int i = 0; i < 6; i++) {
+        float way = 0.7 + 0.7 * float(i) + 0.27 * float(i * i);
+        float over = (here - far_at(kFrom.xy * way * Near * 0.91)) / kPixel - kFrom.z * way;
+        most = max(most, smoothstep(0.35, 1.0 + 0.30 * way, over) * (1.0 - way * 0.065));
+    }
+    return most;
+}
+vec3 less_open(vec3 colour, float open) {
+    vec3 first = 2.04 * colour - 0.33, second = 0.64 - 4.80 * colour, third = 2.76 * colour + 0.69;
+    return max(vec3(open), ((open * first + second) * open + third) * open);
 }
 void main() {
-    vec4 slope = texture2D(Slopes, place);
-    if (slope.b < 0.5) {
-        gl_FragColor = min(nearest(Lines.xy), nearest(Lines.xy * 0.5)) < 0.999 ? vec4(mix(vec3(0.065, 0.05, 0.065), vec3(1.0, 0.93, 0.55), Flash), 1.0) : vec4(0.0);
+    vec3 colour = vec3(0.0);
+    float there = 0.0, open = 0.0, lit = 0.0, much[5];
+    for (int i = 0; i < 5; i++) {
+        vec4 slope = texture2D(Slopes, place + around(i) * Point);
+        much[i] = (i == 0 ? 0.5556 : 0.1111) * step(0.5, slope.b);
+        there += much[i];
+        lit += step(0.92, slope.a) * much[i];
+    }
+    if (there <= 0.0) {
+        gl_FragColor = vec4(0.0);  // Most of a cell is empty, and that has to cost next to nothing.
         return;
     }
-    vec4 here = texture2D(gm_BaseTexture, place);
-    float open = here.a, much = open < 0.20 ? 0.24 : open < 0.42 ? 0.72 : 1.0;
-    vec3 colour = here.rgb * (slope.a > 0.92 ? vec3(1.0) : much * (much < 1.0 ? vec3(0.95, 0.96, 1.05) : vec3(1.0)));
-    bool is_line = far_at(vec2(0.0)) - nearest(Lines.zw) > Step;
-    if (Flash > 0.5) colour = is_line ? vec3(1.0, 0.93, 0.55) : vec3(0.10, 0.09, 0.26) + 0.16 * dot(colour, vec3(0.3, 0.6, 0.1));
-    else if (is_line) colour *= 0.16;
-    gl_FragColor = vec4(colour, 1.0);
+    for (int i = 0; i < 5; i++) {
+        vec4 here = texture2D(gm_BaseTexture, place + around(i) * Point);
+        colour += here.rgb * much[i];
+        open += here.a * much[i];
+    }
+    colour /= there;
+    // A plumage or a cloth is open as a whole. What one feather takes from the next is only a little of that.
+    float wide_open = open / there, count = 1.0;
+    for (int i = 1; i < 5; i++) {
+        vec2 at = place + around(i) * 1.8 * Near;
+        float is_there = step(0.5, texture2D(Slopes, at).b);
+        wide_open += texture2D(gm_BaseTexture, at).a * is_there, count += is_there;
+    }
+    open = mix(open, wide_open / count * there, 0.75);
+    float others = behind_others();
+    open = mix(0.16, 1.0, smoothstep(0.02, 0.50, open / there)) * (1.0 - 0.50 * others) * (1.0 - 0.40 * in_shade());
+    colour *= mix(less_open(colour, open), vec3(1.0), lit / there);
+    if (Flash > 0.5) colour = mix(vec3(0.10, 0.09, 0.26) + 0.16 * dot(colour, vec3(0.3, 0.6, 0.1)), vec3(1.0, 0.93, 0.55), smoothstep(0.1, 0.4, max(others, 1.0 - there)));
+    there = clamp(1.7 * there - 0.35, 0.0, 1.0);  // He ends within one point of the picture.
+    gl_FragColor = vec4(colour * there, there);
 }
 )";
 
@@ -148,16 +191,40 @@ varying vec2 place;
 varying vec4 tint;
 uniform sampler2D gm_BaseTexture;
 uniform sampler2D Slopes;
-uniform sampler2D Painted;
-uniform vec4 OnPage;      // where the cell is there
+uniform vec2 Point;
+uniform vec2 Near;
+vec2 around(int i) { return i == 0 ? vec2(0.0) : i == 1 ? vec2(1.0, 0.0) : i == 2 ? vec2(-1.0, 0.0) : i == 3 ? vec2(0.0, 1.0) : vec2(0.0, -1.0); }
+vec3 way_of(vec2 slope) {
+    slope = slope * 2.0 - 1.0;
+    return vec3(slope, sqrt(max(1.0 - dot(slope, slope), 0.0)));
+}
 void main() {
-    vec4 slope = texture2D(Slopes, place), painted = texture2D(Painted, OnPage.xy + place * OnPage.zw);
-    if (slope.b < 0.5) {
+    vec4 all = vec4(0.0);
+    float there = 0.0;
+    for (int i = 0; i < 5; i++) {
+        vec4 slope = texture2D(Slopes, place + around(i) * Point);
+        float weight = (i == 0 ? 1.0 : 0.2) * step(0.5, slope.b);
+        there += weight;
+        all += slope * weight;
+    }
+    if (there <= 0.0) {
         gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);
         return;
     }
-    float open = texture2D(gm_BaseTexture, place).a, lit = max(painted.r, max(painted.g, painted.b));
-    gl_FragColor = vec4(slope.rg, min(open * 1.5, 1.0), lit > 0.09 ? slope.a : 0.0);
+    all /= there;
+    // What lies close together shares its light, so no crease is hard. Further away it would put small copies of every edge onto his skin.
+    vec3 way = way_of(all.rg) * 4.0;
+    float open = texture2D(gm_BaseTexture, place).a, count = 1.0;
+    if (there < 0.9) open = count = 0.0;  // Here is only the edge of him.
+    for (int i = 0; i < 5; i++) {
+        float turn = float(i) * 2.513, far = 0.12 + 0.08 * float(i);
+        vec2 at = place + vec2(cos(turn), sin(turn)) * far * Near;
+        vec4 slope = texture2D(Slopes, at);
+        float is_there = step(0.5, slope.b);
+        way += way_of(slope.rg) * is_there;
+        open += texture2D(gm_BaseTexture, at).a * is_there, count += is_there;
+    }
+    gl_FragColor = vec4(normalize(way).xy * 0.5 + 0.5, min(open / max(count, 1.0) * 1.25, 1.0), all.a);
 }
 )";
 

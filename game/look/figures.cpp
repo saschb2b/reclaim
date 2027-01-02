@@ -412,7 +412,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
     if (person.seat && one.pace <= 4 && !state.is_home()) {  // On a log one turns the head to somebody, and not oneself. It has two sides.
         if (sits && person.kind != Person::kOkka) shown.up = 3.6;  // The others are still made to sit on the ground.
-        double sits_to = degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
+        double sits_to = person.by_book() ? 0 : degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
         if (std::fabs(std::remainder(shown.turned - sits_to, 360.0)) > 110) sits_to += 180;
         shown.looks = clamp(std::remainder(shown.turned - sits_to, 360.0), -50, 50), shown.turned = sits_to;
     }
@@ -674,6 +674,7 @@ void Figures::step(const Rules& state, double seconds) {
         go(kHat, 0, hat, state.hat);
     }
     if (small_one) go(kSmall, 0, *small_one, *small_one, state);
+    if (other_one) go(kSmall, 1, *other_one, *other_one, state);
 }
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {

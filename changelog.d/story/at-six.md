@@ -1,0 +1,1 @@
+- **Gran and Taper play for a story.** At six, Taper can choose what Gran tells her that evening if she can reach the bench before Gran notices her.

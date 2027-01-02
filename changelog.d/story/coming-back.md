@@ -1,0 +1,1 @@
+- **After days away, Taper says where she wants to go.** She sits beside the jar and tells Gran. Push the stick and she gets up at once.
