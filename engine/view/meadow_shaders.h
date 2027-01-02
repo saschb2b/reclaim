@@ -269,7 +269,7 @@ vec3 colour_of(vec3 seen, float hue) {
         // From gold to pale straw, and none of it green. At 0 it is the rust of dry heather (Planter::kRust).
         float rust = 1.0 - smoothstep(0.02, 0.06, hue - 2.0);
         root = mix(mix(vec3(0.24, 0.19, 0.09), vec3(0.30, 0.25, 0.14), hue - 2.0), vec3(0.20, 0.12, 0.08), rust);
-        tip = mix(mix(vec3(0.80, 0.66, 0.36), vec3(0.83, 0.75, 0.52), hue - 2.0), vec3(0.58, 0.34, 0.20), rust);
+        tip = mix(mix(vec3(0.80, 0.66, 0.36), vec3(0.83, 0.75, 0.52), hue - 2.0), vec3(0.66, 0.41, 0.25), rust);
     }
     // A shoot is pale and yellow, because it has no strength yet. Wet straw is darker and greyer than dry straw, and lighter again when it has dried.
     float soaked = smoothstep(0.5, 1.0, aged), old = smoothstep(0.0, 0.5, aged);

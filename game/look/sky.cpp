@@ -169,7 +169,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         if (const float pale = state.is_first_afternoon() ? static_cast<float>(1 - smooth(Rules::kFirstHour, 0.42, clock)) : 0; pale > 0) {
             Mood bleached = sky.noon;
             const auto times = [](Colour& colour, const Colour& by) { colour = {colour.red * by.red, colour.green * by.green, colour.blue * by.blue}; };
-            times(bleached.key, {0.98f, 1.24f, 1.66f}), times(bleached.ambient, {1.20f, 1.30f, 1.36f});
+            times(bleached.key, {1.08f, 1.15f, 1.42f}), times(bleached.ambient, {1.20f, 1.30f, 1.36f});
             bleached.saturation *= 0.62f, bleached.exposure *= 1.26f, bleached.corners *= 0.4f;
             bleached.haze = {1.00f, 1.02f, 1.04f}, bleached.haze_strength = 0.24f, bleached.brighter = {1.00f, 1.00f, 1.02f};
             bleached.clouds *= 0.35f;
