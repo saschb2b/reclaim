@@ -222,7 +222,9 @@ void show_wood() {
     // A fire behind it has no part of what faces us, but it gets around the edge on its side, and some of it comes back from the ground.
     float behind = smoothstep(-0.1, 0.6, -dot(eye, way)), aside = 1.0 - max(dot(eye, even), 0.0);
     float edge = behind * (4.0 * aside * smoothstep(-0.75, 0.35, dot(even, way)) + 0.30);
-    sunned = 1.0 - SunFall.w * (1.0 - reach * (1.0 - Shaded.x));
+    vec2 place = (EyeAt - toward).xy;
+    key *= through_clouds(place);
+    sunned = 1.0 - SunFall.w * left_by_clouds(place, Overcast) * (1.0 - reach * (1.0 - Shaded.x));
     find_sky(0.8, 1.0);
     find_whole(even);
     // What is turned up has most of the light of the sky, so that each root stands out from the dark between two of them.

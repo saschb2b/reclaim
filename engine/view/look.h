@@ -91,6 +91,7 @@ public:
     void put_opening(RoomWindow::Style style, float far = 1) const;  // and the edge and the bars of one that has numbers for that (openings.h). `far`: Rounds::far
     void put_watcher(int room, const RoomWindow& window) const;   // and whoever stands behind this one of its windows (watcher.h), for a shader that knows no other
     void put_back() const;                                        // what is behind all rooms
+    void put_clouds(const Mood& mood) const;                      // how their shadows lie on the ground,
     void put_ways(const RoomModel& room) const;                   // what moves through the main light there,
     void put_passage(const WayLight& passage) const;  // in which the light of a room falls off
     void put_polish(const RoomModel& room, bool upper) const;     // and what one of its floors shows of what is above it (polish_shaders.h)
