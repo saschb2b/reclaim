@@ -28,14 +28,19 @@ int main() {
         g.run(19);
         check(g.clock < Rules::kGoRound && g.people.front().seat && g.people.front().x < kFire.x, "Okka sits west of the fire while the smoke goes east");
         double closest = 100, takes = 0;
-        bool all = false;
+        bool all = false, jumps = false;
+        Point stool;
+        g.stool_place(stool);
         for (; takes < 8 && !all; takes += 1.0 / 60) {
             g.press();
             closest = std::min(closest, length(g.people.front().x - stands.x, g.people.front().y - stands.y));
+            const Point was = stool;
+            jumps |= !g.stool_place(stool) || length(stool.x - was.x, stool.y - was.y) > 3;
             all = g.clock > Rules::kGoRound && std::all_of(g.people.begin(), g.people.end(), [](const Person& p) { return p.seat && p.x > kFire.x - 20; });
         }
         printf("Taper at %.0f %.0f: all sit east after %.1f s, Okka comes as near as %.1f pixels\n", stands.x, stands.y, takes - 1, closest);
         check(all && takes < 4.6, "all get past Taper, and sit again before the first hill");
+        check(!jumps, "the stool comes along with Okka");
         check(length(g.hero.x - stands.x, g.hero.y - stands.y) < 1, "nobody pushes Taper");
     }
     // From the morning to the night: nobody sits where the smoke goes, and all sit again before the first hill comes by.
