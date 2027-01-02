@@ -10,6 +10,7 @@ The first place that gets finished, as the measure for all others. It lies on to
    - *The road* is quick and open. She sees them come, and they see her. Whoever walks there at night is hunted every time, and bitten in up to half of the tries. Of 40 who ran none was bitten.
    - *At night* a pair stops on the bridge. If a hill hears the skins crack, it stops over her and sand falls down. If she stands still it walks on after three seconds. At the next crack it jumps down.
    - *At dusk* all six walk over the bridge to the mud, and none of them cares about her. Here one sees for the first time who walks over it.
+   - *At the steps* the bed is 9 deep and does not hide her. The air is still there, so her smell stays. Whoever waits for the pair to pass waits above the steps.
    - By day nobody comes. Then one finds the bed, learns where it crackles, and walks on.
 3. **What holds it up:** the walls of the channel. They stand on the floor of the bed and hold back the earth on both sides. The arch rests on them and carries the road.
 4. **How one sees its size:** a hill walks over the bridge while she stands below. The bed is 48 wide. In the pictures her hat is about 13 wide, so three of her fit side by side.
@@ -19,7 +20,7 @@ The first place that gets finished, as the measure for all others. It lies on to
 
 | Layer, from below | There today | Missing | Who |
 | --- | --- | --- | --- |
-| Ground | The bed lies in the heath, 48 wide and 24 deep. One walks through below the bridge. A trodden way leads down | Nothing | `environments` |
+| Ground | The bed lies in the heath, 48 wide and 24 deep. One walks through below the bridge. A trodden way leads to steps, which go down through the near edge and up through the far one | Nothing | `environments` |
 | Light | The bed in shade, the bridge in the sun | Nothing known | `light` |
 | Old stones | Walls, kerb, paving, arch | Earth that climbs over the kerb. An arch without torn edges | `land` |
 | Sand and moss | A little green in the shade | A tongue of sand from the west, moss all along the shaded wall | `land` |
@@ -158,4 +159,7 @@ The answer of somebody else, on the pictures of e5cd2900. They got this page wit
 > Do not touch: the crossing of over and under, the dark mouth with the bright hat in front of it, and the dark floor beside the bridge.
 > Could not judge: whether the ways can be walked, whether the bed really hides her, sound, the pair on the bridge, and anything that moves, wind included.
 
-Both answers point at the same place. The bed is only 2.5 deep there, because that is where one gets down from the road. This is the second "back" at this gate, so the lead decides.
+Both answers point at the same place. The bed is only 2.5 deep there, because that is where one gets down from the road. This was the second "back" at this gate, so the lead decided:
+
+- **The way down gets a shape of its own.** The bed is now 9 deep there instead of 2.5. Steps of flat stones lead down through the near edge and up again through the far one.
+- **Dark at 0.10 is enough here.** The sand beside the bed stays open, because one has to see the hills come. The limit of 0.15 holds for all other places.

@@ -231,7 +231,7 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
                 const Point at{middle.x + over.x * (a + b) / 2, middle.y + over.y * (a + b) / 2};
                 add(at, over, land_.height_at(at.x, at.y), at.y - 6, [&](Modeller& to) { to.block({-half, -kTread / 2 + 0.2, -4}, {half, kTread / 2 - 0.2, 0.5 + 0.4 * hash(on, a, 562)}, 0.8, stone(hash(on, b, 563), 0.95), 0); });
             }
-            if (here.out() > kStepsLong - 6) continue;  // There it is as end as the land.
+            if (here.out() > kStepsLong - 6) continue;  // There it is as high as the land.
             for (const int side : {-1, 1}) {
                 const double two = hash(on, side, 564);
                 const Point at{middle.x + over.x * side * (kStepsHalf + 2.5), middle.y + over.y * side * (kStepsHalf + 2.5)};

@@ -234,7 +234,7 @@ bool dusk(Garden& g) {
         return many;
     };
     if (!g.wait(40, [&] { return passed() >= 3; })) return false;
-    if (!goes({{664, 706}, {698, 726}, {734, 738}, {740, 690}, {740, 580}, {668, 624}, {628, 652}, {588, 684}})) return false;
+    if (!goes({{664, 706}, {698, 726}, {734, 738}, {747, 690}, {740, 580}, {668, 624}, {628, 652}, {588, 684}})) return false;
     g.run(2);
     return g.hero.hp == kHearts;
 }

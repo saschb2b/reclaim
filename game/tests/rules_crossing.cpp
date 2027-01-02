@@ -38,12 +38,12 @@ void day(Play g, Hand hand, Score& score) {
     score.add(g, g.awake, start);
 }
 
-// Everybody starts at the fork. Who listens takes the way down, waits there beside the old channel until the pair of the road has gone over the bridge, and then runs.
+// Everybody starts at the fork. Who listens waits above the steps into the old channel until the pair of the road has gone over the bridge, and then runs through it. Down there the air is still, and they would smell her.
 void night(Play g, Hand hand, Score& score) {
     const auto& road = g.land.pack.out;
     Line way{road[6], road[5], road[4], road[3], road[2]};
-    constexpr size_t kWaits = 4;  // the last bend before the road
-    if (hand == kListen) way = {{628, 722}, {668, 758}, {698, 778}, {734, 738}, {740, 690}, road[5], road[4], road[3], road[2]};
+    constexpr size_t kWaits = 3;  // above the steps
+    if (hand == kListen) way = {{628, 722}, {668, 758}, {698, 778}, {734, 738}, {747, 690}, road[5], road[4], road[3], road[2]};
     g.put(road[7].x, road[7].y);
     const double start = g.time;
     size_t next = 0;
