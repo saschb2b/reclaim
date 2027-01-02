@@ -216,6 +216,8 @@ public:
     // A shader that was made by adding something to another one. A recording that was drawn with that other one can be drawn with
     // this, and keeps the values of all uniforms and samplers that both have.
     int add_variant(int original, std::string_view name, std::string_view vertex, std::string_view fragment);
+    // On drivers that need separate programs for boolean uniforms. These are ready after prepare_shader.
+    const std::vector<int>& settled_shaders(int shader) const { return shaders_[index(shader)].settled; }
     std::string_view shader_name(int shader) const { return shaders_[index(shader)].name; }
     std::string_view vertex_text(int shader) const { return shaders_[index(shader)].vertex; }
     std::string_view fragment_text(int shader) const { return shaders_[index(shader)].fragment; }

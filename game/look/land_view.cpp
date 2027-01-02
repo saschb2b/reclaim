@@ -104,12 +104,11 @@ void LandView::begin(const Rules& state) {
     land_.begin(state);
     // A save can start here without a visit to the yard. Register the page even if nobody is in sight.
     first_uses_.stop();
-    first_draws_.clear();
     next_uses_ = FirstUses::kTitle;
-    if (!room_ready_) {
-        scene_.living_programs(first_draws_);
-        first_draws_ = graphics_.find_shaders("");
-    }
+    first_draws_ = shaders_.for_land(state.is_home());
+    scene_.living_programs(first_draws_);
+    std::sort(first_draws_.begin(), first_draws_.end());
+    first_draws_.erase(std::unique(first_draws_.begin(), first_draws_.end()), first_draws_.end());
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();

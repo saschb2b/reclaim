@@ -97,22 +97,31 @@ void FirstUses::find(Quality quality, Place place, const std::vector<int>& shade
     quality_ = quality, place_ = place;
     uses_.clear();
     next_ = 0;
+    const auto add = [&](const Way& way, int shader) {
+        const auto& variants = graphics_.settled_shaders(shader);
+        if (variants.empty()) uses_.push_back({&way, shader});
+        else for (const int variant : variants) uses_.push_back({&way, variant});
+    };
     for (const Way& way : kWays) {
         if (way.place != place) continue;
         for (const std::string_view name : names_of(way)) {
             for (const int shader : shaders) {
-                if (graphics_.shader_name(shader) == name) uses_.push_back({&way, shader});
+                if (graphics_.shader_name(shader) == name) add(way, shader);
             }
         }
     }
     // A new program still needs a first draw before anyone has recorded its other uses.
     if (place != kRooms) return;
-    static constexpr Way page{kRooms, 2, "2612", ""}, mesh{kRooms, 3, "", "", 15, false, true};
+    static constexpr Way page{kRooms, 2, "5656", ""}, opaque{kRooms, 2, "", ""}, mesh{kRooms, 3, "", "", 15, false, true};
     const auto recorded = names();
     for (const int shader : shaders) {
         if (std::find(recorded.begin(), recorded.end(), graphics_.shader_name(shader)) != recorded.end()) continue;
         const auto vertex = graphics_.vertex_text(shader);
-        uses_.push_back({vertex.find("attribute vec3 in_Position") == vertex.npos ? &page : &mesh, shader});
+        if (vertex.find("attribute vec3 in_Position") != vertex.npos) add(mesh, shader);
+        else {
+            add(opaque, shader);
+            add(page, shader);
+        }
     }
 }
 
