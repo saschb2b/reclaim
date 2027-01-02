@@ -4,8 +4,11 @@
 #include <cstdio>
 #include <vector>
 
+#include "game/rules/bench.h"
 #include "game/sound/home.h"
 #include "game/sound/makers.h"
+#include "game/sound/sounds.h"
+#include "game/sound/tape.h"
 
 using namespace reclaim;
 
@@ -57,6 +60,50 @@ double lasts(const Wave& wave) {
     for (size_t i = 0; i < loud.size(); i++) if (loud[i] > most / 1000) end = static_cast<double>(i + 1) / 100;
     return end;
 }
+
+// In the yard, without any wind, and only what the sounds do about it. Returns the loudest fiftieth of a second, and when it comes.
+struct Loudest { double loud = 0, at = 0; };
+template <class Change>
+Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change) {
+    Tape tape;
+    for (int step = 0; step < static_cast<int>(seconds * 60); step++) {
+        state.events.clear(), state.heard.clear();
+        state.wind.strong = 0;
+        change(step);
+        sounds.step(state, 1.0 / 60, 0);
+        tape.step(sounds.mixer);
+    }
+    Loudest to;
+    const auto& all = tape.samples();
+    constexpr size_t kPart = Tape::kSpeed / 50 * 2;
+    for (size_t i = 0; i + kPart <= all.size(); i += kPart) {
+        double sum = 0;
+        for (size_t k = i; k < i + kPart; k++) sum += std::pow(all[k] / 32768.0, 2);
+        sum = std::sqrt(sum / static_cast<double>(kPart));
+        if (sum > to.loud) to = {sum, static_cast<double>(i) / 2 / Tape::kSpeed};
+    }
+    return to;
+}
+
+void yard() {
+    static Sounds sounds;
+    static Rules state(7);
+    sounds.wait();
+    state.start_home();
+    state.people.clear(), state.cut = {};
+    state.hero.x = Bench::kGate.x - 20, state.hero.y = Bench::kGate.y;
+    state.gate = 1;
+    const Loudest still = in_yard(sounds, state, 2, [](int) {});
+    const Loudest shut = in_yard(sounds, state, 2, [&](int step) { state.gate = 1 - smooth(0, 0.6, step / 60.0); });
+    const Loudest open = in_yard(sounds, state, 2, [&](int step) { state.gate = std::min(1.0, step / 36.0); });
+    const Loudest cup = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kCup, state.hero.x, state.hero.y}); });
+    const Loudest stick = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x - 20, state.hero.y}); });
+    printf("in the yard: nothing %.4f, gate shuts %.3f at %.2f s, opens %.3f, cup %.3f at %.2f s, stick %.3f at %.2f s\n", still.loud, shut.loud, shut.at, open.loud, cup.loud, cup.at, stick.loud, stick.at);
+    check(std::abs(shut.at - 0.64) < 0.08, "the blow comes when the gate is shut");
+    check(open.loud > 4 * still.loud && open.loud < 0.7 * shut.loud, "a gate that opens is heard, and has no blow");
+    check(std::abs(cup.at - 0.5) < 0.08 && cup.loud > 4 * still.loud, "the cup breaks when the rules say so");
+    check(std::abs(stick.at - 0.5) < 0.08 && stick.loud > 4 * still.loud, "one hears her stick beside one");
+}
 }  // namespace
 
 int main() {
@@ -92,6 +139,7 @@ int main() {
     check(hit > cup + 3 && still > hit - 35, "a cup that breaks is louder than one that is set down, and its shards go on for a while");
     check(quiet > 0.8 && quiet < 1.4, "after about a second it is quiet");
     check(most < 0.95f && seam < 0.01f, "nothing is cut off, and nothing begins or ends with a click");
+    yard();
     printf("%d wrong\n", wrong);
     return wrong ? 1 : 0;
 }

@@ -37,8 +37,10 @@ LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
     : graphics_(drawing.graphics), shaders_(shaders), rooms_(world, drawing.graphics), lighting_(world, rooms_), above_lighting_(world, rooms_), effects_(world, drawing, rooms_, lighting_),
       scene_(drawing.graphics, shaders, rooms_), above_shades_(drawing.graphics, rooms_, 1 << 28), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
 
-void LandView::open(const Size& shown, Quality quality) {
-    if (is_open_ && shown == shown_ && quality == quality_) return;
+void LandView::open(const Size& shown, Quality quality, bool yard) {
+    if (is_open_ && shown == shown_ && quality == quality_ && yard == yard_) return;
+    yard_ = yard;
+    closer_ = 1, attention_ = 0;
     const bool is_other = !is_open_ || quality != quality_;
     if (is_other) {
         close();
@@ -48,7 +50,9 @@ void LandView::open(const Size& shown, Quality quality) {
     }
     shown_ = shown;
     // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
-    const double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
+    double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
+    // Keep the gate and bench in the same picture. A narrow window follows her a little way.
+    if (yard) part = std::max(shown.height / 425., std::min(part, shown.width / 658.));
     const Size own{static_cast<int>(std::lround(Scene::kWidth * part)), static_cast<int>(std::lround(Scene::kHeight * part))};
     const Fitting fitting = fit_to(own, quality, steps_in(own));
     const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
@@ -248,6 +252,34 @@ void LandView::follow(const Rules& state, int passed) {
     const auto inside = [&](Point p) {
         return Point{within(p.x, wide, state.land.width - wide), within(p.y, high + kRim, state.land.height - high - kRim / 2)};
     };
+    if (yard_) {
+        to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
+        // Stay with the two of them between replies. Only a walk takes the view away.
+        const Hero& h = state.hero;
+        const bool seated = h.sits && (state.opening == State::kSwapped || state.autumn);
+        const bool talking = state.talk.on() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
+        if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
+        else if (talking) {
+            const auto& other = state.people[size_t(state.talk.who)];
+            company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
+        } else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
+        const bool near = seated || talking || (state.autumn && !h.jar);
+        if (is_new_ || (!near && length(h.x - company_.x, h.y - company_.y) > 250)) attention_ = near ? 1 : 0;
+        if (near || h.moves) attention_ = clamp(attention_ + (near ? 1 : -1) * passed / 105., 0, 1);
+        const double part = smooth(0, 1, attention_);
+        closer_ = lerp(1, std::max(1.55, camera.width() / 460.), part);
+        const double w = (wide - kRim) / closer_, d = high / closer_;
+        const Point target{within(lerp(to.x, company_.x, part), w, state.land.width - w),
+                           within(lerp(to.y, company_.y, part), d, state.land.height - d)};
+        const double ease = is_new_ || !attention_ ? 1 : 1 - std::pow(0.90, passed);
+        look_ = {lerp(look_.x, target.x, ease), lerp(look_.y, target.y, ease)};
+        const Point room = Indoors::at(0, -64);
+        const double in = smooth(0, 1, state.indoors.much);
+        middle_ = {lerp(look_.x, room.x, in), lerp(look_.y, room.y, in)};
+        closer_ = lerp(closer_, camera.width() / 270., in);
+        is_new_ = false;
+        return;
+    }
     to = inside(to);
     if (is_new_) look_ = to, run_.place(to);
     is_new_ = false;
@@ -320,7 +352,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
     constexpr double kNear = 1.5;
-    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, lerp(1, kNear, smooth(0, 1, state.indoors.much)));
+    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
     scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;

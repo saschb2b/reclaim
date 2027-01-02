@@ -77,6 +77,11 @@ bool Save::set_aside() {
 }
 
 bool Save::due(const Rules& state) {
+    if (part_ != state.opening) {
+        part_ = state.opening;
+        steps_ = 0;
+        return true;
+    }
     const bool now = ++steps_ >= 45 * 60 || state.is_home() != home_ || state.awake != awake_ || state.dark != dark_ ||
                      rests_ != state.notes.rests || state.autumn != autumn_ || state.panel.open() != panel_ ||
                      (sitting_ && !state.hero.sits);

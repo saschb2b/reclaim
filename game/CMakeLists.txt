@@ -62,8 +62,9 @@ target_link_libraries(test_sound_passing PRIVATE game_sound system)
 add_test(NAME sound_passing COMMAND test_sound_passing)
 
 add_executable(test_sound_home tests/sound_home.cpp)  # what the gate, the tea, the stick and the cup of the opening have to tell
+target_compile_definitions(test_sound_home PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_home PRIVATE ${strict})
-target_link_libraries(test_sound_home PRIVATE game_sound)
+target_link_libraries(test_sound_home PRIVATE game_sound system)
 add_test(NAME sound_home COMMAND test_sound_home)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
@@ -153,6 +154,12 @@ target_link_libraries(test_play_controllers PRIVATE game_rules system)
 add_test(NAME play_controllers COMMAND test_play_controllers)
 
 target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+add_executable(test_play_asleep tests/play_asleep.cpp play/journey.cpp play/hand.cpp)
+target_include_directories(test_play_asleep PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_asleep PRIVATE ${strict})
+target_link_libraries(test_play_asleep PRIVATE game_rules system)
+add_test(NAME play_asleep COMMAND test_play_asleep)
+
 add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)
 target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_journey PRIVATE ${strict})
