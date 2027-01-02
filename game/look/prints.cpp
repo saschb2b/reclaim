@@ -21,7 +21,7 @@ void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
     struct Ring {
         double far, out, z, light;  // part of the outline, pixels further out than that, and how high in parts of `deep`
     };
-    const Ring rings[] = {{0.02, 0, 0.1, 0.50}, {0.74, 0, 0.1, 0.42}, {0.96, 0, 0.6, 0.50}, {1, 0.10, 0.9, 0.98}, {1, rim * 0.45, 1, 1.12}, {1, rim, 0.04, 0.98}};
+    const Ring rings[] = {{0.02, 0, 0.1, 0.24}, {0.80, 0, 0.1, 0.17}, {0.98, 0, 0.6, 0.20}, {1, 0.10, 0.9, 0.80}, {1, rim * 0.45, 1, 1.0}, {1, rim, 0.04, 0.9}};
     constexpr int kRound = 18, kRings = static_cast<int>(std::size(rings)) - 1;
     ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](int column, int row) {
         const Ring& ring = rings[static_cast<size_t>(row)];
@@ -41,7 +41,7 @@ void add_print(const OldPrint& print, Corners& to) {
     const double side = print.left ? -1 : 1;
     if (print.kind == OldPrint::kBoot) {
         Modeller ground(space, false, to);
-        hollow(ground, print.deep, 0.75, [&](double a) {
+        hollow(ground, print.deep, 0.55, [&](double a) {
             // Broad at the ball, narrow in the middle, round at the heel. Its inner side is straighter than the outer one.
             const double down = -std::cos(a), along = -down, waist = 1 - 0.34 * std::exp(-std::pow((along + 0.22) / 0.30, 2)), ball = along > 0 ? 1.20 : 0.90, outer = std::sin(a) * side > 0 ? 1.06 : 0.90;
             const double wide = std::copysign(std::pow(std::fabs(std::sin(a)), 0.72), std::sin(a));
@@ -52,7 +52,7 @@ void add_print(const OldPrint& print, Corners& to) {
             ModelSpace own = space;
             own.corner = space.corner + space.right * (half * 0.52);
             Modeller ground(own, false, to);
-            hollow(ground, print.deep, 0.42, [&](double a) {
+            hollow(ground, print.deep, 0.34, [&](double a) {
                 // Round behind, and in front a point that leans towards the other half
                 const double along = std::cos(a), narrow = along > 0 ? 1 - 0.55 * along * along : 1;
                 return Dot{std::sin(a) * 0.46 * narrow - half * 0.16 * std::max(along, 0.0), -along * 1.05};

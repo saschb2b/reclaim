@@ -149,6 +149,7 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     if (land_.solid[i] && !land_.is_home && !brim) return;
     if (land_.is_home && length(x0 + 4 - kHouse.hearth.x, (y0 + 4 - kHouse.hearth.y) * 1.3) < 25) return;  // Nothing grows beside a fire.
     if (ground == Ground::kBed) {
+        for (const OldPrint& print : land_.prints) if (std::max(std::fabs(print.x - x0 - 4), std::fabs(print.y - y0 - 4)) < 7) return;  // No stone covers a print.
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
         if (dice() < 0.05) planter.add_tuft(across(), down(), 1.6, 3, 3 + 3 * dice(), Planter::kStraw);
