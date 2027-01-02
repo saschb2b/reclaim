@@ -10,8 +10,18 @@
 
 namespace reclaim {
 
+bool OpeningClip::starts(const State& state) const {
+    if (part == kHat) return state.talk.which == Talk::kCatchIt;
+    if (part == kEvening) return state.opening == State::kGrown;
+    return true;
+}
+
+bool OpeningClip::over(const State& state) const {
+    return morning() ? state.opening >= State::kTable : part == kEvening && state.opening >= State::kAutumn;
+}
+
 // Count the pictures with the same hand, before sending a single one. Play opens at step 96.
-int opening_pictures(bool six, bool hat) {
+int OpeningClip::pictures() const {
     beyond::Input devices;
     devices.start(false);
     devices.controllers.add_script({{96, binding(Key::kUse).pad, 99}}, beyond::ControllerKind::kXbox);
@@ -20,6 +30,7 @@ int opening_pictures(bool six, bool hat) {
     FirstGame walk;
     Hand hand;
     auto& game = yard.game;
+    bool waiting = small();
     int step = 0, skip = 0;
     for (; step < FirstGame::kLimit; ++step) {
         if (step > 96) press(devices, false, walk.press(yard));
@@ -29,17 +40,17 @@ int opening_pictures(bool six, bool hat) {
         const auto input = hand.read(devices, game);
         if (game.at_bench) yard.play(input);
         else game.step(1. / 60, input);
-        if (hat && game.talk.which == Talk::kCatchIt) skip = step / 2, hat = false;
-        if (six && game.opening >= State::kTable) break;
-        if (!six && game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
+        if (waiting && starts(game)) skip = step / 2, waiting = false;
+        if (over(game)) break;
+        if (part == kAll && game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
     }
     devices.stop();
     // The short clips stop before the new scene. The full film includes the last reply.
-    return step / 2 - skip + (six ? 0 : 1);
+    return step / 2 - skip + (part == kAll ? 1 : 0);
 }
 
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != (hat ? 1280 : 2560) || size.height != (hat ? 720 : 1440)) return opening.end = Film::kSize, false;
+    if (size.width != (clip.small() ? 1280 : 2560) || size.height != (clip.small() ? 720 : 1440)) return opening.end = Film::kSize, false;
     if (!film_out_) {
         const auto command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
 #ifdef _WIN32

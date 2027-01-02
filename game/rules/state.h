@@ -76,6 +76,9 @@ struct Hero : Body {
     bool braced = false;  // pressing against an edge this step
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
+    bool bare = false;           // has taken her hat off
+    enum Care : int8_t { kNotNow, kKneels, kPours, kIsSeen } care = kNotNow;  // down beside somebody small, with her hat against the wind: waits, pours, and they have looked at her
+    double along = 0;            // and where in the row before her she is at it: pixels from the middle, east is above 0. The next one lies 10 from it.
     Point safe{30, 620};         // where there was firm ground last
 };
 
@@ -288,8 +291,9 @@ struct Text {
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
     static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
-    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kAtGate,
-                           kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket, kMany };
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kHorse, kUncle, kRain, kMyTurn, kTree, kMoved, kSways, kShoulder, kAtGate,
+                           kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket,
+                           kNeverLooked, kStoneInHand, kWoodBack, kAshes, kSlippery, kHens, kMany };
     struct Step {
         enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
         int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
@@ -357,7 +361,7 @@ struct State {
     std::vector<Ring> rings;
     enum Part : uint8_t { kJourney, kSix, kAgain, kTable, kTwelve, kGrown, kSwapped, kAutumn, kRiver } opening = kJourney;
     bool under_brim() const {
-        return at_bench && ((opening == kAgain && hat.wearer == Hat::kTaper) || (hero.sits && (opening == kSwapped || autumn)));
+        return at_bench && ((opening == kAgain && hat.wearer == Hat::kTaper) || (hero.sits && (opening == kTwelve || autumn)));
     }
     struct Print {
         double when;
@@ -369,7 +373,7 @@ struct State {
     bool at_bench = false;
     double skip = 0;  // how far the hold to skip has come
     bool has_stone = false, cup_broken = false;
-    double together = 0;  // seconds with the wrap round both
+    double together = 0;  // pixels along the path from the bench to the door
     struct Gran {
         enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases, kCreeps, kTree, kTogether } pose = kAsleep;
         double since = 0, dir = kPi;  // seconds in this pose, and where she turns

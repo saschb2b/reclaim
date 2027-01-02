@@ -13,6 +13,18 @@ struct Creep {
     bool step(Body& who, Point to, double pace, bool seen, double dt);
 };
 
+// The same walk leaves the same marks, however often they stopped.
+struct WalkHome {
+    static constexpr double kRadius = 20, kArm = 18;
+    static constexpr double kBend = kHouse.hearth.x - (kHouse.bench.x + 18);
+    static constexpr double kLength = kBend + kRadius * kPi;
+    static constexpr int kSteps = 10;  // Gran sets the stride. Taper takes her right arm.
+    static constexpr double kStride = kLength / kSteps;
+    Point gran, taper, stick;
+    double dir;
+    static WalkHome at(double distance);
+};
+
 struct Bench {
     enum Round { kSix, kAgain, kTwelve, kGrown, kSwapped, kDone } round = kSix;
     enum Caught { kClear, kJam, kFeet } caught = kClear;
@@ -48,7 +60,11 @@ struct Bench {
 
 private:
     int held = 0;
-    enum Stage { kArrives, kSits, kHandsOver, kRuns, kWaits, kCloses, kBreaks, kTakesHat, kCreeps, kWrap, kToBasket, kBesideHouse, kBehindHouse } stage = kArrives;
+    enum Stage {
+        kToBasket, kBesideHouse, kBehindHouse,
+        kCreeps, kCaught, kHorse, kOffer, kHandsOver, kPlays, kRuns, kCloses,
+        kArrives, kSits, kPromise, kHelping, kGateAlone, kReturns, kInside
+    } stage = kArrives;
     double since = 0;
     void enter(Stage next) { stage = next; since = 0; }
     void later(Input input);
@@ -57,6 +73,9 @@ private:
     void river();
     void twelve(Input input);
     void grown(Input input);
+    void last_round(Input input);
+    void together(Input input);
+    bool close_gate();
     void swapped(Input input);
     void next_part();
     void at_gate();
@@ -65,6 +84,7 @@ private:
     enum Hand { kFree, kAround, kLast, kLies } hand = kFree;  // on the way to her shoulder
     double reaches = 0;  // seconds on that way
     void play_six(Input input);
+    void reach_shoulder();
     void touch_her(const Input& input);
     void chase(Input input);
     void bring_hat(Input input);

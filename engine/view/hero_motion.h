@@ -29,6 +29,7 @@ struct HeroMoment {
         // No drawing of the game has these:
         kDodge,  // over one shoulder, and the picture is how far it is
         kRun,    // and whoever wants this counts the way (reach)
+        kKneel, kPour, kPourGlad,  // down on one knee beside somebody small, his hat as a wall against the wind, and out of a bottle comes water. Going down and getting up are in it.
         kActs
     } act = kNone;
     enum Way : int8_t { kUp = 1, kDown, kLeft, kRight } way = kDown;  // in __Header.gml
@@ -37,6 +38,7 @@ struct HeroMoment {
     double x = 0, y = 0;  // in the room
     HeroGear gear;
     bool is_hidden = false;  // under the cape
+    bool is_bare = false;    // His hat is off. Bodies that have no hair for that keep it.
     bool sits = false;       // on the cucco of the arcade, whose wing is before his legs
     bool is_weak = false;    // The game warns him that he has hardly a heart left.
     bool dies = false;       // He has none, turns round and round, and then he falls.
@@ -45,6 +47,7 @@ struct HeroMoment {
     double ducks = 0;        // From 1 to 0: he keeps his head down and an arm before his face, whatever else he does
     bool at_once = false;    // This begins with no passage from what he did before: a blow is there at once.
     double lee = 0;          // From -1 to 1: he runs against the wind or with it
+    double along = 0;        // While he kneels behind a row of small ones: from the one at its western end, -1, over the middle to the one in the east, 1
     // Where he looks if that is between two ways: 0 to the south and 90 to the east
     static constexpr double kAsWay = 1000;
     double turned = kAsWay;
@@ -101,6 +104,8 @@ public:
     double turned() const { return turned_; }  // where he looks, in degrees: 0 to the south and 90 to the east
     double looks() const { return looks_; }    // how far he may turn his face to who plays now
     double holds() const { return holds_; }    // 1 while his hat carries a load
+    bool kneels() const;       // down beside somebody small, on his way there or up again,
+    bool has_hat_off() const;  // and he has his hat in his hand in this moment of it.
     double going() const { return going_; }    // 1 while he goes somewhere, 0 when he stands
     double leads() const { return leads_; }    // So far his head is ahead of the rest of him when he turns, in degrees, above 0 to his left.
     const HeroBody::Movement* now() const { return now_; }
@@ -114,6 +119,7 @@ private:
     void breathe(const HeroMoment& moment, bool begins, int passed);
     int by_chance(int least, int most);
     double step_like(const HeroBody& body, const HeroBody::Movement& walk);
+    void go_along(const HeroBody& body, const HeroMoment& moment, bool is_new, int passed);
     void leave(double quick, double loose, double with_blade);  // `with_blade`: so many steps the arm takes that has it, 0 if it is in its sheath
     void settle(int passed);
     void sway();
@@ -125,6 +131,7 @@ private:
     bool rolls_with_it_ = false;         // It was there when he began to roll.
     double held_ = 0;                    // So many steps is what hangs on him ahead of a body that a blow holds.
     std::vector<int> loose_;             // the bones of that
+    double along_ = 0;                   // where he is at the row by now,
     double lee_ = 0;                     // the wind he runs with, a little later than it is there
     HeroMoment last_;
     HeroPose loosely_;                   // as the movement has that

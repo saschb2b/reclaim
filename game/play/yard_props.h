@@ -71,17 +71,25 @@ struct YardProps {
         };
         for (const auto& mark : g.prints) if (open(mark.foot.x))
             print(mark.foot.x - 250, mark.foot.y - 250, kPi + (mark.left ? 0.48 : 0), true);
-        for (int i = 0; i < 10; ++i) {
-            const double x = 142 - i * Hero::kCycle / 2;
-            if (!open(x + 250)) continue;
-            const bool alone = std::any_of(g.prints.begin(), g.prints.end(), [&](const State::Print& mark) {
-                return std::abs(mark.foot.x - x - 250) < 11;
-            });
-            if (!alone) print(x, i % 2 ? -3 : 3, kPi + (i % 2 ? 0.48 : 0), false);
-            if (i % 2) oval(x, -8, 1.5, 1.4, 0x4a2e20);
-            const double y = 18 - 0.16 * x;
-            print(x, y + (i % 2 ? 2 : -2), i % 2 ? -0.5 : 0, false);
-            print(x, y + (i % 2 ? 12 : 8), -0.16, false);
+    }
+
+    void tracks(const Rules& g) {
+        const auto clear = [&](Point p) {
+            for (const auto& heap : g.swept) if (heap.gone < 0.18 && std::abs(heap.x - p.x) <= 12) return false;
+            const auto covers = [&](const Body& one) {
+                return std::abs(one.x - p.x) < 10 && p.y > one.y - 28 && p.y < one.y + 7;
+            };
+            return !covers(g.hero) && std::none_of(g.people.begin(), g.people.end(), covers);
+        };
+        for (int i = 0; i < WalkHome::kSteps; ++i) {
+            const double d = i * WalkHome::kStride;
+            if (!g.autumn && g.together < d + 0.5 * WalkHome::kStride) break;
+            const auto foot = WalkHome::at(d + 0.5 * WalkHome::kStride);
+            const auto own = WalkHome::at(d);
+            if (clear(own.taper)) print(own.taper.x - Bench::kSeat.x, own.taper.y - Bench::kSeat.y, own.dir, false);
+            if (!clear(foot.gran) || !clear(foot.stick)) continue;
+            print(foot.gran.x - Bench::kSeat.x, foot.gran.y - Bench::kSeat.y, foot.dir, true);
+            oval(foot.stick.x - Bench::kSeat.x, foot.stick.y - Bench::kSeat.y, 1.5, 1.4, 0x4a2e20);
         }
     }
 
@@ -119,6 +127,7 @@ struct YardProps {
         if (g.opening == State::kRiver) return bed(g);
         ground(g.land, &g.hero);
         if (g.autumn) leaves(g);
+        if (g.autumn || g.opening == State::kGrown) tracks(g);
         const double wind = std::cos(g.wind.a) * g.wind.strong;
         for (int i = 0; !g.autumn && i < 50; i++) {
             const double t = std::fmod(drift + 13. * i + 64000., 560.);

@@ -8,9 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'docs/AT-GRANS-HOUSE.md'
 FONT = ROOT / 'game/interface/text.bin'
-SCENES = {1}
+SCENES = {1, 3, 4}
 CALLS = 'Jam Still Noise Feet Run BehindWood Idle'.split()
 TALKS = 'AtTheGate DidYouLook Looked Broom GotYou Hat TooBig Basket'.split()
+CALLS += 'Wood Gate HomeAgain'.split()
+TALKS += 'MyTurn Tree Moved Sways Shoulder NeverLooked Horse Uncle StoneInHand WoodBack Rain Ashes Slippery Hens'.split()
 SPEAKERS = {'Taper': 'Talk::kTaper', 'Gran': 'Person::kHer', 'Harm': 'Talk::kThem',
             **{name: 'Person::k' + name for name in ('Okka', 'Fenna', 'Tjark', 'Jelle')}}
 # As in talks.cpp. Only a silence gets its length from the script.

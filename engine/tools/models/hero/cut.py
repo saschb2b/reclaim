@@ -393,8 +393,12 @@ class Seen:
 class Openness:
     """How much of the sky the places of a figure see, and whether something of him keeps a light from them."""
 
-    def __init__(self, cut, floor=True, each=0.22):
-        corners, triangles, planes, _, _, normals = cut.arrays()
+    def __init__(self, cut, floor=True, each=0.22, without=()):
+        """`without`: parts that are not there, by their numbers."""
+        corners, triangles, planes, _, parts, normals = cut.arrays()
+        if len(without):
+            there = ~np.isin(parts, without)
+            triangles, planes = triangles[there], planes[there]
         a, b, c = (corners[triangles[:, i]] for i in range(3))
         area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
         count = np.maximum((area / each ** 2 * 1.6).astype(int), 1)

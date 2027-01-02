@@ -39,7 +39,7 @@ LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
 void LandView::open(const Size& shown, Quality quality, bool yard) {
     if (is_open_ && shown == shown_ && quality == quality_ && yard == yard_) return;
     yard_ = yard;
-    closer_ = 1, attention_ = 0;
+    closer_ = 1, attention_ = pair_ = 0;
     const bool is_other = !is_open_ || quality != quality_;
     if (is_other) {
         close();
@@ -228,6 +228,31 @@ void LandView::step(const Rules& state, double seconds) {
     beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
 }
 
+// Come near enough to read both faces. Leave room above them for the next reply.
+bool LandView::frame_pair(const State& state, int passed) {
+    const auto& talk = state.talk;
+    const auto& h = state.hero;
+    const bool under = state.under_brim() && !state.hat.lifted && talk.which != Talk::kMyTurn;
+    const bool talking = !under && talk.on() && !talk.across() && talk.who >= 0 && size_t(talk.who) < state.people.size();
+    const bool together = state.at_bench && state.gran.pose == State::Gran::kTogether;
+    double near = 0;
+    if (talking || together) {
+        const auto& other = talking ? state.people[size_t(talk.who)] : state.people.front();
+        const auto& camera = scene_.camera;
+        const double width = std::abs(h.x - other.x) + 96, height = std::abs(h.y - other.y) + 96;
+        near = std::min(camera.width() / width, camera.height() / height);
+        company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 16};
+    } else if (state.basket) {
+        const auto& other = state.people.front();
+        company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
+    } else if (under) company_ = {h.x - 12, h.y - 14};
+    else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
+    // Stay with the two of them between replies. Pull back when Taper walks away alone.
+    if (is_new_) pair_ = near;
+    else if (talking || together || under || h.moves || state.autumn) pair_ = lerp(pair_, near, 1 - std::pow(0.94, passed));
+    return state.under_brim() || talking || together || state.basket || (state.autumn && !h.jar);
+}
+
 // She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.
 void LandView::follow(const Rules& state, int passed) {
     constexpr double kRim = 12, kRises = 0.03;
@@ -253,20 +278,12 @@ void LandView::follow(const Rules& state, int passed) {
     };
     if (yard_) {
         to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
-        // Stay with the two of them between replies. Only a walk takes the view away.
         const Hero& h = state.hero;
-        const bool brim = state.under_brim();
-        const bool talking = state.talk.on() && !state.talk.across() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
-        if (brim && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
-        else if (talking || state.basket) {
-            const auto& other = talking ? state.people[size_t(state.talk.who)] : state.people.front();
-            company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
-        } else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
-        const bool near = brim || talking || state.basket || (state.autumn && !h.jar);
+        const bool near = frame_pair(state, passed);
         if (is_new_ || (!near && length(h.x - company_.x, h.y - company_.y) > 250)) attention_ = near ? 1 : 0;
         if (near || h.moves) attention_ = clamp(attention_ + (near ? 1 : -1) * passed / 105., 0, 1);
         const double part = smooth(0, 1, attention_);
-        closer_ = lerp(std::max(1., camera.width() / 700.), std::max(1.55, camera.width() / 460.), part);
+        closer_ = lerp(std::max(1., camera.width() / 700.), std::max({1.55, camera.width() / 460., pair_}), part);
         // A tilted picture sees furthest at its two upper corners. Keep those on the ground even while pulling back.
         TiltedCamera at = camera;
         at.aim(0);
