@@ -104,6 +104,14 @@ def head_and_hat(cut, w, p, pose):
     her_head(cut, w, p)
 
 
+def plaits(w, p):
+    """The bone of her tuft. `swing`: how far its end goes up and to the back."""
+    up, back = p.get('swing', (0, 0))
+    way = unit(w.head_ways @ vec(.15 * back, back, 1 - abs(up) * .2))
+    x = unit(np.cross(way, w.head_ways[:, 1]))
+    return {'tuft': (w.on_head(.03, .16, .99), np.column_stack([x, np.cross(way, x), way]))}
+
+
 def person(p):
     return Person(p, BUILD)
 
@@ -140,14 +148,14 @@ def build(pose='stand', **more):
         wide.append(limb(a['shoulder'], a['elbow'], .92, .84))
         wide.append(limb(a['elbow'], a['elbow'] + (a['wrist'] - a['elbow']) * .62, .84, .76))
     skirt = limb(place(0, .05, 14.0), low - up * 1.2, 1.62, 2.05)
-    whole = both(.35, thicker(trunk, .42), skirt, *wide)
+    hem = side(low, -up)
+    whole = both(.35, within(.06, both(.35, thicker(trunk, .42), skirt), hem), *wide)
     waist_at = place(0, 0, 14.6)
     middle = place(0, 0, 21.3)
     neck = lambda q: ((q - middle) @ w.ways(20.0)) @ vec(0, -.50, 1)
-    hem = side(low, -up)
     inside = thicker(skirt, -.30)
     ends = np.vstack([spine, [w.arms[s][k] for s in two for k in ('shoulder', 'elbow', 'wrist')]])
-    put(cut, 'jacket', without(.05, within(.06, whole, neck, hem), lambda q: np.maximum(inside(q), (q - low) @ up - 1.0)), ends, 2.6, 'jacket', .09)
+    put(cut, 'jacket', without(.05, within(.06, whole, neck), lambda q: np.maximum(inside(q), (q - low) @ up - 1.0)), ends, 2.6, 'jacket', .09)
     # Laid over from her right shoulder to her left hip, and bound there, as the lower edges of the sleeves are
     edge = lambda q: ((q - place(0, 0, 16.4)) @ w.ways(16.4)) @ unit(vec(.80, 0, .60))
     ahead = lambda q: ((q - place(0, 0, 16.4)) @ w.ways(16.4))[:, 1] + .5
