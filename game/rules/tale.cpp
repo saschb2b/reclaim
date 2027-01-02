@@ -404,6 +404,7 @@ void Rules::step(double dt, Input input) {
     if (panel.open()) return step_panel(input);
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
+    step_away(dt, input);
     if (input.run) signs.run = 0;
     if (input.tapped_dodge || input.roll) signs.dodge = 0;
     for (double* left : {&signs.run, &signs.dodge}) if (*left > 0) *left = *left > dt + 1e-9 ? *left - dt : 0;

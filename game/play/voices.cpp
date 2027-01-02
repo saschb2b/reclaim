@@ -56,7 +56,7 @@ void Voices::draw(Ink& ink, const State& state, const LandView& view, const Page
     };
     std::vector<Box> others;
     const bool is_hero = now_.who < 0, is_there = !is_hero && static_cast<size_t>(now_.who) < state.people.size();
-    const Box hero = stands(state.hero.x, state.hero.y, state.hero.sits ? kSits : kTall);
+    const Box hero = stands(state.hero.x, state.hero.y, state.kneels() ? kSits : kTall);
     if (is_hero) body_ = hero;
     else others.push_back(hero);
     for (size_t i = 0; i < state.people.size(); i++) {

@@ -249,6 +249,27 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     }
 }
 
+void Trial::take_words(Rules& state) const {
+    std::vector<uint8_t> file;
+    if (!beyond::read_file(path("words"), file)) return;
+    state.after_days.words.assign(file.begin(), file.end());
+    while (!state.after_days.words.empty() && state.after_days.words.back() <= ' ') state.after_days.words.pop_back();
+}
+
+void Trial::come_back(beyond::Input& devices) {
+    devices.controllers.add_script({{12, binding(Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
+    devices.controllers.push_sticks({{kPushes, 1, 0, kStands + 10}});
+}
+
+bool Trial::came_back(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    if (step == 40) printf("she %s\n", state.after_days.sits ? "sits" : "stands");
+    if (step == 40) return menu.page() == Pages::kPlay && save("sits", graphics, canvas, width, height);
+    if (step == kSaysIt) return save("says", graphics, canvas, width, height);
+    if (step == kPushes) stood_ = {state.hero.x, state.hero.y};
+    if (step == kPushes + 1) printf("she walked %.2f px with the first push\n", length(state.hero.x - stood_.x, state.hero.y - stood_.y));
+    return step != kStands || (!state.after_days.sits && save("walks", graphics, canvas, width, height));
+}
+
 void Trial::controls(beyond::Input& devices) {
     const auto tap = [](int step, Key action) { return beyond::ScriptedPress{step, binding(action).pad, step + 2}; };
     devices.controllers.add_script({tap(12, Key::kDown), tap(20, Key::kDown), tap(28, Key::kUse)});

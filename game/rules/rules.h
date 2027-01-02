@@ -22,6 +22,7 @@ public:
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
+    bool come_back(double days);  // after so many of ours without her, right after a journey is opened. Returns whether she sits there
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -56,6 +57,8 @@ public:
     bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
+    bool is_quiet() const;                           // on dry ground, with nothing awake near her and nothing going on
+    Away::Place place_in_story() const;
     struct Made {
         const char *name, *text;
     };
@@ -162,6 +165,8 @@ private:
     void step_sleepers(double dt);
     void step_old(double dt);
     void lie_down(Beast& beast);
+
+    void step_away(double dt, const Input& input);  // away.cpp
 
     // tale.cpp, home.cpp, people.cpp
     void say(int who, const std::string& text);
