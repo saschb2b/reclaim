@@ -144,6 +144,11 @@ int wait_for_reader(FILE* reader) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#if defined(_WIN32)
+    for (int i = 1; i < argc; i++) if (std::string(argv[i]).rfind("TRY_", 0) == 0) _putenv(argv[i]);
+#else
+    for (int i = 1; i < argc; i++) if (std::string(argv[i]).rfind("TRY_", 0) == 0) putenv(argv[i]);
+#endif
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (argc < 2) return printf("shot OUT.png key=value ...\n"), 1;
     std::map<std::string, std::string> given;
