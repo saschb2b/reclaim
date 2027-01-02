@@ -39,7 +39,7 @@ def apron_net():
     return net(okka.apron_as(person())[0], .16, 12, 12)
 
 
-LEAST = {'skirt hem': .45, 'apron hem': .5, 'apron': .5, 'hair': .6}
+LEAST = {'wood': .6, 'stocking': .75, 'boots': .3, 'skirt hem': .45, 'apron hem': .5, 'apron': .5, 'hair': .6}
 
 GROUPS = [
     dict(name='face', parts=['head'], bake=['marks'], how='plain', faces=1300, small=330, sharp=1.9, out=.10, below='scarf'),

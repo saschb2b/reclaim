@@ -23,7 +23,7 @@ MATTERS = {
     'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (150, 142, 134), 'hair': (168, 160, 152), 'hair2': (150, 142, 134),
     # Wool as the brown sheep has it, a skirt dyed with heather until it was neither green nor grey, linen that has been washed a thousand times, and one red thing that she has had since she was young
     'jacket': (92, 68, 60), 'jacket hem': (70, 50, 46), 'shirt': (214, 200, 172), 'skirt': (92, 106, 92), 'skirt hem': (66, 78, 70), 'apron': (224, 210, 180), 'apron hem': (196, 178, 146), 'patch': (138, 152, 150),
-    'scarf': (176, 52, 44), 'scarf dark': (138, 38, 38), 'scarf dot': (232, 206, 160), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (150, 108, 70)}
+    'scarf': (176, 52, 44), 'scarf dark': (138, 38, 38), 'scarf dot': (232, 206, 160), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
 
 # Wide at the shoulders and narrow enough at the waist that one sees the ground between her and her elbows. The head is smaller than Taper's, or nobody would see how wide she is
 BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.55, 4.25), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
@@ -97,10 +97,11 @@ def hair(blow=0.0):
     strip = cap(((0, .672), (18, .662), (40, .606), (56, .500), (66, .400), (78, .300), (100, .26), (180, .24)), .034)
     plain = cap(EDGE, .034)
 
-    def close(p):  # a cloth and no helmet: its folds run from the knot over her head
+    def close(p):  # a cloth and no helmet: its folds run from the knot up to her crown
         q = p - vec(0, .50, .20)
         a = np.arctan2(q[:, 0], q[:, 2] - .55 * q[:, 1])
-        away = smooth(.10, .30, np.linalg.norm(q, axis=1)) * smooth(.02, .34, p[:, 1])
+        r = np.linalg.norm(q, axis=1)
+        away = smooth(.10, .22, r) * smooth(.50, .26, r) * smooth(.02, .34, p[:, 1])
         return plain(p) + .030 * away * (np.abs(np.cos(a * 4.5 + .7 * np.sin(2 * a))) ** .7 - .5)
     full = both(.12, both(.05, close, mirrored(ball((.335, .050, .400), (.060, .100, .135)))),  # her ears are under it
                 within(.05, ball((0, .33, .38), (.290, .225, .270)), lambda p: .15 - p[:, 2]))  # the hair that is wound up under it
@@ -239,7 +240,7 @@ def build(pose='neutral', **more):
         around = [l['ankle'], l['knee'], l['foot'], l['foot'] + l['way'] * w.b['foot'][0] * .75]
         put(cut, f'boot{s}', shape, around, 2.0, 'boots', .13)
         put(cut, f'sole{s}', sole, around[2:], 2.0, 'sole', .13)
-        put(cut, f'leg{s}', limb(l['hip'], l['ankle'], 1.1, .80), [l['hip'], l['knee'], l['ankle']], 1.6, 'skirt hem', .2)
+        put(cut, f'leg{s}', limb(l['hip'], l['ankle'], 1.1, .80), [l['hip'], l['knee'], l['ankle']], 1.6, 'stocking', .2)
     # The knot of her cloth: two short ends and the corner below them
     h = w.on_head
     knot = [both(.12, ball(h(0, .545, .19), vec(.085, .075, .075) * w.b['head']), *[chain(between([h(0, .54, .19), h(s * .13, .60, .15), h(s * .24, .63, .00)], 10), np.interp(np.linspace(0, 1, 10), (0, .5, 1), (.30, .52, .12)), .04, .45, [w.head_ways @ vec(0, 1, .2)] * 9) for s in two]),

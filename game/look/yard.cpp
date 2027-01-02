@@ -35,13 +35,13 @@ void add_fireplace(const Look& look, bool has_kettle, Modeller& to) {
     }
     for (int i = 5; i < 9; i++) place(i);
     if (!has_kettle) return;
-    // Three sticks that lean on each other, and what hangs from them
+    // Three sticks that lean on each other, and what hangs from them, so low that an old woman gets her spoon into it
     const Vector top{0, -2, 27};
     for (const Vector& foot : {Vector{-13, -7, 0}, Vector{13, -7, 0}, Vector{2, 9, 0}}) to.rod({{foot, 0.9}, {{top.x + (top.x - foot.x) * 0.12, top.y + (top.y - foot.y) * 0.12, top.z + 3}, 0.7}}, fresh);
     if (look.autumn) return;
-    to.rod({{top, 0.35}, {{0, -2, 17}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
-    to.ball({0, -2, 12.6}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
-    to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 15.2, 16.2, 0.4, painted(Box::kIron, Matter::kIron));
+    to.rod({{top, 0.35}, {{0, -2, 12}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
+    to.ball({0, -2, 8.8}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
+    to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 11.4, 12.4, 0.4, painted(Box::kIron, Matter::kIron));
     // Stumps to sit on, where the people of the heath have their places (tale.cpp, people.cpp). As narrow as that, or they stand out of a skirt.
     for (const Point& seat : {Point{31, 8}, Point{26, -4}, Point{-30, 4}}) {
         to.rod({{{seat.x, seat.y, 0}, 3.3}, {{seat.x, seat.y, 3.0}, 2.9}}, wood(Box::kDriftDark, 0.9));

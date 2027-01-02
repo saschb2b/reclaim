@@ -17,9 +17,9 @@ STANDS = dict(NEUTRAL, hips=(.25, 0, -.04), below=(0, -1, -1.5), above=(0, 0, 2)
               left=hand((4.3, 0, 8.65), (-1, .05, -.22), (1, -.3, .25), (.1, .25, 1)), right=hand((-4.3, 0, 8.65), (1, .05, -.22), (-1, -.3, .25), (-.1, .25, 1)), fingers={1: .95, -1: .95})
 # And when she has heard it
 HANGS = dict(STANDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.5, -.6, 6.9), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.5, -.6, 6.9), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
-# At the pot, whose middle is 12.5 before her and as high: her back is a table, and her left hand carries it
-COOKS = dict(NEUTRAL, hips=(0, 3.2, -.35), below=(0, 52, 0), above=(0, 60, 0), head=(0, -34, 0), neck=(0, -.4, .2), feet=((2.3, .9, 0), (-2.2, -.2, 0)), toes=((.35, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.15, -1, 0)),
-             left=hand((2.9, -1.1, 6.0), (-.1, -.75, -.65), (1, .35, .2), (1, 0, .2)), right=hand((-2.0, -7.0, 12.6), (.25, -.9, -.35), (-1, .35, .15), (.05, .62, .78)), fingers={1: .55, -1: 1.0}, spoon=1.0)
+# At the pot, whose middle is 13 before her and 9 high (yard.cpp): she folds in her hips like a table, and her left hand on her thigh carries her back
+COOKS = dict(NEUTRAL, hips=(0, 2.6, -.30), below=(0, 44, 0), above=(0, 50, 0), head=(0, -26, 0), neck=(0, -.4, .2), feet=((2.3, .9, 0), (-2.2, -.2, 0)), toes=((.35, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.15, -1, 0)),
+             left=hand((2.7, -1.9, 6.9), (-.15, -.60, -.80), (1, .55, .2), (-1, 0, .2)), right=hand((-2.2, -9.2, 14.6), (.25, -.9, -.35), (-1, .25, .25), (.05, .50, .86)), fingers={1: .55, -1: 1.0}, spoon=1.0)
 # On a stump: one leg stretched out to the fire, both hands on the other knee
 SITS = dict(NEUTRAL, hips=(0, .2, SEAT + 1.55 - HIPS), below=(0, -3, 0), above=(0, 4, 0), head=(0, -12, 0), feet=((2.5, -8.6, 0), (-2.3, -2.3, 0)), toes=((.30, -1, .55), (-.25, -1, 0)), knees=((.15, -.2, 1), (-.30, -.9, 1)),
             left=hand((-.7, -4.6, 7.6), (-.90, -.35, -.2), (1, .2, -.5), (.1, -.35, 1)), right=hand((-3.3, -4.5, 7.6), (.25, -.95, -.25), (-1, .2, -.4), (.5, -.2, 1)), fingers={1: .55, -1: .55})
