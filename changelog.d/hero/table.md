@@ -1,0 +1,1 @@
+- **Gran and Taper sit at the table.** Gran takes beans out of their pods and pours tea, and Taper, who is six, sips hers until she falls asleep. Then Gran brings her to bed.

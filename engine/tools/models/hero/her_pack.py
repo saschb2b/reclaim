@@ -8,6 +8,8 @@ from multiprocessing import Pool
 
 import numpy as np
 
+import bed_moves
+import table_moves
 from her_bones import GROWN, Skeleton, weights
 from light_show import Light
 from pack import TO, Y_UP, bound, fewer, finished, movement
@@ -18,7 +20,9 @@ EACH = 20  # moments in a second that are worked out: nobody here is quick
 
 @lru_cache
 def moves(hero):
-    return importlib.import_module(f'{hero}_moves').MOVES
+    """Also those of the evening, which both have together."""
+    own = importlib.import_module(f'{hero}_moves').MOVES
+    return {**own, **table_moves.AT_TABLE.get(hero, {}), **bed_moves.AT_BED.get(hero, {})}
 
 
 @lru_cache

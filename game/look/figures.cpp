@@ -374,6 +374,7 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
 // Her legs are short: she hops when she creeps, and what is a walk for Taper is half a run for her.
 Figures::Shown Figures::shown_of(One& one, const Hero& young, const Rules& state) const {
     constexpr double kCreeps = 64, kWalks = 120, kLetsGo = .9;  // pixels in a second: up to half a push she creeps
+    if (state.supper.taper != State::Supper::kIsUp) return shown_at_supper(young.dir, state.supper.taper, state.supper.taper_for);
     Shown shown;
     shown.is_there = young.young;
     shown.turned = degrees_of(young.dir), shown.half = 4, shown.over = 0.12;
@@ -401,6 +402,7 @@ Figures::Shown Figures::shown_of(One&, const State::Hat& hat) const {
 }
 
 Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& state) const {
+    if (person.kind == Person::kHer && state.supper.gran != State::Supper::kNothing) return shown_at_supper(person.dir, state.supper.gran, state.supper.gran_for);
     if (person.kind == Person::kHer) return state.at_bench ? shown_of_gran(one, person, state) : shown_of_her(one, person, state);
     Shown shown;
     shown.turned = degrees_of(person.dir);
@@ -537,25 +539,6 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     if (one.kind == kWolf && one.number == kSnorer) one.living.lain = one.living.line;  // It oversleeps, and one sees on which side.
     std::copy_n(what.earth, 3, one.living.earth), one.living.cracks = static_cast<float>(what.cracks);
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
-}
-
-// What somebody holds goes where the hands are now, so it comes with them from one movement to the next (held.py has where a hand has it).
-void Figures::hold(One& one, const Rules& state) const {
-    one.living.holds = {};
-    if (one.kind != kYoung || !state.basket || !one.living.kind) return;
-    const HeroBody& body = one.living.kind->body;
-    std::vector<float> rows;
-    body.bend(one.living.pose, rows, {});
-    const auto place = [&](const char* name) {
-        const auto bone = static_cast<size_t>(std::max(body.bone(name), 0));
-        const float *const row = &rows[12 * bone], *const at = body.bones[bone].at;
-        const auto part = [&](size_t k) { return static_cast<double>(row[4 * k] * at[0] + row[4 * k + 1] * at[1] + row[4 * k + 2] * at[2] + row[4 * k + 3]); };
-        return Vector{part(0), part(1), part(2)};
-    };
-    const Vector middle = (place("hand_l") + place("hand_r")) * 0.5 + Vector{0, 0.33, 1.81};  // from her wrists to the middle of the rim
-    Living::Holds& holds = one.living.holds[0];
-    holds.kind = &kinds_[kHeld], holds.part = kinds_[kHeld].body.bone("basket");
-    holds.at[0] = static_cast<float>(middle.x), holds.at[1] = static_cast<float>(middle.y), holds.at[2] = static_cast<float>(middle.z);
 }
 
 // --- Struck ----------------------------------------------------------------------------------------------------------------
@@ -740,6 +723,12 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         }
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
+        // At the table both lean over it, and it is drawn in one piece with the stools below them. So they come after that.
+        using Supper = State::Supper;
+        constexpr double kTableFoot = Indoors::kFront - 56;
+        const Supper& supper = state.supper;
+        const bool gran_is_there = (supper.gran >= Supper::kShells && supper.gran <= Supper::kLaughs) || supper.gran == Supper::kGazes, taper_is_there = supper.taper >= Supper::kKneels && supper.taper <= Supper::kSnores;
+        if ((one.kind == kHer && gran_is_there) || (one.kind == kYoung && taper_is_there)) stand.spot.order = std::max(foot, kTableFoot + 1);
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
         if (one.shown.buried > 0.05 && one.kind != kSmall) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};
         else if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
