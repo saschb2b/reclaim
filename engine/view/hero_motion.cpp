@@ -186,7 +186,7 @@ bool HeroMotion::has_way(HeroMoment::Act act) { return act >= 0 && kPlans[act].h
 bool HeroMotion::kneels() const { return now_ && (now_->name.rfind("kneels", 0) == 0 || now_->name.rfind("pours", 0) == 0); }
 
 bool HeroMotion::has_hat_off() const {
-    constexpr double kTaken = 0.30;  // his hand is at its brim (taper_moves.kneels)
+    constexpr double kTaken = 0.36;  // the hat has left her head (taper_moves.kneels)
     if (!kneels()) return false;
     const auto ends = [&](const char* with) { return now_->name.size() > 6 && now_->name.compare(now_->name.size() - 6, 6, with) == 0; };
     return now_->name == "kneels_first" ? part_ > kTaken : ends("_after") ? part_ < 1 - kTaken : true;
