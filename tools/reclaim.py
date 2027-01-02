@@ -100,7 +100,7 @@ def arguments():
     build = does.add_parser('build')
     build.add_argument('--github', action='store_true', help='bring the programs of a pushed commit from GitHub')
     build.add_argument('--of', default='HEAD', help='which commit, with --github')
-    build.add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
+    build.add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear', 'edge'])
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)

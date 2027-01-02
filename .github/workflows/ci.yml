@@ -78,7 +78,7 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.build/ccache
       CCACHE_MAXSIZE: 600M
-      PROGRAMS: shot small_walk reclaim trace hear
+      PROGRAMS: shot small_walk reclaim trace hear edge
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
