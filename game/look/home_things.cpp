@@ -319,7 +319,7 @@ void add_husk(const Vector& middle, double way, double light, Modeller& to) {
 }
 
 // How many pods each size of the heap has. She has taken the beans out of all the others.
-constexpr int kHeap[] = {0, 6, 13, 21, 30};
+constexpr int kHeap[] = {0, 5, 11, 18, 25};
 
 }  // namespace
 
@@ -327,9 +327,9 @@ constexpr int kHeap[] = {0, 6, 13, 21, 30};
 void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     const double z = high;
     // Sixty years of cups have stained the wood where she sits. They are only colour, and one of them never closed.
-    constexpr Vector kRings[] = {{-66.6, -58.6, 1}, {-64.9, -58.2, 0.66}, {-66.9, -61.6, 0.94}};  // its middle, and how much of it there is
+    constexpr Vector kRings[] = {{-62.4, -58.8, 1}, {-60.6, -58.3, 0.66}, {-61.7, -60.9, 0.94}};  // its middle, and how much of it there is
     for (const Vector& ring : kRings) {
-        to.surface(1, 24, wood(Box::kPlankDark, 0.98 + 0.03 * (ring.x + 66), 1), [&](double across, double way) {
+        to.surface(1, 24, wood(Box::kPlankDark, 0.98 + 0.03 * (ring.x + 62), 1), [&](double across, double way) {
             const double angle = ring.x + kTau * ring.z * way, out = 1.68 + (across - 0.5) * (0.16 + 0.16 * noise(way * 5, ring.x, 525)) * (ring.z < 1 ? smooth(0, 0.12, way) * smooth(0, 0.12, 1 - way) : 1);
             return Vector{ring.x + std::cos(angle) * out, ring.y + std::sin(angle) * out * 0.92, z + 0.03};
         });
@@ -381,10 +381,13 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     if (autumn || tea.pods <= 0) return;
     const int pods = kHeap[std::min(tea.pods, 4)];
     for (int i = 0; i < pods; i++) {
-        // The lowest ones lie next to each other, and the others across them.
-        const int layer = i < 11 ? 0 : i < 20 ? 1 : i < 26 ? 2 : 3, first = layer == 0 ? 0 : layer == 1 ? 11 : layer == 2 ? 20 : 26, many = layer == 0 ? std::min(pods, 11) : layer == 1 ? 9 : layer == 2 ? 6 : 4;
-        const double angle = kTau * (i - first) / many + layer * 0.7, far = (pods < 11 ? 1.5 : 2.5) * (1 - 0.27 * layer) * (0.55 + 0.6 * hash(i, 1, 527));
-        add_pod({-62.6 + std::cos(angle) * far * 1.15, -60.2 + std::sin(angle) * far * 0.85, z + 0.5 + 0.72 * layer}, angle + 1.2 + 1.3 * hash(i, 2, 527), 0.3 * (hash(i, 3, 527) - 0.5) * (layer > 0), 1.75 + 0.35 * hash(i, 4, 527), 0.78 + 0.1 * layer + 0.14 * hash(i, 5, 527), to);
+        // The lowest ones lie next to each other, and the others across them. All of them are near enough that she need not get up.
+        constexpr int kLayers[] = {0, 9, 16, 21, 25};
+        int layer = 0;
+        while (i >= kLayers[layer + 1]) layer++;
+        const int first = kLayers[layer], many = std::min(pods, kLayers[layer + 1]) - first;
+        const double angle = kTau * (i - first) / many + layer * 0.7, far = 1.75 * (1 - 0.24 * layer) * (0.5 + 0.6 * hash(i, 1, 527));
+        add_pod({-66.0 + std::cos(angle) * far, -60.8 + std::sin(angle) * far * 0.8, z + 0.5 + 0.78 * layer}, angle + 1.2 + 1.3 * hash(i, 2, 527), 0.3 * (hash(i, 3, 527) - 0.5) * (layer > 0), 1.5 + 0.35 * hash(i, 4, 527), 0.74 + 0.1 * layer + 0.16 * hash(i, 5, 527), to);
     }
     for (int i = 0; i < 3 + (kHeap[4] - pods) / 2; i++) {
         const double angle = i * 2.4, far = 0.62 * std::sqrt(static_cast<double>(i));
