@@ -149,7 +149,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 ## Not decided yet
 
-- *Proposal:* what Gran had to do with the dry springs, and why she never told. [One page](WHAT-GRAN-DID.md) has it, and gives away the largest secret of the game.
+- *Proposal:* why the springs are dry, why the land gets up, and what Gran had to do with it. [One page](THE-CIRCLE.md) has it, and gives away the whole story.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the ashes into it and hopes that Gran gets up again, and she never says so. Gran does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. So something of Gran is still with Taper when the jar is empty.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
 - *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.

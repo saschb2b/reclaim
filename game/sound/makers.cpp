@@ -1,5 +1,6 @@
 #include "game/sound/makers.h"
 
+#include "game/sound/dry.h"
 #include "game/sound/sleep.h"
 #include "game/sound/strikes.h"
 #include "game/sound/tools.h"
@@ -161,15 +162,6 @@ Wave deep(uint32_t seed) {
     }
     return in;
 }
-
-// How a foot presses: first the heel, then the ball, and between the two a little less.
-double presses(double t, double heel, double ball) {
-    return std::exp(-std::pow((t - heel) / 0.022, 2)) + 0.75 * std::exp(-std::pow((t - ball) / 0.040, 2));
-}
-
-// Whoever runs comes down with the whole foot in one blow and is gone again sooner. In a recording of one person on sand a run is there after 50 ms and a walk
-// after 85, and it lasts 160 ms instead of 220.
-double strikes(double t, double at) { return std::exp(-std::pow((t - at) / (t < at ? 0.012 : 0.042), 2)); }
 
 // The ground gives a dull knock, and what lies loose on it grinds while the foot rolls over it.
 Wave earth_step(int k, bool runs) {
@@ -363,6 +355,7 @@ Wave made(int which) {
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
     if (which >= kSnores) return snore(which - kSnores);
+    if (which >= kStrawSteps) return which < kStrawEnd ? straw_step(which - kStrawSteps, false) : which < kHeatherEnd ? heather_step(which - kHeatherSteps, false) : which < kHeatherRuns ? straw_step(which - kStrawRuns, true) : heather_step(which - kHeatherRuns, true);
     if (which >= kMisses) return which < kMissEnd ? miss(which - kMisses) : which < kPeatEnd ? peat(which - kPeats, false) : which < kClinkEnd ? clink(which - kClinks) : peat(which - kLasts, true);
     const int run = which - kRuns, k = run % kRunsOfEach;
     return run < kRunsOfEach ? earth_step(k, true) : run < 2 * kRunsOfEach ? grass_step(k, true) : run < 3 * kRunsOfEach ? sand_step(k, true) : stone_step(k, true);
@@ -386,6 +379,7 @@ const char* name_of_sound(int which) {
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
     if (which >= kSnores) return "snore";
+    if (which >= kStrawSteps) return which < kStrawEnd ? "step-straw" : which < kHeatherEnd ? "step-heather" : which < kHeatherRuns ? "step-straw-run" : "step-heather-run";
     if (which >= kMisses) return which < kMissEnd ? "miss" : which < kPeatEnd ? "hit" : which < kClinkEnd ? "hit-stone" : "last-hit";
     constexpr const char* kRunNames[] = {"step-earth-run", "step-grass-run", "step-sand-run", "step-stone-run"};
     return kRunNames[(which - kRuns) / kRunsOfEach];

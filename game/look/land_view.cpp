@@ -121,7 +121,7 @@ void LandView::begin(const Rules& state) {
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
-    snorer_ = {};
+    snorer_ = {}, figures_.snorer = &snorer_;
     figures_.begin();
     is_ready_ = false, is_new_ = true;
     run_.begin(state.hero);
