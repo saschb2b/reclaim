@@ -94,8 +94,8 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
 }
 
 // A pine that died long ago is silver-grey, and darker than the ground in the sun. So much of its light a dead one keeps, and of the pale picture of it (of 255).
-constexpr double kOfDead = 0.60;
-constexpr uint32_t kSilver = 84;
+constexpr double kOfDead = 0.90;
+constexpr uint32_t kSilver = 140;
 
 // A dead one has neither bark nor moss, and no grass grows at its foot. When the water is there all of that comes back in patches. What is so dry that no leaf
 // will ever hide it falls off then: that is further than `reach` from the middle of the trunk.
@@ -126,7 +126,7 @@ void add_bare_bough(const Vector& from, double turn, double far, double thick, i
     const auto dice = [&](int salt) { return hash(own, number, 900 + salt) * 2 - 1; };
     const auto on = [&](double way, double along) { return Vector{std::cos(way) * along, std::sin(way) * along, along * 0.22}; };
     const Vector knee = from + on(turn + 0.20 * dice(0), far * 0.50), tip = knee + on(turn + 0.45 * dice(1), far * 0.50);
-    constexpr double kDark = 0.32;  // from above it is less pale than the ground
+    constexpr double kDark = 0.45;  // from above it is less pale than the ground
     Limb limb;
     limb.bends = {{from, thick, kDark}, {knee, thick * 0.62, kDark}, {tip, 0.22, kDark}};
     limb.bark = BarkSort::kBare;

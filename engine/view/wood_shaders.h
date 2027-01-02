@@ -157,13 +157,13 @@ void find_wood(vec3 even, vec3 eye, float wet, float size, float shows) {
     hue = tone < 0.5 ? mix(Wood[0], Wood[1], clamp(tone * 2.0, 0.0, 1.0)) : mix(Wood[1], Wood[2], clamp(tone * 2.0 - 1.0, 0.0, 1.0));
     hue *= mix(0.62, 1.0, furrow);
     float grey = dot(hue, vec3(0.30, 0.59, 0.11));
-    if (bare) hue = mix(hue, grey * vec3(1.55, 1.57, 1.56), 0.93);
+    if (bare) hue = mix(hue, grey * vec3(1.06, 0.99, 0.88), 0.93);  // silver, and a little warm
     else if (pale) hue = grey * vec3(1.42, 1.44, 1.30);
     else if (red) hue = grey * vec3(1.62, 0.86, 0.60);
     else if (deep) hue = mix(hue, vec3(grey), 0.35) * vec3(0.72, 0.66, 0.62);
     else if (olive) hue = grey * vec3(1.12, 1.06, 0.72);
 #ifndef FULL
-    if (bare) hue *= 0.58;  // On the page of plants pale wood would shine later, when the light of the room comes to that of its picture.
+    if (bare) hue *= 0.86;  // On the page of plants pale wood would shine later, when the light of the room comes to that of its picture.
 #endif
     hue = mix(hue, Wood[5] * (0.80 + 0.4 * fine.z), lichen * 0.75);
     // Moss is yellow green where light falls on it, blue green in the shade, and brown between its cushions.
