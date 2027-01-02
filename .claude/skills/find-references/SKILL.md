@@ -33,7 +33,7 @@ It takes about ten seconds and needs no key. It prints where the sheet is, and y
 | **Storyboards,** colour scripts, backgrounds | `animation` with `storyboard`, `color script`, `background`, or a film | The boards of *ParaNorman* in three greys |
 | How many people draw one thing | `drawings` | Five boards of the kind that the owner had sent |
 | Land and weather as a mood | `paintings` with one word: `heath`, `drought`, `storm` | Few, but good ones |
-| A plant or an animal | `nature` and its name. The Latin one is exact | Thirty photographs of golden plovers, from near and far, standing and flying |
+| A plant or an animal | `nature` and its name. The Latin one is exact. A last word asks for more: `young`, `egg`, `track`, `feather`, `flower`, `seed`, `autumn`, `bare` | `pluvialis apricaria young` brings chicks. Without `young` all thirty were grown birds |
 | **Land, farms, mills, weirs, walls, ways** | `land` | Thirty peat bogs. This is what our heath is made of |
 | Old tools, clothes, pots, furniture | `things` | Museums. Much of it was made for the rich, so look for what people used every day |
 | Ground, bark, stone, a roof from near | `ground` | On the sheet a ball shows how deep it is. `--take` brings the flat picture |
