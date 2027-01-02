@@ -707,8 +707,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             show();
             uint8_t pixel[4];
             draw_.graphics.read(canvas_, {0, 0, 1, 1}, pixel);
+            check.picture(started, Clock::now(), playing);
             check.after(pages_.open() ? "Title" : "Screen");
-            check.picture((Clock::now() - started) * 1000);
             if (step == 430) return pages_.continuing && playing && rules_.hero.x < 680 && check.passed();
             continue;
         }
@@ -849,8 +849,8 @@ static int play(int argc, char** argv, reclaim::Film& film) {
         } else {
             trial.visit = visit;
             if (trial.asleep) devices.controllers.add_script({{96, reclaim::binding(reclaim::Key::kUse).pad, 99}}, beyond::ControllerKind::kXbox);
-            else if (visit != EveningRun::kAll) devices.controllers.add_script({{12, reclaim::binding(reclaim::Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
-            else if (camp) devices.controllers.add_script({{12, reclaim::binding(reclaim::Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
+            else if (visit != EveningRun::kAll) devices.controllers.add_script({{reclaim::CampCheck::kContinue, reclaim::binding(reclaim::Key::kUse).pad, reclaim::CampCheck::kContinue + 2}}, beyond::ControllerKind::kXbox);
+            else if (camp) devices.controllers.add_script({{reclaim::CampCheck::kContinue, reclaim::binding(reclaim::Key::kUse).pad, reclaim::CampCheck::kContinue + 2}}, beyond::ControllerKind::kXbox);
             else if (resume) trial.resume(devices, keys);
             else if (pages) trial.pages(devices, keys);
             else if (maps) trial.maps(devices, keys);

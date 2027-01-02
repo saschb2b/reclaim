@@ -120,6 +120,11 @@ void test_drawing(Drawing& drawing, Quality quality) {
     }
     LivingPage living(graphics);
     living.ask_for(small, quality != Quality::kSmallest);
+    // A program that no recording could have seen yet.
+    const int copy = small.front();
+    small.push_back(graphics.add_shader("newcomer", graphics.vertex_text(copy), graphics.fragment_text(copy)));
+    bool newcomer = false;
+    graphics.on_draw = [&](std::string_view name) { if (name == "newcomer") newcomer = true; };
     for (const int shader : small) {
         while (!graphics.is_prepared(shader)) graphics.prepare_shader(shader);
     }
@@ -139,6 +144,8 @@ void test_drawing(Drawing& drawing, Quality quality) {
         check(!uses.work(quality, place, small, 1) && uses.done().count == before + count, "and nothing is left after that");
         seen += count;
     }
+    graphics.on_draw = {};
+    check(newcomer, "an unrecorded shader draws before play");
     check(small.size() > 8 && seen > static_cast<int>(small.size()), std::to_string(small.size()) + " shaders draw in " + std::to_string(seen) + " ways");
     uses.work(quality, FirstUses::kTitle, small, 1000);
     check(uses.done().count > seen, "somebody else may begin anew");

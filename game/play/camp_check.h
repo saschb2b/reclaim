@@ -56,13 +56,23 @@ public:
         missing_.clear();
     }
 
-    void picture(double ms) {
+    static constexpr int kContinue = 12;
+    void picture(double started, double now, bool playing) {
+        const double ms = (now - started) * 1000;
+        if (step == kContinue) pressed_ = started;
+        if (playing && !pictures_) std::printf("Continue to heath %.3f ms\n", (now - pressed_) * 1000);
+        if (playing) {
+            pictures_++;
+            if (ms > worst_) worst_ = ms, where_ = step;
+        }
         if (!step || step == footprint_ || step == camp_) {
             std::printf("step %d %s %.2f ms\n", step, !step ? "title" : step == footprint_ ? "footprints" : "camp", ms);
+            std::fflush(stdout);
         }
     }
 
     bool passed() const {
+        std::printf("%d pictures in play. Worst %.2f ms at step %d.\n", pictures_, worst_, where_);
         if (camp_ < 0 || footprint_ < 0) std::puts("The walk missed the camp or the footprints.");
         return !late_ && camp_ >= 0 && footprint_ >= 0;
     }
@@ -77,7 +87,8 @@ private:
     beyond::Graphics& graphics_;
     std::set<std::string_view> drawn_, missing_;
     std::set<int> prepared_;
-    int footprint_ = -1, camp_ = -1;
+    int footprint_ = -1, camp_ = -1, pictures_ = 0, where_ = 0;
+    double pressed_ = 0, worst_ = 0;
     bool active_ = false, late_ = false;
 };
 

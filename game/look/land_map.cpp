@@ -108,6 +108,10 @@ Pixels rough_picture() {
 
 }  // namespace
 
+// Register the program with the rest of the land, before the loading picture.
+LandMap::LandMap(Drawing& drawing, LandView& view)
+    : graphics_(drawing.graphics), drawing_(drawing), view_(view), shader_(graphics_.add_shader("Map", kVertex, kFragment)) {}
+
 void LandMap::make_mask() {
     const Land& land = state_.land;
     std::vector<float> been(land.cells()), water(land.cells());
@@ -183,10 +187,7 @@ void LandMap::begin(const Rules& state, Point middle) {
     if (is_other || state.awake != state_.awake || state.autumn != state_.autumn || (state.awake && std::fabs(state.wake - state_.wake) > 0.05)) is_whole_ = false;
     state_ = state;
     state_.rain = state_.wet = state_.clouds = 0;
-    if (shader_ < 0) {
-        shader_ = graphics_.add_shader("Map", kVertex, kFragment);
-        rough_ = graphics_.add_texture(rough_picture());
-    }
+    if (!rough_) rough_ = graphics_.add_texture(rough_picture());
     make_mask();
     if (is_other) make_way();
     const Rectangle part = view_.above();
