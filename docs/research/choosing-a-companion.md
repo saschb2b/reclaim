@@ -41,9 +41,8 @@ Whatever has a link is a finding. Helpers have read these pages, and I have not 
 | Warns | Flaps | Its grass stands up, and it points | Covers its water |
 | Sleeps as | A lump of clay with a shoot | A clump of grass | A puddle |
 
-- **The night.** The pack digs out a nest with three lumps. When it is gone, all three wake in the lee of the old boat. Each does what it always does, and there is no hurry. Taper kneels down in front of one and holds out her hand. It comes, and that is the choice.
-- **The others come along,** too. Nobody is left in the dark. At the camp they live with Fenna, and every evening they are busy with something else.
-- **One may change one's mind until the first evening.** Whoever gets Taper's water then stays with her. Watering is in the story anyway, and now it also means yes.
+- **The night, as `story` and the lead have it now.** Two hills dig out a nest. One sees all three alive, each in its own way. Then the hills drink them dry, and three dry lumps lie in the wind. Taper has one sip left. Whoever gets it wakes up, and that is the choice. It stays.
+- **The other two come along,** as lumps, one under each arm. Fenna waters them the same night, and they live with her.
 - **The same for all:** the story, the water, what they notice and when, how far one sees it, and that they cannot be lost.
 - **Different:** body, gait, sleep, voice, the sign for a warning, and the place on Taper.
 
@@ -70,7 +69,7 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 
 - **People will say "Pokémon".** Three small ones are enough for that. It gets worse with a fire, a plant and a water one, so there are none.
 - **Last sip lost before.** Of three strangers [none would have taken it along](last-sip.md). Low, wide and carried is a new try.
-- **All three wake up, so no one wakes up for her alone.** That was the best of [the first night](../FIRST-NIGHT.md). It has to come back in the moment in which one of them takes her hand.
+- **Once all three were to wake up by themselves.** Then nobody would have woken up for her alone, and that was the best of [the first night](../FIRST-NIGHT.md). So now there is one sip.
 
 ## Not found
 
