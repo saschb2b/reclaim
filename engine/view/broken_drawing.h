@@ -93,8 +93,8 @@ private:
     std::vector<Flying> flying_;
     std::vector<Corner> corners_;
     int lying_mesh_ = 0, flying_mesh_ = 0;  // in Graphics, and nothing before something breaks
-    int still_mesh_ = 0, moving_mesh_ = 0;  // the same for loose bodies,
-    uint32_t still_ = 0, moving_ = 0;       // and what these were made from (LooseBodies::Block::version)
+    int still_mesh_ = 0, moving_mesh_ = 0, many_mesh_ = 0;  // the same for loose bodies,
+    uint32_t still_ = 0, moving_ = 0, many_ = 0; // and what these were made from (LooseBodies::Block::version)
     bool around_ = false;                // the eye of this picture goes around the player
     BonePicture bone_;
     size_t at_ = 0, end_ = 0;            // the present part in runs_
