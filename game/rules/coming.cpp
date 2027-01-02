@@ -84,20 +84,26 @@ double covers_bed(const LandCorner& at) { return at.water + 14 / kDay * (1 - smo
 double wet_there(const LandCorner& at, double days) {
     // Clay takes the water up far beyond its edge, and more slowly than that gets there. And all of the land is dark from the rain, until it dries from its high places down.
     const double fell = smooth(kFalls, kFell, days), dries = kDriesFirst + kLowLater * at.low, wide = 24 + 34 * at.low;
+    if (at.inside <= -wide && days >= dries + kDries) return 0;  // far from the water, and dry again
     const double from_rain = kFromRain * fell * (1 - smooth(dries, dries + kDries, days)), takes = fell * clamp((days + kAhead - at.water) / kTakes, 0, 1);
     return std::max(from_rain, kFromWater * takes * (0.45 * smooth(-wide, -wide * 0.35, at.inside) + 0.55 * smooth(-wide * 0.45, -2, at.inside)));
 }
 
 double green_there(const LandCorner& at, double days) {
-    if (at.inside > kInWater) return clamp((days - covers_bed(at)) / kCovers, 0, 1);
-    const double part = clamp((days - begins_green(at)) / kGreens, 0, 1);
-    return part <= 0 || part >= 1 ? part : std::pow(part, 0.8);
+    return green_there(green_time(at), is_bed(at.inside), days);
 }
+
+double green_there(const Span& time, bool is_bed, double days) {
+    const double part = clamp((days - time.first) / (time.last - time.first), 0, 1);
+    return is_bed || part <= 0 || part >= 1 ? part : std::pow(part, 0.8);
+}
+
+bool is_bed(double inside) { return inside > kInWater; }
 
 Span wet_time(const LandCorner& at) { return {kFalls, std::max({kFell, kDriesFirst + kLowLater * at.low + kDries, at.water - kAhead + kTakes})}; }
 
 Span green_time(const LandCorner& at) {
-    if (at.inside > kInWater) return {covers_bed(at), covers_bed(at) + kCovers};
+    if (is_bed(at.inside)) return {covers_bed(at), covers_bed(at) + kCovers};
     return {begins_green(at), begins_green(at) + kGreens};
 }
 

@@ -49,9 +49,9 @@ void water() {
     check(w.state == Beast::kSleep && w.x == at.x && w.y == at.y, "sleep through the first rain");
     g.run(4);
     g.bring_all_water();
-    g.clock = Rules::kSunset - 0.1 / kDay;
+    g.clock = Rules::kLakeWalk - 0.1 / kDay;
     g.run(1.45);
-    check(w.rising > 0 && w.x == at.x && w.y == at.y, "stand up slowly at sunset");
+    check(w.rising > 0 && w.x == at.x && w.y == at.y, "stand up slowly before sunset");
     g.run(0.3);
     check(w.x != at.x || w.y != at.y, "leave for the lake once up");
 }

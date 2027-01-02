@@ -4,7 +4,7 @@
 Documents, skills, changelog entries and tools need only the host tests. These take no build place.
 A game change adds the game build and its tests. GitHub runs the engine tests before merge.
 An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
-Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Before a handoff to the owner `python3 tools/reclaim.py check all` tries the engine on the local graphics card. Everything else is [a job for GitHub](#the-whole-check).
 Each name or prefix must match here. A missing test fails the check even when all other names pass.
 Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
@@ -16,6 +16,19 @@ Without names the last line counts Linux-only tests left out of the selected gro
 
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
+
+## The whole check
+
+It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself. For a draft or any other branch, ask for it:
+
+```sh
+gh workflow run ci.yml --ref AREA/topic
+gh run list --workflow ci.yml --branch AREA/topic --limit 1
+```
+
+On a PC that several share, run only the tests that your change touches, and take your pictures and measurements there. On 2 January 2027 three whole checks held all the places here while eight others waited to take one picture.
+
+`check all` stays for two cases: a version that goes to the owner, and a test that behaves differently on a real graphics card.
 
 ## Picture time
 
@@ -78,7 +91,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
-- `rules_waking` wakes the pack with a blow and at sunset. The rain leaves it asleep. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
+- `rules_waking` wakes the pack with a blow and before sunset. The rain leaves it asleep. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
 - `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds the waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
 - `rules_bank` builds a bank that breaks off to the east, then one to the west. A guard stands 60 pixels below it, at eleven places. Before the edge he sees her, 24 pixels behind it he does not, and both ends of each line agree.
 - `rules_hill` gives one awake guard the same forty crossings on level grass and at three places on a rise. It checks sight from both ends of each line. It tries a stone and a nose separately. In the hollow a spark has five seconds to reach two lines three cells away, uphill and downhill. A miss costs the whole five seconds. The same seeds run at four hours, with the wind dying across the slope.

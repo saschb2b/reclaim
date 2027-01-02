@@ -13,6 +13,7 @@ void Bench::leaves() {
     State saved;
     if (again) saved = std::move(static_cast<State&>(game));
     begin(kGrown);
+    Gate::build(game.land);
     if (again) {
         saved.land = std::move(game.land);
         static_cast<State&>(game) = std::move(saved);
@@ -20,6 +21,7 @@ void Bench::leaves() {
         prints = game.prints;
     } else {
         game.opening = State::kAutumn;
+        game.gate = 0;
         game.autumn = true;
         game.story.at = 9;
         game.hero.x = kSeat.x, game.hero.y = kSeat.y, game.hero.sits = true;
@@ -33,6 +35,7 @@ void Bench::leaves() {
         game.people.push_back(harm);
     }
     Indoors::build(game.land);
+    Gate::open(game.land, game.gate > 0.5);  // The ground agrees with the gate before her first step.
     game.wind.a = 0, game.wind.lee_is_east = true;
     game.step_indoors(kStep);
     if (Indoors::has(game.hero.x, game.hero.y)) game.indoors.much = 1;
@@ -99,7 +102,7 @@ void Bench::autumn(Input input) {
         } else if (!game.talked[Talk::kAtGate]) {
             if (length(h.x - harm.x, h.y - harm.y) < kReach) game.begin_talk(Talk::kAtGate, 0);
         } else {
-            harm.walks = game.walk_to(harm, kGate.x, kGate.y - 28, 48, kStep) > 2;
+            harm.walks = game.walk_to(harm, kGate.x, kGate.y + 22, 48, kStep) > 2;
             if (!harm.walks) {
                 if (!game.gate) game.tell(Event::kGate, kGate.x, kGate.y);
                 game.gate = std::min(1., game.gate + kStep / 0.6);
@@ -109,6 +112,7 @@ void Bench::autumn(Input input) {
         // The posts leave a wide opening. No way out round the back of the gate.
         h.x = std::min(h.x, game.gate == 1 && std::abs(h.y - kGate.y) < 24 ? 755. : kGate.x - 12);
     }
+    Gate::open(game.land, game.gate > 0.5);
     game.hat.at = {h.x, h.y};
     game.hat.height = h.sits ? (game.hat.lifted ? 28 : 17) : 22;
 }
