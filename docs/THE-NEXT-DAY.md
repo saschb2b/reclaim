@@ -63,7 +63,7 @@ It begins when Taper comes to Okka's tub. Okka has pulled a large wet blanket ou
 > **Taper:** Why don't you want anybody to go up there?
 > **Okka:** My mother died there. She lay down beside the spring one evening, and in the morning she was dead.
 > **Taper:** I'm so sorry, Okka.
-> **Okka:** Your gran had gone up with her, so she wouldn't be alone. In the morning Rike was gone.
+> **Okka:** Your gran had gone up with her, so she wouldn't be alone. And that same night Rike ran away.
 > **Okka:** I never heard from her again. I thought it was my fault. Did she tell you why she left?
 
 The blanket stops turning, whatever the player does. For about three seconds nobody says anything. Taper looks at the blanket and not at Okka.
@@ -143,7 +143,7 @@ It begins at the foot of the rise. The six lie around the stone, with grass on t
 **What one hears:** as long as the one snores, nobody is listening. When it stops, Taper has to stand still until it begins again.
 **If not:** the snoring goes on, and nobody comes.
 
-Whoever goes up beside the ditch can do that, too. Then the wind decides, as [everywhere on the heath](GAME.md#the-first-land-the-heath).
+One can also leave the ditch out and go up over the open ground. There the wind decides whether the hills smell Taper, as [everywhere on the heath](GAME.md#the-first-land-the-heath).
 
 If the hills wake up, they chase her to the foot of the rise. Then they go back and lie down. If one of them knocks her down, she wakes up at the foot of the rise, and the jar stands beside her. Nothing gets lost.
 
@@ -186,7 +186,7 @@ For about four seconds nothing happens. Taper looks at the ground as if she was 
 
 ### TheyGetUp
 
-All six hills get up at the same time. They stand around Taper, and their dark hollows point at the ground in front of her. One hears them draw in air.
+All six hills get up at the same time. They stand around Taper, and the dark hollows that they have for a face point at the ground in front of her. One hears them draw in air.
 
 **The player:** can do whatever they like. The hills do not look at her.
 **If not:** Taper stays on her knees and puts one arm round the jar.
@@ -218,10 +218,10 @@ Okka does not answer.
 **The player:** goes to her.
 **If not:** Taper gets up after a few seconds and turns to her.
 
-> **Taper:** Aren't you glad?
+> **Taper:** Okka? What's wrong?
 > **Okka:** I thought it didn't work any more.
 > **Taper:** What didn't?
-> **Okka:** Not here. Please come away from there.
+> **Okka:** I don't want to talk about it here. Please come away.
 
 She puts the strip of cloth into her pocket and holds out her hand. This page ends here. The lake is filling up, and everybody is waiting at the camp.
 
@@ -293,6 +293,17 @@ Without the walking, and for somebody who does not dawdle. I have counted three 
 - **Somebody may think that Taper wanted to do harm** by saying nothing. One has to see that she is ashamed: she looks away.
 - **Six hills that get up at once are frightening.** It takes only three seconds, and none of them turns to her.
 - **The dead must not look useful.** Nobody at the spring thanks Gran for the water, and the word comes only from Okka, who is frightened by it.
+
+## What two readers said
+
+Two Claudes that knew nothing else told it back. No person has read it yet.
+
+- **Both say who wants what.** Okka wants the jar to stay at the camp, and above all Taper to stay away from the spring. Taper wants to keep her promise.
+- **Both say that Okka knows something about this water.** They took it from her hand on her mouth and from "I thought it didn't work any more."
+- **Both guess more than that:** that the spring gives water for a dead person, and that Okka's mother lay down there because of it. Both think that the strips of cloth stand for dead people.
+- **Both noticed** that Taper does not tell Okka everything, and that Fenna looks at the dog.
+- **They stopped** at the open ground beside the ditch and at Okka's last answer. One of them did not know at first who had left and who was dead. All three places are written again, and nobody has read them since.
+- **One found Taper dense,** because she asked "Aren't you glad?" She asks "What's wrong?" now.
 
 ## What I left out
 
