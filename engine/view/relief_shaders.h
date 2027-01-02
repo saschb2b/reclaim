@@ -777,13 +777,26 @@ void main() {
         damp = max(damp, bare * flash);
     } else if (Ways.z < 0.0 && ground > 0.5) {
         // Feet sink into sand, dust and carpets, but not into a stone that looks out of them.
-        vec4 foot = print_at((at.xy - Flat.zw) / (FlatSize + 0.5));
+        vec2 here = at.xy - Flat.zw;
+        vec4 foot = print_at(here / (FlatSize + 0.5));
         loose *= level * (1.0 - water);
-        print = (foot.rg * 2.0 - 1.0) * (1.7 * loose);
+        // What is old was there before the ground got hard (Dent in prints.h).
+        float old = clamp(0.98 - 2.0 * foot.b, 0.0, 1.0) * level * (1.0 - water), gives = max(loose, old);
+        print = (foot.rg * 2.0 - 1.0) * (1.7 * gives);
         slope += print;
-        trod = (1.0 - foot.a) * loose;
-        // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
-        colour *= 1.0 - 0.14 * (1.0 - foot.a) * loose + 0.17 * dot(print, vec2(-0.93, 0.37));
+        trod = (1.0 - foot.a) * gives;
+        // As in all sand the side away from the light is darker by itself (ground_looks.cpp). What is old has walls that do it, and every hollow gets less of the sky.
+        colour *= 1.0 - 0.14 * trod + 0.17 * (1.0 - old) * dot(print, vec2(-0.93, 0.37)) - old * (0.10 * trod + 0.13 * min(length(print), 1.0));
+        // Its floor has the colour of the ground. One sees it by the shade that its rim throws into it, and by the wall on the other side, which has the sun.
+        if (old > 0.0 && SunFall.w > 0.0) {
+            vec2 falls = SunFall.xy * (clamp(length(SunFall.xy), 1.1, 1.7) / max(length(SunFall.xy), 0.001)) / (FlatSize + 0.5);
+            vec2 on = here / (FlatSize + 0.5);
+            float rim = (print_at(on - 0.35 * falls).a + print_at(on - 0.7 * falls).a + print_at(on - 1.05 * falls).a) / 3.0;
+            float shade = old * clamp((rim - foot.a) * 1.5, 0.0, 1.0) * sunned;
+            sunned *= 1.0 - min(1.3 * SunFall.w, 0.9) * shade;
+            colour *= 1.0 + 0.30 * sunned * clamp(-dot(print, SunFall.xy) / max(length(SunFall.xy), 0.001), 0.0, 1.0);  // The wall that looks into the sun.
+            colour *= mix(vec3(1.0), vec3(1.10, 1.0, 0.82), shade);  // So near to its own warm walls it gets little of the blue sky.
+        }
         if (Ways.z < -1.5) {
             // Down there snow is as blue as all of its shade, and some crystals throw the sun at us. Which ones they are depends on where one stands.
             colour *= mix(vec3(1.0), vec3(0.60, 0.70, 0.90), smoothstep(0.28, 0.60, 1.0 - foot.a) * loose);

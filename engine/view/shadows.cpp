@@ -24,6 +24,17 @@ uint32_t channel_of(int channel, float strength) {
     return static_cast<uint32_t>(std::lround(std::clamp(strength, 0.0f, 1.0f) * 255)) << (8 * channel);
 }
 
+// A corner of what lies on a dent, so many pixels beside its middle and ahead of it
+Vertex corner_of(const Dent& dent, double beside, double ahead, uint32_t colour, double u, double v) {
+    return {static_cast<float>(dent.x + dent.across * ahead - dent.down * beside), static_cast<float>(dent.y + dent.across * beside + dent.down * ahead), colour, static_cast<float>(u), static_cast<float>(v)};
+}
+
+template <typename Part>
+bool is_near(const Dent& dent, const Part& there) {
+    constexpr double kAround = 12;
+    return dent.x > there.left - kAround && dent.x < there.left + there.width + kAround && dent.y > there.top - kAround && dent.y < there.top + there.height + kAround;
+}
+
 }  // namespace
 
 void Shadows::open(Quality quality, const Atlas& atlas) {
@@ -81,7 +92,7 @@ void Shadows::close() {
     canvas_ = arch_ = 0;
 }
 
-void Shadows::draw(const Frame& frame, const Structure& structure, const AllPrints& prints, double print_size, const Thinning* thinning) {
+void Shadows::draw(const Frame& frame, const Structure& structure, const AllPrints& prints, double print_size, const Thinning* thinning, const std::vector<Dent>* dents) {
     has_walls_ = false;
     const bool all_in_one = is_full(quality_), storms = frame.lighting.rain();
     bool has_lower = all_in_one || rooms_.has_part(Relief::kLowerRim, -1e9, 1e9) || rooms_.has_part(Relief::kLower, -1e9, 1e9);
@@ -119,11 +130,12 @@ void Shadows::draw(const Frame& frame, const Structure& structure, const AllPrin
         for (const Heroes::Place& hero : frame.heroes) {
             if (!all_in_one && frame.lighting.room_at(hero.x, hero.y).snows) mark(prints[static_cast<size_t>(hero.hero)], print_size);
         }
+        if (!all_in_one && upper && dents) mark_old(*dents, printed(frame));
     });
     graphics_.set_clip({});
     if (all_in_one) {
         if (below_ > kNoPrints) add_walls(frame);
-        press(frame, prints, print_size);
+        press(frame, prints, print_size, dents);
     } else if (!storms && past_ > 0) {
         draw_past(frame);
     }
@@ -486,12 +498,48 @@ void Shadows::mark(const Prints& prints, double size) {
     graphics_.set_blend_factors(5, 6, 2, 6);
 }
 
+// Old ones are in all of the lighter qualities, or whoever plays there would not know what has happened.
+void Shadows::mark_old(const std::vector<Dent>& dents, const Part& there) {
+    graphics_.set_shader(shaders_[ShaderSet::kMark]);
+    graphics_.set_blend_factors(2, 4, 2, 6);
+    for (const Dent& dent : dents) {
+        if (!is_near(dent, there)) continue;
+        const uint32_t colour = channel_of(0, static_cast<float>(0.66 * dent.deep)) | channel_of(1, 0.55f) | 0xff0000u | channel_of(3, 0.55f);
+        const auto part = [&](double ahead, double half, double along) {
+            Vertex* corner = graphics_.quads(1, graphics_.plain().texture);
+            for (const auto& [side, end] : {std::pair(-1, -1), {1, -1}, {1, 1}, {-1, 1}}) *corner++ = corner_of(dent, side * half, ahead + end * along, colour, side, end);
+        };
+        if (dent.is_foot) part(1.4 * dent.far, 2.0 * dent.wide, 3.1 * dent.far), part(-3.1 * dent.far, 1.8 * dent.wide, 1.7 * dent.far);
+        else part(0, 1.1 * dent.wide, 1.1 * dent.far);
+    }
+    graphics_.set_shader(-1);
+    graphics_.set_blend_factors(5, 6, 2, 6);
+}
+
+void Shadows::press_old(const std::vector<Dent>& dents, const Part& there) {
+    graphics_.set_blend_factors(9, 3, 1, 6);
+    for (const bool is_foot : {true, false}) {
+        graphics_.set_shader(shaders_[ShaderSet::kPrint]);
+        put(graphics_, "Soft", 0.2f);
+        put(graphics_, "Old", 1);
+        put(graphics_, "Round", is_foot ? 0 : 1);
+        const double beside = is_foot ? 4 : 1.8, ahead = is_foot ? 6 : 1.8;  // half of what one needs, in parts of its own size
+        for (const Dent& dent : dents) {
+            if (dent.is_foot != is_foot || !is_near(dent, there)) continue;
+            const uint32_t colour = channel_of(0, static_cast<float>(dent.deep)) | channel_of(1, 0.5f) | channel_of(2, static_cast<float>(dent.across * 0.5 + 0.5)) | channel_of(3, static_cast<float>(dent.down * 0.5 + 0.5));
+            Vertex* corner = graphics_.quads(1, graphics_.plain().texture);
+            for (const auto& [side, end] : {std::pair(-1, -1), {1, -1}, {1, 1}, {-1, 1}}) *corner++ = corner_of(dent, side * beside * dent.wide, end * ahead * dent.far, colour, side * beside, end * ahead);
+        }
+        graphics_.set_shader(-1);
+    }
+}
+
 // At the bottom, for the upper floor: the prints of feet, each so much of what it is in mud. Without any the ground there is level, if somebody asks.
-void Shadows::press(const Frame& frame, const AllPrints& all, double size) {
+void Shadows::press(const Frame& frame, const AllPrints& all, double size, const std::vector<Dent>* dents) {
     constexpr double kSide = 4, kAhead = 6;  // half of what a print needs
     constexpr float kSoft = 0.11f;            // its edge, as a part of its half width
     constexpr double kFades = 24;             // so many pixels before the end of what is there it begins to be gone
-    bool is_soft = frame.lighting.rain();
+    bool is_soft = frame.lighting.rain() || (dents && !dents->empty());
     rooms_.each([&](const RoomModel& room) { is_soft = is_soft || room.keeps() > 0; });
     if (!is_soft) return;
     const int rows = std::min(below_, prints_);
@@ -500,9 +548,13 @@ void Shadows::press(const Frame& frame, const AllPrints& all, double size) {
     graphics_.clear(0xff008080);
     int count = 0;
     for (const Prints& prints : all) count += prints.count();
-    if (count == 0 || rows < prints_) return;
+    if (rows < prints_) return;
+    if (dents) press_old(*dents, there);
+    if (count == 0) return;
     graphics_.set_shader(shaders_[ShaderSet::kPrint]);
     put(graphics_, "Soft", frame.camera.is_around() ? kSoft : 0);
+    put(graphics_, "Old", 0);
+    put(graphics_, "Round", 0);
     graphics_.set_blend_factors(9, 3, 1, 6);  // what is one half changes nothing
     Vertex* corner = graphics_.quads(count, graphics_.plain().texture);
     const auto byte_of = [](double part) { return static_cast<uint32_t>(std::lround(std::clamp(part, 0.0, 1.0) * 255)); };

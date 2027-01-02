@@ -45,4 +45,14 @@ private:
 };
 using AllPrints = std::array<Prints, Heroes::kMost>;  // of each hero
 
+// What was pressed into the ground long ago, while it was soft. It stays as it is, however hard the ground is now. It lies on the same slopes, so the sun makes its shade, and
+// rain fills it first.
+struct Dent {
+    double x = 0, y = 0;
+    double across = 0, down = 1;  // the way it points
+    double deep = 1;              // up to 1
+    double wide = 1, far = 1;     // half of its size in pixels. Of a foot: how large that is, and both are the same
+    bool is_foot = true;          // or else it is round
+};
+
 }  // namespace beyond

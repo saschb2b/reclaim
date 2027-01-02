@@ -320,7 +320,7 @@ int Scene::draw_rooms(const Contents& contents) {
     hung_things_.begin({atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)}, contents.early);
     const RoomModel* const his = contents.heroes.empty() ? nullptr : rooms_.room_at(contents.heroes.first().x, contents.heroes.first().y);
     constexpr double kDry = 0.76, kSnowy = 1.1;  // sand and dust fall back into the print of a foot, and snow breaks around it
-    shadows_.draw(frame, structure_, prints_, contents.lighting.rain() ? 1 : his && his->snows ? kSnowy : kDry, camera.is_around() ? &thinning_ : nullptr);
+    shadows_.draw(frame, structure_, prints_, contents.lighting.rain() ? 1 : his && his->snows ? kSnowy : kDry, camera.is_around() ? &thinning_ : nullptr, contents.dents);
     glows_.begin(is_full(quality_) ? &shadows_ : nullptr);
     if (light_map_.canvas()) light_map_.draw(frame, shadows_, water);
     // In the light quality puddles only show the far castle, and none of them while one sees the real one.

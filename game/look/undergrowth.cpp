@@ -122,6 +122,8 @@ void Undergrowth::plant(Planter& planter) const {
     for (int row = 0; row < rows_; row++) {
         for (int column = 0; column < columns_; column++) {
             const double x = (column_ + column + 0.5) * kCell, y = (row_ + row + 0.5) * kCell;
+            // Nothing grows or lies on old prints, or one could not read them.
+            if (land_.ground[cell(column, row)] == Ground::kBed && std::any_of(land_.prints.begin(), land_.prints.end(), [&](const OldPrint& print) { return std::max(std::fabs(print.x - x), std::fabs(print.y - y)) < 7; })) continue;
             cover_.at(x, y).there > hash(x, y, 651) ? plant_cover(planter, column, row) : plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);

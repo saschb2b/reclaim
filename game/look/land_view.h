@@ -10,6 +10,7 @@
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
 #include "game/look/low_air.h"
+#include "game/look/prints.h"
 #include "game/look/run_view.h"
 #include "game/look/snorer.h"
 #include "game/look/taper.h"
@@ -102,6 +103,7 @@ private:
     LandModel land_;
     Taper taper_;
     Deeds deeds_;
+    std::vector<beyond::Dent> dents_;
     Hearths hearths_;
     Snorer snorer_;
     Figures figures_;  // everybody else

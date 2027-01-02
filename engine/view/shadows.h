@@ -39,7 +39,7 @@ public:
     void resize(const Atlas& atlas);  // whose pictures have another size now
     void close();
     // `thinning`: for an eye behind the player, what is gone before him
-    void draw(const Frame& frame, const Structure& structure, const AllPrints& prints, double print_size, const Thinning* thinning = nullptr);
+    void draw(const Frame& frame, const Structure& structure, const AllPrints& prints, double print_size, const Thinning* thinning = nullptr, const std::vector<Dent>* dents = nullptr);
     int canvas() const { return canvas_; }
     Size size() const { return {size_.width, size_.height + below_ + past_}; }  // of that
     // Where a floor lies on it, like FloorPair::mapping.
@@ -78,12 +78,14 @@ private:
     };
     void throw_light(const RoomWindow& window, const Slant& slant, float floor, float other = 0, const Rounds* passing = nullptr, float daylight = 1);
     void add_walls(const Frame& frame);
-    void press(const Frame& frame, const AllPrints& prints, double size);
     struct Part {
         float left, top, width, height;
     };
+    void press(const Frame& frame, const AllPrints& prints, double size, const std::vector<Dent>* dents);
+    void press_old(const std::vector<Dent>& dents, const Part& there);
     Part printed(const Frame& frame) const;  // of the room, whose prints are there
     void mark(const Prints& prints, double size);
+    void mark_old(const std::vector<Dent>& dents, const Part& there);
 
     Graphics& graphics_;
     const ShaderSet& shaders_;
