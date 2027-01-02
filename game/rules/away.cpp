@@ -6,23 +6,24 @@ namespace {
 
 // What she says at each place of the story. An empty one is not said, and she only sits there.
 // `story` writes them. At most 23 words and 115 letters, for the ears of Gran and never for the player. She says what she still wants to do.
+// After the water Gran lies under the stone, and Taper still talks to her. She knows that Gran cannot see it any more. Proposals, until the owner has read them.
 constexpr const char* kWords[Away::kPlaces] = {
     // kToTheFire: she has just come through the gap with the jar at her belt, on the first evening. She has seen the stone and the six hills far off. Nobody has spoken to her yet.
-    "",
+    "Gran, there's smoke over there. I'll go to that fire and ask how we get up to your stone.",
     // kFirstNight: she has passed the fire of the camp, where Okka may have told her about Gran. It is her first night, and she has not rested yet. The stone is still far off.
-    "",
+    "I don't want to sleep yet. First I'm going to find your stone, Gran. It has to be next to that thorn tree.",
     // kToTheStone: she has rested on the heath at least once. She knows that the six walk at night. She has not been at the stone.
-    "",
+    "You were right, Gran. The hills do walk around at night. I'll keep away from them and go on to the thorn tree.",
     // kAtTheStone: she has seen the stone from near, and has not lifted it. Gran is still in the jar.
-    "",
+    "I've found your stone. I don't want to let you go, Gran, but I promised I'd lay you under it.",
     // kWaterComes: she has laid the ashes under the stone, hours ago at most. It rains, and the water is on its way. The jar is empty, and nobody has got up.
-    "",
+    "It's finally rained, Gran. I wish you could see it. I'll go down to the old lake and see if it's filling up.",
     // kWaterThere: the lake is full and the heath turns green. The pod lies on an island that she has not opened yet.
-    "",
+    "You'd know what that huge seed on the island is, Gran. I want to get over there and look inside.",
     // kOldAwake: she has the root from the pod. That has woken the old one in the mud by the lake, and it is not at rest yet.
-    "",
+    "I shouldn't have taken that root, Gran. I've woken something huge in the lake, and I have to get it back to sleep.",
     // kOldRests: the old one rests, and the garden round the stone is in bloom. Nothing is left to do here but to stay for an evening, or to go on.
-    "",
+    "Everything's in bloom around your stone. I'd like to sit there with you for one evening, Gran, and then I'll go on.",
 };
 
 constexpr double kBreath = 1.2;  // before she says it
