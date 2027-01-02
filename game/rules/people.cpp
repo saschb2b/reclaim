@@ -10,7 +10,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
     {},  // her
     {
         {"The beans aren't for the dog.", "Sit down. You make a draught."},
-        {"I had beans down there."},
+        {"There's water for the beans now. I hope it lasts."},
         {"Still here? Then fetch wood."},
     },
     {
@@ -73,13 +73,16 @@ Point Rules::way_round(const Person& one, const Point& seat) const {
 }
 
 void Rules::step_people(double dt) {
+    const bool reading = lesson(dt);
     int number = 0;
     const bool watch = awake && (passed || std::any_of(wolves.begin(), wolves.end(), [](const Beast& w) {
         return w.trip == Beast::kToLake || w.trip == Beast::kOut;
     }));
     for (Person& one : people) {
+        if (reading && number < 2) { number++; continue; }
         const bool talking = talk.on() && number == talk.who;
-        one.paused = one.work != Person::kIdle && (talking || (saying.there() && saying.who == number));
+        if (one.paused && one.work == Person::kIdle) one.walks = true;
+        one.paused = (one.walks || one.work != Person::kIdle) && (talking || (saying.there() && saying.who == number));
         if (one.paused) one.walks = false;
         if (talking || one.paused) { number++; continue; }  // The wind can wait.
         if (one.kind == Person::kOkka && wash(one, dt)) { number++; continue; }

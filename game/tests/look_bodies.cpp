@@ -42,7 +42,7 @@ int main() {
         {"fenna", {"sits", "stands", "walks"}},
         {"tjark", {"sits", "stands", "walks"}},
         {"jelle", {"sits", "stands", "walks"}},
-        {"small", {"stands", "walks", "runs", "halts", "gazes", "braces", "shows", "stares", "hides", "gives", "sleeps", "lies", "wakes", "pulls"}},
+        {"small", {"stands", "walks", "runs", "halts", "gazes", "braces", "shows", "stares", "hides", "gives", "sleeps", "lies", "wakes", "pulls", "peers", "looks_back", "listens", "hears", "asks"}},
         {"tussock", {"stands", "walks", "runs", "halts", "gazes", "braces", "stares", "hides", "sleeps", "lies", "wakes", "sees_her", "waits", "guards", "hears"}},
         {"small-dry", {"lies"}},
         {"tussock-dry", {"lies"}},
