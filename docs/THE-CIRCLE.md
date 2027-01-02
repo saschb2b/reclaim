@@ -125,7 +125,7 @@ Nobody explains any of this. Most of it is there from the first hour, and at the
 
 A thorn tree has grown around the stone since then and holds it. When the ashes lie at its roots, the roots let go. The water that comes first is that of Okka's mother, a year and a half of it at once.
 
-**In the scenes that are written already, two lines change.** Gran no longer says that she went up "all alone". And Okka tells Taper in which night Rike left: "It was the night my mother died." Everything else can stay. Gran always stops in her story when she gets to the stone, because that is where she would have to say who was sitting there.
+**In the scenes that are written already, two lines change.** Gran no longer says that she went up "all alone". And on the day after [the first evening](FIRST-EVENING.md) Okka tells Taper in which night Rike left: "It was the night my mother died." Everything else can stay. Gran always stops in her story when she gets to the stone, because that is where she would have to say who was sitting there.
 
 ## What drives Taper
 
@@ -184,7 +184,7 @@ The land believes what people tell it. So somebody has to tell it that the woman
 
 **"It takes forty people to keep a spring."** One hears this sentence three times.
 
-1. Okka says it on the first evening, when she tells why so few are left. One thinks of digging and carrying.
+1. Okka says it while the heath is still dry, when she tells why so few are left. One thinks of digging and carrying.
 2. On the second shore one understands it. Among forty people there is always somebody who dies of old age in time.
 3. At the end it is digging and carrying after all. One person can water a sheep, and forty can water a hill.
 
