@@ -10,13 +10,12 @@
 namespace reclaim {
 
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != 2560 || size.height != 1440) return false;
     if (!film_out_) {
-        const char* command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.mp4";
+        const auto command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.mp4";
 #ifdef _WIN32
-        film_out_ = _popen(command, "wb");
+        film_out_ = _popen(command.c_str(), "wb");
 #else
-        film_out_ = popen(command, "w");
+        film_out_ = popen(command.c_str(), "w");
 #endif
         if (!film_out_) return false;
         pixels_.resize(static_cast<size_t>(size.width * size.height * 4));

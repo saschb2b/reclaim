@@ -16,7 +16,7 @@ class LandView;
 class Trial {
 public:
     explicit Trial(const std::string& folder) : folder_(folder) {}
-    bool asleep = false, six = false;
+    bool asleep = false, six = false, hat = false;
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();
     bool film = false, buttons = false, turns = false;

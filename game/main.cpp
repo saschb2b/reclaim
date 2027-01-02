@@ -530,6 +530,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     if (story && trial->visit == reclaim::EveningRun::kAll) return route(*trial, keys);
     reclaim::FirstGame walk;
     reclaim::Tape yard_sound;
+    bool before_hat = trial && trial->hat;
     if (trial && trial->asleep) sounds_.wait();
     int step = 0;
     for (;;) {
@@ -643,8 +644,19 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             changed = true;
             if (home != rules_.is_home()) break;
         }
+        // The short film still plays all the way from the title, with the same hand and the same mixer.
+        if (before_hat && rules_.talk.which == reclaim::Talk::kCatchIt) {
+            yard_sound = {};
+            before_hat = false;
+        }
+        if (trial && trial->six && rules_.opening >= reclaim::State::kTable)
+            return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav"));
         if (trial && trial->asleep) yard_sound.step(sounds_.mixer);
         else speaker_.update(sounds_.mixer, steps * kStep);
+        if (before_hat) {
+            if (step > reclaim::FirstGame::kLimit) return false;
+            continue;
+        }
         if (!changed) continue;
         if (story && !pages_.open()) return route(*trial, keys);
         if (trial && trial->asleep && step % 2) continue;
@@ -672,7 +684,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
-            const bool told = trial->six ? rules_.opening >= reclaim::State::kTable : rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
+            const bool told = !trial->six && rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
             if (told || step > reclaim::FirstGame::kLimit)
                 return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && told;
             continue;
@@ -725,7 +737,8 @@ int main(int argc, char** argv) {
     const int push = mode == "--walk" && argc == 4 ? std::atoi(argv[3]) : 0;
     const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool six = mode == "--asleep" && argc == 4 && std::string(argv[3]) == "six";
+    const bool hat = mode == "--asleep" && argc == 4 && std::string(argv[3]) == "hat";
+    const bool six = hat || (mode == "--asleep" && argc == 4 && std::string(argv[3]) == "six");
     const bool scripted = six || cost || walk || (mode == "--asleep" && argc == 3) || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
     if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--asleep|--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
@@ -734,7 +747,7 @@ int main(int argc, char** argv) {
     const bool start = cost && (std::string(argv[5]) == "start" || std::string(argv[5]) == "kept");
     settings.hidden = scripted && !start;
     if (settings.hidden) settings.width = small ? 640 : large ? 1920 : huge ? 2560 : 1280, settings.height = small ? 480 : large ? 1080 : huge ? 1440 : 720, settings.fixed = true;
-    if (mode == "--asleep") settings.width = 2560, settings.height = 1440;
+    if (mode == "--asleep" && !hat) settings.width = 2560, settings.height = 1440;
     if (cost) {
         const std::string test = argv[5];
         if (test != "frames" && test != "paired" && test != "parts" && test != "soak" && !start) return 1;
@@ -761,7 +774,7 @@ int main(int argc, char** argv) {
         trial.buttons = mode == "--buttons";
         trial.talks = mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows", trial.night = mode == "--talk-night", trial.okka = mode == "--talk-okka", trial.rows = mode == "--talk-rows";
         trial.turns = turns;
-        trial.asleep = mode == "--asleep", trial.six = six;
+        trial.asleep = mode == "--asleep", trial.six = six, trial.hat = hat;
         trial.push = push;
         trial.shows_controls = controls;
         if (cost) {
