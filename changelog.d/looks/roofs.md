@@ -1,0 +1,1 @@
+- **The houses have roofs of straw.** They are round and soft, with fine stalks that run down to a thick edge. Old ones sag a little, somebody has mended them, and moss grows on them.
