@@ -30,7 +30,7 @@ Smoke from the chimney, loose straw and the sheets on the line all move from the
 
 The player creeps up to her.
 
-**If they come with the wind behind them,** Gran notices them halfway:
+**If the wind is behind Taper,** Gran notices her halfway:
 
 > **Gran:** I can smell jam, Taper!
 
@@ -45,12 +45,12 @@ If it happens a second time:
 
 After that she says nothing more about it. She wets a finger and holds it up into the wind.
 
-**If they look back** while Taper runs to the gate, Gran has lifted the hat a little and is watching her. This comes once.
+**If the player turns Taper's head** while she runs, they see that Gran has lifted the hat a little and is watching her. This comes once.
 
 > **Taper:** You're looking, Gran!
 > **Gran:** I only wanted to see that you don't trip.
 
-**If they go round the bench,** the wind blows from Gran to them. There lies straw, and it is loud. Each of these lines comes once:
+**If Taper goes round the bench,** the wind blows from Gran to her. There lies straw, and it is loud. Each of these lines comes once:
 
 | What the player does | What is said |
 | --- | --- |
@@ -61,7 +61,7 @@ After that she says nothing more about it. She wets a finger and holds it up int
 | Stands behind the wood pile | **Gran:** I can't smell you any more. |
 | Does nothing for a while | **Gran:** Come whenever you like. |
 
-**The button:** Taper puts her hand on Gran's shoulder. Gran pushes up the hat.
+**When Taper stands beside Gran,** the button puts her hand on Gran's shoulder. Gran pushes up the hat.
 
 > **Taper:** I've got you! I was really quiet!
 > **Gran:** You were! You've never managed that before. How did you do it?
@@ -108,10 +108,11 @@ They go round the house together, Taper with the basket in both arms.
 
 Only the fire gives light. On the table stand the pot, two cups and a bowl. Taper kneels on a stool with a full cup in front of her. Gran sits across from her and takes the beans out of their pods.
 
-The cup is empty after five sips. The heap of pods gets smaller while Gran tells her story.
-
 > **Gran:** You can stay up until your cup is empty. Careful, it's still hot.
 > **Taper:** Then I'll drink it really slowly. And you have to tell me about the hills, because I won.
+
+The cup is empty after five sips. The heap of beans gets smaller while Gran tells her story.
+
 > **Gran:** I know. So, there's an old spring up on the heath, with no water in it any more.
 > **Gran:** Beside it there's a big stone, and next to the stone there's a thorn tree.
 > **Taper:** And six hills, and they're alive.
@@ -147,3 +148,17 @@ The player drinks the rest and takes Taper to her bed on the other side of the r
 > **Gran:** I'm staying up for a while, so I'll put some more wood on. Sleep well, sweetheart.
 
 From the bed one sees the table. Gran puts a log on the fire and sits down again. She does not go on with the beans. It gets dark when the player closes Taper's eyes, or by itself after a while.
+
+## What is different from the old opening
+
+- **Gran plays because she wants to sit down,** and Taper plays for the story. So the two scenes hang together.
+- **The sugar, the onions, the goat and "You'll carry me" are gone.** Gran asks for it on the last evening instead.
+- **"My turn", the game with the tree, moves from the last evening to the year in which Taper is twelve.** On the last evening Gran says that she is going to die, and nobody plays after that. So the single deep prints in the autumn are gone. Under the leaves one finds the prints of two people who walk to the house.
+
+## What three readers said
+
+Three programs that knew nothing else, two Claudes and a Codex, told the first two scenes back. No person has read them yet.
+
+- **All say the same:** grandmother and granddaughter, Taper wants to win and to hear the end, and Gran stops at the stone.
+- **They want to know** what happened at the stone, and why Gran stays up afterwards.
+- **They stopped** where it was unclear whether the player or Taper was meant, and at the rule about the cup. Both are mended. One wondered why Gran fills the cup again when an empty one means bedtime. She does it because she does not want to go on with the story.
