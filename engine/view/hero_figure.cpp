@@ -205,7 +205,7 @@ HeroBody::Turned HeroFigure::face(double around, const TiltedCamera& camera, con
     const double share = side.stands + (side.goes - side.stands) * motion_.going();
     const double half = std::copysign(std::min(std::abs(around), kPi - std::abs(around)) * share * steep / 2, around);
     const double away = std::min(std::cos(around), 0.0), bows = is_bare() ? 0 : static_cast<double>(body_.bows) * kPi / 180 * std::clamp((camera.cosine() - kLevel) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
-    const double beside = std::abs(std::sin(around)), lifts = kLifts * (is_bare() ? kBare : 1) * (1 - kAside * beside);
+    const double beside = std::abs(std::sin(around)), lifts = kLifts * (is_bare() || motion_.has_hat_off() ? kBare : 1) * (1 - kAside * beside);
     const double lift = (lifts * (away < 0 ? beside : 1) * steep + bows * away * away) * (1 - motion_.holds()) / 2;  // A load needs the crown level from every side.
     const auto part = [](double number) { return static_cast<float>(number); };
     aside_ = -half * 360 / kPi;
@@ -239,10 +239,10 @@ const HeroPose& HeroFigure::slid(const TiltedCamera& camera, const Vector& right
 bool HeroFigure::is_worn(const HeroBody::Part& part) const {
     const auto is_one = [&](const char* kind, int level) { return part.name.rfind(kind, 0) != 0 || part.name == kind + std::to_string(level + 1); };
     if (part.name == "bow" || part.name == "string") return shown_.act == HeroMoment::kBow;
-    if (part.name == "hair top") return is_bare();  // under his hat
+    if (part.name == "hair top") return is_bare() || motion_.kneels();  // under his hat
     if (is_bare() && (part.name == "hat" || part.name == "tapers" || part.name == "wick end" || part.name == "flame")) return false;
     if (part.name == "flame") return shown_.gear.is_lit;
-    if (part.name == "bottle") return false;  // It waits for the movement in which she pours out of it.
+    if (part.name == "bottle") return motion_.has_hat_off();  // in the other hand
     // "right eye open", "mouth smile"
     const auto is_what = [&](std::string_view kind, const char* what) { return part.name.rfind(kind, 0) != 0 || part.name.compare(kind.size(), std::string::npos, what) == 0; };
     const auto eye = [&](HeroFace::Side side) { return HeroFace::name_of(feels_.eye(side)); };
@@ -354,7 +354,7 @@ void HeroFigure::finish(int to, Shader shader, const Area& own, int painted) {
     put(graphics_, "Lines", {around, around, inside, inside});
     put(graphics_, "Step", static_cast<float>(kApart / (2 * kDeep)));
     put(graphics_, "Flash", is_struck() ? 1.0f : 0.0f);
-    put(graphics_, "Lit", is_bare() ? kLitBare : kLit);
+    put(graphics_, "Lit", is_bare() || motion_.has_hat_off() ? kLitBare : kLit);
     put_texture(graphics_, "Slopes", seen_[1], 0);
     put_texture(graphics_, "Depths", depths_[0], 0);
     const float wide = pixel * static_cast<float>(cell.width), tall = pixel * static_cast<float>(cell.height);

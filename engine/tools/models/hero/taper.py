@@ -147,10 +147,10 @@ def brim(x, y):
     return high, burnt, sparks, inner
 
 
-def hat(cut, w, wind=(0, 0, 0)):
+def hat(cut, w, wind=(0, 0, 0), off=None):
     """Waxed canvas, wide against drops of hot oil, pushed back, so that it stands around her head like a plate. Where the lamp flared up a piece is burnt out of it, and that edge
-    still glows. It is also where she keeps all she works with: the band is her wick, wound round the crown, and behind it stick her tapers."""
-    at, ways = hat_at(w)
+    still glows. It is also where she keeps all she works with: the band is her wick, wound round the crown, and behind it stick her tapers. `off`: where it is when she has taken it off, and how it is turned."""
+    at, ways = (np.asarray(q, float) for q in off or hat_at(w))
     k = w.b['head'] / 7.7
     there = lambda angle, r, z: at + ways @ vec(math.sin(math.radians(angle)) * r, -math.cos(math.radians(angle)) * r * OVAL, z) * k
 
@@ -491,7 +491,7 @@ def head_and_hat(cut, w, p, pose):
     braid = [to_head(start + np.asarray(q) - np.asarray(p['plait'][0])) for q in p['plait']]
     top, ways = hat_at(w)
     head_on(cut, w, face, [('hair', job) for job in taper_hair(np.asarray(p['locks']) @ w.head_ways / size, braid)], taper_marks(face), keep=lambda q, top=top, ways=ways: (q - top) @ ways[:, 2] - .05, rest=('hair top', over_the_top()))
-    hat(cut, w, p['wind'] if pose == 'swing' else (0, 0, 0))
+    hat(cut, w, p['wind'] if pose == 'swing' else (0, 0, 0), p.get('hat_off'))
     cut.face = w.head_at, w.head_ways, size
     cut.flush = 'head', 'skin', w.head_at, w.head_ways, size, face.s.get('flush', ())
     # Her hat throws one clean shade over brow and eyes, deeper on the side away from the light. Her right cheekbone stays in it

@@ -157,7 +157,7 @@ class Skeleton:
                 middle = laid
             hung('coat' + e, 'hips', top, middle - top)
             hung('hem' + e, 'coat' + e, middle, end - middle)
-        at, ways = self.hero.hat_at(w, p.get('load', 0), p.get('hat', 0))
+        at, ways = (np.asarray(q, float) for q in p.get('hat_off') or self.hero.hat_at(w, p.get('load', 0), p.get('hat', 0)))
         k = w.b['head'] / 7.7
         out['hat'] = at + ways[:, 2] * self.hero.HIGH * k, ways
         out['crown'] = out['hat']

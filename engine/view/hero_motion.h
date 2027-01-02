@@ -29,6 +29,7 @@ struct HeroMoment {
         // No drawing of the game has these:
         kDodge,  // over one shoulder, and the picture is how far it is
         kRun,    // and whoever wants this counts the way (reach)
+        kKneel, kPour, kPourGlad,  // down on one knee beside somebody small, his hat as a wall against the wind, and out of a bottle comes water. Going down and getting up are in it.
         kActs
     } act = kNone;
     enum Way : int8_t { kUp = 1, kDown, kLeft, kRight } way = kDown;  // in __Header.gml
@@ -102,6 +103,8 @@ public:
     double turned() const { return turned_; }  // where he looks, in degrees: 0 to the south and 90 to the east
     double looks() const { return looks_; }    // how far he may turn his face to who plays now
     double holds() const { return holds_; }    // 1 while his hat carries a load
+    bool kneels() const;       // down beside somebody small, on his way there or up again,
+    bool has_hat_off() const;  // and he has his hat in his hand in this moment of it.
     double going() const { return going_; }    // 1 while he goes somewhere, 0 when he stands
     double leads() const { return leads_; }    // So far his head is ahead of the rest of him when he turns, in degrees, above 0 to his left.
     const HeroBody::Movement* now() const { return now_; }

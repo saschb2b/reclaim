@@ -77,6 +77,7 @@ struct Hero : Body {
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
     bool bare = false;           // has taken her hat off
+    enum Care : int8_t { kNotNow, kKneels, kPours, kIsSeen } care = kNotNow;  // down beside somebody small, with her hat against the wind: waits, pours, and they have looked at her
     Point safe{30, 620};         // where there was firm ground last
 };
 
