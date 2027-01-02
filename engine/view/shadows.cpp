@@ -504,7 +504,7 @@ void Shadows::mark_old(const std::vector<Dent>& dents, const Part& there) {
     graphics_.set_blend_factors(2, 4, 2, 6);
     for (const Dent& dent : dents) {
         if (!is_near(dent, there)) continue;
-        const uint32_t colour = channel_of(0, static_cast<float>(0.85 * dent.deep)) | channel_of(1, 0.55f) | 0xff0000u | channel_of(3, 0.55f);
+        const uint32_t colour = channel_of(0, static_cast<float>(0.66 * dent.deep)) | channel_of(1, 0.55f) | 0xff0000u | channel_of(3, 0.55f);
         const auto part = [&](double ahead, double half, double along) {
             Vertex* corner = graphics_.quads(1, graphics_.plain().texture);
             for (const auto& [side, end] : {std::pair(-1, -1), {1, -1}, {1, 1}, {-1, 1}}) *corner++ = corner_of(dent, side * half, ahead + end * along, colour, side, end);

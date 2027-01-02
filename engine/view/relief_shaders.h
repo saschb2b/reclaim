@@ -785,13 +785,16 @@ void main() {
         print = (foot.rg * 2.0 - 1.0) * (1.7 * gives);
         slope += print;
         trod = (1.0 - foot.a) * gives;
-        // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
-        colour *= 1.0 - 0.14 * trod + 0.17 * dot(print, vec2(-0.93, 0.37));
+        // As in all sand the side away from the light is darker by itself (ground_looks.cpp). What is old has walls that do it, and every hollow gets less of the sky.
+        colour *= 1.0 - 0.14 * trod + 0.17 * (1.0 - old) * dot(print, vec2(-0.93, 0.37)) - old * (0.10 * trod + 0.13 * min(length(print), 1.0));
         // Its floor has the colour of the ground. One sees it by the shade that its rim throws into it, and by the wall on the other side, which has the sun.
         if (old > 0.0 && SunFall.w > 0.0) {
-            vec2 falls = SunFall.xy * (clamp(length(SunFall.xy), 0.7, 1.2) / max(length(SunFall.xy), 0.001));
-            float rim = print_at((here - falls) / (FlatSize + 0.5)).a;
-            sunned = min(sunned, 1.0 - SunFall.w * old * clamp((rim - foot.a) * 1.2, 0.0, 1.0));
+            vec2 falls = SunFall.xy * (clamp(length(SunFall.xy), 1.0, 1.5) / max(length(SunFall.xy), 0.001)) / (FlatSize + 0.5);
+            vec2 on = here / (FlatSize + 0.5);
+            float rim = (print_at(on - 0.4 * falls).a + print_at(on - 0.75 * falls).a + print_at(on - 1.1 * falls).a) / 3.0;
+            float shade = old * clamp((rim - foot.a) * 1.5, 0.0, 1.0) * sunned;
+            sunned *= 1.0 - min(1.3 * SunFall.w, 0.9) * shade;
+            colour *= mix(vec3(1.0), vec3(1.10, 1.0, 0.82), shade);  // So near to its own warm walls it gets little of the blue sky.
         }
         if (Ways.z < -1.5) {
             // Down there snow is as blue as all of its shade, and some crystals throw the sun at us. Which ones they are depends on where one stands.
