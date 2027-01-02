@@ -330,6 +330,10 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
     Shown shown;
     shown.turned = degrees_of(her.dir), shown.half = 6, shown.over = 0.3;
     const double aside = std::remainder(degrees_of(gran.dir) - shown.turned, 360.0);  // to her left
+    if (!her.seat && state.hero.leads) {  // home, with her stick. Her feet and its point come down by the clock of the rules.
+        shown.name = one.pace > 4 ? "walks_on_stick" : "stands_on_stick", shown.over = 0.3, shown.part = gran.phase;
+        return shown;
+    }
     if (!her.seat) {
         const bool has_hat = state.hat.wearer == State::Hat::kGran;
         shown.name = one.pace > 4 ? (has_hat ? "walks_in_hat" : "chases") : has_hat ? "stands_in_hat" : "stands", shown.over = 0.2;
@@ -361,6 +365,13 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
     case Gran::kBare: {
         const double there = std::remainder(degrees_of(std::atan2(state.hat.at.y - her.y, state.hat.at.x - her.x)) - shown.turned, 360.0);
         shown.name = "bare", shown.over = 0.25, shown.looks = clamp(there, -kNeck, kNeck);
+        break;
+    }
+    case Gran::kAwake: {
+        constexpr double kLays = 1.6;
+        if (gran.hand >= 0 && gran.hand < kLays) once(shown, "lays_hand", kLays, gran.hand);
+        else shown.name = gran.hand >= 0 ? "holds_hand" : "sits_up";
+        shown.over = 0.4, shown.looks = clamp(aside, -20, 45);
         break;
     }
     case Gran::kChases:
@@ -516,7 +527,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.x = one.lies == One::kInPieces ? one.fell_x : body.x - one.back * std::sin(facing), one.y = one.lies == One::kInPieces ? one.fell_y : body.y - one.back * std::cos(facing);
     const HeroBody::Movement* const movement = kind.body.movement(what.name);
     if (!movement) return;
-    if (what.lasts > 0) one.phase = std::min(what.part, 1.0);
+    if (what.lasts > 0 || std::strcmp(what.name, "walks_on_stick") == 0) one.phase = std::min(what.part, 1.0);
     else if (movement->ahead > 0) one.phase = std::fmod(one.phase + one.pace * seconds / static_cast<double>(movement->ahead), 1);
     else one.phase = std::fmod(one.phase + seconds / static_cast<double>(movement->seconds) * (0.92 + 0.16 * hash(one.number, one.kind, 62)), 1);
     kind.body.pose(*movement, static_cast<float>(one.phase), one.now);

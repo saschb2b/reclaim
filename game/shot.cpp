@@ -4,7 +4,7 @@
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
 //   hp=1 (so many blows each of the pack still takes)  old_at=44 (the old one lies on dry ground so far before her, where no blade gets into it)
-//   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)  bare=1 (her hat is off)  care=1|2|3 (she kneels, pours, and is seen)  along= (at which of three she is then, from -10, west, to 10)  sits=1|2 (on the ground, on a bench)  aside= (degrees, her head turns to her left then)
+//   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)  bare=1 (her hat is off)  care=1|2|3 (she kneels, pours, and is seen)  along= (at which of three she is then, from -10, west, to 10)  sits=1|2 (on the ground, on a bench)  aside= (degrees, her head turns to her left then)  gran_looks= hand= (sits=2, with opening=: how far Gran turns to her, and the seconds since she gave her the hand)  leads= (Gran walks at her left side and is so far in her step, above 0 to 1)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   lost= (how many shores the lake has sunk)
@@ -204,6 +204,18 @@ int main(int argc, char** argv) {
     rules.hero.care = static_cast<reclaim::Hero::Care>(static_cast<int>(number("care", 0))), rules.hero.along = number("along", 0);
     rules.autumn = number("autumn", rules.autumn) > 0, rules.hearth_lit = number("lit", rules.hearth_lit) > 0;
     if (given.count("sits")) rules.hero.sits = true, rules.at_bench = number("sits", 1) > 1, rules.hero.aside = number("aside", 0);
+    if (number("sits", 0) > 1 && !rules.people.empty()) {  // Gran sits beside her, awake.
+        reclaim::Person& her = rules.people[0];
+        const reclaim::Point seat = reclaim::kHouse.bench;
+        her.seat = true, her.x = seat.x, her.y = seat.y - 7, her.dir = reclaim::kPi;
+        rules.gran.pose = reclaim::State::Gran::kAwake, rules.gran.dir = her.dir - number("gran_looks", 0) * reclaim::kPi / 180, rules.gran.hand = number("hand", -1);
+    }
+    if (number("leads", 0) > 0 && !rules.people.empty()) {  // or walks at her left side.
+        reclaim::Person& her = rules.people[0];
+        rules.hero.leads = true, rules.at_bench = true;
+        const double way = number("walk", 90) * reclaim::kPi / 180;
+        her.seat = false, her.dir = way, her.x = number("x", 0) + 13 * std::sin(way), her.y = number("y", 0) - 13 * std::cos(way), rules.gran.phase = number("leads", 0);
+    }
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);

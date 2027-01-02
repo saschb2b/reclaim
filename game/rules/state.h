@@ -390,11 +390,12 @@ struct State {
     bool has_stone = false, cup_broken = false;
     double together = 0;  // seconds with the wrap round both
     struct Gran {
-        enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases, kCreeps, kTree, kTogether } pose = kAsleep;
+        enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases, kCreeps, kTree, kTogether, kAwake } pose = kAsleep;  // kAwake: beside Taper, who has grown up. `dir` is where she looks.
         double since = 0, dir = kPi;  // seconds in this pose, and where she turns
         double touch = -1;           // seconds since Taper began to lay her hand on her shoulder, or -1
         double let_go = -1;          // seconds since she took it away, or -1
         double phase = 0, frozen = 0;  // left foot touches at 0, right at 0.5. Seconds since she stopped.
+        double hand = -1;            // kAwake: seconds since her left hand went to Taper's on the wood between them, or -1
         bool looks_back = false;     // Taper looks over her shoulder
     } gran;
     struct Hat {
