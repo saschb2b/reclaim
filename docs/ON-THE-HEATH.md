@@ -2,6 +2,8 @@
 
 > **This page tells the second part of the beginning, line by line.** Whoever wants to play first stops here.
 
+**Build nothing from this page.** It is older than the story as it stands now, and it gets written again. [The first night](FIRST-NIGHT.md) has already taken the place of its last part.
+
 2 January 2027, by `story`. *Proposal, all of it.* It goes on where [the gate](AT-GRANS-HOUSE.md#5-the-gate-three-weeks-later-an-autumn-morning) ends, and it replaces the old lines of [the first walk](FIRST-WALK.md), [the camp](ABOUT-GRAN.md), [the evening](EVENING.md) and [the first night](FIRST-NIGHT.md). What happens there still holds, and so do their lists of what can go wrong. [The people](PEOPLE.md) says who they are. How one reads this page stands [there](AT-GRANS-HOUSE.md).
 
 ## 1. The way to the camp, late in the afternoon
@@ -222,7 +224,7 @@ Now the player is alone with the dog and the fire. The jar stands beside the sto
 
 [The first night](FIRST-NIGHT.md) has every step, what happens if it goes wrong, and what each part needs. Here are only the order and the new lines.
 
-1. **To the boat.** The jar stays at the fire, and the dog lies down beside it. The wind blows into the player's face and brings the digging. At the last mud lies an old boat on its side. Behind it two of the hills stand on four legs. One digs, and one drinks and listens. The digger pulls a lump of clay out of the hole, as big as a loaf of bread. In a dent on top of it is water. Two small hands come up out of the clay and cover it.
+1. **To the boat.** The jar stays at the fire, and the dog lies down beside it. The wind blows into the player's face and brings the digging. At the last mud lies an old boat on its side. Behind it stand two of the hills. One digs, and one drinks and listens. The digger pulls a lump of clay out of the hole, as big as a loaf of bread. In a dent on top of it is water. Two small hands come up out of the clay and cover it.
 2. **The fight.** A stone lures the late one away, and the digger stays. When Taper strikes it, it turns round and comes at her. When it is beaten it falls apart into earth and grass, and the heap goes on breathing. Then the late one comes back, sees that, and runs off.
 
    > **Taper:** It's all right. They're gone.
