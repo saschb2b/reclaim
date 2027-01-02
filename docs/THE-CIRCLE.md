@@ -212,11 +212,7 @@ Everybody hears or sees these things early, and nobody stresses them. The small 
 - **Nobody is punished for playing.** The heath loses one shore of its lake and stays green around the rest. What one can do about it is the second game.
 - **Gran died of old age.** Nobody may think that she did it on purpose.
 
-## What changes on other pages if the owner agrees
+## What still has to change
 
-- **[The game](GAME.md#what-lives-here):** the three states of the ground. Taper wakes up beside a pool when she is beaten. The small one waters the jar, and it stays alive in the end.
-- **[What Gran did](WHAT-GRAN-DID.md)** is replaced by this page. Its gate, the bell, the boats and the hand in the clay are not needed for it any more.
-- **[The people](PEOPLE.md):** Okka gets a mother. Wim leaves after that night to wake the woman, so that nobody has to go any more.
-- **[The deep](THE-DEEP.md):** the sea sank because nearly all water went to one person. On the second shore each white basin has grown around one person, and at the bottom stands the largest of them. The law about the day that gets shorter stays.
 - **[The opening](TEN-MINUTES.md):** Gran says "Sleep well", and one hears the knocking at the gate.
 - **The three written scenes:** Gran no longer says that she went up "all alone", and Okka tells Taper in which night Rike left: "It was the night my mother died."
