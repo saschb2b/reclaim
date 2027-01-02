@@ -1,0 +1,1 @@
+- **The ways run out into the grass.** Earth and grass meet in crumbs, thin spots and low tufts. The pale line with its small steps is gone.
