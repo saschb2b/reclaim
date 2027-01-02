@@ -18,20 +18,30 @@ int LandModel::straw_at(const Rules& state, uint32_t middle, const Stalks& stalk
     return std::max(kMostStraw - feet, 2);
 }
 
-void LandModel::tread(const Rules& state) {
+bool LandModel::tread(const Rules& state) {
+    bool is_new = false;
     const auto press = [&](const Body& who) {
         constexpr double kFoot = 6;
-        state.land.each(who.x, who.y, kFoot, [&](int cell, double, double) { trodden_[static_cast<size_t>(cell)] = 1; });
+        state.land.each(who.x, who.y, kFoot, [&](int cell, double, double) {
+            if (!is_straw(state, static_cast<uint32_t>(cell))) return;
+            uint8_t& here = trodden_[static_cast<size_t>(cell)];
+            is_new = is_new || !here, here = 1;
+        });
     };
     press(state.hero);
     for (const Person& person : state.people) press(person);
+    return is_new;
 }
 
 void LandModel::follow_straw(const Rules& state, const Rectangle& seen) {
     if (!land_.is_home || trodden_.size() != state.land.cells()) return;
-    tread(state);
+    // Nearly always nothing has happened since the last picture, and then nobody has to look at a single card.
+    const bool is_swept = swept_ != state.land.ground;
+    if (is_swept) swept_ = state.land.ground;
+    if (tread(state) || is_swept) for (Piece& piece : pieces_) piece.is_strewn = false;
     for (Piece& piece : pieces_) {
-        if (!piece.model || piece.left > seen.right || piece.top > seen.bottom || piece.left + piece.columns * kCell < seen.left || piece.top + piece.rows * kCell < seen.top) continue;
+        if (piece.is_strewn || !piece.model || piece.left > seen.right || piece.top > seen.bottom || piece.left + piece.columns * kCell < seen.left || piece.top + piece.rows * kCell < seen.top) continue;
+        piece.is_strewn = true;
         const bool is_in_props = !piece.places.empty();
         const int left = static_cast<int>(piece.left) / kCell, top = static_cast<int>(piece.top) / kCell;
         for (size_t i = 0; i < piece.stalks.size(); i++) {

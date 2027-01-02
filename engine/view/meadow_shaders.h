@@ -392,7 +392,9 @@ vec4 stalks() {
         // Each is bent a little, and every third one is broken in its middle.
         float bend = (own - 0.5) * 2.0 * (along * along - 0.4), broken = step(0.66, third) * max(along - 0.1, 0.0) * 0.26 * reach * sign(other - 0.5);
         float middle = ((float(i) + 0.5) / many * 2.0 - 1.0) * card.x * 0.60 + (other - 0.5) * 0.22 * at.y + bend + broken;
-        float thick = 0.085 + 0.055 * third, aside = at.x - middle, ends = clamp((1.0 - abs(along)) * reach * Canvas.z + 0.5, 0.0, 1.0);
+        float thick = 0.085 + 0.055 * third, aside = at.x - middle;
+        if (abs(aside) > thick + 0.62 || abs(along) > 1.2) continue;  // Neither it nor its shadow gets here.
+        float ends = clamp((1.0 - abs(along)) * reach * Canvas.z + 0.5, 0.0, 1.0);
         float covers = clamp((thick - abs(aside)) * Canvas.z + 0.5, 0.0, min(1.0, thick * Canvas.z * 2.0)) * ends;
         float below = 0.50 * (1.0 - smoothstep(thick * 0.6, thick + 0.40, abs(aside + 0.22 * sunny))) * ends;
         colour *= 1.0 - below * (1.0 - covers);

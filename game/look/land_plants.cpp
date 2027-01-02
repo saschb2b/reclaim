@@ -94,7 +94,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     for (size_t card = 0; card < cell_of.size(); card++) if (cell_of[card] != ~0u) piece.cards[next[cell_of[card]]++] = static_cast<uint32_t>(card);
     piece.singed.assign(piece.cards.size(), 0);
     std::sort(piece.stalks.begin(), piece.stalks.end(), [](const Stalks& a, const Stalks& b) { return a.cell != b.cell ? a.cell < b.cell : a.card < b.card; });
-    piece.strewn.assign(piece.stalks.size(), 0);
+    piece.strewn.assign(piece.stalks.size(), 0), piece.is_strewn = false;
     model.meadow.corners = piece.grass;
 }
 

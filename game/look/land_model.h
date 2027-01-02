@@ -57,6 +57,7 @@ private:
         std::vector<uint8_t> singed;              // in which step of burning each of those is (land_burnt.cpp),
         std::vector<Stalks> stalks;               // the loose straw, one cell after the other (land_straw.cpp),
         std::vector<uint8_t> strewn;              // and how much of its cell each of those has been told, with 1 more
+        bool is_strewn = false;                   // All of them know it.
         std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
@@ -100,7 +101,7 @@ private:
     void follow_fire(const Rules& state, const beyond::Rectangle& seen);
     void find_ends(Stalks& stalks, const beyond::Corner& corner) const;
     static bool is_straw(const Rules& state, uint32_t cell) { return state.land.ground[cell] == Ground::kStraw; }
-    void tread(const Rules& state);                                        // who walks over the straw,
+    bool tread(const Rules& state);                                        // who walks over the straw, and whether nobody has been there before,
     int straw_at(const Rules& state, uint32_t middle, const Stalks& stalks) const;  // how much is left where a card lies, from 0 to kMostStraw,
     void follow_straw(const Rules& state, const beyond::Rectangle& seen);  // and the same in the picture
 
@@ -142,7 +143,8 @@ private:
     bool is_joined_ = false;
     double wake_ = -1;                            // up to here the picture knows
     uint32_t pictures_ = 0;
-    std::vector<uint8_t> trodden_;                // the cells of the land whose straw feet have parted
+    std::vector<uint8_t> trodden_;                // the cells of the land whose straw feet have parted,
+    std::vector<Ground> swept_;                   // and the ground as it was when somebody last looked what the broom has left
     std::vector<uint8_t> much_;                   // how much is covered at the corners that somebody sees of a piece
     std::vector<uint8_t> changed_;                // the cells of a piece that fire has changed in this picture
 };
