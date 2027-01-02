@@ -260,6 +260,8 @@ bool leave(bool keys) {
         double room = 1000;
         for (int i = 0; i < FirstGame::kLimit && g.opening != State::kJourney; ++i) {
             Input in = walk.press(b);
+            // The film reads every line. Here try a different quick reader on each visit.
+            if (g.talk.at_gate() && g.talk.now()->kind == Talk::Step::kSays) in.act = g.talk.t >= seed / 60.;
             if (i == seed) in.sweep = in.stone = true;
             if (i == seed + 210) in.sweep = true;  // no broom yet
             press(devices, keys, in);
