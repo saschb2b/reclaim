@@ -88,7 +88,7 @@ Okka lives in the northwest house. Just south of her door she keeps the wash tub
 
 - **Wants this year:** to stay in her own house as long as she can, and to get the beans through the summer. She has wanted to see Rike again for fifty years.
 - **Worries about:** the other three, because four people are too few. She would also like to know whether her brother Wim is still alive.
-- **Knows about Gran:** that the two had quarrelled, that Rike kept watch that night, and that she was gone in the morning. Okka thinks that Rike left because of her. Her mother was dead, and the spring stayed dry. So she thinks that her mother died for nothing.
+- **Knows about Gran:** that the two had quarrelled, that Rike kept watch that night, and that she was gone in the morning. Okka thinks that Rike left because of her. Her mother was dead, and the spring stayed dry. So she thinks that her mother died for nothing, until [the evening with the water](THE-FIRST-WATER.md#wheel).
 - **The others:** she has known Jelle since he was a boy. She tells Tjark when he works too much, and she teaches Fenna to read. She is kind to Taper as soon as she understands who she is.
 - **All day:** she waters the beans with what is left from washing, cooks for all four and mends. At night she does not sleep well, so she sits by the fire longer than the others.
 - **Against Taper:** she does not want anybody to go up to the stone. She has lost her mother there, and since then nobody has had to go. She would like to bury Rike beside the houses, with all the others. This is a good reason, and Taper has nothing to say against it except that she has promised.
@@ -134,7 +134,7 @@ About sixty-two, a miller. The mill belonged to his father.
 
 - **Wants this year:** to sell the mill and move to his sister, who lives in the harbour and has a room for him. He knows that one cannot leave again, and he does not mind.
 - **Worries about:** that nobody will buy a mill without water, and that he will soon be too old to move. He also worries about what becomes of the other three if he goes.
-- **Knows about Gran:** he was about twelve when she left. He remembers that she could whistle with two fingers and that she taught him how. He also remembers one morning in that year on which the mill wheel was wet. His father ran out to start the mill, and no more water came. He tells it when somebody asks about the mill. He does not know that it was the same night, and nobody in the game puts the two together.
+- **Knows about Gran:** he was about twelve when she left. He remembers that she could whistle with two fingers and that she taught him how. He also remembers one morning in that year on which the mill wheel was wet. His father ran out to start the mill, and no more water came. He tells it when somebody asks about the mill. He does not know that it was the same night. He tells it to Okka on [the evening with the water](THE-FIRST-WATER.md#wheel), and she puts the two together and says nothing.
 - **The others:** he and Okka have supper together every evening. He is fond of Fenna and makes things for her out of wood.
 - **All day:** he keeps the mill in order, in case somebody wants to see it. He greases the wheel, although it has not turned for fifty years. He repairs tools for the others.
 - **Does not talk about:** that he wants to leave. His sister has written twice and asked when he is coming. He has told nobody at the camp. He tells Taper, because she does not live there.
@@ -148,7 +148,7 @@ About sixty-two, a miller. The mill belonged to his father.
 | | About that night |
 | --- | --- |
 | **Gran** | Everything that happened at the stone |
-| **Okka** | Her mother went up, Rike kept watch with her, and in the morning one was dead and the other gone. She thinks that the spring stayed dry |
+| **Okka** | Her mother went up, Rike kept watch with her, and in the morning one was dead and the other gone. She thought that the spring stayed dry. On [the evening with the water](THE-FIRST-WATER.md#wheel) she hears about the wet wheel from Jelle and understands that it ran. She tells nobody |
 | **Jelle** | The wheel was wet one morning. He has never asked why |
 | **Tjark** | People once went up there, and it stopped helping |
 | **Fenna** | Nothing |
