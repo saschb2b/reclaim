@@ -15,6 +15,7 @@ namespace {
 
 using Box = PaintBox;
 using Paint = Modeller::Paint;
+using Knot = Modeller::Knot;
 
 Paint wood(Box::Colour colour, double light = 1, double foot = 0.8) { return painted(colour, Matter::kWood, light, foot); }
 Paint stone(Box::Colour colour, double light = 1) { return painted(colour, Matter::kRough, light, 0.62); }
@@ -63,8 +64,8 @@ void add_split(const Split& one, bool autumn, Corners& to) {
 // A sheet of bark as it comes off the trunk, still bent the way that it grew, with torn ends. `at` is the middle of its far end.
 void add_bark(const Vector& at, double length, double half, int own, Modeller& to) {
     const auto place = [&, own](double across, double way) {
-        const double angle = lerp(kPi * 0.93, kPi * 0.07, across), torn = 1.3 * (hash(std::lround(across * 8), way > 0.5, 517 + own) - 0.5);
-        return at + Vector{std::cos(angle) * half + 0.5 * (own % 2 ? way : -way), way * length + (way < 0.01 || way > 0.99 ? torn : 0), std::sin(angle) * half * 0.55 + 0.25 * hash(std::lround(across * 8), std::lround(way * 4), 518 + own)};
+        const double angle = lerp(kPi * 0.93, kPi * 0.07, across), torn = 1.3 * (hash(std::round(across * 8), way > 0.5, 517 + own) - 0.5);
+        return at + Vector{std::cos(angle) * half + 0.5 * (own % 2 ? way : -way), way * length + (way < 0.01 || way > 0.99 ? torn : 0), std::sin(angle) * half * 0.55 + 0.25 * hash(std::round(across * 8), std::round(way * 4), 518 + own)};
     };
     to.surface(8, 4, wood(own % 2 ? Box::kUmber : Box::kDriftDark, 0.98 + 0.08 * own, 1), place);
 }
@@ -297,24 +298,33 @@ void add_dish(const ByHand& hand, const Dish& dish, Modeller& to, Fill&& fill) {
     hand.wall({{wide(0.94), h * 0.94}, {dish.rim, h}, {in, h + 0.04}}, dish.worn, 0.9, 1, to);
 }
 
-// A pod of beans. One sees where each of them lies in it.
-void add_pod(const Vector& middle, double way, double rises, double size, double light, Modeller& to) {
-    const Vector along{std::cos(way) * size, std::sin(way) * size, rises}, aside{-std::sin(way) * 0.32 * size, std::cos(way) * 0.32 * size, 0};
-    const Paint green = painted(Box::kLeafGreen, Matter::kRough, light, 0.72);
-    to.rod({{middle - along, 0.2}, {middle - along * 0.55 + aside, 0.5}, {middle + aside * 1.3, 0.56}, {middle + along * 0.55 + aside, 0.5}, {middle + along, 0.16}}, green);
-    to.rod({{middle + along, 0.14}, {middle + along * 1.18 + Vector{0, 0, 0.1}, 0.2}}, wood(Box::kDriftDark, 0.95, 1));  // where it hung
-    for (const double part : {-0.5, 0.0, 0.5}) to.ball(middle + along * part + aside * 1.2 + Vector{0, 0, 0.16}, {0.5, 0.5, 0.52}, painted(Box::kLeafGreen, Matter::kRough, light * 1.12, 0.8));
+// A pod of beans, as long as a finger and a little bent. One sees where each of them lies in it. `own` says which one it is.
+void add_pod(const Vector& middle, double way, double rises, int own, double light, Modeller& to) {
+    const double half = 2.25 + 0.55 * hash(own, 4, 527), bent = 0.9 * (hash(own, 6, 527) - 0.5);
+    const Vector along{std::cos(way) * half, std::sin(way) * half, rises}, aside{-std::sin(way) * bent, std::cos(way) * bent, 0};
+    // Some have stayed on the plant too long, and have begun to dry.
+    const Paint green = painted(hash(own, 7, 527) > 0.78 ? Box::kMossStone : Box::kLeafGreen, Matter::kRough, light, 0.72);
+    std::vector<Knot> pod;
+    for (int i = 0; i <= 12; i++) {
+        const double part = i / 6.0 - 1, body = std::pow(std::max(0.0, 1 - part * part), 0.35), bean = std::abs(part) < 0.8 && i % 2 ? 0.08 : -0.04;
+        pod.push_back({middle + along * part + aside * (1 - part * part) + Vector{0, 0, 0.5 * bean}, 0.07 + body * (0.36 + bean)});
+    }
+    to.rod(pod, green);
+    to.rod({{pod.back().at, 0.12}, {pod.back().at + along * (0.2 / half * 2) + Vector{0, 0, 0.12}, 0.17}}, wood(Box::kDriftDark, 0.95, 1));  // where it hung
 }
 
-// And an open one: two thin halves that hang together at one end. Inside they are pale.
+// And an open one: two thin halves that hang together at one end, green outside and pale where the beans lay
 void add_husk(const Vector& middle, double way, double light, Modeller& to) {
     for (const double side : {-1.0, 1.0}) {
-        const double turn = way + side * 0.2;
+        const double turn = way + side * 0.13;
         const Vector along{std::cos(turn), std::sin(turn), 0}, aside{-std::sin(turn), std::cos(turn), 0};
-        to.surface(4, 6, painted(Box::kPaleMossStone, Matter::kRough, light, 1), [&](double across, double length_) {
-            const double part = 1 - 2 * length_, wide = 0.62 * std::sqrt(std::max(0.0, 1 - part * part)), off = 2 * across - 1;
-            return middle + along * (part * 1.9) + aside * (off * wide + side * 0.5 * (part + 1)) + Vector{0, 0, 0.12 + 0.42 * off * off * wide};
-        });
+        for (const bool inside : {false, true}) {
+            to.surface(4, 10, painted(inside ? Box::kPaleMossStone : Box::kLeafGreen, Matter::kRough, inside ? light : light * 0.72, 1), [&](double across, double length_) {
+                const double part = 1 - 2 * length_, body = std::pow(std::max(0.0, 1 - part * part), 0.4), wide = body * (inside ? 0.36 : 0.56), off = 2 * across - 1;
+                const double dent = inside ? 0.05 * std::sin(part * 14) : 0;
+                return middle + along * (part * 2.3) + aside * (off * wide + side * (0.3 * (part + 1) + 0.25 * (1 - part * part))) + Vector{0, 0, 0.1 + (inside ? 0.06 : 0) + 0.5 * off * off * body + dent};
+            });
+        }
     }
 }
 
@@ -381,13 +391,13 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     if (autumn || tea.pods <= 0) return;
     const int pods = kHeap[std::min(tea.pods, 4)];
     for (int i = 0; i < pods; i++) {
-        // The lowest ones lie next to each other, and the others across them. All of them are near enough that she need not get up.
+        // The lowest ones lie next to each other as they have slid off her arm, and the others across them. All of them are near enough that she need not get up.
         constexpr int kLayers[] = {0, 9, 16, 21, 25};
         int layer = 0;
         while (i >= kLayers[layer + 1]) layer++;
         const int first = kLayers[layer], many = std::min(pods, kLayers[layer + 1]) - first;
-        const double angle = kTau * (i - first) / many + layer * 0.7, far = 1.75 * (1 - 0.24 * layer) * (0.5 + 0.6 * hash(i, 1, 527));
-        add_pod({-66.0 + std::cos(angle) * far, -60.8 + std::sin(angle) * far * 0.8, z + 0.5 + 0.78 * layer}, angle + 1.2 + 1.3 * hash(i, 2, 527), 0.3 * (hash(i, 3, 527) - 0.5) * (layer > 0), 1.5 + 0.35 * hash(i, 4, 527), 0.74 + 0.1 * layer + 0.16 * hash(i, 5, 527), to);
+        const double row = (i - first + 0.5) / many - 0.5, turn = (layer % 2 ? -0.35 : 0.3) + 1.1 * (hash(i, 2, 527) - 0.5);
+        add_pod({-65.9 + 1.3 * (hash(i, 1, 527) - 0.5), -60.6 + row * (4.9 - 0.9 * layer) * (many > 4 ? 1 : 0.7), z + 0.38 + 0.62 * layer}, turn + (hash(i, 8, 527) > 0.5 ? kPi : 0), 0.5 * (hash(i, 3, 527) - 0.5) * (layer > 0), i, 0.66 + 0.07 * layer + 0.2 * hash(i, 5, 527), to);
     }
     for (int i = 0; i < 3 + (kHeap[4] - pods) / 2; i++) {
         const double angle = i * 2.4, far = 0.62 * std::sqrt(static_cast<double>(i));
