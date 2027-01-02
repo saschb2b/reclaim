@@ -87,7 +87,8 @@ Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change, dou
 
 void yard() {
     static Sounds sounds;
-    static Rules state(7);
+    static Bench bench(7);
+    auto& state = bench.game;
     sounds.wait();
     state.start_home();
     state.people.clear(), state.cut = {};
@@ -100,12 +101,13 @@ void yard() {
     const Loudest stick = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x - 20, state.hero.y}); });
     printf("in the yard: nothing %.4f, gate shuts %.3f at %.2f s, opens %.3f, cup %.3f at %.2f s, stick %.3f at %.2f s\n", still.loud, shut.loud, shut.at, open.loud, cup.loud, cup.at, stick.loud, stick.at);
     // Under the brim she sees nearly nothing, and Gran comes from the east in the usual wind. She has no stick yet.
-    state.at_bench = true, state.opening = State::kTwelve, state.hero.sits = true, state.hat.lifted = false;
-    state.hero.x = Bench::kSeat.x, state.hero.y = Bench::kSeat.y;
+    bench.open(State::kTwelve);
+    state.talk = {};  // Gran only starts to creep after MyTurn ends.
     in_yard(sounds, state, 4, [](int) {}, 0.85);
     const Loudest wind = in_yard(sounds, state, 4, [](int) {}, 0.85);
     double quietest = 99;
-    for (const double far : {100.0, 60.0, 20.0}) {
+    for (int foot = 3; foot <= 8; ++foot) {
+        const double far = state.people.front().x - state.hero.x - foot * Hero::kCycle / 2;
         const double x = state.hero.x + far, y = state.hero.y;
         const Loudest comes = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kGranStep, x, y}); }, 0.85);
         printf("under the brim her step %s from %3.0f pixels away is %.1f dB louder than the loudest of the wind\n", state.underfoot(x, y) == Footing::kStraw ? "in the straw" : "on the earth", far, 20 * std::log10(comes.loud / wind.loud));
@@ -113,16 +115,17 @@ void yard() {
     }
     int crossed = 0;
     for (int far = 16; far <= 120; far++) crossed += state.underfoot(state.hero.x + far, state.hero.y) == Footing::kStraw;
-    const Point straw{state.hero.x + 60, state.hero.y};
-    state.land.ground[static_cast<size_t>(state.land.at(straw.x, straw.y))] = Ground::kStraw;
-    check(state.underfoot(straw.x, straw.y) == Footing::kStraw, "straw can be laid on her way");
-    const Loudest rustles = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kGranStep, straw.x, straw.y}); }, 0.85);
-    printf("of the last 105 pixels of her way %d are straw; on straw her step from 60 pixels away is %.1f dB louder than the wind\n", crossed, 20 * std::log10(rustles.loud / wind.loud));
-    quietest = std::min(quietest, 20 * std::log10(rustles.loud / wind.loud));
+    printf("of the last 105 pixels of her way %d are straw\n", crossed);
+    check(state.underfoot(state.hero.x + 60, state.hero.y) == Footing::kStraw, "Gran crosses straw on her way to the bench");
     check(quietest > 6, "under the brim one hears her steps from 100 pixels away");
     // Years later the two walk to the door through the mud, arm in arm: step, stick, step.
-    state.opening = State::kGrown, state.hero.sits = false, state.wet = 0.9;
-    const auto beside = [&](Event::Kind kind) { return in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({kind, state.hero.x + (kind == Event::kFoot ? 0 : 14), state.hero.y}); }, 0.5); };
+    bench.open(State::kGrown);
+    const auto marks = WalkHome::at(WalkHome::kStride * 1.5);
+    state.hero.x = marks.taper.x, state.hero.y = marks.taper.y;
+    const auto beside = [&](Event::Kind kind) {
+        const auto place = kind == Event::kFoot ? marks.taper : kind == Event::kStick ? marks.stick : marks.gran;
+        return in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({kind, place.x, place.y}); }, 0.5);
+    };
     in_yard(sounds, state, 4, [](int) {}, 0.5);
     const Loudest evening = in_yard(sounds, state, 4, [](int) {}, 0.5), cane = beside(Event::kStick), hers = beside(Event::kGranStep), own = beside(Event::kFoot);
     const auto over = [&](const Loudest& one) { return 20 * std::log10(cane.loud / one.loud); };
