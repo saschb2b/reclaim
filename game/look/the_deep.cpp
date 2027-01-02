@@ -859,13 +859,13 @@ void TheDeep::make_body() {
                 const double large = size * (0.84 + 0.36 * hash(at, 10)), turn = 0.9 * (hash(at, 11) - 0.5) + (hash(at, 12) < 0.28 ? 1.4 : 0);
                 const Builder::Kind kind = hash(at, 13) < 0.22 ? Builder::kBoat : hash(at, 13) < 0.66 ? Builder::kStraw : Builder::kTurf;
                 build.house(at, y, z, large, own, kind, turn);
-                if (hash(at, 15) < 0.6) add_lamp(Builder::door(at, y, z, large, kind, turn), large, hash(at, 16));
+                if (hash(at, 15) < 0.38) add_lamp(Builder::door(at, y, z, large, kind, turn), large, hash(at, 16));
                 if (hash(at, 5) < 0.7) { const Spot from_ = build.smokes(at, y, z, large, own, kind, turn); smokes_.push_back({from_.x, from_.y, from_.z, size}); }
                 if (hash(at, 14) < 0.4) build.house(at - 31 * large, y + 7 * large, z, 0.52 * large, own + 3, Builder::kStraw, turn + 0.5);  // for the animals
                 for (int n = 0; n < 2; n++) if (hash(at, n, 6) < 0.6) build.tree(at + (n ? 1 : -1) * (30 + 8 * hash(at, n)) * size, y + 9 * (hash(at, n, 7) - 0.5) * size, z, size * (0.8 + 0.4 * hash(at, n, 8)), hash(at, n, 9));
             }
             struct Home { double beside, down, turn, large; Builder::Kind kind; double awake; };  // how early they go to bed, from 0 to 1. Below 0 nobody has a lamp
-            constexpr Home kHomes[] = {{-64, -44, 0.16, 1.05, Builder::kBoat, 0.1}, {-25, -52, -0.22, 0.95, Builder::kStraw, 0.8}, {38, -50, 0.10, 1.12, Builder::kBoat, 0.6}, {-92, -56, -0.5, 0.85, Builder::kTurf, -1}};
+            constexpr Home kHomes[] = {{-64, -44, 0.16, 1.05, Builder::kBoat, 0.1}, {-25, -52, -0.22, 0.95, Builder::kStraw, -1}, {38, -50, 0.10, 1.12, Builder::kBoat, 0.6}, {-92, -56, -0.5, 0.85, Builder::kTurf, -1}};
             if (!shore) for (const Home& one : kHomes) {
                 const double at = kStage + one.beside, y = Column(at).edge[1] + one.down, large = size * one.large;
                 if (at < x || at >= x + wide) continue;
@@ -967,11 +967,11 @@ void TheDeep::draw_body(const TiltedCamera& camera, const Hour& hour, double tim
     const float flat = std::max(0.05f, std::sqrt(hour.sun.way[0] * hour.sun.way[0] + hour.sun.way[1] * hour.sun.way[1]));
     const double gets = std::max(1.0, kAcross * static_cast<double>(std::max(0.0f, hour.sun.way[2]) / flat));
     const float of_sun = 1 - 0.9f * late;
-    const Colour sky{1 - 0.16f * late, 1 - 0.03f * late, 1 + 0.10f * late};
+    const Colour sky{1 - 0.24f * late - 0.20f * hour.dark, 1 - 0.07f * late - 0.05f * hour.dark, 1 + 0.12f * late + 0.15f * hour.dark};
     const auto in_shade = [&](const Colour& own) { return Colour{own.red * sky.red, own.green * sky.green, own.blue * sky.blue}; };
-    const Colour light = in_shade(calm(there.around * (1 - 0.28f * of_sun) + there.key * (0.28f * of_sun), 0.45f, 0.64f));
-    const Colour deep = in_shade(calm(there.around * (1 - 0.14f * of_sun) + there.key * (0.14f * of_sun), 0.18f, 0.74f));
-    const Colour warm = hour.sun.colour * (0.75f * late * hour.sun.much);
+    const Colour light = in_shade(calm(there.around * (1 - 0.28f * of_sun) + there.key * (0.28f * of_sun), 0.45f + 0.45f * hour.dark, 0.64f));
+    const Colour deep = in_shade(calm(there.around * (1 - 0.14f * of_sun) + there.key * (0.14f * of_sun), 0.18f + 0.47f * hour.dark, 0.74f));
+    const Colour warm = (hour.sun.colour * 0.45f + Colour{1.0f, 0.86f, 0.64f} * 0.55f) * (0.66f * late * hour.sun.much);  // paler than the sun itself, as on a photo of an evening
     const auto give = [&](int shader, const char* name, const Colour& colour) {
         const float all[] = {colour.red, colour.green, colour.blue};
         g.set_uniform(g.find_uniform(shader, name), all, 3);
@@ -1061,7 +1061,7 @@ void TheDeep::draw_smoke(const TiltedCamera& camera, const Colour& light, double
 
 // Who is still awake down there: an open door, what falls out of it onto the ground, and a little of it in the haze
 void TheDeep::draw_lamps(const TiltedCamera& camera, const Hour& hour, double time) const {
-    constexpr Colour kFlame{1.0f, 0.62f, 0.27f}, kGround{1.0f, 0.46f, 0.15f};
+    constexpr Colour kFlame{1.0f, 0.74f, 0.42f}, kGround{1.0f, 0.56f, 0.25f};
     constexpr int kSides = 14;
     const Graphics::Plain plain = graphics_->plain();
     const Point eye = eye_of(camera);
@@ -1071,7 +1071,7 @@ void TheDeep::draw_lamps(const TiltedCamera& camera, const Hour& hour, double ti
         if (burns <= 0) continue;
         const TiltedCamera::Point foot = camera.project(lamp.x, lamp.y, lamp.z);
         if (foot.x < -40 || foot.x > camera.width() + 40 || foot.y < -40 || foot.y > camera.height() + 40 || hides(eye, {lamp.x, lamp.y}, lamp.z + 3 * lamp.size)) continue;
-        const double lost = 1 - std::exp(-std::pow(-lamp.z / 1600, 1.5)), much = burns * (1 - 0.6 * lost) * (0.94 + 0.06 * std::sin(1.9 * time + 7 * lamp.sleeps));
+        const double lost = 1 - std::exp(-std::pow(-lamp.z / 1600, 1.5)), much = burns * (0.62 + 0.38 * hash(lamp.x, 17)) * (1 - 0.6 * lost) * (0.94 + 0.06 * std::sin(1.9 * time + 7 * lamp.sleeps));
         const auto corner = [&](const TiltedCamera::Point& at, const Colour& colour, double strong) { return Vertex{number(at.x), number(at.y), packed(colour, strong), plain.u, plain.v}; };
         const auto on_ground = [&](double side, double out, double up) { return camera.project(lamp.x - lamp.out.y * side * lamp.size + lamp.out.x * out * lamp.size, lamp.y + lamp.out.x * side * lamp.size + lamp.out.y * out * lamp.size, lamp.z + up * lamp.size); };
         const auto round = [&](const TiltedCamera::Point& middle, const auto& rim, const Colour& colour, double strong) {
@@ -1082,7 +1082,7 @@ void TheDeep::draw_lamps(const TiltedCamera& camera, const Hour& hour, double ti
             }
         };
         // It gets weaker fast, so a small bright spot lies in a large weak one.
-        for (const double large : {1.0, 0.45}) round(on_ground(0, 3 * large, 0), [&](double a) { return on_ground(15 * large * std::cos(a), 3 * large + (std::sin(a) > 0 ? 24 : 3) * large * std::sin(a), 0); }, kGround, 0.34 * much);
+        for (const double large : {1.0, 0.45}) round(on_ground(0, 3 * large, 0), [&](double a) { return on_ground(19 * large * std::cos(a), 3 * large + (std::sin(a) > 0 ? 17 : 3) * large * std::sin(a), 0); }, kGround, 0.34 * much);
         const TiltedCamera::Point middle = on_ground(0, 0.5, 3.5);
         const double wide = (7 + 9 * lost) * lamp.size * middle.size;
         round(middle, [&](double a) { TiltedCamera::Point at = middle; at.x += wide * std::cos(a), at.y += wide * std::sin(a); return at; }, kGround, 0.30 * much);
