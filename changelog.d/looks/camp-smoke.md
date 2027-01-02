@@ -1,0 +1,1 @@
+- **A thread of smoke rises from the camp fire.** Watch how a gust bends it above the pot.

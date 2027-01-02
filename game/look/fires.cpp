@@ -17,6 +17,23 @@ constexpr double kEmbers = 4.5;              // seconds
 Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part) + b * part; }
 float as_float(double value) { return static_cast<float>(value); }
 
+// A narrow thread at the pot. Neighbouring puffs rise together until the wind carries them away.
+// Four steps between them and 72 to fade give at most 18, down from about 20 at a high fire.
+void camp_smoke(const Particle& foot, double flames, int own, OwnEffects& fx) {
+    if (!fx.every(4, own * 3)) return;
+    Particle puff = foot;
+    puff.z += as_float(lerp(6, 15, flames));
+    puff.shape = Particle::kPuff, puff.light = Particle::kBurns;
+    puff.seed = static_cast<uint8_t>(fx.between(0, 63));
+    puff.up = 0.56f, puff.drag = 0.005f;
+    puff.wind = 0.44f;  // Particles carries it on the gust that bends the grass.
+    puff.size = 2.6f, puff.grows = 0.078f;
+    puff.life = 72, puff.opens = 4, puff.fades = 0.88f;
+    puff.strength = as_float(lerp(0.24, 0.34, flames));
+    puff.colour = {0.80f, 0.66f, 0.49f}, puff.last = {0.73f, 0.72f, 0.70f}, puff.cools = 0.24f;
+    fx.add(puff, Particles::kTells);
+}
+
 }  // namespace
 
 void Fires::step(const Rules& state, double seconds) {
@@ -240,7 +257,8 @@ void Fires::hearth(const Rules& state, const Particle& foot, int own, double bur
     Particle tip = foot;
     tip.z += as_float(high * 0.8);
     if (fx.every(burns > 0.5 ? 11 : 70, own)) fx.ember(tip, kFlames, 0.7f);
-    if (fx.every(burns > 0.5 ? 8 : 6, own * 3)) smoke(state, tip, lerp(1.6, 3.4, flames), lerp(0.55, 0.85, flames), 0.6, fx);
+    if (!state.is_home() && x == kFire.x && y == kFire.y) camp_smoke(foot, flames, own, fx);
+    else if (fx.every(burns > 0.5 ? 8 : 6, own * 3)) smoke(state, tip, lerp(1.6, 3.4, flames), lerp(0.55, 0.85, flames), 0.6, fx);
 }
 
 void Fires::smoke(const Rules& state, const Particle& from, double size, double much, double warm, Fx& fx) {
