@@ -102,7 +102,7 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
     // The pillow is full of chaff, with a hollow where a head lies every night.
     to.surface(12, 14, wool(Box::kLinen, 0.92), [&](double across, double way) {
         const double full = std::pow(std::max(0.0, 16 * across * (1 - across) * way * (1 - way)), 0.3), px = lerp(left + 1.3, left + 9.2, across), py = lerp(back + 1.2, front - 2.6, way);
-        const double hollow = 0.8 * std::exp(-(std::pow((across - 0.55) / 0.26, 2) + std::pow((way - 0.55) / 0.24, 2))), creases = 0.8 * (noise(px / 1.5 + py / 3, py / 2.2, 565 + is_hers) - 0.5);
+        const double hollow = 0.8 * std::exp(-(std::pow((across - 0.66) / 0.36, 2) + std::pow((way - 0.55) / 0.3, 2))), creases = 0.8 * (noise(px / 1.5 + py / 3, py / 2.2, 565 + is_hers) - 0.5);
         return Vector{px + 0.5 * (noise(py / 2, 1, 566) - 0.5), py, 7.2 + full * (3.5 - hollow + creases)};
     });
     // The quilt is of patches of what the two of them have worn.
@@ -113,10 +113,12 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
     // more over the feet, and goes only halfway down the bed: that is how small she is. Otherwise it has the unevenness of the straw.
     const auto lies = [&](double x, double y) {
         const double down = x - from, aside = y - (front - 8.1 + 0.9 * std::sin(down / 4.2));  // She lies a little curled.
-        const double along = has_child ? 3.0 * (1 - 0.45 * smooth(3.5, 8.5, down)) * (1 - smooth(11.5, 14.5, down)) + 0.9 * std::exp(-std::pow((down - 10.8) / 1.5, 2)) : 0;
-        return 8.6 + along * std::exp(-std::pow(std::abs(aside) / lerp(3.9, 2.9, smooth(2, 9, down)), 2.6)) + (has_child ? 0 : 0.9) * std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2));
+        const double along = has_child ? 3.0 * (1 - 0.5 * smooth(2, 6.5, down)) * (1 - smooth(9.3, 11.6, down)) + 0.9 * std::exp(-std::pow((down - 8.7) / 1.3, 2)) : 0;
+        return 8.6 + along * std::exp(-std::pow(std::abs(aside) / lerp(3.9, 2.9, smooth(1, 7.5, down)), 2.6)) + (has_child ? 0 : 0.9) * std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2));
     };
     const auto way_in = [&](double x) { return smooth(from, from + 3, x) * (1 - smooth(till - 3, till, x)); };
+    // Gran's hand lies on it, where the figures lay it too (10.1 high), and it has stroked the folds away there.
+    const auto stroked = [&](double x, double y) { return has_child ? 1 - std::exp(-(std::pow((x - left - 15.4) / 2.4, 2) + std::pow((y - front + 5.4) / 2.2, 2))) : 1.0; };
     for (int row = 0; row < kDown && has_quilt; row++) {
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
@@ -124,7 +126,7 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
             to.surface(kFine, kFine, wool(is_hers ? kHers[which] : kChild[which], 0.84 + 0.24 * hash(i, row, 409)), [&](double across, double way) {
                 const double px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), seam = 0.55 * std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.4);
                 const double folds = 1.5 * (noise(px / 2.3 + py / 5, py / 4.5, 561 + is_hers) - 0.5) + 0.8 * (noise(px / 1.2, py / 1.9, 562) - 0.5);  // washed thin, it falls into creases
-                return Vector{px, py, lies(px, py) - 0.45 + seam + folds * (0.55 + 0.45 * way_in(px))};
+                return Vector{px, py, lies(px, py) - 0.45 + seam + folds * (0.55 + 0.45 * way_in(px)) * stroked(px, py)};
             });
         }
     }
