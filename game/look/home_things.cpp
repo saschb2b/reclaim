@@ -291,7 +291,7 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
         to.turned(x, kRow, {{2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}, {1.7 * wide, z + 2.0}, {1.1 * wide, z + 0.8}, {0, z + 0.7}}, glaze, flat);
         to.turned(x, kRow, {{wet, high_up}, {0, high_up + 0.01}}, painted(Box::kHuskOpen, Matter::kGlass, 0.46, 1), flat);
         to.turned(x, kRow, {{1.15 * wide, z}, {1.35 * wide + thick, z + 0.5}, {2.05 * wide + thick, z + 1.9}, {2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}}, glaze, flat);
-        if (i == 0) to.ball({x + 1.9, kRow + 1.35, z + 3.0}, {0.6, 0.5, 0.35}, painted(Box::kBlownSand, Matter::kRough, 0.95, 1));
+        if (i == 0) to.ball({x + 2.0, kRow + 1.3, z + 3.0}, {0.5, 0.42, 0.24}, painted(Box::kDaubDark, Matter::kRough, 0.8, 1));
         const double side = i ? 1 : -1;
         if (!autumn && tea.spoon_in[i]) add_spoon({x - 0.4 * side, kRow + 0.2, high_up + 0.1}, {x + 2.4 * side, kRow - 1.6, z + 6.2}, to);
         else add_spoon({x - 3.3 * side, kRow + 0.6, z + 0.35}, {x - 3.9 * side, kRow + 5.2, z + 0.5}, to);
