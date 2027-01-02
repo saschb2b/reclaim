@@ -20,9 +20,9 @@ HAS_PICTURES = importlib.util.find_spec('PIL')
 SKILL = (ROOT / '.claude/skills/find-references/SKILL.md').read_text(encoding='utf-8')
 
 
-def drawing(year, rating='nonadult', kind='image'):
-    return (f'<item><title>A board &amp;amp; more</title><link>https://there/{year}</link><pubDate>Mon, 28 Sep {year} 13:52:51 PDT</pubDate>'
-            f'<media:rating>{rating}</media:rating><media:content url="https://there/{year}.jpg?a=1&amp;b=2" height="3" medium="{kind}"/></item>')
+def drawing(year, rating='nonadult', kind='image', title='A board &amp;amp; more', story=''):
+    return (f'<item><title>{title}</title><link>https://there/{year}</link><pubDate>Mon, 28 Sep {year} 13:52:51 PDT</pubDate><media:rating>{rating}</media:rating>'
+            f'<media:description type="html">{story}</media:description><media:content url="https://there/{year}.jpg?a=1&amp;b=2" height="3" medium="{kind}"/></item>')
 
 
 class AnswerTests(unittest.TestCase):
@@ -38,9 +38,16 @@ class AnswerTests(unittest.TestCase):
 
     def test_only_what_people_drew_and_nothing_for_adults(self):
         feed = drawing(2015) + drawing(2024) + drawing(2016, 'adult') + drawing(2017, kind='document') + drawing(pictures.BY_HAND)
-        found = list(pictures.by_hand(feed))
+        found = list(pictures.by_hand(feed, 'boards'))
         self.assertEqual([one.title for one in found], ['2015 A board & more', f'{pictures.BY_HAND} A board & more'])
         self.assertEqual(found[0].small, 'https://there/2015.jpg?a=1&b=2')
+
+    def test_a_drawing_counts_when_its_title_names_what_was_asked(self):
+        feed = (drawing(2015, title='A hand') + drawing(2016, title='My long story', story='She took the hat in her hand') + drawing(2017, title='The day from before')
+                + drawing(2018, title='Two hands and a hat') + drawing(2019, title='Hands', story='The captive waits') + drawing(2020, title='Hands tied'))
+        with mock.patch.object(pictures, 'text', side_effect=[feed, feed, '', '']):
+            self.assertEqual([one.title for one in pictures.drawings('hands from the hat')], ['2018 Two hands and a hat', '2015 A hand'])
+        self.assertEqual([one.title for one in pictures.by_hand(drawing(2020, title='Hands tied'), 'tied knot')], ['2020 Hands tied'])
 
     def test_the_pictures_of_a_page(self):
         source = '''<meta property="og:image" content="https://there/first.jpg"><img src="/a/bucket.jpg" width="600">
