@@ -31,13 +31,16 @@ void main() {
     gl_Position.z = (gl_Position.w * (kFar + kNear) - 2.0 * kFar * kNear) / (kFar - kNear);
 })";
 
-constexpr char kRock[] = R"(precision highp float;
+constexpr char kRock[] = R"(#extension GL_OES_standard_derivatives : enable
+precision highp float;
 varying vec3 at;
 varying vec4 colour;     // with its own shade, and how much of the pattern one sees: of the rock below a half, and of the floor above it
 varying vec2 place;
 uniform sampler2D Page;
 uniform vec3 Light, Deep;
 uniform float Fades;     // 1 for the pillars, which get lost in the haze from their tops on
+uniform vec3 Eye, Sun, Warm;  // where one looks from, where a low sun stands, and its light. By day that is none, because the tones already have it
+uniform float Reach;     // so deep the low sun gets
 void main() {
     float lost = 0.9 * (1.0 - exp(-pow(-min(at.z, 0.0) / 1600.0, 1.5)));
     vec4 page = texture2D(Page, place);
@@ -46,7 +49,10 @@ void main() {
     float own = is_floor ? page.g : page.r;
     vec3 seen = colour.rgb * (1.0 + 1.3 * much * (own - 0.5));
     seen = mix(seen, vec3(0.86, 0.92, 0.90), lost);
-    gl_FragColor = vec4(seen * mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)), mix(1.0, 1.0 - smoothstep(0.02, 1.0, place.y), Fades));
+    vec3 front = normalize(cross(dFdx(at), dFdy(at)));
+    front *= dot(front, Eye - at) < 0.0 ? -1.0 : 1.0;
+    float sunny = max(dot(front, Sun), 0.0) * smoothstep(-1.3 * Reach, -0.5 * Reach, at.z);
+    gl_FragColor = vec4(seen * (mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)) + Warm * sunny), mix(1.0, 1.0 - smoothstep(0.02, 1.0, place.y), Fades));
 })";
 
 // The lake at the bottom. Each point of light is there for a moment only, and now and then the air closes over some of it.
@@ -200,6 +206,7 @@ double even_coast(double x, double wide) {
 struct Ring { double wide, out, sways, long_, begins; };
 constexpr Ring kRings[] = {{0, 0, 0, 1, 0}, {70, 82, 26, 420, 0.9}, {160, 122, 22, 560, 2.1}, {240, 148, 20, 700, 4.0}, {320, 168, 18, 860, 5.2}};
 constexpr double kEyeHigh = 381, kEyeSouth = 257;  // where the eye of the game is, from the middle of its picture
+Point eye_of(const TiltedCamera& camera) { return {camera.x + camera.sides().left + camera.own_width() / 2, camera.y + camera.sides().top + camera.own_height() / 2 + kEyeSouth}; }
 constexpr double kLineStep = 10;
 constexpr double kLeans = 14;  // so much further out is the foot of a wall than its edge
 
@@ -583,6 +590,11 @@ struct Builder {
         const double longs = size * (kind == kBoat ? 25 : kind == kStraw ? 21 : 17) * (0.88 + 0.3 * hash(own, 21)), ridge = kind == kStraw ? longs - 0.85 * 11.5 * size : 0.82 * longs, far = kind == kTurf ? longs + 0.4 * size : 0.45 * ridge;
         return {x + std::cos(turn) * far, y + std::sin(turn) * far, z + 22 * size};
     }
+    struct Door { Spot at; Point out; };  // the middle of it, and where it looks to
+    static Door door(double x, double y, double z, double size, Kind kind, double turn) {
+        const double c = std::cos(turn), s = std::sin(turn), front = c > 0 ? 1 : -1, far = front * size * (kind == kBoat ? 11.8 : 13.3);
+        return {{x - s * far, y + c * far, z}, {-s * front, c * front}};
+    }
     void tree(double x, double y, double z, double size, double own) const {
         const Tone leaves = mixed({0.43f, 0.50f, 0.29f}, {0.70f, 0.58f, 0.31f}, own * own);
         constexpr int kSides = 7;
@@ -798,7 +810,8 @@ void TheDeep::make_page() {
 
 void TheDeep::make_body() {
     Maker to;
-    ground_.clear(), body_.clear(), smokes_.clear();
+    ground_.clear(), body_.clear(), smokes_.clear(), lamps_.clear();
+    const auto add_lamp = [&](const Builder::Door& door, double size, double sleeps) { lamps_.push_back({door.at.x, door.at.y, door.at.z, size, sleeps, door.out}); };
     const auto piece = [&](uint32_t first) {
         Piece all;
         all.first = first, all.count = to.count() - first, all.low = 1e9, all.high = -1e9;
@@ -846,16 +859,18 @@ void TheDeep::make_body() {
                 const double large = size * (0.84 + 0.36 * hash(at, 10)), turn = 0.9 * (hash(at, 11) - 0.5) + (hash(at, 12) < 0.28 ? 1.4 : 0);
                 const Builder::Kind kind = hash(at, 13) < 0.22 ? Builder::kBoat : hash(at, 13) < 0.66 ? Builder::kStraw : Builder::kTurf;
                 build.house(at, y, z, large, own, kind, turn);
+                if (hash(at, 15) < 0.6) add_lamp(Builder::door(at, y, z, large, kind, turn), large, hash(at, 16));
                 if (hash(at, 5) < 0.7) { const Spot from_ = build.smokes(at, y, z, large, own, kind, turn); smokes_.push_back({from_.x, from_.y, from_.z, size}); }
                 if (hash(at, 14) < 0.4) build.house(at - 31 * large, y + 7 * large, z, 0.52 * large, own + 3, Builder::kStraw, turn + 0.5);  // for the animals
                 for (int n = 0; n < 2; n++) if (hash(at, n, 6) < 0.6) build.tree(at + (n ? 1 : -1) * (30 + 8 * hash(at, n)) * size, y + 9 * (hash(at, n, 7) - 0.5) * size, z, size * (0.8 + 0.4 * hash(at, n, 8)), hash(at, n, 9));
             }
-            struct Home { double beside, down, turn, large; Builder::Kind kind; };
-            constexpr Home kHomes[] = {{-64, -44, 0.16, 1.05, Builder::kBoat}, {-25, -52, -0.22, 0.95, Builder::kStraw}, {38, -50, 0.10, 1.12, Builder::kBoat}, {-92, -56, -0.5, 0.85, Builder::kTurf}};
+            struct Home { double beside, down, turn, large; Builder::Kind kind; double awake; };  // how early they go to bed, from 0 to 1. Below 0 nobody has a lamp
+            constexpr Home kHomes[] = {{-64, -44, 0.16, 1.05, Builder::kBoat, 0.1}, {-25, -52, -0.22, 0.95, Builder::kStraw, 0.8}, {38, -50, 0.10, 1.12, Builder::kBoat, 0.6}, {-92, -56, -0.5, 0.85, Builder::kTurf, -1}};
             if (!shore) for (const Home& one : kHomes) {
                 const double at = kStage + one.beside, y = Column(at).edge[1] + one.down, large = size * one.large;
                 if (at < x || at >= x + wide) continue;
                 build.house(at, y, z, large, one.turn, one.kind, one.turn);
+                if (one.awake >= 0) add_lamp(Builder::door(at, y, z, large, one.kind, one.turn), large, one.awake);
                 const Spot from_ = build.smokes(at, y, z, large, one.turn, one.kind, one.turn);
                 smokes_.push_back({from_.x, from_.y, from_.z, size});
             }
@@ -945,7 +960,18 @@ void TheDeep::draw_body(const TiltedCamera& camera, const Hour& hour, double tim
         const float grey = 0.3f * own.red + 0.55f * own.green + 0.15f * own.blue;
         return (own * much + Colour{grey, grey, grey} * (1 - much)) * bright;
     };
-    const Colour light = calm(there.around * 0.72f + there.key * 0.28f, 0.45f, 0.64f), deep = calm(there.around * 0.86f + there.key * 0.14f, 0.18f, 0.74f);
+    // In the evening the walls around the hole keep the sun from it. What lies in their shade has only the light of the sky, a greyish blue, and a last warm light
+    // goes up the faces that look to the sun. Across the hole it comes over the other side.
+    constexpr double kAcross = 3000;
+    const float clock = hour.clock, late = clock > 12 ? std::clamp((clock - 16) / 2.5f, 0.0f, 1.0f) * (1 - hour.dark) : 0;
+    const float flat = std::max(0.05f, std::sqrt(hour.sun.way[0] * hour.sun.way[0] + hour.sun.way[1] * hour.sun.way[1]));
+    const double gets = std::max(1.0, kAcross * static_cast<double>(std::max(0.0f, hour.sun.way[2]) / flat));
+    const float of_sun = 1 - 0.9f * late;
+    const Colour sky{1 - 0.16f * late, 1 - 0.03f * late, 1 + 0.10f * late};
+    const auto in_shade = [&](const Colour& own) { return Colour{own.red * sky.red, own.green * sky.green, own.blue * sky.blue}; };
+    const Colour light = in_shade(calm(there.around * (1 - 0.28f * of_sun) + there.key * (0.28f * of_sun), 0.45f, 0.64f));
+    const Colour deep = in_shade(calm(there.around * (1 - 0.14f * of_sun) + there.key * (0.14f * of_sun), 0.18f, 0.74f));
+    const Colour warm = hour.sun.colour * (0.75f * late * hour.sun.much);
     const auto give = [&](int shader, const char* name, const Colour& colour) {
         const float all[] = {colour.red, colour.green, colour.blue};
         g.set_uniform(g.find_uniform(shader, name), all, 3);
@@ -971,10 +997,13 @@ void TheDeep::draw_body(const TiltedCamera& camera, const Hour& hour, double tim
     g.set_colour_writes(false, false, false, false);
     draw(ground_);
     g.set_colour_writes(true, true, true, true);
-    give_one(rock_, "Fades", 0);
+    give_one(rock_, "Fades", 0), give_one(rock_, "Reach", gets);
+    give(rock_, "Warm", warm), give(rock_, "Sun", {hour.sun.way[0], hour.sun.way[1], hour.sun.way[2]});
+    const Point eye = eye_of(camera);
+    give(rock_, "Eye", {number(eye.x), number(eye.y), number(kEyeHigh)});
     draw(body_);
     use(water_);
-    give(water_, "Deep", deep), give_one(water_, "Time", time), give_one(water_, "Shines", 1 - 0.75 * static_cast<double>(hour.dark));
+    give(water_, "Deep", deep), give_one(water_, "Time", time), give_one(water_, "Shines", 1 - 0.75 * static_cast<double>(std::max(hour.dark, late)));
     draw({bottom_});
     g.set_blending(true);
     g.set_blend_factors(5, 6, 1, 2);
@@ -990,9 +1019,10 @@ void TheDeep::draw_body(const TiltedCamera& camera, const Hour& hour, double tim
     g.set_matrix(Graphics::kProjection, flat_projection);
     g.set_depth(0);
     draw_smoke(camera, deep, time);
+    draw_lamps(camera, hour, time);
 }
 
-// Smoke has no depths, so this looks whether a wall stands between it and the eye.
+// Smoke and the light of a lamp have no depths, so this looks whether a wall stands between it and the eye.
 bool TheDeep::hides(const Point& eye, const Point& at, double height) const {
     for (size_t shore = 0; shore < kShores; shore++) {
         for (int i = 1; i <= 4; i++) {
@@ -1010,7 +1040,7 @@ bool TheDeep::hides(const Point& eye, const Point& at, double height) const {
 void TheDeep::draw_smoke(const TiltedCamera& camera, const Colour& light, double time) const {
     const Graphics::Plain plain = graphics_->plain();
     constexpr int kParts = 9;
-    const Point eye{camera.x + camera.sides().left + camera.own_width() / 2, camera.y + camera.sides().top + camera.own_height() / 2 + kEyeSouth};
+    const Point eye = eye_of(camera);
     for (const Smoke& smoke : smokes_) {
         const TiltedCamera::Point foot = camera.project(smoke.x, smoke.y, smoke.z);
         if (foot.x < -20 || foot.x > camera.width() + 20 || foot.y < -10 || foot.y > camera.height() + 20) continue;
@@ -1026,6 +1056,38 @@ void TheDeep::draw_smoke(const TiltedCamera& camera, const Colour& light, double
             const auto at = [&](const Cut& cut, double out) { return Vertex{number(cut.x + side * out * cut.wide), number(cut.y), packed(light * 1.15f, cut.much * (1 - out)), plain.u, plain.v}; };
             corner[0] = at(cuts[i], 0), corner[1] = at(cuts[i], 1), corner[2] = at(cuts[i + 1], 1), corner[3] = at(cuts[i + 1], 0);
         }
+    }
+}
+
+// Who is still awake down there: an open door, what falls out of it onto the ground, and a little of it in the haze
+void TheDeep::draw_lamps(const TiltedCamera& camera, const Hour& hour, double time) const {
+    constexpr Colour kFlame{1.0f, 0.62f, 0.27f}, kGround{1.0f, 0.46f, 0.15f};
+    constexpr int kSides = 14;
+    const Graphics::Plain plain = graphics_->plain();
+    const Point eye = eye_of(camera);
+    graphics_->set_blend_factors(5, 2, 1, 2);
+    for (const Lamp& lamp : lamps_) {
+        const double burns = static_cast<double>(light_behind_window(hour, number(lamp.sleeps)) * hour.dark);
+        if (burns <= 0) continue;
+        const TiltedCamera::Point foot = camera.project(lamp.x, lamp.y, lamp.z);
+        if (foot.x < -40 || foot.x > camera.width() + 40 || foot.y < -40 || foot.y > camera.height() + 40 || hides(eye, {lamp.x, lamp.y}, lamp.z + 3 * lamp.size)) continue;
+        const double lost = 1 - std::exp(-std::pow(-lamp.z / 1600, 1.5)), much = burns * (1 - 0.6 * lost) * (0.94 + 0.06 * std::sin(1.9 * time + 7 * lamp.sleeps));
+        const auto corner = [&](const TiltedCamera::Point& at, const Colour& colour, double strong) { return Vertex{number(at.x), number(at.y), packed(colour, strong), plain.u, plain.v}; };
+        const auto on_ground = [&](double side, double out, double up) { return camera.project(lamp.x - lamp.out.y * side * lamp.size + lamp.out.x * out * lamp.size, lamp.y + lamp.out.x * side * lamp.size + lamp.out.y * out * lamp.size, lamp.z + up * lamp.size); };
+        const auto round = [&](const TiltedCamera::Point& middle, const auto& rim, const Colour& colour, double strong) {
+            for (int i = 0; i < kSides; i++) {
+                Vertex* const to = graphics_->quads(1, plain.texture);
+                const double a = kTau * i / kSides, b = kTau * (i + 1) / kSides;
+                to[0] = to[3] = corner(middle, colour, strong), to[1] = corner(rim(a), colour, 0), to[2] = corner(rim(b), colour, 0);
+            }
+        };
+        // It gets weaker fast, so a small bright spot lies in a large weak one.
+        for (const double large : {1.0, 0.45}) round(on_ground(0, 3 * large, 0), [&](double a) { return on_ground(15 * large * std::cos(a), 3 * large + (std::sin(a) > 0 ? 24 : 3) * large * std::sin(a), 0); }, kGround, 0.34 * much);
+        const TiltedCamera::Point middle = on_ground(0, 0.5, 3.5);
+        const double wide = (7 + 9 * lost) * lamp.size * middle.size;
+        round(middle, [&](double a) { TiltedCamera::Point at = middle; at.x += wide * std::cos(a), at.y += wide * std::sin(a); return at; }, kGround, 0.30 * much);
+        Vertex* const open = graphics_->quads(1, plain.texture);
+        open[0] = corner(on_ground(-2.6, 0.3, 7), kFlame, much), open[1] = corner(on_ground(2.6, 0.3, 7), kFlame, much), open[2] = corner(on_ground(2.6, 0.8, 0), kFlame, much), open[3] = corner(on_ground(-2.6, 0.8, 0), kFlame, much);
     }
 }
 
