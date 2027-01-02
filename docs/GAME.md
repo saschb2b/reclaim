@@ -54,7 +54,7 @@ With two pieces these are 12 things to do, with three they are 28, with four 60.
 
 ## The same land twice
 
-When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the springs run, the lake fills, and the green follows the water.
+When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the spring runs over and its front goes down the dry bed, more slowly than she walks, so she can go beside it or wait for it at the camp. The lake fills until the evening, and the green comes in days.
 
 After that the same law works for the player in a new way. Open dry ground is now water, and the wind drives leaves across it that can carry you. The ones that slept in the mud are awake. Fire dies in the wet grass unless the wind carries it. Every afternoon there is a shower, and while it lasts nobody hears your steps.
 
@@ -64,7 +64,7 @@ The garden around the stone shows how far you have come in the second game. It g
 
 *Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges over dry ground, a landing stage in a dry lake, a gate that somebody has shut. Parts of them are buried, or covered by sand and heather, and nobody in the game explains them. When the water is back it runs exactly there, and one understands what they were for. While a channel is dry it hides her from eyes on the bank. A crosswind goes overhead. A wind along the floor carries her scent out to the pack at the mouth. When water returns it carries leaves, and whoever stands on one.
 
-A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
+A land is built once and counts the days since its water was let go. Each place in it knows after how long its water comes and its green begins.
 
 ## Day and night
 

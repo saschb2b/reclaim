@@ -309,7 +309,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.turned = degrees_of(person.dir);
     shown.is_there = !person.inside;
     shown.half = 6;
-    const bool sits = person.seat || (person.kind == Person::kJelle && !state.awake);  // He sits at a wheel that does not turn.
+    const bool sits = person.seat || (person.kind == Person::kJelle && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
     // What they do in a talk (Talk::Step). Movements of their own for the knuckle on the lid, the foot at the stool and the hand on the sleeve can go here.
     if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
@@ -354,6 +354,7 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     shown.line = smooth(0.4, 1, small.up);
     shown.presses = 8 * smooth(0, 0.3, small.up);  // It is so low that a tuft right before it hides half of it.
     constexpr double kHurries = 120, kCalms = 95, kHalts = 1.1;
+    constexpr double kLump = 0.4;  // Its shadow is as dark as its line is wide, so a lump has a little of both.
     shown.over = 0.2;
     const auto was = [&](const char* name) { return std::strcmp(one.shown.name, name) == 0; };
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
@@ -361,10 +362,10 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     const double wind = state.gust(small.x, small.y);
     const bool is_out = wind > (was("braces") ? 0.3 : 0.4);
     if (small.walks) is(is_out || one.pace > (was("runs") ? kCalms : kHurries) ? "runs" : "walks", 0.12);
-    else if (small.does == SmallOne::kLies) is("lies", 0.8), shown.line = 0, shown.crust = 1;
+    else if (small.does == SmallOne::kLies) is("lies", 0.8), shown.line = kLump, shown.crust = 1;
     else if (small.does == SmallOne::kWakes) {
         once("wakes", SmallOne::kWaking, small.t, 0);
-        shown.line = smooth(0.58, 0.68, shown.part), shown.crust = shown.part < 0.68;  // Then its pieces are in the ground again.
+        shown.line = kLump + (1 - kLump) * smooth(0.58, 0.68, shown.part), shown.crust = shown.part < 0.68;  // Then its pieces are in the ground again.
     } else if (small.does == SmallOne::kGives && small.giving() > 0) once("gives", SmallOne::kGiving, small.giving());
     else if (small.does == SmallOne::kWarns) is(small.t < SmallOne::kStares ? "stares" : "hides");
     else if (small.does == SmallOne::kShows) is("shows", 1.2);
