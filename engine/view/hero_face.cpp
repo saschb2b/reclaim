@@ -166,7 +166,8 @@ void HeroFace::feel(const HeroMoment& moment, double aside, int passed, const He
     lasts_ = 0;
     Look calm = moment.is_weak ? Look{kHalf, kWorried, kSmall} : Look{};
     if (motion && stands && motion->gasps()) calm.mouth = kOh;
-    if (const HeroBody::Movement::Shown* const shown = motion && stands ? motion->shows() : nullptr) {
+    // What he does for somebody else shows in his face as well.
+    if (const HeroBody::Movement::Shown* const shown = motion && (stands || moment.act >= HeroMoment::kKneel) ? motion->shows() : nullptr) {
         look_ = {named<Eye>(shown->right, kEyes), named<Eye>(shown->left, kEyes), named<Mouth>(shown->mouth, kMouths)};
         mood_ = kCalm, holds_ = 0;
         return;
