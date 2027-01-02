@@ -43,6 +43,25 @@ Careful, tidy, self-made: she mends her own clothes and grinds her own blades. *
 
 Tried and dropped: a hand behind her back (from the front and from above an arm is missing), both hands in front all the time (servile), arms hanging (says nothing).
 
+## Somebody old who has worked outside all their life
+
+Looked up on 2 January 2027 for Okka. The question: *how does a strong woman of seventy-six stand, bend down to a pot, sit and get up, so that nobody takes her for the bent one?* The photographs I have only looked at, small. ° means that only the search told me, and I have not read the page.
+
+| Who | What we see or read | What went wrong, or does not fit | We take |
+| --- | --- | --- | --- |
+| [Women in gardens and rice fields](https://www.kpbs.org/news/2018/02/25/lost-art-of-bending-over-how-other-cultures-spare), told by a reporter | They bend in the hips, with the back nearly straight and level with the ground: "They looked like tables." | People who sit all day bend their backs, like a cashew | Okka folds in her hips. Her back never gets round. Gran's always is |
+| [Old people getting up from a chair](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12404020/) | They take longer, lean further ahead, and throw their chest forward before their seat leaves the chair | Measured without help from the arms, so it says nothing about a hand on the knee | First the chest goes ahead, then she is up. When she sees the hat it goes quicker than is good for her |
+| [A cook at her stove, Tanzania](https://www.flickr.com/photos/14214150@N02/21552600552) | One forearm rests on the knee, and the other hand works | She squats. At seventy-six and every day, a seat is likelier | One hand works, the other one carries her: on her knee or on her hip |
+| [A woman at her fence, Belarus](https://www.flickr.com/photos/54833413@N05/5092585181), and [one on Taquile](https://www.flickr.com/photos/91994044@N00/130569508) | A cloth or a cap close to the head, a broad chest, a jacket. They stand straight and look at who comes | | The cloth makes her head small and her shoulders wide. Gran is bareheaded and white |
+| [Older people in games](https://gamedeveloper.com/business/how-to-better-represent-older-characters-in-your-game) | Four roles come again and again, among them the wise one who explains, the helpless one who needs something, and the one who fights like a hero of twenty | All are a role and not a person | She cooks, and she is angry with a friend. Her body says work and not age |
+| [The old in The Sims 4](https://forums.ea.com/discussions/the-sims-4-gameplay-en/problematic-animation-for-elder-sims/8776248)° | A player who is old herself minds that their shoulders are always hunched | One walk for everybody above an age | Old is not a pose |
+
+**Mine:** she waits with both fists on her hips, because she was going to shout at Gran. When she hears that Gran is dead her arms come down. One can see that from behind and in black.
+
+Three black shapes come out of it, as far apart as we could: the *door* is wide, the *post* is long and folds like a table, and the *bell* is one line from her head to the ground (`okka_outlines.py`).
+
+**Not found:** how somebody old gets up from a log with a hand on the knee, in numbers. Museums with photographs of crofters let no program in.
+
 ## Checks
 
 - [ ] In black, from the game's camera: which of the cast is it?
