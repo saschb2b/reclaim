@@ -1,1 +1,1 @@
-- **Okka has a body of her own.** She stands at the fire with her fists on her hips, a red cloth over her grey hair, and sits on a stump with one leg stretched out.
+- **Okka has a body of her own.** An old woman in a worn red cloth sits on a stump at the fire, one leg stretched out. There are stumps for the others as well.
