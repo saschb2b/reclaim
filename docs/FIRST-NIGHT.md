@@ -1,6 +1,6 @@
 # The first night
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. The new ones stand in the script [on the heath](ON-THE-HEATH.md#5-somebody-is-digging-the-same-night). What happens still holds.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
 
 *It goes on where [the first ten minutes](TEN-MINUTES.md) end: everybody is in bed, and somebody digs in the dark. Parts 1 to 4 are only what one sees, hears and presses. After them comes what happens if it goes wrong, and what it needs.*
 

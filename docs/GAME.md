@@ -78,7 +78,7 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve, and then the two swap places. When Taper is grown, Gran no longer notices anything, and in the autumn nobody sits there. The script tells it scene by scene, first [at Gran's house](AT-GRANS-HOUSE.md) and then [on the heath](ON-THE-HEATH.md). *Not built yet.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve, and then the two swap places. When Taper is grown, Gran no longer notices anything, and in the autumn nobody sits there. The script tells the first four scenes line by line, [at Gran's house](AT-GRANS-HOUSE.md). The gate and the way to the camp get written again. *Not built yet.*
 
 **The game on the bench teaches the law of the heath.** Gran smells and hears by the same rules as the pack. So whoever has learned to reach the bench can also reach the stone, and no further lesson is needed.
 

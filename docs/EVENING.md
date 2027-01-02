@@ -1,6 +1,6 @@
 # The evening at the camp
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. The new ones stand in the script [on the heath](ON-THE-HEATH.md#4-the-six-walk-past-at-dusk). What happens still holds.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
 
 29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet. **Still a trial:** whether one can count six by ear. Nothing of it is built.
 

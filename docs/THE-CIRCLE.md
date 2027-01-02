@@ -211,3 +211,8 @@ Everybody hears or sees these things early, and nobody stresses them. The small 
 - **It begins bright and stays beautiful.** In each place there is something one would like to live with. The woman in the boat is not frightening.
 - **Nobody is punished for playing.** The heath loses one shore of its lake and stays green around the rest. What one can do about it is the second game.
 - **Gran died of old age.** Nobody may think that she did it on purpose.
+
+## What still has to change
+
+- **[The opening](TEN-MINUTES.md):** Gran says "Sleep well", and one hears the knocking at the gate.
+- **The three written scenes:** Gran no longer says that she went up "all alone", and Okka tells Taper in which night Rike left: "It was the night my mother died."
