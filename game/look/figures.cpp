@@ -50,6 +50,7 @@ void turn_head(const HeroBody& body, double degrees, HeroPose& pose, bool down =
     }
 }
 
+constexpr double kLands = .7;  // seconds until the hand lies on the shoulder: touches in young_moves.py and yields in her_moves.py
 constexpr size_t kAround = 10;  // bones of the pack in each of its rings
 
 // No two pieces of the ground are alike. One is longer, one is higher, and each has its own edge. All of its bones hang on the first one, ring above ring (hollow.py).
@@ -303,7 +304,12 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
         if (one.pace <= 4) shown.looks = clamp(to_her, -kNeck, kNeck);
         return shown;
     }
-    if (gran.touch >= 0 && gran.touch < kLaughs) return once(shown, "touched", kLaughs, gran.touch), shown;
+    if (gran.let_go >= 0 && gran.let_go < kLaughs) return once(shown, "touched", kLaughs, gran.let_go), shown;
+    if (gran.touch >= 0 && gran.let_go < 0) {  // both of them by the same clock, or the hand misses the shoulder
+        if (gran.touch < kLands) once(shown, "yields", kLands, gran.touch), shown.over = 0.1;
+        else shown.name = "yielded", shown.over = 0.1;
+        return shown;
+    }
     switch (gran.pose) {
     case Gran::kAsleep:
         if (gran.since < kDrops && (was("peeks") || was("drops"))) once(shown, "drops", kDrops, gran.since), shown.over = 0.1;
@@ -334,15 +340,18 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
 
 // Her legs are short: she hops when she creeps, and what is a walk for Taper is half a run for her.
 Figures::Shown Figures::shown_of(One& one, const Hero& young, const Rules& state) const {
-    constexpr double kCreeps = 64, kWalks = 120, kTouches = 2.0;  // pixels in a second: up to half a push she creeps
+    constexpr double kCreeps = 64, kWalks = 120, kLetsGo = .9;  // pixels in a second: up to half a push she creeps
     Shown shown;
     shown.is_there = young.young;
     shown.turned = degrees_of(young.dir), shown.half = 4, shown.over = 0.12;
     const bool goes = young.moves && one.pace > 3, is_under = state.at_bench && state.hat.wearer == State::Hat::kTaper;
     if (is_under) shown.name = goes ? "hat_walks" : "hat_stands", shown.over = 0.25;
     else if (state.gran.touch >= 0) {
-        if (state.gran.touch < kTouches) shown.name = "touches", shown.lasts = kTouches, shown.part = state.gran.touch / kTouches;
-        else shown.name = "cheers";
+        const double let_go = state.gran.let_go;
+        if (let_go >= kLetsGo) shown.name = "cheers";
+        else if (let_go >= 0) shown.name = "lets_go", shown.lasts = kLetsGo, shown.part = let_go / kLetsGo;
+        else if (state.gran.touch < kLands) shown.name = "touches", shown.lasts = kLands, shown.part = state.gran.touch / kLands;
+        else shown.name = "rests";
     } else if (!goes) shown.name = "stands", shown.over = 0.25;
     else if (state.gran.looks_back) shown.name = "looks_back", shown.over = 0.18;
     else shown.name = one.pace < kCreeps ? "creeps" : one.pace < kWalks ? "walks" : "runs";

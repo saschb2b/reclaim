@@ -24,7 +24,7 @@ The girl turns round and runs back to the gate by herself. **Stick towards the b
 
 > **Gran:** That goat has small feet.
 
-**Stand still.** The head turns back. One more step. **Button:** the girl puts a hand on her knee.
+**Stand still.** The head turns back. One more step. **Button:** the girl puts a hand on her shoulder.
 
 > **Taper:** Got you!
 > **Gran:** Doesn't count. I was asleep.

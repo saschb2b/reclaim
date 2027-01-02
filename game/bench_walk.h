@@ -80,7 +80,7 @@ struct BenchWalk {
             if (std::abs(y) > 1) return {0, -sign(y)};
             leg++;
         }
-        if (b.near()) in.act = true;
+        if (b.near()) in.act = b.game.gran.touch < 0;  // and let go, or her hand stays
         else in.x = 1;
         return in;
     }

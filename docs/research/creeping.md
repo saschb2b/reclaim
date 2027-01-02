@@ -27,6 +27,7 @@ Not found: what the makers say about the proportions of a child in a game seen f
 - **Taper creeps** in hops from toes to toes, for her legs are half as long as they will be and the rules let her go as far with each step. After each hop she holds still, both paws ahead of her, for one sees her from the side on her way to the bench.
 - **From above a child is a ball of hair.** So a parting shows skin from the brow to the neck, and two plaits stick out to the sides.
 - **The jam** is a red shape round her whole mouth. Spots as small as real ones were gone at the size of the game.
+- **The hand on Gran's shoulder** lies there for as long as the button is held. It can only lie right from one spot, so the rules lead Taper to it. It is her left hand, the one on the camera's side.
 - **The same hat** is as large on her as on Gran. So it comes down to her shoulders, and her hands look for her.
 
 ## What we expect

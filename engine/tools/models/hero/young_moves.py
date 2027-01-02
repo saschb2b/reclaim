@@ -91,23 +91,35 @@ def looks_back(t):
     return dict(p, above=tuple(np.add(p['above'], (-26, -4, 0))), head=(p['head'][0] - 52, p['head'][1] + 10, p['head'][2] - 4))
 
 
-# As near as she can get: on the tips of her toes, all of her in one arm
-REACHES = dict(STANDS, hips=(-.10, -.9, .15), below=(6, 10, 2), above=(20, 30, -4), head=(-10, -50, 6), feet=((1.0, 1.0, .5), (-.95, -1.5, .1)), toes=((.2, -1, -.9), (-.2, -1, -.2)), right=arm(-1, .9, -5.3, 6.6, (.9, -.2, 0), (.1, -1, -.25)),
-               left=arm(1, 3.7, 1.0, 8.2, (.3, -1, .3), (.3, .3, -1)), loose=dict(right=0, left=0), fingers={1: .05, -1: .04}, shrug={1: (8, 0), -1: (4, 10)})
-NEARLY = dict(REACHES, hips=(-.05, -.2, .25), above=(10, 8, -2), head=(-4, -34, 2), right=arm(-1, 1.9, -3.6, 9.4, (.9, -.2, .2), (.1, -1, .4)))
+# Behind Gran's left shoulder, five units to Gran's left and as many behind her, and turned 25 degrees in (Bench::kShoulder). Her left hand is the one the camera sees
+RESTS = dict(STANDS, hips=(.1, -.7, .55), below=(-6, 8, 0), above=(-20, 12, 4), head=(14, -34, -6), neck=(0, -.5, .2), feet=((1.0, .4, .55), (-.9, 1.0, .55)), toes=((.15, -1, -.95), (-.15, -1, -.95)),
+             left=arm(1, .40, -4.89, 11.5, (-.95, -.1, 0), (.05, -1, -.35)), right=arm(-1, 3.0, .6, 6.2, (0, -1, .1), (.5, .2, -.8)), loose=dict(right=.2, left=0), fingers={1: .10, -1: .3}, shrug={1: (14, 8), -1: (0, 0)})
+ABOVE = dict(RESTS, hips=(.1, -.5, .75), above=(-14, 8, 3), head=(8, -30, -4), left=arm(1, 1.3, -3.9, 13.6, (-.9, -.2, .3), (.05, -1, .25)))
 CHEERS = dict(STANDS, hips=(0, .2, .1), below=(0, -6, 0), above=(0, -14, 0), head=(0, -10, 0), feet=((1.2, 0, 0), (-1.2, .1, 0)), left=arm(1, 3.5, -1.2, 15.6, (-.2, -1, .2), (.25, -.1, 1)), right=arm(-1, 3.5, -1.2, 15.2, (-.2, -1, .2), (.25, -.1, 1)),
               loose=dict(right=0, left=0), fingers={1: .05, -1: .05})
 
 
 def touches(t):
-    """A breath, the hand down on the knee, it stays there, and then she cannot hold it any longer."""
-    p = through(((0, STANDS), (.16, NEARLY), (.26, REACHES), (.56, REACHES), (.70, CHEERS), (1, CHEERS)), t)
-    hops = max(0, math.sin(TAU * 2 * (t - .64) / .36 - .3)) * (t > .64) * 1.5
+    """The last moment before it: the hand stops above Gran's shoulder, and then it is down. her_moves.yields goes by the same clock."""
+    return dict(through(((0, STANDS), (.34, ABOVE), (.50, ABOVE), (.66, RESTS), (1, RESTS)), t), gust=t, shows=dict(glad=.6 * up_to(t, .66, .95)))
+
+
+def rests(t):
+    """For as long as the player likes. Her hand stays where it is, and she looks whether something moves below that hat."""
+    looks = up_to(t, .15, .28) - up_to(t, .62, .75)
+    p = more(RESTS, hips=(0, 0, .05 * wave(t, 2)), above=(0, .8 * wave(t, 2), 0), head=(10 * looks, 5 * looks, 9 * looks))
+    return dict(p, gust=t, shows=dict(glad=.6))
+
+
+def lets_go(t):
+    """And then she cannot hold it any longer."""
+    p = through(((0, RESTS), (.32, CHEERS), (1, CHEERS)), t)
+    hops = max(0, math.sin(TAU * 2 * (t - .30) / .70)) * (t > .30) * 1.5
     p = more(p, hips=(0, 0, hops))
     if hops:
         p['feet'] = tuple((x, y, z + hops * .95) for x, y, z in p['feet'])
         p['toes'] = tuple((x, y, z - .7 * min(hops, 1)) for x, y, z in p['toes'])
-    return dict(p, shows=dict(glad=up_to(t, .30, .38)), swing=(.10 * hops, 0), gust=t)
+    return dict(p, shows=dict(glad=.6 + .4 * up_to(t, 0, .15)), swing=(.10 * hops, 0), gust=t)
 
 
 def cheers(t):
@@ -138,5 +150,5 @@ def hat_walks(t):
 
 
 MOVES = dict(stands=dict(pose=stands, seconds=3.6, loop=True), creeps=dict(pose=creeps, seconds=.67, loop=True, ahead=20.0 / .67), walks=dict(pose=walks, seconds=.30, loop=True, ahead=28.8 / .30), runs=dict(pose=runs, seconds=.30, loop=True, ahead=40.0 / .30),
-             looks_back=dict(pose=looks_back, seconds=.30, loop=True, ahead=40.0 / .30), touches=dict(pose=touches, seconds=2.0), cheers=dict(pose=cheers, seconds=.9, loop=True),
+             looks_back=dict(pose=looks_back, seconds=.30, loop=True, ahead=40.0 / .30), touches=dict(pose=touches, seconds=.7), rests=dict(pose=rests, seconds=3.8, loop=True), lets_go=dict(pose=lets_go, seconds=.9), cheers=dict(pose=cheers, seconds=.9, loop=True),
              hat_stands=dict(pose=hat_stands, seconds=3.0, loop=True), hat_walks=dict(pose=hat_walks, seconds=.5, loop=True, ahead=20.0 / .5))
