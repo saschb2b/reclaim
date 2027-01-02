@@ -149,7 +149,7 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 ## Not decided yet
 
-- *Proposal:* what Gran had to do with the dry springs, and why she never told. [One page](WHAT-GRAN-DID.md) has it, and gives away the largest secret of the game.
+- *Proposal:* why the springs are dry, why the land gets up, and what Gran had to do with it. [One page](THE-CIRCLE.md) has it, and gives away the whole story.
 - *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the ashes into it and hopes that Gran gets up again, and she never says so. Gran does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. So something of Gran is still with Taper when the jar is empty.
 - *Proposal:* when Taper is beaten, she wakes where she rested last.
 - *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
@@ -212,7 +212,11 @@ What somebody says stands above their head, and a thin line leads down to it, so
 
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
-When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it.
+When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it. With the wind on Dodge the sign reads Glide.
+
+Walk into a ledge at an angle and Taper follows its edge. Press squarely against it and she leans forward. Let go and she stands.
+
+Choose Stay in the green garden and the words go away. You can walk at once.
 
 ## Going on later
 

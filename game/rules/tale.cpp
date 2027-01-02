@@ -243,7 +243,7 @@ void Rules::do_near(const Near& what) {
 
 void Rules::sit_down(const Place& place) {
     rest = place.seat;
-    hero.hp = kHearts, hero.moves = false;
+    hero.hp = kHearts, hero.moves = hero.braced = false;
     notes.rests++;
     open_panel(Panel::kResting, kWind, place.kind);
 }
@@ -359,11 +359,6 @@ void Rules::step(double dt, Input input) {
     for (Text* const one : {&saying, &caption}) if (one->there() && (one->t += dt) > one->lasts) *one = {};
     if (hint != kOnNothing && (hint_t += dt) > 9) hint = kOnNothing;
     if (panel.open()) return step_panel(input);
-    if (over) {
-        over_t += dt;
-        if (over_t > 1 && input.act) over = false;
-        return;
-    }
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
     if (input.run) signs.run = 0;
@@ -386,6 +381,11 @@ void Rules::step(double dt, Input input) {
     const bool talks = step_talk(dt, input.act);
     if (at_bench) return;  // The separate yard has its own story and no map.
     near = talks || cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
+    // Stay leaves the garden quiet until she leaves the seat or chooses to rest again.
+    if (over) {
+        over_t += dt;
+        if (near.act != Act::kRest || input.act) over = false;
+    }
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;

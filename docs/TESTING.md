@@ -181,7 +181,7 @@ ffmpeg -framerate 30 -i .build/shots/stay/evening-%04d.png -c:v libx264 -threads
 python3 tools/reclaim.py build hear
 mkdir -p .build/sounds
 python3 tools/reclaim.py heavy --short .build/check/game/hear .build/sounds                # every sound alone, and how long each took to make
-python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run, twitch and heath
+python3 tools/reclaim.py heavy --short .build/check/game/hear .build/evening.wav stay      # the last evening and the morning after it, without a picture. Also run, twitch and heath, and hills for the dusk at the camp
 ```
 
 The film of the last evening has its sound with it. Pictures and sound come from the same steps and begin at the same one. The pictures need about 4 GB, so delete them afterwards.
@@ -189,7 +189,7 @@ The film of the last evening has its sound with it. Pictures and sound come from
 ```sh
 mkdir -p .build/shots/heard
 python3 tools/reclaim.py heavy .build/check/game/reclaim --heard .build/shots/heard
-# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav. --heard-snores goes along the road past the sleeping pack, up to the sixth
+# --heard-heath in its place walks over each ground of the heath and writes heath-%04d.png and heath.wav, and --heard-blows is a short fight in blows-%04d.png and blows.wav. --heard-snores goes along the road past the sleeping pack, up to the sixth, and --heard-dry goes from straw over bare earth into heather, and --heard-hills is the dusk at the camp
 ffmpeg -framerate 30 -i .build/shots/heard/evening-%04d.png -i .build/shots/heard/evening.wav -c:v libx264 -threads 4 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest .build/evening.mp4
 ```
 
@@ -248,7 +248,7 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/sh
 
 ## To the green garden
 
-The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. It must choose Stay and get back to play. The test `journey` runs both hands without drawing, from seeds 1, 3, 7, 11 and 42. For one run give `test_journey` a seed and optionally 0 for the pad or 1 for keys. To reach the root it walks round to the east bank and waits for a strong wind towards the west. Even the keys can then take her straight across below the tree. A diagonal from the north-west bank used to fall short, and the walker mistook shallows around the isle for a place to start.
+The longer run uses the same hidden window. It steers by the ground, the wind and what the beasts do. It presses the buttons on the device. It never sets a position, the wind or the hour. Every step counts. To save time it draws every twelfth step and the sixteenth step of each skill it tries. At each piece it presses all four skills and keeps Roll. Wind gives `wind`, `rider`, `sparks` and `glide`. Root gives `thicket`, `root`, `lilies` and `bridge`. It saves the daytime view twice, once before the screen draws the words and once after. After Stay, the first step must move her and the clock. She can leave without another press. The test `journey` runs both hands without drawing, from seeds 1, 3, 7, 11 and 42. For one run give `test_journey` a seed and optionally 0 for the pad or 1 for keys. To reach the root it walks round to the east bank and waits for a strong wind towards the west. Even the keys can then take her straight across below the tree. A diagonal from the north-west bank used to fall short, and the walker mistook shallows around the isle for a place to start.
 
 ```sh
 mkdir -p .build/shots/pad-story .build/shots/pad-small .build/shots/keys-story

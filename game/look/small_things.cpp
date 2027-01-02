@@ -66,6 +66,40 @@ void add_pebble(const Vector& at, const Turn& turn, double size, double look, Co
     go_around(to, first);
 }
 
+void add_sod(const Vector& at, const Turn& turn, double size, double look, bool green, Corners& to) {
+    const size_t first = to.size();
+    const auto own = [&](int which) { return hash(look * 97, which, 613); };
+    Modeller sod(space_at(at, turn, size), false, to);
+    const Paint earth = painted(Box::kUmber, Matter::kRough, 0.46, 0.8), root = painted(Box::kBark, Matter::kRough, 0.8, 0.9);
+    const Paint turf = painted(green ? Box::kDarkReed : Box::kOlive, Matter::kLeaves, 0.62, 0.7), blade = painted(green ? Box::kReed : Box::kThatchDark, Matter::kLeaves, 0.80, 0.6);
+    Outline around;  // a thick lump with corners, as it breaks
+    for (int i = 0; i < 7; i++) {
+        const double way = kTau * (i + 0.5 * own(40 + i)) / 7, far = 0.82 + 0.26 * own(60 + i);
+        around.push_back({std::cos(way) * far, std::sin(way) * far * 0.8});
+    }
+    const auto below = [&] {
+        sod.leaning({0, 0, 0}, -kPi / 2).rock(around, {0.1, 0.05, 0.62}, 0, 0.34, earth);
+        for (int i = 0; i < 3; i++) {
+            const double way = kTau * (i + own(i)) / 3, far = 0.2 + 0.4 * own(10 + i);
+            sod.rod({{{std::cos(way) * far, std::sin(way) * far * 0.8, -0.4}, 0.13}, {{std::cos(way) * far * 0.9, std::sin(way) * far * 0.7, -0.58 - 0.16 * own(20 + i)}, 0.07}}, root);
+        }
+    };
+    const auto above = [&] {
+        sod.rock(around, {0, 0, 0.42}, 0, 0.26, turf);
+        for (int i = 0; i < 18; i++) {  // a fringe all around and not some single ones, which would be legs
+            const double way = kTau * (i + 0.8 * own(130 + i)) / 18, far = 0.85 * std::sqrt(own(150 + i)), x = std::cos(way) * far, y = std::sin(way) * far * 0.8, high = 0.22 + 0.22 * own(170 + i), out = 0.16 + 0.12 * own(190 + i);
+            sod.surface(1, 2, blade, [&](double side, double along) {
+                const double wide = 0.20 * (1 - 0.8 * along) * (side * 2 - 1);
+                return Vector{x + std::cos(way) * out * along * along - std::sin(way) * wide, y + std::sin(way) * out * along * along + std::cos(way) * wide, 0.25 + high * along};
+            });
+        }
+    };
+    // What we see of it comes last.
+    if (dot(turned(Vector{0, 0, 1}, turn), Modeller::kViewer) > 0) below(), above();
+    else above(), below();
+    go_around(to, first);
+}
+
 void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
     const size_t first = to.size();
     Modeller coal(space_at(at, turn, size), true, to);

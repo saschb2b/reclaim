@@ -30,4 +30,13 @@ inline Wave shot(double seconds, int rate = kRate) {  // room for something shor
 }
 inline double at_time(size_t i) { return static_cast<double>(i) / kRate; }
 
+// How a foot presses: first the heel, then the ball, and between the two a little less.
+inline double presses(double t, double heel, double ball) {
+    return std::exp(-std::pow((t - heel) / 0.022, 2)) + 0.75 * std::exp(-std::pow((t - ball) / 0.040, 2));
+}
+
+// Whoever runs comes down with the whole foot in one blow and is gone again sooner. In a recording of one person on sand a run is there after 50 ms and a walk
+// after 85, and it lasts 160 ms instead of 220.
+inline double strikes(double t, double at) { return std::exp(-std::pow((t - at) / (t < at ? 0.012 : 0.042), 2)); }
+
 }  // namespace reclaim

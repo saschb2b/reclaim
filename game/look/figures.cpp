@@ -150,10 +150,10 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         one.lies = One::kAsleep;
         is("sleeps", 0.3);
         shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
-        if (one.number == kSnorer) {  // It lets its breath go from 0.42 to 0.78 (hollow.py), and the grass before it bows.
+        if (snorer && one.number == snorer->number) {  // One sees the breath that one hears, and the grass before it bows while it lets that go (hollow.py).
             constexpr double kReaches = 18;
-            is("snores", 1.2);
-            if (std::strcmp(one.shown.name, "snores") == 0) shown.blows = smooth(0.42, 0.47, one.phase) * (1 - smooth(0.6, 0.8, one.phase));
+            once("snores", Snorer::kLasts, snorer->part, 1.2);
+            shown.blows = smooth(0.42, 0.47, shown.part) * (1 - smooth(0.6, 0.8, shown.part));
             shown.presses = 2 * shown.blows, shown.ahead = kReaches;
         }
         return shown;
@@ -536,7 +536,10 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     }
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
-        if ((one.kind >= kHer && one.kind <= kJelle && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
+        // The yard stays, but not everybody in it does. In autumn only Harm is there.
+        if (one.kind >= kHer && one.kind <= kJelle &&
+            std::none_of(state.people.begin(), state.people.end(), [&](const Person& person) { return one.kind == kHer + person.kind; })) continue;
+        if (one.kind == kSheep && state.sheep.empty()) continue;
         Stand stand;
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;
         stand.living = &one.living;
