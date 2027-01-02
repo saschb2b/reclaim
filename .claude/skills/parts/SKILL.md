@@ -17,7 +17,7 @@ The lead decides what is made and looks at it. You make it, and you bring it in.
 
 Builds and checks use [the shared queue](../../../docs/TESTING.md#working-together) as needed. For a picture, `python3 tools/reclaim.py build --github shot` is enough.
 Run `python3 tools/reclaim.py check NAME …` for what your change touches. [The whole check runs on GitHub](../../../docs/TESTING.md#the-whole-check), also for a draft: here it would hold a place that somebody needs for a picture. Never clean another checkout.
-Draw the pictures inside the queue. Encode the film outside it with `-threads 4`.
+Draw the pictures inside the queue, and [only of what you have changed](../../../docs/TESTING.md#working-together). Encode the film outside it with `-threads 4`.
 Do not download programs. Build them here or let GitHub build them. Keep anything that is not ours out of the shared folder.
 
 ## Every piece is a pull request
