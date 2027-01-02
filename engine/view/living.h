@@ -48,6 +48,15 @@ struct Living {
     float lain = 0;          // What grows on its left side is pressed flat, up to 1, because it has lain on that.
     float earth[3] = {}, cracks = 0;  // Dry earth sticks to it in three pieces that go from its middle outwards: over its right half, over its left one, and behind. So much of each is there, and so far they have come apart
     float combs[2] = {};     // Which way the grass there is combed, on it too, to the east and to the south, up to 1
+    // What it has in its hands: parts of another body, as large as it is and turned as it is, drawn on the same piece of the page. So a hand lies before it and a belly behind it.
+    struct Holds {
+        const LivingKind* kind = nullptr;
+        int part = -1;  // of its bones, and the mesh with the same name
+        Quaternion turn;
+        float at[3] = {};  // where that bone is, from the middle between the feet of who holds it
+        bool is_there() const { return kind && kind->is_there() && part >= 0; }
+    };
+    std::array<Holds, 2> holds{};  // one for each hand, or one for both
 };
 
 class LivingPage {
@@ -81,9 +90,11 @@ private:
         std::array<float, 4 * Living::kGaps> gaps;
         std::array<float, 4> earth;
         uint32_t first, behind, before;  // of the cards that grow on it: those behind it and those before it
+        std::array<const Living::Holds*, 2> holds;  // or nullptr
     };
     void add_shaders();
     void draw_bodies(int surface, Shader shader);
+    void draw_held(const Living::Holds& held, Shader shader);
     void plant(One& one, const Stand& stand, const TiltedCamera& camera);
     void finish(int to, Shader shader, int top, int painted);
 
