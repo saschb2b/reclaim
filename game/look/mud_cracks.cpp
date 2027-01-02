@@ -90,8 +90,10 @@ std::vector<MudCrack> mud_cracks(const Land& land, double left, double top, doub
                 const double wide = lerp(0.30, 0.62, own) + 0.42 * smooth(0.55, 0.75, noise(middle_x / 15, middle_y / 12, 74));
                 if (own < 0.10) continue;
                 const double ends = own > 0.90 ? 0 : 1;
-                const MudCrack crack{{{here.x + a.x, here.y + a.y, wide * open(here.x + a.x, here.y + a.y)}, {middle_x, middle_y, wide * (0.75 + 0.5 * hash(own, 3, 657)) * open(middle_x, middle_y)}, {here.x + b.x, here.y + b.y, ends * wide * open(here.x + b.x, here.y + b.y)}}};
-                if (std::max({crack.knots[0].wide, crack.knots[1].wide, crack.knots[2].wide}) > 0.08) cracks.push_back(crack);
+                MudCrack crack{{{here.x + a.x, here.y + a.y, wide * open(here.x + a.x, here.y + a.y)}, {middle_x, middle_y, wide * (0.75 + 0.5 * hash(own, 3, 657)) * open(middle_x, middle_y)}, {here.x + b.x, here.y + b.y, ends * wide * open(here.x + b.x, here.y + b.y)}}};
+                if (std::max({crack.knots[0].wide, crack.knots[1].wide, crack.knots[2].wide}) < 0.16) continue;
+                for (MudCrack::Knot& knot : crack.knots) if (knot.wide > 0.03) knot.wide = std::max(knot.wide, 0.26);  // Thinner than a point of the screen it would be a row of dots.
+                cracks.push_back(crack);
             }
         }
     }

@@ -585,6 +585,10 @@ void LandModel::build(size_t number) {
     }
     for (const MudCrack& crack : mud_cracks(land_, model->left, model->top, model->right, model->bottom)) {
         const double x = crack.knots[1].x, y = crack.knots[1].y;
+        const auto lies_on_it = [&](const Cover::Loose& stone) {
+            return std::any_of(std::begin(crack.knots), std::end(crack.knots), [&](const MudCrack::Knot& knot) { return length(knot.x - stone.x, knot.y - stone.y) < stone.r + 0.6; });
+        };
+        if (std::any_of(cover_->loose().begin(), cover_->loose().end(), lies_on_it)) continue;
         PropBuilder::Order order;
         order.group = Props::kOnUpper, order.row = builder.row_of(y), order.y = y, order.x = x;
         Corners corners;
