@@ -17,6 +17,14 @@ Without names the last line counts Linux-only tests left out of the selected gro
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
 
+At the dry lake a crack in the mud should continue across the join at x = 1024. With FFmpeg on the path, check the normal view at night.
+The test compares the change in brightness across that join with those beside it.
+
+```sh
+python3 tools/reclaim.py heavy --short .build/check/game/shot .build/join.png q=3 land=dry x=1019 y=653 clock=.9 alone=1 wide=2560 high=1440
+python3 tools/check_ground.py .build/join.png
+```
+
 ## The whole check
 
 It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself, and [goes in when it has passed](PULL-REQUESTS.md). So a draft rarely needs it. Ask for it there once, while you wait for somebody to look at your work:
@@ -45,7 +53,16 @@ See [the measurements](COST.md) for what the numbers mean.
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
 
-**Let GitHub compile, and look here.** Commit, push, and ask for the program:
+**Let GitHub compile and draw.** Commit, push, and order your pictures. Each one is a program with its words, as one argument:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/hat 'shot noon.png x=300 y=760 clock=0.5' 'shot night.png x=300 y=760 clock=0.9'
+python3 tools/reclaim.py draw .build/shots/before 'shot noon.png x=300 y=760 clock=0.5' --of origin/main    # as it was before your change
+```
+
+They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is. A picture takes about 50 seconds. If nobody in it moves, add `steps=10`, and it takes half of that.
+
+**Look here only** when you try one small thing many times, when you measure, or when it is urgent. Ask for the program then:
 
 ```sh
 python3 tools/reclaim.py build --github shot                     # what you have pushed
@@ -108,7 +125,10 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 
 - `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
 - `play_asleep` takes four ways to the bench, forty times each with the keys and again with the pad. After every catch it takes the way round and tries again. At twelve it tries to throw early and lets Harm get ahead. On the wet evening it tries to touch from too far away and waits beside Gran. Under the hat it looks three times or never. It leaves the first line at the door for thirty seconds. One press should bring the next speaker. The lines and their speakers are together in `game/rules/yard_lines.h`. Leave the stick alone, then try a short hold and a whole second of Dodge. Only the latter should leave a part. The save test opens each part again and checks the strip that was swept. In the autumn it checks the deep prints and the leaves, then opens a save beside the table and picks up the jar. Forty walks per hand start with the empty bench, some with no deep prints. A sweep without a broom must leave the leaves in place. At the gap one breath comes down the wind. The walk ends at Okka's stool.
+- `play_stop` closes the pipe, fails the encoder, calls the allocation and exception handlers, reports a missing graphics context and stops the drawing process. It also tries a short film and a whole one. No real recording is needed.
 - From an empty folder run `reclaim --asleep .` with FFmpeg on the path. It writes `asleep.mp4` at 2560 by 1440 and 30 pictures a second. Its sound is in `asleep.wav`. A hidden pad chooses Play. It lets go of Skip, gets caught once, goes round and runs after the hat. It throws Harm's stone, goes after him, breaks the cup and looks three times. It sweeps, goes indoors, takes the jar, blows on the hearth, takes the knife, leaves by the gate and follows the old tracks to Okka. Two seconds into a talk in the yard the pair must be near the middle of the picture.
+  The same hand plays once without pictures to count how many the film needs. The last line and `asleep.txt` beside the film give the number sent to FFmpeg, the number wanted and the game exit code. A stopped film keeps the name `asleep.partial.mp4`. Look for the reason and the encoder exit code if it returned. On Windows and Linux the line includes available memory and the system commit charge measured after the stop. Those numbers alone cannot tell whether the machine ran out of memory.
+  A second process writes the line. If the whole process tree is killed, only the partial name can warn you. Run in an empty folder so an earlier film cannot be mistaken for this one.
 - `rules_dodge` puts three hunters ahead of her on the same forty stretches of grass by day and at night. Reach the other side without a bite. Try walking, running, running with a dodge at the leap and pressing dodge all the time. It also checks the road, gaps, fire, the end of protection and who stops when a blow lands. A second trial watches forty blade contacts on both sides. A bite or a dodge can interrupt a sweep. A dodge leaves only the blows that landed.
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).

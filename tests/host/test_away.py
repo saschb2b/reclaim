@@ -2,6 +2,7 @@
 import contextlib
 import io
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -22,6 +23,7 @@ class GitHub:
     """Answers as GitHub does, and remembers what it was asked."""
     def __init__(self, laid=False, ends=('success',), knows=True, says=''):
         self.laid, self.ends, self.knows, self.says, self.going, self.calls = laid, list(ends), knows, says, False, []
+        self.pictures = {'noon.png': b'picture', away.SAID: b'> shot noon.png\n9 seconds\n'}
 
     def __call__(self, *words, may_fail=False):
         words = [str(word) for word in words]
@@ -29,6 +31,10 @@ class GitHub:
         if words[:2] == ['workflow', 'run']:
             self.going, self.given = True, words
             return self.says
+        if words[:2] == ['run', 'download'] and 'Pictures' in words:
+            for name, what in self.pictures.items():
+                (Path(words[-1]) / name).write_bytes(what)
+            return '' if self.pictures else None
         if words[:2] == ['run', 'download']:
             for name in ('shot', 'reclaim'):
                 (Path(words[-1]) / (name + away.SYSTEMS[sys.platform][1])).write_bytes(b'program')
@@ -90,6 +96,45 @@ class AwayTests(unittest.TestCase):
         hub = GitHub(says='https://github.com/some/where/actions/runs/88')
         self.assertIn('/runs/88', self.ask(hub)[1])
 
+    def order(self, hub, *looks, changed=''):
+        said = io.StringIO()
+        git = lambda *words, **_: {'status': changed, 'rev-parse': COMMIT}.get(words[0], '')
+        with mock.patch.object(away, 'gh', hub), contextlib.redirect_stdout(said):
+            try:
+                result = away.draw(git, 'some/where', self.root / 'mine', looks or ['shot noon.png'], 'HEAD')
+            except SystemExit as stop:
+                result = str(stop.code)
+        return result, said.getvalue()
+
+    def test_github_draws_what_one_orders(self):
+        (self.root / 'mine').mkdir()
+        (self.root / 'mine/noon.png').write_bytes(b'the one from before')
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        result, said = self.order(hub, 'shot noon.png', 'shot night.png clock=0.9')
+        self.assertEqual(result, 0)
+        self.assertIn('looks=shot noon.png\nshot night.png clock=0.9', hub.given)
+        self.assertIn(f'commit={COMMIT}', hub.given)
+        self.assertEqual([one.name for one in (self.root / 'mine').iterdir()], ['noon.png'], 'nothing else stays there')
+        self.assertEqual((self.root / 'mine/noon.png').read_bytes(), b'picture')
+        self.assertIn('9 seconds', said)
+
+    def test_a_picture_that_fails_does_not_keep_the_others(self):
+        says = 'https://github.com/some/where/actions/runs/88'
+        result, said = self.order(GitHub(says=says, ends=['failure']))
+        self.assertEqual(result, 1)
+        self.assertIn('noon.png', said)
+        hub = GitHub(says=says, ends=['failure'])
+        hub.pictures = {}
+        result, said = self.order(hub)
+        self.assertEqual(result, 1)
+        self.assertIn('expected a hat', said)
+
+    def test_it_draws_only_what_you_have_pushed(self):
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        self.assertIn('only here', self.order(hub, changed=' M game/look/hat.cpp')[0])
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+        self.assertIn('newer', self.order(GitHub())[0])
+
     def test_what_somebody_has_built_is_only_brought(self):
         hub = GitHub(laid=True)
         self.assertEqual(self.ask(hub)[0], 0)
@@ -144,6 +189,31 @@ class AwayTests(unittest.TestCase):
         self.assertIn('my-pictures', stays)
 
 
+class ConnectionTests(unittest.TestCase):
+    LOST = 1, 'Get "https://api.github.com/": net/http: TLS handshake timeout'
+
+    def ask(self, *ends, words=('api', 'repos/some/where')):
+        """What one gets when `gh` ends like this, try after try, and how many tries it took."""
+        ends = [subprocess.CompletedProcess([], code, '77\n', said) for code, said in ends]
+        with mock.patch.object(away.subprocess, 'run', side_effect=ends) as run, mock.patch.object(away.time, 'sleep'):
+            try:
+                result = away.gh(*words)
+            except SystemExit as stop:
+                result = str(stop.code)
+        return result, run.call_count
+
+    def test_a_lost_connection_gets_two_more_tries(self):
+        self.assertEqual(self.ask(self.LOST, self.LOST, (0, '')), ('77', 3))
+        self.assertEqual(self.ask(self.LOST, self.LOST, self.LOST), (self.LOST[1], 3))
+
+    def test_a_refusal_ends_it_at_once(self):
+        refused = 1, 'gh: Not Found (HTTP 404)'
+        self.assertEqual(self.ask(refused), (refused[1], 1))
+
+    def test_nothing_is_started_twice(self):
+        self.assertEqual(self.ask(self.LOST, words=('workflow', 'run', 'ci.yml')), (self.LOST[1], 1))
+
+
 class WorkflowTests(unittest.TestCase):
     def test_programs_without_a_test_are_never_the_passed_check(self):
         gate = WORKFLOW[WORKFLOW.index('\n  gate:'):]
@@ -159,7 +229,8 @@ class WorkflowTests(unittest.TestCase):
         laid = re.search(r'\n      PROGRAMS: (.+)', WORKFLOW)[1].split()
         offered = next(action for action in reclaim.arguments()._subparsers._group_actions[0].choices['build']._actions if action.dest == 'names').choices
         self.assertEqual(set(offered) - {'rules'}, set(laid))
-        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot']):
+        self.assertEqual(reclaim.PROGRAMS, tuple(laid))
+        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot'], ['draw', 'there', 'noon.png'], ['heavy', '--first', 'shot']):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 reclaim.main(words)
 
