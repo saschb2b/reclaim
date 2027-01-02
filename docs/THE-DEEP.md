@@ -18,7 +18,7 @@ All rivers of this land once ended in one sea in its middle. It was so deep that
 
 **The water.** One rule holds everywhere: a lake fills, runs over at its lowest place, and the water goes on down. On the heath this is the second game. When its lake stands at the brim, the dead river runs again, past Gran's house and over the edge. Then the first shore below has water, and what has waited there wakes up. Down there you do the same. So one plays a land above and a shore below in turns. Each way down opens because of something that one has done above.
 
-**The breath.** By day the wind goes down into the hole, and at night it comes out. That is why it blows from the west by day on the heath and from the east at night. By day Taper opens her coat and glides down. At night the breath carries her home. She is not the only one: in the evening everything that lives down there comes up with it, and at first light it sinks back.
+**The breath.** By day the wind goes down into the hole, and at night it comes out. That is why it blows from the west by day on the heath and from the east at night. By day it carries Taper down, and at night it carries her home. She is not the only one: in the evening everything that lives down there comes up with it, and at first light it sinks back.
 
 **Gran.** Above, people tell you who she was. Below, you find out what she never told anybody. Her house stands on a headland, so her bench looks at the hole over a low wall. The wind that goes down by day passes her on its way. At night one hears a far-off knocking at her gate, and takes it for a loose shutter.
 
@@ -64,6 +64,9 @@ The owner wants each layer to have [a structure of its own](DIRECTION.md#what-th
 - **Ways run where the wall is behind her and the open edge towards us,** so that one looks over her shoulder into the hole.
 - **Whatever hangs comes from the wall behind her.** If it came from above, it would hang between her and our eye.
 - **Far below is pale and soft,** never black, and nothing there has as much contrast as she has.
+- **Nobody can see below something that hangs over.** The lip of earth at the edge shows itself by a thick dark front with turf hanging from it, and by its shade on the wall. Of the harbour one sees what lies on the shelf or reaches out past it, and of the basins and the pillars only the tops.
+- **Nothing small is thin.** At 600 below her, things are 0.39 times as large. A fence there needs posts 3 thick, or it flickers. The piece of meadow around it is about 100 wide.
+- **Nothing lies flat above her.** Slabs of stone on the third shore would be a roof between her and us. They lean open to the south, or they fade out.
 - **The map stays one sheet.** The shores lie in it as rings, the deeper the darker, and the middle stays black until somebody has been there.
 
 ## What changes now
@@ -71,6 +74,8 @@ The owner wants each layer to have [a structure of its own](DIRECTION.md#what-th
 - **The opening and the heath stay as they are.** "Shut the gate!" is in the script already. Behind that gate one walks along the edge for a moment before the way turns into the dead river, and nobody says a word about it.
 - **The lake of the heath gets an aim:** it is full when it runs over.
 - **After the heath comes the first shore,** and not a second land above.
+
+**The first piece is [the way along the edge](THE-EDGE.md).**
 
 **First a trial in grey.** Taper walks up to the edge in the real game, in bare ground and plain light, in the morning and at night. Whoever gets there should stop walking by themselves, without a sign and without a wall. If nobody stops in grey, plants and light will not help, and we look for another shape. In the meantime `concepts` paints the edge, the evening on which it comes up, the harbour and the pillars.
 
