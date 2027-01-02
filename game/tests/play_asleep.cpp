@@ -154,7 +154,7 @@ bool years(bool keys, State::Part part, int how) {
         Hand hand;
         bool threw = false, knocked = false, won = false, gate = false, stick = false, step = false;
         bool horse = false, never = false, sways = false, promise = false, home = false, wrong = false;
-        int delay = 0;
+        int delay = 0, beats = 0, last_beat = -1;
         for (int i = 0; i < 10800 && g.opening == part; ++i) {
             Input in = walk.press(b);
             if (part == State::kTwelve) {
@@ -204,13 +204,19 @@ bool years(bool keys, State::Part part, int how) {
                     if (Gate::is_open(g.land) || !g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero)) wrong = true;
                 }
                 if (e.kind == Event::kCup || e.kind == Event::kTap) wrong = true;
+                if (g.gran.pose == State::Gran::kTogether && (e.kind == Event::kFoot || e.kind == Event::kStick || e.kind == Event::kGranStep)) {
+                    constexpr Event::Kind order[] = {Event::kFoot, Event::kStick, Event::kGranStep};
+                    if (last_beat == i || before == g.together || e.kind != order[beats % 3]) wrong = true;
+                    ++beats;
+                    last_beat = i;
+                }
                 if (e.kind == Event::kStick) stick = true;
                 if (e.kind == Event::kGranStep) step = true;
             }
         }
         const bool right = part == State::kTwelve ? step && horse && !stick && never != walk.stay && sways == walk.stay &&
                                won == walk.stay && threw == walk.stay && knocked == walk.stay && g.opening == State::kGrown :
-                           promise && home && stick && !knocked && g.opening == State::kAutumn;
+                           promise && home && stick && beats >= 6 && !knocked && g.opening == State::kAutumn;
         if (right && gate && !wrong) ++passed;
         else {
             std::printf("seed %d part %d at %.0f %.0f, Gran %.0f %.0f, knock %d won %d gate %d stick %d horse %d never %d sways %d promise %d home %d wrong %d\n",

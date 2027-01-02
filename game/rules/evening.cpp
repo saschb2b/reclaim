@@ -123,10 +123,12 @@ void Bench::together(Input input) {
     place(h, kRadius + kArm);
     h.walked += length(h.x - from.x, h.y - from.y);
     her.stride = game.together;
-    if (int(before / Hero::kCycle) != int(game.together / Hero::kCycle)) {
-        game.tell(Event::kFoot, h.x, h.y);
-        game.tell(Event::kStick, her.x, her.y);
-    }
+    // Her stick lands between the two steps. The beat waits when they stop.
+    const double was = game.gran.phase;
+    game.gran.phase = std::fmod(game.together / Hero::kCycle, 1.);
+    if (!before || game.gran.phase < was) game.tell(Event::kFoot, h.x, h.y);
+    if (was < 0.25 && game.gran.phase >= 0.25) game.tell(Event::kStick, her.x, her.y);
+    if (was < 0.5 && game.gran.phase >= 0.5) game.tell(Event::kGranStep, her.x, her.y);
     if (game.together < bend + kRadius * kPi) return;
     her.walks = h.moves = false;
     her.dir = -kPi / 2, h.dir = kPi / 2;
