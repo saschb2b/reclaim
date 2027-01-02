@@ -152,7 +152,7 @@ bool years(bool keys, State::Part part, int how) {
         walk.looks = how ? 3 : 0;
         walk.stay = walk.sit = how != 0;
         Hand hand;
-        bool knocked = false, won = false, gate = false, stick = false, step = false;
+        bool threw = false, knocked = false, won = false, gate = false, stick = false, step = false;
         bool horse = false, never = false, sways = false, promise = false, home = false, wrong = false;
         int delay = 0;
         for (int i = 0; i < 10800 && g.opening == part; ++i) {
@@ -180,10 +180,15 @@ bool years(bool keys, State::Part part, int how) {
             if (g.gran.frozen && her.x != was.x) wrong = true;
             if (g.gran.pose == State::Gran::kTogether) {
                 if (!in.x && !in.y && before && (her.x != was.x || her.y != was.y)) wrong = true;
-                if (!g.fits(her.x, her.y, 6, Rules::kOnFoot) || !g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero)) wrong = true;
+                if (!g.fits(her.x, her.y, 6, Rules::kOnFoot) || !g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero)) {
+                    if (!wrong) std::printf("blocked at %.1f %.1f and %.1f %.1f\n", her.x, her.y, g.hero.x, g.hero.y);
+                    wrong = true;
+                }
             }
             for (const Event& e : g.events) {
-                if (e.kind == Event::kKnock && length(e.x - Bench::kWood.x, e.y - Bench::kWood.y) < 33 && b.ear.drawn) knocked = true;
+                if (e.kind == Event::kThrows) threw = true;
+                if (e.kind == Event::kKnock && length(e.x - Bench::kWood.x, e.y - Bench::kWood.y) < 33 && b.ear.drawn)
+                    knocked = g.saying.text == yard_lines::kWood.text;
                 if (e.kind == Event::kGate) gate = true;
                 if (e.kind == Event::kCup || e.kind == Event::kTap) wrong = true;
                 if (e.kind == Event::kStick) stick = true;
@@ -191,7 +196,7 @@ bool years(bool keys, State::Part part, int how) {
             }
         }
         const bool right = part == State::kTwelve ? step && horse && !stick && never != walk.stay && sways == walk.stay &&
-                               won == walk.stay && knocked == walk.stay && g.opening == State::kGrown :
+                               won == walk.stay && threw == walk.stay && knocked == walk.stay && g.opening == State::kGrown :
                            promise && home && stick && !knocked && g.opening == State::kAutumn;
         if (right && gate && !wrong) ++passed;
         else {

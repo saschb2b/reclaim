@@ -178,7 +178,7 @@ void Bench::step(Input input) {
     if (round < kTwelve) input.stone = false;
     // The try begins as she steps through the gate. Nobody is caught while waiting outside.
     if (way.size() == 1 && round < kGrown && !input.x && !input.y && game.opening != State::kTwelve) return;
-    game.events.clear();
+    if (game.opening != State::kTwelve) game.events.clear();  // the throw has already happened at twelve
     const bool touch = input.act && !game.talk.on();
     input.act = input.act && game.talk.across();
     game.step(kStep, input);

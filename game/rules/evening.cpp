@@ -6,6 +6,7 @@ namespace reclaim {
 namespace {
 constexpr double kStep = 1. / 60;
 constexpr Point kDoor = Indoors::door(1);
+constexpr double kRadius = 20, kArm = 18;  // clear the hearth even on the inside of the bend
 constexpr double kSlow = 30;  // Taper's slow walk
 }
 
@@ -50,7 +51,7 @@ void Bench::grown(Input input) {
         if (!offer(kSeat, "Help up")) break;
         her.seat = h.sits = false;
         h.x = her.x = kSeat.x + 18;
-        her.y = kSeat.y - 2, h.y = kSeat.y + 16;
+        her.y = kHouse.hearth.y - 2 + kRadius, h.y = her.y + kArm;
         her.dir = h.dir = 0;
         game.begin_talk(Talk::kSlippery, 0);
         enter(kHelping);
@@ -102,7 +103,7 @@ void Bench::together(Input input) {
     auto& h = game.hero;
     auto& her = game.people.front();
     constexpr double bend = kHouse.hearth.x - (kSeat.x + 18);
-    const double forward = game.together > bend + 9 * kPi ? std::abs(input.x) : input.x;
+    const double forward = game.together > bend + kRadius * kPi / 2 ? std::abs(input.x) : input.x;
     const double pace = clamp(std::max(forward, -input.y), 0, 1) * kSlow;
     her.walks = h.moves = pace > 0;
     if (!h.moves) return;
@@ -110,20 +111,20 @@ void Bench::together(Input input) {
     game.together += pace * kStep;
     const Point from{h.x, h.y};
     const auto place = [&](Body& body, double radius) {
-        const double a = clamp((game.together - bend) / 18, 0, kPi);
+        const double a = clamp((game.together - bend) / kRadius, 0, kPi);
         body.x = kSeat.x + 18 + std::min(bend, game.together) + radius * std::sin(a);
         body.y = kHouse.hearth.y - 2 + radius * std::cos(a);
         body.dir = -a;
     };
-    place(her, 18);
-    place(h, 36);
+    place(her, kRadius);
+    place(h, kRadius + kArm);
     h.walked += length(h.x - from.x, h.y - from.y);
     her.stride = game.together;
     if (int(before / Hero::kCycle) != int(game.together / Hero::kCycle)) {
         game.tell(Event::kFoot, h.x, h.y);
         game.tell(Event::kStick, her.x, her.y);
     }
-    if (game.together < bend + 18 * kPi) return;
+    if (game.together < bend + kRadius * kPi) return;
     her.walks = h.moves = false;
     her.dir = -kPi / 2, h.dir = kPi / 2;
     game.wind.phase = Wind::kLull, game.wind.t = 0, game.wind.to = 0;

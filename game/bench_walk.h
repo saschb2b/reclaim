@@ -178,7 +178,7 @@ struct FirstGame {
             } else if (g.has_stone) in.stone = ++wait_stone == 90;
             else if (stay && !g.talked[Talk::kWoodBack]) {
                 if (!g.shots.empty() || b.back) return {};
-                if (b.near()) in.act = true;
+                if (b.near()) in.act = !g.saying.there();
                 else in.x = -1;
             } else if (h.x > 490 && h.y < Bench::kGate.y - 6) in.y = 1;
             else if (h.x < Bench::kGate.x - 8) in.x = 1, in.run = true;

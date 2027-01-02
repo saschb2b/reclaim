@@ -48,6 +48,7 @@ void Bench::open(State::Part part) {
         game.hat.wearer = Hat::kTaper;
         game.wind.a = 0, game.wind.lee_is_east = true;
         creep = {};
+        woodpile = false;
         prints.clear();
         Person harm;
         harm.kind = Person::kFenna;
