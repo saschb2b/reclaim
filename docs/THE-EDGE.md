@@ -33,6 +33,8 @@ The first page of a place, as [the skill for places](../.claude/skills/environme
 
 **Who has to give what:** `concepts` the painting of this view. `rules` the way in from the gate, the way out to the heath, and what is saved. `sound` the wind that goes down.
 
+**What has to stay free:** 120 by 50 right behind the gate, north of the way. Imke's cart with its horse stands there, along the way, with the horse away from the gate (`story`, [the scene at the gate](https://github.com/saschb2b/reclaim/pull/216)). Taper walks past it. So it never stands between her and the edge.
+
 **Not decided:** whether the yard gets its real edge, which the bench looks at (the lead). How long the day is on the first shore (`rules`).
 
 **Gates:** none yet.
@@ -63,4 +65,6 @@ The rock is a fixed body, and its light is worked out once, when the land is mad
 - **The edge itself** has bunches of grass, bare places, and seven bites where a piece has broken off. Each piece hangs a little below. `rim::kBroken` lists them, so the rules and the picture agree.
 - **The houses** are low and of three kinds, and none has a roof with four equal sides. An old boat lies upside down on a wall of stones, as on [a shed in Lerwick](https://www.geograph.org.uk/photo/7967268) and in the [drafts of the harbour](https://github.com/saschb2b/reclaim/pull/210). Straw lies under ropes, with grass on the thick wall, as on [a house in Na Gearannan](https://www.geograph.org.uk/photo/3473611). Turf lies between [two gables of stone](https://www.geograph.org.uk/photo/2653152).
 - **Colours differ by patches,** and hardly from stone to stone. A single bright stone looks like a tile.
+- **At night** some doors below stand open, and the light of a lamp falls out of them. Nothing else down there is warm. Late at night about every second one goes dark, with the same hours as the windows of a village (`light_behind_window`).
+- **In the evening** the far side of the hole keeps the low sun from it. So the deeper rock has only the light of the sky, a greyish blue: [shade is cooler than the light beside it, but not necessarily blue](https://drawpaintacademy.com/how-to-paint-under-different-light-sources/). The sun reaches only faces that look to it, and less deep with every minute.
 - **For the fall** there is a white stain down the rock below the mouth of the river, and a dry basin with a bed on each shore.
