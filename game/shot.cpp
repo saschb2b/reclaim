@@ -6,6 +6,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
+//   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -31,6 +32,7 @@
 #include "core/png.h"
 #include "game/look/land_view.h"
 #include "game/rules/bank.h"
+#include "game/rules/bench.h"
 #include "game/rules/waterworks.h"
 #include "game/play/engine.h"
 #include "system/window.h"
@@ -123,11 +125,16 @@ int main(int argc, char** argv) {
     const std::string land = word("land", "dry");
     if (land == "home") rules.start_home();
     else rules.start_heath(land == "awake");
+    if (given.count("opening")) {
+        reclaim::Bench yard;
+        yard.open(static_cast<reclaim::State::Part>(number("opening", 1)));
+        rules = yard.game;
+    }
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
     if (number("autumn", 0) > 0) rules.people.clear();
-    rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
+    rules.autumn = number("autumn", rules.autumn) > 0, rules.hearth_lit = number("lit", rules.hearth_lit) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
