@@ -93,7 +93,7 @@ namespace {
 
 // The opening is told at four times, and each of them is known by its light alone. Autumn has its own place below.
 enum YardHour { kAnyDay, kSummerMorning, kLateSummer, kWetEvening };
-constexpr double kYardHours[] = {0, 9.2, 16.4, 19.2};
+constexpr double kYardHours[] = {0, 9.2, 16.4, 18.0};
 
 YardHour part_of(const Rules& state) {
     if (state.autumn) return kAnyDay;
@@ -123,16 +123,19 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
             // Years of sun on dry ground: gold, and long shadows the other way.
             sky.noon.key = {1.30f, 1.34f, 1.18f}, sky.noon.ambient = {0.34f, 0.42f, 0.60f};
             sky.noon.haze_strength = 0.13f;
+            const float rains = static_cast<float>(smooth(0, 0.4, state.rain));  // Then all of that gold is gone, and the green is dark and full.
+            sky.noon.ambient = tint(sky.noon.ambient, Colour{0.38f, 0.52f, 0.62f}, rains), sky.noon.haze = tint(sky.noon.haze, Colour{0.62f, 0.76f, 0.88f}, rains);
+            sky.noon.brighter = tint(sky.noon.brighter, Colour{0.98f, 1.00f, 1.01f}, rains), sky.noon.beam_strength *= 1 - rains;
         } else if (part == kWetEvening) {
-            // It has just stopped raining. No sun and no edges, and what is wet shows the grey of the sky.
-            sky.noon.ambient = {0.36f, 0.55f, 0.76f}, sky.noon.ground = sky.noon.ground * 0.5f;
-            sky.noon.haze_strength = 0.12f, sky.noon.haze = {0.56f, 0.72f, 0.96f}, sky.noon.mist = 0.16f, sky.noon.beam_strength = 0;
-            sky.noon.brighter = {0.98f, 1.00f, 1.04f};
+            // The rain is over, and below the clouds the sun comes in from the side once more, over wet ground. The shade is cold already.
+            sky.noon.key = {1.34f, 1.22f, 0.98f}, sky.noon.ambient = {0.30f, 0.42f, 0.64f};
+            sky.noon.haze_strength = 0.10f, sky.noon.haze = {0.90f, 0.74f, 0.60f}, sky.noon.mist = 0.10f;
+            sky.noon.brighter = {1.00f, 0.99f, 0.98f}, sky.noon.saturation *= 0.94f;
         } else if (state.autumn) {
-            // Clear, cold and early, the most beautiful morning of the year. The sun has just come over the hills, the shade is blue, and a little mist lies in the grass.
-            sky.noon.key = {1.20f, 1.42f, 1.36f}, sky.noon.ambient = {0.32f, 0.48f, 0.82f};
-            sky.noon.haze_strength = 0.06f, sky.noon.haze = {0.55f, 0.80f, 1.15f}, sky.noon.mist = 0.34f;
-            sky.noon.brighter = {1.00f, 1.00f, 1.00f};
+            // Grey from one side to the other. Nothing throws a shadow, and every colour but that of the leaves has gone.
+            sky.noon.ambient = {0.50f, 0.56f, 0.64f}, sky.noon.ground = sky.noon.ground * 0.6f;
+            sky.noon.haze_strength = 0.16f, sky.noon.haze = {0.72f, 0.80f, 0.90f}, sky.noon.mist = 0.34f, sky.noon.beam_strength = 0;
+            sky.noon.brighter = {0.98f, 1.00f, 1.02f}, sky.noon.saturation *= 0.66f;
         } else {
             // In the evening the sun is warm and the shade is cool, or a fire could not stand out from it.
             const float late = static_cast<float>(smooth(0.15, 0.5, dark));
@@ -183,8 +186,8 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
 }  // namespace
 
 Sky sky_of(const Rules& state) {
-    // After the rain the sky is still closed, though no more falls.
-    const double clouds = state.is_home() && part_of(state) == kWetEvening ? std::max(state.clouds, 0.92) : state.clouds;
+    // It is overcast on the morning without her.
+    const double clouds = state.is_home() && state.autumn && state.hour <= 0 ? std::max(state.clouds, 0.95) : state.clouds;
     return sky_at(state, state.clock, state.dark, {static_cast<float>(clouds), static_cast<float>(state.rain), static_cast<float>(state.wet)});
 }
 
