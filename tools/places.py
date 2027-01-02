@@ -25,6 +25,7 @@ else:
     import signal
 
 SHORT_SECONDS = 120
+TIME_SECONDS = 180
 LOOKS = 4
 
 
@@ -164,18 +165,22 @@ def command(home, args, timed=False):
     elif os.name == 'nt':
         program = os.path.normpath(program)
     with timing(home) if timed else heavy(home, short, first):
-        if not short:
-            return subprocess.run([program, *rest]).returncode
-        return brief([program, *rest])
+        if timed:
+            pair = 'Run one before and after pair per time command so others get a turn.'
+            print('You have three minutes on the graphics card. ' + pair, file=sys.stderr, flush=True)
+            return brief([program, *rest], TIME_SECONDS, 'Stopped the timing after three minutes. ' + pair)
+        if short:
+            return brief([program, *rest], SHORT_SECONDS, 'Stopped the short look after two minutes. Use heavy for longer work.')
+        return subprocess.run([program, *rest]).returncode
 
 
-def brief(args):
+def brief(args, seconds, message):
     """Time out the whole tree, even when the command is a script."""
     with subprocess.Popen(args, start_new_session=os.name != 'nt') as job:
         try:
-            return job.wait(timeout=SHORT_SECONDS)
+            return job.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
-            print('Stopped the short look after two minutes. Use heavy for longer work.', file=sys.stderr)
+            print(message, file=sys.stderr)
             return 124
         finally:
             if job.poll() is None:

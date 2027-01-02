@@ -360,11 +360,13 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const int passed = static_cast<int>(std::clamp<int64_t>(steps_ - drawn_, 0, 30));
     drawn_ = steps_;
     follow(state, passed);
+    const bool is_close = close_ >= 1;
+    if (is_close) middle_ = close_to_;
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
     constexpr double kNear = 1.5;
-    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
+    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, is_close ? close_ : yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
     scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
