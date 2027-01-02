@@ -54,6 +54,13 @@ void on(int width, int height) {
     check(!words.meets(behind), "words have given way");
     check(std::abs(speech.place(one, {}, wide, high, page).top - last.top) < 0.5 * page.s, "words stay where they are");
 
+    // Four rows, and who sits behind leaves no room for them above.
+    speech.begin();
+    const double rows = 57 * page.s;
+    const Box far_up = body(x, 80 * page.s, page), last_up = body(x - 16 * page.s, 48 * page.s, page), next_to = body(x + 9 * page.s, 100 * page.s, page);
+    words = speech.place(far_up, {last_up, next_to}, wide, rows, page);
+    check(inside(words, page) && !words.meets(far_up) && !words.meets(last_up) && !words.meets(next_to), "four rows find the side that has room");
+
     // Close to the upper edge there is no room above the head.
     speech.begin();
     const Box high_up = body(x, 32 * page.s, page);

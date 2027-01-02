@@ -16,10 +16,15 @@ public:
     const Text& now() const { return now_; }
     const Box& box() const { return box_; }  // of the last picture
     const Box& body() const { return body_; }
+    bool covers() const { return covers_; }  // somebody else, in the last picture
+    int rows() const { return rows_; }
 
 private:
     Text now_, waiting_;
     int pause_ = 0;
+    bool covers_ = false;
+    int rows_ = 0;
+    bool talks_ = false;  // two in turn, as the rules have it
     Speech speech_;
     Box box_, body_;
 };

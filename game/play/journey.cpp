@@ -310,6 +310,7 @@ void press(beyond::Input& devices, bool keys, Input in) {
     if (in.stone) tap(Key::kStone);
     if (in.ember) tap(Key::kEmber);
     if (in.roll) tap(Key::kRoll);
+    if (in.up) tap(Key::kUp);
     if (in.down) tap(Key::kDown);
     if (in.right) tap(Key::kRight);
 }

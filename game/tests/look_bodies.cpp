@@ -39,8 +39,8 @@ int main() {
         {"bed", {"opens"}},
         {"her", {"stands", "walks", "watches", "listens", "gets_up", "at_right", "at_left", "opens", "holds"}},
         {"okka", {"sits", "walks"}},
-        {"fenna", {"stands", "walks"}},
-        {"tjark", {"stands", "walks"}},
+        {"fenna", {"sits", "stands", "walks"}},
+        {"tjark", {"sits", "stands", "walks"}},
         {"jelle", {"sits", "stands", "walks"}},
         {"small", {"stands", "walks", "braces", "shows", "stares", "hides"}},
     };

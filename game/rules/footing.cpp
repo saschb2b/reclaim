@@ -30,7 +30,7 @@ Footing Rules::underfoot(double x, double y) const {
     case Ground::kWall: case Ground::kRock: return Footing::kStone;
     case Ground::kGrass:
         if (land.grass[i] <= 0.08f) return Footing::kEarth;
-        if (is_wet(cell)) return Footing::kGrass;
+        if (is_green(cell)) return Footing::kGrass;
         if (heather_at(land, x, y, autumn)) return Footing::kHeather;
         return is_home() && !autumn ? Footing::kGrass : Footing::kStraw;
     default: return Footing::kEarth;

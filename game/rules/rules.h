@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "game/rules/coming.h"
 #include "game/rules/routes.h"
 #include "game/rules/state.h"
 
@@ -29,11 +30,15 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    static constexpr double kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
+    static constexpr double kToTheFire = 0.465, kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
-    bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
-    double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
+    bool is_wet(int cell) const { return awake && wake >= static_cast<double>(land.when[static_cast<size_t>(cell)]); }     // There is water, or the ground beside it has drunk.
+    bool is_green(int cell) const { return awake && wake >= static_cast<double>(land.green[static_cast<size_t>(cell)]); }  // Something fresh grows there.
+    bool is_damp(int cell) const { return is_wet(cell) || is_green(cell); }
+    double depth_of(int cell) const;                 // It rises from the moment when the water gets there.
+    bool is_isle() const { return awake && wake >= kIsleIsOne; }
+    bool turns_mill() const { return depth_at(kWheel.x, kWheel.y) > 0.3; }
     double depth_at(double x, double y) const { return land.boards.carry(x, y) ? 0 : depth_of(land.at(x, y)); }
     double gust(double x, double y) const;           // how strong the wind is there, about 0 to 1
     Point wind_at(double x, double y, bool low = false) const;         // and how far it carries something in a second
@@ -46,6 +51,9 @@ public:
     bool is_low(const Body& who) const;              // on the dry floor of the channel. Only she can walk on below its bridge
     bool is_below(const Body& who) const { return is_low(who) && land.bridge_at(who.x, who.y) == kPassage; }
     bool is_apart(const Body& other) const;          // one of them is on the bridge and the other below
+    int talk_with(const Person& person) const;       // the one that is next with somebody, or Talk::kNothing
+    bool stool_place(Point& at) const;               // the empty one at the fire, beside Okka until she pushes it. False if there is none
+    bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
     struct Made {
@@ -59,6 +67,7 @@ public:
     int kindle(double x, double y, double r, uint8_t tag);
     void throw_it(Skill kind);
     void place_ashes();
+    void bring_all_water(double days = kLongAgo);  // or as much as comes in so many
     void wake_old();
     void make_wolves();
     void lie_to(Beast& wolf);
@@ -100,7 +109,7 @@ private:
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
     void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock, land.is_low(hero.low, x, y)}); }  // Rain is louder than a step.
-    Point near_water(double x, double y, double deep = 0.3) const;
+    Point near_water(double x, double y, double deep = 0.3, double reach = 340) const;  // the same place if there is none
 
     // hero.cpp, skills.cpp
     bool walk_hero(double dx, double dy);
@@ -170,8 +179,20 @@ private:
     void go_in(Person& her, double dt);
     void knock();
     void step_people(double dt);
-    void talk(Person& person);
+    void speak_with(Person& person);
+
+    // talks.cpp
+    void begin_talk(int which, int who);
+    void begin_step();
+    void end_step();
+    bool is_away() const;
+    int who_does(const Talk::Step& step) const;  // one of the people, or -1 for Taper
+    bool step_talk(double dt, bool use);
+    void walk_round();
+
     void let_water_come();
+    void pass_days(double days);
+    void step_water(double dt);
     Near reach() const;
     void do_near(const Near& what);
     void sit_down(const Place& place);

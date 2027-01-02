@@ -12,7 +12,7 @@
 #include "game/play/journey.h"
 #include "game/play/map_page.h"
 #include "game/play/screen.h"
-#include "game/play/talk.h"
+#include "game/play/spoken.h"
 #include "game/play/pages.h"
 #include "game/sound/sounds.h"
 #include "game/sound/speaker.h"
@@ -200,11 +200,16 @@ bool Play::picture(const reclaim::Rules& state, reclaim::Trial* before) {
 // Both scenes of the talk, 30 pictures a second. The words must never leave the page or cover whoever speaks. Some pictures are there without words, too (tools/pages/contrast.py).
 bool Play::talk(reclaim::Trial& trial) {
     int frame = 0;
-    for (const auto place : {reclaim::Talk::kYard, reclaim::Talk::kHeath}) {
-        reclaim::Talk scene(rules_, place, trial.night);
+    using reclaim::Spoken;
+    constexpr const char* kNames[] = {"yard", "heath", "okka", "away", "others", "rows-day", "rows-fire"};
+    for (const int place : {Spoken::kYard, Spoken::kHeath, Spoken::kOkka, Spoken::kAway, Spoken::kOthers, Spoken::kDay, Spoken::kFire}) {
+        const bool rows = place >= Spoken::kDay;
+        if (rows != trial.rows || (!rows && (place >= Spoken::kOkka) != trial.okka)) continue;
+        Spoken scene(rules_, static_cast<Spoken::Place>(place), trial.night);
         if (!prepare(nullptr, rules_)) return false;
-        const char* const name = place == reclaim::Talk::kYard ? "yard" : "heath";
+        const char* const name = kNames[place];
         frame = 0;
+        std::string saved;
         for (int step = 0;; step++) {
             take_events(window_, devices_);
             if (window_.closing()) return false;
@@ -217,6 +222,19 @@ bool Play::talk(reclaim::Trial& trial) {
             if (!goes_on) break;
             if (step > 3000) return false;
             if (step % 2) continue;
+            if (rows) {  // one still of each line, and every picture is asked
+                const auto& voices = screen_.voices;
+                if (!picture(rules_)) return false;
+                show();
+                if (!voices.now().there()) continue;
+                if (voices.covers()) return printf("%s: the words cover somebody: %s\n", name, voices.now().text.c_str()), false;
+                if (voices.now().t < 2 || voices.now().text == saved) continue;
+                saved = voices.now().text;
+                char file[32];
+                std::snprintf(file, sizeof file, "%s-%d-%d", name, ++frame, voices.rows());
+                if (!trial.save(file, draw_.graphics, canvas_, size_.width, size_.height)) return false;
+                continue;
+            }
             const bool bare = step % 60 == 0;
             if (!picture(rules_, bare ? &trial : nullptr)) return false;
             show();
@@ -235,7 +253,7 @@ bool Play::talk(reclaim::Trial& trial) {
                 return printf("%s %d: the words stand wrong: %s\n", name, frame - 1, voices.now().text.c_str()), false;
         }
         printf("%s has %d pictures\n", name, frame);
-        if (frame < 200) return false;
+        if (frame < (rows ? 4 : 200)) return false;
     }
     return true;
 }
@@ -640,7 +658,7 @@ int main(int argc, char** argv) {
     using reclaim::EveningRun;
     const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--heard-blows" ? EveningRun::kBlows : mode == "--heard-dry" ? EveningRun::kDry : mode == "--heard-hills" ? EveningRun::kHills : mode == "--heard-snores" ? EveningRun::kSnores : mode == "--heard-below" ? EveningRun::kBelow : mode == "--heard-dusk" ? EveningRun::kDusk : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
     const bool turns = mode == "--turns" || mode == "--turn-film";
-    const bool story = turns || mode == "--buttons" || mode == "--talk" || mode == "--talk-night" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
+    const bool story = turns || mode == "--buttons" || mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool resume = mode == "--resume" || mode == "--resume-keys";
     const bool pages = mode == "--pages" || mode == "--pages-keys" || resume;
     const bool maps = mode == "--map" || mode == "--map-keys", controls = mode == "--controls";
@@ -651,7 +669,7 @@ int main(int argc, char** argv) {
     const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool scripted = cost || walk || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-below|--heard-dusk|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-below|--heard-dusk|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -682,7 +700,7 @@ int main(int argc, char** argv) {
         trial.film = mode == "--pieces" || mode == "--turn-film";
         trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows" || mode == "--heard-snores" || mode == "--heard-dry" || mode == "--heard-hills" || mode == "--heard-below" || mode == "--heard-dusk";
         trial.buttons = mode == "--buttons";
-        trial.talks = mode == "--talk" || mode == "--talk-night", trial.night = mode == "--talk-night";
+        trial.talks = mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows", trial.night = mode == "--talk-night", trial.okka = mode == "--talk-okka", trial.rows = mode == "--talk-rows";
         trial.turns = turns;
         trial.push = push;
         trial.shows_controls = controls;

@@ -135,7 +135,7 @@ void Sounds::listen(const Rules& state, float gusts, Ear (&to)[2]) const {
         const double wind = wind_there(state, thing.x, thing.y - 20, gusts);
         const double size = thing.kind == Thing::kBush ? 0.3 : thing.r > 0 ? thing.r : 1, near = size * std::pow(1 + far / 130, -1.5) * carried(state, dx, dy);
         // On the heath a tree is dead until its water comes, and has few leaves where it still finds some. At home the leaves fall in the autumn.
-        const double leaves = thorn ? 0 : state.is_home() ? (state.autumn ? 0.16 : 1) : state.is_wet(state.land.at(thing.x, thing.y)) ? 0.55 : 0;
+        const double leaves = thorn ? 0 : state.is_home() ? (state.autumn ? 0.16 : 1) : state.is_green(state.land.at(thing.x, thing.y)) ? 0.55 : 0;
         if (leaves > 0) add(&Ear::leaves, leaves * near * std::pow(wind, kOfLeaves), dx / 170, wind);
         add(&Ear::twigs, (1 - 0.8 * leaves) * near * std::pow(wind, kOfTwigs), dx / 170, wind);
     }
@@ -262,6 +262,7 @@ void Sounds::fight(const Rules& state) {
             const bool wet = event.kind == Event::kPlop;
             shot(wet ? one_of(kWadeSteps, kWadeEnd, last_blow_) : one_of(kStoneSteps, kStoneEnd, last_blow_), (wet ? loud::kWade : loud::kStone) * std::sqrt(carries / kCarries), event.x, event.y, state, rolls_.between(1.10, 1.25));
         }
+        if (event.kind == Event::kTap) shot(one_of(kClinks, kClinkEnd, last_blow_), 0.4 * loud::kStone, event.x, event.y, state, 1.5);  // one knuckle on a lid
         if (event.kind == Event::kSplash) shot(one_of(kWadeSteps, kWadeEnd, last_blow_), 1.5 * loud::kWade, event.x, event.y, state, 0.78);
         if (!hits && event.kind != Event::kDull) continue;
         if (!event.blade) {  // a stone or a gust has hit it, somewhere
