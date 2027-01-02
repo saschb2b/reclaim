@@ -1,0 +1,1 @@
+- **The people at the camp speak with Taper, and Taper answers.** Go to Okka first. Walk away whenever you like: they go on when you are back.

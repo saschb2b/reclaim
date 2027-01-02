@@ -1,4 +1,4 @@
-// Journeys 1 to 12. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 14. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 12;
+constexpr uint8_t kJourney = 14;
 
 class Record {
 public:
@@ -19,13 +19,13 @@ public:
         bool home = r.is_home();
         int seed = r.dice.seed();
         fields(home, seed);
-        if (read_) {
-            r.dice = Dice(seed);
-            r.land = home ? make_home() : make_heath();
-        }
         auto& m = r.land;
         int width = m.width, height = m.height;
         fields(width, height);
+        if (read_) {
+            r.dice = Dice(seed);
+            m = home ? make_home(file_[4] >= 14 && width == kYardWidth) : make_heath();
+        }
         if (!ok_ || width != m.width || height != m.height) return false;
         // The grass can burn and grow back. Even the bed of the lake can become an island.
         cells(m.grass, m.cells());
@@ -139,6 +139,37 @@ public:
                 }
             }
         }
+        if (file_[4] >= 12) {
+            Bowl& b = r.bowl;
+            fields(b.state, b.laps, b.seconds);
+            if (b.state > Bowl::kAfter || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
+                (b.state != Bowl::kAfter && (b.state == Bowl::kHalf) != (b.laps == 3)) || (home && b.state != Bowl::kAway)) return false;
+        } else if (r.waits_for_okka) r.bowl.state = Bowl::kWaiting;
+        if (file_[4] >= 13) {
+            // Count them, so that a file with fewer or more talks still opens.
+            uint8_t many = Talk::kMany;
+            field(many);
+            for (int i = 0; i < many && ok_; i++) {
+                int8_t none = 0, &steps = i < Talk::kMany ? r.talked[i] : none;
+                field(steps);
+                if (read_) steps = static_cast<int8_t>(std::clamp(int{steps}, 0, Talk::steps_of(i)));
+            }
+            auto& t = r.talk;
+            fields(t.which, t.who, t.step, t.t, t.from, t.start, t.round, r.jar.is_down, r.jar.at, r.stool, r.stool_at);
+            if (t.t < 0 || t.t > 60 || r.stool < 0 || r.stool > 1 || (r.jar.is_down && m.at(r.jar.at.x, r.jar.at.y) < 0)) return false;
+            if (read_ && t.which >= 0 && t.which < Talk::kMany && t.step >= Talk::steps_of(t.which)) t = {};  // The talk has become shorter since.
+            if (t.on() && (t.which < 0 || t.which >= Talk::kMany || t.who < 0 || size_t(t.who) >= r.people.size() || t.step < 0 || t.step >= Talk::steps_of(t.which))) return false;
+        }
+        if (file_[4] >= 14) {
+            field(r.opening);
+            const bool yard = r.opening != State::kJourney && r.opening != State::kRiver;
+            if (r.opening > State::kRiver || yard != (home && width == kYardWidth) || (home && r.opening == State::kRiver)) return false;
+            if (r.opening == State::kAutumn) {
+                fields(r.broom, r.knife, r.gate, r.prints);
+                if (!r.autumn || r.people.size() != 1 || r.gate < 0 || r.gate > 1) return false;
+                for (const auto& print : r.prints) if (m.at(print.foot.x, print.foot.y) < 0 || print.when < 0) return false;
+            }
+        }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;
             if (one.left <= 0 || one.left > kFireWarning) return false;
@@ -147,12 +178,6 @@ public:
             if (one.left <= 0 || one.left > kFireWarning || one.radius < 0 || one.radius > 9 || one.tag > 3) return false;
         }
         if (r.story.phase > State::Story::kAfter || r.wrap < 0 || r.wrap > 1 || r.story.held < 0 || r.story.held > 26) return false;
-        if (file_[4] >= 12) {
-            Bowl& b = r.bowl;
-            fields(b.state, b.laps, b.seconds);
-            if (b.state > Bowl::kAfter || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
-                (b.state != Bowl::kAfter && (b.state == Bowl::kHalf) != (b.laps == 3)) || (home && b.state != Bowl::kAway)) return false;
-        } else if (r.waits_for_okka) r.bowl.state = Bowl::kWaiting;
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();
         if (home && r.story.at < 9 && r.people.empty()) return false;
@@ -248,6 +273,7 @@ private:
     void field(Growth& v) { fields(v.kind, v.x, v.y, v.r, v.t, v.lasts, v.held, v.look); }
     void field(Leaf& v) { fields(v.x, v.y, v.across, v.down, v.r, v.look); }
     void field(Ring& v) { fields(v.x, v.y, v.t, v.lasts, v.r, v.hard); }
+    void field(State::Print& v) { fields(v.when, v.foot, v.left); }
     void field(Swept& v) { fields(v.x, v.y, v.gone, v.dir); }
     void field(Place& v) { fields(v.x, v.y, v.seat, v.kind); }
     void field(Text& v) { fields(v.text, v.t, v.lasts, v.who, v.at); }

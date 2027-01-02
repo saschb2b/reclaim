@@ -11,7 +11,7 @@ void Screen::begin() {
     voices = {};
     now_ = {};
     hops_ = was_hold_ = false, was_home_ = true;
-    place_ = hidden_ = recent_ = step_ = better_ = 0;
+    skip_left_ = place_ = hidden_ = recent_ = step_ = better_ = 0;
     near_ = Act::kNone, side_ = -1;
     for (auto& device : used_) for (int& times : device) times = 0;
 }
@@ -25,6 +25,9 @@ void Screen::resume(const Rules& state) {
 void Screen::step(const Rules& state, const Input& input) {
     meadow.step(state, input);
     step_++;
+    if (state.skip > 0) skip_left_ = 60, skip_part_ = state.opening;
+    else if (skip_part_ != state.opening) skip_left_ = 0;
+    else if (skip_left_ > 0) skip_left_--;
     if (hidden_) hidden_--;
     if (recent_) recent_--;
     if (state.hero.hp != health_) {
@@ -54,10 +57,11 @@ void Screen::step(const Rules& state, const Input& input) {
     near_ = state.near.act;
     was_hold_ = state.near.hold > 0;
     Prompt next;
-    if (voices.quiet() && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
+    if (voices.quiet() && (!state.talk.on() || state.talk.runs()) && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
         const double still = state.hero.still * 60;
-        if (near_ != Act::kNone) {
-            if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
+        if (state.has_stone) next = {"Throw", Key::kStone, {state.hero.x, state.hero.y}, 0, true};
+        else if (near_ != Act::kNone) {
+            if (state.at_bench || state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
                 next = {near_ == Act::kLift ? "Lift" : state.near.word, Key::kUse, {state.near.x, state.near.y}, was_hold_ ? state.hold / state.near.hold : 0};
         } else if (state.signs.dodge > 0 || state.signs.run > 0) {
             const Key key = state.signs.dodge > 0 ? Key::kRoll : Key::kRun;
@@ -77,7 +81,7 @@ void Screen::step(const Rules& state, const Input& input) {
                     else nearer(leaf.x, leaf.y);
                 }
                 // Bare ground teaches the next stroke, even if the first came before her words.
-                if (state.is_home() && (cleared || best >= 40)) next = {};
+                if (state.is_home() && !state.at_bench && (cleared || best >= 40)) next = {};
             }
             if (skill == kEmber) for (const Thing& t : state.land.things) if (t.kind == Thing::kFire) nearer(t.x, t.y);
         }
@@ -85,7 +89,7 @@ void Screen::step(const Rules& state, const Input& input) {
     if (next.key == Key::kRoll && state.has(kWind, kRoll)) next.word = "Glide";
     // NovaThing. A word leaves the first thing before it arrives at the next.
     if (state.over) visibility_ = 0;
-    if (now_.below && (now_.key == Key::kRun ? state.signs.run : state.signs.dodge) <= 0) visibility_ = 0;
+    if (now_.below && now_.key != Key::kStone && (now_.key == Key::kRun ? state.signs.run : state.signs.dodge) <= 0) visibility_ = 0;
     if (visibility_ <= 0 && !next.word.empty()) {
         now_ = next;
         side_ = -1;
@@ -104,6 +108,16 @@ void Screen::step(const Rules& state, const Input& input) {
 }
 
 void Screen::prompt(const Rules& state, const LandView& view) {
+    if (skip_left_ > 0) {
+        const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
+        draw_sign(ink, page, Key::kRoll, "Skip", w_ / 2, h_ - 22 * page.s, smooth(0, 12, skip_left_), state.skip);
+        return;
+    }
+    if ((state.at_bench || state.opening == State::kRiver) && state.talk.on() && state.saying.there()) {
+        const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
+        draw_sign(ink, page, Key::kUse, "Next", w_ / 2, h_ - 22 * page.s, smooth(0.3, 0.6, state.talk.t));
+        return;
+    }
     if (!voices.quiet() || visibility_ <= 0) return;
     const auto& p = now_;
     const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
@@ -245,6 +259,25 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
         ink.block(0, 0, w_, h_, 0x100e13, dark);
     } else {
+        const bool brim = (state.opening == State::kSwapped || (state.at_bench && state.autumn && state.hero.sits)) && !state.hat.lifted;
+        if (brim && state.talk.which != Talk::kMyTurn) {
+            // The boots and what lies beside them. Keep words and signs above the brim.
+            const double x = w_ / 2, y = h_ / 2, r = w_ / 6;
+            constexpr unsigned felt = 0x160f0c;
+            ink.block(0, 0, x - r, h_, felt, 1);
+            ink.block(x + r, 0, w_ - x - r, h_, felt, 1);
+            for (int i = -48; i < 48; i++) {
+                const double across = (i + 0.5) / 48.;
+                const double side = x + r * i / 48., wide = r / 48.;
+                const double d = std::sqrt(1 - across * across) * 0.38 * r;
+                ink.block(side, 0, wide, y - d, felt, 1);
+                ink.block(side, y + d, wide, h_ - y - d, felt, 1);
+                ink.fade(side, y - d, wide, d, felt, 1, false);
+                ink.fade(side, y + d, wide, -d, felt, 1, false);
+            }
+        }
+        if (brim && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
+            draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
         if (!state.cut.on()) {
             hearts(state, view);
             prompt(state, view);

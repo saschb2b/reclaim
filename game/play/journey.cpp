@@ -226,6 +226,8 @@ bool grounds(Garden& g) {
     return true;
 }
 
+}  // namespace
+
 // A stick can point anywhere. Keys can only point eight ways.
 void press(beyond::Input& devices, bool keys, Input in) {
     auto& pad = devices.controllers;
@@ -243,6 +245,7 @@ void press(beyond::Input& devices, bool keys, Input in) {
     } else pad.push_sticks({{0, 0, in.x, 1000000}, {0, 1, in.y, 1000000}});
     set(Key::kUse, in.hold);
     set(Key::kRun, in.run);
+    set(Key::kRoll, in.skip);
     const auto tap = [&](Key key) {
         if (keys) board.tap(binding(key).key);
         else pad.tap(0, beyond::Controllers::kFirstButton + binding(key).pad);
@@ -255,8 +258,6 @@ void press(beyond::Input& devices, bool keys, Input in) {
     if (in.down) tap(Key::kDown);
     if (in.right) tap(Key::kRight);
 }
-
-}  // namespace
 
 static void take_pad(beyond::Input& devices) {
     devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
