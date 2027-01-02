@@ -74,6 +74,7 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 - It is long and low. [Its hair hangs down at its sides and hides half of its legs, and its tail stands up](https://www.inaturalist.org/observations/65266196), so in dry grass it is a clump of grass that walks.
 - It looks up by [standing on its hind legs, straight and with its nose in the air](https://www.inaturalist.org/observations/381731187).
 - Startled by growling, a cub ["puffs up like a balloon"](https://www.countryfile.com/animals/badger-defence-mechanism). That is the sign that was planned for Tussock: its grass stands up.
+- How ours moves, *mine* where no source is named: its nose is awake before its eyes. It bounds with both front feet and then both hind feet, and bends its back with them, as in the films. When it stands up, its hind feet come under it first. Asleep it is a ring.
 - Cubs [chase each other to and fro and play tag around a tree](https://badgerland.co.uk/animals/family/cubs.html), but outside they stay close to their mother. Running ahead and coming back fits.
 - In the films it is a wedge: thin at the nose, highest at the rump, its head lower than its back. When it turns, its whole back bends to that side. In a run its tail stands straight out behind it.
 - **What we leave:** the black and white mask. It gets one pale line from its nose to its neck, because from above one sees by it where it looks.
@@ -86,7 +87,9 @@ Not taken: a wild boar piglet has the best stripes and the best run, but it is s
 - It looks up by [standing on its hind legs, and its flat tail holds it](https://www.inaturalist.org/observations/20512909).
 - Grown ones [carry mud against the chest with their front paws](https://www.smithsonianmag.com/blogs/national-zoo-conservation-biology-institute/2026/04/03/9-fascinating-facts-about-north-americas-master-builder-the-beaver/) and [walk upright with it](https://www.aphis.usda.gov/sites/default/files/baker-and-hill-beaver-chapter.pdf). I know both only from the summary of a search. On land a beaver waddles.
 - When it is afraid, it covers its water and keeps its eyes open. That is ours and no beaver's.
-- **What we leave:** the fur and the teeth. Its skin is wet clay, so the three differ in what they are made of: down, grass, bare clay.
+- Its tail is flat, dark and covered with scales. From above one sees it all the time, so by that one knows a beaver.
+- It has two small teeth, brownish yellow as on a real kit. One only sees them when it lifts its head.
+- **What we leave:** the fur. Its skin is wet clay, so the three differ in what they are made of: down, grass, bare clay.
 
 Not taken: a pond turtle that has just hatched has the clearest shape from above, but it pulls in its head when it is afraid, and then nobody is left to look at. A toad has the right skin, but I doubt that many would carry it in their arms.
 
