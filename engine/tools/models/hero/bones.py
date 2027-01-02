@@ -385,7 +385,7 @@ def weights(skeleton, light):
     give(group(*[n for n in light.names if n.startswith('knife')]), 'knife', 1.0)
     give(group(*[n for n in light.names if n.startswith('shield')]), 'shield', 1.0)
     give(group('flame'), 'flame', 1.0)
-    give(group('bow'), 'hand_r', 1.0)
+    give(group('bow', 'bottle'), 'hand_r', 1.0)
     who = group('string')
     if len(who):
         far = np.linalg.norm(q[who] - joint('string'), axis=1)

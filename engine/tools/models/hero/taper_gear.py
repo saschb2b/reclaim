@@ -11,6 +11,7 @@ from sculpt import painted, skin
 from ways import between, frame, unit, vec
 
 MATTERS = {
+    'bottle': (150, 156, 150), 'bottle glaze': (112, 134, 136), 'bottle dark': (70, 62, 60),
     'forged': (60, 58, 68, .4), 'forged2': (88, 86, 98, .5), 'forged3': (44, 42, 52, .3), 'bevel': (168, 182, 198, .9), 'temper': (242, 246, 250, .9), 'ridge': (120, 130, 146, .8), 'spine': (92, 92, 104, .5),
     'ho': (226, 192, 140), 'ho2': (198, 158, 108), 'horn': (46, 38, 46, .5), 'saya': (98, 72, 62), 'saya2': (70, 50, 48), 'saya3': (116, 86, 70), 'grain': (76, 54, 50), 'rubbed': (168, 124, 86), 'cord': (232, 104, 30), 'cord2': (178, 72, 24),
     # Six stages of the knife: K1 ground bright, K2 blue, K3 green in layers, K4 copper in layers, K5 white with gold
@@ -187,6 +188,17 @@ def saya(cut, mouth, way, back, size=1.0):
 # Her bow is made as the knife is: a long limb above the hand and a short one below, dark lacquer, bound with cord. x: to where it shoots, z: up along it, from her hand
 STAVE = ((-2.55, -4.7), (-1.75, -4.3), (-.75, -3.0), (-.12, -1.4), (0, 0), (.10, 1.7), (.05, 3.8), (-.55, 5.9), (-1.75, 7.6), (-2.85, 8.4))
 NOCK = (-2.68, 0, .75)  # where an arrow lies on its string
+
+
+def bottle(cut, at, ways):
+    """Grey stoneware, no longer than a hand, with a cord round its neck. Somebody gave it to her. `ways`: to its side, to its back, and up to its mouth."""
+    there = lambda r, a, z: np.asarray(at, float) + ways @ vec(math.cos(a) * r, math.sin(a) * r, z)
+    form = ((.01, -1.42), (.46, -1.42), (.62, -1.30), (.70, -.90), (.72, -.20), (.64, .35), (.40, .78), (.28, 1.00), (.26, 1.30), (.36, 1.42), (.36, 1.54), (.22, 1.56), (.18, 1.20))
+    cut.begin('bottle')
+    cut.lathe([[there(r, a, z) for a in np.linspace(0, 2 * math.pi, 15)[:-1]] for r, z in form], lambda i, j: 'bottle dark' if i in (1, 11) or i > 11 else 'bottle glaze' if i in (4, 5, 6) and (j * 5 + i) % 14 < 9 else 'bottle')
+    cut.begin('bottle cord')
+    for z in (.92, 1.10):
+        cut.tube([there(.36, a, z) for a in np.linspace(0, 2 * math.pi, 15)], .10, 'cord', 6)
 
 
 def bow(cut, at, ways):

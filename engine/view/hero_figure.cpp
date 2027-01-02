@@ -242,6 +242,7 @@ bool HeroFigure::is_worn(const HeroBody::Part& part) const {
     if (part.name == "hair top") return is_bare();  // under his hat
     if (is_bare() && (part.name == "hat" || part.name == "tapers" || part.name == "wick end" || part.name == "flame")) return false;
     if (part.name == "flame") return shown_.gear.is_lit;
+    if (part.name == "bottle") return false;  // It waits for the movement in which she pours out of it.
     // "right eye open", "mouth smile"
     const auto is_what = [&](std::string_view kind, const char* what) { return part.name.rfind(kind, 0) != 0 || part.name.compare(kind.size(), std::string::npos, what) == 0; };
     const auto eye = [&](HeroFace::Side side) { return HeroFace::name_of(feels_.eye(side)); };
