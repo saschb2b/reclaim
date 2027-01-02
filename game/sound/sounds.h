@@ -53,6 +53,7 @@ private:
     void lay_ear(double seconds, const Rules& state);
     void sleep(double seconds, const Rules& state);
     void heap(const Rules& state);
+    void yard(double seconds, const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 
@@ -82,6 +83,9 @@ private:
     int breath_[2] = {-1, -1};
     Point laid_at_;
     int snores_[2] = {-1, -1}, last_snore_ = -1;
+    double gate_ = 0;             // of the opening, in the last step
+    int last_stick_ = -1;
+    double under_brim_ = 0;       // from 0 to 1: she sees nearly nothing, so she listens
     int last_heap_ = -1;          // the breath of the one that fell
     int snored_ = -1;             // Beast::k of the one whose breath that is
     Snorer own_;                  // where nobody sees anything

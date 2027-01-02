@@ -6,6 +6,7 @@
 #include "game/look/boards.h"
 #include "game/look/her_room.h"
 #include "game/look/trees.h"
+#include "game/look/home_things.h"
 #include "game/look/yard.h"
 #include "view/cactus.h"
 #include "view/flora.h"
@@ -563,7 +564,8 @@ Tree bush(double size, bool is_dry) {
 
 bool changes(Thing::Kind kind) {
     return kind == Thing::kHouse || kind == Thing::kInside || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
-        kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge || kind == Thing::kBank;
+        kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge || kind == Thing::kBank ||
+        kind == Thing::kGate || kind == Thing::kWood;
 }
 
 void add_ledge_end(const Thing& ledge, int side, Corners& to) {
@@ -660,6 +662,9 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
         break;
     }
     case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
+    case Thing::kGate: add_gate(look.gate, built.body), built.wide = 0; break;
+    case Thing::kWall: add_field_wall(thing, built.body); break;
+    case Thing::kWood: add_wood_pile(look.autumn, built.body); break;
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;

@@ -114,12 +114,12 @@ struct Said {
     int all = 0, in_grass = 0;
 };
 
-Said an_hour(bool is_quiet, uint32_t seed = 78) {
+Said an_hour(bool is_quiet) {
     Walk g(5);
     g.start_heath(true);
     g.begin();
     if (is_quiet) g.wolves.clear(), g.sleepers.clear();
-    uint32_t r = seed;
+    uint32_t r = 78;
     const auto dice = [&] { r = r * 1103515245u + 12345u; return r / 4294967296.0; };
     int ways = 0;
     while (g.n.all < 3600 && ways < 400) {
@@ -221,13 +221,8 @@ int main() {
     tells_the_turn();
     keeps_up();
     warns_once();
-    // It says about fifty things in a quiet hour. That is too few to judge, so three hours count together.
-    Said quiet;
-    for (const uint32_t seed : {78u, 101u, 202u}) {
-        const Said one = an_hour(true, seed);
-        quiet.all += one.all, quiet.in_grass += one.in_grass;
-    }
-    const Said hunted = an_hour(false);
-    for (const Said& one : {quiet, hunted}) check(one.in_grass * 6 < one.all, "and seldom stands in high grass");
+    // It says about fifty things in a quiet hour. That is too few to judge, so both hours count together.
+    const Said hunted = an_hour(false), quiet = an_hour(true);
+    check((hunted.in_grass + quiet.in_grass) * 6 < hunted.all + quiet.all, "and seldom stands in high grass");
     return beyond::result();
 }

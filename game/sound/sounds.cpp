@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "game/rules/bench.h"
 #include "game/rules/fallen.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
@@ -12,7 +13,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kWoods = 0.044, kOverhead = 1.0, kTrickle = 0.6, kMudCracks = 0.42;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kWoods = 0.044, kOverhead = 1.0, kTrickle = 0.6, kMudCracks = 0.42;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -241,6 +242,7 @@ void Sounds::walk(const Rules& state) {
         // Dried mud breaks under the foot: two dry cracks, one after the other
         if (!wades && lie <= 0.1 && state.underfoot(event.x, event.y) == Footing::kFallen)
             for (const double bright : {0.52, 0.74}) mixer.play(one_of(kCracks, kCracksEnd, last_crack_), 60, false, loud * loud::kMudCracks, 0, bright * rolls_.between(0.92, 1.08), left_foot_ ? -0.12 : 0.12);
+        if (!wades && state.is_home() && under == Footing::kEarth && state.wet > 0.3) mixer.play(one_of(kWadeSteps, kWadeEnd, last_leaf_), 55, false, loud * state.wet * loud::kSoaked, 0, 1.25 * pitch, left_foot_ ? -0.09 : 0.09);  // soaked earth
         foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
     }
 }
@@ -393,6 +395,20 @@ void Sounds::heap(const Rules& state) {
     }
 }
 
+// The opening, in the yard. The gate cries while it moves and not when it has arrived, so this begins as soon as it leaves its place. The blow comes when it is shut.
+void Sounds::yard(double seconds, const Rules& state) {
+    under_brim_ = louder(under_brim_, state.opening == State::kSwapped && !state.hat.lifted ? 1 : 0, seconds, 0.8, 0.5);
+    const double gate = state.gate;
+    if (gate_ >= 1 && gate < 1 && gate > 0.5) shot(kGateShuts, loud::kGate, Bench::kGate.x, Bench::kGate.y, state);
+    if (gate_ <= 0 && gate > 0 && gate < 0.5) shot(kGateOpens, loud::kGate, Bench::kGate.x, Bench::kGate.y, state, 1.15);
+    gate_ = gate;
+    for (const Event& event : state.events) {
+        if (event.kind == Event::kCup) shot(kCupBreaks, loud::kCup, event.x, event.y, state);
+        if (event.kind == Event::kGranStep) shot(one_of(kEarthSteps, kEarthEnd, last_foot_), loud::kCreep, event.x, event.y, state, 0.88);
+        if (event.kind == Event::kStick) shot(one_of(kSticks, kSticksEnd, last_stick_), loud::kCane, event.x, event.y, state);
+    }
+}
+
 void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (!made_.load(std::memory_order_acquire)) return;
     if (!begun_) begin();
@@ -406,13 +422,14 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     lay_ear(seconds, state);
     sleep(seconds, state);
     heap(state);
+    yard(seconds, state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;
     if (state.cut.kind == Cut::kFade) dark = clamp(std::min(state.cut.t, state.cut.hold + 1.2 - state.cut.t) / 0.6, 0, 1);
     const double least = state.story.at >= 8 ? 0 : 0.30;
     shown_ = louder(shown_, lerp(1, least, dark), seconds, state.autumn && state.cut.on() ? 0.9 : 0.45, 0.16);
-    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_), 1000 * seconds);
+    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.65 * under_brim_), 1000 * seconds);
     mixer.set_group_gain(kFireGroup, shown_ * (1 - 0.74 * lays_), 1000 * seconds);
     mixer.set_group_gain(kStepGroup, shown_, 1000 * seconds);
     mixer.set_group_gain(kDeepGroup, shown_, 1000 * seconds);

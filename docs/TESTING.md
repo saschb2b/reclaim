@@ -4,7 +4,7 @@
 Documents, skills, changelog entries and tools need only the host tests. These take no build place.
 A game change adds the game build and its tests. GitHub runs the engine tests before merge.
 An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
-Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Before a handoff to the owner `python3 tools/reclaim.py check all` tries the engine on the local graphics card. Everything else is [a job for GitHub](#the-whole-check).
 Each name or prefix must match here. A missing test fails the check even when all other names pass.
 Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
@@ -16,6 +16,19 @@ Without names the last line counts Linux-only tests left out of the selected gro
 
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
+
+## The whole check
+
+It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself. For a draft or any other branch, ask for it:
+
+```sh
+gh workflow run ci.yml --ref AREA/topic
+gh run list --workflow ci.yml --branch AREA/topic --limit 1
+```
+
+On a PC that several share, run only the tests that your change touches, and take your pictures and measurements there. On 2 January 2027 three whole checks held all the places here while eight others waited to take one picture.
+
+`check all` stays for two cases: a version that goes to the owner, and a test that behaves differently on a real graphics card.
 
 ## Picture time
 
@@ -90,7 +103,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. At night it takes the way down, waits beside the old channel until the pair of the road is on the other side of the bridge, and runs. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_talks` hears every talk to its end, with the time of each step. It leaves Okka's first one at each of its steps and comes back: no line may be missing, and none may come twice. It also hurries through one, and asks for the order in which they come. `play_save` stops in a silence and goes on there.
-- `rules_people` turns the wind on both faces of the heath. On the dry heath the four are at the fire before sunset and wait there. In the morning everyone walks to the sheltered side again.
+- `rules_people` turns the wind on both faces of the heath. On the dry heath the four are at the fire before sunset, with 24 pixels from one to the next. Over four evenings nobody sits in the smoke for longer than four seconds. They go round the fire and sit again before the first of the pack comes by, even if Taper stands in their way at any of six places. In the morning everyone walks to the sheltered side again.
 - `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.

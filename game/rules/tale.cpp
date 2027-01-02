@@ -242,7 +242,9 @@ Near Rules::reach() const {
         return best;
     }
     for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
-    for (size_t i = 0; i < places.size(); i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
+    // On the first evening she comes to Okka past the place to rest, and Okka is the one to ask.
+    const bool talks_first = opening == kRiver && waits_for_okka && best.act == Act::kTalk;
+    for (size_t i = 0; i < places.size() && !talks_first; i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
     if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 4);
     if (!have[kRoot]) add(kPod.x, kPod.y, 32, is_isle() ? "Reach in" : "Knock", Act::kReach, 0, is_isle() ? 1 : 0);
     add(kSign.x, kSign.y + 10, 30, "Read", Act::kRead);

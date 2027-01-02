@@ -186,6 +186,47 @@ The separate walk starts without drawing the title first. Its first yard picture
 Both lake runs were slowest at step 11,617 near 879,582. Fewer pictures missed their turn, but the median and memory rose.
 These are single walks on a shared machine. We cannot assign that difference to the new engine alone.
 
+### When a shore grows
+
+How can one plant change without making the whole shore wait?
+
+| Who | What they tried and what got in the way | What we take |
+| --- | --- | --- |
+| [Guerrilla, Horizon Zero Dawn](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn) | Independent placement layers still waited on one another. They reordered work to cut needless waits, even at the cost of extra density maps. | Separate the plants that change independently. |
+| [Sucker Punch, Ghost of Tsushima](https://videodb.org/procedural-grass-in-ghost-of-tsushima/Ibe1JBF5i5Y) | Keeping every grass tile in flight cost too much memory. Eight tiles fit in the buffer. Four draw while four more are prepared. | Keep only living plants. Reuse space when one goes. |
+| [Factorio](https://factorio.com/blog/post/fff-333) | Moving the terrain by copying it all took up to 5 ms on an integrated chip. They kept the old pixels and updated exposed strips. | Keep the parts that have not changed. |
+| [Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-console-variables-reference) | Registering everything together can stall play. The default limit for registering actors is 5 ms per picture. | Measure a burst as well as a walk. Five ms would spend much of our spare time. |
+| [Voxel Tools](https://voxel-tools.readthedocs.io/en/latest/performance/) | An initial OpenGL call could take 15 ms and eat the entire 8 ms allowance. | Time building the shape separately from sending it and waiting for the chip. |
+
+One growing plant used to make us build all of them again. Now each keeps its corners until its size, height or appearance changes.
+They still go into one block in the same order. Leaves that land can change the block without growing the plants again.
+
+A test on this PC built 27 rafts together in 25.28 ms. Changing one of them then took 1.29 ms, including the copy.
+Eight rafts took 7.12 ms and eight thorn patches took 14.10 ms. These are times on the processor alone.
+Up to nine shapes change together on a roll. Nine new rafts took 11.20 ms on the busy PC.
+When more than nine need work together we take five per picture until we catch up. A thorn counts twice.
+We start the next picture with the first that did not fit.
+The rules keep running. Each plant takes its size at that moment.
+Run `python3 tools/reclaim.py check look_growing` to check the work and the order. The test prints times and never fails because the PC was busy.
+
+On the new walk the root goes on her roll at step 22,022. Count the next 3,000 pictures after three seconds of settling.
+The old range now misses the lake. At Full, 2560 by 1440, with the program on D, the scripted controller took the same steps on both runs.
+We compared the plant code of `6be524b2` and `0c64a543` in turns of 180 steps. A local probe timed the call to `show_growth`.
+It drew every picture after binding the root and skipped the autumn morning.
+
+| Steps 22,202 to 25,201 | Middle ms | P99 ms | Worst ms | Over 16.67 ms | Late with plants over 5 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Whole picture before | 20.12 | 41.80 | 84.90 | 2,650 | 477 |
+| Whole picture after | 19.84 | 37.03 | 66.45 | 2,611 | 17 |
+| Growing plants before | <0.01 | 11.49 | 18.09 | | |
+| Growing plants after | <0.01 | 4.35 | 11.87 | | |
+
+The PC was busy. Even after the change the whole picture missed 60 a second most of the time.
+The worst picture on both walks was step 23,138. Plants took 0.16 ms of it after the change.
+Up to 17 plants were there. None waited a turn. The two pictures at steps 22,303 and 24,077 matched byte for byte.
+To repeat the route, run `python3 tools/reclaim.py time .build/check/game/reclaim --cost .build/lake.csv 1440 1 frames`.
+That draws the whole story and counts growing plants under figures and effects. The separate plant clock was only in the probe.
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
@@ -227,7 +268,7 @@ Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,7
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
 Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
-If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ã— 2.3 / (8 Ã— 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
 
