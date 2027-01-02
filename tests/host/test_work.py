@@ -78,6 +78,33 @@ class SharedTests(unittest.TestCase):
                 done, _ = job.communicate(timeout=PATIENCE)
                 self.assertEqual(done.strip(), 'done')
 
+    def test_a_picture_for_the_owner_passes_those_who_wait(self):
+        body = 'import sys; print("started", flush=True); sys.stdin.readline()'
+        with contextlib.ExitStack() as children, contextlib.ExitStack() as full:
+            def ask(door, *first):
+                job = children.enter_context(subprocess.Popen([sys.executable, *door, '--short', *first, sys.executable, '-c', body],
+                                                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+                children.callback(job.kill)
+                return job
+
+            for _ in range(places.LOOKS - 1):
+                full.enter_context(places.look(self.home))
+            with places.look(self.home):
+                older = ask([places.__file__])
+                self.assertIn('Ticket 1, 0 ahead.', older.stdout.readline())
+                owners = [ask([reclaim.__file__, 'heavy'], '--first')]
+                self.assertIn('Ticket 0, 0 ahead.', owners[0].stdout.readline())
+                owners += [ask([places.__file__], '--first')]
+                self.assertIn('Ticket -1, 0 ahead.', owners[1].stdout.readline())
+                self.assertIn('ahead.', older.stdout.readline())
+            self.assertEqual(owners[1].stdout.readline().strip(), 'started')
+            self.assertIsNone(older.poll())
+            for job in (owners[1], owners[0], older):
+                output, _ = job.communicate(input='go', timeout=PATIENCE)
+                self.assertEqual(job.returncode, 0)
+            self.assertIn('started', output)
+            self.assertFalse(list((self.home / 'looks').glob('wait-*')))
+
     def test_timing_waits_for_the_last_picture_and_blocks_later_ones(self):
         # The old shortcut takes looks/1 alone. Both doors must see the same lock.
         folder = self.home / 'looks'
