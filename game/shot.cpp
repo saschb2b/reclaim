@@ -8,6 +8,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   lost= (how many shores the lake has sunk)
+//   raft=2 (she stands on one of leaves, and in the picture it has so many seconds left)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)  in_bed=1 (somebody lies under the quilt of the child)  bucket=300,250,0.2 (where it stands, and so many seconds after a knock from the west)  basket=1 (in her arms)  basket=280,250 (on the ground)  young=1
@@ -234,6 +235,7 @@ int main(int argc, char** argv) {
         wolf.state = reclaim::Beast::kChase, wolf.under = false, wolf.has_aim = true, wolf.aim = {rules.hero.x, rules.hero.y}, wolf.dir = way + reclaim::kPi;
     }
     if (given.count("hp")) for (reclaim::Beast& wolf : rules.wolves) wolf.hp = static_cast<int>(number("hp", 4));
+    if (given.count("raft")) rules.growth.push_back({reclaim::Growth::kRaft, rules.hero.x, rules.hero.y, 15, number("raft", 5) + number("steps", 30) / 60, 14, 0, 0.35});
     if (given.count("old_at")) {  // The old one lies on dry ground that far before her, and its hide is hard.
         rules.wake_old();
         reclaim::Beast& old = rules.old[0];

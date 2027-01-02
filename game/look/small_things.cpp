@@ -206,17 +206,33 @@ void add_lily(const Growth& one, double there, double z, Corners& to) {
 
 namespace {
 
-// A round leaf on the water with a cut to its middle, and a rim that stands up. `up`: how high it lies
-void add_round_leaf(Modeller& to, double x, double y, double r, double turned, double up, double rim, const Paint& paint, const Paint& vein) {
+// A round leaf on the water with a cut to its middle, and a rim that stands up. `up`: how high it lies. `wilts`: from 0 to 1, how far it has gone. It gets yellow and brown from
+// its rim, and there it hangs into the water first, here more and there less. `sunk`: how much of it the water has closed over, from the rim as well
+void add_round_leaf(Modeller& to, double x, double y, double r, double turned, double up, double rim, const Paint& paint, const Paint& vein, double wilts = 0, double sunk = 0) {
     constexpr double kCut = 0.34;
     const auto place = [&](double around, double out) {
         const double angle = turned + kCut / 2 + (kTau - kCut) * around, wavy = 1 + 0.035 * std::sin(angle * 5 + turned * 3), far = r * out * wavy;
-        return Vector{x + std::cos(angle) * far, y + std::sin(angle) * far / 1.3, up + 0.25 * std::sin(out * kPi) + rim * smooth(0.86, 1, out)};
+        const double hangs = wilts * smooth(0.45, 1, out) * (1.1 + 0.7 * std::sin(angle * 3 + turned * 5));
+        return Vector{x + std::cos(angle) * far, y + std::sin(angle) * far / 1.3, up + 0.25 * std::sin(out * kPi) + rim * smooth(0.86, 1, out) - hangs};
     };
-    to.surface(24, 5, paint, [&](double across, double below) { return place(across, 1 - below * 0.999); });
-    for (int i = 0; i < 9; i++) {
-        const double around = (i + 0.5) / 9;
-        to.rod({{place(around, 0.05) + Vector{0, 0, 0.1}, r * 0.030}, {place(around, 0.5) + Vector{0, 0, 0.1}, r * 0.022}, {place(around, 0.88) + Vector{0, 0, 0.05}, r * 0.008}}, vein);
+    // Where the water, the brown and the yellow end. No two places of a rim are equally far.
+    const auto own = [&](double around, double waves, double which) { return std::sin(around * kTau * waves + turned * which); };
+    const auto dry = [&](double around) { return std::clamp(1.12 - 1.2 * sunk + 0.10 * std::min(1.0, 4 * sunk) * own(around, 2, 3), 0.004, 1.0); };
+    const auto wilted = [&](double around) { return 1 - wilts * (0.36 + 0.13 * own(around, 2, 7) + 0.07 * own(around, 7, 11)); };
+    const auto brown = [&](double around) { return std::min(dry(around), wilted(around)); };
+    const auto yellow = [&](double around) { return std::max(0.002, brown(around) - wilts * (0.17 + 0.07 * own(around, 3, 5))); };
+    to.surface(24, 5, paint, [&](double across, double below) { return place(across, yellow(across) * (1 - below * 0.999)); });
+    if (wilts > 0) {
+        to.surface(24, 2, painted(Box::kThatchOld, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(brown(across), yellow(across), below)); });
+        to.surface(24, 2, painted(Box::kPlankDark, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(dry(across), brown(across), below)); });
+    }
+    if (sunk > 0) {  // Below the water it is as brown and as green as before, but darker, and the lake is over it.
+        to.surface(24, 2, painted(Box::kSunkenBrown, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(1, std::max(dry(across), wilted(across)), below)); });
+        to.surface(24, 3, painted(Box::kSunkenGreen, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(std::max(dry(across), wilted(across)), dry(across), below)); });
+    }
+    for (int i = 0; i < 9 && sunk < 0.7; i++) {
+        const double around = (i + 0.5) / 9, far = std::min(1.0, dry(around));
+        to.rod({{place(around, 0.05 * far) + Vector{0, 0, 0.1}, r * 0.030}, {place(around, 0.5 * far) + Vector{0, 0, 0.1}, r * 0.022}, {place(around, 0.88 * far) + Vector{0, 0, 0.05}, r * 0.008}}, vein);
     }
 }
 
@@ -231,10 +247,10 @@ void add_pad(const Leaf& leaf, double turned, Corners& to) {
     go_around(to, first);
 }
 
-void add_raft(const Growth& one, double there, Corners& to) {
+void add_raft(const Growth& one, double there, double wilts, double sunk, Corners& to) {
     const size_t first = to.size();
-    Modeller at(space_at({one.x, one.y, 0}), true, to);
-    const Paint root = painted(Box::kDriftDark, Matter::kWood, 0.8, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.62, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.66, 1);
+    Modeller at(space_at({one.x, one.y, -3.2 * sunk}), true, to);
+    const Paint root = painted(sunk > 0.25 ? Box::kSunkenBrown : Box::kDriftDark, Matter::kWood, 0.8, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.62, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.66, 1);
     // Roots that cross each other below the leaves, each its own way
     for (int i = 0; i < 4; i++) {
         const auto own = [&](int which) { return hash(one.x + i * 7, one.y + which, 311); };
@@ -243,7 +259,9 @@ void add_raft(const Growth& one, double there, Corners& to) {
     }
     for (int i = 0; i < 4; i++) {
         const double angle = one.look * 9 + i * 1.7, far = one.r * 0.46;
-        add_round_leaf(at, std::cos(angle) * far, std::sin(angle) * far * 0.7, one.r * (0.40 + 0.18 * hash(one.x, one.y, 320 + i)) * there, angle, 1.5, 0.5, green, vein);
+        // One of them begins, and the others follow.
+        const double its = smooth(0.12 * i, 0.64 + 0.12 * i, wilts);
+        add_round_leaf(at, std::cos(angle) * far, std::sin(angle) * far * 0.7, one.r * (0.40 + 0.18 * hash(one.x, one.y, 320 + i)) * there, angle, 1.5 - 0.7 * wilts, 0.5 * (1 - its), green, vein, its, sunk);
     }
     go_around(to, first);
 }

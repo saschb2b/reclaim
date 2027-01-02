@@ -148,7 +148,7 @@ Leaf* Rules::leaf_below_hero() {
     return nullptr;
 }
 
-// Whoever stands on a leaf sails.
+// Whoever stands on a leaf sails. A raft that comes up from below pushes the leaves aside, and no wind drives one over it.
 void Rules::step_leaves(double dt) {
     constexpr double kTakes = 0.62, kSlow = 0.9, kApart = 34, kFloats = 0.3;
     const Leaf* const below = hero.roll > 0 || hero.hit_stop > 0 ? nullptr : leaf_below_hero();
@@ -162,9 +162,18 @@ void Rules::step_leaves(double dt) {
             leaf.across = 148 * bed.down.x + 5 * (bed.centre.x - leaf.x);
             leaf.down = 148 * bed.down.y + 5 * (bed.centre.y - leaf.y);
         }
-        const double across = leaf.across * dt, down = leaf.down * dt, x = leaf.x, y = leaf.y;
+        double across = leaf.across * dt, down = leaf.down * dt;
+        const double x = leaf.x, y = leaf.y;
+        const auto from = [](const Growth& raft, double at_x, double at_y) { return length(at_x - raft.x, (at_y - raft.y) * 1.3); };
+        for (const Growth& one : growth) {
+            const double far = one.kind == Growth::kRaft ? from(one, x, y) : 1e9, covers = leaf.r + one.r - far;
+            if (covers <= 0) continue;
+            const double push = std::min(covers * 5, 90.0) * dt;
+            across = far > 1 ? push * (x - one.x) / far : push, down = far > 1 ? push * (y - one.y) * 1.3 / far : 0;
+        }
         const auto floats = [&](double at_x, double at_y) {
             if (depth_at(at_x, at_y) <= kFloats) return false;
+            for (const Growth& one : growth) if (one.kind == Growth::kRaft && from(one, at_x, at_y) < std::min(leaf.r + one.r, from(one, leaf.x, leaf.y))) return false;
             for (const Leaf& other : leaves) if (&other != &leaf && length(other.x - at_x, other.y - at_y) < kApart) return false;
             return true;
         };

@@ -54,6 +54,7 @@ public:
         kBoulderLight = kOfLand, kBoulder, kBoulderDark, kLichen, kDrift, kDriftDark, kThatch, kThatchDark, kThatchOld, kDaub, kDaubDark, kIndoors,
         kHerStone, kHerStoneDark, kMark, kMarkAwake, kHusk, kHuskLight, kHuskOpen, kHeart, kTent, kTentDark, kLampIron, kPlank, kPlankDark, kBlownSand,
         kWrap,  // the cloth of the woman who raised Taper
+        kSunkenGreen, kSunkenBrown,  // leaves under the water of a lake
         kPaneSky,  // behind the pane of a house on our land: kSkyRows from its lower edge up, for each of its hours (of_sky)
         kColours = kPaneSky + 7 * 22
     };
