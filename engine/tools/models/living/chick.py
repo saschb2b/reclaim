@@ -156,7 +156,7 @@ def made():
         toes = [limb((1.2 * d, .45, .5), (1.2 * d + a, .38, 2.0 - .25 * abs(a)), .5, .4) for a in (-.75, 0, .75)]
         r.stone('foot_' + s, together([ball((1.2 * d, .5, .35), (.85, .5, 1.1)), *toes], .25), 'foot', (1.2 * d, .5, .7), 2.2, .3)
 
-    r.stone('head', head_shape, head_ink, HEAD, 3.9, .29)
+    r.stone('head', head_shape, head_ink, HEAD, 3.9, .32)
     r.stone('head', together([limb((0, 4.55, 2.6), (0, 4.45, 3.5), .5, .2, flat=1.3)], .2), 'beak', (0, 4.5, 3.0), 1.2, .2)
     for d in (1, -1):
         at = HEAD + unit(vec(.80 * d, -.42, .5)) * (2.8, 2.3, 2.6) * .97
@@ -185,7 +185,7 @@ def made():
         r.stone('fore_' + s, limb(b, c, .55, .62), 'straw', (b + c) / 2, 1.7, .28)
         r.stone('hand_' + s, together([limb(c, c + ((HAND - .5) * d, 0, z * .42), .55, .46, flat=.55, over=(0, 1, 0)) for z in (-1.1, 0, 1.1)], .25), 'wing', (c + end) / 2, (2.1, 1.0, 1.7), .28)
     for k in range(PIECES):
-        r.stone(f'crust_{k}', crust(k), lambda p: np.where(np.sin(2.9 * p[:, 0] + 1.3 * p[:, 1]) * np.sin(2.3 * p[:, 2] - p[:, 1]) > .35, I['dust'], I['earth']), (0, 2.7, 0), (5.4, 3.6, 5.4), .7)
+        r.stone(f'crust_{k}', crust(k), lambda p: np.where(np.sin(2.9 * p[:, 0] + 1.3 * p[:, 1]) * np.sin(2.3 * p[:, 2] - p[:, 1]) > .35, I['dust'], I['earth']), (0, 2.7, 0), (5.4, 3.6, 5.4), .78)
     moves(r)
     r.shrink()
     return r
