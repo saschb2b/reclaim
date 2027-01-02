@@ -297,7 +297,10 @@ constexpr double kNearWater = -12;
 
 LandModel::Share LandModel::share_at(double x, double y, double inside) const {
     // It is read a little beside the place, now here, now there, so that no border runs along the cells.
-    const double across = (x + 7 * (noise(x / 11, y / 11, 37) - 0.5)) / kCell - 0.5, down = (y + 7 * (noise(x / 11, y / 11, 38) - 0.5)) / kCell - 0.5;
+    // Gravel and grass beside a dry river run into each other much further.
+    const double far = land_.mud.empty() ? 7 : 24, close = land_.mud.empty() ? 0 : 9;
+    const auto aside = [&](int seed) { return far * (noise(x / 11, y / 11, seed) - 0.5) + (close > 0 ? close * (noise(x / 3.5, y / 3.5, seed + 650) - 0.5) : 0); };
+    const double across = (x + aside(37)) / kCell - 0.5, down = (y + aside(38)) / kCell - 0.5;
     const int column = static_cast<int>(std::floor(across)), row = static_cast<int>(std::floor(down));
     Share share{0, 0, 0, 0, 0, (noise(x / 7, y / 7, 33) - 0.5) * 0.55};
     for (int i = 0; i < 4; i++) {
