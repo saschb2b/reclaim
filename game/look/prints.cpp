@@ -35,9 +35,9 @@ struct Gait {
     double step, aside, right, left, deep, size;
 };
 // Mud that is thrown back behind a boot looks like toes and turns the whole way round, so nothing lies there.
-// One who walked here young has a right foot that points far out. She runs as well, and then her steps are more than four times as long and her feet almost on one line.
+// One who walked here young has a right foot that points far out. She runs as well, and then her steps are almost four times as long and her feet almost on one line.
 constexpr double kBoot = 0.76;  // as large as the prints that she leaves herself (Scene)
-constexpr Gait kWalks{10.5, 1.5, 32, 8, 0.85, kBoot}, kRuns{46, 1.0, 18, 8, 1.0, kBoot}, kIsOld{6.2, 1.9, 20, 18, 0.75, 0.92 * kBoot};
+constexpr Gait kWalks{10.5, 1.5, 32, 8, 0.85, kBoot}, kRuns{41, 1.0, 18, 8, 1.0, kBoot}, kIsOld{6.2, 1.9, 20, 18, 0.75, 0.92 * kBoot};
 
 class Tracks {
 public:
@@ -48,7 +48,7 @@ public:
         to_.push_back({kind, at.x - std::sin(way) * far, at.y + std::cos(way) * far, way + turned * kPi / 180, left, deep, size});
     }
     void step(const Gait& gait, double along, bool left, double own) {
-        put(OldPrint::kBoot, along + 0.05 * gait.step * own, left ? -gait.aside : gait.aside, (left ? -gait.left : gait.right) + 4 * own, left, gait.deep, gait.size);
+        put(OldPrint::kBoot, along + 0.08 * gait.step * own, (left ? -gait.aside : gait.aside) + 0.4 * own, (left ? -gait.left : gait.right) + 6 * own, left, gait.deep, gait.size);
     }
 
 private:
@@ -102,7 +102,7 @@ std::vector<OldPrint> prints_of_a_run(const std::vector<Point>& line, int slips)
             continue;
         }
         tracks.step(kRuns, along, left, own);
-        along += i == slips + 1 ? 36 : kRuns.step;
+        along += i == slips + 1 ? 34 : kRuns.step;
     }
     return all;
 }

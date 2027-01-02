@@ -782,7 +782,7 @@ void main() {
         // What is old was there before the ground got hard (Dent in prints.h).
         float old = clamp(0.98 - 2.0 * foot.b, 0.0, 1.0) * level * (1.0 - water), gives = max(loose, old);
         print = (foot.rg * 2.0 - 1.0) * (1.7 * gives);
-        slope += print * (1.0 + 0.4 * old);
+        slope += print * (1.0 + 0.6 * old);
         trod = (1.0 - foot.a) * gives;
         // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
         colour *= 1.0 - 0.14 * trod + 0.17 * dot(print, vec2(-0.93, 0.37));
