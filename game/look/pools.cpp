@@ -21,19 +21,7 @@ void Pool::open(double left, double top, int columns, int rows, const std::vecto
         for (int column = 0; column < columns; column++) {
             const size_t first = static_cast<size_t>(row * corners + column);
             when_.push_back(std::min({when[first], when[first + 1], when[first + static_cast<size_t>(corners)], when[first + static_cast<size_t>(corners) + 1]}));
-            if (slowly) {
-                const float* const at = &when[first];
-                float last = 0;
-                for (int py = 0; py < kCell; py++) {
-                    for (int px = 0; px < kCell; px++) {
-                        const double x = left + column * kCell + px + 0.5, y = top + row * kCell + py + 0.5, u = (px + 0.5) / kCell, v = (py + 0.5) / kCell;
-                        const double here = lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), u), lerp(static_cast<double>(at[corners]), static_cast<double>(at[corners + 1]), u), v);
-                        const float own = static_cast<float>(here + rises * (0.55 * (noise(x / 11, y / 8, 94) - 0.5) + 0.25 * (noise(x / 4, y / 3.4, 95) - 0.5)));
-                        fine_[static_cast<size_t>((row * kCell + py) * across + column * kCell + px)] = own, last = std::max(last, own);
-                    }
-                }
-                when_.back() -= static_cast<float>(0.4 * rises), last_.push_back(last);
-            }
+            if (slowly) last_.push_back(-1e6f);
             const float* const in = &inside[first];
             if (std::max({in[0], in[1], in[corners], in[corners + 1]}) < -7) continue;
             for (int py = 0; py < kCell; py++) {
@@ -45,6 +33,21 @@ void Pool::open(double left, double top, int columns, int rows, const std::vecto
                     const double reach = far + tongue, deep = reach * 0.17 + lumps * (1 - smooth(6, 22, reach));
                     deep_[static_cast<size_t>((row * kCell + py) * across + column * kCell + px)] = static_cast<uint8_t>(clamp((deep + kHighest) / kAll, 0, 1) * 255);
                 }
+            }
+            if (slowly) {
+                const float* const at = &when[first];
+                float last = -1e6f;  // Where there is never any water nobody has to look again. Beside a bank that would be for days.
+                for (int py = 0; py < kCell; py++) {
+                    for (int px = 0; px < kCell; px++) {
+                        const double x = left + column * kCell + px + 0.5, y = top + row * kCell + py + 0.5, u = (px + 0.5) / kCell, v = (py + 0.5) / kCell;
+                        const double here = lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), u), lerp(static_cast<double>(at[corners]), static_cast<double>(at[corners + 1]), u), v);
+                        const float own = static_cast<float>(here + rises * (0.55 * (noise(x / 11, y / 8, 94) - 0.5) + 0.25 * (noise(x / 4, y / 3.4, 95) - 0.5)));
+                        const size_t place = static_cast<size_t>((row * kCell + py) * across + column * kCell + px);
+                        fine_[place] = own;
+                        if (deep_[place] > 0) last = std::max(last, own);
+                    }
+                }
+                when_.back() -= static_cast<float>(0.4 * rises), last_.back() = last;
             }
         }
     }
