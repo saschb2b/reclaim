@@ -1,0 +1,1 @@
+- **The dry lake is real mud now.** It has torn into thick pieces with wide and narrow cracks between them, and sand has blown into some of those. Where the water comes back, they are gone.
