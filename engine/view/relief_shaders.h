@@ -787,7 +787,8 @@ void main() {
         // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
         colour *= 1.0 - 0.14 * trod + 0.17 * dot(print, vec2(-0.93, 0.37));
         // Its walls are steep, and its floor sees less of the sky than the ground around it.
-        colour *= 1.0 - 0.42 * smoothstep(0.25, 0.70, 1.0 - foot.a) * old;
+        // What light gets there has touched mud before, so it is warm.
+        colour *= mix(vec3(1.0), vec3(0.66, 0.57, 0.46), smoothstep(0.25, 0.70, 1.0 - foot.a) * old);
         if (Ways.z < -1.5) {
             // Down there snow is as blue as all of its shade, and some crystals throw the sun at us. Which ones they are depends on where one stands.
             colour *= mix(vec3(1.0), vec3(0.60, 0.70, 0.90), smoothstep(0.28, 0.60, 1.0 - foot.a) * loose);
