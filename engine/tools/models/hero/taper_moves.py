@@ -447,7 +447,7 @@ def at_brim(off, far=7.75):
 
 BESIDE = dict(REST, fingers={-1: .8, 1: .78}, shrug={-1: (10, 0), 1: (4, 4)}, loose=dict(right=0, left=0), hips=(.35, 1.5, -4.75), below=(4, 10, -2), above=(8, 20, 3), head=(6, -32, 4), feet=((2.5, -2.9, 0), (-1.5, 4.6, 1.3)),
               toes=((.20, -1, 0), (-.05, -.55, -.85)), knees=((.30, -1, .30), (-.25, -1, -.45)), hat_off=wall(), right=at_brim(wall()), left=((1.0, -7.2, 9.4), (.55, .25, .80), (-.6, -.75, 0), (1, .2, -.4)), knife='hip', wind=(0, -.5, .2), wick=(0, 0, -1))
-POURS = dict(BESIDE, above=(6, 25, 2), left=((.3, -7.9, 9.6), (-.62, -.22, -.75), (-.45, -.85, .25), (1, .1, -.1)))
+POURS = dict(BESIDE, above=(6, 24, 2), head=(6, -46, 4), left=((.3, -7.9, 9.6), (-.62, -.22, -.75), (-.45, -.85, .25), (1, .1, -.1)))
 TAKES_HAT = dict(REST, fingers={-1: .5, 1: .6}, shrug={-1: (22, 0), 1: (2, 0)}, loose=dict(right=0, left=.2), hips=(.1, .2, -.5), below=(0, 4, 0), above=(0, 8, 0), head=(4, -6, 4), feet=((1.9, -.9, 0), (-1.5, .6, 0)), toes=((.30, -1, 0), (-.25, -1, 0)),
              knees=((.25, -1, 0), (-.15, -1, 0)), left=((3.0, -.5, 9.6), (.2, -.3, 1), (-.3, -.3, -.9), (1, .6, -.1)), knife='hip')
 GOES_DOWN = dict(BESIDE, hips=(.3, .8, -2.9), below=(2, 12, -1), above=(4, 20, 1), head=(6, -27, 4), feet=((2.5, -2.9, 0), (-1.5, 4.0, .6)), toes=((.20, -1, 0), (-.10, -.8, -.5)), knees=((.30, -1, .15), (-.20, -1, -.1)), left=((2.4, -4.0, 9.4), (.3, 0, 1), (-.5, -.7, -.2), (1, .4, -.3)))
@@ -847,7 +847,7 @@ MOVES = {
     'kneels': dict(pose=stays, seconds=2.6, loop=True, look=0, faces=((0, 'worried', 'worried', 'small'),)),
     'pours_first': dict(pose=begins_to_pour, seconds=.4, look=0, faces=((0, 'worried', 'worried', 'small'),)),
     'pours': dict(pose=pours, seconds=2.6, loop=True, look=0, faces=((0, 'worried', 'worried', 'small'),)),
-    'pours_glad': dict(pose=pours, seconds=2.6, loop=True, look=0, faces=((0, 'wide', 'wide', 'small'), (.12, 'open', 'open', 'smile'), (.40, 'glad', 'glad', 'smile'))),
+    'pours_glad': dict(pose=pours, seconds=2.6, loop=True, look=0, faces=((0, 'open', 'open', 'smile'), (.35, 'glad', 'glad', 'smile'), (.75, 'open', 'open', 'smile'))),
     **{name: dict(pose=lambda t: kneels(1 - t), seconds=1.2, look=.3, faces=((0, *face), (.7, 'open', 'open', 'smile')))
        for name, face in (('kneels_after', ('worried', 'worried', 'small')), ('pours_after', ('open', 'open', 'small')), ('pours_glad_after', ('open', 'open', 'smile')))},
     'hurt_first': dict(pose=hurt_first, seconds=9 / 60),
