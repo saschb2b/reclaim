@@ -87,6 +87,7 @@ void Rules::start_heath(bool is_awake) {
 
 // The ashes go into the ground, and the water comes back.
 void Rules::place_ashes() {
+    if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
     puffs.clear();
     cut = {};
@@ -94,7 +95,7 @@ void Rules::place_ashes() {
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
-        wolf.keeps = false, wolf.suspects = 0;
+        wolf.suspects = 0;
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
         if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
         wolf.state = Beast::kReturn, wolf.t = -20;
@@ -123,8 +124,8 @@ void Rules::let_water_come() {
 
 void Rules::do_then(Cut::Then then, double until) {
     switch (then) {
-    case Cut::kInside: {
-        dark = 0.8;
+    case Cut::kEvening: {
+        dark = 0.8, indoors = {};
         Person& her = people[0];
         her.inside = false, her.x = 386, her.y = 218, her.dir = kPi;  // her ear reaches the step from here
         hero.x = 412, hero.y = 238, hero.dir = -kPi / 2;
@@ -133,7 +134,7 @@ void Rules::do_then(Cut::Then then, double until) {
     }
     case Cut::kAutumn:
         people.clear();
-        dark = 0, hearth_lit = false, autumn = true;
+        dark = 0, hearth_lit = false, autumn = true, indoors = {};
         swept.clear();
         for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
         hero.x = 372, hero.y = 262, hero.dir = kPi, hero.young = false;
@@ -142,6 +143,8 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
+        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
+        plan_wind();
         signs = learned;
         break;
     }
@@ -195,15 +198,15 @@ Near Rules::reach() const {
     };
     if (is_home()) {
         for (const int side : {0, 1}) {
-            if (story.at < 4 || story.at >= 9) add(kHouse.x + (side ? 1 : -1) * (kHouse.wide / 2 + 10), kHouse.y + 16, 24, "Open", Act::kOpen, side);
+            if (!Indoors::is_open(land, side)) add(Indoors::door(side).x, Indoors::door(side).y, 24, "Open", Act::kOpen, side);
         }
         if (story.at == 4 || story.at == 9) add(kHouse.step.x, kHouse.step.y + 6, 34, "Listen", Act::kListen, 0, 1.1);
         if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     for (size_t i = 0; i < places.size(); i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
-    if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 2.4);
+    if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 4);
     if (!have[kRoot]) add(kPod.x, kPod.y, 32, awake ? "Reach in" : "Knock", Act::kReach, 0, awake ? 1 : 0);
     add(kSign.x, kSign.y + 10, 30, "Read", Act::kRead);
     return best;
@@ -212,7 +215,7 @@ Near Rules::reach() const {
 void Rules::do_near(const Near& what) {
     const size_t which = static_cast<size_t>(what.which);
     switch (what.act) {
-    case Act::kOpen: return enter(what.which);
+    case Act::kOpen: return knock();
     case Act::kListen:
         hero.laid = 1.6;
         tell(Event::kBreath, hero.x, hero.y);
@@ -240,7 +243,7 @@ void Rules::do_near(const Near& what) {
 
 void Rules::sit_down(const Place& place) {
     rest = place.seat;
-    hero.hp = kHearts, hero.moves = false;
+    hero.hp = kHearts, hero.moves = hero.braced = false;
     notes.rests++;
     open_panel(Panel::kResting, kWind, place.kind);
 }
@@ -252,6 +255,7 @@ void Rules::sleep_until(double until) {
 }
 
 void Rules::begin_until(double until) {
+    waits_for_okka = false;
     const bool dawn = clock < kDawn && (until < clock || until >= kDawn);
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
@@ -261,17 +265,17 @@ void Rules::begin_until(double until) {
     std::fill(fire.begin(), fire.end(), 0.0f);
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;
-    wind = {};  // They lay down in the last wind of the day.
+    wind = {};
     if (dawn) raise_pack();
     for (Beast& wolf : wolves) {
-        if (wolf.under || wolf.rising > 0) continue;
-        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0;
+        if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
+        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
         lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
+        wolf.state = awake ? Beast::kRest : Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
-    // At night the wind has turned while she slept. The pack still lies in the old lee.
+    place_pack();
     if (is_night()) wind.a = kPi, wind.lee_is_east = false;
     plan_wind();
 }
@@ -355,11 +359,6 @@ void Rules::step(double dt, Input input) {
     for (Text* const one : {&saying, &caption}) if (one->there() && (one->t += dt) > one->lasts) *one = {};
     if (hint != kOnNothing && (hint_t += dt) > 9) hint = kOnNothing;
     if (panel.open()) return step_panel(input);
-    if (over) {
-        over_t += dt;
-        if (over_t > 1 && input.act) over = false;
-        return;
-    }
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
     if (input.run) signs.run = 0;
@@ -379,7 +378,13 @@ void Rules::step(double dt, Input input) {
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
+    if (at_bench) return;  // The separate yard has its own story and no map.
     near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
+    // Stay leaves the garden quiet until she leaves the seat or chooses to rest again.
+    if (over) {
+        over_t += dt;
+        if (near.act != Act::kRest || input.act) over = false;
+    }
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;
@@ -397,14 +402,19 @@ void Rules::step(double dt, Input input) {
         step_home(dt);
         return remember();
     }
-    if (!cut.on()) {
+    if (waits_for_okka && (hero.x > kFire.x + 120 || length(hero.x - kSpring.x, hero.y - kSpring.y) <
+                         0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
+    if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
         clock += dt / kDay;
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
+    if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
+    else if (passed) quiet += dt;
     step_people(dt);
+    step_bowl(dt);
     step_wolves(dt);
     if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();

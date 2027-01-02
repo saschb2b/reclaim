@@ -14,6 +14,7 @@ struct FirstUses::Way {
     std::string_view names;  // of the shaders, with a | between them
     unsigned writes = 15;    // of a colour: 1 red, 2 green, 4 blue, 8 alpha
     bool is_small = false;   // whether the picture below has few colours
+    bool depth = false;      // bodies write their depth before the page reads it
 };
 
 const FirstUses::Way FirstUses::kWays[] = {
@@ -41,6 +42,7 @@ const FirstUses::Way FirstUses::kWays[] = {
     {kTitle, 2, "5656", "shd_NovaLight|shd_NovaSerif|shd_NovaShade", 7},
     {kTitle, 2, "56m6", "figure"},
     {kRooms, 3, "", "stairwell"},
+    {kRooms, 3, "", "colours of the living|surface of the living", 15, false, true},
     {kRooms, 3, "", "rows of the rooms", 8},
     {kRooms, 3, "2412", "shaft of light"},
     {kRooms, 3, "2426", "shade of boughs|shade of walls"},
@@ -57,10 +59,11 @@ const FirstUses::Way FirstUses::kWays[] = {
     {kRooms, 2, "", "shd_NovaWrittenLight|shd_mosaic|skin of finer drawings|spread light|staged lens|things without lines"},
     {kRooms, 2, "1412", "glow of a moment"},
     {kRooms, 2, "2212", "light of a screen|light that turns|stars"},
-    {kRooms, 2, "2222", "light from windows"},
+    {kRooms, 2, "", "the living on their page|shape of the living on their page"},
+    {kRooms, 2, "2222", "light from windows|what the light of windows ends on"},
     {kRooms, 2, "2412", "light below a window|light that turns"},
     {kRooms, 2, "2426", "marks on the floor|shade of who moves|shadow of a lamp (box)|shadow of a lamp (round)|shadow of a lamp (figure)|shadow of a lamp (box, window)|shadow of a lamp (round, window)|shadow of a lamp (figure, window)"},
-    {kRooms, 2, "2612", "flame|fog on the ground|lava|light that turns|mist at the edges|signs|what drifts in it"},
+    {kRooms, 2, "2612", "fire along a line|flame|fog on the ground|lava|light that turns|mist at the edges|signs|what drifts in it"},
     {kRooms, 2, "5612", "game figure"},
     {kRooms, 2, "5626", "figure|figure on its page|game figure|tiles"},
     {kRooms, 2, "5656", "shd_NovaWritten"},
@@ -104,10 +107,11 @@ void FirstUses::find(Quality quality, Place place, const std::vector<int>& shade
     }
 }
 
+static constexpr int kSide = 16;  // pixels
+
 bool FirstUses::work(Quality quality, Place place, const std::vector<int>& shaders, double seconds) {
     if (!is_found_ || quality != quality_ || place != place_) find(quality, place, shaders);
     if (next_ == uses_.size()) return false;
-    constexpr int kSide = 16;  // pixels
     if (!canvas_) canvas_ = graphics_.add_surface(kSide, kSide), small_ = graphics_.add_small_surface(kSide, kSide);
     if (!mesh_) {
         const Corner corners[4];
@@ -130,9 +134,18 @@ bool FirstUses::work(Quality quality, Place place, const std::vector<int>& shade
 // All corners are in one place, so there is nothing to see. The driver has to get ready for it all the same, and is through when it gives a pixel back.
 void FirstUses::draw(const Use& use) {
     const Way& way = *use.way;
-    const int canvas = way.is_small ? small_ : canvas_, white = graphics_.plain().texture;
+    if (way.depth && !deep_) {
+        deep_ = graphics_.add_surface(kSide, kSide);
+        graphics_.add_depth(deep_);
+    }
+    const int canvas = way.depth ? deep_ : way.is_small ? small_ : canvas_, white = graphics_.plain().texture;
     const auto factor = [&](size_t i) { return way.mixes[i] - '0'; };
     graphics_.set_target(canvas);
+    if (way.depth) {
+        graphics_.clear_depth();
+        graphics_.set_depth(Graphics::kTested | Graphics::kHiding);
+        graphics_.set_filter(true);
+    }
     graphics_.set_blending(!way.mixes.empty());
     if (way.mixes == "most") graphics_.set_blend_most();
     else if (!way.mixes.empty()) graphics_.set_blend_factors(factor(0), factor(1), factor(2), factor(3));
@@ -141,8 +154,16 @@ void FirstUses::draw(const Use& use) {
     graphics_.set_shader(use.shader);
     // Every picture that it reads is there, as later. Browsers warn of those that are not.
     for (int stage = 1; stage < Shader::kStages; stage++) graphics_.set_stage(stage, white, Graphics::kFiltered);
+    if (!way.depth && deep_) {
+        const int stage = graphics_.find_sampler(use.shader, "Depths");
+        if (stage >= 0) graphics_.set_stage(stage, graphics_.add_depth(deep_), 0);
+    }
     if (way.numbers == 3) graphics_.draw_mesh(mesh_, 0, 1, white);
     else std::fill_n(graphics_.quads(1, white), 4, Vertex{});
+    if (way.depth) {
+        graphics_.set_depth(0);
+        graphics_.set_filter(false);
+    }
     graphics_.reset_target();
     uint8_t pixel[4];
     graphics_.read(canvas, {0, 0, 1, 1}, pixel);
@@ -150,8 +171,9 @@ void FirstUses::draw(const Use& use) {
 
 void FirstUses::stop() {
     if (canvas_) graphics_.remove_texture(canvas_), graphics_.remove_texture(small_);
+    if (deep_) graphics_.remove_texture(deep_);
     if (mesh_) graphics_.remove_block(mesh_);
-    canvas_ = small_ = mesh_ = 0;
+    canvas_ = small_ = deep_ = mesh_ = 0;
     is_found_ = false;
 }
 

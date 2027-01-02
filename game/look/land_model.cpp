@@ -6,7 +6,8 @@
 #include <utility>
 
 #include "game/look/cover.h"
-#include "game/look/fallen.h"
+#include "game/look/her_room.h"
+#include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
@@ -111,7 +112,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.inside == b.inside && a.pane == b.pane;
 }
 
 // What stands there stands on the ground.
@@ -208,6 +209,7 @@ void LandModel::join() {
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kFire) for (Piece& piece : pieces_) piece.model->heights.upper.let_through(thing.x, thing.y - 1, 19, 15);
     }
+    if (land_.is_home) for (Piece& piece : pieces_) piece.model->heights.upper.let_through(kHearth.x, kHearth.y, 17, 12);
 }
 
 void LandModel::grow_shade(Slot& slot) {
@@ -225,10 +227,12 @@ double LandModel::at_corner(const std::vector<float>& of, const Piece& piece, do
 }
 
 void LandModel::read(Piece& piece) const {
+    constexpr double kSteep = 1.6;  // The banks of the ditch go down faster than those of the lake.
     for (int row = 0; row <= piece.rows; row++) {
         for (int column = 0; column <= piece.columns; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell;
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
+            if (const Ditch ditch = ditch_at(x, y); land_.boards.wide > 0 && kSteep * ditch.inside > water.inside) water = {kSteep * ditch.inside, ditch.when};
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
             piece.inside.push_back(static_cast<float>(water.inside));
             piece.when.push_back(static_cast<float>(std::min(water.when, kNever)));
@@ -237,6 +241,7 @@ void LandModel::read(Piece& piece) const {
                 if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
             }
             piece.shade.push_back(static_cast<float>(shade));
+            piece.edge.push_back(static_cast<float>(edge_at(x, y)));
             if (!land_.is_home) continue;
             double litter = 0;
             for (const Thing& thing : land_.things) if (thing.kind == Thing::kTree) litter = std::max(litter, litter_at(thing, x, y));
@@ -245,12 +250,32 @@ void LandModel::read(Piece& piece) const {
     }
 }
 
+// Below an edge the sky is half hidden, so it is dark there at every hour. That says at noon, too, which side is the higher one. Above 0 a place lies in this
+// shade, and below 0 on top, where wind and sun have bleached the earth.
+double LandModel::edge_at(double x, double y) const {
+    double least = 40, side = 0;
+    for (const Thing& thing : land_.things) {
+        if (thing.kind == Thing::kBank) {
+            if (std::fabs(thing.x - x) > 40 || std::fabs(thing.y - y) > 40) continue;
+            const double turn = (thing.look - 0.5) * kTau, dx = x - thing.x - thing.r / 2, dy = y - thing.y - thing.wide / 2, far = length(dx, dy);
+            if (far < least) least = far, side = (dx * std::cos(turn) + dy * std::sin(turn) > 0 ? 1 : -1) * smooth(3, 14, thing.deep);
+        } else if (thing.kind == Thing::kLedge) {
+            const double across = clamp(x - thing.x, -thing.r, thing.r), down = y - thing.y - thing.wide * across, far = length(x - thing.x - across, down);
+            if (far < least) least = far, side = (down > 0 ? 1 : -1) * smooth(3, 14, thing.deep);
+        }
+    }
+    return side > 0 ? side * (1 - smooth(8, 34, least)) : side * (1 - smooth(2, 26, least));
+}
+
 // --- The ground ------------------------------------------------------------------------------------------------------
 
-LandModel::Share LandModel::share_at(double x, double y) const {
-    const double across = x / kCell - 0.5, down = y / kCell - 0.5, rag = (noise(x / 7, y / 7, 33) - 0.5) * 0.55;
+constexpr double kNearWater = -12;
+
+LandModel::Share LandModel::share_at(double x, double y, double inside) const {
+    // It is read a little beside the place, now here, now there, so that no border runs along the cells.
+    const double across = (x + 7 * (noise(x / 11, y / 11, 37) - 0.5)) / kCell - 0.5, down = (y + 7 * (noise(x / 11, y / 11, 38) - 0.5)) / kCell - 0.5;
     const int column = static_cast<int>(std::floor(across)), row = static_cast<int>(std::floor(down));
-    Share share{rag, rag, rag, rag};
+    Share share{0, 0, 0, 0, 0, (noise(x / 7, y / 7, 33) - 0.5) * 0.55};
     for (int i = 0; i < 4; i++) {
         const double much = (i % 2 ? across - column : 1 - across + column) * (i / 2 ? down - row : 1 - down + row);
         switch (land_.ground[static_cast<size_t>(std::clamp(row + i / 2, 0, land_.rows - 1) * land_.columns + std::clamp(column + i % 2, 0, land_.columns - 1))]) {
@@ -258,8 +283,14 @@ LandModel::Share LandModel::share_at(double x, double y) const {
             case Ground::kBare: share.bare += much; break;
             case Ground::kRock: share.rock += much; break;
             case Ground::kSand: share.sand += much; break;
+            case Ground::kBed: share.bed += much; break;
             default: break;
         }
+    }
+    // Where water has a border, that is the one of its bed. The ground beside it goes on up to there.
+    if (inside > kNearWater && share.bed > 0) {
+        if (share.bed < 1) for (double* const one : {&share.path, &share.bare, &share.rock, &share.sand}) *one /= 1 - share.bed;
+        share.bed = 0;
     }
     return share;
 }
@@ -283,14 +314,22 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             const double at_border = 1 - smooth(1, 26, std::min({px, py, wide - 1 - px, high - 1 - py})), light_here = at_border > 0 ? lerp(light_there.at(px, py), light_near.at(px, py), at_border) : light_there.at(px, py);
             const double own = clamp(static_cast<double>(light_in_it[to / 4]) / std::max(light_here, 0.01), 0.55, 1.5), grain = lerp(1, own, 0.85);
             const double broad = noise(x / 85, y / 85, 31), fine = noise(x / 17, y / 17, 32), inside = shore_at(piece, x, y);
-            const Share share = share_at(x, y);
+            const Share share = share_at(x, y, inside);
             const double shade = std::min(at_corner(piece.shade, piece, x + 0.5, y + 0.5), 1.0), litter = shade * smooth(0.44, 0.62, noise(x / 6, y / 5, 39) + 0.25 * (shade - 0.6));
-            const double path = smooth(0.36, 0.62, share.path), bare = smooth(0.36, 0.62, share.bare), rock = smooth(0.3, 0.7, share.rock), sand = smooth(0.36, 0.62, share.sand);
+            const double edge = at_corner(piece.edge, piece, x + 0.5, y + 0.5) * (0.75 + 0.5 * fine);
+
+            // Where two of them meet, neither has the larger part. They fade into each other there, and no line of grass runs between them. Each lies over those before it.
+            const double open = smooth(0.36, 0.62, share.open() + share.rag) / std::max(share.bed * share.bed + share.path * share.path + share.bare * share.bare + share.sand * share.sand + share.rock * share.rock, 1e-6);
+            const double rock = open * share.rock * share.rock, sands = open * share.sand * share.sand, bares = open * share.bare * share.bare, paths = open * share.path * share.path;
+            const auto over = [](double much, double later) { return clamp(much / std::max(1 - later, 1e-6), 0, 1); };
+            const double sand = over(sands, rock), bare = over(bares, rock + sands), path = over(paths, rock + sands + bares), bed_there = over(open * share.bed * share.bed, rock + sands + bares + paths);
 
             // Dry: old gold over grey peat, with the violet of heather in broad patches
             Tone a = mix(tone(0x8A7448), tone(0xA99058), smooth(0.25, 0.75, broad * 0.6 + fine * 0.4));
             a = mix(a, tone(0x7C6058), 0.75 * smooth(0.54, 0.70, noise(x / 110, y / 110, 35) + (fine - 0.5) * 0.24));
             a = mix(a, tone(0x6C5A42), 0.62 * litter);  // what is left of old leaves
+            // A bed in which nothing runs: grey silt, darker where it stayed damp the longest
+            if (bed_there > 0) a = mix(a, mix(tone(0xA08D6C), tone(0x84735A), smooth(0.35, 0.70, broad * 0.6 + fine * 0.4)), bed_there);
             a = mix(a, tone(0xAC9163), path);
             a = mix(a, tone(0x9D845C), bare);
             if (sand > 0) a = mix(a, mix(tone(0xAE8A54), tone(0xD0B076), clamp(0.10 + 0.13 * dune_at(x, y) + 0.7 * (broad - 0.4) + 0.3 * (fine - 0.5), 0, 1)), sand);
@@ -301,10 +340,11 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             b = mix(b, tone(0x3A5430), 0.70 * shade);  // moss below the trees, and wet leaves on it
             b = mix(b, tone(0x5E4A30), 0.70 * litter);
             const Tone earth = mix(tone(0x6E5637), tone(0x8A7046), smooth(0.3, 0.75, broad * 0.4 + fine * 0.6));  // no dust any more
+            if (bed_there > 0) b = mix(b, mix(tone(0x6E6448), tone(0x565238), fine), 0.9 * bed_there);
             b = mix(b, earth, path * 0.94);
             b = mix(b, mix(earth, tone(0x54663A), 0.45), bare * (0.88 - 0.30 * fine));
-            b = mix(b, tone(0x6F7355), rock);
             if (sand > 0) b = mix(b, mix(tone(0x9A8650), tone(0xBEA468), fine), sand * (0.22 + 0.68 * bald_at(x, y)));
+            b = mix(b, tone(0x6F7355), rock);
             double light = 1;
             if (inside > -9) {
                 const Clod clod = clod_at(x + 4 * fine, y);
@@ -327,6 +367,12 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
+            if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
+            if (edge > 0) a = mix(a, tone(0x4E3B2B), 0.52 * edge), b = mix(b, tone(0x24381F), 0.50 * edge);
+            if (land_.is_home && Floor::has(x, y)) {
+                const Floor::Tone boards = Floor::at(x + 0.5, y + 0.5);
+                a = b = {boards.red, boards.green, boards.blue}, light = 1;
+            }
             const Tone tones[2] = {a, b};
             uint8_t* const pictures[2] = {&dry.rgba[to], &awake.rgba[to]};
             for (int i = 0; i < 2; i++) {
@@ -339,6 +385,27 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
     piece.dry = graphics_.add_texture(dry);
     piece.awake = graphics_.add_texture(awake);
     prepare_burnt(piece);
+}
+
+// The light of the sun ends at the roof, but that of the fire and of the window has to find a room below it, with its walls and what stands there.
+void LandModel::let_light_in(HeightMap& heights, const RoomModel& model) const {
+    if (model.left > kHouse.x || model.right < kHouse.x || model.top > kHouse.y || model.bottom < kHouse.y) return;
+    for (int row = 0; row < heights.height; row++) {
+        for (int column = 0; column < heights.width; column++) {
+            const size_t i = static_cast<size_t>(row * heights.width + column);
+            if (!Floor::has(static_cast<double>(heights.x) + column, static_cast<double>(heights.y) + row)) continue;
+            for (std::vector<int16_t>* const all : {&heights.rises, &heights.through, &heights.panes}) if (!all->empty()) (*all)[i] = 0;
+            if (!heights.under.empty()) heights.under[i] = HeightMap::kOpen;
+        }
+    }
+    Look look;
+    look.inside = 1;
+    for (const Thing& thing : land_.things) {
+        if (thing.kind != Thing::kInside || thing.look == Indoors::kDoorFront) continue;
+        Built built = built_on(land_, thing, look, false);
+        go_around(built.body);
+        heights.add(built.body.data(), built.body.size() / 4, HeightMap::kBodies, &model.props);
+    }
 }
 
 // --- A piece ---------------------------------------------------------------------------------------------------------
@@ -368,11 +435,13 @@ void LandModel::build(size_t number) {
     for (int py = 0; py < plan.height(); py++) {
         for (int px = 0; px < plan.width(); px++) {
             const double x = piece.left + px, y = piece.top + py;
-            const Share share = share_at(x, y);
+            const double inside = shore_at(piece, x, y);
+            const Share share = share_at(x, y, inside);
             constexpr double kIsIt = 0.49, kIsBed = -0.25;
-            const uint8_t kind = shore_at(piece, x, y) > kIsBed ? GroundStyle::kMud : share.path > kIsIt ? GroundStyle::kDust : share.sand > kIsIt ? GroundStyle::kDunes :
-                share.bare > kIsIt ? GroundStyle::kGround : GroundStyle::kPeat;
-            plan.grounds[static_cast<size_t>(py * plan.width() + px)] = kind;
+            const double most = std::max({share.path, share.bare, share.sand, share.rock, share.bed});
+            const uint8_t kind = inside > kIsBed ? GroundStyle::kMud : share.open() + share.rag <= kIsIt ? GroundStyle::kPeat :
+                share.path == most ? GroundStyle::kDust : share.sand == most ? GroundStyle::kDunes : share.bed == most ? GroundStyle::kMud : GroundStyle::kGround;
+            plan.grounds[static_cast<size_t>(py * plan.width() + px)] = land_.is_home && Floor::has(x, y) ? static_cast<uint8_t>(GroundStyle::kDust) : kind;
             GroundPlan::Kind& what = plan.kinds[kind];
             what.is_there = true, what.darkest = 1000, what.brightest = 1500;
         }
@@ -405,7 +474,7 @@ void LandModel::build(size_t number) {
         for (int column = -kAround; column <= columns + kAround; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell, inside = land_.is_home ? -999 : water_at(x, y).inside;
             const double dune = land_.is_home ? 0 : dune_at(x, y);
-            ground.form.heights.push_back(static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + cover_->raises(cover_->at(x, y)) + land_.height_at(x, y)));
+            ground.form.heights.push_back(land_.is_home && Floor::has(x, y) ? 0.6f : static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + cover_->raises(cover_->at(x, y)) + land_.ground_at(x, y)));
         }
     }
     ReliefBuilder relief(grid, {}, true);
@@ -436,8 +505,8 @@ void LandModel::build(size_t number) {
         const Look look = look_of(thing, first_);
         Built built = built_on(land_, thing, look, leaves);
         PropBuilder::Order order;
-        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them.
-        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : 0);
+        // A tree is where the middle of its trunk is. Turf stands on a ledge up to its back edge, and on a bank all along it, and would be hidden by them. Whoever steps on boards comes after them.
+        const double foot = thing.y + (thing.kind == Thing::kTree ? 6 : thing.kind == Thing::kLedge ? -11 - std::fabs(thing.wide) * thing.r : thing.kind == Thing::kBank ? std::min(0.0, thing.wide) - 1 : thing.kind == Thing::kBoards ? -thing.deep / 2 - 6 : 0);
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = thing.x;
         if (built.wide > 0) {
             const double turn = (thing.look - 0.5) * kTau, out = thing.kind == Thing::kBank ? 14 : 0, x = thing.x + std::cos(turn) * out, y = thing.y + std::sin(turn) * out;  // Below a bank it lies at the foot.
@@ -454,7 +523,7 @@ void LandModel::build(size_t number) {
         size_t most[2] = {built.body.size(), built.plant.size()};  // A tree has always as much.
         for (int i = 0; i < 12 && thing.kind != Thing::kTree; i++) {
             Look other;
-            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
+            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2, other.inside = thing.kind == Thing::kInside ? 1 : 0.5 * (i / 4 % 3);
             const Built that = built_on(land_, thing, other, leaves);
             most[0] = std::max(most[0], that.body.size()), most[1] = std::max(most[1], that.plant.size());
         }
@@ -506,6 +575,7 @@ void LandModel::build(size_t number) {
     };
     model->relief_mesh = send(model->relief.corners, false);
     model->heights.add(model->props);
+    if (land_.is_home) let_light_in(model->heights.upper, *model);
     model->shown.add(model->props);
     model->scenery.measure_scenery(model->props.corners);
     for (size_t i = first_slot; i < slots_.size(); i++) {
@@ -563,6 +633,10 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
     look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
+    if (state.land.is_home) {
+        look.pane = state.dark > 0.7 ? Look::kDark : state.dark > 0.35 ? Look::kLate : Look::kDay;
+        look.inside = thing.kind == Thing::kHouse ? smooth(0, 1, state.indoors.much) : thing.kind == Thing::kInside && state.indoors.much > 0 ? 1 : 0;
+    }
     return look;
 }
 

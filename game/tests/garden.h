@@ -33,7 +33,7 @@ struct Garden : Play {
     bool stone() {
         walk(kFire.x, kFire.y + 26);
         if (!rest_until_night()) return false;
-        // The pack sleeps where the last wind left it. Wait for a turn, then approach from downwind.
+        // The road belongs to the pack. Come downwind once they have left the stone.
         for (int tries = 0; tries < 8 && !awake; tries++) {
             if (dead > 0) run(3);
             if (!is_night() || clock > 0.85) {
@@ -42,7 +42,7 @@ struct Garden : Play {
                 if (!rest_until_night()) return false;
             }
             const auto ready = [&] {
-                return wind.phase != Wind::kLull && std::fabs(turn(wind.a, wolves.at(2).wind)) >= 1.2 && wind.t < wind.next - 14;
+                return wind.phase != Wind::kLull && std::cos(wind.a) < 0 && wind.t < wind.next - 14;
             };
             for (int i = 0; i < 16 && clock < 0.85 && is_night() && !ready(); i++) run(4);
             if (!is_night() || !ready()) continue;
@@ -50,7 +50,7 @@ struct Garden : Play {
             walk(clamp(kSpring.x + c * 330, 900, 1560), clamp(kSpring.y + s * 260, 120, 620), true, true);
             const auto alarm = [&] { return dead > 0 || hunted(); };
             if (!alarm()) walk(kSpring.x + c * 14, 346, false, true);
-            if (!alarm()) wait(3, [&] { return awake || alarm(); }, button(&Input::hold));
+            if (!alarm()) wait(4.5, [&] { return awake || alarm(); }, button(&Input::hold));
             if (!awake) for (int i = 0; i < 12 * 60 && dead <= 0; i++) press(to(700, 600));
         }
         return awake && wait(30, [&] { return panel.open(); }) && bind_roll(kWind);
@@ -141,11 +141,11 @@ struct Garden : Play {
         for (size_t i = 0; i < panel.rows.size() && panel.rows.at(static_cast<size_t>(panel.row)) != Panel::kStay; i++) press(button(&Input::down));
         act();
         if (!over) return false;
+        const double x = hero.x, before = clock;
+        press({-1, 0});
+        if (hero.x >= x || clock == before) return false;
         run(2);
-        act();
-        const double before = clock;
-        run(5);
-        return !over && !panel.open() && clock != before;
+        return over && !panel.open() && wait(1, [&] { return !over; }, {-1, 0});
     }
 };
 

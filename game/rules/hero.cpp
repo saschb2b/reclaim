@@ -6,7 +6,7 @@ namespace reclaim {
 void Rules::step_hero(double dt, const Input& input) {
     constexpr double kPace = 98, kRun = 150, kStep = 30;
     Hero& h = hero;
-    h.moves = false;
+    h.moves = h.braced = false;
     h.immune = std::max(0.0, h.immune - dt);
     h.stumble = h.stumble > dt + 1e-9 ? h.stumble - dt : 0;
     if (h.hit_stop > 0 && !(input.roll && h.stumble <= 0 && h.roll <= 0 && h.cool[kRoll] <= dt)) return;
@@ -25,7 +25,7 @@ void Rules::step_hero(double dt, const Input& input) {
     }
     const int here = land.at(h.x, h.y);
     const size_t i = static_cast<size_t>(here);
-    const double depth = depth_of(here);
+    const double depth = depth_at(h.x, h.y);
     h.wet = depth;
     const bool hedge = growth_at(Growth::kHedge, h.x, h.y), reed = !hedge && is_wet(here) && static_cast<double>(land.reed[i]) > 0.35 && fire[i] <= 0;
     h.hidden = hedge ? 1 : reed ? 0.9 : static_cast<double>(land.grass[i]) > 0.6 && !is_wet(here) ? 0.45 : 0;
@@ -51,18 +51,18 @@ void Rules::step_hero(double dt, const Input& input) {
             const double speed = lerp(30, pace, much) * (depth > 0.05 && !is_carried(h.x, h.y) ? 0.72 : 1) * (h.sweep > 0 ? 0.5 : 1);
             const Point from{h.x, h.y};
             h.moves = walk_hero(std::cos(h.dir) * speed * dt, std::sin(h.dir) * speed * dt);
-            if (!h.moves) h.run = 0;
+            if (!h.moves) h.run = 0, h.braced = true;
             // Count the ground she covered in full steps. A wall stops her boots and their sound together.
             h.reach = lerp(20, Hero::kCycle, much) / Hero::kCycle;
-            const double walked = length(h.x - from.x, h.y - from.y) / h.reach;
+            const double walked = length(h.x - from.x, h.y - from.y) / (h.reach * h.leap());
             h.stride += walked;
             h.walked += walked;
             if (h.stride > kStep) {
                 h.stride = 0;
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);
                 tell(wades ? Event::kWade : Event::kFoot, h.x, h.y);
-                if (wades) ripple(h.x, h.y, 84);
-                else hear(h.x, h.y, 38 * (1 + h.run));
+                if (wades) ripple(h.x, h.y, carries(Footing::kWater));
+                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run));
             }
         }
         if (!h.blade.touches.empty()) step_blade(dt);
@@ -70,7 +70,7 @@ void Rules::step_hero(double dt, const Input& input) {
         if (input.stone && h.cool[kThrow] <= 0 && hold <= 0) throw_it(kThrow);
         if (input.ember && h.cool[kEmber] <= 0 && hold <= 0) throw_it(kEmber);
     }
-    h.still = h.moves || h.roll > 0 ? 0 : h.still + dt;
+    h.still = h.moves || h.braced || h.roll > 0 ? 0 : h.still + dt;
     if (fire[static_cast<size_t>(land.at(h.x, h.y))] > 0) hurt_hero(1, h.x, h.y, kGround);
     if (h.roll > 0) return;
     if (depth_at(h.x, h.y) > kDeep && !is_carried(h.x, h.y)) fall_in();
@@ -165,6 +165,7 @@ void Rules::shove_back(Point step) {
 
 // She wakes where she rested last, and so does everybody else.
 void Rules::come_back() {
+    leave_mud();
     Hero& h = hero;
     h.blade = {};
     h.roll_phase = 1, h.stumble = h.hit_stop = h.run = 0, h.shove = {};
@@ -175,10 +176,10 @@ void Rules::come_back() {
     for (Beast& wolf : wolves) {
         if (wolf.hp <= 0 || wolf.under || wolf.rising > 0) continue;
         wolf.hp = 4;
-        lie_to(wolf);
+        if (!wolf.hunts() && wolf.state != Beast::kAlert) continue;
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
-        wolf.suspects = wolf.t = 0;
+        wolf.state = !awake && wolf.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
+        wolf.suspects = wolf.t = 0, wolf.has_aim = false, wolf.ear = {};
     }
     for (Beast& one : sleepers) {
         if (one.hp > 0) one.state = Beast::kUnder, one.x = one.post.x, one.y = one.post.y;

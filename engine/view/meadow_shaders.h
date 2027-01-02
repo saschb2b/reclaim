@@ -13,7 +13,7 @@ namespace beyond {
 constexpr const char* kMeadowCorner = R"(
 #ifndef BLADE_PAGE
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
-uniform vec3 Heavy[16];   // what lies on the grass and presses it down, and how far around it (living.h). Behind the last of them all are 0
+uniform vec4 Heavy[16];   // what lies on the grass and presses it down, how far around it, and which way it combs that (look.cpp). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
@@ -70,6 +70,8 @@ vec2 bent(float lean) {
         float far = length(way), under = (1.0 - smoothstep(Heavy[i].z - 2.0, Heavy[i].z + 3.0, far)) * (1.0 - hangs);
         covered = max(covered, (1.0 - smoothstep(Heavy[i].z - 7.0, Heavy[i].z - 3.0, far)) * (1.0 - hangs));
         to = mix(to, way / max(far, 0.1) * high * 0.9, under);
+        float combs = floor(Heavy[i].w / 8.0), turned = Heavy[i].w - 8.0 * combs;
+        to = mix(to, -vec2(cos(turned), sin(turned)) * high * 0.9, combs / 32.0 * (1.0 - smoothstep(Heavy[i].z + 2.0, Heavy[i].z + 12.0, far)) * (1.0 - hangs));
     }
     float far = length(to), most = high * 0.93;
     return far > most ? to * (most / far) : to;
@@ -114,12 +116,13 @@ vec3 unfold(vec3 up) {
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
     if (kind > 4.5 && kind < 5.5) {
-        // It lies on the ground.
+        // It lies on the ground, and one does not see it through whoever lies on it.
+        bent(0.0);
         sheen = 0.0;
         spread.y = corner.y * 2.0 - 1.0;
         // Stones and moss keep their light side where it is.
         float way = shape > 3.5 ? 0.0 : number * 6.28;
-        vec2 there = vec2(spread.x * wide, spread.y * high * 0.5);
+        vec2 there = vec2(spread.x * wide, spread.y * high * 0.5) * (1.0 - covered);
         return at + vec3(there.x * cos(way) - there.y * sin(way), there.x * sin(way) + there.y * cos(way), 0.2);
     }
     if (kind > 3.5) {
@@ -537,7 +540,7 @@ varying vec4 air;
 varying float rooted;
 uniform float Level;     // whether it grows on a level floor, and not on top of a wall
 uniform vec4 SunFall;    // the last: how much a shadow takes of the main light
-uniform float OnBody;    // whether it grows on somebody: the shadow of others does not reach far up on them, as on their skin
+uniform float OnBody;    // 1: it grows on somebody: the shadow of others does not reach far up on them, as on their skin. Up to 2: and that one is awake
 uniform sampler2D Shadow;
 uniform sampler2D Noise;
 uniform float Time;
@@ -556,14 +559,17 @@ void main() {
     float up = clamp(on.y, 0.0, 1.0);
     vec3 colour = toned(seen.rgb, vec3(1.0 - 0.75 * keeps, 1.0, 1.0)) * (1.0 + 0.20 * air.y * up);
     float level = card.w > 24.5 && card.w < 31.5 ? 0.0 : Level;  // ivy has its root in the wall
-    vec4 dark = texture2D(Shadow, ground.xy) * (level * (1.0 - 0.7 * OnBody));
+    vec4 dark = texture2D(Shadow, ground.xy) * (level * (1.0 - 0.7 * min(OnBody, 1.0)));
 #ifndef CORNERS_READ
     vec2 reach = still_over(air.zw, max(34.0 - 34.0 * level, rooted), (1.5 - 1.5 * level) * LowSun.x);
 #endif
     dark.a = 1.0 - reach.x * (1.0 - dark.a);
-    sunned = 1.0 - SunFall.w * dark.a;
+    sunned = 1.0 - SunFall.w * left_by_clouds(air.zw, Ways.x) * dark.a;
     find_sky(1.0, reach.y);
-    vec3 key = key_there() * (let_through(shed.a, air.zw, Time) * moonlight(air.zw)), sky = Ambient * (air.x * (1.0 - 0.30 * Rain * dark.a)), lamps = shed.rgb * (1.0 - dot(ground.zw, dark.gb));
+    // Whoever hunts gets more light from the sky where a cloud takes that of the sun, or it would be gone in the shade. Asleep it is a piece of the land.
+    float is_one = 0.5 * max(OnBody - 1.0, 0.0);
+    sunned = mix(sunned, 1.0, is_one);
+    vec3 key = key_there() * (let_through(shed.a, air.zw, Time) * moonlight(air.zw)), sky = Ambient * (air.x * (1.0 - 0.30 * Rain * dark.a) * (1.0 + 1.4 * is_one * (1.0 - let_through(1.0, air.zw, Time)))), lamps = shed.rgb * (1.0 - dot(ground.zw, dark.gb));
     vec3 much = sky * (skyed * reach.y) + key * sunned;
     vec3 dark_there = as_dark(much + lamps, sky + key + lamps);
     much = Night.z > 0.0 ? dappled(mix(much + lamps, dark_there, 0.5), Key * shed.a, air.zw, sunned, through_crowns(air.zw, 0.5 * up - 0.2)) : dark_there;

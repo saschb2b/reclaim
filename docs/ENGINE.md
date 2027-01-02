@@ -35,6 +35,15 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
+We added the line of fire with the same blend as the other particles.
+`LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
+The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
+
+**Before the roof opens.** The title needs only the yard. When the player leaves the title for home,
+the grass moves again while the game prepares the woman, the window light, the indoor walls and the first reflections.
+`LivingPage::ask_for` names the programs that draw her at this quality. Each link and each first draw gets a turn of its own.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
@@ -85,12 +94,14 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | --- | --- |
 | The land begins, a piece comes, its water has risen, something in it has changed | `RoomModels::settle`, `show`, `change_water`, `renew` in `view/rooms.h` |
 | The wind turns, and grass, leaves, rain, fog, sparks and the shadows of clouds with it | `Wind::across`, `Wind::down` and `Clouds::own` in `view/wind.h`, sent by `ShaderSet::turn_wind` |
+| Single clouds with a soft torn rim, which take nearly all of the sun. Nothing else throws a shadow below one, and whoever hunts there gets more light from the sky. With `clouds_single` at 0 all is as in Beyond | `Mood::clouds_wide` to `in_shade` in `view/mood.h`, `cover_at` in `view/hour_shaders.h`, `OnBody` in `view/meadow_shaders.h` |
+| A bare tree throws its boughs and not a blot | `RoomShadeBuilder::sweep` in `view/room_shade.h` |
 | How far the water has come. What grows says when it comes or goes | `Wake::at` in `view/wind.h`, `Meadow::Growing` in `view/meadow.h` |
 | What time it is and how wet, and light and shadows follow | `Lighting::set_land` in `view/lighting.h`, `Shower` in `view/hours.h` |
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
-| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose` |
+| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose`. They are lighter in the dark, so that one finds them. What belongs to the land says `is_land` and gets as dark as that |
 | One fire along a line, and not many flames side by side: the front of one in the grass | `FireLine` in `view/fire_line.h`, handed over with `OwnEffects::fire`. In the game `Fires` in `game/look/fires.h` makes it of the cells that burn, with its light and its smoke. `Fires::hearth` is a small one with a number for how high it burns |
 | Grass that burns, tuft by tuft, from brown over black to nothing | `Meadow::kBurns` in `view/meadow.h`. In the game `game/look/land_burnt.cpp` says how far each tuft is, and paints the soot |
 | Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
@@ -102,7 +113,9 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
 | In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
+| A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
+| Taper can see [further ahead on a run](research/running-camera.md) | `RunView` measures her steps. `LandView::follow` aims a little further along the way and keeps the same height and borders. |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 
 ## Build
@@ -142,20 +155,20 @@ The [Nova scripts and shaders](https://github.com/saschb2b/The-Legend-of-Zelda-D
 | `Ink::hint` | NovaGlyphs and NovaButtons for the signs on the controller. [Kenney's Input Prompts](../game/interface/buttons/LICENSE.txt) are CC0. We keep only the buttons we use. |
 | `Screen::draw` and `hearts` | NovaLayout and NovaHints. The hearts keep to the window corner while hurt and for two seconds after healing. We draw our own heart in `tools/letters.py` from two round lobes and their tangents. The three channels of `heart.png` give the shader distance, shine and depth. No picture from Beyond went into it. |
 | `Screen::step` and `prompt` | NovaKnown, NovaThing and NovaPrompt. After two uses a hint rests. Wait still and it comes back. The count lasts until the game closes. Run and Dodge each get one chance per journey. |
-| `Screen::words` | NovaMessage and NovaMessageText. Pick a side once for the whole speech. Show three lines at a time. Here the rules set the reading time. |
+| `voices.cpp`, `speech.cpp` | The queue of voices is that of NovaMessage: one at a time, and the rules set the reading time. Where they stand is our own, from [the words](research/words.md). `Speech` asks for no picture, so `play_speech` can test it. |
 | `Screen::panel`, `Meadow` | The rows and choices come from Reclaim's rules. Each new press starts a copy of the same moment. Only the picture follows the copy. A fire there cannot burn the real grass. |
 | `page_way.cpp` | Beyond's [PageWay](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/library/page_way.cpp) reads the stick and cross for NovaWay. A sideways press waits up to four steps in a list. A turn up or down cancels it. |
 | `pages.cpp` | NovaPageButton, NovaList, NovaLost and NovaClose. Each page keeps its row. Losing the controller pauses play. Leaving a game takes a second press. |
 | `map_page.cpp`, `page_parts.cpp` | Our own, from [the pages](research/pages.md). The map stays on its sheet from one opening to the next. The land of now follows two tiles a picture, those in the middle first. |
-| `page_view.cpp` | Our own, too. The last view of the land stays sharp behind the title and pause. Pages and the game fade into one another over seven steps, as in Beyond. A new setting is one more `Row` in `pages.h` with its name, value and sentence. `Ink::pad` draws the controller from `tools/pages/pad.py`. |
+| `page_view.cpp` | Our own, too. The last view of the land stays sharp behind the title and pause. Pages and the game fade into one another over seven steps, as in Beyond. A new setting is one more `Row` in `pages.h` with its name, value and sentence. `controllers_drawn.cpp` has the twelve controllers as lines, from Beyond's NovaPadShapes, NovaPad and NovaPen, and the names around them. `Ink::pen` draws them at the size of the screen. |
 
-The round letters are [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) at weight 740. The [SIL Open Font License](../game/interface/OFL.txt) stays with the font. The pages have two others, [Grenze](https://github.com/google/fonts/tree/main/ofl/grenze) for what one chooses and [Fira Sans Condensed](https://github.com/google/fonts/tree/main/ofl/firasanscondensed) for what one reads. To change them, change the line of `head` or `text` in `tools/letters.py` and run `python3 tools/letters.py head text` with Pillow, its text layout support and NumPy. The signs of the map come from `tools/pages/signs.py` in the same way. As in Beyond's [letter maker](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/tools/letters.py), each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `round.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.
+The game has two kinds of letters, [Grenze](https://github.com/google/fonts/tree/main/ofl/grenze) for what one chooses and [Fira Sans Condensed](https://github.com/google/fonts/tree/main/ofl/firasanscondensed) for what one reads. The [SIL Open Font License](../game/interface/OFL.txt) stays with both. To change them, change the line of `head` or `text` in `tools/letters.py` and run `python3 tools/letters.py head text` with Pillow, its text layout support and NumPy. The signs of the map come from `tools/pages/signs.py` in the same way. As in Beyond's [letter maker](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/blob/91aa952c4653c72767c3cff2f238ce879ad25df3/engine/tools/letters.py), each pixel gives a distance to the edge. For each sign the sheet has one cell. Each record in `head.bin` and `text.bin` has two character numbers and a signed width, all 16 bits, little end first. A zero first number gives the width of one sign. Otherwise the width adjusts a pair. The unit is a sixty-fourth of a pixel. The build packs the finished sheets, widths and signs into the program.
 
 ## One journey
 
 As in Beyond's `app_folder.cpp`, SDL picks a folder for the player. Here it is Reclaim under AppData/Roaming on Windows or XDG_DATA_HOME on Linux (usually ~/.local/share). Starting a new download finds the same journey. A script stays out of that folder.
 
-`game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run.
+`game/play/save.cpp` uses the engine's `write_file` and `keep_names`. As for the players in Beyond's `Files::settle`, the contents reach the disk before the name changes. If writing fails the game keeps running and shows the problem on pause and before leaving. An unreadable file stays untouched for this run. For a new journey `Save::set_aside` renames `journey` to `journey.old`. Then the new one is written at once. If the old one cannot be renamed, nothing begins and the title says so.
 
 Each file starts with four letters and a version byte. It ends with the engine's CRC-32 of everything before it. All numbers are little endian. `options` (RCLO, version 1) has a byte each for full screen, vertical sync, vibration and button family. `journey` (RCLJ, version 8) follows `game/play/record.cpp` in order. Numbers keep their stated widths, with four bytes for an int or count. A flag takes one byte. Text is UTF-8 with a byte count. Lists begin with a count. Cell arrays take their size from the land.
 
@@ -176,5 +189,7 @@ Journey 7 keeps the phase of a dodge, the stumble and pause after a bite and the
 Journey 8 keeps the time left for the first Run and Dodge signs, in seconds. A negative one means the chance has yet to come. Zero means the sign is gone for good. Older journeys wait for the first chance after loading.
 
 Journey 9 keeps the start of the sweep, how much of the pause it has spent and which blows have yet to land. Journeys 1 to 8 already dealt every blow at the press. None of those hits plays twice.
+
+Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

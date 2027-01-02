@@ -19,7 +19,7 @@ void Rules::sweep_it() {
     hero.blade = {};
     hero.blade.from = {h.x, h.y};
     tell(Event::kSweeps, h.x, h.y);
-    hear(h.x, h.y, 42);
+    hear(h.x, h.y, carries(underfoot(h.x, h.y)));
     if (Leaf* const leaf = leaf_below_hero()) {  // The blade is an oar, too.
         leaf->across += std::cos(h.dir) * 34, leaf->down += std::sin(h.dir) * 34;
         ripple(h.x - std::cos(h.dir) * 16, h.y - std::sin(h.dir) * 16, 100);
@@ -27,8 +27,10 @@ void Rules::sweep_it() {
     each_foe([&](Beast& foe) {
         const double far = length(foe.x - h.x, foe.y - h.y);
         const double aside = turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x));
-        if (far < Blade::kReach + size_of(foe) && (far < 14 || std::fabs(aside) < 1.1))
-            hero.blade.touches.push_back({foe.number, Blade::arrives(h.dir, aside), foe.state == Beast::kSleep});
+        if (far >= Blade::kReach + size_of(foe) || (far >= 14 && std::fabs(aside) >= 1.1)) return;
+        // A soft body lets the edge in to its middle. A hard one stops it at the skin.
+        const double before = is_hard(foe) ? Blade::touches(far, size_of(foe)).before * Blade::side(h.dir) : 0;
+        hero.blade.touches.push_back({foe.number, Blade::arrives(h.dir, aside - before), foe.state == Beast::kSleep});
     });
     land.each(h.x + std::cos(h.dir) * 18, h.y + std::sin(h.dir) * 18, 20, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
@@ -137,7 +139,7 @@ void Rules::land_it(const Shot& shot) {
     const bool wades = depth_at(shot.x, shot.y) > 0.05;
     if (shot.kind == kThrow) {
         tell(wades ? Event::kPlop : Event::kKnock, shot.x, shot.y);
-        hear(shot.x, shot.y, 140);
+        hear(shot.x, shot.y, 140, true);
         if (wades) ripple(shot.x, shot.y, 175);
         if (shot.root && !wades) grow(Growth::kThorn, shot.x, shot.y, 22, 9);
         return;

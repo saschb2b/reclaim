@@ -37,6 +37,7 @@ private:
         double wall, driver, cpu;
     };
     std::vector<Stage> stages_;
+    size_t late_before_ = 0;
     double before_ = 0, cpu_ = 0;
 };
 

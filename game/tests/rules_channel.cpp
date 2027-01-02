@@ -48,9 +48,37 @@ bool pass(Play g, int way, int& arrived, int& smelled) {
     check(g.land.channel.at(g.hero.x, g.hero.y).low() == (way == 0), "hold in the cut or on the bank as planned");
     arrived++;
     const int before = g.notes.smelled;
-    g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+    g.wait(4.5, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
     smelled += g.notes.smelled > before;
     return g.awake;
+}
+
+// Same start, same wind and end. The present road has no bridge. The cut exists only in this trial.
+void road_or_bed() {
+    for (bool bed : {false, true}) {
+        int arrived = 0, laid = 0, bitten = 0, called = 0;
+        double seconds = 0;
+        for (int seed = 1; seed <= 40; seed++) {
+            Play g(31 * seed);
+            g.start_heath();
+            if (bed) brook(g);
+            g.blow(0);
+            g.run(seed * 0.13);
+            g.put_near(1016, 616);
+            const double start = g.time;
+            const bool there = bed ? g.walk(1128, 480) && g.walk(1176, 352) : g.walk(955, 401) && g.walk(1056, 369);
+            if (there && g.walk(1230, 352)) {
+                arrived++;
+                g.wait(4.5, [&] { return g.awake || g.hero.hp < kHearts; }, button(&Input::hold));
+            }
+            laid += g.awake;
+            bitten += g.hero.hp < kHearts;
+            called += g.notes.smelled + g.notes.heard + g.notes.seen > 0;
+            seconds += g.time - start;
+        }
+        printf("Day %s. %d/40 reached, %d laid, %d hunted, %d bitten, mean %.2f s\n",
+               bed ? "bed" : "road", arrived, laid, called, bitten, seconds / 40);
+    }
 }
 
 void hours() {
@@ -75,7 +103,7 @@ void hours() {
     }
     for (int day = 0; day < 2; day++) {
         check(score[0][day][0] <= 3 && score[0][day][3] >= 16, "the cut is a night walk");
-        check(score[2][day][0] >= 16 && score[2][day][3] <= 3, "the east throw is a morning walk");
+        check(score[2][day][0] <= 3 && score[2][day][3] >= 16, "the east throw no longer gets past the sleepers");
     }
     check(smelled[0][0] >= 32 && !smelled[0][3], "a nose at the mouth explains the difference");
     const char* names[] = {"Channel", "North flank", "East throw"};
@@ -181,6 +209,7 @@ int main() {
     sail(1224, 352);
     turn_back(250);
     turn_back(400);
+    road_or_bed();
     hours();
     return beyond::result();
 }

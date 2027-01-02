@@ -1,0 +1,1 @@
+- **Straw and heather sound dry under the feet.** Straw splits and heather snaps, and both are louder than earth. So you hear when a step carries further than you want.

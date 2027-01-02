@@ -53,6 +53,7 @@ constexpr Plan kPlans[HeroMoment::kActs] = {
     {"Descending_Bottom1", false, "down_3", Runs::kByPicture, 5, true},
     {"Descending_Bottom2", false, "down_4", Runs::kByPicture, 5, true},
     {"Dodge", true, "dodge", Runs::kByPicture, 2, true},
+    {"Run", true, "run", Runs::kByWay, 7, false, "guard"},
 };
 // Who sets something in motion does it from the middle of the body, and the rest comes after it, joint by joint (.claude/skills/characters/references/skeleton.md): so much longer each takes, and so many degrees it may swing on.
 constexpr struct {
@@ -268,7 +269,7 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
     const double gone = std::hypot(moment.x - last_.x, moment.y - last_.y);
     const bool is_new = !has_begun_ || gone > kFar;
     const bool again = plan.runs == Runs::kByPicture && moment.act == last_.act && moment.picture < last_.picture - 1;  // the next blow
-    const bool counted = moment.act == HeroMoment::kWalk && moment.reach > 0;
+    const bool goes = moment.act == HeroMoment::kWalk || moment.act == HeroMoment::kRun, counted = goes && moment.reach > 0;
     double wanted = moment.ahead();
     // The game has four drawings, even on a diagonal. Let the plait and the lamp show the way she walks with her face under the pot.
     if (!is_new && moment.act == HeroMoment::kCarrying && moment.turned >= HeroMoment::kAsWay && gone > 0.1) {
@@ -306,7 +307,22 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
         body.pose(*next, static_cast<float>(next->loops ? on - std::floor(on) : std::min(on, 1.0)), loosely_);
         for (const int bone : loose_) here_.bones[static_cast<size_t>(bone)] = loosely_.bones[static_cast<size_t>(bone)];
     }
-    if (counted && moment.reach < 1) {
+    // The same run twice, and only the hat and what hangs on him differ. The wind says how much there is of each.
+    lee_ += (moment.lee - lee_) * (is_new ? 1 : 1 - std::pow(0.9, passed));
+    if (const auto* const lee = moment.act == HeroMoment::kRun ? body.movement("run_lee") : nullptr) {
+        body.pose(*lee, static_cast<float>(part_), loosely_);
+        const auto much = static_cast<float>(std::clamp(0.5 + 0.5 * lee_, 0.0, 1.0));
+        const auto take = [&](int index) {
+            if (index < 0) return;
+            auto& bone = here_.bones[static_cast<size_t>(index)];
+            const auto& other = loosely_.bones[static_cast<size_t>(index)];
+            bone.turn = between(bone.turn, other.turn, much);
+            for (int j = 0; j < 3; j++) bone.at[j] += (other.at[j] - bone.at[j]) * much;
+        };
+        take(body.bone("hat")), take(body.bone("crown"));
+        for (const int bone : loose_) take(bone);
+    }
+    if (counted && moment.reach != 1) {
         for (const char* name : {"hips", "leg_l", "leg_r", "shin_l", "shin_r", "foot_l", "foot_r"}) {
             const int index = body.bone(name);
             if (index < 0) continue;
@@ -321,7 +337,9 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
 
     // Whatever has to be at a place of the game's is there sooner, and the blade stays in his hand.
     constexpr double kOnce = 5, kHalf = 0.5, kRound = 7;
-    if (changes) {
+    if (changes && moment.at_once) {
+        longest_ = 0;
+    } else if (changes) {
         const double quick = once_ ? std::min(plan.quick, kOnce) : plan.quick;
         const bool rolls = moment.act == HeroMoment::kDodge;  // Then the blade is not to strike, and one sees where it goes.
         leave(quick, plan.exact ? kHalf : 1, !plan.blade && !has_blade_ ? 0 : rolls ? kRound : quick);
@@ -331,13 +349,13 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
 
     constexpr double kTurning = 0.26, kAtOnce = 0.62;  // of what is left, in a step
     const double apart = nearest(wanted - turned_), before = turned_;
-    turned_ = is_new ? wanted : nearest(turned_ + apart * (1 - std::pow(1 - (plan.exact ? kAtOnce : kTurning), std::max(passed, 1))));
+    turned_ = is_new || (changes && moment.at_once) ? wanted : nearest(turned_ + apart * (1 - std::pow(1 - (plan.exact ? kAtOnce : kTurning), std::max(passed, 1))));
     const double turning = is_new ? 0 : nearest(turned_ - before);
     if (is_new) near_ = light_ = {};
     near_.go(turning, 0.05, 0.17, std::max(passed, 1)), light_.go(turning, 0.026, 0.11, std::max(passed, 1));
     // Who turns looks there first: his head is there before his shoulders, and those are before his hips.
     constexpr double kAhead = 0.6, kMostAhead = 44, kLeads = 0.55;
-    const bool is_free = (moment.act == HeroMoment::kStand || moment.act == HeroMoment::kWalk) && !is_loaded(moment) && !moment.dies && !moment.sits;
+    const bool is_free = (moment.act == HeroMoment::kStand || goes) && !is_loaded(moment) && !moment.dies && !moment.sits;
     const double leading = is_free && !is_new ? std::clamp(nearest(wanted - turned_) * kAhead, -kMostAhead, kMostAhead) : 0;
     leads_ = is_new ? 0 : leads_ + (leading - leads_) * (1 - std::pow(1 - kLeads, std::max(passed, 1)));
     if (is_new) goes_ = used_ = leans_ = swings_ = {};
