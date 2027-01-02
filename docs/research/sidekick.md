@@ -273,6 +273,14 @@ Looked up on 2 January 2027 for four things that only the round one does on [the
 - **Birds look at something with one eye, several times, and then with the other one.** That is measured in [starlings](https://link.springer.com/doi/10.1007/s00265-018-2455-0), of which I read only the summary. So the round one looks into the bottle with its left eye, goes nearer, and then does it with its right eye.
 - **Ours and no animal's:** its cheek on the jar, and the look up at Taper after it has heard something. I found nothing about how a young plover listens.
 
+### How it opens its beak
+
+Looked up on 2 January 2027, when [its voice](small-voice.md#its-voice) was there. I went through six short films of plovers and their chicks, and let the sound tell me where somebody calls. In none of them one sees the beak of a chick while it calls, so how far it opens is *ours*.
+
+- **The head carries the call.** In the film of the lapwing a chick runs with its neck up while somebody calls. From above one hardly sees a lower beak. So with us the head goes up with each note, and the beak and a throat that swells are for a camera that is near.
+- **Up when something is wrong, low when all is well.** Afraid, its neck gets long and stays so until the call is over. When it asks about a thing that it has found, it also lays its head on one side. Asleep beside her, only its throat moves.
+- **While it pulls somebody its beak stays shut,** for it has that one's grass in it.
+
 ## What does not fit together, and what is missing
 
 - **Most of this comes from cameras near a face.** I found no maker who says how a companion works from far above. [Some come near it](#found-again-from-above-in-high-grass-at-dusk), and only our own pictures can close the gap.

@@ -18,7 +18,7 @@ LOOK = dict(
     ink=dict(pale=(246, 242, 230), leg=(74, 66, 62), eye=(16, 13, 14), glint=(214, 220, 214),
              water=(62, 92, 112), shallow=(112, 124, 108), horn=(128, 106, 88), shoot=(92, 122, 56), leaf=(122, 150, 70), hollow=(150, 120, 84)), dust=(138, 133, 127),
     run=((0, (38, 31, 27)), (.16, (64, 50, 36)), (.32, (118, 90, 46)), (.48, (176, 142, 60)), (.62, (212, 184, 104)), (.74, (222, 206, 162)), (.85, (222, 214, 200)), (1, (250, 247, 238))),
-    long=.50, lifts=.20, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, .0, 1.75), .35), messy=.5, every=.0256)
+    long=.50, lifts=.20, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, .0, 1.75), .35), messy=.5, every=.0262)
 NAMES = list(LOOK['ink'])
 I = {name: i for i, name in enumerate(NAMES)}
 UNDER = 16                                     # Its skin below the down has the run of colours in so many steps.
@@ -30,6 +30,7 @@ ARM, FORE, HAND = 1.5, 1.6, 2.1
 PULLS = 1.8                                    # So far somebody moves each time it pulls, a hand's width of hers.
 LOOKS = -19                                    # It looks up at her, whatever it does.
 SIDES = (('l', 1), ('r', -1))
+HINGE = vec(0, -.08, .05)                       # of its lower beak, from where the beak begins
 RIM = .64                                      # so far from the middle of its head, as a part of that, is the rim of the hollow
 LEVEL, DEEP = .74, .62                         # how high the water in it is, as a part of that, and how deep the hollow
 WIDE = .95                                     # from its middle to a foot
@@ -76,9 +77,9 @@ class Chick(Rig):
         return self.head_at + self.eye_way[side] * self.round * .635
 
     def stone(self, bone, shape, ink, at, reach, fine, seen=None):
-        """`seen`: nobody sees what of it looks away from there."""
+        """`ink`: its name, or what says for each place which one it has. `seen`: nobody sees what of it looks away from there."""
         at = np.array(at, float)
-        self.hard.append((self.bones.index(bone), shape, I[ink], at - reach, at + reach, fine, seen))
+        self.hard.append((self.bones.index(bone), shape, I[ink] if isinstance(ink, str) else ink, at - reach, at + reach, fine, seen))
 
     def in_dent(self, x, y, z):
         return self.head_at + DENT @ vec(x, y, z)
@@ -127,7 +128,7 @@ class Chick(Rig):
         `uneven`: so much each hair differs from those around it, and where two colours meet, single hairs of one stand in the other."""
         dice, n = np.random.default_rng(5), len(at)
         of_its_own = lambda: uneven * dice.normal(0, 1, n)
-        on_head, on_wing = self.is_part(bone, 'head'), self.is_part(bone, 'arm', 'fore', 'hand')
+        on_head, on_wing = self.is_part(bone, 'head', 'throat'), self.is_part(bone, 'arm', 'fore', 'hand')
         on_wing &= np.abs(at[:, 0]) > self.look['body'][0] + .25   # Where it grows out of the body it is as light as that, or there is a dark slit.
         h, b = self.from_dent(at) / self.round, (at - self.body_at) / np.array(self.look['body'])
         to_eye = np.min([np.linalg.norm(at - self.eye_at(s_) - w * EYE, axis=1) for s_, w in self.eye_way.items()], axis=0)
@@ -167,7 +168,7 @@ class Chick(Rig):
             q = q[~hidden[q].all(axis=1)]
             used, q = np.unique(q, return_inverse=True)
             p, n, q = p[used], n[used], q.reshape(-1, 4)
-            yield p, q, n, np.eye(len(self.bones))[np.full(len(p), bone)], np.full(len(p), ink)
+            yield p, q, n, np.eye(len(self.bones))[np.full(len(p), bone)], ink(p, n) if callable(ink) else np.full(len(p), ink)
 
     def down(self, places, quads, normal, much):
         """Short hairs, two from each root, dark there and paler at the tip. Their light is that of the body below them, or it would glitter."""
@@ -184,7 +185,7 @@ class Chick(Rig):
         at = (1 - s_) * (1 - t_) * a[which] + s_ * (1 - t_) * b[which] + s_ * t_ * c[which] + (1 - s_) * t_ * d[which]
         up, hangs = normal[quads[which, 0]], much[quads[which, 0]]
         bone = hangs.argmax(axis=1)
-        on_head, on_wing = self.is_part(bone, 'head'), self.is_part(bone, 'arm', 'fore', 'hand')
+        on_head, on_wing = self.is_part(bone, 'head', 'throat'), self.is_part(bone, 'arm', 'fore', 'hand')
         h = self.from_dent(at) / self.round           # on a ball
         b_ = (at - self.body_at) / np.array(look['body'])
         from_middle = np.hypot(h[:, 0], h[:, 2])
@@ -282,11 +283,14 @@ def made(seed=3):
         r.bone('lid_' + s_, 'head', head + way * r.round * .85)
     r.bone('coat', 'root', body)                # the loose ends of the down on its body,
     r.bone('crest', 'head', head)               # and on its head
+    r.bone('jaw', 'head', head + vec(0, -.14, .86) * r.round + HINGE)      # When it calls, its beak opens and its throat swells. The game does that, whatever else it does (figures.cpp).
+    r.bone('throat', 'head', head + (0, -.80, .90))
 
     r.lump('root', ball(body, (wide, high, deep)), 0)
     r.lump('root', ball(body + (0, .25, .75), (wide * .82, high * .9, deep * .6)), 0)
     r.lump('head', limb(body + (0, .7, .9), head + (0, -.6, -.3), .98, .88), 0)
     r.lump('head', ball(head, r.round), 0)
+    r.lump('throat', ball(head + (0, -.80, .90), .72), 0)
     r.lump('tail', limb(body + (0, .2, -deep * .75), body + (0, .45, -deep * 1.25), .75, .3), 0)
     for s_, d in SIDES:
         r.lump('thigh_' + s_, limb((WIDE * d, hip + .3, -.15), (WIDE * d, hip * .74, -.30), .56, .32), 0)
@@ -307,7 +311,9 @@ def made(seed=3):
     start = head + vec(0, -.14, .86) * r.round
     tip = start + (bx, by, bz)
     middle = (start * .55 + tip * .45) + (0, .10, 0)
-    r.stone('head', together([limb(start, middle, thick, thick * .74), limb(middle, tip, thick * .74, .09)], .10), 'horn', (start + tip) / 2, .62 + bz * .5, .15)
+    beak, gape = together([limb(start, middle, thick, thick * .74), limb(middle, tip, thick * .74, .09)], .10), start[1] + HINGE[1]
+    r.stone('head', lambda p: np.maximum(beak(p), gape - p[:, 1]), lambda p, n: np.where(n[:, 1] < -.9, I['eye'], I['horn']), (start + tip) / 2, .62 + bz * .5, .15)
+    r.stone('jaw', lambda p: np.maximum(beak(p), p[:, 1] - gape), lambda p, n: np.where(n[:, 1] > .9, I['eye'], I['horn']), (start + tip) / 2, .62 + bz * .5, .14)
     r.stone('head', limb(start + (0, thick * .80, .12), middle + (0, thick * .60, .10), .07, .05), 'pale', (start + middle) / 2 + (0, thick * .8, .1), .5, .09)
     for _, d in SIDES:
         mouth = [start + (d * (thick + .02), -.10, .16), (start + tip) / 2 + (d * thick * .74, -.08, .05), tip + (d * .05, -.07, -.10)]
@@ -402,7 +408,7 @@ def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, 
     rest = dict(r.at)
     wings = wings if isinstance(wings[0], tuple) else (wings, wings)
     shut = dict(zip('lr', shut if isinstance(shut, tuple) else (shut, shut)))
-    for name in ('head', 'water', 'sky', 'shoot', 'leaves', 'lid_l', 'lid_r', 'crest'):
+    for name in ('head', 'water', 'sky', 'shoot', 'leaves', 'lid_l', 'lid_r', 'crest', 'jaw', 'throat'):
         r.at[name] = r.at[name] + (0, rise, out)
     for (s, d), (covers, *_) in zip(SIDES, wings):
         r.at['lid_' + s] = r.at['lid_' + s] - r.eye_way[s] * 1.1 * (1 - shut[s])
