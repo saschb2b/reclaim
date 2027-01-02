@@ -134,8 +134,7 @@ void Look::put_room(const Lighting::Room& room, float present) const {
     put(graphics_, "Soaked", {room.soaked, room.drops, room.dusk, room.awake});
     put(graphics_, "Homes", frame_.lighting.homes());
     put(graphics_, "Overcast", room.overcast);
-    const Clouds::Way clouds = Clouds::at(frame_.time);
-    put(graphics_, "CloudsAt", {clouds.across, clouds.down});
+    put_clouds(mood);
     put(graphics_, "LowSun", {room.low, room.golden, room.grey, room.moved});
     put_returned(room.index, 1);
     put_tone(room.tone);
@@ -303,12 +302,17 @@ void Look::put_back() const {
     put(graphics_, "Far", {mood.haze.red, mood.haze.green, mood.haze.blue, frame_.lighting.between_walls() * std::min(mood.haze_strength * 2.5f, 1.0f)});
 }
 
+void Look::put_clouds(const Mood& mood) const {
+    const Clouds::Way way = Clouds::at(frame_.time);
+    put(graphics_, "CloudsAt", {way.across, way.down, mood.clouds_large});
+    put(graphics_, "Cover", {1 / mood.clouds_wide, mood.clouds_from, mood.clouds_till, mood.clouds_single});
+}
+
 void Look::put_ways(const RoomModel& room) const {
     const Lighting::Room& light = frame_.lighting.room(room.index);
     const Mood& mood = light.mood;
     put(graphics_, "Ways", {mood.clouds, std::min(mood.wind, 1.0f), light.rain ? 1.0f : room.snows ? -2.0f : -room.keeps()});
-    const Clouds::Way way = Clouds::at(frame_.time);
-    put(graphics_, "CloudsAt", {way.across, way.down});
+    put_clouds(mood);
     put(graphics_, "Mud", room.floor == kOwnLand ? 1.0f : 0.0f);
 }
 

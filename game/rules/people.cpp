@@ -38,13 +38,12 @@ void Rules::step_people(double dt) {
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         if (!awake && clock >= kToTheFire && clock < kDawn) {
-            constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             const bool bed = passed == 6 && quiet >= 2.5;
-            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seats[one.kind - Person::kOkka];
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : kSeats[one.kind - Person::kOkka];
             one.wait = one.long_way = 0;
             one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
             one.seat = !bed && !one.walks;
-            if (one.seat) one.dir = kPi;
+            if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
             one.inside = bed && !one.walks;
             number++;
             continue;

@@ -94,6 +94,8 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | --- | --- |
 | The land begins, a piece comes, its water has risen, something in it has changed | `RoomModels::settle`, `show`, `change_water`, `renew` in `view/rooms.h` |
 | The wind turns, and grass, leaves, rain, fog, sparks and the shadows of clouds with it | `Wind::across`, `Wind::down` and `Clouds::own` in `view/wind.h`, sent by `ShaderSet::turn_wind` |
+| Single clouds with a soft torn rim, which take nearly all of the sun. Nothing else throws a shadow below one, and whoever hunts there gets more light from the sky. With `clouds_single` at 0 all is as in Beyond | `Mood::clouds_wide` to `in_shade` in `view/mood.h`, `cover_at` in `view/hour_shaders.h`, `OnBody` in `view/meadow_shaders.h` |
+| A bare tree throws its boughs and not a blot | `RoomShadeBuilder::sweep` in `view/room_shade.h` |
 | How far the water has come. What grows says when it comes or goes | `Wake::at` in `view/wind.h`, `Meadow::Growing` in `view/meadow.h` |
 | What time it is and how wet, and light and shadows follow | `Lighting::set_land` in `view/lighting.h`, `Shower` in `view/hours.h` |
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |

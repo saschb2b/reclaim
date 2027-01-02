@@ -21,7 +21,7 @@ struct Bench {
     // From here her hand lies on Gran's shoulder, and nowhere else: docs/research/creeping.md. Nothing stands between it and kBeside.
     static constexpr Point kShoulder{kSeat.x + 5.6, kSeat.y + 5.2}, kBeside{kSeat.x + 16, kSeat.y + 8};
     using Print = State::Print;
-    static constexpr Point kBroom{268, 264}, kJar = Indoors::at(-60, -60), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
+    static constexpr Point kBroom{268, 264}, kJar = Indoors::at(-58.4, -64.4), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
     Rules game;
     Body gran;
     Ear ear;
