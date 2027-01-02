@@ -295,10 +295,10 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/l
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/shots/load large
 ```
 
-`reclaim --away FOLDER large X Y CLOCK WORDS` makes a journey on the dry heath, with Taper at that place and hour, and opens it as if two days had gone by. It saves the title, Taper on the ground, her sentence and her first steps (`continue`, `sits`, `says` and `walks`). GitHub can draw it, too:
+`reclaim --away FOLDER large X Y CLOCK STORY` makes a journey on the heath, with Taper at that place and hour and so far in the story, from 0 to 7 (`Away::Place`), and opens it as if two days had gone by. It saves the title, Taper on the ground, her sentence and her first steps (`continue`, `sits`, `says` and `walks`). GitHub can draw it, too:
 
 ```sh
-python3 tools/reclaim.py draw .build/shots/back 'reclaim --away day large 852 644 0.22 A sentence to look at.' 'reclaim --away night large 852 644 0.66 Nobody may see this.'
+python3 tools/reclaim.py draw .build/shots/back 'reclaim --away day large 852 644 0.22 1' 'reclaim --away night large 852 644 0.66 1'
 ```
 
 ## To the green garden

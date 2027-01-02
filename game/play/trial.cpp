@@ -275,9 +275,8 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     }
 }
 
-// Its own journey, so that it needs no file from anywhere: on the dry heath, at that place and hour
-bool Trial::make_journey(double x, double y, double clock, const std::string& words) {
-    words_ = words;
+// Its own journey, so that it needs no file from anywhere: on the heath, at that place and hour, and so far in the story
+bool Trial::make_journey(double x, double y, double clock, int story) {
     std::error_code error;
     std::filesystem::create_directories(std::filesystem::u8path(folder_), error);
     Save save(folder_);
@@ -286,10 +285,16 @@ bool Trial::make_journey(double x, double y, double clock, const std::string& wo
     game = Rules();
     game.start_heath();
     game.clock = clock;
+    if (story == Away::kToTheFire) game.waits_for_okka = true;
+    if (story == Away::kToTheStone) game.notes.rests = 1;
+    if (story == Away::kAtTheStone) game.hero.x = kSpring.x, game.hero.y = kSpring.y + 40, game.remember();
+    if (story >= Away::kWaterComes) game.bring_all_water(story == Away::kWaterComes ? 0.2 : kLongAgo);
+    if (story >= Away::kOldAwake) game.have[kRoot] = true, game.wake_old();
+    if (story == Away::kOldRests) game.old.front().state = Beast::kRests, game.garden = 3;
     game.hero.x = x, game.hero.y = y, game.hero.safe = {x, y};
     game.place_pack();
     game.remember();
-    return game.fits(x, y, 5, Rules::kAsHero) && save.write(game);
+    return game.place_in_story() == story && game.fits(x, y, 5, Rules::kAsHero) && save.write(game);
 }
 
 void Trial::come_back(beyond::Input& devices) {
