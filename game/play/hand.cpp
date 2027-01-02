@@ -61,7 +61,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
                 dodge_dir_ = size > 0 ? Point{input.x, input.y} : Point{std::cos(state.hero.dir), std::sin(state.hero.dir)};
             }
         }
-        if (state.panel.open() || state.over || state.dead > 0 || state.hold > 0) left = 0;
+        if (state.panel.open() || state.dead > 0 || state.hold > 0) left = 0;
         if (!left) continue;
         if (state.hero.hit_stop > 0 && i != kRoll) continue;
         left--;

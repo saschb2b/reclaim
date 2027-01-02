@@ -11,6 +11,7 @@
 #include "game/look/land_model.h"
 #include "game/look/low_air.h"
 #include "game/look/run_view.h"
+#include "game/look/snorer.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
 #include "view/first_uses.h"
@@ -59,10 +60,17 @@ public:
     void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
     int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
+    void set_clouds(double much) { much_clouds_ = much; }  // so much of their shadows there is beside usual, for whoever wants to see the land without them
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
+    // For a trial, so the game leaves both as they are. The camera may draw back by so much, which has to be said before open(), and what lies beyond the edge of the land is
+    // drawn over the scene.
+    beyond::TiltedCamera::Sides slack;
+    void draw_back(const beyond::TiltedCamera::Sides& more);  // no more than that, and only until the next open()
+    std::function<void(const beyond::Hour&)> over_the_edge;
 
 private:
     bool prepare_land(const Rules& state);
@@ -88,12 +96,13 @@ private:
     Taper taper_;
     Deeds deeds_;
     Hearths hearths_;
+    Snorer snorer_;
     Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
     bool is_open_ = false, is_ready_ = false, is_new_ = true, room_ready_ = false;
     LowAir low_air_;
-    double much_air_ = 0.34;
+    double much_air_ = 0.34, much_clouds_ = 1;
     RunView run_;
     Point look_{};                          // what would lie in the middle of the picture out of doors,
     Point middle_{};                        // and what does
@@ -105,6 +114,7 @@ private:
     const std::vector<beyond::Fall> falls_;
     beyond::Stage stage_;
     beyond::Size before_above_{};
+    beyond::TiltedCamera::Sides usual_;
 };
 
 }  // namespace reclaim

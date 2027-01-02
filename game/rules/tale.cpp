@@ -87,6 +87,7 @@ void Rules::start_heath(bool is_awake) {
 
 // The ashes go into the ground, and the water comes back.
 void Rules::place_ashes() {
+    if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
     puffs.clear();
     cut = {};
@@ -142,7 +143,7 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
-        clock = 0.47, waits_for_okka = true;
+        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
         signs = learned;
         break;
@@ -242,7 +243,7 @@ void Rules::do_near(const Near& what) {
 
 void Rules::sit_down(const Place& place) {
     rest = place.seat;
-    hero.hp = kHearts, hero.moves = false;
+    hero.hp = kHearts, hero.moves = hero.braced = false;
     notes.rests++;
     open_panel(Panel::kResting, kWind, place.kind);
 }
@@ -358,11 +359,6 @@ void Rules::step(double dt, Input input) {
     for (Text* const one : {&saying, &caption}) if (one->there() && (one->t += dt) > one->lasts) *one = {};
     if (hint != kOnNothing && (hint_t += dt) > 9) hint = kOnNothing;
     if (panel.open()) return step_panel(input);
-    if (over) {
-        over_t += dt;
-        if (over_t > 1 && input.act) over = false;
-        return;
-    }
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
     if (input.run) signs.run = 0;
@@ -384,6 +380,11 @@ void Rules::step(double dt, Input input) {
     step_sparks(dt);
     if (at_bench) return;  // The separate yard has its own story and no map.
     near = cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
+    // Stay leaves the garden quiet until she leaves the seat or chooses to rest again.
+    if (over) {
+        over_t += dt;
+        if (near.act != Act::kRest || input.act) over = false;
+    }
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;
@@ -413,6 +414,7 @@ void Rules::step(double dt, Input input) {
     if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
     else if (passed) quiet += dt;
     step_people(dt);
+    step_bowl(dt);
     step_wolves(dt);
     if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();

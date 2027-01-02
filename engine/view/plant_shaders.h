@@ -399,7 +399,9 @@ void main() {
     vec3 at = EyeAt - toward;
     float reach = still_at(at.xy, max(at.z - Floor, 0.0) + 14.0).x;
 #endif
-    sunned = 1.0 - SunFall.w * (1.0 - reach * (1.0 - Shaded.x));
+    vec2 place = (EyeAt - toward).xy;
+    key *= through_clouds(place);
+    sunned = 1.0 - SunFall.w * left_by_clouds(place, Overcast) * (1.0 - reach * (1.0 - Shaded.x));
     find_sky(0.8, 1.0);
     float wet = on.z < 0.5 ? 0.55 : on.z < 2.5 ? 0.0 : on.z < 5.5 ? 0.12 : on.z < 6.5 ? 0.45 : 0.20;
     dull = Ambient * (skyed * open * Strength.z) + key_there() * (by_key(normal) * key) + lamps * ((max((dot(normal, way) + 0.35) / 1.35, 0.0) * 0.8 + 0.2) * mix(open, 1.0, 0.4)) + least_on(normal);

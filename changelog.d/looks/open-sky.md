@@ -1,0 +1,1 @@
+- **Clouds go over the heath with the wind.** Their shade comes over Taper and leaves her again. Each hour has its own light: pale straw in the morning, large clouds at noon, long shadows late, and the moon at night.

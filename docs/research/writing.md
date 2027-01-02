@@ -114,6 +114,8 @@ On the night of 1 January 2027 three writers got the same facts and the same thr
 
 I put one version together from the two with the skill. 27 of its 61 lines stand as they were written, most of them by the Claude. I shortened or changed the others. Then three readers who knew nothing told it back, a Codex and two different Claudes. All three said who the people are, that Gran wanted to tell something and was asked to wait, and that they want to know what happened that night. Two of them noticed by themselves what Taper does not tell Okka. Two stopped at the same place, where a direction spoke of "the button from the old game".
 
+**What readers do not find.** `story` read the scenes as well, after writing [the page about the people](../PEOPLE.md), and named six faults that no reader had seen. Taper promised too quickly for somebody who avoids talking about death. Okka offered to show the way to the stone, although she has a reason not to want anybody there. So a scene needs both, readers who know nothing and somebody who knows the people.
+
 **Not tested:** whether the scenes move anybody. That takes people, and the owner first.
 
 ## What I could not read

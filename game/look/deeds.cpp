@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/figures.h"
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
 
@@ -42,16 +43,22 @@ double Deeds::lift_of(const Shot& shot) {
     return 11 * (1 - part) + 4 * high * part * (1 - part);
 }
 
-void Deeds::step(const Rules& state, double seconds) {
-    if (stroke_ >= 0 && (stroke_ += seconds) > 0.6) stroke_ = -1;
+void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
+    if (stroke_ >= 0 && state.hero.hit_stop <= 0 && (stroke_ += seconds) > 0.6) stroke_ = -1;
     for (Told& told : events_) told.waits -= seconds;
     for (Mark& mark : marks_) mark.lies += seconds;
     marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
     blown_.walk(state, seconds);
     for (const Event& event : state.events) {
-        // The rules strike at once, and one sees it when the blade is there.
-        const bool is_struck = (event.kind == Event::kHit || event.kind == Event::kDull) && stroke_ == 0;
-        if (events_.size() < 200) events_.push_back({event, is_struck ? Stroke::meets(state.hero.x, state.hero.y, stroke_dir_, event.x, event.y, 1e9).after - 0.03 : event.kind == Event::kHurt ? kDrivenBack : 0});
+        if (events_.size() < 200) {
+            Told told;
+            told.event = event, told.waits = event.kind == Event::kHurt ? kDrivenBack : 0;
+            for (const Beast& wolf : state.wolves) {
+                if (event.kind == Event::kHit && wolf.x == event.x && wolf.y == event.y) told.has_gap = figures.last_gap(wolf.number, told.gap);
+            }
+            events_.push_back(told);
+        }
+        if (event.kind == Event::kDull && event.blade) stroke_ = -1;  // It goes no further.
         if (event.kind == Event::kSweeps) {
             stroke_ = 0, stroke_dir_ = state.hero.dir;
             if (state.wet < 0.35) marks_.push_back({event.x, event.y, stroke_dir_, 0});
@@ -72,6 +79,7 @@ void Deeds::step(const Rules& state, double seconds) {
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
     fires_.step(state, seconds);
+    step_sods(state, seconds);
     for (Fallen& stone : stones_) {
         stone.lies += seconds;
         if (stone.goes.z == 0 && stone.at.z <= 0) continue;
@@ -92,7 +100,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     Fx fx(effects);
     bodies_.moving.clear();
     bodies_.shades.clear();
-    for (const Told& told : events_) if (told.waits <= 0) answer(state, told.event, fx);
+    for (const Told& told : events_) if (told.waits <= 0) answer(state, told, fx);
     events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
     for (const Ring& ring : rings_) {
         const Particle at = fx.at(ring.x, ring.y);
@@ -102,6 +110,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     rings_.clear();
     show_stroke(state, fx);
     show_shots(state, fx);
+    show_sods(state, fx);
     show_gusts(state, fx);
     show_growth(state, fx);
     show_leaves(state, fx);
@@ -110,7 +119,8 @@ void Deeds::show(const Rules& state, Effects& effects) {
 
 // --- What has just happened --------------------------------------------------------------------------------------------
 
-void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
+void Deeds::answer(const Rules& state, const Told& told, Fx& fx) {
+    const Event& event = told.event;
     const Particle here = fx.at(event.x, event.y);
     switch (event.kind) {
     case Event::kFoot: {
@@ -158,10 +168,11 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         for (int i = 0; i < 6; i++) fx.petal(at, 1.7f, {1.0f, 0.92f, 0.98f});
         break;
     }
-    case Event::kHit: crumble(state, event, 1, fx); break;
-    case Event::kDull: crumble(state, event, 0.4, fx); break;
+    case Event::kHit: crumble(state, event, event.last_hit ? 1.6 : 1, fx), tear(state, told); break;
+    case Event::kDull: crumble(state, event, 1, fx); break;
     case Event::kHurt: fx.stir_up(here, 8, 12, 2.6f, 0.5f); break;  // She is born, and not made of ground. It drives her back over it.
     case Event::kThud: fx.splash(here, 18); break;
+    case Event::kScrape: fx.stir_up(here, 4, 8, 1.5f, 0.4f); break;
     case Event::kDigsIn:
     case Event::kRises: fx.stir_up(here, 8, 12, 2.2f, 0.5f); break;
     default: break;
