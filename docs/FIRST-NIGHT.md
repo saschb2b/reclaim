@@ -5,7 +5,7 @@
 2 January 2027, by `story`. The pictures stand [on the board](boards/first-night.md), and this page says what the game does, step by step.
 
 - **Part 2, "One last sip", is decided.** The owner has seen its nine pictures and said yes. It gets built now.
-- **Parts 1 and 3 are a *proposal*.** Their pictures are still being drawn.
+- **Parts 1 and 3 are a *proposal*.** Their pictures are on the board now as well, and the owner has not decided about them yet.
 
 **Before:** Taper is alone with the jar. **Afterwards:** somebody goes with her, and the player has decided who gets the last water.
 **Nobody speaks.** The others at the camp are asleep.
@@ -111,7 +111,7 @@ There is no music until the eye opens, and perhaps none at all.
 **The player:** picks up the other two, walks to the camp and sits down.
 **What the one that woke up wants:** that the other two live as well. It shows that without a word.
 
-This part is written for the round one. The other two do the same in their own way.
+This part is written for the round one. What the other two do instead stands [below](#if-it-is-the-long-one-or-the-flat-one).
 
 ### WakesOthers
 
@@ -137,7 +137,7 @@ It begins when Taper is at the fire. She lays down the lumps and kneels beside t
 
 ### HerCup
 
-Fenna comes and pours her water for the night over the two. Both wake up, each in its own way. The camera comes near for this step and the next one.
+Fenna comes and pours her water for the night over the two. Both wake up, each in its own way. The last of the cup goes to the one that came along, so it has something to give in the next step. The camera comes near for this step and the next one.
 
 ### OverTheJar
 
@@ -148,10 +148,84 @@ The one that came along stands in front of the jar, which is tied up in Gran's c
 **The player:** sits down on the stool, for as long as they like. The small one sits down beside her, looks into the dark and listens.
 **If not:** it does so all the same. Whoever goes to bed sees it from the door.
 
+## If it is the long one or the flat one
+
+*Proposal, all of it.* The player chooses one of three, and each of them has to be worth it.
+
+**The same for all three:** what begins each step, how long it takes, where the camera is, what the player can do, and how it ends. Nothing gets lost with any of them. The steps that are not in this table are the same for everybody.
+
+**Why none of them gives water to the other two on the lake:** the sip is just enough to wake one. Only a wet shine is left in its dent, in its grass or in its bowl, and nothing runs out when it bends over. One has to see that. Only Fenna's cup brings more.
+
+| Step | The round one is curious | The long one is brave until something moves | The flat one is careful and will not be hurried |
+| --- | --- | --- | --- |
+| `Wakes` | The earth falls off. One eye opens, and then the other one | Its nose moves first and pulls in the air. Then the earth cracks along its back, and the eyes open | The eyes open, but its hands stay where they are. It looks down between its fingers at what is left of the water |
+| `SeesHer` | It looks up at her. After that it looks into the mouth of the empty bottle to see whether anything is left in there | It stands up on its hind legs, and all its grass stands up, too. It wants to look large. While the two look at each other, the grass slowly lies down | It looks up at her for a while. Then it takes one hand off its water |
+| `WakesOthers` | It pushes the long one with its head | It jumps at the round one, jumps back and waits to be chased. Nobody comes. It tries once more | It sets up the limp shoot of the round one and lets go. The shoot falls over. It sets it up again |
+| `Pulls` | It pulls the long one by its grass | It hugs the round one with both front paws and shuffles backwards with it. After a hand's width it has to rest. Then it hugs it again | It does not pull. [It takes Taper's finger](#the-flat-one-asks-for-help) |
+| `Carries` | It walks close in front of her boots. Every few steps it turns round and looks up at the two in her arms | [It goes first](#the-long-one-goes-first) | It holds up both arms. Taper lifts it onto the other two, and it puts one arm round each. For them it takes both hands off its water |
+| `OverTheJar` | It stands on the tips of its feet and bends over, and a few drops run out of its dent. Then it lays the side of its head against the jar and listens whether anybody is in there | It puts its front paws on the jar and shakes itself once. A few drops fall on the cloth, and one hits Taper's cheek. The lid rattles. It holds still and looks at the lid to see whether anybody has woken up | It lays its bowl against the jar and tips it until a few drops run out. Then it smooths down the wet cloth, as one tucks somebody in |
+| `Listens` | [It wants her to look, too](#the-round-one-wants-her-to-look-too) | It lies down across her boots, with its nose to the dark. Its grass lies flat. Each time it hears something, the grass stands up | It leans against the leg of the stool. One hand covers its water. The first time it hears something, the other hand takes hold of the tail of her coat and stays there |
+
+### What only one of them does
+
+**Why somebody would love just this one:**
+
+- **The round one:** it wants to see whatever you see, and it wants you to see whatever it has found.
+- **The long one:** it is afraid of everything, and it goes first all the same.
+- **The flat one:** it knows what it cannot do, and it trusts you with it.
+
+#### The round one wants her to look, too
+
+*In `Listens`.* It sits beside her. Something digs far out in the dark. The round one turns its head to where the sound comes from, and then it looks up at Taper. It looks out there again, and up at her again.
+
+**The player:** turns Taper's head with the stick, and a button gets her up, as on the bench in the autumn. When she looks to where the sound comes from, the round one moves close to her boot, and both look out there together. When she looks somewhere else, at the jar or at the fire, it looks there as well, to see what she has found.
+**If not:** it goes on looking out there and up at her, more and more slowly. Then it looks into the dark by itself.
+
+#### The long one goes first
+
+*In `Carries`.* It runs ahead to the left, as far as the calm in front of Taper reaches, and looks back to see whether she is coming. Halfway there is a stone. In front of it the long one stops, and its grass stands up until it is twice as large. It stays there, between the stone and Taper, until she has passed.
+
+Then a crumb of earth rolls off the stone. At once it is between her boots, and one sees only grass. After two steps it runs ahead again.
+
+**If not:** it stands in front of the stone for as long as the player does. In a gust it comes back and waits between her boots. The crumb rolls once, and only when she has passed.
+
+#### The flat one asks for help
+
+*In `Pulls`.* It puts both arms round the long one and tries to lift it, and sits down. It looks at Taper. Her hand with the empty bottle is right above it. It takes her little finger in both hands and lays it on the long one, and after that on the round one. Then it looks to the left, where the small light of the camp is.
+
+**The player:** picks both up with one button, as with the others.
+As soon as her hands reach for the two, it lets go of her finger.
+**If not:** it holds on to her finger. It looks at the light, and then at her, and then at the light again. It does not get faster or louder.
+
+### What is built first
+
+For each of the three these four come first: `Wakes`, `SeesHer`, its own scene, and `Listens`. Then one can already tell them apart. In the other steps the long one and the flat one do what the round one does, until theirs are there.
+
+| | Its own scene |
+| --- | --- |
+| The round one | in `Listens` |
+| The long one | in `Carries` |
+| The flat one | in `Pulls` |
+
+`OverTheJar` comes next, because there one sees what each of them believes about the jar. `WakesOthers` and the rest come last.
+
+**How the flat one trusts her:** in `SeesHer` it takes one hand off its water. In `Pulls` it holds her finger with both. In `Carries` both arms lie round the others, and nobody covers the water. That has to stay visible, and it must not close its hands again in between. The bowl is a part of its belly, so it has it with it, and nothing can spill. At the fire, in `Listens`, one hand lies on the water again.
+
+### What the real animals do
+
+- **Young badgers** [puff up "like a balloon"](https://www.countryfile.com/animals/badger-defence-mechanism) when something growls. They [stand straight up on their hind legs](https://www.inaturalist.org/observations/381731187), and they [chase each other](https://badgerland.co.uk/animals/family/cubs.html) for fun. Badgers [hold their bedding between the front paws and shuffle backwards](https://betterplaneteducation.org.uk/factsheets/badgers-badger-habits) with it, and they [flee into the nearest sett](https://www.daera-ni.gov.uk/articles/advice-badgers).
+- **Two orphaned beavers** slept in a box until they got [a large mother made of cloth](https://martinezbeavers.org/wp-content/uploads/2022/11/nanopdf.com_psychological-and-environmental-enrichment.pdf). From then on they spent all their time "snuggled up next to" her. Their hands [hold things as ours do](https://www.inaturalist.org/observations/96402233), and a mother sometimes [walks upright with a young one in her paws](https://nationalzoo.si.edu/node/6828).
+- **Ours and no animal's:** the finger, the hand on her coat and the shoot. I found nothing about what a young beaver does when it is afraid. I have seen photos and no film, and most of the pages only through a helper.
+
+**One thing differs from [the study of the three](research/choosing-a-companion.md#proposal-for-us).** There the flat one rides on Taper's back. On this way the wind comes from behind her, so it would dry out there. In front of her chest it is calm.
+
 ## What it needs
 
 - **Taper:** she kneels with the hat in one hand and the bottle in the other. Her hand goes from one to the next, she pours, and she looks down at somebody. Later the hat on again and two lumps in front of her chest. Her coat is short and shields nobody.
 - **The long one and the flat one:** each as a dry lump and awake. Only the round one is in the game.
+- **Only for the long one:** it stands on its hind legs, its grass stands up and lies down, it shuffles backwards with somebody in its paws, and it shakes itself.
+- **Only for the flat one:** it takes one hand off its water, holds a finger, holds up its arms and holds on to her coat. Taper needs a hand whose little finger can be taken, and arms in which three have room.
+- **Her head, while she sits:** at the fire any push of the stick gets her up today. Only on the bench in the yard the stick makes her look round. For `Listens` the fire needs the same as the bench, and `play` builds that.
 - **The wind:** crumbs that fly, and that lie still as soon as the hat is there.
 - **The camera:** it comes near at the hole, with the three in the wind, and beside the fire. How near and from where is still being tried.
 

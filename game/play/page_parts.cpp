@@ -1,4 +1,5 @@
 #include "game/play/page_parts.h"
+#include "game/play/rows.h"
 
 #include <cmath>
 
@@ -34,18 +35,7 @@ double draw_words(Ink& ink, const PageSize& page, const std::vector<std::string_
 }
 
 std::vector<std::string> split(const Ink& ink, Face face, std::string_view words, double high, double wide) {
-    std::vector<std::string> rows;
-    while (!words.empty()) {
-        size_t end = std::min(words.find('\n'), words.size());
-        while (ink.wide(face, words.substr(0, end), high) > wide) {
-            const size_t gap = words.rfind(' ', end - 1);
-            if (gap == std::string_view::npos || gap == 0) break;
-            end = gap;
-        }
-        rows.emplace_back(words.substr(0, end));
-        words.remove_prefix(std::min(end + 1, words.size()));
-    }
-    return rows;
+    return balanced_rows(words, wide, [&](std::string_view line) { return ink.wide(face, line, high); });
 }
 
 double draw_sentence(Ink& ink, const PageSize& page, std::string_view words, double left, double y, double wide) {
