@@ -269,19 +269,11 @@ int main(int argc, char** argv) {
     double begun = now();
     ShaderSet shaders(graphics);
     reclaim::LandView view(engine.world, drawing, shaders);
-    if (given.count("near")) {  // near=X,Y,SIZE: the game's camera so many times as near
-        double x = 0, y = 0, much = 1;
-        std::sscanf(word("near", "").c_str(), "%lf,%lf,%lf", &x, &y, &much);
-        view.look_closely(x, y, much);
-    }
-    if (given.count("eye")) {  // eye=WAY,X,Y,Z,AWAY,DOWN,TURN,VIEW: LandView::LowEye, as TiltedCamera::Follow has them
-        int way = 0;
-        auto& at = view.low_eye.at;
-        std::sscanf(word("eye", "").c_str(), "%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &way, &at.x, &at.y, &at.z, &at.away, &at.down, &at.turn, &at.view);
-        at.aspect = static_cast<double>(size.width) / size.height;
-        std::sscanf(word("dust", "").c_str(), "%f,%f,%f,%f", &view.low_eye.dust_from, &view.low_eye.dust_over, &view.low_eye.dust_most, &view.low_eye.dust_light);
-        view.low_eye.fine = static_cast<int>(number("fine", 48));
-        view.low_eye.way = static_cast<reclaim::LandView::LowEye::Way>(way);
+    if (given.count("eye")) {  // eye=X,Y,Z,AWAY,DOWN,TURN,VIEW: LandView::LowEye, as TiltedCamera::Follow has them, and part=
+        auto& low = view.low_eye;
+        std::sscanf(word("eye", "").c_str(), "%lf,%lf,%lf,%lf,%lf,%lf,%lf", &low.at.x, &low.at.y, &low.at.z, &low.at.away, &low.at.down, &low.at.turn, &low.at.view);
+        std::sscanf(word("dust", "").c_str(), "%f,%f,%f,%f", &low.dust_from, &low.dust_over, &low.dust_most, &low.dust_light);
+        low.is_wanted = true, low.part = number("part", 1);
     }
     view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);
@@ -322,6 +314,33 @@ int main(int argc, char** argv) {
         for (size_t at = 3; at < picture.rgba.size(); at += 4) picture.rgba[at] = 255;
         write_file(path, write_png(picture));
     };
+    if (given.count("dives")) {  // dives=STAYS,LASTS: the low eye goes down in so many seconds, stays, and comes up again. to= reads the pictures.
+        double stays = 3, lasts = 2;
+        std::sscanf(word("dives", "").c_str(), "%lf,%lf", &stays, &lasts);
+        FILE* const reader = start_reader(word("to", ""));
+        if (!reader) return printf("nobody reads it\n"), 1;
+        std::vector<uint8_t> picture(static_cast<size_t>(size.width * size.height * 4));
+        graphics.on_draw = [&](std::string_view name) {
+            if (!name.empty() && drawn.insert(name).second && view.low_eye.part > 0) printf("first drew with %s\n", std::string(name).c_str());
+        };
+        for (int step = 0; step < static_cast<int>(60 * (2 + stays + 2 * lasts)); step++) {
+            const double second = step / 60.0 - 1, hour = rules.clock;
+            rules.step(1.0 / 60, {});
+            rules.clock = hour;
+            view.step(rules, 1.0 / 60);
+            view.low_eye.part = second <= 0 ? 0 : second < lasts ? reclaim::smooth(0, lasts, second) : second < lasts + stays ? 1 : 1 - reclaim::smooth(0, lasts, second - lasts - stays);
+            const double before = now();
+            draw(rules);
+            if (const double took = 1000 * (now() - before); took > 25) printf("%.2f s: %.1f ms\n", step / 60.0, took);
+            rules.events.clear();
+            if (step % 2) continue;
+            graphics.read(canvas, {0, 0, size.width, size.height}, picture.data());
+            if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
+        }
+        const int ended = wait_for_reader(reader);
+        view.close(), window.close();
+        return ended;
+    }
     if (given.count("film")) {
         std::vector<Stop> stops;
         const std::vector<Key> keys = read_keys(word("film", ""), stops);

@@ -58,7 +58,6 @@ public:
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
-    void look_closely(double x, double y, double size) { close_to_ = {x, y}, close_ = size; }  // at one place, so many times as large. Less than 1: no longer
     double magnification() const { return closer_; }
     beyond::Quality quality() const { return quality_; }
     const SmallOne& lump(int which) const { return figures_.lumps[static_cast<size_t>(which)]; }
@@ -74,10 +73,11 @@ public:
     beyond::TiltedCamera::Sides slack;
     void draw_back(const beyond::TiltedCamera::Sides& more);  // no more than that, and only until the next open()
     std::function<void(const beyond::Hour&)> over_the_edge;
-    // And a trial for the scenes of the story: an eye low over the ground, which has to be chosen before open(). kAround sees everything from all sides and needs depths, kLow
-    // looks to the north and draws from the back to the front as always.
+    // An eye low over the ground, for the scenes of the story. `is_wanted` before open() has the land ready for it, and from then on `part` may be another one in every picture:
+    // 0 is the game's own view, 1 is `at`, whose height counts from the ground, and what lies between them is the way down. seen() goes with it.
     struct LowEye {
-        enum Way { kNone, kAround, kLow } way = kNone;
+        bool is_wanted = false;
+        double part = 0;
         beyond::TiltedCamera::Follow at;
         float dust_from = 70, dust_over = 130, dust_most = 0.9f, dust_light = 0.8f;  // what is that far away sinks into the air, and how light that is
         int fine = 48;  // pixels of a figure for one of the game
@@ -91,6 +91,8 @@ private:
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
     void put_dark(const Rules& state);
+    void go_low(bool low);
+    void take_low(const Rules& state);
     void draw_afar();  // behind the land for the low eye: the sky, a line of hills and the plain before them
 
     beyond::Graphics& graphics_;
@@ -120,8 +122,6 @@ private:
     Point middle_{};                        // and what does
     Point company_{};
     double attention_ = 0, closer_ = 1;
-    Point close_to_{};                      // what it looks at closely, and how much
-    double close_ = 0;
     double ground_ = 0;                     // and how high the camera takes the land to be there
     bool is_ground_new_ = true;
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
@@ -133,6 +133,8 @@ private:
     beyond::TiltedCamera::Sides usual_;
     beyond::TiltedCamera game_view_;
     bool drawn_low_ = false;
+    beyond::TiltedCamera::Sides most_{};  // and what it had for that view
+    beyond::Size usual_size_{}, low_size_{};
     beyond::Hour hour_;
 };
 
