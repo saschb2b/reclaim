@@ -2,7 +2,7 @@
 
 > **This page gives away the whole story.** Whoever wants to play first stops here.
 
-2 January 2027. The circle is the owner's idea, and so is the reason why the land gets up. Everything else on this page is a *proposal* of the lead. It is put together from an answer by `story` and one of their own, and `story` has looked for holes in it. What others have done with such a story stands in [the research](research/circle.md).
+2 January 2027. The circle is the owner's idea, and so is the reason why the land gets up. Everything else on this page is a *proposal* of the lead. It is put together from an answer by `story` and one of their own. `story` and two readers who knew nothing else have looked for holes in it. What others have done with such a story stands in [the research](research/circle.md).
 
 ## In short
 
@@ -22,11 +22,21 @@ Gran once shut off the water because of it. Taper brings her ashes back, and wit
 | Thirty | In each year three months are missing. The water sinks, and the first piece of ground gets up |
 | Four, as on the heath today | It is enough for five weeks of the year |
 
-- **Going early does not pay.** Somebody of sixty gives a year and a half. At seventy-five it would have been almost two. A small place that sends somebody early has water now and less of it later.
-- **It works once,** in the ground where somebody is laid first. So nobody can dig up old graves for it.
+- **Going early does not pay.** Somebody of sixty gives a year and a half. At seventy-five it would have been almost two. A small place that sends somebody early has water now and less of it later. At the drip somebody says it: "Everybody who went early made us fewer."
+- **It works once,** in the ground where somebody is laid first.
 - **The land takes whoever sleeps on the ground beside a spring for a night.** It does not take children, and children give nothing. So nobody has a reason to look at a child.
-- **Nothing else helps.** People have tried it with animals, and for a whole year with a little blood from everybody. No water came.
 - **Nobody made this rule, and nobody knows why it holds.** There is no master behind it whom one could defeat.
+
+Every player will look for a way around it. Somebody in the game has tried each of them, and tells Taper when she asks.
+
+| "Why don't they simply ..." | |
+| --- | --- |
+| share their dead? | The harbour has more than it needs, and it does not want to. That is the quarrel between the places |
+| move to the harbour? | They may come, and then they can never leave again. Tjark does not want that for Fenna |
+| give a little blood, all of them? | They did, for a whole year. Grass grew, and it withered |
+| dig up old graves? | It only works once. People in this land have no graveyards |
+| water the hills by hand? | A sheep takes a bucket every evening, and a hill takes a hundred. Beside a full lake one can do it for one hill |
+| use animals? | They have tried it, and nothing came |
 
 ## What one sees of it while playing
 
@@ -63,21 +73,24 @@ After each place one thinks that one has understood it.
 | | What one believes | What happens there | What one knows afterwards |
 | --- | --- | --- | --- |
 | **Gran's house** | She wants to lie where her story took place | The cart that brings the water would take the jar along. Taper says no, because she has promised something else | |
-| **The heath** | Gran left because of a quarrel | Taper lays down a part of the ashes. The stone moves, the lake fills, and the six hills lie still at night. Okka sits down on the sixth one again | It was Gran who shut off the water. Why would anybody do that? |
-| **1 The harbour** | Here they do it right | People sleep with open doors, because nothing has ever got up here. They bury an old man with music and a feast, and in the morning the spring is higher | The dead bring the water. So Gran shut off something good |
+| **The heath** | Gran left because of a quarrel | Taper lays down a part of the ashes. The stone moves, the lake fills, and the six hills lie still at night. Okka sits down on the sixth one again | Gran has saved the heath, and it was something special. But it was Gran, too, who had shut off the water. Why? |
+| **1 The harbour** | Only Gran could do that | They bury an old man with music and a feast, and in the morning the spring is higher. The cart from home stands there. People sleep with open doors, because nothing has ever got up here | Everybody's dead give water, and people count on it. The harbour has more than it needs and gives nothing to those below |
 | **2 The drip** | Here they honour their old people | They hold a feast for a healthy woman of sixty-one. She asks Taper to keep watch with her that night | Where there are too few, somebody has to go. Gran once sat where Taper sits now |
-| **Home and the heath** | It can still be put right | Something has got up in Gran's garden. The lake on the heath has sunk by one shore, and Okka has tidied up her house. Harm has found the letters that Gran never sent | Taper has started it again, and Gran had wanted to warn her |
+| **Home and the heath** | It can still be put right | Something has got up in Gran's garden, and Harm has found the letters that she never sent. The lake on the heath has sunk by one shore. For fifty years nobody went up to the stone, because everybody thought that it did not help any more. Now Okka tidies up her house | Taper has started it again, and Gran had wanted to warn her |
 | **3 The pillars** | These are the bad ones | They steal the jar with Gran in it, and their beans grow from it. Then one hears that the people of the drip once took somebody from them | Each of these places has lost people to another one |
-| **The bottom** | Somebody down there knows a way out | Wim, Okka's brother, sits at a fire with eleven others. Nobody is sent to die there. Around them everything gets up | Whoever refuses has to pay as well |
+| **The bottom** | Somebody down there knows a way out | Wim, Okka's brother, sits at a fire with eleven others. Nobody is sent to die there, and around them everything gets up. On a shelf stand the jars of eighteen who have died of old age. They have never used them. Wim asks how many people are left elsewhere, and counts | His twelve, the four on the heath and the twenty-five at the drip are forty-one |
 
-**The watch on the second shore is the most important scene of the game.** Taper can stay awake, talk to the woman, or offer to run away with her, and the woman decides. At her feast she has said that she would like to be sixty-two.
+## The watch on the second shore
 
-- If she stays, the water runs in the morning, and nobody in the village has slept.
-- If the two run, the ground gets up the same night and comes into the village. Somebody whom one knows gets hurt, and the damage can be repaired. The woman is alive, and later in the game somebody needs her.
+This is the most important scene of the game. Taper sits beside the woman for a whole night, and the jar stands beside her. At her feast the woman has said that she would like to be sixty-two. She has not decided yet when she sits down, so it counts what Taper says to her.
 
-Either way one sees why people hate this custom, and why they keep it.
+- **Taper stays with her.** In the morning the woman is dead, and the water runs. The scene ends at her empty house.
+- **The two run away.** The ground gets up the same night and comes into the village. Whoever plays well gets everybody through it, and there will be another night after this one.
+- **Taper lays down a part of Gran.** Nobody tells the player that this is possible. It gives the village water until winter, and by then the woman is sixty-two.
 
-**From then on there is something to lose.** Okka wants to go up to the stone herself, because Fenna needs water. Taper looks for something better before it comes to that.
+So Taper has had the answer with her all the time, and it only buys time. If the woman is alive, she is later the first to build a house on the heath. In all three cases one sees why people hate this custom, and why they keep it.
+
+**From then on there is something to lose.** Okka wants to go up to the stone herself, because Fenna needs water. She has told Taper about her mother by now: "She did not want to go, and I told her to."
 
 ## How each place lives with it
 
@@ -86,25 +99,29 @@ Nobody here is simply evil, and nobody lies to Taper. They say it straight out, 
 | | People | What they do | What they think of the others |
 | --- | --- | --- | --- |
 | **The farms at the edge** | Scattered | They get their water from the harbour and give their dead for it. Harm's mother says: "Then I can't promise you water for the winter" | It has always been like that |
-| **The camp on the heath** | 4 | They have stopped | The harbour has forgotten them |
-| **1 The harbour** | 70 | They want everybody to come, stay and grow old there. Whoever wants to leave has to have a dead relative there | The people of the drip are cruel |
-| **2 The drip** | 25 | The oldest goes, is thanked, and is never alone. Some want to, and some only say so | The harbour has bought its way out |
+| **The camp on the heath** | 4 | They have stopped, because it did not help any more | The harbour has forgotten them |
+| **1 The harbour** | 70 | They want everybody to come, stay and grow old there. Whoever wants to leave has to have a dead relative there | "They kill their old people. We won't give them ours" |
+| **2 The drip** | 25 | The oldest goes, is thanked, and is never alone. Some want to, and some only say so | "They have more than they need, and they have never had to choose" |
 | **3 The pillars** | 30 | They do not send their own people. They take the dead of others, and if there are none, the living | The drip began it |
-| **The bottom** | 12 | They would rather have an end than the rule | They do not judge anybody |
+| **The bottom** | 12 | They would rather have an end than the rule | They do not want to judge anybody |
 
-## One sentence that means something else each time
+## How it ends
 
-**"It takes forty people to keep a spring."**
+**"It takes forty people to keep a spring."** One hears this sentence three times, and it means something else each time.
 
 1. Okka says it on the first evening, when she tells why so few are left. One thinks of digging and carrying.
 2. On the second shore one understands it. Among forty people there is always somebody who dies of old age in time.
-3. At the end it is what Taper can do about it. She can bring people together.
+3. At the bottom Wim counts, and it is something that one can do.
 
-**They have tried it once.** The harbour let nobody leave again, and since then no place has trusted another. Taper is the only one who has been a guest everywhere, and she has kept her word in each place.
+**Why they have not done it long ago.** The drip sends its old people because the harbour shares nothing with it. The harbour shares nothing because the drip sends its old people. They tried to live together once, and the harbour let nobody leave again. Taper is the only one who has been a guest everywhere and has kept her word.
 
-**So the end is work, and it has a price.** In the second half of the game people come along when Taper asks them. Each household builds a house in its new place, and each one makes the water there last longer. Where forty people live, nobody has to go early any more, and the hills lie still. In all places together there are about 140 people, and that is enough for three springs out of five. Which three stay, the player decides by where the people go. The heath may be one that does not.
+**What Taper does.** She brings the people of the drip and the twelve from the bottom to the heath, one household after the other. Each time she takes them through a night on hungry ground, and each of them builds a house.
 
-Every dead person is still laid beside the spring. The circle stays, and nobody is hurried any more.
+**The eighteen jars** are enough for about thirty years of water. Wim has never wanted any water from a dead person, because of his mother. At the drip people die for one such jar, and he knows it. In the end he brings them along, because all eighteen had lived as long as they could.
+
+**The last night.** Before all of them have arrived, the water is gone, and Okka goes up to the stone. Taper sits down beside her. This time the one who keeps watch does not fall asleep, and in the morning she brings Okka down again. Then the last household comes over the hill. It is Wim with the jars.
+
+**What stays.** Every dead person is still laid beside the spring. The circle goes on, and on the heath nobody is hurried any more. The pillars still have ten people too few, and the harbour has thirty more than it needs. One can do something about that after the story.
 
 ## What one could have known
 
@@ -123,7 +140,7 @@ Everybody hears or sees these things in the first hours, and nobody stresses the
 
 - **No child is asked, chosen, counted or hurt.**
 - **We never show how somebody dies,** and no button chooses who it is.
-- **It must not sound as if old people should die to be useful.** Nobody thanks for a death as for a good deed without somebody else saying that it is wrong. Okka has a lot to live for. If she goes, it is never the good end.
+- **It must not sound as if old people should die to be useful.** Nobody thanks for a death as for a good deed without somebody else saying that it is wrong. Okka has a lot to live for. If she goes, it is never the good end. Where somebody does go, the scene ends with what is missing, and not with the water.
 - **It begins bright and stays beautiful.** In each place there is something one would like to live with.
 - **Nobody is punished for playing.** The heath loses one shore of its lake and stays green around the rest. What one can do about it is the second game.
 - **It does not turn out to be a mistake in the end.** If the rule were a lie, everybody who ever went would have died for nothing.
