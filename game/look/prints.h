@@ -9,7 +9,7 @@
 
 namespace reclaim {
 
-constexpr double kBootSize = 0.76;  // as large as the prints that Taper leaves herself (Scene)
+constexpr double kBootSize = 0.95;  // a quarter larger than the prints that Taper leaves herself (Scene), or nobody knows it for a boot at the size of a game
 // For every boot in the game: where the middle of it is, and which way its toes point. `stick`: where that of somebody who needs one went into the ground beside it
 void leave_print(std::vector<OldPrint>& to, const Point& foot, double way, bool left, const Point* stick = nullptr, double size = kBootSize, double deep = 0.9);
 void press(const std::vector<OldPrint>& prints, std::vector<beyond::Dent>& to);

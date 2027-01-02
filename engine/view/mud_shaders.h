@@ -92,18 +92,20 @@ uniform float Round;    // and 1 if that is no foot
 void main() {
     vec2 sole = (foot.xy - vec2(0.0, 1.4)) / vec2(1.8, 2.9), heel = (foot.xy + vec2(0.0, 3.1)) / vec2(1.45, 1.35);
     vec2 out_of = dot(sole, sole) < dot(heel, heel) ? sole : heel;
-    // Mud that has got hard keeps the shape of a boot: twice as long as it is wide, narrow in the middle, blunt at both ends, and the heel is almost as wide as the ball.
-    if (Old > 0.0) out_of = vec2(foot.x / (1.82 - 0.44 * smoothstep(-2.9, -1.3, foot.y) + 0.76 * smoothstep(-1.3, 1.5, foot.y)), foot.y * abs(foot.y) / 19.0);
+    // Mud that has got hard keeps the shape of a boot: more than twice as long as it is wide, blunt at both ends, and the heel is almost as wide as the ball.
+    if (Old > 0.0) out_of = vec2(foot.x / (1.66 - 0.22 * smoothstep(-2.9, -1.4, foot.y) + 0.58 * smoothstep(-1.4, 1.4, foot.y)), foot.y * abs(foot.y) / 19.0);
     if (Round > 0.0) out_of = foot.xy;
     float far = length(out_of), wet = 0.80 + 0.36 * (mix(-0.33, 0.50, foot.w) - far * far);
     float steep = far < 1.0 ? -0.85 * far * far : 0.30 * (1.0 - smoothstep(1.1, 1.7, far));
     if (Soft > 0.0) steep = mix(-0.85 * far * far, 0.30 * (1.0 - smoothstep(1.1, 1.7, far)), smoothstep(1.0 - Soft, 1.0 + Soft, far));
+    float before = foot.y + 1.3, ridge = 0.0;
     if (Old > 0.0) {
-        // Its floor is level and its walls are steep. Before the heel the floor is a little higher.
-        wet = (1.0 - smoothstep(0.84, 1.08, far)) * (1.0 - 0.30 * (1.0 - Round) * (1.0 - smoothstep(0.12, 0.50, abs(foot.y + 1.5))));
+        // Its floor is level and its walls are steep. Before the heel a small ridge of ground has stayed, and by that one knows a boot.
+        wet = (1.0 - smoothstep(0.84, 1.08, far)) * (1.0 - 0.92 * (1.0 - Round) * (1.0 - smoothstep(0.18, 0.72, abs(before))));
+        ridge = 0.75 * (1.0 - Round) * sign(before) * smoothstep(0.10, 0.40, abs(before)) * (1.0 - smoothstep(0.50, 0.90, abs(before))) * (1.0 - smoothstep(0.70, 0.95, far));
         steep = -0.85 * smoothstep(0.60, 0.90, far) * (1.0 - smoothstep(1.0, 1.25, far));
     }
-    vec2 slope = (vec2(-along.y, along.x) * out_of.x + along * out_of.y) * (steep * foot.z / max(far, 0.1));
+    vec2 slope = (vec2(-along.y, along.x) * out_of.x + along * out_of.y) * (steep * foot.z / max(far, 0.1)) + along * (ridge * foot.z);
     gl_FragColor = vec4(slope * 0.5 + 0.5, 0.5 - 0.5 * Old * (1.0 - smoothstep(1.5, 1.7, far)), clamp(wet, 0.0, 1.0) * foot.z);
 }
 )";

@@ -15,7 +15,7 @@
 //   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
-//   prints=run (old prints of somebody who ran down the river)  prints=stone (two have come up to the stone, and one has run away)
+//   prints=yard (two have gone side by side from the bench to the door at home, one with a stick)  prints=run (old prints of somebody who ran down the river)  prints=stone (two have come up to the stone, and one has run away)
 //   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
@@ -248,9 +248,20 @@ int main(int argc, char** argv) {
     if (const std::string prints = word("prints", ""); !prints.empty()) {
         std::vector<reclaim::OldPrint>& all = rules.land.prints;
         if (prints == "run") all = reclaim::prints_of_a_run({{995, 560}, {962, 670}, {905, 830}}, 3);
-        else all = reclaim::prints_of_two({{1112, 512}, {1168, 458}, {1206, 412}, {1226, 352}}, {{1235, 358}, {1211, 380}, {1190, 403}, {1135, 449}, {1066, 504}});
+        else if (prints == "yard") {
+            // Gran on the left, with the hole of her stick beside each step of her right foot, and Taper on the right
+            constexpr double kStep = 24.28, kFirst = 272, kBeside = 18;
+            for (int i = 0; i < 7; i++) {
+                const double x = kFirst + kStep * i, y = reclaim::kHouse.bench.y + 22, uneven = 0.12 * (reclaim::noise(i * 7.3, 2, 61) - 0.5);
+                const reclaim::Point hole{x + 0.5 * kStep, y - 7};
+                reclaim::leave_print(all, {x, y - 2.4}, uneven - 0.16, true);
+                reclaim::leave_print(all, {x + 0.5 * kStep, y + 2.4}, uneven + 0.18, false, &hole);
+                reclaim::leave_print(all, {x, y + kBeside + 2.4}, 0.16 - uneven, false);
+                reclaim::leave_print(all, {x + 0.5 * kStep, y + kBeside - 2.4}, -uneven - 0.14, true);
+            }
+        } else all = reclaim::prints_of_two({{1112, 512}, {1168, 458}, {1206, 412}, {1226, 352}}, {{1235, 358}, {1211, 380}, {1190, 403}, {1135, 449}, {1066, 504}});
         // Nobody sinks into what is not mud.
-        all.erase(std::remove_if(all.begin(), all.end(), [&](const reclaim::OldPrint& one) { return rules.land.ground[static_cast<size_t>(rules.land.at(one.x, one.y))] != reclaim::Ground::kBed; }), all.end());
+        if (prints != "yard") all.erase(std::remove_if(all.begin(), all.end(), [&](const reclaim::OldPrint& one) { return rules.land.ground[static_cast<size_t>(rules.land.at(one.x, one.y))] != reclaim::Ground::kBed; }), all.end());
     }
     if (given.count("bank")) {
         reclaim::Land& heath = rules.land;
