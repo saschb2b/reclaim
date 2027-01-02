@@ -1,0 +1,1 @@
+- **The dry earth cracks when something in it wakes.** One hears it break, hears each piece fall, and then nothing at all for a moment.
