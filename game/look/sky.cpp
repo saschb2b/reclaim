@@ -1,6 +1,7 @@
 #include "game/look/sky.h"
 #include "game/look/her_room.h"
 
+#include <cstdlib>
 #include <algorithm>
 #include <cmath>
 
@@ -121,7 +122,17 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         // In the first and in the last light it lies between the plants (view/ground_fog.h). While the land is dry there is none to rise.
         sky.noon.mist = static_cast<float>(much * smooth(5.2, 7.2, from_noon) * (1 - static_cast<double>(shower.rain)));
         // In front of a shower the clouds close, and their edges go.
-        const Order order = order_at(hours);
+        Order order = order_at(hours);
+        // Trial: TRY_16 and TRY_18 are nine factors each, for the main light, the light from everywhere and the air at 16.8 and 18.8
+        const auto attempt = [&](const char* name, double middle) {
+            const char* text = std::getenv(name);
+            if (!text) return;
+            float f[9]; for (float& one : f) { char* end = nullptr; one = std::strtof(text, &end); text = end; }
+            const float much = static_cast<float>(middle < 17 ? smooth(15, 16.8, hours) * (1 - smooth(16.8, 18.8, hours)) : smooth(16.8, 18.8, hours) * (1 - smooth(19.6, 20.6, hours)));
+            const auto by = [&](Colour& c, const float* g) { c = {c.red * (1 + (g[0] - 1) * much), c.green * (1 + (g[1] - 1) * much), c.blue * (1 + (g[2] - 1) * much)}; };
+            by(order.key, f), by(order.ambient, f + 3), by(order.air, f + 6);
+        };
+        attempt("TRY_16", 16.8), attempt("TRY_18", 18.8);
         const float open = static_cast<float>(1 - smooth(0.35, 0.9, static_cast<double>(shower.clouds)));
         const auto now = [&](float usual, float mine) { return usual + (mine - usual) * open; };
         const auto seen_in = [&](const Colour& colour, const Colour& by) { return Colour{colour.red * now(1, by.red), colour.green * now(1, by.green), colour.blue * now(1, by.blue)}; };
