@@ -7,12 +7,13 @@ A storyboard is a scene in shots, as a film would show it, drawn quickly in grey
 ## In which order
 
 1. **Words first.** The [page of the scene](scene.md) says who wants what. Then write the shots down. Each one gets its camera, what one sees, and one plain sentence. Nobody draws before that.
-2. **Thumbnails.** Draw every shot small, in black and grey, in a few minutes. The important ones get two or three ways that are really different. The lead chooses, and what nobody chose goes into the bin.
-3. **The board.** Draw the chosen ones properly and number them.
-4. **Show it without the sentences** to somebody who knows nothing, and ask: "What happened?" What they miss is drawn again. It is not explained below the picture instead.
-5. **The owner sees it,** with the sentences. Of a long story they see one short scene first, and the others wait for their word. Our first board was drawn three times because we did not wait.
-6. **Take every line out of the script** that a picture says already, and build the scene. If the game shows that something does not work, the game is right, and the board changes.
-7. **Pictures from the game take the place of the drawings,** in the request that brings the scene in.
+2. **Look at three boards by others** and at the thing itself: who kneels, how a hand holds a bottle. [Find-references](../../find-references/SKILL.md) brings them, with `animation storyboard` and `drawings storyboard`.
+3. **Thumbnails.** Draw every shot small, in black and grey, in a few minutes. The important ones get two or three ways that are really different. The lead chooses, and what nobody chose goes into the bin.
+4. **The board.** Draw the chosen ones properly and number them.
+5. **Show it without the sentences** to somebody who knows nothing, and ask: "What happened?" What they miss is drawn again. It is not explained below the picture instead.
+6. **The owner sees it,** with the sentences. Of a long story they see one short scene first, and the others wait for their word. Our first board was drawn three times because we did not wait.
+7. **Take every line out of the script** that a picture says already, and build the scene. If the game shows that something does not work, the game is right, and the board changes.
+8. **Pictures from the game take the place of the drawings,** in the request that brings the scene in.
 
 ## The shots
 

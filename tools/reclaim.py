@@ -9,6 +9,8 @@ reclaim.py time COMMAND ?                 time a ready program alone on the grap
 reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
+reclaim.py find SOURCE WORDS …            looks for pictures on the web and lays them on one numbered sheet. Without words it names the sources
+reclaim.py find SOURCE WORDS … --take 3 7 brings these two of them in full size
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
@@ -111,6 +113,14 @@ def arguments():
     programs = cost.add_mutually_exclusive_group()
     programs.add_argument('--compare', type=Path, nargs=2, metavar=('BEFORE', 'AFTER'))
     programs.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
+    find = does.add_parser('find')
+    find.add_argument('source', nargs='?')
+    find.add_argument('words', nargs='*')
+    find.add_argument('--take', type=int, nargs='+', default=[], help='the numbers on the sheet that you want to see in full size')
+    find.add_argument('--again', action='store_true', help='ask again although somebody has asked for the same already')
+    find.add_argument('--film', type=int, help='which trailer, if there are several')
+    find.add_argument('--from', type=float, dest='start', help='the first second of a trailer')
+    find.add_argument('--to', type=float, dest='end', help='its last second')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -142,6 +152,10 @@ def main(words=None):
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
+        if given.does == 'find':
+            import pictures
+            os.environ.update(work.environment(ROOT, common, home))
+            return pictures.main(given.source, given.words, home, given.take, given.again, given.film, given.start, given.end)
         if given.does == 'sheet':
             import sheet
             os.environ.update(work.environment(ROOT, common, home))
