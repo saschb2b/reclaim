@@ -56,6 +56,11 @@ target_compile_definitions(test_sound_ground PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_ground PRIVATE ${strict})
 target_link_libraries(test_sound_ground PRIVATE game_sound system)
 add_test(NAME sound_ground COMMAND test_sound_ground)
+add_executable(test_sound_balance tests/sound_balance.cpp)  # that no step is as loud as a blow
+target_compile_definitions(test_sound_balance PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_balance PRIVATE ${strict})
+target_link_libraries(test_sound_balance PRIVATE game_sound system)
+add_test(NAME sound_balance COMMAND test_sound_balance)
 add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
 target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_snore PRIVATE ${strict})

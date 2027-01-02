@@ -74,6 +74,7 @@ private:
     struct Way { double x = 0, y = 0, left = 0; bool walks = false; };
     Way ways_[6];                 // of each hill on its way to the mud: where it was, and how far it is to its next step
     int last_hill_ = -1;
+    double hush_ = 0, hushed_ = 0;  // from 0 to 1: she walks on dry ground, and the wind steps back. And how many seconds it still does
     double counts_ = 0;           // from 0 to 1: she stands at the fire, and the pack goes by
     double lays_ = 0;             // from 0 to 1: her ear is on the ground
     double breathes_ = 0;         // seconds left of the breath below
