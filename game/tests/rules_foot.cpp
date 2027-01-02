@@ -25,6 +25,7 @@ void first_sound() {
 void boards() {
     Play g;
     g.start_heath();
+    g.wind.strong = 0;
     g.put(698, 700);
     const auto here = static_cast<size_t>(g.land.at(700, 700));
     g.land.ground[here] = Ground::kBoards;
@@ -40,10 +41,49 @@ void boards() {
     }
 }
 
+// Listen just inside and outside the reach of a real step. No eye or nose can give her away here.
+void weather(bool runs, bool gust, bool rain) {
+    Play g;
+    g.start_heath();
+    g.blow(0);
+    g.put(700, 700);
+    g.land.each(700, 700, 80, [&](int cell, double, double) {
+        const size_t i = static_cast<size_t>(cell);
+        g.land.solid[i] = g.land.shelter[i] = 0;
+        g.land.ground[i] = Ground::kGrass;
+        g.land.grass[i] = g.land.full[i] = 0.4f;
+    });
+    if (rain) g.rain = 1, g.pours = 10;
+    if (gust) {
+        while (g.time < 4 && g.gust(702, 700) < 0.884 - 1e-6) g.time += 1. / 60;
+    } else g.wind.strong = 0;
+    g.hero.stride = 30;
+    g.hero.run = runs ? 1 : 0;
+    Input step{1, 0};
+    step.run = runs;
+    g.press(step);
+    check(g.heard.size() == 1 && carries(g.underfoot(g.hero.x, g.hero.y)) == 60, "one step on dry grass");
+    if (g.heard.empty()) return;
+    const auto& noise = g.heard.front();
+    const double strength = g.gust(noise.x, noise.y);
+    check(gust ? strength >= 0.88 : strength < 0.1, "the wind at her feet");
+    std::printf("%s wind %.3f rain %.1f reaches %.1f awake and %.1f asleep.\n", runs ? "Run" : "Walk", strength, g.rain, noise.r, noise.r * Ear::kSleeping);
+    for (bool asleep : {false, true}) {
+        const double reach = (runs ? 120 : 60) * (gust || rain ? 0.45 : 1) * (asleep ? 0.6 : 1);
+        Body hill;
+        hill.y = noise.y;
+        hill.x = noise.x + reach + 0.01;
+        check(Ear{}.listen(g.heard, hill, asleep, 0) == Ear::kQuiet, "just out of earshot");
+        hill.x -= 0.02;
+        check(Ear{}.listen(g.heard, hill, asleep, 0) == Ear::kFirst, "just within earshot");
+    }
+}
+
 void after_a_knock() {
     Play g;
     g.start_heath();
     g.blow(-kPi / 2);
+    g.wind.strong = 0.6;
     g.land.each(700, 700, 80, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
         g.land.solid[i] = 0;
@@ -159,6 +199,7 @@ void floor(bool straw, bool round) {
 int main() {
     first_sound();
     boards();
+    for (bool runs : {false, true}) for (bool gust : {false, true}) for (bool rain : {false, true}) weather(runs, gust, rain);
     after_a_knock();
     for (bool night : {false, true}) for (double high : {0., 0.2, 0.8}) pass(night, high);
     floor(true, false);

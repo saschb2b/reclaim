@@ -110,7 +110,9 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false, double cover = 0) {
+        heard.push_back({x, y, r * (1 - 0.55 * std::max(rain, cover)), knock});
+    }
     Point near_water(double x, double y, double deep = 0.3, double reach = 340) const;  // the same place if there is none
 
     // hero.cpp, skills.cpp
