@@ -10,7 +10,7 @@ namespace reclaim {
 using namespace beyond;
 
 std::vector<MudPlate> river_mud(double left, double top, double right, double bottom, const std::function<double(double x, double y)>& mud_at) {
-    constexpr double kLarge = 0.52, kSmall = 0.27, kFrom = 0.50, kAround = 16;  // `kFrom`: with so much mud its pieces are large.
+    constexpr double kLarge = 0.75, kSmall = 0.42, kFrom = 0.50, kAround = 16;  // `kFrom`: with so much mud its pieces are large.
     const auto is_in = [](double x, double y, const MudPlate& plate) {
         x = (x - plate.x) / plate.size, y = (y - plate.y) / plate.size;
         bool is = false;

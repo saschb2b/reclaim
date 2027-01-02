@@ -611,8 +611,9 @@ void LandModel::build(size_t number) {
         builder.add_body(order, corners);
     }
     for (const MudPlate& plate : river_mud(model->left, model->top, model->right, model->bottom, [&](double x, double y) { return mud_at(x, y); })) {
+        const double north = plate.y + plate.size * *std::min_element(plate.out_y.begin(), plate.out_y.end());  // Whoever stands on it comes after it.
         PropBuilder::Order order;
-        order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
+        order.group = Props::kOnUpper, order.row = builder.row_of(north) - 1, order.y = north, order.x = plate.x;
         Corners corners;
         add_mud_plate(plate, land_.height_at(plate.x, plate.y), corners);
         builder.add_body(order, corners);
