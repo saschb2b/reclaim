@@ -13,14 +13,14 @@
 namespace reclaim {
 
 class LandView;
-int opening_pictures();
+int opening_pictures(bool six, bool hat);
 
 class Trial {
 public:
     Trial(const std::string& folder, Film& record) : opening(record), folder_(folder) {}
     ~Trial() { if (film_out_) opening.close(film_out_); }
     Film& opening;
-    bool asleep = false, sip = false;
+    bool asleep = false, sip = false, six = false, hat = false;
     // After the first look, let her put the hat back on and the eye return to the heath.
     static constexpr int kPourAt = 728, kWalkOff = kPourAt + LastSip::wakes + 408 + 72;
     static constexpr int kSipSteps = (kWalkOff + 91) / 2 * 2;  // the film takes even steps only

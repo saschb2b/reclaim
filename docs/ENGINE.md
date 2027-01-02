@@ -126,11 +126,11 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 
 ## Build
 
-A compiler for C++17, CMake, Ninja and SDL2 are needed:
+A compiler for C++17, Python 3, CMake, Ninja and SDL2 are needed:
 
 ```sh
-sudo apt-get install g++ cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
-pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
+sudo apt-get install g++ python3 cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
+pacman -S mingw-w64-x86_64-{gcc,python,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
 python3 tools/reclaim.py build reclaim
 ```
 
@@ -208,6 +208,12 @@ Journey 16 adds one byte for how far the lake has sunk. In older ones it is full
 
 Journey 17 adds one byte for the part of the last sip. In older journeys the scene has not begun. Once it starts, the file also keeps the choice, the time in the scene, how long the button has been held and where the bottle is.
 
+**Rows of words** use [the idea behind balanced lines in Chrome](https://developer.chrome.com/docs/css-ui/css-text-wrap-balance). Keep the number of rows. The longest row must lose a word before the block can be any narrower. Try just below that width until a row would be added. A deliberate break stays where it is.
+
+**The morning at six** comes from [the script at Gran's house](AT-GRANS-HOUSE.md). Write each line once there. Keep its passage name, for example `### Jam`. Move the whole passage where you like in that scene. Write `> **Gran:** words` or `> **Taper:** words` on a line of its own. In a conversation, `> *Silence 1.5 s*` waits a second and a half. Plain sentences are for the reader alone.
+
+At build time [the reader](../tools/lines.py) checks each line against the widths and letter pairs that the game uses. Four rows fit. It names the line on the page when it cannot read it. The game needs neither the file nor Python. A new passage belongs in `CALLS` for one line or in `TALKS` for a row of steps. A deed such as `> *Knock*` names a step in the rules. Its length stays there. The names follow the idea of [named passages in Yarn Spinner](https://docs.yarnspinner.dev/write-yarn-scripts/scripting-fundamentals/lines-nodes-and-options). Only the names connect the two, so no change of order on the page changes the numbers in a save.
+
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else.
 
 | A talk needs | Where |
@@ -222,9 +228,11 @@ Journey 17 adds one byte for the part of the last sip. In older journeys the sce
 | --- | --- | --- |
 | Taper walks, sweeps or throws within a step | It goes on | It goes on |
 | She goes more than a step away, or something hits her | The line stands to its end, a silence breaks off, a movement ends. Then it waits for Use | It goes on |
-| Use | Shows the next line at once | Belongs to the game, and signs stay |
+| Use | Shows the next line at once | Brings the next reply in the yard |
 | They turn to each other | Yes | No, the story turns them |
 | A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
+
+`kAcross` is a talk like `kRuns` that starts across the yard. The picture stays wide. The stick stays free, even while Taper reads a reply. A call such as the one about jam comes with what happened and fades on its own.
 
 The jar and the stool are plain shapes in `small_things.cpp` (`add_jar`, `add_stool`), and `Deeds::show_talk` puts them where the rules have them.
 

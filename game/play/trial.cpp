@@ -11,7 +11,7 @@
 namespace reclaim {
 
 // Count the pictures with the same hand, before sending a single one. Play opens at step 96.
-int opening_pictures() {
+int opening_pictures(bool six, bool hat) {
     beyond::Input devices;
     devices.start(false);
     devices.controllers.add_script({{96, binding(Key::kUse).pad, 99}}, beyond::ControllerKind::kXbox);
@@ -20,8 +20,8 @@ int opening_pictures() {
     FirstGame walk;
     Hand hand;
     auto& game = yard.game;
-    int step = 0;
-    for (; step < 14400; ++step) {
+    int step = 0, skip = 0;
+    for (; step < FirstGame::kLimit; ++step) {
         if (step > 96) press(devices, false, walk.press(yard));
         devices.begin_step(step);
         if (step <= 96) continue;
@@ -29,10 +29,13 @@ int opening_pictures() {
         const auto input = hand.read(devices, game);
         if (game.at_bench) yard.play(input);
         else game.step(1. / 60, input);
-        if (game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
+        if (hat && game.talk.which == Talk::kCatchIt) skip = step / 2, hat = false;
+        if (six && game.opening >= State::kTable) break;
+        if (!six && game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
     }
     devices.stop();
-    return step / 2 + 1;
+    // The short clips stop before the new scene. The full film includes the last reply.
+    return step / 2 - skip + (six ? 0 : 1);
 }
 
 // Walk in, look at all three, pour for the round one and start back.
@@ -47,15 +50,14 @@ Input Trial::at_lake(int step) {
 }
 
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != (sip ? 1280 : 2560) || size.height != (sip ? 720 : 1440)) return opening.end = Film::kSize, false;
+    const bool small = hat || sip;
+    if (size.width != (small ? 1280 : 2560) || size.height != (small ? 720 : 1440)) return opening.end = Film::kSize, false;
     if (!film_out_) {
-        const char* command = sip ?
-            "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart sip.mp4" :
-            "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
+        const auto command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart " + (sip ? "sip.mp4" : "asleep.partial.mp4");
 #ifdef _WIN32
-        film_out_ = _popen(command, "wb");
+        film_out_ = _popen(command.c_str(), "wb");
 #else
-        film_out_ = popen(command, "w");
+        film_out_ = popen(command.c_str(), "w");
 #endif
         if (!film_out_) return opening.end = Film::kEncoder, false;
         std::setvbuf(film_out_, nullptr, _IONBF, 0);

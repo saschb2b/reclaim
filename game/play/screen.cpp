@@ -1,5 +1,6 @@
 #include "game/play/screen.h"
 
+#include "game/play/brim.h"
 #include "game/play/hand.h"
 
 namespace reclaim {
@@ -292,24 +293,14 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
         ink.block(0, 0, w_, h_, 0x100e13, dark);
     } else {
-        const bool brim = (state.opening == State::kSwapped || (state.at_bench && state.autumn && state.hero.sits)) && !state.hat.lifted;
+        const bool brim = state.under_brim() && !state.hat.lifted;
         if (brim && state.talk.which != Talk::kMyTurn) {
             // The boots and what lies beside them. Keep words and signs above the brim.
-            const double x = w_ / 2, y = h_ / 2, r = w_ / 6;
-            constexpr unsigned felt = 0x160f0c;
-            ink.block(0, 0, x - r, h_, felt, 1);
-            ink.block(x + r, 0, w_ - x - r, h_, felt, 1);
-            for (int i = -48; i < 48; i++) {
-                const double across = (i + 0.5) / 48.;
-                const double side = x + r * i / 48., wide = r / 48.;
-                const double d = std::sqrt(1 - across * across) * 0.38 * r;
-                ink.block(side, 0, wide, y - d, felt, 1);
-                ink.block(side, y + d, wide, h_ - y - d, felt, 1);
-                ink.fade(side, y - d, wide, d, felt, 1, false);
-                ink.fade(side, y + d, wide, -d, felt, 1, false);
-            }
+            const Hero& h = state.hero;
+            const auto boots = view.seen(h.x, h.y, state.land.height_at(h.x, h.y));
+            under_hat(ink, w_, h_, {boots.x * w_, boots.y * h_}, h.dir);
         }
-        if (brim && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
+        if (brim && state.hero.sits && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
             draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
         if (!state.cut.on()) {
             hearts(state, view);
