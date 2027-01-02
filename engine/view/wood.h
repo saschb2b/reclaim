@@ -49,6 +49,7 @@ struct WoodCorner {
 bool is_wood(const Corner& corner);
 WoodKind kind_of_wood(const Corner& corner);
 bool is_aloft(const Corner& corner);
+void bring_down(Corner& corner, const Vector& lean);  // It stays where it is for an eye that sees crowns lean like that, but no longer leans with them (WoodCorner::is_aloft). Then it stands still for every eye.
 void set_bark(std::vector<Corner>& wood, BarkSort sort);       // of everything there that is wood
 void change_bark(Corner& corner, BarkSort sort, double moss);  // of one of them, and only so much of its moss is left
 void shade_wood(Corner& corner, double left);                    // Only so much of the light from above still reaches it.
