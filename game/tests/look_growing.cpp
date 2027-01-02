@@ -5,6 +5,8 @@
 
 #include "game/look/growing.h"
 #include "game/look/small_things.h"
+#include "game/look/things.h"
+#include "game/rules/rim.h"
 #include "system_checks.h"
 
 using namespace reclaim;
@@ -54,6 +56,14 @@ void one_at_a_time() {
     check(!shapes.follow({}, floor_at, nullptr), "it stays empty");
 }
 
+// Ground may lie lower than 0. What grows there stands on it, and no turf that is somewhere else lifts it.
+void low_ground() {
+    const Land land = rim::make();
+    const double y = rim::kMouth.y - 100, x = rim::bed(y), ground = land.height_at(x, y);
+    check(ground < -10, "the dry river lies low");
+    check(std::none_of(land.things.begin(), land.things.end(), [&](const Thing& thing) { return (thing.kind == Thing::kLedge || thing.kind == Thing::kBank) && turf_over(land, thing, x, y) >= ground; }), "no turf hangs over the middle of its bed");
+}
+
 // More than ever appeared together on the walk. Report wall time, but test work, even on a busy machine.
 void whole_bank() {
     Growing shapes;
@@ -82,6 +92,7 @@ void whole_bank() {
 }  // namespace
 
 int main() {
+    low_ground();
     one_at_a_time();
     whole_bank();
     return beyond::result();

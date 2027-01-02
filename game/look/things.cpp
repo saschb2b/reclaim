@@ -631,12 +631,12 @@ double turf_over(const Land& land, const Thing& ledge, double x, double y) {
     if (ledge.kind == Thing::kBank) {
         const double turn = (ledge.look - 0.5) * kTau, out_x = std::cos(turn), out_y = std::sin(turn), whole = ledge.r * out_y - ledge.wide * out_x;
         const double along = ((x - ledge.x) * out_y - (y - ledge.y) * out_x) / whole, out = (x - ledge.x - along * ledge.r) * out_x + (y - ledge.y - along * ledge.wide) * out_y;
-        if (along < 0 || along > 1 || out < -8 || out > 7 || ledge.deep < 5) return -1;
-        return out > turf_reach(ledge, along) - 0.6 ? -2 : foot_of(land, ledge) + ledge.deep + 0.2;
+        if (along < 0 || along > 1 || out < -8 || out > 7 || ledge.deep < 5) return kNoTurf;
+        return out > turf_reach(ledge, along) - 0.6 ? kBareStone : foot_of(land, ledge) + ledge.deep + 0.2;
     }
     const double across = x - ledge.x, down = y - ledge.y;
-    if (std::fabs(across) > ledge.r + 1 || form_of(ledge) == LedgeForm::kBroken || ledge.deep < 5 || !has_turf(ledge) || down < ledge.wide * across - 13 || down > ledge.wide * across + (form_of(ledge) == LedgeForm::kShelf ? 8 : 1)) return -1;
-    if (down > turf_front(ledge, across)) return -2;
+    if (std::fabs(across) > ledge.r + 1 || form_of(ledge) == LedgeForm::kBroken || ledge.deep < 5 || !has_turf(ledge) || down < ledge.wide * across - 13 || down > ledge.wide * across + (form_of(ledge) == LedgeForm::kShelf ? 8 : 1)) return kNoTurf;
+    if (down > turf_front(ledge, across)) return kBareStone;
     return foot_of(land, ledge) + ledge.deep + 0.5;
 }
 

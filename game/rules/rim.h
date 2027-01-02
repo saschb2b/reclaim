@@ -17,7 +17,9 @@ constexpr Broken kBroken[] = {{-60, 30, 12}, {212, 40, 15}, {440, 34, 14}, {905,
 double coast(double x);                     // the row in which the ground ends there. The hole is south of it
 double beyond(double x, double y);          // how far a place lies beyond that, and below 0 on the ground
 Point outward(double x, double y);          // the way to the hole from there, 1 long
-double bed(double y);                       // the column of the river
+// The dry river. It comes down in bends, and on the outer side of each of them it has cut a steep bank (bank.h).
+double bed(double y);                       // the column of its middle
+double low(double x, double y);             // how far its bed and its flat banks lie below the meadow there
 Line way();                                 // from the gate to the nose, and up the bed of the river
 Land make();
 

@@ -59,7 +59,9 @@ std::vector<CampWood> camp_wood(const Land& land);
 double foot_of(const Land& land, const Thing& thing);
 constexpr double kWallFrom = 30;  // A step of the ground is lower than that, and what is higher is a wall.
 bool has_turf(const Thing& ledge);  // A high wall of rock is bare for long stretches.
-// The turf over a ledge: where it ends in front, for a place so far to the right of its middle, and how high it lies at a place of the land. -1: beside it, -2: on the bare stone in front of it
+// The turf over a ledge: where it ends in front, for a place so far to the right of its middle, and how high it lies at a place of the land.
+// Both numbers for places without any are far below all ground, which may itself lie lower than 0: in a river bed, for one.
+constexpr double kNoTurf = -1e9, kBareStone = -2e9;  // beside it, and on the bare stone in front of it
 double turf_front(const Thing& ledge, double x);
 double turf_reach(const Thing& bank, double along);  // The same for a piece of a bank, from 0 to 1 along it
 double turf_over(const Land& land, const Thing& ledge, double x, double y);
