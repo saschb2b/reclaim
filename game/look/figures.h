@@ -28,6 +28,8 @@ public:
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     const Snorer* snorer = nullptr;                  // whose breath the sixth hill shows, stepped before this
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
+    // How much of each third of the earth is still on it (Living::earth). The last one is off before it opens an eye.
+    static double earth_on(const SmallOne& small, int third);
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
     // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.
     bool last_gap(int number, beyond::Vector& at) const;
@@ -53,7 +55,8 @@ private:
         double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
         double blows = 0;     // so hard it blows on the grass ahead of it, up to 1
-        double water = 1;     // in the hollow on the head of the small one,
+        double earth[3] = {}, cracks = 0;  // on the small one, and how far that has come apart
+        double water = 1;     // in the hollow on its head,
         double wind_x = 0, wind_y = 0;  // and how hard the wind goes through its down, to the east and to the south
     };
     struct One {

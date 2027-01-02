@@ -59,7 +59,7 @@ Whatever has a link is a finding. Helpers have read these pages, and I have not 
 
 Each gives a quarter at a time and never the last of it. The chick does this in the game, for a jar. The other two are only ideas.
 
-**What they share.** The rules, all scenes of the story, the eyes, the colours and the tools that make them. They do not share what makes them different: the chick has thirteen movements, and each of the others needs its own. My guess is that each costs a little more than half of the chick. Nobody has measured that.
+**What they share.** The rules, all scenes of the story, the eyes, the colours and the tools that make them. They do not share what makes them different: the chick has fourteen movements, and each of the others needs its own. My guess is that each costs a little more than half of the chick. Nobody has measured that.
 
 **What I would throw away:** different powers, numbers, a page to choose from, a question "are you sure?", a swap at any time, and the two others as helpers in a fight.
 

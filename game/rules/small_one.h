@@ -23,10 +23,12 @@ public:
         kWakes,   // has got a sip, and gets up
         kGives,   // goes to the jar, and lets a little of its water run into it
         kSleeps,  // beside her, when she rests
+        kPulls,   // at somebody who still lies there, a hand's width at a time
         kDoes
     } does = kKeeps;
     static constexpr double kStares = 0.9;  // seconds of a warning before it runs to her,
     static constexpr double kWaking = 3.4, kGiving = 2.8;  // of getting up, and of giving
+    static constexpr double kPulling = 2.4, kPull = 1.8;   // seconds for pulling once, and how far that gets somebody
     static constexpr double kSip = 0.35, kGift = 0.25;     // so much she gives it, and so much it gives to the jar
     bool is_there = false;       // Nobody has met it at home.
     bool walks = false;
@@ -39,7 +41,10 @@ public:
     void step(const Rules& game, double dt);
     void dry_out();                         // It lies there as a lump. If nobody has met it yet, that is where she comes to this land.
     void drink();                           // A sip for the lump, and it is somebody again.
+    void help(SmallOne* other, Point to) { helps_ = other, to_ = to; }  // As long as that one lies there, it wants it over there. Nobody: nullptr
+    double pulling() const { return does == kPulls ? there_ : 0; }  // seconds since it has begun to, once it has hold of that one
     double giving() const { return does == kGives ? there_ : 0; }  // seconds since it has begun to, once it stands there
+    double blown(const Rules& game) const;   // how hard the wind gets at it, from 0. Whoever stands close before it keeps that off.
     Point showing() const { return find_; }  // The thing itself. It stands beside it, at a different place.
     // Whether an eye that looks down from the south sees somebody so small there, and no tree, rock or lip of the ground is before it
     static bool is_seen(const Land& land, double x, double y, double spare = 0);
@@ -54,6 +59,8 @@ private:
     void choose(const Rules& game, double dt);
     void lie(const Rules& game, double dt);
     void give(const Rules& game, double dt);
+    void pull(const Rules& game, double dt);
+    bool can_help(const Rules& game) const;
     bool finds_jar(const Rules& game);
     bool finds(const Rules& game);
     const Beast* fears(const Rules& game);
@@ -67,6 +74,8 @@ private:
     Dice dice_{23};              // of its own, so that nobody else's day changes
     Point her_{-1e4, 0};         // where she was a step ago
     Point find_;                 // what it shows
+    SmallOne* helps_ = nullptr;
+    Point to_;                   // where it wants that one
     double waits_ = 0, stuck_ = 0, quiet_ = 9, since_warned_ = 99, since_shown_ = 60, there_ = 0, her_pace_ = 0, turned_ = 0;
     double looks_ = 0, look_until_ = 0;
     double gave_ = 1e9;          // seconds since it has given something to the jar

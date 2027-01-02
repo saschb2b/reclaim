@@ -24,6 +24,7 @@ constexpr double kOneEvening = 400;     // seconds in which it gives to the jar 
 constexpr double kKeepsSome = 0.1;      // It never gives its last drop.
 constexpr double kTired = 14;           // seconds that she stands still before it falls asleep
 constexpr double kBeside = 26, kKneels = 1.2;  // Until Taper can kneel down, it gets its sip when she stands so near to the lump, and so long.
+constexpr double kHolds = 8.5;            // so far from the middle of somebody whom it pulls by the grass
 constexpr double kFeels = 230, kFeelsWet = 80;  // how far it feels others of this ground: the pack, and what lies in the mud
 
 double far_from(const Body& one, Point at) { return length(at.x - one.x, at.y - one.y); }
@@ -106,7 +107,7 @@ void SmallOne::step(const Rules& game, double dt) {
     up = std::min(1.0, up + dt / 0.8);
     if (up < 0.7) return;
     if (does == kWakes) {
-        constexpr double kRuns = 0.7, kIsOut = 1.6;  // the sip into its dent, and the earth off it
+        constexpr double kRuns = 0.7, kIsOut = 2.1;  // the sip into its dent, and the earth off it
         water = std::max(water, kSip * std::min(t / kRuns, 1.0));
         if (t > kIsOut) dir += turn(dir, way_to(*this, her)) * std::min(1.0, dt * 5);
         return;
@@ -122,6 +123,7 @@ void SmallOne::step(const Rules& game, double dt) {
         return;
     }
     if (does == kGives) return give(game, dt);
+    if (does == kPulls) return pull(game, dt);
     if (does == kSleeps) return;
     if (does == kShows) {
         const double far = far_from(*this, at);
@@ -141,6 +143,14 @@ void SmallOne::step(const Rules& game, double dt) {
         else if ((look_until_ -= dt) < 0) looks_ = dice_.roll() * kTau, look_until_ = 3 + 5 * dice_.roll();
     }
     if (!walks) dir += turn(dir, looks_) * std::min(1.0, dt * 8);
+}
+
+double SmallOne::blown(const Rules& game) const {
+    constexpr double kFar = 34, kHalf = 9, kSoft = 5;  // how far behind her it is calm, and how wide that is
+    const double across = game.hero.x - x, down = game.hero.y - y, to = game.wind.a;
+    const double before = -(across * std::cos(to) + down * std::sin(to)), aside = std::fabs(down * std::cos(to) - across * std::sin(to));
+    const double calm = before > 0 ? (1 - smooth(0.6 * kFar, kFar, before)) * (1 - smooth(kHalf - kSoft, kHalf + kSoft, aside)) : 0;
+    return game.gust(x, y) * (1 - 0.9 * calm);
 }
 
 void SmallOne::dry_out() {
@@ -172,6 +182,29 @@ void SmallOne::give(const Rules& game, double dt) {
     if (there_ <= 0 && std::fabs(turn(dir, to)) > 0.15) return;
     constexpr double kBegins = 0.26 * kGiving, kEnds = 0.62 * kGiving;  // as the drops fall (chick.py)
     if (there_ > kBegins && there_ < kEnds) water = std::max(0.0, water - kGift * dt / (kEnds - kBegins));
+    there_ += dt;
+}
+
+bool SmallOne::can_help(const Rules& game) const {
+    return helps_ && helps_->is_there && helps_->does == kLies && far_from(*this, {helps_->x, helps_->y}) < kLost && far_from(*helps_, to_) > 2 * kHolds && far_from(game.hero, {helps_->x, helps_->y}) < kLost;
+}
+
+// It stands on the side to which it wants that one, with its back to there. It moves that one, and then goes back by as much itself (chick.py).
+void SmallOne::pull(const Rules& game, double dt) {
+    constexpr double kSlides = 0.30 * kPulling, kSlid = 0.52 * kPulling, kFollows = 0.74 * kPulling, kFollowed = 0.94 * kPulling;
+    SmallOne& other = *helps_;
+    const double away = way_to(other, to_);
+    at = on(other, away, kHolds);
+    if (there_ <= 0 && far_from(*this, at) > 2) return walk(game, at, 70, true, dt);
+    walks = false, dir += turn(dir, away + kPi) * std::min(1.0, dt * 10);
+    if (there_ <= 0 && std::fabs(turn(dir, away + kPi)) > 0.15) return;
+    const double before = std::fmod(there_, kPulling), now = before + dt;
+    const auto goes = [&](Body& one, double begins, double ends) {
+        const double much = kPull * (smooth(begins, ends, now) - smooth(begins, ends, before));
+        const Point next = on(one, away, much);
+        if (much > 0 && game.fits(next.x, next.y, kSize, Rules::kOnFoot)) one.x = next.x, one.y = next.y;
+    };
+    goes(other, kSlides, kSlid), goes(*this, kFollows, kFollowed);
     there_ += dt;
 }
 
@@ -228,6 +261,15 @@ void SmallOne::choose(const Rules& game, double dt) {
     if (does == kGives) {
         if (there_ >= kGiving || (there_ <= 0 && (!game.jar.is_down || t > 6))) does = kKeeps, t = gave_ = 0;  // Where it cannot get to the jar it does not try all evening.
         return;
+    }
+
+    if (does == kPulls) {
+        if (!can_help(game)) does = kKeeps, t = 0;
+        return;
+    }
+    if (can_help(game)) {
+        there_ = 0;
+        return go_on(kPulls);
     }
 
     // The wind will turn.

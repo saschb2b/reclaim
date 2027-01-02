@@ -57,6 +57,18 @@ void add_fallen(const Vector& at, const Turn& turn, double size, double look, bo
     go_around(to, first);
 }
 
+void add_clod(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
+    const size_t first = to.size();
+    Modeller clod(space_at(at, turn, size), false, to);
+    Outline around;
+    for (int i = 0; i < 6; i++) {
+        const double way = kTau * (i + 0.6 * hash(look * 97, i, 617)) / 6, far = 0.75 + 0.35 * hash(look * 97, i, 619);
+        around.push_back({std::cos(way) * far, std::sin(way) * far * 0.75});
+    }
+    clod.rock(around, {0.05, 0, 0.30}, 0, 0.16, painted(Box::kBoulder, Matter::kRough, 0.86, 0.9));
+    go_around(to, first);
+}
+
 void add_pebble(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
     const size_t first = to.size();
     Modeller stone(space_at(at, turn, size), true, to);

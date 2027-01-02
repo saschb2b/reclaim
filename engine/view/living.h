@@ -46,6 +46,7 @@ struct Living {
     static constexpr size_t kGaps = 3;  // The shader has room for so many (hero_shaders.h).
     std::vector<Gap> gaps{};
     float lain = 0;          // What grows on its left side is pressed flat, up to 1, because it has lain on that.
+    float earth[3] = {}, cracks = 0;  // Dry earth sticks to it in three pieces that go from its middle outwards: to its back right, ahead and to its back left. So much of each is there, and so far they have come apart
     float combs[2] = {};     // Which way the grass there is combed, on it too, to the east and to the south, up to 1
 };
 
@@ -78,6 +79,7 @@ private:
         Area cell;                     // Nothing: nobody can see it.
         float line, ground;            // below that height it is hidden
         std::array<float, 4 * Living::kGaps> gaps;
+        std::array<float, 4> earth;
         uint32_t first, behind, before;  // of the cards that grow on it: those behind it and those before it
     };
     void add_shaders();

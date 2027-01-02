@@ -1,8 +1,8 @@
 """The chick that goes with Taper: clay from the ground of the heath, the last water of the land in a dent on its head, and a shoot beside it. python chick.py [SHEET.png]
 game/models/living/small.glb, small-colour.png and small-shape.png, and with a name a sheet of its states from the game's camera.
 
-Made to its measure, then shrunk by SMALL. Dry it lies under a crust of earth in three pieces, and that is all one sees of it. Each movement is made with a full dent:
-how much water there is, how far the shoot hangs and whether the crust is there comes from the rules, and game/look/figures.cpp puts it on top."""
+Made to its measure, then shrunk by SMALL. Dry it lies there under earth, and that falls off in three pieces. Each movement is made with a full hollow and
+without earth: how much water there is, how far the shoot hangs and what earth is on it comes from the rules, and game/look/figures.cpp puts it on top."""
 import pathlib
 import sys
 
@@ -32,6 +32,7 @@ SMALL = .97
 LEAN = 3                                       # The hollow leans ahead, and is level when it looks up by that much.
 DENT = turn(LEFT, LEAN)
 ARM, FORE, HAND = 1.5, 1.6, 2.1
+PULLS = 1.8                                    # So far somebody moves each time it pulls, a hand's width of hers.
 LOOKS = -19                                    # It looks up at her, whatever it does.
 SIDES = (('l', 1), ('r', -1))
 WIDE = .95                                     # from its middle to a foot
@@ -159,6 +160,10 @@ class Chick(Rig):
         wear(nape & (h[:, 1] < .15), 'belly', 'pale')
         if look is LOOKS_OF['cotton']:
             wear(nape & (h[:, 1] >= .05), 'dark', 'dark')
+        # Its wings are darker than its back and pale at the tip, so that one sees what they do before its head.
+        far_out = (np.abs(at[:, 0]) - look['body'][0] * .80 - ARM - FORE) / HAND
+        wear(on_wing, *(('brown', 'gold') if look is LOOKS_OF['cotton'] else ('dark', 'brown')))
+        wear(on_wing & (far_out > .32), 'belly', 'pale')
         long = look['long'] * (.7 + .6 * dice.random(n)) * np.where(on_head, np.where(h[:, 1] > .5, .5, .72), 1) * np.where(face, .7, 1) * np.where(on_wing, .55, 1) * np.where(~on_head & (b_[:, 1] < -.3), .7, 1)
         wide = .19 + .07 * dice.random(n)
         lifts = look['lifts'] * (.6 + .8 * dice.random(n))
@@ -276,17 +281,19 @@ def made(kind='plover', seed=3):
 
 # Which way each part of a wing goes, and which way its upper side looks
 FOLDED = ((.02, -.42, -.9), (.05, -.30, .95), (-.02, -.25, -.95)), ((1, .2, 0), (1, .2, 0), (1, .25, 0))
-COVERS = ((.62, .80, .15), (-.28, 1, .12), (-.99, .16, .10)), ((.7, -.7, 0), (1, -.1, 0), (.42, 1, 0))
+COVERS = ((.20, .72, -.66), (-.15, .85, .50), (-.90, .20, .38)), ((1, 0, 0), (1, .3, 0), (.1, 1, 0))                          # close to its head, and the pale tips meet over the hollow
+TUCKS = ((.62, .80, .15), (-.28, 1, .12), (-.99, .16, .10)), ((.7, -.7, 0), (1, -.1, 0), (.42, 1, 0))                # over its face, while it lies there dry
 SPREAD = ((.9, .1, -.1), (.95, .1, -.1), (.95, .0, -.25)), ((0, 1, 0),) * 3
 
 
 def wings_of(whole, kinds):
-    """For each wing how far it covers the dent, how far it spreads, and how high that is in degrees."""
+    """For each wing how far it covers the dent, how far it spreads, how high that is in degrees, and if it is not COVERS, how it covers."""
     out = {}
-    for (s, d), (covers, spreads, up) in zip(SIDES, kinds):
+    for (s, d), (covers, spreads, up, *other) in zip(SIDES, kinds):
+        over_it = other[0] if other else COVERS
         last, rise = whole, bent(0, 0, up)
         for i, name in enumerate(('arm_', 'fore_', 'hand_')):
-            along, over = (unit((vec(*FOLDED[k][i]) * max(0, 1 - covers - spreads) + vec(*COVERS[k][i]) * covers + rise @ vec(*SPREAD[k][i]) * spreads) * (d, 1, 1)) for k in (0, 1))
+            along, over = (unit((vec(*FOLDED[k][i]) * max(0, 1 - covers - spreads) + vec(*over_it[k][i]) * covers + rise @ vec(*SPREAD[k][i]) * spreads) * (d, 1, 1)) for k in (0, 1))
             want = whole @ frame(along, over) @ frame(vec(d, 0, 0), UP).T
             out[name + s] = last.T @ want
             last = want
@@ -300,7 +307,7 @@ def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, 
     wings = wings if isinstance(wings[0], tuple) else (wings, wings)
     for name in ('head', 'water', 'shoot', 'leaves', 'lid_l', 'lid_r', 'crest'):
         r.at[name] = r.at[name] + (0, rise, out)
-    for (s, d), (covers, _, _) in zip(SIDES, wings):
+    for (s, d), (covers, *_) in zip(SIDES, wings):
         r.at['lid_' + s] = r.at['lid_' + s] - r.eye_way[s] * 1.1 * (1 - shut)
         for name in ('arm_', 'fore_', 'hand_'):
             r.at[name + s] = r.at[name + s] + vec(.35 * d, 1.55 + rise, -.45) * covers
@@ -324,7 +331,7 @@ def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, 
 
 def curled(r):
     """Down on the ground, its head turned to its left and drawn in under that wing. The hollow on its head still looks up, or no sip could get into it."""
-    return dict(high=-.95 - r.legs_, tilt=6, head=(28, 95, 20), rise=-1.3, out=-.5, wings=((.58, .08, 0), (0, 0, 0)), tail=(-20, 14), feet=((-.3, 0, 0),) * 2, shut=1)
+    return dict(high=-.95 - r.legs_, tilt=6, head=(28, 95, 20), rise=-1.3, out=-.5, wings=((.58, .08, 0, TUCKS), (0, 0, 0)), tail=(-20, 14), feet=((-.3, 0, 0),) * 2, shut=1)
 
 
 def moves(r):
@@ -361,7 +368,7 @@ def moves(r):
 
     def covers(u):
         return pose(r, high=-.6 - .6 * r.legs_ + .05 * wave(3 * u), pitch=5, tilt=1.5 * wave(3 * u), head=(LOOKS + 4, 0, 2 * wave(4 * u)), rise=-.3, wings=(1, 0, 0), slosh=(4 * wave(4 * u), 4 * wave(3 * u)),
-                    shoot=(6 * wave(3 * u), -44 + 14 * wave(2 * u)), tail=(-12, 8 * wave(4 * u)), feet=((.4, 0, 0),) * 2)
+                    shoot=(6 * wave(3 * u), -44 + 14 * wave(2 * u)), tail=(22, 8 * wave(4 * u)), feet=((.4, 0, 0),) * 2)
     for name in ('braces', 'hides'):           # in the wind, and behind her
         r.move(name, .6, (covers, 20), loop=True)
 
@@ -390,6 +397,19 @@ def moves(r):
                     shoot=(30 * over, 18 * shakes * wave(9 * u, .2)), tail=(26 * over, 24 * shakes * wave(9 * u)), feet=((.3 * over, 0, 0), (-.3 * over, 0, 0)), drop=drop, shut=max(bump(.28, .33, .56, .62, u), blinks(u, .9)))
     r.move('gives', 2.8, (gives, 84))
 
+    def pulls(u):
+        """It has the grass of somebody in its beak and leans back with all its weight, and that one moves a little. Then its feet come after it, and it looks up at her and does not let go."""
+        hard, slides, asks = bump(.04, .30, .50, .60, u), soft(.30, .52, u), bump(.56, .62, .68, .74, u)
+        behind = PULLS * (slides - soft(.74, .94, u))      # While its feet come after it the rules move it by as much (small_one.cpp).
+        feet = []
+        for begins in (.74, .84):
+            comes, goes = soft(begins, begins + .10, u), soft(.74, .94, u)
+            feet.append((.75 + PULLS * (goes - comes), .9 * wave((u - begins) / .20) if begins < u < begins + .10 else 0, 0))
+        quivers = hard * (1 - .6 * slides) * wave(26 * u)
+        return pose(r, high=-.35 - .30 * r.legs_ - .35 * hard, ahead=-.25 - .75 * hard - behind, pitch=-6 - 25 * hard + .9 * quivers, tilt=2.2 * quivers, head=(24 + 21 * hard - 24 * asks, 0, 9 * asks + 2 * quivers), rise=-.35 - .25 * hard, out=.3 + .75 * hard,
+                    wings=(0, .12 + .42 * hard, -30 + 12 * hard + 9 * quivers), shoot=(-16 * hard, 8 * quivers), tail=(-16 * hard, 5 * quivers), slosh=(3 * quivers, 3 * quivers), flows=16, feet=feet, shut=max(.55 * hard, blinks(u, .66)))
+    r.move('pulls', 2.4, (pulls, 72), loop=True)
+
     def sleeps(u):
         """With water in its dent, so its head stays level even now."""
         air = .5 - .5 * np.cos(2 * np.pi * u)
@@ -408,7 +428,7 @@ def moves(r):
         head = tuple(a + (b - a) * k for a, b in zip(lies['head'], (-13, 0, 0)))
         rolls = wave(13 * u)
         return pose(r, high=mixed['high'] + gets_up * (.62 + r.legs_ + .4 * bump(.76, .82, .86, .95, u)), rise=mixed['rise'] + .35 * gets_up, out=mixed['out'], tilt=mixed['tilt'] + 9 * shakes * rolls + 1.6 * trembles * wave(30 * u), around=10 * shakes * wave(13 * u, .15),
-                    head=(head[0] + (LOOKS + 2) * soft(.62, .74, u), head[1] + 2 * trembles * wave(29 * u), head[2] + 17 * shakes * wave(13 * u, .25) + 10 * bump(.88, .93, .98, 1, u)), wings=((.58 * (1 - k), .08 * (1 - k) + .45 * shakes, 24 * rolls * shakes), (0, .45 * shakes, -24 * rolls * shakes)),
+                    head=(head[0] + (LOOKS + 2) * soft(.62, .74, u), head[1] + 2 * trembles * wave(29 * u), head[2] + 17 * shakes * wave(13 * u, .25) + 10 * bump(.88, .93, .98, 1, u)), wings=((.58 * (1 - k), .08 * (1 - k) + .45 * shakes, 24 * rolls * shakes, TUCKS), (0, .45 * shakes, -24 * rolls * shakes)),
                     slosh=(9 * bump(.06, .10, .2, .3, u) * wave(10 * u), 8 * shakes * wave(9 * u)), shoot=(14 * shakes * wave(9 * u), 20 * shakes * wave(13 * u, .3)), tail=(-20 * (1 - k) + 6 * k, 14 * (1 - k) + 22 * shakes * wave(13 * u, .4)),
                     feet=((-.3 * (1 - gets_up), 0, 0),) * 2, shut=1 - soft(.62, .68, u) + bump(.72, .735, .745, .76, u), blown=(.35 * shakes * wave(13 * u, .35), .22 * shakes, 0))
     r.move('wakes', 3.4, (wakes, 130))

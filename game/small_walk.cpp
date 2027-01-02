@@ -128,7 +128,7 @@ int main(int argc, char** argv) {
     if (given.count("lump")) small.dry_out();
     Showing stage;
     FILE* const film = is_told || !stills.empty() ? nullptr : open_film(out, size);
-    constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground", "is a lump of earth", "wakes", "gives", "sleeps"};
+    constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground", "is a lump of earth", "wakes", "gives", "sleeps", "pulls"};
     int step = 0, told = -1;
     bool is_calm = false, is_open = false;
     play.drive = [&](reclaim::Input input) {

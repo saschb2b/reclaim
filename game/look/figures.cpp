@@ -347,6 +347,13 @@ Figures::Shown Figures::shown_of(One& one, const Sheep& sheep, const Rules& stat
     return shown;
 }
 
+double Figures::earth_on(const SmallOne& small, int third) {
+    constexpr double kFalls[] = {0.45, 0.41, 0.50}, kTakes = 0.02;
+    if (small.does == SmallOne::kLies) return 1;
+    const double part = small.t / SmallOne::kWaking, falls = kFalls[third];
+    return small.does == SmallOne::kWakes ? 1 - smooth(falls, falls + kTakes, part) : 0;
+}
+
 // What it says is where it stands, where it looks, and what it does with its water.
 Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& state) const {
     constexpr double kHigh = 9;
@@ -364,15 +371,17 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     const auto was = [&](const char* name) { return std::strcmp(one.shown.name, name) == 0; };
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double at, double over = 0.12) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(at / lasts, 0.0, 1.0), shown.over = over; };
-    const double wind = state.gust(small.x, small.y);
+    for (int i = 0; i < 3; i++) shown.earth[i] = earth_on(small, i);
+    const double wind = small.blown(state);
     const double blows = smooth(0.05, 0.9, wind) * (0.8 + 0.2 * std::sin(time_ * 9.1) * std::sin(time_ * 5.3));
     shown.wind_x = blows * std::cos(state.wind.a), shown.wind_y = blows * std::sin(state.wind.a);
     const bool is_out = wind > (was("braces") ? 0.3 : 0.4);
     if (small.walks) is(is_out || one.pace > (was("runs") ? kCalms : kHurries) ? "runs" : "walks", 0.12);
     else if (small.does == SmallOne::kLies) is("lies", 0.8), shown.line = kLump;
+    else if (small.does == SmallOne::kPulls && small.pulling() > 0) once("pulls", SmallOne::kPulling, std::fmod(small.pulling(), SmallOne::kPulling));
     else if (small.does == SmallOne::kWakes) {
         once("wakes", SmallOne::kWaking, small.t, 0);
-        shown.line = kLump + (1 - kLump) * smooth(0.42, 0.6, shown.part);
+        shown.line = kLump + (1 - kLump) * smooth(0.41, 0.47, shown.part), shown.cracks = smooth(0.22, 0.40, shown.part);
     } else if (small.does == SmallOne::kGives && small.giving() > 0) once("gives", SmallOne::kGiving, small.giving());
     else if (small.does == SmallOne::kWarns) is(small.t < SmallOne::kStares ? "stares" : "hides");
     else if (small.does == SmallOne::kShows) is("shows", 1.2);
@@ -428,6 +437,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
     one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || (one.kind == kSmall && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
     if (one.kind == kWolf && one.number == kSnorer) one.living.lain = one.living.line;  // It oversleeps, and one sees on which side.
+    std::copy_n(what.earth, 3, one.living.earth), one.living.cracks = static_cast<float>(what.cracks);
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
