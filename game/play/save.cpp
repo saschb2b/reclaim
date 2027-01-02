@@ -8,8 +8,8 @@
 
 namespace reclaim {
 
-std::string Save::folder() {
-    char* path = SDL_GetPrefPath("", "Reclaim");
+std::string Save::folder(bool sip) {
+    char* path = SDL_GetPrefPath("", sip ? "Reclaim-Sip" : "Reclaim");
     std::string result = path ? path : "";
     SDL_free(path);
     return result;

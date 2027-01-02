@@ -247,6 +247,43 @@ void Screen::panel(const Rules& state) {
     ink.hint(Key::kBack, "Back", mid + 37 * s_, h_ * 0.91, hint_, 1);
 }
 
+// Until the hand and bottle are on the body. Project the neck above the one that will drink.
+static void bottle(Ink& ink, const Rules& state, const LandView& view, beyond::Size size) {
+    const auto& sip = state.sip;
+    if (!sip.busy() || !state.hero.sits) return;
+    const double t = sip.ticks / 60.;
+    const double alpha = sip.phase == LastSip::kKneel ? smooth(4.5, 5.2, t) : sip.given() ? 1 - smooth(0.9, 1.4, t) : 1;
+    if (!alpha) return;
+    const double y = LastSip::middle.y, z = state.land.height_at(sip.hand, y);
+    const auto there = [&](double high) {
+        const auto p = view.seen(sip.hand, y, z + high);
+        return Point{p.x * size.width, p.y * size.height};
+    };
+    const PageSize page(size.width, size.height);
+    const double s = page.s, tilt = sip.given() ? smooth(0, 0.23, t) * (1 - smooth(0.76, 1.2, t)) : 0;
+    const Point above = there(14);
+    const auto at = [&](double x, double h) {
+        const double a = -2.35 * tilt;
+        return Point{above.x + s * (x * std::cos(a) - h * std::sin(a) + 3.5 * tilt),
+                     above.y + s * (h * std::cos(a) + x * std::sin(a))};
+    };
+    const Point lip = at(0, -5);
+    if (sip.given() && t > 0.18 && t < 0.8) {
+        const Point dent = there(5);
+        const double part = smooth(0.18, 0.32, t);
+        ink.pen({lip, {lerp(lip.x, dent.x, part), lerp(lip.y, dent.y, part)}}, s, 0x7adaff, 1 - smooth(0.65, 0.8, t));
+    }
+    ink.pen({at(0, -5), at(0, 3)}, 3.2 * s, 0x473326, alpha);
+    ink.pen({at(0, -2), at(0, 4)}, 5.6 * s, 0x543b2b, alpha);
+    ink.pen({at(0, -4.7), at(0, 3.4)}, 1.8 * s, 0xeecf95, alpha);
+    ink.pen({at(0, -1.5), at(0, 3.4)}, 4.4 * s, 0xc98d53, alpha);
+    ink.pen({at(0, 1.5), at(0, 3.4)}, 4.1 * s, 0x69d8ff, alpha * (sip.given() ? 1 - smooth(0.2, 0.7, t) : 1));
+    ink.pen({at(2.6, -1), at(2.6, 1.7)}, 2.4 * s, 0xe8c6a3, alpha);
+    ink.pen({at(1, -0.5), at(3, -0.5)}, 1.6 * s, 0xffe6c6, alpha);
+    if (sip.phase == LastSip::kChoose && sip.at >= 0 && sip.hand == LastSip::place(sip.at))
+        draw_sign(ink, page, Key::kUse, "Pour", above.x, above.y - 20 * s, 1);
+}
+
 void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
     const auto before = g_.settings();
     g_.set_filter(true);
@@ -255,7 +292,8 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
     s_ = std::max(0.5, std::min(std::round(stage_ / 120 + 0.02) / 2, w_ / 184));
     const double pixels = std::max(14. / 11, std::min(w_ / 400, h_ / 300) * 0.6);
     hint_ = 11 * (pixels < 1.75 ? pixels : std::round(pixels));
-    if (state.panel.open()) panel(state);
+    if (state.sip.phase != LastSip::kAway && state.sip.phase != LastSip::kSeen) bottle(ink, state, view, size);
+    else if (state.panel.open()) panel(state);
     else if (state.cut.kind == Cut::kFade) {  // Nobody says anything in the dark.
         const auto& cut = state.cut;
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);

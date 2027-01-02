@@ -35,10 +35,23 @@ int opening_pictures() {
     return step / 2 + 1;
 }
 
+// Walk in, look at all three, pour for the round one and start back.
+Input Trial::at_lake(int step) {
+    Input in;
+    if (step < 106) in.x = 1;
+    if (step >= 492 && step < 504) in.x = -1;
+    if ((step >= 568 && step < 580) || (step >= 640 && step < 652)) in.x = 1;
+    in.act = step == 728;
+    if (step >= 1144 && step < 1185) in.y = 1;
+    return in;
+}
+
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != 2560 || size.height != 1440) return opening.end = Film::kSize, false;
+    if (size.width != (sip ? 1280 : 2560) || size.height != (sip ? 720 : 1440)) return opening.end = Film::kSize, false;
     if (!film_out_) {
-        const char* command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
+        const char* command = sip ?
+            "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart sip.mp4" :
+            "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
 #ifdef _WIN32
         film_out_ = _popen(command, "wb");
 #else
@@ -55,8 +68,8 @@ bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size
 
 bool Trial::finish_yard() {
     std::sort(costs_.begin(), costs_.end());
-    if (FILE* f = std::fopen(path("yard-time.txt").c_str(), "w")) {
-        std::fprintf(f, "%zu pictures including readback. Half below %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2]);
+    if (FILE* f = std::fopen(path(sip ? "sip-time.txt" : "yard-time.txt").c_str(), "w")) {
+        std::fprintf(f, "%zu pictures including readback. Half below %.2f ms. P99 %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2], costs_[costs_.size() * 99 / 100]);
         std::fclose(f);
     }
     const bool saved = opening.close(film_out_);
