@@ -53,6 +53,7 @@ private:
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
         std::vector<float> inside, when, shade;   // of the water and below the trees, at the corners of the cells,
+        std::vector<float> edge;                  // how close below an edge that is (edge_at),
         std::vector<float> raised;                // how much the ground is raised there by what covers it (cover.h),
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
@@ -87,11 +88,13 @@ private:
     static double come(const Rules& state);
     void spread(const std::vector<beyond::Corner>& corners, bool are_plants, const Piece* except);
     void grow_shade(Slot& slot);
-    // How much of each kind of ground is around a place, with a ragged border. About one half is where it begins.
+    // How much of each kind of ground is around a place. Together they begin where that and `rag` make about one half: that border is ragged.
     struct Share {
-        double path, bare, rock, sand;
+        double path, bare, rock, sand, bed, rag;
+        double open() const { return path + bare + rock + sand + bed; }
     };
-    Share share_at(double x, double y) const;
+    Share share_at(double x, double y, double inside) const;
+    double edge_at(double x, double y) const;
     double shore_at(const Piece& piece, double x, double y) const;  // how far inside the water it will be, likewise
     void paint(Piece& piece, const beyond::Pixels& base, const beyond::GroundPlan& plan);
     void plant(Piece& piece, beyond::RoomModel& model);

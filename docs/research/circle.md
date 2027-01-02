@@ -51,7 +51,7 @@ Whatever has a link is a finding. Helpers have read these pages, I have not open
 
 ## Decided
 
-**We let the world turn out to be different as Made in Abyss does: everything stands there from the first hour, and nobody finds it strange. We do it without children who suffer, without a master behind it, and with a rule that holds to the end.**
+**We let the world turn out to be different as Made in Abyss does: everything stands there from the first hour, and nobody finds it strange. We do it without children who suffer and without a master behind it.** What lies behind the rule was decided one day later. [How others end such a circle](the-end.md) has it.
 
 **What I expect:** after the heath, players ask why Gran shut off the water. After the harbour, most of them think that they know how this world works. During the watch on the second shore somebody says aloud what Gran did, before they read it in her letters.
 

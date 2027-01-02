@@ -123,7 +123,9 @@ void Screen::prompt(const Rules& state, const LandView& view) {
     const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
     const double high = 11 * page.s;
     const auto hero = view.seen(state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y) + 13);
-    const auto place = view.seen(p.at.x, p.at.y, state.land.height_at(p.at.x, p.at.y) + 7);
+    // The jar stands on the table. Leave the knot in its cloth in sight.
+    const bool table = state.at_bench && state.jar.is_down && p.at.x == state.jar.at.x && p.at.y == state.jar.at.y;
+    const auto place = view.seen(p.at.x, p.at.y, state.land.height_at(p.at.x, p.at.y) + (table ? 25 : 7));
     const double x = place.x * w_, y = place.y * h_, half = draw_sign(ink, page, p.key, p.word, 0, 0) / 2;
     const double gap = p.below ? 2.8 * high : 3.5 * stage_ / 224 + high * 1.15;
     Point choices[] = {{x, y - gap}, {x, y + gap}, {x - half - gap, y}, {x + half + gap, y}};

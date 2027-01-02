@@ -28,6 +28,8 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
+    // Okka, Fenna, Tjark and Jelle. Leave the way from the boards open beside Okka.
+    static constexpr Point kSeats[] = {{326, 818}, {284, 794}, {273, 832}, {315, 788}};
     static constexpr double kToTheFire = 0.465, kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
@@ -67,6 +69,8 @@ public:
     void ripple(double x, double y, double r);
     Dice dice;
     Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
+    static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
+    static bool is_hard(const Beast& beast) { return beast.kind == Beast::kOld && beast.state != Beast::kStuck; }  // No blade gets in.
 
 private:
     friend struct Bench;
@@ -114,7 +118,6 @@ private:
             for (Beast& one : *all) if (one.hp > 0 && !one.under) act(one);
         }
     }
-    static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
     void sweep_it();
     void step_blade(double dt);
     void step_gusts(double dt);
