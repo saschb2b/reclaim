@@ -15,7 +15,10 @@ constexpr Step says(const char* text) { return {Step::kSays, Talk::kThem, 0, tex
 constexpr Step taper(const char* text) { return {Step::kSays, Talk::kTaper, 0, text}; }
 constexpr Step silence(double seconds) { return {Step::kSilent, Talk::kThem, seconds, nullptr}; }
 using yard_lines::kDown;
-constexpr Step kAround{Step::kWalksRound, Talk::kThem, 3, nullptr}, kNoBarn{Step::kLooksRound, Talk::kTaper, 1.4, nullptr}, kSpark{Step::kBeats, Talk::kThem, 1.2, nullptr}, kAtHat{Step::kLooksAtHat, Talk::kThem, 0.8, nullptr};
+using yard_lines::kAround;
+using yard_lines::kNoBarn;
+using yard_lines::kSpark;
+using yard_lines::kAtHat;
 
 constexpr Step kStone[] = {taper("Did she touch the stone?"), says("She made me smell her hand."), taper("Onions?"), says("Onions.")};
 constexpr Step kBarn[] = {says("Mind the sparks. The barn...")};
@@ -24,7 +27,7 @@ constexpr Step kMonday[] = {says("She was going to pay on Monday.")};
 constexpr Step kAll[] = {kDown, kAround, says("Is she all in there?"), taper("Not the hat."), says("Does she snore?"), silence(1.5)};
 
 // In the yard the people can keep moving as they speak. Each line waits for a press.
-enum Way : uint8_t { kOneBegins, kRuns };
+enum Way : uint8_t { kOneBegins, kRuns, kAcross };
 struct Row {
     Person::Kind with;
     const Step* steps;
@@ -39,7 +42,9 @@ constexpr Row kRows[] = {row(Person::kOkka, yard_lines::kAtFire), row(Person::kO
                          row(Person::kHer, yard_lines::kGotYou, kRuns), row(Person::kHer, yard_lines::kTooBig, kRuns), row(Person::kHer, yard_lines::kButter, kRuns),
                          row(Person::kHer, yard_lines::kUncle, kRuns), row(Person::kHer, yard_lines::kCup, kRuns), row(Person::kHer, yard_lines::kMyTurn, kRuns),
                          row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kPant, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns),
-                         row(Person::kTjark, yard_lines::kAtGate, kRuns)};
+                         row(Person::kTjark, yard_lines::kAtGate, kRuns),
+                         row(Person::kHer, yard_lines::kAtTheGate, kAcross), row(Person::kHer, yard_lines::kDidYouLook, kAcross), row(Person::kHer, yard_lines::kLooked, kAcross),
+                         row(Person::kHer, yard_lines::kBroom, kAcross), row(Person::kHer, yard_lines::kHat, kAcross), row(Person::kHer, yard_lines::kBasket, kRuns)};
 static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines
@@ -57,7 +62,8 @@ int Talk::steps_of(int which) { return which >= 0 && which < kMany ? kRows[which
 
 const Talk::Step* Talk::now() const { return on() && step < steps_of(which) ? &kRows[which].steps[step] : nullptr; }
 
-bool Talk::runs() const { return on() && kRows[which].way == kRuns; }
+bool Talk::across() const { return on() && kRows[which].way == kAcross; }
+bool Talk::runs() const { return on() && kRows[which].way != kOneBegins; }
 
 double Talk::lasts() const {
     const Step* const one = now();

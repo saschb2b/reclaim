@@ -111,7 +111,7 @@ void Bench::play(Input input) {
         return;
     }
     if (chasing()) chase(input);
-    else if (game.talk.on()) {
+    else if (game.talk.on() && !game.talk.across()) {
         const int which = game.talk.which;
         listen(input);
         if (game.gran.touch >= 0) game.gran.touch += kStep;
@@ -120,9 +120,10 @@ void Bench::play(Input input) {
                 returning = true;
                 back = 2;
                 game.gran.touch = -1;
-            } else return next_part();
+            } else if (which == Talk::kBasket) return next_part();
         }
-    } else play_six(input);
+    } else if (game.hat.wearer == Hat::kTaper) bring_hat(input);
+    else play_six(input);
     pose();
 }
 
@@ -131,44 +132,57 @@ void Bench::play_six(Input input) {
     game.near = {};
     if (back > 0) {
         game.step(kStep, {});
-        const bool peeks = peeking;
+        const bool peeks = peeking, jam = caught == kJam;
         step(input);
         if (peeks && !peeking && back > 0) game.gran.looks_back = true;
         if (!back) {
-            game.gran.looks_back = false;
             if (returning) {
                 returning = false;
                 begin(kAgain);
                 at_gate();
                 game.opening = State::kAgain;
-            } else call(yard_lines::kAsleep);
+            } else if (game.gran.looks_back && !game.talked[Talk::kLooked]) game.begin_talk(Talk::kLooked, 0);
+            else if (jam && jams == 1) game.begin_talk(Talk::kDidYouLook, 0);
+            else if (jam && jams == 2) call(yard_lines::kStill);
+            game.gran.looks_back = false;
         }
         return;
     }
     const bool first = !elapsed && round == kSix;
-    if (way.size() == 1 && !input.x && !input.y) {
+    const bool touch = input.act && !game.talk.on();
+    const bool outside = way.size() == 1 && !input.x && !input.y;
+    if (outside) {
         if (round == kSix) {
-            game.step(kStep, {});
+            listen(input);
             game.puffs.clear();
         }
-        if (first) call(yard_lines::kAsleep);
         elapsed += kStep;
-        return;
+    } else {
+        input.act = input.act && game.talk.across();
+        step(input);
     }
-    const bool touch = input.act;
-    input.act = false;
-    step(input);
-    if (first) call(yard_lines::kAsleep);
-    if (back) {
-        call(caught == kJam ? yard_lines::kJam : yard_lines::kFeet);
-        return;
+    if (first) game.begin_talk(Talk::kAtTheGate, 0);
+    if (!outside && line_left == 2 && !line.empty()) {
+        game.talk = {};
+        game.say(speaker, line);
     }
+    if (back) return;
+    if (round == kSix) {
+        stood = h.moves || game.saying.there() || game.talk.on() || near() ? 0 : stood + kStep;
+        if (!game.talk.on() && !woodpile && h.y > kWood.y && length(h.x - kWood.x, h.y - kWood.y) < 40) {
+            woodpile = true;
+            call(yard_lines::kBehindWood);
+        } else if (stood >= 15 && !idle) {
+            idle = true;
+            call(yard_lines::kIdle);
+        }
+    }
+    if (outside) return;
     if (round == kAgain && game.wind_at(kHouse.hearth.x, kHouse.hearth.y).x > 12 && game.wind.t > 2.45) {
         game.hat.wearer = Hat::kNobody;
-        call(yard_lines::kHat);
+        game.begin_talk(Talk::kCatchIt, 0);
         return;
     }
-    if (line_left == 2 && !line.empty()) game.say(speaker, line);
     if (round != kSix || !near()) return;
     game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
     if (!touch) return;
@@ -180,7 +194,7 @@ void Bench::play_six(Input input) {
 }
 
 void Bench::chase(Input input) {
-    input.ember = input.roll = input.sweep = input.stone = input.act = false;
+    input.ember = input.roll = input.sweep = input.stone = false;
     game.step(kStep, input);
     flying += kStep;
     auto& hat = game.hat;
@@ -201,7 +215,19 @@ void Bench::chase(Input input) {
         game.walk_to(her, hat.at.x - 22, hat.at.y, 74, kStep);
     if (hat.height > 8 || length(hat.at.x - h.x, hat.at.y - h.y) > 16) return;
     hat.wearer = Hat::kTaper;
-    game.begin_talk(Talk::kTooBig, 0);
+    if (!game.talk.on()) game.begin_talk(Talk::kTooBig, 0);
+}
+
+void Bench::bring_hat(Input input) {
+    input.ember = input.roll = input.sweep = input.stone = false;
+    game.step(kStep, input);
+    if (game.talk.on()) return;
+    if (!game.talked[Talk::kTooBig]) return game.begin_talk(Talk::kTooBig, 0);
+    const auto& her = game.people.front();
+    if (length(her.x - game.hero.x, her.y - game.hero.y) <= kReach) {
+        game.hat.wearer = Hat::kGran;
+        game.begin_talk(Talk::kBasket, 0);
+    }
 }
 
 }  // namespace reclaim

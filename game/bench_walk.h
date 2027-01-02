@@ -193,7 +193,12 @@ struct FirstGame {
         if (g.opening == State::kRiver) return river(g);
         if (g.opening >= State::kTwelve) return years(b);
         if (g.opening == State::kJourney) return {};
-        if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
+        if (b.back) return {};
+        if (g.hat.wearer == State::Hat::kTaper) {
+            const auto& her = g.people.front();
+            const double x = her.x - g.hero.x, y = her.y - g.hero.y, far = std::max(1., length(x, y));
+            return {x / far, y / far};
+        }
         if (g.opening == State::kSix && !b.catches) {
             Input in;
             in.skip = b.elapsed > 0.35 && b.elapsed < 0.95;  // let go before the line fills

@@ -23,16 +23,16 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
         Hand hand;
         BenchWalk walk;
         for (int i = 0; i < 1800; ++i) {
-            Input in = i < 2 ? Input{} : walk.press(b, way);
-            if (b.chasing()) {
+            Input in;
+            if (g.talk.across() || b.chasing() || g.hat.wearer == State::Hat::kTaper) {
                 FirstGame chase;
                 in = chase.press(b);
-            }
+            } else if (i >= 2) in = walk.press(b, way);
             press(devices, keys, in);
             devices.begin_step(tick++);
             b.play(hand.read(devices, g));
             steps++;
-            if (b.back || g.talk.on()) break;
+            if (b.back || (g.talk.on() && !g.talk.across())) break;
         }
         smell += b.caught == Bench::kJam;
         feet += b.caught == Bench::kFeet;
@@ -46,12 +46,12 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
         // Whoever Gran heard must get a second try, even if the gust came on the way back.
         if (b.back) {
             FirstGame retry;
-            for (int i = 0; i < 1200 && !g.talk.on(); ++i) {
+            for (int i = 0; i < 2400 && (!g.talk.on() || g.talk.across()); ++i) {
                 press(devices, keys, retry.press(b));
                 devices.begin_step(tick++);
                 b.play(hand.read(devices, g));
             }
-            if (!g.talk.on() || b.catches != 1) {
+            if (!g.talk.on() || g.talk.across() || b.catches != 1) {
                 std::printf("could not try again after seed %d, way %d, part %d\n", seed, way, part);
                 devices.stop();
                 return false;

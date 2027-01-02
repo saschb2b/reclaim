@@ -39,8 +39,8 @@ void Bench::begin(Round next) {
         prints.clear();
         catches = jams = 0;
         cup = true;
-        looked = goat = broom = woodpile = ran = soap = false;
-        say(yard_lines::kAsleep);
+        looked = noise = feet = idle = broom = woodpile = ran = soap = false;
+        say(yard_lines::kAtTheGate[0]);
     }
     if (round == kAgain) {
         // Keep the strip she swept. The same lull as on the heath comes first.
@@ -112,10 +112,10 @@ void Bench::catch_her(Caught how) {
             if (!soap) soap = true, say(yard_lines::kSoap);
         } else {
             if (!jams) say(yard_lines::kJam);
-            if (jams == 1) say(yard_lines::kStill);
+            if (jams == 1 && game.opening == State::kJourney) say(yard_lines::kStill);
             jams++;
         }
-    } else say(yard_lines::kFeet);
+    } else if (!feet) feet = true, say(yard_lines::kFeet);
     catches++;
 }
 
@@ -158,7 +158,7 @@ void Bench::step(Input input) {
         if (input.x >= -0.3) released = true;
         if (released && input.x < -0.3 && peeking) {
             peeking = false;
-            if (!looked) looked = true, say(yard_lines::kLooked);
+            if (!looked) looked = true, say(yard_lines::kLooked[0]);
         }
         if (!back) {
             if (hat_away() && game.opening == State::kJourney) return begin(kTwelve);
@@ -178,8 +178,8 @@ void Bench::step(Input input) {
     // The try begins as she steps through the gate. Nobody is caught while waiting outside.
     if (way.size() == 1 && round < kGrown && !input.x && !input.y) return;
     game.events.clear();
-    const bool touch = input.act;
-    input.act = false;
+    const bool touch = input.act && !game.talk.on();
+    input.act = input.act && game.talk.across();
     game.step(kStep, input);
     if (h.moves && round < kGrown) record({h.x, h.y});
     const bool sweep = std::any_of(game.events.begin(), game.events.end(), [](const Event& e) { return e.kind == Event::kSweeps; });
@@ -214,14 +214,16 @@ void Bench::step(Input input) {
     const auto heard = ear.listen(game.heard, gran, false, kStep);
     if (heard == Ear::kFound) return catch_her(kFeet);
     if (heard == Ear::kFirst) {
-        if (sweep && !broom) broom = true, say(yard_lines::kBroom);
-        else if (!sweep && h.run && !ran) ran = true, say(yard_lines::kRun);
-        else if (!sweep && !h.run && !goat) goat = true, say(yard_lines::kGoat);
+        if (sweep && !broom) {
+            broom = true;
+            if (game.opening == State::kSix) game.begin_talk(Talk::kBroom, 0);
+            else say(yard_lines::kBroom[0]);
+        } else if (!sweep && h.run && !ran) ran = true, say(yard_lines::kRun);
+        else if (!sweep && !h.run && !noise) noise = true, say(yard_lines::kNoise);
     }
     if (heard == Ear::kKnock && !woodpile && length(ear.at.x - kWood.x, ear.at.y - kWood.y) < 33) woodpile = true, say(yard_lines::kWood);
     if (near() && touch) {
-        if (round == kSix) say(yard_lines::kAsleepReply);
-        else say(round == kAgain ? yard_lines::kWin : yard_lines::kBest);
+        say(round == kTwelve ? yard_lines::kBest : yard_lines::kWin);
         begin(round == kSix ? kAgain : round == kAgain ? kTwelve : kGrown);
     }
 }

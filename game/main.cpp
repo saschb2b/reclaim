@@ -657,7 +657,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                     if (seen.x < 0.035 || seen.x > 0.965 || seen.y < 0.15 || seen.y > 0.9) return false;
                 }
             }
-            if (rules_.talk.on() && rules_.at_bench && rules_.talk.t > 2 && rules_.talk.which != reclaim::Talk::kMyTurn) {
+            if (rules_.talk.on() && !rules_.talk.across() && rules_.at_bench && rules_.talk.t > 2 && rules_.talk.which != reclaim::Talk::kMyTurn) {
                 const auto& other = rules_.people.at(static_cast<size_t>(rules_.talk.who));
                 const auto middle = view_.seen((rules_.hero.x + other.x) / 2, (rules_.hero.y + other.y) / 2);
                 if (std::abs(middle.x - 0.5) > 0.09 || view_.magnification() < 1.4) {

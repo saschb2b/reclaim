@@ -29,7 +29,7 @@ struct Bench {
     double scent = 0, elapsed = 0, back = 0, stood = 0, line_left = 0;
     int catches = 0, jams = 0;
     bool cup = true, noticed = false, looked = false, peeking = false;
-    bool released = false, goat = false, broom = false, woodpile = false, ran = false, soap = false;
+    bool released = false, noise = false, feet = false, idle = false, broom = false, woodpile = false, ran = false, soap = false;
     std::string line;
     int speaker = 0;
 
@@ -62,6 +62,7 @@ private:
     bool returning = false;
     void play_six(Input input);
     void chase(Input input);
+    void bring_hat(Input input);
     void pose();
     void say(Talk::Step words);
     void call(Talk::Step words) { game.say(game.who_does(words), words.text); }
