@@ -6,6 +6,7 @@
 #include "game/look/her_room.h"
 #include "game/look/sky.h"
 #include "game/look/trees.h"
+#include "view/all_around.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -48,6 +49,12 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
         rooms_.use({is_full(quality), is_full(quality), quality == Quality::kSmallest});
     }
     shown_ = shown;
+    if (low_eye.way == LowEye::kAround) {
+        shaders_.see_around();
+        shaders_.go_around(true);
+        shaders_.choose(quality);
+        AllAround::set(true);
+    }
     // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
     double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
     // Keep the gate and bench in the same picture. A narrow window follows her a little way.
@@ -71,6 +78,11 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
     const auto pixels = [](double all, int of, double game) { return static_cast<int>(std::lround(all * of / game)); };
     scene_.set_size({pixels(scene_.camera.width(), fitting.scene.width, Scene::kWidth), pixels(scene_.camera.height(), fitting.scene.height, Scene::kHeight)});
     lens_.open(static_cast<int>(std::lround(scene_.camera.width())), static_cast<int>(std::lround(scene_.camera.height())));
+    if (low_eye.way == LowEye::kAround) {
+        scene_.set_size(shown, true);
+        lens_.close();
+        lens_.open(static_cast<int>(std::lround(Scene::kHeight * low_eye.at.aspect)), Scene::kHeight);
+    } else if (low_eye.way == LowEye::kLow) scene_.set_size(shown);
     scene_.choose_hero(0, Taper::kName);
     if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
@@ -323,6 +335,7 @@ void LandView::put_dark(const Rules& state) {
 
 void LandView::light(const Rules& state, int passed) {
     Sky sky = sky_of(state);
+    hour_ = sky.hour;
     sky.noon.clouds *= static_cast<float>(much_clouds_);
     // The lighter qualities light what stands at its corners alone, and the rim of a cloud would end at each wall. They keep faint ones without a rim.
     constexpr float kFaint = 0.24f;
@@ -343,6 +356,55 @@ void LandView::set_stands(const Rules& state) {
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
 }
 
+// The sky goes up evenly from the hills, and these lie so far away that nothing of a scene moves them.
+void LandView::draw_afar() {
+    const TiltedCamera& camera = scene_.camera;
+    const Graphics::Plain plain = graphics_.plain();
+    graphics_.set_shader(-1);
+    graphics_.set_blend_factors(2, 6, 1, 2);
+    const auto packed = [](const Colour& of, double much) {
+        const auto byte = [&](float part) { return static_cast<uint32_t>(std::lround(255 * clamp(static_cast<double>(part) * much, 0, 1))); };
+        return 0xff000000u | byte(of.blue) << 16 | byte(of.green) << 8 | byte(of.red);
+    };
+    const auto four = [&](double left, double top, double right, double bottom, double right_top, double right_bottom, uint32_t above, uint32_t below) {
+        Vertex* const corner = graphics_.quads(1, plain.texture);
+        const double across[4] = {left, right, right, left}, down[4] = {top, right_top, right_bottom, bottom};
+        for (int i = 0; i < 4; i++) corner[i] = {static_cast<float>(across[i]), static_cast<float>(down[i]), i < 2 ? above : below, plain.u, plain.v};
+    };
+    constexpr double kFar = 2600;
+    constexpr int kColumns = 96, kRows = 12;
+    const TiltedCamera::Way eye = camera.eye();
+    const double turn = camera.turn() * kPi / 180, ahead_x = std::sin(turn), ahead_y = -std::cos(turn), wide = camera.width(), high = camera.height();
+    const auto seen = [&](double aside, double up) {
+        return camera.project(static_cast<double>(eye.x) + kFar * (ahead_x - ahead_y * aside), static_cast<double>(eye.y) + kFar * (ahead_y + ahead_x * aside), static_cast<double>(eye.z) + up);
+    };
+    const double horizon = seen(0, 0).y, top = seen(0, kFar * 0.55).y;
+    const auto sky_at = [&](double y) { return mix(hour_.horizon, hour_.zenith, static_cast<float>(std::pow(clamp((horizon - y) / std::max(horizon - top, 1.0), 0, 1), 0.7))); };
+    for (int i = 0; i < kRows; i++) {
+        const double from = high * i / kRows, to = high * (i + 1) / kRows;
+        four(0, from, wide, to, from, to, packed(sky_at(from), 1), packed(sky_at(to), 1));
+    }
+    for (int i = 0; i < 260; i++) {
+        const double aside = 3.2 * (noise(i * 7.31, 3.7, 41) - 0.5) * 2, up = kFar * (0.05 + 1.2 * noise(i * 3.17, 9.1, 42)), size = 0.25 + 0.35 * noise(i * 5.3, 1.9, 43);
+        const TiltedCamera::Point at = seen(aside, up);
+        const uint32_t light = static_cast<uint32_t>(std::lround(200 * static_cast<double>(hour_.stars) * (0.35 + 0.65 * noise(i * 2.7, 4.4, 44)))) << 24 | 0xfff0e0u;
+        four(at.x, at.y, at.x + size, at.y + size, at.y, at.y + size, light, light);
+    }
+    const uint32_t dark = packed(mix(hour_.horizon, hour_.zenith, 0.5f), 0.45), plain_far = packed(hour_.horizon, 0.75), plain_near = packed(hour_.horizon, 0.5);
+    four(0, horizon, wide, high, horizon, high, plain_far, plain_near);
+    const double across = 1.15 * wide / high * 0.5;
+    const auto hill = [&](double aside) {
+        const double way = camera.turn() / 57.3 + aside;
+        return 34 + 70 * noise(way * 5 + 31, 2.2, 45) + 22 * noise(way * 17 + 11, 5.1, 46);
+    };
+    for (int i = 0; i < kColumns; i++) {
+        const double a = across * (2.0 * i / kColumns - 1), b = across * (2.0 * (i + 1) / kColumns - 1);
+        const TiltedCamera::Point left = seen(a, hill(a)), right = seen(b, hill(b));
+        four(left.x, left.y, right.x, horizon + 0.3, right.y, horizon + 0.3, dark, dark);
+    }
+    graphics_.set_blend_factors(5, 6, 1, 2);
+}
+
 // --- The picture ---------------------------------------------------------------------------------------------------------
 
 void LandView::draw(const Rules& state, const Rectangle& to) {
@@ -355,11 +417,34 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     if (is_close) middle_ = close_to_;
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
+    const bool is_low = low_eye.way != LowEye::kNone;
+    if (is_low && drawn_low_) scene_.camera = game_view_;
     scene_.camera.aim(0);
     constexpr double kNear = 1.5;
     scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, is_close ? close_ : yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
-    scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    if (low_eye.way == LowEye::kAround) {
+        const int most = Atlas::around(is_full(quality_));
+        scene_.begin_around({0, 0, static_cast<float>(state.land.width), static_cast<float>(state.land.height)}, {most, most}, middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0,
+                            low_eye.at.x, low_eye.at.y, std::max(passed, 1));
+    } else scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    if (is_low) {
+        game_view_ = scene_.camera, drawn_low_ = true;
+        TiltedCamera::Follow eye = low_eye.at;
+        eye.z += state.land.height_at(eye.x, eye.y);
+        eye.west = 0, eye.north = 0, eye.east = state.land.width, eye.south = state.land.height;
+        if (low_eye.way == LowEye::kAround) {
+            scene_.camera.take(eye);
+            scene_.around_x = eye.x, scene_.around_y = eye.y, scene_.around_z = state.land.height_at(eye.x, eye.y);
+        } else {
+            const double high = 2 * eye.away * std::tan(eye.view / 2 * kPi / 180);
+            TiltedCamera::Shot shot;
+            shot.x = eye.x, shot.y = eye.y, shot.z = eye.z, shot.away = eye.away, shot.tilt = 90 - eye.down;
+            shot.width = high * eye.aspect, shot.height = high;
+            shot.north = eye.y - 700, shot.south = eye.y + eye.away - 4, shot.crowns = shot.south;
+            scene_.camera.take(shot);
+        }
+    }
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
@@ -381,6 +466,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
+    if (is_low) contents.behind = {this, [](void* self) { static_cast<LandView*>(self)->draw_afar(); }};
     const int canvas = scene_.draw(contents);
     if (after) after("Scene");
     graphics_.set_settings(before);
@@ -397,6 +483,10 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     lens_.focus_on({0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
     from.is_whole = true;
+    if (low_eye.way == LowEye::kAround) {
+        from.depths = scene_.depths(), from.blur = 0.25;
+        from.air = hour_.horizon, from.far = {260, 1 / 900.0f, 0.9f};
+    }
     lens_.draw(from, to);
     graphics_.set_settings(before);
     graphics_.release_recordings();

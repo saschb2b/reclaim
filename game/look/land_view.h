@@ -73,6 +73,12 @@ public:
     beyond::TiltedCamera::Sides slack;
     void draw_back(const beyond::TiltedCamera::Sides& more);  // no more than that, and only until the next open()
     std::function<void(const beyond::Hour&)> over_the_edge;
+    // And a trial for the scenes of the story: an eye low over the ground, which has to be chosen before open(). kAround sees everything from all sides and needs depths, kLow
+    // looks to the north and draws from the back to the front as always.
+    struct LowEye {
+        enum Way { kNone, kAround, kLow } way = kNone;
+        beyond::TiltedCamera::Follow at;
+    } low_eye;
 
 private:
     bool prepare_land(const Rules& state);
@@ -82,6 +88,7 @@ private:
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
     void put_dark(const Rules& state);
+    void draw_afar();  // behind the land for the low eye: the sky, a line of hills and the plain before them
 
     beyond::Graphics& graphics_;
     beyond::ShaderSet& shaders_;
@@ -121,6 +128,9 @@ private:
     beyond::Stage stage_;
     beyond::Size before_above_{};
     beyond::TiltedCamera::Sides usual_;
+    beyond::TiltedCamera game_view_;
+    bool drawn_low_ = false;
+    beyond::Hour hour_;
 };
 
 }  // namespace reclaim

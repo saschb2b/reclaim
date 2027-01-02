@@ -545,6 +545,7 @@ void Scene::draw_around(const Frame& frame, const Contents& contents) {
     graphics_.clear_depth();
     const bool is_outside = contents.horizon && !contents.sky && Horizon::is_there(rooms_);
     if (is_outside) graphics_.clear(0);
+    else if (contents.behind.draw) look_at_all(), contents.behind.draw(contents.behind.self);
     else draw_back(frame, contents);
     air_.begin(frame, contents.flying ? *contents.flying : contents.effects.particles(), contents.effects.shown(), contents.effects.pieces(), &water);
     if (!has_cut_) thinning_.clear();

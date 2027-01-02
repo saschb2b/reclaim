@@ -186,6 +186,13 @@ int main(int argc, char** argv) {
         rules.hero.young = true;
     } else if (land == "home" || land == "yard") rules.start_home(land == "yard");
     else rules.start_heath(land == "awake" && !given.count("days"));
+    if (given.count("sip")) {  // sip=-1 (the three at the lake, and she kneels beside them), or sip=WHICH,TICKS (that one wakes)
+        int which = -1, ticks = 0;
+        std::sscanf(word("sip", "").c_str(), "%d,%d", &which, &ticks);
+        rules.start_sip();
+        rules.hero.x = reclaim::LastSip::knees.x, rules.hero.y = reclaim::LastSip::knees.y, rules.hero.dir = reclaim::kPi, rules.hero.sits = true;
+        rules.sip.phase = which < 0 ? reclaim::LastSip::kChoose : reclaim::LastSip::kWake, rules.sip.at = static_cast<int8_t>(which), rules.sip.ticks = ticks;
+    }
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
@@ -194,7 +201,7 @@ int main(int argc, char** argv) {
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
-    rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
+    rules.hero.dir = number("walk", given.count("sip") ? 180 : 90) * reclaim::kPi / 180;
     rules.cut = {};
     if (given.count("few")) rules.wolves.resize(std::min(rules.wolves.size(), static_cast<size_t>(number("few", 3))));
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
@@ -250,6 +257,18 @@ int main(int argc, char** argv) {
     double begun = now();
     ShaderSet shaders(graphics);
     reclaim::LandView view(engine.world, drawing, shaders);
+    if (given.count("near")) {  // near=X,Y,SIZE: the game's camera so many times as near
+        double x = 0, y = 0, much = 1;
+        std::sscanf(word("near", "").c_str(), "%lf,%lf,%lf", &x, &y, &much);
+        view.look_closely(x, y, much);
+    }
+    if (given.count("eye")) {  // eye=WAY,X,Y,Z,AWAY,DOWN,TURN,VIEW: LandView::LowEye, as TiltedCamera::Follow has them
+        int way = 0;
+        auto& at = view.low_eye.at;
+        std::sscanf(word("eye", "").c_str(), "%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &way, &at.x, &at.y, &at.z, &at.away, &at.down, &at.turn, &at.view);
+        at.aspect = static_cast<double>(size.width) / size.height;
+        view.low_eye.way = static_cast<reclaim::LandView::LowEye::Way>(way);
+    }
     view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);
     begun = now();
