@@ -1,1 +1,1 @@
-- **One hears on what Taper walks:** earth, grass, sand, stone or shallow water. What the pack can hear is as loud for you.
+- **One hears on what Taper walks:** earth, grass, sand, stone or shallow water. A step that carries further is a little louder for you, too, but never as loud as a blow.
