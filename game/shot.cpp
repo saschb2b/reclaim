@@ -267,6 +267,7 @@ int main(int argc, char** argv) {
         auto& at = view.low_eye.at;
         std::sscanf(word("eye", "").c_str(), "%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &way, &at.x, &at.y, &at.z, &at.away, &at.down, &at.turn, &at.view);
         at.aspect = static_cast<double>(size.width) / size.height;
+        view.low_eye.fine = static_cast<int>(number("fine", 48));
         view.low_eye.way = static_cast<reclaim::LandView::LowEye::Way>(way);
     }
     view.open(size, quality, is_yard);

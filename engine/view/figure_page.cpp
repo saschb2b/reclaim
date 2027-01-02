@@ -143,7 +143,7 @@ int FigurePage::fine_for(const std::vector<Stand>& stands, const TiltedCamera& c
     const double wanted = std::max(2 * static_cast<double>(dense) * size, 1.0);
     if (!camera.is_around()) return std::max(std::min(static_cast<int>(std::lround(wanted)), kFinest), std::min(static_cast<int>(std::lround(kEnough * static_cast<double>(dense) * camera.near())), kFinestNear));
     if (size <= 0 || (wanted <= fine_ && fine_ <= wanted * kLarger)) return std::max(fine_, 1);
-    return std::min((static_cast<int>(std::ceil(wanted)) + kSteps - 1) / kSteps * kSteps, kFinest);
+    return std::min((static_cast<int>(std::ceil(wanted)) + kSteps - 1) / kSteps * kSteps, std::max(kFinest, finest_around));
 }
 
 int FigurePage::below_heroes(int fine, int count) const { return kHeight + (HeroFigure::kTallest * fine + kGap) * ((count + kAbreast - 1) / kAbreast); }

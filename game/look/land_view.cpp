@@ -7,6 +7,7 @@
 #include "game/look/sky.h"
 #include "game/look/trees.h"
 #include "view/all_around.h"
+#include "view/figure_page.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -54,6 +55,7 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
         shaders_.go_around(true);
         shaders_.choose(quality);
         AllAround::set(true);
+        FigurePage::finest_around = low_eye.fine;
     }
     // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
     double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
@@ -379,13 +381,14 @@ void LandView::draw_afar() {
         return camera.project(static_cast<double>(eye.x) + kFar * (ahead_x - ahead_y * aside), static_cast<double>(eye.y) + kFar * (ahead_y + ahead_x * aside), static_cast<double>(eye.z) + up);
     };
     const double horizon = seen(0, 0).y, top = seen(0, kFar * 0.55).y;
-    const auto sky_at = [&](double y) { return mix(hour_.horizon, hour_.zenith, static_cast<float>(std::pow(clamp((horizon - y) / std::max(horizon - top, 1.0), 0, 1), 0.7))); };
+    const Colour low_light = hour_.horizon * 2.2f;
+    const auto sky_at = [&](double y) { return mix(low_light, hour_.zenith, static_cast<float>(std::pow(clamp((horizon - y) / std::max(horizon - top, 1.0), 0, 1), 0.55))); };
     for (int i = 0; i < kRows; i++) {
         const double from = high * i / kRows, to = high * (i + 1) / kRows;
         four(0, from, wide, to, from, to, packed(sky_at(from), 1), packed(sky_at(to), 1));
     }
     for (int i = 0; i < 260; i++) {
-        const double aside = 3.2 * (noise(i * 7.31, 3.7, 41) - 0.5) * 2, up = kFar * (0.05 + 1.2 * noise(i * 3.17, 9.1, 42)), size = 0.25 + 0.35 * noise(i * 5.3, 1.9, 43);
+        const double aside = 3.2 * (noise(i * 7.31, 3.7, 41) - 0.5) * 2, up = kFar * (0.05 + 1.2 * noise(i * 3.17, 9.1, 42)), size = high / 224 * (0.25 + 0.35 * noise(i * 5.3, 1.9, 43));
         const TiltedCamera::Point at = seen(aside, up);
         const uint32_t light = static_cast<uint32_t>(std::lround(200 * static_cast<double>(hour_.stars) * (0.35 + 0.65 * noise(i * 2.7, 4.4, 44)))) << 24 | 0xfff0e0u;
         four(at.x, at.y, at.x + size, at.y + size, at.y, at.y + size, light, light);

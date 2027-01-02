@@ -78,6 +78,7 @@ public:
     struct LowEye {
         enum Way { kNone, kAround, kLow } way = kNone;
         beyond::TiltedCamera::Follow at;
+        int fine = 48;  // pixels of a figure for one of the game
     } low_eye;
 
 private:
