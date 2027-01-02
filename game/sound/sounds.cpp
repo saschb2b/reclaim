@@ -4,6 +4,7 @@
 
 #include "game/rules/bench.h"
 #include "game/rules/fallen.h"
+#include "game/rules/small_one.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
 
@@ -13,7 +14,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -201,10 +202,11 @@ void Sounds::burn(double seconds, const Rules& state) {
     shot(which, much * loud::kCrackles * strong * 2.2, at.x, at.y, state, rolls_.between(0.85, 1.2));
 }
 
-// What the pack can hear is as loud for whoever plays: the rules say how far a step carries, and twice as far is 6 dB more. What it falls on gives it only its colour.
+// What the pack can hear is heard by whoever plays, too. But steps go on for hours, so none is ever as loud as a blow (tests/sound_balance.cpp). Twice as far is only 3.6 dB more.
+// Ground that carries far is dry: one knows it by its sharp cracks, and by the wind, which steps back as long as she walks on it.
 // The rules also say what lies under the foot, so nobody hears straw where the pack hears earth.
 void Sounds::walk(const Rules& state) {
-    constexpr double kCarries = 38;  // a step at her usual pace on what is quiet
+    constexpr double kCarries = 38, kBelowBlows = 0.28, kOfWay = 0.6, kDry = 55;  // so far carries a step at her usual pace on what is quiet
     for (const Event& event : state.events) {
         const bool wades = event.kind == Event::kWade;
         if (event.kind != Event::kFoot && !wades) continue;
@@ -217,13 +219,13 @@ void Sounds::walk(const Rules& state) {
         struct Kind { int walks, end, runs; double much; };
         const auto kind = [&]() -> Kind {
             switch (under) {
-            case Footing::kWater: return {kWadeSteps, kWadeEnd, -1, loud::kWade};
-            case Footing::kGrass: return {kGrassSteps, kGrassEnd, kRuns + kRunsOfEach, loud::kGrass * (0.7 + 0.5 * std::min(blades, 1.0))};
-            case Footing::kSand: return {kSandSteps, kSandEnd, kRuns + 2 * kRunsOfEach, loud::kSand};
-            case Footing::kStone: return {kStoneSteps, kStoneEnd, kRuns + 3 * kRunsOfEach, loud::kStone};
-            case Footing::kStraw: return {kStrawSteps, kStrawEnd, kStrawRuns, loud::kStraw};
-            case Footing::kBoards: return {kPlankSteps, kPlankEnd, kPlankRuns, loud::kPlank};
-            case Footing::kHeather: return {kHeatherSteps, kHeatherEnd, kHeatherRuns, loud::kHeather};
+            case Footing::kWater: return {kWadeSteps, kWadeEnd, -1, 0.93 * loud::kWade};
+            case Footing::kGrass: return {kGrassSteps, kGrassEnd, kRuns + kRunsOfEach, 0.83 * loud::kGrass * (0.7 + 0.5 * std::min(blades, 1.0))};
+            case Footing::kSand: return {kSandSteps, kSandEnd, kRuns + 2 * kRunsOfEach, 0.84 * loud::kSand};
+            case Footing::kStone: return {kStoneSteps, kStoneEnd, kRuns + 3 * kRunsOfEach, 1.14 * loud::kStone};
+            case Footing::kStraw: return {kStrawSteps, kStrawEnd, kStrawRuns, 0.72 * loud::kStraw};
+            case Footing::kBoards: return {kPlankSteps, kPlankEnd, kPlankRuns, 0.83 * loud::kPlank};
+            case Footing::kHeather: return {kHeatherSteps, kHeatherEnd, kHeatherRuns, 0.71 * loud::kHeather};
             default: return {kEarthSteps, kEarthEnd, kRuns, loud::kEarth};
             }
         }();
@@ -232,13 +234,14 @@ void Sounds::walk(const Rules& state) {
 
         // Whoever goes slowly rolls the foot down: it takes longer and is a little darker. She was a child on the last evening.
         const double pace = since_foot_ > 0 ? length(event.x - foot_x_, event.y - foot_y_) / since_foot_ : 98;
-        const double loud = far / kCarries * (state.hero.young ? 0.8 : 1) * rolls_.between(0.85, 1.06);
+        const double loud = kBelowBlows * std::pow(far / kCarries, kOfWay) * (state.hero.young ? 0.8 : 1) * rolls_.between(0.85, 1.06);
         const double pitch = rolls_.between(0.94, 1.06) * (state.hero.young ? 1.10 : 1) * lerp(0.88, 1, clamp(pace / 98, 0, 1));
         left_foot_ = !left_foot_;
+        if (!wades && carries(under) * (1 - 0.55 * state.rain) > kDry) hushed_ = 0.5;
         // In the autumn nobody has swept, and there are the heaps that she sweeps herself. Leaves lie between the foot and the ground.
         const double lie = wades ? 0 : std::sqrt(fallen_at(state, event.x, event.y));
         mixer.play(one_of(from, to, last_foot_), 60, false, loud * (1 - 0.65 * lie) * kind.much, 0, pitch, left_foot_ ? -0.09 : 0.09);
-        if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, loud * lie * loud::kLeaf, 0, pitch * (runs ? 1.12 : 1), left_foot_ ? -0.09 : 0.09);
+        if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, 0.84 * loud * lie * loud::kLeaf, 0, pitch * (runs ? 1.12 : 1), left_foot_ ? -0.09 : 0.09);
         if (!wades && state.is_home() && under == Footing::kEarth && state.wet > 0.3) mixer.play(one_of(kWadeSteps, kWadeEnd, last_leaf_), 55, false, loud * state.wet * loud::kSoaked, 0, 1.25 * pitch, left_foot_ ? -0.09 : 0.09);  // soaked earth
         foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
     }
@@ -382,10 +385,28 @@ void Sounds::yard(double seconds, const Rules& state) {
     }
 }
 
+// The small one wakes: the earth on it cracks, a piece falls, one eye looks at her, and nothing is heard. Then it shakes itself, and the rest goes.
+void Sounds::crack(const Rules& state) {
+    constexpr double kCracks = 0.158 * SmallOne::kWaking, kShakes = 0.604 * SmallOne::kWaking;  // as the picture shows them (look/figures.cpp, chick.py)
+    const SmallOne* const small = crust.on;
+    const bool is_waking = small && crust.left && small->is_there && small->does == SmallOne::kWakes;
+    const auto begins = [&](double at) { return is_waking && wakes_ < at && small->t >= at && small->t < at + 0.1; };
+    if (begins(kCracks)) shot(kCrustCracks, loud::kCrust, small->x, small->y, state);
+    if (begins(kShakes)) shot(kCrustShakes, loud::kCrust, small->x, small->y, state);
+    int on_it = 0;
+    for (int i = 0; i < 3 && small && crust.left; i++) {
+        if (small->is_there && crust.left(*small, i) > 0.5) on_it |= 1 << i;
+        else if (earth_ >> i & 1 && is_waking) shot(kCrustFalls + i, loud::kCrust, small->x, small->y, state);
+    }
+    earth_ = on_it, wakes_ = is_waking ? small->t : -1;
+}
+
 void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (!made_.load(std::memory_order_acquire)) return;
     if (!begun_) begin();
     since_foot_ += seconds;
+    hushed_ -= seconds;
+    hush_ = louder(hush_, hushed_ > 0 ? 1 : 0, seconds, 0.05, 0.7);
     blow(seconds, state, gusts);
     burn(seconds, state);
     walk(state);
@@ -395,13 +416,14 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     sleep(seconds, state);
     heap(state);
     yard(seconds, state);
+    crack(state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;
     if (state.cut.kind == Cut::kFade) dark = clamp(std::min(state.cut.t, state.cut.hold + 1.2 - state.cut.t) / 0.6, 0, 1);
     const double least = state.story.at >= 8 ? 0 : 0.30;
     shown_ = louder(shown_, lerp(1, least, dark), seconds, state.autumn && state.cut.on() ? 0.9 : 0.45, 0.16);
-    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.65 * under_brim_), 1000 * seconds);
+    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.7 * hush_) * (1 - 0.65 * under_brim_), 1000 * seconds);
     mixer.set_group_gain(kFireGroup, shown_ * (1 - 0.74 * lays_), 1000 * seconds);
     mixer.set_group_gain(kStepGroup, shown_, 1000 * seconds);
     mixer.set_group_gain(kDeepGroup, shown_, 1000 * seconds);

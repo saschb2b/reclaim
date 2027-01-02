@@ -1,4 +1,4 @@
-// What lies under her foot is heard: straw, leaves and heather are louder and brighter than what is quiet, on a small speaker, too. It asks the rules what is where and how far it carries.
+// What lies under her foot is heard: straw, leaves and heather are sharper than what is quiet, on a small speaker, too. They are not much louder (sound_balance.cpp). It asks the rules what is where and how far it carries.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -77,7 +77,7 @@ int main() {
     Ground grounds[] = {{"earth", Footing::kEarth, false, {}, {}}, {"grass", Footing::kGrass, false, {}, {}}, {"sand", Footing::kSand, false, {}, {}}, {"stone", Footing::kStone, false, {}, {}},
                         {"straw", Footing::kStraw, true, {}, {}}, {"leaves", Footing::kFallen, true, {}, {}}, {"heather", Footing::kHeather, true, {}, {}}, {"boards", Footing::kBoards, true, {}, {}}};
     bool all_there = true, all_run = true;
-    double loudest = -99, quietest = 99, loudest_small = -99, quietest_small = 99;
+    double loudest_small = -99, quietest_small = 99;
     int most = 0;
     for (Ground& one : grounds) {
         one.walks = steps_on(sounds, one.footing, false), one.runs = steps_on(sounds, one.footing, true);
@@ -87,17 +87,15 @@ int main() {
             continue;
         }
         printf("%-8s walks %6.1f dB, on a small speaker %6.1f, runs %6.1f and %6.1f, most %5d and %5d\n", one.name, one.walks.whole, one.walks.small, one.runs.whole, one.runs.small, one.walks.most, one.runs.most);
-        all_run = all_run && one.runs.whole > one.walks.whole + 3;
+        all_run = all_run && one.runs.whole > one.walks.whole + 2.5;
         most = std::max({most, one.walks.most, one.runs.most});
-        double &whole = one.is_loud ? quietest : loudest, &small = one.is_loud ? quietest_small : loudest_small;
-        whole = one.is_loud ? std::min(whole, one.walks.whole) : std::max(whole, one.walks.whole);
+        double& small = one.is_loud ? quietest_small : loudest_small;
         small = one.is_loud ? std::min(small, one.walks.small) : std::max(small, one.walks.small);
     }
     const Step &earth = grounds[0].walks;
     check(all_there, "straw, leaves, heather and boards are somewhere in the land");
-    check(quietest > earth.whole + 3, "each of them is louder than earth");
-    check(quietest_small > earth.small + 5, "and more so on a small speaker");
-    check(quietest > loudest, "none of them is as quiet as something quiet");
+    check(quietest_small > earth.small + 2, "what is sharp in each of them is louder than in earth");
+    check(quietest_small > loudest_small, "and louder than in anything that is quiet");
     check(all_run, "whoever runs is louder on each ground");
     check(most < 32700, "nothing is cut off, not even when she runs");
     printf("%d wrong\n", wrong);
