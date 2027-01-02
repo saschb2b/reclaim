@@ -88,6 +88,7 @@ struct BenchWalk {
 
 // Come back once for jam, then stop at the sound of the straw. Run after the hat where it lands.
 struct FirstGame {
+    static constexpr int kLimit = 6 * 60 * 60;  // six minutes including the time to read each reply
     BenchWalk hands;
     int wait = 0;
     bool again = false;
@@ -187,27 +188,12 @@ struct FirstGame {
     }
     Input press(const Bench& b) {
         const auto& g = b.game;
-        if (g.talk.on()) {
-            Input reading = g.opening == State::kSwapped ? years(b) : Input{};
-            reading.act = g.talk.t + 1. / 60 >= g.talk.lasts();
-            return reading;
-        }
-        if (g.opening == State::kAutumn) return morning(g);
-        if (g.opening == State::kRiver) return river(g);
-        if (g.opening >= State::kTwelve) return years(b);
-        if (g.opening == State::kJourney) return {};
-        if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
-        if (g.opening == State::kSix && !b.catches) {
-            Input in;
-            in.skip = b.elapsed > 0.35 && b.elapsed < 0.95;  // let go before the line fills
-            if (b.elapsed >= 1.8) in.x = -1;
-            return in;
-        }
-        if (g.opening == State::kAgain && !again) hands = {}, again = true;
-        if (b.chasing()) {
+        const bool next = g.talk.on() && g.talk.t + 1. / 60 >= g.talk.lasts();
+        if (g.opening == State::kAgain && b.chasing()) {
             const auto& h = g.hero;
             Input in;
             in.run = true;
+            in.act = next;
             // From the near side go round the wood pile before turning east.
             if (h.x < Bench::kWood.x && h.y < Bench::kWood.y + 22) in.y = 1;
             else if (h.y < 296) in.y = 1;
@@ -215,7 +201,29 @@ struct FirstGame {
             else in.y = sign(g.hat.at.y - h.y);
             return in;
         }
-        if (!again && b.near() && wait++ < 78) return {};
+        if (g.opening == State::kAgain && g.hat.wearer == State::Hat::kTaper &&
+            (!g.talk.on() || (g.talk.which == Talk::kTooBig && g.saying.who == 0 && g.saying.t > 1))) {
+            const auto& her = g.people.front();
+            const double x = her.x - g.hero.x, y = her.y - g.hero.y, far = length(x, y);
+            Input in;
+            if (far > 18) in.x = x / far, in.y = y / far;
+            in.act = next;
+            return in;
+        }
+        if (g.talk.on()) {
+            Input reading = g.opening == State::kSwapped ? years(b) : Input{};
+            reading.act = next;
+            reading.skip = g.talk.which == Talk::kAtTheGate && b.elapsed > 0.35 && b.elapsed < 0.95;  // let go before the line fills
+            return reading;
+        }
+        if (g.opening == State::kAutumn) return morning(g);
+        if (g.opening == State::kRiver) return river(g);
+        if (g.opening >= State::kTwelve) return years(b);
+        if (g.opening == State::kJourney) return {};
+        if (b.back) return {};
+        if (g.opening == State::kSix && !b.catches) return b.elapsed ? Input{-1, 0} : Input{};
+        if (g.opening == State::kAgain && !again) hands = {}, again = true;
+        if (!again && b.near() && (g.saying.there() || wait++ < 78)) return {};
         return hands.press(b, again ? BenchWalk::kWest : BenchWalk::kWait);
     }
 };
