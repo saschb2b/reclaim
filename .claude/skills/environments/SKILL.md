@@ -23,7 +23,7 @@ The numbers are the order in which it is made. The carpet lies lowest and still 
 
 ## First a page
 
-Before anybody builds, `maps` answers ten questions on one page:
+Before anybody builds, somebody [looks at pictures of real places of this kind](../find-references/SKILL.md). Then `maps` answers ten questions on one page:
 
 1. What does one decide here? Or does one rest, look or find the way, and what does one take along from it?
 2. Which [law of the land](../../../docs/GAME.md) does one see, and by what? On the heath it is the wind.

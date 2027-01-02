@@ -61,7 +61,7 @@ The lead answers. After this the owner sees it.
 
 After steps 2 and 3. Start a fresh agent, give it this text and nothing else, and put the paths in. Do not say what you think of the place, and do not say what you are unsure of: it would find just that.
 
-PICTURES are the ones by day, at night and with the pack, dry, on the day of the water and long after it, out of the folder beside the sheet. The sheet comes later, because its red lines say where one should look.
+PICTURES are the ones by day, at night and with the pack, dry, on the day of the water and long after it, out of the folder beside the sheet. For gate 2 add one by day in grey, 480 wide. The sheet comes later, because its red lines say where one should look.
 
 ```text
 You judge a place in a game. You have not built it, and nobody will be hurt by your answer.

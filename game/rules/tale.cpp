@@ -456,11 +456,11 @@ void Rules::step(double dt, Input input) {
     if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
-        if (!talk.on() || talk.runs() || clock >= kSunset) clock += dt / kDay;  // The evening waits for two who talk.
+        if (!talk.on() || talk.runs() || clock >= pack_leaves()) clock += dt / kDay;  // The evening waits for two who talk.
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
-    if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
+    if (clock < pack_leaves() || clock >= kDawn) passed = 0, quiet = 0;
     else if (passed) quiet += dt;
     step_people(dt);
     step_bowl(dt);

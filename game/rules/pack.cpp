@@ -22,10 +22,11 @@ double leave(const Land::PackWay& way, int k, Point first) {
 // Walk the missed bends in silence. Anybody still fighting on an old journey keeps that fight.
 void Rules::place_pack() {
     passed = 0, quiet = 0;
-    if (clock < kSunset || clock >= kDawn) return;
+    const double leaves_at = pack_leaves();
+    if (clock < leaves_at || clock >= kDawn) return;
     const double until = clock, now = time, water = wake;
     constexpr double dt = 1.0 / 30;
-    for (clock = kSunset; clock < until; clock += dt / kDay) {
+    for (clock = leaves_at; clock < until; clock += dt / kDay) {
         time += dt;  // They look for a better way every now and then.
         if (awake && water < kLongAgo) wake = std::max(0., water - (until - clock));
         if (passed) quiet += dt;
@@ -44,7 +45,7 @@ void Rules::place_pack() {
 
 void Rules::pack_day(Beast& w, double dt, bool silent) {
     const auto& way = land.pack;
-    const double since = (clock - kSunset) * kDay;
+    const double since = (clock - pack_leaves()) * kDay;
     const Point first = awake ? Point{1182, 348} : way.out.front();  // Clear of the new brook.
     if (awake) {
         // A journey saved on the old northern ridge still has its six standing there.
@@ -53,7 +54,7 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
             w.state = Beast::kReturn, w.t = 0;
             return;
         }
-        // They decide together at sunset. Water arriving after that belongs to tomorrow.
+        // They decide together before the walk. Water arriving after that belongs to tomorrow.
         if (w.trip == Beast::kBed) {
             if (since < 0 || since > dt + 1e-6 || depth_at(815, 725) < 0.05 || depth_at(900, 660) < 0.05) return;
             w.trip = Beast::kToLake;

@@ -247,7 +247,9 @@ Land build_heath() {
             }
             const bool on_shore = water.inside > -15 && water.inside < 19 && noise(x / 26, y / 26, 9) > 0.44;
             const bool is_free = length(x - kSpring.x, y - kSpring.y) > 74 && !at_ford && !on_path && length(x - 455, y - 950) > 40;
-            if (on_shore && is_free) land.reed[i] = static_cast<float>(0.6 + 0.4 * noise(x / 9, y / 9, 6));
+            // It stands in thick groups with open water between them, low at their edges.
+            const double group = 0.8 * noise(x / 17, y / 14, 6) + 0.2 * noise(x / 6, y / 6, 7);
+            if (on_shore && is_free && group > 0.50) land.reed[i] = static_cast<float>(clamp(0.40 + 4.5 * (group - 0.50), 0, 1));
             const bool at_edge = y < 30 + 36 * noise(x / 60, 0, 3) || y > land.height - 14 || x > land.width - 14 || x < 12;
             const bool in_gate = (x < 20 && std::fabs(y - 620) < 34) || (x > land.width - 30 && std::fabs(y - 520) < 34);
             if (at_edge && !in_gate) land.solid[i] = 1, land.full[i] = 0;
