@@ -79,6 +79,15 @@ double covers_bed(const LandCorner& at) { return at.water + 14 / kDay * (1 - smo
 
 }  // namespace
 
+double bed_at(double x, double y) {
+    constexpr double kSteep = 1.6;
+    return std::max(water_at(x, y).inside, kSteep * inside_ditch(x, y));
+}
+
+double low_at(double x, double y, double inside) {
+    return clamp(0.75 * smooth(-190, -12, inside) + 0.9 * (noise(x / 74, y / 58, 47) - 0.5) + 0.35 * (noise(x / 21, y / 17, 48) - 0.5) + 0.12, 0, 1);
+}
+
 double wet_there(const LandCorner& at, double days) {
     // Clay takes the water up far beyond its edge, and more slowly than that gets there. And all of the land is dark from the rain, until it dries from its high places down.
     const double fell = smooth(kFalls, kFell, days), dries = kDriesFirst + kLowLater * at.low, wide = 24 + 34 * at.low;

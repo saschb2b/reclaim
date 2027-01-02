@@ -17,6 +17,7 @@ using Corners = std::vector<beyond::Corner>;
 void add_fallen(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, bool autumn, Corners& to);
 // Torn out of the ground: dark earth below with its roots, and what grew on it.
 void add_sod(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, bool green, Corners& to);
+void add_clod(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);  // a flat piece of dry earth
 void add_pebble(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);
 void add_coal(const beyond::Vector& at, const beyond::Turn& turn, double size, Corners& to);  // that glows
 

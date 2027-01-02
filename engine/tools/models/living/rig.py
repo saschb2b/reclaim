@@ -282,7 +282,7 @@ def write(rig, path, picture, **how):
     corners, which = np.unique(np.column_stack([quads.reshape(-1), np.repeat(colour[quads[:, 0]], 4)]), axis=0, return_inverse=True)
     own, quads = corners[:, 0], which.reshape(-1, 4)
     shared = dict(POSITION=put(places[own], 'VEC3', FLOAT), TEXCOORD_0=put(on_picture(normal[own], corners[:, 1]), 'VEC2', FLOAT), JOINTS_0=put(order[own], 'VEC4', BYTE), WEIGHTS_0=put(whole[own], 'VEC4', BYTE))
-    triangles = np.vstack([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]])
+    triangles = np.vstack([quads[:, [2, 0, 1]], quads[:, [0, 2, 3]]])  # Each begins with the edge that it shares, and by that the game finds the other half (hero_body.cpp).
     doc['meshes'] = [dict(name=rig.name, primitives=[dict(attributes=shared, indices=put(triangles.reshape(-1), 'SCALAR', SHORT), material=0)])]
     count, joints = len(rig.bones), np.array(list(rig.at.values()))
     doc['nodes'] = []

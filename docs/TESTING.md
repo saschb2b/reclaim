@@ -19,12 +19,14 @@ She walks north in the village in the rain. At two joins the test looks for sky 
 
 ## The whole check
 
-It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself. For a draft or any other branch, ask for it:
+It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself, and [goes in when it has passed](PULL-REQUESTS.md). So a draft rarely needs it. Ask for it there once, while you wait for somebody to look at your work:
 
 ```sh
 gh workflow run ci.yml --ref AREA/topic
 gh run list --workflow ci.yml --branch AREA/topic --limit 1
 ```
+
+Twenty jobs run for us at once there, and each whole check takes two of them for ten minutes. Seven of them on drafts made everybody wait for a program on 2 January 2027.
 
 On a PC that several share, run only the tests that your change touches, and take your pictures and measurements there. On 2 January 2027 three whole checks held all the places here while eight others waited to take one picture.
 
@@ -35,14 +37,24 @@ On a PC that several share, run only the tests that your change touches, and tak
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
 When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
-Give it two programs built with the paired clock. The report gives the difference and a range for it.
+Both programs need the moving clock. Add `yard`, `heath`, `dry`, `awake` or `lake` to compare just that place.
+Run it directly so others can draw between turns. It says when the range is too wide to call.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
 
-**Let GitHub compile, and look here.** Commit, push, and ask for the program:
+**Let GitHub compile and draw.** Commit, push, and order your pictures. Each one is a program with its words, as one argument:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/hat 'shot noon.png x=300 y=760 clock=0.5' 'shot night.png x=300 y=760 clock=0.9'
+python3 tools/reclaim.py draw .build/shots/before 'shot noon.png x=300 y=760 clock=0.5' --of origin/main    # as it was before your change
+```
+
+They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is. A picture takes about 50 seconds. If nobody in it moves, add `steps=10`, and it takes half of that.
+
+**Look here only** when you try one small thing many times, when you measure, or when it is urgent. Ask for the program then:
 
 ```sh
 python3 tools/reclaim.py build --github shot                     # what you have pushed
@@ -50,7 +62,7 @@ python3 tools/reclaim.py build --github shot --of origin/main    # the one from 
 ```
 
 It prints where the program lies, in `.build/github/` under the first eight letters of the commit. The two stay side by side, so you can take the same picture with both. Whatever somebody has built already comes at once.
-For another commit than yours it also brings the models and words of that commit. It prints the line that the program needs to find them.
+`--of` takes any commit that is on GitHub, also an old one. Then it brings the models and words of that commit, too, and prints the line that the program needs to find them.
 It needs `gh`, and somebody who is signed in there. Such a build runs no test, so it never counts as [the whole check](#the-whole-check).
 
 Compile here only when you try one small thing many times and look after each change, or when you need a test program.
@@ -62,11 +74,14 @@ Compile here only when you try one small thing many times and look after each ch
 | Build and run just the rules, all game tests or all engine tests | `python3 tools/reclaim.py check rules`, `python3 tools/reclaim.py check game` or `python3 tools/reclaim.py check engine` |
 | A single test or several names that begin alike | `python3 tools/reclaim.py check view_wind` |
 | One picture, trial or prebuilt test. Up to four at once, for two minutes each. | `python3 tools/reclaim.py heavy --short .build/check/game/shot .build/heath.png` |
+| A picture that the owner waits for. It passes everybody in the line, so only when the lead says so. | `python3 tools/reclaim.py heavy --short --first .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
 Builds and checks here queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
 Draw the pictures inside the queue, then leave it and encode the film with four threads.
-`cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
+`cost` takes a build place only to compile. It then uses the graphics card alone and keeps its own limits.
+`python3 tools/reclaim.py time COMMAND` gives a ready program the card alone for up to three minutes. It stops the command and its children after that.
+Time one pair of before and after pictures per call so others get a turn in between.
 
 **A film shows only what you have changed,** at 1280x720. A place belongs to one job for three minutes at most, so draw a long film in parts and let others through in between.
 Whoever needs the whole opening films it once, at the end. One such film at 2560x1440 held a place for a quarter of an hour while eighteen jobs waited.

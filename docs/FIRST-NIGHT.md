@@ -2,6 +2,8 @@
 
 **The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
 
+**[The pictures of this night](boards/first-night.md) are newer.** The owner has seen them and said yes. Where the two differ, the pictures are right.
+
 *It goes on where [the first ten minutes](TEN-MINUTES.md) end: everybody is in bed, and somebody digs in the dark. Parts 1 to 4 are only what one sees, hears and presses. After them comes what happens if it goes wrong, and what it needs.*
 
 29 December 2026, by `story`. Decided by the lead on 1 January 2027, with the two things that `story` asked about: the water may be lost and made good with dew, and being caught may be the shortest way through. *Nothing of it is built, and the owner may still say no.* It is written for the small one with [the last sip](research/last-sip.md) on its head. The owner has not chosen its body yet.
