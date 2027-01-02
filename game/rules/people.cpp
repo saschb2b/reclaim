@@ -33,28 +33,55 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 
 }  // namespace
 
+// A half circle with their backs to the wind, 24 pixels or more from one to the next. When they change sides, Okka goes round the south of the fire. The others
+// go round the north one after the other, so nobody has to pass anybody.
+Point Rules::seat_of(Person::Kind who) const {
+    constexpr Point kEast[] = {{34, 19}, {2, -39}, {38, -8}, {25, -30}}, kWest[] = {{-34, 19}, {-38, -8}, {-2, -39}, {-25, -30}};  // Okka, Fenna, Tjark and Jelle
+    const Point& from = (sits_east() ? kEast : kWest)[who - Person::kOkka];
+    return {kFire.x + from.x, kFire.y + from.y};
+}
+
+// Taper often rests just south of the fire. Then Okka goes round her and the dog.
+Point Rules::way_round(const Person& one, const Point& seat) const {
+    const double side = sits_east() ? 1 : -1, past = side * (one.x - kFire.x);
+    if (std::abs(past) > 60 || std::abs(one.y - kFire.y) > 76) return seat;
+    const bool is_shut = std::abs(hero.x - kFire.x) < 44 && hero.y > kFire.y && hero.y < kFire.y + 50;
+    if (!is_shut) return past < -4 ? Point{kFire.x, kFire.y + 21} : seat;
+    if (past >= 11) return seat;
+    return {kFire.x + side * (one.y < kFire.y + 58 ? -32 : 12), kFire.y + 60};
+}
+
 void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         if (!awake && clock >= kToTheFire && clock < kDawn) {
-            // With their backs to the wind, so the smoke goes away from them. It turns every evening, and they know it: shortly before, they go round the fire,
-            // so that all of them sit still when the first hill comes by.
-            constexpr Point seats[] = {{26, -4}, {20, -24}, {32, 16}, {10, -40}};
-            const double side = clock < kGoRound && wind.lee_is_east ? -1 : 1;
-            const Point& seat = seats[one.kind - Person::kOkka];
             const bool bed = passed == 6 && quiet >= 2.5;
-            Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : Point{kFire.x + side * seat.x, kFire.y + seat.y};
-            const bool is_behind = !bed && std::abs(seat.y) < 14 && side * (one.x - kFire.x) < -4 && std::abs(one.y - kFire.y) < 40;
-            if (is_behind) at = {kFire.x, kFire.y + 24};  // The fire itself is in Okka's way.
+            const Point seat = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seat_of(one.kind);
+            const Point at = bed || one.kind != Person::kOkka ? seat : way_round(one, seat);
+            const bool is_taken = !bed && length(hero.x - seat.x, hero.y - seat.y) < 14 && length(one.x - seat.x, one.y - seat.y) < 28;  // Taper stands there.
             one.wait = one.long_way = 0;
-            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= (is_behind ? 0 : 4);
+            const double far = one.inside || is_taken ? 0 : walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5);
+            one.walks = far >= (bed ? 4 : 1) || (!bed && !is_taken && (at.x != seat.x || at.y != seat.y));
             one.seat = !bed && !one.walks;
-            if (one.seat) one.dir = side > 0 ? kPi : 0;
+            if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
             one.inside = bed && !one.walks;
             number++;
             continue;
         }
+        // The first water of their lives comes down to the mill, and nobody stays where they were.
+        constexpr double kFirstGoes = 9 / kDay, kNextGoes = 3.5 / kDay, kStay = 0.3;
+        if (awake && wake < kStay) {
+            constexpr Point kBank[] = {{424, 926}, {448, 900}, {404, 948}, {440, 944}};
+            const Point& at = kBank[one.kind - Person::kOkka];
+            one.wait = 0;
+            if (wake < kFirstGoes + kNextGoes * number++) continue;
+            one.inside = one.seat = false, one.long_way += dt;
+            one.walks = one.long_way < 24 && walk_to(one, at.x, at.y, 56, dt, kOnFoot, 5) >= 4;
+            if (!one.walks) one.dir = std::atan2(kWheel.y - one.y, kWheel.x - one.x), one.long_way = 24;
+            continue;
+        }
+        if (one.long_way >= 24) one.long_way = 0, one.walks = true, one.seat = one.kind == Person::kOkka;
         if (one.inside || (one.seat && one.kind != Person::kOkka)) {
             one.inside = false, one.walks = true, one.seat = one.kind == Person::kOkka;
         }
@@ -122,7 +149,7 @@ void Rules::speak_with(Person& person) {
     if (person.kind == Person::kOkka) waits_for_okka = false;
     const int who = static_cast<int>(&person - people.data());
     if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
-    const int stage = old_rests() ? 2 : awake ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
+    const int stage = old_rests() ? 2 : turns_mill() ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;

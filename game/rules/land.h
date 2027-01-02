@@ -34,12 +34,12 @@ enum class LedgeForm : uint8_t { kTurf, kShelf, kBroken };
 enum Block : uint8_t { kFree, kThere, kSheer };
 
 struct Land {
-    bool is_home = false;
+    bool is_home = false, comes_slowly = false;  // the second: its water takes days (coming.h)
     int width = 0, height = 0, columns = 0, rows = 0;
     std::vector<uint8_t> solid, shelter;  // what ends the way there, a `Block`, and how far the wind drops behind it
     std::vector<Ground> ground;
     std::vector<float> grass, full;  // how high it is now, and once it has grown again
-    std::vector<float> depth, when;  // of the water that comes, and when that or the green gets there. The spring is 0
+    std::vector<float> depth, when, fills, green;  // of the water that comes, when it gets there, how long it rises then, and when something grows there. All of it in days (coming.h)
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
@@ -115,7 +115,8 @@ constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};
 
 void dig_ditch(Land& land);
-Land make_home();
+constexpr int kYardWidth = 960;  // the ground beyond the gate in the first two games
+Land make_home(bool yard = false);
 Land make_heath();
 
 }  // namespace reclaim

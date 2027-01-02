@@ -22,6 +22,7 @@ struct Look {
     bool taken = false;      // the pod has given what was in it
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
+    bool sleeps = false;     // a tree without leaves has its bark, and is not dead
     double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
     enum Pane : uint8_t { kDay, kLate, kDark } pane = kDay;  // what is behind its window
 };

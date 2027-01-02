@@ -128,7 +128,13 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) stands(state.jar.at, 3.3, add_jar);
+    if (state.jar.is_down) {
+        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
+        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
+            at.z += 12.6;  // on the table
+            add_jar(at, to);
+        });
+    }
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
@@ -246,7 +252,7 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
             if (i % 2) continue;
             Particle blade = there;
             blade.z += 4, blade.up = fx.between(0.6f, 1.2f), blade.across = as_float(std::cos(way) * 0.9), blade.down = as_float(std::sin(way) * 0.9);
-            fx.leaf(blade, fx.between(0.8f, 1.4f), state.awake || state.is_home() ? kFresh : kStraw, true);
+            fx.leaf(blade, fx.between(0.8f, 1.4f), state.is_home() || state.is_green(state.land.at(there_x, there_y)) ? kFresh : kStraw, true);
         } else if (is_wet) {
             fx.drops(there, 1, 9, 4);
         } else {
@@ -326,7 +332,7 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
             } else if (is_grass(state, x, y)) {
                 Particle blade = there;
                 blade.z += 4, blade.up = fx.between(0.5f, 1.3f), blade.across = as_float(gust.across / 60), blade.down = as_float(gust.down / 60);
-                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.awake ? kFresh : kStraw, fx.chance() < 0.6f);
+                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.is_green(state.land.at(x, y)) ? kFresh : kStraw, fx.chance() < 0.6f);
             } else {
                 fx.roll_dust(there, way + aside * 0.5, as_float(speed * 0.16), 2.8f, 0.42f);
             }

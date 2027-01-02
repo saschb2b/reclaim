@@ -3,6 +3,7 @@
 #include <filesystem>
 
 #include "game/play/journey.h"
+#include "game/rules/bench.h"
 #include "game/play/save.h"
 #include "core/zip.h"
 #include "system/real_files.h"
@@ -117,8 +118,17 @@ bool older(const std::string& path) {
         std::string error;
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
-    if (!shorten(10, 113 + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (!shorten(10, 1 + 107 + Talk::kMany + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     if (loaded.land.ground[boards] != Ground::kBoards || loaded.land.grass[boards] != 0) return false;
+    // A day after the stone a save comes back in the middle of it. In the older ones all of the water came in the one film, so it is all there.
+    Rules brook;
+    brook.start_heath();
+    brook.hero.jar = true;
+    brook.place_ashes();
+    for (int step = 0; step < 2 * 60; step++) brook.step(1.0 / 60, {});
+    if (!save.write(brook) || save.load(loaded) != Read::kReady || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || !beyond::read_file(path + "/journey", file)) return false;
+    if (!shorten(14, 1) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
+    if (!shorten(13, 0) || loaded.wake != kLongAgo || loaded.cut.on() || !loaded.have[kWind] || loaded.on[kWind] != kSweep || loaded.garden != 1 || loaded.leaves.size() < 6 || loaded.sheep.empty() || loaded.places.size() != 3) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -133,11 +143,11 @@ bool older(const std::string& path) {
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 13) return false;
-    for (uint8_t version = 12; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 15) return false;
+    for (uint8_t version = 14; version > 0; version--) {
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 12 ? 113 : version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 14 ? 1 : version == 13 ? 0 : version == 12 ? 107 + Talk::kMany : version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         if (!shorten(version, drop)) return false;
         if (loaded.talk.on() || loaded.jar.is_down || loaded.stool != 0 || loaded.talked[Talk::kHat] != 0) return false;
@@ -151,6 +161,58 @@ bool older(const std::string& path) {
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
     }
     return true;
+}
+
+bool yard(const std::string& path) {
+    Save save(path);
+    Bench b;
+    if (save.load(b.game) != Read::kReady || b.game.opening != State::kJourney) return false;
+    b.open();
+    const auto cell = static_cast<size_t>(b.game.land.at(Bench::kSeat.x - 32, Bench::kSeat.y));
+    for (auto part : {State::kSix, State::kAgain}) {
+        if (part == State::kAgain) b.open(part);
+        if (!save.due(b.game) || !save.write(b.game) || save.due(b.game)) return false;
+        Bench second;
+        if (save.load(second.game) != Read::kReady || second.game.opening != part) return false;
+        second.open(second.game.opening);
+        if (second.game.hero.x != Bench::kGate.x || second.game.people.size() != 1 || second.game.cut.on()) return false;
+        if (second.game.land.ground[cell] != (part == State::kSix ? Ground::kStraw : Ground::kPath)) return false;
+        b.game.land.ground[cell] = Ground::kPath;
+        if (!save.write(b.game) || save.load(second.game) != Read::kReady) return false;
+        second.open(second.game.opening);
+        if (second.game.land.ground[cell] != Ground::kPath) return false;
+    }
+    for (auto part : {State::kTwelve, State::kGrown, State::kSwapped}) {
+        b.open(part);
+        if (!save.due(b.game) || !save.write(b.game)) return false;
+        Bench second;
+        if (save.load(second.game) != Read::kReady || second.game.opening != part) return false;
+        second.open(second.game.opening);
+        if (second.game.hero.sits != (part != State::kGrown) || second.game.people.size() != (part == State::kTwelve ? 2u : 1u)) return false;
+    }
+    b.prints = {{1.7, {348, 247}, true}, {3, {296, 253}, false}};
+    b.open(State::kAutumn);
+    b.game.swept.front().gone = 1;
+    b.game.broom = true;
+    Bench morning;
+    if (!save.write(b.game) || save.load(morning.game) != Read::kReady) return false;
+    morning.open(morning.game.opening);
+    if (!morning.game.broom || morning.game.swept.front().gone != 1 || morning.game.prints.size() != 2 ||
+        morning.game.prints.back().foot.x != 296 || morning.game.prints.front().when != 1.7 || morning.game.hero.jar) return false;
+    // Come back at the table. The jar still stands there and the door opens onto the same yard.
+    morning.game.hero.sits = false;
+    morning.game.hero.x = 281, morning.game.hero.y = 175;
+    if (!save.write(morning.game) || save.load(b.game) != Read::kReady) return false;
+    b.open(b.game.opening);
+    if (!b.game.jar.is_down || b.game.indoors.much != 1 || !Indoors::is_open(b.game.land, 1)) return false;
+    Input take;
+    take.act = true;
+    b.play(take);
+    if (b.game.jar.is_down || !b.game.hero.jar) return false;
+    morning.open(State::kRiver);
+    Rules river;
+    return save.write(morning.game) && save.load(river) == Read::kReady && river.opening == State::kRiver &&
+           river.hero.jar && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
 }
 
 // Left in the middle of a talk, it goes on in the same step.
@@ -179,7 +241,7 @@ bool talks_on(const std::string& path) {
     g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = 1, g.talk.t = 0;
     std::vector<uint8_t> file;
     if (!save.write(g) || save.load(loaded) != Read::kReady || !loaded.talk.on() || !beyond::read_file(path + "/journey", file)) return false;
-    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 1;  // the step, before its time, three places, the jar and the stool
+    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 2;  // before time, three places, jar, stool and opening
     int step = 0;
     std::memcpy(&step, file.data() + at, sizeof step);
     if (step != 1) return false;
@@ -250,7 +312,13 @@ bool damaged(const std::string& path) {
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
     const double impossible = -0.5;
-    std::memcpy(data.data() + data.size() - 4 - 3 * sizeof(double), &impossible, sizeof(double));  // the stool, before its place
+    // After the stool come its two coordinates, the opening part and the checksum.
+    std::memcpy(data.data() + data.size() - 5 - 3 * sizeof(double), &impossible, sizeof(double));
+    sum();
+    if (!reject(Read::kDamaged)) return false;
+    const double restored = 0;
+    std::memcpy(data.data() + data.size() - 5 - 3 * sizeof(double), &restored, sizeof(double));
+    data[data.size() - 5] = 255;
     sum();
     if (!reject(Read::kDamaged)) return false;
     data.resize(100);
@@ -275,7 +343,13 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
-        ok &= plays(path, keys) && older(path) && talks_on(path) && begins_again(path) && damaged(path);
+        if (!plays(path, keys)) return std::puts("journey failed"), 1;
+        for (auto test : {older, yard, talks_on, begins_again, damaged}) {
+            if (test(path)) continue;
+            std::puts(test == older ? "older" : test == yard ? "opening" : test == talks_on ? "talk" : test == begins_again ? "again" : "damaged");
+            ok = false;
+            break;
+        }
     }
     fs::remove_all(root, error);
     return ok && !error ? 0 : 1;

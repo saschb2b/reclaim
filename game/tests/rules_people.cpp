@@ -11,8 +11,32 @@ int main() {
         g.clock = Rules::kToTheFire;
         g.run(15);
         bool there = g.clock < Rules::kSunset;
-        for (const Person& p : g.people) there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 46;
+        for (const Person& p : g.people) {
+            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 41;
+            for (const Person& other : g.people)
+                if (&other != &p) check(length(p.x - other.x, p.y - other.y) > 24, "room between neighbours at the fire");
+        }
         check(there, "before the sun goes, all four sit at the dry fire");
+    }
+    // She often rests just south of the fire, in Okka's way.
+    for (const Point stands : {Point{300, 848}, Point{290, 845}, Point{316, 846}, Point{334, 841}}) {
+        Play g(3);
+        g.start_heath(false);
+        g.clock = Rules::kGoRound - 20 / kDay;
+        g.blow(0);
+        g.put(stands.x, stands.y);
+        g.run(19);
+        check(g.clock < Rules::kGoRound && g.people.front().seat && g.people.front().x < kFire.x, "Okka sits west of the fire while the smoke goes east");
+        double closest = 100, takes = 0;
+        bool all = false;
+        for (; takes < 8 && !all; takes += 1.0 / 60) {
+            g.press();
+            closest = std::min(closest, length(g.people.front().x - stands.x, g.people.front().y - stands.y));
+            all = g.clock > Rules::kGoRound && std::all_of(g.people.begin(), g.people.end(), [](const Person& p) { return p.seat && p.x > kFire.x - 4; });
+        }
+        printf("Taper at %.0f %.0f: all sit east after %.1f s, Okka comes as near as %.1f pixels\n", stands.x, stands.y, takes - 1, closest);
+        check(all && takes < 3.8, "Okka gets past Taper, and all sit again before the first hill");
+        check(length(g.hero.x - stands.x, g.hero.y - stands.y) < 1, "nobody pushes Taper");
     }
     // From the morning to the night: nobody sits where the smoke goes, and all sit again before the first hill comes by.
     for (const unsigned seed : {1u, 2u, 3u, 4u}) {
