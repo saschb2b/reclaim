@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/crust.cpp sound/crust.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/crust.cpp sound/crust.h sound/sip.cpp sound/sip.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -54,6 +54,11 @@ target_compile_definitions(test_sound_balance PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_balance PRIVATE ${strict})
 target_link_libraries(test_sound_balance PRIVATE game_sound system)
 add_test(NAME sound_balance COMMAND test_sound_balance)
+add_executable(test_sound_sip tests/sound_sip.cpp)  # that the hat shuts the wind out, and that one then hears the last water
+target_compile_definitions(test_sound_sip PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_sip PRIVATE ${strict})
+target_link_libraries(test_sound_sip PRIVATE game_sound system)
+add_test(NAME sound_sip COMMAND test_sound_sip)
 add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
 target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_snore PRIVATE ${strict})
@@ -143,7 +148,7 @@ add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
 target_compile_options(bench PRIVATE ${strict})
 target_link_libraries(bench PRIVATE game_look)
 
-add_executable(edge edge.cpp play/hand.cpp "${packed}")  # a trial in grey: the edge of the hole, to walk along
+add_executable(edge edge.cpp play/hand.cpp "${packed}")  # the way along the edge of the hole, to walk there, and its pictures
 target_compile_options(edge PRIVATE ${strict})
 target_link_libraries(edge PRIVATE game_look)
 

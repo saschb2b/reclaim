@@ -175,10 +175,19 @@ vec3 as_there(vec3 colour) {
     return mix(colour * (kMost * (1.0 - exp(high * -1.25 / kMost)) / high), kMost * (1.0 - exp(colour * (-1.25 / kMost))), 0.3);
 }
 const float kDarkSide = 0.60, kSunnySide = 1.38;  // so light the sides of one of ours are, away from the sun and towards it
+const float kPale = 0.40;  // and so much of its colour the moon takes
 // White cloth in the sun is no lighter than the wall beside it, and under the moon it is less than that. Colours are darker, and keep all they have.
 vec3 as_white_as(vec3 colour, float wall) {
     float is = max(dot(colour, vec3(0.30, 0.55, 0.15)), 0.001), from = wall - 0.30;
     return is <= from ? colour : colour * ((from + 0.30 * (1.0 - exp((from - is) / 0.30))) / is);
+}
+// Nobody sees strong colours by the light of the moon, and red is darker then than green or blue. Orange is a pale brown, and only what is white stays as it is.
+vec3 by_moon(vec3 colour) {
+    return mix(colour, dot(colour, vec3(0.10, 0.58, 0.32)) * vec3(0.94, 1.00, 1.14), kPale * clamp(most(Edge) * 3.0, 0.0, 1.0));
+}
+// What one sees of one of ours: its colour in the light that reaches it, and so much of that on this side
+vec3 in_its_place(vec3 lit, float sides) {
+    return by_moon(as_white_as(sides * as_there(lit), 0.80 - 0.16 * clamp(most(Edge) * 3.0, 0.0, 1.0)));
 }
 void look(float below) {
     vec2 at = v_vTexcoord / Canvas.xy;
@@ -347,10 +356,8 @@ void main() {
     // What turns its dark side to an eye that goes around him is as light there as from the south (by_key).
     if (Turned.w != 0.0) thrown.rgb += Key * (KeyBack * (before - max(normal.y, 0.0)) * key) + (Returned[1] + Returned[3]) * (0.5 * turned.y * step(normal.y, 0.0));
 #endif
-    float glows = 0.0;
     if (Own > 0.0) {
-        // Only what has a colour burns by itself. The white of an eye is as light as its place.
-        glows = smoothstep(0.86, 0.96, shape.a) * smoothstep(0.15, 0.40, 1.0 - min(colour.r, min(colour.g, colour.b)) / max(most(colour), 0.01));
+        // Nothing of him burns by itself. His eyes and the orange of his trim are as light as their place.
         made = mix(vec3(kMatt * Matter.x, Matter.yz), vec3(1.0, 0.72, 0.80), min(shape.a, 0.8) * (1.0 - smoothstep(0.86, 0.96, shape.a)));
         gloss = made.x * shape.b;
         edge = brow = 0.0;
@@ -407,9 +414,9 @@ void main() {
     float left = 1.0 - shady * clamp(1.0 - most(by_lamps) / max(most(dull), 0.01), 0.0, 1.0);
     // A gleam has half of the colour that it lies on. White ones as wide as a shell or a dome would take that away.
     vec3 gleam = mix(mix(vec3(1.0), colour / max(most(colour), 0.06), 0.6), colour * 1.8, made.z);
-    vec3 body = mix(Own > 0.0 ? as_white_as(sides * as_there(colour * light), 0.80 - 0.16 * clamp(most(Edge) * 3.0, 0.0, 1.0)) : kept(under_light(colour, light)), front.rgb * (Own > 0.0 ? 0.85 : 1.0), glows), bright = rim + reached * (0.20 * min(most(colour), 1.0)) + shine * gleam * (gloss * (1.0 + grain * 2.0) * Strength.y);
+    vec3 body = Own > 0.0 ? in_its_place(colour * light, sides) : kept(under_light(colour, light)), bright = rim + reached * (0.20 * min(most(colour), 1.0)) + shine * gleam * (gloss * (1.0 + grain * 2.0) * Strength.y);
     bright = mix(bright, vec3(most(bright)), Grey.y);
-    vec3 lit = (body + (1.0 - body * 0.5) * (1.0 - exp(-bright))) * front.a + kept(side.rgb * light) * side.a;
+    vec3 lit = (body + (1.0 - body * 0.5) * (1.0 - exp(-bright))) * front.a + (Own > 0.0 ? in_its_place(side.rgb * light, sides) : kept(side.rgb * light)) * side.a;
     gl_FragColor = vec4(edged(lit * left) * 0.8, front.a + side.a);
     if (Wading.y > 0.0) {
         light_up(vec3(where, stands.z), vec3(0.0, 0.0, 1.0), 1.0, key, vec2(0.0), sharpness, 0.35);
@@ -462,7 +469,7 @@ void main() {
         sides = mix(kDarkSide, kSunnySide, smoothstep(-0.45, 1.0, dot(normal, normalize(vec3(aside, -0.40, 0.85 - 0.35 * abs(aside))))));
 #endif
     } else light = max(FigureLight.a > 0.0 ? vec3(FigureLight.a) : light, 0.80 * most(light));
-    vec3 lit = (Own > 0.0 ? as_white_as(sides * as_there(front.rgb * light), 0.80 - 0.16 * clamp(most(Edge) * 3.0, 0.0, 1.0)) : kept(under_light(front.rgb, light))) * front.a + kept(side.rgb * light) * side.a;
+    vec3 lit = (Own > 0.0 ? in_its_place(front.rgb * light, sides) : kept(under_light(front.rgb, light))) * front.a + (Own > 0.0 ? in_its_place(side.rgb * light, sides) : kept(side.rgb * light)) * side.a;
     float left = mix(Under.x, Under.y, min(stands.w / 22.0, 1.0));
     gl_FragColor = vec4(edged(lit * left) * (0.8 - 0.8 * Shaded.y), front.a + side.a);
     if (Wading.y > 0.0) gl_FragColor = wade(gl_FragColor, below, light * left) * through();

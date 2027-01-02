@@ -11,7 +11,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -331,7 +331,8 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
     shown.turned = degrees_of(her.dir), shown.half = 6, shown.over = 0.3;
     const double aside = std::remainder(degrees_of(gran.dir) - shown.turned, 360.0);  // to her left
     if (!her.seat) {
-        shown.name = one.pace > 4 ? "chases" : "stands", shown.over = 0.2;
+        const bool has_hat = state.hat.wearer == State::Hat::kGran;
+        shown.name = one.pace > 4 ? (has_hat ? "walks_in_hat" : "chases") : has_hat ? "stands_in_hat" : "stands", shown.over = 0.2;
         const double to_her = std::remainder(degrees_of(std::atan2(state.hero.y - her.y, state.hero.x - her.x)) - shown.turned, 360.0);
         if (one.pace <= 4) shown.looks = clamp(to_her, -kNeck, kNeck);
         return shown;
@@ -384,7 +385,8 @@ Figures::Shown Figures::shown_of(One& one, const Hero& young, const Rules& state
         else if (let_go >= 0) shown.name = "lets_go", shown.lasts = kLetsGo, shown.part = let_go / kLetsGo;
         else if (state.gran.touch < kLands) shown.name = "touches", shown.lasts = kLands, shown.part = state.gran.touch / kLands;
         else shown.name = "rests";
-    } else if (!goes) shown.name = "stands", shown.over = 0.25;
+    } else if (state.basket) shown.name = goes ? "carries" : "holds", shown.over = 0.3;
+    else if (!goes) shown.name = "stands", shown.over = 0.25;
     else if (state.gran.looks_back) shown.name = "looks_back", shown.over = 0.18;
     else shown.name = one.pace < kCreeps ? "creeps" : one.pace < kWalks ? "walks" : "runs";
     return shown;
@@ -538,6 +540,25 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
 }
 
+// What somebody holds goes where the hands are now, so it comes with them from one movement to the next (held.py has where a hand has it).
+void Figures::hold(One& one, const Rules& state) const {
+    one.living.holds = {};
+    if (one.kind != kYoung || !state.basket || !one.living.kind) return;
+    const HeroBody& body = one.living.kind->body;
+    std::vector<float> rows;
+    body.bend(one.living.pose, rows, {});
+    const auto place = [&](const char* name) {
+        const auto bone = static_cast<size_t>(std::max(body.bone(name), 0));
+        const float *const row = &rows[12 * bone], *const at = body.bones[bone].at;
+        const auto part = [&](size_t k) { return static_cast<double>(row[4 * k] * at[0] + row[4 * k + 1] * at[1] + row[4 * k + 2] * at[2] + row[4 * k + 3]); };
+        return Vector{part(0), part(1), part(2)};
+    };
+    const Vector middle = (place("hand_l") + place("hand_r")) * 0.5 + Vector{0, 0.33, 1.81};  // from her wrists to the middle of the rim
+    Living::Holds& holds = one.living.holds[0];
+    holds.kind = &kinds_[kHeld], holds.part = kinds_[kHeld].body.bone("basket");
+    holds.at[0] = static_cast<float>(middle.x), holds.at[1] = static_cast<float>(middle.y), holds.at[2] = static_cast<float>(middle.z);
+}
+
 // --- Struck ----------------------------------------------------------------------------------------------------------------
 
 // Whether something has hit it in this step, and from where. What burns or sticks in a thorn has no side, and nothing is missing on it.
@@ -647,6 +668,7 @@ void Figures::step(const Rules& state, double seconds) {
         if (kind == kWolf) one.speed_x = one.is_known ? (body.x - one.was_x) / std::max(seconds, 1e-6) : 0, one.speed_y = one.is_known ? (body.y - one.was_y) / std::max(seconds, 1e-6) : 0;
         one.pace += (std::min(went, 400.0) - one.pace) * std::min(1.0, seconds * 16);
         show(one, body, shown_of(one, who, more...), state.land, seconds);
+        hold(one, state);
     };
     const auto go_beast = [&](Kind kind, int number, const Beast& beast) {
         One& one = find(kind, number);

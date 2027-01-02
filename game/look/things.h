@@ -28,6 +28,7 @@ struct Look {
     double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
     double gate = 1;         // how far that of the yard is open
     Tea tea;                 // what is on her table
+    bool in_bed = false;     // somebody lies under the quilt of the child
     int pane = 0;            // what is behind its window: how dark it is at home, in twentieths
 };
 
