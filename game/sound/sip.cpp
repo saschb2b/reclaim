@@ -139,7 +139,7 @@ Wave sip_drop(int k) {
     shape(knock, [](double f) { return bell(f, 560, 0.9); });
     set_loudness(knock, k == 2 ? 0.0195 : 0.012);
     if (k == 0) bubble(to, 0.018, 1480, 0.36, 0.10), bubble(to, 0.050, 2350, 0.07);
-    if (k == 1) bubble(to, 0.020, 1790, 0.20, 0.10);
+    if (k == 1) bubble(to, 0.020, 1790, 0.23, 0.10);
     for (size_t i = 0; i < to.size(); i++) to[i] += knock[i];
     close(to, 0.28, 0.35);
     return to;

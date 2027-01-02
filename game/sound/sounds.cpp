@@ -412,7 +412,7 @@ void Sounds::hear(Small what, double x, double y, const Rules& state) {
     if (!begun_) return;
     const int which = what == Small::kCrumb ? one_of(kCrumbs, kCrumbsEnd, last_crumb_) : what == Small::kCork ? kCork : what == Small::kSip ? kSip : kLastDrops + static_cast<int>(what) - static_cast<int>(Small::kDrop1);
     // A crumb that rolls in the storm has to come through it, and behind the hat the same one would be a stone.
-    const double much = what == Small::kCrumb ? loud::kCrumb * (1 - 0.45 * hat_) : what == Small::kCork ? loud::kPop : what == Small::kSip ? loud::kThread : loud::kDrop;
+    const double much = what == Small::kCrumb ? loud::kCrumb * (1 - 0.40 * hat_) : what == Small::kCork ? loud::kPop : what == Small::kSip ? loud::kThread : loud::kDrop;
     shot(which, much, x, y, state, what == Small::kCrumb ? rolls_.between(0.85, 1.2) : 1);
 }
 
