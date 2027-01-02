@@ -54,7 +54,7 @@ With two pieces these are 12 things to do, with three they are 28, with four 60.
 
 ## The same land twice
 
-When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the springs run, the lake fills, and the green follows the water.
+When a part of the ashes lies in its place, the water comes back. First it only rains, on dust. Then the spring runs over and its front goes down the dry bed, more slowly than she walks, so she can go beside it or wait for it at the camp. The lake fills until the evening, and the green comes in days.
 
 After that the same law works for the player in a new way. Open dry ground is now water, and the wind drives leaves across it that can carry you. The ones that slept in the mud are awake. Fire dies in the wet grass unless the wind carries it. Every afternoon there is a shower, and while it lasts nobody hears your steps.
 
@@ -64,7 +64,7 @@ The garden around the stone shows how far you have come in the second game. It g
 
 *Proposal:* the old things that lie in a land are what its people once built for the water: a long channel, bridges over dry ground, a landing stage in a dry lake, a gate that somebody has shut. Parts of them are buried, or covered by sand and heather, and nobody in the game explains them. When the water is back it runs exactly there, and one understands what they were for. While a channel is dry it hides her from eyes on the bank. A crosswind goes overhead. A wind along the floor carries her scent out to the pack at the mouth. When water returns it carries leaves, and whoever stands on one.
 
-A land is built once and has one number for how awake it is, between dry and green. Each place in it knows at which number its water comes and its green begins.
+A land is built once and counts the days since its water was let go. Each place in it knows after how long its water comes and its green begins.
 
 ## Day and night
 
@@ -78,7 +78,13 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The opening](OPENING.md) tells it minute by minute. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *Not built yet.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve, and then the two swap places. When Taper is grown, Gran no longer notices anything, and in the autumn nobody sits there. The script tells the first four scenes line by line, [at Gran's house](AT-GRANS-HOUSE.md). The gate and the way to the camp get written again.
+
+*In the game today* the two still swap places on the last evening. The stick lifts the brim. When Taper looks back, Gran stops and leaves a deep print. The evening at the table comes later.
+
+In autumn, press Use to get up. One sweep uncovers a print. Taper takes the jar from the table, blows on the hearth and takes the knife beside the door. For now the gate opens onto the lower brook. The long road and the view from the gap wait for the large heath.
+
+In the yard, press Use for the next line of a conversation. A call across the yard passes on its own. Hold Dodge for one second to leave this part. Let go before leaving the next one.
 
 **The game on the bench teaches the law of the heath.** Gran smells and hears by the same rules as the pack. So whoever has learned to reach the bench can also reach the stone, and no further lesson is needed.
 
@@ -92,7 +98,7 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 - *Proposal:* **[What Gran hears](research/bench.md) is what the pack hears.** A step carries further on dry straw, fallen leaves, heather and loose boards than on bare earth. Sweep once and there is a quiet way. The path is quiet too, but one can be seen there. At the first step that it hears, the pack turns an ear. At a second step, while it listens, it knows where she is. The noise of a stone holds the ear there for a moment. The nose and eyes still work. *For another day:* the water could soften the land until neither side hears the other coming.
 - *Proposal:* **Signs before the howl.** One sees the pack smell the wind, follow her with its eyes or turn an ear to a sound. There is at least a second and a half to step away. A howl wakes the camp. A blow calls only those near enough to help. Those on the way home fight again only if hit within reach of camp.
 - *Proposal:* **Losing the trail.** The pack runs to where it last saw or smelled her. If she has slipped round a corner, they stop and listen for nearly four seconds. A fresh scent or a glimpse starts the chase again. Otherwise they go home. If she sails past, they pace the bank.
-- **The pack sleeps by day.** The six lie around the stone then and look like hills. They smell and hear in their sleep. Gran on her bench only pretends to sleep, so she can hear a step farther away. One hill snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet, but the pack lies around the stone. At night nobody is at the stone, only six dents in the ground, and the ways are dangerous. Taper needs four seconds with her hand on the stone. *Planned for the large heath.* When the lake is back they walk the same way at dusk and stand at the shore beside Taper.
+- **The pack sleeps by day.** The six lie around the stone then and look like hills. They smell and hear in their sleep. Gran on her bench only pretends to sleep, so she can hear a step farther away. One hill snores. At dusk they get up, walk to the last mud and drink, and hunt from there. At first light they come home and lie down. So by day the land is quiet, but the pack lies around the stone. At night nobody is at the stone, only six dents in the ground, and the ways are dangerous. Taper needs four seconds with her hand on the stone. On the first evening with enough water they take the same road. The four at the fire turn to watch. Fenna gets up first when the sixth has passed. The six drink beside Taper and sleep there until morning. If she hits one, it defends itself alone.
 - **[Nobody goes to bed before the sixth](EVENING.md).** The one that snores oversleeps every evening. The way to the mud leads past the camp, where they sit with their backs to it and count by ear. Five go by, then nothing, and nobody moves until the last one has come, late and in a hurry. If one lies in a heap the four stay up. In the morning the late one is also the last one home. The walk and the count are in the game. The talk at the fire is still to come.
 - **At night they hunt in pairs.** One pair has the mud, one the sand and one the old road. The fifth hunts alone until the sixth has drunk. *Planned for the large heath.* The road crosses the old channel on a bridge. Whoever goes underneath hears the pair above.
 - **Fire** needs dry grass and wind. By day it can clear a way, and it burns whoever stands where the wind drives it.
@@ -209,6 +215,8 @@ Use never dodges, even in the open or during a hunt. Hold Run and the full pace 
 
 What somebody says stands above their head, and a thin line leads down to it, so nobody needs a name. Outside of the picture the line points to where they are. Taper says herself what she notices, and nobody else tells anything ([why](research/words.md)). The name of a land stands low on the left when she comes there. A voice waits until the last has gone quiet. Then the sign comes. Hearts appear only while Taper is hurt and just after she heals. A sign beside a thing shows which button to use. Hold it while the line fills. After two uses the sign goes away. Stand still and it comes back. The first Sweep sign comes only within reach of the leaves. Once you clear a pile it stays away.
 
+**Two people can speak in turn.** Before the water comes, the four at the camp speak with Taper about Gran ([what they say](ABOUT-GRAN.md)). Use beside somebody begins it, and each talk comes once. The hands stay free all the time. Go more than a step away and the line is said to its end, but not the next one. Come back, press Use, and they go on with it. Use during a line brings the next one at once, but never cuts off a silence or something that somebody does. Okka is the first who is told. Until then the others say only what they always say.
+
 *Proposal:* The first open way on the heath offers Run. When a hill wakes near you, it offers Dodge. Each sign lasts up to four seconds. A press ends it at once. Try the move earlier and its sign never comes, even if you tried it back in the yard.
 
 When a piece comes along, press a skill button to see what the piece makes of it. Press it again to see it again. Left and right also change the skill. Use keeps it. At rest, go up or down to a piece to move it. With the wind on Dodge the sign reads Glide.
@@ -219,15 +227,15 @@ Choose Stay in the green garden and the words go away. You can walk at once.
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. In the opening the game remembers the beginning of each part. Press Dodge to see the sign. Hold for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
 | Part | State |
 | --- | --- |
 | The rules of the home village and the heath, both faces | There, in `game/rules`. The owner has played them once |
-| [The opening](OPENING.md) at Gran's house | Written, and not built. What one plays there now is the first version, with a path to sweep, a door, a step and a fire |
-| Her house from inside | The roof opens above a fire, a table, two beds, water, peat, a window and two doors. There is a chair and a low stool, large shoes and small ones. One walks in at any hour by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
+| [The opening](OPENING.md) at Gran's house | Play begins at six. Go after the hat, throw Harm's stone at twelve and try to catch Gran moving under the brim. The figures and the things in the yard still stand in. Old journeys keep their place. |
+| Her house from inside | The roof opens above a fire, a table, two beds, water, peat, a window and two doors. There is a chair and a low stool, large shoes and small ones. One walks in by the door in the lee, and it is the same hour inside. The tale goes on once the two of them have been by the fire for a while |
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |

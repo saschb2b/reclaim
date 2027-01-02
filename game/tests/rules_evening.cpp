@@ -121,7 +121,9 @@ void ditch() {
     Play g(31);
     g.start_heath();
     check(g.underfoot(540, 792) == Footing::kEarth && g.land.height_at(540, 792) < 0, "dry bed below both banks");
-    g.awake = true, g.wake = 1;
+    g.awake = true, g.wake = 0.4;
+    check(g.underfoot(540, 792) == Footing::kEarth, "nothing runs in it before the lake is full");
+    g.wake = 1;
     check(g.underfoot(540, 792) == Footing::kWater && g.underfoot(436, 880) == Footing::kWater, "the ditch runs to the mill house");
     check(g.depth_at(kBed.x, kBed.y) > kDeep, "her old bed is under the lake");
     for (int side : {-1, 0, 1}) {
@@ -167,7 +169,8 @@ void first_day() {
     const auto& okka = g.people.front();
     g.put_near(okka.x - 12, okka.y);
     g.press(button(&Input::act));
-    check(!g.waits_for_okka && g.saying.there(), "talking to Okka starts the clock");
+    check(!g.waits_for_okka && g.saying.there(), "talking to Okka ends the wait");
+    check(g.wait(30, [&] { return !g.talk.on(); }) && g.clock < 0.471, "the evening comes only when she has said all of it");
     g.run(21);
     check(g.wolves.front().trip == Beast::kOut, "the first hill gets up");
     g.sleep_until(0.62);

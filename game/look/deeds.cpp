@@ -75,6 +75,12 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
         }
     }
     last_shots_ = state.shots;
+    // A drink leaves small rings. They spread out from the wet side of the rim.
+    for (const Beast& w : state.wolves) {
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest || std::fmod(w.t, 1.2) >= seconds) continue;
+        const double x = w.x + 15 * std::cos(w.dir), y = w.y + 15 * std::sin(w.dir);
+        if (state.depth_at(x, y) > 0) rings_.push_back({x, y, 0, 1.4, 33, false});
+    }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
@@ -115,6 +121,33 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_growth(state, fx);
     show_leaves(state, fx);
     fires_.show(state, fx);
+    show_talk(state, fx);
+}
+
+// The jar between two who talk, the empty stool at the fire, and the spark on a sleeve
+void Deeds::show_talk(const Rules& state, Fx& fx) {
+    const auto stands = [&](const Point& at, double half, auto&& add) {
+        const size_t from = bodies_.moving.corners.size();
+        LooseBodies::Body body;
+        body.x = at.x, body.y = at.y, body.row = at.y + half * 0.6;
+        add(Vector{at.x, at.y, fx.floor_at(at.x, at.y)}, bodies_.moving.corners);
+        bodies_.moving.add(body, from);
+        bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
+    };
+    if (state.jar.is_down) {
+        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
+        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
+            at.z += 12.6;  // on the table
+            add_jar(at, to);
+        });
+    }
+    if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
+    const Talk::Step* const now = state.talk.now();
+    if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
+    const Person& one = state.people[static_cast<size_t>(state.talk.who)];
+    Particle spark = fx.at(one.x + 5 * std::cos(one.dir + 0.9), one.y + 5 * std::sin(one.dir + 0.9), 13, 3);
+    fx.glow(spark, 5, kFlames, 0.6f);
+    if (fx.passed() && fx.chance() < 0.3f) fx.ember(spark, kFlames, 0.4f);
 }
 
 // --- What has just happened --------------------------------------------------------------------------------------------
@@ -225,7 +258,7 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
             if (i % 2) continue;
             Particle blade = there;
             blade.z += 4, blade.up = fx.between(0.6f, 1.2f), blade.across = as_float(std::cos(way) * 0.9), blade.down = as_float(std::sin(way) * 0.9);
-            fx.leaf(blade, fx.between(0.8f, 1.4f), state.awake || state.is_home() ? kFresh : kStraw, true);
+            fx.leaf(blade, fx.between(0.8f, 1.4f), state.is_home() || state.is_green(state.land.at(there_x, there_y)) ? kFresh : kStraw, true);
         } else if (is_wet) {
             fx.drops(there, 1, 9, 4);
         } else {
@@ -305,7 +338,7 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
             } else if (is_grass(state, x, y)) {
                 Particle blade = there;
                 blade.z += 4, blade.up = fx.between(0.5f, 1.3f), blade.across = as_float(gust.across / 60), blade.down = as_float(gust.down / 60);
-                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.awake ? kFresh : kStraw, fx.chance() < 0.6f);
+                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.is_green(state.land.at(x, y)) ? kFresh : kStraw, fx.chance() < 0.6f);
             } else {
                 fx.roll_dust(there, way + aside * 0.5, as_float(speed * 0.16), 2.8f, 0.42f);
             }

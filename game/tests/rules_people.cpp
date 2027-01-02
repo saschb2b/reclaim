@@ -5,6 +5,19 @@ using namespace reclaim;
 using beyond::check;
 
 int main() {
+    {
+        Play g(3);
+        g.start_heath(false);
+        g.clock = Rules::kToTheFire;
+        g.run(15);
+        bool there = g.clock < Rules::kSunset;
+        for (const Person& p : g.people) {
+            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 40;
+            for (const Person& other : g.people)
+                if (&other != &p) check(length(p.x - other.x, p.y - other.y) > 24, "room between neighbours at the fire");
+        }
+        check(there, "before the sun goes, all four sit at the dry fire");
+    }
     for (bool green : {false, true}) {
         Play g(3);
         g.start_heath(green);
