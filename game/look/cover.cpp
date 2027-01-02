@@ -152,7 +152,7 @@ Cover::Spot Cover::at(double x, double y) const {
     if (spot.there <= 0) return spot;
     const double rag = noise(x / 9, y / 7, 603) - 0.5, fine = noise(x / 3.2, y / 2.6, 604) - 0.5;
     spot.trodden = smooth(0.30, 0.78, trodden_at(x, y) + 0.30 * rag);
-    double calm = 0, kinds = 0, most = 0;
+    double calm = 0, kinds = 0, most = 0, heaped = 0;
     for (const uint16_t which : holds_at(x, y)) {
         const Hold& hold = holds_[which];
         const double u = (x - hold.x) / hold.wide, v = (y - hold.y) / hold.deep, far = length(u, v);
@@ -208,6 +208,10 @@ Cover::Spot Cover::at(double x, double y) const {
         const int cell = land_.at(x + 7 * rag, y + 7 * rag);
         spot.skins = cell >= 0 && land_.ground[static_cast<size_t>(cell)] == Ground::kSkins ? spot.inside : 0;
         spot.shade = spot.inside * smooth(5, 16, beside.deep);
+        if (const OldWorks::Near stone = works_.near_fallen(x, y); stone.far < 12) {  // The wind has laid earth against one side of it.
+            const double heap = smooth(8.5, 1.5, stone.far + 5 * rag) * stone.windy;
+            spot.sand = std::max(spot.sand, 0.85 * heap), spot.skins *= 1 - heap, spot.moss *= 1 - heap, heaped = 0.6 * heap;
+        }
     }
     // Sand lies against its windy edge and has run over it here and there, and on the other side the turf has. At the foot of the far wall lies what has come down.
     if (beside.out() < 24 && (beside.along < works_.bridge_begins() - 12 || beside.along > works_.bridge_ends() + 14)) {
@@ -217,6 +221,7 @@ Cover::Spot Cover::at(double x, double y) const {
         if (beside.across > 0) spot.sand = std::max(spot.sand, spot.drift), spot.moss *= 1 - 0.8 * spot.drift, spot.washed *= 1 - spot.drift;
         else if (beside.out() > -2) spot.carpet = std::max(spot.carpet, smooth(0.35, 0.6, spot.drift)), spot.high = std::max(spot.high, 0.3 * spot.drift), kinds = spot.drift > 0.4 ? 1 : kinds;
     }
+    spot.drift = std::max(spot.drift, heaped);
     spot.lichen = spot.moss * smooth(0.50, 0.66, noise(x / 12, y / 9, 609) + 0.22 * fine) * (1 - spot.damp);
     spot.carpet *= 1 - spot.trodden, spot.moss *= 1 - 0.85 * spot.trodden, spot.washed *= 1 - 0.55 * spot.trodden, spot.sand *= 1 - 0.12 * spot.trodden * (1 - spot.inside), spot.lichen *= 1 - spot.trodden;
     spot.washed *= (1 - spot.carpet) * (1 - spot.moss), spot.sand *= 1 - spot.carpet;

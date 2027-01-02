@@ -57,13 +57,18 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
             kerbs_.push_back({at, {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, std::max(is_whole ? 2.2 : -9.0, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526)), two, side});
         }
     }
-    // What has fallen into it
+    // What has fallen into it came out of the far edge, and there its place is empty. It lies near the foot of the wall, a little turned and tipped.
     for (double on = 14; on < all; on += 23) {
         const Place here = place(on + 9 * hash(on, 1, 531));
         if (here.is_bridge || here.deep < 8 || hash(on, 1, 532) < 0.35) continue;
-        const double turn = kTau * hash(on, 1, 534);
-        const Point at = beside_way(here, -here.half + 5 + 14 * hash(on, 1, 533));
-        if (beside_steps(at.x, at.y) > kStepsHalf + 6) fallen_.push_back({at, {std::cos(turn), std::sin(turn)}, 6, here.deep, hash(on, 1, 535), 0});
+        const double turn = 0.9 * (hash(on, 1, 534) - 0.5), c = std::cos(turn), s = std::sin(turn);
+        const Point at = beside_way(here, -here.half + 7 + 9 * hash(on, 1, 533));
+        if (beside_steps(at.x, at.y) <= kStepsHalf + 6) continue;
+        const Point left = beside_way(here, -here.half - kKerb / 2 + 0.5);
+        const auto gap = std::find_if(kerbs_.begin(), kerbs_.end(), [&](const Kerb& one) { return one.side < 0 && length(one.at.x - left.x, one.at.y - left.y) < one.half; });
+        const double half = gap == kerbs_.end() ? 6 : std::min(gap->half, 7.5);
+        if (gap != kerbs_.end()) kerbs_.erase(gap);
+        fallen_.push_back({at, {here.way.x * c - here.way.y * s, here.way.y * c + here.way.x * s}, half, here.deep, hash(on, 1, 535), 0});
     }
 }
 
@@ -101,10 +106,21 @@ bool OldWorks::is_stone(double x, double y) const {
         return std::fabs(dx * one.way.x + dy * one.way.y) < one.half - 0.6 && std::fabs(dy * one.way.x - dx * one.way.y) < deep + (dy > 0 ? kBefore : 0);
     };
     if (!is_there()) return false;
-    if (std::any_of(kerbs_.begin(), kerbs_.end(), [&](const Kerb& one) { return lies_there(one, kKerb / 2); }) || std::any_of(fallen_.begin(), fallen_.end(), [&](const Kerb& one) { return lies_there(one, 4); })) return true;
+    if (std::any_of(kerbs_.begin(), kerbs_.end(), [&](const Kerb& one) { return lies_there(one, kKerb / 2); }) || std::any_of(fallen_.begin(), fallen_.end(), [&](const Kerb& one) { return lies_there(one, kFallen); })) return true;
     const Beside here = beside(x, y);  // or on one of the low walls of the bridge
     if (here.out() > -3 && here.out() < kStepsLong && beside_steps(x, y) < kStepsHalf + 1) return true;
     return std::fabs(here.across) < 31 && (std::fabs(here.along - bridge_from_ + 4) < 5 || std::fabs(here.along - bridge_to_ - 5) < 6);
+}
+
+OldWorks::Near OldWorks::near_fallen(double x, double y) const {
+    Near best;
+    for (const Kerb& one : fallen_) {
+        const double dx = x - one.at.x, dy = y - one.at.y;
+        if (std::fabs(dx) > 24 || std::fabs(dy) > 24) continue;
+        const double far = length(std::max(std::fabs(dx * one.way.x + dy * one.way.y) - one.half, 0.0), std::max(std::fabs(dy * one.way.x - dx * one.way.y) - kFallen, 0.0));
+        if (far < best.far) best = {far, smooth(0.25, -0.75, dx / (one.half + 3))};
+    }
+    return best;
 }
 
 std::vector<OldWorks::Joint> OldWorks::joints() const {
@@ -185,15 +201,17 @@ void OldWorks::pave(GroundPlan& plan, const std::function<double(double, double)
 void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) const {
     const double all = begins_.back();
     // Everything knows its own place in the order, because it runs aslant.
-    const auto add = [&](const Point& at, const Point& way, double z, double foot, auto&& make) {
-        if (at.x < static_cast<double>(area.left) || at.x >= static_cast<double>(area.right) || at.y < static_cast<double>(area.top) || at.y >= static_cast<double>(area.bottom)) return;
+    const auto holds = [&](const Point& at) { return at.x >= static_cast<double>(area.left) && at.x < static_cast<double>(area.right) && at.y >= static_cast<double>(area.top) && at.y < static_cast<double>(area.bottom); };
+    const auto add_in = [&](const ModelSpace& space, const Point& at, double foot, auto&& make) {
+        if (!holds(at)) return;
         Corners corners;
-        Modeller to(space_at(at, way, z), fine, corners);
+        Modeller to(space, fine, corners);
         make(to);
         PropBuilder::Order order;
         order.group = Props::kOnUpper, order.row = builder.row_of(foot), order.y = foot, order.x = at.x;
         builder.add_body(order, corners);
     };
+    const auto add = [&](const Point& at, const Point& way, double z, double foot, auto&& make) { add_in(space_at(at, way, z), at, foot, make); };
     const auto beside_way = [&](const Place& here, double across) { return Point{here.at.x - here.way.y * across, here.at.y + here.way.x * across}; };
 
     // The wall that one sees: three courses of cut stone below the kerb
@@ -245,7 +263,19 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
             }
         }
     }
-    for (const Kerb& block : fallen_) add(block.at, block.way, -block.high, block.at.y + 3, [&](Modeller& to) { to.block({-6, -4, -1.5}, {5, 4, 3 + 2 * block.own}, 1.2, stone(block.own, 0.8), 0.3); });
+    for (const Kerb& block : fallen_) {
+        // A third of it is in the ground. It leans towards the wall that it came from, and one of its ends is lower.
+        constexpr double kTall = 7;
+        const double leans = 0.16 + 0.16 * block.own, tips = 0.34 * (hash(block.own, 2, 566) - 0.5), a = std::cos(leans), b = std::sin(leans), c = std::cos(tips), d = std::sin(tips);
+        const Vector along{block.way.x * c, block.way.y * c, d}, up_across{-block.way.y, block.way.x, 0}, up{-block.way.x * d, -block.way.y * d, c};
+        ModelSpace space;
+        space.corner = {block.at.x, block.at.y, land_.height_at(block.at.x, block.at.y)}, space.right = along;
+        space.down = {up_across.x * a - up.x * b, up_across.y * a - up.y * b, -up.z * b}, space.out = {up_across.x * b + up.x * a, up_across.y * b + up.y * a, up.z * a};
+        // No light comes under it. Large rocks have the same soft edge.
+        const double wide = std::fabs(block.way.x) * block.half + std::fabs(block.way.y) * kFallen, deep = std::fabs(block.way.y) * block.half + std::fabs(block.way.x) * kFallen;
+        if (holds(block.at)) builder.add_foot(builder.row_of(block.at.y + 3), block.at.x, block.at.y, space.corner.z, 1.5 * wide, 1.5 * deep, 110, true);
+        add_in(space, block.at, block.at.y + 3, [&](Modeller& to) { to.block({-block.half, -kFallen, -kTall / 3}, {block.half, kFallen, kTall * 2 / 3}, 1.4, stone(block.own, 0.85), 0.3); });
+    }
 
     // The bridge. One sees its face where the channel goes on: an arch, and it is dark below.
     const Place end = place(bridge_to_ + 5), begin = place(bridge_from_ - 4);

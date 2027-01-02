@@ -13,7 +13,7 @@ namespace reclaim {
 class OldWorks {
 public:
     explicit OldWorks(const Land& land);
-    static constexpr double kFloor = 24, kKerb = 9;
+    static constexpr double kFloor = 24, kKerb = 9, kFallen = 4;  // kFallen: half as wide as a stone that has fallen into it
 
     // Where a place lies beside it: how far along, in pixels, and how far across. Below 0 that is the northern side, which one sees from the south.
     struct Beside {
@@ -36,6 +36,12 @@ public:
     // Its slabs, as stones of the ground: the floor of the channel, the strip of paving beside it, and what lies on the bridge
     void pave(beyond::GroundPlan& plan, const std::function<double(double, double)>& grown) const;
     void build(beyond::PropBuilder& builder, const beyond::Rectangle& area, bool fine) const;
+
+    // How close a place is to a stone that has fallen into it: 0 at the stone, and how far on the side where the wind comes from, from 0 to 1
+    struct Near {
+        double far = 99, windy = 0;
+    };
+    Near near_fallen(double x, double y) const;
 
 private:
     struct Place {
