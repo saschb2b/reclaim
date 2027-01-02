@@ -336,11 +336,11 @@ constexpr int kHeap[] = {0, 5, 11, 18, 25};
 // On an evening Gran sits at its left end and takes beans out of their pods, and Taper has the right one. In the last autumn a single cup stands there.
 void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     const double z = high;
-    // Sixty years of cups have stained the wood where she sits. They are only colour, and one of them never closed.
+    // Sixty years of cups have stained the wood where she sits. They are only colour, and a wet cup does not touch the wood everywhere.
     constexpr Vector kRings[] = {{-62.4, -58.8, 1}, {-60.6, -58.3, 0.66}, {-61.7, -60.9, 0.94}};  // its middle, and how much of it there is
     for (const Vector& ring : kRings) {
-        to.surface(1, 24, wood(Box::kPlankDark, 0.98 + 0.03 * (ring.x + 62), 1), [&](double across, double way) {
-            const double angle = ring.x + kTau * ring.z * way, out = 1.68 + (across - 0.5) * (0.16 + 0.16 * noise(way * 5, ring.x, 525)) * (ring.z < 1 ? smooth(0, 0.12, way) * smooth(0, 0.12, 1 - way) : 1);
+        to.surface(1, 32, wood(Box::kPlankDark, 1.24 + 0.03 * (ring.x + 62), 1), [&](double across, double way) {
+            const double angle = ring.x + kTau * ring.z * way, out = 1.68 + (across - 0.5) * (0.16 + 0.16 * noise(way * 5, ring.x, 525)) * smooth(0.28, 0.46, noise(way * 7, ring.x, 529)) * (ring.z < 1 ? smooth(0, 0.12, way) * smooth(0, 0.12, 1 - way) : 1);
             return Vector{ring.x + std::cos(angle) * out, ring.y + std::sin(angle) * out * 0.92, z + 0.03};
         });
     }
