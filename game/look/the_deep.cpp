@@ -86,9 +86,9 @@ void main() {
     float large = 0.45 + 0.75 * other.a * other.a;
     float spark = smoothstep(0.42, 0.05, length(off * vec2(0.8, 1.9)) / large) * there * comes * Shines * smoothstep(0.97, 0.88, far);
     seen = mix(seen, blue, smoothstep(1.015, 0.975, far));
-    // The air lies over all of it, and thicker to the far shore.
-    float hazy = 0.20 + 0.28 * smoothstep(0.5, -1.0, e.y);
-    seen = mix(seen, pale, clamp(hazy + 0.22 * smoothstep(0.55, 0.9, air), 0.0, 0.7)) * Deep;
+    // The air lies over all of it, and thicker to the far shore. The water has half as much of it as the rock beside it, so it stays the strongest colour down here.
+    float hazy = 0.38 + 0.20 * smoothstep(0.5, -1.0, e.y);
+    seen = mix(seen, pale, clamp(hazy + 0.20 * smoothstep(0.55, 0.9, air), 0.0, 0.72)) * Deep;
     gl_FragColor = vec4(mix(seen, vec3(1.0, 0.99, 0.94), spark), 1.0);
 })";
 
