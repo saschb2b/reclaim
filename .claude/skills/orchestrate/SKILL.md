@@ -75,7 +75,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 
 ## Limits
 
-- **Three heavy jobs at once** (a whole build, all tests). Twenty-four sessions once ran a computer out of memory.
+- **[GitHub compiles and checks](../../../docs/TESTING.md#working-together).** Here people look and measure, three heavy jobs at once. When the queue grows, see first what stands in it.
 - `python3 tools/reclaim.py heavy --short COMMAND` allows four looks, two minutes each. `cost` and `time COMMAND` measure alone.
 - **They wait inside their turn** for what they have started. Nobody wakes them when it ends.
 - **You do not poll.** They report.

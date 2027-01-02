@@ -19,9 +19,14 @@ from typing import NamedTuple
 
 NAME = 'reference-viewer/1.0'  # no project, no person, and never the name of a browser
 BY_HAND = 2021  # newer drawings and models are often generated, and those do not show how a thing is made
+# What nobody here looks for. The feed of the drawings does not mark it as for adults
+UNFIT = r'\b(?:bondage|bound|tied|gagged|kidnap\w*|hostage|damsel|captive|fetish|kink\w*|feet|tickl\w+|giantess|vore|latex|lingerie|bikini|pin-?up|nude|naked|sexy|nsfw|hentai)\b'
 MOST, COLUMNS, CELL, DAYS = 30, 5, (400, 300), 30
 LETTERS = Path(__file__).resolve().parents[1] / 'game/interface/FiraSansCondensed.ttf'
 PICTURE = r'\.(?:jpe?g|png|webp|gif)'
+# What iNaturalist knows of an animal or a plant besides its name: the kind of note, and its value
+STATES = {'young': (1, 8), 'egg': (1, 7), 'larva': (1, 6), 'track': (22, 26), 'feather': (22, 23),
+          'flower': (12, 13), 'seed': (12, 14), 'bud': (12, 15), 'autumn': (36, 39), 'bare': (36, 40)}
 
 
 class Found(NamedTuple):
@@ -129,18 +134,27 @@ def animation(words):
 
 
 def drawings(words):
-    def one(page):
-        return text(f'https://backend.deviantart.com/rss.xml?type=deviation&offset={page * 60}&q={urllib.parse.quote_plus(words)}')
-    with ThreadPoolExecutor(3) as pool:
-        return [found for feed in pool.map(one, range(5)) for found in by_hand(feed)]
+    """The feed also finds a word in the long story below a picture. So only those count that name it in their title, the best first."""
+    found = {}
+    for way in dict.fromkeys(words if more in words else f'{words} {more}'.strip() for more in ('', 'study', 'reference', 'tutorial')):  # one after the other: it shuts out whoever asks much at once
+        feed = text(f'https://backend.deviantart.com/rss.xml?type=deviation&q={urllib.parse.quote_plus(way)}')
+        found.update({one.page: one for one in by_hand(feed, words)})
+    return sorted(found.values(), key=lambda one: named(one.title, words), reverse=True)
 
 
-def by_hand(feed):
+def by_hand(feed, words):
     for item in items_of(feed):
-        year, picture = re.search(r'<pubDate>[^<]*?(\d{4})', item), re.search(r'<media:content url="([^"]+)"[^>]*medium="image"', item)
-        if year and picture and int(year[1]) <= BY_HAND and '<media:rating>nonadult</media:rating>' in item:
+        year, picture, title = re.search(r'<pubDate>[^<]*?(\d{4})', item), re.search(r'<media:content url="([^"]+)"[^>]*medium="image"', item), part('title', item)
+        unfit = set(re.findall(UNFIT, f"{title} {part('media:description', item)}".lower())) - set(words.lower().split())
+        if year and picture and int(year[1]) <= BY_HAND and '<media:rating>nonadult</media:rating>' in item and named(title, words) and not unfit:
             address = html.unescape(picture[1])
-            yield Found(f"{year[1]} {part('title', item)}", address, address, part('link', item))
+            yield Found(f'{year[1]} {title}', address, address, part('link', item))
+
+
+def named(title, words):
+    """How many of the asked words stand in a title, one or several of a thing."""
+    asked = {re.sub(r'(?<=..)e?s$', '', word) for word in re.findall(r'\w{3,}', words.lower())} - {'the', 'and', 'for', 'from', 'with'}
+    return sum(bool(re.search(rf'\b{re.escape(word)}', title.lower())) for word in asked)
 
 
 def paintings(words):
@@ -151,7 +165,10 @@ def paintings(words):
 # --- the thing itself ---
 
 def nature(words):
-    hits = data(f'https://api.inaturalist.org/v1/observations?taxon_name={urllib.parse.quote(words)}&photos=true&quality_grade=research&order_by=votes&per_page=30&locale=en')['results']
+    name, _, state = words.rpartition(' ')
+    kind, value = STATES.get(state.lower(), ('', '')) if name else ('', '')
+    asked = f'taxon_name={urllib.parse.quote(name)}&term_id={kind}&term_value_id={value}' if kind else f'taxon_name={urllib.parse.quote(words)}'
+    hits = data(f'https://api.inaturalist.org/v1/observations?{asked}&photos=true&quality_grade=research&order_by=votes&per_page=30&locale=en')['results']
     return [Found(f"{(hit.get('taxon') or {}).get('preferred_common_name') or hit['species_guess']}, {(hit.get('observed_on') or '')[:7]}", *(hit['photos'][0]['url'].replace('/square.', f'/{size}.') for size in ('medium', 'original')), hit['uri']) for hit in hits if hit.get('photos')]
 
 
@@ -425,7 +442,7 @@ def main(source, words, home, numbers=(), again=False, film=None, start=None, en
         try:
             found = stills(words, folder, film or 1, start, end) if source == 'trailer' else SOURCES[source][1](words)
         except Refused as error:
-            print(f'{error}. Nobody works around that. Take another source, or open the page yourself.')
+            print(f'{error}. Nobody works around that. Take another source, open the page yourself, or ask once more in an hour.')
             return 1
         found = sheet(found[:MOST + 10], out) if found else []
         if not found:

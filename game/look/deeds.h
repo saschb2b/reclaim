@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "game/look/blown.h"
+#include "game/look/growing.h"
 #include "game/look/fires.h"
 #include "game/rules/rules.h"
 #include "view/loose_bodies.h"
@@ -72,7 +73,7 @@ private:
     std::vector<Sod> sods_;
     std::vector<Shot> last_shots_;
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
-    std::vector<double> known_;      // of the growth that is built: where, how old and how much of it
+    Growing growing_;
     beyond::LooseBodies bodies_;
 };
 
