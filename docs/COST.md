@@ -209,6 +209,24 @@ We start the next picture with the first that did not fit.
 The rules keep running. Each plant takes its size at that moment.
 Run `python3 tools/reclaim.py check look_growing` to check the work and the order. The test prints times and never fails because the PC was busy.
 
+On the new walk the root goes on her roll at step 22,022. Count the next 3,000 pictures after three seconds of settling.
+The old range now misses the lake. At Full, 2560 by 1440, with the program on D, the scripted controller took the same steps on both runs.
+We compared the plant code of `6be524b2` and `0c64a543` in turns of 180 steps. A local probe timed the call to `show_growth`.
+It drew every picture after binding the root and skipped the autumn morning.
+
+| Steps 22,202 to 25,201 | Middle ms | P99 ms | Worst ms | Over 16.67 ms | Late with plants over 5 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Whole picture before | 20.12 | 41.80 | 84.90 | 2,650 | 477 |
+| Whole picture after | 19.84 | 37.03 | 66.45 | 2,611 | 17 |
+| Growing plants before | <0.01 | 11.49 | 18.09 | | |
+| Growing plants after | <0.01 | 4.35 | 11.87 | | |
+
+The PC was busy. Even after the change the whole picture missed 60 a second most of the time.
+The worst picture on both walks was step 23,138. Plants took 0.16 ms of it after the change.
+Up to 17 plants were there. None waited a turn. The two pictures at steps 22,303 and 24,077 matched byte for byte.
+To repeat the route, run `python3 tools/reclaim.py time .build/check/game/reclaim --cost .build/lake.csv 1440 1 frames`.
+That draws the whole story and counts growing plants under figures and effects. The separate plant clock was only in the probe.
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.
@@ -250,7 +268,7 @@ Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,7
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
 Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
-If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ã— 2.3 / (8 Ã— 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
 
