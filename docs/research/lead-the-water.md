@@ -2,7 +2,7 @@
 
 2 January 2027. What can one do on today's heath when its water is back, and how does leading the water stay a choice without becoming work?
 
-**A plan. Nothing of it is built.** The three things come from [the first evening with water](https://github.com/saschb2b/reclaim/pull/285): lead the water with boards, ride on the large leaves, wake up whoever has dried out. What has a link was opened and read. **Mine** marks my own thought.
+**A plan. Nothing of it is built.** The lead has said yes to it on 2 January 2027, and [what was decided](#decided) stands below. The three things come from [the first evening with water](https://github.com/saschb2b/reclaim/pull/285): lead the water with boards, ride on the large leaves, wake up whoever has dried out. What has a link was opened and read. **Mine** marks my own thought.
 
 **In one sentence:** there are five boards and water for two of them, one sees at once which way it runs, and every evening one part of the heath goes without.
 
@@ -76,8 +76,6 @@ Today one hill wakes up for each piece of shore that the lake has lost (`Rules::
 
 **At sunset each pair looks at its own place.** If there is water, both sleep beside it. If not, they get up. A board that one moves at night counts from the next sunset. So nobody rises in front of Taper because of a board, and nobody falls asleep in the middle of a fight.
 
-*`rules` has been asked and has not answered yet.*
-
 ## The lumps
 
 Four of them. One goes past each on the dry heath.
@@ -103,13 +101,22 @@ Each has one small habit of its own, so that one goes to see it. What a player g
 
 Today's code draws every leaf in the channel quickly towards the lake. Standing water does not do that. There the wind has to push it, as on the lake.
 
+## Decided
+
+- **Boards 4 and 5 come first, in grey.** Then board 3.
+- **Boards 1 and 2 wait.** The old spring is being built. Its stone moves about 100 north, and the upper brook gets three bends. When that is in the land, both are planned again, and so is the map.
+- **Land that has water sleeps, and dry land gets up at night.** Each pair belongs to its piece of land. This is an idea of the owner. On the first evening everything is wet and all six sleep. The boards only matter from the next day on.
+- **A board is moved by holding the button for about one second.** Taper uses both hands. If one lets go halfway, it drops back.
+- **No board can only be reached on a leaf.**
+- **Nobody likes to lose what they have won.** So nothing is lost for good, and one board brings it back.
+
 ## Which two first, in grey
 
 **4 and 5, the beans and the mill.** They need no new ground. The ditch, the brook and the wheel are there, both boards are in one picture, and the story needs them on its first evening. They answer the most important question: does somebody who has never heard of the rule see that the beans take the water from the wheel?
 
 After that 3, as it changes the most: a hiding place goes, and a way for a leaf comes.
 
-**How we find out:** somebody who knows nothing plays three minutes. Afterwards they say in their own words what a board does, and why the wheel stands still.
+**How we find out:** a film of about twenty seconds, without a word in it. The wheel turns. Taper lifts board 4, the wheel slows down and stops, and the beans stand up. She lowers it, and the wheel turns again. Somebody who knows nothing says what happened, and why the wheel stopped.
 
 ## What is missing
 
@@ -117,7 +124,7 @@ After that 3, as it changes the most: a hiding place goes, and a way for a leaf 
 | --- | --- |
 | A number for each channel that says how far its water reaches now. It goes up and down. `water` says that `Ditch::along` has most of it | `water` |
 | The damp bed behind water that draws back | `water`, `land` |
-| Boards: two posts, a groove, one board. What one presses, and for how long | `rooms`, `rules` |
+| Boards: two posts, a groove, one board, and how Taper lifts it | `rooms`, `rules` |
 | Pairs that look at their own place at sunset, and two rounds on dry ground | `rules` |
 | What grows at each place, and how it hangs when it is dry | `land` |
 | Two furrows, and the old channel in the land | `maps` |
