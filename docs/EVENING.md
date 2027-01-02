@@ -1,6 +1,6 @@
 # The evening at the camp
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds. The new words for the first evening stand [on a page of their own](FIRST-EVENING.md).
 
 29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet. **Still a trial:** whether one can count six by ear. Nothing of it is built.
 

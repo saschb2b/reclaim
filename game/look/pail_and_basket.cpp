@@ -143,7 +143,7 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
     };
     // What grew on the bank that year, peeled or not: every rod has a colour and a thickness of its own.
     const auto willow = [](int rod, double light) {
-        constexpr Box::Colour kRods[] = {Box::kPlankDark, Box::kUmber, Box::kDriftDark, Box::kDrift, Box::kUmber};
+        constexpr Box::Colour kRods[] = {Box::kDrift, Box::kUmber, Box::kDriftDark, Box::kDrift, Box::kUmber};
         return wood(kRods[static_cast<size_t>(5 * hash(rod, 4, 573))], light * (0.78 + 0.4 * hash(rod, 1, 573)), 0.85);
     };
     // Its floor and the dark between the rods
@@ -170,7 +170,7 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
             basket.rod(bent, willow(own, 0.98));
         }
     }
-    // The rim is two thick rods, twisted round each other. In one place it broke, and somebody has wound new, pale willow round it.
+    // The rim is two thick rods, twisted round each other. In one place it broke, and somebody has wound green willow round it: pale rods would look like a gap on dry ground.
     for (const int strand : {0, 1}) {
         std::vector<Knot> rim;
         for (int i = 0; i <= 84; i++) {
@@ -184,9 +184,9 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
         const Vector middle = place(angle, kTop - 0.05, 0.05), out{std::cos(angle), std::sin(angle), 0}, along{-out.y * 0.28, out.x * 0.28, 0};
         basket.rod({{middle - out * 0.47 - along + Vector{0, 0, -0.1}, thick}, {middle + Vector{0, 0, 0.42}, thick}, {middle + out * 0.49 + along + Vector{0, 0, -0.2}, thick}}, paint);
     };
-    for (int i = 0; i < 11; i++) wind(lerp(kFrom, kTill, i / 10.0) + 0.05 * (hash(i, 3, 575) - 0.5), 0.2 + 0.06 * hash(i, 4, 575), wood(Box::kBlownSand, 1.0 + 0.16 * hash(i, 2, 575), 1));
+    for (int i = 0; i < 11; i++) wind(lerp(kFrom, kTill, i / 10.0) + 0.05 * (hash(i, 3, 575) - 0.5), 0.2 + 0.06 * hash(i, 4, 575), wood(Box::kOlive, 1.05 + 0.25 * hash(i, 2, 575), 1));
     const Vector end = place(kTill + 0.05, kTop - 0.3, 0.5);
-    basket.rod({{end, 0.2}, {end + Vector{0.3, 0.55, -0.5}, 0.1}}, wood(Box::kBlownSand, 1.05, 1));  // the end that was never cut off
+    basket.rod({{end, 0.2}, {end + Vector{0.3, 0.55, -0.5}, 0.1}}, wood(Box::kOlive, 1.15, 1));  // the end that was never cut off
     go_around(to, first);
 }
 
