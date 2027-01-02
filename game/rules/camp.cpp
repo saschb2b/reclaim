@@ -65,6 +65,7 @@ void Rules::answer_hit(Beast& w) {
     if (w.state == Beast::kReturn && (length(w.x - w.post.x, w.y - w.post.y) > kLimit ||
                                      length(hero.x - w.post.x, hero.y - w.post.y) > kLimit)) return;
     w.has_aim = true, w.aim = {hero.x, hero.y}, w.outside = 0;
+    if (awake && w.trip == Beast::kShore) w.drinks = false;
     call_pack(w, true);
     if (w.hp > 0 && (!w.hunts() || w.state == Beast::kListen || w.state == Beast::kBank)) chase(w, w.aim);
 }

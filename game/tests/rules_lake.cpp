@@ -59,6 +59,20 @@ void watch(const Play& base) {
     check(all == 40 && !bites && drinks == 240, "all six drink and lie down beside her");
 }
 
+void too_soon(Play g) {
+    auto depths = g.land.depth;
+    std::fill(g.land.depth.begin(), g.land.depth.end(), 0);
+    g.run(1);
+    g.land.depth = depths;
+    g.run(30);
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kBed && w.state == Beast::kSleep, "the water came too late for this dusk");
+    g.sleep_until(0.04);
+    g.run(3);
+    g.clock = Rules::kSunset - 0.1 / kDay;
+    g.run(70);
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep, "they come the next evening");
+}
+
 void levels(Play g) {
     g.sleep_until(0.62);
     g.run(18);
@@ -91,6 +105,7 @@ void strike(Play g) {
 
 int main() {
     const Play base = evening();
+    too_soon(base);
     levels(base);
     strike(base);
     watch(base);

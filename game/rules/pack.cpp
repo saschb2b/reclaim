@@ -7,13 +7,13 @@ namespace {
 double distance(Point a, Point b) { return length(a.x - b.x, a.y - b.y); }
 
 // They leave different beds. Space their arrivals on the road, and let the sixth make up time on the way.
-double leave(const Land::PackWay& way, int k) {
+double leave(const Land::PackWay& way, int k, Point first) {
     constexpr double kGap = 3, kLate = 8;
-    const double lead = distance(way.beds.front(), way.out.front()) / 60;
-    const double own = distance(way.beds[static_cast<size_t>(k)], way.out.front());
+    const double lead = distance(way.beds.front(), first) / 60;
+    const double own = distance(way.beds[static_cast<size_t>(k)], first);
     if (k != kSnorer) return k * kGap + lead - own / 60;
     double road = 0;
-    for (int i = 1; i <= way.boards; i++) road += distance(way.out[size_t(i - 1)], way.out[size_t(i)]);
+    for (int i = 1; i <= way.boards; i++) road += distance(i == 1 ? first : way.out[size_t(i - 1)], way.out[size_t(i)]);
     return (kSnorer - 1) * kGap + kLate + lead + road / 60 - (road + own) / 80;
 }
 
@@ -24,10 +24,9 @@ void Rules::place_pack() {
     passed = 0, quiet = 0;
     if (clock < kSunset || clock >= kDawn) return;
     const double until = clock, now = time;
-    time -= (until - kSunset) * kDay;
     constexpr double dt = 1.0 / 30;
     for (clock = kSunset; clock < until; clock += dt / kDay) {
-        time += dt;
+        time += dt;  // They look for a better way every now and then.
         if (passed) quiet += dt;
         for (Beast& w : wolves) {
             if (w.under || (w.trip == Beast::kBed && w.state != Beast::kSleep)) continue;
@@ -36,6 +35,7 @@ void Rules::place_pack() {
         }
     }
     clock = until, time = now;
+    for (Beast& w : wolves) w.follow_until = 0;
     if (!awake && passed == 6 && quiet >= 2.5) {
         for (Person& one : people) one.inside = true, one.walks = one.seat = false;
     }
@@ -44,6 +44,7 @@ void Rules::place_pack() {
 void Rules::pack_day(Beast& w, double dt, bool silent) {
     const auto& way = land.pack;
     const double since = (clock - kSunset) * kDay;
+    const Point first = awake ? Point{1182, 348} : way.out.front();  // Clear of the new brook.
     if (awake) {
         // They decide together at sunset. Water arriving after that belongs to tomorrow.
         if (w.trip == Beast::kBed) {
@@ -53,7 +54,7 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
         if (w.trip == Beast::kShore || w.trip == Beast::kRange || (w.trip == Beast::kOut && w.next > way.boards + 1)) return at_lake(w, dt);
     }
     if (w.trip == Beast::kBed || w.trip == Beast::kToLake) {
-        if (w.state != Beast::kSleep || since < 0 || clock >= kHomeward || since < leave(way, w.k)) return;
+        if (w.state != Beast::kSleep || since < 0 || clock >= kHomeward || since < leave(way, w.k, first)) return;
         w.rising = 1.5, w.trip = Beast::kOut, w.next = 0;
         w.state = Beast::kGuard, w.t = 0, w.suspects = 0, w.ear = {};
         return;
@@ -75,7 +76,7 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
     const bool out = w.trip == Beast::kOut;
     const Line& line = out ? way.out : w.trip == Beast::kIn ? way.home : way.rounds[w.k / 2];
     Point at = line[static_cast<size_t>(w.next)];
-    if (awake && !w.next) at = {1182, 348};  // West of the spring, clear of the new brook.
+    if (out && !w.next) at = first;
     if (awake && w.next == way.boards + 1) at = {518, 842};
     // The first pair goes on over the north bank while the last two stay at the mud.
     if (bowl.tonight() && w.trip == Beast::kRange && w.k < 2) at.y -= 200;
