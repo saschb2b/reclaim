@@ -81,7 +81,7 @@ void main() {
     vec2 off = fract(q) - 0.5 - 0.55 * (vec2(one.a, other.a) - 0.5);
     float breath = smoothstep(0.50, 0.68, texture2D(Page, place * vec2(0.055, 0.12) + vec2(Time * 0.004, 0.3)).b);
     float turn = fract(one.a * 7.3 + Time * (0.14 + 0.2 * one.b));
-    float there = smoothstep(0.0, 0.05, turn) * smoothstep(0.24, 0.10, turn) * step(mix(0.97, 0.45, sunny * breath), fract(other.a * 31.7));
+    float there = smoothstep(0.0, 0.05, turn) * smoothstep(0.24, 0.10, turn) * step(mix(0.96, 0.28, sunny * breath), fract(other.a * 31.7));
     float comes = 0.3 + 0.7 * smoothstep(-0.5, 0.7, sin(Time * 0.43) + 0.5 * sin(Time * 0.27 + 2.0));
     float large = 0.45 + 0.75 * other.a * other.a;
     float spark = smoothstep(0.42, 0.05, length(off * vec2(0.8, 1.9)) / large) * there * comes * Shines * smoothstep(0.97, 0.88, far);

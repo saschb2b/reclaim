@@ -95,7 +95,7 @@ Land make() {
         const double over = beyond(p.x, p.y), aside = std::fabs(p.x - bed(p.y)), walked = far_from(steps, p);
         const bool is_bed = p.y < kMouth.y + 40 && aside < kBedHalf;
         if (over > -7) land.solid[i] = kSheer;
-        else if (p.y < kCorner.y - 330 || (p.y < kCorner.y + 150 && aside > kBedHalf)) land.solid[i] = kThere;
+        else if (p.y < kCorner.y - 560) land.solid[i] = kThere;  // Nothing grows on ground that is closed, so it is closed only where nobody looks.
         if (over > 16) continue;  // The turf there hides the last of it.
         land.ground[i] = is_bed ? Ground::kBed : walked < 15 + 6 * noise(p.x / 20, p.y / 20, 3) ? Ground::kPath : Ground::kGrass;
         if (land.ground[i] != Ground::kGrass) continue;

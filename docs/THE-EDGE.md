@@ -56,7 +56,7 @@ The first page of a place, as [the skill for places](../.claude/skills/environme
 
 The rock is a fixed body, and its light is worked out once, when the land is made. `game/rules/rim.h` says where the ground ends, `game/look/the_deep.h` makes what lies below, and the program `edge` shows both.
 
-- **The price:** 0.67 ms of a picture at 1920 by 1080 on a Radeon RX 7900 XTX, and 0.58 ms at 1280 by 720 in the lowest quality. In the trial it was 3.5 ms, because each pixel looked for the rock anew. The limit is 1 ms.
+- **The price:** on a Radeon RX 7900 XTX the deep takes 0.43 ms of a picture at 1920 by 1080, and 0.52 ms at 1280 by 720 in the lowest quality. The wider view itself takes 0.14 ms at 1920 by 1080, and nothing that one can measure in the lowest quality. In the trial the deep took 3.5 ms, because each pixel looked for the rock anew. The limit is 1 ms. It has 186,000 faces and is made in 0.2 to 0.6 seconds, while the land is made.
 - **The shores** lie 600, 1,100, 1,700 and 2,400 below her, and the water 3,300. Before the nose all shores are narrow, so that one sees past them down to the water.
 - **The rock** is built as basalt is. At [Staffa](https://www.geograph.org.uk/photo/5188559) the upper third below the turf is rough and broken, and only below it stand columns. Near [Ru Bornesketaig](https://www.geograph.org.uk/photo/541372) they are broken off at different heights, like steps. Our columns have six sides, and one sees their tops from above.
 - **A slope** of grass and fallen stones lies between each wall and its shore, up to a third as high as the wall, as on [the Antrim coast](https://www.geograph.org.uk/photo/7097658). Before the harbour and the basin of the river it is low.
