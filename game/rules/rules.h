@@ -179,6 +179,7 @@ private:
     void go_in(Person& her, double dt);
     void knock();
     void step_people(double dt);
+    bool wash(Person& one, double dt);
     Point way_round(const Person& one, const Point& seat) const;
     void speak_with(Person& person);
 
