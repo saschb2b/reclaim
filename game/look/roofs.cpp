@@ -58,7 +58,7 @@ public:
         const Vector top{x, roof_.middle + 2.0 * clamp((foot.y - roof_.middle) / 8, -1, 1), ridge(x)};
         const Vector away = unit(foot - Vector{top.x, top.y, 0});
         // Thick straw bulges, and it sags between the rafters.
-        const double swells = (foot.y < roof_.middle - 1 ? 0.6 : 2.6) * std::sin(kPi * part) + 2.2 * (noise(along / 21, part * 2.4 + roof_.own, 612) - 0.5) * smooth(0, 0.25, part);
+        const double swells = (foot.y < roof_.middle - 1 ? 0.0 : 2.6) * std::sin(kPi * part) + 2.2 * (noise(along / 21, part * 2.4 + roof_.own, 612) - 0.5) * smooth(0, 0.25, part);
         const double groove = relief(along, down) + out + swells, steep = length(foot - Vector{top.x, top.y, 0}) / down_(top);
         Vector here{lerp(top.x, foot.x, part), lerp(top.y, foot.y, part), lerp(top.z, roof_.eaves + 3.4, part)};
         double push = groove * 0.55, lifts = groove * 0.83 * std::min(steep * 1.6, 1.0);
@@ -75,7 +75,7 @@ public:
     // Every few stalks lie in a bundle, and those are deeper or higher than the ones beside them.
     double relief(double along, double down) const {
         const double one = noise(along / 0.8, down * 2.2 + roof_.own, 614) - 0.5, few = noise(along / 2.3, down * 3.1 + roof_.own, 626) - 0.5, bundle = noise(along / 6.5, down * 1.7 + roof_.own, 615) - 0.5;
-        return (0.55 * one + 0.75 * few + 1.1 * bundle) * smooth(0, 0.12, down);
+        return (1.0 * one + 0.55 * few + 0.7 * bundle) * smooth(0, 0.12, down);
     }
 
     // One layer of it between these places along the eaves and down the slope. `lies(along, down)` is how far above the skin it is. It
@@ -141,10 +141,10 @@ void add_roof(const Roof& roof, Modeller& to) {
     const auto flat = [](double, double) { return 0.0; };
     // No two bundles have had the same weather, and near the eaves it stays wet for longest.
     const auto weather = [&](double along, double down) {
-        const double stalk = 0.34 * (noise(along / 0.8, down * 2.2 + own, 616) - 0.5) + 0.26 * (noise(along / 2.3, down * 3.1 + own, 626) - 0.5);
+        const double stalk = 0.46 * (noise(along / 0.8, down * 2.2 + own, 616) - 0.5) + 0.26 * (noise(along / 2.3, down * 3.1 + own, 626) - 0.5);
         return 0.98 + stalk + 0.24 * (noise(along / 17, down * 2 + own, 617) - 0.5) - 0.10 * smooth(0.7, 1.0, down) - 0.40 * smooth(1.1, 1.6, down);
     };
-    const Paint old = straw(roof.is_old ? Box::kGreyWood : Box::kDaubDark, 1);
+    const Paint old = straw(roof.is_old ? Box::kThatchOld : Box::kDaubDark, 0.96);
     // What nobody sees from the south has fewer faces.
     const double back = around / 4 - side / 2;
     for (const auto& [from, till, wide] : {std::array<double, 3>{0, back, 7}, {back, around - back, 0.8}, {around - back, around, 7}}) skin.lay(old, from, till, 0, 2, wide * coarse, 7 * coarse, flat, weather, to);
@@ -154,11 +154,11 @@ void add_roof(const Roof& roof, Modeller& to) {
     for (const auto& [x, middle, wide, tall] : places) {
         const double centre = skin.at_front(x * (roof.half - roof.shorter) + 9 * (hash(own, x, 618) - 0.5)), part = roof.half < 60 ? 0.6 : 1;
         const auto lies = [&, middle = middle, wide = wide * part, tall = tall](double along, double down) {
-            const double far = std::fabs(along - centre) / wide, end = tall * (0.45 + 1.1 * noise(along / 1.1, down > middle ? own : own + 7, 619)) * std::sqrt(std::max(1 - far * far, 0.0));
+            const double far = std::fabs(along - centre) / wide, end = tall * (0.55 + 0.45 * noise(along / 0.9, down > middle ? own : own + 7, 619) + 0.45 * noise(along / 7, down > middle ? own : own + 7, 628)) * std::max(1 - std::pow(far, 6), 0.0);
             return clamp(5.0 * (end - std::fabs(down - middle)) - 0.02, -1, 0.5);
         };
         const auto younger = [&](double along, double down) { return weather(along, down) + 0.05; };
-        skin.lay(straw(Box::kThatch, 0.90), centre - wide * part, centre + wide * part, std::max(middle - tall * 1.5, 0.02), std::min(middle + tall * 1.5, 0.99), 0.8 * coarse, 3.0 * coarse, lies, younger, to);
+        skin.lay(straw(Box::kThatch, 0.80), centre - wide * part, centre + wide * part, std::max(middle - tall * 1.5, 0.02), std::min(middle + tall * 1.5, 0.99), 0.8 * coarse, 3.0 * coarse, lies, younger, to);
     }
 
     // Moss is a flat stain with a ragged edge, most where it stays wet, and here and there a low cushion. So much of every roof has it.
@@ -166,7 +166,7 @@ void add_roof(const Roof& roof, Modeller& to) {
         constexpr double kPart = 0.17;
         const double long_ = skin.down();
         const auto grows = [&](double along, double down) {
-            return noise(along / 15, down * long_ / 13 + own, 620) + 0.45 * noise(along / 4.2, down * long_ / 5 + own, 621) + 0.22 * noise(along / 1.6, down * long_ / 2.4 + own, 622) + 0.16 * smooth(0.45, 1.0, down);
+            return noise(along / 15, down * long_ / 13 + own, 620) + 0.60 * noise(along / 4.2, down * long_ / 5 + own, 621) + 0.55 * noise(along / 1.7, down * long_ / 2.6 + own, 622) + 0.16 * smooth(0.45, 1.0, down);
         };
         std::vector<double> all;
         for (double along = back; along < around - back; along += 2.3) {
@@ -180,7 +180,7 @@ void add_roof(const Roof& roof, Modeller& to) {
             return much < 0 ? std::max(much * 4, -1.0) : std::min(much * 6, 1.0) * (0.35 + 1.5 * cushion + 0.5 * noise(along / 1.6, down * long_ / 1.8 + own, 627));
         };
         const auto light = [&](double along, double down) { return 0.74 + 0.42 * noise(along / 1.8, down * long_ / 2 + own, 624); };
-        skin.lay(painted(Box::kMossStone, Matter::kEarth, 0.95, 0.8), back, around - back, 0.04, 1.3, 1.4 * coarse, 1.7 * coarse, lies, light, to);
+        skin.lay(painted(Box::kMossStone, Matter::kEarth, 0.95, 0.8), back, around - back, 0.04, 1.3, 1.0 * coarse, 1.3 * coarse, lies, light, to);
     }
 
     // Its ridge is bound with a roll of turf, over which bent sticks go.
