@@ -26,6 +26,19 @@ public:
         kPulls,   // at somebody who still lies there, a hand's width at a time
         kDoes
     } does = kKeeps;
+    // What it says. Its voice is in the sound, and its head moves with it in the picture.
+    enum Call : uint8_t {
+        kFoundYou,  // It is out of the ground again, beside her.
+        kSeesIt,    // It has got to what it wants to show.
+        kIsAfraid,  // before it hides
+        kIsWell,    // while it sleeps beside her
+        kHeaves,    // at somebody whom it pulls
+        kCalls
+    } call = kFoundYou;
+    int calls = 0;               // how often it has called, whatever it was
+    double since_call = 99;      // seconds since the last one began
+    static constexpr double kCallLasts[kCalls] = {0.64, 0.40, 0.48, 0.73, 0.35};  // seconds, as its voice has it (sound/plover.cpp)
+    static constexpr double kHoldsBack = 10;  // So long it says nothing else, and what it did not say it does not say later. Only when it is afraid it does not wait.
     static constexpr double kStares = 0.9;  // seconds of a warning before it runs to her,
     static constexpr double kWaking = 4.8, kGiving = 2.8;  // of getting up, and of giving
     static constexpr double kPulling = 2.4, kPull = 1.8;   // seconds for pulling once, and how far that gets somebody
@@ -54,6 +67,10 @@ public:
     static double grass_before(const Land& land, double x, double y);
 
 private:
+    void say(Call what) {
+        if (what != kIsAfraid && since_call < kHoldsBack) return;
+        call = what, calls++, since_call = 0;
+    }
     void go_on(Does what) { does = what, t = 0, said[what]++; }
     void arrive(const Rules& game);
     void choose(const Rules& game, double dt);
@@ -79,6 +96,9 @@ private:
     double waits_ = 0, stuck_ = 0, quiet_ = 9, since_warned_ = 99, since_shown_ = 60, there_ = 0, her_pace_ = 0, turned_ = 0;
     double looks_ = 0, look_until_ = 0;
     double gave_ = 1e9;          // seconds since it has given something to the jar
+    Dice pauses_{29};            // and of their own, so that what it says changes nothing that it does
+    double well_at_ = 0;         // seconds of its sleep until it says that again
+    bool was_sunk_ = false;      // It is on its way out of the ground.
     bool is_put_ = false;        // The lump has its place.
     bool knows_ = false;         // that the wind will turn
     bool wants_ = false;         // to say something, and is not where one would see it

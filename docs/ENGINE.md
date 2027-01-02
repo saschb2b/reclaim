@@ -94,6 +94,8 @@ Loading the land does not count. We saw 0.22 seconds for a warm draw and over ni
 We cannot ask the driver what it kept. A very slow repeat can show the line too.
 Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new-downloads).
 
+The [wave that bends the grass](../engine/core/gust.h) takes the wind direction and the number of steps from the game. The pack, the picture and the sound use that wave together. The shaders keep the same numbers in `kGusts`.
+
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 
 | What | Where |
