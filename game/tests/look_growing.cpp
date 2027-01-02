@@ -30,7 +30,7 @@ void one_at_a_time() {
     check(shapes.follow(plants, floor_at, nullptr) && shapes.built() == 4, "four plants");
     plants[1].t -= 0.1;
     check(!shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "time passes without a change");
-    plants[1].t = 0.45;
+    plants[1].t = 0.5;
     check(shapes.follow(plants, floor_at, nullptr) && shapes.built() == 1, "only the raft sinks");
     plants.erase(plants.begin());
     check(shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "the hedge goes and the others keep their shapes");

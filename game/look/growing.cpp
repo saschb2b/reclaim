@@ -8,7 +8,7 @@
 
 namespace reclaim {
 
-RaftEnd RaftEnd::of(const Growth& raft) { return {smooth(kWilts, kSinks, raft.t), smooth(kSinks, 0, raft.t)}; }
+RaftEnd RaftEnd::of(const Growth& raft) { return {smooth(kWilts, kSinks, raft.t), smooth(kSinks, 0.1, raft.t)}; }
 
 bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void* self) {
     constexpr double kComes = 0.45, kGoes = 0.9, kSteps = 24, kEndSteps = 12;
