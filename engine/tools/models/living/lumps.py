@@ -1,6 +1,6 @@
 """The other two small ones as they lie on the dry lake, before anybody has given them water: python lumps.py FOLDER [SHEET.png]
 FOLDER gets tussock.glb and sip.glb with their pictures. SHEET.png has all three from the game's camera, in colour and in black.
-Nothing of it is in the game yet. Tussock learns from a badger cub and Last sip from a beaver kit (docs/research/choosing-a-companion.md)."""
+game/models/living has both, and the scene in which one of the three gets the last sip shows them. Tussock learns from a badger cub and Last sip from a beaver kit (docs/research/choosing-a-companion.md)."""
 import pathlib
 import sys
 
@@ -8,7 +8,7 @@ import numpy as np
 
 import chick
 import clay
-from rig import RUN, STEPS, UP, Rig, ball, limb, pictures, skin, together, unit, vec, write
+from rig import RUN, STEPS, UP, Rig, ball, bent, limb, pictures, skin, together, unit, vec, write
 
 SMALL = .88      # as large as they are beside the chick
 BURNT = .56      # Dry clay at night is as dark as the lake around it, or they would shine like chalk.
@@ -217,14 +217,17 @@ def sip():
     hollow = ball((0, 2.75, .85), (2.40, 2.00, 2.00))
     round_ = np.linspace(0, 2 * np.pi, 19)
     rim = [vec(2.55 * np.sin(w) * (1 + .05 * np.sin(3 * w)), 1.92 + .11 * np.sin(2 * w + 1) + .10 * np.cos(w) + .07 * np.sin(5 * w), .78 + 2.18 * np.cos(w) * (1 + .05 * np.cos(2 * w + 1))) for w in round_]
-    head = vec(0, 2.30, -1.95)
-    muzzle = head + (0, -.28, 1.00)
-    skull = together([ball(head, (1.62, 1.12, 1.25)), ball(muzzle, (1.00, .60, .66)), *[ball(head + (d * .85, -.35, .55), (.72, .58, .68)) for d in (1, -1)]], .35)      # broad, with full cheeks
-    ears = [ball(head + (d * 1.20, .82, -.35), (.33, .33, .20)) for d in (1, -1)]
+    # It has sunk over its bowl to one side, and its chin lies on its hands.
+    head, sinks = vec(.40, 2.46, -1.15), bent(10, 10, 17)
+    of_head = lambda *p: head + sinks @ vec(*p)
+    shape_ = together([ball((0, 0, 0), (1.62, 1.12, 1.25)), ball((0, -.28, 1.00), (1.00, .60, .66)), *[ball((d * .85, -.35, .55), (.72, .58, .68)) for d in (1, -1)]], .35)      # broad, with full cheeks
+    skull = lambda p: shape_((p - head) @ sinks)
+    neck = limb((0, 1.3, -2.1), head + (-.1, -.3, -.3), 1.0, .8)
+    ears = [ball(of_head(d * 1.22, .92, -.25), (.42, .42, .26)) for d in (1, -1)]
     feet = [together([ball((d * 1.85, .42, 2.60), (.80, .40, .70)), *[limb((d * 1.85 + x, .38, 2.8), (d * 1.85 + 1.5 * x + .15 * d, .22, 3.45), .26, .17) for x in (-.42, 0, .42)]], .30) for d in (1, -1)]            # webbed
     tail = together([ball((-3.05, .42, -2.05), (1.75, .30, 1.10)), limb((-1.6, .7, -1.5), (-2.5, .5, -1.9), .6, .5)], .3)
     vessel = cut(together([belly, *[limb(a, b, .36, .36) for a, b in zip(rim, rim[1:])]], .35), hollow, .18)
-    whole = rough(together([vessel, skull, *ears, *feet, tail], .22), 30, .08)
+    whole = rough(together([vessel, skull, neck, *ears, *feet, tail], .22), 30, .08)
 
     def ink(p, n):
         """Dark and deep inside, pale where the sun has burnt its rim"""
@@ -235,7 +238,7 @@ def sip():
     r.piece(whole, ink, (-5.4, 0, -4.2), (4.2, 4.2, 4.4), .27, UP * .8)
     # Its two hands lie over the dent in which there is nothing any more.
     for d in (1, -1):
-        shoulder, elbow, wrist, palm = vec(1.75 * d, 1.95, -1.00), vec(2.30 * d, 2.25, -.15), vec(1.75 * d, 2.38, .36), vec(1.28 * d, 2.28, .50 + .08 * d)
+        shoulder, elbow, wrist, palm = vec(1.75 * d, 1.75, -1.10), vec(2.38 * d, 2.02, .05), vec(1.80 * d, 2.24, .86), vec(1.26 * d, 2.14, 1.06 + .12 * d)
         arm = [limb(shoulder, elbow, .58, .50), limb(elbow, wrist, .50, .36), ball(palm, (.54, .28, .50))]
         for k, z in enumerate((-.42, -.15, .14, .42)):
             knuckle = palm + (-.30 * d, .04, z)
@@ -243,16 +246,16 @@ def sip():
             arm.append(limb(knuckle, bent_, .155, .14)), arm.append(limb(bent_, bent_ + (-.26 * d, -.26, z * .12), .14, .095))
         shape = rough(together(arm, .09), 40, .045)
         r.piece(shape, lambda p, n: r.shade(.74 + .20 * n[:, 1] + .04 * tones(p, 9)), np.minimum(palm, elbow) - 1.45, np.maximum(palm, elbow) + 1.3, .135, UP)
-        eye = [head + (d * (.58 + .22 * k), .36 - .10 * (k - 1) ** 2, .98 - .14 * k) for k in (0, .5, 1, 1.5, 2)]
+        eye = [of_head(d * (.58 + .22 * k), .30 + .10 * (k - 1) ** 2, .98 - .14 * k) for k in (0, .5, 1, 1.5, 2)]
         r.line(eye, .10, 'shut', .09, skull, .02)
-    nose = muzzle + (0, .30, .46)
+    nose = of_head(0, .02, 1.46)
     r.piece(ball(nose, (.34, .20, .20)), 'shut', nose - .5, nose + .5, .10)
     # The clay has cracked, most of all at the bottom of the bowl.
     bottom = lambda x, z: (x, 1.3, z)
     for points in ([bottom(0, .9), bottom(.35, 1.5), bottom(.9, 2.0)], [bottom(0, .9), bottom(-.6, 1.3), bottom(-1.2, 1.5)], [bottom(0, .9), bottom(.1, .2), bottom(-.3, -.5)], [bottom(.1, .3), bottom(.8, .0), bottom(1.3, -.1)]):
         r.line(points, .085, 'shut', .10, vessel, .02)
     for points in ([(.5, 2.5, 2.5), (.9, 1.9, 2.9), (.6, 1.3, 3.0), (.8, .8, 2.9)], [(-.8, 2.5, 2.4), (-1.0, 1.8, 2.8), (-.5, 1.4, 3.0)], [(-2.4, 2.4, 1.2), (-3.0, 1.8, 1.4), (-3.0, 1.1, .8)], [(2.3, 2.4, 1.6), (2.9, 1.7, 1.5), (3.1, 1.2, .9)],
-                   [(-.3, 4, -1.9), (-.7, 3.6, -2.5), (-.4, 3.0, -3.0), (-.9, 2.4, -3.1)], [(.9, 3.6, -2.0), (1.4, 3.1, -2.5)]):
+                   [(.1, 4, -1.0), (-.3, 3.6, -1.6), (.0, 3.0, -2.1), (-.5, 2.4, -2.4)], [(1.3, 3.6, -1.1), (1.8, 3.1, -1.6)]):
         r.line(points, .085, 'shut', .09, whole, .02)
     # The scales of its flat tail
     for a, b in (((-4.4, .7, -2.5), (-2.9, .7, -1.2)), ((-4.0, .7, -2.9), (-2.4, .7, -1.5)), ((-3.3, .7, -3.0), (-2.2, .7, -2.0)), ((-3.9, .7, -1.3), (-2.9, .7, -3.0)), ((-3.2, .7, -1.1), (-2.2, .7, -2.7))):
