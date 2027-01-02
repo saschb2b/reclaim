@@ -408,6 +408,7 @@ struct State {
     Indoors indoors;             // how far she is in her house
     double gate = 1;             // of the yard, from 0, shut, to 1
     Tea tea;                     // what stands on her table
+    bool in_bed = false;         // Taper lies in her own one, with her head at its left end
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

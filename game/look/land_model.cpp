@@ -113,7 +113,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea && a.in_bed == b.in_bed;
 }
 
 // What gets green in days would have to be made anew in every picture. Nobody sees it grow, so it has a few states in a day, and each thing changes at a moment of its own.
@@ -654,7 +654,7 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
     look.awake = state.awake ? smooth(growth.when, growth.when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
     if (thing.kind == Thing::kGate) look.gate = state.gate;
-    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar, look.is_packed = state.knife;
+    if (thing.kind == Thing::kInside) look.tea = state.tea, look.in_bed = state.in_bed, look.taken = state.hero.jar, look.is_packed = state.knife;
     if (is_slow && thing.kind == Thing::kTree) look.sleeps = growth.sleeps, look.awake *= look.sleeps;
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;

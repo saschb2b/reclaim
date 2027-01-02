@@ -95,27 +95,46 @@ void add_hearth(const Look& look, Modeller& to) {
 }
 
 // A bed in the wall, with its quilt and the wool that one draws before it
-void add_bed(double left, double right, bool is_hers, bool has_quilt, Modeller& to) {
-    const double back = kBack + 1, front = In::kFace, middle = (left + right) / 2;
+void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_child, Modeller& to) {
+    const double back = kBack + 1, front = In::kFace;
     to.block({left, back, 0}, {right, front - 0.4, 5}, 0.8, wood(Box::kPlankDark, 0.9));
     to.block({left + 1, back + 1, 4}, {right - 1, front - 1.2, 8}, 1.8, wool(Box::kGreyLinen, 0.85), 0.8);
     to.block({left + 1.6, back + 1.6, 7}, {left + 9, front - 3, 10.6}, 1.9, wool(Box::kLinen, 0.92), 0.8);  // the pillow
     // The quilt is of patches of what the two of them have worn.
     constexpr Box::Colour kHers[] = {Box::kTent, Box::kDaubDark, Box::kTentDark, Box::kHuskLight}, kChild[] = {Box::kHuskLight, Box::kTent, Box::kLichen, Box::kDaub};
     constexpr int kAcross = 5, kDown = 3;
-    const double from = left + 9.6, till = right - 0.6;
+    const double from = left + (has_child ? 11 : 9.6), till = right - 0.6;
+    // Over somebody who sleeps it lies like a low hill, the highest above the hands on the chest.
+    const auto lies = [&](double x, double y) {
+        const double over = std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2)), down = lerp(1, 0.62, smooth(from + 6, till - 2, x)) * (1 - 0.8 * smooth(till - 3.5, till, x));
+        return 8.6 + 3.0 * over * down;
+    };
     for (int row = 0; row < kDown && has_quilt; row++) {
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
             const int which = static_cast<int>(4 * hash(i + 7 * row, is_hers, 407));
+            if (has_child) {
+                to.surface(5, 5, wool(kChild[which], 0.86 + 0.2 * hash(i, row, 409)), [&](double across, double way) {
+                    const double px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), seam = 0.5 * std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.5);
+                    return Vector{px, py, lies(px, py) - 0.35 + seam};
+                });
+                continue;
+            }
             to.block({x, y, 6.6}, {x + wide + 0.3, y + deep + 0.3, 9.4 + 0.7 * hash(i, row, 408)}, 1.1, wool(is_hers ? kHers[which] : kChild[which], 0.86 + 0.2 * hash(i, row, 409)), 0.7);
         }
+    }
+    if (has_child && has_quilt) {  // Its upper edge is folded back, as one does it for a child.
+        std::vector<Modeller::Knot> fold;
+        for (int i = 0; i <= 8; i++) {
+            const double y = lerp(back + 1.8, front - 1.4, i / 8.0);
+            fold.push_back({{from + 0.5, y, lies(from, y)}, 0.85});
+        }
+        to.rod(fold, wool(Box::kLinen, 0.9));
     }
     to.block({left, front - 1.6, 0}, {right, front + 0.6, 7.6}, 0.9, wood(Box::kPlank, 0.95));  // the board over which one climbs in
     to.block({left - 1, front - 1.6, kHigh - 5}, {right + 1, front + 1.0, kHigh - 1.6}, 1.0, wood(Box::kDriftDark, 0.9));
     // The curtain is drawn aside.
     for (int i = 0; i < 4; i++) to.rod({{{right - 1.2 - 1.7 * i, front + 0.2, kHigh - 4}, 1.0}, {{right - 1.2 - 1.3 * i, front + 0.5, 8}, 1.2}}, wool(is_hers ? Box::kTentDark : Box::kLichen, 0.8 + 0.12 * (i % 2)));
-    (void)middle;
 }
 
 // Two pegs on the post between the beds. The high one is for a hat, and on the low one hangs the wrap of a child, of the same wool as the large one.
@@ -136,8 +155,8 @@ void add_back(const Look& look, Modeller& to) {
     add_wall(-In::kHalf, kBack - 1, -kInner, In::kDoorBack, to);
     // Between hearth and beds the wall is as thick as they are deep.
     add_hearth(look, to);
-    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, to);  // In the autumn its blanket is gone, and only that says it.
-    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, to);
+    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, false, to);  // In the autumn its blanket is gone, and only that says it.
+    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, look.in_bed, to);
     add_wall(-40, kBack, kMouth - 15, In::kFace, to);
     add_wall(kMouth + 15, kBack, In::kBeds[0][0], In::kFace, to);
     add_pegs(to);
