@@ -6,7 +6,7 @@ The good ideas in pictures, and what became of them. An idea begins as paint, be
 
 **Whoever builds one of these adds its picture** in the request that brings it into the game, [like this](PULL-REQUESTS.md#a-concept-that-becomes-real).
 
-[The land](#the-land) · [What grows](#what-grows) · [Houses and things](#houses-and-things) · [Who lives there](#who-lives-there) · [Moments](#moments)
+[The land](#the-land) · [What grows](#what-grows) · [Houses and things](#houses-and-things) · [Who lives there](#who-lives-there) · [Moments](#moments) · [The bottom](#the-bottom), which gives away the story
 
 ## The land
 
@@ -74,3 +74,12 @@ What the people of the heath have built. The wind turns at night, so Prow and Do
 | **Two on the bridge**<br>One of the six lies on the bridge over the old channel. The other comes from behind and drives Taper below it. Then the first one drops.<br><br>*Why:* one hears grit fall before it drops, and the fallen stones are a way out. | <img src="concepts/hunt-bridge-1-painted.jpg" width="300" alt="Five drawings in chalk of the old channel at night, with one hill on the bridge and one behind Taper"><br>1 January 2027 | | |
 | **Two in the sand**<br>One of them stands in the open. The other waits at the wall and looks like a heap of sand.<br><br>*Why:* the wind has drawn a tail of sand behind each heap, only not behind this one. | <img src="concepts/hunt-sand-1-painted.jpg" width="300" alt="Five drawings in chalk: heaps of sand below a wall, and one of them gets up"><br>1 January 2027 | | |
 | **Two on the lake**<br>They stand on both sides of Taper. Whoever she looks at lies still, and the other comes nearer.<br><br>*Why:* two tracks show that there are two, and the soft mud carries only Taper. | <img src="concepts/hunt-lake-1-painted.jpg" width="300" alt="Five drawings in chalk on cracked ground: two hills on opposite sides of Taper"><br>1 January 2027 | | |
+
+## The bottom
+
+> **These pictures give away the whole story.** Whoever wants to play first stops here. [The circle](THE-CIRCLE.md) tells what they show.
+
+| What it is, and why | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | Model | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Game&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; |
+| --- | --- | --- | --- |
+| **The boat at the bottom**<br>An old woman lies in her boat under a blanket, and lime has made both white. Taper kneels beside her and lays a hand on her shoulder, to wake her.<br><br>*Why:* it is calm and beautiful, and for a moment one believes that she is asleep. | <img src="concepts/bottom-1-painted.jpg" width="300" alt="Taper kneels beside an old boat, her hat lies next to her, and her hand is on the shoulder of a white sleeping woman"><br>2 January 2027<br><br><img src="concepts/bottom-2-painted.jpg" width="300" alt="The same boat from further away, on a pale bank in deep blue water"><br>From the game's own view, 2 January 2027 | | |
+| **The white wall**<br>Lime has run down for so long that it stands as high as a hill. Twelve people live in front of it, and every evening one of them knocks.<br><br>*Why:* nobody sees what is behind it, and the shadow shows how large it is. | <img src="concepts/bottom-3-painted.jpg" width="300" alt="A huge wall of pale lime with small huts and a fire in front of it, and on the wall the large shadow of somebody who knocks"><br>2 January 2027<br><br><img src="concepts/bottom-4-painted.jpg" width="300" alt="A drawing of the whole basin from above, full to its edge"><br>A drawing of the whole basin, 2 January 2027 | | |

@@ -54,7 +54,7 @@ void Screen::step(const Rules& state, const Input& input) {
     near_ = state.near.act;
     was_hold_ = state.near.hold > 0;
     Prompt next;
-    if (voices.quiet() && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
+    if (voices.quiet() && (!state.talk.on() || state.talk.runs()) && !state.panel.open() && !state.cut.on() && state.dead <= 0 && !state.over) {
         const double still = state.hero.still * 60;
         if (near_ != Act::kNone) {
             if (state.hold > 0 || still >= 90 || used[kSkills + static_cast<int>(near_)] < 2)
