@@ -171,9 +171,15 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         for (const double side : {-1.0, 1.0}) {
             double x = event.x, y = event.y;
             for (int i = 0; i < 12 && state.land.bridge_at(x, y) == kPassage; i++) x += down.x * side * 3, y += down.y * side * 3;
-            const Particle edge = fx.at(x, y, std::max(0.0, fx.floor_at(event.x, event.y) - fx.floor_at(x, y)));
-            fx.crumbs(edge, 4, 0.18f, 0.1f, 0.8f);
-            fx.stir_up(fx.at(x, y), 2, 5, 1.8f, 0.4f);
+            // In three thin streams, pale enough for the night, and in front of the arch
+            constexpr Colour kSand{1.15f, 1.0f, 0.74f};
+            constexpr double kBefore = 40;
+            for (const double beside : {-9.0, 0.0, 9.0}) {
+                const double at_x = x - down.y * beside, at_y = y + down.x * beside, high = state.land.deck - state.land.channel.at(at_x, at_y).floor;
+                if (!state.land.is_low(true, at_x, at_y)) continue;
+                fx.chips(fx.at(at_x, at_y, std::max(0.0, high), kBefore), 5, 0.14f, 0.05f, 1.5f, kSand);
+                fx.stir_up(fx.at(at_x, at_y, 0, kBefore), 1, 6, 2.6f, 0.5f);
+            }
         }
         break;
     }

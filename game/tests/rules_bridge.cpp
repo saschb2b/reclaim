@@ -237,6 +237,19 @@ void trips() {
     check(bitten[kWall] <= 5 && bitten[kCareful] <= 5, "quiet feet and patience get through");
 }
 
+// The sign that one can run may not come where a run is heard.
+void sign() {
+    Play g = begin();
+    g.wolves.clear();
+    g.put(kDownstream.x, kDownstream.y);
+    g.signs.run = State::FirstSigns::kLasts;
+    g.run(0.2);
+    check(g.signs.run == -1, "in the bed the sign goes, and it may come again");
+    bool seen = false;
+    g.wait(8, [&] { seen |= g.signs.run > 0; return length(g.hero.x - kUpstream.x, g.hero.y - kUpstream.y) < 6; }, g.to(kUpstream.x, kUpstream.y));
+    check(!seen, "and nobody is told to run there");
+}
+
 // The night is filled in for whoever sleeps through it. Then the pair of the mud goes on over the bridge, too.
 void slept() {
     std::vector<Point> at;
@@ -275,6 +288,7 @@ int main() {
     evening();
     morning();
     slept();
+    sign();
     trips();
     return beyond::result();
 }
