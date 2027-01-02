@@ -338,7 +338,7 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
         return shown;
     }
     if (gran.let_go >= 0 && gran.let_go < kLaughs) return once(shown, "touched", kLaughs, gran.let_go), shown;
-    if (gran.touch >= 0 && gran.let_go < 0) {  // both of them by the same clock, or the hand misses the shoulder
+    if (gran.touch >= 0 && gran.let_go < 0 && gran.pose != Gran::kPeeks) {  // both of them by the same clock, or the hand misses the shoulder
         if (gran.touch < kLands) once(shown, "yields", kLands, gran.touch), shown.over = 0.1;
         else shown.name = "yielded", shown.over = 0.1;
         return shown;
@@ -738,6 +738,9 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
             stand.touch.x += kAside * leans * one.blow.away.x, stand.touch.y += kAside * leans * one.blow.away.z, stand.touch.half -= kAside * leans;
         }
         stand.casts = one.shown.sunk <= 0;
+        // At the far end of the seat her feet are behind its middle. The plank must still go down first.
+        if (one.kind == kHer && state.at_bench && state.hero.sits && state.opening == State::kGrown)
+            stand.spot.order = kHouse.bench.y + kFeet;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
         if (one.shown.buried > 0.05 && one.kind != kSmall) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};

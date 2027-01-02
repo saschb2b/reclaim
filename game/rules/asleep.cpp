@@ -88,6 +88,7 @@ void Bench::pose() {
     const auto& h = game.hero;
     const auto next = stage == kCreeps ? (creep.watched ? Gran::kTree : Gran::kCreeps) :
         stage == kHelping ? Gran::kTogether :
+        game.opening == State::kGrown && (stage == kSits || stage == kPromise) ? Gran::kPeeks :
         !her.seat ? Gran::kChases : hat.wearer != Hat::kGran ? Gran::kBare :
         peeking && back < 1.5 ? Gran::kPeeks : caught == kJam || scent > 0 ? Gran::kSmells :
         ear.left > 0 ? Gran::kHears : Gran::kAsleep;

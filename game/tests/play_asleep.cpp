@@ -190,6 +190,7 @@ bool years(bool keys, State::Part part, int how) {
             if (g.hat.wearer != (under_hat ? State::Hat::kTaper : State::Hat::kGran)) wrong = true;
             if (g.talk.which == Talk::kWoodBack && (g.gran.let_go < 0 || g.hero.x != Bench::kShoulder.x || g.hero.y != Bench::kShoulder.y)) wrong = true;
             if (g.gran.frozen && her.x != was.x) wrong = true;
+            if ((g.talk.which == Talk::kRain || g.talk.which == Talk::kAshes) && g.gran.pose != State::Gran::kPeeks) wrong = true;
             if (g.gran.pose == State::Gran::kTogether) {
                 if (!in.x && !in.y && before && (her.x != was.x || her.y != was.y)) wrong = true;
                 if (!g.fits(her.x, her.y, 6, Rules::kOnFoot) || !g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero)) {
