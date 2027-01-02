@@ -446,7 +446,6 @@ int main(int argc, char** argv) {
             const auto pose = static_cast<State::Gran::Pose>(static_cast<int>(number("gran", 0)));
             rules.gran.since = step * (1.0 / 60), rules.gran.pose = pose, rules.gran.dir = given.count("gran_dir") ? number("gran_dir", 0) * reclaim::kPi / 180 : std::atan2(rules.hero.y - reclaim::kHouse.bench.y, rules.hero.x - reclaim::kHouse.bench.x);
             rules.gran.touch = given.count("touch") ? step * (1.0 / 60) : -1, rules.gran.let_go = given.count("let_go") ? step * (1.0 / 60) : -1, rules.gran.looks_back = number("back", 0) > 0;
-            rules.basket = given.count("basket") > 0;
             rules.hat.wearer = static_cast<State::Hat::Wearer>(static_cast<int>(number("hat", 0)));
             if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
