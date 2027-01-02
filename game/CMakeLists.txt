@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/crust.cpp sound/crust.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -72,6 +72,11 @@ target_compile_definitions(test_sound_home PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_home PRIVATE ${strict})
 target_link_libraries(test_sound_home PRIVATE game_sound system)
 add_test(NAME sound_home COMMAND test_sound_home)
+add_executable(test_sound_crust tests/sound_crust.cpp)  # that the dry earth on the small one is heard when it is seen to fall
+target_compile_definitions(test_sound_crust PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_crust PRIVATE ${strict})
+target_link_libraries(test_sound_crust PRIVATE game_look game_sound system)
+add_test(NAME sound_crust COMMAND test_sound_crust)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
