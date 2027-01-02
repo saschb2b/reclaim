@@ -25,6 +25,8 @@ Whatever has a link is a finding, and I have opened that page. **Mine** marks wh
 2. **From where:** the ear that stands in the wind has more of the rushing, and a gust is there first and in the other ear later.
 3. **That it has turned:** the rules let the wind fall asleep for five seconds and send a front from the new side. So one hears nothing, then the trees on one side, then herself, then the trees on the other. We only have to make the nothing quiet enough.
 
+**When something soft has to be heard, the wind steps back.** It does so for a moment and only for her: on dry ground, under the brim of the hat, with her ear on the step, on the way home with Gran, and on a raft of leaves that will go. On green water the wind is nearly as loud as a blow, and bubbles that came through it would be an alarm.
+
 **The gusts are those one sees.** The grass of the engine bends in gusts of its own (`engine/view/wind.h`). The ear takes the same ones, so what bends on the left is what rustles on the left.
 
 **Mine, what I expect,** to be measured: from calm to full wind at least 15 dB. Wind from the side: 4 dB or more between the ears. A gust in the ear away from the wind half a second later. A quiet moment in every half minute.
