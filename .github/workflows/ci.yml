@@ -1,5 +1,5 @@
 name: Checks
-run-name: ${{ inputs.programs && format('Programs for {0}', inputs.programs) || '' }}
+run-name: ${{ inputs.programs && format('Programs for {0} of {1}', inputs.programs, inputs.commit || github.sha) || '' }}
 on:
   push:
     branches: [main]
@@ -9,6 +9,8 @@ on:
     inputs:
       programs:
         description: Windows or Linux. Builds only the programs there, without a single test. `reclaim.py build --github` asks for it
+      commit:
+        description: Which commit the programs are made of, in full. Without it the newest of the branch
 permissions:
   contents: read
 concurrency:
@@ -18,7 +20,8 @@ concurrency:
 jobs:
   # The tools, the documents and their links, the entries for players
   unit:
-    name: ${{ inputs.programs && 'Where to build' || 'unit' }}
+    name: unit
+    if: ${{ !inputs.programs }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
@@ -41,18 +44,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -v
-        if: ${{ !inputs.programs }}
       - name: Choose the builds
         id: build
         shell: bash
-        env:
-          PROGRAMS: ${{ inputs.programs }}
         run: |
           systems='["ubuntu-24.04","windows-2025"]'
-          case "$PROGRAMS" in
-            Windows) systems='["windows-2025"]' ;;
-            Linux) systems='["ubuntu-24.04"]' ;;
-          esac
           # On a request HEAD is the trial merge. Its first parent is the base.
           paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
           if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet HEAD^ -- "${paths[@]}"; then
@@ -62,14 +58,15 @@ jobs:
           echo "systems=$systems" >> "$GITHUB_OUTPUT"
 
   # The engine and the game with their tests. A draft is built where it is made.
+  # Programs alone need only this one job. Twenty run for us at once, and each other job would wait for a place of its own.
   engine:
     name: ${{ inputs.programs && 'Programs' || 'engine' }} (${{ matrix.os }})
     needs: unit
-    if: ${{ !github.event.pull_request.draft && needs.unit.outputs.systems != '[]' }}
+    if: ${{ !cancelled() && (inputs.programs || needs.unit.result == 'success' && !github.event.pull_request.draft && needs.unit.outputs.systems != '[]') }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.unit.outputs.systems) }}
+        os: ${{ fromJSON(inputs.programs == 'Windows' && '["windows-2025"]' || inputs.programs && '["ubuntu-24.04"]' || needs.unit.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -79,6 +76,7 @@ jobs:
       CCACHE_DIR: ${{ github.workspace }}/.build/ccache
       CCACHE_MAXSIZE: 600M
       PROGRAMS: shot small_walk reclaim trace hear
+      COMMIT: ${{ inputs.commit || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
@@ -86,11 +84,13 @@ jobs:
         timeout-minutes: 2 # one in fifty stands still
         with:
           persist-credentials: false
+          ref: ${{ inputs.commit }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.sources.outcome != 'success'
         timeout-minutes: 5
         with:
           persist-credentials: false
+          ref: ${{ inputs.commit }}
       - name: Get the Linux build tools and software renderer
         if: runner.os == 'Linux'
         run: |
@@ -132,15 +132,20 @@ jobs:
       - name: Build
         run: |
           launcher="${{ steps.compiler.outputs.launcher }}"
-          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$GITHUB_SHA" -DCMAKE_CXX_COMPILER_LAUNCHER="$launcher"
+          cmake -S . -B .build/check -G Ninja -DRECLAIM_COMMIT="$COMMIT" -DCMAKE_CXX_COMPILER_LAUNCHER="$launcher"
           if [[ $launcher ]]; then ccache --zero-stats || echo "::warning::Could not reset cache statistics."; fi
           targets=(all)
           if [[ $RUNNER_OS == Linux ]]; then targets+=(engine_tests); fi
-          if [[ "${{ inputs.programs != '' }}" == true ]]; then targets=($PROGRAMS); fi
+          if [[ "${{ inputs.programs != '' }}" == true ]]; then
+            targets=()
+            for name in $PROGRAMS; do # an older commit may not have all of them
+              if ninja -C .build/check -t query "$name" > /dev/null 2>&1; then targets+=("$name"); fi
+            done
+          fi
           ninja -C .build/check -k 0 "${targets[@]}"
           if [[ $launcher ]]; then ccache --show-stats || echo "::warning::Could not read cache statistics."; fi
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.compiler.outputs.launcher && github.ref == 'refs/heads/main'
+        if: steps.compiler.outputs.launcher && github.ref == 'refs/heads/main' && !inputs.programs
         with:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}
@@ -150,11 +155,13 @@ jobs:
         run: |
           mkdir programs
           if [[ $RUNNER_OS == Windows ]]; then end=.exe; fi
-          for name in $PROGRAMS; do cp ".build/check/game/$name$end" programs/; done
+          for name in $PROGRAMS; do
+            if [[ -f .build/check/game/$name$end ]]; then cp ".build/check/game/$name$end" programs/; fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request'
         with:
-          name: Programs-${{ runner.os }}-${{ github.sha }}
+          name: Programs-${{ runner.os }}-${{ env.COMMIT }}
           path: programs
           if-no-files-found: error
           overwrite: true
@@ -210,7 +217,7 @@ jobs:
   gate:
     name: ${{ inputs.programs && 'Programs only' || github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
     needs: [unit, engine]
-    if: ${{ always() && !(cancelled() && github.event.pull_request.draft) }}
+    if: ${{ always() && !inputs.programs && !(cancelled() && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
