@@ -2,34 +2,32 @@
 #include "game/rules/rules.h"
 
 namespace reclaim {
-namespace {
 
 // Look towards the lake from six points outside the bank. Leave the gap in the middle for Taper.
-Point bank(const Rules& g, int k) {
+Point Rules::shore(int k) const {
     constexpr Point from[] = {{714, 805}, {706, 742}, {730, 701}, {803, 646}, {848, 620}, {905, 603}};
     const Point p = from[k];
     const double x = kLake.x - p.x, y = kLake.y - p.y, far = length(x, y);
     const auto along = [&](double d) { return Point{p.x + x * d / far, p.y + y * d / far}; };
     for (double d = -16; d < far; d += 2) {
         const Point wet = along(d);
-        if (kLake.inside(wet.x, wet.y) < -7 || g.depth_at(wet.x, wet.y) <= 0.05) continue;
+        if (kLake.inside(wet.x, wet.y) < -7 || depth_at(wet.x, wet.y) <= 0.05) continue;
         for (double back = 6; back <= 30; back += 2) {
             const Point at = along(d - back);
-            if (g.fits(at.x, at.y, 6, Rules::kOnFoot)) return at;
+            if (fits(at.x, at.y, 6, Rules::kOnFoot)) return at;
         }
     }
     return p;
 }
-
-}  // namespace
 
 void Rules::at_lake(Beast& w, double dt) {
     if (w.trip == Beast::kOut) {
         // The last four pass behind the ones already drinking. Keep the middle of the bank clear.
         const int bend = w.next - land.pack.boards - 2;
         constexpr Point behind[] = {{616, 715}, {721, 604}, {798, 564}};
-        const bool passing = bend < (w.k < 2 ? 0 : w.k == 2 ? 1 : w.k < 5 ? 2 : 3);
-        const Point at = passing ? behind[bend] : bank(*this, w.k);
+        constexpr int bends[] = {0, 0, 1, 2, 2, 3};
+        const bool passing = bend < bends[w.k];
+        const Point at = passing ? behind[bend] : shore(w.k);
         const double far = walk_to(w, at.x, at.y, 60, dt);
         w.post = {w.x, w.y};
         if (far > (passing ? 9 : 3) && !(far < 18 && length(at.x - hero.x, at.y - hero.y) < 15)) return;

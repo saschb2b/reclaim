@@ -269,7 +269,8 @@ void Rules::begin_until(double until) {
     for (Beast& wolf : wolves) {
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
         wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
-        if (awake && (wolf.trip == Beast::kShore || wolf.trip == Beast::kRange)) {
+        if (awake && (wolf.trip == Beast::kShore || wolf.trip == Beast::kRange || (dawn && (wolf.trip == Beast::kToLake || wolf.trip == Beast::kOut)))) {
+            wolf.post = shore(wolf.k);
             wolf.trip = Beast::kShore, wolf.next = 0, wolf.drinks = false;
         } else lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;

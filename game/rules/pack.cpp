@@ -46,6 +46,12 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
     const double since = (clock - kSunset) * kDay;
     const Point first = awake ? Point{1182, 348} : way.out.front();  // Clear of the new brook.
     if (awake) {
+        // A journey saved on the old northern ridge still has its six standing there.
+        if (w.trip == Beast::kBed && w.state != Beast::kSleep) {
+            lie_to(w);
+            w.state = Beast::kReturn, w.t = 0;
+            return;
+        }
         // They decide together at sunset. Water arriving after that belongs to tomorrow.
         if (w.trip == Beast::kBed) {
             if (since < 0 || since > dt + 1e-6 || depth_at(815, 725) < 0.05 || depth_at(900, 660) < 0.05) return;

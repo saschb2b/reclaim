@@ -82,6 +82,13 @@ void too_soon(Play g) {
     for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep, "they come the next evening");
 }
 
+void missed(Play g) {
+    g.run(10);
+    g.sleep_until(0.04);
+    g.run(3);
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep && w.x < 930, "sleeping during the walk leaves all six on the bank");
+}
+
 void levels(Play g) {
     g.sleep_until(0.62);
     g.run(18);
@@ -115,6 +122,7 @@ void strike(Play g) {
 int main() {
     const Play base = evening();
     too_soon(base);
+    missed(base);
     levels(base);
     strike(base);
     watch(base);
