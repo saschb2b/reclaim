@@ -1,5 +1,6 @@
 // Make each kind of short film with no window, picture or real encoder.
 #include "game/play/film.h"
+#include "game/play/stop.h"
 
 #include <cstdlib>
 #include <exception>
@@ -96,5 +97,20 @@ int main(int argc, char** argv) {
         check(!note.empty() && note.find('\n') == note.size() - 1 && note.find_first_of("/\\") == std::string::npos, note);
         remove_file(kNote);
     }
+    constexpr auto kPlay = "test-stopped-play.txt";
+    StopNote stop;
+    remove_file(kPlay);
+    stop.open(kPlay, "test-version");
+    stop.close(0);
+    std::vector<uint8_t> saved;
+    check(!read_file(kPlay, saved), "no empty file after a clean end");
+    stop.open(kPlay, "test-version");
+    stop.close(1);
+    stop.open(kPlay, "next-version");
+    stop.close(0);
+    check(read_file(kPlay, saved), "a clean end keeps the last error");
+    const std::string note(saved.begin(), saved.end());
+    check(note.find(" UTC, version test-version. Stopped while playing, exit 1.") != std::string::npos, note);
+    remove_file(kPlay);
     return result();
 }

@@ -11,6 +11,7 @@
 #include "game/play/engine.h"
 #include "game/play/first.h"
 #include "game/play/trial.h"
+#include "game/play/stop.h"
 #include "game/play/journey.h"
 #include "game/play/map_page.h"
 #include "game/play/screen.h"
@@ -831,11 +832,12 @@ int main(int argc, char** argv) {
     }
     const bool player = argc == 1;
     std::string folder = player ? reclaim::Save::folder() : argc > 2 && std::string(argv[1]) != "--cost" ? std::string(argv[2]) + "/" : "./";
+    reclaim::StopNote note;
     if (player && !folder.empty()) {
-#ifdef _WIN32
-        beyond::crash_file() = _wfopen(std::filesystem::u8path(folder + "stopped.txt").c_str(), L"ab");
+#ifdef RECLAIM_COMMIT
+        note.open(folder + "stopped.txt", RECLAIM_COMMIT);
 #else
-        beyond::crash_file() = std::fopen((folder + "stopped.txt").c_str(), "ab");
+        note.open(folder + "stopped.txt", "local build");
 #endif
     }
     const int code = play(argc, argv, film);
@@ -843,15 +845,11 @@ int main(int argc, char** argv) {
     if (code) {
         const std::string line = std::string(player ? "Playing" : "Testing the game") + " stopped, exit " + std::to_string(code) + ".\n";
         std::fputs(line.c_str(), stderr);
-        if (beyond::crash_file()) std::fputs(line.c_str(), beyond::crash_file());
-        else {
+        if (!player) {
             std::string error;
             beyond::write_quickly(folder + "stopped.txt", {reinterpret_cast<const uint8_t*>(line.data()), line.size()}, error);
         }
     }
-    if (FILE* file = beyond::crash_file()) {
-        beyond::crash_file() = nullptr;
-        std::fclose(file);
-    }
+    if (player) note.close(code);
     return code;
 }
