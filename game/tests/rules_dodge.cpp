@@ -227,6 +227,7 @@ void contact() {
 
     for (bool fast : {false, true}) {
         g = grass();
+        g.wind.strong = 0;  // Compare the two strides in calm air.
         Input in{1, 0};
         in.run = fast;
         g.land.each(480, 700, 130, [&](int cell, double, double) { g.land.ground[static_cast<size_t>(cell)] = Ground::kPath; });

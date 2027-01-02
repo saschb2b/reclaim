@@ -349,6 +349,7 @@ struct State {
         return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
     }
     double time = 0, clock = 0.12;
+    int64_t steps() const { return std::llround(time * 60); }  // one clock for the feet and the grass
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
