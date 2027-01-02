@@ -14,7 +14,7 @@ from ways import smooth, vec
 MATTERS = {'willow': (150, 108, 62), 'willow2': (122, 86, 50), 'willow3': (182, 142, 84), 'inside': (70, 48, 32), 'rim': (146, 104, 60), 'mended': (214, 190, 132),
            'clay': (128, 84, 58), 'clay2': (150, 102, 70), 'mouth': (54, 34, 26), 'straw': (196, 160, 92), 'tea': (96, 54, 26),
            'pod': (118, 156, 62), 'pod2': (166, 196, 104), 'bean': (236, 224, 190), 'bark': (104, 76, 54), 'bark2': (80, 58, 44), 'wood': (206, 164, 108), 'wood2': (170, 126, 78)}
-PLACES = {'basket': vec(0, 0, 0), 'pot': vec(18, 0, 0), 'cup': vec(32, 0, 0), 'pod': vec(42, 0, 0), 'log': vec(54, 0, 0)}
+PLACES = {'basket': vec(0, 0, 0), 'pot': vec(18, 0, 0), 'cup': vec(32, 0, 0), 'pod': vec(42, 0, 0), 'full pod': vec(47, 0, 0), 'log': vec(54, 0, 0)}
 
 
 def uneven(a, b):
@@ -115,15 +115,16 @@ def of_cup(q, way):
 LONG = 5.1
 
 
-def pod(q):
+def pod(q, is_open=True):
     x, y, z = q.T
     k = np.clip(-y / LONG, 0, 1)
     thick = .46 * np.sin(math.pi * np.clip(k * .92 + .04, 0, 1)) ** .5 + .05 * np.cos(k * 8 * math.pi)
     bent = .25 * np.sin(math.pi * k)
     far = np.sqrt((x / 1.15) ** 2 + (z + bent) ** 2 + np.maximum(np.maximum(y, -y - LONG), 0) ** 2) - thick
+    if not is_open:
+        return far * .8
     slit = np.maximum(np.maximum(np.abs(x) - .24, -(z + bent)), np.abs(k - .24) - .22)
-    empty = np.maximum(far + .13, .0 - slit * 0 - 9)
-    shell = np.maximum(far, -np.maximum(empty, slit))
+    shell = np.maximum(far, -np.maximum(far + .13, slit))
     beans = np.minimum.reduce([ball((0, -LONG * at, -.25 * math.sin(math.pi * at) + .10), (.27, .36, .27))(q) for at in (.56, .72)])
     return np.minimum(shell, np.maximum(beans, far - .22)) * .8
 
@@ -136,6 +137,14 @@ def of_pod(q, way):
     for at in (.56, .72):
         name[(np.hypot(x / .27, (y + LONG * at) / .36) < 1.0) & (way[:, 2] > .15)] = 'bean'
     return name
+
+
+def full(q):
+    return pod(q, False)
+
+
+def of_full(q, way):
+    return np.where((np.abs(q[:, 0]) < .07) & (way[:, 2] > 0), 'pod2', 'pod').astype('<U10')  # its seam
 
 
 # ---- The log ----
@@ -160,7 +169,7 @@ def of_log(q, way):
 
 
 THINGS = {'basket': (basket, of_basket, (-5, -3.9, -4.3), (5, 3.9, .4), .07), 'pot': (pot, of_pot, (-3.7, -.9, -3.0), (3.7, 10.8, 3.0), .08), 'cup': (cup, of_cup, (-2.7, -2.7, -1.8), (2.7, 2.7, 1.9), .05),
-          'pod': (pod, of_pod, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'log': (log, of_log, (-4, -1.6, -1.5), (4, 1.5, 1.7), .05)}
+          'pod': (pod, of_pod, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'full pod': (full, of_full, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'log': (log, of_log, (-4, -1.6, -1.5), (4, 1.5, 1.7), .05)}
 
 
 def one(name):
