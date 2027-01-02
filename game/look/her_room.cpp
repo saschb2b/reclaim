@@ -56,7 +56,15 @@ void add_window(const Look& look, Modeller& to) {
     to.block({left - 2, y - 0.6, low - 2}, {right + 2, y + 1.2, high + 2}, 0.8, wood(Box::kDriftDark, 0.95));
     // The pane is horn and skin, so one sees the hour in it and nothing else.
     constexpr int kRows = Box::kSkyRows;
-    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, i / double(kRows))}, {right, y + 1.5, lerp(low, high, (i + 1) / double(kRows))}, 0, painted(Box::of_sky(sky_of(look), i), Matter::kFire, 0, 1));
+    const auto sky = [&](int row) { return painted(Box::of_sky(sky_of(look), row), Matter::kFire, 0, 1); };
+    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, Box::sky_up(i))}, {right, y + 1.5, lerp(low, high, Box::sky_up(i + 1))}, 0, sky(i));
+    // One thin cloud. The last light still reaches it from below.
+    for (const int layer : {0, 1}) {
+        to.surface(18, 2, sky(layer ? 9 : 14), [&](double across, double down) {
+            const double thick = std::pow(std::sin(kPi * across), 0.7) * (layer ? 0.28 : 0.55) * (0.5 + noise(across * 7, layer, 571)), drifts = 0.5 * (noise(across * 4, 3, 572) - 0.5);
+            return Vector{lerp(left + 2.4 + 1.6 * layer, right - 7.5 - 2.2 * layer, across), y + 1.56 + 0.04 * layer, 20.3 + 1.1 * across + drifts - 0.18 * layer + thick * (0.5 - down)};
+        });
+    }
     for (const double x : {kWindow - 3.7, kWindow + 3.7}) to.block({x - 0.5, y + 1.0, low}, {x + 0.5, y + 2.2, high}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left, y + 1.0, (low + high) / 2 - 0.5}, {right, y + 2.2, (low + high) / 2 + 0.5}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left - 3, y, low - 3.4}, {right + 3, y + 4.6, low - 1.6}, 0.8, wood(Box::kPlank, 0.9));  // a sill to put something on
