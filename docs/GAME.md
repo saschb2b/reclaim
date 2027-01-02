@@ -82,7 +82,7 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 
 **The game on the bench teaches the law of the heath.** Gran smells and hears by the same rules as the pack. So whoever has learned to reach the bench can also reach the stone, and no further lesson is needed.
 
-**Why Taper goes.** Gran told of a stone beside a thorn tree, with six hills that sleep around it. She had put her hand on it, and when she is dead she will go again, and Taper will carry her. Everybody else says that they are only hills. So Taper takes her there. In each land there is somebody who has to be told that she is dead, and who knew her by another name. On the heath it is [Okka, and she asks about her goat](ABOUT-GRAN.md). *Not built yet.*
+**Why Taper goes.** On her last evening Gran asks Taper to take her ashes to the stone on the heath, and Taper promises it. Gran also wants to tell her what happened up there, and Taper asks her to wait until breakfast. By then Gran is dead. So Taper goes because she has promised, and because she wants to know the rest. At the camp she has to tell Okka, who was Gran's best friend and called her Rike. Later she goes down for [a reason of her own](THE-CIRCLE.md#what-drives-taper). *Not built yet.*
 
 ## The first land: the heath
 
@@ -102,7 +102,7 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 
 ## Taper
 
-She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed, dry and quick.
+She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
 
 The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. *Proposal:* she glides because she has that coat. Plait and coat tails show where the wind goes.
 
@@ -119,11 +119,12 @@ There are two kinds of life in this world, and the people there find that normal
 > Whatever lies down here becomes a part of the ground. Whatever gets up here was a part of it before.
 
 - **Each is made of the ground that it got up from:** peat, sand, mud, roots. So no land has those of another, and one sees where somebody comes from.
-- **Water makes them get up.** In the dry land only old ones are about, and they are thirsty. That is why they hunt. With the water new ones come, small and half finished, with a back that is still earth.
+- **The ground has three states.** With enough water it sleeps. With too little it is awake, and it hunts because it is thirsty. With none at all it dries out and lies there as a lump until it gets some. So the first rain also wakes new ones, small and half finished, with a back that is still earth. Where the water runs they lie down again.
 - **What they are made of is a rule,** the same one as for the land. Dry peat burns, and wet peat does not. Mud hardens in the sun. Sand runs apart in the wind and holds when it is wet.
 - **Asleep they look like the land again:** a hump in the grass that breathes. The oldest have slept for so long that a hill has grown over them.
-- **They drink and do not eat.** When the lake is back, the pack stands beside Taper at the shore in the evening.
+- **They drink and do not eat.** When the lake is back, the pack stands beside Taper at the shore in the evening. Then it lies down and sleeps through the night.
 - **They do not die.** Whoever is beaten falls apart into the ground, and gets up again on another day. So Taper never kills any of them with her knife.
+- **When Taper is beaten,** she wakes up beside a small pool.
 - *Proposal:* A heap lies where it fell. At dawn the pack gets up there and walks home. Sheep run from a burning meadow. They go with the wind, and the fire goes after them.
 - **The born do not come back.** Everybody here has seen the others get up again. Gran is dead and does not.
 
@@ -141,13 +142,17 @@ Taper does not stay alone. On her way she comes upon a small one of the others, 
 
 *Proposal:* at the end of the heath Taper pours out what she has carried, and [the small one copies her](research/last-sip.md) with the last water that it has. This waits until the owner has chosen its body.
 
-*Proposal:* it does not say farewell. When the last of the ashes are laid down, it is still there.
+**It needs water like everything here.** Every evening Taper waters it, and it gives a little of its water to the jar with the ashes.
+
+It does not say farewell. When the last of the ashes are laid down, it is still there.
+
+## Why the land is like this
+
+It is decided why the springs are dry, why the ground gets up, and what Gran had to do with it. [The circle](THE-CIRCLE.md) has it and gives away the whole story. Its details are still a *proposal*.
 
 ## Not decided yet
 
-- Why the springs are dry, why the land gets up, and what Gran had to do with it. [One page](THE-CIRCLE.md) has it, and gives away the whole story. The idea is decided, the details are a *proposal*. `story` brings this page into line with it.
-- *Proposal:* why Taper carries the ashes at all. Where things get up out of the ground, she lays the ashes into it and hopes that Gran gets up again, and she never says so. Gran does not get up. But after every land the sidekick has one more of her habits: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. So something of Gran is still with Taper when the jar is empty.
-- *Proposal:* when Taper is beaten, she wakes where she rested last.
+- *Proposal:* after every land the sidekick has one more habit of Gran's: it walks between Taper and the wind, it sweeps the path, it puts an ear on the step. So something of Gran is still with Taper when the jar is empty.
 - *Proposal:* the next lands lie around [the hole](THE-DEEP.md) and are each thirsty in their own way: tidal flats where the sea has not come back, a snow land where every step stays, an old forest where light is food. The [research](research/niche.md#five-directions) has a table of six.
 
 Stores such as Steam ask whether players see or read something made by an AI, and a story counts. What is marked as a proposal above does. The owner's own words do not.
