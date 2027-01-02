@@ -17,6 +17,8 @@ constexpr double kWaterRises = 9 / kDay;        // so long the water of a brook 
 constexpr double kIsleIsOne = 0.50;        // from here on nobody gets there on foot, and the pod opens
 constexpr Point kWheel{478, 957};          // where the brook turns the wheel of the mill
 Coming coming_at(double x, double y);
+double beans_planted();                // when Okka has made her new bed at the end of the ditch
+constexpr double kBeansClimb = 2.2;    // So many days later they are at the top of their poles.
 void let_it_come_slowly(Land& land);
 
 // How a corner of the land looks after so many days. It needs no history: a piece that was away is right at once. Outside of its time nothing of it changes, so

@@ -7,6 +7,7 @@
 
 #include "game/look/cover.h"
 #include "game/look/her_room.h"
+#include "game/rules/coming.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
@@ -651,6 +652,7 @@ void LandModel::build(size_t number) {
 LandModel::Growth LandModel::growth_of(const Thing& thing, const Land& land) {
     Growth growth;
     growth.when = land.is_home ? kNever : land.comes_slowly ? coming_at(thing.x, thing.y).green + 0.5 : std::min(water_at(thing.x, thing.y).when, kNever);
+    if (thing.kind == Thing::kBeans && land.comes_slowly) growth.when = beans_planted();
     growth.sleeps = land.comes_slowly && thing.kind == Thing::kTree && !stays_dead(land, thing);
     return growth;
 }
@@ -666,6 +668,7 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
         // It shows buds on the first day, short strands on the second, and many long ones on the third.
         look.sleeps = growth.sleeps, look.awake = state.awake && growth.sleeps ? clamp((state.wake - growth.when + 0.20) / 2.0, 0, 1) : 0;
     }
+    if (thing.kind == Thing::kBeans && is_slow) look.awake = state.awake && state.wake >= growth.when ? clamp(0.02 + (state.wake - growth.when) / kBeansClimb, 0, 1) : 0;
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;

@@ -271,6 +271,11 @@ Land build_heath() {
     add_house(land, 216, 918, 62, 32, 2);
     add_house(land, 408, 938, 52, 32, 3);
     land.things.push_back({Thing::kMill, 446, 958, 0, 0, 0, 0});
+    for (int ridge = 0; ridge < BeanBed::kRidges; ridge++) {
+        const double x = BeanBed::kLeft + ridge * BeanBed::kBetween;
+        land.things.push_back({Thing::kBeans, x, BeanBed::kTop, 0, BeanBed::kWide, BeanBed::kDeep, 0});
+        for (int pair = 0; pair < BeanBed::kPairs; pair++) land.things.push_back({Thing::kBeans, x, BeanBed::kTop + 9 + pair * BeanBed::kStep, 0, 0, 0, static_cast<double>(ridge * BeanBed::kPairs + pair)});
+    }
     land.things.push_back({Thing::kFire, kFire.x, kFire.y, 0, 0, 0, 0});
     land.things.push_back({Thing::kThorn, kSpring.x, kSpring.y - 30, 0, 0, 0, 0});
     land.things.push_back({Thing::kStone, kSpring.x, kSpring.y, 0, 0, 0, 0});

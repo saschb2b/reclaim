@@ -107,6 +107,12 @@ Span green_time(const LandCorner& at) {
     return {begins_green(at), begins_green(at) + kGreens};
 }
 
+// The ditch has to run first, and then she needs a morning for it.
+double beans_planted() {
+    static const double day = coming_at(435, 894).water + 0.15;
+    return day;
+}
+
 void let_it_come_slowly(Land& land) {
     land.comes_slowly = true;
     for (size_t i = 0; i < land.cells(); i++) {
