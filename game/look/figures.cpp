@@ -67,11 +67,11 @@ void shape(int number, HeroPose& pose) {
 void lay(const Land& land, double x, double y, double turned, HeroPose& pose, double less = 0.2) {
     constexpr size_t kRings = 4;
     constexpr double kMost = 9;
-    const double a = turned * kPi / 180, own = land.height_at(x, y);
+    const double a = turned * kPi / 180, own = land.height_at(x, y, false);
     for (size_t i = 1; i < pose.bones.size() && i <= kAround * kRings; i++) {
         float* const at = pose.bones[i].at;
         const double left = static_cast<double>(at[0]), ahead = static_cast<double>(at[2]), ring = static_cast<double>((i - 1) / kAround);
-        const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left);
+        const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left, false);
         at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - less * ring));
     }
 }
@@ -226,6 +226,11 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     case Beast::kPant:
         once("pants", 0.7, beast.t / 0.7);
         if (beast.bit) once("bites", kBites, one.bites / kBites, 0.02);
+        break;
+    case Beast::kOver: is("hears", 0.2); break;
+    case Beast::kDrops:
+        if (beast.t < 0.35) once("crouches", 0.35, beast.t / 0.35, 0.1);
+        else once("leaps", 0.3, (beast.t - 0.35) / 0.3, 0.03), shown.up = kLeaps * std::sin(3.14159 * shown.part);
         break;
     case Beast::kFlee: is("flees", 0.15); break;
     case Beast::kWary: is(goes ? "walks" : "keeps_away", 0.4); break;
@@ -410,7 +415,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
     if (person.seat && one.pace <= 4 && !state.is_home()) {  // On a log one turns the head to somebody, and not oneself. It has two sides.
         if (sits && person.kind != Person::kOkka) shown.up = 3.6;  // The others are still made to sit on the ground.
-        double sits_to = degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
+        double sits_to = person.by_book() ? 0 : degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
         if (std::fabs(std::remainder(shown.turned - sits_to, 360.0)) > 110) sits_to += 180;
         shown.looks = clamp(std::remainder(shown.turned - sits_to, 360.0), -50, 50), shown.turned = sits_to;
     }
@@ -691,6 +696,7 @@ void Figures::step(const Rules& state, double seconds) {
         go(kHat, 0, hat, state.hat);
     }
     if (small_one) go(kSmall, 0, *small_one, *small_one, state);
+    if (other_one) go(kSmall, 1, *other_one, *other_one, state);
 }
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {
@@ -730,7 +736,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         stand.level = kLevelUpper;
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-        stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
+        stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y, false);
         stand.touch.x = one.x, stand.touch.y = one.kind == kSmall ? one.y - 1.5 : foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         if (one.kind == kWolf && one.blow.is_on()) {  // Its rim is off the ground on the side of the blade.
             constexpr double kAside = 5;

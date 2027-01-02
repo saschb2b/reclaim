@@ -76,12 +76,14 @@ struct Hero : Body {
     bool braced = false;  // pressing against an edge this step
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
+    bool low = false;            // on the floor of the old channel, also below its bridge
     Point safe{30, 620};         // where there was firm ground last
 };
 
 struct Noise {
     double x, y, r;
     bool knock = false;
+    bool low = false;  // on the floor of the old channel
 };
 
 // One step to listen. Two to know where. A stone holds the ear, never the nose or the eye.
@@ -102,6 +104,7 @@ struct Beast : Body {
         kUnder, kRise, kStuck, kBack, kDigs, kGone,                                                      // of what sleeps in the mud, which leaps, too
         kBulge, kJump, kMouth, kHome, kTired, kRests,                                                    // and of the old one
         kListen, kBank,  // a wolf checks a lost trail or paces the water's edge
+        kOver, kDrops,   // stands on the bridge over her, and jumps down to her
     } state = kRest;
     int number = 0;              // of all, for what hits each of them once
     int k = 0;                   // of its kind
@@ -155,8 +158,9 @@ struct Person : Body {
     int talks = 0, stage = -1;
 
     // What the hands are doing. A question can stop them in the middle of a pour.
-    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire } work = kIdle;
-    double worked = 0;
+    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire, kToBook, kTeaches, kReads } work = kIdle;
+    double worked = 0, finger = 0;  // seconds on the job, and how far along the line she points
+    bool by_book() const { return work == kToBook || work == kTeaches || work == kReads; }
     bool paused = false;
     Work hands() const {
         if (!paused) return work;
@@ -188,6 +192,7 @@ struct Wind {
 
 struct Puff {  // of the hero's scent
     double x, y, from_x, from_y, t = 0, r = 6, strong = 1;
+    bool low = false;            // drifts along the floor of the channel
 };
 struct Shot {
     Skill kind;
@@ -195,12 +200,14 @@ struct Shot {
     bool wind = false, root = false, over = false;
     double sown = 0;
     uint32_t hit = 0;            // a bit for each beast
+    bool low = false;            // flies below the bridge
 };
 struct Gust {  // of a sweep that leaves the blade
     double x, y, across, down, r = 14, t = 0;
     bool root = false, over = false;
     double sown = 12;
     uint32_t hit = 0;
+    bool low = false;
 };
 struct Spark {
     double x, y, t = 2.6, next = 0;
@@ -244,7 +251,9 @@ struct Swept {  // a leaf on the path at home
 struct Event {
     enum Kind : uint8_t {
         kLull, kFoot, kWade, kSplash, kSweeps, kThrows, kKnock, kPlop, kHiss, kKindle, kEmberFalls, kSparks, kRolls, kGlides, kHurt, kHeal, kHit, kDull, kYelp, kHowl, kGrowl, kRises, kFlop,
-        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards, kLap, kHeapBreath, kScrape, kTap, kGate, kCup, kStick, kGranStep,
+        kDigsIn, kRumble, kBulges, kThud, kTires, kCalm, kLift, kGain, kTick, kBark, kLeaves, kBreath, kPasses, kLeavesBoards,
+        kTrickles,  // sand from between the stones of the bridge, because somebody has stopped on it
+        kLap, kHeapBreath, kScrape, kTap, kGate, kCup, kStick, kGranStep,
     } kind;
     double x = 0, y = 0, to_x = 0, to_y = 0;
     int k = -1;             // kPasses gives the hill that passed the camp
@@ -349,6 +358,7 @@ struct State {
         return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
     }
     double time = 0, clock = 0.12;
+    int64_t steps() const { return std::llround(time * 60); }  // one clock for the feet and the grass
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap

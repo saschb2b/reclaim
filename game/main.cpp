@@ -338,7 +338,7 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
     }
     std::set<std::string> seen;
     int evening = 0;
-    const char* const of_heath = trial.visit == reclaim::EveningRun::kGrounds ? "heath" : trial.visit == reclaim::EveningRun::kBlows ? "blows" : trial.visit == reclaim::EveningRun::kSnores ? "snores" : trial.visit == reclaim::EveningRun::kDry ? "dry" : trial.visit == reclaim::EveningRun::kHills ? "hills" : nullptr;
+    const char* const of_heath = trial.visit == reclaim::EveningRun::kGrounds ? "heath" : trial.visit == reclaim::EveningRun::kBlows ? "blows" : trial.visit == reclaim::EveningRun::kSnores ? "snores" : trial.visit == reclaim::EveningRun::kDry ? "dry" : trial.visit == reclaim::EveningRun::kHills ? "hills" : trial.visit == reclaim::EveningRun::kBelow ? "below" : trial.visit == reclaim::EveningRun::kDusk ? "dusk" : nullptr;
     const bool on_heath = of_heath;
     bool filmed = false;
     reclaim::Tape tape;
@@ -766,7 +766,7 @@ static int play(int argc, char** argv, reclaim::Film& film) {
 
     const std::string mode = argc > 1 ? argv[1] : "";
     using reclaim::EveningRun;
-    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--heard-blows" ? EveningRun::kBlows : mode == "--heard-dry" ? EveningRun::kDry : mode == "--heard-hills" ? EveningRun::kHills : mode == "--heard-snores" ? EveningRun::kSnores : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
+    const auto visit = mode == "--stay" ? EveningRun::kStay : mode == "--heard" ? EveningRun::kMorning : mode == "--heard-heath" ? EveningRun::kGrounds : mode == "--heard-blows" ? EveningRun::kBlows : mode == "--heard-dry" ? EveningRun::kDry : mode == "--heard-hills" ? EveningRun::kHills : mode == "--heard-snores" ? EveningRun::kSnores : mode == "--heard-below" ? EveningRun::kBelow : mode == "--heard-dusk" ? EveningRun::kDusk : mode == "--run" ? EveningRun::kRun : mode == "--twitch" ? EveningRun::kTwitch : EveningRun::kAll;
     const bool turns = mode == "--turns" || mode == "--turn-film";
     const bool story = turns || mode == "--buttons" || mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows" || visit != EveningRun::kAll || mode == "--pieces" || mode == "--story-pad" || mode == "--story-keys";
     const bool away = mode == "--away", resume = away || mode == "--resume" || mode == "--resume-keys";
@@ -782,7 +782,7 @@ static int play(int argc, char** argv, reclaim::Film& film) {
     const bool hat = mode == "--asleep" && argc == 4 && std::string(argv[3]) == "hat";
     const bool six = hat || (mode == "--asleep" && argc == 4 && std::string(argv[3]) == "six");
     const bool scripted = six || cost || walk || (mode == "--asleep" && argc == 3) || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
-    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--asleep|--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --away FOLDER small|large|huge X Y CLOCK STORY | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--asleep|--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-below|--heard-dusk|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --away FOLDER small|large|huge X Y CLOCK STORY | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -815,7 +815,7 @@ static int play(int argc, char** argv, reclaim::Film& film) {
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "", film);
         trial.film = mode == "--pieces" || mode == "--turn-film";
-        trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows" || mode == "--heard-snores" || mode == "--heard-dry" || mode == "--heard-hills";
+        trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows" || mode == "--heard-snores" || mode == "--heard-dry" || mode == "--heard-hills" || mode == "--heard-below" || mode == "--heard-dusk";
         trial.buttons = mode == "--buttons";
         trial.talks = mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows", trial.night = mode == "--talk-night", trial.okka = mode == "--talk-okka", trial.rows = mode == "--talk-rows";
         trial.turns = turns;

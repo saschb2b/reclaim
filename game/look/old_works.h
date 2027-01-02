@@ -21,6 +21,7 @@ public:
         double out() const { return std::fabs(across) - half; }  // below 0: in it
     };
     Beside beside(double x, double y) const;
+    static double deck_order(const Land& land);  // The road of its bridge is drawn right after what stands at this y. -1: there is none
     double bridge_begins() const { return bridge_from_; }
     double bridge_ends() const { return bridge_to_; }
     bool is_there() const { return !line_.empty(); }

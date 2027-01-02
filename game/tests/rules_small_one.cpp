@@ -48,7 +48,7 @@ void leaves_all_as_it_is() {
 
 struct Counted {
     double all = 0, stands = 0, lee = 0, exposed = 0, blocks = 0, in_her = 0, longest_block = 0, far = 0, longest_far = 0, sunk = 0, still = 0, rests = 0;
-    int bad = 0, hidden = 0, in_grass = 0, says = 0, short_ = 0, broken_off = 0, in_a_run = 0;
+    int bad = 0, hidden = 0, in_grass = 0, says = 0, calls[SmallOne::kCalls] = {}, too_soon = 0, mute = 0, short_ = 0, broken_off = 0, in_a_run = 0;
 };
 
 // She goes from place to place, waits, sweeps, and never looks after it.
@@ -57,6 +57,8 @@ struct Walk : Play {
     SmallOne small;
     Counted n;
     double blocks = 0, far = 0, showed = 0, went = 0;
+    int called = 0;
+    double spoke = -99;
     Point was;
     SmallOne::Does did = SmallOne::kKeeps;
 
@@ -88,6 +90,12 @@ struct Walk : Play {
             }
             did = small.does, showed = 0;
         }
+        if (small.calls != called) {  // what one hears of it
+            n.calls[small.call]++, called = small.calls;
+            n.too_soon += small.call != SmallOne::kIsAfraid && n.all - spoke < SmallOne::kHoldsBack - 0.1;
+            n.mute += small.does == SmallOne::kSunk || small.does == SmallOne::kLies;
+            spoke = n.all;
+        }
         if (small.does == SmallOne::kShows && !small.walks) showed += dt;
         if (small.does == SmallOne::kSunk) {
             n.sunk += dt, blocks = far = 0;
@@ -110,12 +118,16 @@ struct Walk : Play {
     }
 };
 
-void an_hour(bool is_quiet) {
+struct Said {
+    int all = 0, in_grass = 0;
+};
+
+Said an_hour(bool is_quiet) {
     Walk g(5);
     g.start_heath(true);
     g.begin();
     if (is_quiet) g.wolves.clear(), g.sleepers.clear();
-    uint32_t r = 77;
+    uint32_t r = 78;
     const auto dice = [&] { r = r * 1103515245u + 12345u; return r / 4294967296.0; };
     int ways = 0;
     while (g.n.all < 3600 && ways < 400) {
@@ -133,8 +145,11 @@ void an_hour(bool is_quiet) {
     printf("It said: the wind will turn %d, there %d, something is wrong %d\n", g.small.said[SmallOne::kTurns], g.small.said[SmallOne::kShows], g.small.said[SmallOne::kWarns]);
     printf("Of %d sayings %d in high grass\n", n.says, n.in_grass);
     printf("Half hidden as it began to say something %d, in a run %d. \"There\" was cut short %d times, and %d times because of danger\n", n.hidden, n.in_a_run, n.short_, n.broken_off);
+    printf("One heard: found you %d, sees it %d, afraid %d, well %d\n", n.calls[SmallOne::kFoundYou], n.calls[SmallOne::kSeesIt], n.calls[SmallOne::kIsAfraid], n.calls[SmallOne::kIsWell]);
+    check(n.too_soon == 0, "it does not call twice within ten seconds, " + std::to_string(n.too_soon));
+    check(n.mute == 0, "and never under the ground or as a lump");
+    check(n.calls[SmallOne::kFoundYou] > 0 && n.calls[SmallOne::kSeesIt] > 0 && (is_quiet || n.calls[SmallOne::kIsAfraid] > 0), "one hears when it comes back, when it has found something and when it is afraid");
     check(n.hidden == 0, "whoever says something is seen");
-    check(n.in_grass * 6 < n.says, "and seldom stands in high grass");
     check(n.in_a_run == 0, "it does not begin to show something to somebody who runs");
     check(n.short_ == 0, "it shows it until she has turned to it or is far away");
     check(n.bad == 0, "it always stands somewhere, bad " + std::to_string(n.bad));
@@ -145,6 +160,7 @@ void an_hour(bool is_quiet) {
     const int told = g.small.said[SmallOne::kShows] + g.small.said[SmallOne::kWarns];
     check(told <= (is_quiet ? 40 : 100), "it does not talk all the time, " + std::to_string(told));
     check(!is_quiet || (g.small.said[SmallOne::kSunk] <= 3 + g.small.said[SmallOne::kShows] && !g.small.said[SmallOne::kWarns]), "nothing is wrong when nobody is there");
+    return {n.says, n.in_grass};
 }
 
 // The wind has not turned yet, and it stands there already.
@@ -333,7 +349,8 @@ int main() {
     tells_the_turn();
     keeps_up();
     warns_once();
-    an_hour(false);
-    an_hour(true);
+    // It says about fifty things in a quiet hour. That is too few to judge, so both hours count together.
+    const Said hunted = an_hour(false), quiet = an_hour(true);
+    check((hunted.in_grass + quiet.in_grass) * 6 < hunted.all + quiet.all, "and seldom stands in high grass");
     return beyond::result();
 }

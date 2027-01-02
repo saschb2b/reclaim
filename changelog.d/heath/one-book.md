@@ -1,0 +1,1 @@
+- **Okka and Fenna sit together.** In the morning you can find them on a short log beside the house.

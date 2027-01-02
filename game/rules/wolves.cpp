@@ -115,6 +115,7 @@ const Puff* Rules::scent_at(const Body& wolf, double& smell) const {
     const Puff* from = nullptr;
     for (const Puff& puff : puffs) {
         if (std::fabs(puff.x - wolf.x) > 44 || length(puff.x - wolf.x, puff.y - wolf.y) > puff.r + 12) continue;
+        if (puff.low != is_low(wolf) && (land.bridge_at(puff.x, puff.y) == kPassage || land.bridge_at(wolf.x, wolf.y) == kPassage)) continue;  // The bridge is between them.
         if (stops_scent(puff.x, puff.y, wolf.x, wolf.y)) continue;
         smell += puff.strong;
         if (!from || puff.t < from->t) from = &puff;
@@ -132,7 +133,7 @@ bool Rules::sense(Beast& wolf, double dt) {
         wolf.suspects += std::min(1.6, smell) * dt * (is_asleep ? 0.72 : 0.95);
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
-    const auto sound = bowl.holds(wolf) && wolf.k == kDigger ? Ear::kQuiet : wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
+    const auto sound = bowl.holds(wolf) && wolf.k == kDigger ? Ear::kQuiet : wolf.ear.listen(heard_by(wolf), wolf, is_asleep || wolf.rising > 0, dt);
     // A first footstep can interrupt a walk, but it takes two to replace a place it already knows.
     const bool listening = sound == Ear::kFirst && wolf.state == Beast::kAlert;
     if (!sure && !listening && sound != Ear::kQuiet) {
@@ -199,6 +200,7 @@ void Rules::step_wolf(Beast& w, double dt) {
     push(w, dt, kOnFoot, 6);
     hold_in_thorns(w);
     if (w.under) return;
+    if (!awake && (w.trip == Beast::kRange || w.state == Beast::kDrops) && listen_down(w, dt)) return;
     // Only a blow takes a thirsty hill out of line. It can still follow the one who struck it.
     const bool passing = w.trip == Beast::kOut || w.trip == Beast::kIn;
     const bool notices = awake ? w.trip == Beast::kRange : !passing;
@@ -303,7 +305,7 @@ void Rules::step_wolf(Beast& w, double dt) {
         break;
     case Beast::kLeap:
         go(w, std::cos(w.dir) * 238 * dt, std::sin(w.dir) * 238 * dt, 5, kOnFoot);
-        if (!w.bit && length(h.x - w.x, h.y - w.y) < 14) w.bit = bite(w);
+        if (!w.bit && length(h.x - w.x, h.y - w.y) < 14 && !is_apart(w)) w.bit = bite(w);
         if (w.t > 0.26) w.state = Beast::kPant, w.t = 0;
         break;
     case Beast::kPant:

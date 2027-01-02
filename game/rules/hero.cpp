@@ -62,7 +62,7 @@ void Rules::step_hero(double dt, const Input& input) {
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);
                 tell(wades ? Event::kWade : Event::kFoot, h.x, h.y);
                 if (wades) ripple(h.x, h.y, carries(Footing::kWater));
-                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run));
+                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run), false, step_cover(h.x, h.y, h.low));
             }
         }
         if (!h.blade.touches.empty()) step_blade(dt);
@@ -77,7 +77,7 @@ void Rules::step_hero(double dt, const Input& input) {
     else if (depth_at(h.x, h.y) <= kDeep) {
         // The last leaf can go while one foot still needs it. Set both feet on the bank.
         if (depth_at(h.x, h.y) > 0) set_free(h.x, h.y, 5, kAsHero);
-        if (depth_at(h.x, h.y) < 0.3 && fire[static_cast<size_t>(land.at(h.x, h.y))] <= 0 && fits(h.x, h.y, 5, kOnFoot)) h.safe = {h.x, h.y};
+        if (depth_at(h.x, h.y) < 0.3 && fire[static_cast<size_t>(land.at(h.x, h.y))] <= 0 && !is_below(h) && fits(h.x, h.y, 5, kOnFoot)) h.safe = {h.x, h.y};
     }
 }
 
@@ -85,6 +85,7 @@ void Rules::step_hero(double dt, const Input& input) {
 void Rules::step_roll(double dt) {
     Hero& h = hero;
     const double x = h.x, y = h.y, c = std::cos(h.dir), s = std::sin(h.dir);
+    const bool low = is_low(h);
     h.roll = std::max(0.0, h.roll - dt);
     if (h.roll < 1e-9) h.roll = 0;
     if (!h.flies && std::abs(h.roll - Hero::kRise) < 1e-9) h.roll = Hero::kRise;
@@ -105,18 +106,18 @@ void Rules::step_roll(double dt) {
     h.moves = go(h, c * distance, s * distance, 5, h.flies ? kFlying : kAsHero);
     if (!h.flies && h.moves) {
         each_foe([&](const Beast& foe) {
-            if (!h.moves) return;
+            if (!h.moves || is_apart(foe)) return;
             const double r = (foe.kind == Beast::kOld ? 34 : 6) + Hero::kTucked;
             const double before = length(foe.x - x, foe.y - y);
             if (beside(foe.x, foe.y, {x, y}, {h.x, h.y}).far < std::min(r, before) - 1e-6)
-                h.x = x, h.y = y, h.moves = false;
+                h.x = x, h.y = y, h.low = low, h.moves = false;
         });
     }
     if (has(kRoot, kRoll)) {
         h.sown += length(h.x - x, h.y - y);
         if (h.sown > 15) {
             h.sown = 0;
-            if (depth_at(h.x, h.y) < 0.05) grow(Growth::kHedge, h.x, h.y, 12, 7);
+            if (depth_at(h.x, h.y) < 0.05 && !is_below(h)) grow(Growth::kHedge, h.x, h.y, 12, 7);
         }
     }
     if (h.roll > 0) return;
@@ -132,7 +133,7 @@ void Rules::step_roll(double dt) {
 void Rules::fall_in() {
     tell(Event::kSplash, hero.x, hero.y);
     ripple(hero.x, hero.y, 150);
-    hero.x = hero.safe.x, hero.y = hero.safe.y;
+    hero.x = hero.safe.x, hero.y = hero.safe.y, hero.low = false;
     set_free(hero.x, hero.y, 5, kOnFoot);  // By now the water can be there, too.
     hero.roll = 0, hero.roll_phase = 1, hero.immune = 0;
     hurt_hero(1, hero.x, hero.y);
@@ -161,7 +162,9 @@ bool Rules::hurt_hero(int much, double x, double y, Harm kind) {
 void Rules::shove_back(Point step) {
     for (int k = 0; k < 6; k++) {
         if (!fits(hero.x + step.x, hero.y + step.y, 5, kAsHero)) break;
+        const bool low = is_low(hero);
         hero.x += step.x, hero.y += step.y;
+        hero.low = land.is_low(low, hero.x, hero.y);
     }
 }
 
@@ -171,6 +174,7 @@ void Rules::come_back() {
     Hero& h = hero;
     h.blade = {};
     h.roll_phase = 1, h.stumble = h.hit_stop = h.run = 0, h.shove = {};
+    h.low = false;
     h.x = rest.x, h.y = rest.y, h.hp = kHearts, h.immune = 1.5, h.roll = 0, h.sits = h.flies = false;
     set_free(h.x, h.y, 5, kAsHero);
     puffs.clear();

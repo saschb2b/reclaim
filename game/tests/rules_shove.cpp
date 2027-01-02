@@ -47,7 +47,7 @@ int main() {
     for (Barrier place : {kOpen, kWall, kWater, kEdge}) bites(place);
     Play g(2);
     g.start_heath();
-    g.put(700, 700);
-    check(g.hurt_hero(1, 700, 700) && g.hero.x == 700 && g.hero.y == 700, "fire under her feet gives no direction");
+    g.put(320, 240);
+    check(g.hurt_hero(1, 320, 240) && g.hero.x == 320 && g.hero.y == 240, "fire under her feet gives no direction");
     return beyond::result();
 }

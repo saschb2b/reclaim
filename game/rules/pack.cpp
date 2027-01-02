@@ -77,8 +77,10 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
         w.trip = Beast::kIn, w.next = 0, w.drinks = false;
     }
     if (w.drinks) {
-        if (w.t < 3) return;
-        w.drinks = false, w.trip = Beast::kRange, w.next = 0;
+        if (w.t < (w.trip == Beast::kRange ? 1.5 : 3)) return;
+        w.drinks = false;
+        if (w.trip == Beast::kRange) w.next = (w.next + 1) % static_cast<int>(way.rounds[w.k / 2].size());
+        else w.trip = Beast::kRange, w.next = 0;
     }
     w.state = Beast::kGuard;
     const bool out = w.trip == Beast::kOut;
@@ -113,6 +115,10 @@ void Rules::pack_day(Beast& w, double dt, bool silent) {
             tell(Event::kPasses, at.x, at.y);
             events.back().k = w.k;
         }
+    }
+    if (w.trip == Beast::kRange && land.bridge_at(at.x, at.y) == kPassage) {  // It sniffs at the boards. Who is below hears it.
+        w.state = Beast::kRest, w.drinks = true, w.t = 0;
+        return;
     }
     if (++w.next < static_cast<int>(line.size())) return;
     w.next = 0;

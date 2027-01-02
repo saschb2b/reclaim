@@ -48,6 +48,14 @@ def blinks(u, *when):
     return max(bump(a - .018, a, a + .012, a + .04, u) for a in when)
 
 
+def held(t, *when, quick=.13):
+    """How a young plover moves: it stands quite still, and then its head is somewhere else within an eighth of a second. `when`: from which second on it holds which values."""
+    out = np.array(when[0][1], float)
+    for (_, old), (begins, new) in zip(when, when[1:]):
+        out = out + (np.array(new, float) - np.array(old, float)) * soft(begins, begins + quick, t)
+    return out
+
+
 def rim_at(w):
     """How far out the rim of its hollow is that way: a puddle, and no bowl."""
     return RIM * (1 - .20 * np.cos(2 * w + .5) + .12 * np.sin(3 * w + 2))
@@ -387,10 +395,10 @@ def wings_of(whole, kinds):
     return out
 
 
-def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, out=0, wings=(0, 0, 0), shoot=(0, 0), tail=(0, 0), slosh=(0, 0), feet=((0, 0, 0),) * 2, drop=None, shut=0, flows=9, blown=(0, 0, 0)):
+def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, out=0, wings=(0, 0, 0), shoot=(0, 0), tail=(0, 0), slosh=(0, 0), feet=((0, 0, 0),) * 2, drop=None, shut=0, flows=9, blown=(0, 0, 0), stands=(0, 0)):
     """`wings`: one for both or one for each (wings_of). `shut`: how far its eyes are. `flows`: so many degrees at most the water stays level while its head leans.
     One number for both eyes, or one for the left and one for the right.
-    `blown`: so far the loose ends of its down go to the left, up and ahead."""
+    `blown`: so far the loose ends of its down go to the left, up and ahead. `stands`: for each foot how far it has turned to the left around its middle, in degrees."""
     rest = dict(r.at)
     wings = wings if isinstance(wings[0], tuple) else (wings, wings)
     shut = dict(zip('lr', shut if isinstance(shut, tuple) else (shut, shut)))
@@ -409,7 +417,7 @@ def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, 
     level = turn(axis / size, min(.6 * np.degrees(np.arcsin(min(size, 1))), flows)) if size > 1e-4 else np.eye(3)
     for name, turned in (('coat', root), ('crest', root @ neck)):
         r.at[name] = r.at[name] + turned.T @ vec(*blown)
-    spec = {f'leg_{s}': ((WIDE * d, .1 + y, z), lifts) for (s, d), (z, y, lifts) in zip(SIDES, feet)}
+    spec = {f'leg_{s}': (turn(UP, way) @ vec(WIDE * d, .1 + y, z), lifts, way) for (s, d), (z, y, lifts), way in zip(SIDES, feet, stands)}
     made_ = r.pose((0, high, ahead), feet=spec, root=root, head=neck, water=level @ bent(slosh[0], 0, slosh[1]), tail=bent(-tail[0], tail[1]), shoot=bent(shoot[0], 0, shoot[1]),
                    leaves=bent(shoot[0] * .7, 0, shoot[1] * .7), **wings_of(root, wings))
     r.at = rest
@@ -485,6 +493,56 @@ def moves(r):
         return pose(r, high=.25 * over, ahead=.4 * over, pitch=24 * over, head=(LOOKS + 50 * over, 0, 16 * shakes * wave(9 * u)), out=.5 * over, wings=(0, .1 + .35 * over + .3 * shakes, -14 + 20 * over), slosh=(4 * wave(3 * u), 0), flows=9 + 13 * over,
                     shoot=(30 * over, 18 * shakes * wave(9 * u, .2)), tail=(26 * over, 24 * shakes * wave(9 * u)), feet=((.3 * over, 0, 0), (-.3 * over, 0, 0)), drop=drop, shut=max(bump(.28, .33, .56, .62, u), blinks(u, .9)))
     r.move('gives', 2.8, (gives, 84))
+
+    def peers(u):
+        """Into the mouth of the empty bottle, which she holds before it. Birds look into something with one eye and then with the other one. There is nothing in there, so it looks at her."""
+        t = 4.2 * u
+        down, left, over, near, tall = held(t, (0, (LOOKS - 11, 0, 0, 0, 0)), (.35, (-4, 0, 0, .35, .5)), (.95, (2, -44, -9, .80, .6)), (1.55, (6, -44, -14, 1.15, .75)), (2.15, (2, 44, 9, .80, .6)), (2.60, (6, 44, 14, 1.15, .75)),
+                                           (3.15, (LOOKS - 11, 0, 0, 0, .1)), (3.55, (LOOKS - 13, 0, 17, 0, .1)))
+        return pose(r, high=.55 * tall, ahead=.55 * near, pitch=7 * near, head=(down - 7 * near, left, over), rise=.45 * tall, out=.75 * near, wings=(0, .05 + .16 * near, -24 + 16 * near), shoot=(9 * near + 5 * wave(1.3 * t), .5 * over), tail=(-6 * near, 14 * bump(.90, .92, .97, 1, u) * wave(6 * t)),
+                    slosh=(2 * wave(t), 2 * wave(.7 * t)), feet=((0, 0, 24 * tall),) * 2, shut=blinks(u, .20, .83, .95))
+    r.move('peers', 4.2, (peers, 126))
+
+    def looks_back(u):
+        """On the way it hops round and looks up at the two in her arms, at one and then at the other one. Then it hops round again and goes on ahead of her."""
+        t, feet, ways = 2.6 * u, [], []
+        goes = 158 * (soft(.06, .30, t) - soft(2.20, 2.46, t))
+        for late in (0, .05):
+            ways.append(158 * (soft(.08 + late, .26 + late, t) - soft(2.22 + late, 2.40 + late, t)))
+            feet.append((0, .75 * (bump(.05 + late, .12 + late, .20 + late, .29 + late, t) + bump(2.18 + late, 2.26 + late, 2.34 + late, 2.43 + late, t)), 0))
+        up, down, left, over = held(t, (0, (0, LOOKS, 0, 0)), (.20, (1, LOOKS - 13, 16, 7)), (.95, (1, LOOKS - 13, -14, -9)), (1.60, (1, LOOKS - 10, 2, 13)), (2.15, (0, LOOKS, 0, 0)))
+        hops = bump(.02, .14, .18, .30, t) + bump(2.14, 2.28, 2.32, 2.46, t)
+        return pose(r, high=.20 * up + .75 * hops, around=goes, pitch=-5 * up, head=(down, left, over), rise=.35 * up, wings=(0, .06 + .40 * hops, -20 + 40 * hops), slosh=(4 * hops * wave(5 * t), 7 * hops * wave(4 * t)),
+                    shoot=(5 * wave(t), 20 * hops * wave(3 * t) + .6 * over), tail=(8 * up, 10 * up * wave(5 * t)), feet=feet, stands=ways, shut=blinks(u, .47))
+    r.move('looks_back', 2.6, (looks_back, 96))
+
+    def listens(u):
+        """The side of its head lies against the jar, and it does not move at all. Nobody answers. It listens once more, and then it looks up at her."""
+        t = 5.2 * u
+        down, left, over, lies = held(t, (0, (LOOKS, 0, 0, 0)), (.30, (LOOKS + 6, -30, 0, .2)), (.70, (-2, -84, -10, 1)), (2.95, (-2, -70, -2, .72)), (3.35, (-2, -86, -13, 1.05)), (4.25, (LOOKS - 11, 0, 0, 0)), (4.70, (LOOKS - 11, 0, -14, 0)), quick=.24)
+        air = .5 - .5 * np.cos(2 * np.pi * t / 1.7)
+        return pose(r, high=.10 * lies + .04 * air, ahead=.55 * lies, pitch=11 * lies, head=(down, left, over), rise=.10, out=.85 * lies, wings=(0, .04 + .03 * air, -24), shoot=(6 * lies, 6 * lies), tail=(4 * lies, 0), slosh=(1.5 * (1 - lies), 0), flows=15,
+                    feet=((-.25 * lies, 0, 18 * max(lies, 0)), (.45 * lies, 0, 0)), shut=max(.55 * bump(1.0, 1.5, 2.75, 2.95, t), blinks(u, .86)))
+    r.move('listens', 5.2, (listens, 156))
+
+    # At the fire it sits beside her. Out there something digs: it looks there, and then up at her. Where that is the game knows, so both look straight ahead, and it turns its head.
+    def sits(t, down, over, tall, lasts):
+        air = .5 - .5 * np.cos(2 * np.pi * t / lasts * 2)
+        return dict(high=-.95 - r.legs_ + .45 * tall + .07 * air, head=(down, 0, over), rise=-.75 + 1.35 * tall + .08 * air, wings=(0, .03 + .04 * air, -25), slosh=(1.2 * wave(2 * t / lasts), 0), feet=((.9, 0, 0),) * 2)
+
+    def hears(u):
+        """Tall and quite still. Only its head leans, now with one ear out there and now with the other one."""
+        t = 3.6 * u
+        over, tall = held(t, (0, (13, 1)), (1.60, (-15, .95)), (3.40, (13, 1)))
+        return pose(r, **sits(t, LOOKS + 10, over, tall, 3.6), shoot=(-5, -.5 * over), tail=(0, 0), shut=blinks(u, .39, .88))
+    r.move('hears', 3.6, (hears, 108), loop=True)
+
+    def asks(u):
+        """Up at her: have you heard that, too?"""
+        t = 2.8 * u
+        over, tall = held(t, (0, (-13, .7)), (1.30, (14, .8)), (2.62, (-13, .7)))
+        return pose(r, **sits(t, LOOKS - 13, over, tall, 2.8), shoot=(6 * wave(2 * u), 9 * wave(u, .1)), tail=(8, 14 * bump(.50, .54, .66, .72, u) * wave(6 * t)), shut=blinks(u, .22, .80))
+    r.move('asks', 2.8, (asks, 84), loop=True)
 
     def pulls(u):
         """It has the grass of somebody in its beak and leans back with all its weight, and that one moves a little. Then its feet come after it, and it looks up at her and does not let go."""

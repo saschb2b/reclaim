@@ -17,7 +17,7 @@ Channel::Reach Channel::at(double x, double y, bool downstream) const {
         if (near.far < best.far || (downstream && near.far == best.far)) {
             const double t = near.along;
             best = {{lerp(a.x, b.x, t), lerp(a.y, b.y, t)}, {(b.x - a.x) / span, (b.y - a.y) / span},
-                    near.far, lerp(a.wide, b.wide, t), lerp(a.deep, b.deep, t), run + span * t};
+                    near.far, lerp(a.wide, b.wide, t), lerp(a.deep, b.deep, t), run + span * t, lerp(a.floor, b.floor, t)};
         }
         run += span;
     }

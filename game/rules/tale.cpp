@@ -242,7 +242,7 @@ Near Rules::reach() const {
         if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || people[i].work != Person::kIdle) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || (opening == kJourney && !waits_for_okka)) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     // On the first evening she comes to Okka past the place to rest, and Okka is the one to ask.
     const bool talks_first = opening == kRiver && waits_for_okka && best.act == Act::kTalk;
     for (size_t i = 0; i < places.size() && !talks_first; i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
@@ -378,6 +378,10 @@ void Rules::step_panel(const Input& input) {
 // Let the way open before offering a run. A sleeping hill must get up close enough to see.
 void Rules::first_signs() {
     if (cut.on() || dead > 0 || talk.on() || saying.there() || caption.there() || near.act != Act::kNone) return;
+    if (is_low(hero)) {  // In the bed of the old channel a run is heard, so nobody is told to. The sign comes later.
+        if (signs.run > 0) signs.run = -1;
+        return;
+    }
     if (signs.dodge < 0) {
         for (const Beast& w : wolves) {
             if (w.state == Beast::kAlert && w.rising > 0 && length(w.x - hero.x, w.y - hero.y) < 120) {
@@ -470,7 +474,7 @@ void Rules::step(double dt, Input input) {
     step_people(dt);
     step_bowl(dt);
     step_wolves(dt);
-    if (signs.run < 0 || signs.dodge < 0) first_signs();
+    if (signs.run < 0 || signs.dodge < 0 || is_low(hero)) first_signs();
     make_room();
     step_sleepers(dt);
     step_old(dt);

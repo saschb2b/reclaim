@@ -38,32 +38,31 @@ void day(Play g, Hand hand, Score& score) {
     score.add(g, g.awake, start);
 }
 
+// Everybody starts at the fork. Who listens waits above the steps into the old channel until the pair of the road has gone over the bridge, and then runs through it. Down there the air is still, and they would smell her.
 void night(Play g, Hand hand, Score& score) {
     const auto& road = g.land.pack.out;
+    Line way{road[6], road[5], road[4], road[3], road[2]};
+    constexpr size_t kWaits = 3;  // above the steps
+    if (hand == kListen) way = {{628, 722}, {668, 758}, {698, 778}, {734, 738}, {747, 690}, road[5], road[4], road[3], road[2]};
     g.put(road[7].x, road[7].y);
     const double start = g.time;
-    int next = 6;
+    size_t next = 0;
     double wait = 0;
-    for (int i = 0; i < 22 * 60 && next >= 2 && !g.dead; i++) {
-        const Point to = road[size_t(next)];
+    for (int i = 0; i < 40 * 60 && next < way.size() && !g.dead; i++) {
+        const Point to = way[next];
         if (length(g.hero.x - to.x, g.hero.y - to.y) < 4) {
-            next--;
+            next++;
             continue;
         }
         Input in = g.to(to.x, to.y);
-        in.run = hand == kRun;
-        if (hand == kListen) {
-            // Hear a pair coming up the road. Let them go by, then take the opening.
-            const bool near = std::any_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) {
-                const double x = w.x - g.hero.x, y = w.y - g.hero.y;
-                return length(x, y) < 170 && x * in.x + y * in.y > 0;
-            });
-            if (next == 6 && near && wait < 6 && !g.hunted()) in = {}, wait += 1.0 / 60;
-            else if (near || g.hunted()) in.run = true;
+        in.run = hand == kRun || (hand == kListen && next >= kWaits);
+        if (hand == kListen && next == kWaits && wait < 20 && !g.hunted()) {
+            const bool is_open = std::all_of(g.wolves.begin(), g.wolves.end(), [&](const Beast& w) { return w.k / 2 != 2 || w.x < 650; });
+            if (!is_open) in = {}, wait += 1.0 / 60;
         }
         g.press(in);
     }
-    score.add(g, next < 2, start);
+    score.add(g, next == way.size(), start);
 }
 
 }  // namespace
@@ -87,6 +86,7 @@ int main() {
     check(days[kRun].hurt >= 38, "a dash in the usual wind costs a bite before the lift");
     check(days[kListen].won >= 38, "a southerly turn opens the stone");
     for (const Score& road : nights) check(road.won >= 38, "the old road can be crossed");
-    check(nights[kListen].hurt < nights[kWalk].hurt, "a pause and a quick crossing save bites");
+    check(nights[kRun].hurt < nights[kWalk].hurt, "a quick crossing saves bites");
+    check(nights[kListen].hurt < nights[kWalk].hurt && nights[kListen].noticed * 2 < nights[kWalk].noticed, "whoever waits beside the channel for the pair to go by is bitten less and hunted less");
     return beyond::result();
 }

@@ -4,6 +4,7 @@
 //   hear OUT.wav stay       the last evening as the script of a player goes through it (game/play/journey.h), without a picture. Also `run` and `twitch`, `heath` for a walk over each ground, `blows` for a short fight, and `snores` for the way up to the sleeping pack
 //   hear OUT.wav sip        one last sip on the dry lake, as its board has it
 //   hear OUT.wav hills      dusk at the camp: who sits at the fire hears five hills pass, and one that is late
+//   hear OUT.wav below      night below the bridge of the old channel. Also `dusk`, when the six walk over it
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -81,9 +82,9 @@ int last_sip(const char* out) {
 
 int main(int argc, char** argv) {
     if (argc == 2) return each(argv[1]);
-    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows|snores|dry|hills|sip\n"), 1;
+    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows|snores|dry|hills|below|dusk|sip\n"), 1;
     if (!std::strcmp(argv[2], "sip")) return last_sip(argv[1]);
-    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "dry") ? EveningRun::kDry : !std::strcmp(argv[2], "hills") ? EveningRun::kHills : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : !std::strcmp(argv[2], "snores") ? EveningRun::kSnores : EveningRun::kMorning;
+    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "dry") ? EveningRun::kDry : !std::strcmp(argv[2], "below") ? EveningRun::kBelow : !std::strcmp(argv[2], "dusk") ? EveningRun::kDusk : !std::strcmp(argv[2], "hills") ? EveningRun::kHills : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : !std::strcmp(argv[2], "snores") ? EveningRun::kSnores : EveningRun::kMorning;
     beyond::Input devices;
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);

@@ -5,6 +5,7 @@
 #include "game/rules/bench.h"
 #include "game/rules/fallen.h"
 #include "game/rules/small_one.h"
+#include "game/sound/plover.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
 
@@ -14,8 +15,9 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
+constexpr double kCalls[] = {0.145, 0.145, 0.135, 0.165, 0.14};  // in the order of SmallOne::Call
 constexpr double kLakeWind = 0.85, kOutside = 0.12, kCrumb = 1.6, kPop = 0.5, kThread = 0.5, kDrop = 1.0;
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044, kOverhead = 1.0, kMudCracks = 0.42, kTrickle = 0.6;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -247,6 +249,9 @@ void Sounds::walk(const Rules& state) {
         const double lie = wades ? 0 : std::sqrt(fallen_at(state, event.x, event.y));
         mixer.play(one_of(from, to, last_foot_), 60, false, loud * (1 - 0.65 * lie) * kind.much, 0, pitch, left_foot_ ? -0.09 : 0.09);
         if (lie > 0.1) mixer.play(one_of(kLeafSteps, kLeafEnd, last_leaf_), 60, false, 0.84 * loud * lie * loud::kLeaf, 0, pitch * (runs ? 1.12 : 1), left_foot_ ? -0.09 : 0.09);
+        // Dried mud breaks under the foot: two dry cracks, one after the other
+        if (!wades && lie <= 0.1 && state.underfoot(event.x, event.y) == Footing::kFallen)
+            for (const double bright : {0.52, 0.74}) mixer.play(one_of(kCracks, kCracksEnd, last_crack_), 60, false, loud * loud::kMudCracks, 0, bright * rolls_.between(0.92, 1.08), left_foot_ ? -0.12 : 0.12);
         if (!wades && state.is_home() && under == Footing::kEarth && state.wet > 0.3) mixer.play(one_of(kWadeSteps, kWadeEnd, last_leaf_), 55, false, loud * state.wet * loud::kSoaked, 0, 1.25 * pitch, left_foot_ ? -0.09 : 0.09);  // soaked earth
         foot_x_ = event.x, foot_y_ = event.y, since_foot_ = 0;
     }
@@ -299,6 +304,29 @@ void Sounds::fight(const Rules& state) {
     }
 }
 
+// Whoever stands in the bed hears a hill walk on the bridge: each step comes down through the stones, dull and heavy. On the road nobody hears it.
+void Sounds::overhead(const Rules& state) {
+    constexpr double kStrides = 17;
+    for (const Beast& hill : state.wolves) {
+        if (hill.k < 0 || hill.k >= 6) continue;
+        Tread& tread = treads_[hill.k];
+        const double gone = length(hill.x - tread.x, hill.y - tread.y);
+        tread.x = hill.x, tread.y = hill.y;
+        if (state.land.bridge_at(hill.x, hill.y) != kPassage || state.is_low(hill) || !state.is_low(state.hero) || gone > 20) {
+            tread.left = 0;  // The first step on the bridge is heard at once.
+            continue;
+        }
+        if (gone <= 0 || (tread.left -= gone) > 0) continue;
+        tread.left += kStrides * rolls_.between(0.9, 1.1);
+        shot(one_of(kStoneSteps, kStoneEnd, last_foot_), loud::kOverhead, hill.x, hill.y, state, rolls_.between(0.50, 0.56));
+        shot(one_of(kPeats, kPeatEnd, last_blow_), 0.5 * loud::kOverhead, hill.x, hill.y, state, rolls_.between(0.42, 0.48));
+    }
+    for (const Event& event : state.events) {
+        if (event.kind == Event::kTrickles) shot(one_of(kSandSteps, kSandEnd, last_leaf_), loud::kTrickle, event.x, event.y, state, rolls_.between(1.5, 1.8));
+        if (event.kind == Event::kThud && state.land.channel.at(event.x, event.y).low()) shot(one_of(kLasts, kLastEnd, last_blow_), 0.75 * loud::kLast, event.x, event.y, state, 0.62);
+    }
+}
+
 // The pack walks to the mud at dusk. Its steps are soft, and the boards beside the camp are loud, so that one can count it with closed eyes (docs/research/counting.md).
 void Sounds::pass(double seconds, const Rules& state) {
     bool goes_by = false;
@@ -315,6 +343,7 @@ void Sounds::pass(double seconds, const Rules& state) {
         }
         if ((way.left -= far) > 0) continue;
         way.left += late ? 34 * rolls_.between(0.70, 1.25) : 52 + 3 * hill.k;  // the late one takes short, uneven steps
+        if (state.is_low(state.hero) && state.land.bridge_at(hill.x, hill.y) == kPassage) continue;  // that is `overhead`
         if (length(hill.x - state.hero.x, hill.y - state.hero.y) < 620) shot(late ? one_of(kHurries, kHurriesEnd, last_hill_) : one_of(kHillSteps, kHillEnd, last_hill_), loud::kHill, hill.x, hill.y, state);
     }
     for (const Event& event : state.events) {
@@ -408,6 +437,18 @@ void Sounds::crack(const Rules& state) {
     earth_ = on_it, wakes_ = is_waking ? small->t : -1;
 }
 
+// What the small one says, as soon as the rules let it speak.
+void Sounds::speak(const Rules& state) {
+    const SmallOne* const small = crust.on;
+    if (!small || !small->is_there) return;
+    if (calls_ >= 0 && small->calls != calls_) {
+        const int from = kPlover + small->call * kCallsOfEach;
+        const double louder = 1 + 0.5 * smooth(20, 70, length(small->x - state.hero.x, small->y - state.hero.y));  // Whoever is further away calls louder.
+        shot(one_of(from, from + kCallsOfEach, last_call_), loud::kCalls[small->call] * louder, small->x, small->y, state);
+    }
+    calls_ = small->calls;
+}
+
 void Sounds::hear(Small what, double x, double y, const Rules& state) {
     if (!begun_) return;
     const int which = what == Small::kCrumb ? one_of(kCrumbs, kCrumbsEnd, last_crumb_) : what == Small::kCork ? kCork : what == Small::kSip ? kSip : kLastDrops + static_cast<int>(what) - static_cast<int>(Small::kDrop1);
@@ -426,12 +467,14 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     burn(seconds, state);
     walk(state);
     fight(state);
+    overhead(state);
     pass(seconds, state);
     lay_ear(seconds, state);
     sleep(seconds, state);
     heap(state);
     yard(seconds, state);
     crack(state);
+    speak(state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;

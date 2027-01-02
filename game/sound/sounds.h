@@ -59,12 +59,14 @@ private:
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
     void fight(const Rules& state);
+    void overhead(const Rules& state);
     void pass(double seconds, const Rules& state);
     void lay_ear(double seconds, const Rules& state);
     void sleep(double seconds, const Rules& state);
     void heap(const Rules& state);
     void yard(double seconds, const Rules& state);
     void crack(const Rules& state);
+    void speak(const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 
@@ -83,6 +85,8 @@ private:
     double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;  // seconds since her last step
     int swish_ = -1;                                                // of a blade that is still on its way
     bool landed_ = false;
+    struct Tread { double x = 0, y = 0, left = 0; };
+    Tread treads_[6];             // of each hill: where it was, and how far it still is to its next step on the bridge
     struct Way { double x = 0, y = 0, left = 0; bool walks = false; };
     Way ways_[6];                 // of each hill on its way to the mud: where it was, and how far it is to its next step
     int last_hill_ = -1;
@@ -99,6 +103,7 @@ private:
     int earth_ = 0;               // pieces that are still on the small one
     double hard_ = 0, hat_ = 0;   // of the lake, and never in one jump
     int last_crumb_ = -1;
+    int calls_ = -1, last_call_ = -1;  // of the small one: how many one has heard
     double wakes_ = -1;           // seconds since it has begun to, in the last step
     int last_heap_ = -1;          // the breath of the one that fell
     int snored_ = -1;             // Beast::k of the one whose breath that is
