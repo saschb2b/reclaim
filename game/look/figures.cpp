@@ -35,18 +35,27 @@ void mix(const HeroPose& from, HeroPose& to, float part) {
     }
 }
 
-// Turned round to its left or down, wherever its body has it, and the chest goes a part of the way with it.
+// One bone more, turned the way `over` says as its body sees it, wherever the bones before it have it
+void turn_bone(const HeroBody& body, int bone, const Quaternion& more, HeroPose& pose) {
+    if (bone < 0) return;
+    Quaternion over;
+    for (int i = body.bones[static_cast<size_t>(bone)].parent; i >= 0; i = body.bones[static_cast<size_t>(i)].parent) over = pose.bones[static_cast<size_t>(i)].turn * over;
+    Quaternion& own = pose.bones[static_cast<size_t>(bone)].turn;
+    own = back(over) * more * over * own;
+}
+
+// So many degrees around the axis that goes to its left (its tip goes down), up (to its left) or ahead (over to its left)
+Quaternion turned_by(double down, double left = 0, double over = 0) {
+    const double most = std::sqrt(down * down + left * left + over * over), half = most * kPi / 360, part = most > 1e-6 ? std::sin(half) / most : 0;
+    return {static_cast<float>(down * part), static_cast<float>(left * part), static_cast<float>(over * part), static_cast<float>(std::cos(half))};
+}
+
+// Turned round to its left or down, and the chest goes a part of the way with it.
 void turn_head(const HeroBody& body, double degrees, HeroPose& pose, bool down = false) {
     constexpr double kChest = 0.25;
     for (const auto& [name, share] : {std::pair{"chest", kChest}, std::pair{"head", 1 - kChest}}) {
-        const int bone = body.bone(name);
-        if (bone < 0) return;
-        Quaternion over;
-        for (int i = body.bones[static_cast<size_t>(bone)].parent; i >= 0; i = body.bones[static_cast<size_t>(i)].parent) over = pose.bones[static_cast<size_t>(i)].turn * over;
-        const double half = degrees * share * kPi / 360;
-        Quaternion& own = pose.bones[static_cast<size_t>(bone)].turn;
-        const auto s = static_cast<float>(std::sin(half)), c = static_cast<float>(std::cos(half));
-        own = back(over) * (down ? Quaternion{s, 0, 0, c} : Quaternion{0, s, 0, c}) * over * own;
+        if (body.bone(name) < 0) return;
+        turn_bone(body, body.bone(name), down ? turned_by(degrees * share) : turned_by(0, degrees * share), pose);
     }
 }
 
@@ -74,6 +83,52 @@ void lay(const Land& land, double x, double y, double turned, HeroPose& pose, do
         const double there = land.height_at(x + std::sin(a) * ahead + std::cos(a) * left, y + std::cos(a) * ahead - std::sin(a) * left);
         at[1] += static_cast<float>(clamp(there - own, -kMost, kMost) * (1 - less * ring));
     }
+}
+
+struct Note {
+    double from, to, loud;
+};
+struct Calling {
+    Note notes[4];
+    double opens, up, over, high;  // its beak, and its head: back and to one side, in degrees, and how far its neck stretches
+    bool stays;                    // It holds its head like that until the end, or it nods with each note.
+};
+constexpr Calling kCallings[SmallOne::kCalls] = {
+    {{{0, .10, .7}, {.15, .26, .9}, {.32, .64, 1}}, 30, 20, 0, .30, false},
+    {{{0, .075, .6}, {.15, .40, 1}}, 26, 15, 16, .35, true},
+    {{{0, .09, .9}, {.15, .48, 1}}, 38, 17, 0, .60, true},
+    {{{0, .10, .8}, {.19, .29, 1}, {.37, .47, .7}, {.60, .73, .45}}, 12, 4, 0, .0, false},
+    {{{0, .35, 1}}, 0, 7, 0, .10, true},  // It has somebody's grass in its beak.
+};
+constexpr bool end_with_its_voice() {
+    for (int i = 0; i < SmallOne::kCalls; i++) {
+        double last = 0;
+        for (const Note& note : kCallings[i].notes) last = note.to > last ? note.to : last;
+        if (last < SmallOne::kCallLasts[i] - 1e-6 || last > SmallOne::kCallLasts[i] + 1e-6) return false;
+    }
+    return true;
+}
+static_assert(end_with_its_voice(), "The beak and the voice need the same notes (sound/plover.cpp).");
+
+// The small one calls. Its beak opens and its throat swells with each note, and its head says what kind of a call that is: up when something is wrong, low and busy when all is well.
+// `since`: seconds since it began. The notes are those of its voice (sound/plover.cpp).
+void calls(const HeroBody& body, SmallOne::Call call, double since, HeroPose& pose) {
+    constexpr double kOpens = 0.035, kShuts = 0.07, kRises = 0.10, kSinks = 0.35, kSwells = 0.16;
+    const double lasts = SmallOne::kCallLasts[call];
+    if (since < 0 || since > lasts + kSinks) return;
+    const Calling& way = kCallings[call];
+    double loud = 0;
+    for (const Note& note : way.notes)
+        if (note.loud > 0) loud = std::max(loud, note.loud * smooth(note.from, note.from + kOpens, since) * (1 - smooth(note.to - kShuts, note.to + kShuts / 2, since)));
+    const double held = smooth(0, kRises, since) * (1 - smooth(lasts, lasts + kSinks, since)), part = way.stays ? held : held * (0.35 + 0.65 * loud);
+    const int head = body.bone("head"), jaw = body.bone("jaw"), throat = body.bone("throat");
+    if (head < 0 || jaw < 0 || throat < 0) return;
+    turn_bone(body, head, turned_by(-way.up * part, 0, way.over * held), pose);
+    pose.bones[static_cast<size_t>(head)].at[1] += static_cast<float>(way.high * part);
+    Quaternion& beak = pose.bones[static_cast<size_t>(jaw)].turn;
+    beak = beak * turned_by(way.opens * loud);
+    float* const at = pose.bones[static_cast<size_t>(throat)].at;
+    at[1] -= static_cast<float>(0.4 * kSwells * loud), at[2] += static_cast<float>(kSwells * loud);
 }
 
 // How much water there is in it, how far its shoot hangs, and where the wind takes the loose ends of its down: its movements are all made with a full hollow and without wind (chick.py).
@@ -460,6 +515,7 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     shown.turned = degrees_of(small.dir);
     shown.half = 4;
     shown.water = small.water;
+    shown.call = small.call, shown.since_call = small.since_call;
     shown.buried = kHigh * (1 - smooth(0, 1, small.up));  // It comes up out of the ground.
     shown.line = smooth(0.4, 1, small.up);
     shown.presses = 8 * smooth(0, 0.3, small.up);  // It is so low that a tuft right before it hides half of it.
@@ -526,6 +582,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     if (std::fabs(one.nods) > 0.5) turn_head(kind.body, one.nods, one.now, true);
     if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
     if (one.kind == kSmall) {
+        calls(kind.body, what.call, what.since_call, one.now);
         const double a = turned * kPi / 180;
         fill(kind.body, what.water, turned, std::cos(a) * what.wind_x - std::sin(a) * what.wind_y, std::sin(a) * what.wind_x + std::cos(a) * what.wind_y, one.now);
     }

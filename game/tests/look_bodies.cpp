@@ -55,6 +55,8 @@ int main() {
         size_t quads = 0;
         for (const HeroBody::Part& part : body.parts) quads += part.quads;
         check(quads < 15000 / 2, name + " is light enough");
+        if (name == "small")
+            for (const char* const bone : {"head", "jaw", "throat", "water", "sky", "shoot", "leaves", "coat", "crest"}) check(body.bone(bone) >= 0, std::string("the game finds its ") + bone);
         for (const char* const move : who.moves) {
             const HeroBody::Movement* const found = body.movement(move);
             check(found != nullptr, name + " has the movement " + move);

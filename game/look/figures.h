@@ -58,6 +58,8 @@ private:
         double blows = 0;     // so hard it blows on the grass ahead of it, up to 1
         double earth[3] = {}, cracks = 0;  // on the small one, and how far that has come apart
         double water = 1;     // in the hollow on its head,
+        SmallOne::Call call = SmallOne::kFoundYou;
+        double since_call = 99;  // It opens its beak and lifts its head with its voice.
         double wind_x = 0, wind_y = 0;  // and how hard the wind goes through its down, to the east and to the south
     };
     struct One {
