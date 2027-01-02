@@ -41,6 +41,7 @@ private:
     void plant_reed(beyond::Planter& planter, int column, int row) const;
     void plant_straw(beyond::Planter& planter, int column, int row) const;   // that the wind has laid down before her bench
     void plant_shoots(beyond::Planter& planter, int column, int row) const;
+    void plant_bare_bed(beyond::Planter& planter, int column, int row) const;
     void plant_yard(beyond::Planter& planter) const;
     void plant_old_yard(beyond::Planter& planter) const;  // what grows along the walls of her house, and where nobody walks
     void plant_roots(beyond::Planter& planter, const Thing& tree) const;
