@@ -140,7 +140,13 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) stands(state.jar.at, 3.3, add_jar);
+    if (state.jar.is_down) {
+        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
+        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
+            at.z += 12.6;  // on the table
+            add_jar(at, to);
+        });
+    }
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;

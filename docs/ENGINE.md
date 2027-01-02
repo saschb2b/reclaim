@@ -196,7 +196,9 @@ Journey 12 keeps the last mud and how much of it the two of the first night have
 
 Journey 14 counts the days since the stone was lifted, up to 3.9. Earlier journeys counted to 1.5 in half a minute, so one with its water back loads with all of it there, and one from the middle of that film gets the wind at once.
 
-**A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. 
+Journey 15 adds one byte for the part of the opening. The ordinary journey has zero there. The yard extends beyond the gate. Continue starts each summer again. At six it keeps the straw she swept away. In the autumn it keeps her place, broom, knife, gate and the print, foot and time of each turn. The river bed is already on the heath. The value for the tea table is reserved. For now it opens the late summer instead. Older journeys keep their own yard and carry on where they were.
+
+**A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else.
 
 | A talk needs | Where |
 | --- | --- |

@@ -86,4 +86,135 @@ struct BenchWalk {
     }
 };
 
+// Come back once for jam, then stop at the sound of the straw. Run after the hat where it lands.
+struct FirstGame {
+    BenchWalk hands;
+    int wait = 0;
+    bool again = false;
+    int wait_stone = 0, touched = 0, behind = 0, peeks = 0;
+    int looks = 3;
+    bool holds = false;
+    int along = 0, watch = 0;
+    Input follow(Point here, Point there) {
+        const double x = there.x - here.x, y = there.y - here.y, far = length(x, y);
+        if (far <= 3) {
+            along++;
+            watch = 0;
+            return {};
+        }
+        return {x / far, y / far};
+    }
+    Input morning(const Rules& g) {
+        const auto& h = g.hero;
+        Input in;
+        ++watch;
+        if (h.sits) {
+            if (watch < 200) in.x = looks && ((watch >= 50 && watch < 92) || watch > 150) ? 1 : 0;
+            else in.act = true, watch = 0;
+        } else if (!g.broom) {
+            if (watch > 60) in.act = true, watch = 0;
+        } else if (along < 4) {
+            if (watch == 35) in.sweep = true;
+            if (watch > 70) return follow({h.x, h.y}, {298. + along * 32, 263});
+        } else if (along < 9) {
+            constexpr Point way[] = {{470, 260}, {470, 193}, {393, 191}, {290, 191}, {290, 172}};
+            return follow({h.x, h.y}, way[along - 4]);
+        } else if (!h.jar) {
+            if (watch > 76) in.act = true, watch = 0;
+        } else if (along < 12) {
+            constexpr Point way[] = {{290, 190}, {320, 190}, {320, 176}};
+            return follow({h.x, h.y}, way[along - 9]);
+        } else if (!g.hearth_lit && !g.knife) {
+            if (watch > 55) in.act = true, watch = 0;
+        } else if (along == 12) return follow({h.x, h.y}, {320, 191});
+        else if (along == 13) return follow({h.x, h.y}, {402, 191});
+        else if (!g.knife) {
+            if (watch > 55) in.act = true, watch = 0;
+        } else if (along == 14) return follow({h.x, h.y}, {470, 196});
+        else if (along == 15) return follow({h.x, h.y}, {470, 296});
+        else if (!g.talked[Talk::kAtGate] || g.gate == 1) in.x = 1;
+        return in;
+    }
+    int bank = 0, pause = 0;
+    Input river(const Rules& g) {
+        const auto& h = g.hero;
+        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {484, 840}, {484, 771}, {362, 782}, {353, 820}};
+        if (bank < int(std::size(way))) {
+            if (++pause < (bank ? 50 : 135)) return {};
+            const double x = way[bank].x - h.x, y = way[bank].y - h.y, far = length(x, y);
+            if (far < 4) {
+                bank++, pause = 0;
+                return {};
+            }
+            return {x / far, y / far};
+        }
+        const auto& okka = g.people.front();
+        if (g.near.act == Act::kTalk && !g.near.which) {
+            Input ask;
+            ask.act = ++pause >= 56;
+            return ask;
+        }
+        const double x = okka.x - h.x, y = okka.y - h.y, far = std::max(1., length(x, y));
+        return {x / far, y / far};
+    }
+    Input years(const Bench& b) {
+        const auto& g = b.game;
+        const auto& h = g.hero;
+        Input in;
+        if (g.opening == State::kTwelve) {
+            if (g.has_stone) in.stone = ++wait_stone == 90;
+            else if (!h.sits && h.x < Bench::kGate.x) {
+                if (h.y < Bench::kGate.y - 14) in.y = 1;
+                else in.x = 1, in.run = true;
+            }
+        } else if (g.opening == State::kGrown) {
+            if (g.cup_broken) return {};
+            if (b.near()) in.act = ++touched == 120;
+            else if (h.x < 530 && h.y > Bench::kSeat.y + 12) in.y = -1;
+            else in.x = -1;
+        } else if (g.opening == State::kSwapped) {
+            if (g.talk.which == Talk::kMyTurn || g.talk.which == Talk::kShoulder || g.together) return {};
+            if (holds && !g.talk.on() && ++behind >= 22) holds = false, behind = 0;
+            if (!holds && peeks < looks && ++behind > (peeks == 1 ? 76 : 59)) {
+                peeks++, holds = true, behind = 0;
+            }
+            if (holds) in.x = 1;
+        }
+        return in;
+    }
+    Input press(const Bench& b) {
+        const auto& g = b.game;
+        if (g.talk.on()) {
+            Input reading = g.opening == State::kSwapped ? years(b) : Input{};
+            reading.act = g.talk.t + 1. / 60 >= g.talk.lasts();
+            return reading;
+        }
+        if (g.opening == State::kAutumn) return morning(g);
+        if (g.opening == State::kRiver) return river(g);
+        if (g.opening >= State::kTwelve) return years(b);
+        if (g.opening == State::kJourney) return {};
+        if (b.back) return {b.back > 1.4 ? 0. : -1., 0};
+        if (g.opening == State::kSix && !b.catches) {
+            Input in;
+            in.skip = b.elapsed > 0.35 && b.elapsed < 0.95;  // let go before the line fills
+            if (b.elapsed >= 1.8) in.x = -1;
+            return in;
+        }
+        if (g.opening == State::kAgain && !again) hands = {}, again = true;
+        if (b.chasing()) {
+            const auto& h = g.hero;
+            Input in;
+            in.run = true;
+            // From the near side go round the wood pile before turning east.
+            if (h.x < Bench::kWood.x && h.y < Bench::kWood.y + 22) in.y = 1;
+            else if (h.y < 296) in.y = 1;
+            else if (std::abs(g.hat.at.x - h.x) > 3) in.x = sign(g.hat.at.x - h.x);
+            else in.y = sign(g.hat.at.y - h.y);
+            return in;
+        }
+        if (!again && b.near() && wait++ < 78) return {};
+        return hands.press(b, again ? BenchWalk::kWest : BenchWalk::kWait);
+    }
+};
+
 }  // namespace reclaim

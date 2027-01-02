@@ -18,7 +18,7 @@ class Rules : public State {
 public:
     explicit Rules(int32_t seed = 7) : dice(seed) {}
 
-    void start_home();
+    void start_home(bool yard = false);
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
@@ -29,6 +29,8 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
+    // Okka, Fenna, Tjark and Jelle. Leave the way from the boards open beside Okka.
+    static constexpr Point kSeats[] = {{326, 818}, {284, 794}, {273, 832}, {315, 788}};
     static constexpr double kToTheFire = 0.465, kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     static constexpr double kLakeWalk = kSunset - 47 / kDay;
     double pack_leaves() const { return awake ? kLakeWalk : kSunset; }
@@ -79,7 +81,8 @@ public:
     static bool is_hard(const Beast& beast) { return beast.kind == Beast::kOld && beast.state != Beast::kStuck; }  // No blade gets in.
 
 private:
-    void new_game(bool home);
+    friend struct Bench;
+    void new_game(Land place);
     Point last_view{-1, -1};
     void tell(Event::Kind kind, double x, double y, double to_x = 0, double to_y = 0) { events.push_back({kind, x, y, to_x, to_y}); }
 

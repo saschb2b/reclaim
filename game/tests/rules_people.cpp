@@ -11,7 +11,11 @@ int main() {
         g.clock = Rules::kToTheFire;
         g.run(15);
         bool there = g.clock < Rules::kSunset;
-        for (const Person& p : g.people) there = there && p.seat && length(p.x - 322, p.y - 810) < 40;
+        for (const Person& p : g.people) {
+            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 40;
+            for (const Person& other : g.people)
+                if (&other != &p) check(length(p.x - other.x, p.y - other.y) > 24, "room between neighbours at the fire");
+        }
         check(there, "before the sun goes, all four sit at the dry fire");
     }
     for (bool green : {false, true}) {

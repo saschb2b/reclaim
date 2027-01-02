@@ -164,4 +164,5 @@ These happened to Taper. Whoever makes the next one begins with them.
 | About to leap, and it looked like one at rest | The black shapes of all states beside each other | Chest down, rump and tail up: a shape that nobody has who rests |
 | "This seems like an AI-driven thing": a lantern as what somebody is, a belt full of things | Any | Gone, and the trade that they stood for as well |
 | The pack like tapirs, then like seals | The game's camera, in black | No animal as a model any more: what has got up here, and hunts by scent? |
+| "They do look like Playmobil figures" | The painted board of the story, large | No people out of balls and tubes any more. Our real bodies get posed by their bones, and the brush goes over them |
 | Struck with the back of the blade | The game's camera, in a blow | The blade turned over |

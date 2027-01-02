@@ -41,16 +41,16 @@ void Rules::step_people(double dt) {
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         if ((watch || (!awake && clock >= kToTheFire)) && clock < kDawn) {
-            constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;
             const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
-            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : (follow ? bank : seats)[one.kind - Person::kOkka];
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : (follow ? bank : watch ? by_the_road : kSeats)[one.kind - Person::kOkka];
             one.wait = one.long_way = 0;
             one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
             one.seat = !bed && !follow && !one.walks;
             if (!one.walks && watch) one.dir += turn(one.dir, passed ? -0.25 : kPi) * std::min(1.0, dt * 5);
-            else if (one.seat) one.dir = kPi;
+            else if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
             one.inside = bed && !one.walks;
             number++;
             continue;

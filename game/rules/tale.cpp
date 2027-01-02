@@ -18,13 +18,13 @@ void Rules::remember() {
     });
 }
 
-void Rules::new_game(bool home) {
+void Rules::new_game(Land place) {
     std::vector<Event> kept = std::move(events);
     static_cast<State&>(*this) = State();
     events = std::move(kept);
-    land = home ? make_home() : make_heath();
+    land = std::move(place);
     hero.x = 30, hero.y = 620;
-    hero.jar = !home;
+    hero.jar = !is_home();
     fire.assign(land.cells(), 0);
     ash.assign(land.cells(), 0);
     tag.assign(land.cells(), 0);
@@ -51,7 +51,7 @@ void Rules::fade(const std::string& text, Cut::Then then) {
 }
 
 void Rules::start_heath(bool is_awake) {
-    new_game(false);
+    new_game(make_heath());
     clock = 0.1;
     plan_wind();
     rest = {64, 634};
@@ -445,8 +445,10 @@ void Rules::step(double dt, Input input) {
         step_home(dt);
         return remember();
     }
-    if (waits_for_okka && (hero.x > kFire.x + 120 || length(hero.x - kSpring.x, hero.y - kSpring.y) <
+    const bool passed_camp = opening == kRiver ? hero.y < kFire.y - 100 || hero.x > kFire.x + 350 : hero.x > kFire.x + 120;
+    if (waits_for_okka && (passed_camp || length(hero.x - kSpring.x, hero.y - kSpring.y) <
                          0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
+    if (opening == kRiver && !waits_for_okka && !talk.on()) opening = kJourney;
     if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
