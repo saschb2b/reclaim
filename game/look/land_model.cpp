@@ -10,6 +10,7 @@
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
+#include "game/look/mud_plates.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -392,21 +393,16 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             if (land_.is_home) a = worn_yard(x, y, a), b = worn_yard(x, y, b);
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
             if (const double water = !land_.shores_lost ? inside : inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); inside > -3 && water < inside - 1) {
-                // What the lake has left: pale mud with cracks at its old shore, a thin green skin on it here and there, and black mud only beside the water. Each time
+                // What the lake has left: pale mud in plates at its old shore, a thin green skin on it here and there, and black mud only beside the water. Each time
                 // that stood still for a while it has cut a small step, so one sees that it has gone down slowly.
-                const double down = clamp(inside / (inside - water) + 0.22 * (noise(x / 21, y / 15, 65) - 0.5) + 0.10 * (fine - 0.5), 0, 1), skin = smooth(0.10, 0.25, down) * (1 - smooth(0.45, 0.70, down));
+                const double down = way_down(x, y, inside, water), skin = smooth(0.10, 0.25, down) * (1 - smooth(0.45, 0.70, down));
                 const double way = (inside + 5 * (noise(x / 40, y / 32, 67) - 0.5) + 1.6 * (noise(x / 7, y / 6, 69) - 0.5)) / 4.2, part = way - std::floor(way), stood = 0.35 + 0.65 * hash(std::floor(way), 3, 70);
-                Tone left = mix(tone(0xB6A27E), tone(0x7C6247), smooth(0.48, 0.72, down));
+                Tone left = mix(tone(0xA08A68), tone(0x7C6247), smooth(0.40, 0.66, down));
                 left = mix(left, tone(0x6B7438), 0.40 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
-                // A few wide cracks, and between them many fine ones, which also run on where it is still damp. No two clods are as large, or it would look paved.
-                constexpr double kFiner = 1.9;
-                const double bent_x = x + 9 * (noise(x / 13, y / 11, 71) - 0.5), bent_y = y + 7 * (noise(x / 12, y / 14, 72) - 0.5);
-                const Clod big = clod_at(0.85 * bent_x, bent_y), small = clod_at(kFiner * bent_x + 400, 1.25 * kFiner * bent_y);
-                left = mix(left, small.own < 0.5 ? tone(0x8E7A5C) : tone(0xCDBC98), 0.42 * std::fabs(small.own - 0.5) * 2 * (1 - smooth(0.45, 0.75, down)));
-                left = mix(left, tone(0x54402D), 0.66 * (1 - smooth(0.3, 2.0, small.crack)) * (1 - smooth(0.60, 0.86, down)) * lerp(0.55, 1, noise(x / 16, y / 13, 73)));
-                left = mix(left, tone(0x3A2A1E), 0.70 * (1 - smooth(0.3, 1.5, big.crack)) * (1 - smooth(0.38, 0.62, down)) * smooth(0.35, 0.60, noise(x / 18, y / 15, 74)));
                 left = mix(left, tone(0x54412E), 0.62 * stood * smooth(0.55, 0.86, part) * (1 - smooth(0.95, 1, part)) * smooth(0.10, 0.30, down));
                 left = mix(left, tone(0xCDBB95), 0.35 * stood * (1 - smooth(0.05, 0.22, part)) * smooth(0.10, 0.30, down));
+                // Between the plates (mud_plates.h) one sees what lies deeper and has not dried.
+                left = mix(left, tone(0x4A3626), 0.85 * (1 - smooth(0.52, 0.68, down)) * smooth(0, 3, inside));
                 left = mix(left, tone(0x36291E), 0.9 * smooth(0.84, 0.97, down));
                 b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
             }
@@ -585,6 +581,13 @@ void LandModel::build(size_t number) {
         order.group = Props::kOnUpper, order.row = builder.row_of(one.y), order.y = one.y, order.x = one.x;
         Corners corners;
         add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
+        builder.add_body(order, corners);
+    }
+    for (const MudPlate& plate : mud_plates(land_, model->left, model->top, model->right, model->bottom)) {
+        PropBuilder::Order order;
+        order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
+        Corners corners;
+        add_mud_plate(plate, land_.height_at(plate.x, plate.y), corners);
         builder.add_body(order, corners);
     }
     plant(piece, *model);
