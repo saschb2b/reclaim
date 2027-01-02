@@ -21,7 +21,9 @@ public:
     ~Trial() { if (film_out_) opening.close(film_out_); }
     Film& opening;
     bool asleep = false, sip = false;
-    static constexpr int kSipSteps = 1200 + LastSip::wakes + 1;
+    // After the first look, let her put the hat back on and the eye return to the heath.
+    static constexpr int kPourAt = 728, kWalkOff = kPourAt + LastSip::wakes + 408 + 72;
+    static constexpr int kSipSteps = (kWalkOff + 91) / 2 * 2;  // the film takes even steps only
     static Input at_lake(int step);
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();

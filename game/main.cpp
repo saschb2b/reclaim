@@ -708,7 +708,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         if (trial && trial->sip) {
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             if (step == trial->kSipSteps)
-                return trial->finish_yard() && yard_sound.save(trial->path("sip.wav")) && rules_.sip.phase == reclaim::LastSip::kSeen && rules_.sip.at == 2 && rules_.hero.y > reclaim::LastSip::knees.y + 20;
+                return trial->finish_yard() && yard_sound.save(trial->path("sip.wav")) && rules_.sip.phase == reclaim::LastSip::kSeen && rules_.sip.at == 2 && rules_.hero.x < reclaim::LastSip::knees.x - 20;
             show();
             continue;
         }

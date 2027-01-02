@@ -41,8 +41,8 @@ Input Trial::at_lake(int step) {
     if (step < 106) in.x = 1;
     if (step >= 492 && step < 504) in.x = -1;
     if ((step >= 568 && step < 580) || (step >= 640 && step < 652)) in.x = 1;
-    in.act = step == 728;
-    if (step >= 1144 + LastSip::wakes && step < 1185 + LastSip::wakes) in.y = 1;
+    in.act = step == kPourAt;
+    if (step >= kWalkOff && step < kWalkOff + 42) in.x = -1;
     return in;
 }
 
