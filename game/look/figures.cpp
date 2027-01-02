@@ -419,6 +419,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
         using Step = Talk::Step;
         const auto now = state.talk.now()->kind;
+        if (person.kind == Person::kJelle) shown.nods = -14;  // He lifts his chin, or the peak of his cap hides his eyes.
         if (now == Step::kKnocks || now == Step::kPushes) shown.nods = 26;
         if (now == Step::kBeats) shown.nods = 22, shown.looks = 34;  // at the sleeve
         if (state.talk.looks() == Step::kLooksAtHat) shown.nods = -10;

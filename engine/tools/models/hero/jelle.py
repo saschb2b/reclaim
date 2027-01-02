@@ -21,7 +21,7 @@ MATTERS = {
     'skin': (192, 130, 98), 'fold': (148, 92, 70), 'lip': (168, 100, 84), 'lip line': (100, 52, 46), 'teeth': (232, 222, 198), 'mouth': (88, 32, 34), 'tongue in mouth': (200, 100, 88), 'white': (244, 238, 226), 'iris': (88, 104, 108), 'iris dark': (48, 58, 64), 'iris light': (134, 150, 150),
     'pupil': (22, 20, 22), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (48, 36, 34), 'brow': (196, 190, 180), 'hair': (204, 198, 188),
     # Canvas that was blue once, until the flour had got into it for good, linen, and trousers of the same cloth as the sacks. His cap is dark wool below the flour
-    'cap': (104, 98, 90), 'cap dusty': (136, 130, 120), 'cap flour': (172, 166, 153), 'peak': (92, 86, 80), 'jacket': (122, 124, 122), 'collar': (112, 114, 113), 'cuff': (150, 149, 142), 'shirt': (190, 176, 148), 'shirt hem': (168, 152, 126), 'button': (82, 72, 62),
+    'cap': (100, 93, 84), 'cap dusty': (118, 111, 101), 'cap flour': (140, 133, 121), 'peak': (88, 81, 74), 'jacket': (122, 124, 122), 'collar': (112, 114, 113), 'cuff': (150, 149, 142), 'shirt': (190, 176, 148), 'shirt hem': (168, 152, 126), 'button': (82, 72, 62),
     'trousers': (98, 84, 72), 'belt': (72, 50, 38), 'buckle': (136, 122, 98), 'boots': (78, 56, 44), 'welt': (128, 100, 72), 'sole': (54, 46, 44), 'lace': (150, 134, 108)}
 
 BUILD = dict(HIS, hips=9.1, neck=15.4, head=6.7, leg=(3.95, 3.8), arm=(4.5, 4.1), shoulder=3.75, ribs=(2.95, 2.05, 2.0), waist=(2.75, 2.25, 1.75), pelvis=(2.45, 1.85, 1.55), hip=(1.3, 1.45, 1.5), seat=1.2, joint=1.62, thigh=(1.60, 1.25),
@@ -100,14 +100,14 @@ def flat_cap():
         turn = np.arctan2(q[:, 1], q[:, 0])
         loose = 1 + .035 * np.sin(2 * turn + .7) + .018 * np.sin(5 * turn + 2.1)
         out = np.hypot(q[:, 0] / .480, q[:, 1] / .515) / loose
-        high_ = np.where(q[:, 2] > 0, .135, .105)
+        high_ = np.where(q[:, 2] > 0, .112, .105)
         full = ((out ** 2.6 + (np.abs(q[:, 2]) / high_) ** 2.0) ** (1 / 2.3) - 1) * .115
         seam = np.abs(np.sin(4 * turn + .39)) / 4 * np.hypot(q[:, 0], q[:, 1])  # how far it is to the next seam
         open_ = smooth(.03, .16, np.hypot(q[:, 0], q[:, 1])) * (q[:, 2] > -.02)
         pulled = .65 + .35 * np.sin(1.7 * turn + .8)  # no seam is drawn as tight as the next
         sunk = .020 * np.exp(-((q[:, 0] + .10) ** 2 + (q[:, 1] - .06) ** 2) / .030)  # where he takes hold of it
-        return full + open_ * pulled * .013 * np.exp(-(seam / .018) ** 2) - .003 * open_ * np.exp(-((seam - .075) / .05) ** 2) + sunk
-    button = middle + ways @ vec(0, 0, .128)
+        return full + open_ * pulled * .010 * np.exp(-(seam / .017) ** 2) - .002 * open_ * np.exp(-((seam - .075) / .05) ** 2) + sunk
+    button = middle + ways @ vec(0, 0, .106)
     whole = both(.03, within(.03, band, lambda p: .690 - tilt(p)), crown)
     whole = both(.008, whole, ball(button, (.040, .040, .026), ways))
 
