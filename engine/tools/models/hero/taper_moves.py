@@ -458,14 +458,15 @@ def beside(leans, goes, **more):
 
 UPRIGHT = (.30, -.10, .95), (-.55, -.80, 0), (1, .2, -.4)
 TIPPED = (-.58, -.34, -.74), (-.45, -.85, .25), (1, .1, -.1)
-# At the far end from the hat, in the middle, and at the hat: waiting with the bottle upright, and pouring. A search has found how she has to lean for both hands to be where they belong
+# At the far end from the hat, in the middle, and at the hat: waiting with the bottle upright, and pouring. A search has found how she has to lean for both hands to be where they belong.
+# Her face is up more than that of somebody who looks at her knees: from above a level face looks angry, whatever its brows do.
 def leaning(leans, goes, waits, pours):
     return tuple(beside(leans, goes, hips=hips, below=below, above=above, head=head, left=(at, *held)) for (hips, below, above, head, at), held in ((waits, UPRIGHT), (pours, TIPPED if goes < 2 else ((-.10, -.72, -.68), (-.45, -.60, .62), (1, .1, -.1)))))
 
 
-DOWN_THERE, POURING = zip(leaning(52.5, 3.0, ((3.3, 0, -4.75), (-5, 20, 6.5), (-10.5, 29.5, -2), (30, -40, -2), (9.2, -6.7, 11.0)), ((3.3, 0, -4.75), (-3.5, 19, 6), (-9.5, 30, -.5), (30, -46, -2), (10.2, -6.5, 11.0))),
-                          leaning(35.5, 0, ((-.2, 1.0, -4.75), (.5, 14.5, 0), (0, 28, -.4), (4, -38, 2), (.8, -7.0, 11.0)), ((-.2, 1.0, -4.75), (0, 14, -.4), (0, 28, -.3), (4, -44, 2), (1.6, -7.4, 11.0))),
-                          leaning(16.5, -4.8, ((-4.7, .6, -4.75), (1.5, 16.5, -13.6), (-1.5, 28.5, -13.4), (-15, -40, 8), (-7.8, -7.0, 11.2)), ((-5.2, .6, -4.75), (2.4, 17.6, -13.6), (-4, 30, -13.6), (-14, -46, 8), (-7.8, -7.5, 11.2))))
+DOWN_THERE, POURING = zip(leaning(52.5, 3.0, ((3.3, 0, -4.75), (-5, 20, 6.5), (-10.5, 29.5, -2), (30, -52, -2), (9.2, -6.7, 11.0)), ((3.3, 0, -4.75), (-3.5, 19, 6), (-9.5, 30, -.5), (30, -56, -2), (10.2, -6.5, 11.0))),
+                          leaning(35.5, 0, ((-.2, 1.0, -4.75), (.5, 14.5, 0), (0, 28, -.4), (4, -50, 2), (.8, -7.0, 11.0)), ((-.2, 1.0, -4.75), (0, 14, -.4), (0, 28, -.3), (4, -54, 2), (1.6, -7.4, 11.0))),
+                          leaning(16.5, -4.8, ((-4.7, .6, -4.75), (1.5, 16.5, -13.6), (-1.5, 28.5, -13.4), (-15, -52, 8), (-7.8, -7.0, 11.2)), ((-5.2, .6, -4.75), (2.4, 17.6, -13.6), (-4, 30, -13.6), (-14, -56, 8), (-7.8, -7.5, 11.2))))
 BESIDE = DOWN_THERE[1]
 TAKES_HAT = dict(REST, fingers={-1: .5, 1: .6}, shrug={-1: (22, 0), 1: (2, 0)}, loose=dict(right=0, left=.2), hips=(.1, .2, -.5), below=(0, 4, 0), above=(0, 8, 0), head=(4, -6, 4), feet=((1.9, -.9, 0), (-1.5, .6, 0)), toes=((.30, -1, 0), (-.25, -1, 0)),
              knees=((.25, -1, 0), (-.15, -1, 0)), left=((3.0, -.5, 9.6), (.2, -.3, 1), (-.3, -.3, -.9), (1, .6, -.1)), knife='hip')
