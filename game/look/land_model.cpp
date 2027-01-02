@@ -382,9 +382,9 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 if (const double water = inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); water < inside - 1) {
                     // What the lake has left: at its old shore the mud is dry and has cracks, below that there is a thin green skin on it, and beside the water it is black and wet.
                     const double down = clamp(inside / (inside - water) + 0.34 * (noise(x / 21, y / 15, 65) - 0.5) + 0.16 * (fine - 0.5), 0, 1), skin = smooth(0.18, 0.42, down) * (1 - smooth(0.55, 0.80, down));
-                    Tone left = mix(tone(0x968464), tone(0x5A4733), smooth(0.20, 0.62, down));
+                    Tone left = mix(tone(0xB09C78), tone(0x5A4733), smooth(0.22, 0.60, down));
                     left = mix(left, tone(0x36291E), smooth(0.58, 0.92, down));
-                    left = mix(left, tone(0x5F6B33), 0.62 * skin * smooth(0.36, 0.60, noise(x / 9, y / 7, 66)));
+                    left = mix(left, tone(0x5F6B33), 0.42 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
                     left = mix(left, tone(0x3E2E21), 0.72 * crack * (1 - smooth(0.45, 0.75, down)));
                     b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
                 }
@@ -668,7 +668,10 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
     const bool is_slow = state.land.comes_slowly;
     look.awake = state.awake ? smooth(growth.when, growth.when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
-    if (is_slow && thing.kind == Thing::kTree) look.sleeps = growth.sleeps, look.awake *= look.sleeps;
+    if (is_slow && thing.kind == Thing::kTree) {
+        // It shows buds on the first day, short strands on the second, and many long ones on the third.
+        look.sleeps = growth.sleeps, look.awake = state.awake && growth.sleeps ? clamp((state.wake - growth.when + 0.20) / 2.0, 0, 1) : 0;
+    }
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
