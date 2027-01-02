@@ -569,6 +569,7 @@ void ShaderSet::turn_wind() const {
         graphics_.set_shader(shader);
         put(graphics_, "Downwind", {Wind::across, Wind::down});
         put(graphics_, "Wake", Wake::at);
+        put(graphics_, "Grows", Wake::grows);
     }
     graphics_.set_shader(before);
 }

@@ -194,6 +194,8 @@ Journey 10 keeps where each of the pack heard a step or a knock and how long it 
 
 Journey 12 keeps the last mud and how much of it the two of the first night have left. Journey 13 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
 
+Journey 14 counts the days since the stone was lifted, up to 3.9. Earlier journeys counted to 1.5 in half a minute, so one with its water back loads with all of it there, and one from the middle of that film gets the wind at once.
+
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. 
 
 | A talk needs | Where |
