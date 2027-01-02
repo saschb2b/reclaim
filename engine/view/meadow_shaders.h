@@ -115,7 +115,7 @@ vec3 unfold(vec3 up) {
     if (burnt > 0.0 && kind < 0.5) spread.z = 4.0 + min(burnt, 0.99);
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
-    if (kind > 4.5 && kind < 5.5) {
+    if ((kind > 4.5 && kind < 5.5) || (kind > 2.5 && kind < 3.5 && count > 2.5)) {
         // It lies on the ground, and one does not see it through whoever lies on it.
         bent(0.0);
         sheen = 0.0;
@@ -350,7 +350,33 @@ vec4 ivy() {
     }
     return vec4(colour, there);
 }
+// Loose straw: a few long thin stalks over each other, some of them broken, each with its shadow on what lies below it. The wider the card, the more of them.
+vec4 stalks() {
+    vec2 at = vec2(on.x * card.x, on.y * card.y * 0.5), to_light = vec2(cos(on.w * 6.28), -sin(on.w * 6.28));
+    float half_long = card.y * 0.5, many = floor(card.x * 1.5 + 0.5), sunny = dot(kToLight, vec2(to_light.x, -to_light.y)), there = 0.0, shade = 0.0;
+    vec3 colour = vec3(0.0);
+    for (int i = 0; i < 6; i++) {
+        if (float(i) > many - 0.5) break;
+        float own = random(float(i) + 1.0), other = fract(own * 57.31), third = fract(own * 411.7);
+        float reach = half_long * (0.42 + 0.54 * other), along = (at.y - (third * 2.0 - 1.0) * (half_long - reach)) / reach;
+        float broken = step(0.72, third) * max(along - 0.1, 0.0) * 1.6, bend = (own - 0.5) * 2.2 * (along * along - 0.4);
+        float middle = ((float(i) + 0.5) / many * 2.0 - 1.0) * card.x * 0.62 + (other - 0.5) * 0.42 * at.y + bend + broken * sign(other - 0.5);
+        float thick = 0.27 + 0.13 * third, aside = at.x - middle, ends = clamp((1.0 - abs(along)) * reach * Canvas.z + 0.5, 0.0, 1.0);
+        float covers = clamp((thick - abs(aside)) * Canvas.z + 0.5, 0.0, min(1.0, thick * Canvas.z * 2.0)) * ends;
+        float below = 0.55 * (1.0 - smoothstep(thick * 0.6, thick + 0.75, abs(aside + 0.45 * sunny))) * ends;
+        colour *= 1.0 - below * (1.0 - covers);
+        shade = max(shade, below);
+        // It is round and smooth: one side has the light, and its knots are dark.
+        float lit = (0.74 + 0.34 * own) * (1.0 + 0.30 * sunny * clamp(aside / thick, -1.0, 1.0)) * (1.0 - 0.35 * smoothstep(0.07, 0.03, abs(along - 0.3 * other)));
+        vec3 stalk = mix(vec3(0.62, 0.47, 0.24), vec3(0.93, 0.78, 0.45), clamp(on.z * 0.6 + 0.55 * other - 0.05, 0.0, 1.0)) * lit;
+        colour = mix(colour, stalk, covers);
+        there = max(there, covers);
+    }
+    float all = max(there, shade);
+    return vec4(mix(vec3(0.16, 0.10, 0.05), colour / max(there, 0.01), there / max(all, 0.01)), all);
+}
 vec4 frond() {
+    if (card.w > 25.5) return stalks();
     if (card.w > 24.5) return ivy();
     float up = on.y, aside = on.x - card.z * (up * up - up), wide = card.x * sin(3.14 * pow(up * 0.9 + 0.1, 0.75));
     float tooth = abs(fract(up * 7.0 - abs(aside) * 0.55) - 0.5) * 2.0;

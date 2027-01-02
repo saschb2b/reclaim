@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
+#include "game/rules/bench.h"
 #include "game/rules/fallen.h"
 #include "game/look/things.h"
 #include "game/look/trees.h"
@@ -122,6 +124,7 @@ void Undergrowth::plant(Planter& planter) const {
             const double x = (column_ + column + 0.5) * kCell, y = (row_ + row + 0.5) * kCell;
             cover_.at(x, y).there > hash(x, y, 651) ? plant_cover(planter, column, row) : plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
+            if (land_.is_home && !land_.solid[cell(column, row)] && Bench::strewn({x, y}, true)) plant_straw(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
         }
     }
@@ -325,6 +328,29 @@ void Undergrowth::plant_autumn(Planter& planter, int column, int row) const {
     if (own(4) < 0.34) planter.add_blades(across(5), down(6), 2.0 + 2.2 * full * own(7), 0.72);
     if (own(8) < 0.0015) planter.add_flower(across(5), down(6), 5, 0.1, 1.8);
     if (own(9) < 0.012 * below) planter.add_mushroom(across(90), down(91));
+}
+
+// ROUGH: three answers
+void Undergrowth::plant_straw(Planter& planter, int column, int row) const {
+    static const int answer = std::getenv("RECLAIM_STRAW") ? std::atoi(std::getenv("RECLAIM_STRAW")) : 1;
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
+    const double front = kHouse.y + kHouse.deep / 2, wall = std::fabs(x0 + 4 - kHouse.x) < kHouse.wide / 2 + 6 ? 1 - smooth(4, 26, y0 + 4 - front) : 0;
+    const double bench = 1 - smooth(0.7, 1.7, length((x0 + 4 - kHouse.bench.x) / 24, (y0 + 4 - kHouse.bench.y - 2) / 13)), wood = 1 - smooth(0.8, 1.6, length((x0 + 4 - 320) / 26, (y0 + 4 - 304) / 18));
+    const double lee = std::max({wall, bench, wood});
+    const double clump = smooth(0.42, 0.66, noise(x0 / 21, y0 / 13, 711)), streak = smooth(0.44, 0.62, noise((x0 + 0.6 * y0) / 46, (y0 - 0.25 * x0) / 9, 712));
+    double many = answer == 1 ? 3.2 + 2.5 * lee : answer == 2 ? 1.3 + 6.5 * std::max(clump, lee) : 1.2 + 5.0 * std::max(streak, 0.8 * lee);
+    const Own own{x0 + 3, y0 + 5};
+    const int count = static_cast<int>(many + own(1));
+    const double heap = clamp((many - 1.5) / 6, 0, 1);
+    for (int n = 0; n < count; n++) {
+        const Own one{x0 + 1.7 * n, y0 + 0.9 * n};
+        const double x = x0 + kCell * one(2), y = y0 + kCell * one(3), part = count > 1 ? static_cast<double>(n) / (count - 1) : 1;
+        const double flow = 0.25 + 0.10 * (noise(x / 30, y / 24, 713) - 0.5) * 4, turn = answer == 3 ? flow + 0.22 * (one(4) - 0.5) + (one(5) < 0.5 ? 0.5 : 0) : one(4);
+        const bool loose = one(6) < (answer == 1 ? 0.25 : 0.35 * (1 - heap));
+        const double wide = loose ? 1.4 : one.between(7, 2.6, 4.2), high = loose ? one.between(8, 7, 13) : one.between(8, 9.5, 15);
+        planter.add_stalks(x, y, wide, high, turn - std::floor(turn), one(9) * 0.7 + 0.3 * part, lerp(1, 0.66 + 0.40 * part, heap));
+    }
 }
 
 // What is left of the beds beside the house: brown stalks, and a last flower

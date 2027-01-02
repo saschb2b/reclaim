@@ -38,7 +38,7 @@ void show_card() {
     on = Cards[0].xy + vec2(which - row * Cards[1].z, row) * Cards[0].zw + vec2(corner.x * 0.5 + 0.5, 1.0 - corner.y) * Cards[1].xy;
     // All pictures of grass have the same green, also those of dry grass.
     if (spread.z > 1.5) tint *= mix(Hues[2], Hues[3], in_Colour.r);
-    else if (kind < 0.5 || (kind > 2.5 && kind < 3.5)) tint *= mix(Hues[0], Hues[1], in_Colour.r);
+    else if (kind < 0.5 || (kind > 2.5 && kind < 3.5 && count < 2.5)) tint *= mix(Hues[0], Hues[1], in_Colour.r);
     if (spread.z > 3.5) tint *= mix(mix(vec3(1.0), vec3(0.64, 0.40, 0.26), smoothstep(4.0, 4.4, spread.z)), vec3(0.11, 0.10, 0.16), smoothstep(4.35, 4.8, spread.z));  // as in colour_of
 #ifndef SMALL
     // Where a room is dark, only the picture of a floor knows how far its light reaches. There a card finds that of the lamps itself.

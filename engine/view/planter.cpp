@@ -42,7 +42,8 @@ void Planter::add(MeadowCard card) {
     if (snows_ && card.kind == MeadowCard::kBlades && card.number < 0.7) card.kind = MeadowCard::kStraw;
     if (season_.kind != Season::kNone) turn_with(season_, card, layer_ == Meadow::kOnWalls);
     // What lies flat begins at its northern edge, so all that stands on it comes later.
-    const double north = card.kind == MeadowCard::kLying && card.count >= MeadowCard::kRosette ? card.high / 2 : 0;
+    const bool is_broad = (card.kind == MeadowCard::kLying && card.count >= MeadowCard::kRosette) || (card.kind == MeadowCard::kFrond && card.count == MeadowCard::kStalks);
+    const double north = is_broad ? card.high / 2 : 0;
     const int row = static_cast<int>(std::ceil((card.y - north - top_) / Meadow::kRow));
     card.z = z_ + (land_ && layer_ == Meadow::kOnUpper ? static_cast<double>(land_->at(card.x - left_, card.y - top_).high) : 0);
     card.mirrored = mirrored_;
@@ -165,6 +166,20 @@ void Planter::add_fern(double x, double y, double size) {
         card.light = 0.8;
         add(card);
     }
+}
+
+void Planter::add_stalks(double x, double y, double wide, double high, double turn, double hue, double light) {
+    MeadowCard card;
+    card.kind = MeadowCard::kFrond;
+    card.count = MeadowCard::kStalks;
+    card.x = x;
+    card.y = y;
+    card.wide = wide;
+    card.high = high;
+    card.number = turn;
+    card.hue = hue;
+    card.light = light;
+    add(card);
 }
 
 void Planter::add_mushroom(double x, double y) {

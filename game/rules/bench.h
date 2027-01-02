@@ -33,6 +33,9 @@ struct Bench {
     std::string line;
     int speaker = 0;
 
+    // Where the summer wind has laid down the straw: in a drift by the bench, and late in the summer nearly everywhere.
+    static bool strewn(const Point& at, bool is_late);
+
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);
     void open(State::Part part = State::kSix);

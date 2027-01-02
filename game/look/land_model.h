@@ -40,6 +40,10 @@ public:
 private:
     static constexpr int kSide = 64;  // cells
     static constexpr int kFine = 4;
+    static constexpr int kMostStraw = 8;
+    struct Stalks {               // a card of loose straw, and the cell of its piece in which it lies
+        uint32_t cell, card;
+    };
     struct Piece {
         double left = 0, top = 0;
         int columns = 0, rows = 0;
@@ -49,6 +53,8 @@ private:
         std::vector<uint32_t> starts, cards;      // the cards of each cell in it, those that can burn
         std::vector<uint32_t> places;             // where each card lies in the mesh of what stands there, if it is in that one (the lighter qualities)
         std::vector<uint8_t> singed;              // in which step of burning each of those is (land_burnt.cpp),
+        std::vector<Stalks> stalks;               // the loose straw, one cell after the other (land_straw.cpp),
+        std::vector<uint8_t> strewn;              // and how much of its cell each of those has been told, with 1 more
         std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
@@ -79,6 +85,9 @@ private:
     void blacken(const Rules& state, Piece& piece, int column, int row);  // the ground of a cell of a piece,
     void singe(const Rules& state, Piece& piece, int column, int row);    // and what grows there
     void follow_fire(const Rules& state, const beyond::Rectangle& seen);
+    void tread(const Rules& state);                                        // who walks over the straw,
+    int straw_at(const Rules& state, int column, int row) const;           // how much of it lies in a cell, from 0 to kMostStraw,
+    void follow_straw(const Rules& state, const beyond::Rectangle& seen);  // and the same in the picture
 
     void read(Piece& piece) const;
     // A piece knows how high everything is that stands in it, and so where shadows fall. What reaches over its border counts in the next one, too, and a tree
@@ -114,6 +123,7 @@ private:
     bool is_joined_ = false;
     double wake_ = -1;                            // up to here the picture knows
     uint32_t pictures_ = 0;
+    std::vector<uint8_t> trodden_;                // the cells of the land whose straw feet have parted
     std::vector<uint8_t> changed_;                // the cells of a piece that fire has changed in this picture
 };
 
