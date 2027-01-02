@@ -1,10 +1,14 @@
 name: Checks
+run-name: ${{ inputs.programs && format('Programs for {0}', inputs.programs) || '' }}
 on:
   push:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch: # by hand, on any branch
+    inputs:
+      programs:
+        description: Windows or Linux. Builds only the programs there, without a single test. `reclaim.py build --github` asks for it
 permissions:
   contents: read
 concurrency:
@@ -14,6 +18,7 @@ concurrency:
 jobs:
   # The tools, the documents and their links, the entries for players
   unit:
+    name: ${{ inputs.programs && 'Where to build' || 'unit' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
@@ -36,11 +41,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -v
+        if: ${{ !inputs.programs }}
       - name: Choose the builds
         id: build
         shell: bash
+        env:
+          PROGRAMS: ${{ inputs.programs }}
         run: |
           systems='["ubuntu-24.04","windows-2025"]'
+          case "$PROGRAMS" in
+            Windows) systems='["windows-2025"]' ;;
+            Linux) systems='["ubuntu-24.04"]' ;;
+          esac
           # On a request HEAD is the trial merge. Its first parent is the base.
           paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
           if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet HEAD^ -- "${paths[@]}"; then
@@ -51,6 +63,7 @@ jobs:
 
   # The engine and the game with their tests. A draft is built where it is made.
   engine:
+    name: ${{ inputs.programs && 'Programs' || 'engine' }} (${{ matrix.os }})
     needs: unit
     if: ${{ !github.event.pull_request.draft && needs.unit.outputs.systems != '[]' }}
     strategy:
@@ -65,6 +78,7 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.build/ccache
       CCACHE_MAXSIZE: 600M
+      PROGRAMS: shot small_walk reclaim trace hear
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
@@ -122,6 +136,7 @@ jobs:
           if [[ $launcher ]]; then ccache --zero-stats || echo "::warning::Could not reset cache statistics."; fi
           targets=(all)
           if [[ $RUNNER_OS == Linux ]]; then targets+=(engine_tests); fi
+          if [[ "${{ inputs.programs != '' }}" == true ]]; then targets=($PROGRAMS); fi
           ninja -C .build/check -k 0 "${targets[@]}"
           if [[ $launcher ]]; then ccache --show-stats || echo "::warning::Could not read cache statistics."; fi
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -129,12 +144,29 @@ jobs:
         with:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}
+      # Whoever takes pictures, films or measurements gets them from here instead of compiling
+      - name: Lay the programs together
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir programs
+          if [[ $RUNNER_OS == Windows ]]; then end=.exe; fi
+          for name in $PROGRAMS; do cp ".build/check/game/$name$end" programs/; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: Programs-${{ runner.os }}-${{ github.sha }}
+          path: programs
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
       - name: Run the tests
+        if: ${{ !inputs.programs }}
         run: |
           tests=()
           if [[ $RUNNER_OS == Windows ]]; then tests=(-R '^(rules_|play_)'); fi
           ctest --test-dir .build/check --output-on-failure --no-tests=error --timeout 900 -j 4 "${tests[@]}"
       - name: Start the download in an empty folder
+        if: ${{ !inputs.programs }}
         run: |
           mkdir download
           if [[ $RUNNER_OS == Windows ]]; then
@@ -150,14 +182,14 @@ jobs:
             if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
           fi
       - name: Walk, sweep twice and throw a stone
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request' && !inputs.programs
         run: |
           mkdir pictures
           cd download
           LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy ./reclaim --pad ../pictures
           file ../pictures/sweep.png | grep 'PNG image data, 1280 x 720'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !inputs.programs
         with:
           name: Reclaim-${{ runner.os }}-${{ github.sha }}
           path: download
@@ -165,7 +197,7 @@ jobs:
           overwrite: true
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && github.event_name != 'pull_request' && !inputs.programs
         with:
           name: pictures-${{ github.sha }}
           path: pictures
@@ -174,8 +206,9 @@ jobs:
           retention-days: 14
 
   # The one check that `main` asks for. A draft has only the quick ones, and cannot be merged with them.
+  # Programs without a test never carry its name. GitHub would take it for a passed check of that commit.
   gate:
-    name: ${{ github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
+    name: ${{ inputs.programs && 'Programs only' || github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
     needs: [unit, engine]
     if: ${{ always() && !(cancelled() && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
