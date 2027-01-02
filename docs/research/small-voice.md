@@ -29,11 +29,11 @@ What has a link is a finding, and I have opened that page. **Mine** is what I th
 | All is well | A small low twitter. Each note swings up, and is softer than the one before | It sleeps beside her, for the first time after 4 seconds | Every 40 to 70 seconds |
 | Effort | One note, pressed upwards, that lets go | It pulls somebody who lies there, at the moment when that one moves | Once for each pull that the rule below lets through |
 
-**After a call it says nothing for 10 seconds,** because [a sound wears out first](sidekick.md#how-it-does-not-get-on-ones-nerves). What it did not say in that time it does not say later. Only fear does not wait. There is no call for thirst, and a lump of earth says nothing.
+**After a call it says nothing for 10 seconds,** because [a sound wears out first](sidekick.md#how-it-does-not-get-on-ones-nerves). What it did not say in that time it does not say later. Only fear does not wait. From further away it calls louder, up to 3.5 dB at 70 pixels. There is no call for thirst, and a lump of earth says nothing.
 
 Nobody asks it to pull yet, so that one cannot be heard in the game so far.
 
-The rules say what it calls and since when (`call` and `since_call` in `game/rules/small_one.h`), and its head can move with that. The test `sound_plover` holds that one hears each call over the usual wind from where it stands, and that none comes nearer than 3 dB to a blow. The test `rules_small_one` counts the calls and the time between them.
+The rules say what it calls and since when (`call` and `since_call` in `game/rules/small_one.h`), and its head can move with that. The test `sound_plover` holds that one hears each call over the usual wind, at least 5 dB louder, from where it stands, and that none comes nearer than 3 dB to a blow. The test `rules_small_one` counts the calls and the time between them.
 
 ## The crust
 
