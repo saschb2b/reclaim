@@ -15,26 +15,36 @@ using Box = PaintBox;
 
 // The ground hides whatever lies lower than it does, and in spots also what lies right on top of it. So all of this lies over it: the floor of the hollow a little, and the edge as high as it should be deep.
 //
-// A hollow with an outline around its middle. `edge(a)` is how far that is there, in pixels to the right and ahead of whoever made it. Its rim has broken off in places,
-// and by `own` each in other ones.
+// Where the light comes from over this land for most of a day, on the floor
+constexpr Point kSun{0.71, -0.71};
+
+// A hollow with an outline around its middle. `edge(a)` is how far that is there, in pixels to the right and ahead of whoever made it. As in real mud its floor has nearly
+// the colour of the ground. What one reads is the dark below the wall on the side of the sun, and across from it an edge that catches the light and has broken off in
+// places, by `own` each in other ones.
 template <typename Edge>
-void hollow(Modeller& ground, double deep, double rim, double own, Edge&& edge) {
-    struct Ring {
-        double far, out, z;  // part of the outline, rims further out than that, and how high in parts of `deep`
-    };
+void hollow(const ModelSpace& space, Corners& to, double deep, double rim, double own, Edge&& edge) {
     constexpr int kRound = 24;
-    const auto rings = [&](const Ring* ring, int count, const Modeller::Paint& paint) {
-        ground.lit_surface(kRound, count - 1, paint, false, [&](int column, int row) {
-            const Ring& here = ring[row];
+    Modeller ground(space, false, to);
+    const Point sun{space.right.x * kSun.x + space.right.y * kSun.y, space.down.x * kSun.x + space.down.y * kSun.y};
+    // `place(at, far, sunny, row)`: how many times as far out as the outline, and how high in parts of `deep`
+    const auto rings = [&](int rows, const Modeller::Paint& paint, auto&& place) {
+        ground.lit_surface(kRound, rows, paint, false, [&](int column, int row) {
             const Dot at = edge(-column * kTau / kRound);
-            const double left = 0.05 + 0.95 * smooth(0.40, 0.62, noise(own * 97 + 4 + 1.5 * at.x, own * 53 + 4 + 1.5 * at.y, 873)), more = here.far + here.out * rim * left / std::max(std::hypot(at.x, at.y), 0.01);
-            return Modeller::Lit{{at.x * more, at.y * more, here.z * deep}, 1};
+            const double far = std::max(std::hypot(at.x, at.y), 0.01), sunny = (at.x * sun.x + at.y * sun.y) / far;
+            const Dot here = place(at, far, sunny, row);
+            return Modeller::Lit{{at.x * here.x, at.y * here.x, here.y * deep}, 1};
         });
     };
-    // Its floor is darker than any mud, in a colour of its own: less light on the same one hardly shows on the land.
-    const Ring floor[] = {{0.02, 0, 0.5}, {0.80, 0, 0.5}, {1, 0, 0.9}}, brim[] = {{1, 0, 0.9}, {1, 0.45, 1}, {1, 1, 0.04}};
-    rings(floor, 3, painted(Box::kUmber, Matter::kRough, 0.60, 1));
-    if (rim > 0) rings(brim, 3, painted(Box::kDrift, Matter::kRough, 0.85, 1));
+    rings(2, painted(Box::kThatchDark, Matter::kRough, 0.80, 1), [](const Dot&, double, double, int row) { return row == 0 ? Dot{0.02, 0.45} : row == 1 ? Dot{0.80, 0.45} : Dot{1, 0.60}; });
+    rings(1, painted(Box::kLampIron, Matter::kRough, 0.60, 1), [&](const Dot&, double far, double sunny, int row) {
+        const double wide = std::min(0.75 * smooth(-0.35, 0.8, sunny), 0.75 * far);
+        return row == 0 ? Dot{1 - wide / far, 0.72} : Dot{1, 0.95};
+    });
+    if (rim <= 0) return;
+    rings(2, painted(Box::kDaubDark, Matter::kRough, 0.95, 1), [&](const Dot& at, double far, double sunny, int row) {
+        const double left = smooth(0.38, 0.62, noise(own * 97 + 4 + 1.5 * at.x, own * 53 + 4 + 1.5 * at.y, 873)) * (0.12 + 0.88 * smooth(0.3, -0.5, sunny));
+        return row == 0 ? Dot{1, 0.95} : row == 1 ? Dot{1 + 0.45 * rim * left / far, 1} : Dot{1 + rim * left / far, 0.04};
+    });
 }
 
 // The front of a boot, from the toes to the middle of the foot. It is broad at the ball, and its inner side is straighter than the outer one.
@@ -107,17 +117,14 @@ void add_print(const OldPrint& print, Corners& to) {
     space.right = space.right * print.size, space.down = space.down * print.size;
     const double side = print.left ? -1 : 1, own = hash(print.x, print.y, 874);
     if (print.kind != OldPrint::kHand) {
-        Modeller ground(space, false, to);
-        if (print.kind == OldPrint::kSlip) return hollow(ground, print.deep, 0.5, own, scratch);
+        if (print.kind == OldPrint::kSlip) return hollow(space, to, print.deep, 0.5, own, scratch);
         // The heel of a boot is a piece of its own. So one sees which way somebody went.
         ModelSpace heel = space;
         heel.corner = space.corner + space.down * 1.92;
-        Modeller behind(heel, false, to);
         ModelSpace front = space;
         front.corner = space.corner - space.down * 0.80;
-        Modeller ahead(front, false, to);
-        hollow(ahead, print.deep, 0.42, own, [&](double a) { return sole(a, side); });
-        hollow(behind, print.deep, 0.22, own + 0.5, [&](double a) { return Dot{std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * 0.90, -std::cos(a) * 0.84}; });
+        hollow(front, to, print.deep, 0.42, own, [&](double a) { return sole(a, side); });
+        hollow(heel, to, print.deep, 0.22, own + 0.5, [&](double a) { return Dot{std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * 0.90, -std::cos(a) * 0.84}; });
         return;
     }
     // The heel of the hand, and five fingers that are spread as far as they go. The thumb is on the inner side.
@@ -126,8 +133,7 @@ void add_print(const OldPrint& print, Corners& to) {
         const double c = std::cos(turned), s = std::sin(turned);
         place.corner = space.corner + space.right * x + space.down * y;
         place.right = space.right * c + space.down * s, place.down = space.down * c - space.right * s;
-        Modeller ground(place, false, to);
-        hollow(ground, print.deep, rim, own + x, [&](double a) { return Dot{std::sin(a) * wide, -std::cos(a) * high}; });
+        hollow(place, to, print.deep, rim, own + x, [&](double a) { return Dot{std::sin(a) * wide, -std::cos(a) * high}; });
     };
     dent(0, 0.9, 0, 1.45, 1.45, 0.45);
     for (int finger = 0; finger < 5; finger++) {
