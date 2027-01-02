@@ -344,6 +344,18 @@ void Undergrowth::plant_autumn(Planter& planter, int column, int row) const {
 
 // Loose straw, as if somebody had carried it through the yard and the wind had been at it since: in tangled heaps, thick at the wall, below the bench and at the woodpile, and thin
 // between them. But none of it is ever quite bare there, because every step on it is loud. Which of it lies there, and what a broom and feet do, is in land_straw.cpp.
+// Whether stalks that lie there would be seen across the plank of her bench. It stands on legs, so they can only be beside it or below it, and what is below it one does not see.
+constexpr double kPlank = 5.6;  // half of its width, with its edge
+static bool is_over_bench(double x, double y, double wide, double high, double turn) {
+    constexpr double kFar = 18, kHides = 3.5;  // half as long as it is, and so much further north its top lies on the picture
+    const double half = high * MeadowCard::kLongStalks / 2;
+    for (int i = -6; i <= 6; i++) {
+        const double far = half * i / 6, there = x - std::sin(turn * kTau) * far - kHouse.bench.x, down = y + std::cos(turn * kTau) * far - kHouse.bench.y;
+        if (std::fabs(there) < kPlank + wide / 2 && down > -kFar - kHides - wide / 2 && down < kFar - 1.5 + wide / 2) return true;
+    }
+    return false;
+}
+
 void Undergrowth::plant_straw(Planter& planter, int column, int row) const {
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
     const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, x = x0 + kCell / 2, y = y0 + kCell / 2, front = kHouse.y + kHouse.deep / 2;
@@ -358,7 +370,12 @@ void Undergrowth::plant_straw(Planter& planter, int column, int row) const {
         const Own own{x0 + 1.7 * n, y0 + 0.9 * n};
         const double turn = own(4) < 0.16 ? own(10) : std::fmod(bunch + 1 + 0.20 * (own(10) - 0.5), 1);
         const double part = static_cast<double>(n) / (count - 1), high = n < kShort ? own.between(8, 6, 9) : own.between(8, 13, 23);
-        planter.add_stalks(x0 + kCell * own(2), y0 + kCell * own(3), n < kShort ? own.between(7, 1.1, 1.8) : own.between(7, 2.0, 3.1), high, turn, 0.7 * own(9) + 0.3 * part, lerp(1, 0.72 + 0.34 * part, heap));
+        const double wide = n < kShort ? own.between(7, 1.1, 1.8) : own.between(7, 2.0, 3.1), left = x0 + kCell * own(2), top = y0 + kCell * own(3);
+        // What fell against the bench has slid down beside it, and lies along it.
+        const bool slides = is_over_bench(left, top, wide, high, turn);
+        const double side = left < kHouse.bench.x ? -1 : 1, beside = kHouse.bench.x + side * (kPlank + 1 + wide / 2 + 9 * own(13)), along = own(14) < 0.5 ? 0.04 * own(15) : 0.5 + 0.04 * own(15);
+        if (slides && is_over_bench(beside, top, wide, high, along)) continue;
+        planter.add_stalks(slides ? beside : left, top, wide, high, slides ? along : turn, 0.7 * own(9) + 0.3 * part, lerp(1, 0.72 + 0.34 * part, heap));
     }
 }
 
