@@ -15,7 +15,6 @@ using namespace beyond;
 namespace {
 
 constexpr double kStepsEachSecond = 60;
-constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h)
 
 // How high the land is around a place: a middle of what lies up to a third of a picture away
 double broad_height(const Land& land, double x, double y) {
@@ -214,14 +213,14 @@ void LandView::step(const Rules& state, double seconds) {
     if (state.cut.on()) run_.begin(state.hero);
     else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
-    deeds_.step(state, seconds);
     snorer_.step(state, seconds);
     figures_.step(state, seconds);
+    deeds_.step(state, figures_, seconds);  // What a blow tears out flies from where it is missing now.
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
-    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kAsLargeAsClouds);
-    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 1.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 1.0f);
+    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kCloudsWide);
+    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 3.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 3.0f);  // The larger of their two pictures begins again after two, and the other one after three.
     beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
 }
 
@@ -291,7 +290,11 @@ void LandView::put_dark(const Rules& state) {
 }
 
 void LandView::light(const Rules& state, int passed) {
-    const Sky sky = sky_of(state);
+    Sky sky = sky_of(state);
+    sky.noon.clouds *= static_cast<float>(much_clouds_);
+    // The lighter qualities light what stands at its corners alone, and the rim of a cloud would end at each wall. They keep faint ones without a rim.
+    constexpr float kFaint = 0.24f;
+    if (!beyond::is_full(quality_)) sky.noon.clouds = std::min(sky.noon.clouds, kFaint), sky.noon.clouds_single = 0;
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
@@ -351,8 +354,9 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const Size size = scene_.size();
     graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
     graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
-    if (over_the_edge) over_the_edge(sky_of(state).hour);
-    low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    const Sky sky = sky_of(state);
+    if (over_the_edge) over_the_edge(sky.hour);
+    low_air_.draw(graphics_, scene_.camera, state.land, sky.hour, much_air_ * static_cast<double>(sky.low) * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
     put_dark(state);
     graphics_.reset_target();
     graphics_.set_settings(before);

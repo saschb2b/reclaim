@@ -1,6 +1,7 @@
 #include "game/sound/makers.h"
 
 #include "game/sound/dry.h"
+#include "game/sound/passing.h"
 #include "game/sound/sleep.h"
 #include "game/sound/strikes.h"
 #include "game/sound/tools.h"
@@ -354,6 +355,9 @@ Wave made(int which) {
     if (which < kStoneSteps) return sand_step(which - kSandSteps, false);
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
+    if (which >= kPlankSteps) return which < kPlankRuns ? plank_step(which - kPlankSteps, false) : plank_step(which - kPlankRuns, true);
+    if (which >= kBoards) return hill_boards((which - kBoards) % 6, which >= kOffBoards);
+    if (which >= kHillSteps) return which < kHillEnd ? hill_step(which - kHillSteps, false) : hill_step(which - kHurries, true);
     if (which >= kSnores) return snore(which - kSnores);
     if (which >= kStrawSteps) return which < kStrawEnd ? straw_step(which - kStrawSteps, false) : which < kHeatherEnd ? heather_step(which - kHeatherSteps, false) : which < kHeatherRuns ? straw_step(which - kStrawRuns, true) : heather_step(which - kHeatherRuns, true);
     if (which >= kMisses) return which < kMissEnd ? miss(which - kMisses) : which < kPeatEnd ? peat(which - kPeats, false) : which < kClinkEnd ? clink(which - kClinks) : peat(which - kLasts, true);
@@ -378,6 +382,8 @@ const char* name_of_sound(int which) {
     if (which < kCracks) return kNames[which];
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    if (which >= kPlankSteps) return which < kPlankRuns ? "step-boards" : "step-boards-run";
+    if (which >= kHillSteps) return which < kHillEnd ? "step-hill" : which < kHurriesEnd ? "step-hill-late" : which < kBoardsEnd ? "boards" : "boards-end";
     if (which >= kSnores) return "snore";
     if (which >= kStrawSteps) return which < kStrawEnd ? "step-straw" : which < kHeatherEnd ? "step-heather" : which < kHeatherRuns ? "step-straw-run" : "step-heather-run";
     if (which >= kMisses) return which < kMissEnd ? "miss" : which < kPeatEnd ? "hit" : which < kClinkEnd ? "hit-stone" : "last-hit";

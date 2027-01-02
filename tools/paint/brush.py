@@ -95,7 +95,7 @@ class Paper:
         hair = gaussian_filter(hair, (0, 2.2), mode='wrap'); hair = np.clip((hair-.5)*2.4+.5, 0, 1)*.5+one*.5; v = np.linspace(-1, 1, nh); round_ = ww*(1-np.sqrt(np.clip(1-v*v, 0, 1)))
         jag = gaussian_filter(r.normal(size=nh), 1.)*ww*ragged; begin = (round_*.8+abs(jag)*.5).astype(np.float32); end = (s[-1]-round_*.7-abs(np.roll(jag, 3))*1.4).astype(np.float32)
         col = rgb(col) if isinstance(col, int) else np.asarray(col, np.float32); col2 = col if col2 is None else rgb(col2) if isinstance(col2, int) else np.asarray(col2, np.float32)
-        _mark(self.im, self.grain, p.astype(np.float64), w.astype(np.float64), s, col, col2, hair, begin, end, load, dry, tooth, streak, soft, pick, multiply, self.no if clip is None else clip.astype(np.float32), clip is not None); self.marks += 1
+        _mark(self.im, self.grain, p.astype(np.float64), w.astype(np.float64), s, col, col2, hair, begin, end, load, dry, tooth, streak, soft, pick, multiply, self.no if clip is None else clip.astype(np.float32, copy=False), clip is not None); self.marks += 1
 
     def ink(self, points, width, col=0x2E2620, press=(.35, 1, .5, .15), load=1.15, dry=.35):
         self.stroke(points, width, col, load=load, dry=dry, tooth=.12, streak=0, soft=.02, pick=0, ragged=.15, press=press, step=2.5)

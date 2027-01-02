@@ -3,13 +3,16 @@
 //   film=KEYS.txt (a film of that instead of a picture, see `Key`)  to=COMMAND (a program that reads its pictures one after the other, 30 for each second, four bytes for each point)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
+//   hp=1 (so many blows each of the pack still takes)  old_at=44 (the old one lies on dry ground so far before her, where no blade gets into it)
 //   steps= (of the rules before the picture)  walk= (degrees, 0 is east)  act=sweep|stone|ember|roll  at= (in which of the steps)  wind= (degrees)  rain= wet=  autumn=1  lit=1 (her fire)
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
+//   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
+//   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
@@ -36,6 +39,7 @@
 #include "game/play/engine.h"
 #include "system/window.h"
 #include "view/hero_body.h"
+#include "view/wind.h"
 
 using namespace beyond;
 
@@ -57,6 +61,24 @@ bool read_file(const std::string& path, std::vector<uint8_t>& to) {
 bool read_model(const std::string& path, std::vector<uint8_t>& to) {
     const char* const folder = std::getenv("RECLAIM_FILES");
     return read_file(std::string(folder ? folder : "game") + "/" + path, to);
+}
+
+FILE* open_film(const std::string& path, const Size& size, double pictures) {
+    const std::string command = "ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r " + std::to_string(pictures) +
+                                " -i - -threads 4 -c:v libx264 -crf 17 -preset veryfast -pix_fmt yuv420p \"" + path + "\"";
+#ifdef _WIN32
+    return _popen(command.c_str(), "wb");
+#else
+    return popen(command.c_str(), "w");
+#endif
+}
+
+void close_film(FILE* film) {
+#ifdef _WIN32
+    _pclose(film);
+#else
+    pclose(film);
+#endif
 }
 
 void write_file(const std::string& path, const std::vector<uint8_t>& bytes) {
@@ -177,6 +199,13 @@ int main(int argc, char** argv) {
         wolf.post = {wolf.x, wolf.y}, wolf.suspects = 1, wolf.why = reclaim::Beast::kSeen;
         wolf.state = reclaim::Beast::kChase, wolf.under = false, wolf.has_aim = true, wolf.aim = {rules.hero.x, rules.hero.y}, wolf.dir = way + reclaim::kPi;
     }
+    if (given.count("hp")) for (reclaim::Beast& wolf : rules.wolves) wolf.hp = static_cast<int>(number("hp", 4));
+    if (given.count("old_at")) {  // The old one lies on dry ground that far before her, and its hide is hard.
+        rules.wake_old();
+        reclaim::Beast& old = rules.old[0];
+        old.x = rules.hero.x + std::cos(rules.hero.dir) * number("old_at", 44), old.y = rules.hero.y + std::sin(rules.hero.dir) * number("old_at", 44);
+        old.state = reclaim::Beast::kMouth, old.under = false, old.bit = true, old.dir = rules.hero.dir + reclaim::kPi;
+    }
     const auto skill_of = [](const std::string& name) { return name == "sweep" ? reclaim::kSweep : name == "stone" ? reclaim::kThrow : name == "ember" ? reclaim::kEmber : reclaim::kRoll; };
     if (given.count("wind_on")) rules.have[reclaim::kWind] = true, rules.on[reclaim::kWind] = static_cast<int8_t>(skill_of(word("wind_on", "")));
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
@@ -218,6 +247,8 @@ int main(int argc, char** argv) {
         }
     };
     view.begin(rules);
+    view.set_clouds(number("clouds", 1));
+    if (given.count("clouds_x")) beyond::Clouds::own = {static_cast<float>(number("clouds_x", 0)), static_cast<float>(number("clouds_y", 0))};
     int portions = 0;
     double longest = 0;
     for (double last = now(); view.prepare(rules); portions++, last = now()) longest = std::max(longest, now() - last);
@@ -293,6 +324,8 @@ int main(int argc, char** argv) {
     }
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
     const std::string act = word("act", ""), out = argv[1];
+    FILE* const film = given.count("film") ? open_film(given["film"], size, 60.0 / every) : nullptr;
+    std::vector<uint8_t> shown_now(film ? static_cast<size_t>(size.width * size.height * 4) : 0);
     std::map<int, std::string> acts;
     acts[at] = act;
     for (std::string left = word("do", ""); !left.empty();) {
@@ -416,6 +449,7 @@ int main(int argc, char** argv) {
         }
         const reclaim::Rules& shown = is_posed ? posed : rules;
         view.step(shown, 1.0 / 60);
+        if (given.count("clouds_by")) beyond::Clouds::own.across = std::fmod(beyond::Clouds::own.across + static_cast<float>(number("clouds_by", 0)), 3.0f);
         rules.events.clear();
         if (given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
         walking = step;
@@ -431,8 +465,11 @@ int main(int argc, char** argv) {
             if (took.back() > 0.03) printf("step %d took %.0f ms, inside %.2f\n", step, took.back() * 1000, shown.indoors.much);
         }
         if (step == steps - 1) save(out);
-        if (step >= steps && (step - steps) % every == every - 1) save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");
+        if (step < steps || (step - steps) % every != every - 1) continue;
+        if (film) graphics.read(canvas, {0, 0, size.width, size.height}, shown_now.data()), std::fwrite(shown_now.data(), 1, shown_now.size(), film);
+        else save(out.substr(0, out.size() - 4) + "-" + std::to_string((step - steps) / every + 1) + ".png");
     }
+    if (film) close_film(film);
     printf("she is at %.0f %.0f\n", rules.hero.x, rules.hero.y);
     std::sort(took.begin(), took.end());
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);

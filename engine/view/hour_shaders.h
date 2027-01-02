@@ -28,13 +28,31 @@ uniform vec4 Least;     // the light on what looks up there, and that everywhere
 vec3 least_on(vec3 facing) { return Least.rgb * smoothstep(-0.10, 0.80, facing.z) + Least.a; }
 )";
 
-// How much of the main light gets through the clouds to what stands on the ground, as let_through does it for that. It needs noise() and Time.
+// So dense are the clouds between a place and the main light, from 0 to 1. `Cover`: one over how wide their picture lies there, from where to where in it
+// they get dense, and how much they are single clouds with a torn rim, below which nothing else throws a shadow.
+constexpr const char* kCloudCover = R"(
+uniform vec4 Cover;
+uniform vec3 CloudsAt;  // so far they have gone (Clouds in wind.h), and how much they are of the large picture (Mood::clouds_large)
+float cover_at(vec2 from) {
+    vec2 at = from * Cover.x + CloudsAt.xy;
+    float dense = noise(at).g;
+    if (CloudsAt.z > 0.0) dense = mix(dense, noise(at * (2.0 / 3.0) + 0.23).g, CloudsAt.z);
+    if (Cover.w > 0.0) dense += (noise(at * 5.0).r - 0.5) * 0.05 * Cover.w;
+    return smoothstep(Cover.y, Cover.z, dense);
+}
+// Below a cloud with an edge there is hardly any sun, so nothing throws a shadow there either: how much of the light is left of which a shadow can take something.
+float left_by_clouds(vec2 from, float much) { return Cover.w > 0.0 && much > 0.0 ? clamp(1.0 - much * cover_at(from), 0.0, 1.0) : 1.0; }
+)";
+// For what does not read any other pattern.
+constexpr const char* kNoiseOfClouds = R"(
+uniform sampler2D Noise;
+vec4 noise(vec2 at) { return texture2D(Noise, at); }
+)";
+
+// How much of the main light gets through the clouds to what stands on the ground, as let_through does it for that. It needs kCloudCover.
 constexpr const char* kOvercast = R"(
 uniform float Overcast;
-uniform vec2 CloudsAt;  // so far these have gone (Clouds in wind.h)
-float through_clouds(vec2 from) {
-    return Overcast > 0.0 ? 1.0 - Overcast * smoothstep(0.45, 0.70, noise(from / 720.0 + CloudsAt).g) : 1.0;
-}
+float through_clouds(vec2 from) { return Overcast > 0.0 ? 1.0 - Overcast * cover_at(from) : 1.0; }
 )";
 
 // The sky as one sees it in water. It needs kLight and the place in the room.
