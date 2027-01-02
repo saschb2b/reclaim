@@ -154,9 +154,9 @@ void Rules::step_leaves(double dt) {
         const double x = leaf.x, y = leaf.y;
         const auto from = [](const Growth& raft, double at_x, double at_y) { return length(at_x - raft.x, (at_y - raft.y) * 1.3); };
         for (const Growth& one : growth) {
-            const double far = one.kind == Growth::kRaft ? from(one, x, y) : 1e9, over = leaf.r + one.r - far;
-            if (over <= 0) continue;
-            const double push = std::min(over * 5, 90.0) * dt;
+            const double far = one.kind == Growth::kRaft ? from(one, x, y) : 1e9, covers = leaf.r + one.r - far;
+            if (covers <= 0) continue;
+            const double push = std::min(covers * 5, 90.0) * dt;
             across = far > 1 ? push * (x - one.x) / far : push, down = far > 1 ? push * (y - one.y) * 1.3 / far : 0;
         }
         const auto floats = [&](double at_x, double at_y) {
