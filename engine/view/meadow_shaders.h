@@ -269,10 +269,10 @@ vec3 colour_of(vec3 seen, float hue) {
         root = mix(vec3(0.24, 0.19, 0.09), vec3(0.30, 0.27, 0.11), hue - 2.0);
         tip = mix(vec3(0.80, 0.66, 0.36), vec3(0.78, 0.78, 0.40), hue - 2.0);
     }
-    // A shoot is pale and yellow, because it has no strength yet. Wet straw is darker and warmer than dry straw, and grey when it has dried again.
+    // A shoot is pale and yellow, because it has no strength yet. Wet straw is darker and greyer than dry straw, and lighter again when it has dried.
     float soaked = smoothstep(0.5, 1.0, aged), old = smoothstep(0.0, 0.5, aged);
     root = mix(root, vec3(0.36, 0.46, 0.15), aged * (1.0 - wet)), tip = mix(tip, vec3(0.86, 0.98, 0.42), aged * (1.0 - wet));
-    root = mix(root, mix(vec3(0.24, 0.20, 0.13), vec3(0.21, 0.15, 0.08), soaked), old * wet), tip = mix(tip, mix(vec3(0.60, 0.54, 0.39), vec3(0.64, 0.46, 0.22), soaked), old * wet);
+    root = mix(root, mix(vec3(0.24, 0.20, 0.13), vec3(0.17, 0.14, 0.10), soaked), old * wet), tip = mix(tip, mix(vec3(0.60, 0.54, 0.39), vec3(0.48, 0.41, 0.30), soaked), old * wet);
     float up = seen.x;
     // It is folded along its middle, and one half lies in the light.
     return mix(root, tip, up * (0.45 + 0.55 * up)) * ((0.86 + 0.26 * seen.z) * (1.0 + 0.13 * clamp(seen.y * -4.0, -1.0, 1.0)));
