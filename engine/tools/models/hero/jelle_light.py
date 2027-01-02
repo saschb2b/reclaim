@@ -40,7 +40,7 @@ GROUPS = [
     dict(name='jacket', parts=['jacket', 'collar', 'roll*'], how='skin', fine=.08, faces=1700, small=460, sharp=1.2, out=.25),
     *[dict(name=f'arm{s}', parts=[f'arm{s}'], how='plain', faces=720, out=.10) for s in (-1, 1)],
     dict(name='trousers', parts=['trousers'], how='skin', fine=.09, faces=1100, small=300, out=.2),
-    *[dict(name=f'boot{s}', parts=[f'boot{s}', f'sole{s}'], how='skin', fine=.07, faces=420, sharp=1.2) for s in (1, -1)],
+    *[dict(name=f'boot{s}', parts=[f'boot{s}', f'sole{s}', f'welt{s}', f'lace{s}'], how='skin', fine=.07, faces=480, sharp=1.2) for s in (1, -1)],
     dict(name='glad', of='glad', parts=['head'], bake=['marks'], form=lambda: mask(GLAD, 'glad'), how='given', sharp=1.9, out=.30),
     dict(name='shut', of='shut', parts=['head'], bake=['marks'], form=lambda: mask(SHUT, 'shut'), how='given', sharp=1.9, out=.30)]
 

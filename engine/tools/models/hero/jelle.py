@@ -20,9 +20,9 @@ from ways import between, smooth, unit, vec
 MATTERS = {
     'skin': (192, 130, 98), 'fold': (148, 92, 70), 'lip': (168, 100, 84), 'lip line': (100, 52, 46), 'teeth': (232, 222, 198), 'mouth': (88, 32, 34), 'tongue in mouth': (200, 100, 88), 'white': (244, 238, 226), 'iris': (88, 104, 108), 'iris dark': (48, 58, 64), 'iris light': (134, 150, 150),
     'pupil': (22, 20, 22), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (48, 36, 34), 'brow': (196, 190, 180), 'hair': (204, 198, 188),
-    # Canvas that was blue once, until the flour had got into it for good, linen, and trousers of the same cloth as the sacks. Only his cap is still white
-    'cap': (200, 192, 176), 'peak': (150, 142, 128), 'jacket': (122, 124, 122), 'collar': (112, 114, 113), 'cuff': (150, 149, 142), 'shirt': (190, 176, 148), 'shirt hem': (168, 152, 126), 'button': (82, 72, 62),
-    'trousers': (98, 84, 72), 'belt': (72, 50, 38), 'buckle': (136, 122, 98), 'boots': (84, 60, 46), 'sole': (54, 46, 44)}
+    # Canvas that was blue once, until the flour had got into it for good, linen, and trousers of the same cloth as the sacks. His cap is dark wool below the flour
+    'cap': (104, 98, 90), 'cap dusty': (136, 130, 120), 'cap flour': (172, 166, 153), 'peak': (92, 86, 80), 'jacket': (122, 124, 122), 'collar': (112, 114, 113), 'cuff': (150, 149, 142), 'shirt': (190, 176, 148), 'shirt hem': (168, 152, 126), 'button': (82, 72, 62),
+    'trousers': (98, 84, 72), 'belt': (72, 50, 38), 'buckle': (136, 122, 98), 'boots': (78, 56, 44), 'welt': (128, 100, 72), 'sole': (54, 46, 44), 'lace': (150, 134, 108)}
 
 BUILD = dict(HIS, hips=9.1, neck=15.4, head=6.7, leg=(3.95, 3.8), arm=(4.5, 4.1), shoulder=3.75, ribs=(2.95, 2.05, 2.0), waist=(2.75, 2.25, 1.75), pelvis=(2.45, 1.85, 1.55), hip=(1.3, 1.45, 1.5), seat=1.2, joint=1.62, thigh=(1.60, 1.25),
              calf=1.20, ankle=.86, upper=(1.05, .88), fore=(1.14, .68), hand=1.55, deltoid=1.30, girdle=(1.25, 1.10), slope=(.92, .92, .82, .68), neck_thick=.168, foot=(5.5, 1.36))
@@ -87,22 +87,41 @@ def whiskers():
 
 
 def flat_cap():
-    """A cap with a peak, pushed back as somebody does who has sweat on his forehead, so that one sees his eyes from above. Its crown lies over to the front and falls to his left."""
-    low, high = (-.85, -.85, .30), (.85, .95, 1.40)
+    """A flat cap of heavy wool, old and slack: a narrow band, and on it a crown that is wider than his head, lies over to the front onto its peak and hangs over his left ear. Eight pieces meet under a
+    button. From above its seams and its loose edge are what tells it from a bald head."""
+    low, high = (-.95, -1.0, .30), (1.0, 1.05, 1.45)
     tilt = lambda p: p[:, 2] - .16 * (p[:, 1] - .1)  # the plane in which it sits: higher in front
-    ways = np.stack([unit(vec(1, 0, -.10)), unit(vec(0, 1, .17)), unit(vec(.10, -.17, 1))], axis=1)
-    band = ball((0, .085, .760), (.392, .440, .262))
-    crown = ball((.030, .060, .945), (.435, .455, .098), ways)
-    crown = both(.07, crown, ball((.020, -.225, .835), (.315, .180, .085), ways), ball((.300, .060, .900), (.150, .260, .075), ways))  # it hangs over the peak and over his left ear
-    whole = within(.03, both(.05, band, crown), lambda p: .690 - tilt(p))
-    whole = both(.015, whole, chain(between([(.030, -.36, .970), (.030, -.10, 1.044), (.030, .20, 1.040), (.030, .44, .940)], 10), np.full(10, .012), .01), ball((.030, .060, 1.046), (.042, .042, .024)))
+    ways = np.stack([unit(vec(1, 0, -.13)), unit(vec(0, 1, .25)), unit(vec(.13, -.25, 1))], axis=1)
+    middle = vec(.045, .085, .935)
+    band = ball((0, .085, .760), (.392, .440, .250))
+
+    def crown(p):  # a cushion with a flat top and a loose edge: as wide as it gets a third from below
+        q = (p - middle) @ ways
+        turn = np.arctan2(q[:, 1], q[:, 0])
+        loose = 1 + .035 * np.sin(2 * turn + .7) + .018 * np.sin(5 * turn + 2.1)
+        out = np.hypot(q[:, 0] / .480, q[:, 1] / .515) / loose
+        high_ = np.where(q[:, 2] > 0, .135, .105)
+        full = ((out ** 2.6 + (np.abs(q[:, 2]) / high_) ** 2.0) ** (1 / 2.3) - 1) * .115
+        seam = np.abs(np.sin(4 * turn + .39)) / 4 * np.hypot(q[:, 0], q[:, 1])  # how far it is to the next seam
+        open_ = smooth(.03, .16, np.hypot(q[:, 0], q[:, 1])) * (q[:, 2] > -.02)
+        pulled = .65 + .35 * np.sin(1.7 * turn + .8)  # no seam is drawn as tight as the next
+        sunk = .020 * np.exp(-((q[:, 0] + .10) ** 2 + (q[:, 1] - .06) ** 2) / .030)  # where he takes hold of it
+        return full + open_ * pulled * .013 * np.exp(-(seam / .018) ** 2) - .003 * open_ * np.exp(-((seam - .075) / .05) ** 2) + sunk
+    button = middle + ways @ vec(0, 0, .128)
+    whole = both(.03, within(.03, band, lambda p: .690 - tilt(p)), crown)
+    whole = both(.008, whole, ball(button, (.040, .040, .026), ways))
 
     def brim(p):  # a stiff crescent, bowed down at both sides
         x, y = p[:, 0], p[:, 1]
-        far = np.hypot(x / .390, (y + .16) / .400) - 1
-        high_ = .775 - .55 * x * x + .05 * (y + .40)
-        return np.maximum(np.maximum(far * .38, np.abs(p[:, 2] - high_) - .022), y + .16)
-    return [painted(whole, low, high, .013, lambda p: np.full(len(p), 'cap')), surface(brim, (-.5, -.75, .5), (.5, 0, .95), .010, 'peak')]
+        far = np.hypot(x / .400, (y + .16) / .435) - 1
+        high_ = .790 - .55 * x * x + .07 * (y + .40)
+        return np.maximum(np.maximum(far * .40, np.abs(p[:, 2] - high_) - .024), y + .16)
+
+    def wool(p):  # flour lies where it falls: on top, in patches, and not on the edge that hangs
+        q = (p - middle) @ ways
+        lies = q[:, 2] / .13 + .35 * np.sin(7 * q[:, 0] + 1.3) * np.sin(6 * q[:, 1] + .4) - .55 * np.hypot(q[:, 0] - .05, q[:, 1] + .05) / .5
+        return np.where(lies > .62, 'cap flour', np.where(lies > .36, 'cap dusty', 'cap'))
+    return [painted(whole, low, high, .012, wool), surface(brim, (-.5, -.80, .45), (.5, 0, .95), .010, 'peak')]
 
 
 def his_head(cut, w, p):
@@ -237,3 +256,5 @@ def legs(cut, w, seat):
         around = [l['ankle'], l['foot'], l['foot'] + l['way'] * BUILD['foot'][0] * .7, l['foot'] - l['way'] * 1.6]
         put(cut, f'boot{s}', shape, around, 1.9, 'boots', .10)
         put(cut, f'sole{s}', sole, around[1:], 1.7, 'sole', .10)
+        put(cut, f'welt{s}', w.welt(s), around[1:], 1.7, 'welt', .09)
+        put(cut, f'lace{s}', w.laces(s), around[:3], 1.4, 'lace', .07)

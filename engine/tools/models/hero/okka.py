@@ -23,7 +23,7 @@ MATTERS = {
     'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (150, 142, 134), 'hair': (164, 156, 148), 'hair2': (142, 134, 127),
     # Wool as the brown sheep has it, a skirt dyed with heather until it was neither green nor grey, linen that has been washed a thousand times, and one red thing that she has had since she was young, and that is brown by now where the sun gets to it
     'jacket': (92, 68, 60), 'jacket hem': (70, 50, 46), 'shirt': (186, 170, 142), 'skirt': (92, 106, 92), 'skirt hem': (66, 78, 70), 'apron': (172, 154, 126), 'apron worn': (154, 135, 108), 'apron hem': (126, 108, 86), 'patch': (112, 122, 118),
-    'scarf': (116, 52, 46), 'scarf worn': (125, 61, 52), 'scarf dark': (88, 40, 38), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
+    'scarf': (116, 52, 46), 'scarf worn': (125, 61, 52), 'scarf dark': (88, 40, 38), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'welt': (122, 94, 68), 'lace': (146, 128, 102), 'wood': (188, 142, 94)}
 
 # Wide at the shoulders and narrow enough at the waist that one sees the ground between her and her elbows. The head is smaller than Taper's, or nobody would see how wide she is
 BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.80, 4.45), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
@@ -281,6 +281,8 @@ def build(pose='neutral', **more):
         around = [l['ankle'], l['knee'], l['foot'], l['foot'] + l['way'] * w.b['foot'][0] * .75]
         put(cut, f'boot{s}', shape, around, 2.0, 'boots', .13)
         put(cut, f'sole{s}', sole, around[2:], 2.0, 'sole', .13)
+        put(cut, f'welt{s}', w.welt(s), around[2:], 2.0, 'welt', .10)
+        put(cut, f'lace{s}', w.laces(s), [around[0], around[2], around[3]], 1.4, 'lace', .07)
         put(cut, f'leg{s}', limb(l['hip'], l['ankle'], 1.25, .92), [l['hip'], l['knee'], l['ankle']], 1.6, 'stocking', .2)
     # The knot of her cloth, and both its ends, long enough for the wind
     h, out = w.on_head, w.head_ways @ vec(0, 1, .2)
