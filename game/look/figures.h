@@ -53,6 +53,7 @@ private:
         double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
         double blows = 0;     // so hard it blows on the grass ahead of it, up to 1
+        double water = 1, crust = 0;  // in the dent of the small one, and how much earth is over it
     };
     struct One {
         Kind kind = kWolf;

@@ -125,6 +125,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py mud sheep` |
 | The pack: its body, all of its movements and what grows on it, and the bed that it leaves, right into the game. With a folder a sheet of its states, too. `few=3 meets=330` in `shot` lets three of them hunt by the rules while she strikes back | `python hollow.py FOLDER` |
+| The chick that goes with Taper, right into the game. With a name a sheet of its states, too | `python chick.py OUT.png` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
 | What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 

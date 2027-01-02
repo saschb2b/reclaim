@@ -20,6 +20,10 @@ constexpr double kStrolls = 60;         // As fast as that she may still look ar
 constexpr double kHighGrass = 0.7;      // Grass as high as that hides half of it.
 constexpr double kLooks = 1.5;          // seconds that it looks for lower grass before it says something
 constexpr double kSees = 85;           // how far it sees something that it likes
+constexpr double kOneEvening = 400;     // seconds in which it gives to the jar only once
+constexpr double kKeepsSome = 0.1;      // It never gives its last drop.
+constexpr double kTired = 14;           // seconds that she stands still before it falls asleep
+constexpr double kBeside = 26, kKneels = 1.2;  // Until Taper can kneel down, it gets its sip when she stands so near to the lump, and so long.
 constexpr double kFeels = 230, kFeelsWet = 80;  // how far it feels others of this ground: the pack, and what lies in the mud
 
 double far_from(const Body& one, Point at) { return length(at.x - one.x, at.y - one.y); }
@@ -88,8 +92,9 @@ void SmallOne::step(const Rules& game, double dt) {
     const bool is_elsewhere = went > 40;  // She woke up somewhere, or has just come to this land.
     her_ = her;
     if (!is_elsewhere) her_pace_ += (went / dt - her_pace_) * std::min(1.0, dt * 8);
+    if (does == kLies) return lie(game, dt);
     if (is_elsewhere) does = kSunk, t = 9, up = 0;
-    t += dt, since_shown_ += dt, since_warned_ += dt;
+    t += dt, since_shown_ += dt, since_warned_ += dt, gave_ += dt;
     choose(game, dt);
     if ((does == kTurns || does == kWarns) && t == 0) return;  // Stay in sight for the first beat.
     const Hero& h = game.hero;
@@ -100,6 +105,12 @@ void SmallOne::step(const Rules& game, double dt) {
     }
     up = std::min(1.0, up + dt / 0.8);
     if (up < 0.7) return;
+    if (does == kWakes) {
+        constexpr double kRuns = 0.7, kIsOut = 1.6;  // the sip into its dent, and the earth off it
+        water = std::max(water, kSip * std::min(t / kRuns, 1.0));
+        if (t > kIsOut) dir += turn(dir, way_to(*this, her)) * std::min(1.0, dt * 5);
+        return;
+    }
 
     // Whoever is in her way steps aside, whatever else there is to do.
     const bool is_busy = h.moves || h.roll > 0 || h.sweep > 0;
@@ -110,6 +121,8 @@ void SmallOne::step(const Rules& game, double dt) {
         walk(game, game.fits(aside.x, aside.y, kSize, Rules::kOnFoot) ? aside : other, 150, true, dt);
         return;
     }
+    if (does == kGives) return give(game, dt);
+    if (does == kSleeps) return;
     if (does == kShows) {
         const double far = far_from(*this, at);
         if (there_ <= 0 && far > 5) return walk(game, at, 96, false, dt);
@@ -128,6 +141,54 @@ void SmallOne::step(const Rules& game, double dt) {
         else if ((look_until_ -= dt) < 0) looks_ = dice_.roll() * kTau, look_until_ = 3 + 5 * dice_.roll();
     }
     if (!walks) dir += turn(dir, looks_) * std::min(1.0, dt * 8);
+}
+
+void SmallOne::dry_out() {
+    is_put_ = does != kSunk && up > 0 && her_.x > -1e3;
+    water = 0, walks = false;
+    go_on(kLies);
+}
+
+void SmallOne::drink() {
+    if (does == kLies) go_on(kWakes);
+    else water = 1;
+}
+
+// A lump hears nobody and goes nowhere.
+void SmallOne::lie(const Rules& game, double dt) {
+    if (!is_put_) {
+        const Point spot = place(game);
+        x = spot.x, y = spot.y, dir = 1.2, is_put_ = true;
+    }
+    t += dt, up = 1, walks = false;
+    if (t > kKneels && game.hero.still > kKneels && !game.is_hunted() && far_from(*this, her_) < kBeside) drink();
+}
+
+// With its water it goes to the jar that stands on the ground, leans over it, and lets some run in.
+void SmallOne::give(const Rules& game, double dt) {
+    if (there_ <= 0 && far_from(*this, at) > 3) return walk(game, at, 70, true, dt);
+    const double to = way_to(*this, find_);
+    walks = false, dir += turn(dir, to) * std::min(1.0, dt * 10);
+    if (there_ <= 0 && std::fabs(turn(dir, to)) > 0.15) return;
+    constexpr double kBegins = 0.26 * kGiving, kEnds = 0.62 * kGiving;  // as the drops fall (chick.py)
+    if (there_ > kBegins && there_ < kEnds) water = std::max(0.0, water - kGift * dt / (kEnds - kBegins));
+    there_ += dt;
+}
+
+bool SmallOne::finds_jar(const Rules& game) {
+    constexpr double kReach = 6.4, kNear = 90;
+    if (!game.jar.is_down || gave_ < kOneEvening || water < kGift + kKeepsSome || far_from(*this, game.jar.at) > kNear) return false;
+    // On the side that one sees, and not where the two sit who talk
+    double least = 1e9;
+    for (int i = 0; i < 16; i++) {
+        const double a = i * kTau / 16;
+        const Point spot{game.jar.at.x + std::cos(a) * kReach, game.jar.at.y + std::sin(a) * kReach};
+        if (!game.fits(spot.x, spot.y, kSize, Rules::kOnFoot) || !is_seen(game.land, spot.x, spot.y)) continue;
+        const double cost = far_from(*this, spot) + 14 * std::max(0.0, -std::sin(a)) + 20 * (far_from(game.hero, spot) < 10);
+        if (cost < least) at = spot, least = cost;
+    }
+    find_ = game.jar.at, there_ = 0;
+    return least < 1e9;
 }
 
 void SmallOne::arrive(const Rules& game) {
@@ -159,6 +220,15 @@ void SmallOne::choose(const Rules& game, double dt) {
     const int cell = game.land.at(x, y);
     const bool burns = cell >= 0 && game.fire[static_cast<size_t>(cell)] > 0;
     if (is_hunted || burns || (does != kShows && far_from(*this, her) > kLost) || stuck_ > 1.5 || !game.fits(x, y, kSize - 1, Rules::kOnFoot)) return go_on(kSunk);
+
+    if (does == kWakes) {
+        if (t > kWaking) does = kKeeps, t = 0, since_shown_ = 0;
+        return;
+    }
+    if (does == kGives) {
+        if (there_ >= kGiving || (there_ <= 0 && (!game.jar.is_down || t > 6))) does = kKeeps, t = gave_ = 0;  // Where it cannot get to the jar it does not try all evening.
+        return;
+    }
 
     // The wind will turn.
     const Wind& wind = game.wind;
@@ -201,6 +271,10 @@ void SmallOne::choose(const Rules& game, double dt) {
         if (!knows_ && wind.t > 1.5) does = kKeeps, t = 0;
         return;
     }
+    if (finds_jar(game)) return go_on(kGives);
+    if (does == kSleeps && h.still > 0) return;
+    if (does == kSleeps) does = kKeeps, t = 0;
+    if (h.still > kTired && !walks && t > kTired && !game.talk.on()) return go_on(kSleeps);
     // Nobody plays while the pack is close by.
     const bool is_safe = std::none_of(game.wolves.begin(), game.wolves.end(), [&](const Beast& one) { return one.hp > 0 && one.state != Beast::kBeaten && one.state != Beast::kGone && far_from(one, her) < kFeels + 90; });
     if (since_shown_ > kOften && since_warned_ > 20 && is_safe && may && finds(game)) go_on(kShows);

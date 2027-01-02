@@ -210,9 +210,78 @@ void warns_once() {
     check(g.small.does != SmallOne::kSunk && g.small.up == 1 && length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 90, "and then it is there again");
 }
 
+// Dry it is a piece of the ground. A sip wakes it, and only if she stays with it.
+void wakes_for_her() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.small.dry_out();
+    g.press();
+    const Point lay{g.small.x, g.small.y};
+    check(g.small.does == SmallOne::kLies && g.small.water == 0 && length(lay.x - g.hero.x, lay.y - g.hero.y) < 40, "it lies near her as a lump, and is dry");
+    g.walk(1100, 700);
+    g.run(20);
+    check(g.small.does == SmallOne::kLies && g.small.x == lay.x && g.small.y == lay.y, "it lies there as long as nobody is with it");
+    g.walk(lay.x + 12, lay.y + 8);
+    double waited = 0;
+    for (; g.small.does == SmallOne::kLies && waited < 10; waited += 1.0 / 60) g.press();
+    g.run(SmallOne::kWaking + 0.2);
+    printf("She stands beside it for %.1f s, and %.1f s later it is somebody, with %.2f of its water\n", waited, SmallOne::kWaking, g.small.water);
+    check(waited < 3 && g.small.does == SmallOne::kKeeps && std::fabs(g.small.water - SmallOne::kSip) < 0.01, "a sip, and it gets up");
+    check(std::cos(turn(g.small.dir, std::atan2(g.hero.y - g.small.y, g.hero.x - g.small.x))) > 0.8, "and looks at her");
+    g.walk(1150, 720);
+    check(length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 60, "from now on it goes with her");
+}
+
+// A jar stands on the ground. It gives some of its water, once, and never all of it.
+void gives_to_the_jar() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.blow(0);
+    g.run(6);
+    const auto stands_there = [&](double seconds) {
+        double nearest = 1e9;
+        for (int i = 0; i < seconds * 60; i++) {
+            g.hero.jar = false, g.jar = {true, {g.hero.x + 12, g.hero.y + 9}};
+            g.press();
+            if (g.small.giving() > 0) nearest = std::min(nearest, length(g.small.x - g.jar.at.x, g.small.y - g.jar.at.y));
+        }
+        return nearest;
+    };
+    const double near = stands_there(9);
+    printf("It gives its water %.1f from the jar, and keeps %.2f\n", near, g.small.water);
+    check(near < 9.5 && g.small.said[SmallOne::kGives] == 1 && std::fabs(g.small.water - (1 - SmallOne::kGift)) < 0.01, "it goes there and gives a little");
+    stands_there(20);
+    check(g.small.said[SmallOne::kGives] == 1, "once in an evening");
+    for (int evening = 0; evening < 8; evening++) g.run(401), stands_there(9);
+    check(g.small.water > 0.05, "and never its last drop, " + std::to_string(g.small.water));
+}
+
+void sleeps_beside_her() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.blow(0);
+    bool slept = false;
+    for (int i = 0; i < 40 * 60 && !slept; i++) g.press(), slept = g.small.does == SmallOne::kSleeps;
+    check(slept, "when she rests it falls asleep");
+    g.walk(1060, 700);
+    check(g.small.does != SmallOne::kSleeps && length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 60, "and she never has to wait for it");
+}
+
 }  // namespace
 
 int main() {
+    wakes_for_her();
+    gives_to_the_jar();
+    sleeps_beside_her();
     leaves_all_as_it_is();
     tells_the_turn();
     keeps_up();

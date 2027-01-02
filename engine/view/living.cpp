@@ -260,8 +260,8 @@ void LivingPage::draw_bodies(int surface, Shader shader) {
         put_way("Right", one.right, 0);
         put_way("Up", one.up, static_cast<float>(rows_));
         put_way("Eye", one.eye, 1 / kDeep);
-        std::array<float, 8> more{};
-        std::array<float, 2> which{};
+        std::array<float, 12> more{};
+        std::array<float, 3> which{};
         for (size_t i = 0; i < which.size(); i++) {
             const HeroBody::Sizes::Grown& large = one.sizes.grown[i];
             std::copy_n(one.kind->body.bones[static_cast<size_t>(large.bone)].at, 3, more.begin() + static_cast<std::ptrdiff_t>(4 * i));

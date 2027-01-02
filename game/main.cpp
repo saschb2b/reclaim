@@ -60,7 +60,7 @@ private:
     bool still_ = false, first_ready_ = false;
     reclaim::Rules rules_, poster_;
     reclaim::SmallOne small_;
-    const bool goes_along_ = std::getenv("RECLAIM_SMALL_ONE") != nullptr;  // A lump to try out. Without that word it is not there.
+    const bool goes_along_ = std::getenv("RECLAIM_SMALL_ONE") != nullptr;  // The chick, to try out. Without that word it is not there.
     reclaim::Hand hand_;
     Clock clock_;
     Size size_{};
@@ -495,7 +495,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     }
     else if (!pages_.continuing) rules_.start_home();
     else screen_.resume(rules_);
-    if (goes_along_) view_.go_with(&small_);
+    if (goes_along_) small_.dry_out(), view_.go_with(&small_);
     bool playing = false;
     const auto keep = [&] {
         if (!trial && playing) pages_.unsaved = !save.write(rules_);
@@ -586,7 +586,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                 if (can) {
                     rules_ = reclaim::Rules();
                     rules_.start_home();
-                    small_ = {};
+                    small_ = {}, small_.dry_out();
                     screen_.begin();
                     if (!prepare(nullptr, rules_)) return !trial && window_.closing();
                     // Whoever switches off now finds the new journey, and not an empty title.

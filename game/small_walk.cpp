@@ -1,6 +1,6 @@
 // A film of a walk with the small one, from the camera of the game. She goes from place to place, and what the small one does comes from its rules alone:
 //   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  or wander=SEED (dice say it)  pace= (0-1)
-//   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  only=1 (it says what happens, and there is no picture)
+//   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  lump=1 (it lies there dry, until she stands beside it)  only=1 (it says what happens, and there is no picture)
 //   still=2,6.5 (pictures of these seconds as OUT-2.0.png, and no film)
 // ffmpeg has to be there for a film. RECLAIM_FILES can be a copy of game/ with other bodies.
 #include <cstdio>
@@ -124,9 +124,10 @@ int main(int argc, char** argv) {
     play.hero.x = number("x", 700), play.hero.y = number("y", 420), play.hero.sits = false;
     play.put_near(play.hero.x, play.hero.y);
     reclaim::SmallOne small;
+    if (given.count("lump")) small.dry_out();
     Showing stage;
     FILE* const film = is_told || !stills.empty() ? nullptr : open_film(out, size);
-    constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground"};
+    constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground", "is a lump of earth", "wakes", "gives", "sleeps"};
     int step = 0, told = -1;
     bool is_calm = false, is_open = false;
     play.drive = [&](reclaim::Input input) {
