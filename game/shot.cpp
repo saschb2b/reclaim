@@ -1,5 +1,5 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
-//   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  days= (since the stone was lifted, up to 3.9)
+//   q=2 (quality 0-3)  land=dry|awake|home|yard (that of the opening, which goes on beyond its gate)  x= y= (where she is)  clock= (0-1, or how dark it is at home)  days= (since the stone was lifted, up to 3.9)
 //   film=KEYS.txt (a film of that instead of a picture, see `Key`)  to=COMMAND (a program that reads its pictures one after the other, 30 for each second, four bytes for each point)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
@@ -9,6 +9,7 @@
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)
+//   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -175,7 +176,7 @@ int main(int argc, char** argv) {
 
     reclaim::Rules rules;
     const std::string land = word("land", "dry");
-    if (land == "home") rules.start_home();
+    if (land == "home" || land == "yard") rules.start_home(land == "yard");
     else rules.start_heath(land == "awake" && !given.count("days"));
     if (given.count("opening")) {
         reclaim::Bench yard;
@@ -196,6 +197,13 @@ int main(int argc, char** argv) {
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
+    rules.gate = number("gate", 1);
+    if (given.count("tea")) {  // tea=GRAN,TAPER,SUGAR from 0 to 1, and a spoon is in each cup that is below 0
+        double told[3] = {0.9, 0.9, 0};
+        std::sscanf(word("tea", "").c_str(), "%lf,%lf,%lf", &told[0], &told[1], &told[2]);
+        for (int i = 0; i < 2; i++) rules.tea.in_cup[i] = std::fabs(told[i]), rules.tea.spoon_in[i] = told[i] < 0;
+        rules.tea.sugar = told[2];
+    }
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     // Some of the pack that have seen her already, all around her

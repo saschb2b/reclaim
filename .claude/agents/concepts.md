@@ -24,7 +24,7 @@ The owner wants "a very rough painting style", and somebody "purely dedicated to
 ## How you go about it
 
 1. **One question,** from the lead: what is needed, for whom, and what it should do to somebody who plays.
-2. **Look first** (skill `look-first`): at the real thing above all, then at how others have solved it. An idea out of one's own head is mostly somebody else's.
+2. **Look first** (skills `look-first` and [find-references](../skills/find-references/SKILL.md)): at the real thing above all, then at how others have solved it. An idea out of one's own head is mostly somebody else's.
 3. **Eight to sixteen on one sheet,** each with a number, a name of two or three words and one sentence. Minutes for each, not hours.
 4. **The lead throws out, and the owner chooses:** "3 and 11". Nobody builds anything before that.
 5. **What is kept** goes into the collection, with its picture in `docs/concepts/`, what it is and why it was chosen. **What is not kept** goes, but for one line [in the research](../../docs/research/concepts.md#what-was-there-and-is-not-wanted) that says what it was and why not, so that nobody paints it twice.

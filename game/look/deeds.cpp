@@ -77,9 +77,14 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     last_shots_ = state.shots;
     // A drink leaves small rings. They spread out from the wet side of the rim.
     for (const Beast& w : state.wolves) {
-        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest || std::fmod(w.t, 1.2) >= seconds) continue;
-        const double x = w.x + 15 * std::cos(w.dir), y = w.y + 15 * std::sin(w.dir);
-        if (state.depth_at(x, y) > 0) rings_.push_back({x, y, 0, 1.4, 33, false});
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest) continue;
+        const double since = std::fmod(w.t, 1.8);
+        for (int crest = 0; crest < 3; crest++) {
+            const double after = since - 0.23 * crest;
+            if (after < 0 || after >= seconds) continue;
+            const double x = w.x + 22 * std::cos(w.dir), y = w.y + 22 * std::sin(w.dir);
+            if (state.depth_at(x, y) > 0) drinks_.push_back({x, y, crest});
+        }
     }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
@@ -108,6 +113,20 @@ void Deeds::show(const Rules& state, Effects& effects) {
     bodies_.shades.clear();
     for (const Told& told : events_) if (told.waits <= 0) answer(state, told, fx);
     events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
+    for (const Ripple& drink : drinks_) {
+        // Only the leading crest has a trough. The two behind it just catch the sky.
+        constexpr float strength[] = {0.64f, 0.31f, 0.16f};
+        const float blue = as_float(state.night());
+        Particle ring = fx.at(drink.x, drink.y, 0.5);
+        ring.shape = Particle::kRing, ring.light = Particle::kShines;
+        ring.seed = drink.crest == 0 ? 32 : 0;
+        ring.colour = ring.last = Colour{1.15f, 0.70f, 0.30f} * (1 - blue) + Colour{0.44f, 0.58f, 0.78f} * blue;
+        // A ring grows thinner with age. Use its last, fine part and let the radius grow separately.
+        ring.life = 420, ring.age = 342, ring.size = 1, ring.grows = 0.33f;
+        ring.fades = 0.15f, ring.strength = strength[drink.crest];
+        fx.add(ring);
+    }
+    drinks_.clear();
     for (const Ring& ring : rings_) {
         const Particle at = fx.at(ring.x, ring.y);
         fx.wave(at, as_float(ring.r), static_cast<int>(ring.lasts * 60), ring.hard ? 0.9f : 0.6f);
@@ -134,13 +153,7 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) {
-        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
-        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
-            at.z += 12.6;  // on the table
-            add_jar(at, to);
-        });
-    }
+    if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
@@ -359,12 +372,10 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
 // --- What grows, and what floats -----------------------------------------------------------------------------------------
 
 void Deeds::show_growth(const Rules& state, Fx& fx) {
-    constexpr double kComes = 0.45, kGoes = 0.9, kSteps = 24;
-    std::vector<double> now;
-    const auto there_of = [](const Growth& one) { return smooth(0, kComes, one.lasts - one.t) * smooth(0, kGoes, one.t); };
-    for (const Growth& one : state.growth) {
-        const double there = std::round(there_of(one) * kSteps) / kSteps;
-        now.insert(now.end(), {static_cast<double>(one.kind), one.x, one.y, there});
+    const bool changed = growing_.follow(state.growth, floor_of, &fx);
+    for (size_t i = 0; i < state.growth.size(); i++) {
+        const Growth& one = state.growth[i];
+        const double there = growing_.amount(i);
         if (one.lasts - one.t < 0.03) {
             const Particle at = fx.at(one.x, one.y);
             if (one.kind == Growth::kRaft) fx.drops(at, 5, 9, 6);
@@ -377,25 +388,9 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         }
         if (one.kind != Growth::kRaft) bodies_.shades.push_back({one.x + 2, one.y + 1.5, one.r * 1.1 * there + 0.5, one.r * 0.62 * there + 0.5, 0.42 * there});
     }
-    if (now == known_ && !blown_.has_changed()) return;
-    known_ = now;
+    if (!changed && !blown_.has_changed()) return;
     bodies_.still.clear();
-    Corners& to = bodies_.still.corners;
-    for (size_t i = 0; i < state.growth.size(); i++) {
-        const Growth& one = state.growth[i];
-        const double there = known_[i * 4 + 3], z = fx.floor_at(one.x, one.y);
-        if (there <= 0) continue;
-        const size_t from = to.size();
-        LooseBodies::Body body;
-        body.x = one.x, body.y = one.y, body.row = one.y + 4;
-        switch (one.kind) {
-        case Growth::kHedge: add_hedge(one, there, z, to), body.grows = true; break;
-        case Growth::kThorn: add_thorns(one, there, z, to); break;
-        case Growth::kLily: add_lily(one, there, z, to); break;
-        case Growth::kRaft: add_raft(one, there, to), body.lies = body.is_land = true; break;
-        }
-        bodies_.still.add(body, from);
-    }
+    growing_.lay(bodies_.still);
     blown_.lay(bodies_.still, floor_of, &fx);
 }
 

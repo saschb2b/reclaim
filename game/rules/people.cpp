@@ -33,6 +33,34 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 
 }  // namespace
 
+// A half circle with their backs to the wind, 24 pixels or more from one to the next. When they change sides, Okka goes round the south of the fire. The others
+// go round the north one after the other, so nobody has to pass anybody. In the west they sit farther north, as the smoke of the near house crosses the south.
+Point Rules::seat_of(Person::Kind who) const {
+    constexpr Point kEast[] = {{34, 19}, {0, -41}, {39, -7}, {25, -30}}, kWest[] = {{-41, -2}, {-40, -28}, {4, -54}, {-20, -46}};  // Okka, Fenna, Tjark and Jelle
+    const Point& from = (sits_east() ? kEast : kWest)[who - Person::kOkka];
+    return {kFire.x + from.x, kFire.y + from.y};
+}
+
+// Taper often rests just south of the fire. Then Okka goes round her and the dog. The others step aside for whoever is in the way, away from the fire.
+Point Rules::way_round(const Person& one, const Point& seat) const {
+    const double side = sits_east() ? 1 : -1, past = side * (one.x - kFire.x), far = length(seat.x - one.x, seat.y - one.y);
+    if (far < 1 || std::abs(past) > 60 || std::abs(one.y - kFire.y) > 76) return seat;
+    if (one.kind != Person::kOkka) {
+        const double x = (seat.x - one.x) / far, y = (seat.y - one.y) / far;
+        const auto is_in_the_way = [&](const Body& other) {
+            const double to_x = other.x - one.x, to_y = other.y - one.y, ahead = to_x * x + to_y * y;
+            return length(other.x - seat.x, other.y - seat.y) >= 14 && ahead > 0 && ahead < std::min(far, 30.0) && std::abs(to_x * y - to_y * x) < 14;
+        };
+        if (!is_in_the_way(hero) && std::none_of(people.begin(), people.end(), [&](const Person& other) { return other.seat && is_in_the_way(other); })) return seat;
+        const double out = (one.x - kFire.x) * y - (one.y - kFire.y) * x > 0 ? 30 : -30;
+        return {one.x + out * y, one.y - out * x};
+    }
+    const bool is_shut = one.y > kFire.y + 50 || (std::abs(hero.x - kFire.x) < 48 && side * (hero.x - one.x) > 4 && hero.y > kFire.y && hero.y < kFire.y + 35);
+    if (!is_shut) return past < -4 ? Point{kFire.x, kFire.y + 21} : seat;
+    if (past >= 11) return seat;
+    return {kFire.x + side * (one.y < kFire.y + 58 ? -32 : 12), kFire.y + 60};
+}
+
 void Rules::step_people(double dt) {
     int number = 0;
     const bool watch = awake && (passed || std::any_of(wolves.begin(), wolves.end(), [](const Beast& w) {
@@ -40,14 +68,22 @@ void Rules::step_people(double dt) {
     }));
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
-        if ((!awake || watch) && (clock >= kToTheFire || is_first_afternoon()) && clock < kDawn) {
+        if ((watch || (!awake && (clock >= kToTheFire || is_first_afternoon()))) && clock < kDawn) {
             constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;
             const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
-            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : (follow ? bank : watch ? by_the_road : kSeats)[one.kind - Person::kOkka];
-            one.wait = one.long_way = 0;
-            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
+            const Point seat = bed ? (one.kind == Person::kTjark ? one.east : one.west) : follow ? bank[one.kind - Person::kOkka] : watch ? by_the_road[one.kind - Person::kOkka] : seat_of(one.kind);
+            const bool at_fire = !bed && !watch;
+            const Point at = at_fire ? way_round(one, seat) : seat;
+            // Taper or somebody else may be in the place or in the way. Then they sit down where they have got to.
+            const bool is_taken = at_fire && length(hero.x - seat.x, hero.y - seat.y) < 14 && length(hero.x - one.x, hero.y - one.y) < 16;
+            one.wait = 0;
+            const bool sets_out = clock >= kGoRound && clock - dt / kDay < kGoRound;
+            if (!at_fire || sets_out || length(one.x - seat.x, one.y - seat.y) > 45) one.long_way = 0;
+            const double far = one.inside || is_taken || one.long_way > 2 ? 0 : walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5);
+            one.walks = far >= (at_fire ? 1 : 4);
+            if (one.walks && at_fire) one.long_way += dt;
             one.seat = !bed && !follow && !one.walks;
             if (!one.walks && watch) one.dir += turn(one.dir, passed ? -0.25 : kPi) * std::min(1.0, dt * 5);
             else if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
