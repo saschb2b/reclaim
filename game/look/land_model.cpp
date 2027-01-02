@@ -396,7 +396,13 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 const double way = (inside + 5 * (noise(x / 40, y / 32, 67) - 0.5) + 1.6 * (noise(x / 7, y / 6, 69) - 0.5)) / 4.2, part = way - std::floor(way), stood = 0.35 + 0.65 * hash(std::floor(way), 3, 70);
                 Tone left = mix(tone(0xB6A27E), tone(0x7C6247), smooth(0.48, 0.72, down));
                 left = mix(left, tone(0x6B7438), 0.40 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
-                left = mix(left, tone(0x3E2E21), 0.72 * (1 - smooth(0.5, 1.9, clod_at(x + 4 * fine, y).crack)) * (1 - smooth(0.45, 0.72, down)));
+                // A few wide cracks, and between them many fine ones, which also run on where it is still damp. No two clods are as large, or it would look paved.
+                constexpr double kFiner = 1.9;
+                const double bent_x = x + 9 * (noise(x / 13, y / 11, 71) - 0.5), bent_y = y + 7 * (noise(x / 12, y / 14, 72) - 0.5);
+                const Clod big = clod_at(0.85 * bent_x, bent_y), small = clod_at(kFiner * bent_x + 400, 1.25 * kFiner * bent_y);
+                left = mix(left, small.own < 0.5 ? tone(0x8E7A5C) : tone(0xCDBC98), 0.42 * std::fabs(small.own - 0.5) * 2 * (1 - smooth(0.45, 0.75, down)));
+                left = mix(left, tone(0x54402D), 0.66 * (1 - smooth(0.3, 2.0, small.crack)) * (1 - smooth(0.60, 0.86, down)) * lerp(0.55, 1, noise(x / 16, y / 13, 73)));
+                left = mix(left, tone(0x3A2A1E), 0.70 * (1 - smooth(0.3, 1.5, big.crack)) * (1 - smooth(0.38, 0.62, down)) * smooth(0.35, 0.60, noise(x / 18, y / 15, 74)));
                 left = mix(left, tone(0x54412E), 0.62 * stood * smooth(0.55, 0.86, part) * (1 - smooth(0.95, 1, part)) * smooth(0.10, 0.30, down));
                 left = mix(left, tone(0xCDBB95), 0.35 * stood * (1 - smooth(0.05, 0.22, part)) * smooth(0.10, 0.30, down));
                 left = mix(left, tone(0x36291E), 0.9 * smooth(0.84, 0.97, down));
