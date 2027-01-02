@@ -39,9 +39,10 @@ int main() {
         {"bed", {"opens"}},
         {"her", {"stands", "walks", "watches", "listens", "gets_up", "at_right", "at_left", "opens", "holds"}},
         {"okka", {"sits", "walks"}},
-        {"fenna", {"sits", "stands", "walks"}},
+        {"fenna", {"sits", "stands", "walks", "runs"}},
         {"tjark", {"sits", "stands", "walks"}},
         {"jelle", {"sits", "stands", "walks"}},
+        {"harm", {"sits", "stands", "walks"}},
         {"small", {"stands", "walks", "runs", "halts", "gazes", "braces", "shows", "stares", "hides", "gives", "sleeps", "lies", "wakes", "pulls"}},
     };
     for (const Who& who : all) {

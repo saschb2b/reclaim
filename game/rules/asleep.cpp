@@ -47,7 +47,7 @@ void Bench::open(State::Part part) {
     if (part == State::kTwelve) {
         h.x = 396, h.y = 226, h.dir = 1.5, h.sits = true;
         Person harm;
-        harm.kind = Person::kFenna;  // the small stand-in
+        harm.kind = Person::kHarm;  // at twelve. He is clay so far.
         harm.x = kGate.x, harm.y = kGate.y, harm.small = true;
         game.people.push_back(harm);
         game.gate = 1;

@@ -19,7 +19,7 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kYoung, kHat, kHeld, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kHarm, kSmall, kYoung, kHat, kHeld, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this

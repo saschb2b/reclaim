@@ -147,7 +147,7 @@ struct Bowl {
 };
 
 struct Person : Body {
-    enum Kind : uint8_t { kHer, kOkka, kFenna, kTjark, kJelle } kind = kHer;
+    enum Kind : uint8_t { kHer, kOkka, kFenna, kTjark, kJelle, kHarm } kind = kHer;
     Point west, east;            // where this one stands in the lee
     bool is_east = true;         // and on which side that is now
     bool seat = false, small = false, walks = false, inside = false;

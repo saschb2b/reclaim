@@ -192,7 +192,7 @@ public:
         }
         for (int i = 0; i < kPieces; i++) if (r.on[i] < (r.have[i] ? 0 : -1) || r.on[i] >= kSkills) return false;
         for (int cell : r.burning) if (cell < 0 || size_t(cell) >= m.cells()) return false;
-        for (const auto& person : r.people) if (person.kind > Person::kJelle || (!home && person.kind == Person::kHer)) return false;
+        for (const auto& person : r.people) if (person.kind > Person::kHarm || (!home && person.kind == Person::kHer)) return false;
         for (const auto& one : r.shots) if (one.kind >= kSkills) return false;
         for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
             for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
