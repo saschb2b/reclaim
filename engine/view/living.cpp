@@ -17,7 +17,7 @@ namespace beyond {
 
 namespace {
 constexpr float kDeep = 64;                                      // As for a hero (hero_figure.cpp): nothing is further from its middle,
-constexpr double kAround = 0.34, kInside = 0.18, kApart = 0.7;   // how wide the lines are, and how much nearer something is that has one
+constexpr double kNear = 1.1, kApart = 0.7;   // so far around it, and if it is so much nearer, something takes light from what is behind it
 constexpr int kGap = 2, kStep = 256;                             // pixels between two of them, and the steps in which their piece of the page grows
 
 int read_texture(Graphics& graphics, const std::string& name, const char* what) {
@@ -81,7 +81,8 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
     for (const Stand& stand : stands) {
         if (!stand.living) continue;
         const Living& living = *stand.living;
-        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, {living.earth[0], living.earth[1], living.earth[2], living.cracks}, 0, 0, 0};
+        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, {living.earth[0], living.earth[1], living.earth[2], living.cracks}, 0, 0, 0, {}};
+        for (size_t i = 0; i < living.holds.size(); i++) one.holds[i] = living.holds[i].is_there() ? &living.holds[i] : nullptr;
         for (size_t i = 0; i < std::min(living.gaps.size(), Living::kGaps); i++) std::copy_n(living.gaps[i].at, 3, &one.gaps[4 * i]), one.gaps[4 * i + 3] = living.gaps[i].wide;
         const HeroBody& body = living.kind->body;
         const double turned = -(living.turned + (camera.is_around() ? camera.turn() : 0)) * 3.14159265358979 / 180, level = camera.sine(), high = camera.cosine();
@@ -89,17 +90,29 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
         body.bend(living.pose, bent_, {});
         one.sizes = body.turns(living.pose, {}, one.turns);
         double left = 0, top = 0, right = 0, low = 0;
+        const auto make_room = [&](const Vector& at) {
+            const Vector place = at * static_cast<double>(living.size);
+            const double across = dot(place, one.right), down = -dot(place, one.up) * rows_;
+            left = std::min(left, across), right = std::max(right, across), top = std::min(top, down), low = std::max(low, down);
+        };
         for (size_t i = 0; i < body.bones.size(); i++) {
             const HeroBody::Bone& bone = body.bones[i];
             if (bone.low[0] > bone.high[0]) continue;
             for (int corner = 0; corner < 8; corner++) {
                 const float at[3] = {bone.at[0] + (corner & 1 ? bone.high : bone.low)[0], bone.at[1] + (corner & 2 ? bone.high : bone.low)[1], bone.at[2] + (corner & 4 ? bone.high : bone.low)[2]};
                 const float* const row = &bent_[12 * i];
-                const auto moved = [&](int k) { return static_cast<double>((row[4 * k] * at[0] + row[4 * k + 1] * at[1] + row[4 * k + 2] * at[2] + row[4 * k + 3]) * living.size); };
-                const Vector place{moved(0), moved(1), moved(2)};
-                const double across = dot(place, one.right), down = -dot(place, one.up) * rows_;
-                left = std::min(left, across), right = std::max(right, across), top = std::min(top, down), low = std::max(low, down);
+                const auto moved = [&](int k) { return static_cast<double>(row[4 * k] * at[0] + row[4 * k + 1] * at[1] + row[4 * k + 2] * at[2] + row[4 * k + 3]); };
+                make_room({moved(0), moved(1), moved(2)});
             }
+        }
+        for (const Living::Holds* const held : one.holds) {  // However it is turned, it stays within this ball.
+            if (!held) continue;
+            const HeroBody::Bone& bone = held->kind->body.bones[static_cast<size_t>(held->part)];
+            double reach = 0;
+            for (int k = 0; k < 3; k++) reach += std::pow(std::max(std::fabs(static_cast<double>(bone.low[k])), std::fabs(static_cast<double>(bone.high[k]))), 2);
+            reach = std::sqrt(reach);
+            const Vector at{static_cast<double>(held->at[0]), static_cast<double>(held->at[1]), static_cast<double>(held->at[2])};
+            for (const Vector& way : {one.right, one.up}) make_room(at + way * reach), make_room(at - way * reach);
         }
         one.left = static_cast<int>(std::floor(left)) - 1, one.top = static_cast<int>(std::floor(top)) - 1;
         one.width = static_cast<int>(std::floor(right)) + 2 - one.left, one.height = static_cast<int>(std::floor(low)) + 2 - one.top;
@@ -273,37 +286,47 @@ void LivingPage::draw_bodies(int surface, Shader shader) {
         uint32_t quads = 0;
         for (const HeroBody::Part& part : one.kind->body.parts) quads += part.quads;
         graphics_.draw_mesh(one.kind->mesh, 0, quads, shader == kColours ? one.kind->colour : one.kind->shape);
+        for (const Living::Holds* const held : one.holds) {
+            if (held) draw_held(*held, shader);
+        }
     }
     graphics_.set_depth(0);
     graphics_.set_filter(false);
     graphics_.reset_target();
 }
 
-void LivingPage::finish(int to, Shader shader, int top, int painted) {
+// On the same piece of the page and with the same depths, right after the one who holds it. So Right, Up and Eye stay as they are.
+void LivingPage::draw_held(const Living::Holds& held, Shader shader) {
+    const LivingKind& kind = *held.kind;
+    const size_t bone = static_cast<size_t>(held.part);
+    HeroPose pose = kind.body.at_rest();
+    pose.bones[bone].turn = held.turn;
+    std::copy_n(held.at, 3, pose.bones[bone].at);
+    std::vector<float> turns;
+    kind.body.turns(pose, {}, turns);
+    const auto uniform = [&](const char* name) { return graphics_.find_uniform(graphics_.shader(), name); };
+    graphics_.set_uniform(uniform("Bones"), turns.data(), turns.size());
+    const std::array<float, 4 * Living::kGaps> none{};
+    graphics_.set_uniform(uniform("Gaps"), none.data(), none.size());
+    const std::array<float, 12> nothing_grows{};
+    graphics_.set_uniform(uniform("Grows"), nothing_grows.data(), nothing_grows.size());
+    for (const HeroBody::Part& part : kind.body.parts) {
+        if (part.name == kind.body.bones[bone].name) graphics_.draw_mesh(kind.mesh, part.first, part.quads, shader == kColours ? kind.colour : kind.shape);
+    }
+}
+
+void LivingPage::finish(int to, Shader shader, int top) {
     graphics_.set_target(to);
     graphics_.set_shader(shaders_[shader]);
-    const float across = 1 / static_cast<float>(made_wide_), down = 1 / static_cast<float>(made_high_), page = 1 / static_cast<float>(graphics_.width(to)), rows = 1 / static_cast<float>(graphics_.height(to));
-    const float around = static_cast<float>(std::max(kAround * fine_, 1.0)), inside = static_cast<float>(std::max(kInside * fine_, 0.8));
+    const float across = 1 / static_cast<float>(made_wide_), down = 1 / static_cast<float>(made_high_), near = static_cast<float>(kNear * fine_);
+    put(graphics_, "Point", {across, down});
+    put(graphics_, "Near", {near * across, near * down});
     put(graphics_, "Step", static_cast<float>(kApart / (2 * static_cast<double>(kDeep))));
     put(graphics_, "Flash", 0.0f);
     put_texture(graphics_, "Slopes", seen_[1], 0);
     put_texture(graphics_, "Depths", depths_[0], 0);
-    if (painted) {
-        put_texture(graphics_, "Painted", painted, 0);
-        put(graphics_, "OnPage", {0, static_cast<float>(top) * rows, page / across, rows / down});
-    }
-    const auto put_lines = [&](float much) { put(graphics_, "Lines", {around * across * much, around * down * much, inside * across * much, inside * down * much}); };
-    const auto put_piece = [&](const Area& of) {
-        const float left = static_cast<float>(of.x), up = static_cast<float>(of.y), right = left + static_cast<float>(of.width), low = up + static_cast<float>(of.height);
-        put_part(graphics_, seen_[0], {left, static_cast<float>(top) + up, right, static_cast<float>(top) + low}, {left * across, up * down, right * across, low * down});
-    };
-    put_lines(1);
-    put_piece({0, 0, wide_, high_});
-    if (shader == kPaint) {  // Those with less of a line once more, each by itself
-        for (const One& one : all_) {
-            if (one.cell.width > 0 && one.line < 1) put_lines(one.line), put_piece(one.cell);
-        }
-    }
+    const float up = static_cast<float>(top), right = static_cast<float>(wide_), high = static_cast<float>(high_);
+    put_part(graphics_, seen_[0], {0, up, right, up + high}, {0, 0, right * across, high * down});
     graphics_.set_shader(-1);
     graphics_.reset_target();
 }
@@ -332,8 +355,8 @@ void LivingPage::draw(int colours, int shapes, int top) {
     graphics_.set_blending(false);
     draw_bodies(seen_[0], kColours);
     draw_bodies(seen_[1], kSlopes);
-    finish(colours, kPaint, top, 0);
-    if (shapes) finish(shapes, kShape, top, colours);
+    finish(colours, kPaint, top);
+    if (shapes) finish(shapes, kShape, top);
     graphics_.set_blending(blending);
 }
 

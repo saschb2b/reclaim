@@ -156,7 +156,7 @@ I found nobody who says how down is made for a body of fifty pixels, and nothing
 | Animals | The same measures work [on dogs and cats, and for children, too](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884) | |
 | Who needs help | Young that need care were rated [cuter than young that manage alone](https://phys.org/news/2015-06-infant-animals-cute.html), birds as well. A small study | It looks as if the wind could carry it off, and it can |
 | Walk | Dots that walk like a baby look clumsy, and [the clumsier, the more people want to help](https://www.researchsquare.com/article/rs-6320584/v1). They looked cute, too, but that was weak. Not yet checked by others | Short steps, a body that rolls from side to side, and a stumble now and then |
-| Sleep | On its first day a chick rests [60% of the time under the hen, and 10% from day 13](https://agris.fao.org/search/en/records/65de17506eef00c2ce9fb23f) | When she stands for long, it creeps under her cloak. Late in the game it does so less often. That shows how it grows, with the same body |
+| Sleep | On its first day a chick rests [60% of the time under the hen, and 10% from day 13](https://agris.fao.org/search/en/records/65de17506eef00c2ce9fb23f) | When she stands for long, it creeps between her boots. Late in the game it does so less often. That shows how it grows, with the same body |
 | Voice | Two calls: [twitters when all is well, and peeps when it is alone](https://journalpub.escholarship.org/uclapsych_ijcp/article/5097/galley/2976/download). It peeps [with its head up and twitters with its head down](https://vtechworks.lib.vt.edu/bitstreams/5ca99565-1554-45bf-a713-bfe7821eeabb/download) | **Head up and still: something is wrong. Head down and busy: all is well.** Without a sound, and it can be seen from above |
 
 ### What wears out, and what does not
@@ -263,6 +263,15 @@ Looked up on 29 December 2026, after the lead had seen the film: the reason has 
 **Does it explain too much?** *Mine:* no, as long as three things hold. There is no egg and no shell, only sand that the wind takes off it. Nobody in the game says a word about it. And one sees *that* it opens its eyes for the first time, not why it lay there. What it does tell is new: those who get up out of the ground have a first day. And it tells something about Taper without a word, since she was brought up by somebody who was not her mother, either.
 
 So the second in the film goes like this: eyes shut in her lee, the sand runs off, the eyes open, the head goes up to her face and stays there. Then nothing, until she takes a step.
+
+### How a young plover moves its head
+
+Looked up on 2 January 2027 for four things that only the round one does on [the first night](../FIRST-NIGHT.md#if-it-is-the-long-one-or-the-flat-one). I went through [a film of a lapwing and its chicks](https://commons.wikimedia.org/wiki/File:Kievit_met_donsjongen-4961664.webm), four seconds at a time in ten pictures a second.
+
+- **It stands still, and then its head is somewhere else.** The chick holds a pose for one or two seconds. The next one is there after one or two pictures, so after an eighth of a second or so. Ours does the same when it looks into the bottle, looks back or asks.
+- **It gets tall when it wants to see far.** The neck goes up and the whole body stands steeper. Busy on the ground, it is as wide as it is high.
+- **Birds look at something with one eye, several times, and then with the other one.** That is measured in [starlings](https://link.springer.com/doi/10.1007/s00265-018-2455-0), of which I read only the summary. So the round one looks into the bottle with its left eye, goes nearer, and then does it with its right eye.
+- **Ours and no animal's:** its cheek on the jar, and the look up at Taper after it has heard something. I found nothing about how a young plover listens.
 
 ## What does not fit together, and what is missing
 

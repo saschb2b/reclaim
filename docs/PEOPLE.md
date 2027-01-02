@@ -49,7 +49,7 @@ What she keeps from Okka:
 
 | When | What | What she says instead |
 | --- | --- | --- |
-| **On the first evening** | Gran wanted to tell her something about that night, and Taper asked her to wait until breakfast | "No. She didn't tell me." That is true, and she knows that it is not all |
+| **On the day after the first evening** | Gran wanted to tell her something about that night, and Taper asked her to wait until breakfast | "No. She didn't tell me." That is true, and she knows that it is not all |
 | **When she comes back to the heath** | She has read Gran's letters. She knows that Gran had promised to take Geske away, that both fell asleep, and that Gran shut the spring | That they will talk when she is back |
 | **On the way up from the bottom** | Nothing any more. She gives Okka the letters | |
 
@@ -84,13 +84,15 @@ Four people live here now. When Okka was a child there were about sixty. They bu
 
 About seventy-six, the oldest at the camp.
 
+Okka lives in the northwest house. Just south of her door she keeps the wash tub on the right and a few rows of beans on the left, even in the dry years.
+
 - **Wants this year:** to stay in her own house as long as she can, and to get the beans through the summer. She has wanted to see Rike again for fifty years.
 - **Worries about:** the other three, because four people are too few. She would also like to know whether her brother Wim is still alive.
 - **Knows about Gran:** that the two had quarrelled, that Rike kept watch that night, and that she was gone in the morning. Okka thinks that Rike left because of her. Her mother was dead, and the spring stayed dry. So she thinks that her mother died for nothing.
 - **The others:** she has known Jelle since he was a boy. She tells Tjark when he works too much, and she teaches Fenna to read. She is kind to Taper as soon as she understands who she is.
 - **All day:** she waters the beans with what is left from washing, cooks for all four and mends. At night she does not sleep well, so she sits by the fire longer than the others.
 - **Against Taper:** she does not want anybody to go up to the stone. She has lost her mother there, and since then nobody has had to go. She would like to bury Rike beside the houses, with all the others. This is a good reason, and Taper has nothing to say against it except that she has promised.
-- **Does not talk about:** that she told her mother to go. On the first evening she only says that Rike left in the night in which her mother died. After the second shore she tells Taper the rest: "She did not want to go, and I told her to." Her mother had asked her at the door whether it could not wait for a year.
+- **Does not talk about:** that she told her mother to go. On [the first evening](FIRST-EVENING.md) she only says that the hills are not her only reason. On the next day she says that Rike left in the night in which her mother died. After the second shore she tells Taper the rest: "She did not want to go, and I told her to." Her mother had asked her at the door whether it could not wait for a year.
 
 > **Okka:** You must be hungry. Sit down, and I'll see what's left in the pot.
 

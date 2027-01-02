@@ -2,6 +2,7 @@
 import contextlib
 import io
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -186,6 +187,31 @@ class AwayTests(unittest.TestCase):
         self.assertEqual(len(stays), away.KEEP + 1)
         self.assertIn(COMMIT[:8], stays)
         self.assertIn('my-pictures', stays)
+
+
+class ConnectionTests(unittest.TestCase):
+    LOST = 1, 'Get "https://api.github.com/": net/http: TLS handshake timeout'
+
+    def ask(self, *ends, words=('api', 'repos/some/where')):
+        """What one gets when `gh` ends like this, try after try, and how many tries it took."""
+        ends = [subprocess.CompletedProcess([], code, '77\n', said) for code, said in ends]
+        with mock.patch.object(away.subprocess, 'run', side_effect=ends) as run, mock.patch.object(away.time, 'sleep'):
+            try:
+                result = away.gh(*words)
+            except SystemExit as stop:
+                result = str(stop.code)
+        return result, run.call_count
+
+    def test_a_lost_connection_gets_two_more_tries(self):
+        self.assertEqual(self.ask(self.LOST, self.LOST, (0, '')), ('77', 3))
+        self.assertEqual(self.ask(self.LOST, self.LOST, self.LOST), (self.LOST[1], 3))
+
+    def test_a_refusal_ends_it_at_once(self):
+        refused = 1, 'gh: Not Found (HTTP 404)'
+        self.assertEqual(self.ask(refused), (refused[1], 1))
+
+    def test_nothing_is_started_twice(self):
+        self.assertEqual(self.ask(self.LOST, words=('workflow', 'run', 'ci.yml')), (self.LOST[1], 1))
 
 
 class WorkflowTests(unittest.TestCase):

@@ -251,8 +251,8 @@ void MovingShade::draw_marks(const Frame& frame, bool upper) {
             if (feet.empty()) stands_there(left + static_cast<double>(hull.x), top + static_cast<double>(hull.y), static_cast<double>(hull.wide), static_cast<double>(hull.deep), hull.is_round);
         } else {
             const double x = stand.touch.x + stand.spot.aside, y = stand.spot.y + stand.touch.y - stand.spot.foot, half = stand.touch.half, deep = stand.touch.reaches();
-            // Under a foot it is of no use, so it lies a little towards where the shadow goes, or towards us.
-            lay(x + across * 4, y + 0.7 + down * 3, half + 2, deep + 2, touch, {0.42f, 0.42f, true});
+            // It lies right under him, small and soft, so that his feet touch the ground. A little of it shows towards where the shadow goes.
+            lay(x + across * 1.2, y + 0.2 + down * 0.9, half + 2.5, deep + 2.5, std::min(touch * 1.2f, 1.0f), {0.30f, 0.30f, true});
             if (around > 0) lay(x, y + 1.5, half + kBeside, deep + kBeside * 0.7, around, {0.25f, 0.25f, true});
         }
     }

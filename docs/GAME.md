@@ -108,9 +108,9 @@ In the yard, press Use for the next line of a conversation. A call across the ya
 
 ## Taper
 
-She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
+She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a short green coat without sleeves, with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
 
-The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. *Proposal:* she glides because she has that coat. Plait and coat tails show where the wind goes.
+The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. Plait and coat tails show where the wind goes.
 
 ## What lives here
 
@@ -227,7 +227,7 @@ Choose Stay in the green garden and the words go away. You can walk at once.
 
 ## Going on later
 
-The title shows the place and hour of your last save. Choose Continue. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. In the opening the game remembers the beginning of each part. Press Dodge to see the sign. Hold for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
+The title shows the place and hour of your last save. Choose Continue. If you were away for two days or more, and it is quiet where she is, Taper sits beside the jar, looks where she wants to go and says one sentence to Gran ([why](research/coming-back.md)). Any press gets her up at once. There is one journey. New journey stands below it and asks once before it takes the place of the old one. After the last evening it is the same. The old file stays beside the new one as `journey.old`, only the last one, for a rescue by hand. In the opening the game remembers the beginning of each part. Press Dodge to see the sign. Hold for one second to leave that part. Release it before leaving the next. The game saves when you rest, lay down the ashes, enter a new place, open or close a choice of pieces and pause. It also saves every 45 seconds of play and before closing the window. If it cannot read your journey, it leaves the file alone and tells you before you play.
 
 ## What is there
 
@@ -239,12 +239,12 @@ The title shows the place and hour of your last save. Choose Continue. There is 
 | Hills, and mountains that close a land in | One step in the ground is there, with turf that hangs over bare stone. The plan of the large land stands, and nothing of it is built |
 | The ground in layers, as in [the direction](DIRECTION.md) | One place as a trial, where the way crosses an old channel. It has the relief, the old stones and patches of low plants. The closed carpet, the earth that climbs over each edge and the pools of light are missing, and the rest of the heath has none of it |
 | Rabbits, fish and what one eats | Not there |
-| The sidekick | The first of three, a chick of a bird that nests on the heath, to try out and on the heath only. It is there if one starts the game with `RECLAIM_SMALL_ONE=1`. It lies near Taper as a dry lump of earth with a shoot, and the wind blows crumbs off it until she stands before it. Stand beside it for a moment: the earth cracks and falls off one half of its face, and one eye opens and looks at her. Then it shakes off the rest, gets up and comes along. It hides its water from the wind, gives a little of it when the jar stands on the ground, and falls asleep when she rests. Nobody fills it again yet, she does not kneel down for it, and a saved journey does not know it. Its rules are in `game/rules/small_one.h` |
+| The sidekick | The first of three, a chick of a bird that nests on the heath, to try out and on the heath only. It is there if one starts the game with `RECLAIM_SMALL_ONE=1`. It lies near Taper as a dry lump of earth with a shoot, and the wind blows crumbs off it until she stands before it. Stand beside it for a moment: the earth cracks and falls off one half of its face, and one eye opens and looks at her. Then it shakes off the rest, gets up and comes along. It hides its water from the wind, gives a little of it when the jar stands on the ground, and falls asleep when she rests. It has [five calls](research/small-voice.md#its-voice). Nobody fills it again yet, she does not kneel down for it, and a saved journey does not know it. Its rules are in `game/rules/small_one.h` |
 | The heath, the house and Taper in the picture of the engine | There, in `game/look`, at every hour, dry and green |
 | Who hunts on the heath | There, with a body for everything they do. They are pieces of the heath that are hollow. Asleep each is a hill, awake it goes on its rim, and beaten its roof falls in and it lies there as a low patch of broken turf. On each grows something else. There are six, and by day they sleep around the stone. The sixth oversleeps, and its grass is flat on one side |
 | The people | The woman at home has a body of her own. The others are plain clay, in their true size and with a posture for what they do |
 | The ones in the mud, the old one, sheep, the dog | Plain clay as well |
 | What her deeds do to the land: leaves, stones, fire, gusts, rings, and what grows for a while | There, in `game/look/deeds.h`, and still rough |
-| Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. No voices, no water, no beasts, no music |
+| Sound | At home, in `game/sound`, and rough: the wind, her steps on earth and grass, the fire and the breath under the doorstep. Nobody but the chick has a voice, and there is no water, no beasts, no music |
 | A program that one can play | From her house to the green garden with a controller or keys. One journey and its settings |
 | Levels and ranks of skills | Not there |

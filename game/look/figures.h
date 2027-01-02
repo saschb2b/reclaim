@@ -19,7 +19,7 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kYoung, kHat, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kYoung, kHat, kHeld, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
@@ -27,7 +27,8 @@ public:
     void begin() { all_.clear(); }  // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     const Snorer* snorer = nullptr;                  // whose breath the sixth hill shows, stepped before this
-    const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
+    const SmallOne* small_one = nullptr;             // who goes with her, if anybody does,
+    const SmallOne* other_one = nullptr;             // and who still lies there as a lump, for that one to pull
     // How much of each third of the earth is still on it (Living::earth). The last one is off before it opens an eye.
     static double earth_on(const SmallOne& small, int third);
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
@@ -103,6 +104,8 @@ private:
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
     Shown shown_of(One& one, const SmallOne& small, const Rules& state) const;
+
+    void hold(One& one, const Rules& state) const;  // what it has in its hands, after `show`
 
     beyond::Graphics& graphics_;
     std::array<beyond::LivingKind, kKinds> kinds_;

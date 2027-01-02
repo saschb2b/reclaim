@@ -149,6 +149,30 @@ def hat_walks(t):
     return hidden(p)
 
 
-MOVES = dict(stands=dict(pose=stands, seconds=3.6, loop=True), creeps=dict(pose=creeps, seconds=.67, loop=True, ahead=20.0 / .67), walks=dict(pose=walks, seconds=.30, loop=True, ahead=28.8 / .30), runs=dict(pose=runs, seconds=.30, loop=True, ahead=40.0 / .30),
+# ---- The basket for the beans ----
+# As wide as her arms reach, and she holds it by both ends. Its rim is oval, and this far to each side, ahead of her and up (rooms builds it, and Figures::basket in game/look/figures.cpp says where it is)
+RIM = 4.2, -4.7, 7.6
+
+
+def holds_it(p, up):
+    hand = lambda s: (*arm(s, RIM[0] + .15, RIM[1] + .25, RIM[2] - .2 + up, (-.9, -.45, 0), (-.35, -.8, .45))[:3], (s * .8, .5, -.6))
+    return dict(p, left=hand(1), right=hand(-1), loose=dict(right=0, left=0), fingers={1: .6, -1: .6}, shrug={1: (4, 0), -1: (4, 0)})
+
+
+def carries(t):
+    """Short steps with a wide stand, all of her leans back against it, and she looks past it for the ground."""
+    on = .30
+    beat, side = math.cos(TAU * 2 * (t - on / 2)), math.cos(TAU * (t - on / 2))
+    swing = math.sin(TAU * (t - on / 2))
+    p = dict(STANDS, hips=(.45 * side, -.05, -.10 - .18 * beat), below=(-5 * swing, -7, 5 * side), above=(4 * swing, -9, -6 * side), head=(8, -4 + 2 * beat, 3 * side), **both_feet(t, ahead=20.0, on=on, lift=.8, knee=.3, apart=1.05), blow=.2, gust=t)
+    return dict(holds_it(p, -.35 * math.cos(TAU * 2 * (t - .19))), swing=(.03 - .05 * beat, .05))
+
+
+def holds(t):
+    p = alive(dict(STANDS, hips=(0, -.05, -.08), below=(0, -7, 0), above=(0, -9, 0), head=(4, -6, 0)), t, .6)
+    return dict(holds_it(p, .08 * wave(t, 2, .1)), shows=dict(shut=lids(t, .3, .75)))
+
+
+MOVES = dict(stands=dict(pose=stands, seconds=3.6, loop=True), creeps=dict(pose=creeps, seconds=.67, loop=True, ahead=20.0 / .67), carries=dict(pose=carries, seconds=.40, loop=True, ahead=20.0 / .40), holds=dict(pose=holds, seconds=3.6, loop=True), walks=dict(pose=walks, seconds=.30, loop=True, ahead=28.8 / .30), runs=dict(pose=runs, seconds=.30, loop=True, ahead=40.0 / .30),
              looks_back=dict(pose=looks_back, seconds=.30, loop=True, ahead=40.0 / .30), touches=dict(pose=touches, seconds=.7), rests=dict(pose=rests, seconds=3.8, loop=True), lets_go=dict(pose=lets_go, seconds=.9), cheers=dict(pose=cheers, seconds=.9, loop=True),
              hat_stands=dict(pose=hat_stands, seconds=3.0, loop=True), hat_walks=dict(pose=hat_walks, seconds=.5, loop=True, ahead=20.0 / .5))

@@ -7,6 +7,7 @@
 namespace reclaim {
 
 const Line kUpperBrook{{1230, 342}, {1195, 410}, {1120, 490}, {1050, 560}, {1010, 615}};
+const Line kThread{{1010, 610}, {1004, 648}, {968, 684}, {918, 716}, {880, 770}, {806, 806}, {735, 835}};
 const Line kLowerBrook{{735, 835}, {600, 885}, {480, 960}, {420, 1060}, {390, 1210}};
 
 namespace {
@@ -343,6 +344,16 @@ Water water_at(double x, double y) {
     return {std::max({upper, lower, lake}), when};
 }
 
+double inside_now(double x, double y, int shores_lost) {
+    const double full = water_at(x, y).inside;
+    if (shores_lost <= 0 || full < -kShore) return full;
+    const double wobble = (noise(x / 38, y / 38, 5) - 0.5) * 14;
+    const Beside up = beside(x, y, kUpperBrook), low = beside(x, y, kLowerBrook), thread = beside(x, y, kThread);
+    const double upper = lerp(9, 25, smooth(0, 0.3, up.along)) + wobble * 0.4 - up.far, lower = 25 + wobble * 0.4 - low.far;
+    const double wide = lerp(11, 24, std::max(1 - smooth(0, 0.14, thread.along), smooth(0.86, 1, thread.along)));
+    return std::min(full, std::max({upper, lower, wide + wobble * 0.5 - thread.far, full - kShore * shores_lost}));
+}
+
 double sand_at(double x, double y) { return kSands.inside(x, y) + 62 * (noise(x / 74, y / 74, 11) - 0.5) + 16 * (noise(x / 15, y / 15, 12) - 0.5); }
 
 double dune_at(double x, double y) {
@@ -384,16 +395,19 @@ static bool is_way_to_door(double x, double y) {
 
 Land make_home(bool yard) {
     Land land = yard ? empty_land(true, kYardWidth, 552) : empty_land(true, 760, 440);
+    // Where they go to pick the beans, and the short grass either side of the worn strip.
+    const Line beans{{468, 284}, {471, 225}, {465, 152}, {468, 100}, {425, 93}, {374, 94}};
     const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}, {960, 310}};
     size_t i = 0;
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++, i++) {
             const double x = (column + 0.5) * kCell, y = (row + 0.5) * kCell;
-            const bool on_path = beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
+            const double edge = yard ? beside(x, y, beans).far - (8 + 3 * (noise(x / 20, y / 20, 84) - 0.5)) : 14;
+            const bool on_path = edge < 0 || beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
                                  length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25 || is_way_to_door(x, y) || Gate::sweeps(x, y) ||
                                  length((x - kWoodPile.x - 4) / 1.9, y - kWoodPile.y + 2) < 24;
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
-            if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
+            if (!on_path) land.full[i] = static_cast<float>(smooth(0, 14, edge) * clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
             if (x < 14 || y < 34 || y > 426 || x >= 760 || (x > 750 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
             land.when[i] = land.green[i] = 9;
         }
