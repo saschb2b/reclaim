@@ -1,0 +1,2 @@
+- **Gran dozes on her bench.** Her hat shows what she knows: it breathes, sniffs, turns to a noise, and sometimes one finger lifts it.
+- **Taper is six at the beginning.** She has two plaits and jam round her mouth. She creeps in hops on tiptoe, and the hat comes down to her shoulders.
