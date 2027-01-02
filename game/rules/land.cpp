@@ -285,7 +285,6 @@ Land build_heath() {
     land.things.push_back({Thing::kStone, kSpring.x, kSpring.y, 0, 0, 0, 0});
     land.things.push_back({Thing::kPod, 1052, 756, 0, 0, 0, 0});
     land.things.push_back({Thing::kSign, kSign.x, kSign.y, 0, 0, 0, 0});
-    block(land, Wash::kTub.x, Wash::kTub.y, 6);
     block(land, kSpring.x, kSpring.y - 34, 9);
     block(land, kSpring.x, kSpring.y - 2, 9);
     block(land, kFire.x, kFire.y - 2, 8);
