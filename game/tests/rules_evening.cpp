@@ -169,7 +169,8 @@ void first_day() {
     const auto& okka = g.people.front();
     g.put_near(okka.x - 12, okka.y);
     g.press(button(&Input::act));
-    check(!g.waits_for_okka && g.saying.there(), "talking to Okka starts the clock");
+    check(!g.waits_for_okka && g.saying.there(), "talking to Okka ends the wait");
+    check(g.wait(30, [&] { return !g.talk.on(); }) && g.clock < 0.471, "the evening comes only when she has said all of it");
     g.run(21);
     check(g.wolves.front().trip == Beast::kOut, "the first hill gets up");
     g.sleep_until(0.62);

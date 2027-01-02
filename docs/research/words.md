@@ -26,7 +26,7 @@ None of them has a box, a frame or a portrait. Behind the letters it gets a litt
 
 ## The rules
 
-- One person speaks at a time, in rows of 32 letters. Most lines take one or two rows, and four is the most. In a talk the next line comes with the button.
+- One person speaks at a time, in rows of 32 letters. Most lines take one or two rows, and four is the most: 23 words or 115 letters. Of pieces of our own texts with so many letters, 1 in 100 needs a fifth row, and with 120 letters 8 in 100. In a talk the next line comes with the button.
 - While the player creeps, runs or fights, a line has one row, because nobody can read more then.
 - The H is 8.8 high on a page of 400 x 300. That makes whole letters of 46 pixels at 1080p.
 - The words go with the head, and never slide from one person to another. 0.3 seconds lie between two voices.

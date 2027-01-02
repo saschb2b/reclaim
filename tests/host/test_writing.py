@@ -66,7 +66,11 @@ class CountTests(unittest.TestCase):
     def test_it_finds_somebody_who_says_more_than_fits_on_the_screen(self):
         fits = 'I have walked for three days, and I would like to sit down now. May I put this here for a while?'
         remarks = list(script.remarks([('Taper', fits), ('Okka', fits + ' It is heavy, and I do not want to drop it.')]))
-        self.assertEqual(remarks, ['Okka fills 5 rows at once: "I have walked for three ..."'])
+        self.assertEqual(remarks, ['Okka says 33 words with 139 letters at once, which need 5 rows: "I have walked for three ..."'])
+
+    def test_it_allows_23_words_or_115_letters_at_once(self):
+        for said, many in (('so ' * 22 + 'so.', 0), ('so ' * 23 + 'so.', 1), ('abcdefg ' * 14 + 'ab.', 0), ('abcdefg ' * 14 + 'abc.', 1)):
+            self.assertEqual(len(list(script.remarks([('Okka', said)]))), many, said)
 
     def test_it_runs_on_a_page_of_ours_and_on_one_without_lines(self):
         ran = subprocess.run([sys.executable, str(SCRIPT), str(ROOT / 'docs/TEN-MINUTES.md'), str(ROOT / 'README.md')], capture_output=True, text=True, encoding='utf-8', check=True)

@@ -115,6 +115,27 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_growth(state, fx);
     show_leaves(state, fx);
     fires_.show(state, fx);
+    show_talk(state, fx);
+}
+
+// The jar between two who talk, the empty stool at the fire, and the spark on a sleeve
+void Deeds::show_talk(const Rules& state, Fx& fx) {
+    const auto stands = [&](const Point& at, double half, auto&& add) {
+        const size_t from = bodies_.moving.corners.size();
+        LooseBodies::Body body;
+        body.x = at.x, body.y = at.y, body.row = at.y + half * 0.6;
+        add(Vector{at.x, at.y, fx.floor_at(at.x, at.y)}, bodies_.moving.corners);
+        bodies_.moving.add(body, from);
+        bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
+    };
+    if (state.jar.is_down) stands(state.jar.at, 3.3, add_jar);
+    if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
+    const Talk::Step* const now = state.talk.now();
+    if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
+    const Person& one = state.people[static_cast<size_t>(state.talk.who)];
+    Particle spark = fx.at(one.x + 5 * std::cos(one.dir + 0.9), one.y + 5 * std::sin(one.dir + 0.9), 13, 3);
+    fx.glow(spark, 5, kFlames, 0.6f);
+    if (fx.passed() && fx.chance() < 0.3f) fx.ember(spark, kFlames, 0.4f);
 }
 
 // --- What has just happened --------------------------------------------------------------------------------------------
