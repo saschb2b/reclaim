@@ -70,14 +70,14 @@ void press(const std::vector<OldPrint>& prints, std::vector<Dent>& to) {
         };
         switch (print.kind) {
         case OldPrint::kBoot: to.push_back({print.x, print.y, std::cos(print.way), std::sin(print.way), print.deep, print.size, print.size, true}); break;
-        case OldPrint::kSlip: dent(0, 0, 0, 0.9, 5.5); break;
+        case OldPrint::kSlip: dent(0, 0, 0, 1.15, 5.0); break;
         case OldPrint::kHand:
             // The heel of the hand, and five fingers that are spread as far as they go. The thumb is on the inner side.
             dent(0, -1.0, 0, 1.6, 1.5);
             for (int finger = 0; finger < 5; finger++) {
                 constexpr double kTurned[] = {-1.25, -0.52, -0.16, 0.20, 0.60}, kLong[] = {1.15, 1.40, 1.60, 1.45, 1.15};
-                const double turned = side * kTurned[finger], far = 1.75 + kLong[finger];
-                dent(std::sin(turned) * far, std::cos(turned) * far - 1.0, turned, 0.58, kLong[finger]);
+                const double turned = side * kTurned[finger], far = 1.95 + kLong[finger];
+                dent(std::sin(turned) * far, std::cos(turned) * far - 1.0, turned, 0.66, kLong[finger]);
             }
             break;
         }
