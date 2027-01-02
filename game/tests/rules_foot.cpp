@@ -1,5 +1,6 @@
 // Her hand reaches 30 pixels. How many times has a sleeper heard her by then?
 #include "play.h"
+#include "engine/core/gust.h"
 
 using namespace reclaim;
 using beyond::check;
@@ -25,6 +26,7 @@ void first_sound() {
 void boards() {
     Play g;
     g.start_heath();
+    g.wind.strong = 0;
     g.put(318, 240);
     const auto here = static_cast<size_t>(g.land.at(320, 240));
     g.land.ground[here] = Ground::kBoards;
@@ -40,16 +42,119 @@ void boards() {
     }
 }
 
+float grass(double x, double y, int step) {
+    return beyond::GustWave::at(static_cast<float>(x), static_cast<float>(y), static_cast<float>(step), 1, 0);
+}
+
+// A footfall on every step of two minutes at the same place. The grass is the player's clock.
+void underfoot() {
+    Play g;
+    g.start_heath();
+    g.blow(0);
+    const auto here = static_cast<size_t>(g.land.at(320, 240));
+    g.land.ground[here] = Ground::kGrass;
+    g.land.grass[here] = g.land.full[here] = 0.4f;
+    Input run{1, 0};
+    run.run = true;
+    int still = 0, bent = 0, wrong = 0;
+    for (int step = 1; step <= 120 * 60; ++step) {
+        g.hero.x = 317.5, g.hero.y = 240, g.hero.dir = 0, g.hero.stride = 30, g.hero.run = 1;
+        g.press(run);
+        if (g.heard.size() != 1) { wrong++; continue; }
+        const Noise& sound = g.heard.front();
+        const float wave = grass(sound.x, sound.y, step);
+        if (wave > 0.60) bent++, wrong += std::abs(sound.r - 54) > 1e-6;
+        if (wave < 0.35) still++, wrong += std::abs(sound.r - 120) > 1e-6;
+    }
+    std::printf("Two minutes, %d still, %d bent, %d wrong.\n", still, bent, wrong);
+    check(still && bent && !wrong, "the grass and the ears agree at every step");
+}
+
+// Run from rest each time the bent grass reaches her on the dry heath.
+void run_along() {
+    Play start;
+    start.start_heath();
+    start.blow(0);
+    start.put(320, 240);
+    for (bool along : {false, true}) {
+        int count = 0, longest = 0, total = 0;
+        double distance = 0;
+        for (int step = 1; step <= 120 * 60; ++step) {
+            if (grass(320, 240, step) < 0.6 || grass(320, 240, step - 1) >= 0.6) continue;
+            auto g = start;
+            g.time = step / 60.;
+            Input run{along ? 1. : 0., along ? 0. : 1.};
+            run.run = true;
+            int n = 0;
+            while (n < 10 * 60) {
+                g.press(run);
+                if (grass(g.hero.x, g.hero.y, step + n + 1) < 0.6 || !g.hero.moves) break;
+                if (!g.heard.empty() && g.heard.front().r > 0.45 * carries(g.underfoot(g.hero.x, g.hero.y)) * (1 + g.hero.run) + 1e-6) break;
+                if (++n > longest) longest = n, distance = length(g.hero.x - 320, g.hero.y - 240);
+            }
+            count++, total += n;
+        }
+        check(count && longest, "one can start running under cover");
+        std::printf("%s wind, %d starts, mean %.2f s, longest %.2f s (%.0f px).\n", along ? "With" : "Across", count, total / (60. * std::max(count, 1)), longest / 60., distance);
+    }
+}
+
+// Listen just inside and outside the reach of a real step. No eye or nose can give her away here.
+void weather(bool runs, bool gust, bool rain) {
+    Play g;
+    g.start_heath();
+    g.blow(0);
+    g.put(320, 240);
+    g.land.each(320, 240, 80, [&](int cell, double, double) {
+        const size_t i = static_cast<size_t>(cell);
+        g.land.solid[i] = g.land.shelter[i] = 0;
+        g.land.ground[i] = Ground::kGrass;
+        g.land.grass[i] = g.land.full[i] = 0.4f;
+    });
+    if (rain) g.rain = 1, g.pours = 10;
+    if (gust) {
+        while (g.time < 20 && grass(322, 240, static_cast<int>(g.steps())) < 0.62) g.time += 1. / 60;
+    } else g.wind.strong = 0, g.time = 1;  // A quiet part of the wave as well as still air.
+    g.hero.stride = 30;
+    g.hero.run = runs ? 1 : 0;
+    Input step{1, 0};
+    step.run = runs;
+    g.press(step);
+    check(g.heard.size() == 1 && carries(g.underfoot(g.hero.x, g.hero.y)) == 60, "one step on dry grass");
+    if (g.heard.empty()) return;
+    const auto& noise = g.heard.front();
+    const double strength = grass(noise.x, noise.y, static_cast<int>(g.steps()));
+    check(gust ? strength >= 0.60 : strength < 0.35, "the grass at her feet");
+    std::printf("%s wind %.3f rain %.1f reaches %.1f awake and %.1f asleep.\n", runs ? "Run" : "Walk", strength, g.rain, noise.r, noise.r * Ear::kSleeping);
+    for (bool asleep : {false, true}) {
+        const double reach = (runs ? 120 : 60) * (gust || rain ? 0.45 : 1) * (asleep ? 0.6 : 1);
+        Body hill;
+        hill.y = noise.y;
+        hill.x = noise.x + reach + 0.01;
+        check(Ear{}.listen(g.heard, hill, asleep, 0) == Ear::kQuiet, "just out of earshot");
+        hill.x -= 0.02;
+        check(Ear{}.listen(g.heard, hill, asleep, 0) == Ear::kFirst, "just within earshot");
+    }
+    if (gust && !rain) {
+        g.wind.phase = Wind::kLull;
+        g.hero.stride = 30;
+        g.press(step);
+        check(g.heard.size() == 1 && g.heard.front().r == (runs ? 120 : 60), "no cover in the lull before a turn");
+    }
+}
+
 void after_a_knock() {
     Play g;
     g.start_heath();
     g.blow(-kPi / 2);
+    g.wind.strong = 0.6;
     g.land.each(320, 240, 80, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
         g.land.solid[i] = 0;
         g.land.ground[i] = Ground::kStraw;
     });
     g.put(320, 240);
+    while (g.time < 20 && beyond::GustWave::at(320, 240, static_cast<float>(g.steps()), 0, -1) > 0.3f) g.time += 1. / 60;  // A gust would cover her steps.
     g.wolves.resize(1);
     Beast& wolf = g.wolves.front();
     wolf.x = 320, wolf.y = 284, wolf.post = {320, 284}, wolf.dir = kPi / 2;
@@ -158,7 +263,10 @@ void floor(bool straw, bool round) {
 
 int main() {
     first_sound();
+    underfoot();
+    run_along();
     boards();
+    for (bool runs : {false, true}) for (bool gust : {false, true}) for (bool rain : {false, true}) weather(runs, gust, rain);
     after_a_knock();
     for (bool night : {false, true}) for (double high : {0., 0.2, 0.8}) pass(night, high);
     floor(true, false);

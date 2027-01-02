@@ -1,0 +1,1 @@
+- **Wait for a gust.** The hills hear fewer of your steps when the wind blows hard over the grass.

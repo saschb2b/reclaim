@@ -32,8 +32,8 @@ void Bench::open(State::Part part) {
     }
     if (part == State::kAgain) begin(kAgain);
     game.opening = part;
-    game.hearth_lit = part == State::kSix || part == State::kAgain;
-    game.bucket.is_there = game.basket_stands = game.hearth_lit;
+    game.hearth_lit = part != State::kTwelve;  // On the wet evening one sees from the gate that somebody is at home.
+    game.bucket.is_there = game.basket_stands = (part == State::kSix || part == State::kAgain);
     game.bucket.at = {520, 305};
     game.basket_at = {474, 275};
     game.people.emplace_back();

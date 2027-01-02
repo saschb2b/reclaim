@@ -62,7 +62,7 @@ void Rules::step_hero(double dt, const Input& input) {
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);
                 tell(wades ? Event::kWade : Event::kFoot, h.x, h.y);
                 if (wades) ripple(h.x, h.y, carries(Footing::kWater));
-                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run));
+                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run), false, step_cover(h.x, h.y, h.low));
             }
         }
         if (!h.blade.touches.empty()) step_blade(dt);

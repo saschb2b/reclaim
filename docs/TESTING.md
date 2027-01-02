@@ -131,8 +131,10 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
   The same hand plays once without pictures to count how many the film needs. The last line and `asleep.txt` beside the film give the number sent to FFmpeg, the number wanted and the game exit code. A stopped film keeps the name `asleep.partial.mp4`. Look for the reason and the encoder exit code if it returned. On Windows and Linux the line includes available memory and the system commit charge measured after the stop. Those numbers alone cannot tell whether the machine ran out of memory.
   A second process writes the line. If the whole process tree is killed, only the partial name can warn you. Run in an empty folder so an earlier film cannot be mistaken for this one.
 - `rules_dodge` puts three hunters ahead of her on the same forty stretches of grass by day and at night. Reach the other side without a bite. Try walking, running, running with a dodge at the leap and pressing dodge all the time. It also checks the road, gaps, fire, the end of protection and who stops when a blow lands. A second trial watches forty blade contacts on both sides. A bite or a dodge can interrupt a sweep. A dodge leaves only the blows that landed.
+- `rules_foot` listens at every step of two minutes on dry grass. It compares a run with the wind to one across it. It puts a listener just inside and outside earshot, awake and asleep, in calm air, a gust, rain and both together.
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).
+- `rules_away` comes back to the heath after days. Taper may sit only where it is quiet. She is pushed after 0, 1, 90 and 200 steps, beside a second Taper who never sat, and both have to be at the same place in each of the next sixty steps. It also counts the sentences that are not written yet. `play_save` puts the date of the file back by 47 and by 49 hours.
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
 - `rules_waking` wakes the pack with a blow and before sunset. The rain leaves it asleep. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
 - `rules_bridge` walks, rolls and shoves her below the bridge of the old channel and on it. The six walk over her on twenty evenings. Then she goes from the fork to the far side forty times, by road, along the shaded wall and over the curled mud, at dusk and at night. On the mud she once hurries and once stands still while a hill is overhead, and along the wall she once runs.
@@ -304,6 +306,12 @@ mkdir -p .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/test_play_save .build/shots/load
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/load small
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/shots/load large
+```
+
+`reclaim --away FOLDER large X Y CLOCK STORY` makes a journey on the heath, with Taper at that place and hour and so far in the story, from 0 to 7 (`Away::Place`), and opens it as if two days had gone by. It saves the title, Taper on the ground, her sentence and her first steps (`continue`, `sits`, `says` and `walks`). GitHub can draw it, too:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/back 'reclaim --away day large 852 644 0.22 1' 'reclaim --away night large 852 644 0.66 1'
 ```
 
 ## To the green garden
