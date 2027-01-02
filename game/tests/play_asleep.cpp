@@ -310,7 +310,8 @@ bool film(bool keys) {
     Hand hand;
     auto& g = b.game;
     int i = 0;
-    int breaths = 0;
+    int breaths = 0, under = 0, tapped = 0, carried = 0;
+    bool round = false;
     for (; i < FirstGame::kLimit && g.opening != State::kJourney; i++) {
         press(devices, keys, walk.press(b));
         devices.begin_step(i);
@@ -321,11 +322,18 @@ bool film(bool keys) {
             g.step(1. / 60, in);
             for (const Event& e : g.events) if (e.kind == Event::kBreath) ++breaths;
         }
+        if (g.opening == State::kAgain) {
+            if (g.under_brim() && g.hero.moves) ++under;
+            for (const Event& e : g.events) if (g.under_brim() && e.kind == Event::kTap) ++tapped;
+            if (g.basket && g.hero.moves && !g.basket_stands) ++carried;
+            if (g.basket && g.hero.y < kHouse.y - kHouse.deep / 2 && g.people.front().y < kHouse.y - kHouse.deep / 2) round = true;
+        }
         if (g.saying.there() && !g.saying.t) std::printf("%.2f %s\n", i / 60., g.saying.text.c_str());
     }
     devices.stop();
     std::printf("at the fire after %.2f seconds, caught %d, breaths %d\n", i / 60., b.catches, breaths);
-    return g.talked[Talk::kHat] == Talk::steps_of(Talk::kHat) && g.stool == 1 && breaths == 1 &&
+    std::printf("%d steps under the brim, %d taps, %d steps with the basket, behind the house %d\n", under, tapped, carried, round);
+    return under && tapped == 1 && carried && round && g.talked[Talk::kHat] == Talk::steps_of(Talk::kHat) && g.stool == 1 && breaths == 1 &&
            !g.at_bench && b.catches == 1 && walk.peeks == 3;
 }
 }  // namespace

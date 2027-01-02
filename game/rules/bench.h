@@ -61,6 +61,7 @@ struct Bench {
 private:
     int held = 0;
     enum Stage {
+        kToBasket, kBesideHouse, kBehindHouse,
         kCreeps, kCaught, kHorse, kOffer, kHandsOver, kPlays, kRuns, kCloses,
         kArrives, kSits, kPromise, kHelping, kGateAlone, kReturns, kInside
     } stage = kArrives;
@@ -87,6 +88,8 @@ private:
     void touch_her(const Input& input);
     void chase(Input input);
     void bring_hat(Input input);
+    void round_house();
+    void pass_bucket(Input& input);
     void pose();
     void say(Talk::Step words);
     void call(Talk::Step words) { game.say(game.who_does(words), words.text); }

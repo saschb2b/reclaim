@@ -241,12 +241,15 @@ bool LandView::frame_pair(const State& state, int passed) {
         const double width = std::abs(h.x - other.x) + 96, height = std::abs(h.y - other.y) + 96;
         near = std::min(camera.width() / width, camera.height() / height);
         company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 16};
+    } else if (state.basket) {
+        const auto& other = state.people.front();
+        company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
     } else if (under) company_ = {h.x - 12, h.y - 14};
     else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
     // Stay with the two of them between replies. Only a walk takes the view away.
     if (is_new_) pair_ = near;
     else if (talking || under || h.moves || state.autumn) pair_ = lerp(pair_, near, 1 - std::pow(0.94, passed));
-    return state.under_brim() || talking || (state.autumn && !h.jar);
+    return state.under_brim() || talking || state.basket || (state.autumn && !h.jar);
 }
 
 // She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.

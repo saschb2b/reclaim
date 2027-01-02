@@ -219,6 +219,15 @@ struct FirstGame {
             else in.y = sign(g.hat.at.y - h.y);
             return in;
         }
+        if (g.opening == State::kAgain && g.hat.wearer == State::Hat::kTaper &&
+            (!g.talk.on() || (g.talk.which == Talk::kTooBig && g.saying.who == 0 && g.saying.t > 1))) {
+            const auto& her = g.people.front();
+            const double x = her.x - g.hero.x, y = her.y - g.hero.y, far = length(x, y);
+            Input in;
+            if (far > 18) in.x = x / far, in.y = y / far;
+            in.act = next;
+            return in;
+        }
         if (g.talk.on()) {
             Input reading = g.opening == State::kTwelve && g.hero.sits ? years(b) : Input{};
             reading.act = next;
@@ -230,11 +239,6 @@ struct FirstGame {
         if (g.opening >= State::kTwelve) return years(b);
         if (g.opening == State::kJourney) return {};
         if (b.back) return {};
-        if (g.hat.wearer == State::Hat::kTaper) {
-            const auto& her = g.people.front();
-            const double x = her.x - g.hero.x, y = her.y - g.hero.y, far = std::max(1., length(x, y));
-            return {x / far, y / far};
-        }
         if (g.opening == State::kSix && !b.catches) return b.elapsed ? Input{-1, 0} : Input{};
         if (g.opening == State::kAgain && !again) hands = {}, again = true;
         if (!again && b.near() && (g.saying.there() || wait++ < 78)) return {};
