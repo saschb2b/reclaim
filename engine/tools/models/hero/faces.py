@@ -27,7 +27,7 @@ FEELINGS = dict(
     squint=dict(shut=.34, open_down=.24, brow_add=((-.040, -.030, -.014, -.004),) * 2, smile=.004, smirk=.026, bend=2.4, mouth_wide=.104, lips=.70),
     raised=dict(open_up=.61, open_down=.40, brow_add=((.034, .052, .048, .024),) * 2, smile=-.004, smirk=.004, bend=2.0, mouth_wide=.084, tongue=(.05, .72)),
     strain=dict(shut=.30, brow_add=((-.036, -.022, -.004, .004), (-.040, -.026, -.006, .002)), smile=-.020, smirk=.012, bend=2.0, wave=.007, mouth_wide=.090, mouth_up=.008, lips=.52, line=.5),
-    worry=dict(open_up=.60, open_down=.36, slant=-.06, brow_add=((.026, .018, -.004, -.020),) * 2, smile=-.026, smirk=.004, bend=2.0, mouth_wide=.070, mouth_up=.010, lips=.60, gape=(.006, .034, 2.0, 0)))
+    worry=dict(open_up=.60, open_down=.36, slant=-.20, brow_add=((.056, .030, -.014, -.050),) * 2, smile=-.026, smirk=.004, bend=2.0, mouth_wide=.070, mouth_up=.010, lips=.60, gape=(.006, .034, 2.0, 0)))
 # To the side: she looks past us, or where she goes. She is turned over at the end, so what is her left then is her right here
 FEELINGS.update(left=dict(gaze=(-.42, .02)), right=dict(gaze=(.42, .02)))
 

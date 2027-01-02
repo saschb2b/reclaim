@@ -322,6 +322,7 @@ void LivingPage::finish(int to, Shader shader, int top, int painted) {
     const float around = static_cast<float>(std::max(kAround * fine_, 1.0)), inside = static_cast<float>(std::max(kInside * fine_, 0.8));
     put(graphics_, "Step", static_cast<float>(kApart / (2 * static_cast<double>(kDeep))));
     put(graphics_, "Flash", 0.0f);
+    put(graphics_, "Lit", 0.42f);
     put_texture(graphics_, "Slopes", seen_[1], 0);
     put_texture(graphics_, "Depths", depths_[0], 0);
     if (painted) {

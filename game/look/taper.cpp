@@ -131,12 +131,16 @@ Moment Taper::moment(const Rules& state) const {
     const double across = std::cos(dir), down = std::sin(dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
     shown.is_weak = hero.hp <= 1;
+    shown.is_bare = hero.bare || (state.at_bench && state.hat.wearer != State::Hat::kTaper);  // There is one hat in the whole story.
     shown.is_held = hero.hit_stop > 0, shown.at_once = act_ == Moment::kHurt;
     shown.ducks = hero.roll > 0 && !hero.flies ? 0 : is_safe(state);
     shown.listens = state.talk.on() || state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
     if (state.dead > 0) {
         shown.act = Moment::kDead, part = std::min((2.2 - state.dead) / 0.6, 1.0);
+    } else if (hero.care != Hero::kNotNow) {
+        shown.act = hero.care == Hero::kKneels ? Moment::kKneel : hero.care == Hero::kPours ? Moment::kPour : Moment::kPourGlad;
+        shown.along = hero.along / 10;
     } else if (hero.flies) {
         shown.act = Moment::kHoldingItem2;  // Her coat is a sail, which she holds up with both hands.
     } else if (hero.roll > 0) {
@@ -147,8 +151,8 @@ Moment Taper::moment(const Rules& state) const {
         shown.act = Moment::kPowder, part = std::fmod(state.time / length_of(Moment::kPowder), 1);
     } else if (state.hold > 0 || hero.braced) {
         shown.act = Moment::kPush, part = std::fmod(state.time / length_of(Moment::kPush), 1);
-    } else if (state.kneels()) {
-        shown.act = Moment::kPickUp;  // down on her knees, at the fire
+    } else if (state.kneels()) {  // on the seat beside Gran, or on her heels: at the fire, and beside a jar
+        shown.act = state.hero.sits && state.at_bench ? Moment::kBench : Moment::kSit, shown.aside = hero.aside;
     } else if (const Talk::Step* const now = state.talk.now(); now && now->kind == Talk::Step::kPutsDown && !hero.moves) {
         shown.act = Moment::kPickUp, part = 1 - std::fabs(2 * state.talk.t / now->lasts - 1);  // down on her knees, and up again
     } else if (now && now->kind == Talk::Step::kLooksRound && !hero.moves) {

@@ -115,10 +115,12 @@ class Person(Body):
         self.pose = pose
         low = self.ways(14.0)
         self.legs, self.arms = {}, {}
-        for turned, foot, toes, pole in zip((1, -1), pose['feet'], pose['toes'], pose['knees']):
+        for turned, foot, toes, pole, top in zip((1, -1), pose['feet'], pose['toes'], pose['knees'], pose.get('tops') or (None, None)):  # `tops`: the way that the top of a foot looks, for one that lies on it
             hip = self.places[0] + low @ vec(turned * b['joint'], .10, -.35)
             way = unit(toes)
             up = unit(vec(0, 0, 1) - way * way[2]) if abs(way[2]) < .95 else vec(0, -1, 0)
+            if top is not None:
+                up = unit(vec(*top) - way * (vec(*top) @ way))
             is_over = 'tumble' in pose  # Then the floor is somewhere else, and the movement keeps her off it.
             foot = vec(*foot) + vec(0, 0, 0 if is_over else max(0, -.05 - foot[2] - min(way[2] * TOE, -way[2] * HEEL)))  # Neither end of a boot goes into the floor
             ankle = vec(*foot) + up * 1.55 + way * -.05
@@ -307,12 +309,12 @@ def put(cut, part, shape, points, more, matter, each=0.15):
     cut.later.append((cut.part, lambda: [piece(shape, points, more, each, matter)]))
 
 
-def head_on(cut, w, face, hair=(), marks=(), low=-.10, each=.014, look=None, keep=None):
-    """A head with its hair on a body. `keep(places)` says how far places lie outside of what may be seen."""
+def head_on(cut, w, face, hair=(), marks=(), low=-.10, each=.014, look=None, keep=None, rest=None):
+    """A head with its hair on a body. `keep(places)` says how far places lie outside of what may be seen. `rest`: the part and more surfaces for what a hat hides, which is there when it is off."""
     size, ways = w.b['head'], w.head_ways
     jobs = [('head', lambda: face.pieces(each, look, low)), ('marks', lambda: list(marks))] + [(part, job) for part, job in hair]
 
-    def set_on(job, trimmed):
+    def set_on(job, trimmed, keep=keep):
         def done():
             out = []
             for places, triangles, normals, names in job():
@@ -326,6 +328,11 @@ def head_on(cut, w, face, hair=(), marks=(), low=-.10, each=.014, look=None, kee
     for part, job in jobs:
         cut.begin(part)
         cut.later.append((cut.part, set_on(job, part != 'marks')))
+    if rest:
+        part, more = rest
+        cut.begin(part)
+        for job in [job for _, job in hair[1:]] + list(more):  # without the first: its plain cap, which is there where the hat ends
+            cut.later.append((cut.part, set_on(job, True, lambda q: -keep(q) - .30)))  # a little of both, so that no gap is seen between them
 
 
 ONLY = ()  # what the parts begin with that are to be made; nothing: all (part_show.py)

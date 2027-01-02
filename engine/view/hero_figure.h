@@ -66,6 +66,7 @@ private:
     void make_surfaces();
     void draw_body(int surface, Shader shader, int texture, const Area& part);
     bool is_worn(const HeroBody::Part& part) const;
+    bool is_bare() const { return shown_.is_bare && has_hair_; }
     bool has_shield() const { return shown_.gear.shield >= 0 && shown_.act != HeroMoment::kBow; }  // He needs both hands for that.
     bool is_struck() const;
     std::array<float, 8> eyes_on_page() const;
@@ -80,6 +81,7 @@ private:
     HeroFace feels_;
     double aside_ = 0;  // so far his face is turned from where he looks, in degrees
     HeroMoment shown_;
+    bool has_hair_ = false;  // below his hat, for a moment without it
     int head_ = -1, hat_ = -1, shield_ = -1, hand_ = -1, eyes_ = -1;  // bones
     const HeroBody::Movement* sideways_ = nullptr;  // what slides in his face when one sees it from the side,
     HeroPose posed_;                                // and all of him with that

@@ -69,6 +69,46 @@ def walks(t):
     return dict(p, right=((-5.0 + .2 * over, -.9 + 2.0 * swing, 9.0 + .25 * abs(swing)), (.1, -1, -.1), (.02, -.1 - .35 * swing, -1), (-.6, 1, 0)), left=moved(STANDS['left'], .2 * over, 0, .18 * beat))
 
 
+# ---- Home, with her stick ----
+# It is in her left hand, for Taper has her right arm. One round are four steps and one stroke of the stick, 24.3 pixels: in the rules ten of them lead to the door (WalkHome). Her left foot comes down at 0 and at .5, her
+# right one at .25 and at .75, and the stick at .25, level with it. That is the third row of holes beside two rows of prints.
+ROUND, LONG_STICK, STROKE = 24.3, 10.4, .36
+
+
+def stick(t):
+    """Her left hand on it, and its point."""
+    k = (t - .25) % 1
+    if k < STROKE:
+        tip, at = vec(8.2, -4.0 + ROUND * k, 0), vec(7.2, mix(-4.7, .2, k / STROKE), 0)
+    else:
+        q = (k - STROKE) / (1 - STROKE)
+        tip, at = vec(8.2 + .5 * math.sin(math.pi * q), mix(-4.0 + ROUND * STROKE, -4.0, soft(q)), 1.7 * math.sin(math.pi * q) ** .8), vec(7.2, mix(.2, -4.7, soft(q)), 0)
+    far = tip - at
+    at[2] = tip[2] + math.sqrt(LONG_STICK ** 2 - far[0] ** 2 - far[1] ** 2)
+    return at, tip
+
+
+def walks_on_stick(t):
+    """Four short steps. Her weight goes onto the stick and the right foot together, and that arm takes some of it."""
+    two, much = 2 * t, ROUND / 2 / (2 * STEP * .96 / .60)
+    left, right = foot(two % 1, 1), foot((two + .5) % 1, -1)
+    beat, over, bears = wave(two, 2, .02), wave(two, 1, .05), math.sin(math.pi * min(((t - .22) % 1) / .30, 1))
+    at, tip = stick(t)
+    up = unit(at - tip)
+    p = dict(STANDS, hips=(.45 * over + .35 * bears, -.35, -.34 + .14 * beat), below=(5 * wave(two, 1, .25), -10, -3.0 * over), above=(-4 * wave(two, 1, .25) + 5 * bears, 27 + 2 * bears, 3.0 * over + 2.5 * bears),
+             head=(-1.2 * wave(two, 1, .25) - 4 * bears, -44, 1.2 * over - 2 * bears), feet=tuple((f[0][0], f[0][1] * much, f[0][2]) for f in (left, right)), toes=(left[1], right[1]), knees=((.12, -1, 0), (-.12, -1, 0)), blow=.75, gust=t)
+    return dict(p, frees=1.0, left=(tuple(at), tuple(up), (-.25, -1, -.1), (.8, 1, .3)), fingers={1: 1.0, -1: .5}, right=((-5.6, -3.3, 10.2), (-.35, -.9, .15), (.25, -.1, -1), (-1, .6, -.1)))
+
+
+def stands_on_stick(t):
+    """She waits, and leans on it."""
+    at, tip = stick(.38)
+    up = unit(at - tip)
+    p = more(alive(STANDS, t, .7), hips=(.55, -.25, 0), above=(3, 2, 3), head=(4, 4, 0))
+    return dict(p, feet=((1.55, -.6, 0), (-1.9, .3, 0)), frees=1.0, left=(tuple(at), tuple(up), (-.25, -1, -.1), (.8, 1, .3)), fingers={1: 1.0, -1: .5}, right=((-5.6, -3.3, 10.2), (-.35, -.9, .15), (.25, -.1, -1), (-1, .6, -.1)),
+                shows=dict(shut=lids(t, .34, .78)))
+
+
 def watches(t):
     """After the smoke: it goes away with the wind, and her eyes go with it. Then she comes back a little, and the next one goes."""
     far, up = path(((0, 6, 0), (.30, -4, -5), (.62, -13, -11), (.82, -6, -5), (1, 6, 0)), t)
@@ -112,6 +152,27 @@ def asleep(p, t, much=1.0):
 
 def dozes(t):
     return asleep(SITS, t)
+
+
+# Awake beside Taper, who has grown up. Her hat is pushed back, her back is as straight as it still gets, and both hands lie in her lap. She looks ahead and a little to her left: in the yard that is where one
+# sees her face.
+AWAKE = dict(SITS, below=(0, -6, 0), above=(1, 17, -1), head=(24, -30, 0), neck=(0, -1.0, -.1), hat=(-12, .05, .25), left=((1.5, -4.5, 7.9), (-.55, -.80, .05), (.05, -.20, -1), (.95, .45, .05)),
+             right=((-.9, -4.9, 8.5), (.80, -.58, .02), (-.10, -.20, -1), (-.8, .7, 0)), fingers={1: .45, -1: .40})
+# Her left hand comes out from under the wrap and goes over to the one on the wood beside her
+REACHING = dict(AWAKE, below=(0, -6, 3), above=(5, 18, 5), left=((7.4, -1.6, 7.6), (.55, -.85, 0), (0, 0, -1), (.95, .6, .2)), fingers={1: .15, -1: .40})
+HOLDS_HER = dict(AWAKE, below=(0, -6, 4), above=(5, 19, 7), left=((8.3, -.9, 6.5), (.35, -.95, -.05), (0, .05, -1), (.95, .6, .2)), fingers={1: .42, -1: .40})
+
+
+def sits_up(t, still=None):
+    """She breathes, and her eyes close now and then."""
+    p = more(still or AWAKE, above=(0, -1.5 * wave(t), 0), head=(0, .9 * wave(t, 1, .1), 0))
+    return dict(p, gust=t, shows=dict(shut=lids(t, .5)))
+
+
+def lays_hand(t):
+    """On hers, and there it stays. She does not look at it."""
+    p = through(((0, AWAKE), (.45, REACHING), (.80, HOLDS_HER), (1, HOLDS_HER)), t)
+    return dict(p, gust=t, shows=dict(shut=lids(t, .9)))
 
 
 SMELLS = dict(SITS, above=(2, 14, -3), head=(4, -52, 0), neck=(0, -1.5, -.1), hat=(-2, .02, .40))  # the brim goes up with her nose, and the hat slides back to her neck
@@ -280,7 +341,9 @@ def worn(pose, hat=(12, -.03, .02)):
     return lambda t: dict(pose(t), hat=hat)
 
 
-MOVES = dict(stands_in_hat=dict(pose=worn(stands), seconds=5.4, loop=True), walks_in_hat=dict(pose=worn(walks), seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), watches=dict(pose=watches, seconds=7.0, loop=True),
+MOVES = dict(walks_on_stick=dict(pose=worn(walks_on_stick), seconds=1.6, loop=True, ahead=ROUND / 1.6), stands_on_stick=dict(pose=worn(stands_on_stick), seconds=6.0, loop=True),
+             sits_up=dict(pose=sits_up, seconds=4.8, loop=True), lays_hand=dict(pose=lays_hand, seconds=1.6), holds_hand=dict(pose=lambda t: sits_up(t, HOLDS_HER), seconds=4.8, loop=True),
+             stands_in_hat=dict(pose=worn(stands), seconds=5.4, loop=True), walks_in_hat=dict(pose=worn(walks), seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), stands=dict(pose=stands, seconds=5.4, loop=True), walks=dict(pose=walks, seconds=.85, loop=True, ahead=2 * STEP * .96 / .60 / .85), watches=dict(pose=watches, seconds=7.0, loop=True),
              listens=dict(pose=listens, seconds=5.0, loop=True), at_right=dict(pose=lambda t: touches(AT_RIGHT, t), seconds=5.4, loop=True), at_left=dict(pose=lambda t: touches(AT_LEFT, t), seconds=5.4, loop=True), opens=dict(pose=opens, seconds=1.3), holds=dict(pose=holds, seconds=5.4, loop=True),
              gets_up=dict(pose=gets_up, seconds=2.2),
              dozes=dict(pose=dozes, seconds=3.8, loop=True), smells=dict(pose=smells, seconds=1.8), hears_right=dict(pose=lambda t: hears(-1, t), seconds=3.0, loop=True), hears_left=dict(pose=lambda t: hears(1, t), seconds=3.0, loop=True),

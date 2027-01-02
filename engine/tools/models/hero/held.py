@@ -1,8 +1,8 @@
-"""What people hold in their hands: the basket for the beans, a pot of tea, a cup, a pod and a log. A figure is drawn on a page of its own, so whatever lies between its hands has to be drawn there with it
+"""What people hold in their hands: the basket for the beans, a pot of tea, a cup, a pod, a log and a stick. A figure is drawn on a page of its own, so whatever lies between its hands has to be drawn there with it
 (Living::holds in engine/view/living.h). What stands around and is held by nobody belongs to the rooms, and has the same measures.
 
 Each is one part with one bone. That bone lies where a hand has it: of the basket the middle of its rim, of the pot its handle, of the cup its middle, of the pod the end in her left hand, and of the log its
-middle. At rest they stand in a row, each as if somebody who looks to -y held it."""
+middle. The stick lies as her left fist has it at rest, so it only has to turn with that hand. At rest they stand in a row, each as if somebody who looks to -y held it."""
 import math
 
 import numpy as np
@@ -14,7 +14,7 @@ from ways import smooth, vec
 MATTERS = {'willow': (150, 108, 62), 'willow2': (122, 86, 50), 'willow3': (182, 142, 84), 'inside': (70, 48, 32), 'rim': (146, 104, 60), 'mended': (214, 190, 132),
            'clay': (128, 84, 58), 'clay2': (150, 102, 70), 'mouth': (54, 34, 26), 'straw': (196, 160, 92), 'tea': (96, 54, 26),
            'pod': (118, 156, 62), 'pod2': (166, 196, 104), 'bean': (236, 224, 190), 'bark': (104, 76, 54), 'bark2': (80, 58, 44), 'wood': (206, 164, 108), 'wood2': (170, 126, 78)}
-PLACES = {'basket': vec(0, 0, 0), 'pot': vec(18, 0, 0), 'cup': vec(32, 0, 0), 'pod': vec(42, 0, 0), 'full pod': vec(47, 0, 0), 'log': vec(54, 0, 0)}
+PLACES = {'basket': vec(0, 0, 0), 'pot': vec(18, 0, 0), 'cup': vec(32, 0, 0), 'pod': vec(42, 0, 0), 'full pod': vec(47, 0, 0), 'log': vec(54, 0, 0), 'stick': vec(64, 0, 0)}
 
 
 def uneven(a, b):
@@ -168,8 +168,32 @@ def of_log(q, way):
     return name
 
 
+# ---- Her stick: a branch of cedar that the river has worn, 12.8 long. Her hand lies so far below its thick end that one sees the knob over her fist ----
+GRIP_AT_REST = vec(0, -.9988, -.0499)  # of the neutral pose (her.POSES): the way to the end that is up
+
+
+def branch():
+    along = (-10.4, -7.6, -4.6, -1.4, .9, 2.0, 2.5)
+    aside, down = (0, .22, -.10, .02, 0, .12, .22), (0, -.12, .16, 0, 0, .05, .0)
+    return [GRIP_AT_REST * a + vec(x, 0, z) for a, x, z in zip(along, aside, down)], (.25, .29, .30, .33, .35, .50, .40)
+
+
+def stick(q):
+    places, thick = branch()
+    wood = both(.10, *[limb(a, b, r, t) for a, b, r, t in zip(places, places[1:], thick, thick[1:])], ball(places[1] + vec(.22, 0, .1), (.24, .30, .24)), ball(places[3] + vec(-.24, 0, -.1), (.22, .34, .22)))
+    return wood(q) * .8
+
+
+def of_stick(q, way):
+    along = q @ GRIP_AT_REST
+    name = np.where(np.cos(np.arctan2(q[:, 2], q[:, 0]) * 3 + along * .9) < -.55, 'wood2', 'wood').astype('<U10')
+    name[along > 1.5] = 'wood2'
+    name[along < -9.5] = 'bark2'  # from wet earth
+    return name
+
+
 THINGS = {'basket': (basket, of_basket, (-5, -3.9, -4.3), (5, 3.9, .4), .07), 'pot': (pot, of_pot, (-3.7, -.9, -3.0), (3.7, 10.8, 3.0), .08), 'cup': (cup, of_cup, (-2.7, -2.7, -1.8), (2.7, 2.7, 1.9), .05),
-          'pod': (pod, of_pod, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'full pod': (full, of_full, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'log': (log, of_log, (-4, -1.6, -1.5), (4, 1.5, 1.7), .05)}
+          'pod': (pod, of_pod, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'full pod': (full, of_full, (-.9, -5.7, -1.0), (.9, .7, .8), .03), 'log': (log, of_log, (-4, -1.6, -1.5), (4, 1.5, 1.7), .05), 'stick': (stick, of_stick, (-1.1, -3.3, -1.1), (1.1, 10.9, 1.3), .05)}
 
 
 def one(name):
