@@ -340,6 +340,23 @@ def carry_walk(t):
                 loose=dict(right=0.0, left=0.0), wind=(0, 2.2, .8), wick=(0, 5, 3))
 
 
+# Home with Gran, who walks 13 pixels to her left. The gloved hand lies below Gran's elbow and carries a part of her, so all above Taper's waist is still, and she looks where Gran will set her foot.
+LENDS = palm(-1, (-6.1, -1.9, 10.5), (-.1, .1, 1), (-.75, -1, .1), (-.5, 1, -.5))
+
+
+def leads_walk(t):
+    p = run(t, .62)
+    bounce, turn, sway = math.cos(two * 2 * (t - .16)), math.cos(two * t), math.cos(two * (t - .16))
+    return dict(p, hips=(p['hips'][0] - .25, -.1, -.62 - .16 * bounce), below=(-4 * turn, 5, -2 + 2.0 * sway), above=(-4 + 3 * turn, 9 + .6 * bounce, -3 - 1.5 * sway), head=(-10 - turn, -24 - .6 * bounce, 1 + .4 * sway), right=LENDS, fingers={-1: .30},
+                shrug={-1: (4, 8), 1: (1, 0)}, loose=dict(right=0.0, left=0.0), wind=(0, 1.2, .5), wick=(0, 3, 2))
+
+
+def leads(t):
+    """Both stand, and she waits for her."""
+    b, late = math.sin(two * t * 2), math.sin(two * t * 2 - .9)
+    return dict(REST, hips=(-.35, .1, -.2 + .03 * b), below=(0, 2, -2), above=(-5, 6 - 1.2 * b, -4), head=(-26, -20 + late, 3), right=LENDS, fingers={-1: .30}, shrug={-1: (4 + 1.5 * b, 8), 1: (1 + 1.5 * b, 0)}, loose=dict(right=0, left=0), wind=(0, .4, .2), wick=(0, 1, .5))
+
+
 # Up from the floor, and backwards down again
 GRASPS = dict(REST, load=0, shrug={-1: (-3, 16), 1: (-3, 16)}, hips=(0, 1.0, -3.4), below=(0, 34, 0), above=(0, 50, 0), head=(0, -44, 0), feet=((2.1, .6, 0), (-2.0, -1.4, 0)), toes=((.4, -1, 0), (-.3, -1, 0)), knees=((.7, -1, 0), (-.6, -1, 0)),
               right=palm(-1, (-3.9, -7.6, 4.3), (1, 0, .1), (.2, -1, -.3), (-1, .2, .4)), left=palm(1, (3.9, -7.6, 4.3), (-1, 0, .1), (-.2, -1, -.3), (1, .2, .4)), fingers={-1: .2, 1: .2}, knife='hip', wind=(0, .8, .4), wick=(0, 1.5, .5))
@@ -908,6 +925,8 @@ MOVES = {
     'walk_after': dict(pose=walk_after, seconds=12 / 60),
     'carry': dict(pose=carry, seconds=6.4, loop=True, holds=1),
     'carry_first': dict(pose=carry_first, seconds=.95, holds=1),
+    'leads': dict(pose=leads, seconds=6.0, loop=True, look=.3, faces=((0, 'worried', 'worried', 'small'),)),
+    'leads_walk': dict(pose=leads_walk, seconds=.36, loop=True, ahead=60, look=.3, faces=((0, 'worried', 'worried', 'small'),)),
     'carry_walk': dict(pose=carry_walk, seconds=.36, loop=True, ahead=75, holds=1),
     'lift': dict(pose=led(lift, 11), seconds=3 / 16, holds=1),
     'throw': dict(pose=led(throw, 15), seconds=3 / 12),

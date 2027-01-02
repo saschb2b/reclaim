@@ -58,6 +58,8 @@ constexpr Plan kPlans[HeroMoment::kActs] = {
     {"Pour", false, "pours", Runs::kByTime, 6, true},
     {"PourGlad", false, "pours_glad", Runs::kByTime, 6, true},
     {"Sit", false, "sits", Runs::kByTime, 6, true},
+    {"Lead", false, "leads", Runs::kByTime, 9, true},
+    {"LeadWalk", false, "leads_walk", Runs::kByWay, 9, false},
     {"Bench", false, "on_bench", Runs::kByTime, 9, true},
 };
 // Who sets something in motion does it from the middle of the body, and the rest comes after it, joint by joint (.claude/skills/characters/references/skeleton.md): so much longer each takes, and so many degrees it may swing on.

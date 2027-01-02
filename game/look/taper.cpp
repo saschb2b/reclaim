@@ -21,6 +21,7 @@ struct Pictures {
 Pictures pictures_of(Moment::Act act) {
     switch (act) {
         case Moment::kWalk:
+        case Moment::kLeadWalk:
         case Moment::kRun: return {8, 25};
         case Moment::kSword: return {14, 60};
         case Moment::kSwordSpin: return {13, 32};
@@ -158,7 +159,7 @@ Moment Taper::moment(const Rules& state) const {
     } else if (now && now->kind == Talk::Step::kLooksRound && !hero.moves) {
         shown.act = Moment::kStand, shown.turned += 75 * std::sin(kTau * state.talk.t / now->lasts);  // to one side and to the other
     } else if (hero.moves) {
-        shown.act = runs_ ? Moment::kRun : Moment::kWalk, part = strides_ - std::floor(strides_);
+        shown.act = hero.leads ? Moment::kLeadWalk : runs_ ? Moment::kRun : Moment::kWalk, part = strides_ - std::floor(strides_);
         if (runs_) {
             constexpr double kStrong = 76;  // the most that wind_at gives
             const Point wind = state.wind_at(hero.x, hero.y);
@@ -167,7 +168,7 @@ Moment Taper::moment(const Rules& state) const {
         shown.reach = static_cast<float>(hero.reach * leaps_ / (runs_ ? Hero::kLeap : 1));
         shown.rise = 0.55f * std::max(1 - shown.reach, 0.0f);  // less bend in her knees brings the hips up a little
     } else {
-        shown.act = Moment::kStand;
+        shown.act = hero.leads ? Moment::kLead : Moment::kStand;
     }
     const Pictures all = pictures_of(shown.act);
     shown.pictures = all.count;

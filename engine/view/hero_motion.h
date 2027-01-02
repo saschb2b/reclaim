@@ -31,6 +31,7 @@ struct HeroMoment {
         kRun,    // and whoever wants this counts the way (reach)
         kKneel, kPour, kPourGlad,  // down on one knee beside somebody small, his hat as a wall against the wind, and out of a bottle comes water. Going down and getting up are in it.
         kSit,  // on his heels, his hands in his lap. First he looks down before him, and then far ahead, for as long as it takes.
+        kLead, kLeadWalk,  // Somebody old walks at his left side, and his left hand is below an elbow there.
         kBench,  // on a bench, his feet on the ground and his right hand on the wood beside him
         kActs
     } act = kNone;

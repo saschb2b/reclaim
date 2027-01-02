@@ -80,6 +80,7 @@ struct Hero : Body {
     enum Care : int8_t { kNotNow, kKneels, kPours, kIsSeen } care = kNotNow;  // down beside somebody small, with her hat against the wind: waits, pours, and they have looked at her
     double along = 0;            // and where in the row before her she is at it: pixels from the middle, east is above 0. The next one lies 10 from it.
     double aside = 0;            // While she sits: so many degrees her head turns to her left, and below 0 to her right
+    bool leads = false;          // Gran walks at her left side, 13 pixels from her, and leans on her hand.
     Point safe{30, 620};         // where there was firm ground last
 };
 
