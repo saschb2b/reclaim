@@ -114,7 +114,8 @@ One line of plain English says what is better now, and below it, if needed, why.
 
 ## Merging
 
-- **`CI gate` builds and tests,** and nothing gets into `main` without it. A draft has only the quick checks, the others begin when you mark it as ready.
+- **`CI gate` builds and tests,** and nothing gets into `main` without it. A draft has only the quick checks. The others begin when you mark it as ready, or [when you ask for them](TESTING.md#the-whole-check).
+- **Look again after ten minutes** whether it is in. Once GitHub had switched the arming off although everything was green.
 - **You do not have to keep up with `main`.** Only if GitHub names a conflict, merge `main` into your branch once and solve it there. Never rebase and never force: whoever has read your commits finds them again.
 - **It goes in with a merge commit,** so your commits keep your name.
 - **Who can write to this repository** arms the request when everything is there: [AGENTS.md](../AGENTS.md#pull-requests-and-merging). From a fork that is not possible, and you do not need it. We do it.

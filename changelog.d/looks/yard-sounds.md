@@ -1,0 +1,1 @@
+- **The yard of the opening has its own sounds.** The gate cries on its hinge and falls shut, a cup breaks, and whoever listens hears Gran and her stick coming up behind them.

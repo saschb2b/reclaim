@@ -40,7 +40,12 @@ enum Sounding {
     kOffBoards = kBoardsEnd, kOffBoardsEnd = kOffBoards + 6,    // and its hind feet
     kPlankSteps = kOffBoardsEnd, kPlankEnd = kPlankSteps + 6,   // she herself on them
     kPlankRuns = kPlankEnd,
-    kSoundings = kPlankRuns + kRunsOfEach
+    kGateOpens = kPlankRuns + kRunsOfEach, kGateShuts,          // the opening: her gate,
+    kPours, kPoursEnd = kPours + 3,                             // tea, one cup after the other,
+    kSugar = kPoursEnd, kCupDown, kCupBreaks,
+    kSticks, kSticksEnd = kSticks + 4,                          // her stick,
+    kGoats = kSticksEnd, kGoatsEnd = kGoats + 3,                // and a goat that nobody sees
+    kSoundings = kGoatsEnd
 };
 
 Wave make_sound(int which);

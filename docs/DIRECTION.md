@@ -40,6 +40,12 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Taper is the measure for everything that lives.** She is "the visual guidance" for villagers and friends, "but also for like enemies and bosses". "So this is the art style I want to have for living things." Whoever stands beside her looks as if the same hand had made them.
 
+**People as they are, and no toys.** In the first painted board of the story everybody had a ball for a head, two dots for a face, and tubes for arms. The owner refused them: "They do look like Playmobil figures." "I don't want to have characters here that look like baby toys. We are building here an actual game with a heartbreaking story." In the game the measure is Taper. People there look "more in a natural way, more so as our character was".
+
+**A concept picture shows a place, with small people in it.** They are made of a few strokes and have no face, and the place tells the rest. "There's a nice abstraction there. I like the direction that he was going. It was very generic in its place, but it still conveys what he wanted to show."
+
+**A storyboard looks like one from a studio.** The owner has sent six, among them two for *God of War* and two for *The Last of Us*: "This is how storyboards should look like. So keep your skill aligned to such a design order process and direction." They are scenes in shots, from far to near, in black and greys. One sees the strokes, and the bodies are natural. [How we draw ours](../.claude/skills/writing/references/storyboard.md) follows them.
+
 **The engine makes everything they live in.** "And for everything else, you already have built very good out of the engine. This will be the environment and the things they live in."
 
 **Life that comes out of a substance.** The first figures of clay gave the owner the idea: no real animals as enemies, and no "full-fledged fantasy-driven things" either, but a world of our own "where creatures and living things are coming into existence from a substance". It needs no name. "It's a mystery. So we keep a mystery around it, how life comes to be. But for her it's all natural, it's her world, she knows it just like this." Later they found a reason why it gets up in one place and not in another. Where the land is not supplied with what it lives on, "the environment itself turns into these monsters", and "it can only be at ease if we are on a regular basis supplying it".
@@ -61,6 +67,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 **What Beyond has solved, in our design.** The hints for the buttons, how and where a message appears, dialogue, start menus, tabs and options "can be all taken over from the Beyond engine". The controllers come from there as well: "Why did you not take over the nice outlines that we have for the controllers from the Beyond project? There we have taken great care of the controllers and their outlines."
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
+
+**Seen before it is made.** The owner had to pick six storyboards for us by hand, because we had only read about storyboards. After that they wanted "one skill that is purely intended for giving you the toolset that you need", so that we find good "references for any topic" ourselves. That is the skill [find-references](../.claude/skills/find-references/SKILL.md).
 
 **Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them. What came of it "is to be collected in the repo as well. would be nice to accumulate over time and to later have progression. only keep the 'good' ones". So [the collection](CONCEPTS.md) shows each of them from the first paint to the game.
 
@@ -86,6 +94,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 - **A joke in every line,** and "small connections" between things that only the writer enjoys.
 - **Green by magic.**
 - **Retro pixel figures,** and every word that lets somebody expect them.
+- **People that look like toys:** a ball for a head, two dots for a face, arms like tubes.
+- **A storyboard out of flat shapes without strokes,** out of paintings in a row, or out of 3D models in a pose.
 
 ## What is decided
 
@@ -114,6 +124,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | 1 January 2027 | The world is [wide above and deep in the middle](THE-DEEP.md): a land where people live, and unknown layers below it. How it is mixed with Gran and the water is still a proposal |
 | | Every text that somebody reads, in the game and around it, follows the skill [writing](../.claude/skills/writing/SKILL.md). This comes before any other decision about the story |
 | 2 January 2027 | The world turns out to be different from what it seemed, step by step. What is behind it is the owner's idea, and so is that Taper has a reason of her own to go down. What lies at the bottom is decided as well. [The circle](THE-CIRCLE.md) says all of it, and [the end](THE-END.md) is still a proposal |
+| | A story is shown as [a storyboard](../.claude/skills/writing/references/storyboard.md), in the order and in the way of the six that the owner has sent |
+| | Whoever makes something has looked at pictures of it first. [Find-references](../.claude/skills/find-references/SKILL.md) says where they come from and how one chooses |
 
 ## Taste
 
