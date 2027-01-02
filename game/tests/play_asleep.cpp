@@ -166,7 +166,10 @@ bool years(bool keys, State::Part part, int how) {
                 never |= g.talk.which == Talk::kNeverLooked;
                 sways |= g.talk.which == Talk::kSways;
             } else {
-                if (g.talk.which == Talk::kAshes) promise = g.hero.sits == walk.sit;
+                if (g.talk.which == Talk::kAshes) {
+                    promise = g.hero.sits == walk.sit;
+                    if (walk.sit && (g.hero.y != b.kSeat.y || g.people.front().y != b.kSeat.y || g.hero.x - g.people.front().x < 16)) wrong = true;
+                }
                 if (g.together > 60 && delay++ < seed) in = {};
                 if (g.indoors.much > 0) home = gate;
             }
