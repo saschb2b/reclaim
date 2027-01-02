@@ -56,7 +56,15 @@ void add_window(const Look& look, Modeller& to) {
     to.block({left - 2, y - 0.6, low - 2}, {right + 2, y + 1.2, high + 2}, 0.8, wood(Box::kDriftDark, 0.95));
     // The pane is horn and skin, so one sees the hour in it and nothing else.
     constexpr int kRows = Box::kSkyRows;
-    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, i / double(kRows))}, {right, y + 1.5, lerp(low, high, (i + 1) / double(kRows))}, 0, painted(Box::of_sky(sky_of(look), i), Matter::kFire, 0, 1));
+    const auto sky = [&](int row) { return painted(Box::of_sky(sky_of(look), row), Matter::kFire, 0, 1); };
+    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, Box::sky_up(i))}, {right, y + 1.5, lerp(low, high, Box::sky_up(i + 1))}, 0, sky(i));
+    // One thin cloud. The last light still reaches it from below.
+    for (const int layer : {0, 1}) {
+        to.surface(18, 2, sky(layer ? 8 : 12), [&](double across, double down) {
+            const double thick = std::pow(std::sin(kPi * across), 0.7) * (layer ? 0.28 : 0.55) * (0.5 + noise(across * 7, layer, 571)), drifts = 0.5 * (noise(across * 4, 3, 572) - 0.5);
+            return Vector{lerp(left + 2.4 + 1.6 * layer, right - 7.5 - 2.2 * layer, across), y + 1.56 + 0.04 * layer, 20.3 + 1.1 * across + drifts - 0.18 * layer + thick * (0.5 - down)};
+        });
+    }
     for (const double x : {kWindow - 3.7, kWindow + 3.7}) to.block({x - 0.5, y + 1.0, low}, {x + 0.5, y + 2.2, high}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left, y + 1.0, (low + high) / 2 - 0.5}, {right, y + 2.2, (low + high) / 2 + 0.5}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left - 3, y, low - 3.4}, {right + 3, y + 4.6, low - 1.6}, 0.8, wood(Box::kPlank, 0.9));  // a sill to put something on
@@ -95,27 +103,75 @@ void add_hearth(const Look& look, Modeller& to) {
 }
 
 // A bed in the wall, with its quilt and the wool that one draws before it
-void add_bed(double left, double right, bool is_hers, bool has_quilt, Modeller& to) {
-    const double back = kBack + 1, front = In::kFace, middle = (left + right) / 2;
+void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_child, Modeller& to) {
+    const double back = kBack + 1, front = In::kFace;
     to.block({left, back, 0}, {right, front - 0.4, 5}, 0.8, wood(Box::kPlankDark, 0.9));
     to.block({left + 1, back + 1, 4}, {right - 1, front - 1.2, 8}, 1.8, wool(Box::kGreyLinen, 0.85), 0.8);
-    to.block({left + 1.6, back + 1.6, 7}, {left + 9, front - 3, 10.6}, 1.9, wool(Box::kLinen, 0.92), 0.8);  // the pillow
+    // The pillow is full of chaff, with a hollow where a head lies every night.
+    constexpr int kPillow = 16;
+    to.lit_surface(kPillow, kPillow, painted(Box::kLinen, Matter::kCloth, 0.94, 1), false, [&](int column, int row) -> Modeller::Lit {
+        const double across = column / double(kPillow), way = row / double(kPillow), full = std::pow(std::max(0.0, 16 * across * (1 - across) * way * (1 - way)), 0.42), px = lerp(left + 1.3, left + 9.2, across), py = lerp(back + 1.2, front - 2.6, way);
+        const double hollow = std::exp(-(std::pow((across - 0.66) / 0.36, 2) + std::pow((way - 0.55) / 0.3, 2))), creases = noise(px / 1.5 + py / 3, py / 2.2, 565 + is_hers) - 0.5;
+        const double pulled = 0.7 * (1 - full) * (noise(px / 1.3 + py / 1.9, 1, 566) - 0.5);  // The cloth pulls towards its seams.
+        return {{px + pulled, py + pulled, 7.2 + full * (3.7 - 1.0 * hollow + 1.1 * creases)}, (0.66 + 0.4 * full) * (1 - 0.16 * hollow) * (1 + 0.5 * creases)};
+    });
     // The quilt is of patches of what the two of them have worn.
     constexpr Box::Colour kHers[] = {Box::kTent, Box::kDaubDark, Box::kTentDark, Box::kHuskLight}, kChild[] = {Box::kHuskLight, Box::kTent, Box::kLichen, Box::kDaub};
-    constexpr int kAcross = 5, kDown = 3;
-    const double from = left + 9.6, till = right - 0.6;
+    constexpr int kAcross = 5, kDown = 3, kFine = 7;
+    const double from = left + (has_child ? 11 : 9.6), till = right - 0.6;
+    // Over the child it lies like a low hill, the highest above the hands on the chest. It gets lower towards the knees, rises once
+    // more over the feet, and goes only halfway down the bed: that is how small she is. Otherwise it has the unevenness of the straw.
+    const auto lies = [&](double x, double y) {
+        const double down = x - from, aside = y - (front - 8.1 + 0.9 * std::sin(down / 4.2));  // She lies a little curled.
+        const double along = has_child ? 3.0 * (1 - 0.5 * smooth(2, 6.5, down)) * (1 - smooth(9.3, 11.6, down)) + 0.9 * std::exp(-std::pow((down - 8.7) / 1.3, 2)) : 0;
+        return 8.6 + along * std::exp(-std::pow(std::abs(aside) / lerp(3.9, 2.9, smooth(1, 7.5, down)), 2.6)) + (has_child ? 0 : 0.9) * std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2));
+    };
+    const auto way_in = [&](double x) { return smooth(from, from + 3, x) * (1 - smooth(till - 3, till, x)); };
+    // Gran's hand lies on it, where the figures lay it too (10.1 high), and it has stroked the folds away there.
+    const auto stroked = [&](double x, double y) { return has_child ? 1 - std::exp(-(std::pow((x - left - 15.4) / 2.4, 2) + std::pow((y - front + 5.4) / 2.2, 2))) : 1.0; };
     for (int row = 0; row < kDown && has_quilt; row++) {
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
             const int which = static_cast<int>(4 * hash(i + 7 * row, is_hers, 407));
-            to.block({x, y, 6.6}, {x + wide + 0.3, y + deep + 0.3, 9.4 + 0.7 * hash(i, row, 408)}, 1.1, wool(is_hers ? kHers[which] : kChild[which], 0.86 + 0.2 * hash(i, row, 409)), 0.7);
+            to.lit_surface(kFine, kFine, painted(is_hers ? kHers[which] : kChild[which], Matter::kCloth, 0.9 + 0.24 * hash(i, row, 409), 1), false, [&](int column, int below) -> Modeller::Lit {
+                const double across = column / double(kFine), way = below / double(kFine), px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), sewn = std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.4);
+                const double folds = (1.5 * (noise(px / 2.3 + py / 5, py / 4.5, 561 + is_hers) - 0.5) + 0.8 * (noise(px / 1.2, py / 1.9, 562) - 0.5)) * (0.55 + 0.45 * way_in(px)) * stroked(px, py);  // washed thin, it falls into creases
+                // The light of the fire comes low over the bed, so what rises is light and what lies beside it is dark.
+                const double high = lies(px, py), rises = has_child ? 0.5 + 0.74 * smooth(0, 2.2, high - 8.6) + 0.55 * (high - lies(px + 0.8, py + 0.6)) : 0.94;
+                return {{px, py, std::max(high - 0.45 + 0.55 * sewn + folds, 8.1)}, rises * (0.8 + 0.2 * sewn) * (1 + 0.42 * folds)};
+            });
         }
+    }
+    if (has_child && has_quilt) {  // Its upper edge is folded back, as one does it for a child.
+        to.surface(6, 16, wool(Box::kLinen, 0.84), [&](double across, double way) {
+            const double y = lerp(back + 1.6, front - 1.2, way), ragged = 0.9 * (noise(y / 1.9, 3, 563) - 0.5), x = from - 0.5 + across * (3.1 + ragged);
+            return Vector{x, y, lies(x, y) + 0.15 + 0.55 * std::sin(kPi * std::min(across * 1.1, 1.0)) + 0.5 * (noise(x / 1.4, y / 1.8, 564) - 0.5)};
+        });
     }
     to.block({left, front - 1.6, 0}, {right, front + 0.6, 7.6}, 0.9, wood(Box::kPlank, 0.95));  // the board over which one climbs in
     to.block({left - 1, front - 1.6, kHigh - 5}, {right + 1, front + 1.0, kHigh - 1.6}, 1.0, wood(Box::kDriftDark, 0.9));
-    // The curtain is drawn aside.
-    for (int i = 0; i < 4; i++) to.rod({{{right - 1.2 - 1.7 * i, front + 0.2, kHigh - 4}, 1.0}, {{right - 1.2 - 1.3 * i, front + 0.5, 8}, 1.2}}, wool(is_hers ? Box::kTentDark : Box::kLichen, 0.8 + 0.12 * (i % 2)));
-    (void)middle;
+    // Nobody tucks the quilt of a child in so well that it stays. Its edge falls over the board.
+    for (int i = 0; i < kAcross && has_quilt && !is_hers; i++) {
+        const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross;
+        constexpr int kLong = 10;
+        to.lit_surface(kFine, kLong, painted(kChild[(i * 3 + 1) % 4], Matter::kCloth, 0.84 + 0.2 * hash(i, 4, 409), 1), false, [&](int column, int below) -> Modeller::Lit {
+            const double across = column / double(kFine), way = below / double(kLong), px = x + across * (wide + 0.05), over = smooth(0, 0.35, way), falls = smooth(0.25, 1, way), fold = noise(px / 1.7, 2, 569) - 0.5;
+            const double long_as = (has_child ? 4.6 : 2.6) + 1.5 * (noise(px / 5, 7, 570) - 0.5) + 0.5 * fold, sewn = std::pow(std::sin(kPi * across), 0.4);
+            return {{px + 0.5 * falls * fold, front - 0.75 + 1.8 * over + 0.25 * falls + 1.1 * fold * falls, 8.15 + 0.35 * std::sin(kPi * std::min(way * 2.2, 1.0)) - long_as * falls}, (1 - 0.3 * falls) * (0.82 + 0.18 * sewn) * (1 + 0.9 * fold * falls)};
+        });
+    }
+    // The curtain is drawn aside and tied with a strip of itself. So it is narrow there, and wide above and below.
+    const Paint drawn = wool(is_hers ? Box::kTentDark : Box::kLichen, 0.95);
+    constexpr double kTied = 0.56;
+    const auto hangs = [&](double across, double way) {
+        const double wide = way < kTied ? lerp(6.6, 2.7, smooth(0, kTied, way)) : lerp(2.7, 4.6, smooth(kTied, 1, way)), fold = kTau * 4.5 * across + 1.4 * noise(way * 2, is_hers, 567);
+        const double deep = (0.35 + 0.3 * std::min(way, 0.5)) * std::sin(fold) * (1 - 0.5 * std::exp(-std::pow((way - kTied) / 0.08, 2)));
+        return Vector{right + 0.2 - wide * (1 - across) + 0.25 * std::sin(fold * 0.5 + way * 4), front + 0.7 + 0.9 * way + deep, lerp(kHigh - 4.4, 5.6, way) + way * (0.7 * (noise(across * 4, is_hers, 568) - 0.5) + 0.25 * std::cos(fold))};
+    };
+    to.surface(36, 12, drawn, hangs);
+    std::vector<Modeller::Knot> tie;
+    for (int i = 0; i <= 8; i++) tie.push_back({hangs(i / 8.0, kTied) + Vector{0, 0.3, 0.16 * (i % 2)}, 0.3});
+    to.rod(tie, wool(is_hers ? Box::kTentDark : Box::kLichen, 0.68));
 }
 
 // Two pegs on the post between the beds. The high one is for a hat, and on the low one hangs the wrap of a child, of the same wool as the large one.
@@ -136,8 +192,8 @@ void add_back(const Look& look, Modeller& to) {
     add_wall(-In::kHalf, kBack - 1, -kInner, In::kDoorBack, to);
     // Between hearth and beds the wall is as thick as they are deep.
     add_hearth(look, to);
-    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, to);  // In the autumn its blanket is gone, and only that says it.
-    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, to);
+    add_bed(In::kBeds[0][0], In::kBeds[0][1], true, !look.autumn, false, to);  // In the autumn its blanket is gone, and only that says it.
+    add_bed(In::kBeds[1][0], In::kBeds[1][1], false, true, look.in_bed, to);
     add_wall(-40, kBack, kMouth - 15, In::kFace, to);
     add_wall(kMouth + 15, kBack, In::kBeds[0][0], In::kFace, to);
     add_pegs(to);
@@ -155,11 +211,11 @@ void add_table(const Look& look, Modeller& to) {
         for (const double aside : {-2.4, 2.4}) to.rod({{{x + aside * 1.2, -66, 0}, 0.8}, {{x + aside, -67, 6.4}, 0.8}}, wood(Box::kDriftDark, 0.8));
         to.turned(x, -68, {{4.0, 6}, {4.3, 6.8}, {4.0, 8}, {0, 8.2}}, wood(Box::kPlank, 0.95), 0.85);
     };
-    stool(-76.0), stool(-44.0);
-    for (const double x : {-70.0, -50.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
-    to.block({-72, -72, 10.4}, {-48, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-72, -64, 10.4}, {-48, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
+    stool(-73.0), stool(-47.0);
+    for (const double x : {-67.0, -53.0}) for (const double y : {-70.0, -58.0}) to.rod({{{x, y, 0}, 1.2}, {{x + (x < -60 ? 0.8 : -0.8), y, 10.6}, 1.1}}, wood(Box::kDriftDark, 0.85, true));
+    to.block({-69, -72, 10.4}, {-51, -64.2, 12.6}, 0.7, wood(Box::kPlank, 1.0)), to.block({-69, -64, 10.4}, {-51, -56, 12.6}, 0.7, wood(Box::kPlank, 0.93));
     add_tea(look.tea, look.autumn, kTable, to);
-    if (look.autumn && !look.taken) add_ash_jar({-58.4, -64.4, kTable}, true, to);
+    if (look.autumn && !look.taken) add_ash_jar({-60.2, -63.6, kTable}, true, to);
 }
 
 void add_peat(Modeller& to) {
