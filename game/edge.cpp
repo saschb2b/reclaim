@@ -16,6 +16,7 @@
 #include "game/play/engine.h"
 #include "game/play/hand.h"
 #include "system/clock.h"
+#include "system/real_files.h"
 #include "system/window.h"
 #include "view/hero_body.h"
 
@@ -316,7 +317,15 @@ int main(int argc, char** argv) {
         devices.start(!settings.hidden);
         devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
         beyond::HeroBody::set_files(read_model);
+        // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, as for `shot`.
+        const char* const kept = std::getenv("RECLAIM_KEPT");
+        if (kept) {
+            std::vector<uint8_t> programs;
+            if (!beyond::read_file(kept, programs)) programs.clear();
+            drawing.graphics.keep_programs(std::move(programs), "edge", true);
+        }
         ok = run(engine.world, window, drawing, devices, order);
+        if (const std::vector<uint8_t>* const programs = kept ? drawing.graphics.programs_to_keep() : nullptr) beyond::write_file(kept, *programs, error);
         devices.stop();
         drawing.stop();
     }
