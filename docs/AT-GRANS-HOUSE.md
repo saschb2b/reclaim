@@ -313,10 +313,10 @@ Leaves lie all over the yard. Taper sits on the bench with Gran's hat over her e
 
 ### Prints
 
-The broom leans at the wood pile. It has not rained since that evening, and the mud has dried. Under the leaves are two lines of prints:
+The broom leans at the wood pile. It has not rained since that evening. The mud has been hard since then, so nobody has left newer prints in it. Under the leaves are two lines:
 
 - **From the bench to the door, side by side:** Gran on the left, with the hole of her stick beside each step, and Taper on the right.
-- **From the door to the gate and back:** Taper alone.
+- **From the door to the gate and back:** Taper alone, when she shut the gate that evening.
 
 **The player:** sweeps the leaves off them, as much as they like.
 **If not:** the wind uncovers the first steps beside the bench.
@@ -345,7 +345,7 @@ It begins when Taper comes near the gate with the jar. Outside stands the cart. 
 
 > **Imke:** Morning, Taper. I'm sorry, I've only got half a barrel for you today. They gave me less than ever.
 > **Imke:** Is there anything left in your well?
-> **Taper:** About a cupful every morning. Who gets the other half?
+> **Taper:** A little every morning. Who gets the other half?
 > **Imke:** The farm at the bridge. They've got the baby now.
 > **Taper:** Then give them all of it. But leave a bucket for the hens, please.
 > **Imke:** And what about you?
@@ -357,7 +357,7 @@ Imke looks at the jar for a little too long. Then she looks at her barrels.
 > **Imke:** You can't live here without water, Taper. Nobody can.
 > **Taper:** Then I'll find some.
 > **Imke:** Where? That spring was dry before you were born.
-> **Taper:** I don't know yet. But all that water must have gone somewhere.
+> **Taper:** I don't know yet.
 > **Imke:** Look after yourself. She was always good to us.
 
 She climbs down and fills a bucket for the hens. That takes a while, and Harm stays with Taper.
@@ -400,12 +400,14 @@ Harm takes his hand off the gate and opens it wide.
 
 ### Edge
 
-Behind the gate [the way](https://github.com/saschb2b/reclaim/pull/227) runs along the edge. Nobody says a word. Taper's leaves blow past her, over the edge and down. First one sees only rock and haze. About ten seconds later the way comes to a nose of land, and there one sees all the way down. At the very bottom water glitters, and it is the only water in the picture.
+Behind the gate [the way](https://github.com/saschb2b/reclaim/pull/227) runs along the edge. Nobody says a word. Dry leaves blow past Taper, over the edge and down. First one sees only rock and haze. About ten seconds later the way comes to a nose of land, and there one sees all the way down. At the very bottom water glitters, and it is the only water in the picture.
 
-**The player:** walks on or stays. The stick stays free, and nobody points at the water.
+The rock goes straight down here, and there is no way to the water.
+
+**The player:** walks on or stays. They can always move, and nobody points at the water.
 **If not:** nothing happens. Then the way turns off towards the heath.
 
-Taper has asked where the water has gone, and here the player sees it. She does not say so. She goes to the heath first, because she has promised it.
+Taper has said that she will find some water, and here the player sees where it is. She does not say so. She goes to the heath first, because she has promised it.
 
 ### What it needs
 
@@ -429,6 +431,13 @@ Three programs that knew nothing else, two Claudes and a Codex, told the first t
 - **All say the same:** grandmother and granddaughter, Taper wants to win and to hear the end, and Gran stops at the stone.
 - **They want to know** what happened at the stone, and why Gran stays up afterwards.
 - **They stopped** where it was unclear whether the player or Taper was meant, and at the rule about the cup. Both are mended. One wondered why Gran fills the cup again when an empty one means bedtime. She does it because she does not want to go on with the story.
+
+Two others, both Claudes, read only the gate.
+
+- **Both say the same about the bottle:** it is Harm's way of saying "come back".
+- **Both found one line that sounded like a plan for a game.** Taper said that all the water must have gone somewhere. It is out, because one sees it a minute later.
+- **Both want to know** what Gran wanted to say, and whether one can get down to the water.
+- **They stopped** at prints that nobody had trodden over in three weeks. That is mended.
 
 ## What comes next
 
