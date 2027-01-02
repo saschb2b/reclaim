@@ -5,6 +5,7 @@
 
 #include "game/look/boards.h"
 #include "game/look/her_room.h"
+#include "game/look/roofs.h"
 #include "game/look/trees.h"
 #include "game/look/home_things.h"
 #include "game/look/yard.h"
@@ -33,7 +34,6 @@ ModelSpace space_at(double x, double y, double z = 0) {
 
 Paint stone(Box::Colour colour, double light = 1, bool mossy = false) { return painted(colour, Matter::kRough, light, 0.62, mossy ? kMossy : 0); }
 Paint wood(Box::Colour colour, double light = 1, bool upright = false) { return painted(colour, Matter::kWood, light, 0.75, upright ? kGrownUp : 0); }
-Paint thatch(Box::Colour colour, double light = 1) { return painted(colour, Matter::kSand, light, 0.70); }
 
 // A boulder of a few flat faces. `own` tells them apart.
 void add_boulder(Modeller& to, double x, double y, double r, double high, double own, const Paint& paint) {
@@ -267,68 +267,6 @@ void add_bank_piece(const Thing& thing, const Look& look, Modeller& to, Modeller
     }
 }
 
-// The roof of a house: so far its eaves reach to both sides, to the north and to the south, how high they are and how much further up its ridge is, how much
-// shorter that is on both sides, and where it lies
-struct Roof {
-    double half, back, front, eaves, rises, shorter, middle;
-};
-
-// Bundles of reed in rows, each of which lies over the upper ends of the one below it. No two of them are as long, as thick or as light as each other, and in the
-// wet land moss sits between them. In front it ends close to the wall, so that one sees who lives there.
-void add_roof(const Roof& roof, bool is_old, double own, Modeller& to) {
-    const int kRows = std::max(5, static_cast<int>(std::lround(std::hypot(roof.front - roof.back, 2 * roof.rises) / 13)));  // as long as reed grows
-    constexpr double kBundle = 4.6, kThick = 1.9;
-    const Box::Colour straw = is_old ? Box::kThatchOld : Box::kThatch;
-    const Paint below = thatch(Box::kThatchDark, 0.62);
-    // Four slopes, first the one that nobody sees. A place on one of them: from its left end to the right one, and from the eaves up
-    const double ridge = roof.half - roof.shorter;
-    const auto at = [&](int slope, double across, double up, double out) {
-        const double x = lerp(roof.half, ridge, up), north = lerp(roof.back, roof.middle - 2.4, up), south = lerp(roof.front, roof.middle + 2.4, up), z = roof.eaves + roof.rises * (up > 0 ? std::pow(up, 0.92) : up);
-        const Vector places[4] = {{lerp(x, -x, across), north - out * 0.7, z + out * 0.7}, {-x - out * 0.7, lerp(north, south, across), z + out * 0.7}, {x + out * 0.7, lerp(south, north, across), z + out * 0.7},
-                                  {lerp(-x, x, across), south + out * 0.5, z + out * 0.85}};
-        return places[slope];
-    };
-    for (int slope = 0; slope < 4; slope++) {
-        const bool is_side = slope == 1 || slope == 2;
-        to.surface(is_side ? 2 : 6, 3, below, [&](double across, double down) { return at(slope, across, 1 - down, -0.4); });
-        if (slope == 0) continue;
-        for (int row = 0; row < kRows; row++) {
-            const double from = static_cast<double>(row) / kRows, till = std::min((row + 1.55) / kRows, 1.0);
-            const double wide = is_side ? lerp(roof.front - roof.back, 4.8, from) : 2 * lerp(roof.half, ridge, from);
-            const int bundles = std::max(static_cast<int>(std::lround(wide / kBundle)), 2);
-            for (int i = 0; i < bundles; i++) {
-                const double one = hash(i + 13 * row, own + slope, 121), two = hash(i + 13 * row, own + slope, 122), three = hash(i + 13 * row, own + slope, 123);
-                const double left = (i - 0.10) / bundles, right = (i + 1.10) / bundles, foot = std::max(from - (0.045 + 0.05 * one), -0.05);
-                const Paint paint = painted(is_old && two > 0.72 ? Box::kThatch : straw, Matter::kSand, (is_old ? 0.74 : 0.80) + 0.34 * two, 0.66, 0);
-                to.surface(2, 4, paint, [&](double across, double down) {
-                    const double side = across * 2 - 1, along = std::min(down / 0.75, 1.0), up = lerp(till, foot, along), round = 1 - side * side;
-                    // It is thickest where it ends, and there it is cut.
-                    const double thick = kThick * (0.30 + 0.70 * along) * (0.42 + 0.58 * round) * (0.80 + 0.45 * three);
-                    return at(slope, clamp(lerp(left, right, across), -0.01, 1.01), up, down > 0.8 ? -0.6 : thick);
-                });
-            }
-        }
-        // Moss in small cushions, many of them side by side, and most where it stays wet longest: near the eaves
-        for (int patch = 0; is_old && patch < (is_side ? 3 : 9); patch++) {
-            const double over = hash(patch, own + slope, 125), high = 0.06 + 0.80 * std::pow(hash(patch, own + slope, 126), 2), reach = 0.4 + 0.6 * hash(patch, own + slope, 127);
-            for (int i = 0; i < 15; i++) {
-                const double angle = kTau * hash(i, patch + own, 128), far = std::sqrt(hash(i, patch + own, 129)) * reach, size = (1.9 - 1.0 * far) * (0.7 + 0.5 * hash(i, patch + own, 130));
-                const double across = over + std::cos(angle) * far * (is_side ? 0.28 : 0.085), up = high + std::sin(angle) * far * 0.15;
-                if (across < 0.01 || across > 0.99 || up < 0.0) continue;
-                const Vector middle = at(slope, across, up, kThick * 0.9);
-                to.ball({middle.x, middle.y, middle.z - 0.3}, {size, size * 0.8, size * 0.6}, painted(hash(i, patch + own, 131) > 0.5 ? Box::kMossyStone : Box::kLichen, Matter::kEarth, 0.80 + 0.35 * hash(i, patch, 132), 0.8));
-            }
-        }
-    }
-    // Its ridge is bound with a roll, over which bent sticks go.
-    const double top = roof.eaves + roof.rises;
-    to.rod({{{-ridge - 1.5, roof.middle, top - 0.6}, 2.7}, {{-ridge * 0.3, roof.middle, top + 0.5}, 3.1}, {{ridge * 0.4, roof.middle, top + 0.4}, 3.1}, {{ridge + 1.5, roof.middle, top - 0.6}, 2.7}},
-           is_old ? painted(Box::kMossyStone, Matter::kEarth, 0.92, 0.8) : thatch(Box::kThatchDark, 1.05));
-    for (double x = -ridge + 3; x < ridge - 1; x += 7.5) {
-        to.rod({{{x - 1.6, roof.middle + 4.6, top - 3.6}, 0.45}, {{x, roof.middle + 1.6, top + 3.2}, 0.5}, {{x + 1.4, roof.middle - 2.4, top + 2.0}, 0.4}}, wood(Box::kDriftDark));
-    }
-}
-
 // Her doors are in both ends, as in every house that stands across the wind. From here one sees the leaf of the open one stand out, and the stone before each.
 void add_her_doors(const Look& look, double half, Modeller& to) {
     constexpr double kBack = Indoors::kDoorBack, kFront = Indoors::kDoorFront, kTall = 23;
@@ -377,7 +315,7 @@ void add_house(const Thing& thing, const Look& look, Modeller& to) {
     const size_t roof = to.corners().size();
     const float opens = static_cast<float>(look.inside), foot = static_cast<float>(thing.y);
     for (size_t i = first; i < roof && opens > 0; i++) to.corners()[i].z *= 1 - 0.84f * opens;
-    add_roof({half + out, back - out, 2.6, high - 2.5, rises, is_hers ? 15.0 : 13.0, back / 2 - 1}, look.awake > 0.5, thing.x + thing.y, to);
+    add_roof({half + out, back - out, 2.6, high - 2.5, rises, is_hers ? 15.0 : 13.0, back / 2 - 1, look.awake > 0.5, thing.x + thing.y}, to);
     const double x = is_hers ? kHearth.x - thing.x : half * 0.38, ridge = high - 2.5 + rises, middle = back / 2 - 1;
     to.block({x - 3.4, middle - 4, ridge - 6}, {x + 3.4, middle + 2, ridge + 8}, 1.0, stone(Box::kBoulder));
     to.block({x - 4.2, middle - 4.8, ridge + 6.4}, {x + 4.2, middle + 2.8, ridge + 8.8}, 0.8, stone(Box::kBoulderDark));
