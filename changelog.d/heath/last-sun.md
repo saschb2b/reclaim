@@ -1,0 +1,1 @@
+- **The last sun reaches the lake.** Small rings spread across the water.
