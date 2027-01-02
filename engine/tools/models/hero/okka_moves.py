@@ -17,7 +17,7 @@ SCOLDS = dict(NEUTRAL, hips=(.25, 0, -.04), below=(0, -1, -1.5), above=(0, 0, 2)
               left=hand((4.5, -.1, 6.95), (-.85, -.17, -.63), (1, -.37, .03), (.1, .25, 1)), right=hand((-4.5, -.1, 6.95), (.85, -.17, -.63), (-1, -.37, .03), (-.1, .25, 1)), fingers={1: .95, -1: .95})
 # How she stands all day: her weight on one leg, a hand in her back, where it hurts, and the other one at the edge of her apron. Both elbows out is only for SCOLDS
 STANDS = dict(NEUTRAL, hips=(-.55, -.1, -.10), below=(0, 2, 3), above=(0, 8, -4), head=(4, -14, 2), feet=((2.5, -.9, 0), (-1.9, .3, 0)), toes=((.50, -1, 0), (-.28, -1, 0)), knees=((.3, -1, 0), (-.15, -1, 0)),
-              left=hand((3.3, 1.2, 7.6), (-.60, .55, -.55), (1, -.90, .10), (.50, .1, -.8)), right=hand((-3.3, -2.2, 6.4), (.25, -.45, -.85), (-.05, 1, -.35), (-.9, -.2, -.2)), fingers={1: .30, -1: .45})
+              left=hand((3.3, 1.2, 7.6), (-.60, .55, -.55), (1, -.90, .10), (.50, .1, -.8)), right=hand((-3.5, -2.5, 6.3), (.35, -.35, -.85), (-.15, 1, -.35), (.5, -.85, .3)), fingers={1: .30, -1: .45})
 # And when she has heard it
 HANGS = dict(SCOLDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.3, -.5, 6.0), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.3, -.5, 6.0), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
 # At the pot, whose middle is 13 before her and 9 high (yard.cpp): she folds in her hips like a table, and her left hand on her thigh carries her back
