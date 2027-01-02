@@ -44,24 +44,19 @@ void add_post(double x, double y, double own, Modeller& to) {
     to.rod({{{x + lean, y, kHigh - 2}, 1.7}, {{x + lean * 1.4, y - 5, kHigh + 7}, 1.4}}, wood(Box::kDriftDark, 0.42));
 }
 
-// The sky at the hour that it is, from the lower edge of the pane, 0, to the upper one. In the evening a warm strip lies low. It begins at a dark of 0.46, is at its strongest at 0.58 and has gone at 0.72.
-Paint sky_behind(const Look& look, double up) {
-    const auto glows = [](Box::Colour colour, double light) { return painted(colour, Matter::kFire, light, 1); };
+// The warm strip of the evening begins at a dark of 0.46, is at its strongest at 0.58 and has gone at 0.72.
+Box::SkyHour sky_of(const Look& look) {
     const double dark = look.pane / 20.0;
-    if (look.autumn) return up < 0.45 ? glows(Box::kSkyMorning, 0.66 + 0.16 * up) : glows(Box::kSkyMorningHigh, 0.60 + 0.12 * up);
-    if (dark < 0.38) return up < 0.45 ? glows(Box::kSkyDay, 0.68 + 0.18 * up) : glows(Box::kSkyDayHigh, 0.60 + 0.14 * up);
-    const double warm = smooth(0.42, 0.58, dark) * (1 - smooth(0.58, 0.72, dark)), night = smooth(0.55, 0.8, dark);
-    if (up < 0.1 + 0.25 * warm && warm > 0.1) return glows(Box::kSkyWarm, lerp(0.45, 0.85, warm) * (1 - 0.8 * up));
-    if (night > 0.75) return glows(Box::kSkyNight, 0.8 - 0.3 * up);
-    return up < 0.55 ? glows(Box::kSkyLate, lerp(0.95, 0.35, night) * (1 - 0.3 * up)) : glows(Box::kSkyLateHigh, lerp(1.15, 0.45, night) * (1.2 - 0.3 * up));
+    if (look.autumn) return Box::kColdMorning;
+    return dark < 0.33 ? Box::kByDay : dark < 0.46 ? Box::kLate : dark < 0.53 ? Box::kWarmBegins : dark < 0.63 ? Box::kWarmest : dark < 0.73 ? Box::kWarmGoes : Box::kAtNight;
 }
 
 void add_window(const Look& look, Modeller& to) {
     const double left = kWindow - 11, right = kWindow + 11, low = 11, high = 25, y = kBack + 0.4;
     to.block({left - 2, y - 0.6, low - 2}, {right + 2, y + 1.2, high + 2}, 0.8, wood(Box::kDriftDark, 0.95));
     // The pane is horn and skin, so one sees the hour in it and nothing else.
-    constexpr int kRows = 7;
-    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, i / double(kRows))}, {right, y + 1.5, lerp(low, high, (i + 1) / double(kRows))}, 0, sky_behind(look, i / double(kRows - 1)));
+    constexpr int kRows = Box::kSkyRows;
+    for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, i / double(kRows))}, {right, y + 1.5, lerp(low, high, (i + 1) / double(kRows))}, 0, painted(Box::of_sky(sky_of(look), i), Matter::kFire, 0, 1));
     for (const double x : {kWindow - 3.7, kWindow + 3.7}) to.block({x - 0.5, y + 1.0, low}, {x + 0.5, y + 2.2, high}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left, y + 1.0, (low + high) / 2 - 0.5}, {right, y + 2.2, (low + high) / 2 + 0.5}, 0.3, wood(Box::kDriftDark, 0.8));
     to.block({left - 3, y, low - 3.4}, {right + 3, y + 4.6, low - 1.6}, 0.8, wood(Box::kPlank, 0.9));  // a sill to put something on

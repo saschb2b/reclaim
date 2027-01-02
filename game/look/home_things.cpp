@@ -331,12 +331,14 @@ void add_long_knife(const Vector& at, bool is_there, Modeller& to) {
     to.cord(oval({x, y + 0.5}, 0.55, 0.4, 10), z - 0.5, 0.16, straw(0.8), true);
     to.rod({{{x, y + 0.5, z - 0.8}, 0.62}, {{x + 0.15, y + 0.5, z - 3}, 0.72}, {{x, y + 0.5, z - 5}, 0.66}}, wood(Box::kPlankDark, 0.95, 1));
     for (int i = 0; i < 4; i++) to.ball({x + 0.1, y + 0.5, z - 1.9 - 0.62 * i}, {0.82, 0.82, 0.36}, cloth(Box::kWrap, 0.8 + 0.1 * (i % 2)));  // bound with a strip of an old wrap
-    constexpr double kWide[] = {1.75, 1.6, 1.38, 1.3, 1.42, 1.62, 1.3, 0.55}, kPiece = 1.35;
-    for (int i = 0; i < 8; i++) {
-        const double high = z - 5 - kPiece * i;
-        to.block({x - 0.8, y + 0.3, high - kPiece - 0.05}, {x - 0.8 + kWide[i], y + 0.75, high}, 0.08, painted(Box::kIron, Matter::kIron, 0.95, 1));
-        to.block({x - 0.8 + kWide[i] - 0.1, y + 0.36, high - kPiece - 0.05}, {x - 0.8 + kWide[i] + 0.16, y + 0.69, high}, 0.05, painted(Box::kPaleSteel, Matter::kSteel, 1.15, 1));  // its edge
-    }
+    const auto blade = [&](double from, double till, double front, const Paint& paint) {  // from its back, 0, to its edge, 1
+        to.surface(1, 14, paint, [=](double across, double way) {
+            const double worn = 1.75 - 0.5 * std::sin(kPi * clamp(way * 1.25, 0, 1)), tip = smooth(0.76, 1, way), back = 1.5 * tip * tip, edge = lerp(worn, 1.55, tip);
+            return Vector{x - 0.85 + lerp(back, edge, lerp(from, till, across)), y + front, z - 5 - 11.5 * way};
+        });
+    };
+    blade(0, 1, 0.55, painted(Box::kDullSteel, Matter::kIron, 1.5, 1)), blade(0.76, 1, 0.62, painted(Box::kPaleSteel, Matter::kSteel, 1.0, 1));
+    to.rod({{{x - 0.75, y + 0.5, z - 5}, 0.2}, {{x - 0.75, y + 0.5, z - 13.5}, 0.17}}, painted(Box::kDarkIron, Matter::kIron, 0.9, 1));  // its back
 }
 
 // --- The ground ------------------------------------------------------------------------------------------------------
