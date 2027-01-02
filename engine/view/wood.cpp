@@ -57,6 +57,12 @@ WoodKind kind_of_wood(const Corner& corner) {
 }
 
 bool is_aloft(const Corner& corner) { return is_wood(corner) && (corner.colour >> 27) >= kBarkColours + kInCrown; }
+void bring_down(Corner& corner, const Vector& lean) {
+    if (!is_aloft(corner)) return;
+    corner.x += static_cast<float>(lean.x * WoodCorner::kAloft), corner.y += static_cast<float>(lean.y * WoodCorner::kAloft), corner.z += static_cast<float>(lean.z * WoodCorner::kAloft);
+    corner.colour -= kInCrown << 27;
+}
+
 void set_bark(std::vector<Corner>& wood, BarkSort sort) {
     for (Corner& corner : wood) {
         if (is_wood(corner)) corner.colour = (corner.colour & 0x07ffffffu) | (kBarkColours + static_cast<uint32_t>(sort) + (is_aloft(corner) ? kInCrown : 0)) << 27;

@@ -38,7 +38,29 @@ struct Grown {
     std::vector<Corner> foot, boughs, crown;
     BarkSort bark;
     double reach;  // so far from there the crown hides what is in it
+    double nearer = 0;  // see seat_of
 };
+
+// Boughs and trunk are made by themselves, and fit together in the picture of the game's own camera. That one looks down from so far above that nobody sees how far the boughs are behind
+// the trunk, and a camera close to the ground shows it. So all of the boughs come towards the first one by this much, until their wood goes on where the foot ends. In its picture nothing moves.
+constexpr Vector kToEye{0, 0.559, 0.829}, kLean{0, -0.829, 0.559};
+constexpr double kStands = -15.8;  // so far north of the place from which a plant is measured is the middle of its trunk
+double seat_of(const std::vector<Corner>& boughs, double middle) {
+    constexpr double kTop = 20;  // All of our trunks end there.
+    constexpr double kBack = 0.514;               // The old wood leans back by this much for each pixel of its height in the picture.
+    double low = 1e9, near = -1e9, far = 1e9;
+    const auto place = [](const Corner& corner) { return Vector{corner.x, corner.y, corner.z} + kLean * WoodCorner::kAloft; };
+    const auto is_trunk = [&](const Corner& corner) { return std::fabs(static_cast<double>(corner.x) - middle) < 8; };
+    for (const Corner& corner : boughs) if (is_trunk(corner)) low = std::min(low, dot(place(corner), kLean));
+    for (const Corner& corner : boughs) {
+        if (!is_trunk(corner) || dot(place(corner), kLean) > low + 2) continue;
+        near = std::max(near, dot(place(corner), kToEye)), far = std::min(far, dot(place(corner), kToEye));
+    }
+    // The old wood begins at `from` and goes on by `up`. It has to pass the middle of the foot where that ends.
+    const Vector from = kLean * (low + 1) + kToEye * ((near + far) / 2), up = kLean + kToEye * kBack;
+    const double grown = (kTop - from.z) / up.z;
+    return std::max((kStands - from.y - grown * up.y) / (kToEye.y - up.y * kToEye.z / up.z), 0.0);
+}
 
 ForestKind kind_of(const Thing& thing) {
     switch (static_cast<int>(thing.look)) {
@@ -90,6 +112,12 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
         if (is_wood(bare[at])) parts.boughs.insert(parts.boughs.end(), &bare[at], &bare[at] + 4);
     }
     begin_again(parts.boughs);
+    parts.nearer = seat_of(parts.boughs, tree.middle);
+    // The foot is a little wider there. It gets narrower towards its end, so that no step is left around the old wood.
+    for (Corner& corner : parts.foot) {
+        const double part = 0.20 * smooth(13, 21, static_cast<double>(corner.z));
+        corner.x = static_cast<float>(lerp(static_cast<double>(corner.x), tree.middle, part)), corner.y = static_cast<float>(lerp(static_cast<double>(corner.y), kStands, part));
+    }
     return all.emplace(key, std::move(parts)).first->second;
 }
 
@@ -349,6 +377,10 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     plant_there(parts.boughs, left, foot, 0, mirrored, number, to);
     wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green, season.is(Season::kAutumn) ? 0.35 : 0.8, sleeps);
     if (sleeps) add_buds(to, boughs, thing, parts.crown, green);
+    for (size_t i = boughs; i < to.size(); i++) {
+        to[i].y += static_cast<float>(kToEye.y * parts.nearer), to[i].z += static_cast<float>(kToEye.z * parts.nearer);
+        bring_down(to[i], kLean);
+    }
     const size_t first = to.size();
     plant_there(parts.crown, left, foot, 0, mirrored, number, to);
     sleeps ? come_into_leaf(to, first, green, thing.x) : unfold(to, first, green, thing.x);
