@@ -3,6 +3,8 @@
 #include <filesystem>
 
 #include "game/play/journey.h"
+#include "game/play/hand.h"
+#include "game/rules/small_one.h"
 #include "game/rules/bench.h"
 #include "game/play/save.h"
 #include "core/zip.h"
@@ -54,6 +56,69 @@ bool plays(const std::string& path, bool keys) {
     devices.stop();
     std::printf("%d saves, %d rests, ashes %d, arrival %d, garden %d\n", saves, rests, ashes, arrived, garden);
     return ok && under && rests && ashes && arrived && garden;
+}
+
+// Come back empty-handed. Leave the game before, during and after the sip.
+bool at_lake(const std::string& path, bool keys) {
+    using S = LastSip;
+    Save save(path);
+    Rules g;
+    if (save.load(g) != Read::kReady) return false;
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    Hand hand;
+    int tick = 0;
+    const auto play = [&](int steps, Input in = {}) {
+        for (int i = 0; i < steps; i++) {
+            press(devices, keys, in);
+            devices.begin_step(tick++);
+            g.events.clear();
+            g.step(1. / 60, hand.read(devices, g));
+        }
+    };
+    const auto reload = [&] { return save.write(g) && save.load(g) == Read::kReady; };
+    const auto fail = [&](int line) {
+        std::printf("sip line %d, step %d, phase %d, at %d, sits %d, %.1f %.1f\n", line, tick, g.sip.phase, g.sip.at, g.hero.sits, g.hero.x, g.hero.y);
+        return false;
+    };
+    for (int who = 0; who < 3; who++) {
+        g.start_sip();
+        play(165, {1});
+        if (g.sip.phase != S::kKneel || !g.hero.sits) return fail(__LINE__);
+        play(80, button(&Input::skip));
+        if (g.sip.phase != S::kChoose || g.sip.at != -1) return fail(__LINE__);
+        play(1, button(&Input::act));
+        play(60, button(&Input::skip));
+        if (g.sip.phase != S::kLeave || g.hero.sits) return fail(__LINE__);
+        play(45, {1});
+        SmallOne small;
+        small.at_lake(g, 0, 1. / 60);
+        if (g.sip.phase != S::kWaiting || small.blown(g) < 0.1) return fail(__LINE__);
+        play(420, {-1});
+        if (g.sip.at != -1 || !g.hero.sits || g.sip.phase != S::kChoose) return fail(__LINE__);
+        play(1);
+        play(40, {who == 2 ? 1. : -1.});
+        if (who == 1) play(1), play(30, {1});
+        play(60 * 70);
+        if (g.sip.at != who || g.sip.phase != S::kChoose || !reload() || g.sip.hand != S::place(who)) return fail(__LINE__);
+        save.due(g);
+        play(1, button(&Input::act));
+        if (g.sip.phase != S::kWake || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
+        play(288, {1});
+        if (!reload() || g.sip.ticks != 288 || !g.hero.sits) return fail(__LINE__);
+        for (int i = 0; i < 3; i++) {
+            small.at_lake(g, i, 1. / 60);
+            if (small.blown(g) || small.does != (i == who ? SmallOne::kWakes : SmallOne::kLies)) return fail(__LINE__);
+            if (i == who && (small.water != SmallOne::kSip || small.dir != std::atan2(g.hero.y - small.y, g.hero.x - small.x))) return fail(__LINE__);
+        }
+        play(120);
+        play(12, {1});
+        if (g.hero.sits || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
+    }
+    devices.stop();
+    std::printf("%s: left, middle and right. Left and came back. Nine reloads and three first looks.\n", keys ? "keys" : "pad");
+    return true;
 }
 
 bool older(const std::string& path) {
@@ -354,6 +419,7 @@ int main(int argc, char** argv) {
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
         if (!plays(path, keys)) return std::puts("journey failed"), 1;
+        if (!at_lake(path, keys)) return std::puts("last sip failed"), 1;
         for (auto test : {older, yard, talks_on, begins_again, damaged}) {
             if (test(path)) continue;
             std::puts(test == older ? "older" : test == yard ? "opening" : test == talks_on ? "talk" : test == begins_again ? "again" : "damaged");

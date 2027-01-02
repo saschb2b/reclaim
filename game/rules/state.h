@@ -321,7 +321,7 @@ struct Notes {
 // One last sip. Left to right, the flat, the long and the round one.
 struct LastSip {
     enum Phase : uint8_t { kAway, kWaiting, kKneel, kChoose, kLeave, kWake, kSeen } phase = kAway;
-    static constexpr Point middle{778, 770}, knees{801, 774};
+    static constexpr Point middle{778, 750}, knees{801, 754};
     static constexpr double place(int i) { return middle.x + 12 * (i - 1); }
     int8_t at = -1;  // nobody until the first tilt
     int ticks = 0, held = 0;
