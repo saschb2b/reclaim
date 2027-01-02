@@ -1,8 +1,12 @@
-"""python tools/paint/harbour.py OUT.png table|orchard|channel [small]: an afternoon in the harbour, three times, each around something that people have made there with their own hands.
+"""python tools/paint/harbour.py OUT.png [small]: an afternoon in the harbour, the first shore. An orchard in old boats, and one long table between the trees.
 
 From the game's own eye, as in `below.py`. A large one takes several goes: call it again until the picture is there.
 """
+import os
+import pathlib
+import pickle
 import sys
+import time
 
 import numpy as np
 
@@ -35,7 +39,7 @@ def folk(b, looks=0, coat='blue', skin=0, hair=0, pose='stand', hands=None, size
     hands = hands or ((-3.9, -1.2, 8.8), (3.9, -1.2, 8.8))
     for s, h in zip((-1, 1), hands): h = a3(*h)+(0, 0, d); sh = a3(s*2.7, 0, 13.6+d); e = (sh+h)/2+(s*1.0, .5, -.5); b.limb(sh, e, 1.15, 1., C); b.limb(e, h, .9, .9, S)
     H_ = a3(0, -.4, 18.2+d); b.limb((0, 0, 14.6+d), (0, -.2, 16+d), 1, 1, S); b.ball(H_, (3.1, 3., 3.4), S); b.ball(H_+(0, 1.1, .9), (3.4, 3.1, 3.4), PAINT[scarf] if scarf else R); hair in (2, 3) and not scarf and b.ball(H_+(0, 3.4, 2.2), (1.6, 1.5, 1.5), R)
-    if hat: b.ball(H_+(0, .6, 2.6), (6., 5.6, .6), (0xF0D79A, 0xCBA766, 0x8C6C4C)); b.ball(H_+(0, .7, 3.8), (3.1, 3., 1.9), (0xF0D79A, 0xCBA766, 0x8C6C4C))
+    if hat: b.ball(H_+(0, .6, 2.6), (5., 4.7, .6), (0xF0D79A, 0xCBA766, 0x8C6C4C)); b.ball(H_+(0, .7, 3.8), (2.9, 2.8, 1.9), (0xF0D79A, 0xCBA766, 0x8C6C4C))
     for s in (-1, 1): b.dab(H_+(s*1.3, -3.0, -.1), .9, 0x2B1D1E, (0, -1, .2), .1)
     b.back()
 
@@ -46,24 +50,42 @@ def hull(b, l=18., w=5.4, h=5., col=P_[0], inside=0x6B4F3B, rim=0xE2C592):
     b.sheet((a, m), col, inside, flow=(1, 0, 0), group='hull'); b.sheet((m, n), col, inside, group='hull'); b.sheet((n, c_), col, inside, flow=(1, 0, 0), group='hull'); b.tube(a, (w*.10,), rim, n=14); b.tube(c_, (w*.10,), rim, n=14)
 
 
-def ground(p, edge, seed, deck, rest=None):
-    """The sea wall at the back, a stage of boards in front of it, and the deep below. edge: where the boards end, for each x"""
-    n, cell, up = 900, 1.5, 330; xx, yy, s = below.grid(n, cell, seed, up); o = (-n*cell/2, -n*cell/2+up); g = np.random.default_rng(seed); wall = 92+7*np.sin(xx*.021+seed)+3.5*np.sin(xx*.063)
-    S = np.where(yy > edge(xx), 0., -1e9); r = np.clip(yy-wall, 0, None); S = np.where(yy > wall, r*.75, S)
-    wide = 5.2; i = np.floor(yy/wide).astype(int); dice = np.random.default_rng(seed+1); off = dice.random(4000)*90; j = np.floor((xx+off[i % 4000])/88).astype(int); tone = np.array([deep.rgb(c) for c in BOARDS])[dice.integers(5, size=(997,))[(i*31+j*17) % 997]]; near = np.abs(yy/wide-i-.5) > .42; join = np.abs(((xx+off[i % 4000])/88) % 1) < .018
-    C = tone*(.80+.14*s(30, 2)[..., None])*np.where(near | join, .66, 1.)[..., None]; bed = np.array([deep.rgb(c) for c in (0x8E7E78, 0x786A6A, 0xA39186, 0x857470, 0xAE9C8E)])[(np.floor((r+4*np.sin(xx*.03)+8*(s(40, 6)-.5))/7.5)).astype(int) % 5]; rock = bed*(.74+.30*s(22, 3)[..., None])*np.clip(.62+r/14, 0, 1)[..., None]; C = np.where((yy > wall-1)[..., None], rock, C)
-    f = s(260, 11); Z = -560+36*(f-.5); G = np.array((.74, .70, .56))*(.80+.36*s(60, 13)[..., None]); wood = np.clip((f-.46)*9, 0, 1)[..., None]; G = G*(1-wood)+np.array((.52, .62, .44))*(.80+.36*s(40, 14)[..., None])*wood; G = np.where((np.abs(f-.40) < .012)[..., None] | (np.abs(f-.34) < .012)[..., None], G*1.14, G); v = View(p, Land(Z, np.clip(G*(.80, .86, .96), 0, 1), cell, o, deep.layers((0xB08A68, 0x94705A, 0xC4A078, 0x85644F, 0xA88468, 0xD0B084), tall=9), S, 12, np.clip(C, 0, 1)), Eye.game((0, 0, 0), (W, H)), LIGHT, 1150, 0xBFD8DE, sizes=below.FINE, veil=below.drift(-260, s, o, cell, .16, .7)); d = f; T_ = ((0xB5BE90, 0x85946A, 0x566A62), (0xC2BE90, 0x94936A, 0x62705E))
+def smooth(a, b, x): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
+
+
+def lit(P, balls):
+    """How much sun comes to each point past all crowns, boats and houses. A ball is a centre and a radius"""
+    L = np.array(LIGHT['sun'])/np.linalg.norm(LIGHT['sun']); P = np.asarray(P, np.float32); out = np.ones(P.shape[:-1], np.float32)
+    for c, r in balls: d = np.asarray(c, np.float32)-P; k = d@L.astype(np.float32); miss = np.sqrt(np.maximum((d*d).sum(-1)-k*k, 0)); out *= 1-np.where(k > 0, 1-smooth(r*.72, r*1.06, miss), 0)*.94
+    return out
+
+
+def ground(p, edge, seed, balls):
+    """The old sea wall at the back, a stage of boards on its beams, and the deep below. Returns the view, the dice and the light on the stage"""
+    n, cell, up = 900, 1.5, 330; xx, yy, s = below.grid(n, cell, seed, up); o = (-n*cell/2, -n*cell/2+up); g = np.random.default_rng(seed); wall = 106+2*np.sin(xx*.021+seed)
+    S = np.where(yy > edge(xx), 0., -1e9); r = np.clip(yy-wall, 0, None); S = np.where(yy > wall, r*.95, S)
+    wide = 5.6; i = np.floor(yy/wide).astype(int); dice = np.random.default_rng(seed+1); off = dice.random(4000)*90; j = np.floor((xx+off[i % 4000])/74).astype(int); pick = (i*31+j*17) % 997
+    old = [deep.rgb(c) for c in BOARDS for _ in range(6)]+[np.array(deep.rgb(c[1]))*.55+np.array(deep.rgb(BOARDS[0]))*.45 for c in P_[:4]]                 # a worn board is replaced by one of an old boat
+    tone = np.array(old)[dice.integers(len(old), size=(997,))[pick]]*(.90+.18*dice.random(997)[pick])[..., None]; near = np.abs(yy/wide-i-.5) > .43; join = np.abs(((xx+off[i % 4000])/74) % 1) < .016
+    C = tone*(.82+.16*s(30, 2)[..., None])*np.where(near | join, .60, 1.)[..., None]
+    sun = lit(np.stack([xx, yy, np.zeros_like(xx)], -1), balls); holes = smooth(.60, .70, s(9, 21)); sun = np.clip(sun+holes*.75*(sun < .8), 0, 1); C = C*(np.array((.60, .63, .80))*(1-sun[..., None])+np.array((1.05, 1.02, .97))*sun[..., None])
+    row = np.floor(r/9.5); q = (xx+(row % 2)*17+6*np.sin(row*5))/34; stone = (row.astype(int)*13+np.floor(q).astype(int)*7) % 97; bed = np.array([deep.rgb(c) for c in (0xA89A92, 0x94858A, 0xB8A898, 0x8C8488, 0xA29490, 0xB0A49A)])[dice.integers(6, size=97)[stone]]
+    gap = (np.abs(q % 1-.5) > .472) | (np.abs(r/9.5-row-.5) > .42); rock = bed*(.80+.24*s(18, 3)[..., None])*np.where(gap, .68, 1.)[..., None]; moss = smooth(.56, .68, s(26, 8))[..., None]*.5; rock = rock*(1-moss)+np.array((.50, .56, .38))*moss; rock *= np.clip(.66+r/16, 0, 1)[..., None]; C = np.where((yy > wall-1)[..., None], rock, C)
+    f = s(260, 11); Z = -560+36*(f-.5); G = np.array((.74, .70, .56))*(.80+.36*s(60, 13)[..., None]); wood = np.clip((f-.46)*9, 0, 1)[..., None]; G = G*(1-wood)+np.array((.52, .62, .44))*(.80+.36*s(40, 14)[..., None])*wood
+    v = View(p, Land(Z, np.clip(G*(.80, .86, .96), 0, 1), cell, o, deep.layers((0xB08A68, 0x94705A, 0xC4A078, 0x85644F, 0xA88468, 0xD0B084), tall=9), S, 12, np.clip(C, 0, 1)), Eye.game((0, 0, 0), (W, H)), LIGHT, 1150, 0xBFD8DE, sizes=below.FINE, veil=below.drift(-260, s, o, cell, .16, .7)); T_ = ((0xB5BE90, 0x85946A, 0x566A62), (0xC2BE90, 0x94936A, 0x62705E))
+    woods = []
     for y, x in sorted(((g.uniform(-160, 420), g.uniform(-520, 520)) for _ in range(2600)), reverse=True):
         i_, j_ = int((y-o[1])/cell), int((x-o[0])/cell)
-        if 0 <= i_ < n and 0 <= j_ < n and d[i_, j_] > .50: below.small_tree(v, x, y, float(Z[i_, j_]), g.uniform(7, 13), T_[int(g.integers(2))], g)
-    return v, g
+        if 0 <= i_ < n and 0 <= j_ < n and f[i_, j_] > .50: woods.append((x, y, float(Z[i_, j_]), g.uniform(7, 13), T_[int(g.integers(2))]))
+    wood = lambda some: lambda v, g: [below.small_tree(v, *a, g) for a in some]
+    return v, g, [wood(woods[i:i+100]) for i in range(0, len(woods), 100)], lambda x, y: sun[np.clip(((y-o[1])/cell).astype(int), 0, n-1), np.clip(((x-o[0])/cell).astype(int), 0, n-1)]
 
 
 def under(v, edge, xs, g):
     """The posts on which the stage stands, and the beam along its edge"""
-    X = np.linspace(-215, 215, 60); v.line([(x, edge(x)-.5, -5) for x in X], 5, 0x6B5146)
+    X = np.linspace(-215, 215, 260); v.line([(x, edge(x)-.5, -5) for x in X], 5, 0x6B5146)
     for x in xs:
-        y = edge(x); [v.line([(x-(q-150)*.02, y+3, -q), (x-(q-60)*.02, y+4, -q-95)], 5.5, mixed(0x8A6C56, 0xB4C6C8, min(.25+.16*i, .85)), press=(1, 1, 1)) for i, q in reversed(list(enumerate(range(140, 560, 90))))]; v.line([(x, y-1, -6), (x+1, y-1, -60), (x, y+2, -150)], 5.5, 0x8A6C56); v.line([(x+1.6, y-1.4, -6), (x+2.4, y-1.4, -58)], 1.6, 0xC79E78); v.line([(x, y-1, -38), (x+22, edge(x+22)-1, -7)], 2.8, 0x7A5E4C)
+        y = edge(x); [v.line([(x-(q-150)*.02, y+3, -q), (x-(q-60)*.02, y+4, -q-95)], 5.5, mixed(0x8A6C56, 0xB4C6C8, min(.25+.16*i, .85)), press=(1, 1, 1)) for i, q in reversed(list(enumerate(range(140, 560, 90))))]; v.line([(x, y-1, -6), (x+1, y-1, -60), (x, y+2, -150)], 5.5, 0x8A6C56); v.line([(x+1.6, y-1.4, -6), (x+2.4, y-1.4, -58)], 1.6, 0xC79E78)
     v.line([(x, edge(x)-.3, .6) for x in X], 2.2, 0xE6C593)
 
 
@@ -96,22 +118,6 @@ def things(x, y, make, z=0, shadow=None, k=1.):
     return y, draw
 
 
-def crown(v, g, at, r, fruit, n=230):
-    """A fruit tree that somebody has cut every year for forty years: a short trunk, and the crown in some round heaps"""
-    x, y, z = at; L = np.array(v.light)/np.linalg.norm(v.light); b = Bodies(); b.tube([(0, 0, -1), (1.2, 0, 7), (-.6, 0, 15)], (2.6, 2., 1.5), (0xA9876C, 0x75594E, 0x46383C), n=8); [b.tube([(-.2, 0, 11), (np.cos(q)*r*.35, np.sin(q)*r*.3, 15+r*.2), (np.cos(q)*r*.6, np.sin(q)*r*.5, 18+r*.4)], (1.3, .9, .6), (0xA9876C, 0x75594E, 0x46383C), n=6) for q in (.4, 2.2, 4., 5.4)]; v.put(b, at, hide=False, least=1.)
-    heaps = [(a3(np.cos(q)*r*.55*k, np.sin(q)*r*.45*k, 17+r*.45+up), r*s) for q, k, up, s in ((0, 0, r*.35, .62), (.3, 1, 0, .5), (1.6, 1, r*.1, .5), (2.9, 1, 0, .52), (4.1, 1, -r*.15, .46), (5.3, 1, -r*.12, .48))]; D = []
-    for c, s in heaps:
-        for _ in range(int(n*s/r)): q = g.normal(size=3); q /= np.linalg.norm(q); q = q if q[2] > -.35 else -q; D.append((c+q*s*(.86+.2*g.random()), q))
-    for c, s in heaps: X, Y, k = v.e.on(a3(x, y, z)+c); v.p.stroke([(X-s*.5*k, Y), (X+s*.5*k, Y)], s*1.7*k, 0x4A6248, press=(.8, 1, .8), dry=.05, tooth=.1, step=2, pick=0)
-    for q, m in sorted(D, key=lambda a: a[0][2]*.6-a[0][1]):
-        t = float(np.clip(m@L*.62+.42+g.normal()*.12, 0, 1)); c = mixed(0x4A6A4A, 0x86A550, t*2) if t < .5 else mixed(0x86A550, 0xD2D477, t*2-1); w = a3(g.normal(), g.normal()*.5, -.5-.6*g.random()); w = w/np.linalg.norm(w)*g.uniform(1.5, 2.9); v.line([a3(x, y, z)+q-w, a3(x, y, z)+q+w], g.uniform(1.6, 2.6), c, press=(.6, 1, .3))
-        if g.random() < .11 and m[2] > -.3: X, Y, k = v.e.on(a3(x, y, z)+q*1.04+(0, -.6, 0)); v.p.stroke([(X-.3*k, Y), (X+.4*k, Y+.2*k)], 2.3*k, mixed(fruit, 0x7A3A44, .5-.5*t), press=(1, 1, 1), dry=.02, tooth=.05, step=1, pick=0); v.p.stroke([(X-.6*k, Y-.5*k), (X-.1*k, Y-.5*k)], .8*k, 0xFFF0C8, press=(1, 1, 1), step=1, pick=0)
-
-
-def play(v, g, todo):
-    for _, f in sorted(todo, key=lambda q: -q[0]): f(v, g)
-
-
 def side(v, at, yaw, k, l, w, h, col):
     """The painted side of a boat, as far as one sees it from above"""
     d = a3(np.cos(np.radians(yaw)), np.sin(np.radians(yaw))); n = a3(d[1], -d[0]) if d[0] > 0 else a3(-d[1], d[0]); T = np.linspace(-.97, .97, 15)
@@ -119,128 +125,129 @@ def side(v, at, yaw, k, l, w, h, col):
         P = [a3(*at)+np.r_[(d*t*l*(1-.10*f)+n*w*(1-abs(t)**2.6)**.7*(1-.38*f))*k, (1-f)*(h+h*.7*t*t)*k+f*(.6+h*.55*abs(t)**4)*k] for t in T]; v.line(P, h*k*.24, mixed(PAINT[col][1], PAINT[col][2], .9-.28*i), press=(.7, 1, .7))
 
 
-def hanging(v, edge, x, down, col, yaw):
-    """A boat on its ropes. At night the breath lifts it"""
-    y = edge(x)-16; d = a3(np.cos(np.radians(yaw)), np.sin(np.radians(yaw))); b = Bodies(); b.put(0, 0, 0, yaw, 1.7); hull(b, 18, 5.6, 6, PAINT[col]); [b.limb((q, -4.4, 5.4), (q, 4.4, 5.4), .9, .9, 0xC79E6E) for q in (-7, 1, 8)]; b.back(); v.put(b, (x, y, -down), hide=False, least=1.); side(v, (x, y, -down), yaw, 1.7, 18, 5.6, 6, col); [v.line([(x+d[0]*s*29, y+d[1]*s*29, -down+14), (x+s*24, edge(x+s*24), 1)], 1.3, ROPE) for s in (-1, 1)]
+# a fruit tree: dark, middle and bright leaves, and its fruit
+KINDS = {'apple': (0x3E5E48, 0x7C9E4A, 0xD2D272, 0xE2523A), 'pear': (0x566A3E, 0x9DAA48, 0xEADB7C, 0xF6C14A), 'plum': (0x3C5A52, 0x6C9468, 0xB8CF8C, 0x8A5596), 'peach': (0x4C6440, 0x8CA850, 0xDDD884, 0xF59A62)}
 
 
-def table(p):
+class Tree:
+    """An old boat full of earth, and a fruit tree in it, which somebody has cut each year for forty years"""
+    def __init__(s, x, y, z, yaw, col, r, kind, seed, k=2.1, lean=0., ropes=()):
+        s.at, s.yaw, s.col, s.r, s.kind, s.k, s.ropes = a3(x, y, z), yaw, col, r, kind, k, ropes; s.g = g = np.random.default_rng(seed); s.d = a3(np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0); s.foot = s.at+(0, 0, 8.*k); s.fork = s.foot+(lean*6, 0, 12+r*.66)
+        n = 6; q = g.uniform(0, 6.28)+np.arange(n)*6.28/n+g.normal(size=n)*.16; s.heaps = [(s.fork+(np.cos(a)*r*.70+lean*r*.35, np.sin(a)*r*(.56 if np.sin(a) > 0 else .40), r*(g.uniform(.10, .36)-.10*np.sin(a))), r*(g.uniform(.38, .47) if np.sin(a) > -.3 else g.uniform(.30, .38))) for a in q]+[(s.fork+(lean*r*.5+np.cos(a)*r*.27, np.sin(a)*r*.24, r*g.uniform(.72, .98)), r*g.uniform(.40, .48)) for a in (1., 3.2, 5.2)]
+        s.balls = s.heaps+[(s.at+s.d*q_*k+(0, 0, 5*k), 6.6*k*(1-.5*abs(q_/14)**2)) for q_ in (-13, -7, 0, 7, 13)]
+
+    def boat(s, v, g):
+        (x, y, z), k, d = s.at, s.k, s.d; b = Bodies(); b.put(0, 0, 0, s.yaw); z == 0 and [b.ball((q, 0, 0), (2.2, 6, 2), POST) for q in (-7, 7)]; b.back(); b.put(0, 0, 1.5, s.yaw); hull(b, 18, 6., 7.5, col=PAINT[s.col]); b.ball((0, 0, 6.), (14.5, 4.2, 2.2), (0x8A6A50, 0x654B40, 0x43343A)); b.back(); v.put(b, (x, y, z), k, hide=False, least=1.); side(v, (x, y, z+1.5*k), s.yaw, k, 18, 6., 7.5, s.col)
+        for e, to in zip((-1, 1), s.ropes): a = a3(x, y, z+12.5*k)+d*e*17*k; v.line([a, (a+a3(*to))/2+(0, 0, -2), to], 1.3, ROPE); v.line([a, a-d*e*5*k-(0, 0, 3*k)], 1.3, ROPE)
+        for _ in range(110): q, w = g.uniform(-13, 13)*k, g.uniform(-3.6, 3.6)*k; a = a3(x+d[0]*q-d[1]*w, y+d[1]*q+d[0]*w, z+9*k); v.line([a, a+(g.normal()*1.5, 0, g.uniform(2.5, 6))], 1.1, (0x86A550, 0xB9C667, 0x5F7F4A, 0xF3D77A)[int(g.integers(4))], press=(1, .8, .3))
+
+    def crown(s, v, g):
+        g, r, e = s.g, s.r, v.e; DARK, MID, BRIGHT, FRUIT = KINDS[s.kind]; BARK = (0xA9876C, 0x75594E, 0x46383C); b = Bodies(); o = s.foot; f = s.fork-o
+        b.tube([(0, 0, -1), f*.5+(.8, 0, 0), f], (r*.13, r*.10, r*.085), BARK, n=8)
+        for c, w in s.heaps: c = c-o; b.tube([f-(0, 0, 1), (f+c)/2+(g.normal()*1.2, 0, -1.5), c], (r*.07, r*.05, .6), BARK, n=8)
+        v.put(b, o, hide=False, least=1.); L = np.array(LIGHT['sun'])/np.linalg.norm(LIGHT['sun']); order = sorted(s.heaps, key=lambda h: h[0][2]*.55-h[0][1]*.83)
+        for c, w in order:                                       # heap by heap, the far and low ones first: a dark bed, and then the leaves on it
+            for _ in range(7): a = c+g.normal(size=3)*w*.30-(0, 0, w*.25); X, Y, k = e.on(a); t = g.uniform(0, 3.14); l = w*.42*k; v.p.stroke([(X-l*np.cos(t), Y-l*.7*np.sin(t)), (X+l*np.cos(t), Y+l*.7*np.sin(t))], w*.62*k, mixed(DARK, 0x34484A, g.uniform(0, .4)), press=(.6, 1, .6), dry=.08, tooth=.2, step=2, pick=0)
+            n = int(21*w*w/10+60); m = g.normal(size=(n, 3)); m /= np.linalg.norm(m, axis=1)[:, None]; m[:, 2] = np.where(m[:, 2] < -.45, -m[:, 2], m[:, 2]); m = m[m@a3(0, -.83, .56) > -.55]; P = c+m*w*(.80+.30*g.random((len(m), 1))); sun = lit(P, [(a_, w_*.86) for a_, w_ in s.heaps if a_ is not c]); T = np.clip(.16+sun*(.12+.78*np.clip(m@L, 0, 1))+.10*np.clip(m[:, 2], 0, 1)+g.normal(size=len(m))*.09, 0, 1)
+            for i in np.argsort(T+P[:, 2]*.004):
+                t = T[i]; c_ = mixed(DARK, MID, t*2) if t < .5 else mixed(MID, BRIGHT, t*2-1); w_ = m[i]*.5+a3(g.normal()*.8, g.normal()*.4, -.55); w_ = w_/np.linalg.norm(w_)*g.uniform(1.3, 2.7); v.line([P[i]-w_, P[i]+w_], g.uniform(1.5, 2.7), c_, press=(.5, 1, .2))
+                if g.random() < .055 and t > .22:
+                    for _ in range(int(g.integers(1, 4))): X, Y, k = e.on(P[i]+g.normal(size=3)*1.9+(0, -.8, -.8)); u = float(np.clip(t+.15, 0, 1)); v.p.stroke([(X-.3*k, Y), (X+.4*k, Y+.3*k)], 2.9*k, mixed(mixed(FRUIT, 0x5E3444, .5), FRUIT, u), press=(1, 1, 1), dry=.02, tooth=.05, step=1, pick=0); u > .5 and v.p.stroke([(X-.7*k, Y-.6*k), (X-.2*k, Y-.7*k)], .9*k, 0xFFF3D2, press=(1, 1, 1), step=1, pick=0)
+
+
+def play(v, g, first, todo, sun):
+    """First what lies below, and then everything from the back to the front. What stands in the shade of a tree gets the same patches of light as the boards"""
+    d = v.e.F[:, None, None]+v.e.R[:, None, None]*((np.arange(W)-W/2)/v.e.focal)[None, None, :]+v.e.U[:, None, None]*((H/2-np.arange(H))/v.e.focal)[None, :, None]; L = LIGHT['sun']; maps = {}
+    def light(h):                                                 # the light at the height h is the light where the ray comes to the boards
+        if h not in maps: k = (h-v.e.at[2])/d[2]; maps[h] = sun(v.e.at[0]+d[0]*k-L[0]/L[2]*h, v.e.at[1]+d[1]*k-L[1]/L[2]*h)[..., None]
+        return maps[h]
+    steps = [(f, 0) for f in first]+[(f, h[0] if h else 12) for _, f, *h in sorted(todo, key=lambda q: -q[0])]; file, start, done = sys.argv[1]+'.steps.pkl', time.time(), 0
+    if os.path.exists(file): done, v.p.im[:], g.bit_generator.state, v.p.rng.bit_generator.state = pickle.loads(pathlib.Path(file).read_bytes())
+    for i, (f, h) in enumerate(steps):
+        if i < done: continue
+        if time.time()-start > 40: pathlib.Path(file).write_bytes(pickle.dumps((i, v.p.im, g.bit_generator.state, v.p.rng.bit_generator.state))); print('kept after step', i, 'of', len(steps)); sys.exit()
+        was = v.p.im.copy() if h else 0; f(v, g)
+        if h: new = np.abs(v.p.im-was).max(-1, keepdims=True) > .012; s = light(h); v.p.im[:] = np.where(new, v.p.im*(np.array((.68, .71, .86))*(1-s)+s), v.p.im)
+
+
+def basket(col): return lambda b, g: (b.limb((0, 0, 0), (0, 0, 5), 4, 5.2, (0xE4BE82, 0xB98C56, 0x77583F)), [b.ball((np.cos(a)*q, np.sin(a)*q, 5.4), (1.5, 1.5, 1.4), col) for a, q in ((0, 0), (0, 2.8), (1.2, 2.9), (2.4, 2.8), (3.6, 2.8), (4.9, 2.8))])
+
+
+def hen(b, g): b.ball((0, 0, 3), (3.4, 2.2, 2.3), 0xC9783E); b.ball((2.9, 0, 5.4), (1.3, 1.2, 1.3), 0xC9783E); b.limb((-2.6, 0, 4), (-4.6, 0, 6), 1.2, .6, 0x5D3A34); b.ball((3.2, 0, 6.6), (.8, .5, .6), 0xD24A3A)
+
+
+def dish(x, y, z, r, col, top): return things(x, y, lambda b, g: (b.limb((0, 0, 0), (0, 0, 2.4), r*.7, r, col), b.ball((0, 0, 2.8), (r*.8, r*.8, .7), top)), z)
+
+
+def table(todo, mid, names, last):
     """One table for the whole place. Each family has brought a board of its own boat for it, and there is always room for one more"""
-    edge = lambda x: -84+9*np.sin(x*.012+.6)+2*np.sin(x*.05); v, g = ground(p, edge, 31, None); hanging(v, edge, 120, 30, 'blue', 6); under(v, edge, (-170, -108, -44, 22, 88, 176), g); todo = [home((-196, 84), (-112, 82), 19, 'blue', seed=1), home((-62, 86), (24, 88), 18, 'ochre', at=.4, seed=2), home((88, 82), (176, 80), 20, 'red', seed=3)]
-    mid = lambda t: a3(-168+336*t, 8+20*np.sin(t*3.6-.5)-14*t); way_ = lambda t: (mid(t+.01)-mid(t-.01))/np.linalg.norm(mid(t+.01)-mid(t-.01)); names = ('blue', 'white', 'red', 'ochre', 'green', 'plum', 'blue', 'red', 'white', 'ochre', 'green', 'blue')
-    n = len(names); B = np.linspace(.03, .97, n+1)
+    way = lambda t: (mid(t+.01)-mid(t-.01))/np.linalg.norm(mid(t+.01)-mid(t-.01)); n = len(names); B = np.linspace(0, 1, n+1)
     def board(i):
         def draw(v, g):
-            a, c = mid(B[i]), mid(B[i+1]); d = (c-a)/np.linalg.norm(c-a); q = a3(-d[1], d[0]); w = 9.5+(i*37 % 5)*.35; z = 9.5+(i*13 % 3)*.3; b = Bodies(); at = lambda e, s, h: (*(e+q*s), h)
-            [b.limb(at(a+d*(3 if k else 24), s, 0), at(a+d*(3 if k else 24), s*.8, z), 1.1, 1., POST) for k in (0, 1) for s in (-7, 7)]
-            col = PAINT[names[i]]
-            m = (a+c)/2; v.p.stroke([v.e.on((*(e+(9, 4)), .3))[:2] for e in (a, m, c)], 22*U*.83, 0x9A90A6, multiply=True, dry=.05, tooth=.1); v.put(b, (0, 0, 0), hide=False, least=1.)
+            a, c = mid(B[i]), mid(B[i+1]); d = (c-a)/np.linalg.norm(c-a); q = a3(-d[1], d[0]); w = 9.5+(i*37 % 5)*.35; z = 9.5+(i*13 % 3)*.3; b = Bodies(); at = lambda e, s, h: (*(e+q*s), h); col = PAINT[names[i]]; m = (a+c)/2
+            [b.limb(at(a+d*(3 if k else 24), s, 0), at(a+d*(3 if k else 24), s*.8, z), 1.1, 1., POST) for k in (0, 1) for s in (-7, 7)]; v.p.stroke([v.e.on((*(e+(9, 5)), .3))[:2] for e in (a, m, c)], 22*U*.83, 0x9A90A6, multiply=True, dry=.05, tooth=.1); v.put(b, (0, 0, 0), hide=False, least=1.)
             v.line([at(a+d, -w-.6, z-1.6), at(c-d, -w-.6, z-1.6)], 2.6, col[2], press=(1, 1, 1)); ends = (d*(1.6+(i*7 % 3)*.5), d*(1.6+(i*5 % 3)*.5))
             for s in np.linspace(.9, -.9, 9): v.line([at(a+ends[0], s*w, z), at(c-ends[1], s*w, z)], w*.27, mixed(mixed(col[0], col[1], .35+.4*g.random()), 0xF3E6CC, .12), press=(1, 1, 1))
             for s in (-.34, .33): v.line([at(a+ends[0], s*w, z+.1), at(c-ends[1], s*w, z+.1)], .6, col[2], load=.8)
             for s in (-1, 1):
-                for e in (.28, .74):                              # bowls, cups and bread, as far as they have got with it
-                    if i > 8 and s > 0 or i > 10: continue
-                    x, y, z1 = at(a+(c-a)*e, s*w*.62, z+.5); k = (0xF7EEDC, 0xD98468, 0x7FB0BE, 0xECC071)[int(g.integers(4))]; b = Bodies(); b.limb((0, 0, 0), (0, 0, 1.3), 1.5, 2.4, k); b.ball((0, 0, 1.7), (1.8, 1.7, .4), (0xC9783E, 0xF0D08A, 0x8FA650)[int(g.integers(3))]); v.put(b, (x, y, z1), shadow=(4, 4), hide=False, least=1.)
+                for e in (.28, .74):
+                    if i == n-1 and not last: continue
+                    k = (0xF7EEDC, 0xD98468, 0x7FB0BE, 0xECC071)[int(g.integers(4))]; b = Bodies(); b.limb((0, 0, 0), (0, 0, 1.3), 1.5, 2.4, k); b.ball((0, 0, 1.7), (1.8, 1.7, .4), (0xC9783E, 0xF0D08A, 0x8FA650)[int(g.integers(3))]); v.put(b, at(a+(c-a)*e, s*w*.62, z+.5), shadow=(4, 4), hide=False, least=1.)
+            if i == n-1: return
             x, y, z1 = at(m, 0, z+.5); b = Bodies()
-            if i % 4 == 1: b.ball((0, 0, 1.8), (5, 3, 2.4), (0xEBB873, 0xC2854A, 0x7E5238)); [v.line([(x+q, y-1.4, z1+4), (x+q+1, y+1.2, z1+4.2)], .6, 0xFFE2AA) for q in (-2, 0, 2)]
-            elif i % 4 == 3: b.limb((0, 0, 0), (0, 0, 4.5), 3.8, 4.4, (0x8C8088, 0x5D545F, 0x3A3540)); b.ball((0, 0, 4.9), (3.7, 3.6, .5), 0xD98A45)
+            if i % 4 == 1: b.ball((0, 0, 1.8), (5, 3, 2.4), (0xEBB873, 0xC2854A, 0x7E5238)); v.put(b, (x, y, z1), shadow=(5, 5), hide=False, least=1.); [v.line([(x+q, y-1.4, z1+4), (x+q+1, y+1.2, z1+4.2)], .6, 0xFFE2AA) for q in (-2, 0, 2)]; return
+            if i % 4 == 3: b.limb((0, 0, 0), (0, 0, 4.5), 3.8, 4.4, (0x8C8088, 0x5D545F, 0x3A3540)); b.ball((0, 0, 4.9), (3.7, 3.6, .5), 0xD98A45)
             elif i % 4 == 2: b.limb((0, 0, 0), (0, 0, 4), 1.8, 1.5, (0xF6ECD8, 0xD6C8B2, 0x92888C)); [b.ball((np.cos(q)*2, np.sin(q)*1.6, 6.5+np.sin(q*3)), (1.3, 1.3, 1.2), (0xE8785A, 0xF0B84E, 0xF7EEDC)[int(q*2) % 3]) for q in np.linspace(0, 6, 7)]
+            else: b.limb((0, 0, 0), (0, 0, 1.4), 2.6, 4.4, (0xF6ECD8, 0xD6C8B2, 0x92888C)); [b.ball((np.cos(q)*2, np.sin(q)*1.8, 2.6), (1.4, 1.4, 1.3), (0xE2523A, 0xF4BE45, 0x8A5596)[int(q) % 3]) for q in np.linspace(0, 5.4, 6)]; b.ball((0, 0, 3.6), (1.4, 1.4, 1.3), 0xE2523A)
             v.put(b, (x, y, z1), shadow=(5, 5), hide=False, least=1.)
-        return (mid((B[i]+B[i+1])/2))[1], draw
-    todo += [board(i) for i in range(n)]
+        return mid((B[i]+B[i+1])/2)[1], draw
     def bench(t0, t1, s, col):
         def draw(v, g):
-            b = Bodies(); Q = [mid(t)+a3(-way_(t)[1], way_(t)[0])*s*17 for t in np.linspace(t0, t1, 4)]; [b.limb((*q, 0), (*q, 5), 1., 1., POST) for q in Q[::3]]; b.tube([(*q, 5.6) for q in Q], (1.7,), PAINT[col], n=10); v.p.stroke([v.e.on((q[0]+4, q[1]+2, .3))[:2] for q in Q], 5*U, 0x9A90A6, multiply=True, dry=.05, tooth=.1); v.put(b, (0, 0, 0), hide=False, least=1.)
+            b = Bodies(); Q = [mid(t)+a3(-way(t)[1], way(t)[0])*s*17 for t in np.linspace(t0, t1, 4)]; [b.limb((*q, 0), (*q, 5), 1., 1., POST) for q in Q[::3]]; b.tube([(*q, 5.6) for q in Q], (1.7,), PAINT[col], n=10); v.p.stroke([v.e.on((q[0]+4, q[1]+2, .3))[:2] for q in Q], 5*U, 0x9A90A6, multiply=True, dry=.05, tooth=.1); v.put(b, (0, 0, 0), hide=False, least=1.)
         return float(np.mean([mid(t)[1] for t in (t0, t1)])+s*17), draw
-    for t0, s, col in ((.06, 1, 'red'), (.29, 1, 'white'), (.52, 1, 'green'), (.06, -1, 'ochre'), (.30, -1, 'blue'), (.56, -1, 'plum')): todo.append(bench(t0, t0+.19, s, col))
-    seat = lambda t, s, **k: (lambda y, f: (y-12, f))(*who(*(mid(t)+a3(-way_(t)[1], way_(t)[0])*s*17), 0 if s > 0 else 180, pose='sit', **k)); up = ((-2.4, -4.6, 12), (2.4, -4.6, 12))
-    todo += [seat(.10, 1, coat='ochre', hair=2, skin=0, hands=up), seat(.17, 1, coat='green', hair=3, skin=1), seat(.34, 1, coat='plum', hair=1, skin=2, scarf='white', hands=up), seat(.13, -1, coat='red', hair=0, skin=1, size=.72), seat(.19, -1, coat='white', hair=5, skin=2, size=.66), seat(.38, -1, coat='blue', hair=2, skin=3, hat=True), seat(.60, 1, coat='white', hair=4, skin=0, hands=up), seat(.07, -1, coat='plum', hair=4, skin=3), seat(.45, -1, coat='ochre', hair=0, skin=1, hands=up), seat(.27, 1, coat='blue', hair=5, skin=0), seat(.68, -1, coat='green', hair=3, skin=2), seat(.67, 1, coat='red', hair=1, skin=1, size=.7)]
+    def seat(t, s, turn=0, **k): x, y = mid(t)+a3(-way(t)[1], way(t)[0])*s*17; y_, f = who(x, y, (0 if s > 0 else 180)+turn, pose='sit', **k); return y_-12 if s < 0 else y_, f
+    todo += [board(i) for i in range(n)]; return bench, seat
+
+
+def harbour(p):
+    """Nobody has any earth here. So they have filled their old boats with it, and planted a tree in each. This afternoon they eat together"""
+    edge = lambda x: -46+8*np.sin(x*.019+1.2)+2*np.sin(x*.06)-44*smooth(112, 122, x)*(1-smooth(178, 188, x)); APPLE, PEAR, PLUM = (KINDS[k][3] for k in ('apple', 'pear', 'plum'))
+    post = lambda x, e=5: (x, edge(x)+e, 9); posts = [post(x) for x in (-132, -52, 20, 98)]
+    low = [Tree(-94, edge(-94)-38, -28, 7, 'blue', 23, 'apple', 3, ropes=(posts[0], posts[1])), Tree(60, edge(60)-38, -32, -8, 'ochre', 22, 'plum', 8, ropes=(posts[2], posts[3]), lean=-.3)]
+    high = [Tree(-98, 56, 0, 7, 'white', 26, 'pear', 11, lean=.3), Tree(94, 54, 0, -8, 'red', 27, 'apple', 12), Tree(-166, 2, 0, 28, 'green', 23, 'plum', 13, 1.9, lean=.2), Tree(178, 8, 0, 74, 'plum', 17, 'peach', 15, 1.5)]
+    v, g, first, sun = ground(p, edge, 37, [b for t in low+high for b in t.balls]); todo = [(*home((-216, 88), (-146, 90), 18, 'blue', seed=1), 0), (*home((-26, 90), (48, 92), 18, 'ochre', at=.44, seed=2), 0), (*home((142, 88), (222, 84), 19, 'green', at=.34, seed=3), 0)]
+    birds = lambda v, g: [v.line([(x, y, z), (x+e*4*k, y+1.5*k, z+2*k), (x+e*9*k, y-.5*k, z+1*k)], 2.2*k, 0xFBF8F0, press=(1, .8, .2)) for x, y, z, k in ((-22, 44, -190, 1.3), (-6, 32, -190, 1.1), (10, 20, -190, 1.4), (20, 46, -210, 1.1), (-170, 36, -210, 1.3)) for e in (-1, 1)]
+    first += [birds]+[f for t in low for f in (t.boat, t.crown)]+[lambda v, g: under(v, edge, (-172, -20, 8, 124, 177), g), lambda v, g: steps(v, g)]
+    def steps(v, g):                                              # once they went on down to the ground. Now they end in the air
+        y = edge(150); [v.line([(150+s*9, y-1, -2), (150+s*9, y-22, -32)], 2.2, 0x7A5E4C, press=(1, 1, 1)) for s in (-1, 1)]; [v.line([(140, y-3-5*i, -4-7*i), (160, y-3-5*i, -4-7*i)], 3.6, mixed(0xD9B78C, 0xA98260, .2*i), press=(1, 1, 1)) for i in range(4)]
+    for x, y, _ in posts: todo.append(things(x, y, lambda b, g: (b.limb((0, 0, 0), (0, 0, 13), 2.4, 2.2, POST), b.limb((0, 0, 3.5), (0, 0, 5.5), 2.8, 2.8, 0xC9AE82)), shadow=(14, 5)))
+    for t in high: todo += [(t.at[1], t.boat), (t.at[1]-.1, t.crown, 0)]
+
+    mid = lambda t: a3(-112+236*t, 16+15*np.sin(t*4.4-.2)-22*t); bench, seat = table(todo, mid, ('blue', 'white', 'red', 'ochre', 'green', 'plum', 'blue', 'white', 'red'), True); up = ((-2.4, -4.6, 12), (2.4, -4.6, 12))
+    for t0, s, col in ((.04, 1, 'red'), (.32, 1, 'white'), (.62, 1, 'green'), (.10, -1, 'ochre'), (.40, -1, 'blue'), (.72, -1, 'plum')): todo.append(bench(t0, t0+.22, s, col))
+    todo += [seat(.08, 1, 20, coat='ochre', hair=2, hands=up), seat(.17, 1, -25, coat='green', hair=3, skin=1), seat(.37, 1, coat='plum', hair=1, skin=2, scarf='white', hands=up), seat(.48, 1, -30, coat='blue', hair=5, hands=((-3, -4, 10), (5.6, -4, 15))), seat(.66, 1, coat='white', hair=4, hands=up), seat(.76, 1, 35, coat='red', hair=1, skin=1, size=.7),
+             seat(.13, -1, 20, coat='red', hair=0, skin=1, size=.72), seat(.20, -1, -20, coat='white', hair=5, skin=2, size=.66), seat(.29, -1, coat='plum', hair=4, skin=3), seat(.43, -1, 30, coat='ochre', hair=0, skin=1, hands=up), seat(.54, -1, -20, coat='blue', hair=2, skin=3, hat=True), seat(.75, -1, coat='green', hair=3, skin=2)]
+    # out of the doors come those who have cooked
     carry = ((-2.6, -5.2, 12.6), (2.6, -5.2, 12.6))
-    def loaf(x, y, z, r, col, top): return things(x, y, lambda b, g: (b.limb((0, 0, 0), (0, 0, 2.4), r*.7, r, col), b.ball((0, 0, 2.8), (r*.8, r*.8, .7), top)), z)
-    for x, y, a, k in ((-30, -36, 160, dict(coat='red', hair=4, skin=0, apron=True)), (56, 46, 20, dict(coat='blue', hair=0, skin=1, apron=True, scarf='ochre')), (134, -42, 200, dict(coat='green', hair=1, skin=3, hat=True))): q = np.radians(a); todo += [who(x, y, a, pose='walk', hands=carry, **k), loaf(x+np.sin(q)*6, y-np.cos(q)*6-.3, 13, 4.4, (0xF7EEDC, 0xD6C8B2, 0x92888C), (0xD98A45, 0x8FA650, 0xEBB873)[x % 3])]
-    # the last board is new today: two of them fit it in, and its paint is still wet
-    x, y = mid(.985); todo += [who(x-6, y-20, 170, coat='ochre', hair=3, skin=1, pose='kneel', hands=((-2, -5, 13), (3, -6, 15))), who(x+19, y+5, 275, coat='plum', hair=0, skin=2, hands=((-3, -5, 10), (3, -5, 10)))]
-    todo += [things(x+12, y-26, lambda b, g: (b.limb((0, 0, 0), (0, 0, 4), 2.6, 2.9, POST), b.ball((0, 0, 4.2), (2.5, 2.4, .4), 0x7FB0BE)), shadow=(6, 5))]
-    for x, y, a, k in ((-118, -52, 120, dict(coat='blue', hair=0, skin=2, size=.68)), (-96, -46, 110, dict(coat='ochre', hair=5, skin=1, size=.62)), (-138, -60, 100, dict(coat='white', hair=1, skin=3, size=.6))): todo.append(who(x, y, a, pose='walk', hands=((-5, -1, 13), (5, 1, 11)), **k))
-    hen = lambda b, g: (b.ball((0, 0, 3), (3.4, 2.2, 2.3), 0xC9783E), b.ball((2.9, 0, 5.4), (1.3, 1.2, 1.3), 0xC9783E), b.limb((-2.6, 0, 4), (-4.6, 0, 6), 1.2, .6, 0x5D3A34), b.ball((3.2, 0, 6.6), (.8, .5, .6), 0xD24A3A)); todo += [things(20, -58, hen, shadow=(6, 4)), things(34, -50, hen, shadow=(6, 4)), things(28, -66, hen, shadow=(6, 4))]
-    todo.append((-34, lambda v, g: v.her((88, -40, 0), 300, blow=.3))); play(v, g, todo)
-
-
-def orchard(p):
-    """Nobody has any earth here. So they have filled their old boats with it, and planted a tree in each"""
-    edge = lambda x: -34+16*np.sin(x*.016+2.2)+3*np.sin(x*.05); v, g = ground(p, edge, 37, None); todo = [home((-204, 86), (-128, 84), 18, 'red', seed=1), home((122, 84), (204, 82), 19, 'green', at=.3, seed=2)]
-    def tree_boat(x, y, z, yaw, col, r, fruit, k=2.1, ropes=()):
-        def draw(v, g):
-            if z == 0: v.p.stroke([v.e.on((x+q*np.cos(np.radians(yaw))*36+12, y+q*np.sin(np.radians(yaw))*36+4, .3))[:2] for q in (-1, 0, 1)], 34*U, 0x9A90A6, multiply=True, dry=.05, tooth=.1)
-            d = a3(np.cos(np.radians(yaw)), np.sin(np.radians(yaw))); b = Bodies(); b.put(0, 0, 0, yaw); z == 0 and [b.ball((q, 0, 0), (2.2, 6, 2), POST) for q in (-7, 7)]; b.back(); b.put(0, 0, 1.5, yaw); hull(b, 18, 6., 7.5, col=PAINT[col]); b.ball((0, 0, 6.), (14.5, 4.2, 2.2), (0x8A6A50, 0x654B40, 0x43343A)); b.back(); v.put(b, (x, y, z), k, hide=False, least=1.); side(v, (x, y, z+1.5*k), yaw, k, 18, 6., 7.5, col)
-            for s in (-1, 1):
-                for q in ropes: e = a3(x+d[0]*s*17*k, y+d[1]*s*17*k, z+9*k); v.line([e, (e+a3(*q))/2+(0, 0, -5), q], 1.2, ROPE)
-            for _ in range(70): q, s = g.uniform(-13, 13)*k, g.uniform(-3.6, 3.6)*k; a = a3(x+d[0]*q-d[1]*s, y+d[1]*q+d[0]*s, z+9*k); v.line([a, a+(g.normal()*1.5, 0, g.uniform(2.5, 6))], 1.1, (0x86A550, 0xB9C667, 0x5F7F4A, 0xF3D77A)[int(g.integers(4))], press=(1, .8, .3))
-            crown(v, g, (x, y, z+8.5*k), r, fruit); q = a3(x, y, z)+a3(d[0], d[1], 0)*-26; crown_ = None
-        return y, draw
-    RED, GOLD, PLUM = 0xE2523A, 0xF4BE45, 0x8C5A96
-    posts = ((-128, edge(-128)+5), (-62, edge(-62)+5), (52, edge(52)+5), (120, edge(120)+5))
-    # three hang in front of the stage, and at night the breath lifts them
-    for x, y, z, yaw, col, r, f, q in ((-98, edge(-98)-48, -34, 8, 'blue', 23, RED, (posts[0], posts[1])), (88, edge(88)-44, -42, -10, 'ochre', 22, PLUM, (posts[2], posts[3]))):
-        e = lambda a: (a[0], a[1], 9); _, f_ = tree_boat(x, y, z, yaw, col, r, f); f_(v, g); d = a3(np.cos(np.radians(yaw)), np.sin(np.radians(yaw))); [v.line([(x+d[0]*s*34, y+d[1]*s*34, z+17), ((x+d[0]*s*34+a[0])/2, (y+d[1]*s*34+a[1])/2, (z+17)/2), e(a)], 1.3, ROPE) for s, a in zip((-1, 1), q)]
-    under(v, edge, (-160, -40, 8, 160), g)
-    for x, y in posts: todo.append(things(x, y, lambda b, g: (b.limb((0, 0, 0), (0, 0, 13), 2.4, 2.2, POST), b.limb((0, 0, 3.5), (0, 0, 5.5), 2.8, 2.8, 0xC9AE82)), shadow=(14, 5)))
-    todo += [tree_boat(-58, 50, 0, 6, 'white', 25, GOLD), tree_boat(40, 56, 0, -7, 'red', 26, RED), tree_boat(-150, 22, 0, 24, 'green', 20, PLUM, 1.8)]
-    basket = lambda col: lambda b, g: (b.limb((0, 0, 0), (0, 0, 5), 4, 5.2, (0xE4BE82, 0xB98C56, 0x77583F)), [b.ball((np.cos(a)*q, np.sin(a)*q, 5.4), (1.5, 1.5, 1.4), col) for a, q in ((0, 0), (0, 2.8), (1.2, 2.9), (2.4, 2.8), (3.6, 2.8), (4.9, 2.8))])
-    # somebody is up on a ladder, and the others take what comes down
-    def ladder(v, g): [v.line([(66+s*3, 32, 0), (58+s*2.4, 44, 40)], 1.4, 0xE2C08C) for s in (-1, 1)]; [v.line([(66-8*t-3, 32+12*t, 40*t), (66-8*t+3, 32+12*t, 40*t)], 1.1, 0xC79E6E) for t in np.linspace(.08, .95, 9)]
-    todo += [(33, ladder), (31, who(62.5, 37, 170, z=18, coat='blue', hair=0, skin=1, hands=((-3, -5, 17), (3, -4, 20)))[1]), who(44, 20, 160, coat='ochre', hair=2, skin=0, apron=True, hands=((-4, -5, 15), (4, -5, 15))), things(80, 22, basket(RED), shadow=(8, 8)), things(94, 28, basket(RED), shadow=(8, 8)), who(104, 16, 250, coat='plum', hair=4, skin=2, pose='kneel', hands=((-2, -5, 11), (2, -5, 11)))]
-    # two pull the boat with the apples to the edge, so that a third one can reach it
-    x, y = posts[1]; todo += [who(x-14, y+14, 20, coat='red', hair=3, skin=3, pose='walk', hands=((-1, -6, 11), (1, -5, 10))), who(x-26, y+20, 20, coat='green', hair=5, skin=1, pose='walk', hands=((-1, -6, 11), (1, -5, 10))), (y+2, lambda v, g, x=x, y=y: v.line([(x-31, y+24, 9), (x-20, y+15, 10), (x-9, y+6, 11), (x-4, edge(x)-3, 2), (x-3, edge(x)-26, -20)], 1.5, ROPE))]
-    x = -104; y = edge(x)+5; todo += [who(x, y, 10, coat='white', hair=1, skin=2, hat=True, hands=((-3, -7, 12), (3, -7, 13))), things(x-16, y+6, basket(GOLD), shadow=(8, 8))]
-    # an old man sleeps in the shade of the tree that he once planted
-    todo += [who(-46, 30, 15, coat='blue', hair=2, skin=0, pose='sit', hat=True), things(-46, 32, lambda b, g: [b.limb((-7, 0, 4.5), (7, 0, 4.5), 1.8, 1.8, PAINT['ochre']), b.limb((-6, 0, 0), (-6, 0, 4), 1, 1, POST), b.limb((6, 0, 0), (6, 0, 4), 1, 1, POST)], shadow=(10, 12))]
-    for x, y, a, k in ((-6, 2, 250, dict(coat='ochre', hair=0, skin=1, size=.66)), (8, 10, 240, dict(coat='red', hair=5, skin=2, size=.6))): todo.append(who(x, y, a, pose='walk', hands=((-4, -3, 12), (4, -3, 13)), **k))
-    for q in g.uniform(-1, 1, (16, 2)): todo.append(things(20+q[0]*50, 26+q[1]*13, lambda b, g: b.ball((0, 0, 1.2), (1.5, 1.5, 1.4), (RED, GOLD)[int(g.integers(2))]), shadow=(3, 2.6)))
-    todo.append((4, lambda v, g: v.her((20, 4, 0), 50, blow=.3))); play(v, g, todo)
-
-
-def channel(p):
-    """The spring runs past every door, in a channel that they have built and mended for forty years. In the afternoon the small boats race in it"""
-    edge = lambda x: -98+8*np.sin(x*.013+1.)+2*np.sin(x*.06); v, g = ground(p, edge, 43, None); hanging(v, edge, -92, 18, 'red', -5); under(v, edge, (-176, -40, 20, 80, 130, 186), g); todo = [home((-206, 86), (-142, 84), 17, 'ochre', at=.6, seed=1), home((-46, 88), (34, 86), 18, 'green', at=.5, seed=2), home((112, 72), (196, 66), 20, 'blue', at=.4, seed=3)]
-    K = [(-96, 92), (-92, 62), (-120, 38), (-158, 16), (-150, -20), (-104, -34), (-52, -18), (-14, 14), (34, 26), (74, 8), (92, -26), (132, -48), (182, -46), (225, -40)]; t = np.arange(len(K)); T = np.linspace(0, len(K)-1, 220)
-    from scipy.interpolate import CubicSpline
-    Q = np.c_[CubicSpline(t, [q[0] for q in K])(T), CubicSpline(t, [q[1] for q in K])(T)]; D = np.gradient(Q, axis=0); D /= np.hypot(*D.T)[:, None]; N = np.c_[-D[:, 1], D[:, 0]]; z = np.interp(T, (0, len(K)-1), (14, 5)); w = 7.
-    def trough(i, j):
-        def draw(v, g):
-            I = range(i, j+1); side = lambda s, h: [(*(Q[k]+N[k]*s), z[k]+h) for k in I]
-            v.p.stroke([v.e.on((Q[k][0]+8, Q[k][1]+3, .3))[:2] for k in I], 15*U, 0x9A90A6, multiply=True, dry=.02, tooth=.05); m = (i+j)//2; [v.line([(*(Q[m]+N[m]*s*w), 0), (*(Q[m]+N[m]*s*w), z[m])], 2., 0x7C5E4A) for s in (-1, 1)]
-            c = P_[(i//10*5+i//30) % 6] if i//10 % 3 else (0xD6AE7C, 0xA98260, 0x66504A); front = -1 if N[m][1] > 0 else 1; [v.line(side(w*front, h_), 2.6, mixed(c[1], c[2], t_), press=(1, 1, 1)) for h_, t_ in ((-1.6, .6), (.6, .3), (2.8, .0))]; v.line(side(-w*front*.96, 2.6), 2.4, 0x6B5448, press=(1, 1, 1))
-            for s in np.linspace(-.8, .8, 6): v.line(side(s*w, 2), w*.42, mixed(0x5A98A6, 0xA2CFCD, .5+.5*np.sin(s*5+i)), load=.95)
-            v.line([(*(Q[m]+N[m]*s*w*1.05), z[m]+4.6) for s in (-1, 1)], 1.5, 0xB98C60); v.line([(*(Q[m]+N[m]*s*w*1.05), z[m]+5.2) for s in (-1, 1)], .5, 0xF0D6A8)
-            for _ in range(5): k = int(g.integers(i, max(j-3, i+1))); s = g.uniform(-.7, .7)*w; v.line([(*(Q[q]+N[q]*s), z[q]+2.3) for q in range(k, min(k+5, 220))], .7, 0xF2FFFB, press=(.3, 1, .3))
-            [v.line(side(s*w, 4.2), 1.7, 0xEACB98 if s*front < 0 else 0xD9B484) for s in (front*-1, front)]
-        return float(Q[(i+j)//2][1]), draw
-    todo += [trough(i, min(i+10, 219)) for i in range(0, 219, 10)]
-    def race(k, s, col, size=1.):
-        def draw(v, g):
-            o_, d = a3(*(Q[k]+N[k]*s), z[k]+2.4), a3(*D[k], 0); c = PAINT[col]; at = lambda f, h: o_+d*f*size+(0, 0, h*size); [v.line([(*(Q[k-q]+N[k-q]*(s+o*q*.35)), z[k]+2.4) for q in (4, 7, 10)], .7, 0xF6FFFC) for o in (-1, 1)]
-            v.line([at(-5.2, .6), at(0, .2), at(5.6, 1.4)], 3.6*size, c[2], press=(.8, 1, .3)); v.line([at(-5, 2.2), at(0, 1.7), at(5.8, 2.8)], 2.6*size, 0xE9CFA0, press=(.8, 1, .3)); v.line([at(-3.6, 2.3), at(0, 1.9), at(3.6, 2.5)], 1.4*size, 0x7A5A48); v.line([at(.8, 1.5), at(.8, 12)], .6*size, 0x6B4A38, press=(1, 1, 1))
-            for q in np.linspace(0, 1, 8): v.line([at(.3, 3.2+8.4*q), at(-5.6*(1-q)*.5, 2.9+8.5*q), at(.3-6.2*(1-q), 3+8.6*q)], 1.35*size, mixed(c[0], c[1], .55*q), press=(1, 1, 1))
-        return float(Q[k][1])-1.2, draw
-    todo += [race(99, -1.5, 'red', 2.1), race(109, 2., 'white', 1.9), race(121, -1, 'ochre', 2.1), race(85, 1, 'plum', 2.), race(62, 0, 'green', 1.9)]
-    run = ((-5, -1, 14), (5, 2, 12)); by = lambda k, s: Q[k]+N[k]*s
-    for k, s, a, c in ((112, -17, 120, dict(coat='red', hair=0, skin=1, size=.68)), (102, -19, 115, dict(coat='white', hair=5, skin=2, size=.62)), (122, 19, 95, dict(coat='ochre', hair=1, skin=3, size=.7)), (88, 18, 60, dict(coat='plum', hair=4, skin=0, size=.64))): todo.append(who(*by(k, s), a, pose='walk', hands=run, **c))
-    x, y = by(60, -16); todo.append(who(x, y, 185, coat='green', hair=0, skin=2, size=.66, pose='kneel', hands=((-1, -7, 11), (1, -7, 11))))
-    # two old people on a bench have bet on the red one
-    todo += [things(12, 50, lambda b, g: [b.limb((-13, 0, 5), (13, 0, 5), 2., 2., PAINT['red']), b.limb((-11, 0, 0), (-11, 0, 5), 1, 1, POST), b.limb((11, 0, 0), (11, 0, 5), 1, 1, POST)], shadow=(12, 20)), who(5, 48, 5, coat='blue', hair=2, skin=0, pose='sit', hands=((-3, -4, 9), (6, -4, 18))), who(19, 48, 0, coat='plum', hair=3, skin=1, pose='sit', scarf='white')]
-    # somebody washes, somebody mends the channel, and somebody waters the beans
-    x, y = by(30, -18); todo += [who(x-2, y-6, 200, coat='ochre', hair=4, skin=2, apron=True, scarf='red', hands=((-3, -6, 10), (3, -6, 10)))]
-    def washing(v, g):
-        a, c = a3(54, 66, 24), a3(108, 42, 24); [v.line([(q[0], q[1], 0), (q[0], q[1], 25)], 1.8, 0x8A6C56) for q in (a, c)]; at = lambda t: a*(1-t)+c*t-(0, 0, 5*np.sin(np.pi*t)); v.line([at(t) for t in np.linspace(0, 1, 9)], .8, ROPE)
-        for i, (t0, t1, l) in enumerate(((.05, .22, 15), (.26, .36, 10), (.40, .62, 16), (.66, .76, 9), (.80, .95, 14))): c_ = P_[(4, 1, 0, 2, 5)[i]]; [v.line([at(t), at(t)+(1.2, 0, -l*.5), at(t)+(4+np.sin(t*40), -1, -l)], 3.4, mixed(c_[0], c_[1], .5+.5*np.sin(t*70)), press=(1, 1, 1)) for t in np.linspace(t0, t1, 9)]
-    todo += [(52, washing)]
-    def bed(x, y, l, col): return things(x, y, lambda b, g: (hull(b, l, 6, 5, PAINT[col]), b.ball((0, 0, 4), (l*.8, 4.4, 2), 0x654B40), [b.hair([(q, g.normal()*2.4, 5), (q+g.normal(), g.normal()*2.4, 9), (q+g.normal()*2.4, g.normal()*2.6, 12+g.random()*4)], 1.5, (0x86A550, 0xB9C667, 0x5F7F4A)[int(g.integers(3))]) for q in np.linspace(-l*.75, l*.75, 46)], [b.ball((g.uniform(-l*.7, l*.7), g.normal()*3, 9+g.random()*5), (1.1, 1.1, 1.1), (0xE8573F, 0xF7E9DA)[i % 2]) for i in range(14)]), shadow=(20, 14))
-    todo += [bed(-72, -66, 20, 'blue'), bed(18, -50, 22, 'red'), bed(-20, -80, 18, 'white'), who(44, -62, 260, coat='green', hair=1, skin=3, hat=True, hands=((-2, -6, 11), (3, -6, 12)))]
-    todo.append((Q[140][1]-16, lambda v, g: v.her((*by(140, -18), 0), 300, blow=.5))); play(v, g, todo)
+    for x, y, a, k in ((-2, 58, 340, dict(coat='red', hair=4, apron=True)), (26, 64, 10, dict(coat='white', hair=0, skin=1, scarf='ochre', size=.72)), (-76, -20, 150, dict(coat='green', hair=1, skin=3, scarf='white', apron=True))): q, s = np.radians(a), k.get('size', 1); todo += [who(x, y, a, pose='walk', hands=carry, **k), dish(x+np.sin(q)*6*s, y-np.cos(q)*6*s-.3, 13*s, 4.6*s, (0xF7EEDC, 0xD6C8B2, 0x92888C), (0xD98A45, 0x8FA650, 0xEBB873)[abs(x) % 3])]
+    # one is up on the ladder, and another takes what comes down
+    def ladder(v, g): [v.line([(56+s*3, 20, 0), (67+s*2.4, 40, 54)], 1.5, 0xE2C08C) for s in (-1, 1)]; [v.line([(56+11*t-3, 20+20*t, 54*t), (56+11*t+3, 20+20*t, 54*t)], 1.1, 0xC79E6E) for t in np.linspace(.08, .95, 10)]
+    todo += [(27, ladder), (26, who(62.5, 31, 165, z=29, coat='blue', hair=0, skin=1, hands=((-3, -5, 17), (3, -4, 20)))[1]), who(44, 36, 130, coat='ochre', hair=2, scarf='red', hands=((-4, -5, 15), (4, -5, 15))), things(112, 32, basket(APPLE), shadow=(8, 8)), things(124, 37, basket(APPLE), shadow=(8, 8))]
+    for q in g.uniform(-1, 1, (16, 2)): todo.append(things(92+q[0]*36, 38+q[1]*9, lambda b, g: b.ball((0, 0, 1.2), (1.5, 1.5, 1.4), (APPLE, APPLE, PEAR)[int(g.integers(3))]), shadow=(3, 2.6)))
+    # two pull a tree to the edge, so that a third one can reach the apples. A child has gone along in the boat
+    x, y, _ = posts[1]; todo += [who(x+14, y+10, 340, coat='red', hair=3, skin=3, pose='walk', hands=((-1, -6, 11), (1, -5, 10))), who(x+27, y+14, 340, coat='plum', hair=5, skin=1, pose='walk', hands=((-1, -6, 11), (1, -5, 10))), (y+2, lambda v, g, x=x, y=y: v.line([(x+34, y+17, 9), (x+20, y+10, 10), (x+9, y+4, 11), (x+2, y, 12)], 1.5, ROPE))]
+    x = -106; todo += [who(x, edge(x)+6, 10, coat='white', hair=1, skin=2, hat=True, hands=((-3, -7, 12), (3, -7, 13))), things(x-16, edge(x)+12, basket(APPLE), shadow=(8, 8))]
+    # an old one sleeps in the shade
+    todo += [things(-128, -14, lambda b, g: [b.limb((-7, 0, 4.5), (7, 0, 4.5), 1.8, 1.8, PAINT['ochre']), b.limb((-6, 0, 0), (-6, 0, 4), 1, 1, POST), b.limb((6, 0, 0), (6, 0, 4), 1, 1, POST)], shadow=(10, 12)), who(-128, -16, 20, coat='blue', hair=2, pose='sit', hat=True)]
+    # children and hens, where there is room to run
+    for x, y, a, k in ((16, -30, 120, dict(coat='ochre', hair=0, skin=1, size=.68)), (34, -24, 110, dict(coat='red', hair=5, skin=2, size=.62)), (0, -37, 100, dict(coat='white', hair=1, skin=3, size=.58))): todo.append(who(x, y, a, pose='walk', hands=((-5, -1, 13), (5, 1, 11)), **k))
+    todo += [things(x, y, hen, shadow=(6, 4)) for x, y in ((62, -32), (72, -24), (80, -35))]
+    def cat(b, g): b.ball((0, 0, 1.8), (4.2, 2.6, 2), 0x8C8088); b.ball((3.9, -.8, 2.6), (1.7, 1.6, 1.5), 0x8C8088); [b.ball((3.9+s*.9, -.6, 4.1), (.5, .4, .8), 0x5D545F) for s in (-1, 1)]; b.tube([(-3.8, 0, 1.2), (-6, -1.6, .9), (-5, -3.4, .9)], (.8, .6), 0x5D545F, n=6)
+    todo += [things(167, -62, basket(PLUM), shadow=(8, 8)), things(172, -72, basket(PEAR), shadow=(8, 8)), things(134, -76, cat, shadow=(9, 4))]
+    # a stranger has come up over the jetty. There is a place for her, and somebody already brings the bowl
+    todo += [(-46, lambda v, g: v.her((152, -46, 0), 300, blow=.3)), who(134, -28, 50, coat='ochre', hair=2, skin=0, apron=True, hands=carry), dish(138.6, -32.2, 13, 3.6, 0x7FB0BE, 0xD98A45)]
+    play(v, g, first, todo, sun)
 
 
 if __name__ == '__main__':
-    import time
-    t = time.time(); deep.KEEP = None if below.SMALL else sys.argv[1]+'.npz'; p = Paper(W, H, 0xC9B48E, 51); {'table': table, 'orchard': orchard, 'channel': channel}[sys.argv[2]](p); p.save(sys.argv[1]); print(p.marks, 'strokes', round(time.time()-t), 's')
+    t = time.time(); deep.KEEP = sys.argv[1]+'.npz'; p = Paper(W, H, 0xC9B48E, 51); harbour(p); p.save(sys.argv[1]); print(p.marks, 'strokes', round(time.time()-t), 's')
