@@ -12,17 +12,17 @@ def hand(at, out, pole, grip=(0, -1, .1)):
     return at, grip, out, pole
 
 
-# Waiting for somebody whom she is going to shout at
+# Waiting for somebody whom she is going to shout at. Her fists lie where most ground shows between her arms and her body, from before and from behind: that is how one knows her when she is small
 STANDS = dict(NEUTRAL, hips=(.25, 0, -.04), below=(0, -1, -1.5), above=(0, 0, 2), head=(0, -8, 0), feet=((2.5, -.5, 0), (-2.4, .35, 0)), toes=((.40, -1, 0), (-.46, -1, 0)), knees=((.2, -1, 0), (-.2, -1, 0)),
-              left=hand((4.3, 0, 8.65), (-1, .05, -.22), (1, -.3, .25), (.1, .25, 1)), right=hand((-4.3, 0, 8.65), (1, .05, -.22), (-1, -.3, .25), (-.1, .25, 1)), fingers={1: .95, -1: .95})
+              left=hand((4.5, -.1, 6.95), (-.85, -.17, -.63), (1, -.37, .03), (.1, .25, 1)), right=hand((-4.5, -.1, 6.95), (.85, -.17, -.63), (-1, -.37, .03), (-.1, .25, 1)), fingers={1: .95, -1: .95})
 # And when she has heard it
-HANGS = dict(STANDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.5, -.6, 6.9), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.5, -.6, 6.9), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
+HANGS = dict(STANDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.3, -.5, 6.0), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.3, -.5, 6.0), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
 # At the pot, whose middle is 13 before her and 9 high (yard.cpp): she folds in her hips like a table, and her left hand on her thigh carries her back
 COOKS = dict(NEUTRAL, hips=(0, 2.6, -.30), below=(0, 44, 0), above=(0, 50, 0), head=(0, -26, 0), neck=(0, -.4, .2), feet=((2.3, .9, 0), (-2.2, -.2, 0)), toes=((.35, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.15, -1, 0)),
              left=hand((2.7, -1.9, 6.9), (-.15, -.60, -.80), (1, .55, .2), (-1, 0, .2)), right=hand((-2.2, -9.2, 14.6), (.25, -.9, -.35), (-1, .25, .25), (.05, .50, .86)), fingers={1: .55, -1: 1.0}, spoon=1.0)
-# On a stump: one leg stretched out to the fire, both hands on the other knee
-SITS = dict(NEUTRAL, hips=(0, .2, SEAT + 1.55 - HIPS), below=(0, -3, 0), above=(0, 4, 0), head=(0, -12, 0), feet=((2.5, -8.6, 0), (-2.3, -2.3, 0)), toes=((.30, -1, .55), (-.25, -1, 0)), knees=((.15, -.2, 1), (-.30, -.9, 1)),
-            left=hand((-.7, -4.6, 7.6), (-.90, -.35, -.2), (1, .2, -.5), (.1, -.35, 1)), right=hand((-3.3, -4.5, 7.6), (.25, -.95, -.25), (-1, .2, -.4), (.5, -.2, 1)), fingers={1: .55, -1: .55})
+# On a stump, upright: one leg stretched out to the fire, one hand on her knee and the other one propped beside her. Seen from its side nothing is before her face
+SITS = dict(NEUTRAL, hips=(0, .2, SEAT + 1.55 - HIPS), below=(0, -6, 0), above=(0, -5, 0), head=(0, -12, 0), feet=((3.6, -8.6, 0), (-2.2, -1.6, 0)), toes=((.45, -1, .6), (-.25, -1, 0)), knees=((.35, -.3, 1), (-.2, -.9, 1)),
+            left=hand((5.0, 1.6, 5.6), (.2, -.3, -.9), (.6, 1, 0), (-1, 0, .1)), right=hand((-2.4, -3.4, 7.1), (.25, -.95, -.2), (-.35, 1, 0), (1, 0, .1)), fingers={1: .55, -1: .55})
 
 
 def stands(t):

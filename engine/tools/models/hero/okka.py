@@ -26,11 +26,11 @@ MATTERS = {
     'scarf': (168, 54, 46), 'scarf dark': (128, 40, 38), 'scarf dot': (208, 128, 100), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
 
 # Wide at the shoulders and narrow enough at the waist that one sees the ground between her and her elbows. The head is smaller than Taper's, or nobody would see how wide she is
-BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.55, 4.25), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
-             thigh=(1.42, 1.02), calf=1.05, ankle=.70, neck_thick=.135, hand=1.34, upper=(.80, .62), fore=(.80, .50), deltoid=1.12, girdle=(.92, .82), slope=(.68, .66, .56, .44), foot=(4.5, 1.30))
+BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.80, 4.45), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
+             thigh=(1.42, 1.02), calf=1.05, ankle=.70, neck_thick=.135, hand=1.27, upper=(.74, .58), fore=(.72, .46), deltoid=1.00, girdle=(.92, .82), slope=(.68, .66, .56, .44), foot=(4.5, 1.30))
 
 NEUTRAL = dict(hips=(0, 0, 0), below=(0, 0, 0), above=(0, 0, 0), head=(0, -4, 0), neck=(0, -.55, .15), feet=((2.1, 0, 0), (-2.1, 0, 0)), toes=((.24, -1, 0), (-.24, -1, 0)), knees=((.12, -1, 0), (-.12, -1, 0)),
-               left=((9.2, -.2, 7.55), (0, -1, -.05), (.72, -.05, -.69), (.2, 1, .1)), right=((-9.2, -.2, 7.55), (0, -1, -.05), (-.72, -.05, -.69), (-.2, 1, .1)), fingers={1: .35, -1: .35})
+               left=((9.4, -.2, 7.2), (0, -1, -.05), (.72, -.05, -.69), (.2, 1, .1)), right=((-9.4, -.2, 7.2), (0, -1, -.05), (-.72, -.05, -.69), (-.2, 1, .1)), fingers={1: .35, -1: .35})
 POSES = dict(neutral=NEUTRAL, stand=NEUTRAL)
 
 
@@ -214,7 +214,7 @@ def build(pose='neutral', **more):
     slab = both(.9, trunk, shoulders, ball(place(0, -.35, 16.2), (1.72, 1.56, 1.25), w.ways(16.2)))
     neck = lambda q: ((q - place(0, -.2, 21.15)) @ w.ways(20.0)) @ vec(0, -.50, 1)
     along = {s: unit(w.arms[s]['elbow'] - w.arms[s]['shoulder']) for s in two}
-    sleeves = [beyond(thicker(both(.30, arms[s][0], limb(w.arms[s]['shoulder'], w.arms[s]['elbow'], .84, .68)), .11), w.arms[s]['elbow'] - along[s] * .35, -along[s]) for s in two]
+    sleeves = [beyond(thicker(both(.30, arms[s][0], limb(w.arms[s]['shoulder'], w.arms[s]['elbow'], .76, .62)), .10), w.arms[s]['elbow'] - along[s] * .35, -along[s]) for s in two]
     waist = place(0, 0, 15.3)
     plain = within(.06, both(.35, beyond(thicker(slab, .22), waist, w.ways(15.3) @ vec(0, 0, 1)), *sleeves), neck)
     ribs = lambda q: .035 * np.sin(q[:, 2] * 2 * math.pi / .62)
@@ -225,7 +225,7 @@ def build(pose='neutral', **more):
         a = w.arms[s]
         put(cut, f'arm{s}', arms[s][1], [a['elbow'], a['wrist'], a['at']], 2.8, 'skin', .10)
         end = a['elbow'] - along[s] * .18
-        put(cut, f'roll{s}', both(.05, *[within(.10, limb(end - along[s] * .8, end + along[s] * .3, 1.00, .94), side(end - along[s] * z, along[s]), side(end - along[s] * (z + .50), -along[s])) for z in (-.08, .44)]), [end], 2.2, 'shirt', .10)
+        put(cut, f'roll{s}', both(.05, *[within(.10, limb(end - along[s] * .8, end + along[s] * .3, .92, .86), side(end - along[s] * z, along[s]), side(end - along[s] * (z + .50), -along[s])) for z in (-.08, .44)]), [end], 2.2, 'shirt', .10)
     girth = lambda q: (q - place(0, 0, 15.35)) @ w.ways(15.35)
     put(cut, 'band', lambda q: np.maximum(thicker(slab, .42)(q), np.abs(girth(q)[:, 2]) - .42), spine[4:16], 3.0, 'apron hem', .13)
     bow = [vec(*q) for q in ((0, 2.45, 15.3), (.9, 2.85, 15.8), (1.5, 2.8, 15.2), (.8, 2.75, 14.9), (0, 2.5, 15.25))]
@@ -251,9 +251,9 @@ def build(pose='neutral', **more):
     knot = [both(.12, ball(h(0, .545, .19), vec(.085, .075, .075) * w.b['head']), *[chain(between([h(0, .54, .19), h(s * .13, .60, .15), h(s * .24, .63, .00)], 10), np.interp(np.linspace(0, 1, 10), (0, .5, 1), (.30, .52, .12)), .04, .45, [w.head_ways @ vec(0, 1, .2)] * 9) for s in two]),
             chain(between([h(0, .44, .24), h(0, .56, .06), h(0, .60, -.20)], 12), np.interp(np.linspace(0, 1, 12), (0, .3, 1), (1.3, 1.05, .10)), .05, .30, [w.head_ways @ vec(0, 1, .2)] * 11)]
     put(cut, 'knot', both(.05, *knot), [h(0, .55, .2), h(0, .6, -.15)], 2.4, 'scarf dark', .09)
-    # The spoon goes through her right hand, where it lies in `neutral`
+    # The spoon goes through her right hand, where it lies in `neutral`. It ends at the soup: the land is drawn below people, so no pot would hide the rest of it
     a = w.arms[-1]
     g = a['grip']
-    put(cut, 'spoon', both(.15, limb(a['at'] - g * 7.2, a['at'] + g * 2.6, .26, .22), ball(a['at'] - g * 7.8, (.85, .85, .85))), [a['at'] - g * 8, a['at'] + g * 2.6], 1.4, 'wood', .12)
+    put(cut, 'spoon', both(.15, limb(a['at'] - g * 2.7, a['at'] + g * 4.6, .32, .24), ball(a['at'] + g * 4.7, (.34, .34, .34))), [a['at'] - g * 3, a['at'] + g * 5], 1.2, 'wood', .12)
     settle(cut)
     return cut
