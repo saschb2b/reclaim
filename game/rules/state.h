@@ -296,7 +296,8 @@ struct Text {
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
     static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
-    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kAtGate, kMany };
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kAtGate,
+                           kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket, kMany };
     struct Step {
         enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
         int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
@@ -313,6 +314,7 @@ struct Talk {
     double lasts() const;        // of this step, with the breath after a line
     Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
+    bool across() const;        // from one side of the yard to the other, with the stick free
     bool runs() const;           // in the yard the stick stays free and Use brings the next line
 };
 
@@ -362,6 +364,9 @@ struct State {
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
     enum Part : uint8_t { kJourney, kSix, kAgain, kTable, kTwelve, kGrown, kSwapped, kAutumn, kRiver } opening = kJourney;
+    bool under_brim() const {
+        return at_bench && ((opening == kAgain && hat.wearer == Hat::kTaper) || (hero.sits && (opening == kSwapped || autumn)));
+    }
     struct Print {
         double when;
         Point foot;
