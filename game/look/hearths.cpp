@@ -20,14 +20,12 @@ Colour tint(const Colour& a, const Colour& b, float part) { return a * (1 - part
 
 bool Hearths::burns(const Thing& fire, const Rules& state) {
     if (fire.kind != Thing::kFire) return false;
-    return state.is_home() ? state.hearth_lit && !state.autumn : state.night() > 0.01 && state.rain < 0.5;
+    return state.is_home() ? state.hearth_lit && !state.autumn : state.night() > 0.25 && state.rain < 0.5;
 }
 
 double Hearths::high(const Rules& state) {
     constexpr double kEmbers = 0.14;
-    if (state.is_home()) return 1;
-    // Somebody lights it while there is still sun, and it grows as the light goes, so that nobody sees it switched on.
-    return state.clock < 0.6 ? lerp(kEmbers, 1, smooth(0.49, 0.575, state.clock)) : lerp(1, kEmbers, smooth(0.62, 0.77, state.clock));
+    return state.is_home() ? 1 : lerp(1, kEmbers, smooth(0.62, 0.77, state.clock));
 }
 
 void Hearths::show(const Rules& state, Effects& effects) {
