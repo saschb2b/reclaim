@@ -108,9 +108,9 @@ In the yard, press Use for the next line of a conversation. A call across the ya
 
 ## Taper
 
-She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
+She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a short green coat without sleeves, with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
 
-The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. *Proposal:* she glides because she has that coat. Plait and coat tails show where the wind goes.
+The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. Plait and coat tails show where the wind goes.
 
 ## What lives here
 
@@ -140,7 +140,7 @@ Whoever lives here is modelled in Taper's way, and the land has shaped all of th
 
 Taper does not stay alone. On her way she comes upon a small one of the others, cute as a chick and dependable, perhaps in the moment in which something attacks it. From then on it goes with her. It cannot speak, and it tells in its own ways. It points to what it has found, and it never says where the story goes on. Players like to be shown what is there, and they do not like to be told what to do. At times it hops up onto her, and she sees a little of what it sees. They look after each other, and they trust each other more from land to land.
 
-*Proposal:* the pack hears it under the sand and digs it out. Taper drives them off and stands between it and the wind. There it opens its eyes for the first time, looks up, and sees her. When she takes a step, it follows. [The first night](FIRST-NIGHT.md) tells it step by step. Out there it creeps under her cloak whenever she stands for long, and from land to land it does so less.
+On the first night two hills dig three small ones out of the mud, and the wind dries them out. Taper has one sip of water left, and the player chooses who gets it. That one opens its eyes, sees her, and goes with her. [The first night](FIRST-NIGHT.md) tells it step by step, and its [nine pictures](boards/first-night.md) are decided. *Not built yet.* *Proposal:* whenever she stands for long it creeps close to her, out of the wind, and from land to land it does so less.
 
 *Proposal:* the sidekick is the piece of the land that goes with her, as in the first sentence of this page. At each place where a part of the ashes lies it sleeps for a night, and in the morning a patch of that ground is on it. That patch is the piece: the wind, the root, and whatever comes after them.
 

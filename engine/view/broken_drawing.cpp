@@ -23,7 +23,7 @@ double row_of(const FlyingShard& piece, const Vector& at) {
 }  // namespace
 
 void BrokenDrawing::close() {
-    for (int* const mesh : {&lying_mesh_, &flying_mesh_, &still_mesh_, &moving_mesh_}) {
+    for (int* const mesh : {&lying_mesh_, &flying_mesh_, &still_mesh_, &moving_mesh_, &many_mesh_}) {
         if (*mesh) graphics_.remove_block(*mesh);
         *mesh = 0;
     }
@@ -205,8 +205,12 @@ void BrokenDrawing::add_loose(const Frame& frame, const LooseBodies& loose) {
     const auto add = [&](const LooseBodies::Block& block, int& mesh, uint32_t& known) {
         if (block.bodies.empty()) return;
         if (!mesh || known != block.version) {
-            if (!mesh) mesh = graphics_.add_mesh(nullptr, 0);
-            graphics_.fill_mesh(mesh, block.corners.data(), block.corners.size() / 4);
+            if (mesh && known == block.before && !block.parts.empty()) {
+                for (const LooseBodies::Block::Part& part : block.parts) graphics_.change_mesh(mesh, part.first, &block.corners[4 * static_cast<size_t>(part.first)], part.count);
+            } else {
+                if (!mesh) mesh = graphics_.add_mesh(nullptr, 0);
+                graphics_.fill_mesh(mesh, block.corners.data(), block.corners.size() / 4);
+            }
             known = block.version;
         }
         for (const LooseBodies::Body& body : block.bodies) {
@@ -221,6 +225,7 @@ void BrokenDrawing::add_loose(const Frame& frame, const LooseBodies& loose) {
         }
     };
     add(loose.still, still_mesh_, still_);
+    add(loose.many, many_mesh_, many_);
     add(loose.moving, moving_mesh_, moving_);
 }
 

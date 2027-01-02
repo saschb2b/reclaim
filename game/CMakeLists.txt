@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/crust.cpp sound/crust.h sound/sip.cpp sound/sip.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -49,6 +49,16 @@ target_compile_definitions(test_sound_ground PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_ground PRIVATE ${strict})
 target_link_libraries(test_sound_ground PRIVATE game_sound system)
 add_test(NAME sound_ground COMMAND test_sound_ground)
+add_executable(test_sound_balance tests/sound_balance.cpp)  # that no step is as loud as a blow
+target_compile_definitions(test_sound_balance PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_balance PRIVATE ${strict})
+target_link_libraries(test_sound_balance PRIVATE game_sound system)
+add_test(NAME sound_balance COMMAND test_sound_balance)
+add_executable(test_sound_sip tests/sound_sip.cpp)  # that the hat shuts the wind out, and that one then hears the last water
+target_compile_definitions(test_sound_sip PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_sip PRIVATE ${strict})
+target_link_libraries(test_sound_sip PRIVATE game_sound system)
+add_test(NAME sound_sip COMMAND test_sound_sip)
 add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
 target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_snore PRIVATE ${strict})
@@ -72,6 +82,11 @@ target_compile_definitions(test_sound_home PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_home PRIVATE ${strict})
 target_link_libraries(test_sound_home PRIVATE game_sound system)
 add_test(NAME sound_home COMMAND test_sound_home)
+add_executable(test_sound_crust tests/sound_crust.cpp)  # that the dry earth on the small one is heard when it is seen to fall
+target_compile_definitions(test_sound_crust PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_crust PRIVATE ${strict})
+target_link_libraries(test_sound_crust PRIVATE game_look game_sound system)
+add_test(NAME sound_crust COMMAND test_sound_crust)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -116,7 +131,7 @@ target_link_libraries(shot PRIVATE game_look)
 add_executable(small_walk small_walk.cpp)  # a film of the small one on a walk in which nobody helps it
 target_include_directories(small_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(small_walk PRIVATE ${strict})
-target_link_libraries(small_walk PRIVATE game_look)
+target_link_libraries(small_walk PRIVATE game_look game_sound)
 
 add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})
@@ -133,7 +148,7 @@ add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
 target_compile_options(bench PRIVATE ${strict})
 target_link_libraries(bench PRIVATE game_look)
 
-add_executable(edge edge.cpp play/hand.cpp "${packed}")  # a trial in grey: the edge of the hole, to walk along
+add_executable(edge edge.cpp play/hand.cpp "${packed}")  # the way along the edge of the hole, to walk there, and its pictures
 target_compile_options(edge PRIVATE ${strict})
 target_link_libraries(edge PRIVATE game_look)
 
@@ -188,3 +203,9 @@ target_include_directories(test_play_save PRIVATE ${PROJECT_SOURCE_DIR}/engine/t
 target_compile_options(test_play_save PRIVATE ${strict})
 target_link_libraries(test_play_save PRIVATE game_rules system)
 add_test(NAME play_save COMMAND test_play_save)
+
+add_executable(test_play_stop tests/play_stop.cpp play/film.cpp)
+target_include_directories(test_play_stop PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_stop PRIVATE ${strict})
+target_link_libraries(test_play_stop PRIVATE game_rules system)
+add_test(NAME play_stop COMMAND test_play_stop)

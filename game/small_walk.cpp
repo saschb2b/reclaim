@@ -1,11 +1,13 @@
 // A film of a walk with the small one, from the camera of the game. She goes from place to place, and what the small one does comes from its rules alone:
 //   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  or wander=SEED (dice say it)  pace= (0-1)
 //   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  lump=1 (it lies there dry, until she stands beside it)  only=1 (it says what happens, and there is no picture)
+//   sound=1 (the film has the sound of the game, too, and OUT.wav lies beside it)
 //   lift=1 (she stands at the spring and lifts the stone first, and a line says where the water is)
 //   still=2,6.5 (pictures of these seconds as OUT-2.0.png, and no film)
 // ffmpeg has to be there for a film. RECLAIM_FILES can be a copy of game/ with other bodies.
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <memory>
 #include <string>
@@ -15,6 +17,8 @@
 #include "game/look/land_view.h"
 #include "game/play/engine.h"
 #include "game/rules/small_one.h"
+#include "game/sound/sounds.h"
+#include "game/sound/tape.h"
 #include "game/tests/play.h"
 #include "system/window.h"
 #include "view/hero_body.h"
@@ -127,6 +131,10 @@ int main(int argc, char** argv) {
     reclaim::SmallOne small;
     if (given.count("lump")) small.dry_out();
     Showing stage;
+    reclaim::Sounds sounds;
+    reclaim::Tape before, tape;
+    const bool is_heard = given.count("sound") && !is_told && stills.empty();
+    if (is_heard) sounds.make(), sounds.wait(), sounds.crust = {&small, reclaim::Figures::earth_on};
     FILE* const film = is_told || !stills.empty() ? nullptr : open_film(out, size);
     constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground", "is a lump of earth", "wakes", "gives", "sleeps", "pulls"};
     int step = 0, told = -1;
@@ -147,6 +155,7 @@ int main(int argc, char** argv) {
                 is_open = true;
             }
             stage.view->step(play, 1.0 / 60);
+            if (is_heard) sounds.step(play, 1.0 / 60, static_cast<float>(step)), (step < first ? before : tape).step(sounds.mixer);
             const bool is_wanted = step >= first && (film ? step % 2 == 0 : std::find(stills.begin(), stills.end(), step - first) != stills.end());
             if (is_wanted || step % 10 == 0) stage.draw(play);  // The camera and the shadows want to keep up.
             if (is_wanted) stage.read();
@@ -191,6 +200,11 @@ int main(int argc, char** argv) {
     }
     while (step <= last) play.press();
     if (film) close_film(film);
+    if (film && is_heard) {
+        const std::string plain = out.substr(0, out.size() - 4), both = plain + "-both.mp4";
+        if (!tape.save(plain + ".wav") || std::system(("ffmpeg -loglevel error -y -i \"" + out + "\" -i \"" + plain + ".wav\" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart \"" + both + "\"").c_str()) != 0) return printf("the sound did not get into the film\n"), 1;
+        std::filesystem::rename(both, out);
+    }
     printf("she is at %.0f %.0f with %d hearts\n", play.hero.x, play.hero.y, play.hero.hp);
     if (!is_told) stage.view->close(), stage.window.close();  // in this order, as in shot.cpp
     return 0;

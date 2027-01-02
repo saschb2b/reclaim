@@ -153,6 +153,15 @@ struct Person : Body {
     bool seat = false, small = false, walks = false, inside = false;
     double wait = 0, long_way = 0;
     int talks = 0, stage = -1;
+
+    // What the hands are doing. A question can stop them in the middle of a pour.
+    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire } work = kIdle;
+    double worked = 0;
+    bool paused = false;
+    Work hands() const {
+        if (!paused) return work;
+        return work == kCarries || work == kWaters ? kHolds : kIdle;
+    }
 };
 
 struct Dog : Body {
@@ -330,7 +339,6 @@ struct State {
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
     Bowl bowl;
-    int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;

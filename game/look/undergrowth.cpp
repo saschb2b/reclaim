@@ -8,6 +8,7 @@
 #include "game/look/trees.h"
 #include "game/rules/coming.h"
 #include "game/rules/indoors.h"
+#include "game/rules/rules.h"
 
 namespace reclaim {
 
@@ -125,6 +126,7 @@ void Undergrowth::plant(Planter& planter) const {
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
             if (land_.comes_slowly) plant_shoots(planter, column, row);
+            if (land_.shores_lost) plant_bare_bed(planter, column, row);
         }
     }
     plant_groups(planter), plant_joints(planter);
@@ -172,6 +174,7 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         return;
     }
     if (ground != Ground::kGrass || full <= 0) {
+        if (!land_.is_home && Rules::to_wood({x0 + 4, y0 + 4}) < 10) return;  // One lies on nobody's log.
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
         if (dice() < 0.10) planter.add_pebble(across(), down(), 0.7 + 1.2 * dice(), Planter::kOchre);
         return;
@@ -445,6 +448,26 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
             card.lean = (own(70 + 3 * n + part) - 0.5) * 3, card.number = own(80 + 3 * n + part), card.hue = 0.15 + 0.25 * own(90 + n), card.light = part == 2 ? 0.34 : 0.72;
             planter.add(card);
         }
+    }
+}
+
+// What the lake has left behind: the reed of its old shore in thick bleached clumps, all of them about as high and some snapped, and small stones along the lines at
+// which the water has stood.
+void Undergrowth::plant_bare_bed(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, bed = inside_at(x0 + 4, y0 + 4);
+    if (bed < -6 || inside_now(x0 + 4, y0 + 4, land_.shores_lost) > -1) return;
+    const Own own{x0 + 7, y0 + 2};
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
+    if (bed > 0 && own(0) < 0.16) planter.add_pebble(x0 + 8 * own(1), y0 + 0.5 + 7 * own(2), 0.7 + 1.3 * own(3), own(4) < 0.5 ? Planter::kOchre : Planter::kGrey);
+    const double much = static_cast<double>(land_.reed[cell(column, row)]), clump = smooth(0.40, 0.62, noise(x0 / 15, y0 / 12, 68));
+    if (much <= 0) return;
+    for (int n = 0; n < 7; n++) {
+        if (own(10 + n) > 0.10 + 0.85 * clump) continue;
+        const double x = x0 + 8 * own(20 + n), y = y0 + 0.5 + 7 * own(30 + n), high = own(40 + n) < 0.22 ? 3.5 + 2 * own(50 + n) : 8 + 3 * own(50 + n) * much;
+        MeadowCard card;
+        card.kind = MeadowCard::kStraw, card.x = x, card.y = y, card.wide = own.between(60 + n, 2.0, 3.0), card.high = high, card.count = 5;
+        card.lean = (own(70 + n) - 0.35) * 5, card.number = own(80 + n), card.hue = own.between(90 + n, 0.3, 0.6), card.light = own.between(100 + n, 0.85, 1.15);
+        planter.add(card);
     }
 }
 
