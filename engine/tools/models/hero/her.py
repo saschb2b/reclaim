@@ -180,6 +180,8 @@ def wrap_as(w, p):
     t, a, blow, opens = (lambda *q: w.wear(vec(*q))), w.arms[1], p['blow'], float(p.get('opens', 0))
     elbow, wrist, shoulder = a['elbow'], a['wrist'], a['shoulder']
     mid, held, hips = (elbow + wrist) / 2, vec(*a['at']) + vec(0, -.35, 0), w.places[0]
+    if p.get('frees'):  # her hand is out of it and has something else to hold: it hangs over her forearm
+        held = held + (elbow + (wrist - elbow) * .30 + vec(.1, 0, .5) - held) * p['frees']
     heel = 2.0 * max(max(l['foot'][1] + 1.6 * l['up'][1] for l in w.legs.values()) - 1.4, 0)
 
     def low(x, y, z):  # behind her legs: it goes with her hips, and it gets no longer when she kneels

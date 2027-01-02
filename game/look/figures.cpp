@@ -542,20 +542,29 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
 // What somebody holds goes where the hands are now, so it comes with them from one movement to the next (held.py has where a hand has it).
 void Figures::hold(One& one, const Rules& state) const {
     one.living.holds = {};
-    if (one.kind != kYoung || !state.basket || !one.living.kind) return;
+    const bool has_stick = one.kind == kHer && std::strstr(one.shown.name, "_on_stick");
+    if ((!has_stick && (one.kind != kYoung || !state.basket)) || !one.living.kind) return;
     const HeroBody& body = one.living.kind->body;
     std::vector<float> rows;
     body.bend(one.living.pose, rows, {});
-    const auto place = [&](const char* name) {
+    const auto place = [&](const char* name, const Vector& from) {  // of a point that lies so far from that bone at rest
         const auto bone = static_cast<size_t>(std::max(body.bone(name), 0));
         const float *const row = &rows[12 * bone], *const at = body.bones[bone].at;
-        const auto part = [&](size_t k) { return static_cast<double>(row[4 * k] * at[0] + row[4 * k + 1] * at[1] + row[4 * k + 2] * at[2] + row[4 * k + 3]); };
+        const auto part = [&](size_t k) { return static_cast<double>(row[4 * k]) * (at[0] + from.x) + static_cast<double>(row[4 * k + 1]) * (at[1] + from.y) + static_cast<double>(row[4 * k + 2]) * (at[2] + from.z) + static_cast<double>(row[4 * k + 3]); };
         return Vector{part(0), part(1), part(2)};
     };
-    const Vector middle = (place("hand_l") + place("hand_r")) * 0.5 + Vector{0, 0.33, 1.81};  // from her wrists to the middle of the rim
     Living::Holds& holds = one.living.holds[0];
-    holds.kind = &kinds_[kHeld], holds.part = kinds_[kHeld].body.bone("basket");
-    holds.at[0] = static_cast<float>(middle.x), holds.at[1] = static_cast<float>(middle.y), holds.at[2] = static_cast<float>(middle.z);
+    holds.kind = &kinds_[kHeld];
+    Vector at;
+    if (has_stick) {  // It turns with her left fist.
+        holds.part = kinds_[kHeld].body.bone("stick");
+        at = place("hand_l", {0.65, -1.16, -0.03});  // from her wrist to the middle of the fist
+        for (int bone = body.bone("hand_l"); bone >= 0; bone = body.bones[static_cast<size_t>(bone)].parent) holds.turn = one.living.pose.bones[static_cast<size_t>(bone)].turn * holds.turn;
+    } else {
+        holds.part = kinds_[kHeld].body.bone("basket");
+        at = (place("hand_l", {}) + place("hand_r", {})) * 0.5 + Vector{0, 0.33, 1.81};  // from her wrists to the middle of the rim
+    }
+    holds.at[0] = static_cast<float>(at.x), holds.at[1] = static_cast<float>(at.y), holds.at[2] = static_cast<float>(at.z);
 }
 
 // --- Struck ----------------------------------------------------------------------------------------------------------------
