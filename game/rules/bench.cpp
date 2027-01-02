@@ -70,17 +70,13 @@ void Bench::begin(Round next) {
         creep = {};
     }
     Land& land = game.land;
-    // Stand where the house, trees and fire of the game stand. Leave a way on either side.
-    // The full house in the opening, including the space for the two end doors.
-    for (Thing& t : land.things) {
-        if (t.kind == Thing::kHouse) t.x = 336, t.y = 216, t.wide = 176, t.deep = 88;
-        if (t.kind == Thing::kBench) t.look = 0.25;  // a quarter of a turn: she sits with her back to the gate
-    }
+    for (Thing& t : land.things) if (t.kind == Thing::kBench) t.look = 0.25;  // a quarter of a turn: she sits with her back to the gate
+    // Both doors stay shut during the game in the yard.
     for (size_t i = 0; i < land.cells(); i++) {
         const Point p = land.middle(static_cast<int>(i));
         const double x = p.x - kSeat.x, y = p.y - kSeat.y;
         const bool pile = std::abs(p.x - kWood.x) < 20 && std::abs(p.y - kWood.y) < 12;
-        if (p.x >= 248 && p.x < 424 && p.y >= 128 && p.y < 216) land.solid[i] = kThere;
+        if (std::abs(p.x - kHouse.x) < kHouse.wide / 2 && std::abs(p.y - kHouse.y) < kHouse.deep / 2) land.solid[i] = kThere;
         if (pile) land.solid[i] = kThere, land.ground[i] = Ground::kWall;
         if (land.solid[i] || round >= kGrown) continue;
         // The summer wind takes the loose straw west. It settles in a broad drift by the bench.

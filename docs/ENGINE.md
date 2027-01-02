@@ -40,6 +40,10 @@ We added the line of fire with the same blend as the other particles.
 `LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
 The two lists in Beyond say where its game first uses each program. Our yard and heath each need some from both lists.
 
+**Before the roof opens.** The title needs only the yard. When the player leaves the title for home,
+the grass moves again while the game prepares the woman, the window light, the indoor walls and the first reflections.
+`LivingPage::ask_for` names the programs that draw her at this quality. Each link and each first draw gets a turn of its own.
+
 **Threads of rain.** On our land the threads between puddles reflect the same patch of sky as the puddles.
 The light runs down the thread. Its banks stay put. We round the bends when we find the way between puddles.
 
@@ -186,9 +190,9 @@ Journey 9 keeps the start of the sweep, how much of the pause it has spent and w
 
 Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
-Journey 12 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
+Journey 12 keeps the last mud and how much of it the two of the first night have left. Journey 13 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
 
-Journey 13 adds one byte for the part of the opening. The ordinary journey has zero there. The yard extends beyond the gate. Continue starts that part again. At six it keeps the straw she swept away. The value for the tea table is reserved. For now it opens the late summer instead. Older journeys keep their own yard and carry on where they were.
+Journey 14 adds one byte for the part of the opening. The ordinary journey has zero there. The yard extends beyond the gate. Continue starts each summer again. At six it keeps the straw she swept away. In the autumn it keeps her place, broom, knife, gate and the print, foot and time of each turn. The river bed is already on the heath. The value for the tea table is reserved. For now it opens the late summer instead. Older journeys keep their own yard and carry on where they were.
 
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else.
 

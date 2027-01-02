@@ -97,6 +97,23 @@ void walk(const beyond::HeroBody& body, int percent, Way way = kWalks) {
     check(std::max(left.worst, right.worst) <= 1, "a planted boot stays within one pixel");
 }
 
+void against_the_edge() {
+    Rules game;
+    game.start_heath();
+    Taper taper;
+    auto& h = game.hero;
+    h.x = 668.5, h.y = 558.6;
+    for (int step = 0; step < 60; step++) {
+        game.step(1. / 60, {0, 1});
+        taper.step(game, 1. / 60);
+        check(taper.moment(game).act == beyond::HeroMoment::kPush, "she leans into the blocked step");
+    }
+    check(!h.moves && h.walked == 0 && h.still == 0 && game.heard.empty(), "no footfall against a wall");
+    game.step(1. / 60, {});
+    taper.step(game, 1. / 60);
+    check(taper.moment(game).act == beyond::HeroMoment::kStand && h.still > 0, "let go and stand");
+}
+
 void camera() {
     Hero h;
     RunView view;
@@ -179,6 +196,7 @@ int main() {
         !body.read({file.data(), file.size()}, error)) return 1;
     for (int percent : {20, 35, 50, 75, 100}) walk(body, percent);
     for (Way way : {kRuns, kChanges}) walk(body, 100, way);
+    against_the_edge();
     corrections();
     camera();
     hunted();

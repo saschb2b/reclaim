@@ -15,7 +15,7 @@ void Bench::later(Input input) {
     else {
         if (game.opening == State::kGrown) grown(input);
         else swapped(input);
-        if (game.at_bench) game.wet = 0.8;
+        if (game.at_bench && !game.autumn) game.wet = 0.8;
     }
 }
 

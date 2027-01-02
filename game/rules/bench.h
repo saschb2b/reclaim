@@ -18,11 +18,8 @@ struct Bench {
     enum Caught { kClear, kJam, kFeet } caught = kClear;
     static constexpr Point kSeat = kHouse.bench, kGate{734, 296}, kClayGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
-    struct Print {
-        double when;
-        Point foot;
-        bool left;
-    };
+    using Print = State::Print;
+    static constexpr Point kBroom{268, 264}, kJar = Indoors::at(-60, -60), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
     Rules game;
     Body gran;
     Ear ear;
@@ -53,6 +50,9 @@ private:
     double since = 0;
     void enter(Stage next) { stage = next; since = 0; }
     void later(Input input);
+    void leaves();
+    void autumn(Input input);
+    void river();
     void twelve(Input input);
     void grown(Input input);
     void swapped(Input input);

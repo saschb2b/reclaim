@@ -20,6 +20,7 @@ private:
     bool morning_ = false;
     void morning_smoke(const Rules& state, const Thing& fire, Fx& fx);
     void show_fire(const Rules& state, const Thing& fire, int own, Fx& fx);
+    static void show_inside(const Rules& state, Fx& fx);
     void show_house(const Rules& state, const Thing& house, int own, Fx& fx);
     void show_smoke(const Rules& state, const beyond::Particle& from, int own, float much, Fx& fx);
     void show_falling_leaves(const Rules& state, Fx& fx);

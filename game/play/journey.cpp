@@ -58,8 +58,12 @@ bool yard(Garden& g, EveningRun visit) {
         g.run(0.5);
     }
     if (g.story.at < 1 || !g.wait(20, [&] { return g.people.front().inside; })) return false;
-    g.walk(399, 218);
-    g.act();
+    // Into the house and a while by the fire
+    const Point door = Indoors::door(1), within = Indoors::at(50, -20);
+    g.walk(door.x, door.y);
+    g.walk(within.x, within.y);
+    if (!g.wait(4, [&] { return g.story.at == 3; })) return false;
+    if (!g.wait(10, [&] { return g.cut.on(); })) return false;
     g.settle();
     if (g.story.at != 4) return false;
     g.walk(kHouse.step.x + 6, kHouse.step.y + 14);
@@ -140,6 +144,54 @@ bool blows(Garden& g) {
     stays = Beast::kStuck;
     if (!fight(g.old, [&] { return last > 1; })) return false;
     g.run(2);
+    return true;
+}
+
+// By day against the wind along the road, past the pack in its beds, until one hears the sixth hill. Then it gets calm, the wind turns, and it has her in the nose.
+bool snores(Garden& g) {
+    g.start_heath();
+    g.clock = 0.3;
+    g.wind.a = kPi, g.wind.strong = 0.85, g.wind.phase = Wind::kBlows, g.wind.t = 0, g.wind.next = 1e9;
+    const Beast& one = g.wolves[kSnorer];
+    g.put_near(one.x - 420, one.y + 50);
+    g.run(3);
+    for (int i = 0; i < 20 * 60 && length(one.x - g.hero.x, one.y - g.hero.y) > 90; i++) {
+        Line path = g.way(one.x, one.y, false);
+        while (path.size() > 1 && length(path.back().x - g.hero.x, path.back().y - g.hero.y) < 7) path.pop_back();
+        if (path.empty()) return false;
+        Input in = g.to(path.back().x, path.back().y);
+        in.x *= 0.45, in.y *= 0.45;
+        g.press(in);
+        if (one.state != Beast::kSleep) return false;
+    }
+    g.run(4);
+    if (one.state != Beast::kSleep) return false;
+    g.wind.next = g.wind.t, g.wind.to = std::atan2(one.y - g.hero.y, one.x - g.hero.x);
+    if (!g.wait(20, [&] { return one.state != Beast::kSleep; })) return false;
+    g.run(1.5);
+    return true;
+}
+
+// From the straw over bare earth, where nobody hears her, into the heather. There at her usual pace and back running.
+bool dry(Garden& g) {
+    constexpr double kLine = 640, kStraw = 640, kHeather = 1400;
+    g.start_heath();
+    g.wolves.clear();  // nobody comes in between
+    g.wind.strong = 0.35, g.wind.next = 1e9;
+    g.put_near(kStraw, kLine);
+    const auto goes = [&](double x, bool runs) {
+        for (int i = 0; i < 20 * 60 && length(x - g.hero.x, kLine - g.hero.y) > 5; i++) {
+            Input in = g.to(x, kLine);
+            in.run = runs;
+            g.press(in);
+        }
+        return length(x - g.hero.x, kLine - g.hero.y) <= 5;
+    };
+    g.run(1.5);
+    if (!goes(kHeather, false)) return false;
+    g.run(1.5);
+    if (!goes(kStraw, true)) return false;
+    g.run(1.5);
     return true;
 }
 
@@ -314,7 +366,9 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
         return ok && passed;
     };
     if (visit == EveningRun::kGrounds) return reached(grounds(g), "grounds");
+    if (visit == EveningRun::kDry) return reached(dry(g), "dry");
     if (visit == EveningRun::kBlows) return reached(blows(g), "blows");
+    if (visit == EveningRun::kSnores) return reached(snores(g), "snores");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
     return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");

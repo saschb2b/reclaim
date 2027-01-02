@@ -17,6 +17,8 @@ void Bench::at_gate() {
 }
 
 void Bench::open(State::Part part) {
+    if (part == State::kAutumn) return leaves();
+    if (part == State::kRiver) return river();
     // The tea table has its place here as soon as the room is ready.
     if (part == State::kTable) part = State::kTwelve;
     const bool keep = part == State::kAgain || (part == State::kSix && game.opening == part);
@@ -68,7 +70,8 @@ void Bench::next_part() {
     case State::kAgain: case State::kTable: open(State::kTwelve); break;
     case State::kTwelve: open(State::kGrown); break;
     case State::kGrown: open(State::kSwapped); break;
-    case State::kSwapped: game.start_home(); break;
+    case State::kSwapped: open(State::kAutumn); break;
+    case State::kAutumn: open(State::kRiver); break;
     default: break;
     }
     if (down) held = 60;  // release before leaving another part
@@ -101,9 +104,10 @@ void Bench::play(Input input) {
     held = input.skip ? std::min(61, held + 1) : 0;
     game.skip = held < 60 ? held / 60. : 0;
     if (held == 60) return next_part();
+    if (game.opening == State::kAutumn) return autumn(input);
     if (game.opening >= State::kTwelve) {
         later(input);
-        if (game.at_bench) pose();
+        if (game.at_bench && !game.autumn) pose();
         return;
     }
     if (chasing()) chase(input);

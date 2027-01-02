@@ -9,6 +9,7 @@
 #include <deque>
 #include <vector>
 
+#include "game/look/snorer.h"
 #include "game/look/struck.h"
 #include "game/rules/small_one.h"
 #include "view/living.h"
@@ -25,6 +26,7 @@ public:
     void close();
     void begin() { all_.clear(); }  // another land
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
+    const Snorer* snorer = nullptr;                  // whose breath the sixth hill shows, stepped before this
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
     // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.

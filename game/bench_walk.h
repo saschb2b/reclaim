@@ -94,6 +94,69 @@ struct FirstGame {
     int wait_stone = 0, touched = 0, behind = 0, peeks = 0;
     int looks = 3;
     bool holds = false;
+    int along = 0, watch = 0;
+    Input follow(Point here, Point there) {
+        const double x = there.x - here.x, y = there.y - here.y, far = length(x, y);
+        if (far <= 3) {
+            along++;
+            watch = 0;
+            return {};
+        }
+        return {x / far, y / far};
+    }
+    Input morning(const Rules& g) {
+        const auto& h = g.hero;
+        Input in;
+        ++watch;
+        if (h.sits) {
+            if (watch < 200) in.x = looks && ((watch >= 50 && watch < 92) || watch > 150) ? 1 : 0;
+            else in.act = true, watch = 0;
+        } else if (!g.broom) {
+            if (watch > 60) in.act = true, watch = 0;
+        } else if (along < 4) {
+            if (watch == 35) in.sweep = true;
+            if (watch > 70) return follow({h.x, h.y}, {298. + along * 32, 263});
+        } else if (along < 9) {
+            constexpr Point way[] = {{470, 260}, {470, 193}, {393, 191}, {281, 191}, {281, 175}};
+            return follow({h.x, h.y}, way[along - 4]);
+        } else if (!h.jar) {
+            if (watch > 76) in.act = true, watch = 0;
+        } else if (along < 12) {
+            constexpr Point way[] = {{281, 190}, {320, 190}, {320, 176}};
+            return follow({h.x, h.y}, way[along - 9]);
+        } else if (!g.hearth_lit && !g.knife) {
+            if (watch > 55) in.act = true, watch = 0;
+        } else if (along == 12) return follow({h.x, h.y}, {320, 191});
+        else if (along == 13) return follow({h.x, h.y}, {402, 191});
+        else if (!g.knife) {
+            if (watch > 55) in.act = true, watch = 0;
+        } else if (along == 14) return follow({h.x, h.y}, {470, 196});
+        else if (along == 15) return follow({h.x, h.y}, {470, 296});
+        else if (!g.talked[Talk::kAtGate] || g.gate == 1) in.x = 1;
+        return in;
+    }
+    int bank = 0, pause = 0;
+    Input river(const Rules& g) {
+        const auto& h = g.hero;
+        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {484, 840}, {484, 771}, {347, 782}, {342, 842}};
+        if (bank < int(std::size(way))) {
+            if (++pause < (bank ? 50 : 135)) return {};
+            const double x = way[bank].x - h.x, y = way[bank].y - h.y, far = length(x, y);
+            if (far < 4) {
+                bank++, pause = 0;
+                return {};
+            }
+            return {x / far, y / far};
+        }
+        const auto& okka = g.people.front();
+        if (g.near.act == Act::kTalk && !g.near.which) {
+            Input ask;
+            ask.act = ++pause >= 56;
+            return ask;
+        }
+        const double x = okka.x - h.x, y = okka.y - h.y, far = std::max(1., length(x, y));
+        return {x / far, y / far};
+    }
     Input years(const Bench& b) {
         const auto& g = b.game;
         const auto& h = g.hero;
@@ -126,6 +189,8 @@ struct FirstGame {
             reading.act = g.talk.t + 1. / 60 >= g.talk.lasts();
             return reading;
         }
+        if (g.opening == State::kAutumn) return morning(g);
+        if (g.opening == State::kRiver) return river(g);
         if (g.opening >= State::kTwelve) return years(b);
         if (g.opening == State::kJourney) return {};
         if (b.back) return {b.back > 1.4 ? 0. : -1., 0};

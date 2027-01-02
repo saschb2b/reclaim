@@ -1,4 +1,5 @@
 #include "game/look/figures.h"
+#include "game/look/heap.h"
 
 #include <algorithm>
 #include <cmath>
@@ -149,10 +150,10 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         one.lies = One::kAsleep;
         is("sleeps", 0.3);
         shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
-        if (one.number == kSnorer) {  // It lets its breath go from 0.42 to 0.78 (hollow.py), and the grass before it bows.
+        if (snorer && one.number == snorer->number) {  // One sees the breath that one hears, and the grass before it bows while it lets that go (hollow.py).
             constexpr double kReaches = 18;
-            is("snores", 1.2);
-            if (std::strcmp(one.shown.name, "snores") == 0) shown.blows = smooth(0.42, 0.47, one.phase) * (1 - smooth(0.6, 0.8, one.phase));
+            once("snores", Snorer::kLasts, snorer->part, 1.2);
+            shown.blows = smooth(0.42, 0.47, shown.part) * (1 - smooth(0.6, 0.8, shown.part));
             shown.presses = 2 * shown.blows, shown.ahead = kReaches;
         }
         return shown;
@@ -176,7 +177,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         if (goes) is("walks", 0.35);
         else is(beast.drinks && (!state.awake || (state.clock > 0.4 && state.clock < 0.6)) ? "drinks" : "rests", 0.6);
         break;
-    case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
+    case Beast::kGuard: is(goes ? "walks" : standing(beast, state.bowl), 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
         is(goes ? "stalks" : beast.sign == Beast::kSeen ? "watches" : beast.sign == Beast::kHeard ? "hears" : "listens", 0.3);
         if (std::strcmp(shown.name, "listens") == 0) shown.presses = kLongPresses, shown.ahead = kLongAhead;
@@ -239,12 +240,12 @@ Figures::Shown Figures::shown_of_her(One& one, const Person& her, const Rules& s
     constexpr double kNear = 95, kWaits = 0.7, kOpens = 1.3;  // pixels, and seconds
     constexpr double kNeck = 52;
     Shown shown;
-    shown.is_there = !her.inside;
+    shown.is_there = !her.inside || state.indoors.much > 0;
     shown.half = 6;
     shown.turned = degrees_of(her.dir), shown.over = 0.35;
     const double across = state.hero.x - her.x, down = state.hero.y - her.y, far = std::hypot(across, down), there = degrees_of(std::atan2(down, across));
     const bool at_step = std::hypot(kHouse.step.x - her.x, kHouse.step.y - her.y) < 26;
-    if (one.pace > 4 || her.inside) {
+    if (one.pace > 4) {
         shown.name = "walks", shown.over = 0.2;
         return shown;
     }
@@ -569,7 +570,7 @@ void Figures::step(const Rules& state, double seconds) {
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
         if (kind == kWolf) one.bites = !beast.bit || (beast.state != Beast::kLeap && beast.state != Beast::kPant) ? 0 : one.bites + (beast.hit_stop > 0 ? 0 : seconds), feel(one, beast, state, seconds);
         go(kind, number, beast, beast, state);
-        if (kind == kWolf) answer(one, seconds);
+        if (kind == kWolf) answer(one, seconds), breathe(beast, one.living.pose);
         one.in_state += seconds, one.rose += seconds;
         if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };
@@ -613,7 +614,10 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
         if ((one.kind == kYoung && !state.hero.young) || (one.kind == kHat && !state.at_bench)) continue;
-        if ((one.kind >= kHer && one.kind <= kJelle && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
+        // The yard stays, but not everybody in it does. In autumn only Harm is there.
+        if (one.kind >= kHer && one.kind <= kJelle &&
+            std::none_of(state.people.begin(), state.people.end(), [&](const Person& person) { return one.kind == kHer + person.kind; })) continue;
+        if (one.kind == kSheep && state.sheep.empty()) continue;
         Stand stand;
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;
         stand.living = &one.living;

@@ -37,7 +37,7 @@ void Rules::step_people(double dt) {
     int number = 0;
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
-        if (!awake && clock >= kSunset && clock < kDawn) {
+        if (!awake && clock >= kToTheFire && clock < kDawn) {
             constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             const bool bed = passed == 6 && quiet >= 2.5;
             const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seats[one.kind - Person::kOkka];

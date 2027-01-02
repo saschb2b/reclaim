@@ -23,18 +23,20 @@ The numbers are the order in which it is made. The carpet lies lowest and still 
 
 ## First a page
 
-Before anybody builds, `maps` answers eight questions on one page:
+Before anybody builds, `maps` answers ten questions on one page:
 
 1. What does one decide here? Or does one rest, look or find the way, and what does one take along from it?
 2. Which [law of the land](../../../docs/GAME.md) does one see, and by what? On the heath it is the wind.
 3. What was here first, and what came after?
-4. What does one see first, from where, at each hour? Where does one go from here?
-5. What has to be seen at once, and what must not be?
-6. What stays quiet?
-7. Dry, on the day when the water comes, and long after it: what is different, and what does one do there then that one could not do before?
-8. What has only this place?
+4. What holds it up? What is the ground made of, what carries what, and what has fallen? Two places that answer this in the same way look the same, whatever their colours are.
+5. How does one see its size? What is the smallest thing one knows the size of, and how far away is it?
+6. What does one see first, from where, at each hour? Where does one go from here?
+7. What has to be seen at once, and what must not be?
+8. What stays quiet?
+9. Dry, on the day when the water comes, and long after it: what is different, and what does one do there then that one could not do before?
+10. What has only this place?
 
-An answer that would fit another place is none. "Not known yet" is one, with who decides it and by when. [The empty page, and the stone on the heath filled in](references/page.md).
+An answer that would fit another place is none. "Not known yet" is one, with who decides it and by when. [The empty page, with one example from the heath and one from the deep](references/page.md).
 
 ## The order of work
 
@@ -58,18 +60,17 @@ Work stops there. [The questions](references/gates.md), at most seven for each g
 - **Never answered by the maker.** The lead answers after steps 1 and 4. After 2 and 3 it is a fresh agent, who gets the pictures, the questions and the page and nothing else. [Call it with these words](references/gates.md#the-words-for-the-stranger).
 - **On:** the next step begins.
 - **Back,** with one cause and the step that it comes from. A second "back" at the same gate goes to the lead.
-- **Away:** the place gets smaller, gets another use, or is cut. That is a result. One line on its page says why.
+- **Away:** the place gets smaller, gets another use, or is cut. One line on its page says why.
 
-[One program](references/numbers.md) makes the sheet and counts. It finds places that are equally light everywhere, and hunters that something hides. It does not find good ones.
+[One program](references/numbers.md) makes the sheet and counts. It finds places that are equally light everywhere, and hunters that something hides.
 
 ## What may never be
 
-- **Plants where one fights that hide who fights.** The makers of our own model for the ground had to take them out again.
-- **Something that must not be seen, and is:** a sleeper that one knows from afar is a joke told too early.
-- **The same odd thing twice in one picture.** One notices a small twin sooner than a large one.
+- **Plants where one fights that hide who fights.**
+- **Something that must not be seen, and is,** such as a sleeper that one knows from afar.
+- **The same odd thing twice in one picture.**
 - **Things sprinkled evenly.** Then nothing is first. In heaps, with rest between them.
 - **Something put there only because it was empty.** Give it a reason, or let it be quiet.
-- **Care for what nobody looks at,** as long as the worst thing in the picture is still there.
 
 ## When somebody says "it looks off"
 

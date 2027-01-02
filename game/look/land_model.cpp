@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "game/look/cover.h"
+#include "game/look/her_room.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/old_works.h"
@@ -111,7 +112,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.inside == b.inside && a.pane == b.pane;
 }
 
 // What stands there stands on the ground.
@@ -208,6 +209,7 @@ void LandModel::join() {
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kFire) for (Piece& piece : pieces_) piece.model->heights.upper.let_through(thing.x, thing.y - 1, 19, 15);
     }
+    if (land_.is_home) for (Piece& piece : pieces_) piece.model->heights.upper.let_through(kHearth.x, kHearth.y, 17, 12);
 }
 
 void LandModel::grow_shade(Slot& slot) {
@@ -329,6 +331,10 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
+            if (land_.is_home && Floor::has(x, y)) {
+                const Floor::Tone boards = Floor::at(x + 0.5, y + 0.5);
+                a = b = {boards.red, boards.green, boards.blue}, light = 1;
+            }
             const Tone tones[2] = {a, b};
             uint8_t* const pictures[2] = {&dry.rgba[to], &awake.rgba[to]};
             for (int i = 0; i < 2; i++) {
@@ -341,6 +347,27 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
     piece.dry = graphics_.add_texture(dry);
     piece.awake = graphics_.add_texture(awake);
     prepare_burnt(piece);
+}
+
+// The light of the sun ends at the roof, but that of the fire and of the window has to find a room below it, with its walls and what stands there.
+void LandModel::let_light_in(HeightMap& heights, const RoomModel& model) const {
+    if (model.left > kHouse.x || model.right < kHouse.x || model.top > kHouse.y || model.bottom < kHouse.y) return;
+    for (int row = 0; row < heights.height; row++) {
+        for (int column = 0; column < heights.width; column++) {
+            const size_t i = static_cast<size_t>(row * heights.width + column);
+            if (!Floor::has(static_cast<double>(heights.x) + column, static_cast<double>(heights.y) + row)) continue;
+            for (std::vector<int16_t>* const all : {&heights.rises, &heights.through, &heights.panes}) if (!all->empty()) (*all)[i] = 0;
+            if (!heights.under.empty()) heights.under[i] = HeightMap::kOpen;
+        }
+    }
+    Look look;
+    look.inside = 1;
+    for (const Thing& thing : land_.things) {
+        if (thing.kind != Thing::kInside || thing.look == Indoors::kDoorFront) continue;
+        Built built = built_on(land_, thing, look, false);
+        go_around(built.body);
+        heights.add(built.body.data(), built.body.size() / 4, HeightMap::kBodies, &model.props);
+    }
 }
 
 // --- A piece ---------------------------------------------------------------------------------------------------------
@@ -374,7 +401,7 @@ void LandModel::build(size_t number) {
             constexpr double kIsIt = 0.49, kIsBed = -0.25;
             const uint8_t kind = shore_at(piece, x, y) > kIsBed ? GroundStyle::kMud : share.path > kIsIt ? GroundStyle::kDust : share.sand > kIsIt ? GroundStyle::kDunes :
                 share.bare > kIsIt ? GroundStyle::kGround : GroundStyle::kPeat;
-            plan.grounds[static_cast<size_t>(py * plan.width() + px)] = kind;
+            plan.grounds[static_cast<size_t>(py * plan.width() + px)] = land_.is_home && Floor::has(x, y) ? static_cast<uint8_t>(GroundStyle::kDust) : kind;
             GroundPlan::Kind& what = plan.kinds[kind];
             what.is_there = true, what.darkest = 1000, what.brightest = 1500;
         }
@@ -407,7 +434,7 @@ void LandModel::build(size_t number) {
         for (int column = -kAround; column <= columns + kAround; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell, inside = land_.is_home ? -999 : water_at(x, y).inside;
             const double dune = land_.is_home ? 0 : dune_at(x, y);
-            ground.form.heights.push_back(static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + cover_->raises(cover_->at(x, y)) + land_.ground_at(x, y)));
+            ground.form.heights.push_back(land_.is_home && Floor::has(x, y) ? 0.6f : static_cast<float>(1.5 * noise(x / 46, y / 46, 51) * (1 - smooth(-20, 0, inside)) - 3.2 * smooth(-3, 22, inside) + dune + cover_->raises(cover_->at(x, y)) + land_.ground_at(x, y)));
         }
     }
     ReliefBuilder relief(grid, {}, true);
@@ -456,7 +483,7 @@ void LandModel::build(size_t number) {
         size_t most[2] = {built.body.size(), built.plant.size()};  // A tree has always as much.
         for (int i = 0; i < 12 && thing.kind != Thing::kTree; i++) {
             Look other;
-            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2;
+            other.awake = i % 2, other.garden = i / 2 % 4, other.lit = i % 3 == 0, other.autumn = i % 5 == 0, other.taken = i > 7, other.lee_is_east = i % 4 < 2, other.inside = thing.kind == Thing::kInside ? 1 : 0.5 * (i / 4 % 3);
             const Built that = built_on(land_, thing, other, leaves);
             most[0] = std::max(most[0], that.body.size()), most[1] = std::max(most[1], that.plant.size());
         }
@@ -508,6 +535,7 @@ void LandModel::build(size_t number) {
     };
     model->relief_mesh = send(model->relief.corners, false);
     model->heights.add(model->props);
+    if (land_.is_home) let_light_in(model->heights.upper, *model);
     model->shown.add(model->props);
     model->scenery.measure_scenery(model->props.corners);
     for (size_t i = first_slot; i < slots_.size(); i++) {
@@ -565,6 +593,10 @@ Look LandModel::look_of(const Thing& thing, const Rules& state) {
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
     look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
+    if (state.land.is_home) {
+        look.pane = state.dark > 0.7 ? Look::kDark : state.dark > 0.35 ? Look::kLate : Look::kDay;
+        look.inside = thing.kind == Thing::kHouse ? smooth(0, 1, state.indoors.much) : thing.kind == Thing::kInside && state.indoors.much > 0 ? 1 : 0;
+    }
     return look;
 }
 
