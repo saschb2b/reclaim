@@ -12,11 +12,14 @@ def hand(at, out, pole, grip=(0, -1, .1)):
     return at, grip, out, pole
 
 
-# Waiting for somebody whom she is going to shout at. Her fists lie where most ground shows between her arms and her body, from before and from behind: that is how one knows her when she is small
-STANDS = dict(NEUTRAL, hips=(.25, 0, -.04), below=(0, -1, -1.5), above=(0, 0, 2), head=(0, -8, 0), feet=((2.5, -.5, 0), (-2.4, .35, 0)), toes=((.40, -1, 0), (-.46, -1, 0)), knees=((.2, -1, 0), (-.2, -1, 0)),
+# Sending somebody away. Her fists lie where most ground shows between her arms and her body, from before and from behind: that is how one knows her when she is small
+SCOLDS = dict(NEUTRAL, hips=(.25, 0, -.04), below=(0, -1, -1.5), above=(0, 0, 2), head=(0, -8, 0), feet=((2.5, -.5, 0), (-2.4, .35, 0)), toes=((.40, -1, 0), (-.46, -1, 0)), knees=((.2, -1, 0), (-.2, -1, 0)),
               left=hand((4.5, -.1, 6.95), (-.85, -.17, -.63), (1, -.37, .03), (.1, .25, 1)), right=hand((-4.5, -.1, 6.95), (.85, -.17, -.63), (-1, -.37, .03), (-.1, .25, 1)), fingers={1: .95, -1: .95})
+# How she stands all day: her weight on one leg, and a hand in her back, where it hurts
+STANDS = dict(NEUTRAL, hips=(-.55, -.1, -.10), below=(0, 2, 3), above=(0, 8, -4), head=(4, -14, 2), feet=((2.5, -.9, 0), (-1.9, .3, 0)), toes=((.50, -1, 0), (-.28, -1, 0)), knees=((.3, -1, 0), (-.15, -1, 0)),
+              left=hand((3.3, 1.2, 7.6), (-.60, .55, -.55), (1, -.90, .10), (.50, .1, -.8)), right=hand((-4.3, -.9, 6.2), (.06, -.20, -1), (-.30, 1, 0), (-.1, -1, 0)), fingers={1: .30, -1: .45})
 # And when she has heard it
-HANGS = dict(STANDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.3, -.5, 6.0), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.3, -.5, 6.0), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
+HANGS = dict(SCOLDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.3, -.5, 6.0), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.3, -.5, 6.0), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
 # At the pot, whose middle is 13 before her and 9 high (yard.cpp): she folds in her hips like a table, and her left hand on her thigh carries her back
 COOKS = dict(NEUTRAL, hips=(0, 2.6, -.30), below=(0, 44, 0), above=(0, 50, 0), head=(0, -26, 0), neck=(0, -.4, .2), feet=((2.3, .9, 0), (-2.2, -.2, 0)), toes=((.35, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.15, -1, 0)),
              left=hand((2.7, -1.9, 6.9), (-.15, -.60, -.80), (1, .55, .2), (-1, 0, .2)), right=hand((-2.2, -9.2, 14.6), (.25, -.9, -.35), (-1, .25, .25), (.05, .50, .86)), fingers={1: .55, -1: 1.0}, spoon=1.0)
@@ -29,6 +32,10 @@ def stands(t):
     return dict(alive(STANDS, t, .8), shows=dict(shut=lids(t, .30, .74)))
 
 
+def scolds(t):
+    return dict(alive(SCOLDS, t, .8), shows=dict(shut=lids(t, .30, .74)))
+
+
 def hangs(t):
     return dict(alive(HANGS, t, .7), shows=dict(shut=lids(t, .5, lasts=.05)))
 
@@ -37,7 +44,7 @@ def cooks(t):
     """The spoon goes round in the pot, and her whole arm with it."""
     x, y = wave(t, 2), wave(t, 2, .25)
     p = more(COOKS, hips=(.06 * x, 0, 0), above=(1.2 * x, .8 * y, 0))
-    return dict(p, right=moved(COOKS['right'], .9 * x, .7 * y, .08 * y), shows=dict(shut=lids(t, .62)))
+    return dict(p, gust=t, right=moved(COOKS['right'], .9 * x, .7 * y, .08 * y), shows=dict(shut=lids(t, .62)))
 
 
 def sits(t):
@@ -63,8 +70,8 @@ def walks(t):
     beat, over, swing = wave(t, 2, .02), wave(t, 1, .05), -np.cos(2 * np.pi * (t - .04))
     p = dict(NEUTRAL, hips=(.45 * over, 0, -.30 + .16 * beat), below=(6 * wave(t, 1, .25), 2, -3 * over), above=(-6 * wave(t, 1, .25), 7, 3 * over), head=(0, -10, 0), feet=(left[0], right[0]), toes=(left[1], right[1]))
     arm = lambda s, k: hand((s * 5.2, -.5 + 1.9 * k, 7.5 + .25 * abs(k)), (0, -.14 - .35 * k, -1), (s * .45, .9, 0), (s * .1, -1, 0))
-    return dict(p, left=arm(1, -swing), right=arm(-1, swing), fingers={1: .5, -1: .5})
+    return dict(p, gust=(2 * t) % 1, left=arm(1, -swing), right=arm(-1, swing), fingers={1: .5, -1: .5})
 
 
 MOVES = dict(stands=dict(pose=stands, seconds=5.2, loop=True), sits=dict(pose=sits, seconds=6.4, loop=True), walks=dict(pose=walks, seconds=.90, loop=True, ahead=2 * STEP * .96 / .62 / .90),
-             cooks=dict(pose=cooks, seconds=4.2, loop=True), hangs=dict(pose=hangs, seconds=6.0, loop=True))
+             scolds=dict(pose=scolds, seconds=5.2, loop=True), cooks=dict(pose=cooks, seconds=4.2, loop=True), hangs=dict(pose=hangs, seconds=6.0, loop=True))

@@ -13,17 +13,17 @@ import looks
 from body import HERS, Person, beyond, head_on, settle
 from cut import Cut
 from faces import FACES, FLUSH
-from hair import cap, surface
+from hair import cap, lock, surface
 from her import Old, thin, worn
 from sculpt import ball, both, chain, limb, mirrored, side, skin, thicker, within, without
 from ways import between, smooth, unit, vec
 
 MATTERS = {
     'skin': (196, 134, 102), 'fold': (150, 92, 70), 'lip': (176, 98, 84), 'lip line': (104, 48, 44), 'teeth': (240, 230, 208), 'mouth': (92, 30, 34), 'tongue in mouth': (206, 100, 88), 'white': (246, 240, 228), 'iris': (104, 74, 50), 'iris dark': (58, 40, 32), 'iris light': (156, 112, 72),
-    'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (150, 142, 134), 'hair': (168, 160, 152), 'hair2': (150, 142, 134),
-    # Wool as the brown sheep has it, a skirt dyed with heather until it was neither green nor grey, linen that has been washed a thousand times, and one red thing that she has had since she was young
-    'jacket': (92, 68, 60), 'jacket hem': (70, 50, 46), 'shirt': (214, 200, 172), 'skirt': (92, 106, 92), 'skirt hem': (66, 78, 70), 'apron': (224, 210, 180), 'apron hem': (196, 178, 146), 'patch': (138, 152, 150),
-    'scarf': (168, 54, 46), 'scarf dark': (128, 40, 38), 'scarf dot': (208, 128, 100), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
+    'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (150, 142, 134), 'hair': (164, 156, 148), 'hair2': (142, 134, 127),
+    # Wool as the brown sheep has it, a skirt dyed with heather until it was neither green nor grey, linen that has been washed a thousand times, and one red thing that she has had since she was young, and that is brown by now where the sun gets to it
+    'jacket': (92, 68, 60), 'jacket hem': (70, 50, 46), 'shirt': (186, 170, 142), 'skirt': (92, 106, 92), 'skirt hem': (66, 78, 70), 'apron': (172, 154, 126), 'apron worn': (154, 135, 108), 'apron hem': (126, 108, 86), 'patch': (112, 122, 118),
+    'scarf': (116, 52, 46), 'scarf worn': (125, 61, 52), 'scarf dark': (88, 40, 38), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
 
 # Wide at the shoulders and narrow enough at the waist that one sees the ground between her and her elbows. The head is smaller than Taper's, or nobody would see how wide she is
 BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.80, 4.45), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
@@ -73,50 +73,65 @@ class Okka(Old):
         return self.marks([between(line, 10) for line in lines], 'fold', .002)
 
 
-# The edge of the cloth: behind the hair over her forehead, over her ears, and low in her neck
-EDGE = ((0, .845), (18, .825), (36, .765), (52, .660), (66, .520), (78, .380), (92, .240), (120, .150), (180, .120))
+# The edge of the cloth: on her crown, behind her temples, over her ears, and low in her neck. What one sees of her from above is hair first, and then cloth
+EDGE = ((0, .935), (18, .920), (36, .870), (52, .775), (66, .640), (78, .480), (90, .330), (106, .200), (180, .110))
+KNOT = vec(0, .47, .17)
+
+
+# The creases that run out of the knot: at which angle (0 goes over the middle of her head), how far, and how deep
+CREASES = ((-2.25, .62, .8), (-1.75, .95, 1), (-1.38, .55, .7), (-1.02, 1.05, 1), (-.70, .60, .8), (-.36, .92, .9), (-.13, .48, .7), (.20, 1.08, 1), (.47, .56, .8), (.80, .90, 1), (1.17, .58, .7), (1.50, 1.02, 1), (1.98, .70, .9))
+
+
+def folds(p):
+    """How deep the creases are there, from 0 to -1, and a little above 0 where the cloth stands up between them."""
+    q = p - KNOT
+    far = np.linalg.norm(q, axis=1)
+    a = np.arctan2(q[:, 0], q[:, 2] - .55 * q[:, 1]) + .07 * np.sin(6 * far)
+    out = np.full(len(p), .22)
+    for at, reach, deep in CREASES:
+        wide = .060 + .030 * deep
+        out -= 1.22 * deep * np.exp(-((a - at - .10 * at * (far - .4)) / wide) ** 2) * smooth(1.18 * reach, .62 * reach, far)
+    return np.maximum(out, -1) * smooth(.05, .17, far)
 
 
 def woven(places):
-    """Small pale dots in rows, as on such cloths everywhere. No light rim and no light collar below: with those she is a garden gnome from above."""
-    q = places - vec(0, .10, .42)
-    far = np.linalg.norm(q, axis=1)
-    down, round_ = np.arccos(np.clip(q[:, 2] / far, -1, 1)), np.arctan2(q[:, 0], -q[:, 1])
-    row = np.round(down / .30)
-    count = np.maximum(np.round(2 * math.pi * np.sin(row * .30) / .36), 1)
-    column = round_ / (2 * math.pi) * count + .5 * (row % 2)
-    off = np.hypot(down - row * .30, (column - np.round(column)) * 2 * math.pi * np.sin(row * .30) / count)
-    return np.where(off < .052, 'scarf dot', 'scarf')
+    """One colour, paler here and there where it has worn, and dark in the creases. A light rim, dots or a white collar below it make a doll of her, or a garden gnome."""
+    x, y, z = places.T
+    worn = np.sin(9 * x + 5 * z + 1) + np.sin(13 * y - 7 * x) + np.sin(17 * z + 6 * y + 2)
+    f = folds(places)
+    return np.where(f < -.62, 'scarf dark', np.where((worn > 1.55) & (f > 0), 'scarf worn', 'scarf'))
 
 
-def dotted(shape, low, high, each):
+def painted(shape, low, high, each, matter):
+    """A surface whose matter depends on the place."""
     def made():
         places, triangles, normals = skin(shape, low, high, each)
-        return [(places, triangles, normals, woven(places[triangles].mean(axis=1)))]
+        return [(places, triangles, normals, matter(places[triangles].mean(axis=1)))]
     return made
 
 
-def hair(blow=0.0):
-    """A strip of grey under the cloth, and the cloth: knotted in her neck, its corner on her back."""
-    low, high = (-.75, -.60, -.45), (.75, 1.20, 1.30)
-    strip = cap(((0, .672), (18, .662), (40, .606), (56, .500), (66, .400), (78, .300), (100, .26), (180, .24)), .034)
-    plain = cap(EDGE, .034)
+def combed(p):
+    """Strands from her parting back and down to the knot."""
+    return np.sin(np.arctan2(p[:, 2] - .36, np.abs(p[:, 0]) + .16) * 15 + 5 * p[:, 1])
 
-    def close(p):  # a cloth and no helmet: its folds run from the knot up to her crown
-        q = p - vec(0, .50, .20)
-        a = np.arctan2(q[:, 0], q[:, 2] - .55 * q[:, 1])
-        r = np.linalg.norm(q, axis=1)
-        away = smooth(.10, .22, r) * smooth(.50, .26, r) * smooth(.02, .34, p[:, 1])
-        return plain(p) + .030 * away * (np.abs(np.cos(a * 4.5 + .7 * np.sin(2 * a))) ** .7 - .5)
-    full = both(.12, both(.05, close, mirrored(ball((.335, .050, .400), (.060, .100, .135)))),  # her ears are under it
-                within(.05, ball((0, .33, .38), (.290, .225, .270)), lambda p: .15 - p[:, 2]))  # the hair that is wound up under it
-    turned_over = chain(between([on_edge(a, .036) for a in np.linspace(-150, 150, 31)], 64), np.full(64, .022), .004)
+
+def hair(blow=0.0):
+    """Grey hair with a parting, combed back over her ears, and a cloth over the back of her head that is knotted in her neck."""
+    low, high = (-.75, -.60, -.45), (.75, 1.20, 1.30)
+    strip = cap(((0, .690), (16, .684), (34, .640), (48, .560), (58, .460), (68, .330), (80, .250), (100, .240), (180, .24)), .036)
+    plain = cap(EDGE, .026)
+    skull = within(.04, mirrored(ball((.150, .250, .640), (.232, .235, .290))), lambda p: .745 - p[:, 2] - .8 * p[:, 1])  # widest behind her ears, as everybody's
+    close = lambda p: both(.10, plain, skull)(p) - .046 * folds(p)
 
     def front(p):  # only what one sees: farther up it would come through the cloth
         a = np.abs(np.degrees(np.arctan2(p[:, 0], -(p[:, 1] - .078))))
-        return np.maximum(p[:, 2] - np.interp(a, *np.array(EDGE).T) - .05, .12 * (a - 125) / 57)
-    combed = within(.01, lambda p: strip(p) + .012 * np.exp(-(np.sin(np.arctan2(p[:, 0], p[:, 2] - .30) * 9) / .30) ** 2) + .022 * np.exp(-(p[:, 0] / .020) ** 2), front)
-    return [surface(combed, low, high, .012, 'hair'), dotted(full, low, high, .011), surface(turned_over, low, high, .012, 'scarf dark')]
+        return np.maximum(p[:, 2] - np.interp(a, *np.array(EDGE).T) - .012, .12 * (a - 125) / 57)
+    grey = within(.01, lambda p: strip(p) - .009 * combed(p) + .030 * np.exp(-(p[:, 0] / .016) ** 2), front)
+    loose = [lock([(s * .300, -.200, .640), (s * .352, -.215, .500), (s * .350, -.190, .370), (s * (.322 + .02 * (s > 0)), -.215, .250)], [.026, .034, .024, .004], thin=.5) for s in (1, -1)]  # never all of it stays below a cloth
+    wound = within(.05, ball((0, .36, .26), (.205, .150, .170)), lambda p: .08 - p[:, 2])  # the small knot of hair that is under it
+    under = both(.09, both(.05, close, mirrored(ball((.322, .050, .400), (.056, .100, .135)))), lambda p: wound(p) - .030 * folds(p))  # and her ears
+    hem = chain(between([on_edge(a, .036) for a in np.linspace(-150, 150, 31)], 64), np.full(64, .019), .004)
+    return [painted(both(.012, grey, *loose), low, high, .011, lambda p: np.where(combed(p) < -.55, 'hair2', 'hair')), painted(under, low, high, .011, woven), surface(hem, low, high, .012, 'scarf dark')]
 
 
 def on_edge(a, lift):
@@ -149,6 +164,11 @@ def head_and_hat(cut, w, p, pose):
     her_head(cut, w, p)
 
 
+def hangs_down(w, side):
+    """Where one end of her cloth hangs when she stands: from the knot down to between her shoulders."""
+    return [w.on_head(side * x, y, z) for x, y, z in ((.05, .53, .15), (.12, .605, -.02), (.155, .600, -.24), (.20 + .03 * side, .565, -.47 - .05 * side))]
+
+
 # ---- Her clothes ----
 
 APRON = (.135, .80)  # so much of the way round it goes to each side, and so far down
@@ -174,10 +194,12 @@ def skirt_as(w):
 def apron_as(w):
     """Before the skirt and a little off it, with a soft fold on both sides. Its rows and columns lie on those of the skirt, so it goes where that goes. Places, and where each is on the skirt (down, round)."""
     cloth = skirt_as(w)
-    rows, columns = 34, 34
-    down, round_ = np.linspace(.01, APRON[1], rows), np.linspace(-APRON[0], APRON[0], columns)
+    rows, columns = 34, 56
+    down, round_ = np.linspace(.01, 1, rows) * APRON[1], np.linspace(-APRON[0], APRON[0], columns)
     narrow = np.interp(down, (0, .25, .8), (.80, 1.0, 1.10))
-    r, c = np.broadcast_to(down[:, None], (rows, columns)), narrow[:, None] * round_[None]
+    x = np.linspace(0, 1, columns)
+    uneven = .018 * np.sin(9 * x + 1) + .012 * np.sin(23 * x)  # a hem that somebody has sewn on again twice
+    r, c = down[:, None] * (1 + uneven[None] * smooth(.5, 1, np.linspace(0, 1, rows))[:, None]), narrow[:, None] * round_[None]
     smoothed_ = sum(np.roll(cloth, i, axis=1) for i in range(-6, 7)) / 13
     i, j = r * (cloth.shape[0] - 1), (c % 1) * cloth.shape[1]
     i0, j0 = np.minimum(i.astype(int), cloth.shape[0] - 2), j.astype(int) % cloth.shape[1]
@@ -186,13 +208,19 @@ def apron_as(w):
     grid = (at(i0, j0) * (1 - t) + at(i0, j0 + 1) * t) * (1 - s) + (at(i0 + 1, j0) * (1 - t) + at(i0 + 1, j0 + 1) * t) * s
     a = 2 * math.pi * c
     out = np.stack([np.sin(a), -np.cos(a), np.zeros_like(a)], axis=2)
-    fold = .13 * np.cos(2 * math.pi * 3.5 * np.linspace(0, 1, columns))[None] * smooth(.0, .5, r)
-    return grid + out * (.62 + fold)[..., None], r, c % 1
+    # Gathered at the band into many small folds, and most of them have grown together farther down
+    small, large = np.sin(2 * math.pi * 7.5 * x + .8), np.sin(2 * math.pi * 3.2 * x + .9 * np.sin(5 * x) + 2.2)
+    large = np.sign(large) * np.abs(large) ** .75
+    fold = .09 * small[None] * smooth(.45, .05, r) + large[None] * (.06 + .30 * smooth(.05, .75, r))
+    return grid + out * (.72 + fold)[..., None], r, c % 1
 
 
 def linen(row, column):
     """A hem, and one mended place."""
-    return 'patch' if 15 <= row <= 21 and 20 <= column <= 26 else 'apron hem' if row > 30 or row < 1 else 'apron'
+    if 15 <= row <= 21 and 34 <= column <= 43:
+        return 'patch'
+    worn = math.sin(column * .31 + row * .11) + math.sin(column * .13 - row * .27 + 2) + .09 * (row - 20)  # where she wipes her hands
+    return 'apron hem' if row > 31 or row < 1 else 'apron worn' if worn > .75 else 'apron'
 
 
 def person(p):
@@ -246,11 +274,15 @@ def build(pose='neutral', **more):
         put(cut, f'boot{s}', shape, around, 2.0, 'boots', .13)
         put(cut, f'sole{s}', sole, around[2:], 2.0, 'sole', .13)
         put(cut, f'leg{s}', limb(l['hip'], l['ankle'], 1.25, .92), [l['hip'], l['knee'], l['ankle']], 1.6, 'stocking', .2)
-    # The knot of her cloth: two short ends and the corner below them
-    h = w.on_head
-    knot = [both(.12, ball(h(0, .545, .19), vec(.085, .075, .075) * w.b['head']), *[chain(between([h(0, .54, .19), h(s * .13, .60, .15), h(s * .24, .63, .00)], 10), np.interp(np.linspace(0, 1, 10), (0, .5, 1), (.30, .52, .12)), .04, .45, [w.head_ways @ vec(0, 1, .2)] * 9) for s in two]),
-            chain(between([h(0, .44, .24), h(0, .56, .06), h(0, .60, -.20)], 12), np.interp(np.linspace(0, 1, 12), (0, .3, 1), (1.3, 1.05, .10)), .05, .30, [w.head_ways @ vec(0, 1, .2)] * 11)]
-    put(cut, 'knot', both(.05, *knot), [h(0, .55, .2), h(0, .6, -.15)], 2.4, 'scarf dark', .09)
+    # The knot of her cloth, and both its ends, long enough for the wind
+    h, out = w.on_head, w.head_ways @ vec(0, 1, .2)
+    put(cut, 'knot', both(.10, ball(h(0, .525, .165), vec(.075, .060, .070) * w.b['head']), ball(h(.05, .50, .20), vec(.060, .050, .050) * w.b['head'])), [h(0, .52, .2)], 1.6, 'scarf dark', .09)
+    for s in two:
+        line = between(hangs_down(w, s), 16)
+        t = np.linspace(0, 1, 16)
+        crease = lambda q: .05 * np.cos((q - line[6]) @ w.head_ways[:, 0] * 7)
+        cloth_ = chain(line, np.interp(t, (0, .25, .7, .93, 1), (.26, .44, .66, .58, .20)), .05, .24, [out] * 15)
+        put(cut, f'end{s}', lambda q, cloth_=cloth_, crease=crease: cloth_(q) + crease(q), list(line[::3]) + [line[-1]], 1.3, 'scarf', .08)
     # The spoon goes through her right hand, where it lies in `neutral`. It ends at the soup: the land is drawn below people, so no pot would hide the rest of it
     a = w.arms[-1]
     g = a['grip']

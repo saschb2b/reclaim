@@ -36,15 +36,15 @@ def skirt_net():
 
 
 def apron_net():
-    return net(okka.apron_as(person())[0], .16, 12, 12)
+    return net(okka.apron_as(person())[0], .16, 9, 22)
 
 
-LEAST = {'wood': .6, 'stocking': .75, 'boots': .45, 'skirt hem': .45, 'apron hem': .5, 'apron': .5, 'hair': .6}
+LEAST = {'wood': .6, 'stocking': .75, 'boots': .45, 'skirt hem': .45, 'apron hem': .3, 'apron': .3, 'apron worn': .3, 'hair': .6}
 
 GROUPS = [
     dict(name='face', parts=['head'], bake=['marks'], how='plain', faces=1300, small=330, sharp=1.9, out=.10, below='scarf'),
     dict(name='hair', parts=['hair'], how='skin', fine=.055, faces=260, out=.2),
-    dict(name='scarf', parts=['scarf'], how='skin', fine=.055, faces=620, sharp=1.2, out=.2), dict(name='knot', parts=['knot'], how='plain', faces=260, out=.2),
+    dict(name='scarf', parts=['scarf'], how='skin', fine=.055, faces=620, sharp=1.2, out=.2), dict(name='knot', parts=['knot'], how='plain', faces=110, out=.2), *[dict(name=f'end{s}', parts=[f'end{s}'], how='plain', faces=150, out=.2) for s in (-1, 1)],
     dict(name='breast', parts=['chest'], how='plain', faces=240, out=.15),
     dict(name='dress', parts=['jacket', 'collar', 'roll*', 'band'], how='skin', fine=.08, faces=1150, sharp=1.1, out=.25), dict(name='bow', parts=['bow'], how='plain', faces=220, out=.2),
     *[dict(name=f'arm{s}', parts=[f'arm{s}'], how='plain', faces=720, out=.10) for s in (-1, 1)],
