@@ -41,10 +41,15 @@ void one_at_a_time() {
     add_thorns(plants[1], 1, 3.3, expected);
     add_lily(plants[2], 1, 1.5, expected);
     check(std::equal(expected.begin(), expected.end(), block.corners.begin(), block.corners.end(), same), "same corners in the same order");
-    check(block.bodies.size() == 3 && block.bodies.front().lies && block.bodies.back().y == 90, "each at its place");
+    check(block.bodies.size() == 3 && block.bodies.front().lies && block.bodies.front().is_land && !block.bodies.back().is_land && block.bodies.back().y == 90, "each at its place");
+    std::swap(plants[0], plants[2]);
+    check(shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "a new order keeps every plant");
+    const auto higher = [](const void*, double x, double) { return x * 0.1 + 1; };
+    check(shapes.follow(plants, higher, nullptr) && shapes.built() == 2, "the ground rises under two, the raft stays on the water");
+    std::swap(plants[0], plants[2]);
     plants[1].r++;
     plants[2].look += 0.2;
-    check(shapes.follow(plants, floor_at, nullptr) && shapes.built() == 2, "a different size and a different flower");
+    check(shapes.follow(plants, higher, nullptr) && shapes.built() == 2, "a different size and a different flower");
     check(shapes.follow({}, floor_at, nullptr) && !shapes.built(), "the shore is empty");
     check(!shapes.follow({}, floor_at, nullptr), "it stays empty");
 }
