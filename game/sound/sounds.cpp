@@ -379,6 +379,8 @@ void Sounds::heap(const Rules& state) {
 // The opening, in the yard. The gate cries while it moves and not when it has arrived, so this begins as soon as it leaves its place. The blow comes when it is shut.
 void Sounds::yard(double seconds, const Rules& state) {
     under_brim_ = louder(under_brim_, state.under_brim() && !state.hat.lifted && state.talk.which != Talk::kMyTurn ? 1 : 0, seconds, 0.8, 0.5);
+    leans_ -= seconds;
+    arm_in_arm_ = louder(arm_in_arm_, leans_ > 0 ? 1 : 0, seconds, 0.3, 1.2);
     const double gate = state.gate;
     if (gate_ >= 1 && gate < 1 && gate > 0.5) shot(kGateShuts, loud::kGate, Bench::kGate.x, Bench::kGate.y, state);
     if (gate_ <= 0 && gate > 0 && gate < 0.5) shot(kGateOpens, loud::kGate, Bench::kGate.x, Bench::kGate.y, state, 1.15);
@@ -390,6 +392,7 @@ void Sounds::yard(double seconds, const Rules& state) {
             shot(in_straw ? one_of(kStrawSteps, kStrawEnd, last_foot_) : one_of(kEarthSteps, kEarthEnd, last_foot_), in_straw ? loud::kCreepStraw : loud::kCreep * lerp(1.45, 1, std::min(1.0, state.wet / 0.9)), event.x, event.y, state, in_straw ? 0.94 : 0.88);
             if (!in_straw && state.wet > 0.3) shot(one_of(kWadeSteps, kWadeEnd, last_leaf_), 0.7 * state.wet * loud::kSoaked, event.x, event.y, state, 1.1);
         }
+        if (event.kind == Event::kStick) leans_ = 1.3;  // longer than from one stroke to the next
         if (event.kind == Event::kStick) shot(one_of(kSticks, kSticksEnd, last_stick_), loud::kCane, event.x, event.y, state);
     }
 }
@@ -442,7 +445,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (state.cut.kind == Cut::kFade) dark = clamp(std::min(state.cut.t, state.cut.hold + 1.2 - state.cut.t) / 0.6, 0, 1);
     const double least = state.story.at >= 8 ? 0 : 0.30;
     shown_ = louder(shown_, lerp(1, least, dark), seconds, state.autumn && state.cut.on() ? 0.9 : 0.45, 0.16);
-    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.7 * hush_) * (1 - 0.65 * under_brim_), 1000 * seconds);
+    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.7 * hush_) * (1 - 0.65 * under_brim_) * (1 - 0.45 * arm_in_arm_), 1000 * seconds);
     mixer.set_group_gain(kFireGroup, shown_ * (1 - 0.74 * lays_), 1000 * seconds);
     mixer.set_group_gain(kStepGroup, shown_, 1000 * seconds);
     mixer.set_group_gain(kDeepGroup, shown_, 1000 * seconds);

@@ -95,6 +95,7 @@ private:
     int snores_[2] = {-1, -1}, last_snore_ = -1;
     double gate_ = 0;             // of the opening, in the last step
     int last_stick_ = -1;
+    double arm_in_arm_ = 0, leans_ = 0;  // from 0 to 1: Gran walks with her stick, and the wind steps back. And how many seconds it still does
     double under_brim_ = 0;       // from 0 to 1: she sees nearly nothing, so she listens
     int earth_ = 0;               // pieces that are still on the small one
     double hard_ = 0, hat_ = 0;   // of the lake, and never in one jump

@@ -64,7 +64,7 @@ double lasts(const Wave& wave) {
 // In the yard, without any wind, and only what the sounds do about it. Returns the loudest fiftieth of a second, and when it comes.
 struct Loudest { double loud = 0, at = 0; };
 template <class Change>
-Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change, double wind = 0) {
+Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change, double wind = 0, double from = 0) {
     Tape tape;
     for (int step = 0; step < static_cast<int>(seconds * 60); step++) {
         state.events.clear(), state.heard.clear();
@@ -76,7 +76,7 @@ Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change, dou
     Loudest to;
     const auto& all = tape.samples();
     constexpr size_t kPart = Tape::kSpeed / 50 * 2;
-    for (size_t i = 0; i + kPart <= all.size(); i += kPart) {
+    for (size_t i = static_cast<size_t>(from * 50) * kPart; i + kPart <= all.size(); i += kPart) {
         double sum = 0;
         for (size_t k = i; k < i + kPart; k++) sum += std::pow(all[k] / 32768.0, 2);
         sum = std::sqrt(sum / static_cast<double>(kPart));
@@ -119,18 +119,31 @@ void yard() {
     check(state.underfoot(state.hero.x + 60, state.hero.y) == Footing::kStraw, "Gran crosses straw on her way to the bench");
     check(quietest > 6, "under the brim one hears her steps from 100 pixels away");
     // Years later the two walk to the door through the mud, arm in arm: step, stick, step.
+    constexpr double kBlows = 0.85;  // as it blows until the last stride (kMean in rules/wind.cpp)
     bench.open(State::kGrown);
+    state.wind.a = -3.0468;  // from the east, at each of their paces
     const auto marks = WalkHome::at(WalkHome::kStride * 1.5);
     state.hero.x = marks.taper.x, state.hero.y = marks.taper.y;
-    const auto beside = [&](Event::Kind kind) {
+    // Two strokes of her stick, and then a beat of each kind, where the third one would be. The wind has stepped back by then.
+    const auto beat = [&](int kind) {
         const auto place = kind == Event::kFoot ? marks.taper : kind == Event::kStick ? marks.stick : marks.gran;
-        return in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({kind, place.x, place.y}); }, 0.5);
+        return in_yard(sounds, state, 2, [&](int step) {
+            if (step == 0 || step == 48) state.events.push_back({Event::kStick, marks.stick.x, marks.stick.y});
+            if (step == 96 && kind >= 0) state.events.push_back({static_cast<Event::Kind>(kind), place.x, place.y});
+        }, kBlows, 1.6);
     };
-    in_yard(sounds, state, 4, [](int) {}, 0.5);
-    const Loudest evening = in_yard(sounds, state, 4, [](int) {}, 0.5), cane = beside(Event::kStick), hers = beside(Event::kGranStep), own = beside(Event::kFoot);
+    in_yard(sounds, state, 4, [](int) {}, kBlows);
+    Loudest evening, cane{1, 0}, hers{1, 0}, own{1, 0};
+    const auto softest = [](Loudest& of, const Loudest& one) { if (one.loud < of.loud) of = one; };
+    for (int i = 0; i < 6; i++) {
+        const Loudest wind_then = beat(-1);
+        if (wind_then.loud > evening.loud) evening = wind_then;
+        softest(cane, beat(Event::kStick)), softest(hers, beat(Event::kGranStep)), softest(own, beat(Event::kFoot));
+    }
     const auto over = [&](const Loudest& one) { return 20 * std::log10(cane.loud / one.loud); };
     printf("on the way to the door her stick is %.1f dB louder than the wind, %.1f than her step and %.1f than Taper's\n", over(evening), over(hers), over(own));
-    check(over(evening) > 12 && over(hers) > 4 && over(own) > 3, "on the way to the door her stick is the clearest of all");
+    check(over(evening) > 9 && over(hers) > 3 && over(own) > 3, "on the way to the door her stick is the clearest of all");
+    check(over(evening) - over(hers) > 4 && over(evening) - over(own) > 4, "and one hears both of them walk beside it");
     check(std::abs(shut.at - 0.64) < 0.08, "the blow comes when the gate is shut");
     check(open.loud > 4 * still.loud && open.loud < 0.7 * shut.loud, "a gate that opens is heard, and has no blow");
     check(std::abs(cup.at - 0.5) < 0.08 && cup.loud > 4 * still.loud, "the cup breaks when the rules say so");
