@@ -82,7 +82,9 @@ void Screen::step(const Rules& state, const Input& input) {
             if (skill == kEmber) for (const Thing& t : state.land.things) if (t.kind == Thing::kFire) nearer(t.x, t.y);
         }
     }
+    if (next.key == Key::kRoll && state.has(kWind, kRoll)) next.word = "Glide";
     // NovaThing. A word leaves the first thing before it arrives at the next.
+    if (state.over) visibility_ = 0;
     if (now_.below && (now_.key == Key::kRun ? state.signs.run : state.signs.dodge) <= 0) visibility_ = 0;
     if (visibility_ <= 0 && !next.word.empty()) {
         now_ = next;
@@ -238,7 +240,6 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
     const double pixels = std::max(14. / 11, std::min(w_ / 400, h_ / 300) * 0.6);
     hint_ = 11 * (pixels < 1.75 ? pixels : std::round(pixels));
     if (state.panel.open()) panel(state);
-    else if (state.over) ink.hint(Key::kUse, "Continue", w_ / 2, h_ * 0.88, hint_, smooth(0, 0.6, state.over_t));
     else if (state.cut.kind == Cut::kFade) {  // Nobody says anything in the dark.
         const auto& cut = state.cut;
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
