@@ -1,5 +1,5 @@
 """The other two small ones as they lie on the dry lake, before anybody has given them water: python lumps.py FOLDER [SHEET.png]
-FOLDER gets tussock-dry.glb and sip.glb with their pictures, and small-dry.glb, the chick under its crust. SHEET.png has all three from the game's camera, in colour and in black.
+FOLDER gets tussock-dry.glb and sip-dry.glb with their pictures, and small-dry.glb, the chick under its crust. SHEET.png has all three from the game's camera, in colour and in black.
 game/models/living has them, and the scene in which one of the three gets the last sip shows them. Tussock learns from a badger cub and Last sip from a beaver kit (docs/research/choosing-a-companion.md)."""
 import pathlib
 import sys
@@ -252,7 +252,7 @@ def tussock():
 
 def sip():
     mud, deep, wet, earth, sun = burnt((27, 21, 18), (74, 61, 51), (108, 92, 77), (158, 141, 120), (246, 230, 200))
-    r = Lump('sip', dict(zip(('shut', 'tooth'), burnt((30, 24, 22), (164, 128, 78)))), ((0, mud), (.12, deep), (.32, wet), (.62, earth), (1, sun)), ((0, mud), (.6, deep), (1, wet)))
+    r = Lump('sip-dry', dict(zip(('shut', 'tooth'), burnt((30, 24, 22), (164, 128, 78)))), ((0, mud), (.12, deep), (.32, wet), (.62, earth), (1, sun)), ((0, mud), (.6, deep), (1, wet)))
     belly = ball((0, 1.10, .40), (3.35, 1.32, 2.85))
     hollow = ball((0, 2.75, .85), (2.40, 2.00, 2.00))
     round_ = np.linspace(0, 2 * np.pi, 19)
@@ -401,14 +401,14 @@ def dry():
 if __name__ == '__main__':
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
-    both = {'tussock-dry': tussock(), 'sip': sip(), 'small-dry': dry()}
+    both = {'tussock-dry': tussock(), 'sip-dry': sip(), 'small-dry': dry()}
     for name_, one in both.items():
         one.put(folder, name_)
     if len(sys.argv) > 2:
         from PIL import Image
 
         import look
-        all_ = [(*one.body()[:3], one.seen_ink(), one.palette()) for one in (both[name_] for name_ in ('small-dry', 'tussock-dry', 'sip'))]
+        all_ = [(*one.body()[:3], one.seen_ink(), one.palette()) for one in (both[name_] for name_ in ('small-dry', 'tussock-dry', 'sip-dry'))]
         rows = [np.hstack([look.picture(p, q, n, i, t, large, (16, 14), .62, black=black, palette=c) for (p, q, n, i, c), t in zip(all_, turned)])
                 for turned, large, black in (((-15, 65, 0), 40, False), ((-15, 65, 0), 40, True), ((140, -50, 60), 40, False))]
         Image.fromarray(np.vstack(rows)).save(sys.argv[2])

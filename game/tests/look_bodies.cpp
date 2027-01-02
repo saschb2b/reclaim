@@ -46,7 +46,8 @@ int main() {
         {"tussock", {"stands", "walks", "runs", "halts", "gazes", "braces", "stares", "hides", "sleeps", "lies", "wakes", "sees_her", "waits", "guards", "hears"}},
         {"small-dry", {"lies"}},
         {"tussock-dry", {"lies"}},
-        {"sip", {"lies"}},
+        {"sip", {"stands", "gazes", "stares", "braces", "lies"}},
+        {"sip-dry", {"lies"}},
     };
     for (const Who& who : all) {
         std::vector<uint8_t> file;

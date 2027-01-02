@@ -87,7 +87,9 @@ Not taken: a wild boar piglet has the best stripes and the best run, but it is s
 - It looks up by [standing on its hind legs, and its flat tail holds it](https://www.inaturalist.org/observations/20512909).
 - Grown ones [carry mud against the chest with their front paws](https://www.smithsonianmag.com/blogs/national-zoo-conservation-biology-institute/2026/04/03/9-fascinating-facts-about-north-americas-master-builder-the-beaver/) and [walk upright with it](https://www.aphis.usda.gov/sites/default/files/baker-and-hill-beaver-chapter.pdf). I know both only from the summary of a search. On land a beaver waddles.
 - When it is afraid, it covers its water and keeps its eyes open. That is ours and no beaver's.
-- **What we leave:** the fur and the teeth. Its skin is wet clay, so the three differ in what they are made of: down, grass, bare clay.
+- Its tail is flat, dark and covered with scales. From above one sees it all the time, so by that one knows a beaver.
+- It has two small teeth, brownish yellow as on a real kit. One only sees them when it lifts its head.
+- **What we leave:** the fur. Its skin is wet clay, so the three differ in what they are made of: down, grass, bare clay.
 
 Not taken: a pond turtle that has just hatched has the clearest shape from above, but it pulls in its head when it is afraid, and then nobody is left to look at. A toad has the right skin, but I doubt that many would carry it in their arms.
 
