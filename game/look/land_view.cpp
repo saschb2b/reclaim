@@ -333,7 +333,6 @@ void LandView::light(const Rules& state, int passed) {
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
     if (const SmallOne* const small = figures_.small_one; small && small->is_there && small->up > 0.5) heroes.add(1, small->x, small->y);  // The grass gives way to it as to her.
-    if (state.jar.is_down) heroes.add(2, state.jar.at.x, state.jar.at.y);  // and to the jar
     lighting_.heroes = heroes;
     lighting_.inside = Hours::window(state, sky.hour);
     lighting_.set_land(sky.noon, sky.hour, middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, steps_, passed);
