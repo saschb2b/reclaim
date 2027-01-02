@@ -407,6 +407,7 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
+    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

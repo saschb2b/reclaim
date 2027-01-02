@@ -20,7 +20,7 @@ from ways import between, smooth, unit, vec
 FINGERS = (-1, 1)  # both of her hands open and close
 SHORT = True  # her smock ends above her knees
 MATTERS = {**{name: HERS_LATER[name] for name in ('skin', 'shade', 'shade2', 'blush', 'lip', 'lip line', 'teeth', 'mouth', 'tongue in mouth', 'white', 'iris', 'iris dark', 'iris light', 'pupil', 'glint', 'spark', 'brow', 'line', 'hair', 'hair2', 'hair3', 'hair light', 'lining', 'boots', 'sole')},
-           'jam': (188, 22, 52), 'jam2': (226, 60, 78), 'smock': (54, 150, 112), 'smock2': (34, 112, 90), 'patch': (232, 190, 96), 'patch thread': (120, 74, 40), 'trousers': (92, 70, 124), 'ribbon': (250, 112, 24)}
+           'lip': (204, 122, 88), 'jam': (142, 20, 70), 'jam2': (226, 60, 78), 'smock': (54, 150, 112), 'smock2': (34, 112, 90), 'patch': (232, 190, 96), 'patch thread': (120, 74, 40), 'trousers': (92, 70, 124), 'ribbon': (250, 112, 24)}
 
 BUILD = dict(HERS, hips=5.5, neck=9.3, head=6.5, joint=.95, leg=(2.05, 1.95), arm=(2.05, 1.85), shoulder=1.70, thigh=(.92, .70), calf=.70, ankle=.52, upper=(.52, .44), fore=(.50, .38), hand=.92, deltoid=.56,
              pelvis=(1.35, 1.12, 1.05), hip=(.80, .95, 1.0), seat=.75, waist=(1.20, 1.02, .95), ribs=(1.28, 1.02, 1.20), bust=0.0, girdle=(.46, .42), slope=(.34, .34, .28, .24), neck_thick=.080, foot=(2.9, .92))
@@ -43,12 +43,13 @@ FACES['young'] = dict(FACES['taper'], eye=(.156, -.207, .410), eye_scale=1.20, t
                       lips=.60, mouth_wide=.100, smile=.034, smirk=.016, nose_high=.60, ears=(1, -1), ear=1.05, brows=((.070, .600, .009), (.134, .616, .015), (.210, .600, .012), (.276, .556, .004)))
 FELT = dict(FEELINGS, rest={}, shut=dict(shut=1.0, brow_add=((-.006,) * 4,) * 2), glad=dict(FEELINGS['glad'], mouth_wide=.155, smile=.060, mouth_up=.006, gape=(.010, .100, 2.6, .30)))
 
-# It is all round her mouth, and goes up one cheek, where the back of a hand has been. Large, or nobody would see it in the game: there her face is twenty pixels wide
-JAM = (((0, -.34, .150), (.235, .22, .135), (206, 16, 56), 1), ((.150, -.30, .150), (.10, .14, .085), (206, 16, 56), 1))
+# It is at one corner of her mouth, and goes out from there, where the back of a hand has been. Large, or nobody would see it in the game: there her face is twenty pixels wide. Not on her lips, or they
+# look painted, and she looks older
+JAM = (((-.168, -.32, .135), (.080, .16, .060), (158, 20, 78), 1, 'here'), ((.045, -.34, .066), (.045, .14, .028), (158, 20, 78), 1, 'here'))
 
 
 def jam(face):
-    return face.marks([[(-.140, .200, .010), (-.190, .240, .026), (-.235, .290, .020), (-.262, .322, .004)], [(.170, .215, .006), (.190, .235, .018), (.208, .244, .004)], [(-.075, .262, .004), (-.100, .272, .015), (-.125, .270, .004)]], 'jam', .004)
+    return face.marks([[(-.128, .150, .006), (-.158, .166, .027), (-.192, .184, .024), (-.226, .206, .005)], [(-.150, .118, .004), (-.176, .128, .015), (-.204, .142, .004)], [(.038, .088, .005), (.056, .090, .014), (.074, .096, .004)]], 'jam', .004)
 
 
 PLAIT = dict(root=(.345, .140, .560), knot=(.560, .205, .540), end=(.760, .245, .470), tip=(.880, .250, .560))
