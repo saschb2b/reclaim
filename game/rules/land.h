@@ -36,7 +36,7 @@ enum Block : uint8_t { kFree, kThere, kSheer };
 
 // What somebody left in the mud while it was soft, long ago. `way` is where they went, in radians.
 struct OldPrint {
-    enum Kind : uint8_t { kBoot, kSlip, kHand } kind = kBoot;
+    enum Kind : uint8_t { kBoot, kSlip, kHand, kStick } kind = kBoot;
     double x = 0, y = 0, way = 0;
     bool left = false;
     double deep = 0.7;         // pixels

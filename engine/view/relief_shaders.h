@@ -777,18 +777,22 @@ void main() {
         damp = max(damp, bare * flash);
     } else if (Ways.z < 0.0 && ground > 0.5) {
         // Feet sink into sand, dust and carpets, but not into a stone that looks out of them.
-        vec4 foot = print_at((at.xy - Flat.zw) / (FlatSize + 0.5));
+        vec2 here = at.xy - Flat.zw;
+        vec4 foot = print_at(here / (FlatSize + 0.5));
         loose *= level * (1.0 - water);
         // What is old was there before the ground got hard (Dent in prints.h).
         float old = clamp(0.98 - 2.0 * foot.b, 0.0, 1.0) * level * (1.0 - water), gives = max(loose, old);
         print = (foot.rg * 2.0 - 1.0) * (1.7 * gives);
-        slope += print * (1.0 + 0.6 * old);
+        slope += print;
         trod = (1.0 - foot.a) * gives;
         // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
         colour *= 1.0 - 0.14 * trod + 0.17 * dot(print, vec2(-0.93, 0.37));
-        // Its walls are steep, and its floor sees less of the sky than the ground around it.
-        // What light gets there has touched mud before, so it is warm.
-        colour *= mix(vec3(1.0), vec3(0.64, 0.54, 0.41), smoothstep(0.30, 0.52, 1.0 - foot.a) * old);
+        // Its floor has the colour of the ground. One sees it by the shade that its rim throws into it, and by the wall on the other side, which has the sun.
+        if (old > 0.0 && SunFall.w > 0.0) {
+            vec2 falls = SunFall.xy * (clamp(length(SunFall.xy), 0.7, 1.2) / max(length(SunFall.xy), 0.001));
+            float rim = print_at((here - falls) / (FlatSize + 0.5)).a;
+            sunned = min(sunned, 1.0 - SunFall.w * old * clamp((rim - foot.a) * 1.2, 0.0, 1.0));
+        }
         if (Ways.z < -1.5) {
             // Down there snow is as blue as all of its shade, and some crystals throw the sun at us. Which ones they are depends on where one stands.
             colour *= mix(vec3(1.0), vec3(0.60, 0.70, 0.90), smoothstep(0.28, 0.60, 1.0 - foot.a) * loose);

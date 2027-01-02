@@ -509,7 +509,7 @@ void Shadows::mark_old(const std::vector<Dent>& dents, const Part& there) {
             Vertex* corner = graphics_.quads(1, graphics_.plain().texture);
             for (const auto& [side, end] : {std::pair(-1, -1), {1, -1}, {1, 1}, {-1, 1}}) *corner++ = corner_of(dent, side * half, ahead + end * along, colour, side, end);
         };
-        if (dent.is_foot) part(1.4 * dent.far, 2.0 * dent.wide, 3.1 * dent.far), part(-3.1 * dent.far, 1.6 * dent.wide, 1.6 * dent.far);
+        if (dent.is_foot) part(1.4 * dent.far, 2.0 * dent.wide, 3.1 * dent.far), part(-3.1 * dent.far, 1.8 * dent.wide, 1.7 * dent.far);
         else part(0, 1.1 * dent.wide, 1.1 * dent.far);
     }
     graphics_.set_shader(-1);

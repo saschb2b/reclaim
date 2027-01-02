@@ -92,13 +92,17 @@ uniform float Round;    // and 1 if that is no foot
 void main() {
     vec2 sole = (foot.xy - vec2(0.0, 1.4)) / vec2(1.8, 2.9), heel = (foot.xy + vec2(0.0, 3.1)) / vec2(1.45, 1.35);
     vec2 out_of = dot(sole, sole) < dot(heel, heel) ? sole : heel;
-    // Mud that has got hard keeps the shape of a boot: broad at the ball, narrow behind it, blunt at both ends, and a bar of mud stays before the heel.
-    if (Old > 0.0) out_of = vec2(foot.x / (1.72 - 0.37 * smoothstep(-2.6, -1.4, foot.y) + 0.72 * smoothstep(-1.4, 1.7, foot.y)), foot.y * abs(foot.y) / 19.0);
+    // Mud that has got hard keeps the shape of a boot: twice as long as it is wide, narrow in the middle, blunt at both ends, and the heel is almost as wide as the ball.
+    if (Old > 0.0) out_of = vec2(foot.x / (1.82 - 0.44 * smoothstep(-2.9, -1.3, foot.y) + 0.76 * smoothstep(-1.3, 1.5, foot.y)), foot.y * abs(foot.y) / 19.0);
     if (Round > 0.0) out_of = foot.xy;
     float far = length(out_of), wet = 0.80 + 0.36 * (mix(-0.33, 0.50, foot.w) - far * far);
-    if (Old > 0.0 && Round < 0.5) wet *= 1.0 - 0.34 * (1.0 - smoothstep(0.10, 0.50, abs(foot.y + 1.6)));
     float steep = far < 1.0 ? -0.85 * far * far : 0.30 * (1.0 - smoothstep(1.1, 1.7, far));
     if (Soft > 0.0) steep = mix(-0.85 * far * far, 0.30 * (1.0 - smoothstep(1.1, 1.7, far)), smoothstep(1.0 - Soft, 1.0 + Soft, far));
+    if (Old > 0.0) {
+        // Its floor is level and its walls are steep. Before the heel the floor is a little higher.
+        wet = (1.0 - smoothstep(0.84, 1.08, far)) * (1.0 - 0.30 * (1.0 - Round) * (1.0 - smoothstep(0.12, 0.50, abs(foot.y + 1.5))));
+        steep = -0.85 * smoothstep(0.60, 0.90, far) * (1.0 - smoothstep(1.0, 1.25, far));
+    }
     vec2 slope = (vec2(-along.y, along.x) * out_of.x + along * out_of.y) * (steep * foot.z / max(far, 0.1));
     gl_FragColor = vec4(slope * 0.5 + 0.5, 0.5 - 0.5 * Old * (1.0 - smoothstep(1.5, 1.7, far)), clamp(wet, 0.0, 1.0) * foot.z);
 }

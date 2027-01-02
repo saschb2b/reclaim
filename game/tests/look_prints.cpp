@@ -37,6 +37,11 @@ void pressing() {
     press({OldPrint{}, hand}, dents);
     check(dents.size() == 7 && dents[0].is_foot && !dents[1].is_foot, "a boot is one dent, and a hand is a palm and five fingers");
     check(std::all_of(dents.begin() + 1, dents.end(), [](const beyond::Dent& one) { return std::hypot(one.x - 50, one.y - 50) < 5; }), "close together");
+    std::vector<OldPrint> step;
+    const Point stick{20, 14};
+    leave_print(step, {20, 20}, 0, true), leave_print(step, {30, 26}, 0, false, &stick);
+    press(step, dents);
+    check(dents.size() == 3 && dents[1].is_foot && !dents[2].is_foot && dents[2].y == 14, "whoever needs a stick leaves its hole as well");
     press({}, dents);
     check(dents.empty(), "what has been washed away is gone");
 }

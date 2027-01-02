@@ -1,4 +1,4 @@
-// Old prints in mud that has dried as hard as stone: a boot, a heel that has slid, and a hand. They are pressed into the slopes of the ground (Dent), like the prints that
+// Old prints in ground that has got hard: a boot, a heel that has slid, a hand, and the hole of a walking stick. They are pressed into the slopes of the ground (Dent), like the prints that
 // Taper leaves herself, so the light of every hour shows them.
 #pragma once
 
@@ -9,6 +9,9 @@
 
 namespace reclaim {
 
+constexpr double kBootSize = 0.76;  // as large as the prints that Taper leaves herself (Scene)
+// For every boot in the game: where the middle of it is, and which way its toes point. `stick`: where that of somebody who needs one went into the ground beside it
+void leave_print(std::vector<OldPrint>& to, const Point& foot, double way, bool left, const Point* stick = nullptr, double size = kBootSize, double deep = 0.9);
 void press(const std::vector<OldPrint>& prints, std::vector<beyond::Dent>& to);
 // Somebody runs along that line. In the step `slips` they slip, and one hand comes down.
 std::vector<OldPrint> prints_of_a_run(const std::vector<Point>& line, int slips);

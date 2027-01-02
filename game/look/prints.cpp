@@ -36,16 +36,18 @@ struct Gait {
 };
 // Mud that is thrown back behind a boot looks like toes and turns the whole way round, so nothing lies there.
 // One who walked here young has a right foot that points far out. She runs as well, and then her steps are almost four times as long and her feet almost on one line.
-constexpr double kBoot = 0.76;  // as large as the prints that she leaves herself (Scene)
-constexpr Gait kWalks{10.5, 1.5, 32, 8, 0.85, kBoot}, kRuns{41, 1.0, 18, 8, 1.0, kBoot}, kIsOld{6.2, 1.9, 20, 18, 0.75, 0.92 * kBoot};
+constexpr Gait kWalks{10.5, 1.5, 32, 8, 0.85, kBootSize}, kRuns{41, 1.0, 18, 8, 1.0, kBootSize}, kIsOld{6.2, 1.9, 20, 18, 0.75, 0.92 * kBootSize};
 
 class Tracks {
 public:
     Tracks(const Trail& trail, double beside, std::vector<OldPrint>& to) : trail_(trail), beside_(beside), to_(to) {}
-    void put(OldPrint::Kind kind, double along, double right, double turned, bool left, double deep, double size = kBoot) {
+    void put(OldPrint::Kind kind, double along, double right, double turned, bool left, double deep, double size = kBootSize) {
         const Point at = trail_.at(along), next = trail_.at(along + 1), last = trail_.at(along - 1);
         const double way = std::atan2(next.y - last.y, next.x - last.x), far = beside_ + right;
-        to_.push_back({kind, at.x - std::sin(way) * far, at.y + std::cos(way) * far, way + turned * kPi / 180, left, deep, size});
+        const Point there{at.x - std::sin(way) * far, at.y + std::cos(way) * far};
+        const double points = way + turned * kPi / 180;
+        if (kind == OldPrint::kBoot) leave_print(to_, there, points, left, nullptr, size, deep);
+        else to_.push_back({kind, there.x, there.y, points, left, deep, size});
     }
     void step(const Gait& gait, double along, bool left, double own) {
         put(OldPrint::kBoot, along + 0.08 * gait.step * own, (left ? -gait.aside : gait.aside) + 0.4 * own, (left ? -gait.left : gait.right) + 6 * own, left, gait.deep, gait.size);
@@ -59,6 +61,11 @@ private:
 
 }  // namespace
 
+void leave_print(std::vector<OldPrint>& to, const Point& foot, double way, bool left, const Point* stick, double size, double deep) {
+    to.push_back({OldPrint::kBoot, foot.x, foot.y, way, left, deep, size});
+    if (stick) to.push_back({OldPrint::kStick, stick->x, stick->y, way, left, 1, size});
+}
+
 void press(const std::vector<OldPrint>& prints, std::vector<Dent>& to) {
     to.clear();
     for (const OldPrint& print : prints) {
@@ -70,6 +77,7 @@ void press(const std::vector<OldPrint>& prints, std::vector<Dent>& to) {
         };
         switch (print.kind) {
         case OldPrint::kBoot: to.push_back({print.x, print.y, std::cos(print.way), std::sin(print.way), print.deep, print.size, print.size, true}); break;
+        case OldPrint::kStick: dent(0, 0, 0, 0.85, 0.85); break;
         case OldPrint::kSlip: dent(0, 0, 0, 1.15, 5.0); break;
         case OldPrint::kHand:
             // The heel of the hand, and five fingers that are spread as far as they go. The thumb is on the inner side.
