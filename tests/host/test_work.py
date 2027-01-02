@@ -29,6 +29,29 @@ class SharedTests(unittest.TestCase):
         os.environ.pop('RECLAIM_TIMING', None)
         os.environ.pop('RECLAIM_PLACE', None)  # these tests may run inside a heavy job themselves
 
+    def test_low_memory_leaves_one_heavy_place_and_all_the_looks(self):
+        with patch('places.free_memory', return_value=0) as free, patch('places.time.sleep', side_effect=AssertionError):
+            with places.heavy(self.home):
+                with places.heavy(self.home):
+                    self.assertEqual(free.call_count, 1)
+            with places.heavy(self.home, short=True):
+                self.assertEqual(free.call_count, 1)
+
+    def test_low_memory_waits_for_a_second_or_third_job_even_when_slot_one_is_empty(self):
+        gib = 2 ** 30
+        slots = self.home / 'slots'
+        slots.mkdir(parents=True)
+        for busy in [(2,), (1, 2)]:
+            with self.subTest(busy=busy), contextlib.ExitStack() as held:
+                for index in busy:
+                    held.enter_context(places.lock(slots / str(index)))
+                with patch('places.free_memory', side_effect=[gib * 5, gib * 4, gib * 6]), patch('places.time.sleep') as wait:
+                    with contextlib.redirect_stdout(io.StringIO()) as notice, places.heavy(self.home):
+                        self.assertEqual(wait.call_count, 2)
+                        self.assertEqual(notice.getvalue().count('5.00 GiB free'), 1)
+                        self.assertEqual(len(notice.getvalue().splitlines()), 1)
+                        self.assertFalse(list(slots.glob('wait-*')))
+
     def test_order_survives_a_waiter_dying(self):
         slots = self.home / 'slots'
         with contextlib.ExitStack() as children, contextlib.ExitStack() as holders:
@@ -54,7 +77,12 @@ class SharedTests(unittest.TestCase):
             # Even a new arrival through the other door must see the earlier tickets.
             newest = wait(4, 2, True)
             one.close()
-            self.assertEqual(first.stdout.readline().strip(), 'started')
+            line = first.stdout.readline()
+            if 'GiB free' in line:
+                holders.close()  # A small runner may only have room for one job.
+                line = first.stdout.readline()
+            self.assertEqual(line.strip(), 'started')
+            holders.close()  # The next jobs must get a turn even if free memory falls.
             first.communicate(input='go', timeout=PATIENCE)
             self.assertEqual(first.returncode, 7)
             output, _ = last.communicate(input='go', timeout=PATIENCE)
@@ -207,7 +235,7 @@ class SharedTests(unittest.TestCase):
 
     def test_a_heavy_job_does_not_wait_for_itself(self):
         inner = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'print("done")']
-        with work.place(self.home / 'slots', 3, 'first'), work.place(self.home / 'slots', 3, 'second'):
+        with places.heavy(self.home), work.place(self.home / 'slots', 3, 'second'), work.place(self.home / 'slots', 3, 'third'):
             done = subprocess.run([sys.executable, reclaim.__file__, 'heavy', *inner], stdout=subprocess.PIPE, text=True, timeout=PATIENCE)
         self.assertEqual(done.stdout.strip(), 'done')
 
