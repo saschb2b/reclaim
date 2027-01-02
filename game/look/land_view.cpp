@@ -110,10 +110,11 @@ void LandView::begin(const Rules& state) {
     const auto add = [&](ShaderSet::Kind kind) {
         if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
     };
-    if (state.is_home()) {
-        for (const auto kind : {ShaderSet::kPrint, ShaderSet::kOutline, ShaderSet::kFireShadowFigure, ShaderSet::kRoamingShade,
-                                ShaderSet::kFog, ShaderSet::kFireLine}) add(kind);
-    } else {
+    // Continue can start on the heath without ever drawing the yard or opening the house.
+    for (const auto kind : {ShaderSet::kPrint, ShaderSet::kOutline, ShaderSet::kFireShadowFigure, ShaderSet::kRoamingShade,
+                            ShaderSet::kFog, ShaderSet::kFireLine}) add(kind);
+    if (!state.is_home()) {
+        scene_.living_programs(first_draws_);
         for (const auto kind : {ShaderSet::kFigure, ShaderSet::kRain, ShaderSet::kRill, ShaderSet::kShoreWide,
                                 ShaderSet::kShoreAcross, ShaderSet::kShoreDown, ShaderSet::kShore}) add(kind);
     }

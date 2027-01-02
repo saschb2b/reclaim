@@ -182,6 +182,16 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 
 `reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
 
+## Continue on the heath
+
+Start on the dry heath without visiting the yard. Run west until somebody comes into view.
+The walk must draw the living figures and, on Full or Best, footprints. It fails if any program draws for the first time after the first picture.
+This checks the land. It does not open a save or draw the title.
+
+```sh
+python3 tools/reclaim.py time .build/check/game/shot .build/west.png land=dry x=1400 y=640 clock=.25 wide=2560 high=1440 q=2 walk=180 from=60 do=60:run steps=480 check_heath=1
+```
+
 ## The first steps at home
 
 Walk in and out at noon. Try Full and then Smallest (`q=0`). After the first yard picture the walk must draw with only programs that have drawn before. The check fails if Taper misses the room or never comes out. Read the longest time separately. It should stay below 100 ms.
