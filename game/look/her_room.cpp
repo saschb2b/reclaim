@@ -138,7 +138,7 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
                 const double folds = (1.5 * (noise(px / 2.3 + py / 5, py / 4.5, 561 + is_hers) - 0.5) + 0.8 * (noise(px / 1.2, py / 1.9, 562) - 0.5)) * (0.55 + 0.45 * way_in(px)) * stroked(px, py);  // washed thin, it falls into creases
                 // The light of the fire comes low over the bed, so what rises is light and what lies beside it is dark.
                 const double high = lies(px, py), rises = has_child ? 0.5 + 0.74 * smooth(0, 2.2, high - 8.6) + 0.55 * (high - lies(px + 0.8, py + 0.6)) : 0.94;
-                return {{px, py, high - 0.45 + 0.55 * sewn + folds}, rises * (0.8 + 0.2 * sewn) * (1 + 0.42 * folds)};
+                return {{px, py, std::max(high - 0.45 + 0.55 * sewn + folds, 8.1)}, rises * (0.8 + 0.2 * sewn) * (1 + 0.42 * folds)};
             });
         }
     }

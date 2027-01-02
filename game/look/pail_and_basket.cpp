@@ -64,7 +64,6 @@ void add_bucket(const Bucket& bucket, double floor, Corners& to) {
     ModelSpace space;
     space.corner = Vector{bucket.at.x, bucket.at.y, floor} + edge - turned(edge, turn);
     space.right = turned(Vector{1, 0, 0}, turn), space.down = turned(Vector{0, 1, 0}, turn), space.out = turned(Vector{0, 0, 1}, turn);
-    space.whole = true;
     Modeller pail(space, true, to);
     static const Staves staves;
     // What is added later covers what was there: its inside, the water, and then the staves in front of both.
@@ -135,7 +134,6 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
     const Vector ahead{std::cos(way), std::sin(way), 0};
     ModelSpace space;
     space.corner = at, space.right = {-ahead.y, ahead.x, 0}, space.down = ahead * -1, space.out = {0, 0, 1};
-    space.whole = true;
     Modeller basket(space, true, to);
     constexpr double kTop = kBasketHigh;
     // Somebody has made it over the knee, and it has dried a little crooked.
