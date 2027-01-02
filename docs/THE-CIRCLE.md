@@ -82,7 +82,7 @@ After each place one thinks that one has understood it.
 
 ## The watch on the second shore
 
-This is the most important scene of the game. Taper sits beside the woman for a whole night, and the jar stands beside her. At her feast the woman has said that she would like to be sixty-two. She has not decided yet when she sits down, so it counts what Taper says to her.
+This is the most important scene of the game, and [the watch](THE-WATCH.md) tells it step by step. Taper sits beside the woman for a whole night, and the jar stands beside her. At her feast the woman has said that she would like to be sixty-two. She has not decided yet when she sits down, so it counts what Taper says to her.
 
 - **Taper stays with her.** In the morning the woman is dead, and the water runs. The scene ends at her empty house.
 - **The two run away.** The ground gets up the same night and comes into the village. Whoever plays well gets everybody through it, and there will be another night after this one.
@@ -117,7 +117,9 @@ Nobody here is simply evil, and nobody lies to Taper. They say it straight out, 
 
 **What Taper does.** She brings the people of the drip and the twelve from the bottom to the heath, one household after the other. Each time she takes them through a night on hungry ground, and each of them builds a house.
 
-**The eighteen jars** are enough for about thirty years of water. Wim has never wanted any water from a dead person, because of his mother. At the drip people die for one such jar, and he knows it. In the end he brings them along, because all eighteen had lived as long as they could.
+**The eighteen jars** are enough for about thirty years of water. Wim has never wanted any water from a dead person, because of his mother. At the drip people die for one such jar, and he knows it. All eighteen had lived as long as they could.
+
+**He does not bring them of his own accord.** Taper has to show him Gran's letter. She also has to tell him that Okka says she was wrong about their mother, and that she now wants to go up herself. The jars belong to the other eleven as well, so they have to agree first. Without all that he would come alone and without the jars, to fetch his sister down.
 
 **The last night.** Before all of them have arrived, the water is gone, and Okka goes up to the stone. Taper sits down beside her. This time the one who keeps watch does not fall asleep, and in the morning she brings Okka down again. Then the last household comes over the hill. It is Wim with the jars.
 
@@ -140,6 +142,7 @@ Everybody hears or sees these things in the first hours, and nobody stresses the
 
 - **No child is asked, chosen, counted or hurt.**
 - **We never show how somebody dies,** and no button chooses who it is.
+- **Somebody who works with people in such a crisis reads the scene before we build it.** That holds for the watch, for Okka's last night, and for every other scene in which somebody goes up early.
 - **It must not sound as if old people should die to be useful.** Nobody thanks for a death as for a good deed without somebody else saying that it is wrong. Okka has a lot to live for. If she goes, it is never the good end. Where somebody does go, the scene ends with what is missing, and not with the water.
 - **It begins bright and stays beautiful.** In each place there is something one would like to live with.
 - **Nobody is punished for playing.** The heath loses one shore of its lake and stays green around the rest. What one can do about it is the second game.
