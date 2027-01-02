@@ -1,0 +1,2 @@
+- **Boulders look as if ice had left them.** They are wide and low, they sit deep in the ground, and no two of them are the same. Before, all had the same flat cuts and the same two small stones beside them.
+- **The sand behind them has no edge any more.** It is highest against the stone and runs out into the grass. Before, it was a yellow tongue with a cut edge.
