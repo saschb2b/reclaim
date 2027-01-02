@@ -36,4 +36,6 @@ The owner wants "a very rough painting style", and somebody "purely dedicated to
 - What the owner has refused stays out: lanterns, belts full of things, real animals as enemies, plain land, runes and glowing cores.
 - Each new place asks you for a painting before anything of it is built, in [the order in which a place is made](../skills/environments/SKILL.md#the-order-of-work).
 - A picture is an offer. It decides nothing, and none of them goes into the game.
-- A figure is only ever a rough shape with you. Its body is made by the skill `characters`.
+- **People in your pictures are our real ones.** Take the model of Taper, Gran or whoever is in the game, turn its bones into the pose (`engine/tools/models/hero/finished.py` reads it), and paint over it. Whoever has no body yet gets one that is just as natural, with their own age, back, face, hair and cloth. Never build people out of balls and tubes: the owner refused them as "baby toys".
+- In a wide picture somebody may be four strokes high. Then the stance alone has to be right.
+- How somebody looks in the game is not decided by your picture. Their body is made by the skill `characters`.
