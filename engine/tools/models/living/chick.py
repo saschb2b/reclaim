@@ -420,7 +420,7 @@ def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, 
 
 def curled(r):
     """Down on the ground, its head turned to its left and drawn in under that wing. The hollow on its head still looks up, or no sip could get into it."""
-    return dict(high=-.95 - r.legs_, tilt=6, head=(28, 95, 20), rise=-1.3, out=-.5, wings=((.58, .08, 0, TUCKS), (0, 0, 0)), tail=(-20, 14), feet=((-.3, 0, 0),) * 2, shut=1)
+    return dict(high=-.95 - r.legs_, tilt=6, head=(28, 95, 20), rise=-1.3, out=-.5, wings=((.16, .10, 0, TUCKS), (0, 0, 0)), tail=(-20, 14), feet=((-.3, 0, 0),) * 2, shut=1)
 
 
 def moves(r):
@@ -518,7 +518,7 @@ def moves(r):
         rolls = wave(19 * u)
         return pose(r, high=mixed['high'] + gets_up * (.62 + r.legs_ + .4 * bump(.83, .87, .90, .96, u)), rise=mixed['rise'] + .35 * gets_up, out=mixed['out'], tilt=mixed['tilt'] + 9 * shakes * rolls + 1.6 * trembles * wave(42 * u), around=10 * shakes * wave(19 * u, .15),
                     head=(up - 9 * looks, aside * (1 - 1.4 * soft(.66, .77, u)) * (1 - gets_up) + 2 * trembles * wave(41 * u), over + 8 * looks * (1 - gets_up) + 10 * shakes * wave(19 * u, .25) + 10 * bump(.91, .95, .985, 1, u)),
-                    wings=((.58 * (1 - k), .08 * (1 - k) + .45 * shakes, 24 * rolls * shakes, TUCKS), (0, .45 * shakes, -24 * rolls * shakes)),
+                    wings=((.16 * (1 - k), .10 * (1 - k) + .45 * shakes, 24 * rolls * shakes, TUCKS), (0, .45 * shakes, -24 * rolls * shakes)),
                     slosh=(9 * bump(.04, .07, .14, .21, u) * wave(14 * u), 8 * shakes * wave(13 * u)), shoot=(14 * shakes * wave(13 * u), 20 * shakes * wave(19 * u, .3)), tail=(-20 * (1 - k) + 6 * k, 14 * (1 - k) + 22 * shakes * wave(19 * u, .4)),
                     feet=((-.3 * (1 - gets_up), 0, 0),) * 2, shut=(1 - soft(.385, .43, u) + bump(.515, .525, .53, .545, u) + .8 * shakes, 1 - soft(.76, .80, u)), blown=(.35 * shakes * wave(19 * u, .35), .22 * shakes, 0))
     r.move('wakes', 4.8, (wakes, 184))
