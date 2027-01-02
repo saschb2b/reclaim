@@ -13,7 +13,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 1.45, kCreep = 0.30, kCreepStraw = 0.40, kSoaked = 0.20, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -370,14 +370,18 @@ void Sounds::heap(const Rules& state) {
 
 // The opening, in the yard. The gate cries while it moves and not when it has arrived, so this begins as soon as it leaves its place. The blow comes when it is shut.
 void Sounds::yard(double seconds, const Rules& state) {
-    under_brim_ = louder(under_brim_, state.opening == State::kSwapped && !state.hat.lifted ? 1 : 0, seconds, 0.8, 0.5);
+    under_brim_ = louder(under_brim_, state.under_brim() && !state.hat.lifted && state.talk.which != Talk::kMyTurn ? 1 : 0, seconds, 0.8, 0.5);
     const double gate = state.gate;
     if (gate_ >= 1 && gate < 1 && gate > 0.5) shot(kGateShuts, loud::kGate, Bench::kGate.x, Bench::kGate.y, state);
     if (gate_ <= 0 && gate > 0 && gate < 0.5) shot(kGateOpens, loud::kGate, Bench::kGate.x, Bench::kGate.y, state, 1.15);
     gate_ = gate;
     for (const Event& event : state.events) {
         if (event.kind == Event::kCup) shot(kCupBreaks, loud::kCup, event.x, event.y, state);
-        if (event.kind == Event::kGranStep) shot(one_of(kEarthSteps, kEarthEnd, last_foot_), loud::kCreep, event.x, event.y, state, 0.88);
+        if (event.kind == Event::kGranStep) {  // light and careful in the straw, and years later slow in the mud
+            const bool in_straw = state.underfoot(event.x, event.y) == Footing::kStraw;
+            shot(in_straw ? one_of(kStrawSteps, kStrawEnd, last_foot_) : one_of(kEarthSteps, kEarthEnd, last_foot_), in_straw ? loud::kCreepStraw : loud::kCreep, event.x, event.y, state, in_straw ? 0.94 : 0.88);
+            if (!in_straw && state.wet > 0.3) shot(one_of(kWadeSteps, kWadeEnd, last_leaf_), 0.7 * state.wet * loud::kSoaked, event.x, event.y, state, 1.1);
+        }
         if (event.kind == Event::kStick) shot(one_of(kSticks, kSticksEnd, last_stick_), loud::kCane, event.x, event.y, state);
     }
 }

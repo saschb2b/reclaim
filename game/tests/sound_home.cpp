@@ -99,18 +99,35 @@ void yard() {
     const Loudest cup = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kCup, state.hero.x, state.hero.y}); });
     const Loudest stick = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x - 20, state.hero.y}); });
     printf("in the yard: nothing %.4f, gate shuts %.3f at %.2f s, opens %.3f, cup %.3f at %.2f s, stick %.3f at %.2f s\n", still.loud, shut.loud, shut.at, open.loud, cup.loud, cup.at, stick.loud, stick.at);
-    // Under the brim she sees nearly nothing, and Gran comes from the east in the usual wind.
-    state.opening = State::kSwapped, state.hat.lifted = false;
+    // Under the brim she sees nearly nothing, and Gran comes from the east in the usual wind. She has no stick yet.
+    state.at_bench = true, state.opening = State::kTwelve, state.hero.sits = true, state.hat.lifted = false;
     state.hero.x = Bench::kSeat.x, state.hero.y = Bench::kSeat.y;
     in_yard(sounds, state, 4, [](int) {}, 0.85);
     const Loudest wind = in_yard(sounds, state, 4, [](int) {}, 0.85);
     double quietest = 99;
     for (const double far : {100.0, 60.0, 20.0}) {
-        const Loudest comes = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x + far, state.hero.y}); }, 0.85);
-        printf("under the brim her stick from %3.0f pixels away is %.1f dB louder than the loudest of the wind\n", far, 20 * std::log10(comes.loud / wind.loud));
+        const double x = state.hero.x + far, y = state.hero.y;
+        const Loudest comes = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kGranStep, x, y}); }, 0.85);
+        printf("under the brim her step %s from %3.0f pixels away is %.1f dB louder than the loudest of the wind\n", state.underfoot(x, y) == Footing::kStraw ? "in the straw" : "on the earth", far, 20 * std::log10(comes.loud / wind.loud));
         quietest = std::min(quietest, 20 * std::log10(comes.loud / wind.loud));
     }
-    check(quietest > 6, "under the brim one hears her stick from 100 pixels away");
+    int crossed = 0;
+    for (int far = 16; far <= 120; far++) crossed += state.underfoot(state.hero.x + far, state.hero.y) == Footing::kStraw;
+    const Point straw{state.hero.x + 60, state.hero.y};
+    state.land.ground[static_cast<size_t>(state.land.at(straw.x, straw.y))] = Ground::kStraw;
+    check(state.underfoot(straw.x, straw.y) == Footing::kStraw, "straw can be laid on her way");
+    const Loudest rustles = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kGranStep, straw.x, straw.y}); }, 0.85);
+    printf("of the last 105 pixels of her way %d are straw; on straw her step from 60 pixels away is %.1f dB louder than the wind\n", crossed, 20 * std::log10(rustles.loud / wind.loud));
+    quietest = std::min(quietest, 20 * std::log10(rustles.loud / wind.loud));
+    check(quietest > 6, "under the brim one hears her steps from 100 pixels away");
+    // Years later the two walk to the door through the mud, arm in arm: step, stick, step.
+    state.opening = State::kGrown, state.hero.sits = false, state.wet = 0.9;
+    const auto beside = [&](Event::Kind kind) { return in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({kind, state.hero.x + (kind == Event::kFoot ? 0 : 14), state.hero.y}); }, 0.5); };
+    in_yard(sounds, state, 4, [](int) {}, 0.5);
+    const Loudest evening = in_yard(sounds, state, 4, [](int) {}, 0.5), cane = beside(Event::kStick), hers = beside(Event::kGranStep), own = beside(Event::kFoot);
+    const auto over = [&](const Loudest& one) { return 20 * std::log10(cane.loud / one.loud); };
+    printf("on the way to the door her stick is %.1f dB louder than the wind, %.1f than her step and %.1f than Taper's\n", over(evening), over(hers), over(own));
+    check(over(evening) > 12 && over(hers) > 4 && over(own) > 3, "on the way to the door her stick is the clearest of all");
     check(std::abs(shut.at - 0.64) < 0.08, "the blow comes when the gate is shut");
     check(open.loud > 4 * still.loud && open.loud < 0.7 * shut.loud, "a gate that opens is heard, and has no blow");
     check(std::abs(cup.at - 0.5) < 0.08 && cup.loud > 4 * still.loud, "the cup breaks when the rules say so");
