@@ -4,6 +4,7 @@
 
 #include "game/rules/bench.h"
 #include "game/rules/fallen.h"
+#include "game/rules/small_one.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
 
@@ -13,7 +14,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
-constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kWoods = 0.044;
+constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
 
@@ -384,6 +385,22 @@ void Sounds::yard(double seconds, const Rules& state) {
     }
 }
 
+// The small one wakes: the earth on it cracks, a piece falls, one eye looks at her, and nothing is heard. Then it shakes itself, and the rest goes.
+void Sounds::crack(const Rules& state) {
+    constexpr double kCracks = 0.158 * SmallOne::kWaking, kShakes = 0.604 * SmallOne::kWaking;  // as the picture shows them (look/figures.cpp, chick.py)
+    const SmallOne* const small = crust.on;
+    const bool is_waking = small && crust.left && small->is_there && small->does == SmallOne::kWakes;
+    const auto begins = [&](double at) { return is_waking && wakes_ < at && small->t >= at && small->t < at + 0.1; };
+    if (begins(kCracks)) shot(kCrustCracks, loud::kCrust, small->x, small->y, state);
+    if (begins(kShakes)) shot(kCrustShakes, loud::kCrust, small->x, small->y, state);
+    int on_it = 0;
+    for (int i = 0; i < 3 && small && crust.left; i++) {
+        if (small->is_there && crust.left(*small, i) > 0.5) on_it |= 1 << i;
+        else if (earth_ >> i & 1 && is_waking) shot(kCrustFalls + i, loud::kCrust, small->x, small->y, state);
+    }
+    earth_ = on_it, wakes_ = is_waking ? small->t : -1;
+}
+
 void Sounds::step(const Rules& state, double seconds, float gusts) {
     if (!made_.load(std::memory_order_acquire)) return;
     if (!begun_) begin();
@@ -399,6 +416,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     sleep(seconds, state);
     heap(state);
     yard(seconds, state);
+    crack(state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;
