@@ -39,7 +39,7 @@ void Bench::twelve(Input input) {
     const auto heard = ear.listen(game.heard, gran, false, kStep);
     switch (stage) {
     case kArrives:
-        if (!game.talked[Talk::kButter] && !game.talk.on()) game.begin_talk(Talk::kButter, 1);
+        if (!game.talked[Talk::kHorse] && !game.talk.on()) game.begin_talk(Talk::kHorse, 1);
         boy.walks = true;
         if (game.walk_to(boy, h.x + 23, h.y, 74, kStep) < 2) {
             boy.walks = false, boy.seat = true, boy.dir = kPi;
@@ -95,7 +95,7 @@ void Bench::grown(Input input) {
         game.gran.touch = 0;
         game.cup_broken = true;
         game.tell(Event::kCup, gran.x, gran.y);
-        game.begin_talk(Talk::kCup, 0);
+        game.begin_talk(Talk::kRain, 0);
         enter(kBreaks);
         return;
     }
@@ -133,7 +133,7 @@ void Bench::swapped(Input input) {
         const bool left = creep.phase < 0.5;
         prints.push_back({elapsed, {her.x, her.y + (left ? 3 : -3)}, left});
         if (!game.talk.on()) {
-            for (int which : {Talk::kTree, Talk::kMoved, Talk::kPant}) if (!game.talked[which]) {
+            for (int which : {Talk::kTree, Talk::kMoved, Talk::kSways}) if (!game.talked[which]) {
                 game.begin_talk(which, 0);
                 break;
             }

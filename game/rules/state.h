@@ -278,8 +278,9 @@ struct Text {
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
     static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
-    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kAtGate,
-                           kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket, kMany };
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kHorse, kUncle, kRain, kMyTurn, kTree, kMoved, kSways, kShoulder, kAtGate,
+                           kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket,
+                           kNeverLooked, kStoneInHand, kWoodBack, kAshes, kSlippery, kHens, kMany };
     struct Step {
         enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
         int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak

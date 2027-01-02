@@ -39,12 +39,14 @@ constexpr Row row(Person::Kind with, const Step (&steps)[N], Way way = kOneBegin
 
 // As Talk::Which has them. Of two with the same one the first comes first.
 constexpr Row kRows[] = {row(Person::kOkka, yard_lines::kAtFire), row(Person::kOkka, kStone), row(Person::kTjark, kBarn), row(Person::kTjark, kRike), row(Person::kJelle, kMonday), row(Person::kFenna, kAll),
-                         row(Person::kHer, yard_lines::kGotYou, kRuns), row(Person::kHer, yard_lines::kTooBig, kRuns), row(Person::kHer, yard_lines::kButter, kRuns),
-                         row(Person::kHer, yard_lines::kUncle, kRuns), row(Person::kHer, yard_lines::kCup, kRuns), row(Person::kHer, yard_lines::kMyTurn, kRuns),
-                         row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kPant, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns),
+                         row(Person::kHer, yard_lines::kGotYou, kRuns), row(Person::kHer, yard_lines::kTooBig, kRuns), row(Person::kHer, yard_lines::kHorse, kRuns),
+                         row(Person::kHer, yard_lines::kUncle, kRuns), row(Person::kHer, yard_lines::kRain, kRuns), row(Person::kHer, yard_lines::kMyTurn, kRuns),
+                         row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kSways, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns),
                          row(Person::kTjark, yard_lines::kAtGate, kRuns),
                          row(Person::kHer, yard_lines::kAtTheGate, kAcross), row(Person::kHer, yard_lines::kDidYouLook, kAcross), row(Person::kHer, yard_lines::kLooked, kAcross),
-                         row(Person::kHer, yard_lines::kBroom, kAcross), row(Person::kHer, yard_lines::kHat, kAcross), row(Person::kHer, yard_lines::kBasket, kRuns)};
+                         row(Person::kHer, yard_lines::kBroom, kAcross), row(Person::kHer, yard_lines::kHat, kAcross), row(Person::kHer, yard_lines::kBasket, kRuns),
+                         row(Person::kHer, yard_lines::kNeverLooked, kRuns), row(Person::kFenna, yard_lines::kStoneInHand, kRuns), row(Person::kFenna, yard_lines::kWoodBack, kRuns),
+                         row(Person::kHer, yard_lines::kAshes, kRuns), row(Person::kHer, yard_lines::kSlippery, kRuns), row(Person::kHer, yard_lines::kHens, kRuns)};
 static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines

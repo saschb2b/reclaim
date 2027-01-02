@@ -72,7 +72,7 @@ bool read_at_leisure() {
     b.open(State::kTwelve);
     b.play({});
     auto& g = b.game;
-    if (g.talk.which != Talk::kButter || g.saying.who != 0) return false;
+    if (g.talk.which != Talk::kHorse || g.saying.who != 0) return false;
     const auto first = g.saying.text;
     for (int i = 0; i < 1800; ++i) b.play({});
     if (g.saying.text != first || g.talk.step || g.has_stone) return false;

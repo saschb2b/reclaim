@@ -213,29 +213,52 @@ From the bed one sees the table. Gran puts a log on the fire and sits down again
 
 Now Taper sits on the bench, with her back to the gate. Gran puts her hat on Taper's head and pulls it over her eyes.
 
+### MyTurn
+
 > **Gran:** Today it's my turn to creep up on you. No looking.
 > **Taper:** All right, but only until Harm comes. His mother's letting us drive the horse today!
 > **Gran:** I know. That's why I want to start now.
 
 Under the brim one sees only Taper's boots. Behind her one hears Gran's steps. With the left stick Taper pushes up the hat and turns round. Then Gran stands still wherever she is. When Taper looks away again, she goes on, and each time she is nearer.
 
-| The player looks round | What is said |
-| --- | --- |
-| Once. Gran stands on one leg and holds out both arms | **Taper:** I can see you, Gran. **Gran:** No, you can't. I'm a tree. |
-| Twice | **Taper:** You've moved. **Gran:** Only a little. |
-| Three times. She sways | **Gran:** Be quick, I can't stand like this for very long. |
-| More often | Nobody says anything |
+### Tree
+
+Once. Gran stands on one leg and holds out both arms.
+
+> **Taper:** I can see you, Gran.
+> **Gran:** No, you can't. I'm a tree.
+
+### Moved
+
+Twice.
+
+> **Taper:** You've moved.
+> **Gran:** Only a little.
+
+### Sways
+
+Three times. She sways.
+
+> **Gran:** Be quick, I can't stand like this for very long.
+
+More often, nobody says anything.
 
 After the fifth time, or when nobody has looked round for a while, there is a hand on Taper's shoulder.
+
+### Shoulder
 
 > **Gran:** I've got you!
 
 *If the player never looked round,* they go on like this:
 
+### NeverLooked
+
 > **Gran:** You didn't look round once. Are you tired?
 > **Taper:** No. I was thinking about the horse.
 
 Harm comes in through the gate. He is a year older than Taper. Behind him, on the road, one hears a horse.
+
+### Horse
 
 > **Harm:** Hello! We can go, the cart's empty.
 > **Gran:** Hello, Harm. Have you eaten? There's bread on the table.
@@ -246,6 +269,10 @@ Harm comes in through the gate. He is a year older than Taper. Behind him, on th
 
 For a moment nobody says anything. One hears the horse.
 
+> *Silence 1.5 s*
+
+### Uncle
+
 > **Gran:** I did say that. I'll tell you tonight, if you're back for supper.
 > **Taper:** I'll be back for supper.
 > **Gran:** Do you two want to play one more round before you go?
@@ -254,19 +281,27 @@ Gran sits down and takes her hat back. She pulls it over her eyes. From here on 
 
 **If they stay,** Harm puts a stone into Taper's hand and speaks quietly.
 
+### StoneInHand
+
 > **Harm:** Throw it at the wood pile. She'll listen over there.
 
 The button throws it. It lands on the wood, and Gran turns her head to it. As long as she listens there, she does not hear Taper's steps. There are more stones beside the gate.
 
+### Wood
+
 > **Gran:** What was that on my wood?
 
 When Taper touches her:
+
+### WoodBack
 
 > **Taper:** I've got you!
 > **Gran:** Well done. Whose idea was the stone?
 > **Harm:** Mine. I'll put the wood back.
 
 **When Taper goes to the gate,** now or later:
+
+### Gate
 
 > **Gran:** Have a nice time! And shut the gate, or the hens will get out.
 
@@ -289,9 +324,13 @@ Harm runs ahead, and the player follows him. The gate falls shut. Gran stays on 
 
 It has rained, and the yard is wet. Gran sits on the bench with her back to the gate and a stick beside her. Taper comes in through the gate with a bag of tools over her shoulder. The wind blows from her to Gran.
 
+### HomeAgain
+
 > **Taper:** Gran, I'm back!
 
 Gran does not move. The player walks up to her. Every step splashes and sinks into the mud, and she does not turn round. The button puts Taper's hand on her shoulder.
+
+### Rain
 
 > **Gran:** Oh! You scared me. I didn't hear you at all.
 > **Taper:** I thought you were pretending to be asleep, like you used to.
@@ -300,6 +339,8 @@ Gran does not move. The player walks up to her. Every step splashes and sinks in
 > **Gran:** I came out to smell the rain, and I can hardly smell it any more. Sit with me for a minute.
 
 The player can sit down next to her, or stay on their feet.
+
+### Ashes
 
 > **Taper:** What's the matter?
 > **Gran:** I don't think I'm going to live much longer.
@@ -320,7 +361,11 @@ The player can sit down next to her, or stay on their feet.
 
 They stay on the bench until the player helps her up. Then the player walks to the door with her, side by side and as slowly as she does. Their feet sink in, and her stick does, too.
 
+### Slippery
+
 > **Taper:** Hold on to me. It's slippery here.
+### Hens
+
 > **Gran:** Are the hens in?
 > **Taper:** They're all in. I'll just go and shut the gate.
 
