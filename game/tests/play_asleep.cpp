@@ -214,7 +214,7 @@ bool years(bool keys, State::Part part, int how) {
                     last_beat = i;
                 }
                 if (e.kind == Event::kStick) stick = true;
-                if (e.kind == Event::kGranStep) step = true;
+                if (e.kind == Event::kGranStep && g.underfoot(e.x, e.y) == Footing::kStraw) step = true;
             }
         }
         const bool right = part == State::kTwelve ? step && horse && !stick && never != walk.stay && sways == walk.stay &&
