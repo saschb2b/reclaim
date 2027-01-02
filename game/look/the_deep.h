@@ -37,6 +37,7 @@ private:
     void make_page();
     void make_body();
     void draw_body(const beyond::TiltedCamera& camera, const beyond::Hour& hour, double time);
+    bool hides(const Point& eye, const Point& at, double height) const;
     void draw_smoke(const beyond::TiltedCamera& camera, const beyond::Colour& light, double time) const;
 
     beyond::Graphics* graphics_ = nullptr;
@@ -47,6 +48,8 @@ private:
     std::vector<Piece> ground_, body_;
     Piece bottom_, pillars_, veils_[2];
     std::vector<Smoke> smokes_;
+    std::vector<float> lines_[4];  // the edge of each shore, every ten steps
+    double lines_from_ = 0;
 };
 
 }  // namespace reclaim

@@ -3,7 +3,7 @@
 //   edge                                    walk there: as in the game, N for night or morning, Esc ends it
 //   edge --still WIDE HIGH X Y CLOCK NAME … pictures as NAME.png. X and Y begin at the corner of rim.h, CLOCK is the day from 0 to 1
 //   edge --film CLOCK SECONDS NAME          NAME.mp4 of the way from her gate
-//   edge --time [small]                     how long a picture takes, with the graphics chip, at the edge with and without the deep. small: 1280 by 720 at the lowest quality
+//   edge --time [small]                     how long a picture takes, with the graphics chip, at the edge: with and without the wider view, and with and without the deep. small: 1280 by 720 at the lowest quality
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -37,6 +37,7 @@ struct Trial {
     beyond::Quality quality = beyond::Quality::kFull;
     Point leads{0, 1};
     double near = 0;
+    bool is_usual = false;  // It sees no more than anywhere else in the game.
     double spread = 1.085;  // so much more than usual the camera sees at the edge
     static constexpr double kLower = 57;  // and so much more of that lies below her
 
@@ -74,9 +75,9 @@ struct Trial {
         lean();
     }
     void lean() {
-        const double across = 398 * spread * near, down = 224 * spread * near;
+        const double much = is_usual ? 0 : near, across = 398 * spread * much, down = 224 * spread * much;
         const double left = clamp(0.5 - 0.5 * leads.x, 0.5, 1), below = clamp(0.5 + 0.5 * leads.y, 0.5, 1);
-        view.draw_back({across * left, down * (1 - below) - kLower * near, across * (1 - left), down * below + kLower * near});
+        view.draw_back({across * left, down * (1 - below) - kLower * much, across * (1 - left), down * below + kLower * much});
     }
     void step(const Input& input) {
         const double clock = r.clock;
@@ -209,22 +210,27 @@ bool run(beyond::World& world, beyond::Window& window, beyond::Drawing& drawing,
         trial.stand(rim::kNose);
         view.look_at(trial.r.hero.x, trial.r.hero.y);
         settle(60);
-        std::vector<double> times[2];
+        constexpr const char* kViews[] = {"The usual view, without the deep", "The wide view, without the deep", "The wide view, with the deep"};
+        std::vector<double> times[3];
         uint8_t one[4];
         const auto deep = view.over_the_edge;
-        for (int i = 0; i < 2000; i++) {
+        for (int i = 0; i < 2400; i++) {
+            const int which = i / 50 % 3;
+            trial.is_usual = !which;
             trial.step({});
-            view.over_the_edge = i % 2 ? deep : nullptr;
+            view.over_the_edge = which == 2 ? deep : nullptr;
             const double before = Clock::now();
             draw();
             g.read(canvas, {0, 0, 1, 1}, one);  // waits for the chip
-            times[i % 2].push_back((Clock::now() - before) * 1000);
+            if (i % 50 >= 10) times[which].push_back((Clock::now() - before) * 1000);
             g.end_picture();
         }
-        for (const int i : {0, 1}) {
+        for (int i = 0; i < 3; i++) {
             std::sort(times[i].begin(), times[i].end());
-            std::printf("%s the deep: a tenth below %.2f, median %.2f, P99 %.2f ms\n", i ? "With" : "Without", times[i][100], times[i][500], times[i][990]);
+            const auto at = [&](double part) { return times[i][static_cast<size_t>(part * static_cast<double>(times[i].size()))]; };
+            std::printf("%s: a tenth below %.2f, median %.2f, P99 %.2f ms\n", kViews[i], at(0.1), at(0.5), at(0.99));
         }
+        std::printf("The deep has %zu faces.\n", trial.deep.quads());
         return true;
     }
     settle(40);

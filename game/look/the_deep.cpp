@@ -39,7 +39,7 @@ uniform sampler2D Page;
 uniform vec3 Light, Deep;
 uniform float Fades;     // 1 for the pillars, which get lost in the haze from their tops on
 void main() {
-    float lost = 0.9 * (1.0 - exp(-pow(-min(at.z, 0.0) / 1900.0, 1.5)));
+    float lost = 0.9 * (1.0 - exp(-pow(-min(at.z, 0.0) / 1600.0, 1.5)));
     vec4 page = texture2D(Page, place);
     bool is_floor = colour.a > 0.5;
     float much = is_floor ? colour.a * 2.0 - 1.0 : colour.a * 2.0;
@@ -49,30 +49,40 @@ void main() {
     gl_FragColor = vec4(seen * mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)), mix(1.0, 1.0 - smoothstep(0.02, 1.0, place.y), Fades));
 })";
 
-// The water at the bottom, and the pale air around it. Each point of light is there for a moment only, and now and then the air closes over all of it.
+// The lake at the bottom. Each point of light is there for a moment only, and now and then the air closes over some of it.
 constexpr char kWater[] = R"(precision highp float;
 varying vec3 at;
 varying vec4 colour;
-varying vec2 place;
+varying vec2 place;      // from the middle of the lake, 1 for each 100
 uniform sampler2D Page;
 uniform vec3 Deep;
 uniform float Time, Shines;
 void main() {
-    float far = length(place);
     vec2 drift = vec2(Time * 0.0016, 0.0);
     float air = 0.65 * texture2D(Page, at.xy / 3600.0 + drift).b + 0.35 * texture2D(Page, at.xy / 1300.0 - 0.7 * drift).b;
-    vec3 pale = mix(vec3(0.92, 1.03, 1.04), vec3(1.16, 1.22, 1.20), smoothstep(0.30, 0.72, air));
-    pale = mix(pale, vec3(1.10, 1.15, 1.14), 0.85 * exp(-0.40 * far * far));
-    float shore = far + 0.50 * (texture2D(Page, place * 0.13 + 0.3).b - 0.5) + 0.10 * (texture2D(Page, place * 0.6).b - 0.5);
-    float water = 1.0 - smoothstep(0.62, 1.0, shore);
-    vec3 blue = mix(vec3(0.03, 0.38, 0.80), vec3(0.20, 0.66, 0.92), smoothstep(0.1, 0.8, shore));
-    vec2 q = place * vec2(8.0, 13.0), cell = floor(q), off = fract(q) - 0.5;
-    vec4 own = texture2D(Page, (cell + 0.5) / 64.0);
-    float turn = fract(own.a * 7.3 + Time * (0.16 + 0.2 * own.b));
-    float there = smoothstep(0.0, 0.05, turn) * smoothstep(0.24, 0.10, turn) * step(0.35, fract(own.a * 31.7));
+    // Its shore has bays, and lies flat on the ground: wide, and not deep.
+    vec2 e = place / vec2(6.0, 1.75);
+    float far = length(e) + 0.85 * (texture2D(Page, place * vec2(0.033, 0.05) + vec2(0.37, 0.21)).b - 0.5) + 0.10 * (texture2D(Page, place * 0.19).b - 0.5);
+    float sunny = smoothstep(0.35, -0.75, e.x + 0.3 * e.y);
+    // White stone all around it. The water stood higher once, and has left a line for each time it rested.
+    float own = texture2D(Page, place * vec2(0.30, 0.42)).g;
+    vec3 pale = mix(vec3(0.90, 1.00, 1.01), vec3(1.10, 1.17, 1.15), smoothstep(0.30, 0.72, air));
+    float line = smoothstep(0.30, 0.0, abs(fract(far * 9.0 + 0.5 * own) - 0.5));
+    vec3 stone = vec3(1.16, 1.21, 1.18) * (0.72 + 0.56 * texture2D(Page, place * vec2(0.22, 0.34)).r) * (1.0 - 0.10 * line) * mix(0.93, 1.03, sunny);
+    vec3 seen = mix(stone, pale, smoothstep(1.10, 1.60, far + 0.35 * (own - 0.5)));
+    // Green where one sees the ground, and blue where one does not
+    vec3 blue = mix(vec3(0.05, 0.34, 0.66), vec3(0.10, 0.53, 0.82), smoothstep(0.35, 0.85, far));
+    blue = mix(blue, vec3(0.38, 0.84, 0.90), smoothstep(0.86, 0.99, far));
+    blue *= 0.94 + 0.16 * texture2D(Page, place * vec2(0.10, 0.9) + 3.0 * drift).b;
+    blue = mix(blue, vec3(0.62, 0.86, 0.98), 0.50 * sunny * smoothstep(0.42, 0.62, texture2D(Page, place * vec2(0.13, 0.75) - 2.0 * drift).b));
+    vec2 q = place * vec2(6.5, 17.0), cell = floor(q), off = fract(q) - 0.5;
+    vec4 one = texture2D(Page, (cell + 0.5) / 64.0);
+    float turn = fract(one.a * 7.3 + Time * (0.16 + 0.2 * one.b));
+    float there = smoothstep(0.0, 0.05, turn) * smoothstep(0.24, 0.10, turn) * step(mix(0.93, 0.15, sunny), fract(one.a * 31.7));
     float comes = 0.3 + 0.7 * smoothstep(-0.5, 0.7, sin(Time * 0.43) + 0.5 * sin(Time * 0.27 + 2.0));
-    float spark = smoothstep(0.5, 0.1, length(off * vec2(0.9, 1.7))) * there * comes * Shines * smoothstep(0.9, 0.6, shore);
-    vec3 seen = mix(pale, blue, water * (0.94 - 0.5 * smoothstep(0.62, 0.9, air))) * Deep;
+    float spark = smoothstep(0.5, 0.1, length(off * vec2(0.9, 1.5))) * there * comes * Shines * smoothstep(0.97, 0.90, far);
+    seen = mix(seen, blue, smoothstep(1.006, 0.994, far));
+    seen = mix(seen, pale, 0.30 * smoothstep(0.62, 0.9, air)) * Deep;
     gl_FragColor = vec4(mix(seen, vec3(1.0, 0.99, 0.94), spark), 1.0);
 })";
 
@@ -111,10 +121,21 @@ float strokes(vec2 at, vec2 many, float own) {
     float side = abs(fract(at.x * many.x) - 0.5) * 2.0;
     return mix(here, next, smoothstep(0.82, 1.0, f)) - 0.18 * smoothstep(0.72, 1.0, side);
 }
+// Broken stone: planes of many shapes, each with a tone of its own, and dark where two of them meet
+float broken(vec2 p, float many, float own) {
+    vec2 at = p * many, i = floor(at), f = at - i;
+    float first = 9.0, second = 9.0, tone = 0.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        vec2 n = vec2(float(x), float(y)), c = mod(i + n, many), to = n + 0.1 + 0.8 * vec2(grain(c, own), grain(c, own + 1.0)) - f;
+        float far = abs(to.x) + abs(to.y) * 0.8 + 0.35 * max(abs(to.x), abs(to.y));
+        if (far < first) { second = first; first = far; tone = grain(c, own + 2.0) + 0.35 * (to.y - 0.6 * to.x); } else if (far < second) second = far;
+    }
+    return tone - 0.45 * smoothstep(0.16, 0.0, second - first);
+}
 void main() {
     vec2 p = v_Place;
-    vec2 bent = p + vec2(0.012 * (noise(p * vec2(6.0, 9.0), vec2(6.0, 9.0), 5.0) - 0.5), 0.0);
-    float rock = 0.38 * strokes(bent, vec2(22.0, 9.0), 1.0) + 0.20 * strokes(bent, vec2(58.0, 17.0), 4.0) + 0.30 * noise(p * vec2(44.0, 14.0), vec2(44.0, 14.0), 7.0) + 0.12 * noise(p * vec2(24.0, 70.0), vec2(24.0, 70.0), 8.0) + 0.05;
+    vec2 bent = p + 0.016 * vec2(noise(p * 12.0, vec2(12.0), 5.0) - 0.5, noise(p * 12.0, vec2(12.0), 6.0) - 0.5);
+    float rock = 0.34 * broken(bent, 13.0, 1.0) + 0.26 * broken(bent, 34.0, 4.0) + 0.28 * noise(p * vec2(30.0, 22.0), vec2(30.0, 22.0), 7.0) + 0.16 * noise(p * vec2(90.0, 60.0), vec2(90.0, 60.0), 8.0) + 0.05;
     vec2 flat_ = vec2(p.y, p.x) + vec2(0.01 * (noise(p * 8.0, vec2(8.0), 9.0) - 0.5), 0.0);
     float floor_ = 0.34 * noise(p * vec2(9.0, 13.0), vec2(9.0, 13.0), 11.0) + 0.14 * strokes(flat_, vec2(60.0, 17.0), 12.0) + 0.28 * noise(p * vec2(26.0, 38.0), vec2(26.0, 38.0), 14.0) + 0.24 * noise(p * vec2(80.0, 110.0), vec2(80.0, 110.0), 15.0);
     float cloud = 0.0, much = 0.52, many = 4.0;
@@ -150,7 +171,7 @@ uint32_t packed(const Tone& tone, double last) {
 }
 
 // From brown to white, and from straw to a pale green
-constexpr Tone kWalls[] = {{0.50f, 0.38f, 0.31f}, {0.62f, 0.51f, 0.46f}, {0.68f, 0.64f, 0.62f}, {0.78f, 0.78f, 0.77f}, {0.86f, 0.89f, 0.89f}};
+constexpr Tone kWalls[] = {{0.47f, 0.38f, 0.33f}, {0.66f, 0.59f, 0.54f}, {0.77f, 0.75f, 0.71f}, {0.86f, 0.88f, 0.86f}, {0.92f, 0.96f, 0.95f}};
 constexpr Tone kFloors[] = {{0.70f, 0.60f, 0.37f}, {0.63f, 0.69f, 0.44f}, {0.62f, 0.76f, 0.58f}, {0.66f, 0.82f, 0.72f}};
 constexpr Tone kPale{0.80f, 0.87f, 0.88f};
 
@@ -172,6 +193,8 @@ double even_coast(double x, double wide) {
 }
 struct Ring { double wide, out, sways, long_, begins; };
 constexpr Ring kRings[] = {{0, 0, 0, 1, 0}, {70, 82, 26, 420, 0.9}, {160, 122, 22, 560, 2.1}, {240, 148, 20, 700, 4.0}, {320, 168, 18, 860, 5.2}};
+constexpr double kEyeHigh = 381, kEyeSouth = 257;  // where the eye of the game is, from the middle of its picture
+constexpr double kLineStep = 10;
 constexpr double kLeans = 14;  // so much further out is the foot of a wall than its edge
 
 // Everything about one column of the land: where each shore ends, and how much further south one has to go there for each pixel away from the edge.
@@ -197,81 +220,167 @@ double stained(double x, double wide) {
     return std::exp(-at * at);
 }
 
-// Stone stands in upright columns, and each has a tone and a place of its own. Where the sea stood for a while, all of them are cut at one height.
-void add_wall(Maker& to, int shore, double left, double right) {
-    constexpr double kSizes[] = {1, 1.7, 2.6, 3.8};
-    const double size = kSizes[shore], top = -kDeep[shore], bottom = -kDeep[shore + 1], deep = static_cast<double>(shore) / kShores;
-    // The same cuts all the way round
-    std::vector<double> cuts{top};
-    if (!shore) cuts.push_back(-24);  // earth over the rock
-    for (double z = top - (shore ? 40 : 90) * size; z > bottom + 60 * size; z -= size * (44 + 50 * hash(z, shore, 71))) cuts.push_back(z);
-    cuts.push_back(bottom - 6);
-    struct Row { double z; size_t part; bool is_first; };
-    std::vector<Row> rows;
-    for (size_t part = 0; part + 1 < cuts.size(); part++) {
-        const int steps = std::max(2, static_cast<int>(std::ceil((cuts[part] - cuts[part + 1]) / (42 * size))) + 1);
-        for (int i = 0; i < steps; i++) rows.push_back({lerp(cuts[part], cuts[part + 1], static_cast<double>(i) / (steps - 1)), part, i == 0});
+constexpr double kSizes[] = {1, 1.45, 1.9, 2.4};  // of the stones of each wall
+
+// What has come down from a wall lies before it: a slope of grass and stones, here and there up to a third as high as the wall.
+struct Slope {
+    double high, wide;
+    Slope(int shore, double x, const Column& at) {
+        const double size = kSizes[shore - 1], from = at.foot(shore), room = (at.edge[shore] - from) / at.steep[shore - 1];
+        const double much = smooth(0.25, 0.75, 0.86 * noise(x / (130 * size), shore + 0.5, 41) + 0.14 * noise(x / (52 * size), shore + 0.5, 42));
+        const double quiet = smooth(26 * size, 76 * size, std::fabs(x - rim::kMouth.x));  // The basin of the river lies open,
+        const double free = shore == 1 ? smooth(70, 150, std::fabs(x - rim::kNose.x + 20)) : 1;  // and so does the harbour.
+        wide = std::max(room, 0.0) * lerp(0.16, 0.28 + 0.36 * much, free) * lerp(0.3, 1, quiet);
+        high = std::min((kDeep[shore] - kDeep[shore - 1]) * (0.05 + 0.29 * much) * lerp(0.15, 1, quiet), 4.2 * wide);
     }
-    struct Line { double x, groove; Column at; double block; std::vector<double> out; };
-    const auto stands_out = [&](double x, double block, size_t part, double z) {
-        const double down = (top - z) / (top - bottom);
-        size_t from = part;  // A column goes on through some of the cuts, so each breaks at heights of its own.
-        while (from > (shore ? 0u : 1u) && hash(block, static_cast<double>(from), shore + 30) < 0.62) from--;
-        const double row = static_cast<double>(from);
-        if (!shore && !part) return 2.5 + 1.5 * hash(block, 3, 11);  // Earth and roots hang over the rock.
-        double out = kLeans * down + 9 * size * (noise(x / (70 * size), shore * 9 + 0.5, 31) - 0.5) + 6.5 * size * (hash(block, row, shore + 40) - 0.35) + 3 * size * (noise(static_cast<double>(part) * 0.7, shore, 77) - 0.5);
-        if (hash(block, row, shore + 60) > 0.9) out -= 6 * size;  // This piece has fallen.
-        return std::max(out * smooth(0, 60 * size, top - z) - 3 * smooth(0, 8, top - z), -9.0);
+    double at(double part) const { return high * std::pow(1 - std::clamp(part, 0.0, 1.0), 1.35); }
+};
+
+// How a wall is built, from the top: earth, rough broken rock without any order, and below it columns. That is how lava cools, from above quickly and from below slowly.
+struct Wall {
+    int shore;
+    double size, top, high, deep;
+    explicit Wall(int which) : shore(which), size(kSizes[which]), top(-kDeep[which]), high(kDeep[which + 1] - kDeep[which]), deep(static_cast<double>(which) / kShores) {}
+    double rough(double x) const { return high * (0.25 + 0.20 * noise(x / (90 * size), shore + 0.5, 51) + 0.05 * (noise(x / (16 * size), shore + 0.5, 52) - 0.5)); }  // so far down it goes
+    double bay(double x, double down) const {  // what stands out as a whole
+        return (kLeans * down / high + 15 * size * (noise(x / (105 * size), shore * 9 + 0.5, 31) - 0.5) * smooth(0, 0.16 * high, down));
+    }
+    // So light is a face that looks there. The west side of the hole lies in the sun and throws some of it back.
+    double light(double nx, double ny, double nz) const {
+        const double all = 0.74 + 0.34 * std::max(0.0, -0.80 * nx + 0.60 * ny) - 0.26 * std::max(0.0, nx) + 0.32 * std::max(0.0, nz) - 0.20 * std::max(0.0, -nz);
+        return lerp(all, 1, 0.62 * deep);
+    }
+    Tone tone(double x, double down, double own) const {
+        const double part = std::clamp(down / high, 0.0, 1.0);
+        Tone all = mixed(kWalls[shore], kWalls[shore + 1], 0.75 * part);
+        all = both(all, mixed({0.95f, 1.00f, 1.05f}, {1.09f, 0.98f, 0.91f}, own));
+        return mixed(all, {0.88f, 0.87f, 0.80f}, 0.75 * stained(x, 17 + 10 * part) * (0.5 + 0.5 * hash(own, 4)));
+    }
+};
+
+double add_wall(Maker& to, int shore, double left, double right, double along) {  // gives back how far along the wall it has come
+    const Wall wall(shore);
+    const double size = wall.size;
+    const int rows = static_cast<int>(std::ceil(0.36 * wall.high / (10.5 * size))), more = 5;
+    struct Line {
+        double x, along, rough;
+        Column at;
+        std::vector<Spot> spots;
     };
-    const auto line_at = [&](double x, double block, double groove) {
-        Line line{x, groove, Column(x), block, {}};
-        for (const Row& row : rows) line.out.push_back(stands_out(x, block, row.part, row.z) - groove * 3.4 * std::min(size, 2.0) * smooth(0, 12, top - row.z));
+    const auto line_at = [&](double x, double come) {
+        Line line{x, come, wall.rough(x), Column(x), {}};
+        for (int r = 0; r <= rows + more; r++) {
+            const bool is_rough = r <= rows;
+            double down = is_rough ? line.rough * r / rows : lerp(line.rough, wall.high + 6, static_cast<double>(r - rows) / more);
+            if (is_rough && r && r < rows) down += 6.5 * size * (hash(x, r, shore + 53) - 0.5);
+            // Blocks of two sizes, and each has come forward or fallen out
+            const double row = std::floor(down / (19 * size)), block = std::floor(x / (27 * size) + 0.5 * hash(row, shore, 54)), small = std::floor(down / (8 * size)), piece = std::floor(x / (11 * size) + 0.5 * hash(small, shore, 55));
+            double rough = 9 * (hash(block, row, shore + 56) - 0.55) + 5 * (hash(piece, small, shore + 57) - 0.5) + 7 * (noise(x / (34 * size), down / (26 * size), shore + 58) - 0.5);
+            if (!is_rough) rough = 0.2 * rough - 9;  // The columns stand before it.
+            else rough += 4.5 * smooth(0.6, 1, static_cast<double>(r) / rows);
+            const double out = wall.bay(x, down) + rough * size * smooth(0, 34 * size, down) + (shore || down > 24 ? 0 : r ? 2.0 : -2.5);
+            line.spots.push_back({x, line.at.edge[shore] + std::max(out, -11 * size) * line.at.steep[shore], wall.top - down});
+        }
         return line;
     };
-    std::vector<Line> lines;
-    const double wide_ = 19 * size;
-    for (double i = std::floor(left / wide_); i * wide_ < right; i++) {
-        const auto begins = [&](double n) { return (n + 0.62 * hash(n, shore, 5)) * wide_; };
-        const double a = begins(i), b = begins(i + 1), soft = std::min(1.6 * size, 0.2 * (b - a));
-        lines.push_back(line_at(a, i, 1));
-        lines.push_back(line_at(a + soft, i, 0));
-        if (b - a > 15 * size) lines.push_back(line_at((a + b) / 2, i, 0));
-        lines.push_back(line_at(b - soft, i, 0));
-        if ((i + 1) * wide_ >= right) lines.push_back(line_at(b, i + 1, 1));
-    }
-    double along = 0;
-    for (size_t i = 0; i + 1 < lines.size(); i++) {
-        const Line &a = lines[i], &b = lines[i + 1];
-        const double far = (b.x - a.x) * (a.at.steep[shore] + b.at.steep[shore]) / 2, block = a.block;
-        for (size_t r = 0; r + 1 < rows.size(); r++) {
-            const auto spot = [&](const Line& line, size_t row) { return Spot{line.x, line.at.edge[shore] + line.out[row] * line.at.steep[shore], rows[row].z}; };
-            const Spot p[] = {spot(a, r), spot(b, r), spot(b, r + 1), spot(a, r + 1)};
+    Line a = line_at(left, along);
+    while (a.x < right) {
+        // Where a piece has broken off, the line bends so fast that the wall needs narrower parts to follow the turf.
+        const bool is_bitten = !shore && std::any_of(std::begin(rim::kBroken), std::end(rim::kBroken), [&](const rim::Broken& one) { return std::fabs(a.x - rim::kCorner.x - one.x) < 0.9 * one.wide; });
+        const double far = (is_bitten ? 3.5 : 10.5) * size * (0.75 + 0.5 * hash(a.x, shore, 59)) / a.at.steep[shore];
+        const double x = a.x + 1.4 * far > right ? right : a.x + far;
+        const Line b = line_at(x, a.along + (x - a.x) * a.at.steep[shore]);
+        for (int r = 0; r < rows + more; r++) {
+            const size_t i = static_cast<size_t>(r);
+            const Spot p[] = {a.spots[i], b.spots[i], b.spots[i + 1], a.spots[i + 1]};
             const double ax = p[1].x - p[3].x, ay = p[1].y - p[3].y, az = p[1].z - p[3].z, bx = p[2].x - p[0].x, by = p[2].y - p[0].y, bz = p[2].z - p[0].z;
             double nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-            const double n = std::max(std::sqrt(nx * nx + ny * ny + nz * nz), 1e-9);
+            const double n = std::max(std::sqrt(nx * nx + ny * ny + nz * nz), 1e-9), own = hash(a.x, r, shore + 60);
             nx /= n, ny /= n, nz /= n;
-            const bool is_ledge = rows[r + 1].is_first;
-            const bool is_below = is_ledge && a.out[r + 1] + b.out[r + 1] <= a.out[r] + b.out[r];  // of what stands out above it
-            // The west side of the hole lies in the sun and throws some of it back.
-            double light = 0.80 + 0.30 * std::max(0.0, -0.80 * nx + 0.60 * ny) - 0.22 * std::max(0.0, nx) + 0.20 * std::max(0.0, nz);
-            light = lerp(light, 1, 0.55 * deep);
-            const double own = 0.84 + 0.30 * hash(block, 1, shore + 90) + 0.10 * (hash(block, static_cast<double>(rows[r].part), shore + 91) - 0.5);
-            const bool is_earth = !shore && !rows[r].part && !is_ledge;
-            const auto corner = [&](const Spot& at, const Line& line, size_t row, double u) {
-                const double down = (top - at.z) / (top - bottom);
-                Tone tone = mixed(kWalls[shore], kWalls[shore + 1], 0.75 * down);
-                tone = both(tone, mixed({1, 1, 1}, {1.10f, 0.97f, 0.93f}, hash(block, 2, shore + 92)));
-                tone = mixed(tone, {0.88f, 0.87f, 0.80f}, 0.75 * stained(at.x, 17 + 10 * down) * (0.5 + 0.5 * hash(block, 4)));
-                if (is_ledge && !is_below) tone = mixed(tone, kFloors[std::min(shore, kShores - 1)], 0.55);
-                double shade = (is_below ? 0.45 : light) * own * (1 - 0.30 * line.groove * (1 - 0.6 * deep));
-                if (!is_ledge && row > 0 && rows[row].is_first) shade *= 1 - 0.20 * smooth(0, 5 * size, line.out[row - 1] - line.out[row]);
-                if (is_earth) tone = mixed({0.47f, 0.31f, 0.20f}, {0.30f, 0.20f, 0.15f}, smooth(0, -20, at.z)), shade = 0.9 + 0.2 * hash(block, 7);
-                if (!shore && !is_earth) shade *= lerp(0.62, 1, smooth(-22, -90, at.z));  // in the shade of what hangs over
-                to.add(at, times(tone, shade), (is_ledge ? 0.5 + 0.5 * 0.4 : 0.5 * (is_earth ? 0.5 : lerp(0.42, 0.22, deep))), u / (kPatternOfRock * size) + 0.37 * hash(block, 8), at.z / (kPatternOfRock * size));
-            };
-            corner(p[0], a, r, along), corner(p[1], b, r, along + far), corner(p[2], b, r + 1, along + far), corner(p[3], a, r + 1, along);
+            const double middle = wall.top - (p[0].z + p[3].z) / 2;
+            const bool is_rough = r < rows, is_earth = !shore && middle < 13 + 16 * noise(a.x / 21, 0.5, 61);
+            double shade = wall.light(nx, ny, nz) * (0.86 + 0.24 * own);
+            Tone tone = wall.tone(a.x, middle, own);
+            // Yellow and grey growths where rain runs down, and grass where something can lie
+            const double grows = noise(a.x / (48 * size), middle / (70 * size), shore + 62) + 0.12 * (hash(a.x, r, shore + 63) - 0.5) + 0.25 * std::max(0.0, nz) - 0.25 * middle / wall.high;
+            if (is_rough) tone = mixed(tone, {0.68f, 0.56f, 0.28f}, 0.36 * smooth(0.50, 0.85, grows));
+            if (is_rough && nz > 0.50 && hash(a.x, r, shore + 64) < 0.35) tone = mixed(tone, kFloors[std::min(shore, kShores - 1)], 0.4);
+            if (!is_rough) shade *= lerp(0.50, 0.80, wall.deep);
+            if (is_earth) tone = mixed({0.45f, 0.30f, 0.20f}, {0.33f, 0.23f, 0.17f}, own), shade = 0.85 + 0.2 * hash(a.x, r, 65);
+            for (int k = 0; k < 4; k++) {
+                const Line& line = k == 1 || k == 2 ? b : a;
+                const double down = wall.top - p[k].z;
+                const double hangs = !shore ? lerp(0.58, 1, smooth(12, 62, down)) : 1;  // in the shade of what hangs over
+                to.add(p[k], times(tone, shade * hangs), 0.5 * (is_earth ? 0.5 : lerp(0.62, 0.34, wall.deep)), line.along / (kPatternOfRock * size) + 0.31, p[k].z / (kPatternOfRock * size));
+            }
         }
-        along += far;
+        a = b;
+    }
+    return a.along;
+}
+
+// One column with six sides, broken off at the top. It is made of pieces that lie on each other, and no two have quite the same tone.
+void add_column(Maker& to, const Wall& wall, const Point& middle, const Point& out, double wide, double from, double till, double own, double dark) {
+    const Point along{out.y, -out.x};
+    const double turned = 0.5 * (hash(own, 1) - 0.5), tilt = 0.25 * wide * (hash(own, 2) - 0.5);
+    double far[6];
+    for (int i = 0; i < 6; i++) far[i] = wide * (0.86 + 0.28 * hash(own, i, 3));
+    const auto corner = [&](int i, double down) {
+        i %= 6;
+        const double a = kTau * (i + 0.5) / 6 + turned, side = far[i] * std::cos(a), front = far[i] * std::sin(a) + kLeans * (down - from) / wall.high;
+        return Spot{middle.x + along.x * side + out.x * front, middle.y + along.y * side + out.y * front, wall.top - down};
+    };
+    const auto top = [&](int i) { Spot at = corner(i, from); at.z += tilt * std::cos(kTau * i / 6); return at; };
+    const double strength = 0.5 * lerp(0.50, 0.28, wall.deep);
+    const Tone tone = times(wall.tone(middle.x, from, hash(own, 4)), (0.80 + 0.36 * hash(own, 5)) * dark);
+    std::vector<double> cuts{from};
+    for (int i = 0; i < 3; i++) {
+        const double next = cuts.back() + wall.size * (46 + 120 * hash(own, i, 6));
+        if (next < till - 30 * wall.size) cuts.push_back(next);
+    }
+    cuts.push_back(till);
+    for (size_t n = 0; n + 1 < cuts.size(); n++) for (int i = 0; i < 6; i++) {
+        const double a = kTau * (i + 1) / 6 + turned, nx = along.x * std::cos(a) + out.x * std::sin(a), ny = along.y * std::cos(a) + out.y * std::sin(a);
+        if (nx * out.x + ny * out.y < -0.35) continue;  // One never sees its back.
+        const double light = wall.light(nx, ny, 0) * (0.93 + 0.14 * hash(own, static_cast<double>(n), 7)) * (0.95 + 0.1 * hash(own, i, 8));
+        const Spot p[] = {n ? corner(i, cuts[n]) : top(i), n ? corner(i + 1, cuts[n]) : top(i + 1), corner(i + 1, cuts[n + 1]), corner(i, cuts[n + 1])};
+        for (int k = 0; k < 4; k++) {
+            const double down = wall.top - p[k].z, foot = lerp(0.66, 1, smooth(0, 60 * wall.size, till - down)), joint = k < 2 && n ? 0.84 : 1;
+            to.add(p[k], times(tone, light * foot * joint), strength, (k == 1 || k == 2 ? wide : 0) / (120 * wall.size) + 0.61 * hash(own, i, 9), p[k].z / (430 * wall.size) + hash(own, 10));
+        }
+    }
+    const bool is_green = hash(own, 11) < 0.16;
+    const Tone flat_ = is_green ? times(mixed(tone, kFloors[std::min(wall.shore, kShores - 1)], 0.5), 0.98) : times(tone, 1.0 / (0.80 + 0.36 * hash(own, 5)) * (0.88 + 0.16 * hash(own, 12)));
+    for (const int k : {0, 3}) for (const int i : {k, k + 1, k + 2, (k + 3) % 6}) {
+        const Spot at = top(i);
+        to.add(at, flat_, 0.5 + 0.5 * 0.35, at.x / (kPatternOfFloor * wall.size), at.y / (kPatternOfFloor * wall.size));
+    }
+}
+
+// Three rows of them: one reaches up to the rough rock, one is broken off where it liked, and of the last there are only stumps.
+void add_columns(Maker& to, int shore, double left, double right) {
+    const Wall wall(shore);
+    const double size = wall.size;
+    for (int row = 0; row < (shore > 1 ? 2 : 3); row++) {
+        double x = left + row * 3.7 * size;
+        while (x < right) {
+            const Column at(x);
+            const double own = 100 * hash(x, row, shore + 70), wide = size * (4.6 + 4.6 * smooth(0.2, 0.8, noise(x / (44 * size), row + 0.5, shore + 71)) + 1.6 * hash(own, 13)), steep = at.steep[shore];
+            const double rough = wall.rough(x), slope = Slope(shore + 1, x, at).high, ends = wall.high - 0.72 * slope + 8 * size;
+            const double group = noise(x / (62 * size), 0.5, shore + 72), step = hash(own, 14);
+            double from = rough - 9 * size;
+            if (row == 0 && step > 0.93) from += (30 + 90 * hash(own, 15)) * size;
+            if (row == 1) from = lerp(rough, wall.high, 0.02 + 0.95 * smooth(0.30, 0.72, group) + 0.07 * (step - 0.5));
+            if (row == 2) from = wall.high - slope - wall.high * (0.17 * noise(x / (38 * size), 4.5, shore + 73) + 0.06 * step - 0.05);
+            from = std::max(from, rough - 9 * size);
+            const bool is_in_the_way = row == 2 && (slope > 0.17 * wall.high || (!shore && std::fabs(x - rim::kNose.x + 20) < 90));
+            if (from < ends - 12 * size && !is_in_the_way) {
+                const double slant = (rim::coast(x + 20) - rim::coast(x - 20)) / 40, far = std::sqrt(1 + slant * slant);
+                const double stands = wall.bay(x, from) + size * (-9 + lerp(8.5, 5, wall.deep) * row + 2.5 * (hash(own, 16) - 0.5));
+                add_column(to, wall, {x, at.edge[shore] + stands * steep}, {-slant / far, 1 / far}, wide, from, ends + 10 * size, own, lerp(0.86, 1, row / 2.0));
+            }
+            x += 1.66 * wide / steep;
+        }
     }
 }
 
@@ -309,22 +418,57 @@ void add_floor(Maker& to, int shore, double left, double right) {
     }
 }
 
-// Turf that hangs over the edge of the ground: a closed band that follows it, and tufts of it
-void add_turf(Maker& to, double left, double right) {
-    const auto tone_at = [](double x) { return mixed({0.80f, 0.64f, 0.34f}, {0.60f, 0.56f, 0.29f}, noise(x / 40, 1.5, 6)); };
-    const auto hangs = [](double x) { return 2.5 + 4 * noise(x / 15, 0.5, 4); };
-    const auto spot = [](double x, double out, double z) { return Spot{x, rim::coast(x) + out, z}; };
-    for (double x = std::floor(left / 4) * 4; x < right; x += 4) {
-        const double b = x + 4;
-        const auto corner = [&](double at, double out, double z, double light) { to.add(spot(at, out, z), times(tone_at(at), light), 0.5 + 0.5 * 0.5, at / 60, out / 60); };
-        corner(x, -1.6, 0, 1.05), corner(b, -1.6, 0, 1.05), corner(b, 2.2, -0.5, 1), corner(x, 2.2, -0.5, 1);
-        corner(x, 2.2, -0.5, 1), corner(b, 2.2, -0.5, 1), corner(b, 3.4, -hangs(b), 0.66), corner(x, 3.4, -hangs(x), 0.66);
+// One bunch of grass: blades that come out of one place, bend over and hang
+void add_bunch(Maker& to, const Spot& root, double large, double own, const Tone& tone, bool stands) {
+    const int blades = 4 + static_cast<int>(3 * hash(own, 8));
+    const double sways = 3 * (hash(own, 5) - 0.5);
+    for (int n = 0; n < blades; n++) {
+        const double side = (n + 0.5) / blades - 0.5, long_ = large * (2.5 + 7 * hash(own, n, 9) * hash(own, n, 13) + 2.5 * hash(own, n, 9)), wide = large * (0.45 + 0.45 * hash(own, n, 10)), light = 0.84 + 0.32 * hash(own, n, 11);
+        const double from = root.x + 3.4 * large * side, knee = from + 3.0 * large * side + 0.4 * sways, tip = knee + 3.4 * large * side + sways;
+        const double out = stands ? 0.15 * long_ : 1.5 + 0.34 * long_ + 1.2 * hash(own, n, 12), rises = stands ? 0.62 * long_ : 0.10 * long_, ends = stands ? 0.80 * long_ : -0.72 * long_;
+        const auto put = [&](double at, double reach, double z, double shade) { to.add({at, root.y + reach, root.z + z}, times(tone, light * shade), 0); };
+        put(from - wide, 0, 0, stands ? 0.72 : 0.96), put(from + wide, 0, 0, stands ? 0.72 : 0.96), put(knee + 0.8 * wide, out, rises, 1.10), put(knee - 0.8 * wide, out, rises, 1.10);
+        put(knee - 0.8 * wide, out, rises, 1.10), put(knee + 0.8 * wide, out, rises, 1.10), put(tip, out + 0.18 * long_, ends, stands ? 1.2 : 0.66), put(tip, out + 0.18 * long_, ends, stands ? 1.2 : 0.66);
     }
-    for (double x = std::floor(left / 2.1) * 2.1; x < right; x += 2.1) {
-        const double wide = 1 + 1.3 * hash(x, 1), long_ = hangs(x) + 1 + 9 * hash(x, 2) * hash(x, 3), sways = 3 * (hash(x, 6) - 0.5), light = 0.8 + 0.35 * hash(x, 5);
-        const Spot tip = spot(x + sways, 4.2 + 1.5 * hash(x, 4), -long_);
-        const Tone tone = times(tone_at(x), light);
-        to.add(spot(x - wide, 2.3, -0.6), times(tone, 1.1), 0), to.add(spot(x + wide, 2.3, -0.6), times(tone, 1.1), 0), to.add(tip, times(tone, 0.6), 0), to.add(tip, times(tone, 0.6), 0);
+}
+
+// Turf that hangs over the edge of the ground: bunches of it, some long and some short, and bare earth between them
+void add_turf(Maker& to, double left, double right) {
+    const auto tone_at = [](double x) { return mixed({0.76f, 0.62f, 0.33f}, {0.53f, 0.52f, 0.27f}, noise(x / 31, 1.5, 6)); };
+    const auto grows = [](double x) { return smooth(0.24, 0.50, 0.6 * noise(x / 29, 0.5, 4) + 0.4 * noise(x / 10, 0.5, 5)); };  // 0 where it is bare
+    const auto spot = [](double x, double out, double z) { return Spot{x, rim::coast(x) + out, z}; };
+    for (double x = std::floor(left / 2) * 2; x < right; x += 2) {
+        const double b = x + 2;
+        const auto inner = [&](double at) { return -1.9 - (0.8 + 6 * grows(at)) * noise(at / 11, 0.5, 8) * noise(at / 3.3, 0.5, 18); };
+        const auto corner = [&](double at, double out, double z, double light) { to.add(spot(at, out, z), times(mixed(z > -0.1 ? Tone{0.68f, 0.54f, 0.34f} : Tone{0.46f, 0.33f, 0.22f}, tone_at(at), (z > -0.1 ? 0.3 : 0.0) + 0.7 * grows(at)), light), 0.5 + 0.5 * 0.5, at / 60, out / 60); };
+        const auto lips = [&](double at) { return 0.5 + 1.7 * grows(at); };
+        const auto hangs = [&](double at) { return 1.5 + 7 * grows(at) * noise(at / 6, 0.5, 9); };
+        corner(x, inner(x), 0.4, 1), corner(b, inner(b), 0.4, 1), corner(b, lips(b), 0.15, 0.94), corner(x, lips(x), 0.15, 0.94);
+        corner(x, lips(x), 0.15, 0.94), corner(b, lips(b), 0.15, 0.94), corner(b, lips(b) + 1.2, -hangs(b), 0.60), corner(x, lips(x) + 1.2, -hangs(x), 0.60);
+    }
+    for (double i = std::floor(left / 2.3); i * 2.3 < right; i++) {
+        const double x = (i + 0.9 * hash(i, 1)) * 2.3, much = grows(x), own = 50 * hash(i, 3);
+        if (hash(i, 2) > 0.08 + 0.92 * much) continue;
+        const double large = (0.5 + 1.0 * hash(i, 4) * hash(i, 14)) * (0.6 + 0.6 * much);
+        add_bunch(to, spot(x, 0.6, 0.2), large, own, times(tone_at(x + 30 * (hash(i, 6) - 0.5)), 0.82 + 0.34 * hash(i, 7)), false);
+        if (hash(i, 15) < 0.6) add_bunch(to, spot(x + 1, -0.6, 0.4), 0.8 * large, own + 7, times(tone_at(x), 0.86 + 0.34 * hash(i, 16)), true);
+    }
+    // Where a piece has broken off, it has not gone far.
+    for (const rim::Broken& one : rim::kBroken) {
+        const double x = rim::kCorner.x + one.x;
+        if (x < left || x >= right) continue;
+        constexpr int kCuts = 7;
+        const auto lies = [&](int n, double down) {
+            const double t = static_cast<double>(n) / kCuts, at = x + one.wide * 0.86 * (t - 0.5), rag = 2.5 * (hash(n, one.x, down > 0.5 ? 1 : 2) - 0.5);
+            return spot(at + 2 * down, 2 + (one.deep * 0.95) * down * std::pow(std::max(0.0, std::sin(kPi * (0.08 + 0.84 * t))), 0.5) + rag, -22 - 10 * t - 8 * down);
+        };
+        for (int n = 0; n < kCuts; n++) {
+            const Spot p[] = {lies(n, 0), lies(n + 1, 0), lies(n + 1, 1), lies(n, 1)};
+            for (const Spot& at : p) to.add(at, times(tone_at(at.x), 0.82 + 0.12 * hash(n, 3)), 0.5 + 0.5 * 0.5, at.x / 60, at.y / 60);
+            to.face(p[3], p[2], {p[2].x, p[2].y - 1, p[2].z - 9}, {p[3].x, p[3].y - 1, p[3].z - 9}, times({0.42f, 0.28f, 0.19f}, 0.72 + 0.2 * hash(n, 4)));
+            add_bunch(to, {p[3].x + 1, p[3].y - 2, p[3].z + 0.3}, 0.9, n + one.x, tone_at(p[3].x), false);
+            add_bunch(to, {p[1].x, lerp(p[1].y, p[2].y, 0.4), p[1].z - 2}, 0.8, n + one.x + 9, times(tone_at(p[3].x), 1.1), true);
+        }
     }
 }
 
@@ -367,9 +511,9 @@ struct Builder {
             if (i % 2 == 0) face({x, y, z + 11 * size}, at(i, 4.5 * size, 9 * size), at(i + 1, 4.5 * size, 9 * size), at(i + 2, 4.5 * size, 9 * size), leaves, 1.1 * light);
         }
     }
-    void stone(double x, double y, double z, double size, double own) const {
+    void stone(double x, double y, double z, double size, double own, int shore = 1) const {
         constexpr int kSides = 5;
-        const Tone tone = times(mixed(kWalls[0], kWalls[1], own), 1.0);
+        const Tone tone = mixed(kWalls[shore - 1], kWalls[shore], own);
         const auto at = [&](int i, double wide, double high) { const double a = kTau * (i % kSides) / kSides + own * 7, far = wide * (0.75 + 0.5 * hash(own, i % kSides)); return Spot{x + far * std::cos(a), y + 0.8 * far * std::sin(a), z + high}; };
         for (int i = 0; i < kSides; i++) {
             const double light = 0.84 - 0.26 * std::cos(kTau * (i + 0.5) / kSides + own * 7);
@@ -403,6 +547,51 @@ struct Builder {
         }
     }
 };
+
+void add_slope(const Builder& build, int shore, double left, double right) {
+    const double size = kSizes[shore - 1], deep = static_cast<double>(shore - 1) / (kShores - 1), z = -kDeep[shore], step = 8 * size;
+    Maker& to = build.to;
+    constexpr int kRows = 7;
+    struct Line { double x; Column at; Slope slope; Spot spots[kRows + 1]; };
+    const auto spot = [&](double x, const Column& at, const Slope& slope, double part) {
+        const double bumps = (noise(x / (17 * size), part * 5, shore + 80) - 0.5) * 0.20 * slope.high * (1 - part) * smooth(0, 0.15, part);
+        return Spot{x, at.foot(shore) + (slope.wide * part - 15 * size * (part <= 0)) * at.steep[shore - 1], z + slope.at(part) + bumps + (part < 1 ? 0.6 : -0.5)};
+    };
+    const auto line_at = [&](double x) {
+        const Column at(x);
+        Line line{x, at, Slope(shore, x, at), {}};
+        for (int r = 0; r <= kRows; r++) line.spots[r] = spot(x, at, line.slope, r / static_cast<double>(kRows));
+        return line;
+    };
+    Line a = line_at(left);
+    while (a.x < right) {
+        const double next = a.x + step / a.at.steep[shore - 1], x = next + 0.4 * step > right ? right : next;
+        const Line b = line_at(x);
+        for (int r = 0; r < kRows; r++) {
+            const Spot p[] = {a.spots[r], b.spots[r], b.spots[r + 1], a.spots[r + 1]};
+            const double part = (r + 0.5) / kRows, much = noise(a.x / (26 * size), part * 2.5, shore + 81), own = hash(a.x, r, shore + 82), bare = smooth(0.50, 0.72, much + 0.35 * (1 - part) * (1 - part) + 0.2 * (own - 0.5));
+            for (int k = 0; k < 4; k++) {
+                const double here = (r + (k > 1)) / static_cast<double>(kRows), x_ = p[k].x;
+                Tone tone = mixed(kFloors[shore - 1], kFloors[std::min(shore, kShores - 1)], 0.25 + 0.5 * noise(x_ / (50 * size), here, shore + 83));
+                tone = mixed(tone, times(mixed(kWalls[shore - 1], kWalls[shore], 0.6), 1.05), 0.75 * bare);
+                tone = mixed(tone, {0.84f, 0.83f, 0.75f}, 0.6 * stained(x_, 30 * size));
+                to.add(p[k], times(tone, lerp(lerp(0.66, 0.86, deep), 1.0, smooth(0, 0.8, here)) * (0.93 + 0.14 * own)), 0.5 + 0.5 * lerp(0.6, 0.35, deep), x_ / (kPatternOfFloor * size), here * 0.38);
+            }
+        }
+        a = b;
+    }
+    // Stones lie on it, the large ones further down, and some have rolled out on the shore.
+    const int all = static_cast<int>((right - left) / (3.4 * size));
+    for (int i = 0; i < all; i++) {
+        const double x = left + (right - left) * hash(left, i, shore + 84), much = noise(x / (40 * size), 0.5, shore + 85), part = 1.15 * std::sqrt(hash(x, 1)), own = hash(x, 2);
+        if (own > 0.15 + 1.1 * smooth(0.3, 0.7, much)) continue;
+        const Column at(x);
+        const Slope slope(shore, x, at);
+        if (slope.wide < 4 * size) continue;
+        const Spot lies = spot(x, at, slope, part);
+        build.stone(x, lies.y, std::max(lies.z, z) - 1, size * (1.6 + 5.5 * hash(x, 3) * hash(x, 4) * (0.4 + part)), hash(x, 5), shore);
+    }
+}
 
 // A landing stage for a lake that is gone. Its first posts stand on the shore, the others end in the air.
 constexpr double kStage = rim::kNose.x - 42;
@@ -540,28 +729,31 @@ void TheDeep::make_body() {
     const auto reach = [](double deep) { return 560 + 0.95 * deep; };
     for (double x = west - 560; x < east + 560; x += 400) {
         const uint32_t first = to.count();
-        for (double at = x; at < x + 400; at += 5) {
+        for (double at = x; at < x + 400; at += 2) {
             const auto edge = [](double of) { return rim::coast(of) - 1.2; };
-            to.face({at, edge(at) - 2600, 0}, {at + 5, edge(at + 5) - 2600, 0}, {at + 5, edge(at + 5), 0}, {at, edge(at), 0}, {});
+            to.face({at, edge(at) - 2600, 0}, {at + 2, edge(at + 2) - 2600, 0}, {at + 2, edge(at + 2), 0}, {at, edge(at), 0}, {});
         }
         ground_.push_back(piece(first));
     }
     for (int shore = 0; shore < kShores; shore++) {
         const double far = reach(kDeep[shore + 1]), wide = 320 + 260 * shore, above = reach(kDeep[shore]);
+        double along = 0;
         for (double x = west - far; x < east + far; x += wide) {
             uint32_t first = to.count();
             if (!shore && x + wide > west - above && x < east + above) add_turf(to, x, x + wide);
-            add_wall(to, shore, x, x + wide);
+            along = add_wall(to, shore, x, x + wide, along);
+            add_columns(to, shore, x, x + wide);
             body_.push_back(piece(first));
             first = to.count();
             add_floor(to, shore + 1, x, x + wide);
             const double size = kSmall * (1 + 0.10 * shore), z = -kDeep[shore + 1];
             const Builder build{to, static_cast<double>(shore) / (kShores - 1)};
+            add_slope(build, shore + 1, x, x + wide);
             if (!shore && x <= kStage && kStage < x + wide) add_harbour(build), add_fallen(build);
             for (int i = 0; i < 6; i++) {  // houses
                 const double at = x + wide * (i + 0.2 + 0.6 * hash(x, i, shore)) / 6, own = hash(at, 3);
                 const Column here(at);
-                const double from = here.foot(shore + 1) + 22 * size, room = here.edge[shore + 1] - 20 * size - from;
+                const double from = here.foot(shore + 1) + Slope(shore + 1, at, here).wide * here.steep[shore] + 17 * size, room = here.edge[shore + 1] - 20 * size - from;
                 const bool is_quiet = std::fabs(at - rim::kMouth.x) < 50 * (1 + shore) || (!shore && at > kStage - 46 && at < kStage + 230);
                 if (room < 0 || is_quiet || hash(at, 9) > (shore ? 0.72 : 0.62)) continue;
                 const double y = from + room * (0.15 + 0.6 * hash(at, 4));
@@ -580,12 +772,18 @@ void TheDeep::make_body() {
                 const double at = x + wide * hash(x, i, 20 + shore), much = noise(at / (60 + 50 * shore), shore + 0.5, 23);
                 if (much < 0.52) continue;
                 const Column here(at);
-                const double from = here.foot(shore + 1) + 7, room = here.edge[shore + 1] - 14 - from, y = from + room * std::pow(hash(at, i, 21), 1.7);
+                const double from = here.foot(shore + 1) + Slope(shore + 1, at, here).wide * here.steep[shore] + 2, room = here.edge[shore + 1] - 14 - from, y = from + room * std::pow(hash(at, i, 21), 1.7);
                 const bool is_quiet = std::fabs(at - rim::kMouth.x) < 34 * (1 + shore) || (!shore && at > kStage - 74 && at < kStage + 74 && y > here.edge[1] - 78) || (!shore && std::fabs(at - rim::kNose.x - 120) < 70);
                 if (room > 0 && !is_quiet) build.tree(at, y, z, size * (0.7 + 0.7 * hash(at, 22)), hash(at, 24));
             }
             body_.push_back(piece(first));
         }
+    }
+    lines_from_ = west - reach(kDeep[kShores]);
+    for (std::vector<float>& line : lines_) line.clear();
+    for (double x = lines_from_; x < east + reach(kDeep[kShores]); x += kLineStep) {
+        const Column here(x);
+        for (size_t shore = 0; shore < kShores; shore++) lines_[shore].push_back(number(here.edge[shore]));
     }
     std::vector<Point> stand;
     const uint32_t pillars = to.count();
@@ -597,10 +795,10 @@ void TheDeep::make_body() {
         add_pillar(to, at, down, -1750 - 750 * hash(i, 53), 34 + 40 * hash(i, 54), hash(i, 55));
     }
     pillars_ = piece(pillars);
-    // The bottom. The water lies where one looks straight down from the nose.
+    // The bottom. The lake lies where one looks down from the nose.
     uint32_t first = to.count();
-    const double x = rim::kNose.x + 30, y = rim::kNose.y + 257 - 20, wide = 190, high = 112, z = -kDeep[kShores + 1];
-    for (const auto& [across, down] : {std::pair(-1.0, -0.4), {1.0, -0.4}, {1.0, 1.0}, {-1.0, 1.0}}) to.add({x + across * 6000, y + down * 5000, z}, {0.74f, 0.85f, 0.85f}, 1, across * 6000 / wide, down * 5000 / high);
+    const double x = rim::kNose.x + 30, y = rim::kNose.y + 257 - 20, z = -kDeep[kShores + 1];
+    for (const auto& [across, down] : {std::pair(-1.0, -0.4), {1.0, -0.4}, {1.0, 1.0}, {-1.0, 1.0}}) to.add({x + across * 6000, y + down * 5000, z}, {0.74f, 0.85f, 0.85f}, 1, across * 60, down * 50);
     bottom_ = piece(first);
     for (int i = 0; i < 2; i++) {
         first = to.count();
@@ -703,10 +901,25 @@ void TheDeep::draw_body(const TiltedCamera& camera, const Hour& hour, double tim
     draw_smoke(camera, deep, time);
 }
 
+// Smoke has no depths, so this looks whether a wall stands between it and the eye.
+bool TheDeep::hides(const Point& eye, const Point& at, double height) const {
+    for (size_t shore = 0; shore < kShores; shore++) {
+        for (int i = 1; i <= 4; i++) {
+            const double z = -lerp(kDeep[shore], kDeep[shore + 1], i / 4.0);
+            if (height >= z) break;
+            const double part = (z - height) / (kEyeHigh - height), x = lerp(at.x, eye.x, part), y = lerp(at.y, eye.y, part), place = (x - lines_from_) / kLineStep;
+            if (place < 0 || place >= static_cast<double>(lines_[shore].size())) continue;
+            if (y < static_cast<double>(lines_[shore][static_cast<size_t>(place)]) + kLeans * i / 4) return true;
+        }
+    }
+    return false;
+}
+
 // A thin white line from each hearth, soft at both sides, that leans the more the higher it gets
 void TheDeep::draw_smoke(const TiltedCamera& camera, const Colour& light, double time) const {
     const Graphics::Plain plain = graphics_->plain();
     constexpr int kParts = 9;
+    const Point eye{camera.x + camera.sides().left + camera.own_width() / 2, camera.y + camera.sides().top + camera.own_height() / 2 + kEyeSouth};
     for (const Smoke& smoke : smokes_) {
         const TiltedCamera::Point foot = camera.project(smoke.x, smoke.y, smoke.z);
         if (foot.x < -20 || foot.x > camera.width() + 20 || foot.y < -10 || foot.y > camera.height() + 20) continue;
@@ -715,6 +928,7 @@ void TheDeep::draw_smoke(const TiltedCamera& camera, const Colour& light, double
             const double t = static_cast<double>(i) / kParts, sways = std::sin(5.5 * t - 1.1 * time + smoke.x) * 7 * t + 22 * t * t;
             const TiltedCamera::Point at = camera.project(smoke.x + sways * smoke.size, smoke.y, smoke.z + 130 * t * smoke.size);
             cuts[i] = {at.x, at.y, (2.4 + 6.5 * t) * smoke.size * at.size, 0.95 * smooth(0, 0.08, t) * smooth(1, 0.35, t)};
+            if (hides(eye, {smoke.x + sways * smoke.size, smoke.y}, smoke.z + 130 * t * smoke.size)) cuts[i].much = 0;
         }
         for (int i = 0; i < kParts; i++) for (const double side : {-1.0, 1.0}) {
             Vertex* const corner = graphics_->quads(1, plain.texture);

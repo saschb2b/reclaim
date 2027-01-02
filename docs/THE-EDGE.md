@@ -58,4 +58,7 @@ The rock is a fixed body, and its light is worked out once, when the land is mad
 
 - **The price:** 0.67 ms of a picture at 1920 by 1080 on a Radeon RX 7900 XTX, and 0.58 ms at 1280 by 720 in the lowest quality. In the trial it was 3.5 ms, because each pixel looked for the rock anew. The limit is 1 ms.
 - **The shores** lie 600, 1,100, 1,700 and 2,400 below her, and the water 3,300. Before the nose all shores are narrow, so that one sees past them down to the water.
+- **The rock** is built as basalt is. At [Staffa](https://www.geograph.org.uk/photo/5188559) the upper third below the turf is rough and broken, and only below it stand columns. Near [Ru Bornesketaig](https://www.geograph.org.uk/photo/541372) they are broken off at different heights, like steps. Our columns have six sides, and one sees their tops from above.
+- **A slope** of grass and fallen stones lies between each wall and its shore, up to a third as high as the wall, as on [the Antrim coast](https://www.geograph.org.uk/photo/7097658). Before the harbour and the basin of the river it is low.
+- **The edge itself** has bunches of grass, bare places, and seven bites where a piece has broken off. Each piece hangs a little below. `rim::kBroken` lists them, so the rules and the picture agree.
 - **For the fall** there is a white stain down the rock below the mouth of the river, and a dry basin with a bed on each shore.

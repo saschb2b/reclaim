@@ -51,7 +51,12 @@ double coast(double x) {
     x -= kCorner.x;
     // East of the nose a corner has broken off.
     const double broken = 26 * smooth(1566, 1572, x + 3 * std::sin(x)) * smooth(1634, 1620, x);
-    return kCorner.y + line_at(x) - broken + 5 * std::sin(x * 0.031 + 0.6) + 3 * std::sin(x * 0.083);
+    double bites = 0;
+    for (const Broken& one : kBroken) {
+        const double at = std::fabs(x - one.x + 2 * std::sin(x * 0.7)) / one.wide;
+        if (at < 0.6) bites += one.deep * smooth(0.56, 0.20, at) * (0.90 + 0.10 * std::sin(x * 0.45));
+    }
+    return kCorner.y + line_at(x) - broken - bites + 5 * std::sin(x * 0.031 + 0.6) + 3 * std::sin(x * 0.083);
 }
 
 double beyond(double x, double y) {
@@ -90,8 +95,8 @@ Land make() {
         const double over = beyond(p.x, p.y), aside = std::fabs(p.x - bed(p.y)), walked = far_from(steps, p);
         const bool is_bed = p.y < kMouth.y + 40 && aside < kBedHalf;
         if (over > -7) land.solid[i] = kSheer;
-        else if (p.x < kGate.x - 6 || p.y < kCorner.y - 330 || (p.y < kCorner.y + 150 && aside > kBedHalf)) land.solid[i] = kThere;
-        if (over > 0) continue;
+        else if (p.y < kCorner.y - 330 || (p.y < kCorner.y + 150 && aside > kBedHalf)) land.solid[i] = kThere;
+        if (over > 16) continue;  // The turf there hides the last of it.
         land.ground[i] = is_bed ? Ground::kBed : walked < 15 + 6 * noise(p.x / 20, p.y / 20, 3) ? Ground::kPath : Ground::kGrass;
         if (land.ground[i] != Ground::kGrass) continue;
         const double much = clamp(0.10 + 0.85 * noise(p.x / 70, p.y / 55, 21), 0.05, 0.85);
