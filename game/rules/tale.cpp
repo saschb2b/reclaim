@@ -242,7 +242,9 @@ Near Rules::reach() const {
         return best;
     }
     for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
-    for (size_t i = 0; i < places.size(); i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
+    // On the first evening she comes to Okka past the place to rest, and Okka is the one to ask.
+    const bool talks_first = opening == kRiver && waits_for_okka && best.act == Act::kTalk;
+    for (size_t i = 0; i < places.size() && !talks_first; i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
     if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 4);
     if (!have[kRoot]) add(kPod.x, kPod.y, 32, is_isle() ? "Reach in" : "Knock", Act::kReach, 0, is_isle() ? 1 : 0);
     add(kSign.x, kSign.y + 10, 30, "Read", Act::kRead);
@@ -452,11 +454,11 @@ void Rules::step(double dt, Input input) {
     if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
-        if (!talk.on() || talk.runs() || clock >= kSunset) clock += dt / kDay;  // The evening waits for two who talk.
+        if (!talk.on() || talk.runs() || clock >= pack_leaves()) clock += dt / kDay;  // The evening waits for two who talk.
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
-    if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
+    if (clock < pack_leaves() || clock >= kDawn) passed = 0, quiet = 0;
     else if (passed) quiet += dt;
     step_people(dt);
     step_bowl(dt);
