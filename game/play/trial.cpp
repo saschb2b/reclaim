@@ -38,14 +38,14 @@ int opening_pictures(bool six, bool hat) {
     return step / 2 - skip + (six ? 0 : 1);
 }
 
-// Walk in, look at all three, pour for the round one and start back.
-Input Trial::at_lake(int step) {
+// Walk in, look along the row, pour and start back.
+Input Trial::at_lake(int step) const {
     Input in;
     if (step < 106) in.x = 1;
     if (step >= 492 && step < 504) in.x = -1;
-    if ((step >= 568 && step < 580) || (step >= 640 && step < 652)) in.x = 1;
-    in.act = step == kPourAt;
-    if (step >= kWalkOff && step < kWalkOff + 42) in.x = -1;
+    if ((step >= 568 && step < 580) || (drinker == 2 && step >= 640 && step < 652)) in.x = 1;
+    in.act = step == pour_at();
+    if (step >= walk_off() && step < walk_off() + 42) in.x = -1;
     return in;
 }
 

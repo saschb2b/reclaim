@@ -188,9 +188,9 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 
 `reclaim --last-sip` opens at the western shore. It uses its own journey in `Reclaim-Sip`. Walk east. When she has knelt, tilt left or right, or use the arrow keys. Each tilt moves once. Only Pour spends the sip. Holding Dodge for one second skips to the choice. Let go and hold it again to leave.
 
-For the film, run `reclaim --sip .` in an empty folder with FFmpeg on the path. A hidden pad looks at all three, gives the sip to the round one and walks away. It writes `sip.mp4` at 1280 by 720, the sound in `sip.wav` and the picture times in `sip-time.txt`. It reads and writes no journey.
+For the film, run `reclaim --sip .` in an empty folder with FFmpeg on the path. A hidden pad looks at all three, gives the sip to the round one and walks away. For the one in the middle use `reclaim --sip . tussock`. Tussock stands on its hind legs for the first look. It writes `sip.mp4` at 1280 by 720, the sound in `sip.wav` and the picture times in `sip-time.txt`. It reads and writes no journey.
 
-`play_save` tries all three choices with a pad and with keys. It leaves once, comes back, waits seventy seconds, then reloads before the sip, on the press, after the eye has opened and after the first steps away. It checks the first look, the two still asleep and the first step away.
+`play_save` tries all three choices with a pad and with keys. It leaves once, comes back, waits seventy seconds, then reloads before the sip, on the press, after the eye has opened and after the first steps away. For Tussock it also reloads just before she gets up. It checks the first look, the two still asleep and the first step away.
 
 ## The first steps at home
 

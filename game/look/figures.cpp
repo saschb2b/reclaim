@@ -11,11 +11,11 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held", "sip", "tussock", "small-dry"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held", "sip", "tussock", "small-dry", "tussock-dry"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 bool is_small(Figures::Kind kind) {
-    return kind == Figures::kSmall || kind == Figures::kDry || kind == Figures::kSip || kind == Figures::kTussock;
+    return kind == Figures::kSmall || kind == Figures::kDry || kind == Figures::kSip || kind == Figures::kTussock || kind == Figures::kDryTussock;
 }
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -474,21 +474,17 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double at, double over = 0.12) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(at / lasts, 0.0, 1.0), shown.over = over; };
     for (int i = 0; i < 3; i++) shown.earth[i] = earth_on(small, i);
-    if (one.kind == kDry) {
-        shown.name = "lies", shown.turned = -15, shown.line = kLump;
-        return shown;
-    }
-    if (one.kind == kSmall && state.sip.phase == LastSip::kWake) {
-        const double turn = std::remainder(shown.turned + 15, 360.);
-        shown.turned = -15 + turn * smooth(2.8, 4.5, small.t);
-    }
-    if (one.kind == kSip || one.kind == kTussock) {
-        const double dry = one.kind == kSip ? 8 : 62;
-        const double turn_to_her = small.does == SmallOne::kLies ? 0 : small.does == SmallOne::kWakes ? smooth(2.8, 4.5, small.t) : 1;
-        shown.turned = lerp(dry, shown.turned, turn_to_her);
-        // So far they have only their dry poses. They turn to her before she gets up.
-        if (!kinds_[one.kind].body.movement("wakes")) {
+    if (state.sip.phase != LastSip::kAway) {
+        // The crust and the body under it face the same way when the earth starts to fall.
+        const double dry = one.kind == kSip ? 8 : one.kind == kTussock || one.kind == kDryTussock ? 62 : -15;
+        if (small.does == SmallOne::kLies) shown.turned = dry;
+        if (small.does == SmallOne::kWakes) shown.turned = dry + std::remainder(shown.turned - dry, 360.) * smooth(2.8, 4.5, small.t);
+        if (one.kind == kSip) {  // Still only a dry pose for the flat one.
             shown.name = "lies", shown.line = kLump;
+            return shown;
+        }
+        if (one.kind == kTussock && small.does == SmallOne::kWakes && state.sip.ticks >= LastSip::first_look) {
+            once("sees_her", LastSip::together(1) / 60., (state.sip.ticks - LastSip::first_look) / 60.);
             return shown;
         }
     }
@@ -537,7 +533,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     const double facing = what.turned * kPi / 180;
     one.x = one.lies == One::kInPieces ? one.fell_x : body.x - one.back * std::sin(facing), one.y = one.lies == One::kInPieces ? one.fell_y : body.y - one.back * std::cos(facing);
     const HeroBody::Movement* movement = kind.body.movement(what.name);
-    if (!movement && (one.kind == kSip || one.kind == kTussock)) movement = kind.body.movement("stands");
+    if (!movement && one.kind == kSip) movement = kind.body.movement("stands");
     if (!movement) return;
     if (what.lasts > 0) one.phase = std::min(what.part, 1.0);
     else if (movement->ahead > 0) one.phase = std::fmod(one.phase + one.pace * seconds / static_cast<double>(movement->ahead), 1);
@@ -714,15 +710,12 @@ void Figures::step(const Rules& state, double seconds) {
         go(kHat, 0, hat, state.hat);
     }
     if (state.sip.phase != LastSip::kAway) {
-        constexpr Kind bodies[] = {kSip, kTussock, kSmall};
+        constexpr Kind asleep[] = {kSip, kDryTussock, kDry}, awake[] = {kSip, kTussock, kSmall};
         for (size_t i = 0; i < lumps.size(); ++i) {
             lumps[i].at_lake(state, static_cast<int>(i), seconds);
-            Kind body = bodies[i];
-            if (body == kSmall) {
-                const bool dry = lumps[i].does == SmallOne::kLies;
-                find(dry ? kSmall : kDry, static_cast<int>(i)).shown.is_there = false;
-                if (dry) body = kDry;
-            }
+            const bool dry = lumps[i].does == SmallOne::kLies;
+            const Kind body = dry ? asleep[i] : awake[i];
+            if (asleep[i] != awake[i]) find(dry ? awake[i] : asleep[i], static_cast<int>(i)).shown.is_there = false;
             go(body, static_cast<int>(i), lumps[i], lumps[i], state);
         }
     } else if (small_one) go(kSmall, 0, *small_one, *small_one, state);

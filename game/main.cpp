@@ -722,8 +722,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         if (!picture(rules_)) return false;
         if (trial && trial->sip) {
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
-            if (step == trial->kSipSteps)
-                return trial->finish_yard() && yard_sound.save(trial->path("sip.wav")) && rules_.sip.phase == reclaim::LastSip::kSeen && rules_.sip.at == 2 && rules_.hero.x < reclaim::LastSip::knees.x - 20;
+            if (step == trial->sip_steps())
+                return trial->finish_yard() && yard_sound.save(trial->path("sip.wav")) && rules_.sip.phase == reclaim::LastSip::kSeen && rules_.sip.at == trial->drinker && rules_.hero.x < reclaim::LastSip::knees.x - 20;
             show();
             continue;
         }
@@ -808,9 +808,11 @@ static int play(int argc, char** argv, reclaim::Film& film) {
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
     const bool hat = mode == "--asleep" && argc == 4 && std::string(argv[3]) == "hat";
     const bool six = hat || (mode == "--asleep" && argc == 4 && std::string(argv[3]) == "six");
-    const bool lake = (mode == "--last-sip" && argc == 2) || (mode == "--sip" && argc == 3);
-    const bool scripted = six || cost || walk || ((mode == "--asleep" || mode == "--sip") && argc == 3) || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
-    if (argc != 1 && !scripted && !lake) return fprintf(stderr, "reclaim [--last-sip | --sip|--asleep|--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
+    const bool tussock = mode == "--sip" && argc == 4 && std::string(argv[3]) == "tussock";
+    const bool sip = tussock || (mode == "--sip" && argc == 3);
+    const bool lake = (mode == "--last-sip" && argc == 2) || sip;
+    const bool scripted = six || cost || walk || sip || (mode == "--asleep" && argc == 3) || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
+    if (argc != 1 && !scripted && !lake) return fprintf(stderr, "reclaim [--last-sip | --sip FOLDER [tussock] | --asleep|--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
     settings.full_screen = false;
@@ -847,7 +849,7 @@ static int play(int argc, char** argv, reclaim::Film& film) {
         trial.buttons = mode == "--buttons";
         trial.talks = mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows", trial.night = mode == "--talk-night", trial.okka = mode == "--talk-okka", trial.rows = mode == "--talk-rows";
         trial.turns = turns;
-        trial.sip = mode == "--sip";
+        trial.sip = sip, trial.drinker = tussock ? 1 : 2;
         trial.asleep = mode == "--asleep", trial.six = six, trial.hat = hat;
         trial.push = push;
         trial.shows_controls = controls;

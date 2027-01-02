@@ -27,7 +27,7 @@ public:
         kDoes
     } does = kKeeps;
     static constexpr double kStares = 0.9;  // seconds of a warning before it runs to her,
-    static constexpr double kWaking = 4.8, kGiving = 2.8;  // of getting up, and of giving
+    static constexpr double kWaking = LastSip::first_look / 60., kGiving = 2.8;  // of getting up, and of giving
     static constexpr double kPulling = 2.4, kPull = 1.8;   // seconds for pulling once, and how far that gets somebody
     static constexpr double kSip = 0.35, kGift = 0.25;     // so much she gives it, and so much it gives to the jar
     bool is_there = false;       // Nobody has met it at home.

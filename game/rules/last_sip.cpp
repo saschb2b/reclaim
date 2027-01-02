@@ -7,7 +7,7 @@ void LastSip::pose(Hero& hero) const {
     hero.along = at < 0 || !busy() ? 0 : place(at) - middle.x;
     if (!busy() || !hero.sits) hero.care = Hero::kNotNow;
     else if (phase == kPour && ticks <= drops[2]) hero.care = Hero::kPours;
-    else if (phase == kWake && ticks >= 60 * SmallOne::kWaking) hero.care = Hero::kIsSeen;
+    else if (phase == kWake && ticks >= first_look) hero.care = Hero::kIsSeen;
     else hero.care = Hero::kKneels;
 }
 
@@ -81,8 +81,7 @@ void Rules::step_sip(double dt, const Input& input) {
         if (++sip.ticks == S::wakes) sip.phase = S::kWake, sip.ticks = 0;
         return;
     }
-    // Leave them two seconds to see each other.
-    if (++sip.ticks >= 60 * (SmallOne::kWaking + 2)) {
+    if (++sip.ticks >= S::gets_up(sip.at)) {
         hero.sits = false;
         sip.phase = S::kSeen;
     }

@@ -22,9 +22,11 @@ public:
     Film& opening;
     bool asleep = false, sip = false, six = false, hat = false;
     // After the first look, let her put the hat back on and the eye return to the heath.
-    static constexpr int kPourAt = 728, kWalkOff = kPourAt + LastSip::wakes + 408 + 72;
-    static constexpr int kSipSteps = (kWalkOff + 91) / 2 * 2;  // the film takes even steps only
-    static Input at_lake(int step);
+    int drinker = 2;
+    int pour_at() const { return drinker == 1 ? 604 : 728; }
+    int walk_off() const { return pour_at() + LastSip::wakes + LastSip::gets_up(drinker) + 72; }
+    int sip_steps() const { return (walk_off() + 91) / 2 * 2; }  // the film takes even steps only
+    Input at_lake(int step) const;
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();
     bool film = false, buttons = false, turns = false;

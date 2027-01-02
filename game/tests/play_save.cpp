@@ -131,12 +131,15 @@ bool at_lake(const std::string& path, bool keys) {
             if (small.blown(g) || small.does != (i == who ? SmallOne::kWakes : SmallOne::kLies)) return fail(__LINE__);
             if (i == who && (small.water != SmallOne::kSip || small.dir != std::atan2(g.hero.y - small.y, g.hero.x - small.x))) return fail(__LINE__);
         }
-        play(120);
+        play(who == 1 ? 335 : 119);
+        if (!g.hero.sits || g.hero.care != Hero::kIsSeen) return fail(__LINE__);
+        if (who == 1 && (!reload() || g.sip.ticks != 623 || g.hero.care != Hero::kIsSeen)) return fail(__LINE__);
+        play(1);
         play(12, {1});
         if (g.hero.sits || g.hero.care != Hero::kNotNow || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
     }
     devices.stop();
-    std::printf("%s: left, middle and right. Left and came back. Twelve reloads and three first looks.\n", keys ? "keys" : "pad");
+    std::printf("%s: left, middle and right. Left and came back. Thirteen reloads and three first looks.\n", keys ? "keys" : "pad");
     return true;
 }
 
