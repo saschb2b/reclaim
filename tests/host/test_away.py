@@ -22,6 +22,7 @@ class GitHub:
     """Answers as GitHub does, and remembers what it was asked."""
     def __init__(self, laid=False, ends=('success',), knows=True, says=''):
         self.laid, self.ends, self.knows, self.says, self.going, self.calls = laid, list(ends), knows, says, False, []
+        self.pictures = {'noon.png': b'picture', away.SAID: b'> shot noon.png\n9 seconds\n'}
 
     def __call__(self, *words, may_fail=False):
         words = [str(word) for word in words]
@@ -29,6 +30,10 @@ class GitHub:
         if words[:2] == ['workflow', 'run']:
             self.going, self.given = True, words
             return self.says
+        if words[:2] == ['run', 'download'] and 'Pictures' in words:
+            for name, what in self.pictures.items():
+                (Path(words[-1]) / name).write_bytes(what)
+            return '' if self.pictures else None
         if words[:2] == ['run', 'download']:
             for name in ('shot', 'reclaim'):
                 (Path(words[-1]) / (name + away.SYSTEMS[sys.platform][1])).write_bytes(b'program')
@@ -89,6 +94,45 @@ class AwayTests(unittest.TestCase):
     def test_a_newer_program_says_which_run_it_is(self):
         hub = GitHub(says='https://github.com/some/where/actions/runs/88')
         self.assertIn('/runs/88', self.ask(hub)[1])
+
+    def order(self, hub, *looks, changed=''):
+        said = io.StringIO()
+        git = lambda *words, **_: {'status': changed, 'rev-parse': COMMIT}.get(words[0], '')
+        with mock.patch.object(away, 'gh', hub), contextlib.redirect_stdout(said):
+            try:
+                result = away.draw(git, 'some/where', self.root / 'mine', looks or ['shot noon.png'], 'HEAD')
+            except SystemExit as stop:
+                result = str(stop.code)
+        return result, said.getvalue()
+
+    def test_github_draws_what_one_orders(self):
+        (self.root / 'mine').mkdir()
+        (self.root / 'mine/noon.png').write_bytes(b'the one from before')
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        result, said = self.order(hub, 'shot noon.png', 'shot night.png clock=0.9')
+        self.assertEqual(result, 0)
+        self.assertIn('looks=shot noon.png\nshot night.png clock=0.9', hub.given)
+        self.assertIn(f'commit={COMMIT}', hub.given)
+        self.assertEqual([one.name for one in (self.root / 'mine').iterdir()], ['noon.png'], 'nothing else stays there')
+        self.assertEqual((self.root / 'mine/noon.png').read_bytes(), b'picture')
+        self.assertIn('9 seconds', said)
+
+    def test_a_picture_that_fails_does_not_keep_the_others(self):
+        says = 'https://github.com/some/where/actions/runs/88'
+        result, said = self.order(GitHub(says=says, ends=['failure']))
+        self.assertEqual(result, 1)
+        self.assertIn('noon.png', said)
+        hub = GitHub(says=says, ends=['failure'])
+        hub.pictures = {}
+        result, said = self.order(hub)
+        self.assertEqual(result, 1)
+        self.assertIn('expected a hat', said)
+
+    def test_it_draws_only_what_you_have_pushed(self):
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        self.assertIn('only here', self.order(hub, changed=' M game/look/hat.cpp')[0])
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+        self.assertIn('newer', self.order(GitHub())[0])
 
     def test_what_somebody_has_built_is_only_brought(self):
         hub = GitHub(laid=True)
@@ -159,7 +203,8 @@ class WorkflowTests(unittest.TestCase):
         laid = re.search(r'\n      PROGRAMS: (.+)', WORKFLOW)[1].split()
         offered = next(action for action in reclaim.arguments()._subparsers._group_actions[0].choices['build']._actions if action.dest == 'names').choices
         self.assertEqual(set(offered) - {'rules'}, set(laid))
-        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot']):
+        self.assertEqual(reclaim.PROGRAMS, tuple(laid))
+        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot'], ['draw', 'there', 'noon.png'], ['heavy', '--first', 'shot']):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 reclaim.main(words)
 
