@@ -37,14 +37,24 @@ On a PC that several share, run only the tests that your change touches, and tak
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
 When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
-Give it two programs built with the paired clock. The report gives the difference and a range for it.
+Both programs need the moving clock. Add `yard`, `heath`, `dry`, `awake` or `lake` to compare just that place.
+Run it directly so others can draw between turns. It says when the range is too wide to call.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
 
-**Let GitHub compile, and look here.** Commit, push, and ask for the program:
+**Let GitHub compile and draw.** Commit, push, and order your pictures. Each one is a program with its words, as one argument:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/hat 'shot noon.png x=300 y=760 clock=0.5' 'shot night.png x=300 y=760 clock=0.9'
+python3 tools/reclaim.py draw .build/shots/before 'shot noon.png x=300 y=760 clock=0.5' --of origin/main    # as it was before your change
+```
+
+They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is. A picture takes about 50 seconds. If nobody in it moves, add `steps=10`, and it takes half of that.
+
+**Look here only** when you try one small thing many times, when you measure, or when it is urgent. Ask for the program then:
 
 ```sh
 python3 tools/reclaim.py build --github shot                     # what you have pushed
@@ -69,7 +79,9 @@ Compile here only when you try one small thing many times and look after each ch
 
 Builds and checks here queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
 Draw the pictures inside the queue, then leave it and encode the film with four threads.
-`cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
+`cost` takes a build place only to compile. It then uses the graphics card alone and keeps its own limits.
+`python3 tools/reclaim.py time COMMAND` gives a ready program the card alone for up to three minutes. It stops the command and its children after that.
+Time one pair of before and after pictures per call so others get a turn in between.
 
 **A film shows only what you have changed,** at 1280x720. A place belongs to one job for three minutes at most, so draw a long film in parts and let others through in between.
 Whoever needs the whole opening films it once, at the end. One such film at 2560x1440 held a place for a quarter of an hour while eighteen jobs waited.
