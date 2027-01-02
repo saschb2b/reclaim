@@ -1,15 +1,18 @@
-"""Lets GitHub build the programs and brings them here, so that nobody waits for a place on this computer. Needs `gh` and somebody who is signed in."""
+"""Lets GitHub build the programs or draw pictures with them, so that nobody waits for a place on this computer. Needs `gh` and somebody who is signed in."""
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 SYSTEMS = {'win32': ('Windows', '.exe'), 'linux': ('Linux', '')}
 LOOK, LONGEST = 15, 40 * 60  # seconds. Everybody here shares 5,000 questions in an hour
 TRIES = 3
 KEEP = 4  # folders of 120 MB at most
 SOURCES = ('game', 'engine', 'CMakeLists.txt', 'tools/sdl2.sh')  # what the programs are made of
+SAID = 'said.txt'  # comes with the pictures
 
 
 def gh(*words, may_fail=False):
@@ -27,7 +30,7 @@ def there(place, name):
 
 def at_work(place, commit, system):
     """The run that builds this commit now. The whole check lays the programs down, too, before it starts the tests."""
-    mine = f'if (.display_title | startswith("Programs for")) then (.display_title | contains("{system} of {commit}")) else .head_sha == "{commit}" end'
+    mine = f'if (.display_title | startswith("Programs for")) then (.display_title | contains("{system} of {commit}")) else .head_sha == "{commit}" and (.display_title | startswith("Pictures of") | not) end'
     return gh('api', f'repos/{place}/actions/workflows/ci.yml/runs?per_page=40', '--jq',
               f'[.workflow_runs[] | select(.status != "completed" and .event != "pull_request") | select({mine}) | .id][0] // empty')
 
@@ -41,10 +44,13 @@ def went_wrong(place, run):
     return 1
 
 
-def asked(place, commit, system):
+def asked(place, commit, system, looks=()):
     """Starts a build without tests, and gives its run. It follows the recipe of `main`, so your branch need not have the newest one."""
-    said = gh('workflow', 'run', 'ci.yml', '--repo', place, '--ref', 'main', '-f', f'programs={system}', '-f', f'commit={commit}')
+    lines = ['-f', 'looks=' + '\n'.join(looks)] if looks else []
+    said = gh('workflow', 'run', 'ci.yml', '--repo', place, '--ref', 'main', '-f', f'programs={system}', '-f', f'commit={commit}', *lines)
     run = re.search(r'/runs/(\d+)', said)
+    if looks and not run:
+        sys.exit('Your `gh` does not say which run it has started. It needs a newer one.')
     for _ in range(0 if run else 12):  # an older `gh` does not say which one it is
         time.sleep(5)
         if at_work(place, commit, system):
@@ -92,26 +98,56 @@ def files_of(git, commit, folder):
     print(f'export RECLAIM_FILES={(folder / "game").as_posix()}')
 
 
+def meant(git, of):
+    """The commit in full. Ends the program if something of it is only here."""
+    if not shutil.which('gh'):
+        sys.exit('This needs the program `gh`, signed in. Without it, build here.')
+    git('fetch', '--quiet', 'origin', may_fail=True)  # somebody else may be fetching into the same folder
+    changed = git('status', '--porcelain', '--untracked-files=no', '--', *SOURCES) if of == 'HEAD' else ''
+    if changed:
+        sys.exit(f'GitHub builds what you have pushed, and these are only here:\n{changed}\nCommit and push them, or build here.')
+    return git('rev-parse', '--verify', f'{of}^{{commit}}')
+
+
+def known(place, commit):
+    if not gh('api', f'repos/{place}/commits/{commit}', '--jq', '.sha', may_fail=True):
+        sys.exit(f'GitHub does not know {commit[:8]}. Push it first.')
+
+
+def draw(git, place, to, looks, of):
+    """GitHub draws these pictures with the programs of one commit, and they come into the folder `to`. Gives 1 if something went wrong."""
+    commit = meant(git, of)
+    known(place, commit)
+    run = asked(place, commit, 'Linux', looks)
+    print(f'GitHub draws them with {commit[:8]}: https://github.com/{place}/actions/runs/{run}', flush=True)
+    until, end = time.monotonic() + LONGEST, None
+    while not end:
+        if time.monotonic() > until:
+            sys.exit('It took too long. Look at the run.')
+        time.sleep(LOOK)
+        end = gh('api', f'repos/{place}/actions/runs/{run}', '--jq', '.conclusion // empty')
+    to.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=to) as fresh:
+        # If one of them did not work, the others come all the same.
+        there_are = gh('run', 'download', run, '--repo', place, '--name', 'Pictures', '--dir', fresh, may_fail=True) is not None
+        for one in sorted(Path(fresh).iterdir()):
+            print(one.replace(to / one.name).as_posix() if one.name != SAID else one.read_text(encoding='utf-8').strip())
+    return 0 if there_are and end == 'success' else went_wrong(place, run)
+
+
 def main(root, git, place, names, of):
     """Brings the programs of one commit into .build/github/COMMIT. Gives 1 if it does not compile."""
     if sys.platform not in SYSTEMS:
         sys.exit('GitHub builds them for Windows and Linux.')
-    if not shutil.which('gh'):
-        sys.exit('This needs the program `gh`, signed in. Without it, build here.')
     system, end = SYSTEMS[sys.platform]
-    git('fetch', '--quiet', 'origin', may_fail=True)  # somebody else may be fetching into the same folder
-    commit = git('rev-parse', '--verify', f'{of}^{{commit}}')
+    commit = meant(git, of)
     folder = root / '.build/github' / commit[:8]
-    changed = git('status', '--porcelain', '--untracked-files=no', '--', *SOURCES) if of == 'HEAD' else ''
-    if changed:
-        sys.exit(f'GitHub builds what you have pushed, and these are only here:\n{changed}\nCommit and push them, or build here.')
     lacks = [name for name in names if not (folder / (name + end)).is_file()]
     if lacks:
         name = f'Programs-{system}-{commit}'
         run = there(place, name)
         if not run:
-            if not gh('api', f'repos/{place}/commits/{commit}', '--jq', '.sha', may_fail=True):
-                sys.exit(f'GitHub does not know {commit[:8]}. Push it first.')
+            known(place, commit)
             run, failed = wait(place, commit, name, system)
             if failed:
                 return went_wrong(place, run)

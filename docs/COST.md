@@ -234,6 +234,37 @@ Up to 17 plants were there. None waited a turn. The two pictures at steps 22,303
 To repeat the route, run `python3 tools/reclaim.py cost full` and take the 1440p rows from `.build/cost/full-frames-1440.csv`.
 That draws the whole story and counts growing plants under figures and effects. The separate plant clock was only in the probe.
 
+### At the mill on 2 January 2027
+
+The lake runs above shared the processor with a Linux VM. We did not record its share then.
+Here we counted it in busy threads out of 24. We sampled two seconds before the walk, during it and two seconds after.
+We held all three build places and the card for 39 seconds for the two runs without builds. The VM used less than a fifth of a thread then.
+Other work continued. At 1440p the processor was busier without our builds. These runs cannot tell us what the builds alone cost.
+
+Local build of `30d893a5` on NVMe, Full. The driver kept its cache. A local probe began on the heath at 378,894 with the clock at 0.25.
+The water had been back for 0.20 days. Let 720 steps pass, draw 120 standing pictures, then walk east and west in turn for one second each at stick 0.67.
+Time 600 pictures. The mill, brook, two people and plants are in view. Time the chip on the next 120 pictures of the same walk.
+The main thread and chip clocks overlap. Do not add them. The thread clock includes the driver.
+
+| Size | Other build places in use | Median ms | P99 ms | Worst ms | Over 16.7 ms | Mean thread ms | Mean chip ms | PC load | Linux threads before / during / after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2560 by 1440 | 0 | 9.70 | 16.95 | 32.61 | 7 | 6.35 | 3.75 | 59% | 0.01 / 0.14 / 0.01 |
+| 2560 by 1440 | 3 | 8.49 | 15.01 | 65.94 | 2 | 5.44 | 3.45 | 50% | 0.46 / 0.94 / 1.14 |
+| 1920 by 1080 | 0 | 7.01 | 11.05 | 14.64 | 0 | 4.58 | 2.34 | 31% | 0.19 / 0.18 / 0.16 |
+| 1920 by 1080 | 1 | 7.86 | 12.36 | 14.57 | 0 | 5.55 | 2.39 | 32% | 3.00 / 2.08 / 1.02 |
+
+At 1440p both medians leave room, but neither P99 meets our 12 ms target. The ground and walls cost the chip 1.88 ms on average without builds.
+The 65.94 ms picture first asked for the footprints shader. The usual walk prepares it in the yard. This probe went straight to the heath.
+The worst picture without builds came at 372,894. No new shader appeared there.
+
+### Why the controller waits
+
+With the pad and seed 7 we measured 12,554 steps at `e1a40ba9` and 33,270 after [the slow return of the water](https://github.com/saschb2b/reclaim/pull/102) at `89e3efa7`.
+Both tests played to the end without drawing. On `30d893a5` the same test takes 33,273 steps. The controller now rests until the pod opens and it is day.
+It reaches the east bank at 1300,781 in an east wind. It waits there for a strong west wind for 14,904 steps.
+During the fight it pushes north against the bank at 826,694 for another 5,842 steps. The old one goes back under the mud.
+The fight retries after 150 seconds. The check still plays the whole route. A comparison can leave the stopped pictures out.
+
 ### The whole walk
 
 The local release build at `fd399cc` with the clock added ran from NVMe. No extra shader file.

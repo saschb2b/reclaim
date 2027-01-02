@@ -8,6 +8,7 @@
 #include "game/look/trees.h"
 #include "game/rules/coming.h"
 #include "game/rules/indoors.h"
+#include "game/rules/rules.h"
 
 namespace reclaim {
 
@@ -172,6 +173,7 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         return;
     }
     if (ground != Ground::kGrass || full <= 0) {
+        if (!land_.is_home && Rules::to_wood({x0 + 4, y0 + 4}) < 10) return;  // One lies on nobody's log.
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
         if (dice() < 0.10) planter.add_pebble(across(), down(), 0.7 + 1.2 * dice(), Planter::kOchre);
         return;
