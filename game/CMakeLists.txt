@@ -1,9 +1,16 @@
 # The game. The rules know nothing of the picture, the picture asks the rules, and neither takes anything from the game that the engine was written for.
 set(strict -fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror)
 
+# The script stays on the page. Only the lines and their speakers travel with the game.
+find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
+set(morning "${CMAKE_CURRENT_BINARY_DIR}/morning.inc")
+add_custom_command(OUTPUT "${morning}"
+  COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/lines.py" "${morning}"
+  DEPENDS ../tools/lines.py ../docs/AT-GRANS-HOUSE.md interface/text.bin VERBATIM)
+
 file(GLOB rules CONFIGURE_DEPENDS rules/*.cpp rules/*.h)
-add_library(game_rules STATIC ${rules})
-target_include_directories(game_rules PUBLIC ${PROJECT_SOURCE_DIR})
+add_library(game_rules STATIC ${rules} "${morning}")
+target_include_directories(game_rules PUBLIC ${PROJECT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_options(game_rules PRIVATE -ffp-contract=off ${strict})  # the same steps on every processor
 
 # Each tests/rules_NAME.cpp is a program that plays without a picture. ctest runs all of them.
