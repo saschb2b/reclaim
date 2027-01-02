@@ -309,6 +309,7 @@ void Lighting::set_land(const Mood& at_noon, const Hour& hour, double x, double 
         Room room{model.index, 1, false, at_noon, false, {}, plain_tone()};
         tell_time(room, model);
         room.main = sun_of(model, room);
+        if (inside.much > 0) room.sunlight = inside.sunlight, room.sun = inside.sun * inside.much, room.figures = inside.figures, room.is_settled = true;
         find_shade(room);
         shown_.push_back(room);
     });
@@ -706,7 +707,7 @@ void Lighting::find_shade(Room& room) const {
     const float at_most = !has_sun ? room.takes : room.sunny < 1 ? mix(room.takes, kInShadow, room.sunny) : kInShadow;
     const float around = bright(room.mood.ambient), main = bright(room.mood.key) * room.main.from[2], most = highest(room.mood.ambient + room.mood.key * room.main.from[2]);
     if (around <= 0) return;
-    const float looks = (room.walls ? kShadeInside : kShade) * seen(most), left = (looks <= 1 ? looks : looks * (1 - kLimit) / (1 - kLimit * looks)) / most;
+    const float looks = (room.walls ? kShadeInside : room.mood.in_shade) * seen(most), left = (looks <= 1 ? looks : looks * (1 - kLimit) / (1 - kLimit * looks)) / most;
     // First of the main light, and if that is not enough, of the other one.
     room.takes = main > 0 ? std::clamp(1 - (left * (around + main) - around) / main, 0.0f, at_most) : at_most;
     const float gone = std::clamp(1 - (left * (around + main) - main * (1 - room.takes)) / around, 0.0f, kMost) * room.open;

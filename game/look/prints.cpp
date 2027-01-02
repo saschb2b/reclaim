@@ -13,7 +13,7 @@ namespace {
 
 using Box = PaintBox;
 
-// The ground hides whatever lies lower than it does. So all of this lies over it: the floor of the hollow right on top, and the edge as high as it should be deep.
+// The ground hides whatever lies lower than it does, and in spots also what lies right on top of it. So all of this lies over it: the floor of the hollow a little, and the edge as high as it should be deep.
 //
 // A hollow with an outline around its middle. `edge(a)` is how far that is there, in pixels to the right and ahead of whoever made it.
 template <typename Edge>
@@ -21,7 +21,7 @@ void hollow(Modeller& ground, double deep, double rim, Edge&& edge) {
     struct Ring {
         double far, out, z, light;  // part of the outline, pixels further out than that, and how high in parts of `deep`
     };
-    const Ring rings[] = {{0.02, 0, 0.1, 0.24}, {0.80, 0, 0.1, 0.17}, {0.98, 0, 0.6, 0.20}, {1, 0.10, 0.9, 0.80}, {1, rim * 0.45, 1, 1.0}, {1, rim, 0.04, 0.9}};
+    const Ring rings[] = {{0.02, 0, 0.5, 0.42}, {0.80, 0, 0.5, 0.33}, {0.98, 0, 0.7, 0.30}, {1, 0.10, 0.9, 0.80}, {1, rim * 0.45, 1, 1.0}, {1, rim, 0.04, 0.9}};
     constexpr int kRound = 18, kRings = static_cast<int>(std::size(rings)) - 1;
     ground.lit_surface(kRound, kRings, painted(Box::kDrift, Matter::kRough, 1, 1), false, [&](int column, int row) {
         const Ring& ring = rings[static_cast<size_t>(row)];

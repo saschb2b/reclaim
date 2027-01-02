@@ -9,6 +9,7 @@
 #include <thread>
 #include <vector>
 
+#include "game/look/snorer.h"
 #include "game/rules/rules.h"
 #include "game/sound/makers.h"
 #include "sound/mixer.h"
@@ -31,6 +32,7 @@ public:
     void set_volume(int tenths);  // from 0 to 10, as in the options
 
     beyond::Mixer mixer;
+    const Snorer* seen = nullptr;  // that of the view, whose step comes before this one (look/land_view.h)
 
     // For the tests: how strong the wind is that each ear hears, and how much of a gust there is
     struct Ear {
@@ -46,7 +48,10 @@ private:
     void burn(double seconds, const Rules& state);
     void walk(const Rules& state);
     void fight(const Rules& state);
+    void pass(double seconds, const Rules& state);
     void lay_ear(double seconds, const Rules& state);
+    void sleep(double seconds, const Rules& state);
+    void heap(const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 
@@ -59,15 +64,24 @@ private:
     double far_[2] = {};          // of the woods beyond the hills
     Rolls rolls_{5};
     double fire_ = 0, crack_in_ = 0;
+    bool at_home_ = true;
     int last_crack_ = -1, last_foot_ = -1, last_leaf_ = -1, last_blow_ = -1;
     bool left_foot_ = false;
     double foot_x_ = 0, foot_y_ = 0, since_foot_ = 0;  // seconds since her last step
     int swish_ = -1;                                                // of a blade that is still on its way
     bool landed_ = false;
+    struct Way { double x = 0, y = 0, left = 0; bool walks = false; };
+    Way ways_[6];                 // of each hill on its way to the mud: where it was, and how far it is to its next step
+    int last_hill_ = -1;
+    double counts_ = 0;           // from 0 to 1: she stands at the fire, and the pack goes by
     double lays_ = 0;             // from 0 to 1: her ear is on the ground
     double breathes_ = 0;         // seconds left of the breath below
     int breath_[2] = {-1, -1};
     Point laid_at_;
+    int snores_[2] = {-1, -1}, last_snore_ = -1;
+    int last_heap_ = -1;          // the breath of the one that fell
+    int snored_ = -1;             // Beast::k of the one whose breath that is
+    Snorer own_;                  // where nobody sees anything
     double shown_ = 0;            // how much of the world there is, while the picture is dark
 };
 

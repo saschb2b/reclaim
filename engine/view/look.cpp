@@ -134,8 +134,7 @@ void Look::put_room(const Lighting::Room& room, float present) const {
     put(graphics_, "Soaked", {room.soaked, room.drops, room.dusk, room.awake});
     put(graphics_, "Homes", frame_.lighting.homes());
     put(graphics_, "Overcast", room.overcast);
-    const Clouds::Way clouds = Clouds::at(frame_.time);
-    put(graphics_, "CloudsAt", {clouds.across, clouds.down});
+    put_clouds(mood);
     put(graphics_, "LowSun", {room.low, room.golden, room.grey, room.moved});
     put_returned(room.index, 1);
     put_tone(room.tone);
@@ -303,12 +302,17 @@ void Look::put_back() const {
     put(graphics_, "Far", {mood.haze.red, mood.haze.green, mood.haze.blue, frame_.lighting.between_walls() * std::min(mood.haze_strength * 2.5f, 1.0f)});
 }
 
+void Look::put_clouds(const Mood& mood) const {
+    const Clouds::Way way = Clouds::at(frame_.time);
+    put(graphics_, "CloudsAt", {way.across, way.down, mood.clouds_large});
+    put(graphics_, "Cover", {1 / mood.clouds_wide, mood.clouds_from, mood.clouds_till, mood.clouds_single});
+}
+
 void Look::put_ways(const RoomModel& room) const {
     const Lighting::Room& light = frame_.lighting.room(room.index);
     const Mood& mood = light.mood;
     put(graphics_, "Ways", {mood.clouds, std::min(mood.wind, 1.0f), light.rain ? 1.0f : room.snows ? -2.0f : -room.keeps()});
-    const Clouds::Way way = Clouds::at(frame_.time);
-    put(graphics_, "CloudsAt", {way.across, way.down});
+    put_clouds(mood);
     put(graphics_, "Mud", room.floor == kOwnLand ? 1.0f : 0.0f);
 }
 
@@ -341,12 +345,14 @@ void Look::put_wind() const {
 
 void Look::put_heavy() const {
     constexpr int kHeavy = 16;  // as many as the shader has room for
-    float heavy[3 * kHeavy] = {}, *next = heavy;
+    float heavy[4 * kHeavy] = {}, *next = heavy;
     for (const Stand& stand : frame_.stands) {
         if (!stand.living || stand.living->presses <= 0 || next == std::end(heavy)) continue;
         const Living& one = *stand.living;
-        const double way = one.turned * 3.14159265 / 180, ahead = static_cast<double>(one.ahead);
-        for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses)}) *next++ = static_cast<float>(value);
+        const double way = one.turned * 3.14159265 / 180, ahead = static_cast<double>(one.ahead), east = static_cast<double>(one.combs[0]), south = static_cast<double>(one.combs[1]);
+        // How much it combs in steps of 1 / 32, and the way of that, in one number
+        const double much = std::round(std::min(std::hypot(east, south), 1.0) * 32), combs = much > 0 ? much * 8 + std::atan2(south, east) + 3.14159265 : 0;
+        for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses), combs}) *next++ = static_cast<float>(value);
     }
     put(graphics_, "Heavy", heavy);
 }

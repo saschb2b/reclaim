@@ -1,4 +1,5 @@
 #include "game/look/sky.h"
+#include "game/look/her_room.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,6 +35,50 @@ constexpr struct {
     double clock, hours;
 } kHours[] = {{0, 6.25}, {0.05, 7.6}, {0.25, 12}, {0.40, 16.6}, {0.49, 19.0}, {0.55, 20.3}, {0.60, 21.3}, {0.90, 27.9}, {0.95, 29.2}, {1, 30.25}};
 
+// Every hour has an order of light of its own, so that one knows it without its colour (docs/research/light.md). Few trees stand on the heath: what keeps the sun
+// from it are the clouds, what stands alone, and the walls of what was dug. All colours of an hour are in hours.cpp, this is what our land adds to them.
+struct Order {
+    double hours;
+    float clouds, from, till, edge;  // so much of the main light they take, how dense they have to be for it, and how much they are single ones (Mood::clouds_from). A half of the ground is over 0.50
+    float large;               // 1: few and large ones, 0: more of them and smaller
+    float in_shade;            // how light level ground looks in the shade of something
+    float upright;             // what comes from everywhere and from the ground onto what stands is multiplied with this
+    float haze, beams, low;    // and so is what lies in the air, what falls through it, and what gathers where the ground is low (low_air.h)
+    float dust;                // that the wind of the day has lifted, before what stands behind the land
+    Colour key, ambient, air;  // So are the main light, that from everywhere, and the colour of the air
+};
+constexpr Order kOrders[] = {
+    // Night: the moon, and few large clouds
+    {0, 0.80f, 0.38f, 0.74f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
+    {4.5, 0.60f, 0.38f, 0.82f, 0.5f, 1, 0.50f, 0.8f, 1.4f, 1, 1.6f, 0.05f, {1, 1, 1}, {0.80f, 0.80f, 0.80f}, {1, 1, 1}},
+    // Morning: the land is still cool and grey, the first sun on it is pale as straw, and the last mist lies where it is low
+    {6.3, 0.86f, 0.32f, 0.78f, 1, 0.5f, 0.42f, 0.9f, 1.7f, 1.3f, 2.2f, 0.2f, {0.82f, 1.32f, 1.50f}, {0.90f, 1.10f, 1.28f}, {0.72f, 1.12f, 1.70f}},
+    {8.5, 0.86f, 0.32f, 0.78f, 1, 0, 0.44f, 0.9f, 1.3f, 1.2f, 1.2f, 0.4f, {0.96f, 1.22f, 1.34f}, {0.92f, 1.10f, 1.26f}, {0.84f, 1.04f, 1.30f}},
+    // Noon: shadows are short and hard, and clouds go over the open land
+    {12, 0.88f, 0.32f, 0.78f, 1, 0, 0.46f, 1, 0.9f, 1, 0.5f, 0.8f, {1.12f, 1.10f, 1.06f}, {0.97f, 1.10f, 1.34f}, {1, 1, 1}},
+    {15, 0.86f, 0.46f, 0.92f, 1, 0, 0.38f, 1, 1, 1.2f, 0.5f, 0.9f, {1.10f, 1.08f, 1.05f}, {0.82f, 0.88f, 1.06f}, {1, 1, 1}},
+    // Late: hardly a cloud, and everything that stands draws a long line over warm ground
+    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.20f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.14f, 1.08f, 1.02f}, {0.64f, 0.55f, 0.58f}, {1, 1, 1}},
+    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.24f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {1.08f, 1.02f, 0.96f}, {0.74f, 0.62f, 0.64f}, {1, 1, 1}},
+    // Dusk: no sun and no edges. What is left of the light goes from one side to the other
+    {19.6, 0.70f, 0.30f, 0.66f, 0.15f, 1, 0.60f, 0.55f, 1.4f, 1, 1.2f, 0.7f, {1.42f, 1.42f, 1.42f}, {1.04f, 0.98f, 1.02f}, {1, 1, 1}},
+    {20.4, 0.70f, 0.32f, 0.66f, 0.15f, 1, 0.56f, 0.60f, 1.3f, 1, 1.2f, 0.5f, {1.48f, 1.48f, 1.48f}, {1.04f, 1.02f, 1.04f}, {1, 1, 1}},
+    {21.3, 0.80f, 0.38f, 0.74f, 1, 1, 0.42f, 1, 1, 1, 0.7f, 0.25f, {1.80f, 1.80f, 1.80f}, {1.02f, 1.02f, 1.02f}, {1, 1, 1}},
+};
+
+Order order_at(double hours) {
+    hours = std::fmod(hours, 24);
+    size_t next = 1;
+    while (next < std::size(kOrders) && kOrders[next].hours <= hours) next++;
+    const Order &a = kOrders[next - 1], &b = kOrders[next % std::size(kOrders)];
+    const double end = next < std::size(kOrders) ? b.hours : 24;
+    const float part = static_cast<float>(smooth(0, 1, (hours - a.hours) / (end - a.hours)));
+    const auto between = [&](float Order::*which) { return a.*which + (b.*which - a.*which) * part; };
+    const auto mixed = [&](Colour Order::*which) { return tint(a.*which, b.*which, part); };
+    return {hours, between(&Order::clouds), between(&Order::from), between(&Order::till), between(&Order::edge), between(&Order::large), between(&Order::in_shade), between(&Order::upright), between(&Order::haze), between(&Order::beams), between(&Order::low), between(&Order::dust),
+            mixed(&Order::key), mixed(&Order::ambient), mixed(&Order::air)};
+}
+
 }  // namespace
 
 double hours_of(double clock) {
@@ -48,11 +93,12 @@ namespace {
 
 Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) {
     Sky sky;
+    Colour air = {1, 1, 1};
     double hours;
     if (state.is_home()) {
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn.
         sky.noon = kHomeNoon;
-        hours = state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
+        hours = state.hour > 0 ? state.hour : state.autumn ? 7.4 : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
         if (state.autumn) {
             // Clear, cold and early, the most beautiful morning of the year. The sun has just come over the hills, the shade is blue, and a little mist lies in the grass.
             sky.noon.key = {1.20f, 1.42f, 1.36f}, sky.noon.ambient = {0.32f, 0.48f, 0.82f};
@@ -74,9 +120,24 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         const double from_noon = std::fabs(std::fmod(hours, 24) - 13);
         // In the first and in the last light it lies between the plants (view/ground_fog.h). While the land is dry there is none to rise.
         sky.noon.mist = static_cast<float>(much * smooth(5.2, 7.2, from_noon) * (1 - static_cast<double>(shower.rain)));
+        // In front of a shower the clouds close, and their edges go.
+        const Order order = order_at(hours);
+        const float open = static_cast<float>(1 - smooth(0.35, 0.9, static_cast<double>(shower.clouds)));
+        const auto now = [&](float usual, float mine) { return usual + (mine - usual) * open; };
+        const auto seen_in = [&](const Colour& colour, const Colour& by) { return Colour{colour.red * now(1, by.red), colour.green * now(1, by.green), colour.blue * now(1, by.blue)}; };
+        air = seen_in(air, order.air);
+        sky.noon.clouds = now(sky.noon.clouds, order.clouds), sky.noon.clouds_from = order.from, sky.noon.clouds_till = order.till, sky.noon.clouds_single = order.edge;
+        sky.noon.clouds_wide = kCloudsWide, sky.noon.clouds_large = order.large;
+        sky.noon.in_shade = now(sky.noon.in_shade, order.in_shade);
+        sky.noon.key = seen_in(sky.noon.key, order.key), sky.noon.ambient = seen_in(sky.noon.ambient, order.ambient), sky.noon.haze = seen_in(sky.noon.haze, order.air);
+        sky.noon.ground = sky.noon.ground * now(1, order.upright), sky.noon.walls *= now(1, order.upright);
+        sky.noon.haze_strength *= order.haze, sky.noon.beam_strength *= order.beams;
+        sky.low = order.low * open, sky.dust = order.dust * open * static_cast<float>(1 - 0.5 * much);
     }
+    if (state.is_home()) sky.noon = Hours::mood(state, sky.noon);
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
     sky.hour = hour_at(hours, shower);
+    sky.hour.air = {sky.hour.air.red * air.red, sky.hour.air.green * air.green, sky.hour.air.blue * air.blue};
     return sky;
 }
 
@@ -86,7 +147,9 @@ Sky sky_of(const Rules& state) { return sky_at(state, state.clock, state.dark, {
 
 Sky sky_of_map(const Rules& state) {
     constexpr double kAfternoon = 0.33;  // on the clock of the rules
-    return sky_at(state, kAfternoon, 0, {0, 0, 0});
+    Sky sky = sky_at(state, kAfternoon, 0, {0, 0, 0});
+    sky.noon.clouds = 0;
+    return sky;
 }
 
 }  // namespace reclaim
