@@ -155,8 +155,9 @@ struct Person : Body {
     int talks = 0, stage = -1;
 
     // What the hands are doing. A question can stop them in the middle of a pour.
-    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire } work = kIdle;
-    double worked = 0;
+    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire, kToBook, kTeaches, kReads } work = kIdle;
+    double worked = 0, finger = 0;  // seconds on the job, and how far along the line she points
+    bool by_book() const { return work == kToBook || work == kTeaches || work == kReads; }
     bool paused = false;
     Work hands() const {
         if (!paused) return work;
@@ -349,6 +350,7 @@ struct State {
         return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
     }
     double time = 0, clock = 0.12;
+    int64_t steps() const { return std::llround(time * 60); }  // one clock for the feet and the grass
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
