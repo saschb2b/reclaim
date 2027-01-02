@@ -162,6 +162,15 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         sky.noon.ground = sky.noon.ground * now(1, order.upright), sky.noon.walls *= now(1, order.upright);
         sky.noon.haze_strength *= order.haze, sky.noon.beam_strength *= order.beams;
         sky.low = order.low * open, sky.dust = order.dust * open * static_cast<float>(1 - 0.5 * much);
+        if (state.land.comes_slowly) {
+            // The first morning with water: clear and cold. The sun is low and nearly white, all shade is blue, and mist stands over what is new there.
+            const double hour = std::fmod(hours, 24), days = state.wake;
+            const float first = static_cast<float>(smooth(3.5, 5.0, hour) * (1 - smooth(8.0, 10.5, hour)) * smooth(0.3, 0.5, days) * (1 - smooth(1.2, 1.5, days)));
+            sky.noon.key = tint(sky.noon.key, Colour{1.16f, 1.44f, 1.50f}, first), sky.noon.ambient = tint(sky.noon.ambient, Colour{0.30f, 0.50f, 0.86f}, first);
+            sky.noon.haze = tint(sky.noon.haze, Colour{0.55f, 0.80f, 1.15f}, first), sky.noon.haze_strength += 0.02f * first;
+            sky.noon.brighter = tint(sky.noon.brighter, Colour{0.99f, 1.00f, 1.03f}, first);
+            sky.noon.mist = std::max(sky.noon.mist, 0.62f * first);
+        }
     }
     if (state.is_home()) sky.noon = Hours::mood(state, sky.noon);
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);

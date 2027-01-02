@@ -1,5 +1,5 @@
 // Pictures of the map without a window that anybody sees: map_shot FOLDER/BEGIN key=value ...
-//   land=dry|awake  passes= (seconds of the game before it opens)  wake= (-1 to 1.5)  clock= (0-1)  been= (where she has been)  view= (pictures)
+//   land=dry|awake  passes= (seconds of the game before it opens)  days= (since the stone was lifted, up to 3.9)  clock= (0-1)  been= (where she has been)  view= (pictures)
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -68,9 +68,9 @@ int main(int argc, char** argv) {
         graphics.keep_programs(std::move(programs), "shot", true);
     }
     reclaim::Rules rules;
-    rules.start_heath(given["land"] == "awake");
+    rules.start_heath(given["land"] == "awake" && !given.count("days"));
     rules.clock = number("clock", 0.33);
-    if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
+    if (given.count("days")) rules.bring_all_water(number("days", 0));
     rules.cut = {};
 
     ShaderSet shaders(graphics);
