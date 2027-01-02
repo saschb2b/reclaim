@@ -64,7 +64,7 @@ def hat(cut, at, ways, head=7.2, size=None):
         wall = r - (waist + (3.31 - waist) * flare) - ribbon
         top = z - high - .82 * smooth(taper.CREASE, 3.15, r)
         h = np.maximum(.25 - np.abs(wall - top), 0)
-        return np.maximum(np.maximum(wall, top) + h * h, .2 - z)
+        return taper.hollow(q, np.maximum(np.maximum(wall, top) + h * h, .2 - z))
 
     def of_crown(q, way):
         x, y, z = q.T
@@ -73,7 +73,7 @@ def hat(cut, at, ways, head=7.2, size=None):
         name[(z > 2.67) & (z < taper.HIGH - .11)] = 'seam'
         name[z < 1.68] = 'ribbon'
         name[(z < .42) | (z > 1.48) & (z < 1.68)] = 'ribbon2'
-        return name
+        return taper.lined(name, q, way)
 
     def made(shape, low, high, each, names, levels):
         def job():

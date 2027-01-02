@@ -1,4 +1,6 @@
 """The faces and the hair of our heroes."""
+import math
+
 import numpy as np
 
 import ears
@@ -14,6 +16,25 @@ def earring():
     """A drop of brass in the ear that one sees: the lobe holds it and it hangs straight down."""
     held = ears.place(.046, -.116, .014, fine=1)
     return [surface(both(.008, ball(held, (.013, .013, .013)), ball(held - vec(0, 0, .046), (.017, .017, .027))), (.2, -.05, .1), (.5, .20, .4), .005, 'brass')]
+
+
+def over_the_top():
+    """The same rows before they come out from under the hat: from above her brow over her head, each to where its own goes on (`rows` in taper_hair), with scalp between them. One sees them only when
+    the hat is off."""
+    def over(beside, along):
+        """A place on top: so far to her left, from -1 to 1, and so many degrees from her face over the top to her neck."""
+        rest, a = math.sqrt(1 - beside * beside), math.radians(along)
+        x, y, z = beside, -math.cos(a) * rest, math.sin(a) * rest
+        return math.degrees(math.atan2(x, -y)), math.degrees(math.asin(z))
+    out = []
+    rows = [(around, .86 - .191 * i, 6) for i, around in enumerate((104, 122, 140, 158, 176, -166, -148, -130, -112, -94))]
+    for around, beside, aside in rows:
+        s, a = np.sign(around), abs(around)
+        way = [on(*over(beside, along), lift) for along, lift in ((52, .014), (72, .022), (92, .024), (112, .022))] + [on(s * (a - aside), 41, .020), on(s * (a - aside / 2), 30, .020)]
+        out.append(plait(way, (.022, .036, .040, .040, .046, .050), 19, vec(0, 0, 1)))
+    out.append(plait([on(*over(-.01, along), lift) for along, lift in ((98, .012), (112, .020), (128, .022), (144, .020), (156, .014))], (.016, .034, .044, .044, .030), 15, vec(0, 0, 1)))  # They part behind, and one more begins between them.
+    scalp = cap(((0, .87), (30, .82), (56, .70), (76, .54), (92, .44), (108, .36), (180, .22)), .022)
+    return [surface(scalp, LOW, HIGH, .012, 'scalp'), surface(both(.003, *out), LOW, HIGH, .009, 'hair')]
 
 
 def taper_hair(blow=(0, 0, 0), braid=None):

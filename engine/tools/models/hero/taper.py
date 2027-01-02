@@ -12,7 +12,7 @@ from body import HERS, Person, band, beyond, head_on, put, settle, wedge
 from cut import Cut
 from head import Head
 from faces import FACES, FEELINGS, taper_marks
-from looks import taper_hair
+from looks import over_the_top, taper_hair
 from person import scratches
 from sculpt import ball, block, both, chain, first, limb, moved, near, painted, side, skin, slopes, thicker, within, without
 from sewing import folded, laid, round_limb, stitches, stroke
@@ -20,6 +20,7 @@ from taper_gear import bent
 from ways import angles, between, frame, smooth, unit, vec
 
 MATTERS = {
+    'scalp': (118, 76, 56),
     **taper_gear.MATTERS,
     'lip line': (104, 40, 40), 'teeth': (250, 240, 224), 'mouth': (96, 26, 34), 'tongue in mouth': (216, 94, 84),
     'skin': (184, 118, 80), 'shade': (130, 74, 56), 'shade2': (142, 84, 60), 'blush': (196, 112, 82), 'lip': (188, 88, 74), 'white': (250, 244, 230), 'iris': (246, 178, 44), 'iris dark': (164, 84, 22), 'iris light': (255, 216, 112), 'sheen': (226, 164, 122), 'pupil': (22, 16, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 178, 70, 0, 1), 'scar': (216, 152, 118), 'brow': (36, 26, 32), 'line': (24, 16, 20),
@@ -105,6 +106,25 @@ BURNT = 3.0, .08  # what is gone in front: from here on, and so much further ahe
 SPARKS = ((84, 6.4, .24), (97, 5.3, .13), (112, 6.8, .16))  # what flew out of it: near the burnt edge, smaller further away
 
 
+def hollow(q, full):
+    """A crown with room for a head in it: felt as thick as a finger, and a band of sweat where it sits. `full`: how far each place is from the full one."""
+    x, y, z = q.T
+    r = np.hypot(x, y)
+    wall = drum(z) * (1 + (OVAL - 1) * y ** 2 / np.maximum(r ** 2, .001)) - .30 * smooth(2.34, HIGH - .48, z) - .30
+    return np.maximum(full, np.minimum(wall - r, HIGH - .36 - z))
+
+
+def lined(name, q, way):
+    """What one sees of a crown from below, once it is off: its lining, quilted like the brim, and the band that has lain on her hair for years. `name`: the matters, which are changed."""
+    x, y, z = q.T
+    r = np.hypot(x, y)
+    within = (z < HIGH - .2) & ((way[:, 0] * x + way[:, 1] * y < -.3 * r) | (way[:, 2] < -.5))
+    name[within] = 'under'
+    name[within & ((np.abs(z % .78 - .39) < .07) | (z > HIGH - .6) & (np.abs(r % .78 - .39) < .07))] = 'under2'
+    name[within & (z < .95)] = 'binding'
+    return name
+
+
 def uneven(x, y, k=1.0):
     """Between -1 and 1, soft and without a pattern."""
     return .5 * np.sin(2.1 * k * x + 1.4 * np.sin(1.7 * k * y + .4)) + .5 * np.sin(2.7 * k * y + 1.2 * np.sin(2.3 * k * x + 2.1) + 1)
@@ -127,10 +147,10 @@ def brim(x, y):
     return high, burnt, sparks, inner
 
 
-def hat(cut, w, wind=(0, 0, 0)):
+def hat(cut, w, wind=(0, 0, 0), off=None):
     """Waxed canvas, wide against drops of hot oil, pushed back, so that it stands around her head like a plate. Where the lamp flared up a piece is burnt out of it, and that edge
-    still glows. It is also where she keeps all she works with: the band is her wick, wound round the crown, and behind it stick her tapers."""
-    at, ways = hat_at(w)
+    still glows. It is also where she keeps all she works with: the band is her wick, wound round the crown, and behind it stick her tapers. `off`: where it is when she has taken it off, and how it is turned."""
+    at, ways = (np.asarray(q, float) for q in off or hat_at(w))
     k = w.b['head'] / 7.7
     there = lambda angle, r, z: at + ways @ vec(math.sin(math.radians(angle)) * r, -math.cos(math.radians(angle)) * r * OVAL, z) * k
 
@@ -174,7 +194,7 @@ def hat(cut, w, wind=(0, 0, 0)):
         wall = r - (waist + (3.31 - waist) * flare)
         top = z - HIGH - .82 * smooth(CREASE, 3.15, r)
         h = np.maximum(.25 - np.abs(wall - top), 0)
-        return np.maximum(np.maximum(wall, top) + h * h, .2 - z)
+        return hollow(q, np.maximum(np.maximum(wall, top) + h * h, .2 - z))
 
     def made_crown():
         def colours(q, way):
@@ -182,7 +202,7 @@ def hat(cut, w, wind=(0, 0, 0)):
             name = np.full(len(q), 'hat', '<U10')
             name[(np.abs(np.hypot(x, y) - CREASE) < .17) & (z > 3.25)] = 'pan'
             name[(z > 2.67) & (z < HIGH - .11)] = 'seam'
-            return name
+            return lined(name, q, way)
         places, triangles, normals = skin(crown, (-3.9, -4.0, .1), (3.9, 4.0, 4.9), .08)
         places, triangles, normals, names = painted(places, triangles, normals, colours, 2)
         return [(at + places * k @ ways.T, triangles, normals @ ways.T, names)]
@@ -470,8 +490,8 @@ def head_and_hat(cut, w, p, pose):
     start = w.head_at + w.head_ways @ vec(0, .43, .20) * size
     braid = [to_head(start + np.asarray(q) - np.asarray(p['plait'][0])) for q in p['plait']]
     top, ways = hat_at(w)
-    head_on(cut, w, face, [('hair', job) for job in taper_hair(np.asarray(p['locks']) @ w.head_ways / size, braid)], taper_marks(face), keep=lambda q, top=top, ways=ways: (q - top) @ ways[:, 2] - .05)
-    hat(cut, w, p['wind'] if pose == 'swing' else (0, 0, 0))
+    head_on(cut, w, face, [('hair', job) for job in taper_hair(np.asarray(p['locks']) @ w.head_ways / size, braid)], taper_marks(face), keep=lambda q, top=top, ways=ways: (q - top) @ ways[:, 2] - .05, rest=('hair top', over_the_top()))
+    hat(cut, w, p['wind'] if pose == 'swing' else (0, 0, 0), p.get('hat_off'))
     cut.face = w.head_at, w.head_ways, size
     cut.flush = 'head', 'skin', w.head_at, w.head_ways, size, face.s.get('flush', ())
     # Her hat throws one clean shade over brow and eyes, deeper on the side away from the light. Her right cheekbone stays in it
