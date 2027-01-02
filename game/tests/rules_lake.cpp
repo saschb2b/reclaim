@@ -28,6 +28,7 @@ void watch(const Play& base) {
             g.press();
             if (g.passed != count) {
                 if (!seed) printf("Board %d at %.2f, gap %.2f\n", g.passed, g.time, g.time - last);
+                if (g.passed == 6 && std::abs(g.time - last - 8) >= 0.5) printf("Seed %d late after %.2f\n", seed, g.time - last);
                 if (g.passed == 6) check(std::abs(g.time - last - 8) < 0.5, "the last one still comes late");
                 last = g.time;
             }
@@ -45,6 +46,8 @@ void watch(const Play& base) {
             if (!seed) printf("Hill %d %.1f %.1f trip %d bend %d state %d\n", w.k, w.x, w.y, int(w.trip), w.next, int(w.state));
             slept &= drank[w.k] && w.trip == Beast::kShore && w.state == Beast::kSleep;
         }
+        if (!slept) for (const Beast& w : g.wolves) if (w.trip != Beast::kShore)
+            printf("Missed %d at seed %d: %.0f %.0f trip %d bend %d going to %.0f %.0f\n", w.k, seed, w.x, w.y, int(w.trip), w.next, w.destination.x, w.destination.y);
         all += slept && !noticed && g.passed == 6;
         if (!seed) {
             for (const Person& p : g.people) {
