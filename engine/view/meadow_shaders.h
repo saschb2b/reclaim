@@ -15,6 +15,7 @@ constexpr const char* kMeadowCorner = R"(
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
 uniform vec4 Heavy[16];   // what lies on the grass and presses it down, how far around it, and which way it combs that (look.cpp). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
+uniform float Grows;     // how long that takes
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
 #endif
@@ -77,6 +78,8 @@ vec2 bent(float lean) {
     return far > most ? to * (most / far) : to;
 #endif
 }
+// How much of its height it has, so many days of ours after it began: a fifth soon, half before the first day is over, all of it after two
+float grown(float days) { return 0.56 * pow(clamp(days / 0.7, 0.0, 1.0), 0.38) + 0.44 * smoothstep(0.45, 2.0, days); }
 // The place of this corner. `up` is what a pixel of height adds to it.
 vec3 unfold(vec3 up) {
     float shape = floor(in_Colour.a * 255.0 + 0.5), size = in_TextureCoord.x;
@@ -86,7 +89,7 @@ vec3 unfold(vec3 up) {
     float wide = take(size, 64.0) / 8.0;
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
-    float burnt = 0.0;
+    float burnt = 0.0, young = 0.0, sodden = 0.0;
 #ifndef BLADE_PAGE
     float grows = floor(in_TextureCoord.y * 0.5), when = fract(in_TextureCoord.y) * 4.0;
     if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
@@ -100,9 +103,16 @@ vec3 unfold(vec3 up) {
         if (kind > 0.5 && kind < 6.5) wide *= 1.0 - smoothstep(0.20, 0.60, burnt);  // Flowers are gone first.
     } else if (grows > 1.5) {
         float since = Wake - when;
-        float there = grows < 3.5 ? smoothstep(0.0, 0.05, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
-        wide *= there;
+        float there = grows < 2.5 ? (Grows > 0.1 ? grown(since) : smoothstep(0.0, Grows, since)) : grows < 3.5 ? smoothstep(0.0, 0.004, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
+        if (grows > 6.5) there = smoothstep(0.0, 0.0012, since) * (1.0 - smoothstep(0.0055, 0.0085, since));
+        wide *= Grows > 0.1 && grows < 2.5 ? smoothstep(0.0, 0.22, there) * (0.62 + 0.38 * there) : there;
         high *= there;
+        if (Grows > 0.1 && grows < 2.5) young = 1.0 - smoothstep(0.10, 1.75, since);
+        if (Grows > 0.1 && grows > 3.5 && grows < 5.5) {
+            // Old straw drinks the first rain and gets dark. Then it is grey, sinks, and lies down when the green is higher.
+            sodden = smoothstep(0.004, 0.05, Wake) * (1.0 - 0.50 * smoothstep(0.35, 0.75, Wake));
+            high *= 1.0 - 0.45 * smoothstep(-0.9, 0.0, since);
+        }
     }
 #endif
     corner = vec2(turn > 0.5 && turn < 2.5 ? 1.0 : -1.0, turn > 1.5 ? 1.0 : 0.0);
@@ -112,6 +122,8 @@ vec3 unfold(vec3 up) {
         kind = 0.0;
         spread.z += 2.0;
     }
+    // How young or how wet a blade is goes along with its colour (colour_of), in 31 steps.
+    if (kind < 0.5 && burnt <= 0.0 && max(young, sodden) > 0.016) spread.z = -1.01 - floor(max(young, sodden) * 31.0) - 0.98 * in_Colour.r - (spread.z > 1.5 ? 40.0 : 0.0);
     if (burnt > 0.0 && kind < 0.5) spread.z = 4.0 + min(burnt, 0.99);
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
@@ -135,6 +147,7 @@ vec3 unfold(vec3 up) {
         up = -up;
     }
     float lean = (floor(in_Colour.b * 255.0 + 0.5) - 128.0) / 16.0;
+    if (kind < 0.5) lean *= 1.0 - 0.75 * young;  // A shoot stands up.
     vec2 to = bent(lean) * (1.0 - covered);
     wide *= 1.0 - covered;
     high *= 1.0 - covered;
@@ -235,6 +248,14 @@ float blade(float which, float count, out vec3 seen) {
     return clamp((thick - abs(on.x - middle)) * Canvas.z + 0.5, 0.0, min(thick * Canvas.z * 2.0, 1.0)) * smoothstep(0.0, 0.24, along);
 }
 vec3 colour_of(vec3 seen, float hue) {
+    float aged = 0.0, wet = 0.0;
+    if (hue < -0.5) {  // young, or straw that is wet (unfold)
+        float says = -1.0 - hue;
+        wet = step(39.5, says);
+        says -= 40.0 * wet;
+        aged = floor(says) / 31.0;
+        hue = clamp((fract(says) - 0.01) / 0.98, 0.0, 1.0) + 2.0 * wet;
+    }
     vec3 root = mix(vec3(0.05, 0.24, 0.15), vec3(0.12, 0.33, 0.11), hue), tip = mix(vec3(0.24, 0.63, 0.36), vec3(0.67, 0.90, 0.36), hue);
     if (hue > 3.5) {
         // It burns: first it gets brown, and then black.
@@ -245,12 +266,16 @@ vec3 colour_of(vec3 seen, float hue) {
         root = mix(vec3(0.24, 0.19, 0.09), vec3(0.30, 0.27, 0.11), hue - 2.0);
         tip = mix(vec3(0.80, 0.66, 0.36), vec3(0.78, 0.78, 0.40), hue - 2.0);
     }
+    // A shoot is pale and yellow, because it has no strength yet. Wet straw is darker and warmer than dry straw, and grey when it has dried again.
+    float soaked = smoothstep(0.5, 1.0, aged), old = smoothstep(0.0, 0.5, aged);
+    root = mix(root, vec3(0.36, 0.46, 0.15), aged * (1.0 - wet)), tip = mix(tip, vec3(0.86, 0.98, 0.42), aged * (1.0 - wet));
+    root = mix(root, mix(vec3(0.24, 0.20, 0.13), vec3(0.21, 0.15, 0.08), soaked), old * wet), tip = mix(tip, mix(vec3(0.60, 0.54, 0.39), vec3(0.64, 0.46, 0.22), soaked), old * wet);
     float up = seen.x;
     // It is folded along its middle, and one half lies in the light.
     return mix(root, tip, up * (0.45 + 0.55 * up)) * ((0.86 + 0.26 * seen.z) * (1.0 + 0.13 * clamp(seen.y * -4.0, -1.0, 1.0)));
 }
 vec4 blades(float count) {
-    float up = on.y, hue = on.z > 1.5 ? on.z : clamp(on.z, 0.0, 1.0);
+    float up = on.y, hue = on.z > 1.5 || on.z < -0.5 ? on.z : clamp(on.z, 0.0, 1.0);
     vec3 first, second;
     float place = ((on.x - card.z * (up * up - up)) / (card.x * (1.0 + 0.28 * up * up)) * 0.5 + 0.5) * count, number = clamp(floor(place), 0.0, count - 1.0);
     float there = blade(number, count, first);
@@ -540,7 +565,7 @@ varying vec4 air;
 varying float rooted;
 uniform float Level;     // whether it grows on a level floor, and not on top of a wall
 uniform vec4 SunFall;    // the last: how much a shadow takes of the main light
-uniform float OnBody;    // whether it grows on somebody: the shadow of others does not reach far up on them, as on their skin
+uniform float OnBody;    // 1: it grows on somebody: the shadow of others does not reach far up on them, as on their skin. Up to 2: and that one is awake
 uniform sampler2D Shadow;
 uniform sampler2D Noise;
 uniform float Time;
@@ -559,14 +584,17 @@ void main() {
     float up = clamp(on.y, 0.0, 1.0);
     vec3 colour = toned(seen.rgb, vec3(1.0 - 0.75 * keeps, 1.0, 1.0)) * (1.0 + 0.20 * air.y * up);
     float level = card.w > 24.5 && card.w < 31.5 ? 0.0 : Level;  // ivy has its root in the wall
-    vec4 dark = texture2D(Shadow, ground.xy) * (level * (1.0 - 0.7 * OnBody));
+    vec4 dark = texture2D(Shadow, ground.xy) * (level * (1.0 - 0.7 * min(OnBody, 1.0)));
 #ifndef CORNERS_READ
     vec2 reach = still_over(air.zw, max(34.0 - 34.0 * level, rooted), (1.5 - 1.5 * level) * LowSun.x);
 #endif
     dark.a = 1.0 - reach.x * (1.0 - dark.a);
-    sunned = 1.0 - SunFall.w * dark.a;
+    sunned = 1.0 - SunFall.w * left_by_clouds(air.zw, Ways.x) * dark.a;
     find_sky(1.0, reach.y);
-    vec3 key = key_there() * (let_through(shed.a, air.zw, Time) * moonlight(air.zw)), sky = Ambient * (air.x * (1.0 - 0.30 * Rain * dark.a)), lamps = shed.rgb * (1.0 - dot(ground.zw, dark.gb));
+    // Whoever hunts gets more light from the sky where a cloud takes that of the sun, or it would be gone in the shade. Asleep it is a piece of the land.
+    float is_one = 0.5 * max(OnBody - 1.0, 0.0);
+    sunned = mix(sunned, 1.0, is_one);
+    vec3 key = key_there() * (let_through(shed.a, air.zw, Time) * moonlight(air.zw)), sky = Ambient * (air.x * (1.0 - 0.30 * Rain * dark.a) * (1.0 + 1.4 * is_one * (1.0 - let_through(1.0, air.zw, Time)))), lamps = shed.rgb * (1.0 - dot(ground.zw, dark.gb));
     vec3 much = sky * (skyed * reach.y) + key * sunned;
     vec3 dark_there = as_dark(much + lamps, sky + key + lamps);
     much = Night.z > 0.0 ? dappled(mix(much + lamps, dark_there, 0.5), Key * shed.a, air.zw, sunned, through_crowns(air.zw, 0.5 * up - 0.2)) : dark_there;

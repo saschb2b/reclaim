@@ -120,6 +120,15 @@ bool older(const std::string& path) {
     };
     if (!shorten(10, 1 + 107 + Talk::kMany + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     if (loaded.land.ground[boards] != Ground::kBoards || loaded.land.grass[boards] != 0) return false;
+    // A day after the stone a save comes back in the middle of it. In the older ones all of the water came in the one film, so it is all there.
+    Rules brook;
+    brook.start_heath();
+    brook.hero.jar = true;
+    brook.place_ashes();
+    for (int step = 0; step < 2 * 60; step++) brook.step(1.0 / 60, {});
+    if (!save.write(brook) || save.load(loaded) != Read::kReady || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || !beyond::read_file(path + "/journey", file)) return false;
+    if (!shorten(14, 1) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
+    if (!shorten(13, 0) || loaded.wake != kLongAgo || loaded.cut.on() || !loaded.have[kWind] || loaded.on[kWind] != kSweep || loaded.garden != 1 || loaded.leaves.size() < 6 || loaded.sheep.empty() || loaded.places.size() != 3) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -134,11 +143,11 @@ bool older(const std::string& path) {
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 14) return false;
-    for (uint8_t version = 13; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 15) return false;
+    for (uint8_t version = 14; version > 0; version--) {
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 13 ? 1 : version == 12 ? 107 + Talk::kMany : version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 14 ? 1 : version == 13 ? 0 : version == 12 ? 107 + Talk::kMany : version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         if (!shorten(version, drop)) return false;
         if (loaded.talk.on() || loaded.jar.is_down || loaded.stool != 0 || loaded.talked[Talk::kHat] != 0) return false;

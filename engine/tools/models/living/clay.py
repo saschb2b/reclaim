@@ -282,6 +282,7 @@ def okka():
 
 def fenna():
     t = Two('fenna', .7, head=1.24, skirt=.7, coat=DOG, hair=WOOD, bun=True)
+    t.sits(-4.4, 10, 26, hands=((2.2, 6.2, 5.4, 30, .7),) * 2)
     t.stands(1.2, high=lambda u: .5 * abs(wave(u)), aside=lambda u: .5 * wave(u), tilt=lambda u: 5 * wave(u), hands=((5.4, 7.6, 0, 0, .6),) * 2)
     t.walks(20, hop=1.6, bends=8, swings=4)
     return t.r
@@ -289,6 +290,7 @@ def fenna():
 
 def tjark():
     t = Two('tjark', 1.08, coat=STRAW, hair=WOOD, staff=True)
+    t.sits(-4.2, 12, 12, hands=((4.2, 8.4, 5.6, 0, .6), (3, 4.6, 5.6, 30, .8)))  # the staff stands beside his knee
     # He leans on his staff as if there were always wind.
     t.stands(5, tilt=-9, aside=1.6, hands=((5.4, 9.6, 3.4, 0, .6), (3.4, 9, 2.4, 0, .8)), feet=((1.4, 0, .6, 0), (3, 0, -.6, 0)), chest=(8, 0, -4), head=lambda u: (2, 10 * wave(u), 6))
     t.walks(18, bends=9, hands=((5.4, 9, 4, 0, .6), (4.5, 7, 0, 0, .4)))

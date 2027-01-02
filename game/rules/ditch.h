@@ -18,7 +18,7 @@ constexpr Boards kCrossing{484, 800, 48, 36, 2.8};
 struct Ditch {
     double inside = -1e9;  // how far from its nearer bank, below 0 outside of it
     double deep = 0;       // so much of the ground is gone there, in pixels
-    double when = 0;       // and when the water gets there
+    double along = 0;      // from 0 at the lake to 1 at its end. When the water gets there is for coming.h
 };
 Ditch ditch_at(double x, double y);
 
