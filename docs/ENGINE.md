@@ -35,6 +35,12 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**If the game stops.** The engine can send just its crash line to a file of its own.
+During play that is `stopped.txt` in the game's save folder. Ordinary errors go there too.
+Each line gives the start time in UTC, the version, what the game was doing and the exit code.
+A clean end removes an empty file and keeps earlier errors. Nothing leaves the computer.
+For [a recording](TESTING.md) another process waits for the game, since a forced stop can leave no time to write.
+
 **Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
 We added the line of fire with the same blend as the other particles.
 `LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
