@@ -6,6 +6,7 @@
 #include "game/rules/fallen.h"
 #include "game/look/things.h"
 #include "game/look/trees.h"
+#include "game/rules/coming.h"
 #include "game/rules/indoors.h"
 
 namespace reclaim {
@@ -100,7 +101,7 @@ bool Undergrowth::is_brim(size_t cell) const {
 Undergrowth::Place Undergrowth::place_at(double x, double y) const {
     Place place{};
     place.inside = inside_at(x, y);
-    for (const Thing* const tree : trees_) place.shade = std::max(place.shade, tree->r * (1 - smooth(16, 50, length(x - tree->x, (y - tree->y) * 1.2))));
+    for (const Thing* const tree : trees_) if (!stays_dead(land_, *tree)) place.shade = std::max(place.shade, tree->r * (1 - smooth(16, 50, length(x - tree->x, (y - tree->y) * 1.2))));
     place.shade = std::min(place.shade, 1.0);
     place.bank = smooth(-36, -7, place.inside);
     const int c = std::clamp(static_cast<int>(std::floor(x / kCell)) - column_, 0, columns_ - 1), r = std::clamp(static_cast<int>(std::floor(y / kCell)) - row_, 0, rows_ - 1);
@@ -123,6 +124,7 @@ void Undergrowth::plant(Planter& planter) const {
             cover_.at(x, y).there > hash(x, y, 651) ? plant_cover(planter, column, row) : plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
+            if (land_.comes_slowly) plant_shoots(planter, column, row);
         }
     }
     plant_groups(planter), plant_joints(planter);
@@ -152,6 +154,13 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
         if (dice() < 0.05) planter.add_tuft(across(), down(), 1.6, 3, 3 + 3 * dice(), Planter::kStraw);
+        if (!land_.comes_slowly) return;
+        // What has lain there for years goes ahead of the water in a dark heap, and stays in two lines where that reaches the banks.
+        const double inside = inside_at(x0 + 4, y0 + 4), at_bank = 1 - smooth(1.5, 7, std::fabs(inside - 1));
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsTaken));
+        for (int n = 0; n < 5; n++) dice() < 0.4 ? planter.add_fallen(across(), down()) : planter.add_leaf(across(), down(), 0.30 * dice());
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsLeft));
+        for (int n = 0; n < 3; n++) if (dice() < 0.55 * at_bank) dice() < 0.6 ? planter.add_fallen(across(), down()) : planter.add_leaf(across(), down(), 0.35 * dice());
         return;
     }
     if (ground == Ground::kSand) {
@@ -424,10 +433,35 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
     const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, much = static_cast<double>(land_.reed[cell(column, row)]);
     const Own own{x0 + 3, y0 + 5};
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
-    for (int n = 0; n < 2; n++) planter.add_tuft(x0 + 8 * own(n), y0 + 0.5 + 7 * own(10 + n), 1.8, 4, 9 + 6 * own(20 + n) * much, Planter::kStraw);
+    for (int n = 0; n < 2; n++) planter.add_tuft(x0 + 8 * own(n), y0 + 0.5 + 7 * own(10 + n), 1.8, 4, 5 + 10 * own(20 + n) * much, Planter::kStraw);
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
-    planter.set_hue(0.2);
-    for (int n = 0; n < 3; n++) planter.add_tuft(x0 + 8 * own(30 + n), y0 + 0.5 + 7 * own(40 + n), 1.9, 5, 11 + 4.8 * own(50 + n) * much, Planter::kGreen);
+    for (int n = 0; n < 4; n++) {
+        const double x = x0 + 8 * own(30 + n), y = y0 + 0.5 + 7 * own(40 + n);
+        // Darker than the grass at the bank, and darkest where it stands in the water
+        for (int part = 0; part < 3; part++) {
+            const double high = (5.5 + (7.0 + 3.2 * own(50 + n)) * much) * (part == 0 ? 1 : part == 1 ? 0.72 : 0.40);
+            MeadowCard card;
+            card.kind = MeadowCard::kBlades, card.x = x + own(60 + 3 * n + part) - 0.5, card.y = y - 1 + 1.1 * part, card.wide = 1.9 + 0.2 * part, card.high = high, card.count = 5;
+            card.lean = (own(70 + 3 * n + part) - 0.5) * 3, card.number = own(80 + 3 * n + part), card.hue = 0.15 + 0.25 * own(90 + n), card.light = part == 2 ? 0.34 : 0.72;
+            planter.add(card);
+        }
+    }
+}
+
+// The first of all that comes, where the earth is bare and has stayed wet: along the lines that the water has left, and further up between the straw. They stand in small
+// groups, and later the grass is higher than they are.
+void Undergrowth::plant_shoots(Planter& planter, int column, int row) const {
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, inside = inside_at(x0 + 4, y0 + 4);
+    if (inside > 0.5 || inside < -64 || land_.solid[cell(column, row)] || land_.ground[cell(column, row)] == Ground::kPath) return;
+    const Own own{x0 + 1, y0 + 7};
+    const double at_line = 1 - smooth(4, 16, -inside), group = patch(x0, y0, 21, 0.44, 0.66, 49);
+    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsShoot));
+    planter.set_hue(0.9);
+    for (int n = 0; n < 7; n++) {
+        const double x = x0 + 8 * own(n), y = y0 + 0.5 + 7 * own(10 + n);
+        if (own(20 + n) > group * (0.20 + 0.62 * at_line) || inside_at(x, y) > -1.2) continue;
+        planter.add_tuft(x, y, own.between(30 + n, 1.3, 2.1), 4, own.between(40 + n, 4.6, 8.6), Planter::kGreen);
+    }
 }
 
 // Around a trunk it is damp and nobody walks: ferns at its sides, moss between its roots, mushrooms before them and leaves all around.

@@ -175,7 +175,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
     switch (beast.state) {
     case Beast::kRest:
         if (goes) is("walks", 0.35);
-        else is(beast.drinks && (!state.awake || (state.clock > 0.4 && state.clock < 0.6)) ? "drinks" : "rests", 0.6);
+        else is(beast.drinks ? "drinks" : "rests", 0.6);
         break;
     case Beast::kGuard: is(goes ? "walks" : standing(beast, state.bowl), 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
@@ -292,7 +292,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.turned = degrees_of(person.dir);
     shown.is_there = !person.inside;
     shown.half = 6;
-    const bool sits = person.seat || (person.kind == Person::kJelle && !state.awake);  // He sits at a wheel that does not turn.
+    const bool sits = person.seat || (person.kind == Person::kJelle && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
     // What they do in a talk (Talk::Step). Movements of their own for the knuckle on the lid, the foot at the stool and the hand on the sleeve can go here.
     if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
@@ -536,7 +536,10 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     }
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
-        if ((one.kind >= kHer && one.kind <= kJelle && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
+        // The yard stays, but not everybody in it does. In autumn only Harm is there.
+        if (one.kind >= kHer && one.kind <= kJelle &&
+            std::none_of(state.people.begin(), state.people.end(), [&](const Person& person) { return one.kind == kHer + person.kind; })) continue;
+        if (one.kind == kSheep && state.sheep.empty()) continue;
         Stand stand;
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;
         stand.living = &one.living;

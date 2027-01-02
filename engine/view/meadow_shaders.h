@@ -15,6 +15,7 @@ constexpr const char* kMeadowCorner = R"(
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
 uniform vec4 Heavy[16];   // what lies on the grass and presses it down, how far around it, and which way it combs that (look.cpp). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
+uniform float Grows;     // how long that takes
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
 #endif
@@ -77,6 +78,9 @@ vec2 bent(float lean) {
     return far > most ? to * (most / far) : to;
 #endif
 }
+// How much of its height it has, so many days of ours after it began: a fifth soon, half before the first day is over, all of it after two
+const float kStaysLight = 0.36;  // So much of the yellow of a shoot is left for good.
+float grown(float days) { return 0.56 * pow(clamp(days / 0.7, 0.0, 1.0), 0.38) + 0.44 * smoothstep(0.45, 2.0, days); }
 // The place of this corner. `up` is what a pixel of height adds to it.
 vec3 unfold(vec3 up) {
     float shape = floor(in_Colour.a * 255.0 + 0.5), size = in_TextureCoord.x;
@@ -86,7 +90,7 @@ vec3 unfold(vec3 up) {
     float wide = take(size, 64.0) / 8.0;
     high = take(size, 128.0) / 8.0;
     number = size / 63.0;
-    float burnt = 0.0;
+    float burnt = 0.0, young = 0.0, sodden = 0.0;
 #ifndef BLADE_PAGE
     float grows = floor(in_TextureCoord.y * 0.5), when = fract(in_TextureCoord.y) * 4.0;
     if (in_TextureCoord.y < 0.0) {  // the same of one that shows a picture
@@ -100,9 +104,18 @@ vec3 unfold(vec3 up) {
         if (kind > 0.5 && kind < 6.5) wide *= 1.0 - smoothstep(0.20, 0.60, burnt);  // Flowers are gone first.
     } else if (grows > 1.5) {
         float since = Wake - when;
-        float there = grows < 3.5 ? smoothstep(0.0, 0.05, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
-        wide *= there;
+        float there = grows < 2.5 ? (Grows > 0.1 ? grown(since) : smoothstep(0.0, Grows, since)) : grows < 3.5 ? smoothstep(0.0, 0.004, since) : grows < 5.5 ? 1.0 - smoothstep(-0.02, 0.02, since) : 0.0;
+        if (grows > 6.5) there = smoothstep(0.0, 0.0012, since) * (1.0 - smoothstep(0.0055, 0.0085, since));
+        wide *= Grows > 0.1 && grows < 2.5 ? smoothstep(0.0, 0.22, there) * (0.62 + 0.38 * there) : there;
         high *= there;
+        float full = Grows > 0.1 && grows < 2.5 ? smoothstep(1.2, 2.4, since) : 0.0;  // On the third day it is higher and thicker, but no darker.
+        high *= 1.0 + 0.20 * full, wide *= 1.0 + 0.16 * full;
+        if (Grows > 0.1 && grows < 2.5) young = max(1.0 - smoothstep(0.10, 1.75, since), kStaysLight) * smoothstep(0.45, 0.95, in_Colour.g);  // What grows darker, as reed does, never gets so pale.
+        if (Grows > 0.1 && grows > 3.5 && grows < 5.5) {
+            // Old straw drinks the first rain and gets dark. Then it is grey, sinks, and lies down when the green is higher.
+            sodden = smoothstep(0.004, 0.05, Wake) * (1.0 - 0.50 * smoothstep(0.35, 0.75, Wake));
+            high *= 1.0 - 0.45 * smoothstep(-0.9, 0.0, since);
+        }
     }
 #endif
     corner = vec2(turn > 0.5 && turn < 2.5 ? 1.0 : -1.0, turn > 1.5 ? 1.0 : 0.0);
@@ -112,6 +125,8 @@ vec3 unfold(vec3 up) {
         kind = 0.0;
         spread.z += 2.0;
     }
+    // How young or how wet a blade is goes along with its colour (colour_of), in 31 steps.
+    if (kind < 0.5 && burnt <= 0.0 && max(young, sodden) > 0.016) spread.z = -1.01 - floor(max(young, sodden) * 31.0) - 0.98 * in_Colour.r - (spread.z > 1.5 ? 40.0 : 0.0);
     if (burnt > 0.0 && kind < 0.5) spread.z = 4.0 + min(burnt, 0.99);
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
@@ -135,6 +150,7 @@ vec3 unfold(vec3 up) {
         up = -up;
     }
     float lean = (floor(in_Colour.b * 255.0 + 0.5) - 128.0) / 16.0;
+    if (kind < 0.5) lean *= 1.0 - 0.75 * young;  // A shoot stands up.
     vec2 to = bent(lean) * (1.0 - covered);
     wide *= 1.0 - covered;
     high *= 1.0 - covered;
@@ -235,6 +251,14 @@ float blade(float which, float count, out vec3 seen) {
     return clamp((thick - abs(on.x - middle)) * Canvas.z + 0.5, 0.0, min(thick * Canvas.z * 2.0, 1.0)) * smoothstep(0.0, 0.24, along);
 }
 vec3 colour_of(vec3 seen, float hue) {
+    float aged = 0.0, wet = 0.0;
+    if (hue < -0.5) {  // young, or straw that is wet (unfold)
+        float says = -1.0 - hue;
+        wet = step(39.5, says);
+        says -= 40.0 * wet;
+        aged = floor(says) / 31.0;
+        hue = clamp((fract(says) - 0.01) / 0.98, 0.0, 1.0) + 2.0 * wet;
+    }
     vec3 root = mix(vec3(0.05, 0.24, 0.15), vec3(0.12, 0.33, 0.11), hue), tip = mix(vec3(0.24, 0.63, 0.36), vec3(0.67, 0.90, 0.36), hue);
     if (hue > 3.5) {
         // It burns: first it gets brown, and then black.
@@ -245,12 +269,16 @@ vec3 colour_of(vec3 seen, float hue) {
         root = mix(vec3(0.24, 0.19, 0.09), vec3(0.30, 0.27, 0.11), hue - 2.0);
         tip = mix(vec3(0.80, 0.66, 0.36), vec3(0.78, 0.78, 0.40), hue - 2.0);
     }
+    // A shoot is pale and yellow, because it has no strength yet. Wet straw is darker and greyer than dry straw, and lighter again when it has dried.
+    float soaked = smoothstep(0.5, 1.0, aged), old = smoothstep(0.0, 0.5, aged);
+    root = mix(root, vec3(0.36, 0.46, 0.15), aged * (1.0 - wet)), tip = mix(tip, vec3(0.86, 0.98, 0.42), aged * (1.0 - wet));
+    root = mix(root, mix(vec3(0.24, 0.20, 0.13), vec3(0.17, 0.14, 0.10), soaked), old * wet), tip = mix(tip, mix(vec3(0.60, 0.54, 0.39), vec3(0.53, 0.45, 0.32), soaked), old * wet);
     float up = seen.x;
     // It is folded along its middle, and one half lies in the light.
     return mix(root, tip, up * (0.45 + 0.55 * up)) * ((0.86 + 0.26 * seen.z) * (1.0 + 0.13 * clamp(seen.y * -4.0, -1.0, 1.0)));
 }
 vec4 blades(float count) {
-    float up = on.y, hue = on.z > 1.5 ? on.z : clamp(on.z, 0.0, 1.0);
+    float up = on.y, hue = on.z > 1.5 || on.z < -0.5 ? on.z : clamp(on.z, 0.0, 1.0);
     vec3 first, second;
     float place = ((on.x - card.z * (up * up - up)) / (card.x * (1.0 + 0.28 * up * up)) * 0.5 + 0.5) * count, number = clamp(floor(place), 0.0, count - 1.0);
     float there = blade(number, count, first);
@@ -311,7 +339,7 @@ vec4 clover() {
         return vec4(colour * (0.80 + 0.20 * cos(turn * 9.0) * smoothstep(0.2, 0.7, far)), clamp((0.74 + 0.08 * cos(turn * 9.0) - far) * size + 0.5, 0.0, 1.0));
     }
     float lobe = abs(cos(turn * 1.5 + on.w * 6.0)), edge = 0.42 + 0.58 * sqrt(lobe) - 0.12 * smoothstep(0.90, 1.0, lobe);
-    vec3 colour = mix(vec3(0.14, 0.44, 0.22), vec3(0.36, 0.72, 0.34), far * lobe);
+    vec3 colour = mix(vec3(0.17, 0.43, 0.16), vec3(0.45, 0.73, 0.27), far * lobe);
     // Every leaf has a pale mark.
     colour = mix(colour, vec3(0.64, 0.86, 0.58), 0.7 * smoothstep(0.10, 0.0, abs(far - 0.42 * edge - 0.08)) * smoothstep(0.35, 0.7, lobe));
     return vec4(colour, clamp((edge - far) * size + 0.5, 0.0, 1.0));

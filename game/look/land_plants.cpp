@@ -7,6 +7,7 @@
 #include "game/look/land_model.h"
 #include "game/look/things.h"
 #include "game/look/undergrowth.h"
+#include "game/rules/coming.h"
 
 namespace reclaim {
 
@@ -53,8 +54,20 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         }
         const bool is_awake = grows > (U::kIsDry + U::kIsAwake) / 2;
         const double x = static_cast<double>(corner->x), y = static_cast<double>(corner->y);
-        const Meadow::Growing how = is_awake ? Meadow::kComes : Meadow::kGoes;
-        const double when = std::max(at_corner(piece.when, piece, x, y) + 0.05 * hash(x, y, 44), 0.0);
+        Meadow::Growing how = is_awake ? Meadow::kComes : Meadow::kGoes;
+        double when = std::max(at_corner(piece.when, piece, x, y) + 0.05 * hash(x, y, 44), 0.0);
+        if (land_.comes_slowly) {
+            const int kind = static_cast<int>(corner->colour >> 24 & 7);
+            const double own = hash(x, y, 44), water = at_corner(piece.when, piece, x, y), green = at_corner(piece.green, piece, x, y);
+            // One kind after the other: grass, what lies low, clover, ferns, and flowers at last
+            constexpr struct { double from, over; } kTurn[] = {{0.30, 0.45}, {1.75, 0.9}, {0.5, 0.6}, {0.7, 0.7}, {1.7, 0.8}, {0.35, 0.7}, {0, 0}, {0, 0.55}};
+            if (grows > (U::kIsTaken + U::kIsShoot) / 2) how = Meadow::kComes, when = green - 0.06 + 0.12 * own;
+            else if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
+            else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
+            else if (is_awake) when = at_corner(piece.inside, piece, x, y) > 0 ? green + 0.65 + 0.35 * own : green + kTurn[kind].from + kTurn[kind].over * own;  // Reed has to come up from below the water.
+            else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
+            when = std::min(when, kNeverComes);
+        }
         // In the pictures of the lighter qualities straw is greener than the straw of the others.
         const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
         for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour &= ~0xffu;

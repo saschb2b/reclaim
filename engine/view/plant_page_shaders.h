@@ -37,8 +37,10 @@ void show_card() {
     float row = floor((which + 0.5) / Cards[1].z);
     on = Cards[0].xy + vec2(which - row * Cards[1].z, row) * Cards[0].zw + vec2(corner.x * 0.5 + 0.5, 1.0 - corner.y) * Cards[1].xy;
     // All pictures of grass have the same green, also those of dry grass.
-    if (spread.z > 1.5) tint *= mix(Hues[2], Hues[3], in_Colour.r);
+    float says = spread.z < -0.5 ? -1.0 - spread.z : 0.0, wet = step(39.5, says), aged = floor(says - 40.0 * wet) / 31.0;  // as in colour_of
+    if (spread.z > 1.5 || wet > 0.5) tint *= mix(Hues[2], Hues[3], in_Colour.r);
     else if (kind < 0.5 || (kind > 2.5 && kind < 3.5)) tint *= mix(Hues[0], Hues[1], in_Colour.r);
+    tint *= mix(vec3(1.0), mix(vec3(1.9, 1.35, 1.0), mix(vec3(0.80, 0.80, 0.94), vec3(0.64, 0.64, 0.78), smoothstep(0.5, 1.0, aged)), wet), mix(aged, smoothstep(0.0, 0.5, aged), wet));
     if (spread.z > 3.5) tint *= mix(mix(vec3(1.0), vec3(0.64, 0.40, 0.26), smoothstep(4.0, 4.4, spread.z)), vec3(0.11, 0.10, 0.16), smoothstep(4.35, 4.8, spread.z));  // as in colour_of
 #ifndef SMALL
     // Where a room is dark, only the picture of a floor knows how far its light reaches. There a card finds that of the lamps itself.
@@ -79,6 +81,7 @@ void main() {
     float known = (Drawn.w + max(dot(normal, Drawn.xyz), 0.0)) * (1.0 - 0.22 * Night.z);
     leveled = 0.72;  // as in kPlantFull
     shed = limited(dull_light(at, normal, Strength.z, (1.0 - 0.75 * Shaded.x) * moonlight(at.xy), 0.35) + sun_on(at) + least_on(normal)) * ((1.0 - Shaded.y) * left * (1.0 + 0.45 * turned) / known);
+    shed *= mix(vec3(0.50, 0.38, 0.30), vec3(1.0), in_Colour.b);  // Its light is 1, but 0 for the pale picture of dead wood that shall have its bark.
 #ifndef SMALL
     ground = moonlit = vec3(0.0);
 #endif

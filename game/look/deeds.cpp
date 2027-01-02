@@ -75,6 +75,17 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
         }
     }
     last_shots_ = state.shots;
+    // A drink leaves small rings. They spread out from the wet side of the rim.
+    for (const Beast& w : state.wolves) {
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest) continue;
+        const double since = std::fmod(w.t, 1.8);
+        for (int crest = 0; crest < 3; crest++) {
+            const double after = since - 0.23 * crest;
+            if (after < 0 || after >= seconds) continue;
+            const double x = w.x + 22 * std::cos(w.dir), y = w.y + 22 * std::sin(w.dir);
+            if (state.depth_at(x, y) > 0) drinks_.push_back({x, y, crest});
+        }
+    }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
@@ -102,6 +113,20 @@ void Deeds::show(const Rules& state, Effects& effects) {
     bodies_.shades.clear();
     for (const Told& told : events_) if (told.waits <= 0) answer(state, told, fx);
     events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
+    for (const Ripple& drink : drinks_) {
+        // Only the leading crest has a trough. The two behind it just catch the sky.
+        constexpr float strength[] = {0.64f, 0.31f, 0.16f};
+        const float blue = as_float(state.night());
+        Particle ring = fx.at(drink.x, drink.y, 0.5);
+        ring.shape = Particle::kRing, ring.light = Particle::kShines;
+        ring.seed = drink.crest == 0 ? 32 : 0;
+        ring.colour = ring.last = Colour{1.15f, 0.70f, 0.30f} * (1 - blue) + Colour{0.44f, 0.58f, 0.78f} * blue;
+        // A ring grows thinner with age. Use its last, fine part and let the radius grow separately.
+        ring.life = 420, ring.age = 342, ring.size = 1, ring.grows = 0.33f;
+        ring.fades = 0.15f, ring.strength = strength[drink.crest];
+        fx.add(ring);
+    }
+    drinks_.clear();
     for (const Ring& ring : rings_) {
         const Particle at = fx.at(ring.x, ring.y);
         fx.wave(at, as_float(ring.r), static_cast<int>(ring.lasts * 60), ring.hard ? 0.9f : 0.6f);
@@ -128,7 +153,7 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) stands(state.jar.at, 3.3, add_jar);
+    if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
@@ -246,7 +271,7 @@ void Deeds::show_stroke(const Rules& state, Fx& fx) {
             if (i % 2) continue;
             Particle blade = there;
             blade.z += 4, blade.up = fx.between(0.6f, 1.2f), blade.across = as_float(std::cos(way) * 0.9), blade.down = as_float(std::sin(way) * 0.9);
-            fx.leaf(blade, fx.between(0.8f, 1.4f), state.awake || state.is_home() ? kFresh : kStraw, true);
+            fx.leaf(blade, fx.between(0.8f, 1.4f), state.is_home() || state.is_green(state.land.at(there_x, there_y)) ? kFresh : kStraw, true);
         } else if (is_wet) {
             fx.drops(there, 1, 9, 4);
         } else {
@@ -326,7 +351,7 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
             } else if (is_grass(state, x, y)) {
                 Particle blade = there;
                 blade.z += 4, blade.up = fx.between(0.5f, 1.3f), blade.across = as_float(gust.across / 60), blade.down = as_float(gust.down / 60);
-                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.awake ? kFresh : kStraw, fx.chance() < 0.6f);
+                fx.leaf(blade, fx.between(1.0f, 1.9f), state.is_home() || state.is_green(state.land.at(x, y)) ? kFresh : kStraw, fx.chance() < 0.6f);
             } else {
                 fx.roll_dust(there, way + aside * 0.5, as_float(speed * 0.16), 2.8f, 0.42f);
             }

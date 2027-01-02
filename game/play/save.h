@@ -37,6 +37,7 @@ private:
     bool put(const char* name, std::vector<uint8_t>& data);
     std::string folder_;
     bool locked_ = true, options_locked_ = true;
+    State::Part part_ = State::kJourney;
     int steps_ = 0, rests_ = 0;
     double dark_ = 0;
     bool home_ = true, awake_ = false, autumn_ = false, panel_ = false, sitting_ = false;

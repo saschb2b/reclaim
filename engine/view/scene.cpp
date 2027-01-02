@@ -14,6 +14,7 @@
 #include "view/shader_tools.h"
 #include "view/valley.h"
 #include "view/wall_styles.h"
+#include "view/wind.h"
 #include "view/window_uniforms.h"
 
 namespace beyond {
@@ -1026,11 +1027,17 @@ void Scene::drape_room(const Frame& frame, const RoomModel& room, Relief::Pass p
     put(graphics_, "Crag", is_crag(room.relief.wall_kind) ? (room.place.is_outdoors ? kSunnyRock : 1.0f) : 0.0f);
     look.put_polish(room, pass > Relief::kLower);
     const Colour evening = water_at_hour(frame.lighting, room);
-    put(graphics_, "Deep", {liquid.deep[0], liquid.deep[1], liquid.deep[2], liquid.deep[3] * evening.green});
-    put(graphics_, "Shallow", {liquid.shallow[0] * evening.red, liquid.shallow[1] * evening.green, liquid.shallow[2] * evening.blue, liquid.shallow[3]});
+    const float brown = room.floor == kOwnLand ? Wake::brown : 0;
+    put(graphics_, "Earthy", brown);
+    const auto earthy = [&](float clear, float full) { return clear + (full - clear) * brown; };
+    put(graphics_, "Deep", {earthy(liquid.deep[0], 0.27f), earthy(liquid.deep[1], 0.185f), earthy(liquid.deep[2], 0.105f), liquid.deep[3] * evening.green});
+    put(graphics_, "Shallow", {earthy(liquid.shallow[0], 0.52f) * evening.red, earthy(liquid.shallow[1], 0.375f) * evening.green, earthy(liquid.shallow[2], 0.225f) * evening.blue, liquid.shallow[3]});
     put(graphics_, "Web", liquid.web);
     put(graphics_, "Stream", liquid.stream);
-    put(graphics_, "Takes", liquid.takes);
+    constexpr float kEarthTakes[] = {0.085f, 0.115f, 0.155f, 3, 0.085f, 0.115f, 0.155f, 15};
+    float takes[8];
+    for (int i = 0; i < 8; i++) takes[i] = earthy(liquid.takes[i], kEarthTakes[i]);
+    put(graphics_, "Takes", takes);
     put(graphics_, "Ground", liquid.ground);
     // Without the sun the net on its bed is faint. The best qualities find out by themselves how much light falls straight on it.
     const float net = !is_full(quality_) && room.evening ? 0.7f : 1.0f;
