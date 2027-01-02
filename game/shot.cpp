@@ -207,7 +207,7 @@ int main(int argc, char** argv) {
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
-    rules.hero.dir = number("walk", given.count("sip") ? 180 : 90) * reclaim::kPi / 180;
+    rules.hero.dir = number("walk", 90) * reclaim::kPi / 180;
     rules.cut = {};
     if (given.count("few")) rules.wolves.resize(std::min(rules.wolves.size(), static_cast<size_t>(number("few", 3))));
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);

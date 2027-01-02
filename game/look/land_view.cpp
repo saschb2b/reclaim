@@ -418,10 +418,12 @@ void LandView::draw_afar() {
         const double from = high * i / kRows, to = high * (i + 1) / kRows;
         four(0, from, wide, to, from, to, packed(sky_at(from), 1), packed(sky_at(to), 1));
     }
-    for (int i = 0; i < 260; i++) {
-        const double aside = 3.2 * (noise(i * 7.31, 3.7, 41) - 0.5) * 2, up = kFar * (0.05 + 1.2 * noise(i * 3.17, 9.1, 42)), size = high / 224 * (0.25 + 0.35 * noise(i * 5.3, 1.9, 43));
-        const TiltedCamera::Point at = seen(aside, up);
-        const uint32_t light = static_cast<uint32_t>(std::lround(200 * static_cast<double>(hour_.stars) * (0.35 + 0.65 * noise(i * 2.7, 4.4, 44)))) << 24 | 0xfff0e0u;
+    const auto shines = [&](const Colour& of, double much) { return packed(of, much) & 0xffffffu; };  // It adds light and hides nothing.
+    for (int i = 0; i < 1800; i++) {
+        // Most of them are faint, and low over the hills the air takes them.
+        const double rise = noise(i * 3.17, 9.1, 42), faint = noise(i * 2.7, 4.4, 44), aside = 6.4 * (noise(i * 7.31, 3.7, 41) - 0.5), size = high / 224 * (0.22 + 0.5 * std::pow(faint, 6));
+        const TiltedCamera::Point at = seen(aside, kFar * (0.05 + 1.2 * rise));
+        const uint32_t light = shines({1, 0.94f, 0.88f}, static_cast<double>(hour_.stars) * smooth(0, 0.3, rise) * (0.12 + 0.88 * std::pow(faint, 3)));
         four(at.x, at.y, at.x + size, at.y + size, at.y, at.y + size, light, light);
     }
     const uint32_t dark = packed(mix(hour_.horizon, hour_.zenith, 0.5f), 0.45), plain_far = packed(hour_.horizon, 0.75), plain_near = packed(hour_.horizon, 0.5);
@@ -436,6 +438,19 @@ void LandView::draw_afar() {
         const TiltedCamera::Point left = seen(a, hill(a)), right = seen(b, hill(b));
         four(left.x, left.y, right.x, horizon + 0.3, right.y, horizon + 0.3, dark, dark);
     }
+    // The fire of the camp, far in the west. The stars go, and this stays.
+    const TiltedCamera::Point camp = seen(-0.37, 16);
+    const auto glow = [&](double size, double much) {
+        constexpr int kParts = 24;
+        const auto fades = [](double x) { const double left = 1 - x * x; return left > 0 ? left * left : 0; };
+        for (int row = 0; row < kParts; row++) for (int column = 0; column < kParts; column++) {
+            const double x = (column + 0.5) * 2 / kParts - 1, one = 2 * size / kParts, left = camp.x + size * (column * 2.0 / kParts - 1);
+            const auto at = [&](int of) { const double y = of * 2.0 / kParts - 1; return shines({1, 0.55f, 0.22f}, much * fades(std::sqrt(x * x + y * y))); };
+            const double up = camp.y + size * (row * 2.0 / kParts - 1);
+            four(left, up, left + one, up + one, up, up + one, at(row), at(row + 1));
+        }
+    };
+    if (hour_.stars > 0) glow(high * 0.045, 0.35), glow(high * 0.006, 1);
     graphics_.set_blend_factors(5, 6, 1, 2);
 }
 
