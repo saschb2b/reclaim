@@ -7,7 +7,7 @@ namespace reclaim {
 std::vector<Channel::Section> channel_of_the_heath() {
     constexpr double kBroad = 48, kFloor = -24;
     constexpr double kLine[][3] = {{498, 574, 0}, {526, 583, 4}, {556, 594, 17}, {582, 606, 24}, {604, 622, 24}, {613.7, 632.9, 24}, {614.3, 633.7, 0}, {641.7, 671.9, 0}, {642.3, 672.7, 24},
-                                   {650, 684, 24}, {670, 704, 22}, {694, 720, 14}, {720, 732, 2.5}, {744, 740, 2.5}, {768, 745, 13}, {800, 750, 9}, {850, 756, 0}};
+                                   {650, 684, 24}, {670, 704, 23}, {694, 720, 18.5}, {722, 732.7, 2.5}, {744, 740, 2.5}, {768, 745, 13}, {800, 750, 9}, {850, 756, 0}};
     std::vector<Channel::Section> line;
     for (const auto& one : kLine) line.push_back({one[0], one[1], kBroad, one[2], kFloor});
     return line;

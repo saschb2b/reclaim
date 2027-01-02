@@ -47,7 +47,9 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
             const Place here = place(left + long_ / 2);
             on += long_;
             const double closed = 1 - smooth(1, 9, here.deep), lost = noise(left / 40, side * 3.0, 524);
-            if (here.is_bridge || hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)) continue;
+            // Right after the bridge the near edge is whole. Without it the bed would look like paving in the sand.
+            const bool is_whole = side > 0 && left > bridge_to_ - 4 && here.deep > 9;
+            if (here.is_bridge || (!is_whole && (hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)))) continue;
             const double turns = (hash(left, side, 527) - 0.5) * 0.12;
             kerbs_.push_back({beside_way(here, side * (here.half + kKerb / 2 - 0.5)), {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526), two, side});
         }

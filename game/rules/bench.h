@@ -2,6 +2,7 @@
 #pragma once
 
 #include "game/rules/rules.h"
+#include "game/rules/yard_lines.h"
 
 namespace reclaim {
 
@@ -15,13 +16,10 @@ struct Creep {
 struct Bench {
     enum Round { kSix, kAgain, kTwelve, kGrown, kSwapped, kDone } round = kSix;
     enum Caught { kClear, kJam, kFeet } caught = kClear;
-    static constexpr Point kSeat = kHouse.bench, kGate{744, 266}, kWood{320, 304};
+    static constexpr Point kSeat = kHouse.bench, kGate{734, 296}, kClayGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
-    struct Print {
-        double when;
-        Point foot;
-        bool left;
-    };
+    using Print = State::Print;
+    static constexpr Point kBroom{268, 264}, kJar = Indoors::at(-58.4, -64.4), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
     Rules game;
     Body gran;
     Ear ear;
@@ -33,9 +31,13 @@ struct Bench {
     bool cup = true, noticed = false, looked = false, peeking = false;
     bool released = false, goat = false, broom = false, woodpile = false, ran = false, soap = false;
     std::string line;
+    int speaker = 0;
 
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);
+    void open(State::Part part = State::kSix);
+    void play(Input input);  // from Play to the end of Gran's turn
+    bool chasing() const { return game.hat.wearer == State::Hat::kNobody; }
     bool hat_away() const { return round == kAgain && caught == kJam; }
     void step(Input input);
     bool near() const {
@@ -43,7 +45,27 @@ struct Bench {
     }
 
 private:
-    void say(const char* words);
+    int held = 0;
+    enum Stage { kArrives, kSits, kHandsOver, kRuns, kWaits, kCloses, kBreaks, kTakesHat, kCreeps, kWrap } stage = kArrives;
+    double since = 0;
+    void enter(Stage next) { stage = next; since = 0; }
+    void later(Input input);
+    void leaves();
+    void autumn(Input input);
+    void river();
+    void twelve(Input input);
+    void grown(Input input);
+    void swapped(Input input);
+    void next_part();
+    void at_gate();
+    double flying = 0;
+    bool returning = false;
+    void play_six(Input input);
+    void chase(Input input);
+    void pose();
+    void say(Talk::Step words);
+    void call(Talk::Step words) { game.say(game.who_does(words), words.text); }
+    void listen(Input input) { Input reply; reply.act = input.act; game.step(1. / 60, reply); }
     void catch_her(Caught how);
     void record(Point at);
     void swap(const Input& input);

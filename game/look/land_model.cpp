@@ -237,6 +237,12 @@ double LandModel::at_corner(const std::vector<float>& of, const Piece& piece, do
     return lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), part), lerp(static_cast<double>(at[wide]), static_cast<double>(at[wide + 1]), part), down - row);
 }
 
+LandCorner LandModel::corner_of(const Piece& piece, size_t at) {
+    const size_t wide = static_cast<size_t>(piece.columns + 1);
+    return {piece.left + static_cast<double>(at % wide) * kCell, piece.top + static_cast<double>(at / wide) * kCell, static_cast<double>(piece.inside[at]),
+            static_cast<double>(piece.when[at]), static_cast<double>(piece.green[at]), static_cast<double>(piece.low[at])};
+}
+
 void LandModel::read(Piece& piece) const {
     constexpr double kSteep = 1.6;  // The banks of the ditch go down faster than those of the lake.
     for (int row = 0; row <= piece.rows; row++) {
@@ -250,6 +256,7 @@ void LandModel::read(Piece& piece) const {
             piece.when.push_back(static_cast<float>(coming.water)), piece.green.push_back(static_cast<float>(coming.green));
             // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
             if (land_.comes_slowly) piece.low.push_back(static_cast<float>(clamp(0.75 * smooth(-190, -12, water.inside) + 0.9 * (noise(x / 74, y / 58, 47) - 0.5) + 0.35 * (noise(x / 21, y / 17, 48) - 0.5) + 0.12, 0, 1)));
+            if (land_.comes_slowly) piece.greens.push_back(green_time(corner_of(piece, piece.inside.size() - 1)));
             double shade = 0;
             for (const Thing& thing : land_.things) {
                 if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60 && !stays_dead(land_, thing)) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
@@ -267,6 +274,8 @@ void LandModel::read(Piece& piece) const {
 // Below an edge the sky is half hidden, so it is dark there at every hour. That says at noon, too, which side is the higher one. Above 0 a place lies in this
 // shade, and below 0 on top, where wind and sun have bleached the earth.
 double LandModel::edge_at(double x, double y) const {
+    // Between the two walls of the old channel there is even less sky than below one edge.
+    if (const Channel::Reach bed = land_.channel.at(x, y); bed.inside() && bed.depth > 2) return 1.3 * smooth(2, 16, bed.depth);
     double least = 40, side = 0;
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kBank) {
@@ -818,13 +827,8 @@ void LandModel::lay(Scene& scene, const Rules& state) {
     for (const Piece& piece : pieces_) if (piece.model) cover(piece, is_through && piece.awake ? piece.awake : piece.dry);
     if (wake > 0 && is_slow) {
         // A place is dry, then wet and dark, and green long after that.
-        const auto corner_at = [](const Piece& piece, size_t at) {
-            const size_t wide = static_cast<size_t>(piece.columns + 1);
-            return LandCorner{piece.left + static_cast<double>(at % wide) * kCell, piece.top + static_cast<double>(at / wide) * kCell, static_cast<double>(piece.inside[at]),
-                              static_cast<double>(piece.when[at]), static_cast<double>(piece.green[at]), static_cast<double>(piece.low[at])};
-        };
-        by_cells(false, [&](const Piece& piece, size_t at) { return wet_there(corner_at(piece, at), wake); }, 0x1c130b);
-        by_cells(true, [&](const Piece& piece, size_t at) { return green_there(corner_at(piece, at), wake); });
+        by_cells(false, [&](const Piece& piece, size_t at) { return wet_there(corner_of(piece, at), wake); }, 0x1c130b);
+        by_cells(true, [&](const Piece& piece, size_t at) { return green_there(piece.greens[at], is_bed(static_cast<double>(piece.inside[at])), wake); });
     }
     if (wake > 0 && !is_slow && !is_through) by_cells(true, [&](const Piece& piece, size_t at) { return (wake - static_cast<double>(piece.when[at])) * 12; });
     graphics_.set_filter(true);

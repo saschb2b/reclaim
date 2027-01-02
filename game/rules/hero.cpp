@@ -184,7 +184,7 @@ void Rules::come_back() {
         wolf.hp = 4;
         if (!wolf.hunts() && wolf.state != Beast::kAlert) continue;
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = !awake && wolf.trip == Beast::kBed ? Beast::kSleep : Beast::kRest;
+        wolf.state = wolf.trip == Beast::kBed || wolf.trip == Beast::kToLake ? Beast::kSleep : Beast::kRest;
         wolf.suspects = wolf.t = 0, wolf.has_aim = false, wolf.ear = {};
     }
     for (Beast& one : sleepers) {

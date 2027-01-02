@@ -45,8 +45,8 @@ bool Rules::listen_down(Beast& w, double dt) {
         return true;
     }
     w.dir += turn(w.dir, std::atan2(w.aim.y - w.y, w.aim.x - w.x)) * std::min(1.0, dt * 7);
-    constexpr double kAgain = 0.25;  // As long as it stands there, sand falls and shows where.
-    if (std::floor(w.t / kAgain) > std::floor((w.t - dt) / kAgain)) tell(Event::kTrickles, w.x, w.y);
+    constexpr double kSecond = 0.25;  // As long as it stands there, sand falls and shows where.
+    if (std::floor(w.t / kSecond) > std::floor((w.t - dt) / kSecond)) tell(Event::kTrickles, w.x, w.y);
     if (below && w.t > kGrace) {
         // Two steps tell it where she is going. It jumps to the nearest place to that on the floor beside the bridge.
         const double ahead = (kBends + kFalls + 0.15) / w.t;
