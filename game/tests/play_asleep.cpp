@@ -172,6 +172,7 @@ bool leave(bool keys) {
         Hand hand;
         bool wrong = false, gate = false, heard = false, table = false, coals = false;
         int swept = 0;
+        double room = 1000;
         for (int i = 0; i < 5400 && g.opening != State::kJourney; ++i) {
             Input in = walk.press(b);
             if (i == seed) in.sweep = in.stone = true;
@@ -190,12 +191,23 @@ bool leave(bool keys) {
                 if (e.kind == Event::kBreath) heard = true;
             }
             if (g.at_bench && g.indoors.much == 1) {
-                if (g.hero.jar) table = true;
+                if (g.hero.jar && !table) {
+                    table = true;
+                    if (g.hero.x < Bench::kJar.x + 9) wrong = true;  // come to the free end
+                }
                 if (g.hearth_lit) coals = true;
+            }
+            if (g.talk.which == Talk::kHat) {
+                for (const Person& one : g.people) {
+                    room = std::min(room, length(one.x - g.hero.x, one.y - g.hero.y));
+                    for (const Person& other : g.people)
+                        if (&one != &other) room = std::min(room, length(one.x - other.x, one.y - other.y));
+                }
             }
             if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && !g.knife))) wrong = true;
         }
-        if (!wrong && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
+        if (seed == 1 || room < 24) std::printf("closest at the fire %.1f pixels\n", room);
+        if (!wrong && room >= 24 && room < 30 && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
         else {
             std::printf("seed %d at %.1f %.1f part %d, leg %d, bank %d, swept %d, gate %d, heard %d, wrong %d\n",
                         seed, g.hero.x, g.hero.y, g.opening, walk.along, walk.bank, swept, gate, heard, wrong);

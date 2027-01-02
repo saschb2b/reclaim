@@ -81,7 +81,10 @@ void Bench::autumn(Input input) {
             game.show_hint(kSweep);
         } else if (!h.jar) {
             game.hint = kOnNothing;
-            if (inside && offer(kJar, "Take Gran")) h.jar = true, game.jar = {};
+            if (inside && offer(kJar, "Take Gran")) {
+                h.dir = std::atan2(kJar.y - h.y, kJar.x - h.x);
+                h.jar = true, game.jar = {};
+            }
         } else if (!game.knife && !game.hearth_lit) {
             if (inside && offer(kCoals, "Blow")) {
                 h.dir = std::atan2(kCoals.y - h.y, kCoals.x - h.x);

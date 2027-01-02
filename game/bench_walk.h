@@ -117,12 +117,12 @@ struct FirstGame {
             if (watch == 35) in.sweep = true;
             if (watch > 70) return follow({h.x, h.y}, {298. + along * 32, 263});
         } else if (along < 9) {
-            constexpr Point way[] = {{470, 260}, {470, 193}, {393, 191}, {281, 191}, {281, 175}};
+            constexpr Point way[] = {{470, 260}, {470, 193}, {393, 191}, {290, 191}, {290, 172}};
             return follow({h.x, h.y}, way[along - 4]);
         } else if (!h.jar) {
             if (watch > 76) in.act = true, watch = 0;
         } else if (along < 12) {
-            constexpr Point way[] = {{281, 190}, {320, 190}, {320, 176}};
+            constexpr Point way[] = {{290, 190}, {320, 190}, {320, 176}};
             return follow({h.x, h.y}, way[along - 9]);
         } else if (!g.hearth_lit && !g.knife) {
             if (watch > 55) in.act = true, watch = 0;
@@ -138,7 +138,7 @@ struct FirstGame {
     int bank = 0, pause = 0;
     Input river(const Rules& g) {
         const auto& h = g.hero;
-        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {484, 840}, {484, 771}, {347, 782}, {342, 842}};
+        constexpr Point way[] = {{416, 1066}, {452, 1000}, {488, 954}, {495, 880}, {484, 840}, {484, 771}, {362, 782}, {353, 820}};
         if (bank < int(std::size(way))) {
             if (++pause < (bank ? 50 : 135)) return {};
             const double x = way[bank].x - h.x, y = way[bank].y - h.y, far = length(x, y);
