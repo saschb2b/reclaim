@@ -7,6 +7,8 @@
 
 #include "game/look/cover.h"
 #include "game/look/her_room.h"
+#include "game/rules/coming.h"
+#include "game/rules/wash.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
@@ -114,7 +116,22 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea && a.in_bed == b.in_bed;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.poured == b.poured && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea && a.in_bed == b.in_bed;
+}
+
+// Okka gives her washing water to the few beans beside her house (Rules::wash). The earth gets dark while it runs, and it has dried again some minutes later. What she took is gone from the tub
+// until the evening, when she fills it again.
+double poured(Thing::Kind kind, const Rules& state) {
+    constexpr double kSteps = 10, kTakes = 51, kHasPoured = 58, kDriesFrom = 90, kIsDry = 240;  // seconds of a morning
+    if (state.land.is_home || state.awake || state.opening != Rules::kJourney) return 0;
+    const double morning = (state.clock < Rules::kDawn ? state.clock + 1 - Rules::kDawn : state.clock - Rules::kDawn) * kDay;
+    for (const Person& one : state.people) {
+        if (one.work == Person::kToTub || one.work == Person::kWashes) return 0;
+        if (one.work == Person::kCarries) return kind == Thing::kTub ? 1 : 0;
+        if (one.work == Person::kWaters) return kind == Thing::kTub ? 1 : std::round(kSteps * smooth(0.35, 0.9, one.worked / Wash::kPour)) / kSteps;
+    }
+    if (kind == Thing::kTub) return morning >= kTakes && !state.is_night() ? 1 : 0;
+    return morning < kHasPoured ? 0 : std::round(kSteps * (1 - smooth(kDriesFrom, kIsDry, morning))) / kSteps;
 }
 
 // What gets green in days would have to be made anew in every picture. Nobody sees it grow, so it has a few states in a day, and each thing changes at a moment of its own.
@@ -687,6 +704,7 @@ void LandModel::build(size_t number) {
 LandModel::Growth LandModel::growth_of(const Thing& thing, const Land& land) {
     Growth growth;
     growth.when = land.is_home ? kNever : land.comes_slowly ? coming_at(thing.x, thing.y).green + 0.5 : std::min(water_at(thing.x, thing.y).when, kNever);
+    if (thing.kind == Thing::kBeans && land.comes_slowly) growth.when = beans_planted();
     growth.sleeps = land.comes_slowly && thing.kind == Thing::kTree && !stays_dead(land, thing);
     return growth;
 }
@@ -702,6 +720,8 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
         // It shows buds on the first day, short strands on the second, and many long ones on the third.
         look.sleeps = growth.sleeps, look.awake = state.awake && growth.sleeps ? clamp((state.wake - growth.when + 0.20) / 2.0, 0, 1) : 0;
     }
+    if (thing.kind == Thing::kBeans && is_slow) look.awake = state.awake && state.wake >= growth.when ? clamp(0.02 + (state.wake - growth.when) / kBeansClimb, 0, 1) : 0;
+    if (thing.kind == Thing::kDryBeans || thing.kind == Thing::kTub) look.poured = poured(thing.kind, state);
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;

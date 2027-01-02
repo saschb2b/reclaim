@@ -23,4 +23,15 @@ struct Ditch {
 Ditch ditch_at(double x, double y);  // what the rules know of it. That ends about 35 pixels from it
 double inside_ditch(double x, double y);  // the same `inside`, but for at least 120 pixels around it. The ground stays damp as far as that
 
+// The bed at its end, two ridges from north to south with five pairs of poles on each. Okka makes it once the ditch runs, so until then only the place is there.
+struct BeanBed {
+    static constexpr double kLeft = 466, kBetween = 27, kTop = 850, kStep = 13, kHigh = 4.2;  // the middle of the first ridge, how far it is to the next, and between two pairs
+    static constexpr int kRidges = 2, kPairs = 5;
+    static constexpr int kMended = 3, kCrooked = 6;  // She has done it alone, and with what there was.
+    static constexpr double kWide = 27, kDeep = kPairs * kStep + 5;  // of a ridge
+    static constexpr bool is_first(int pair) { return pair % kPairs == 0; }
+    // Grass stands up to its edge and a little over it.
+    static bool has(double x, double y) { return std::fabs(x - kLeft - kBetween / 2) < (kBetween + kWide) / 2 - 4 && y > kTop + 4 && y < kTop + kDeep - 4; }
+};
+
 }  // namespace reclaim

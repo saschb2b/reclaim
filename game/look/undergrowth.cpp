@@ -7,6 +7,7 @@
 #include "game/look/things.h"
 #include "game/look/trees.h"
 #include "game/rules/coming.h"
+#include "game/rules/wash.h"
 #include "game/rules/indoors.h"
 #include "game/rules/rules.h"
 
@@ -122,6 +123,7 @@ void Undergrowth::plant(Planter& planter) const {
     for (int row = 0; row < rows_; row++) {
         for (int column = 0; column < columns_; column++) {
             const double x = (column_ + column + 0.5) * kCell, y = (row_ + row + 0.5) * kCell;
+            if (land_.comes_slowly && (BeanBed::has(x, y) || Wash::has(x, y))) continue;  // Okka digs there later, and until then one sees that somebody has done it before.
             cover_.at(x, y).there > hash(x, y, 651) ? plant_cover(planter, column, row) : plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);

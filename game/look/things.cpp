@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/beans.h"
 #include "game/look/boards.h"
 #include "game/look/her_room.h"
 #include "game/look/trees.h"
 #include "game/look/home_things.h"
+#include "game/look/tub.h"
 #include "game/look/yard.h"
 #include "view/cactus.h"
 #include "view/flora.h"
@@ -572,7 +574,7 @@ Tree bush(double size, bool is_dry) {
 bool changes(Thing::Kind kind) {
     return kind == Thing::kHouse || kind == Thing::kInside || kind == Thing::kMill || kind == Thing::kThorn || kind == Thing::kStone || kind == Thing::kPod || kind == Thing::kFire || kind == Thing::kBush || kind == Thing::kTree ||
         kind == Thing::kCactus || kind == Thing::kDrift || kind == Thing::kLedge || kind == Thing::kBank ||
-        kind == Thing::kGate || kind == Thing::kWood;
+        kind == Thing::kGate || kind == Thing::kWood || kind == Thing::kBeans || kind == Thing::kDryBeans || kind == Thing::kTub;
 }
 
 void add_ledge_end(const Thing& ledge, int side, Corners& to) {
@@ -695,6 +697,9 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kBank: add_bank_piece(thing, look, to, rough), built.wide = thing.deep > 6 ? 17 : 0, built.deep = 10; break;
     case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
     case Thing::kBoards: add_boards(thing, to); break;
+    case Thing::kBeans: add_beans(thing, look.awake, leaves, leaves ? to : rough); break;
+    case Thing::kDryBeans: add_dry_beans(thing, look.poured, leaves, leaves ? to : rough); break;
+    case Thing::kTub: add_tub(look.poured, leaves, leaves ? to : rough), built.wide = 11, built.deep = 8; break;
     }
     return built;
 }

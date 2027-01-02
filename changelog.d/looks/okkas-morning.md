@@ -1,0 +1,1 @@
+- **Okka's tub and her last beans stand beside her house.** When she carries her washing water over in the morning, the earth below them gets dark. Only one of them is still green.
