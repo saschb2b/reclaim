@@ -86,6 +86,7 @@ void Rules::step_people(double dt) {
         if (one.paused) one.walks = false;
         if (talking || one.paused) { number++; continue; }  // The wind can wait.
         if (one.kind == Person::kOkka && wash(one, dt)) { number++; continue; }
+        if ((one.kind == Person::kJelle || one.kind == Person::kTjark) && at_work(one, dt)) { number++; continue; }
         if ((watch || (!awake && clock >= kToTheFire)) && clock < kDawn) {
             constexpr Point by_the_road[] = {{339, 815}, {325, 792}, {334, 838}, {300, 779}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
@@ -172,6 +173,7 @@ void Rules::step_people(double dt) {
             if (!one.bolt) one.goes = false, one.t = 1;
             continue;
         }
+        if (move_flock(one, dt)) continue;
         one.t -= dt;
         if (one.t < 0) {
             one.t = 3 + dice.roll() * 6;

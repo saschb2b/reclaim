@@ -180,6 +180,10 @@ private:
     void go_in(Person& her, double dt);
     void knock();
     void step_people(double dt);
+    double since_dawn() const { return (clock < kDawn ? clock + 1 - kDawn : clock - kDawn) * kDay; }
+    Point approach(const Body& one, Point object, double reach) const;
+    bool at_work(Person& one, double dt);
+    bool move_flock(Sheep& one, double dt);
     bool wash(Person& one, double dt);
     bool lesson(double dt);
     Point way_round(const Person& one, const Point& seat) const;

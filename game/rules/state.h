@@ -155,7 +155,7 @@ struct Person : Body {
     int talks = 0, stage = -1;
 
     // What the hands are doing. A question can stop them in the middle of a pour.
-    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire, kToBook, kTeaches, kReads } work = kIdle;
+    enum Work : uint8_t { kIdle, kToTub, kWashes, kCarries, kHolds, kWaters, kBackToFire, kToBook, kTeaches, kReads, kToWork, kGreases, kWatchesWheel, kChecksFold } work = kIdle;
     double worked = 0, finger = 0;  // seconds on the job, and how far along the line she points
     bool by_book() const { return work == kToBook || work == kTeaches || work == kReads; }
     bool paused = false;

@@ -92,6 +92,7 @@ constexpr Point kSpring{1230, 326};              // the stone that she put there
 constexpr Oval kLake{1000, 770, 290, 165}, kIsle{1050, 765, 72, 48};
 constexpr Oval kSands{1585, 900, 300, 235};      // where the wind has laid what it took from everywhere else
 constexpr Point kFords[] = {{1140, 468}, {655, 862}};
+constexpr Point kFold{352, 800};                // where the sheep sleep before there is a gate
 constexpr Point kFire{300, 822};                 // where the people of the heath sit
 constexpr Point kBookSeat{255, 748};             // the middle of the short log at the house
 // From the fire, two logs and three stumps around it and one short log at the house.
