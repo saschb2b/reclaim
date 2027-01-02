@@ -499,7 +499,7 @@ struct Builder {
         double nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         const double n = std::max(std::sqrt(nx * nx + ny * ny + nz * nz), 1e-9) * (nz < 0 ? -1 : 1);
         nx /= n, ny /= n, nz /= n;
-        return 0.56 + 0.60 * std::max(0.0, 0.52 * nx - 0.34 * ny + 0.78 * nz);
+        return 0.56 + 0.74 * std::max(0.0, 0.52 * nx - 0.34 * ny + 0.78 * nz);
     }
     // Three kinds of houses, all low and with walls of stones from the shore: an old boat as a roof, straw under ropes, and turf between two gables.
     enum Kind { kBoat, kStraw, kTurf };
@@ -536,7 +536,7 @@ struct Builder {
             // Grass grows on the top of the thick wall.
             if (kind == kStraw) face(p[0], p[1], roof(i + 1, 1, 0), roof(i, 1, 0), {0.63f, 0.64f, 0.37f}, 0.95);
         }
-        const Tone paint = mixed({0.66f, 0.61f, 0.54f}, kPaints[static_cast<int>(3.99 * hash(own, 24))], 0.35 + 0.45 * hash(own, 25));
+        const Tone paint = mixed({0.66f, 0.61f, 0.54f}, kPaints[static_cast<int>(3.99 * hash(own, 24))], 0.50 + 0.40 * hash(own, 25));
         const Tone straw = mixed({0.86f, 0.71f, 0.46f}, {0.68f, 0.60f, 0.49f}, hash(own, 26)), turf = mixed({0.60f, 0.64f, 0.35f}, {0.72f, 0.64f, 0.37f}, hash(own, 27));
         const auto cut = [&](int r) { return kind == kBoat ? std::pow(static_cast<double>(r) / kCourses, 0.8) : static_cast<double>(r) / kCourses; };
         for (int i = 0; i < kSides; i++) for (int r = 0; r < kCourses; r++) {
