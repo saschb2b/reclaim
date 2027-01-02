@@ -370,7 +370,7 @@ void Sounds::heap(const Rules& state) {
 
 // The opening, in the yard. The gate cries while it moves and not when it has arrived, so this begins as soon as it leaves its place. The blow comes when it is shut.
 void Sounds::yard(double seconds, const Rules& state) {
-    under_brim_ = louder(under_brim_, state.opening == State::kSwapped && !state.hat.lifted ? 1 : 0, seconds, 0.8, 0.5);
+    under_brim_ = louder(under_brim_, state.under_brim() && !state.hat.lifted && state.talk.which != Talk::kMyTurn ? 1 : 0, seconds, 0.8, 0.5);
     const double gate = state.gate;
     if (gate_ >= 1 && gate < 1 && gate > 0.5) shot(kGateShuts, loud::kGate, Bench::kGate.x, Bench::kGate.y, state);
     if (gate_ <= 0 && gate > 0 && gate < 0.5) shot(kGateOpens, loud::kGate, Bench::kGate.x, Bench::kGate.y, state, 1.15);

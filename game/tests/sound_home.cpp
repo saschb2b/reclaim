@@ -100,7 +100,7 @@ void yard() {
     const Loudest stick = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x - 20, state.hero.y}); });
     printf("in the yard: nothing %.4f, gate shuts %.3f at %.2f s, opens %.3f, cup %.3f at %.2f s, stick %.3f at %.2f s\n", still.loud, shut.loud, shut.at, open.loud, cup.loud, cup.at, stick.loud, stick.at);
     // Under the brim she sees nearly nothing, and Gran comes from the east in the usual wind.
-    state.opening = State::kSwapped, state.hat.lifted = false;
+    state.at_bench = true, state.opening = State::kTwelve, state.hero.sits = true, state.hat.lifted = false;
     state.hero.x = Bench::kSeat.x, state.hero.y = Bench::kSeat.y;
     in_yard(sounds, state, 4, [](int) {}, 0.85);
     const Loudest wind = in_yard(sounds, state, 4, [](int) {}, 0.85);
