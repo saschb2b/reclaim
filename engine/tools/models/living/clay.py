@@ -280,8 +280,8 @@ def okka():
     return t.r
 
 
-def fenna():
-    t = Two('fenna', .7, head=1.24, skirt=.7, coat=DOG, hair=WOOD, bun=True)
+def harm():
+    t = Two('harm', .7, head=1.24, skirt=.7, coat=DOG, hair=WOOD, bun=True)
     t.sits(-4.4, 10, 26, hands=((2.2, 6.2, 5.4, 30, .7),) * 2)
     t.stands(1.2, high=lambda u: .5 * abs(wave(u)), aside=lambda u: .5 * wave(u), tilt=lambda u: 5 * wave(u), hands=((5.4, 7.6, 0, 0, .6),) * 2)
     t.walks(20, hop=1.6, bends=8, swings=4)
@@ -305,7 +305,7 @@ def jelle():
     return t.r
 
 
-CAST = (dog, sheep, mud, old, okka, fenna, tjark, jelle)
+CAST = (dog, sheep, mud, old, okka, harm, tjark, jelle)
 
 
 def png(path, picture):

@@ -11,7 +11,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "harm", "small", "young", "hats", "held"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -720,7 +720,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         if (!one.shown.is_there || !one.living.kind) continue;
         if ((one.kind == kYoung && !state.hero.young) || (one.kind == kHat && !state.at_bench)) continue;
         // The yard stays, but not everybody in it does. In autumn only Harm is there.
-        if (one.kind >= kHer && one.kind <= kJelle &&
+        if (one.kind >= kHer && one.kind <= kHarm &&
             std::none_of(state.people.begin(), state.people.end(), [&](const Person& person) { return one.kind == kHer + person.kind; })) continue;
         if (one.kind == kSheep && state.sheep.empty()) continue;
         Stand stand;
