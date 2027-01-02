@@ -122,7 +122,7 @@ GroundLooks::GroundLooks(const GroundPlan& ground, const Grit& grit, int fine) :
         weights_[i][2] = 0.5f - 0.5f * std::erf((0.5f - at) / kWide);
         weights_[i][1] = 1 - weights_[i][0] - weights_[i][2];
     }
-    beside_ = &style_of(ground.kinds[Style::kClay].is_there ? Style::kClay : Style::kGarden);
+    beside_ = &style_of(ground.kinds[Style::kClay].is_there ? Style::kClay : ground.kinds[Style::kPeat].is_there ? Style::kPeat : Style::kGarden);
     for (const GroundPlan::Stone& stone : ground.stones) beside_ = stone.covered ? &style_of(stone.ground) : beside_;
     read_.resize(static_cast<size_t>(ground.height()));
     marks_.resize(ground.grounds.size());

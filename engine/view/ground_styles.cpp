@@ -486,7 +486,7 @@ constexpr Style make(int kind) {
             return to;
         // Their colours come from the land itself (game/look/land_model.cpp). What lies on its ways is loose, so whoever walks there leaves prints.
         case Style::kPeat:
-            to = earth(Style::kSoil, {0x49342b, 0x7a5a4c});
+            to = earth(Style::kSoil, {0x6a5b3a, 0x968453});
             to.outdoors = true;
             return to;
         case Style::kDust: case Style::kGround:

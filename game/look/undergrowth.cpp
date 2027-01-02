@@ -183,6 +183,11 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         if (!land_.is_home && Rules::to_wood({x0 + 4, y0 + 4}) < 10) return;  // One lies on nobody's log.
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
         if (dice() < 0.10) planter.add_pebble(across(), down(), 0.7 + 1.2 * dice(), Planter::kOchre);
+        if (ground != Ground::kPath && ground != Ground::kBare) return;
+        int beside = 0;  // Low tufts stand in the rim of a way.
+        for (int n = 0; n < 9; n++) beside += land_.ground[static_cast<size_t>(std::clamp(row_ + row + n / 3 - 1, 0, land_.rows - 1) * land_.columns + std::clamp(column_ + column + n % 3 - 1, 0, land_.columns - 1))] == Ground::kGrass;
+        planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry)), planter.set_hue(0.75);
+        for (int n = 0; n < 2; n++) if (dice() < 0.13 * beside) planter.add_tuft(across(), down(), 1.2 + dice(), 3, 1.8 + 2.4 * dice(), Planter::kStraw);
         return;
     }
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));

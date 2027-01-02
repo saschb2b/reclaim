@@ -57,6 +57,7 @@ private:
         std::vector<float> inside, when, green, low, shade;  // of the water, of what grows, of what stays wet for long and below the trees, at the corners of the cells,
         std::vector<Span> greens;                 // from when until when each of those corners gets green,
         std::vector<float> edge;                  // how close below an edge that is (edge_at),
+        std::vector<float> worn, paths;           // how much of the ground around is worn, and how much of that by feet on a way (wear),
         std::vector<float> raised;                // how much the ground is raised there by what covers it (cover.h),
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
         std::unique_ptr<Pool> pool;
@@ -112,11 +113,12 @@ private:
         double path, bare, rock, sand, bed, rag;
         double open() const { return path + bare + rock + sand + bed; }
     };
-    Share share_at(double x, double y, double inside) const;
+    void wear(Piece& piece) const;
+    Share share_at(const Piece& piece, double x, double y, double inside) const;
     double edge_at(double x, double y) const;
     double mud_at(double x, double y) const;  // how far it has dried into pieces there (Land::mud)
     double shore_at(const Piece& piece, double x, double y) const;  // how far inside the water it will be, likewise
-    void paint(Piece& piece, const beyond::Pixels& base, const beyond::GroundPlan& plan);
+    void paint(Piece& piece, const beyond::Pixels& base, const beyond::GroundPlan& plan, const std::vector<Share>& shares);
     void plant(Piece& piece, beyond::RoomModel& model);
     void build(size_t number);
     void let_light_in(beyond::HeightMap& heights, const beyond::RoomModel& model) const;

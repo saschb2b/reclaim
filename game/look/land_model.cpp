@@ -295,7 +295,28 @@ double LandModel::edge_at(double x, double y) const {
 
 constexpr double kNearWater = -12;
 
-LandModel::Share LandModel::share_at(double x, double y, double inside) const {
+// Seen over some cells around each corner. Where that is neither all nor nothing, a way runs out into the grass.
+void LandModel::wear(Piece& piece) const {
+    constexpr int kFar = 3;
+    const int left = static_cast<int>(piece.left) / kCell, top = static_cast<int>(piece.top) / kCell;
+    for (int row = top; row <= top + piece.rows; row++) {
+        for (int column = left; column <= left + piece.columns; column++) {
+            double all = 0, worn = 0, paths = 0;
+            for (int r = std::max(row - kFar, 0); r < std::min(row + kFar, land_.rows); r++) {
+                for (int c = std::max(column - kFar, 0); c < std::min(column + kFar, land_.columns); c++) {
+                    const double much = std::max(1 - length(c + 0.5 - column, r + 0.5 - row) / 3.2, 0.0);
+                    const Ground ground = land_.ground[static_cast<size_t>(r * land_.columns + c)];
+                    all += much;
+                    if (ground == Ground::kPath || ground == Ground::kBare) worn += much;
+                    if (ground == Ground::kPath) paths += much;
+                }
+            }
+            piece.worn.push_back(static_cast<float>(worn / std::max(all, 1e-6))), piece.paths.push_back(static_cast<float>(worn > 0 ? paths / worn : 0));
+        }
+    }
+}
+
+LandModel::Share LandModel::share_at(const Piece& piece, double x, double y, double inside) const {
     // It is read a little beside the place, now here, now there, so that no border runs along the cells.
     // Gravel and grass beside a dry river run into each other much further.
     const double far = land_.mud.empty() ? 7 : 24, close = land_.mud.empty() ? 0 : 9;
@@ -319,6 +340,12 @@ LandModel::Share LandModel::share_at(double x, double y, double inside) const {
         if (share.bed < 1) for (double* const one : {&share.path, &share.bare, &share.rock, &share.sand}) *one /= 1 - share.bed;
         share.bed = 0;
     }
+    // No line runs where a way ends. Feet have left thin spots in the grass beside it, as wide as a hand, with crumbs of earth around them, and tufts stand in its rim.
+    if (const double worn = at_corner(piece.worn, piece, x, y); worn > 0.01 && worn < 0.99 && share.rock + share.sand + share.bed <= 0) {
+        const double spots = noise(x / 6.5, y / 5, 690) - 0.5, crumbs = noise(x / 1.9, y / 1.7, 691) - 0.5, broad = noise(x / 19, y / 19, 692) - 0.5;
+        const double open = clamp(0.5 + 0.54 * (worn - 0.5 + 0.75 * spots + 0.50 * crumbs + 0.35 * broad), 0, 1), paths = at_corner(piece.paths, piece, x, y);
+        share.path = open * paths, share.bare = open * (1 - paths), share.rag = -0.01;
+    }
     return share;
 }
 
@@ -334,7 +361,7 @@ double LandModel::mud_at(double x, double y) const {
 double LandModel::shore_at(const Piece& piece, double x, double y) const { return at_corner(piece.bed, piece, x + 0.5, y + 0.5) + (noise(x / 5, y / 5, 34) - 0.5) * 3; }
 
 // The painter of the engine has made soil and sand of it, with all their small heights. Here they get the colours of this land, dry and awake.
-void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) {
+void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan, const std::vector<Share>& shares) {
     const int wide = piece.columns * kCell, high = piece.rows * kCell;
     Pixels dry{wide, high, std::vector<uint8_t>(static_cast<size_t>(wide * high * 4))}, awake = dry;
     // The painter begins each piece with other numbers. What is broad in its light would end at the border, so close to that only the grain is left of it.
@@ -350,7 +377,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             const double at_border = 1 - smooth(1, 26, std::min({px, py, wide - 1 - px, high - 1 - py})), light_here = at_border > 0 ? lerp(light_there.at(px, py), light_near.at(px, py), at_border) : light_there.at(px, py);
             const double own = clamp(static_cast<double>(light_in_it[to / 4]) / std::max(light_here, 0.01), 0.55, 1.5), grain = lerp(1, own, 0.85);
             const double broad = noise(x / 85, y / 85, 31), fine = noise(x / 17, y / 17, 32), inside = shore_at(piece, x, y);
-            const Share share = share_at(x, y, inside);
+            const Share& share = shares[to / 4];
             const double shade = std::min(at_corner(piece.shade, piece, x + 0.5, y + 0.5), 1.0), litter = shade * smooth(0.44, 0.62, noise(x / 6, y / 5, 39) + 0.25 * (shade - 0.6));
             const double edge = at_corner(piece.edge, piece, x + 0.5, y + 0.5) * (0.75 + 0.5 * fine);
 
@@ -489,11 +516,15 @@ void LandModel::build(size_t number) {
     plan.left = static_cast<int>(piece.left), plan.top = static_cast<int>(piece.top), plan.goes_on = plan.is_outdoors = true;
     plan.drawn.assign(static_cast<size_t>(plan.width() * plan.height()), 0xff5a7a9a);
     plan.grounds.resize(plan.drawn.size());
+    wear(piece);
+    std::vector<Share> shares;  // paint() wants them once more.
+    shares.reserve(plan.drawn.size());
     for (int py = 0; py < plan.height(); py++) {
         for (int px = 0; px < plan.width(); px++) {
             const double x = piece.left + px, y = piece.top + py;
             const double inside = shore_at(piece, x, y);
-            const Share share = share_at(x, y, inside);
+            const Share share = share_at(piece, x, y, inside);
+            shares.push_back(share);
             constexpr double kIsIt = 0.49, kIsBed = -0.25;
             const double most = std::max({share.path, share.bare, share.sand, share.rock, share.bed});
             const uint8_t kind = inside > kIsBed ? GroundStyle::kMud : share.open() + share.rag <= kIsIt ? GroundStyle::kPeat :
@@ -709,7 +740,7 @@ void LandModel::build(size_t number) {
     model->meadow_mesh = send(model->meadow.corners, true);
     while (model->work->step(model->ground)) {}
     model->work.reset();
-    paint(piece, model->ground[1].picture, plan);
+    paint(piece, model->ground[1].picture, plan, shares);
     model->ground[1].shown = 1;
 
     // Its fine skin is drawn with this (RoomBuilder::lay_tiles).
