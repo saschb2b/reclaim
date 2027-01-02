@@ -25,6 +25,7 @@ void Bench::open(State::Part part) {
     auto before = std::move(game.land.ground);
     game.events.clear();
     begin(part == State::kTwelve ? kTwelve : part == State::kGrown ? kGrown : kSix);
+    Gate::build(game.land);
     if (keep && before.size() == game.land.cells()) {
         for (size_t i = 0; i < before.size(); i++)
             if (game.land.ground[i] == Ground::kStraw && before[i] == Ground::kPath) game.land.ground[i] = Ground::kPath;

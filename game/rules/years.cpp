@@ -22,6 +22,7 @@ void Bench::later(Input input) {
 
 bool Bench::close_gate() {
     game.gate = 1 - smooth(0, 0.6, since);
+    Gate::open(game.land, game.gate > 0.5);
     if (since >= 0.6 && since - kStep < 0.6) game.tell(Event::kGate, kGate.x, kGate.y);
     return since >= 1.2;
 }

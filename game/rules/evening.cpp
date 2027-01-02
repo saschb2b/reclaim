@@ -64,6 +64,7 @@ void Bench::grown(Input input) {
         break;
     case kGateAlone:
         game.step(kStep, input);
+        h.x = std::min(h.x, kGate.x);  // stay on the yard side as the leaf swings shut
         if (offer(kGate, "Shut gate")) enter(kCloses);
         break;
     case kCloses:

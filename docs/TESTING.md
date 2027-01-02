@@ -4,7 +4,7 @@
 Documents, skills, changelog entries and tools need only the host tests. These take no build place.
 A game change adds the game build and its tests. GitHub runs the engine tests before merge.
 An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
-Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Before a handoff to the owner `python3 tools/reclaim.py check all` tries the engine on the local graphics card. Everything else is [a job for GitHub](#the-whole-check).
 Each name or prefix must match here. A missing test fails the check even when all other names pass.
 Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
@@ -16,6 +16,19 @@ Without names the last line counts Linux-only tests left out of the selected gro
 
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
+
+## The whole check
+
+It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself. For a draft or any other branch, ask for it:
+
+```sh
+gh workflow run ci.yml --ref AREA/topic
+gh run list --workflow ci.yml --branch AREA/topic --limit 1
+```
+
+On a PC that several share, run only the tests that your change touches, and take your pictures and measurements there. On 2 January 2027 three whole checks held all the places here while eight others waited to take one picture.
+
+`check all` stays for two cases: a version that goes to the owner, and a test that behaves differently on a real graphics card.
 
 ## Picture time
 

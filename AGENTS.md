@@ -11,7 +11,7 @@ What the game is stands in [docs/GAME.md](docs/GAME.md). What the owner loves, w
 3. **Never from scratch.** Light, shadow, water, rain, mud, wind, plants, steps in the sand, sound, controllers, files: [the engine](docs/ENGINE.md) very probably has it, polished for weeks. Look there first, and use as much of it as you can. For camps, ways, skills and levels look into Open Work Work.
 4. **Never out of one's own head.** Before a direction, a rule, a land, a body, a page or a number that a player feels, see how others have solved it, why, and where it went wrong for them. Take their reasons, and never clone. The skill `look-first` says how, and [`docs/research/`](docs/research/) has what is known already.
 5. Whoever changes what one sees takes stock first, judges pictures at full size as a strict art director, and goes on after the first version that works.
-6. `python3 tools/reclaim.py check` runs what can be proven here. Show a number or a picture as proof, and say what could not be tried.
+6. `python3 tools/reclaim.py check NAME …` runs the tests that your change touches. [GitHub runs all of them](docs/TESTING.md#the-whole-check), also for a draft. Show a number or a picture as proof, and say what could not be tried.
 7. Work through to the merge without asking. Every change is a [pull request](#pull-requests-and-merging) from its first commit on.
 8. **The main thread leads and does not build.** It works through a team whose members have a domain each, in `.claude/agents/`: `concepts`, `story`, `rules`, `maps`, `land`, `light`, `water`, `rooms`, `figures`, `sidekick`, `play`, `pages`, `sound`, `keeper` and `moments`.
 

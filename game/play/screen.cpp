@@ -264,7 +264,10 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
         const bool brim = state.under_brim() && !state.hat.lifted;
         if (brim && state.talk.which != Talk::kMyTurn) {
             // The boots and what lies beside them. Keep words and signs above the brim.
-            const double x = w_ / 2, y = h_ / 2, r = w_ / 6;
+            const Hero& h = state.hero;
+            const auto boots = view.seen(h.x, h.y, state.land.height_at(h.x, h.y));
+            const double r = std::min(w_ / 6, h_ / 4);
+            const double x = clamp(boots.x * w_, r, w_ - r), y = clamp(boots.y * h_ + 0.24 * r, r * 0.38, h_ - r * 0.38);
             constexpr unsigned felt = 0x160f0c;
             ink.block(0, 0, x - r, h_, felt, 1);
             ink.block(x + r, 0, w_ - x - r, h_, felt, 1);

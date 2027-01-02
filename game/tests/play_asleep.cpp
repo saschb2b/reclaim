@@ -192,7 +192,10 @@ bool years(bool keys, State::Part part, int how) {
                 if (e.kind == Event::kThrows) threw = true;
                 if (e.kind == Event::kKnock && length(e.x - Bench::kWood.x, e.y - Bench::kWood.y) < 33 && b.ear.drawn)
                     knocked = g.saying.text == yard_lines::kWood.text;
-                if (e.kind == Event::kGate) gate = true;
+                if (e.kind == Event::kGate) {
+                    gate = true;
+                    if (Gate::is_open(g.land) || !g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero)) wrong = true;
+                }
                 if (e.kind == Event::kCup || e.kind == Event::kTap) wrong = true;
                 if (e.kind == Event::kStick) stick = true;
                 if (e.kind == Event::kGranStep) step = true;
