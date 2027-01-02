@@ -101,6 +101,7 @@ private:
     int earth_ = 0;               // pieces that are still on the small one
     double hard_ = 0, hat_ = 0;   // of the lake, and never in one jump
     int last_crumb_ = -1;
+    double sinks_ = 0;            // from 0 to 1: the raft under her goes
     double raft_ = 0, bubble_in_ = 0;  // seconds that the raft under her had left in the last step, and until the next bubble comes up
     int last_bubble_ = -1, last_gulp_ = -1;
     int calls_ = -1, last_call_ = -1;  // of the small one: how many one has heard

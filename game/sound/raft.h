@@ -8,6 +8,7 @@ namespace reclaim {
 constexpr int kBubbleKinds = 8, kGulpKinds = 2;
 Wave raft_bubble(int k);
 Wave raft_gulp(int k);
+constexpr double kWindLeaves = 0.6, kWindTakes = 1.0;  // so much of the wind steps back while the raft goes, and the seconds that takes
 constexpr double kGulpCloses = 0.40;  // seconds until the water meets over it
 
 }  // namespace reclaim
