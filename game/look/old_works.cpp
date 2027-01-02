@@ -62,7 +62,8 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
         const Place here = place(on + 9 * hash(on, 1, 531));
         if (here.is_bridge || here.deep < 8 || hash(on, 1, 532) < 0.35) continue;
         const double turn = kTau * hash(on, 1, 534);
-        fallen_.push_back({beside_way(here, -here.half + 5 + 14 * hash(on, 1, 533)), {std::cos(turn), std::sin(turn)}, 6, here.deep, hash(on, 1, 535), 0});
+        const Point at = beside_way(here, -here.half + 5 + 14 * hash(on, 1, 533));
+        if (beside_steps(at.x, at.y) > kStepsHalf + 6) fallen_.push_back({at, {std::cos(turn), std::sin(turn)}, 6, here.deep, hash(on, 1, 535), 0});
     }
 }
 
@@ -102,6 +103,7 @@ bool OldWorks::is_stone(double x, double y) const {
     if (!is_there()) return false;
     if (std::any_of(kerbs_.begin(), kerbs_.end(), [&](const Kerb& one) { return lies_there(one, kKerb / 2); }) || std::any_of(fallen_.begin(), fallen_.end(), [&](const Kerb& one) { return lies_there(one, 4); })) return true;
     const Beside here = beside(x, y);  // or on one of the low walls of the bridge
+    if (here.out() > -3 && here.out() < kStepsLong && beside_steps(x, y) < kStepsHalf + 1) return true;
     return std::fabs(here.across) < 31 && (std::fabs(here.along - bridge_from_ + 4) < 5 || std::fabs(here.along - bridge_to_ - 5) < 6);
 }
 
@@ -214,7 +216,7 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
             to.tapered({-kerb.half + 0.3, -kKerb / 2, kerb.half - 0.3, kKerb / 2, -3}, {-kerb.half + 0.8, -kKerb / 2 + 0.5, kerb.half - 0.8, kKerb / 2 - 0.5, kerb.high}, 1.1, stone(kerb.own), 0.3);
         });
     }
-    // Steps through both edges: one long stone or two for each, and upright ones at their sides that hold the ground back
+    // Steps through both edges: two long stones for each, and others along their sides that hold the ground back
     const Line& steps = steps_through_channel();
     for (size_t i = 1; i < steps.size(); i++) {
         constexpr double kTread = 7;
@@ -231,11 +233,15 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
                 const Point at{middle.x + over.x * (a + b) / 2, middle.y + over.y * (a + b) / 2};
                 add(at, over, land_.height_at(at.x, at.y), at.y - 6, [&](Modeller& to) { to.block({-half, -kTread / 2 + 0.2, -4}, {half, kTread / 2 - 0.2, 0.5 + 0.4 * hash(on, a, 562)}, 0.8, stone(hash(on, b, 563), 0.95), 0); });
             }
-            if (here.out() > kStepsLong - 6) continue;  // There it is as high as the land.
-            for (const int side : {-1, 1}) {
-                const double two = hash(on, side, 564);
-                const Point at{middle.x + over.x * side * (kStepsHalf + 2.5), middle.y + over.y * side * (kStepsHalf + 2.5)};
-                add(at, ahead, 0, at.y + 2, [&](Modeller& to) { to.block({-kTread / 2 + 0.2, -2.6, -11}, {kTread / 2 - 0.2, 2.6, 0.6 + 1.6 * two}, 0.9, stone(two, 0.9), 0.2); });
+        }
+        for (const int side : {-1, 1}) {
+            for (double on = 4 * hash(static_cast<double>(i), side, 565); on < span;) {
+                const double own = hash(on, side, 564), long_ = 11 + 7 * own, middle = on + long_ / 2;
+                on += long_;
+                const Point at{start.x + ahead.x * middle + over.x * side * (kStepsHalf + 2.5), start.y + ahead.y * middle + over.y * side * (kStepsHalf + 2.5)};
+                const double out = beside(at.x, at.y).out();
+                if (out < 4 || out > kStepsLong - 5) continue;  // In the bed they would stand alone, and further out the land is as high as the steps.
+                add(at, ahead, 0, at.y + 2, [&](Modeller& to) { to.block({-long_ / 2 + 0.2, -3.6, -11}, {long_ / 2 - 0.2, 3.6, 0.3 + 1.3 * own}, 1.1, stone(own, 0.9), 0.2); });
             }
         }
     }
