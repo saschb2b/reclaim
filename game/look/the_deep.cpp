@@ -447,7 +447,7 @@ void add_bunch(Maker& to, const Spot& root, double large, double own, const Tone
 // Turf that hangs over the edge of the ground: bunches of it, some long and some short, and bare earth between them
 void add_turf(Maker& to, double left, double right) {
     const auto tone_at = [](double x) { return mixed({0.76f, 0.62f, 0.33f}, {0.53f, 0.52f, 0.27f}, noise(x / 31, 1.5, 6)); };
-    const auto grows = [](double x) { return smooth(0.24, 0.50, 0.6 * noise(x / 29, 0.5, 4) + 0.4 * noise(x / 10, 0.5, 5)); };  // 0 where it is bare
+    const auto grows = [](double x) { return smooth(0.24, 0.50, 0.6 * noise(x / 29, 0.5, 4) + 0.4 * noise(x / 10, 0.5, 5)) * smooth(20, 46, std::fabs(x - rim::kMouth.x)); };  // 0 where it is bare, as in the bed of the river
     const auto spot = [](double x, double out, double z) { return Spot{x, rim::coast(x) + out, z}; };
     for (double x = std::floor(left / 2) * 2; x < right; x += 2) {
         const double b = x + 2;

@@ -54,7 +54,7 @@ struct Gravel {
     double in, own;
 };
 Gravel gravel_at(double x, double y) {
-    constexpr double kWide = 3.6;
+    constexpr double kWide = 6;
     const double column = std::floor(x / kWide), row = std::floor(y / kWide);
     double first = 1e9, second = 1e9, own = 0;
     for (int i = 0; i < 9; i++) {
@@ -379,9 +379,9 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             if (bed_there > 0) {
                 const Gravel gravel = gravel_at(x, y);
                 const Tone sandy = mix(tone(0xA3957B), tone(0x8C8170), smooth(0.35, 0.70, broad * 0.6 + fine * 0.4));
-                const Tone stones = mix(mix(tone(0x837A70), tone(0xB3A592), gravel.own), tone(0x5A5146), 0.7 * (1 - smooth(0.2, 1.0, gravel.in)));
+                const Tone stones = mix(mix(tone(0x837A70), tone(0xB3A592), gravel.own), tone(0x5A5146), 0.35 * (1 - smooth(0.2, 1.8, gravel.in)));
                 const double coarse = smooth(0.30, 0.55, noise(x / 27, y / 21, 684) + 0.3 * (fine - 0.5));
-                a = mix(a, mix(mix(sandy, stones, 0.25 + 0.65 * coarse), tone(0x4A3A2B), smooth(0.25, 0.7, mud_at(x, y))), bed_there);
+                a = mix(a, mix(mix(sandy, stones, 0.15 + 0.40 * coarse), tone(0x4A3A2B), smooth(0.25, 0.7, mud_at(x, y))), bed_there);
             }
             a = mix(a, tone(0xAC9163), path);
             a = mix(a, tone(0x9D845C), bare);
@@ -607,8 +607,8 @@ void LandModel::build(size_t number) {
         builder.add_body(order, corners);
     }
     if (!land_.mud.empty()) {
-        constexpr double kSmallPieces = 0.5;
-        for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, kSmallPieces, [&](double x, double y) { return smooth(0.30, 0.75, mud_at(x, y)); })) {
+        constexpr double kSmallPieces = 0.36;
+        for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, kSmallPieces, [&](double x, double y) { return smooth(0.20, 0.85, mud_at(x, y)) * lerp(0.55, 1, noise(x / 8, y / 8, 685)); })) {
             PropBuilder::Order order;
             order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
             Corners corners;

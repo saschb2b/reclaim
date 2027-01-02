@@ -8,7 +8,7 @@ namespace reclaim::rim {
 
 namespace {
 
-constexpr double kBedLow = 14, kBankBack = 56;  // so deep lies the bed, and so far behind its steep bank the ground is as high as the meadow
+constexpr double kBedLow = 17, kBankBack = 56;  // so deep lies the bed, and so far behind its steep bank the ground is as high as the meadow
 
 // How far the river is out to the east in its bends there, from -1 to 1. That side is the outer one, and the water has cut into it.
 double bend(double y) {
@@ -28,7 +28,7 @@ Beside beside_bed(double x, double y) {
 
 // Where the last water stood: in a few hollows on the outer side of a bend
 double mud_at(double y, const Beside& at) {
-    return smooth(0.50, 0.62, noise(y / 44, 5, 73)) * smooth(15, 7, std::fabs(at.far * at.side - 13 * bend(y)) + 9 * (noise(y / 9, at.far / 9, 74) - 0.5));
+    return smooth(0.50, 0.62, noise(y / 44, 5, 73)) * smooth(at.reaches - 5, at.reaches - 11, at.far) * smooth(15, 5, std::fabs(at.far * at.side - 13 * bend(y)) + 9 * (noise(y / 9, at.far / 9, 74) - 0.5));
 }
 
 // The line of the ground, from place to place without a bump in between. Far from the way it bends to the south on both sides, as the rim of a round hole does.
@@ -126,7 +126,7 @@ Land make() {
         land.when[i] = 9;
         const double over = beyond(p.x, p.y), walked = far_from(steps, p);
         const Beside river = beside_bed(p.x, p.y);
-        const bool is_bed = p.y < kMouth.y + 40 && river.far < river.reaches + 10 * (noise(p.x / 13, p.y / 13, 72) - 0.5);
+        const bool is_bed = p.y < kMouth.y + 40 && river.far < river.reaches + 8 * (noise(p.x / 13, p.y / 13, 72) - 0.5) + 44 * smooth(0.2, -0.4, river.outer) * (noise(p.x / 24, p.y / 24, 81) - 0.55);  // On the flat side grass and stones reach into each other.
         if (over > -7) land.solid[i] = kSheer;
         else if (p.y < kCorner.y - 560) land.solid[i] = kThere;  // Nothing grows on ground that is closed, so it is closed only where nobody looks.
         if (over > 16) continue;  // The turf there hides the last of it.
@@ -134,7 +134,7 @@ Land make() {
         if (is_bed) land.mud[i] = static_cast<float>(mud_at(p.y, river));
         if (land.ground[i] != Ground::kGrass) continue;
         const double much = clamp(0.10 + 0.85 * noise(p.x / 70, p.y / 55, 21), 0.05, 0.85);
-        land.full[i] = static_cast<float>(much * smooth(4, 30, -over) * smooth(14, 40, walked));
+        land.full[i] = static_cast<float>(much * smooth(4, 30, -over) * smooth(14, 40, walked) * smooth(-14, 24, river.far - river.reaches + 30 * (noise(p.x / 15, p.y / 15, 82) - 0.5)));
     }
     land.grass = land.full;
     for (int row = 0; row <= land.rows; row++) for (int column = 0; column <= land.columns; column++) land.high.push_back(static_cast<float>(-low(column * kCell, row * kCell)));
@@ -178,7 +178,8 @@ Land make() {
     for (double y = kMouth.y + 20; y > kCorner.y - 560; y -= kApart) for (double out = -60; out <= 60; out += kApart) {
         const double x = bed(y) + out + kApart * (hash(out, y, 75) - 0.5), down = y + kApart * (hash(out, y, 76) - 0.5), fast = noise(x / 34, down / 34, 77);
         const Beside at = beside_bed(x, down);
-        if (at.far > at.reaches - 3 || beyond(x, down) > -5 || mud_at(down, at) > 0.25 || hash(out, y, 78) > 0.15 + 0.85 * smooth(0.28, 0.62, fast)) continue;
+        const bool is_mud = mud_at(down, at) > 0.25 && hash(out, y, 83) > 0.12;
+        if (at.far > at.reaches + 12 * smooth(0.2, -0.4, at.outer) - 3 || beyond(x, down) > -2 || is_mud || hash(out, y, 78) > 0.15 + 0.85 * smooth(0.28, 0.62, fast)) continue;
         land.cobbles.push_back({x, down, 0.9 + (1.6 + 5.2 * fast) * std::pow(hash(out, y, 79), 2.6), hash(out, y, 80)});
     }
     land.mark_shelter();
