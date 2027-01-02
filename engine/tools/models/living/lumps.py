@@ -1,6 +1,6 @@
 """The other two small ones as they lie on the dry lake, before anybody has given them water: python lumps.py FOLDER [SHEET.png]
-FOLDER gets tussock.glb and sip.glb with their pictures, and small-dry.glb, the chick under its crust. SHEET.png has all three from the game's camera, in colour and in black.
-game/models/living has both, and the scene in which one of the three gets the last sip shows them. Tussock learns from a badger cub and Last sip from a beaver kit (docs/research/choosing-a-companion.md)."""
+FOLDER gets tussock-dry.glb and sip.glb with their pictures, and small-dry.glb, the chick under its crust. SHEET.png has all three from the game's camera, in colour and in black.
+game/models/living has them, and the scene in which one of the three gets the last sip shows them. Tussock learns from a badger cub and Last sip from a beaver kit (docs/research/choosing-a-companion.md)."""
 import pathlib
 import sys
 
@@ -146,14 +146,14 @@ def step(a, b, x):
 def tussock():
     dark, earth, line = burnt((62, 51, 41), (150, 135, 113), (222, 210, 182))
     straw = ((0, (36, 29, 22)), (.25, (70, 56, 33)), (.5, (118, 98, 52)), (.75, (150, 130, 78)), (1, (168, 153, 108)))
-    r = Lump('tussock', dict(zip(('shut', 'nose', 'claw', 'line'), (*burnt((36, 29, 26), (62, 50, 46), (165, 150, 126)), line))),
+    r = Lump('tussock-dry', dict(zip(('shut', 'nose', 'claw', 'line'), (*burnt((36, 29, 26), (62, 50, 46), (165, 150, 126)), line))),
              ((0, dark), (1, earth)), straw)
     spine = [vec(.25, 1.28, -3.1), vec(-.15, 1.42, -1.5), vec(-.2, 1.28, .2), vec(.05, 1.10, 1.5)]
     thick = (1.42, 1.62, 1.45, 1.10)
-    head, snout = vec(.35, 1.06, 2.75), vec(.68, .56, 4.05)
+    head, snout = vec(.35, 1.16, 2.70), vec(.66, .58, 3.95)
     trunk = together([limb(a, b, t, u) for a, b, t, u in zip(spine, spine[1:], thick, thick[1:])], .6)
-    skull = together([limb(spine[-1], head, .95, .95), ball(head, (1.20, .95, 1.08)), limb(head + (.08, -.16, .3), snout, .80, .38)], .35)
-    ears = [ball(head + o, (.34, .36, .22)) for o in ((1.05, .62, -.38), (-.92, .70, -.18))]
+    skull = together([limb(spine[-1], head, 1.0, 1.05), ball(head, (1.48, 1.14, 1.26)), limb(head + (.08, -.22, .5), snout, .84, .48)], .35)
+    ears = [ball(head + o, (.56, .58, .28)) for o in ((1.36, .78, -.40), (-1.18, .86, -.22))]
     legs = [limb((1.15, .75, .9), (1.75, .32, 2.5), .55, .34), limb((-1.05, .75, 1.1), (-.85, .32, 2.9), .55, .34),            # before it, beside its chin
             limb((1.1, .8, -2.7), (2.05, .34, -2.0), .70, .40), limb((-1.0, .8, -2.9), (-1.75, .34, -3.4), .70, .38)]
     tail = limb(spine[0] + (.1, -.2, -1.0), (1.05, .45, -5.3), .55, .20)
@@ -163,7 +163,7 @@ def tussock():
         return r.shade(.55 + .20 * tones(p, 4) + .22 * n[:, 1] - .25 * step(.7, .2, p[:, 1]))
     r.piece(whole, ink, (-3.2, 0, -6), (3.2, 3.6, 5.2), .25, UP * .8)
     # One pale line goes from its nose over its head, and by that one sees from above where it looks. It lies on it like a seam of other clay.
-    stripe = [snout + (-.02, .5, -.25), (snout + head) / 2 + (0, .9, 0), head + (0, 1.2, 0), (head + spine[-1]) / 2 + (0, 1.3, -.1), spine[-1] + (-.05, 1.4, -.1)]
+    stripe = [snout + (-.02, .5, -.25), (snout + head) / 2 + (0, 1.0, 0), head + (0, 1.4, 0), (head + spine[-1]) / 2 + (0, 1.3, -.1), spine[-1] + (-.05, 1.4, -.1)]
     many = np.linspace(0, 4, 13)
     stripe = on(whole, np.column_stack([np.interp(many, range(5), [q[k] for q in stripe]) for k in range(3)]), -.17)
     wide = np.interp(many, (0, 1, 2.5, 4), (.20, .27, .38, .26))
@@ -172,7 +172,7 @@ def tussock():
     forward = unit((snout - head) * (1, 0, 1))
     left = np.cross(UP, forward)
     for d in (1, -1):
-        way = [head + forward * (.45 + .30 * k) + left * d * (.80 - .05 * k) + UP * (.34 - .20 * abs(k - 1) ** 1.5) for k in (0, .5, 1, 1.5, 2)]
+        way = [head + forward * (.55 + .32 * k) + left * d * (.98 - .05 * k) + UP * (.36 - .20 * abs(k - 1) ** 1.5) for k in (0, .5, 1, 1.5, 2)]
         r.line(way, .10, 'shut', .09, skull, .02)
     for toe, way in (((1.75, .32, 2.5), (.12, 0, 1)), ((-.85, .32, 2.9), (.05, 0, 1)), ((2.05, .34, -2.0), (.3, 0, 1)), ((-1.75, .34, -3.4), (-.4, 0, .9))):
         toe, way = vec(*toe), unit(vec(*way))
@@ -342,14 +342,14 @@ def dry():
 if __name__ == '__main__':
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
-    both = {'tussock': tussock(), 'sip': sip(), 'small-dry': dry()}
+    both = {'tussock-dry': tussock(), 'sip': sip(), 'small-dry': dry()}
     for name_, one in both.items():
         one.put(folder, name_)
     if len(sys.argv) > 2:
         from PIL import Image
 
         import look
-        all_ = [(*one.body()[:3], one.seen_ink(), one.palette()) for one in (both[name_] for name_ in ('small-dry', 'tussock', 'sip'))]
+        all_ = [(*one.body()[:3], one.seen_ink(), one.palette()) for one in (both[name_] for name_ in ('small-dry', 'tussock-dry', 'sip'))]
         rows = [np.hstack([look.picture(p, q, n, i, t, large, (16, 14), .62, black=black, palette=c) for (p, q, n, i, c), t in zip(all_, turned)])
                 for turned, large, black in (((-15, 65, 0), 40, False), ((-15, 65, 0), 40, True), ((140, -50, 60), 40, False))]
         Image.fromarray(np.vstack(rows)).save(sys.argv[2])
