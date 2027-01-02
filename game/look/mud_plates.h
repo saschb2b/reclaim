@@ -19,6 +19,7 @@ struct MudPlate {
     std::vector<double> out_x, out_y;  // its corners around that, as the hands of a clock go
     double dry = 1, own = 0;           // from 0 to 1. Only dry ones are thick
     double size = 1;                   // of all its measures
+    bool is_river = false;             // Then it is of the grey earth between the gravel, and thin, so it curls up more (river_mud.h).
 };
 
 // All those with their middle in this part of the land, and `size` times as large as those far out in the lake. `dry_at` says how dry the mud is at a place: where that is 0 there is none.

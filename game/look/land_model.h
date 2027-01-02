@@ -53,6 +53,7 @@ private:
         std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
+        std::vector<float> bed;  // how far inside the water when the lake is full. `inside` is how it stands now
         std::vector<float> inside, when, green, low, shade;  // of the water, of what grows, of what stays wet for long and below the trees, at the corners of the cells,
         std::vector<Span> greens;                 // from when until when each of those corners gets green,
         std::vector<float> edge;                  // how close below an edge that is (edge_at),
@@ -61,6 +62,12 @@ private:
         std::unique_ptr<Pool> pool;
         std::vector<std::pair<float, uint32_t>> floods;  // its cells that will lie in the water, in the order in which that comes,
         size_t flooded = 0;                              // and how many of them do by now
+        struct Mud {
+            float when;            // the water gets there,
+            uint32_t first, quads;  // and where it is in the mesh
+        };
+        std::vector<Mud> mud;                            // The pieces of its dry bed (mud_plates.h), in the same order,
+        size_t gone = 0;                                 // and how many of them have gone soft
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
     };
     // When something begins to get green, and whether it is a tree that only sleeps. That never changes, and it takes long to find out.
@@ -114,6 +121,7 @@ private:
     void build(size_t number);
     void let_light_in(beyond::HeightMap& heights, const beyond::RoomModel& model) const;
     void put(Slot& slot, const Look& look);
+    void soften(Piece& piece, const Piece::Mud& mud, bool is_wet);
     void fill(const Slot& slot, Built built);
     static Growth growth_of(const Thing& thing, const Land& land);
     static Look look_of(const Thing& thing, const Growth& growth, const Rules& state);

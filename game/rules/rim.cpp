@@ -28,7 +28,7 @@ Beside beside_bed(double x, double y) {
 
 // Where the last water stood: in a few hollows on the outer side of a bend
 double mud_at(double y, const Beside& at) {
-    return smooth(0.50, 0.62, noise(y / 44, 5, 73)) * smooth(at.reaches - 5, at.reaches - 11, at.far) * smooth(15, 5, std::fabs(at.far * at.side - 13 * bend(y)) + 9 * (noise(y / 9, at.far / 9, 74) - 0.5));
+    return smooth(0.47, 0.64, noise(y / 44, 5, 73)) * smooth(at.reaches - 3, at.reaches - 13, at.far) * smooth(19, 3, std::fabs(at.far * at.side - 13 * bend(y)) + 9 * (noise(y / 9, at.far / 9, 74) - 0.5));
 }
 
 // The line of the ground, from place to place without a bump in between. Far from the way it bends to the south on both sides, as the rim of a round hole does.
@@ -178,7 +178,7 @@ Land make() {
     for (double y = kMouth.y + 20; y > kCorner.y - 560; y -= kApart) for (double out = -60; out <= 60; out += kApart) {
         const double x = bed(y) + out + kApart * (hash(out, y, 75) - 0.5), down = y + kApart * (hash(out, y, 76) - 0.5), fast = noise(x / 34, down / 34, 77);
         const Beside at = beside_bed(x, down);
-        const bool is_mud = mud_at(down, at) > 0.25 && hash(out, y, 83) > 0.12;
+        const bool is_mud = hash(out, y, 83) > lerp(1.1, 0.10, smooth(0.10, 0.80, mud_at(down, at)));  // Towards its edge the gravel lies over the mud.
         if (at.far > at.reaches + 12 * smooth(0.2, -0.4, at.outer) - 3 || beyond(x, down) > -2 || is_mud || hash(out, y, 78) > 0.15 + 0.85 * smooth(0.28, 0.62, fast)) continue;
         land.cobbles.push_back({x, down, 0.9 + (1.6 + 5.2 * fast) * std::pow(hash(out, y, 79), 2.6), hash(out, y, 80)});
     }

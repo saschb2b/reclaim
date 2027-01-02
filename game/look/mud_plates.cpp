@@ -143,33 +143,21 @@ void add_mud_plate(const MudPlate& plate, double z, Corners& to) {
     Modeller there(space, true, to);
     const auto own = [&](int which) { return hash(plate.own, which, 676); };
     // They are all of one mud. Some have a little more sand in them, and some lie in the dust.
-    const Modeller::Paint paint = painted(own(0) < 0.35 ? PaintBox::kDaubDark : own(0) < 0.55 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 1, 1);
+    const Modeller::Paint paint = plate.is_river ? painted(own(0) < 0.75 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 0.90, 1) : painted(own(0) < 0.35 ? PaintBox::kDaubDark : own(0) < 0.55 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 1, 1);
     double most = 1;
     for (size_t i = 0; i < plate.out_x.size(); i++) most = std::max(most, length(plate.out_x[i], plate.out_y[i]));
-    const double high = lerp(0.15, 1.0 + 0.7 * own(1), plate.dry), curl = plate.dry * (0.10 + 0.35 * own(2) * own(2)), dent = plate.dry * (0.10 + 0.30 * own(3)), light = 0.86 + 0.20 * own(4);
+    const double high = lerp(0.15, 1.0 + 0.7 * own(1), plate.dry), thin = plate.is_river ? 2.6 : 1, curl = thin * plate.dry * (0.10 + 0.35 * own(2) * own(2)), dent = thin * plate.dry * (0.10 + 0.30 * own(3)), light = 0.86 + 0.20 * own(4);
     const double tilt_x = 0.7 * (own(5) - 0.5) * plate.dry / most, tilt_y = 0.7 * (own(6) - 0.5) * plate.dry / most;
     const int corners = static_cast<int>(plate.out_x.size());
-    constexpr double kInside = 1.5;
     // From its foot, which lies under the edge, over that into the dent
     there.lit_surface(corners, 4, paint, false, [&](int column, int row) {
-        constexpr double kIn[] = {0.45, 0, 0.22, kInside}, kLight[] = {0.22, 0.60, 1, 1, 0.97};
+        constexpr double kIn[] = {0.45, 0, 0.22, 1.5}, kLight[] = {0.22, 0.60, 1, 1, 0.97};
         const size_t at = static_cast<size_t>(column % corners);
         const double far = std::max(length(plate.out_x[at], plate.out_y[at]), 0.01), part = row == 4 ? 0 : std::max(1 - kIn[row] / far, 0.35);
         const double x = plate.out_x[at] * part, y = plate.out_y[at] * part, lifts = curl * (0.5 + noise((plate.x + x) / 4, (plate.y + y) / 4, 677));
         const double up = row == 0 ? -0.2 : high + x * tilt_x + y * tilt_y + (row == 1 ? lifts - 0.40 * std::min(high, 1.0) : row == 2 ? lifts : row == 3 ? 0.2 * lifts - 0.3 * dent : -dent);
         return Modeller::Lit{{x, y, up}, kLight[row] * light};
     });
-    // The youngest cracks begin at the edge of a large one and have not come far.
-    const int young = most < 5 || plate.dry < 0.4 ? 0 : static_cast<int>(3.2 * own(7));
-    for (int i = 0; i < young; i++) {
-        const size_t at = static_cast<size_t>(own(10 + i) * corners) % plate.out_x.size();
-        const double from_x = plate.out_x[at], from_y = plate.out_y[at], far = length(from_x, from_y), until = 0.25 + 0.5 * own(20 + i), side_x = -from_y / far, side_y = from_x / far, bends = (own(30 + i) - 0.5) * 2.6;
-        there.lit_surface(3, 1, painted(PaintBox::kUmber, Matter::kEarth, 1, 1), false, [&](int column, int row) {
-            const double along = column / 3.0, part = lerp(1 - 0.3 / far, until, along), wide = 0.34 * (1 - along) + 0.05, aside = bends * std::sin(along * 2.6) + 0.6 * (hash(own(30 + i), column, 680) - 0.5) * (column > 0) + (row ? wide : -wide) * 0.5;
-            const double x = from_x * part + side_x * aside, y = from_y * part + side_y * aside, in = clamp((1 - part) * far / kInside, 0, 1);
-            return Modeller::Lit{{x, y, high + x * tilt_x + y * tilt_y + (in < 1 ? lerp(curl, -0.3 * dent + 0.2 * curl, in) : lerp(-dent, -0.3 * dent, part)) + 0.07}, 0.55};
-        });
-    }
     // Crumbs of it lie in the cracks beside it.
     const int crumbs = plate.dry < 0.3 ? 0 : static_cast<int>(2.4 * own(8));
     for (int i = 0; i < crumbs; i++) {

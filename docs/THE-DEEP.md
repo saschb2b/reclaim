@@ -18,7 +18,7 @@ All rivers of this land once ended in one sea in its middle. It was so deep that
 
 **The water.** One rule holds everywhere: a lake fills, runs over at its lowest place, and the water goes on down. On the heath this is the second game. When its lake stands at the brim, the dead river runs again, past Gran's house and over the edge. Then the first shore below has water, and what has waited there wakes up. Down there you do the same. So one plays a land above and a shore below in turns. Each way down opens because of something that one has done above.
 
-**The breath.** By day the wind goes down into the hole, and at night it comes out. That is why it blows from the west by day on the heath and from the east at night. By day Taper opens her coat and glides down. At night the breath carries her home. She is not the only one: in the evening everything that lives down there comes up with it, and at first light it sinks back.
+**The breath.** By day the wind goes down into the hole, and at night it comes out. That is why it blows from the west by day on the heath and from the east at night. By day it carries Taper down, and at night it carries her home. She is not the only one: in the evening everything that lives down there comes up with it, and at first light it sinks back.
 
 **Gran.** Above, people tell you who she was. Below, you find out what she never told anybody. Her house stands on a headland, so her bench looks at the hole over a low wall. The wind that goes down by day passes her on its way. At night one hears a far-off knocking at her gate, and takes it for a loose shutter.
 

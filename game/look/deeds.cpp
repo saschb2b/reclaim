@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "game/look/figures.h"
+#include "game/look/pail_and_basket.h"
 #include "game/look/small_things.h"
 #include "game/look/stroke.h"
 
@@ -32,9 +33,9 @@ bool is_grass(const Rules& state, double x, double y) {
 }  // namespace
 
 void Deeds::begin() {
-    const uint32_t still = bodies_.still.version, moving = bodies_.moving.version;
+    const uint32_t still = bodies_.still.version, moving = bodies_.moving.version, many = bodies_.many.version;
     *this = Deeds();
-    bodies_.still.version = still + 1, bodies_.moving.version = moving + 1;
+    bodies_.still.version = still + 1, bodies_.moving.version = moving + 1, bodies_.many.version = many + 1;
 }
 
 // It leaves her hand and comes down after its time.
@@ -158,6 +159,8 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
     };
     if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
+    if (state.bucket.is_there) stands(state.bucket.at, Bucket::kHalf, [&](const Vector& at, auto& to) { add_bucket(state.bucket, at.z, to); });
+    if (state.basket_stands && !state.basket) stands(state.basket_at, 4, [&](const Vector& at, auto& to) { add_bean_basket(at, 1.3, to); });
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
     const Person& one = state.people[static_cast<size_t>(state.talk.who)];
@@ -391,13 +394,13 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         }
         if (one.kind != Growth::kRaft) bodies_.shades.push_back({one.x + 2, one.y + 1.5, one.r * 1.1 * there + 0.5, one.r * 0.62 * there + 0.5, 0.42 * there});
     }
-    if (!changed && !blown_.has_changed()) return;
+    if (!changed) return;
     bodies_.still.clear();
     growing_.lay(bodies_.still);
-    blown_.lay(bodies_.still, floor_of, &fx);
 }
 
 void Deeds::show_leaves(const Rules& state, Fx& fx) {
+    blown_.lay(bodies_.many, floor_of, &fx);
     blown_.build(bodies_, floor_of, &fx);
     for (const Leaf& leaf : state.leaves) {
         const size_t from = bodies_.moving.corners.size();
