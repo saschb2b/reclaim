@@ -212,8 +212,15 @@ bool older(const std::string& path) {
     brook.place_ashes();
     for (int step = 0; step < 2 * 60; step++) brook.step(1.0 / 60, {});
     if (!save.write(brook) || save.load(loaded) != Read::kReady || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || !beyond::read_file(path + "/journey", file)) return false;
-    if (!shorten(14, 3) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
+    if (!shorten(15, 2) || loaded.land.shores_lost != 0 || !shorten(14, 1) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
     if (!shorten(13, 0) || loaded.wake != kLongAgo || loaded.cut.on() || !loaded.have[kWind] || loaded.on[kWind] != kSweep || loaded.garden != 1 || loaded.leaves.size() < 6 || loaded.sheep.empty() || loaded.places.size() != 3) return false;
+    // The lake comes back as low as it was.
+    Rules low;
+    low.start_heath(true);
+    low.on[kWind] = kRoll;
+    low.sink_lake(1);
+    if (!save.write(low) || save.load(loaded) != Read::kReady || loaded.land.shores_lost != 1 || loaded.land.depth != low.land.depth) return false;
+    if (!beyond::read_file(path + "/journey", file) || !shorten(16, 1) || loaded.land.shores_lost != 1 || loaded.sip.phase != LastSip::kAway) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;

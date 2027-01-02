@@ -175,10 +175,10 @@ public:
             }
         }
         if (file_[4] >= 16) {
-            uint8_t lost = static_cast<uint8_t>(r.shores_lost);
+            uint8_t lost = static_cast<uint8_t>(m.shores_lost);
             field(lost);
-            if (lost > (home ? 0 : 6)) return false;
-            r.shores_lost = lost;
+            if (lost > (home ? 0 : kMostShores)) return false;
+            m.shores_lost = lost;
         }
         if (file_[4] >= 17) {
             auto& sip = r.sip;

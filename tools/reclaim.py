@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = 'pr-media'
-PROGRAMS = ('shot', 'small_walk', 'reclaim', 'trace', 'hear')  # what takes pictures, films or measurements
+PROGRAMS = ('shot', 'small_walk', 'reclaim', 'trace', 'hear', 'edge')  # what takes pictures, films or measurements
 ABOUT = f"""# Pictures of our pull requests
 
 This branch has nothing else, and nothing here ever changes or goes: the text of a request links a picture by the commit that brought it. `python3 tools/reclaim.py media`
