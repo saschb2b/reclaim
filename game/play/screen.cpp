@@ -1,5 +1,6 @@
 #include "game/play/screen.h"
 
+#include "game/play/brim.h"
 #include "game/play/hand.h"
 
 namespace reclaim {
@@ -266,20 +267,7 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
             // The boots and what lies beside them. Keep words and signs above the brim.
             const Hero& h = state.hero;
             const auto boots = view.seen(h.x, h.y, state.land.height_at(h.x, h.y));
-            const double r = std::min(w_ / 6, h_ / 4);
-            const double x = clamp(boots.x * w_, r, w_ - r), y = clamp(boots.y * h_ + 0.24 * r, r * 0.38, h_ - r * 0.38);
-            constexpr unsigned felt = 0x160f0c;
-            ink.block(0, 0, x - r, h_, felt, 1);
-            ink.block(x + r, 0, w_ - x - r, h_, felt, 1);
-            for (int i = -48; i < 48; i++) {
-                const double across = (i + 0.5) / 48.;
-                const double side = x + r * i / 48., wide = r / 48.;
-                const double d = std::sqrt(1 - across * across) * 0.38 * r;
-                ink.block(side, 0, wide, y - d, felt, 1);
-                ink.block(side, y + d, wide, h_ - y - d, felt, 1);
-                ink.fade(side, y - d, wide, d, felt, 1, false);
-                ink.fade(side, y + d, wide, -d, felt, 1, false);
-            }
+            under_hat(ink, w_, h_, {boots.x * w_, boots.y * h_}, h.dir);
         }
         if (brim && state.hero.sits && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
             draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
