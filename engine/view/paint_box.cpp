@@ -49,7 +49,7 @@ static_assert(std::size(kSecondRow) == PaintBox::kPlates - PaintBox::kOfWood);
 constexpr uint32_t kLandColours[] = {
     0xB3A898, 0x91877A, 0x6A6158, 0xA9AA7C, 0x96836B, 0x625244, 0xB89A60, 0x84683C, 0x8F8B5E, 0xCFB791, 0x9F8564, 0x2A1E18,
     0xBDB6A9, 0x8B857C, 0x5C5448, 0xBFF0DC, 0x6D5238, 0x8D6C49, 0xE59A4E, 0xFFF0B8, 0xAD5539, 0x7C3B2A, 0x51402F, 0xA07A4E, 0x6B4C2E, 0xC4A268,
-    0x626678,
+    0x626678, 0x2F6648, 0x48503C,
 };
 static_assert(std::size(kLandColours) == PaintBox::kPaneSky - PaintBox::kOfLand);
 static_assert(PaintBox::kColours == PaintBox::kPaneSky + PaintBox::kSkyHours * PaintBox::kSkyRows);

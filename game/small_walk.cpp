@@ -2,6 +2,7 @@
 //   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  or wander=SEED (dice say it)  pace= (0-1)
 //   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  lump=1 (it lies there dry, until she stands beside it)  only=1 (it says what happens, and there is no picture)
 //   sound=1 (the film has the sound of the game, too, and OUT.wav lies beside it)
+//   raft=SECONDS (she stands on one of leaves at x= y=, on the water, and it goes at that second)
 //   other=SECONDS (from then on a second one lies beside it as a lump, and it pulls that one to the west. In the game nobody asks it to yet)
 //   lift=1 (she stands at the spring and lifts the stone first, and a line says where the water is)
 //   still=2,6.5 (pictures of these seconds as OUT-2.0.png, and no film)
@@ -128,7 +129,8 @@ int main(int argc, char** argv) {
         while (play.cut.on()) play.press();
     }
     play.hero.x = number("x", 700), play.hero.y = number("y", 420), play.hero.sits = false;
-    play.put_near(play.hero.x, play.hero.y);
+    if (given.count("raft")) play.growth.push_back({reclaim::Growth::kRaft, play.hero.x, play.hero.y, 15, number("raft", 5) + number("from", 0), 14, 0, 0.35});
+    else play.put_near(play.hero.x, play.hero.y);
     reclaim::SmallOne small;
     if (given.count("lump")) small.dry_out();
     reclaim::SmallOne other;

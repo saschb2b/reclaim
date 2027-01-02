@@ -429,6 +429,15 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
             fx.glow(heart, 7, {0.80f, 0.95f, 0.72f}, as_float(0.28 * there));
             if (fx.every(17, static_cast<int>(one.look * 17))) fx.motes(heart, 1, 6, {0.80f, 1.0f, 0.75f});
         }
+        // Air comes up from between its leaves, and the water closes over them from the rim.
+        if (const double wilts = one.kind == Growth::kRaft ? RaftEnd::of(one).wilts : 0; wilts > 0.1) {
+            const int own = static_cast<int>(one.look * 60);
+            if (fx.every(wilts > 0.6 ? 7 : 13, own)) {
+                const double a = kTau * static_cast<double>(fx.chance()), far = one.r * (0.55 + 0.4 * static_cast<double>(fx.chance()));
+                fx.foam(fx.at(one.x + std::cos(a) * far, one.y + std::sin(a) * far * 0.75), 2, 1.5f, 0.9f, 0.5f);
+            }
+            if (fx.every(38, own)) fx.wave(fx.at(one.x, one.y), as_float(one.r * 1.05), 50, as_float(0.14 + 0.16 * wilts));
+        }
         if (one.kind != Growth::kRaft) bodies_.shades.push_back({one.x + 2, one.y + 1.5, one.r * 1.1 * there + 0.5, one.r * 0.62 * there + 0.5, 0.42 * there});
     }
     if (!changed) return;

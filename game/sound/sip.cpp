@@ -31,15 +31,6 @@ void tick(Wave& to, Rolls& rolls, double at, double hertz, double dies, double m
         to[place] += static_cast<float>(much * std::min(1.0, (n + 1) / 10.0) * std::exp(-t / dies) * (std::sin(kTurn * hertz * t + turn) + 0.5 * static_cast<double>(rolls.white())));
     }
 }
-// A bubble that closes rings once, and a little higher while it comes up.
-void bubble(Wave& to, double at, double hertz, double much, double climbs = 0.05) {
-    const double dies = 13 / (kTurn / 2 * hertz);
-    for (size_t i = static_cast<size_t>(at * kRate); i < to.size(); i++) {
-        const double since = at_time(i) - at;
-        if (since > dies * 7) break;
-        to[i] += static_cast<float>(much * std::sin(kTurn * hertz * since * (1 + climbs * since / dies)) * std::min(1.0, since / 0.0006) * std::exp(-since / dies));
-    }
-}
 void close(Wave& to, double from, double end) { for (size_t i = 0; i < to.size(); i++) to[i] *= static_cast<float>(1 - soft(from, end, at_time(i))); }
 }  // namespace
 

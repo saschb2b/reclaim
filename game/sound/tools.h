@@ -30,6 +30,16 @@ inline Wave shot(double seconds, int rate = kRate) {  // room for something shor
 }
 inline double at_time(size_t i) { return static_cast<double>(i) / kRate; }
 
+// A bubble that closes rings once, and a little higher while it comes up. A soft one rings longer.
+inline void bubble(Wave& to, double at, double hertz, double much, double climbs = 0.05, double longer = 1) {
+    const double dies = 13 * longer / (kTurn / 2 * hertz);
+    for (size_t i = static_cast<size_t>(at * kRate); i < to.size(); i++) {
+        const double since = at_time(i) - at;
+        if (since > dies * 7) break;
+        to[i] += static_cast<float>(much * std::sin(kTurn * hertz * since * (1 + climbs * since / dies)) * std::min(1.0, since / 0.0006) * std::exp(-since / dies));
+    }
+}
+
 // How a foot presses: first the heel, then the ball, and between the two a little less.
 inline double presses(double t, double heel, double ball) {
     return std::exp(-std::pow((t - heel) / 0.022, 2)) + 0.75 * std::exp(-std::pow((t - ball) / 0.040, 2));

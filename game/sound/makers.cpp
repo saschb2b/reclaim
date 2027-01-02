@@ -5,6 +5,7 @@
 #include "game/sound/home.h"
 #include "game/sound/passing.h"
 #include "game/sound/plover.h"
+#include "game/sound/raft.h"
 #include "game/sound/sip.h"
 #include "game/sound/sleep.h"
 #include "game/sound/strikes.h"
@@ -362,6 +363,8 @@ Wave made(int which) {
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
     static_assert(kPloverEnd - kPlover == SmallOne::kCalls * kCallsOfEach);
+    static_assert(kRaftBubblesEnd - kRaftBubbles == kBubbleKinds && kRaftGulpsEnd - kRaftGulps == kGulpKinds);
+    if (which >= kRaftBubbles) return which < kRaftBubblesEnd ? raft_bubble(which - kRaftBubbles) : raft_gulp(which - kRaftGulps);
     if (which >= kPlover) return plover(static_cast<SmallOne::Call>((which - kPlover) / kCallsOfEach), (which - kPlover) % kCallsOfEach);
     if (which >= kFirstBreath) return which == kFirstBreath ? first_breath() : which < kCrumbsEnd ? crumb(which - kCrumbs) : which == kCork ? cork() : which == kSip ? sip_runs() : sip_drop(which - kLastDrops);
     if (which >= kCrustCracks) return which == kCrustCracks ? crust_cracks() : which == kCrustShakes ? crust_shakes() : crust_falls(which - kCrustFalls);
@@ -394,6 +397,7 @@ const char* name_of_sound(int which) {
     if (which < kCracks) return kNames[which];
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    if (which >= kRaftBubbles) return which < kRaftBubblesEnd ? "raft-bubble" : "raft-gulp";
     if (which >= kPlover) return "small-one";
     if (which >= kFirstBreath) return which == kFirstBreath ? "first-breath" : which < kCrumbsEnd ? "crumb" : which == kCork ? "cork" : which == kSip ? "sip" : "last-drop";
     if (which >= kCrustCracks) return which == kCrustCracks ? "crust-cracks" : which == kCrustShakes ? "crust-shakes" : "crust-falls";

@@ -2,10 +2,12 @@
 
 #include <cmath>
 
+#include "game/look/growing.h"
 #include "game/rules/bench.h"
 #include "game/rules/fallen.h"
 #include "game/rules/small_one.h"
 #include "game/sound/plover.h"
+#include "game/sound/raft.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
 
@@ -16,6 +18,7 @@ namespace {
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
 constexpr double kCalls[] = {0.145, 0.145, 0.135, 0.165, 0.14};  // in the order of SmallOne::Call
+constexpr double kBubble = 0.32, kGulp = 0.45;
 constexpr double kLakeWind = 0.85, kOutside = 0.12, kCrumb = 1.6, kPop = 0.5, kThread = 0.5, kDrop = 1.0;
 constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044, kOverhead = 1.0, kMudCracks = 0.42, kTrickle = 0.6;
 }
@@ -449,6 +452,24 @@ void Sounds::speak(const Rules& state) {
     calls_ = small->calls;
 }
 
+// The raft under her will go. The picture shows it from the same second on (look/growing.h). As long as another one carries her there, nothing is heard.
+void Sounds::sink(double seconds, const Rules& state) {
+    const Growth* raft = nullptr;
+    for (const Growth& one : state.growth) {
+        if (one.kind == Growth::kRaft && length(one.x - state.hero.x, (one.y - state.hero.y) * 1.15) < one.r && (!raft || one.t > raft->t)) raft = &one;
+    }
+    const double left = raft ? raft->t : 0, before = raft_;
+    raft_ = left;
+    sinks_ = louder(sinks_, raft ? smooth(RaftEnd::kWilts, RaftEnd::kWilts - kWindTakes, left) : 0, seconds, 0.1, 0.8);  // The wind steps back, as it does on dry ground, or the bubbles would drown in it.
+    if (!raft || left >= RaftEnd::kWilts) return void(bubble_in_ = 0.15);
+    if (before >= RaftEnd::kSinks && left < RaftEnd::kSinks) return shot(one_of(kRaftGulps, kRaftGulpsEnd, last_gulp_), loud::kGulp, raft->x, raft->y, state);
+    if (left < RaftEnd::kSinks || (bubble_in_ -= seconds) > 0) return;
+    const double part = 1 - (left - RaftEnd::kSinks) / (RaftEnd::kWilts - RaftEnd::kSinks);
+    const double way = rolls_.between(0, kTau), far = raft->r * rolls_.between(0.3, 1);
+    shot(one_of(kRaftBubbles, kRaftBubblesEnd, last_bubble_), loud::kBubble * rolls_.between(0.8, 1), raft->x + std::cos(way) * far, raft->y + std::sin(way) * far * 0.7, state);
+    bubble_in_ = rolls_.between(0.6, 1.4) / (1.8 + 7 * part * part);  // single ones at first, and then more
+}
+
 void Sounds::hear(Small what, double x, double y, const Rules& state) {
     if (!begun_) return;
     const int which = what == Small::kCrumb ? one_of(kCrumbs, kCrumbsEnd, last_crumb_) : what == Small::kCork ? kCork : what == Small::kSip ? kSip : kLastDrops + static_cast<int>(what) - static_cast<int>(Small::kDrop1);
@@ -475,13 +496,14 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     yard(seconds, state);
     crack(state);
     speak(state);
+    sink(seconds, state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;
     if (state.cut.kind == Cut::kFade) dark = clamp(std::min(state.cut.t, state.cut.hold + 1.2 - state.cut.t) / 0.6, 0, 1);
     const double least = state.story.at >= 8 ? 0 : 0.30;
     shown_ = louder(shown_, lerp(1, least, dark), seconds, state.autumn && state.cut.on() ? 0.9 : 0.45, 0.16);
-    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.7 * hush_) * (1 - 0.65 * under_brim_), 1000 * seconds);
+    mixer.set_group_gain(kWindGroup, shown_ * (1 - 0.74 * lays_) * (1 - 0.5 * counts_) * (1 - 0.7 * hush_) * (1 - kWindLeaves * sinks_) * (1 - 0.65 * under_brim_), 1000 * seconds);
     mixer.set_group_gain(kFireGroup, shown_ * (1 - 0.74 * lays_), 1000 * seconds);
     mixer.set_group_gain(kStepGroup, shown_, 1000 * seconds);
     mixer.set_group_gain(kDeepGroup, shown_, 1000 * seconds);

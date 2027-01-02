@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/look/growing.h"
 #include "game/rules/blade.h"
 
 namespace reclaim {
@@ -198,6 +199,9 @@ Stand Taper::stand(const Rules& state) const {
     }
     stand.casts = true;
     const double deep = hero.roll > 0 || state.is_carried(hero.x, hero.y) ? 0 : state.depth_at(hero.x, hero.y);
+    // When a raft goes under, the water gets over her boots with it.
+    const Growth* const raft = hero.roll > 0 ? nullptr : state.growth_at(Growth::kRaft, x, y);
+    if (raft && raft->t < RaftEnd::kSinks) stand.wading = {4 * RaftEnd::of(*raft).sunk, hero.x, 8, Liquid::kBlue};
     if (deep > 0.05) stand.wading = {std::min(deep * 15, kDeepest), hero.x, 8, Liquid::kBlue};
     stand.shown = moment(state);
     return stand;
