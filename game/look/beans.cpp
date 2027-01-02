@@ -95,13 +95,13 @@ public:
 
     // Three of them on one stalk, as all beans have them: one ahead, and one to each side. Old ones are dark, and the newest ones light. `open`: how much of the sky gets to it. 0 is deep in the row.
     void add_leaf(const Vector& from, double way, double size, double young, double open, double own) {
-        const Box::Colour old = own < 0.45 ? Box::kForest : own < 0.80 ? Box::kDarkGreen : Box::kWoodMoss;
+        const Box::Colour old = own < 0.55 ? Box::kForest : Box::kDarkGreen;
         const double stalk = 0.55 * size, hangs = 0.55 + 0.45 * dice_of(own, 2, 754);
         const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.25 * size};
         for (const int leaf : {-1, 1, 0}) {
             if (!fine_ && leaf) continue;
             const double one = dice_of(own, leaf, 755);
-            const Paint paint = open_to_light(young > 0.5 ? Box::kForest : old, Matter::kGrass, (lerp(0.66, 1.15, young) + 0.24 * one) * lerp(0.42, 1.08, open));
+            const Paint paint = open_to_light(young > 0.5 ? Box::kForest : old, Matter::kGrass, (lerp(0.48, 1.05, young) + 0.20 * one) * lerp(0.45, 1.08, open));
             const Vector ahead{heart.x + std::cos(way) * 0.42 * size, heart.y + std::sin(way) * 0.42 * size, heart.z - 0.30 * size};
             add_blade(leaf ? heart : ahead, way, hangs + 0.25 * (one - 0.5), 1.45 * leaf + 0.3 * (one - 0.5), size * (leaf ? 0.92 : 1.0) * (fine_ ? 1 : 1.7), paint);
         }
@@ -121,8 +121,8 @@ public:
                 balls_.push_back({on, {fine_ ? 0.26 : 0.55, fine_ ? 0.26 : 0.55, fine_ ? 0.40 : 0.55}, red});
                 continue;
             }
-            add_blade(on, looks, -0.5, 0, 1.15, red, 1.5);
-            add_blade(on, looks, 0.9, 0.3 * (one - 0.5), 1.45, red, 1.5);
+            add_blade(on, looks, -0.5, 0, 0.90, red, 1.5);
+            add_blade(on, looks, 0.9, 0.3 * (one - 0.5), 1.15, red, 1.5);
         }
     }
 
@@ -222,7 +222,7 @@ void add_vine(const Pole& pole, int side, double climbs, double grown, double ow
         on.y += spreads, on.z = pole.foot.z + z, on.x += side * 2.4 * open;
         const double way = outward + side * 0.35 + 2.0 * (dice - 0.5), size = (2.7 + 1.0 * dice_of(pole.own, i, 745)) * smooth(-2, 8, age);
         to.add_leaf(on, way, size, std::max(1 - smooth(1, 9, age), smooth(0.86, 1.0, z / whole) * 0.8), age < 9 ? 1 : open, dice_of(pole.own, i, 746));
-        if (grown > 0.72 && z > 10 && dice > 0.42 && dice < 0.58 && dice_of(pole.own, i, 759) < 0.36) {
+        if (grown > 0.72 && z > 10 && dice > 0.42 && dice < 0.58 && dice_of(pole.own, i, 759) < 0.24) {
             to.add_flowers({on.x + std::cos(way) * 1.5, on.y + std::sin(way) * 1.5, on.z + 0.6}, way, dice_of(pole.own, i, 760));
         } else if (grown > 0.94 && z > 7 && z < 24 && dice > 0.28 && dice < 0.40) {
             const Vector hangs{on.x + std::cos(way) * 2.6, on.y + std::sin(way) * 2.6, on.z + 0.8};
