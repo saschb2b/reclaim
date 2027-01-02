@@ -55,7 +55,7 @@ public:
         kHerStone, kHerStoneDark, kMark, kMarkAwake, kHusk, kHuskLight, kHuskOpen, kHeart, kTent, kTentDark, kLampIron, kPlank, kPlankDark, kBlownSand,
         kWrap,  // the cloth of the woman who raised Taper
         kPaneSky,  // behind the pane of a house on our land: kSkyRows from its lower edge up, for each of its hours (of_sky)
-        kColours = kPaneSky + 7 * 27
+        kColours = kPaneSky + 7 * 22
     };
     // The slates of the houses and the ropes of wood around them have the colours of their tiles.
     static constexpr Colour kSteelBlue = kSlate, kDarkSteelBlue = kDarkSlate, kWineRed = kRed, kDarkWineRed = kDarkRed, kLeafGreen = kGreen, kDarkLeafGreen = kDarkGreen,
@@ -64,7 +64,7 @@ public:
     static Colour of_one_stone(int kind, int tint) { return static_cast<Colour>(is_house_kind(kind) ? of_wall(kind, kTones) + tint : kOfOneStone + kind * kTints + tint); }
     static Colour of_plate(int kind, bool edge) { return static_cast<Colour>(kPlates + 2 * (kind >= 0 && kind < kAllWalls ? kind : kAllWalls) + (edge ? 1 : 0)); }  // -1: no walls
     enum SkyHour { kByDay, kLate, kWarmBegins, kWarmest, kWarmGoes, kAtNight, kColdMorning, kSkyHours };
-    static constexpr int kSkyRows = 27, kLowRows = 16;
+    static constexpr int kSkyRows = 22, kLowRows = 14;  // No more than that: all colours have to fit into 512 (wood_grain.cpp).
     // How far up the pane each of them begins. Most of them share the lowest third, where the colour changes fast, so that nobody sees a step.
     static constexpr double sky_up(int row) { return row < kLowRows ? row / (3.0 * kLowRows) : (1 + 2.0 * (row - kLowRows) / (kSkyRows - kLowRows)) / 3; }
     static Colour of_sky(SkyHour hour, int row) { return static_cast<Colour>(kPaneSky + hour * kSkyRows + row); }  // Matter::kFire with a light of 0 shows it just as it is.
