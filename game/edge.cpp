@@ -3,7 +3,7 @@
 //   edge                                    walk there: as in the game, N for night or morning, Esc ends it
 //   edge --still WIDE HIGH X Y CLOCK NAME … pictures as NAME.png. X and Y begin at the corner of rim.h, CLOCK is the day from 0 to 1
 //   edge --film CLOCK SECONDS NAME          NAME.mp4 of the way from her gate
-//   edge --time [small]                     how long a picture takes, with the graphics chip, at the edge: with and without the wider view, and with and without the deep. small: 1280 by 720 at the lowest quality
+//   edge --time [small] [CLOCK]             how long a picture takes, with the graphics chip, at the edge: with and without the wider view, and with and without the deep. small: 1280 by 720 at the lowest quality
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -297,7 +297,10 @@ int main(int argc, char** argv) {
         order.kind = Order::kFilm, order.clock = std::atof(argv[2]), order.seconds = std::atof(argv[3]), order.name = argv[4];
     } else if (what == "--time") {
         order.kind = Order::kTime;
-        if (argc > 2) order.size = {1280, 720}, order.quality = beyond::Quality::kSmallest;
+        for (int i = 2; i < argc; i++) {
+            if (!std::strcmp(argv[i], "small")) order.size = {1280, 720}, order.quality = beyond::Quality::kSmallest;
+            else order.clock = std::atof(argv[i]);
+        }
     } else if (argc > 1) {
         return std::fprintf(stderr, "edge, edge --still WIDE HIGH X Y CLOCK NAME, edge --film CLOCK SECONDS NAME, or edge --time\n"), 2;
     }
