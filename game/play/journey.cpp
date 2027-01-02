@@ -201,6 +201,35 @@ bool below(Garden& g) {
     return true;
 }
 
+// At dusk from the fork down into the old channel. Three of the six walk over her. Then up on the other side, and by the road over the bridge towards the others.
+bool dusk(Garden& g) {
+    g.start_heath();
+    g.clock = 0.53;
+    g.wind.a = 0, g.wind.strong = 0.6, g.wind.phase = Wind::kBlows, g.wind.t = 0, g.wind.next = 1e9;
+    g.place_pack();
+    g.put_near(588, 684);
+    const auto goes = [&](const Line& way) {
+        for (const Point& to : way) {
+            int i = 0;
+            for (; i < 12 * 60 && length(g.hero.x - to.x, g.hero.y - to.y) > 6; i++) g.press(g.to(to.x, to.y));
+            if (i == 12 * 60) return false;
+        }
+        return true;
+    };
+    if (!goes({{628, 722}, {682, 756}, {722, 758}, {734, 738}, {698, 726}, {664, 706}, {650, 686}})) return false;
+    uint32_t over = 0;
+    const auto passed = [&] {
+        for (const Beast& w : g.wolves) if (g.land.bridge_at(w.x, w.y) == kPassage) over |= 1u << w.k;
+        int many = 0;
+        for (uint32_t left = over; left; left &= left - 1) many++;
+        return many;
+    };
+    if (!g.wait(40, [&] { return passed() >= 3; })) return false;
+    if (!goes({{664, 706}, {698, 726}, {734, 738}, {740, 690}, {740, 580}, {668, 624}, {628, 652}, {588, 684}})) return false;
+    g.run(2);
+    return g.hero.hp == kHearts;
+}
+
 // Over earth, grass, a ford and sand: slowly, at her usual pace, and running.
 bool grounds(Garden& g) {
     g.start_heath(true);
@@ -374,6 +403,7 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
     if (visit == EveningRun::kBlows) return reached(blows(g), "blows");
     if (visit == EveningRun::kSnores) return reached(snores(g), "snores");
     if (visit == EveningRun::kBelow) return reached(below(g), "below");
+    if (visit == EveningRun::kDusk) return reached(dusk(g), "dusk");
     if (visit != EveningRun::kAll) return reached(yard(g, visit), "autumn");
     return reached(yard(g, visit), "heath") && reached(g.stone(), "wind") && reached(g.isle(), "root") &&
            reached(g.lake(), "asleep") && reached(g.stay(), "end and back");

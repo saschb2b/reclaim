@@ -166,20 +166,24 @@ void Deeds::answer(const Rules& state, const Event& event, Fx& fx) {
         if (fx.is_water(event.x, event.y)) fx.splash(here, 18);
         else fx.stir_up(here, 12, 16, 3.0f, 0.55f), fx.crumbs(here, 8, 1.1f, 1.6f, 1.0f);
         break;
-    case Event::kTrickles: {  // over both edges of the bridge, down into the bed
-        const Point down = state.land.channel.at(event.x, event.y).down;
-        for (const double side : {-1.0, 1.0}) {
-            double x = event.x, y = event.y;
-            for (int i = 0; i < 12 && state.land.bridge_at(x, y) == kPassage; i++) x += down.x * side * 3, y += down.y * side * 3;
-            // In three thin streams, pale enough for the night, and in front of the arch
-            constexpr Colour kSand{1.15f, 1.0f, 0.74f};
-            constexpr double kBefore = 40;
-            for (const double beside : {-9.0, 0.0, 9.0}) {
-                const double at_x = x - down.y * beside, at_y = y + down.x * beside, high = state.land.deck - state.land.channel.at(at_x, at_y).floor;
-                if (!state.land.is_low(true, at_x, at_y)) continue;
-                fx.chips(fx.at(at_x, at_y, std::max(0.0, high), kBefore), 5, 0.14f, 0.05f, 1.5f, kSand);
-                fx.stir_up(fx.at(at_x, at_y, 0, kBefore), 1, 6, 2.6f, 0.5f);
-            }
+    case Event::kTrickles: {  // over the near edge of the bridge, down into the bed, in three thin streams
+        constexpr Colour kSand{1.05f, 0.90f, 0.64f};
+        constexpr double kBefore = 40;  // pixels, so that they are in front of the arch
+        constexpr int kGrains = 7;
+        const Point along = state.land.channel.at(event.x, event.y).down;
+        const double side = along.y < 0 ? -1 : 1;
+        double x = event.x, y = event.y;
+        for (int i = 0; i < 24 && state.land.bridge_at(x, y) == kPassage; i++) x += along.x * side * 2, y += along.y * side * 2;
+        for (const double beside : {-7.0, 1.0, 6.0}) for (int i = 0; i < kGrains; i++) {
+            Particle grain = fx.at(x - along.y * beside, y + along.x * beside, 0, kBefore);
+            grain.x += fx.around(0, 0.7f), grain.y += fx.around(0, 0.5f);
+            grain.z = static_cast<float>(state.land.deck) - 2;
+            grain.shape = Particle::kStreak;
+            grain.age = -2 * i;  // one after the other
+            grain.up = -0.2f, grain.weight = 0.09f, grain.bounce = 0;
+            grain.size = fx.between(0.35f, 0.7f), grain.life = 46, grain.fades = 0.3f;
+            grain.colour = grain.last = kSand * fx.between(0.75f, 1.15f);
+            fx.add(grain);
         }
         break;
     }

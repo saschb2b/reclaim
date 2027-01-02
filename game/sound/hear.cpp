@@ -39,8 +39,8 @@ int each(const std::string& folder) {
 
 int main(int argc, char** argv) {
     if (argc == 2) return each(argv[1]);
-    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows|snores|below\n"), 1;
-    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : !std::strcmp(argv[2], "snores") ? EveningRun::kSnores : !std::strcmp(argv[2], "below") ? EveningRun::kBelow : EveningRun::kMorning;
+    if (argc != 3) return fprintf(stderr, "hear FOLDER | hear OUT.wav stay|run|twitch|heath|blows|snores|below|dusk\n"), 1;
+    const EveningRun visit = !std::strcmp(argv[2], "run") ? EveningRun::kRun : !std::strcmp(argv[2], "twitch") ? EveningRun::kTwitch : !std::strcmp(argv[2], "heath") ? EveningRun::kGrounds : !std::strcmp(argv[2], "blows") ? EveningRun::kBlows : !std::strcmp(argv[2], "snores") ? EveningRun::kSnores : !std::strcmp(argv[2], "below") ? EveningRun::kBelow : !std::strcmp(argv[2], "dusk") ? EveningRun::kDusk : EveningRun::kMorning;
     beyond::Input devices;
     devices.start(false);
     devices.controllers.choose(beyond::ControllerFamily::kAutomatic, true);
