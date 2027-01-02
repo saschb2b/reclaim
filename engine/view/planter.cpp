@@ -43,7 +43,7 @@ void Planter::add(MeadowCard card) {
     if (season_.kind != Season::kNone) turn_with(season_, card, layer_ == Meadow::kOnWalls);
     // What lies flat begins at its northern edge, so all that stands on it comes later.
     const bool is_broad = (card.kind == MeadowCard::kLying && card.count >= MeadowCard::kRosette) || (card.kind == MeadowCard::kFrond && card.count == MeadowCard::kStalks);
-    const double north = is_broad ? card.high / 2 : 0;
+    const double north = is_broad ? card.high / 2 * (card.kind == MeadowCard::kFrond ? MeadowCard::kLongStalks : 1) : 0;
     const int row = static_cast<int>(std::ceil((card.y - north - top_) / Meadow::kRow));
     card.z = z_ + (land_ && layer_ == Meadow::kOnUpper ? static_cast<double>(land_->at(card.x - left_, card.y - top_).high) : 0);
     card.mirrored = mirrored_;
@@ -175,7 +175,7 @@ void Planter::add_stalks(double x, double y, double wide, double high, double tu
     card.x = x;
     card.y = y;
     card.wide = wide;
-    card.high = high;
+    card.high = high / MeadowCard::kLongStalks;
     card.number = turn;
     card.hue = hue;
     card.light = light;

@@ -9,19 +9,18 @@ namespace reclaim {
 
 using namespace beyond;
 
-int LandModel::straw_at(const Rules& state, int column, int row) const {
-    const auto lies = [&](int c, int r) { return c >= 0 && r >= 0 && c < land_.columns && r < land_.rows && state.land.ground[static_cast<size_t>(r * land_.columns + c)] == Ground::kStraw; };
-    if (!lies(column, row)) return 0;
-    int around = 0;
-    for (int down = -1; down <= 1; down++) for (int across = -1; across <= 1; across++) around += lies(column + across, row + down);
-    // It gets a little thinner at its edge, but there is no cell that is loud and looks bare.
-    const double much = 0.55 + 0.45 * smooth(4, 9, around), left = trodden_[static_cast<size_t>(row * land_.columns + column)] ? 0.40 : 1;
-    return std::max(1, static_cast<int>(std::lround(much * left * kMostStraw)));
+// Nobody may see straw where a step is quiet, so none of a card is there as soon as one of its ends would lie there. Where feet have been only a few stalks are left, and few
+// from beside the track lie across it. But some always are, because a step there is still loud.
+int LandModel::straw_at(const Rules& state, uint32_t middle, const Stalks& stalks) const {
+    if (!is_straw(state, middle) || !is_straw(state, stalks.ends[0]) || !is_straw(state, stalks.ends[1])) return 0;
+    int feet = trodden_[middle] ? 4 : 0;
+    for (int side = 0; side < 2; side++) feet += (trodden_[stalks.halves[side]] ? 2 : 0) + (trodden_[stalks.ends[side]] ? 1 : 0);
+    return std::max(kMostStraw - feet, 2);
 }
 
 void LandModel::tread(const Rules& state) {
     const auto press = [&](const Body& who) {
-        constexpr double kFoot = 5;
+        constexpr double kFoot = 6;
         state.land.each(who.x, who.y, kFoot, [&](int cell, double, double) { trodden_[static_cast<size_t>(cell)] = 1; });
     };
     press(state.hero);
@@ -35,21 +34,16 @@ void LandModel::follow_straw(const Rules& state, const Rectangle& seen) {
         if (!piece.model || piece.left > seen.right || piece.top > seen.bottom || piece.left + piece.columns * kCell < seen.left || piece.top + piece.rows * kCell < seen.top) continue;
         const bool is_in_props = !piece.places.empty();
         const int left = static_cast<int>(piece.left) / kCell, top = static_cast<int>(piece.top) / kCell;
-        uint32_t cell = ~0u;
-        int much = 0;
         for (size_t i = 0; i < piece.stalks.size(); i++) {
             const Stalks& one = piece.stalks[i];
-            if (one.cell != cell) {
-                cell = one.cell;
-                const int column = left + static_cast<int>(cell) % piece.columns, row = top + static_cast<int>(cell) / piece.columns;
-                much = straw_at(state, column, row);
-                if (much == 0) trodden_[static_cast<size_t>(row * land_.columns + column)] = 0;
-            }
+            const uint32_t middle = static_cast<uint32_t>((top + static_cast<int>(one.cell) / piece.columns) * land_.columns + left + static_cast<int>(one.cell) % piece.columns);
+            const int much = straw_at(state, middle, one);
+            if (!is_straw(state, middle)) trodden_[middle] = 0;
             if (piece.strewn[i] == much + 1) continue;
             Corner corner[4];
             std::copy_n(&piece.grass[one.card * 4], 4, corner);
-            const double own = hash(static_cast<double>(corner[0].x), static_cast<double>(corner[0].y), 720);
-            const auto is_there = [&](int lies) { return own * kMostStraw < lies; };
+            const double own = hash(static_cast<double>(corner[0].x), static_cast<double>(corner[0].y), 721);
+            const auto is_there = [&](int of_it) { return own * kMostStraw < of_it; };
             const bool was_there = piece.strewn[i] == 0 || is_there(piece.strewn[i] - 1);
             piece.strewn[i] = static_cast<uint8_t>(much + 1);
             if (is_there(much) == was_there) continue;
@@ -57,6 +51,18 @@ void LandModel::follow_straw(const Rules& state, const Rectangle& seen) {
             graphics_.change_mesh(is_in_props ? piece.model->props_mesh : piece.model->meadow_mesh, is_in_props ? piece.places[one.card] : one.card, corner, 1);
         }
     }
+}
+
+// The ends of a card of stalks, as its corners say where it lies (kMeadowCorner). A few pixels may reach out of the straw.
+void LandModel::find_ends(Stalks& stalks, const Corner& corner) const {
+    constexpr double kOut = 2.5;
+    const int size = static_cast<int>(corner.u);
+    const double reach = std::max((size >> 6 & 127) / 8.0 * MeadowCard::kLongStalks / 2 - kOut, 0.0), turn = (size >> 13 & 63) / 63.0 * kTau;
+    const auto cell_at = [&](double far) {
+        const double x = static_cast<double>(corner.x) - std::sin(turn) * far, y = static_cast<double>(corner.y) + std::cos(turn) * far;
+        return static_cast<uint32_t>(std::clamp(static_cast<int>(y / kCell), 0, land_.rows - 1) * land_.columns + std::clamp(static_cast<int>(x / kCell), 0, land_.columns - 1));
+    };
+    for (int side = 0; side < 2; side++) stalks.ends[side] = cell_at(side ? reach : -reach), stalks.halves[side] = cell_at((side ? 0.5 : -0.5) * reach);
 }
 
 }  // namespace reclaim

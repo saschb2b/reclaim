@@ -38,6 +38,7 @@ struct MeadowCard {
     static constexpr double kBelow = 7;  // so far south of its root a stump is, so that whoever steps on it comes after it
     static constexpr double kAroundPebble = 1.35;  // times the stone: what its card has room for, with its shade
     static constexpr double kWidest = 7.8, kHighest = 15.8, kFarthest = 7.9;
+    static constexpr double kLongStalks = 1.5;  // So many times its `high` a card of kStalks is long, which is more than the others have room for.
     // Four of them. v is below 0, which nothing else that grows has: -1 - 2 * the picture that the lighter qualities show, and 1 less if it is mirrored.
     void add_to(std::vector<Corner>& corners) const;
 };

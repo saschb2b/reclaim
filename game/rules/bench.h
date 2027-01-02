@@ -35,6 +35,7 @@ struct Bench {
 
     // Where the summer wind has laid down the straw: in a drift by the bench, and late in the summer nearly everywhere.
     static bool strewn(const Point& at, bool is_late);
+    static void clear_straw(Rules& game);  // where her broom has just been
 
     explicit Bench(int seed = 7) : game(seed) { begin(kSix); }
     void begin(Round next);

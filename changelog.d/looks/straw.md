@@ -1,0 +1,1 @@
+- **There is real straw in Gran's yard.** It lies in heaps, and whoever stands on it is in front of it. You see where a step is loud, where somebody has walked, and where the broom has been.

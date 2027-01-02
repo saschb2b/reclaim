@@ -28,6 +28,14 @@ bool Bench::strewn(const Point& at, bool is_late) {
     return length((x + 25) / 113, y / (is_late ? 86 : 68)) < edge;
 }
 
+void Bench::clear_straw(Rules& game) {
+    const Hero& h = game.hero;
+    game.land.each(h.x + 18 * std::cos(h.dir), h.y + 18 * std::sin(h.dir), 22, [&](int cell, double, double) {
+        Ground& ground = game.land.ground[static_cast<size_t>(cell)];
+        if (ground == Ground::kStraw) ground = Ground::kPath;
+    });
+}
+
 void Bench::say(Talk::Step words) {
     line = words.text;
     speaker = game.who_does(words);
@@ -186,10 +194,7 @@ void Bench::step(Input input) {
     if (h.moves && round < kGrown) record({h.x, h.y});
     const bool sweep = std::any_of(game.events.begin(), game.events.end(), [](const Event& e) { return e.kind == Event::kSweeps; });
     if (sweep && round <= kTwelve) {
-        game.land.each(h.x + 18 * std::cos(h.dir), h.y + 18 * std::sin(h.dir), 22, [&](int cell, double, double) {
-            Ground& ground = game.land.ground[static_cast<size_t>(cell)];
-            if (ground == Ground::kStraw) ground = Ground::kPath;
-        });
+        clear_straw(game);
     }
     if (round == kGrown) {
         if (near()) noticed = true;

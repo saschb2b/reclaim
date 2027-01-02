@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 
 #include "game/rules/bench.h"
 #include "game/rules/fallen.h"
@@ -165,6 +164,7 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         if (dice() < 0.03) planter.add_pebble(across(), down(), 0.7 + 1.4 * dice(), Planter::kOchre);
         return;
     }
+    if (ground == Ground::kStraw) return;
     if (ground != Ground::kGrass || full <= 0) {
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
         if (dice() < 0.10) planter.add_pebble(across(), down(), 0.7 + 1.2 * dice(), Planter::kOchre);
@@ -330,26 +330,20 @@ void Undergrowth::plant_autumn(Planter& planter, int column, int row) const {
     if (own(9) < 0.012 * below) planter.add_mushroom(across(90), down(91));
 }
 
-// ROUGH: three answers
+// Loose straw, as if somebody had carried it through the yard and the wind had been at it since: in tangled heaps, thick at the wall, below the bench and at the woodpile, and thin
+// between them. But none of it is ever quite bare there, because every step on it is loud. Which of it lies there, and what a broom and feet do, is in land_straw.cpp.
 void Undergrowth::plant_straw(Planter& planter, int column, int row) const {
-    static const int answer = std::getenv("RECLAIM_STRAW") ? std::atoi(std::getenv("RECLAIM_STRAW")) : 1;
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kStays));
-    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell;
-    const double front = kHouse.y + kHouse.deep / 2, wall = std::fabs(x0 + 4 - kHouse.x) < kHouse.wide / 2 + 6 ? 1 - smooth(4, 26, y0 + 4 - front) : 0;
-    const double bench = 1 - smooth(0.7, 1.7, length((x0 + 4 - kHouse.bench.x) / 24, (y0 + 4 - kHouse.bench.y - 2) / 13)), wood = 1 - smooth(0.8, 1.6, length((x0 + 4 - 320) / 26, (y0 + 4 - 304) / 18));
-    const double lee = std::max({wall, bench, wood});
-    const double clump = smooth(0.42, 0.66, noise(x0 / 21, y0 / 13, 711)), streak = smooth(0.44, 0.62, noise((x0 + 0.6 * y0) / 46, (y0 - 0.25 * x0) / 9, 712));
-    double many = answer == 1 ? 3.2 + 2.5 * lee : answer == 2 ? 1.3 + 6.5 * std::max(clump, lee) : 1.2 + 5.0 * std::max(streak, 0.8 * lee);
-    const Own own{x0 + 3, y0 + 5};
-    const int count = static_cast<int>(many + own(1));
-    const double heap = clamp((many - 1.5) / 6, 0, 1);
+    const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, x = x0 + kCell / 2, y = y0 + kCell / 2, front = kHouse.y + kHouse.deep / 2;
+    const double wall = std::fabs(x - kHouse.x) < kHouse.wide / 2 + 6 ? 1 - smooth(4, 26, y - front) : 0, bench = 1 - smooth(0.7, 1.7, length((x - kHouse.bench.x) / 24, (y - kHouse.bench.y - 2) / 13));
+    const double wood = 1 - smooth(0.8, 1.6, length((x - Bench::kWood.x) / 26, (y - Bench::kWood.y) / 18));
+    const double heap = std::max({smooth(0.42, 0.66, noise(x0 / 21, y0 / 13, 711)), wall, bench, wood});
+    constexpr int kShort = 2;  // of every cell. They are what one sees at its edge.
+    const int count = kShort + static_cast<int>(1.4 + 6.0 * heap + hash(x0, y0, 720));
     for (int n = 0; n < count; n++) {
-        const Own one{x0 + 1.7 * n, y0 + 0.9 * n};
-        const double x = x0 + kCell * one(2), y = y0 + kCell * one(3), part = count > 1 ? static_cast<double>(n) / (count - 1) : 1;
-        const double flow = 0.25 + 0.10 * (noise(x / 30, y / 24, 713) - 0.5) * 4, turn = answer == 3 ? flow + 0.22 * (one(4) - 0.5) + (one(5) < 0.5 ? 0.5 : 0) : one(4);
-        const bool loose = one(6) < (answer == 1 ? 0.25 : 0.35 * (1 - heap));
-        const double wide = loose ? 1.4 : one.between(7, 2.6, 4.2), high = loose ? one.between(8, 7, 13) : one.between(8, 9.5, 15);
-        planter.add_stalks(x, y, wide, high, turn - std::floor(turn), one(9) * 0.7 + 0.3 * part, lerp(1, 0.66 + 0.40 * part, heap));
+        const Own own{x0 + 1.7 * n, y0 + 0.9 * n};
+        const double part = static_cast<double>(n) / (count - 1), high = n < kShort ? own.between(8, 6, 9) : own.between(8, 13, 23);
+        planter.add_stalks(x0 + kCell * own(2), y0 + kCell * own(3), n < kShort ? own.between(7, 1.3, 2.2) : own.between(7, 2.4, 3.8), high, own(4), 0.7 * own(9) + 0.3 * part, lerp(1, 0.72 + 0.34 * part, heap));
     }
 }
 

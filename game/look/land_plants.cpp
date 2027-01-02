@@ -53,7 +53,10 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
         if (is_stalks(*corner)) {
-            piece.stalks.push_back({cell_at(at_x, at_y), static_cast<uint32_t>(card)});
+            Stalks stalks;
+            stalks.cell = cell_at(at_x, at_y), stalks.card = static_cast<uint32_t>(card);
+            find_ends(stalks, *corner);
+            piece.stalks.push_back(stalks);
             continue;
         }
         if (grows < U::kIsDry / 2) {

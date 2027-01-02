@@ -42,7 +42,8 @@ private:
     static constexpr int kFine = 4;
     static constexpr int kMostStraw = 8;
     struct Stalks {               // a card of loose straw, and the cell of its piece in which it lies
-        uint32_t cell, card;
+        uint32_t cell = 0, card = 0;
+        uint32_t ends[2] = {}, halves[2] = {};  // the cells of the land where its stalks end, and half the way there
     };
     struct Piece {
         double left = 0, top = 0;
@@ -85,8 +86,10 @@ private:
     void blacken(const Rules& state, Piece& piece, int column, int row);  // the ground of a cell of a piece,
     void singe(const Rules& state, Piece& piece, int column, int row);    // and what grows there
     void follow_fire(const Rules& state, const beyond::Rectangle& seen);
+    void find_ends(Stalks& stalks, const beyond::Corner& corner) const;
+    static bool is_straw(const Rules& state, uint32_t cell) { return state.land.ground[cell] == Ground::kStraw; }
     void tread(const Rules& state);                                        // who walks over the straw,
-    int straw_at(const Rules& state, int column, int row) const;           // how much of it lies in a cell, from 0 to kMostStraw,
+    int straw_at(const Rules& state, uint32_t middle, const Stalks& stalks) const;  // how much is left where a card lies, from 0 to kMostStraw,
     void follow_straw(const Rules& state, const beyond::Rectangle& seen);  // and the same in the picture
 
     void read(Piece& piece) const;
