@@ -58,8 +58,8 @@ constexpr Order kOrders[] = {
     {12, 0.88f, 0.32f, 0.78f, 1, 0, 0.46f, 1, 0.9f, 1, 0.5f, 0.8f, {1.12f, 1.10f, 1.06f}, {0.97f, 1.10f, 1.34f}, {1, 1, 1}},
     {15, 0.86f, 0.46f, 0.92f, 1, 0, 0.38f, 1, 1, 1.2f, 0.5f, 0.9f, {1.10f, 1.08f, 1.05f}, {0.82f, 0.88f, 1.06f}, {1, 1, 1}},
     // Late: hardly a cloud, and everything that stands draws a long line over warm ground
-    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.20f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.14f, 1.08f, 1.02f}, {0.64f, 0.55f, 0.58f}, {1, 1, 1}},
-    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.24f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {1.08f, 1.02f, 0.96f}, {0.74f, 0.62f, 0.64f}, {1, 1, 1}},
+    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.20f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.08f, 1.14f, 1.20f}, {0.66f, 0.62f, 0.70f}, {0.94f, 1.02f, 1.14f}},
+    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.24f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {0.84f, 1.10f, 1.44f}, {0.78f, 0.76f, 0.88f}, {0.86f, 1.04f, 1.30f}},
     // Dusk: no sun and no edges. What is left of the light goes from one side to the other
     {19.6, 0.70f, 0.30f, 0.66f, 0.15f, 1, 0.60f, 0.55f, 1.4f, 1, 1.2f, 0.7f, {1.42f, 1.42f, 1.42f}, {1.04f, 0.98f, 1.02f}, {1, 1, 1}},
     {20.4, 0.70f, 0.32f, 0.66f, 0.15f, 1, 0.56f, 0.60f, 1.3f, 1, 1.2f, 0.5f, {1.48f, 1.48f, 1.48f}, {1.04f, 1.02f, 1.04f}, {1, 1, 1}},
@@ -113,7 +113,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn. The parts of the opening have hours of their own.
         sky.noon = kHomeNoon;
         const YardHour part = part_of(state);
-        hours = state.hour > 0 ? state.hour : state.autumn ? 7.4 : part != kAnyDay ? kYardHours[part] : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
+        hours = state.hour > 0 ? state.hour : state.autumn ? 9.0 : part != kAnyDay ? kYardHours[part] : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
         if (part == kSummerMorning) {
             // Clear and early, and already high: short cool shade, and a sun without any yellow in it yet.
             sky.noon.key = {1.72f, 2.02f, 2.20f}, sky.noon.ambient = {0.42f, 0.57f, 0.80f};
@@ -124,7 +124,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
             sky.noon.key = {1.30f, 1.34f, 1.18f}, sky.noon.ambient = {0.34f, 0.42f, 0.60f};
             sky.noon.haze_strength = 0.13f;
             const float rains = static_cast<float>(smooth(0, 0.4, state.rain));  // Then all of that gold is gone, and the green is dark and full.
-            sky.noon.ambient = tint(sky.noon.ambient, Colour{0.38f, 0.52f, 0.62f}, rains), sky.noon.haze = tint(sky.noon.haze, Colour{0.62f, 0.76f, 0.88f}, rains);
+            sky.noon.key = tint(sky.noon.key, Colour{0.62f, 0.90f, 1.16f}, rains), sky.noon.ambient = tint(sky.noon.ambient, Colour{0.36f, 0.56f, 0.70f}, rains), sky.noon.haze = tint(sky.noon.haze, Colour{0.62f, 0.76f, 0.88f}, rains);
             sky.noon.brighter = tint(sky.noon.brighter, Colour{0.98f, 1.00f, 1.01f}, rains), sky.noon.beam_strength *= 1 - rains;
         } else if (part == kWetEvening) {
             // The rain is over, and below the clouds the sun comes in from the side once more, over wet ground. The shade is cold already.
@@ -133,9 +133,9 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
             sky.noon.brighter = {1.00f, 0.99f, 0.98f}, sky.noon.saturation *= 0.94f;
         } else if (state.autumn) {
             // Grey from one side to the other. Nothing throws a shadow, and every colour but that of the leaves has gone.
-            sky.noon.ambient = {0.50f, 0.56f, 0.64f}, sky.noon.ground = sky.noon.ground * 0.6f;
-            sky.noon.haze_strength = 0.16f, sky.noon.haze = {0.72f, 0.80f, 0.90f}, sky.noon.mist = 0.34f, sky.noon.beam_strength = 0;
-            sky.noon.brighter = {0.98f, 1.00f, 1.02f}, sky.noon.saturation *= 0.66f;
+            sky.noon.key = {0.56f, 0.84f, 1.18f}, sky.noon.ambient = {0.38f, 0.50f, 0.68f}, sky.noon.ground = sky.noon.ground * 0.5f;
+            sky.noon.haze_strength = 0.12f, sky.noon.haze = {0.58f, 0.74f, 0.96f}, sky.noon.mist = 0.20f, sky.noon.beam_strength = 0;
+            sky.noon.brighter = {0.94f, 1.00f, 1.07f}, sky.noon.saturation *= 0.72f;
         } else {
             // In the evening the sun is warm and the shade is cool, or a fire could not stand out from it.
             const float late = static_cast<float>(smooth(0.15, 0.5, dark));
