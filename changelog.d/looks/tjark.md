@@ -1,0 +1,1 @@
+- **Tjark has a body of his own.** The shepherd stands tall in a heavy brown cloak with his crook in his hand, walks with it, and sits by the fire with the cloak over his knees.

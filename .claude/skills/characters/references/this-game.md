@@ -31,8 +31,8 @@ People, rabbits and fish were born. All others below have [got up out of the gro
 | **Her**, who has died | Lives in the first minutes only. Knows the wind without looking up | Walks with a hand on somebody's shoulder, points with her chin, listens at the step, watches the smoke from the fire |
 | **Okka**, the oldest | Sits in the lee of a wall and has done so for so long that one could take her for a part of it | Sits, turns her head, moves to the other door when the wind turns |
 | **Fenna**, a child | Everything on her that can fly away is tied up | Runs, hops, throws stones, stands still for exactly one second |
-| **Tjark**, a shepherd | Leans, even when there is no wind | Leans, walks round the house, whistles without a sound |
-| **Jelle**, the miller without water | Big hands that have had nothing to turn for years | Sits at his wheel, listens, stands up in the green land |
+| **Tjark**, a shepherd | The tallest and strongest. A closed cloak of brown wool down to his shins, so that he is one dark shape from far away. Always something in his hands | Stands with his crook, looks over the land, sits with the cloak over his knees |
+| **Jelle**, the miller without water | Broad, and heavy on his heels. Big hands that have had nothing to turn for years: his thumbs are behind his belt | Sits at his wheel, listens, stands up in the green land |
 | **The small one with Tjark** | Knows one smell. Lies with its face in the wind | Sleeps, lifts its face, comes, goes home |
 | **The grazers** | Got up where the cotton grass stands. They live with the people and take the dew from the grass, with their backs to the wind, all of them | Stand, drink, walk a few steps, turn when it turns |
 | **The pack** | [A piece of the heath that is hollow](#the-pack), and thirsty. It goes on its torn rim, and has a dark hollow where others have a face. They hunt by scent, and they lie flat, in the lee, back to back | Sleep, listen, smell, watch, walk, run, circle, crouch (0.42 s), leap, pant, run from fire, drink at dusk |
@@ -116,7 +116,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | The woman who raised Taper | `python her_show.py OUT.png shape beside`, `… face rest`, or `OUT.npz opens` for `clay.py` in Blender |
 | Her model for the game | `python light.py her`, then `python her_pack.py`. Her movements before that: `python her_play.py OUT.png walks=0,.3 from=0,180` |
 | Okka for the game | `python light.py okka`, then `python her_pack.py okka`. Her movements from the baked model: `python camp_play.py OUT.png okka stands=0 sits=.2 from=0,180`, `black=1` for her outline |
-| Jelle for the game | `python light.py jelle`, then `python her_pack.py jelle`. Whoever lives at the camp has the skeleton of `camp_bones.py`, and `camp_play.py` shows their movements |
+| Jelle or Tjark for the game | `python light.py jelle`, then `python her_pack.py jelle`. Or `tjark`. Whoever lives at the camp has the skeleton of `camp_bones.py`, and `camp_play.py` shows their movements |
 | The light model with its pictures. Its groups stand in `HERO_light.py` | `python light.py HERO` |
 | Movements as strips, with the most stretched edge. The poses stand in `HERO_moves.py` | `python strips.py OUT.png HERO walk,blow above` |
 | The one file for the game | `python pack.py HERO` |

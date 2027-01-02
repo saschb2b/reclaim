@@ -14,6 +14,35 @@ BODY = [('root', None), ('hips', 'root'), ('waist', 'hips'), ('chest', 'waist'),
         *[(n + e, o if o == 'hips' else o + e) for e in ('_r', '_l') for n, o in (('leg', 'hips'), ('shin', 'leg'), ('foot', 'shin'))]]
 
 
+AROUND = ('front', 'left', 'behind', 'right')
+RINGS = [*[(f'lap {n}', 'hips') for n in AROUND], *[(f'hem {n}', f'lap {n}') for n in AROUND]]
+
+
+def on_skirt(r, a, lap=.16, knee=.52):
+    """How much of each place on a skirt or a cloak hangs on the hips, on each bone round the thighs and on each round the hem. Three at most. `a`: 0 to 1 round somebody, beginning in front, then to the left.
+    `lap` and `knee`: so far down it goes with the thighs, and there with the shins."""
+    x = (a * 4) % 4
+    j, t = x.astype(int) % 4, x % 1
+    out, rows = np.zeros((len(r), 9)), np.arange(len(r))
+    s = smooth(.02, lap + .10, r)
+    u = smooth(knee - .16, knee + .16, r)
+    upper = u <= 0
+    np.add.at(out, (rows[upper], 0), (1 - s)[upper])
+    for k, much in ((j, 1 - t), ((j + 1) % 4, t)):
+        np.add.at(out, (rows[upper], 1 + k[upper]), (s * much)[upper])
+    low = ~upper
+    first = u + t < 1
+    for who, corners in ((low & first, ((0, 0, 1 - u - t), (1, 0, u), (0, 1, t))), (low & ~first, ((1, 1, u + t - 1), (1, 0, 1 - t), (0, 1, 1 - u)))):
+        for down, beside, much in corners:
+            np.add.at(out, (rows[who], 1 + 4 * down + (j[who] + beside) % 4), much[who])
+    return out
+
+
+def between_ways(one, two, much):
+    u, _, v = np.linalg.svd(one * (1 - much) + two * much)
+    return u @ np.diag([1, 1, np.sign(np.linalg.det(u @ v))]) @ v
+
+
 class Skeleton:
     bones, grown = BODY, ('glad', 'shut')
 
@@ -56,6 +85,42 @@ class Skeleton:
             out['leg' + e], out['shin' + e] = (l['hip'], frame(l['knee'] - l['hip'], ahead)), (l['knee'], frame(l['ankle'] - l['knee'], ahead))
             out['foot' + e] = l['ankle'], np.stack([np.cross(l['way'], l['up']), l['way'], l['up']], axis=1)
         return out
+
+    def rings(self, out, cloth, rows, column, seat, flat=.42):
+        """Four bones round the thighs and four round the hem of something that hangs from somebody: `cloth` is it at rest, `rows` how far down both rings lie, and `column` gives the place in a row for 0 to 1
+        round somebody. Before and behind they lie between both legs, so the cloth is a lap for whoever sits and a bell for whoever stands. `seat`: how high both rings are at least then, and how far out. `flat`: how much nearer to the thighs the cloth lies then."""
+        first = self.rest is None
+        for row, bone in zip(rows, ('leg', 'shin')):
+            k = round(row * (len(cloth) - 1))
+            for j, name in enumerate(AROUND):
+                full, at = ('lap ' if bone == 'leg' else 'hem ') + name, cloth[k, column(j / 4)]
+                if first:
+                    out[full] = at, np.eye(3)
+                    continue
+                ways = {s: out[bone + SIDE[s]][1] @ self.rest[bone + SIDE[s]][1].T for s in (1, -1)}
+                goes = {s: out[bone + SIDE[s]][0] + ways[s] @ (at - self.rest[bone + SIDE[s]][0]) for s in (1, -1)}
+                if j % 2:  # beside somebody
+                    s = 1 if j == 1 else -1
+                    turned, now = ways[s], goes[s]
+                else:
+                    turned, now = between_ways(ways[1], ways[-1], .5), (goes[1] + goes[-1]) / 2
+                # A lap is flat: the cloth lies on the thighs then, and does not stand off them as it does from somebody who stands
+                sits = smooth(.30, .95, -(turned @ vec(0, 0, -1))[1])
+                if bone == 'leg' and sits > 0:
+                    middle = (out['leg_l'][0] + out['leg_r'][0] + out['shin_l'][0] + out['shin_r'][0]) / 4
+                    off = (now - middle) @ (turned @ vec(0, 1, 0)) * (turned @ vec(0, 1, 0))
+                    now = now - off * flat * sits
+                # Behind somebody it stays where it was, and hangs over the seat
+                stays = (0, .55, 1, .55)[j] * sits
+                if stays > 0:
+                    ways = out['hips'][1] @ self.rest['hips'][1].T
+                    hangs = out['hips'][0] + ways @ (at - self.rest['hips'][0])
+                    low, wide = seat[bone]
+                    off = hangs - out['hips'][0]
+                    off[2] = 0
+                    hangs = out['hips'][0] + off * max(wide / np.linalg.norm(off), 1) + vec(0, 0, max(hangs[2], low) - out['hips'][0][2])
+                    now, turned = now + (hangs - now) * stays, between_ways(turned, ways, stays)
+                out[full] = now, turned
 
     def sizes(self, p):
         """Of the bones in `grown`."""

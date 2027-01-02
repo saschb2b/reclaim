@@ -410,7 +410,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     const bool sits = (person.seat && (state.is_home() || Rules::to_wood({person.x, person.y}) < 6)) || (person.kind == Person::kJelle && at_wheel() && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
     if (person.seat && one.pace <= 4 && !state.is_home()) {  // On a log one turns the head to somebody, and not oneself. It has two sides.
-        if (sits && (person.kind == Person::kFenna || person.kind == Person::kTjark)) shown.up = 3.6;  // Both are still made to sit on the ground.
+        if (sits && person.kind == Person::kFenna) shown.up = 3.6;  // She is still made to sit on the ground.
         double sits_to = degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
         if (std::fabs(std::remainder(shown.turned - sits_to, 360.0)) > 110) sits_to += 180;
         shown.looks = clamp(std::remainder(shown.turned - sits_to, 360.0), -50, 50), shown.turned = sits_to;
