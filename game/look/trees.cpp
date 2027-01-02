@@ -268,7 +268,7 @@ void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double o
         if (static_cast<PlantShape>(of[at].colour >> 24 & 7) != PlantShape::kLeaf || is_wood(of[at])) continue;
         nearest = std::min(nearest, flex_of(of[at])), farthest = std::max(farthest, flex_of(of[at]));
     }
-    const double slim = 0.42, full = 0.52, old = smooth(0.58, 1, much);
+    const double slim = 0.42, old = smooth(0.58, 1, much);
     double before = 1, strand = 0;
     for (size_t at = first; at < of.size(); at += 4) {
         const uint32_t colour = of[at].colour;
@@ -284,8 +284,8 @@ void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double o
         before = flex;
         const double out = farthest > nearest ? (flex - nearest) / (farthest - nearest) : number, lies_low = 1 - smooth(0.25, 0.60, (colour >> 16 & 255) / 255.0);
         const double when = 0.12 + 0.50 * strand + 0.18 * out + 0.02 * number + 0.04 * lies_low, age = smooth(when, when + 0.14, much);
-        for (size_t i = at; i < at + 4; i++) make_young(of[i], 1 - old);
-        grow_leaf(&of[at], age, (0.5 + 0.5 * age) * lerp(slim * lerp(0.16, 1.45, smooth(0.14, 0.46, out)), full, old));  // Where it comes out of the bough a young strand is a bare twig.
+        for (size_t i = at; i < at + 4; i++) make_young(of[i], 1 - 0.6 * old);
+        grow_leaf(&of[at], age, (0.5 + 0.5 * age) * slim * lerp(lerp(0.16, 0.34, old), 1.45, smooth(0.14, 0.46, out)));  // Where it comes out of the bough a strand is a bare twig.
     }
 }
 

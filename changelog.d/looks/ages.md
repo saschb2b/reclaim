@@ -1,2 +1,2 @@
-- **Grass and trees have ages.** Rain makes old straw dark, pale shoots come between it, and it takes three days until the green is high. Trees get buds first, then short strands, then a full crown.
+- **Grass and trees have ages.** Rain makes old straw dark, pale shoots come between it, and it takes three days until the green is high. Trees get buds first, then short strands, then many long ones.
 - **Reed stands in thick groups with open water between them.** So one sees where it hides her.
