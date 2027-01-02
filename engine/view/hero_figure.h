@@ -72,7 +72,7 @@ private:
     std::array<float, 8> eyes_on_page() const;
     HeroBody::Turned face(double around, const TiltedCamera& camera, const Vector& right);
     const HeroPose& slid(const TiltedCamera& camera, const Vector& right, const Vector& eye);
-    void finish(int to, Shader shader, const Area& cell, int painted);
+    void finish(int to, Shader shader, const Area& cell);
 
     Graphics& graphics_;
     std::string name_;
