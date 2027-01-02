@@ -78,6 +78,7 @@ public:
     struct LowEye {
         enum Way { kNone, kAround, kLow } way = kNone;
         beyond::TiltedCamera::Follow at;
+        float dust_from = 70, dust_over = 130, dust_most = 0.9f, dust_light = 0.8f;  // what is that far away sinks into the air, and how light that is
         int fine = 48;  // pixels of a figure for one of the game
     } low_eye;
 

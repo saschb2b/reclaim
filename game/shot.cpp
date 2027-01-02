@@ -192,6 +192,8 @@ int main(int argc, char** argv) {
         rules.start_sip();
         rules.hero.x = reclaim::LastSip::knees.x, rules.hero.y = reclaim::LastSip::knees.y, rules.hero.dir = reclaim::kPi, rules.hero.sits = true;
         rules.sip.phase = which < 0 ? reclaim::LastSip::kChoose : reclaim::LastSip::kWake, rules.sip.at = static_cast<int8_t>(which), rules.sip.ticks = ticks;
+        double way = 180;
+        if (std::sscanf(word("kneels", "").c_str(), "%lf,%lf,%lf", &rules.hero.x, &rules.hero.y, &way) == 3) given["walk"] = word("kneels", "").substr(word("kneels", "").rfind(',') + 1);
     }
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
@@ -267,6 +269,7 @@ int main(int argc, char** argv) {
         auto& at = view.low_eye.at;
         std::sscanf(word("eye", "").c_str(), "%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &way, &at.x, &at.y, &at.z, &at.away, &at.down, &at.turn, &at.view);
         at.aspect = static_cast<double>(size.width) / size.height;
+        std::sscanf(word("dust", "").c_str(), "%f,%f,%f,%f", &view.low_eye.dust_from, &view.low_eye.dust_over, &view.low_eye.dust_most, &view.low_eye.dust_light);
         view.low_eye.fine = static_cast<int>(number("fine", 48));
         view.low_eye.way = static_cast<reclaim::LandView::LowEye::Way>(way);
     }

@@ -85,7 +85,8 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
         lens_.close();
         lens_.open(static_cast<int>(std::lround(Scene::kHeight * low_eye.at.aspect)), Scene::kHeight);
     } else if (low_eye.way == LowEye::kLow) scene_.set_size(shown);
-    scene_.choose_hero(0, Taper::kName);
+    constexpr int kFinestSkin = 1201;  // as for a picture of so many rows
+    scene_.choose_hero(0, Taper::kName, low_eye.way != LowEye::kNone ? kFinestSkin : 0);
     if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
 }
@@ -438,7 +439,9 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
         eye.west = 0, eye.north = 0, eye.east = state.land.width, eye.south = state.land.height;
         if (low_eye.way == LowEye::kAround) {
             scene_.camera.take(eye);
-            scene_.around_x = eye.x, scene_.around_y = eye.y, scene_.around_z = state.land.height_at(eye.x, eye.y);
+            // What stands between the eye and this place would go. Nothing of a scene may, so it is the eye itself.
+            const TiltedCamera::Way from = scene_.camera.eye();
+            scene_.around_x = static_cast<double>(from.x), scene_.around_y = static_cast<double>(from.y), scene_.around_z = state.land.height_at(eye.x, eye.y);
         } else {
             const double high = 2 * eye.away * std::tan(eye.view / 2 * kPi / 180);
             TiltedCamera::Shot shot;
@@ -488,7 +491,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     from.is_whole = true;
     if (low_eye.way == LowEye::kAround) {
         from.depths = scene_.depths(), from.blur = 0.25;
-        from.air = hour_.horizon, from.far = {260, 1 / 900.0f, 0.9f};
+        from.air = hour_.horizon * low_eye.dust_light, from.far = {low_eye.dust_from, 1 / low_eye.dust_over, low_eye.dust_most};
     }
     lens_.draw(from, to);
     graphics_.set_settings(before);
