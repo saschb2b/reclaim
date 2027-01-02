@@ -10,16 +10,18 @@ import numpy as np
 
 import clay
 from clay import step, wave
-from rig import LEFT, UP, Rig, ball, bent, frame, limb, pictures, skin, together, turn, unit, vec, write
+from rig import LEFT, RUN, STEPS, UP, Rig, ball, bent, frame, limb, pictures, skin, together, turn, unit, vec, write
 
-# Every one has the same bones and movements, and another skin. What each ink is for stands beside the first one.
+# What is hard on it has one ink each. Its down has a run of colours, so that black, gold and white go over into each other.
 # The chick of the golden plover: gold and black like lichen on a stone, white below, a dark cap over a pale face, and a white ring around its neck
 LOOK = dict(
-    ink=dict(loam=(104, 82, 46), dark=(44, 36, 30), brown=(94, 72, 44), gold=(184, 150, 58), tip=(226, 200, 112), pale=(246, 242, 230), belly=(222, 216, 202), leg=(74, 66, 62), eye=(16, 13, 14), glint=(214, 220, 214),
+    ink=dict(pale=(246, 242, 230), leg=(74, 66, 62), eye=(16, 13, 14), glint=(214, 220, 214),
              water=(62, 92, 112), shallow=(112, 124, 108), horn=(128, 106, 88), shoot=(92, 122, 56), leaf=(122, 150, 70), hollow=(150, 120, 84)), dust=(138, 133, 127),
-    back=(('dark', 'dark', .30), ('dark', 'gold', .34), ('gold', 'tip', .36)), long=.66, lifts=.19, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, .0, 1.75), .35), messy=.5)
+    run=((0, (38, 31, 27)), (.16, (64, 50, 36)), (.32, (118, 90, 46)), (.48, (176, 142, 60)), (.62, (212, 184, 104)), (.74, (222, 206, 162)), (.85, (222, 214, 200)), (1, (250, 247, 238))),
+    long=.50, lifts=.20, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, .0, 1.75), .35), messy=.5, every=.0256)
 NAMES = list(LOOK['ink'])
 I = {name: i for i, name in enumerate(NAMES)}
+UNDER = 16                                     # Its skin below the down has the run of colours in so many steps.
 SMALL = .97
 EYE = .96                                      # Half of it lies in its head, so what one sees of it is .76 to each side.
 LEAN = 10                                      # The hollow leans ahead, and is level when it looks up by that much.
@@ -56,6 +58,7 @@ class Chick(Rig):
 
     def __init__(self, look, seed=3):
         super().__init__('small')
+        self.picture = (len(NAMES) + UNDER, True)
         self.look, self.hard, self.made, self.dice = look, [], None, np.random.default_rng(seed)
         self.body_at, self.head_at = vec(0, 2.55 + look['legs'], -.3), vec(0, 5.12 + look['legs'], .80)
         self.round, self.legs_ = np.array(look['head']), look['legs']
@@ -78,7 +81,7 @@ class Chick(Rig):
     def body(self, soft_=.3):
         if self.made:
             return self.made
-        places, quads, normal = skin(together([shape for _, shape, _ in self.lumps], .45), (-8, -.5, -5), (8, 10, 6), .36)
+        places, quads, normal = skin(together([shape for _, shape, _ in self.lumps], .45), (-8, -.5, -5), (8, 10, 6), .42)
         # the shallow hollow on its head is pressed into that skin
         q = self.from_dent(places)
         top = self.round[1]
@@ -103,13 +106,39 @@ class Chick(Rig):
         return self.made
 
     def skin_ink(self, places, much, in_hollow):
-        """What shows between the tufts has the colour of those around it."""
-        h, b = self.from_dent(places) / self.round, (places - self.body_at) / np.array(self.look['body'])
-        on_head = much.argmax(axis=1) == self.bones.index('head')
-        light = np.where(on_head, (h[:, 2] > -.10) & (h[:, 1] < .16), (b[:, 1] < -.15) | ((b[:, 2] > .55) & (b[:, 1] < .5)))
-        specks = self.specks(places) - .25 * on_head
-        light |= np.min([np.linalg.norm(places - self.eye_at(s_) - w * EYE, axis=1) for s_, w in self.eye_way.items()], axis=0) < 1.1
-        return np.where(in_hollow, I['hollow'], np.where(light, I['belly'], np.where(specks > .25, I['dark'], np.where(specks < -.45, I['gold'], I['loam']))))
+        """What shows between its hairs has the colour of their roots."""
+        bone = much.argmax(axis=1)
+        root, _, white = self.wears(places, bone, 0)
+        return np.where(in_hollow, I['hollow'], len(NAMES) + np.clip(np.round((root + .04 + .05 * white) * (UNDER - 1)), 0, UNDER - 1).astype(int))
+
+    def is_part(self, bone, *names):
+        return np.isin(bone, [i for i, name in enumerate(self.bones) if name.split('_')[0] in names])
+
+    def wears(self, at, bone, uneven):
+        """Where on the run from black over gold to white a hair has its root and its tip, and how white it is. Nowhere is there a border:
+        `uneven`: so much each hair differs from those around it, and where two colours meet, single hairs of one stand in the other."""
+        dice, n = np.random.default_rng(5), len(at)
+        of_its_own = lambda: uneven * dice.normal(0, 1, n)
+        on_head, on_wing = self.is_part(bone, 'head'), self.is_part(bone, 'arm', 'fore', 'hand')
+        on_wing &= np.abs(at[:, 0]) > self.look['body'][0] + .25   # Where it grows out of the body it is as light as that, or there is a dark slit.
+        h, b = self.from_dent(at) / self.round, (at - self.body_at) / np.array(self.look['body'])
+        to_eye = np.min([np.linalg.norm(at - self.eye_at(s_) - w * EYE, axis=1) for s_, w in self.eye_way.items()], axis=0)
+        far_out = (np.abs(at[:, 0]) - self.look['body'][0] * .80 - ARM - FORE) / HAND
+        # Uneven dark specks, as on lichen, and more of them on its cap. Its forehead is the palest of it.
+        gold = .50 - (.30 if uneven else .10) * self.specks(at) + np.where(on_head, np.where(h[:, 2] > -.1, .16, .04), 0) - .12 * on_wing + .12 * of_its_own()
+        # White is its belly, what is below its beak, and a ring around its neck, which parts the head from the body, so one sees from far away where it looks.
+        neck = self.head_at + (0, -1.5, -.75)
+        belly = np.maximum(-.15 - b[:, 1], np.minimum(b[:, 2] - .50, .95 - b[:, 1]))
+        ring = np.where(on_head, np.where(h[:, 2] < -.2, .24, -.62) - h[:, 1], (1.6 - np.linalg.norm((at - neck) / (1.15, .9, 1), axis=1)) * .6)
+        face = np.minimum(h[:, 2] + .10, -.22 - .9 * np.maximum(np.abs(h[:, 0]) - .22, 0) - h[:, 1])   # below its beak only: with white around both eyes at once it is an owl
+        white = np.where(on_wing, far_out - .32, np.maximum(ring, np.where(on_head, face, belly)))
+        white = soft(-.16, .16, white + .09 * of_its_own())
+        # Black above an eye is an angry brow. So a narrow ring of pale down lies around it, and its crown comes down to the beak between the two.
+        white = np.maximum(white, on_head * soft(1.08, .88, to_eye + .05 * of_its_own()))
+        gold = np.clip(gold, 0, 1)
+        root, tip = np.interp(gold, (0, .3, .6, 1), (.0, .04, .20, .36)), np.interp(gold, (0, .25, .5, 1), (.05, .22, .50, .66))
+        pale = .08 * of_its_own()
+        return root + (.77 - root) * white, np.clip(tip + (.95 + pale - tip) * white, 0, 1), white
 
     def specks(self, places):
         """Around 0, and above it where its down is dark."""
@@ -133,19 +162,21 @@ class Chick(Rig):
             yield p, q, n, np.eye(len(self.bones))[np.full(len(p), bone)], np.full(len(p), ink)
 
     def down(self, places, quads, normal, much):
-        """Tufts as flat blades that lie on each other like tiles, dark at the root and paler at the tip. Their light is that of the body below them, or it would glitter."""
+        """Short hairs, two from each root, dark there and paler at the tip. Their light is that of the body below them, or it would glitter."""
         look, dice = self.look, self.dice
         a, b, c, d = (places[quads[:, k]] for k in range(4))
         size = (np.linalg.norm(np.cross(b - a, c - a), axis=1) + np.linalg.norm(np.cross(c - a, d - a), axis=1)) / 2
-        every = .068
-        count = dice.poisson(size / every)
+        every = look['every']
+        # Nobody sees it from below, and somebody comes near to its head.
+        facing, of_head = normal[quads].mean(axis=1)[:, 1], self.is_part(much[quads[:, 0]].argmax(axis=1), 'head')
+        wants = size / every * np.where(facing < -.80, .3, 1) * np.where(of_head, 1.15, 1)
+        count = np.diff(np.floor(np.cumsum(wants) + dice.random()), prepend=0).astype(int)   # evenly, for by chance alone there would be bare places
         which = np.repeat(np.arange(len(quads)), count)
         s_, t_ = dice.random((2, len(which), 1))
         at = (1 - s_) * (1 - t_) * a[which] + s_ * (1 - t_) * b[which] + s_ * t_ * c[which] + (1 - s_) * t_ * d[which]
         up, hangs = normal[quads[which, 0]], much[quads[which, 0]]
         bone = hangs.argmax(axis=1)
-        is_ = lambda *names: np.isin(bone, [i for i, name in enumerate(self.bones) if name.split('_')[0] in names])
-        on_head, on_wing = is_('head'), is_('arm', 'fore', 'hand')
+        on_head, on_wing = self.is_part(bone, 'head'), self.is_part(bone, 'arm', 'fore', 'hand')
         h = self.from_dent(at) / self.round           # on a ball
         b_ = (at - self.body_at) / np.array(look['body'])
         from_middle = np.hypot(h[:, 0], h[:, 2])
@@ -153,16 +184,22 @@ class Chick(Rig):
         in_hollow = on_head & (h[:, 1] > .3) & (from_middle < edge + .01)
         on_rim = on_head & (h[:, 1] > .3) & (from_middle < edge + .15)
         to_eye = np.min([np.linalg.norm(at - self.eye_at(s_) - w * EYE, axis=1) for s_, w in self.eye_way.items()], axis=0)
-        by_eye = to_eye < .85
-        by_beak = np.linalg.norm(at - (self.head_at + vec(0, -.14, .98) * self.round), axis=1) < .52
+        by_eye = to_eye < .76
+        by_beak = np.linalg.norm(at - (self.head_at + vec(0, -.14, .98) * self.round), axis=1) < .42
         stays = ~(in_hollow | by_eye | by_beak)
-        at, up, hangs, on_head, on_wing, on_rim, h, b_, to_eye = (v[stays] for v in (at, up, hangs, on_head, on_wing, on_rim, h, b_, to_eye))
+        at, up, hangs, bone, on_head, on_wing, on_rim, h, b_ = (v[stays] for v in (at, up, hangs, bone, on_head, on_wing, on_rim, h, b_))
         n = len(at)
         # which way it grows: back from the beak, back and down along the body, out along a wing
         way = np.tile(vec(0, -.35, -1), (n, 1))
         way[on_head] = np.column_stack([.5 * h[on_head, 0], -.45 - .3 * (h[on_head, 1] < 0), np.full(on_head.sum(), -1)])
         way[on_wing] = np.column_stack([np.sign(at[on_wing, 0]), np.zeros(on_wing.sum()), np.full(on_wing.sum(), -.5)])
         way[on_rim] = np.column_stack([h[on_rim, 0], np.full(on_rim.sum(), -.2), h[on_rim, 2]]) * 2       # away from its water, on all sides
+        # Around its eyes away from them, or what hangs over them is a frown
+        from_eye = np.stack([at - self.eye_at(s_) - w * EYE for s_, w in self.eye_way.items()])
+        to_eye = np.linalg.norm(from_eye, axis=2)
+        nearer = to_eye.argmin(axis=0)
+        by_eye = to_eye.min(axis=0) < 1.35
+        way = np.where(by_eye[:, None], from_eye[nearer, np.arange(n)] * 1.5, way)
         over = on_rim & (dice.random(n) < .42)
         way[over] *= -1                                 # Some hang over the rim into it, or it would look like the frame of a glass.
         way = way + dice.normal(0, look['messy'] * .45, (n, 3))
@@ -170,55 +207,31 @@ class Chick(Rig):
         way -= up * (way * up).sum(axis=1, keepdims=True)
         way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-6)
         aside = np.cross(up, way)
-        # Who wears which colour
-        kinds = look['back']
-        # Uneven dark specks as large as a few tufts, and darker on its cap: from far away one sees gold with black in it, and from near that it is lichen.
-        order = np.argsort(np.argsort(-self.specks(at) + dice.normal(0, .32, n))) / n
-        order = np.clip(np.where(on_head, np.where(h[:, 2] > -.1, .28 + .72 * order, .10 + .90 * order), order), 0, .999)   # Its head is more gold than black, above all its forehead.
-        edges = np.cumsum([k[2] for k in kinds])
-        kind = np.searchsorted(edges, order)
-        root, tip = (np.array([I[k[j]] for k in kinds])[np.minimum(kind, len(kinds) - 1)] for j in (0, 1))
-
-        def wear(where, a_, b__):
-            root[where], tip[where] = I[a_], I[b__]
-        wear(~on_head & ~on_wing & (b_[:, 1] < -.15), 'belly', 'belly')
-        wear(~on_head & ~on_wing & (b_[:, 2] > .55) & (b_[:, 1] < .5), 'belly', 'pale')
-        face = on_head & (h[:, 2] > -.10) & (h[:, 1] < -.22 - .9 * np.maximum(np.abs(h[:, 0]) - .22, 0))   # below its beak only: with white around both eyes at once it is an owl
-        wear(face, 'pale', 'pale')
-        wear(on_head & (to_eye < 1.06), 'pale', 'pale')   # Black above an eye is an angry brow. So a narrow ring of pale down lies around it, and its crown comes down to the beak between the two.
-        # A white ring around its neck parts the head from the body, so one sees from far away where it looks.
-        neck = self.head_at + (0, -1.5, -.75)
-        ring = (on_head & (h[:, 1] < np.where(h[:, 2] < -.2, .24, -.62))) | (~on_head & ~on_wing & (np.linalg.norm((at - neck) / (1.15, .9, 1), axis=1) < 1.6))
-        wear(ring, 'pale', 'pale')
-        wear(on_rim & (order > .45) & (to_eye > 1.06), 'gold', 'tip')
-        # Its wings are darker than its back and pale at the tip, so that one sees what they do before its head.
-        far_out = (np.abs(at[:, 0]) - look['body'][0] * .80 - ARM - FORE) / HAND
-        wear(on_wing & (order < .6), 'dark', 'brown')
-        wear(on_wing & (far_out > .32), 'belly', 'pale')
-        long = look['long'] * (.7 + .6 * dice.random(n)) * np.where(on_head, np.where(h[:, 1] > .5, .5, .72), 1) * np.where(face, .7, 1) * np.where(on_wing, .55, 1) * np.where(over, .8, 1) * np.where(ring & (at[:, 2] < self.head_at[2] - .5), .42, 1) * np.where(~on_head & (b_[:, 1] < -.3), .7, 1)
-        wide = .085 + .045 * dice.random(n)
-        lifts = look['lifts'] * (.6 + .8 * dice.random(n))
-        rows = []
-        for part, high, w in ((-.12, -.10, 1.0), (.5, .55, .85), (1.0, 1.0, .10)):
-            middle = at + way * (long * part)[:, None] + up * (long * lifts * high * max(part, .2))[:, None]
-            rows += [middle - aside * (wide * w)[:, None], middle + aside * (wide * w)[:, None]]
-        lit = up + .45 * UP + dice.normal(0, .08, (n, 3))
+        root, tip, white = self.wears(at, bone, 1)
+        half = .5 + .5 * (1 - white)                    # What is white is fluff, and shorter
+        long = look['long'] * np.where(on_head, np.where(h[:, 1] > .5, .7, .8), 1) * (.5 + .5 * half) * np.where(on_wing, .7, 1) * np.where(by_eye, .7, 1) * np.where(over, .9, 1)
+        wide, rows = .065 + .030 * dice.random(n), []
+        for side in (-1, 1):
+            far, lifts = long * (.65 + .7 * dice.random(n)), look['lifts'] * (.3 + 1.2 * dice.random(n))
+            rows += [at - (way * .10 * far[:, None]) - up * .03 + aside * (side * wide)[:, None],
+                     at + way * far[:, None] + up * (far * lifts)[:, None] + aside * (side * (.05 + .22 * dice.random(n)) * far)[:, None]]
+        lit = up + .45 * UP + dice.normal(0, .05, (n, 3))
         lit /= np.linalg.norm(lit, axis=1, keepdims=True)
-        # A quad has one colour, so the two halves of a blade have corners of their own.
-        corner = np.stack([rows[0], rows[1], rows[2], rows[3], rows[2], rows[3], rows[4], rows[5]], axis=1).reshape(-1, 3)
-        first = np.arange(n)[:, None] * 8
-        faces = np.vstack([first + (0, 1, 3, 2), first + (4, 5, 7, 6)])
-        colour = np.repeat(np.column_stack([root, tip]), 4, axis=1).reshape(-1)
+        # The game draws a quad as two triangles that share the edge between its first and its third corner. So that is the root, and each of them is a hair.
+        corner = np.stack([rows[0], rows[1], rows[2], rows[3]], axis=1).reshape(-1, 3)
+        faces = np.arange(n * 4).reshape(n, 4)
+        differs = dice.normal(0, .05, (2, n))
+        colour = RUN + np.round(np.clip(np.stack([root, tip + differs[0], root, tip + differs[1]], axis=1), 0, 1) * (STEPS - 1)).astype(int).reshape(-1)
         # Its outer end hangs on a bone of its own, too: that is how wind and a shake go through it.
         loose = np.where(on_head, self.bones.index('crest'), self.bones.index('coat'))
-        weights = np.repeat(hangs, 8, axis=0)
+        weights = np.repeat(hangs, 4, axis=0)
         most = np.argsort(-weights, axis=1)[:, 2:]
         np.put_along_axis(weights, most, 0, axis=1)
         weights /= weights.sum(axis=1, keepdims=True)
-        follows = np.tile([0, 0, .35, .35, .35, .35, .8, .8], n) * np.repeat(~on_wing, 8)
+        follows = np.tile([0, .4, 0, .4], n) * np.repeat(~on_wing, 4)
         weights *= (1 - follows)[:, None]
-        weights[np.arange(len(weights)), np.repeat(loose, 8)] += follows
-        return corner, faces, np.repeat(lit, 8, axis=0), weights, colour
+        weights[np.arange(len(weights)), np.repeat(loose, 4)] += follows
+        return corner, faces, np.repeat(lit, 4, axis=0), weights, colour
 
     def shrink(self):
         """All of it, when it is finished."""
@@ -287,31 +300,30 @@ def made(seed=3):
     tip = start + (bx, by, bz)
     middle = (start * .55 + tip * .45) + (0, .10, 0)
     r.stone('head', together([limb(start, middle, thick, thick * .74), limb(middle, tip, thick * .74, .09)], .10), 'horn', (start + tip) / 2, .62 + bz * .5, .15)
-    r.stone('head', limb(start + (0, thick * .86, .12), middle + (0, thick * .66, .10), .09, .07), 'pale', (start + middle) / 2 + (0, thick * .8, .1), .5, .09)
+    r.stone('head', limb(start + (0, thick * .80, .12), middle + (0, thick * .60, .10), .07, .05), 'pale', (start + middle) / 2 + (0, thick * .8, .1), .5, .09)
     for _, d in SIDES:
         mouth = [start + (d * (thick + .02), -.10, .16), (start + tip) / 2 + (d * thick * .74, -.08, .05), tip + (d * .05, -.07, -.10)]
         r.stone('head', together([limb(a, b, .055) for a, b in zip(mouth, mouth[1:])], .02), 'eye', (start + tip) / 2 + (d * .2, 0, 0), .95, .11)
     for s_, way in r.eye_way.items():
         at = r.eye_at(s_)
         r.stone('head', ball(at, EYE), 'eye', at, EYE + .15, .19)
-        # a large light and a small one across from it, in both eyes on the same side
-        for (x, y), large in (((.30, .46), .30), ((-.32, -.28), .16)):
-            light = at + unit(way + vec(x, y, 0)) * (EYE + .08 - large)
-            r.stone('head', ball(light, large), 'glint', light, large + .12, .14 if large > .2 else .1)
-        r.stone('lid_' + s_, ball(at, EYE + .11), 'belly', at, EYE + .25, .30, way)
+        # one small light in each, on the same side: more or larger ones are those of a toy
+        light = at + unit(way + vec(.30, .46, 0)) * (EYE - .11)
+        r.stone('head', ball(light, .18), 'glint', light, .30, .11, way)
+        r.stone('lid_' + s_, ball(at, EYE + .11), 'hollow', at, EYE + .25, .30, way)
         # and shut, one sees a dark line with a bow, so there is a face even then
         aside = unit(np.cross(UP, way))
         above = np.cross(way, aside)
         line = [at + (EYE + .12) * unit(way + aside * k - above * (.42 - .62 * k * k)) for k in (-.68, -.36, 0, .36, .68)]
         r.stone('lid_' + s_, together([limb(a, b, .09) for a, b in zip(line, line[1:])], .03), 'eye', line[2], .95, .13, way)
     level = r.round[1] * LEVEL
-    r.stone('water', lambda p: ball((0, level, 0), (r.round[0] * .66, .12, r.round[2] * .66))(r.from_dent(p)), 'shallow', r.in_dent(0, level, 0), (1.7, .8, 1.7), .19)
+    r.stone('water', lambda p: ball((0, level, 0), (r.round[0] * .66, .12, r.round[2] * .66))(r.from_dent(p)), 'shallow', r.in_dent(0, level, 0), (1.7, .8, 1.7), .25)
     # Deep only in the middle
     def deep(p):
         q = r.from_dent(p)
         w = np.arctan2(q[:, 0], q[:, 2])
         return (np.hypot(q[:, 0] / r.round[0], q[:, 2] / r.round[2]) - .40 * (1 + .20 * np.sin(2 * w + 1.2) + .13 * np.sin(3 * w + .4))) * 1.4 + np.maximum(np.abs(q[:, 1] - level) - .13, 0) * 2
-    r.stone('water', deep, 'water', r.in_dent(0, level, 0), (1.3, .4, 1.3), .17)
+    r.stone('water', deep, 'water', r.in_dent(0, level, 0), (1.3, .4, 1.3), .22)
     # The sky in it, as small waves and never as a spot, or it would be an eye. They have a bone of their own, because they lie level in the picture however the head turns (figures.cpp).
     for x, z, wide in ((-.10, -.36, .30), (.16, -.12, .20), (-.16, .10, .15)):
         wave_ = [r.in_dent((x + a * wide) * r.round[0], level + .19, (z + b) * r.round[2]) for a, b in ((-1, .05), (-.4, -.03), (.2, .02), (1, -.03))]
@@ -512,18 +524,27 @@ def moves(r):
     r.move('wakes', 4.8, (wakes, 184))
 
 
+def dusty(look, colour, much):
+    grey, own = np.array(look['dust'], float), np.array(colour, float)
+    return tuple(int(min(v, 255)) for v in own * (1 - much) + grey * (.55 + .45 * own.mean() / 140) * much)
+
+
+def run(look, dust=0):
+    """From black over gold to white, under so much dust"""
+    return [(place, dusty(look, colour, dust * .86)) for place, colour in look['run']]
+
+
+def on_run(stops, places):
+    return [tuple(float(np.interp(p, [q for q, _ in stops], [c[k] for _, c in stops])) for k in range(3)) for p in places]
+
+
 def colours(look, dust=0):
-    """Its inks, under so much dust."""
-    grey, out = np.array(look['dust'], float), []
-    for name in NAMES:
-        own = np.array(look['ink'][name], float)
-        much = dust * (0 if name in ('eye', 'glint', 'water', 'shallow') else dict(shoot=.5, leaf=.5).get(name, .86))
-        out.append(own * (1 - much) + grey * (.55 + .45 * own.mean() / 140) * much)
-    return [tuple(int(min(v, 255)) for v in c) for c in out]
+    """Its inks, under so much dust, and after them the steps of that run."""
+    return [dusty(look, look['ink'][name], dust * (0 if name in ('eye', 'glint', 'water', 'shallow') else dict(shoot=.5, leaf=.5).get(name, .86))) for name in NAMES] + on_run(run(look, dust), np.linspace(0, 1, UNDER))
 
 
 def put(chick, folder, dust=0):
-    for name_, picture in zip(('colour', 'shape'), pictures(colours(chick.look, dust))):
+    for name_, picture in zip(('colour', 'shape'), pictures(colours(chick.look, dust), run(chick.look, dust))):
         clay.png(folder / f'small-{name_}.png', picture)
     write(chick, folder / 'small.glb', 'small')
 
@@ -537,13 +558,14 @@ if __name__ == '__main__':
 
         import look
         corners, quads_, normal_, much_, ink_ = chick.body()
+        ink_ = np.where(ink_ < RUN, ink_, ink_ - RUN + len(NAMES) + UNDER)
 
         def seen(move, part, turned, large=15, steep=56):
             look.STEEP = steep
             poses = next(m['poses'] for m in chick.moves if m['name'] == move)
             places_, way_ = look.bent_to(chick, chick.body(), poses[round(part * (len(poses) - 1))])
             stays = ~np.isin(ink_[quads_[:, 0]], [I[name] for name in (('water', 'shallow', 'glint') if move == 'lies' else ())])
-            return look.picture(places_, quads_[stays], way_, ink_, turned, large, (15, 14), .70, palette=np.array(colours(chick.look, move == 'lies'), float))
+            return look.picture(places_, quads_[stays], way_, ink_, turned, large, (15, 14), .70, palette=np.array(colours(chick.look, move == 'lies') + on_run(run(chick.look, move == 'lies'), np.linspace(0, 1, STEPS)), float))
         rows = [[('stands', 0, t, 24, 12) for t in (0, 45, 90, 180)], [('stands', 0, t, 24) for t in (0, 45, 90, 180)], [('lies', 0, 20, 24), ('lies', 0, 120, 24), ('sleeps', .5, 20, 24), ('braces', .2, 30, 24)],
                 [('walks', .4, 45, 24), ('runs', .2, 45, 24), ('gives', .4, 60, 24), ('wakes', .5, 20, 24)]]
         Image.fromarray(np.vstack([np.hstack([seen(*one) for one in row]) for row in rows])).save(pathlib.Path(sys.argv[1]))
