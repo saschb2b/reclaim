@@ -481,7 +481,8 @@ int main(int argc, char** argv) {
     if (film) close_film(film);
     printf("she is at %.0f %.0f\n", rules.hero.x, rules.hero.y);
     std::sort(took.begin(), took.end());
-    printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
+    printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f, the quietest tenth below %.2f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000,
+           took[took.size() / 10] * 1000);  // Other programs on a busy computer disturb this one least.
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     graphics.on_draw = {};
     window.close();

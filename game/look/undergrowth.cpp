@@ -349,10 +349,13 @@ void Undergrowth::plant_straw(Planter& planter, int column, int row) const {
     const double heap = std::max({smooth(0.42, 0.66, noise(x0 / 21, y0 / 13, 711)), wall, bench, wood});
     constexpr int kShort = 2;  // of every cell. They are what one sees at its edge.
     const int count = kShort + static_cast<int>(1.4 + 6.0 * heap + hash(x0, y0, 720));
+    // It fell in bunches, so most stalks lie nearly as their neighbours do, and only some across them.
+    const double bunch = 1.3 * noise(x0 / 34, y0 / 24, 733);
     for (int n = 0; n < count; n++) {
         const Own own{x0 + 1.7 * n, y0 + 0.9 * n};
+        const double turn = own(4) < 0.16 ? own(10) : std::fmod(bunch + 1 + 0.20 * (own(10) - 0.5), 1);
         const double part = static_cast<double>(n) / (count - 1), high = n < kShort ? own.between(8, 6, 9) : own.between(8, 13, 23);
-        planter.add_stalks(x0 + kCell * own(2), y0 + kCell * own(3), n < kShort ? own.between(7, 1.3, 2.2) : own.between(7, 2.4, 3.8), high, own(4), 0.7 * own(9) + 0.3 * part, lerp(1, 0.72 + 0.34 * part, heap));
+        planter.add_stalks(x0 + kCell * own(2), y0 + kCell * own(3), n < kShort ? own.between(7, 1.3, 2.2) : own.between(7, 2.4, 3.8), high, turn, 0.7 * own(9) + 0.3 * part, lerp(1, 0.72 + 0.34 * part, heap));
     }
 }
 

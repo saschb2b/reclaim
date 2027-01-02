@@ -9,6 +9,7 @@ I looked at photos of bedding under cows, of a stable heap, and of rice straw be
 | Stalks are long and very thin. A piece of wheat between two knots is [8 to 28 cm long and about 3 mm thick](https://pmc.ncbi.nlm.nih.gov/articles/PMC4151979/) | Ours are long and thin, too, but thicker than real ones, or nobody would see them from our camera |
 | No two are alike: straight, bent, or broken in the middle. Most are pale, a few are old and brown, and a few shine | The same. Each has its own length, bend and colour |
 | They lie across each other in heaps, with dark gaps between them | Each throws a shadow on what lies below it. The lower ones are darker |
+| [Loose straw below a threshing machine](https://www.geograph.org.uk/photo/896327) lies in bunches: neighbours point nearly the same way, and only some lie across them | Each heap has its own direction, and about one in six lies across it |
 | Straw lies thick against a wall and in front of whatever stands in its way, and thin between | Heaps at the wall, below the bench and at the woodpile |
 | Where people walk it is pressed flat and pushed apart. A track through it is bare | Feet take more than half of it away for the eye. The broom takes all of it |
 
