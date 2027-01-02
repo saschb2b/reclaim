@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "game/rules/land.h"
 #include "view/paint_box.h"
 #include "view/solids.h"
 #include "view/village_models.h"
@@ -16,6 +17,8 @@ using Paint = Modeller::Paint;
 
 Paint wood(Box::Colour colour, double light = 1) { return painted(colour, Matter::kWood, light, 0.75); }
 Paint stone(Box::Colour colour, double light = 1) { return painted(colour, Matter::kRough, light, 0.62); }
+
+constexpr double kWoodHigh = 4.2, kLogThick = 2.3;  // as high as a seat
 }  // namespace
 
 // A ring of field stones. While it burns the wood glows from below. When nobody lights it any more there is only grey ash in it, and what has not burned.
@@ -35,13 +38,23 @@ void add_fireplace(const Look& look, bool has_kettle, Modeller& to) {
     }
     for (int i = 5; i < 9; i++) place(i);
     if (!has_kettle) return;
-    // Three sticks that lean on each other, and what hangs from them
+    // Three sticks that lean on each other, and what hangs from them, so low that an old woman gets her spoon into it
     const Vector top{0, -2, 27};
     for (const Vector& foot : {Vector{-13, -7, 0}, Vector{13, -7, 0}, Vector{2, 9, 0}}) to.rod({{foot, 0.9}, {{top.x + (top.x - foot.x) * 0.12, top.y + (top.y - foot.y) * 0.12, top.z + 3}, 0.7}}, fresh);
     if (look.autumn) return;
-    to.rod({{top, 0.35}, {{0, -2, 17}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
-    to.ball({0, -2, 12.6}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
-    to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 15.2, 16.2, 0.4, painted(Box::kIron, Matter::kIron));
+    to.rod({{top, 0.35}, {{0, -2, 12}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
+    to.ball({0, -2, 8.8}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
+    to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 11.4, 12.4, 0.4, painted(Box::kIron, Matter::kIron));
+}
+
+void add_log(const Point& way, Modeller& to) {
+    to.rod({{{0, 0, kWoodHigh - kLogThick}, kLogThick}, {{way.x, way.y, kWoodHigh - kLogThick}, kLogThick * 1.06}}, wood(Box::kDriftDark, 0.95));
+    to.ball({way.x, way.y, kWoodHigh - kLogThick}, {kLogThick * 0.9, 0.5, kLogThick * 0.9}, wood(Box::kPlank, 1.05));
+}
+
+void add_stump(Modeller& to) {
+    to.rod({{{0, 0, 0}, 3.3}, {{0, 0, 3.0}, 2.9}}, wood(Box::kDriftDark, 0.9));
+    to.plate(oval({0, 0}, 2.9, 2.8, 14), {0, 0}, 2.8, kWoodHigh, 0.4, wood(Box::kPlank, 1.05));
 }
 
 void add_her_things(const Look& look, double half, Modeller& to) {

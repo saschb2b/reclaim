@@ -13,11 +13,18 @@ TRIES = 3
 KEEP = 4  # folders of 120 MB at most
 SOURCES = ('game', 'engine', 'CMakeLists.txt', 'tools/sdl2.sh')  # what the programs are made of
 SAID = 'said.txt'  # comes with the pictures
+LOST = re.compile(r'time-?out|timed out|connect|\bEOF\b|no such host|HTTP 50\d', re.I)  # what `gh` says without a connection
+PAUSES = 5, 30, 0  # seconds after each try that lost it
 
 
 def gh(*words, may_fail=False):
-    """The answer of GitHub. Ends the program if there is none, or gives None if that is fine."""
-    done = subprocess.run(['gh', *map(str, words)], capture_output=True, encoding='utf-8', errors='replace')
+    """The answer of GitHub. Ends the program if there is none, or gives None if that is fine.
+    Whoever waits for half an hour loses the connection now and then. So it asks again, except where it would start something twice."""
+    for pause in PAUSES[-1:] if words[0] == 'workflow' else PAUSES:
+        done = subprocess.run(['gh', *map(str, words)], capture_output=True, encoding='utf-8', errors='replace')
+        if not done.returncode or not LOST.search(done.stderr):
+            break
+        time.sleep(pause)
     if done.returncode and not may_fail:
         sys.exit(done.stderr.strip() or f'gh {words[0]} did not work.')
     return None if done.returncode else done.stdout.strip()
