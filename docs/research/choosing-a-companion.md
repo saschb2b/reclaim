@@ -77,7 +77,7 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 - Cubs [chase each other to and fro and play tag around a tree](https://badgerland.co.uk/animals/family/cubs.html), but outside they stay close to their mother. Running ahead and coming back fits.
 - **What we leave:** the black and white mask. It gets one pale line from its nose to its neck, because from above one sees by it where it looks.
 
-Not taken: a wild boar piglet has the best stripes and the best run, but it is short and high. When there is danger it [stands still and trusts its colours](https://hogeveluwe.nl/en/news/2018-07-25-spotted-little-boars-in-pyjamas), and one would not see that from above. A young stoat is the longest and quickest, but it is thin and smooth, and there is no place for grass.
+Not taken: a wild boar piglet has the best stripes and the best run, but it is short and high. When there is danger it [stands still and trusts its colours](https://hogeveluwe.nl/en/news/2018-07-25-spotted-little-boars-in-pyjamas), and one would not see that from above. That page, too, I know only from the summary of a search. A young stoat is the longest and quickest, but it is thin and smooth, and there is no place for grass.
 
 **Last sip is a beaver kit.**
 
