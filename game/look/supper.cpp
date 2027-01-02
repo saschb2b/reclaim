@@ -68,8 +68,8 @@ Figures::Shown Figures::shown_at_supper(double dir, Supper::Gran does, double si
     case Supper::kTucks: once("tucks", Supper::kTucksFor); break;
     case Supper::kRests: shown.name = "rests"; break;
     case Supper::kLog: {  // The wood lies in the west and the fire in the north-east, and she turns while she carries.
-        constexpr double kWood = 270, kFire = 135, kFrom = 1.7, kTill = 2.7;
-        once("log", Supper::kLogFor), shown.turned = lerp(kWood, kFire, smooth(kFrom, kTill, since));
+        constexpr double kFromWood = 270, kToFire = 135, kFrom = 1.7, kTill = 2.7;
+        once("log", Supper::kLogFor), shown.turned = lerp(kFromWood, kToFire, smooth(kFrom, kTill, since));
         break;
     }
     case Supper::kGazes: shown.name = "gazes", shown.over = 0.6; break;
