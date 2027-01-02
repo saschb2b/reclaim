@@ -107,6 +107,7 @@ private:
     };
     Share share_at(double x, double y, double inside) const;
     double edge_at(double x, double y) const;
+    double mud_at(double x, double y) const;  // how far it has dried into pieces there (Land::mud)
     double shore_at(const Piece& piece, double x, double y) const;  // how far inside the water it will be, likewise
     void paint(Piece& piece, const beyond::Pixels& base, const beyond::GroundPlan& plan);
     void plant(Piece& piece, beyond::RoomModel& model);

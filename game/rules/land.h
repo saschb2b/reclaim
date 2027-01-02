@@ -44,6 +44,10 @@ struct Land {
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
+    // What a river has left in its dry bed: round stones that nobody stumbles over, and for each cell how far its mud has dried into pieces, from 0 to 1. Empty: there is none
+    struct Cobble { double x, y, r, own; };
+    std::vector<Cobble> cobbles;
+    std::vector<float> mud;
     Channel channel;
     Boards boards;
     struct PackWay {

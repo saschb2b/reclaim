@@ -10,6 +10,7 @@
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
+#include "game/look/mud_plates.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -43,6 +44,23 @@ Clod clod_at(double x, double y) {
         const double c = column + i % 3 - 1, r = row + i / 3 - 1;
         const double far = length((c + 0.15 + 0.7 * hash(c, r, 61)) * kWide - x, ((r + 0.15 + 0.7 * hash(c, r, 62)) * kWide - y) * 1.15);
         if (far < first) second = first, first = far, own = hash(c, r, 63);
+        else if (far < second) second = far;
+    }
+    return {second - first, own};
+}
+
+// Gravel: how far from the edge of its stone a place is, in pixels, and a number for that stone
+struct Gravel {
+    double in, own;
+};
+Gravel gravel_at(double x, double y) {
+    constexpr double kWide = 3.6;
+    const double column = std::floor(x / kWide), row = std::floor(y / kWide);
+    double first = 1e9, second = 1e9, own = 0;
+    for (int i = 0; i < 9; i++) {
+        const double c = column + i % 3 - 1, r = row + i / 3 - 1;
+        const double far = length((c + 0.1 + 0.8 * hash(c, r, 681)) * kWide - x, ((r + 0.1 + 0.8 * hash(c, r, 682)) * kWide - y) * 1.3);
+        if (far < first) second = first, first = far, own = hash(c, r, 683);
         else if (far < second) second = far;
     }
     return {second - first, own};
@@ -315,6 +333,15 @@ LandModel::Share LandModel::share_at(double x, double y, double inside) const {
     return share;
 }
 
+double LandModel::mud_at(double x, double y) const {
+    if (land_.mud.empty()) return 0;
+    const double across = clamp(x / kCell - 0.5, 0, land_.columns - 1.001), down = clamp(y / kCell - 0.5, 0, land_.rows - 1.001);
+    const size_t column = static_cast<size_t>(across), row = static_cast<size_t>(down), wide = static_cast<size_t>(land_.columns);
+    const float* const at = &land_.mud[row * wide + column];
+    const double part = across - static_cast<double>(column);
+    return lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), part), lerp(static_cast<double>(at[wide]), static_cast<double>(at[wide + 1]), part), down - static_cast<double>(row));
+}
+
 double LandModel::shore_at(const Piece& piece, double x, double y) const { return at_corner(piece.inside, piece, x + 0.5, y + 0.5) + (noise(x / 5, y / 5, 34) - 0.5) * 3; }
 
 // The painter of the engine has made soil and sand of it, with all their small heights. Here they get the colours of this land, dry and awake.
@@ -348,8 +375,14 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             Tone a = mix(tone(0x8A7448), tone(0xA99058), smooth(0.25, 0.75, broad * 0.6 + fine * 0.4));
             a = mix(a, tone(0x7C6058), 0.75 * smooth(0.54, 0.70, noise(x / 110, y / 110, 35) + (fine - 0.5) * 0.24));
             a = mix(a, tone(0x6C5A42), 0.62 * litter);  // what is left of old leaves
-            // A bed in which nothing runs: grey silt, darker where it stayed damp the longest
-            if (bed_there > 0) a = mix(a, mix(tone(0xA08D6C), tone(0x84735A), smooth(0.35, 0.70, broad * 0.6 + fine * 0.4)), bed_there);
+            // A bed in which nothing runs: gravel, here coarse and there nearly sand, and dark between the pieces of its mud (mud_plates.h)
+            if (bed_there > 0) {
+                const Gravel gravel = gravel_at(x, y);
+                const Tone sandy = mix(tone(0xA3957B), tone(0x8C8170), smooth(0.35, 0.70, broad * 0.6 + fine * 0.4));
+                const Tone stones = mix(mix(tone(0x837A70), tone(0xB3A592), gravel.own), tone(0x5A5146), 0.7 * (1 - smooth(0.2, 1.0, gravel.in)));
+                const double coarse = smooth(0.30, 0.55, noise(x / 27, y / 21, 684) + 0.3 * (fine - 0.5));
+                a = mix(a, mix(mix(sandy, stones, 0.25 + 0.65 * coarse), tone(0x4A3A2B), smooth(0.25, 0.7, mud_at(x, y))), bed_there);
+            }
             a = mix(a, tone(0xAC9163), path);
             a = mix(a, tone(0x9D845C), bare);
             if (sand > 0) a = mix(a, mix(tone(0xAE8A54), tone(0xD0B076), clamp(0.10 + 0.13 * dune_at(x, y) + 0.7 * (broad - 0.4) + 0.3 * (fine - 0.5), 0, 1)), sand);
@@ -564,6 +597,24 @@ void LandModel::build(size_t number) {
         Corners corners;
         add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
         builder.add_body(order, corners);
+    }
+    for (const Land::Cobble& one : land_.cobbles) {
+        if (one.x < model->left || one.x >= model->right || one.y < model->top || one.y >= model->bottom) continue;
+        PropBuilder::Order order;
+        order.group = Props::kOnUpper, order.row = builder.row_of(one.y), order.y = one.y, order.x = one.x;
+        Corners corners;
+        add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
+        builder.add_body(order, corners);
+    }
+    if (!land_.mud.empty()) {
+        constexpr double kSmallPieces = 0.5;
+        for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, kSmallPieces, [&](double x, double y) { return smooth(0.30, 0.75, mud_at(x, y)); })) {
+            PropBuilder::Order order;
+            order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
+            Corners corners;
+            add_mud_plate(plate, land_.height_at(plate.x, plate.y), corners);
+            builder.add_body(order, corners);
+        }
     }
     plant(piece, *model);
     if (leaves) {

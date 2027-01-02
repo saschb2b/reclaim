@@ -52,7 +52,7 @@ void main() {
     vec3 front = normalize(cross(dFdx(at), dFdy(at)));
     front *= dot(front, Eye - at) < 0.0 ? -1.0 : 1.0;
     float sunny = max(dot(front, Sun), 0.0) * smoothstep(-1.3 * Reach, -0.5 * Reach, at.z);
-    gl_FragColor = vec4(seen * (mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)) + Warm * sunny), mix(1.0, 1.0 - smoothstep(0.02, 1.0, place.y), Fades));
+    gl_FragColor = vec4(seen * (mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)) + Warm * sunny), mix(1.0, 1.0 - smoothstep(0.30, 0.95, place.y), Fades));
 })";
 
 // The lake at the bottom. Each point of light is there for a moment only, and now and then the air closes over some of it.
@@ -745,18 +745,18 @@ void add_fallen(const Builder& build) {
 
 // The third shore is made of single pillars. From up here one sees only their green tops, and how they get lost in the haze below.
 void add_pillar(Maker& to, double x, double y, double top, double wide, double own) {
-    constexpr int kSides = 9;
-    const double bottom = top - 420;
+    constexpr int kSides = 17;
+    const double bottom = top - 560;
     const auto at = [&](int i, double part) {
         const double a = kTau * (i % kSides) / kSides, far = wide * (0.82 + 0.36 * hash(own * 9, i % kSides)) * (1 + 0.5 * part * part);
         return Spot{x + far * std::cos(a), y + far * std::sin(a), lerp(top, bottom, part)};
     };
     constexpr double kCuts[] = {0, 0.12, 0.3, 0.55, 1};
-    const auto put = [&](const Spot& p, const Tone& tone) { to.add(p, tone, 0.5 * 0.25, (p.x + 0.7 * p.y) / 700, (top - p.z) / (top - bottom)); };
+    const auto put = [&](const Spot& p, const Tone& tone) { to.add(p, tone, 0.5 * 0.55, (p.x + 0.7 * p.y) / 700, (top - p.z) / (top - bottom)); };
     for (int i = 0; i < kSides; i++) {
         const double light = 0.90 - 0.14 * std::cos(kTau * (i + 0.5) / kSides) + 0.08 * hash(i, own * 5);
         for (size_t n = 0; n + 1 < std::size(kCuts); n++) {
-            const Tone tone = times(kWalls[3], light * (0.94 + 0.12 * hash(i, static_cast<double>(n), 8)));
+            const Tone tone = times(mixed(kWalls[1], kWalls[2], 0.35), 0.74 * light * (0.86 + 0.28 * hash(i, own * 9, 3)) * (0.94 + 0.12 * hash(i, static_cast<double>(n), 8)));
             put(at(i, kCuts[n]), tone), put(at(i + 1, kCuts[n]), tone), put(at(i + 1, kCuts[n + 1]), tone), put(at(i, kCuts[n + 1]), tone);
         }
         const auto green = [&](const Spot& p, double much) { to.add(p, times(kFloors[2], much), 0.5 + 0.5 * 0.2, p.x / 500, 0); };
@@ -920,6 +920,11 @@ void TheDeep::make_body() {
             put(at, n), put(at + step, n), put(at + step, n + 1), put(at, n + 1);
         }
         veils_[i] = piece(first);
+    }
+    // Where the river fell, the edge is as low as its bed.
+    for (Corner& at : to.corners) if (at.z > -90) {
+        const double column = static_cast<double>(at.x);
+        at.z -= number(rim::low(column, rim::coast(column)) * smooth(-90, -10, static_cast<double>(at.z)));
     }
     quads_ = to.count();
     mesh_ = graphics_->add_mesh(to.corners.data(), to.corners.size() / 4);
