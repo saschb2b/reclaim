@@ -50,7 +50,7 @@ python3 tools/reclaim.py build --github shot --of origin/main    # the one from 
 ```
 
 It prints where the program lies, in `.build/github/` under the first eight letters of the commit. The two stay side by side, so you can take the same picture with both. Whatever somebody has built already comes at once.
-For another commit than yours it also brings the models and words of that commit. It prints the line that the program needs to find them.
+`--of` takes any commit that is on GitHub, also an old one. Then it brings the models and words of that commit, too, and prints the line that the program needs to find them.
 It needs `gh`, and somebody who is signed in there. Such a build runs no test, so it never counts as [the whole check](#the-whole-check).
 
 Compile here only when you try one small thing many times and look after each change, or when you need a test program.
