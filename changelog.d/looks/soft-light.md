@@ -1,0 +1,1 @@
+- **Taper and the chick stand in the light of their place.** The black lines around them are gone. One side of them is light and the other lies in soft shade, blue under the moon and warm beside a fire, and a hat throws a shadow on a face.
