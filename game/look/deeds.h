@@ -61,6 +61,7 @@ private:
     };
     std::vector<Told> events_;
     std::vector<Mark> marks_;
+    std::vector<Point> drinks_;
     std::vector<Ring> rings_;        // and those that are new
     std::vector<Fallen> stones_;
     struct Sod {                     // what a blow has torn out of somebody who is made of the land
