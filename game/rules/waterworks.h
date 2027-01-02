@@ -15,6 +15,7 @@ const Line& way_into_channel();
 constexpr double kStepsHalf = 13, kStepsLong = 27;  // pixels to each side of their line, and out from the edge
 const Line& steps_through_channel();
 double beside_steps(double x, double y);  // pixels from their line
+bool leads_into_channel(double x, double y);   // whether the trodden way or the steps are there, where nothing grows
 
 // Sinks it into the ground. Its sides are too steep to walk. Nothing grows in it, and below the sun the mud on its floor has curled up into loud skins.
 void lay_channel(Land& land, std::vector<Channel::Section> line);

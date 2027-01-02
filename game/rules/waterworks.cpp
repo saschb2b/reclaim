@@ -23,15 +23,12 @@ const Line& steps_through_channel() {
     return steps;
 }
 
-double beside_steps(double x, double y) {
-    const Line& steps = steps_through_channel();
-    double least = 1e9;
-    for (size_t i = 1; i < steps.size(); i++) {
-        const Point from = steps[i - 1], to = steps[i];
-        const double dx = to.x - from.x, dy = to.y - from.y, part = clamp(((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy), 0, 1);
-        least = std::min(least, length(x - from.x - dx * part, y - from.y - dy * part));
-    }
-    return least;
+double beside_steps(double x, double y) { return beside(x, y, steps_through_channel()).far; }
+
+bool leads_into_channel(double x, double y) {
+    const double ragged = 3 * noise(x / 20, y / 20, 8);
+    // High grass right before it would hide it from whoever looks from the south.
+    return beside(x, y - 5, way_into_channel()).far < 15 + ragged || beside_steps(x, y) < 10 + ragged;
 }
 
 bool is_mud_below(const Land& land, double x, double y) { return land.channel.at(x, y).across(x, y) > -7; }

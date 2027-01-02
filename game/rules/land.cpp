@@ -235,8 +235,7 @@ Land build_heath() {
             land.depth[i] = static_cast<float>(depth);
             bool on_path = false;
             for (const Line& path : kPaths) on_path = on_path || beside(x, y, path).far < 13 + 4 * noise(x / 20, y / 20, 8);
-            // High grass right before it would hide it from whoever looks from the south.
-            const bool on_steps = beside(x, y - 5, way_into_channel()).far < 15 + 3 * noise(x / 20, y / 20, 8) || beside_steps(x, y) < 10 + 3 * noise(x / 20, y / 20, 8);
+            const bool on_steps = leads_into_channel(x, y);
             on_path = on_path || on_steps;
             const bool is_bare = length(x - kFire.x, (y - kFire.y) * 1.2) < 118 + 26 * noise(x / 30, y / 30, 4) || length(x - 420, y - 950) < 46;
             const bool on_isle = kIsle.inside(x, y) > -4;
@@ -330,7 +329,7 @@ void dig_ditch(Land& land) {
             land.ground[i] = Ground::kBoards, land.depth[i] = 0;
             continue;
         }
-        land.ground[i] = Ground::kBed;
+        if (!leads_into_channel(here.x, here.y)) land.ground[i] = Ground::kBed;
         const float deep = static_cast<float>(clamp(ditch.inside / 26, 0, 1));
         land.depth[i] = std::max(land.depth[i], deep);
     }
