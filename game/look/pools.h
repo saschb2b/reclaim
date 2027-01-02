@@ -40,6 +40,7 @@ private:
     std::vector<uint32_t> shown_;
     std::vector<float> fine_;        // when it comes to every pixel, only if it comes slowly
     std::vector<float> last_;        // and to the last one of every cell
+    double first_ = -1e6, still_ = 1e6;  // Before the one and after the other nothing of it changes.
 };
 
 }  // namespace reclaim

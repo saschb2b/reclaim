@@ -51,6 +51,10 @@ void Pool::open(double left, double top, int columns, int rows, const std::vecto
             }
         }
     }
+    if (slowly) {
+        first_ = static_cast<double>(*std::min_element(when_.begin(), when_.end()));
+        still_ = static_cast<double>(*std::max_element(last_.begin(), last_.end())) + rises;
+    }
     shown_.assign(deep_.size(), kIsThere);
     texture_ = graphics_.add_empty_texture(across, down, false);
     graphics_.fill_texture(texture_, 0, down, shown_.data());
@@ -59,6 +63,7 @@ void Pool::open(double left, double top, int columns, int rows, const std::vecto
 
 bool Pool::follow(double wake) {
     if (!texture_ || wake == wake_) return false;
+    if (std::max(wake, wake_) < first_ || std::min(wake, wake_) > still_) return wake_ = wake, false;
     const int across = wide();
     int first = rows_ * kCell, last_row = 0;
     for (int row = 0; row < rows_; row++) {
