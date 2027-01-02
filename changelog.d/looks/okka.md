@@ -1,1 +1,1 @@
-- **Okka has a body of her own.** An old woman in a worn red cloth sits on a log at the fire, her hands in her lap. There are logs and stumps for the others as well, and nobody turns round on them: they turn their heads.
+- **Okka has a body of her own.** An old woman in a worn red cloth sits on a log at the fire, her arms on her knees. There are logs and stumps for the others as well, and nobody turns round on them: they turn their heads.
