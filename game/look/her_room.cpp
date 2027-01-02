@@ -109,10 +109,12 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
     constexpr Box::Colour kHers[] = {Box::kTent, Box::kDaubDark, Box::kTentDark, Box::kHuskLight}, kChild[] = {Box::kHuskLight, Box::kTent, Box::kLichen, Box::kDaub};
     constexpr int kAcross = 5, kDown = 3, kFine = 7;
     const double from = left + (has_child ? 11 : 9.6), till = right - 0.6;
-    // Over somebody who sleeps it lies like a low hill, the highest above the hands on the chest. Otherwise it has only the unevenness of the straw.
+    // Over the child it lies like a low hill, the highest above the hands on the chest. It gets lower towards the knees, rises once
+    // more over the feet, and goes only halfway down the bed: that is how small she is. Otherwise it has the unevenness of the straw.
     const auto lies = [&](double x, double y) {
-        const double over = std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2)), down = lerp(1, 0.62, smooth(from + 6, till - 2, x)) * (1 - 0.8 * smooth(till - 3.5, till, x));
-        return 8.6 + (has_child ? 3.0 : 0.9) * over * down;
+        const double down = x - from, aside = y - (front - 8.1 + 0.9 * std::sin(down / 4.2));  // She lies a little curled.
+        const double along = has_child ? 3.0 * (1 - 0.45 * smooth(3.5, 8.5, down)) * (1 - smooth(11.5, 14.5, down)) + 0.9 * std::exp(-std::pow((down - 10.8) / 1.5, 2)) : 0;
+        return 8.6 + along * std::exp(-std::pow(std::abs(aside) / lerp(3.9, 2.9, smooth(2, 9, down)), 2.6)) + (has_child ? 0 : 0.9) * std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2));
     };
     const auto way_in = [&](double x) { return smooth(from, from + 3, x) * (1 - smooth(till - 3, till, x)); };
     for (int row = 0; row < kDown && has_quilt; row++) {
@@ -134,6 +136,15 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
     }
     to.block({left, front - 1.6, 0}, {right, front + 0.6, 7.6}, 0.9, wood(Box::kPlank, 0.95));  // the board over which one climbs in
     to.block({left - 1, front - 1.6, kHigh - 5}, {right + 1, front + 1.0, kHigh - 1.6}, 1.0, wood(Box::kDriftDark, 0.9));
+    // Nobody tucks the quilt of a child in so well that it stays. Its edge falls over the board.
+    for (int i = 0; i < kAcross && has_quilt && !is_hers; i++) {
+        const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross;
+        to.surface(kFine, 10, wool(kChild[(i * 3 + 1) % 4], 0.84 + 0.2 * hash(i, 4, 409)), [&](double across, double way) {
+            const double px = x + across * (wide + 0.05), over = smooth(0, 0.35, way), falls = smooth(0.25, 1, way), fold = noise(px / 1.7, 2, 569) - 0.5;
+            const double long_as = (has_child ? 4.6 : 2.6) + 1.5 * (noise(px / 5, 7, 570) - 0.5) + 0.5 * fold;
+            return Vector{px + 0.5 * falls * fold, front - 1.0 + 1.8 * over + 0.25 * falls + 1.1 * fold * falls + 0.25, 8.15 + 0.35 * std::sin(kPi * std::min(way * 2.2, 1.0)) - long_as * falls};
+        });
+    }
     // The curtain is drawn aside and tied with a strip of itself. So it is narrow there, and wide above and below.
     const Paint drawn = wool(is_hers ? Box::kTentDark : Box::kLichen, 0.95);
     constexpr double kTied = 0.56;
