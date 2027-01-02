@@ -2,7 +2,7 @@
 
 Written on 2 January 2027 by `sound`. Two questions: **how does somebody speak who has no words and whose beak cannot open, and how does the earth sound that comes off it?** What it does stands in [the study of the sidekick](sidekick.md).
 
-What has a link is a finding, and I have opened that page. **Mine** is what I think myself. Nobody of us can hear, so nothing here has been heard.
+What has a link is a finding, and I have opened that page. **Mine** is what I think myself. Nobody of us can hear. The owner has heard the first two calls, and nobody the other three.
 
 ## Who has solved it
 
@@ -17,29 +17,23 @@ What has a link is a finding, and I have opened that page. **Mine** is what I th
 
 **We do it as the real chicks do, because rising and falling needs no learning, and differently in what it is made of:** it has come up out of dry ground, so there may be earth in its voice, or clay.
 
-## Three voices to choose from
+## Its voice
 
-The owner chooses. They are not in the game.
+**The owner chose voice A on 2 January 2027: the chick of a plover, nearly one pure tone.** Its tone lies between 2400 and 4400 Hz. There were two others to choose from: B, lower and with dry earth in its throat, and C, a small whistle of clay.
 
-| Voice | What it is | Where its tone lies |
-| --- | --- | --- |
-| A | The chick of a plover, nearly one pure tone | 2500 to 4250 Hz |
-| B | The same, lower, with dry earth in its throat that holds and lets go, and a few crumbs at the beginning and the end | 1800 to 3100 Hz |
-| C | A small whistle of clay, with the breath in it | 850 to 1450 Hz |
+| Call | How it goes | When it comes | How often |
+| --- | --- | --- | --- |
+| I found you again | Three quick notes. Each begins higher, and the last one sinks into rest | It was in the ground, and is now out of it far enough | Each time |
+| I see something | A short one, and then one that climbs and stays up, as a question does | It has got to the thing and stands still | Once for each thing |
+| I am afraid | A short one and a long one. Both begin as high as it can get, and fall | It begins to warn. Then it hides, and hiding is silent | One call for a pack |
+| All is well | A small low twitter. Each note swings up, and is softer than the one before | It sleeps beside her, for the first time after 4 seconds | Every 40 to 70 seconds |
+| Effort | One note, pressed upwards, that lets go | It pulls somebody who lies there, at the moment when that one moves | Once for each pull that the rule below lets through |
 
-**"I found you again"** is three quick notes. Each begins higher, and the last one sinks into rest. **"I see something"** is a short one, and then one that climbs and stays up, as a question does.
+**After a call it says nothing for 10 seconds,** because [a sound wears out first](sidekick.md#how-it-does-not-get-on-ones-nerves). What it did not say in that time it does not say later. Only fear does not wait. From further away it calls louder, up to 3.5 dB at 70 pixels. There is no call for thirst, and a lump of earth says nothing.
 
-**When, as `sidekick` has it:**
+Nobody asks it to pull yet, so that one cannot be heard in the game so far.
 
-| Call | When | How often |
-| --- | --- | --- |
-| I found you again | It comes up after it was in the ground, when it is out far enough | Each time |
-| I see something | It has arrived at the thing and stands still | Once for each thing |
-| I am afraid | It begins to warn. Then it hides, and hiding is silent | One call |
-| All is well | It sleeps beside her | Seldom, and very low |
-| Effort | It pulls somebody who lies there | Once for each pull |
-
-There is no call for thirst, and a lump of earth says nothing. *Mine:* [a sound wears out first](sidekick.md#how-it-does-not-get-on-ones-nerves), so none of them may come every ten seconds.
+The rules say what it calls and since when (`call` and `since_call` in `game/rules/small_one.h`), and its head can move with that. The test `sound_plover` holds that one hears each call over the usual wind, at least 5 dB louder, from where it stands, and that none comes nearer than 3 dB to a blow. The test `rules_small_one` counts the calls and the time between them.
 
 ## The crust
 

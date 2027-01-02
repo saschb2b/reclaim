@@ -2,6 +2,7 @@
 //   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  or wander=SEED (dice say it)  pace= (0-1)
 //   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  lump=1 (it lies there dry, until she stands beside it)  only=1 (it says what happens, and there is no picture)
 //   sound=1 (the film has the sound of the game, too, and OUT.wav lies beside it)
+//   other=SECONDS (from then on a second one lies beside it as a lump, and it pulls that one to the west. In the game nobody asks it to yet)
 //   lift=1 (she stands at the spring and lifts the stone first, and a line says where the water is)
 //   still=2,6.5 (pictures of these seconds as OUT-2.0.png, and no film)
 // ffmpeg has to be there for a film. RECLAIM_FILES can be a copy of game/ with other bodies.
@@ -130,6 +131,7 @@ int main(int argc, char** argv) {
     play.put_near(play.hero.x, play.hero.y);
     reclaim::SmallOne small;
     if (given.count("lump")) small.dry_out();
+    reclaim::SmallOne other;
     Showing stage;
     reclaim::Sounds sounds;
     reclaim::Tape before, tape;
@@ -137,7 +139,8 @@ int main(int argc, char** argv) {
     if (is_heard) sounds.make(), sounds.wait(), sounds.crust = {&small, reclaim::Figures::earth_on};
     FILE* const film = is_told || !stills.empty() ? nullptr : open_film(out, size);
     constexpr const char* kNames[] = {"keeps to her lee", "the wind will turn", "there", "something is wrong", "is in the ground", "is a lump of earth", "wakes", "gives", "sleeps", "pulls"};
-    int step = 0, told = -1;
+    constexpr const char* kSays[] = {"I found you again", "I see something", "I am afraid", "all is well", "effort"};
+    int step = 0, told = -1, said = 0;
     bool is_calm = false, is_open = false;
     play.drive = [&](reclaim::Input input) {
         if (step > last) return;
@@ -146,12 +149,17 @@ int main(int argc, char** argv) {
         play.step(1.0 / 60, input);
         small.step(play, 1.0 / 60);
         const double t = (step - first) / 60.0;
+        if (given.count("other") && !other.is_there && t >= number("other", 0)) {
+            other.dry_out(), other.is_there = true, other.x = small.x + 16, other.y = small.y + 6;
+            small.help(&other, {other.x - 200, other.y});
+        }
+        if (small.calls != said) said = small.calls, printf("%5.1f s: it says: %s\n", t, kSays[small.call]);
         if (small.does != told) printf("%5.1f s: %s, she is at %.0f %.0f, clock %.2f\n", t, kNames[told = small.does], play.hero.x, play.hero.y, play.clock);
         if (is_calm != (play.wind.phase == reclaim::Wind::kLull)) is_calm = !is_calm, printf("%5.1f s: the wind %s\n", t, is_calm ? "falls asleep" : "comes from the other side");
         if (!is_told && step >= first - 60) {
             if (!is_open) {
                 if (!stage.open(size, play)) std::exit(1);
-                if (!given.count("alone")) stage.view->go_with(&small);
+                if (!given.count("alone")) stage.view->go_with(&small, given.count("other") ? &other : nullptr);
                 is_open = true;
             }
             stage.view->step(play, 1.0 / 60);

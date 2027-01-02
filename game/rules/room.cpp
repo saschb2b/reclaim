@@ -8,12 +8,13 @@ void Rules::make_room() {
         Body* body;
         double radius;
         int weight;
+        bool by_book = false;
     };
     std::vector<Walker> all;
     all.reserve(2 + wolves.size() + people.size() + sheep.size());
     const bool tucked = hero.roll > 0 && !hero.flies;
     if (dead <= 0) all.push_back({&hero, tucked ? Hero::kTucked : 5.0, 3});
-    for (Person& p : people) if (!p.inside) all.push_back({&p, 5, p.walks ? 0 : 2});
+    for (Person& p : people) if (!p.inside) all.push_back({&p, 5, p.walks ? 0 : 2, p.by_book()});
     for (Sheep& s : sheep) all.push_back({&s, 5, 0});  // None of them stands in the way of somebody who walks.
     if (dog.there) all.push_back({&dog, 4, dog.state == Dog::kLies ? 1 : 0});
     for (Beast& w : wolves) if (!w.under) all.push_back({&w, 6, w.hit_stop > 0 || w.rising > 0 ? 3 : w.state == Beast::kSleep ? 2 : 0});
@@ -25,7 +26,8 @@ void Rules::make_room() {
             const Walker& a = all[i];
             const Walker& b = all[j];
             const double dx = a.body->x - b.body->x, dy = a.body->y - b.body->y;
-            const double space = a.radius + b.radius + (tucked && b.body == &hero ? 0 : 3);
+            // The two readers share a bench. Taper still gets the whole width of the way.
+            const double space = a.by_book && b.by_book ? 8 : a.radius + b.radius + (tucked && b.body == &hero ? 0 : 3);
             if (std::abs(dx) >= space || std::abs(dy) >= space) continue;
             const double far = length(dx, dy);
             if (far >= space - 0.01) continue;
