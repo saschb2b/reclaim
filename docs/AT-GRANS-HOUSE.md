@@ -487,4 +487,4 @@ Two others, both Claudes, read only the gate.
 
 ## What comes next
 
-[The first evening](FIRST-EVENING.md) on the heath, after it [the first night](FIRST-NIGHT.md), and then [the next day](THE-NEXT-DAY.md).
+[The first evening](FIRST-EVENING.md) on the heath, after it [the first night](FIRST-NIGHT.md), then [the next day](THE-NEXT-DAY.md), and [the evening with the water](THE-FIRST-WATER.md).
