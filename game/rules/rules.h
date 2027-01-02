@@ -69,6 +69,7 @@ public:
     void throw_it(Skill kind);
     void place_ashes();
     void bring_all_water(double days = kLongAgo);  // or as much as comes in so many
+    void sink_lake(int shores);  // so many are bare from now on, out of `kMostShores`
     void wake_old();
     void make_wolves();
     void lie_to(Beast& wolf);
