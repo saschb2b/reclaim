@@ -46,7 +46,10 @@ struct Bench {
 
 private:
     int held = 0;
-    enum Stage { kArrives, kSits, kHandsOver, kRuns, kWaits, kCloses, kBreaks, kTakesHat, kCreeps, kWrap } stage = kArrives;
+    enum Stage {
+        kCreeps, kCaught, kHorse, kOffer, kHandsOver, kPlays, kRuns, kCloses,
+        kArrives, kSits, kPromise, kHelping, kGateAlone, kReturns, kInside
+    } stage = kArrives;
     double since = 0;
     void enter(Stage next) { stage = next; since = 0; }
     void later(Input input);
@@ -55,6 +58,9 @@ private:
     void river();
     void twelve(Input input);
     void grown(Input input);
+    void last_round(Input input);
+    void together(Input input);
+    bool close_gate();
     void swapped(Input input);
     void next_part();
     void at_gate();

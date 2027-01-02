@@ -194,11 +194,14 @@ bool yard(const std::string& path) {
     }
     for (auto part : {State::kTwelve, State::kGrown, State::kSwapped}) {
         b.open(part);
+        if (part == State::kSwapped) b.game.opening = part;  // old journey under the hat
         if (!save.due(b.game) || !save.write(b.game)) return false;
         Bench second;
         if (save.load(second.game) != Read::kReady || second.game.opening != part) return false;
         second.open(second.game.opening);
-        if (second.game.hero.sits != (part != State::kGrown) || second.game.people.size() != (part == State::kTwelve ? 2u : 1u)) return false;
+        const bool twelve = part != State::kGrown;
+        if (second.game.hero.sits != twelve || second.game.people.size() != (twelve ? 2u : 1u)) return false;
+        if (twelve && (second.game.opening != State::kTwelve || second.game.talk.which != Talk::kMyTurn)) return false;
     }
     b.prints = {{1.7, {348, 247}, true}, {3, {296, 253}, false}};
     b.open(State::kAutumn);

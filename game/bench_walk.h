@@ -157,35 +157,53 @@ struct FirstGame {
         const double x = okka.x - h.x, y = okka.y - h.y, far = std::max(1., length(x, y));
         return {x / far, y / far};
     }
+    bool stay = true, sit = true;
     Input years(const Bench& b) {
         const auto& g = b.game;
         const auto& h = g.hero;
         Input in;
         if (g.opening == State::kTwelve) {
-            if (g.has_stone) in.stone = ++wait_stone == 90;
-            else if (!h.sits && h.x < Bench::kGate.x) {
-                if (h.y < Bench::kGate.y - 14) in.y = 1;
-                else in.x = 1, in.run = true;
-            }
+            if (h.sits) {
+                if (g.talk.which == Talk::kMyTurn || g.talked[Talk::kShoulder] || g.talk.which == Talk::kShoulder) return {};
+                if (holds && !g.talk.on() && ++behind >= 22) holds = false, behind = 0;
+                if (!holds && peeks < looks && ++behind > (peeks == 1 ? 76 : 59)) {
+                    peeks++, holds = true, behind = 0;
+                }
+                if (holds) in.x = 1;
+            } else if (stay && !g.talked[Talk::kStoneInHand]) {
+                const auto& boy = g.people[1];
+                if (g.near.act == Act::kTake) in.act = true;
+                else if (h.x < boy.x - 8) in.x = 1;
+            } else if (g.has_stone) in.stone = ++wait_stone == 90;
+            else if (stay && !g.talked[Talk::kWoodBack]) {
+                if (!g.shots.empty() || b.back) return {};
+                if (b.near()) in.act = true;
+                else in.x = -1;
+            } else if (h.x > 490 && h.y < Bench::kGate.y - 6) in.y = 1;
+            else if (h.x < Bench::kGate.x - 8) in.x = 1, in.run = true;
         } else if (g.opening == State::kGrown) {
-            if (g.cup_broken) return {};
-            if (b.near()) in.act = ++touched == 120;
-            else if (h.x < 530 && h.y > Bench::kSeat.y + 12) in.y = -1;
-            else in.x = -1;
-        } else if (g.opening == State::kSwapped) {
-            if (g.talk.which == Talk::kMyTurn || g.talk.which == Talk::kShoulder || g.together) return {};
-            if (holds && !g.talk.on() && ++behind >= 22) holds = false, behind = 0;
-            if (!holds && peeks < looks && ++behind > (peeks == 1 ? 76 : 59)) {
-                peeks++, holds = true, behind = 0;
+            if (!g.talked[Talk::kRain]) {
+                if (b.near()) in.act = ++touched == 120;
+                else if (h.x < 530 && h.y > Bench::kSeat.y + 12) in.y = -1;
+                else in.x = -1;
+            } else if (!g.talked[Talk::kAshes] && !sit) in.x = 1;
+            else if (!g.talked[Talk::kSlippery]) in.act = ++touched % 75 == 0;
+            else if (!g.talked[Talk::kHens]) in.x = 1;
+            else if (g.gate == 1) {
+                if (g.near.act == Act::kReach) in.act = true;
+                else if (h.x < 520 || h.y > 292) in.x = 1;
+                else in.y = 1;
+            } else if (!g.gate) {
+                if (h.x > 520 || h.y < 208) in.x = -1;
+                else in.y = -1;
             }
-            if (holds) in.x = 1;
         }
         return in;
     }
     Input press(const Bench& b) {
         const auto& g = b.game;
         if (g.talk.on()) {
-            Input reading = g.opening == State::kSwapped ? years(b) : Input{};
+            Input reading = g.opening == State::kTwelve && g.hero.sits ? years(b) : Input{};
             reading.act = g.talk.t + 1. / 60 >= g.talk.lasts();
             return reading;
         }

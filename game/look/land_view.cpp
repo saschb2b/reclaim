@@ -255,7 +255,7 @@ void LandView::follow(const Rules& state, int passed) {
         to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
         // Stay with the two of them between replies. Only a walk takes the view away.
         const Hero& h = state.hero;
-        const bool seated = h.sits && (state.opening == State::kSwapped || state.autumn);
+        const bool seated = state.under_brim();
         const bool talking = state.talk.on() && !state.talk.across() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
         if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
         else if (talking) {

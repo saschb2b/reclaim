@@ -348,6 +348,7 @@ struct State {
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
     enum Part : uint8_t { kJourney, kSix, kAgain, kTable, kTwelve, kGrown, kSwapped, kAutumn, kRiver } opening = kJourney;
+    bool under_brim() const { return at_bench && hero.sits && (opening == kTwelve || autumn); }
     struct Print {
         double when;
         Point foot;
@@ -358,7 +359,7 @@ struct State {
     bool at_bench = false;
     double gate = 0, skip = 0;  // 0 shut, 1 open. How far the hold to skip has come.
     bool has_stone = false, cup_broken = false;
-    double together = 0;  // seconds with the wrap round both
+    double together = 0;  // pixels along the path from the bench to the door
     struct Gran {
         enum Pose { kAsleep, kSmells, kHears, kPeeks, kBare, kChases, kCreeps, kTree, kTogether } pose = kAsleep;
         double since = 0, dir = kPi;  // seconds in this pose, and where she turns

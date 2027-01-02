@@ -163,7 +163,7 @@ void Bench::step(Input input) {
         if (!back) {
             if (hat_away() && game.opening == State::kJourney) return begin(kTwelve);
             peeking = false;
-            way = {game.opening == State::kJourney ? kClayGate : kGate};
+            way.resize(1);
             caught = kClear;
             game.puffs.clear(), game.shots.clear();
             ear = {};
@@ -176,7 +176,7 @@ void Bench::step(Input input) {
     input.roll = input.ember = false;
     if (round < kTwelve) input.stone = false;
     // The try begins as she steps through the gate. Nobody is caught while waiting outside.
-    if (way.size() == 1 && round < kGrown && !input.x && !input.y) return;
+    if (way.size() == 1 && round < kGrown && !input.x && !input.y && game.opening != State::kTwelve) return;
     game.events.clear();
     const bool touch = input.act && !game.talk.on();
     input.act = input.act && game.talk.across();
@@ -202,7 +202,7 @@ void Bench::step(Input input) {
         }
         return;
     }
-    if (round == kTwelve && input.x > 0 && h.x >= kClayGate.x && std::abs(h.y - kClayGate.y) < 24) {
+    if (game.opening == State::kJourney && round == kTwelve && input.x > 0 && h.x >= kClayGate.x && std::abs(h.y - kClayGate.y) < 24) {
         say(yard_lines::kGate);
         return begin(kGrown);
     }
@@ -222,7 +222,7 @@ void Bench::step(Input input) {
         else if (!sweep && !h.run && !noise) noise = true, say(yard_lines::kNoise);
     }
     if (heard == Ear::kKnock && !woodpile && length(ear.at.x - kWood.x, ear.at.y - kWood.y) < 33) woodpile = true, say(yard_lines::kWood);
-    if (near() && touch) {
+    if (game.opening == State::kJourney && near() && touch) {
         say(round == kTwelve ? yard_lines::kBest : yard_lines::kWin);
         begin(round == kSix ? kAgain : round == kAgain ? kTwelve : kGrown);
     }

@@ -668,7 +668,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
             const bool told = trial->six ? rules_.opening >= reclaim::State::kTable : rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
-            if (told || step > 14400)
+            if (told || step > 28800)
                 return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && told;
             continue;
         }

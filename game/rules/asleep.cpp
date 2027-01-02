@@ -20,11 +20,11 @@ void Bench::open(State::Part part) {
     if (part == State::kAutumn) return leaves();
     if (part == State::kRiver) return river();
     // The tea table has its place here as soon as the room is ready.
-    if (part == State::kTable) part = State::kTwelve;
+    if (part == State::kTable || part == State::kSwapped) part = State::kTwelve;  // older journeys kept the turn under the hat apart
     const bool keep = part == State::kAgain || (part == State::kSix && game.opening == part);
     auto before = std::move(game.land.ground);
     game.events.clear();
-    begin(part == State::kTwelve ? kTwelve : part == State::kGrown ? kGrown : part == State::kSwapped ? kSwapped : kSix);
+    begin(part == State::kTwelve ? kTwelve : part == State::kGrown ? kGrown : kSix);
     if (keep && before.size() == game.land.cells()) {
         for (size_t i = 0; i < before.size(); i++)
             if (game.land.ground[i] == Ground::kStraw && before[i] == Ground::kPath) game.land.ground[i] = Ground::kPath;
@@ -43,22 +43,23 @@ void Bench::open(State::Part part) {
     at_gate();
     auto& h = game.hero;
     if (part == State::kTwelve) {
-        h.x = 396, h.y = 226, h.dir = 1.5, h.sits = true;
-        Person harm;
-        harm.kind = Person::kFenna;  // the small stand-in
-        harm.x = kGate.x, harm.y = kGate.y, harm.small = true;
-        game.people.push_back(harm);
-        game.gate = 1;
-    }
-    if (part >= State::kGrown) game.wet = 0.8;
-    if (part == State::kSwapped) {
-        h.x = kSeat.x, h.y = kSeat.y, h.dir = kPi;
-        her.seat = false;
+        h.x = kSeat.x, h.y = kSeat.y, h.dir = kPi, h.sits = true;
+        her.x += 142, her.seat = false;
         game.hat.wearer = Hat::kTaper;
-        game.cup_broken = true;
-        game.begin_talk(Talk::kMyTurn, 0);
+        game.wind.a = 0, game.wind.lee_is_east = true;
+        creep = {};
         prints.clear();
+        Person harm;
+        harm.kind = Person::kFenna;
+        harm.x = kGate.x, harm.y = kGate.y, harm.small = harm.inside = true;
+        game.people.push_back(harm);
+        game.begin_talk(Talk::kMyTurn, 0);
         enter(kCreeps);
+    } else if (part == State::kGrown) {
+        game.wet = 0.8;
+        game.gate = 1;
+        prints.clear();
+        call(yard_lines::kHomeAgain);
     }
     pose();
 }
@@ -69,7 +70,7 @@ void Bench::next_part() {
     case State::kSix: open(State::kAgain); break;
     case State::kAgain: case State::kTable: open(State::kTwelve); break;
     case State::kTwelve: open(State::kGrown); break;
-    case State::kGrown: open(State::kSwapped); break;
+    case State::kGrown:
     case State::kSwapped: open(State::kAutumn); break;
     case State::kAutumn: open(State::kRiver); break;
     default: break;
@@ -82,7 +83,8 @@ void Bench::pose() {
     auto& her = game.people.front();
     auto& hat = game.hat;
     const auto& h = game.hero;
-    const auto next = game.opening == State::kSwapped ? (game.together ? Gran::kTogether : creep.watched ? Gran::kTree : Gran::kCreeps) :
+    const auto next = stage == kCreeps ? (creep.watched ? Gran::kTree : Gran::kCreeps) :
+        stage == kHelping ? Gran::kTogether :
         !her.seat ? Gran::kChases : hat.wearer != Hat::kGran ? Gran::kBare :
         peeking && back < 1.5 ? Gran::kPeeks : caught == kJam || scent > 0 ? Gran::kSmells :
         ear.left > 0 ? Gran::kHears : Gran::kAsleep;
@@ -95,7 +97,7 @@ void Bench::pose() {
         hat.height = next == Gran::kPeeks ? 30 : 22;
     } else if (hat.wearer == Hat::kTaper) {
         hat.at = {h.x, h.y};
-        hat.height = game.opening == State::kSwapped ? (hat.lifted ? 28 : 17) : 15;
+        hat.height = game.opening == State::kTwelve ? (hat.lifted ? 28 : 17) : 15;
     }
 }
 

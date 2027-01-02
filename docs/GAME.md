@@ -78,9 +78,9 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve, and then the two swap places. When Taper is grown, Gran no longer notices anything, and in the autumn nobody sits there. The script tells the first four scenes line by line, [at Gran's house](AT-GRANS-HOUSE.md). The gate and the way to the camp get written again.
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. At twelve Taper sits under the hat and tries to catch Gran moving. Harm offers a stone for another round. When Taper is grown, Gran no longer hears her coming. Taper helps her to the door. In autumn the bench is empty. The script tells the first four scenes line by line, [at Gran's house](AT-GRANS-HOUSE.md). The gate and the way to the camp get written again.
 
-*In the game today* the two still swap places on the last evening. The stick lifts the brim. When Taper looks back, Gran stops and leaves a deep print. The evening at the table comes later.
+The stick lifts the brim. When Taper looks back, Gran stops. To leave without the stone, follow the path past Harm. On the last evening, press Use to sit, or move to stay on your feet. Help Gran up and walk at her pace. When you let go, both stop. Shut the gate and go back to her. The evening at the table comes later.
 
 In autumn, press Use to get up. One sweep uncovers a print. Taper takes the jar from the table, blows on the hearth and takes the knife beside the door. For now the gate opens onto the lower brook. The long road and the view from the gap wait for the large heath.
 

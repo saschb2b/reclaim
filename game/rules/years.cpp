@@ -1,135 +1,42 @@
-// The same bench, years apart. The room between the summers comes later.
+// The last summer they played, and the last evening they spent together.
 #include "game/rules/bench.h"
 
 namespace reclaim {
 
 namespace {
 constexpr double kStep = 1. / 60;
+constexpr Point kByWood{366, 252};
 }
 
 void Bench::later(Input input) {
     since += kStep;
     game.near = {};
-    input.ember = input.roll = false;
+    input.ember = input.roll = input.sweep = false;
     if (game.opening == State::kTwelve) twelve(input);
     else {
-        if (game.opening == State::kGrown) grown(input);
-        else swapped(input);
-        if (game.at_bench && !game.autumn) game.wet = 0.8;
+        input.stone = false;
+        grown(input);
+        if (!game.autumn) game.wet = 0.8;
     }
 }
 
-void Bench::twelve(Input input) {
-    auto& h = game.hero;
-    auto& boy = game.people[1];
-    // She is sitting beside him. He puts the stone in her hand and points.
-    if (stage == kHandsOver && game.has_stone) {
-        game.hint = kThrow;
-        game.hint_t = 0;
-        if (input.stone) {
-            h.dir = std::atan2(kWood.y - h.y, kWood.x - h.x);
-            game.throw_it(kThrow);
-            game.has_stone = false;
-            game.hint = kOnNothing;
-        }
-    }
-    input.stone = input.sweep = false;
-    if (stage == kRuns || stage == kWaits) game.step(kStep, input);
-    else listen(input);
-    const auto heard = ear.listen(game.heard, gran, false, kStep);
-    switch (stage) {
-    case kArrives:
-        if (!game.talked[Talk::kHorse] && !game.talk.on()) game.begin_talk(Talk::kHorse, 1);
-        boy.walks = true;
-        if (game.walk_to(boy, h.x + 23, h.y, 74, kStep) < 2) {
-            boy.walks = false, boy.seat = true, boy.dir = kPi;
-            enter(kSits);
-        }
-        break;
-    case kSits:
-        if (game.talk.on()) break;
-        if (!game.talked[Talk::kUncle]) game.begin_talk(Talk::kUncle, 1);
-        else {
-            enter(kHandsOver);
-            game.has_stone = true;
-        }
-        break;
-    case kHandsOver:
-        if (heard == Ear::kKnock) {
-            call(yard_lines::kWood);
-            boy.seat = h.sits = false;
-            enter(kRuns);
-        } else if (game.shots.empty()) game.has_stone = true;
-        break;
-    case kRuns:
-        boy.walks = true;
-        if (game.walk_to(boy, kGate.x + 14, kGate.y, 150, kStep) < 3) {
-            boy.inside = true;
-            call(yard_lines::kGate);
-            enter(kWaits);
-        }
-        break;
-    case kWaits:
-        if (length(h.x - kGate.x, h.y - kGate.y) < kReach && !game.saying.there()) enter(kCloses);
-        break;
-    case kCloses:
-        game.gate = 1 - smooth(0, 0.6, since);
-        if (since >= 0.6 && since - kStep < 0.6) game.tell(Event::kGate, kGate.x, kGate.y);
-        if (since >= 1.2) next_part();
-        break;
-    default: break;
-    }
-}
-
-void Bench::grown(Input input) {
-    auto& h = game.hero;
-    input.stone = input.sweep = false;
-    if (stage == kArrives) {
-        game.step(kStep, input);
-        if (!near()) return;
-        game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
-        if (!input.act) return;
-        game.near = {};
-        h.dir = std::atan2(gran.y - h.y, gran.x - h.x);
-        h.moves = false;
-        game.gran.touch = 0;
-        game.cup_broken = true;
-        game.tell(Event::kCup, gran.x, gran.y);
-        game.begin_talk(Talk::kRain, 0);
-        enter(kBreaks);
-        return;
-    }
-    listen(input);
-    game.gran.touch += kStep;
-    if (game.talk.on()) return;
-    auto& her = game.people.front();
-    if (stage == kBreaks) {
-        game.hat.wearer = State::Hat::kTaper;
-        her.seat = false;
-        her.x += 16, her.y += 8;
-        enter(kTakesHat);
-    }
-    if (game.walk_to(her, kSeat.x + 142, kSeat.y, 74, kStep) < 3) next_part();
+bool Bench::close_gate() {
+    game.gate = 1 - smooth(0, 0.6, since);
+    if (since >= 0.6 && since - kStep < 0.6) game.tell(Event::kGate, kGate.x, kGate.y);
+    return since >= 1.2;
 }
 
 void Bench::swapped(Input input) {
     auto& her = game.people.front();
     auto& h = game.hero;
     listen(input);
-    elapsed += kStep;
-    if (stage == kWrap) {
-        if (game.talk.on()) return;
-        her.x = kSeat.x + 16, her.seat = true;
-        game.together += kStep;
-        if (game.together >= 2) next_part();
-        return;
-    }
     if (game.talk.which == Talk::kMyTurn) return;
+    elapsed += kStep;
     const bool look = length(input.x, input.y) > 0.3;
     game.hat.lifted = look;
     h.dir = look ? 0 : kPi;
     const double was = creep.phase;
-    if (creep.step(her, {kSeat.x + 14, kSeat.y}, std::max(16., 26 - 2 * static_cast<double>(prints.size())), look, kStep)) {
+    if (creep.step(her, {kSeat.x + 16, kSeat.y}, std::max(16., 26 - 2 * static_cast<double>(prints.size())), look, kStep)) {
         const bool left = creep.phase < 0.5;
         prints.push_back({elapsed, {her.x, her.y + (left ? 3 : -3)}, left});
         if (!game.talk.on()) {
@@ -142,12 +49,115 @@ void Bench::swapped(Input input) {
     game.gran.phase = creep.phase;
     game.gran.frozen = creep.frozen;
     if (was > creep.phase || (was < 0.5 && creep.phase >= 0.5)) game.tell(Event::kGranStep, her.x, her.y);
-    if (was < 0.25 && creep.phase >= 0.25) game.tell(Event::kStick, her.x, her.y);
-    if (her.x - kSeat.x <= 14.001 && !look && !game.talk.on()) {
+    // Always let her finish a look. After five turns Gran catches up under the brim.
+    if (!look && !game.talk.on() && (prints.size() >= 5 || her.x - kSeat.x <= 16.001)) {
+        her.x = kSeat.x + 16;
         game.hat.lifted = true;
+        h.dir = 0;
         game.begin_talk(Talk::kShoulder, 0);
-        enter(kWrap);
+        enter(kCaught);
     }
+}
+
+void Bench::twelve(Input input) {
+    auto& h = game.hero;
+    auto& boy = game.people[1];
+    auto& her = game.people.front();
+    if (stage == kCreeps) return swapped(input);
+    if (stage == kPlays) return last_round(input);
+    input.stone = false;
+    if (stage == kOffer || stage == kRuns) game.step(kStep, input);
+    else listen(input);
+    switch (stage) {
+    case kCaught:
+        if (game.talk.on()) break;
+        if (prints.empty() && !game.talked[Talk::kNeverLooked]) return game.begin_talk(Talk::kNeverLooked, 0);
+        game.gate = 1;
+        boy.inside = false;
+        enter(kHorse);
+        break;
+    case kHorse:
+        boy.walks = game.walk_to(boy, kSeat.x + 48, kSeat.y + 16, 150, kStep) > 2;
+        if (boy.walks || game.talk.on()) break;
+        if (!game.talked[Talk::kHorse]) return game.begin_talk(Talk::kHorse, 1);
+        if (!game.talked[Talk::kUncle]) return game.begin_talk(Talk::kUncle, 1);
+        her.x = kSeat.x, her.seat = true, her.dir = kPi;
+        h.x = kSeat.x + 22, h.y += 14, h.sits = false;
+        game.hat = {};
+        game.puffs.clear();
+        enter(kOffer);
+        break;
+    case kOffer:
+        boy.walks = game.walk_to(boy, kByWood.x, kByWood.y - 10, 74, kStep) > 2;
+        if (h.x > kByWood.x + kReach) enter(kRuns);
+        else if (!boy.walks && length(h.x - boy.x, h.y - boy.y) <= kReach) {
+            game.near = {Act::kTake, 1, boy.x, boy.y, kReach, "Take stone"};
+            if (input.act) {
+                game.near = {};
+                game.begin_talk(Talk::kStoneInHand, 1);
+                enter(kHandsOver);
+            }
+        }
+        break;
+    case kHandsOver:
+        if (!game.talk.on()) {
+            game.has_stone = true;
+            way = {{h.x, h.y}};
+            game.puffs.clear();
+            enter(kPlays);
+        }
+        break;
+    case kRuns:
+        if (!boy.inside) {
+            boy.walks = game.walk_to(boy, kGate.x + 14, kGate.y, 150, kStep) > 3;
+            if (!boy.walks) boy.inside = true;
+        }
+        if (since <= kStep) call(yard_lines::kGate);
+        if (boy.inside && length(h.x - kGate.x, h.y - kGate.y) < kReach && !game.saying.there()) enter(kCloses);
+        break;
+    case kCloses:
+        if (close_gate()) next_part();
+        break;
+    default: break;
+    }
+}
+
+void Bench::last_round(Input input) {
+    auto& h = game.hero;
+    if (game.talk.on()) {
+        listen(input);
+        if (!game.talk.on()) enter(kRuns);
+        return;
+    }
+    if (back) {
+        listen({});
+        step({});
+        if (!back) game.has_stone = true, woodpile = false;
+        return;
+    }
+    if (input.stone && game.has_stone) {
+        h.dir = std::atan2(kWood.y - h.y, kWood.x - h.x);
+        game.throw_it(kThrow);
+        game.has_stone = false;
+    }
+    const bool touch = input.act;
+    input.stone = input.act = false;
+    step(input);
+    if (back) {
+        game.has_stone = false;
+        call(caught == kJam ? yard_lines::kJam : yard_lines::kFeet);
+    } else if (h.x > kByWood.x + kReach) {
+        game.has_stone = false;
+        enter(kRuns);
+    } else if (near()) {
+        game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
+        if (touch) {
+            game.near = {};
+            game.gran.touch = 0;
+            game.has_stone = false;
+            game.begin_talk(Talk::kWoodBack, 1);
+        }
+    } else if (ear.drawn && line_left == 2) call(yard_lines::kWood);
 }
 
 }  // namespace reclaim
