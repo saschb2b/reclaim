@@ -31,6 +31,13 @@ struct Indoors {
     static constexpr double kBeds[][2] = {{8, 40}, {46, 78}};  // hers beside the fire, and the one of the child
 
     static constexpr Point at(double x, double y) { return {kHouse.x + x, kFront + y}; }  // of the land
+    // Where both are at supper, and the way they look: at the table, at the bed of the child, in it, and at the hearth with the log
+    struct Seat {
+        Point at;
+        double dir;
+    };
+    static constexpr Seat kGranSits{{kHouse.x - 73, kFront - 68}, 0}, kTaperKneels{{kHouse.x - 47, kFront - 68}, kPi}, kGranAtBed{{kHouse.x + 65.5, kFront - 59.2}, -117 * kPi / 180}, kTaperInBed{{kHouse.x + 46, kFront - 64}, kPi / 2},
+        kGranAtHearth{{kHouse.x - 24, kFront - 58}, kPi};
     static constexpr Point door(int side) { return at((side ? 1 : -1) * (kHalf + 10), kDoor); }  // before it, west or east
     static bool is_wall(double x, double y);     // of the land, with both doors open
     // On the floor of the house or in one of its doors

@@ -364,6 +364,15 @@ struct State {
         double phase = 0, frozen = 0;  // left foot touches at 0, right at 0.5. Seconds since she stopped.
         bool looks_back = false;     // Taper looks over her shoulder
     } gran;
+    // The evening when Taper is six: both at the table, then at Taper's bed (docs/AT-GRANS-HOUSE.md). What each of them does, and for how many seconds. Where they are then is in Indoors.
+    struct Supper {
+        enum Gran : uint8_t { kNothing, kShells, kStops, kSetsDown, kLaughs, kTucks, kRests, kLog, kGazes } gran = kNothing;
+        enum Taper : uint8_t { kIsUp, kKneels, kSips, kAsks, kSnores, kInBed, kNods, kSleeps } taper = kIsUp;
+        double gran_for = 0, taper_for = 0;
+        // Moments of `kStops`. Her hands stop at once, she takes the pot, pours from and until, and the movement ends. Of `kSetsDown`: the pot stands again. Of `kLog`: the log is in her hands from and until.
+        static constexpr double kTakesPot = 3.55, kPours = 4.45, kPoured = 5.2, kStopsFor = 5.5, kPotStands = 0.86, kSetsDownFor = 1.8, kLogTaken = 1.3, kLogLies = 3.5, kLogFor = 5.4;
+        static constexpr double kSipsFor = 1.9, kTucksFor = 3.4, kNodsFor = 3.0;
+    } supper;
     struct Hat {
         enum Wearer { kGran, kTaper, kNobody } wearer = kGran;
         Point at;

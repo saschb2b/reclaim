@@ -99,6 +99,9 @@ private:
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
     Shown shown_of(One& one, const SmallOne& small, const Rules& state) const;
 
+    // At the table, at the bed and at the fire (supper.cpp)
+    static Shown shown_at_supper(double dir, State::Supper::Gran does, double since);
+    static Shown shown_at_supper(double dir, State::Supper::Taper does, double since);
     void hold(One& one, const Rules& state) const;  // what it has in its hands, after `show`
 
     beyond::Graphics& graphics_;
