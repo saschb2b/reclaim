@@ -43,7 +43,7 @@ Steps 2 to 5 have [a page to fill in, with an example](references/scene.md). A s
 
 - **A question gets an answer.** Whoever does not want to answer says so or changes the subject. That happens once in a scene, and for a reason.
 - **People say what they want.** "Let me sit a bit. I've been up since five."
-- **Lines are as long as they have to be.** Some have three words and some have twenty. None is shortened to sound dry. The most is 25 words, which fill four rows on the screen. While the player creeps, runs or fights, one row is the most.
+- **Lines are as long as they have to be.** Some have three words and some have twenty. None is shortened to sound dry. The most is 23 words or 115 letters, which fill four rows on the screen. While the player creeps, runs or fights, one row is the most.
 - **One joke in a scene is enough.** Somebody makes it for a reason, to cheer the other one up or to change the subject. The other one does not have to be funny, too.
 - **Ordinary things are said:** hello, thank you, have you eaten, mind the step.
 - **Most things are only things.** In each chapter, which is all scenes in one place, one of them may come back and mean more than before, and nobody points at it. Places and people do not count.
