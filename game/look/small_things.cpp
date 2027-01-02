@@ -222,7 +222,7 @@ void add_round_leaf(Modeller& to, double x, double y, double r, double turned, d
         to.surface(24, 2, painted(Box::kThatchOld, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(brown(across), yellow(across), below)); });
         to.surface(24, 2, painted(Box::kPlankDark, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(dry(across), brown(across), below)); });
     }
-    if (sunk > 0) to.surface(24, 3, painted(Box::kDarkSlate, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(1, dry(across), below)); });
+    if (sunk > 0) to.surface(24, 3, painted(Box::kUnderWater, Matter::kLeaves, 0.60, 0.9), [&](double across, double below) { return place(across, lerp(1, dry(across), below)); });
     for (int i = 0; i < 9 && sunk < 0.7; i++) {
         const double around = (i + 0.5) / 9, far = std::min(1.0, dry(around));
         to.rod({{place(around, 0.05 * far) + Vector{0, 0, 0.1}, r * 0.030}, {place(around, 0.5 * far) + Vector{0, 0, 0.1}, r * 0.022}, {place(around, 0.88 * far) + Vector{0, 0, 0.05}, r * 0.008}}, vein);
@@ -243,7 +243,7 @@ void add_pad(const Leaf& leaf, double turned, Corners& to) {
 void add_raft(const Growth& one, double there, double wilts, double sunk, Corners& to) {
     const size_t first = to.size();
     Modeller at(space_at({one.x, one.y, -3.2 * sunk}), true, to);
-    const Paint root = painted(sunk > 0.25 ? Box::kDarkSlate : Box::kDriftDark, Matter::kWood, 0.8, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.62, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.66, 1);
+    const Paint root = painted(sunk > 0.25 ? Box::kUnderWater : Box::kDriftDark, Matter::kWood, 0.8, 0.8, kGrownUp), green = painted(Box::kGreen, Matter::kLeaves, 0.62, 0.9), vein = painted(Box::kPaleMossStone, Matter::kLeaves, 0.66, 1);
     // Roots that cross each other below the leaves, each its own way
     for (int i = 0; i < 4; i++) {
         const auto own = [&](int which) { return hash(one.x + i * 7, one.y + which, 311); };
