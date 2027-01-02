@@ -22,6 +22,7 @@ bool Creep::step(Body& who, Point to, double pace, bool seen, double dt) {
 }
 
 void Bench::say(Talk::Step words) {
+    if (!words.text) return;
     line = words.text;
     speaker = game.who_does(words);
     line_left = 2;
@@ -39,7 +40,7 @@ void Bench::begin(Round next) {
         prints.clear();
         catches = jams = 0;
         cup = true;
-        looked = noise = feet = idle = broom = woodpile = ran = soap = false;
+        looked = rustled = feet = idle = broom = woodpile = ran = soap = false;
         say(yard_lines::kAtTheGate[0]);
     }
     if (round == kAgain) {
@@ -115,7 +116,7 @@ void Bench::catch_her(Caught how) {
             if (jams == 1 && game.opening == State::kJourney) say(yard_lines::kStill);
             jams++;
         }
-    } else if (!feet) feet = true, say(yard_lines::kFeet);
+    } else if (!feet && game.underfoot(game.hero.x, game.hero.y) == Footing::kStraw) feet = true, say(yard_lines::kFeet);
     catches++;
 }
 
@@ -219,7 +220,7 @@ void Bench::step(Input input) {
             if (game.opening == State::kSix) game.begin_talk(Talk::kBroom, 0);
             else say(yard_lines::kBroom[0]);
         } else if (!sweep && h.run && !ran) ran = true, say(yard_lines::kRun);
-        else if (!sweep && !h.run && !noise) noise = true, say(yard_lines::kNoise);
+        else if (!sweep && !h.run && !rustled) rustled = true, say(yard_lines::kNoise);
     }
     if (heard == Ear::kKnock && !woodpile && length(ear.at.x - kWood.x, ear.at.y - kWood.y) < 33) woodpile = true, say(yard_lines::kWood);
     if (game.opening == State::kJourney && near() && touch) {
