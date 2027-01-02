@@ -108,9 +108,9 @@ In the yard, press Use for the next line of a conversation. A call across the ya
 
 ## Taper
 
-She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a coat with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
+She grinds her own blades. She wears a wide flat hat with tapers behind its band, a plait bound like a wick, a short green coat without sleeves, with two tails and a loud orange lining, one glove for hot glass, and a knife as long as a sword at her right hip. She is left-handed and good with her hands. She puts off what is uncomfortable, and [the people](PEOPLE.md#taper) says more about her.
 
-The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. *Proposal:* she glides because she has that coat. Plait and coat tails show where the wind goes.
+The hat was Gran's. The embers that Taper throws come from Gran's hearth. She keeps them alive in a small pot on her way, as people once did. Plait and coat tails show where the wind goes.
 
 ## What lives here
 
