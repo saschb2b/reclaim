@@ -50,7 +50,7 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
         rooms_.use({is_full(quality), is_full(quality), quality == Quality::kSmallest});
     }
     shown_ = shown;
-    AllAround::set(low_eye.is_wanted);
+    AllAround::set(low_eye.is_wanted && low_eye.all_sides);
     if (low_eye.is_wanted) shaders_.see_around(), FigurePage::finest_around = low_eye.fine;
     shaders_.go_around(false);
     drawn_low_ = false;
@@ -139,7 +139,7 @@ void LandView::begin(const Rules& state) {
     deeds_.begin();
     snorer_ = {}, figures_.snorer = &snorer_;
     figures_.begin();
-    is_ready_ = false, is_new_ = true;
+    is_ready_ = false, is_new_ = true, low_tried_ = 0;
     run_.begin(state.hero);
     drawn_ = steps_;
 }
@@ -183,7 +183,7 @@ void LandView::prepare_shore() {
 }
 
 bool LandView::prepare(const Rules& state, bool title) {
-    return prepare_land(state) || (!title && state.is_home() && prepare_room());
+    return prepare_land(state) || (!title && state.is_home() && prepare_room()) || try_low(state);
 }
 
 bool LandView::prepare_room() {
@@ -361,6 +361,21 @@ void LandView::set_stands(const Rules& state) {
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
 }
 
+// The first picture with other programs can take seconds. So both eyes draw one while nobody sees it.
+bool LandView::try_low(const Rules& state) {
+    if (!low_eye.is_wanted || low_tried_ >= 3) return false;
+    const double part = std::exchange(low_eye.part, low_tried_ == 1 ? 1 : 0);
+    const int target = graphics_.target(), small = graphics_.add_surface(64, 36);
+    graphics_.set_target(small);
+    draw(state, {0, 0, 64, 36});
+    uint8_t pixel[4];
+    graphics_.read(small, {0, 0, 1, 1}, pixel);
+    graphics_.set_target(target);
+    graphics_.remove_texture(small);
+    low_eye.part = part;
+    return ++low_tried_ < 3;
+}
+
 // Each of the two has a canvas and a lens of its own size, and the low one sees from all sides and by depths.
 void LandView::go_low(bool low) {
     drawn_low_ = low;
@@ -378,10 +393,15 @@ void LandView::take_low(const Rules& state) {
     eye.aspect = static_cast<double>(low_size_.width) / low_size_.height;
     eye.z += state.land.height_at(eye.x, eye.y);
     eye.west = 0, eye.north = 0, eye.east = state.land.width, eye.south = state.land.height;
+    // The lightest quality has no dust. There the land ends before the first trees, and the plain goes on.
+    if (!shaders_.has(ShaderSet::kAroundLens)) eye.north = std::max(0.0, eye.y - 90);
     if (low_eye.part < 1) {
         TiltedCamera::Follow above = game_view_.as_follow(eye.aspect);
         above.wide = 1;  // That is for the narrow picture of the other game. Ours fills the window already.
-        eye = TiltedCamera::between(above, eye, low_eye.part);
+        // First it comes nearer and then it sinks, so that it stays this side of the trees.
+        const double sinks = above.down + (eye.down - above.down) * low_eye.part * low_eye.part;
+        eye = TiltedCamera::between(above, eye, low_eye.part * (2 - low_eye.part));
+        eye.down = sinks;
     }
     scene_.camera.take(eye);
     // What stands between the eye and this place would go. Nothing of a scene may, so it is the eye itself.
@@ -426,12 +446,12 @@ void LandView::draw_afar() {
         const uint32_t light = shines({1, 0.94f, 0.88f}, static_cast<double>(hour_.stars) * smooth(0, 0.3, rise) * (0.12 + 0.88 * std::pow(faint, 3)));
         four(at.x, at.y, at.x + size, at.y + size, at.y, at.y + size, light, light);
     }
-    const uint32_t dark = packed(mix(hour_.horizon, hour_.zenith, 0.5f), 0.45), plain_far = packed(hour_.horizon, 0.75), plain_near = packed(hour_.horizon, 0.5);
+    const uint32_t dark = packed(hour_.horizon, static_cast<double>(low_eye.dust_light)), plain_far = dark, plain_near = packed(hour_.horizon, 0.5);
     four(0, horizon, wide, high, horizon, high, plain_far, plain_near);
     const double across = 1.15 * wide / high * 0.5;
     const auto hill = [&](double aside) {
         const double way = camera.turn() / 57.3 + aside;
-        return 34 + 70 * noise(way * 5 + 31, 2.2, 45) + 22 * noise(way * 17 + 11, 5.1, 46);
+        return 150 + 90 * noise(way * 5 + 31, 2.2, 45) + 24 * noise(way * 17 + 11, 5.1, 46);
     };
     for (int i = 0; i < kColumns; i++) {
         const double a = across * (2.0 * i / kColumns - 1), b = across * (2.0 * (i + 1) / kColumns - 1);
@@ -439,7 +459,7 @@ void LandView::draw_afar() {
         four(left.x, left.y, right.x, horizon + 0.3, right.y, horizon + 0.3, dark, dark);
     }
     // The fire of the camp, far in the west. The stars go, and this stays.
-    const TiltedCamera::Point camp = seen(-0.37, 16);
+    const TiltedCamera::Point camp = seen(-0.37, 40);
     const auto glow = [&](double size, double much) {
         constexpr int kParts = 24;
         const auto fades = [](double x) { const double left = 1 - x * x; return left > 0 ? left * left : 0; };

@@ -77,9 +77,10 @@ public:
     // 0 is the game's own view, 1 is `at`, whose height counts from the ground, and what lies between them is the way down. seen() goes with it.
     struct LowEye {
         bool is_wanted = false;
+        bool all_sides = false;  // The land has its backs, too, for an eye that looks another way than to the north. In the game's own view its trees then look cut off.
         double part = 0;
         beyond::TiltedCamera::Follow at;
-        float dust_from = 50, dust_over = 70, dust_most = 0.98f, dust_light = 2;  // what is that far away sinks into the air, and how light that is. The sky over the hills has 2.2.
+        float dust_from = 65, dust_over = 80, dust_most = 0.97f, dust_light = 1.1f;  // what is that far away sinks into the air, and how light that is. So are the hills, and the sky over them has 2.2.
         int fine = 48;  // pixels of a figure for one of the game
     } low_eye;
 
@@ -93,6 +94,7 @@ private:
     void put_dark(const Rules& state);
     void go_low(bool low);
     void take_low(const Rules& state);
+    bool try_low(const Rules& state);
     void draw_afar();  // behind the land for the low eye: the sky, a line of hills and the plain before them
 
     beyond::Graphics& graphics_;
@@ -133,6 +135,7 @@ private:
     beyond::TiltedCamera::Sides usual_;
     beyond::TiltedCamera game_view_;
     bool drawn_low_ = false;
+    int low_tried_ = 0;
     beyond::TiltedCamera::Sides most_{};  // and what it had for that view
     beyond::Size usual_size_{}, low_size_{};
     beyond::Hour hour_;

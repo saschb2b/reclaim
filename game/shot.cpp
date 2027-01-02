@@ -273,7 +273,7 @@ int main(int argc, char** argv) {
         auto& low = view.low_eye;
         std::sscanf(word("eye", "").c_str(), "%lf,%lf,%lf,%lf,%lf,%lf,%lf", &low.at.x, &low.at.y, &low.at.z, &low.at.away, &low.at.down, &low.at.turn, &low.at.view);
         std::sscanf(word("dust", "").c_str(), "%f,%f,%f,%f", &low.dust_from, &low.dust_over, &low.dust_most, &low.dust_light);
-        low.is_wanted = true, low.part = number("part", 1);
+        low.is_wanted = true, low.part = number("part", 1), low.all_sides = number("sides", 0) > 0;
     }
     view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);
@@ -321,7 +321,12 @@ int main(int argc, char** argv) {
         if (!reader) return printf("nobody reads it\n"), 1;
         std::vector<uint8_t> picture(static_cast<size_t>(size.width * size.height * 4));
         graphics.on_draw = [&](std::string_view name) {
-            if (!name.empty() && drawn.insert(name).second && view.low_eye.part > 0) printf("first drew with %s\n", std::string(name).c_str());
+            if (!name.empty() && drawn.insert(name).second) printf("first drew with %s\n", std::string(name).c_str());
+        };
+        double since = now();
+        view.after = [&](const char* part) {
+            if (const double took = 1000 * (now() - since); took > 15) printf("%s: %.1f ms\n", part, took);
+            since = now();
         };
         for (int step = 0; step < static_cast<int>(60 * (2 + stays + 2 * lasts)); step++) {
             const double second = step / 60.0 - 1, hour = rules.clock;
@@ -329,7 +334,7 @@ int main(int argc, char** argv) {
             rules.clock = hour;
             view.step(rules, 1.0 / 60);
             view.low_eye.part = second <= 0 ? 0 : second < lasts ? reclaim::smooth(0, lasts, second) : second < lasts + stays ? 1 : 1 - reclaim::smooth(0, lasts, second - lasts - stays);
-            const double before = now();
+            const double before = since = now();
             draw(rules);
             if (const double took = 1000 * (now() - before); took > 25) printf("%.2f s: %.1f ms\n", step / 60.0, took);
             rules.events.clear();
