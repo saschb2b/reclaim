@@ -38,13 +38,19 @@ void Rules::step_people(double dt) {
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         if (!awake && clock >= kToTheFire && clock < kDawn) {
-            constexpr Point seats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            // With their backs to the wind, so the smoke goes away from them. It turns every evening, and they know it: shortly before, they go round the fire,
+            // so that all of them sit still when the first hill comes by.
+            constexpr Point seats[] = {{26, -4}, {20, -24}, {32, 16}, {10, -40}};
+            const double side = clock < kGoRound && wind.lee_is_east ? -1 : 1;
+            const Point& seat = seats[one.kind - Person::kOkka];
             const bool bed = passed == 6 && quiet >= 2.5;
-            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : seats[one.kind - Person::kOkka];
+            Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : Point{kFire.x + side * seat.x, kFire.y + seat.y};
+            const bool is_behind = !bed && std::abs(seat.y) < 14 && side * (one.x - kFire.x) < -4 && std::abs(one.y - kFire.y) < 40;
+            if (is_behind) at = {kFire.x, kFire.y + 24};  // The fire itself is in Okka's way.
             one.wait = one.long_way = 0;
-            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
+            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= (is_behind ? 0 : 4);
             one.seat = !bed && !one.walks;
-            if (one.seat) one.dir = kPi;
+            if (one.seat) one.dir = side > 0 ? kPi : 0;
             one.inside = bed && !one.walks;
             number++;
             continue;
