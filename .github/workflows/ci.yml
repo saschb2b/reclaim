@@ -20,7 +20,8 @@ concurrency:
 jobs:
   # The tools, the documents and their links, the entries for players
   unit:
-    name: ${{ inputs.programs && 'Where to build' || 'unit' }}
+    name: unit
+    if: ${{ !inputs.programs }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
@@ -43,18 +44,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -v
-        if: ${{ !inputs.programs }}
       - name: Choose the builds
         id: build
         shell: bash
-        env:
-          PROGRAMS: ${{ inputs.programs }}
         run: |
           systems='["ubuntu-24.04","windows-2025"]'
-          case "$PROGRAMS" in
-            Windows) systems='["windows-2025"]' ;;
-            Linux) systems='["ubuntu-24.04"]' ;;
-          esac
           # On a request HEAD is the trial merge. Its first parent is the base.
           paths=(CMakeLists.txt game/CMakeLists.txt engine/CMakeLists.txt game/main.cpp game/play/models.cmake tools/sdl2.sh .github/workflows/ci.yml)
           if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet HEAD^ -- "${paths[@]}"; then
@@ -64,14 +58,15 @@ jobs:
           echo "systems=$systems" >> "$GITHUB_OUTPUT"
 
   # The engine and the game with their tests. A draft is built where it is made.
+  # Programs alone need only this one job. Twenty run for us at once, and each other job would wait for a place of its own.
   engine:
     name: ${{ inputs.programs && 'Programs' || 'engine' }} (${{ matrix.os }})
     needs: unit
-    if: ${{ !github.event.pull_request.draft && needs.unit.outputs.systems != '[]' }}
+    if: ${{ !cancelled() && (inputs.programs || needs.unit.result == 'success' && !github.event.pull_request.draft && needs.unit.outputs.systems != '[]') }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.unit.outputs.systems) }}
+        os: ${{ fromJSON(inputs.programs == 'Windows' && '["windows-2025"]' || inputs.programs && '["ubuntu-24.04"]' || needs.unit.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -222,7 +217,7 @@ jobs:
   gate:
     name: ${{ inputs.programs && 'Programs only' || github.event.pull_request.draft && 'Quick checks' || 'CI gate' }}
     needs: [unit, engine]
-    if: ${{ always() && !(cancelled() && github.event.pull_request.draft) }}
+    if: ${{ always() && !inputs.programs && !(cancelled() && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

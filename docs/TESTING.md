@@ -19,12 +19,14 @@ She walks north in the village in the rain. At two joins the test looks for sky 
 
 ## The whole check
 
-It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself. For a draft or any other branch, ask for it:
+It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself, and [goes in when it has passed](PULL-REQUESTS.md). So a draft rarely needs it. Ask for it there once, while you wait for somebody to look at your work:
 
 ```sh
 gh workflow run ci.yml --ref AREA/topic
 gh run list --workflow ci.yml --branch AREA/topic --limit 1
 ```
+
+Twenty jobs run for us at once there, and each whole check takes two of them for ten minutes. Seven of them on drafts made everybody wait for a program on 2 January 2027.
 
 On a PC that several share, run only the tests that your change touches, and take your pictures and measurements there. On 2 January 2027 three whole checks held all the places here while eight others waited to take one picture.
 
