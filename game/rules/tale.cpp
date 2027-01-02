@@ -61,7 +61,7 @@ void Rules::start_heath(bool is_awake) {
         Point west, east;
         bool seat, small;
     } kPeople[] = {
-        {Person::kOkka, {270, 826}, {331, 830}, true, false},
+        {Person::kOkka, {259, 824}, {336, 830}, true, false},
         {Person::kFenna, {346, 738}, {438, 736}, false, true},
         {Person::kTjark, {170, 934}, {262, 934}, false, false},
         {Person::kJelle, {368, 950}, {448, 914}, false, false},
@@ -69,7 +69,7 @@ void Rules::start_heath(bool is_awake) {
     for (const auto& one : kPeople) {
         Person person;
         person.kind = one.kind, person.west = one.west, person.east = one.east, person.seat = one.seat, person.small = one.small;
-        person.x = one.east.x, person.y = one.east.y, person.dir = kPi / 2;
+        person.x = one.east.x, person.y = one.east.y, person.dir = one.seat ? std::atan2(kFire.y - one.east.y, kFire.x - one.east.x) : kPi / 2;
         people.push_back(person);
     }
     dog.there = true;
