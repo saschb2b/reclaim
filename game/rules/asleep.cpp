@@ -158,7 +158,7 @@ void Bench::play_six(Input input) {
         }
         elapsed += kStep;
     } else {
-        input.act = input.act && game.talk.across();
+        if (!game.talk.on()) input.act = false;
         step(input);
     }
     if (first) game.begin_talk(Talk::kAtTheGate, 0);

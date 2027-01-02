@@ -665,6 +665,11 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                     return false;
                 }
             }
+            if (trial->six && screen_.voices.now().there()) {
+                const auto& voice = screen_.voices;
+                if (voice.rows() > 4) return false;
+                if (voice.now().t < 2. / 60) std::printf("Step %d, %d rows: %s\n", step, voice.rows(), voice.now().text.c_str());
+            }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
             const bool told = trial->six ? rules_.opening >= reclaim::State::kTable : rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);

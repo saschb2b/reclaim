@@ -67,6 +67,43 @@ bool tries(bool keys, BenchWalk::Way way, State::Part part) {
     return won == 40;
 }
 
+// Taper can move even while a reply waits at the gate. Gran gives the clue twice at most.
+bool morning(bool turn) {
+    Bench b;
+    b.open();
+    auto& g = b.game;
+    Input use;
+    use.act = true;
+    const auto finish = [&]() {
+        for (int i = 0; i < 1800 && g.talk.on(); ++i) b.play(use);
+        return !g.talk.on();
+    };
+    b.play({});
+    if (g.talk.which != Talk::kAtTheGate || !g.talk.across()) return false;
+    const double from = g.hero.x;
+    b.play({-1, 0});
+    if (g.hero.x >= from || g.talk.step || !finish()) return false;
+    for (int attempt = 1; attempt <= 3; ++attempt) {
+        for (int i = 0; i < 600 && !b.back; ++i) b.play({-1, 0});
+        if (!b.back || b.jams != attempt) return false;
+        if (attempt == 1 && g.saying.text != yard_lines::kJam.text) return false;
+        for (int i = 0; i < 121 && b.back; ++i) b.play({turn && b.back < 1 ? -1. : 0., 0});
+        if (b.back) return false;
+        if (attempt == 1) {
+            if (g.talk.which != (turn ? Talk::kLooked : Talk::kDidYouLook) || !finish()) return false;
+        } else if (attempt == 2) {
+            if (g.saying.text != yard_lines::kStill.text || g.talk.on()) return false;
+            for (int i = 0; i < 900 && g.saying.there(); ++i) b.play({});
+        } else if (g.talk.on() || g.saying.there()) return false;
+    }
+    int calls = 0;
+    for (int i = 0; i < 2400; ++i) {
+        b.play({});
+        if (!g.saying.t && g.saying.text == yard_lines::kIdle.text) ++calls;
+    }
+    return calls == 1;
+}
+
 bool read_at_leisure() {
     Bench b;
     b.open(State::kTwelve);
@@ -250,7 +287,9 @@ bool film(bool keys) {
 }  // namespace
 
 int main() {
-    bool ok = waits() && read_at_leisure();
+    const bool turns = morning(true), straight = morning(false);
+    std::printf("three catches and a wait, with a look %d, without %d\n", turns, straight);
+    bool ok = waits() && read_at_leisure() && turns && straight;
     for (bool keys : {false, true}) {
         ok &= film(keys);
         ok &= leave(keys);
