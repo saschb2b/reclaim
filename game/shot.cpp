@@ -1,5 +1,5 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
-//   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  days= (since the stone was lifted, up to 3.9)
+//   q=2 (quality 0-3)  land=dry|awake|home|yard (that of the opening, which goes on beyond its gate)  x= y= (where she is)  clock= (0-1, or how dark it is at home)  days= (since the stone was lifted, up to 3.9)
 //   film=KEYS.txt (a film of that instead of a picture, see `Key`)  to=COMMAND (a program that reads its pictures one after the other, 30 for each second, four bytes for each point)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
@@ -8,8 +8,9 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
+//   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
-//   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
+//   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
@@ -182,7 +183,7 @@ int main(int argc, char** argv) {
         bench.open();
         rules = bench.game;
         rules.hero.young = true;
-    } else if (land == "home") rules.start_home();
+    } else if (land == "home" || land == "yard") rules.start_home(land == "yard");
     else rules.start_heath(land == "awake" && !given.count("days"));
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
@@ -198,6 +199,13 @@ int main(int argc, char** argv) {
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
+    if (!is_yard || given.count("gate")) rules.gate = number("gate", 1);
+    if (given.count("tea")) {  // tea=GRAN,TAPER,SUGAR from 0 to 1, and a spoon is in each cup that is below 0
+        double told[3] = {0.9, 0.9, 0};
+        std::sscanf(word("tea", "").c_str(), "%lf,%lf,%lf", &told[0], &told[1], &told[2]);
+        for (int i = 0; i < 2; i++) rules.tea.in_cup[i] = std::fabs(told[i]), rules.tea.spoon_in[i] = told[i] < 0;
+        rules.tea.sugar = told[2];
+    }
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     // Some of the pack that have seen her already, all around her
@@ -435,6 +443,7 @@ int main(int argc, char** argv) {
             rules.hat.wearer = static_cast<State::Hat::Wearer>(static_cast<int>(number("hat", 0)));
             if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
+            else if (given.count("her_x") && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0), rules.people[0].dir = rules.gran.dir;
         }
         if (given.count("supper") && !rules.people.empty()) {
             using Supper = reclaim::State::Supper;

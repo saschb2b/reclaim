@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "game/rules/indoors.h"
+#include "game/rules/yard.h"
 #include "game/rules/land.h"
 #include "game/rules/numbers.h"
 
@@ -353,7 +354,7 @@ struct State {
     std::vector<Print> prints;  // the steps Gran held when Taper looked
     bool broom = false, knife = false;
     bool at_bench = false;
-    double gate = 0, skip = 0;  // 0 shut, 1 open. How far the hold to skip has come.
+    double skip = 0;  // how far the hold to skip has come
     bool has_stone = false, cup_broken = false;
     double together = 0;  // seconds with the wrap round both
     struct Gran {
@@ -417,6 +418,8 @@ struct State {
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
     bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
+    double gate = 1;             // of the yard, from 0, shut, to 1
+    Tea tea;                     // what stands on her table
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

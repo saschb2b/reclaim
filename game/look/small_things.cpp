@@ -1,5 +1,7 @@
 #include "game/look/small_things.h"
 
+#include "game/look/home_things.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -57,6 +59,23 @@ void add_fallen(const Vector& at, const Turn& turn, double size, double look, bo
     go_around(to, first);
 }
 
+void add_clod(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
+    const size_t first = to.size();
+    Modeller clod(space_at(at, turn, size), false, to);
+    Outline around;
+    for (int i = 0; i < 6; i++) {
+        const double way = kTau * (i + 0.6 * hash(look * 97, i, 617)) / 6, far = 0.62 + 0.50 * hash(look * 97, i, 619);
+        around.push_back({std::cos(way) * far, std::sin(way) * far * 0.75});
+    }
+    // A plate of dry crust: pale on top, and dark and damp where it lay on somebody
+    clod.rock(around, {0.05, 0, 0.42}, 0, 0.38, painted(Box::kUmber, Matter::kRough, 0.42, 0.9));
+    for (Dot& corner : around) corner = {corner.x * 0.94, corner.y * 0.94};
+    clod.rock(around, {0.05, 0, 0.60}, 0.40, 0.54, painted(Box::kDaub, Matter::kRough, 0.80, 0.9));
+    const auto crack = [&](const Vector& from, const Vector& way) { clod.rod({{from, 0.05}, {way, 0.02}}, painted(Box::kUmber, Matter::kRough, 0.25, 0.9)); };
+    crack({-0.6, 0.2, 0.55}, {-0.24, -0.06, 0.59}), crack({-0.24, -0.06, 0.59}, {0.06, 0.08, 0.60}), crack({0.06, 0.08, 0.60}, {0.5, -0.24, 0.56}), crack({-0.24, -0.06, 0.59}, {-0.1, -0.42, 0.55});
+    go_around(to, first);
+}
+
 void add_pebble(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
     const size_t first = to.size();
     Modeller stone(space_at(at, turn, size), true, to);
@@ -107,23 +126,26 @@ void add_coal(const Vector& at, const Turn& turn, double size, Corners& to) {
 
 void add_jar(const Vector& at, Corners& to) {
     const size_t first = to.size();
-    Modeller jar(space_at(at, {}, 1.15), true, to);
-    const Paint clay = painted(Box::kUmber, Matter::kRough, 0.95, 0.7), cloth = painted(Box::kLinen, Matter::kCloth, 0.95, 0.8);
-    jar.ball({0, 0, 3.3}, {3.3, 3.0, 3.4}, clay);
-    jar.plate(oval({0, 0}, 1.9, 1.7, 14), {0, 0}, 5.8, 7.0, 0.3, clay);
-    jar.plate(oval({0, 0}, 2.5, 2.2, 14), {0, 0}, 7.0, 7.8, 0.4, painted(Box::kPlank, Matter::kWood, 0.95, 0.8));
-    jar.ball({0, 0, 8.3}, {0.8, 0.8, 0.7}, painted(Box::kPlank, Matter::kWood, 0.95, 0.8));
-    jar.cord(oval({0, 0}, 2.1, 1.9, 14), 6.3, 0.35, cloth, true);
-    jar.rod({{{0.6, 1.9, 6.2}, 0.35}, {{1.6, 2.9, 4.8}, 0.35}, {{1.5, 3.3, 3.2}, 0.25}}, cloth);
+    Modeller jar(space_at(at), true, to);
+    add_ash_jar({0, 0, 0}, true, jar);
     go_around(to, first);
 }
 
 void add_stool(const Vector& at, Corners& to) {
     const size_t first = to.size();
     Modeller stool(space_at(at), true, to);
-    const Paint leg = painted(Box::kDriftDark, Matter::kWood, 0.9, 0.75), seat = painted(Box::kPlank, Matter::kWood, 0.95, 0.75);
-    for (const Vector& foot : {Vector{0, -3.4, 0}, Vector{-3.9, 2.2, 0}, Vector{3.9, 2.2, 0}}) stool.rod({{foot, 0.75}, {{foot.x * 0.6, foot.y * 0.6, 6}, 0.85}}, leg);
-    stool.plate(oval({0, 0}, 5.0, 4.4, 16), {0, 0}, 5.8, 7.6, 0.5, seat);
+    // Its legs stand wide apart, so that a dog has room under it. They go through the seat, and a wedge holds each of them.
+    const Paint leg = painted(Box::kDriftDark, Matter::kWood, 0.9, 0.75), end = painted(Box::kDriftDark, Matter::kWood, 0.75, 1), crack = painted(Box::kIndoors, Matter::kWood, 0.8, 1);
+    Outline seat;
+    for (int i = 0; i < 18; i++) seat.push_back({std::cos(kTau * i / 18) * (5.3 + 0.45 * hash(i, 1, 524)), std::sin(kTau * i / 18) * (4.5 + 0.35 * hash(i, 2, 524))});
+    constexpr Point kFeet[] = {{0.3, -5.0}, {-6.0, 3.4}, {5.9, 3.6}};
+    for (const Point& foot : kFeet) stool.rod({{{foot.x, foot.y, 0}, 0.72}, {{foot.x * 0.55, foot.y * 0.55, 6.8}, 0.95}}, leg);
+    stool.plate(seat, {0, 0}, 6.5, 7.8, 0.35, painted(Box::kDrift, Matter::kWood, 1.05, 0.8));  // after the legs, or they would lie over it
+    for (const Point& foot : kFeet) {
+        stool.plate(oval({foot.x * 0.52, foot.y * 0.52}, 0.85, 0.78, 10), {foot.x * 0.52, foot.y * 0.52}, 7.6, 7.95, 0.1, end);
+        stool.rod({{{foot.x * 0.52 - 0.6, foot.y * 0.52, 7.95}, 0.12}, {{foot.x * 0.52 + 0.6, foot.y * 0.52, 7.95}, 0.12}}, crack);
+    }
+    stool.rod({{{1.2, 0.6, 7.78}, 0.13}, {{3.2, 1.0, 7.8}, 0.12}, {{5.2, 0.8, 7.78}, 0.16}}, crack);  // Nobody has sat on it for a long time, and it has dried out.
     go_around(to, first);
 }
 

@@ -32,6 +32,8 @@ struct Span {
 };
 double wet_there(const LandCorner& at, double days);    // how dark the ground is, from the rain and from the water beside it
 double green_there(const LandCorner& at, double days);  // how much of the awake land shows
+double green_there(const Span& time, bool is_bed, double days);  // the same for who keeps green_time, and asks again and again
+bool is_bed(double inside);
 Span wet_time(const LandCorner& at);
 Span green_time(const LandCorner& at);
 // About a third of the trees did not live until the water came. They stand white in the green land, and one remembers the drought by them. The others only sleep: they have their bark, and

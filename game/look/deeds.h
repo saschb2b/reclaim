@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "game/look/blown.h"
+#include "game/look/growing.h"
 #include "game/look/fires.h"
 #include "game/rules/rules.h"
 #include "view/loose_bodies.h"
@@ -16,6 +17,7 @@
 namespace reclaim {
 
 class Figures;
+class SmallOne;
 
 class Deeds {
 public:
@@ -40,6 +42,8 @@ private:
     void tear(const Rules& state, const Told& told);
     void step_sods(const Rules& state, double seconds);
     void show_sods(const Rules& state, Fx& fx);
+    void shed(const SmallOne& small);  // what falls off it when it wakes
+    void show_earth(const Rules& state, Fx& fx);  // and what the wind takes off it
     void crumble(const Rules& state, const Event& event, double much, Fx& fx);  // deeds_hits.cpp
 
     static double lift_of(const Shot& shot);
@@ -61,16 +65,21 @@ private:
     };
     std::vector<Told> events_;
     std::vector<Mark> marks_;
+    struct Ripple { double x, y; int crest; };
+    std::vector<Ripple> drinks_;
     std::vector<Ring> rings_;        // and those that are new
     std::vector<Fallen> stones_;
     struct Sod {                     // what a blow has torn out of somebody who is made of the land
         beyond::Vector at, goes, axis;
         double size = 0, look = 0, turned = 0, spins = 0, lies = 0;
+        bool is_bare = false;        // Nothing grows on it, and it soon is dust again.
     };
     std::vector<Sod> sods_;
+    const SmallOne* small_ = nullptr;
+    int earth_ = 0;                  // pieces that are still on it
     std::vector<Shot> last_shots_;
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
-    std::vector<double> known_;      // of the growth that is built: where, how old and how much of it
+    Growing growing_;
     beyond::LooseBodies bodies_;
 };
 

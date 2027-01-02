@@ -25,6 +25,7 @@ else:
     import signal
 
 SHORT_SECONDS = 120
+TIME_SECONDS = 180
 LOOKS = 4
 
 
@@ -56,7 +57,7 @@ def turn(folder):
 
 
 @contextlib.contextmanager
-def place(folder, count, message, shared=False):
+def place(folder, count, message, shared=False, first=False):
     """Only the first live ticket may take a place. A crash releases either lock."""
     folder.mkdir(parents=True, exist_ok=True)
     with contextlib.ExitStack() as held, contextlib.ExitStack() as waiting:
@@ -66,7 +67,7 @@ def place(folder, count, message, shared=False):
             with turn(folder):
                 line = []
                 for path in folder.glob('wait-*'):
-                    if path == ticket or not path.name[5:].isdecimal():
+                    if path == ticket or not path.name[5:].removeprefix('-').isdecimal():
                         continue
                     stale = lock(path)
                     if stale:
@@ -75,7 +76,7 @@ def place(folder, count, message, shared=False):
                     else:
                         line.append(int(path.name[5:]))
                 if ticket is None:
-                    number = max(line, default=0) + 1
+                    number = min(line, default=1) - 1 if first else max(line, default=0) + 1
                     ticket = folder / f'wait-{number}'
                     waiting.enter_context(lock(ticket))
                 ahead = sum(other < number for other in line)
@@ -116,11 +117,11 @@ def priority(action, args):
 
 
 @contextlib.contextmanager
-def heavy(home, short=False):
+def heavy(home, short=False, first=False):
     if 'RECLAIM_PLACE' in os.environ or (short and 'RECLAIM_TIMING' in os.environ):
         yield
         return
-    with look(home) if short else place(home / 'slots', 3, 'Waiting for one of three heavy jobs to finish.'):
+    with look(home, first) if short else place(home / 'slots', 3, 'Waiting for one of three heavy jobs to finish.'):
         os.environ['RECLAIM_PLACE'] = 'short' if short else 'taken'
         try:
             yield
@@ -128,8 +129,8 @@ def heavy(home, short=False):
             del os.environ['RECLAIM_PLACE']
 
 
-def look(home):
-    return place(home / 'looks', LOOKS, 'Waiting for a short look or picture timing to finish.', shared=True)
+def look(home, first=False):
+    return place(home / 'looks', LOOKS, 'Waiting for a short look or picture timing to finish.', shared=True, first=first)
 
 
 @contextlib.contextmanager
@@ -151,6 +152,9 @@ def command(home, args, timed=False):
     short = not timed and args[:1] == ['--short']
     if short:
         args = args[1:]
+    first = short and args[:1] == ['--first']
+    if first:
+        args = args[1:]
     if not args:
         sys.exit('Give the command to run after heavy, heavy --short or time.')
     program, *rest = args
@@ -160,19 +164,23 @@ def command(home, args, timed=False):
         program = os.environ['BLENDER']
     elif os.name == 'nt':
         program = os.path.normpath(program)
-    with timing(home) if timed else heavy(home, short):
-        if not short:
-            return subprocess.run([program, *rest]).returncode
-        return brief([program, *rest])
+    with timing(home) if timed else heavy(home, short, first):
+        if timed:
+            pair = 'Run one before and after pair per time command so others get a turn.'
+            print('You have three minutes on the graphics card. ' + pair, file=sys.stderr, flush=True)
+            return brief([program, *rest], TIME_SECONDS, 'Stopped the timing after three minutes. ' + pair)
+        if short:
+            return brief([program, *rest], SHORT_SECONDS, 'Stopped the short look after two minutes. Use heavy for longer work.')
+        return subprocess.run([program, *rest]).returncode
 
 
-def brief(args):
+def brief(args, seconds, message):
     """Time out the whole tree, even when the command is a script."""
     with subprocess.Popen(args, start_new_session=os.name != 'nt') as job:
         try:
-            return job.wait(timeout=SHORT_SECONDS)
+            return job.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
-            print('Stopped the short look after two minutes. Use heavy for longer work.', file=sys.stderr)
+            print(message, file=sys.stderr)
             return 124
         finally:
             if job.poll() is None:
