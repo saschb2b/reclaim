@@ -94,9 +94,9 @@ struct Calling {
     bool stays;                    // It holds its head like that until the end, or it nods with each note.
 };
 constexpr Calling kCallings[SmallOne::kCalls] = {
-    {{{0, .10, .7}, {.15, .26, .9}, {.32, .64, 1}}, 30, 20, 0, .30, false},
+    {{{0, .10, .7}, {.15, .26, .9}, {.32, .64, 1}}, 32, 22, 0, .20, false},
     {{{0, .075, .6}, {.15, .40, 1}}, 26, 15, 16, .35, true},
-    {{{0, .09, .9}, {.15, .48, 1}}, 38, 17, 0, .60, true},
+    {{{0, .09, .9}, {.15, .48, 1}}, 38, 13, 0, 1.0, true},
     {{{0, .10, .8}, {.19, .29, 1}, {.37, .47, .7}, {.60, .73, .45}}, 12, 4, 0, .0, false},
     {{{0, .35, 1}}, 0, 7, 0, .10, true},  // It has somebody's grass in its beak.
 };

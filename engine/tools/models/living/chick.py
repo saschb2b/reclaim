@@ -128,7 +128,7 @@ class Chick(Rig):
         `uneven`: so much each hair differs from those around it, and where two colours meet, single hairs of one stand in the other."""
         dice, n = np.random.default_rng(5), len(at)
         of_its_own = lambda: uneven * dice.normal(0, 1, n)
-        on_head, on_wing = self.is_part(bone, 'head'), self.is_part(bone, 'arm', 'fore', 'hand')
+        on_head, on_wing = self.is_part(bone, 'head', 'throat'), self.is_part(bone, 'arm', 'fore', 'hand')
         on_wing &= np.abs(at[:, 0]) > self.look['body'][0] + .25   # Where it grows out of the body it is as light as that, or there is a dark slit.
         h, b = self.from_dent(at) / self.round, (at - self.body_at) / np.array(self.look['body'])
         to_eye = np.min([np.linalg.norm(at - self.eye_at(s_) - w * EYE, axis=1) for s_, w in self.eye_way.items()], axis=0)
@@ -185,7 +185,7 @@ class Chick(Rig):
         at = (1 - s_) * (1 - t_) * a[which] + s_ * (1 - t_) * b[which] + s_ * t_ * c[which] + (1 - s_) * t_ * d[which]
         up, hangs = normal[quads[which, 0]], much[quads[which, 0]]
         bone = hangs.argmax(axis=1)
-        on_head, on_wing = self.is_part(bone, 'head'), self.is_part(bone, 'arm', 'fore', 'hand')
+        on_head, on_wing = self.is_part(bone, 'head', 'throat'), self.is_part(bone, 'arm', 'fore', 'hand')
         h = self.from_dent(at) / self.round           # on a ball
         b_ = (at - self.body_at) / np.array(look['body'])
         from_middle = np.hypot(h[:, 0], h[:, 2])
