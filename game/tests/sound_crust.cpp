@@ -86,8 +86,8 @@ int main() {
         printf("a piece that leaves at %.2f s lands %.1f dB louder than what is heard before\n", left, decibels(blow, before));
         lands = lands && blow > 1.5 * before;
     }
-    const double cracks = calm.most(0.74, 1.46), look = calm.most(2.25, 2.86), shakes = calm.most(2.9, 3.12), after = calm.most(4.5, 6);
-    printf("nothing %.5f, cracks %.4f, one eye looks %.5f, shakes itself %.4f, after it %.5f, wind %.4f\n", still, cracks, look, shakes, after, wind);
+    const double cracks = calm.most(0.74, 1.46), look = calm.most(2.25, 2.86), shakes = calm.most(2.9, 3.12), breath = calm.most(4.4, 4.9), after = calm.most(5.5, 6);
+    printf("nothing %.5f, cracks %.4f, one eye looks %.5f, shakes itself %.4f, breathes %.4f, after it %.5f, wind %.4f\n", still, cracks, look, shakes, breath, after, wind);
     const double high = only_wind.most_high(0, 6);
     double least = 99;
     struct Part { const char* what; double from, until; };
@@ -99,6 +99,7 @@ int main() {
     check(calm.most(0, 0.72) < 2 * still + 1e-4 && cracks > 10 * still, "it is quiet until the cracks spread");
     check(lands, "a clod is heard when it comes down in the picture");
     check(look < 1.3 * still, "while one eye looks at her, nothing is heard of it");
+    check(breath > 3 * still && breath < 0.5 * cracks, "then it breathes for the first time, and softly");
     check(after < 1.3 * still, "when it is up, the earth is still");
     check(least > 6, "in the usual wind one hears all of it, on a small speaker, too");
     printf("%d wrong\n", wrong);

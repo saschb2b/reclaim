@@ -156,7 +156,7 @@ He lets it out again.
 
 He looks at the jar. Then he steps aside and lets you through.
 
-Behind the gate the way runs along an edge for a moment. There is no other side to see and no bottom, only pale haze, and the dust on the way blows down into it. Then the way turns off.
+Behind the gate the way runs along an edge for a moment. There is no other side to see. Far below lie shores with houses on them, each paler than the one above it, and at the very bottom water glitters in the haze. The dust on the way blows down into it. Then the way turns off.
 
 The way is long. It is late in the afternoon when you go through a gap in a bank. Behind it lies wide dry land. Far away, against the sky, a thorn tree, a stone, and round it six hills with grass on them. A dry river bed leads there.
 
