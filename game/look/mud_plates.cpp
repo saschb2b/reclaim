@@ -13,12 +13,13 @@ using namespace beyond;
 
 namespace {
 
-constexpr double kWide = 27, kHigh = 23;  // from the middle of one of the first pieces to the next
+using Outline_ = void;
+constexpr double kWide = 33, kHigh = 28;  // from the middle of one of the first pieces to the next
 
 struct Seed {
     double x, y, strong;  // A strong one takes more of the ground from those around it.
 };
-Seed seed_of(double column, double row) { return {(column + 0.08 + 0.84 * hash(column, row, 661)) * kWide, (row + 0.08 + 0.84 * hash(column, row, 662)) * kHigh, 190 * hash(column, row, 663)}; }
+Seed seed_of(double column, double row) { return {(column + 0.16 + 0.68 * hash(column, row, 661)) * kWide, (row + 0.16 + 0.68 * hash(column, row, 662)) * kHigh, 190 * hash(column, row, 663)}; }
 
 // What is left of an outline on the near side of a line
 Outline cut(const Outline& outline, double way_x, double way_y, double far) {
@@ -49,10 +50,10 @@ Middle middle_of(const Outline& outline) {
 // No crack runs straight. All of them bend with the place where they are, so both sides of one still fit together.
 Dot bent(const Dot& at) {
     const double x = at.x, y = at.y;
-    return {x + 7.0 * (noise(x / 15, y / 15, 664) - 0.5) + 1.5 * (noise(x / 3.1, y / 3.1, 665) - 0.5), y + 7.0 * (noise(x / 15, y / 15, 666) - 0.5) + 1.5 * (noise(x / 3.1, y / 3.1, 667) - 0.5)};
+    return {x + 5.0 * (noise(x / 15, y / 15, 664) - 0.5) + 1.5 * (noise(x / 3.1, y / 3.1, 665) - 0.5), y + 5.0 * (noise(x / 15, y / 15, 666) - 0.5) + 1.5 * (noise(x / 3.1, y / 3.1, 667) - 0.5)};
 }
 
-// A corner has crumbled, and a pointed one more than a blunt one.
+// Every corner has crumbled, and a pointed one more than a blunt one. So a crack is widest where others meet it.
 Outline worn(const Outline& outline) {
     Outline to;
     for (size_t i = 0; i < outline.size(); i++) {
@@ -60,29 +61,39 @@ Outline worn(const Outline& outline) {
         const double back_x = before.x - here.x, back_y = before.y - here.y, on_x = next.x - here.x, on_y = next.y - here.y, back = length(back_x, back_y), on = length(on_x, on_y);
         if (back < 0.2 || on < 0.2) continue;
         const double pointed = (back_x * on_x + back_y * on_y) / back / on;  // 1 for a needle, and less than 0 for what is blunt
-        const double off = 0.10 + 2.2 * smooth(0.45, 0.97, pointed) + 0.25 * std::pow(hash(here.x, here.y, 679), 3);
+        const double off = 0.12 + 0.75 * std::pow(hash(here.x, here.y, 679), 2) + 1.5 * smooth(0.25, 0.95, pointed);
         const double at_back = std::min(off / back, 0.45), at_on = std::min(off / on, 0.45);
         to.push_back({here.x + back_x * at_back, here.y + back_y * at_back}), to.push_back({here.x + on_x * at_on, here.y + on_y * at_on});
     }
     return to;
 }
 
-// Breaks a piece across its longest way until it is small enough. How small that is differs from one to the next.
-void split(const Outline& outline, double number, int depth, std::vector<std::pair<Outline, double>>& to) {
-    const Middle middle = middle_of(outline);
-    const double small = 22 + 230 * std::pow(hash(number, depth, 668), 2.2);
-    if (middle.area < 11) return;
-    if (middle.area < small || depth > 6) {
-        to.push_back({outline, hash(number, depth, 669)});
-        return;
+// Breaks a large piece into some of about the same size. Each takes what is nearest to its middle, so never more than three of these cracks meet, and they end at those around the large one.
+void part(const Outline& outline, double number, double size, std::vector<std::pair<Outline, double>>& to) {
+    const Middle all = middle_of(outline);
+    std::vector<Dot> middles(static_cast<size_t>(std::max(std::lround(all.area / size), 1L)));
+    for (size_t i = 0; i < middles.size(); i++) {
+        const Dot& corner = outline[static_cast<size_t>(hash(number, static_cast<double>(i), 668) * static_cast<double>(outline.size()))];
+        const double out = 0.9 * std::sqrt(hash(number, static_cast<double>(i), 669));
+        middles[i] = {lerp(all.x, corner.x, out), lerp(all.y, corner.y, out)};
     }
-    double xx = 0, xy = 0, yy = 0;
-    for (const Dot& dot : outline) xx += (dot.x - middle.x) * (dot.x - middle.x), xy += (dot.x - middle.x) * (dot.y - middle.y), yy += (dot.y - middle.y) * (dot.y - middle.y);
-    const double way = 0.5 * std::atan2(2 * xy, xx - yy) + 0.9 * (hash(number, depth, 670) - 0.5), way_x = std::cos(way), way_y = std::sin(way);
-    const double far = middle.x * way_x + middle.y * way_y + 0.26 * std::sqrt(middle.area) * (hash(number, depth, 671) - 0.5);
-    const double gap = lerp(0.30, 0.95, hash(number, depth, 672)) * std::pow(0.78, depth);
-    split(cut(outline, way_x, way_y, far - gap / 2), number * 2 + 1, depth + 1, to);
-    split(cut(outline, -way_x, -way_y, -far - gap / 2), number * 2 + 2, depth + 1, to);
+    const auto around = [&](size_t which, bool has_gap) {
+        Outline left = outline;
+        for (size_t i = 0; i < middles.size() && left.size() > 2; i++) {
+            const double x = middles[i].x - middles[which].x, y = middles[i].y - middles[which].y, far = std::max(length(x, y), 0.01);
+            if (i == which) continue;
+            const double gap = has_gap ? lerp(0.12, 0.45, hash(number, static_cast<double>(i + which) + 0.1 * static_cast<double>(i > which ? i - which : which - i), 672)) : 0;
+            left = cut(left, x / far, y / far, far / 2 - gap / 2 + (middles[which].x * x + middles[which].y * y) / far);
+        }
+        return left;
+    };
+    // They move apart until they share the ground almost evenly, but not quite: nobody has laid them.
+    for (int times = 0; times < 3; times++) {
+        std::vector<Dot> next = middles;
+        for (size_t i = 0; i < middles.size(); i++) if (const Middle middle = middle_of(around(i, false)); middle.area > 1) next[i] = {middle.x, middle.y};
+        middles = std::move(next);
+    }
+    for (size_t i = 0; i < middles.size(); i++) if (Outline piece = around(i, true); piece.size() > 2) to.push_back({std::move(piece), hash(number, static_cast<double>(i), 670)});
 }
 
 }  // namespace
@@ -106,22 +117,31 @@ std::vector<MudPlate> mud_plates(double left, double top, double right, double b
                 if (i == 12) continue;
                 const Seed other = seed_of(column + i % 5 - 2, row + i / 5 - 2);
                 const double x = other.x - here.x, y = other.y - here.y, far = length(x, y), way_x = x / far, way_y = y / far;
-                const double gap = lerp(0.6, 1.9, hash(here.x + other.x, here.y + other.y, 673));
+                const double gap = lerp(0.7, 2.3, hash(here.x + other.x, here.y + other.y, 673));
                 outline = cut(outline, way_x, way_y, (far * far + here.strong - other.strong) / (2 * far) - gap / 2 + here.x * way_x + here.y * way_y);
                 if (outline.size() < 3) break;
             }
             pieces.clear();
-            if (outline.size() >= 3) split(outline, std::floor(hash(column, row, 674) * 4096), 0, pieces);
+            // Beside each other they are alike. Towards the edge, where the mud is thin, they get smaller.
+            if (outline.size() >= 3) part(outline, hash(column, row, 674) * 4096, lerp(38, 112, clamp(dry_at(here.x, here.y), 0, 1)) * lerp(0.7, 1.4, noise(here.x / 90, here.y / 90, 671)), pieces);
             for (const auto& [sharp, own] : pieces) {
-                constexpr double kStep = 2.9;
+                constexpr double kStep = 2.4;
                 const Outline piece = worn(sharp);
+                const Middle centre = middle_of(piece);
+                const Dot heart = bent({centre.x, centre.y});
                 Outline around;
                 for (size_t i = 0; i < piece.size(); i++) {
                     const Dot &a = piece[i], &b = piece[(i + 1) % piece.size()];
                     const double side = length(b.x - a.x, b.y - a.y);
                     if (side < 0.35) continue;
                     const int parts = std::max(static_cast<int>(std::lround(side / kStep)), 1);
-                    for (int part = 0; part < parts; part++) around.push_back(bent({lerp(a.x, b.x, static_cast<double>(part) / parts), lerp(a.y, b.y, static_cast<double>(part) / parts)}));
+                    for (int step = 0; step < parts; step++) {
+                        // Bits have broken out of its edge, so a crack gets wider and narrower on its way.
+                        const double x = lerp(a.x, b.x, static_cast<double>(step) / parts), y = lerp(a.y, b.y, static_cast<double>(step) / parts), off = 1.5 * std::pow(noise(x / 2.3 + 40 * own, y / 2.3, 674), 2.5);
+                        const Dot at = bent({x, y});
+                        const double to_x = heart.x - at.x, to_y = heart.y - at.y, way = std::max(length(to_x, to_y), off + 1);
+                        around.push_back({at.x + to_x / way * off, at.y + to_y / way * off});
+                    }
                 }
                 const Middle middle = middle_of(around);
                 if (around.size() < 4 || middle.area < 5 || middle.x < left || middle.x >= right || middle.y < top || middle.y >= bottom) continue;

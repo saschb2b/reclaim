@@ -1,5 +1,6 @@
-// Dried mud as a body. First it tears into large pieces, and those break on into smaller ones with finer cracks, which begin at the old ones and go across to the next.
-// So a large one lies beside three small ones. Each piece has shrunk: its edge has dried first, stands up and reaches a little over the crack, and its middle is a dent.
+// Dried mud as a body. First it tears into large pieces along wide cracks that run far. Those break on into smaller ones of about the same size, with narrow cracks that end at the wide ones,
+// and never more than three meet in one point. Each piece has shrunk: its edge has dried first, stands up and reaches a little over the crack, and its middle is a dent.
+// Whatever else has broken like that can take its shapes from `mud_plates`, too, and build its own body on them.
 #pragma once
 
 #include <functional>
