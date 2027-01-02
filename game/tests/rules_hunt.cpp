@@ -173,7 +173,7 @@ void bank() {
 void room() {
     Play g(7);
     g.start_heath(true);
-    double nearest = 1e9;
+    double nearest = 1e9, readers = 1e9;
     for (int step = 0; step < 60 * 60; step++) {
         if (step % 600 == 0) g.blow(step % 1200 == 0 ? kPi : 0);
         g.press();
@@ -182,11 +182,15 @@ void room() {
         for (const Sheep& s : g.sheep) all.push_back(&s);
         for (const Beast& w : g.wolves) all.push_back(&w);
         for (size_t i = 0; i < all.size(); i++) for (size_t j = 0; j < i; j++) {
-            nearest = std::min(nearest, length(all[i]->x - all[j]->x, all[i]->y - all[j]->y));
+            const double apart = length(all[i]->x - all[j]->x, all[i]->y - all[j]->y);
+            // Only Okka and Fenna share a seat. Keep counting everybody who passes them.
+            if (i == 1 && j == 0 && g.people[0].by_book() && g.people[1].by_book()) readers = std::min(readers, apart);
+            else nearest = std::min(nearest, apart);
         }
     }
     printf("On the green heath the closest pair stood %.1f apart\n", nearest);
     check(nearest >= 10, "room to graze and pass by the doors");
+    check(readers >= 7.99 && readers < 10, "the two readers have eight pixels between their seats");
 }
 
 }  // namespace

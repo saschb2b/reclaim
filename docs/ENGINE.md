@@ -94,6 +94,8 @@ Loading the land does not count. We saw 0.22 seconds for a warm draw and over ni
 We cannot ask the driver what it kept. A very slow repeat can show the line too.
 Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new-downloads).
 
+The [wave that bends the grass](../engine/core/gust.h) takes the wind direction and the number of steps from the game. The pack, the picture and the sound use that wave together. The shaders keep the same numbers in `kGusts`.
+
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 
 | What | Where |
@@ -118,7 +120,8 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | An old stone channel that the ground has nearly closed, with water in it later. Only a trial: `shot OUT.png channel=1` lays it, the heath of the game has none | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
 | A second set of shadows for the same rooms, in another light: the map has its own | `ShadeMaps::change_places` in `view/shade_maps.h` |
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
-| In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
+| In a land of our own the sky of the night lies softly on the heads and shoulders of all who live there, but not beside a fire | `Edge` in `view/figure_shaders.h`, `Figures::night_around` |
+| Whoever lives in our land has no black lines and no steps of light. The place lights one side softly, and by that one finds them | `Own` in `view/figure_shaders.h`, `kHeroPaintFragment` in `view/hero_shaders.h` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
 | A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |

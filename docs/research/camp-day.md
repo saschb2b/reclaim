@@ -29,4 +29,6 @@
 
 **First walk, on dry ground.** At 26 seconds Okka starts towards the tub, then at 51 seconds she takes the bowl to the beans. Waking at the fire brings Taper to 48 seconds. Even then she can see the work. The tub at (229, 800) and the plants at (176, 800) stand just south of Okka's house in the northwest. Okka reaches 13 pixels over the tub and 10 over the plants. The pour takes 2.4 seconds. Taper can stand in the way or stop her to talk. The first evening stays as it is.
 
+**The lesson.** From 110 to 153 seconds they sit east of the northwest house. Okka sits at (251, 748) and Fenna at (259, 748). The book lies across their knees. When Okka stops at a word, Fenna finds it with her finger before they move on. When Taper speaks to either of them, both wait. If Taper steps between them, they make room.
+
 **What I could not find.** These sources give visible actions and stops. They give no total counts of animation clips.
