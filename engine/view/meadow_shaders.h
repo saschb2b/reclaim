@@ -42,7 +42,7 @@ vec2 bent(float lean) {
         sheen = blow;
         // On the heath the blades turn their backs to the sun together. The tips catch it first, as the gust covers a footfall.
         if (Grows > 0.1 && kind < 0.5 && spread.z < 3.5)
-            sheen += 1.8 * smoothstep(0.40, 0.60, passing) * smoothstep(0.18, 0.96, Wind.y);
+            sheen += 0.9 * smoothstep(0.40, 0.60, passing) * smoothstep(0.18, 0.96, Wind.y);
     }
 #ifdef FULL
     float lies = 0.0;
