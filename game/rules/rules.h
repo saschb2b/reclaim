@@ -142,6 +142,8 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
+    Point shore(int k) const;
+    void at_lake(Beast& wolf, double dt);
     void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
     void take_post(Beast& wolf);
