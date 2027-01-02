@@ -98,6 +98,7 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A bare tree throws its boughs and not a blot | `RoomShadeBuilder::sweep` in `view/room_shade.h` |
 | How far the water has come. What grows says when it comes or goes | `Wake::at` in `view/wind.h`, `Meadow::Growing` in `view/meadow.h` |
 | What time it is and how wet, and light and shadows follow | `Lighting::set_land` in `view/lighting.h`, `Shower` in `view/hours.h` |
+| A sun that stands higher than usual, as in June: shorter shadows with firmer edges. At 1 all is as in Beyond | `Hour::high` in `view/hours.h` |
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |

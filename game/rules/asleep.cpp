@@ -31,7 +31,7 @@ void Bench::open(State::Part part) {
     }
     if (part == State::kAgain) begin(kAgain);
     game.opening = part;
-    game.hearth_lit = part == State::kSix || part == State::kAgain;
+    game.hearth_lit = part != State::kTwelve;  // On the wet evening one sees from the gate that somebody is at home.
     game.people.emplace_back();
     auto& her = game.people.front();
     her.x = gran.x, her.y = gran.y, her.dir = kPi, her.seat = true;

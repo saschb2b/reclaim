@@ -116,9 +116,9 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         hours = state.hour > 0 ? state.hour : state.autumn ? 7.4 : part != kAnyDay ? kYardHours[part] : lerp(15.8, 21.0, clamp(dark / 0.8, 0, 1));
         if (part == kSummerMorning) {
             // Clear and early, and already high: short cool shade, and a sun without any yellow in it yet.
-            sky.noon.key = {1.66f, 1.78f, 1.86f}, sky.noon.ambient = {0.42f, 0.56f, 0.82f};
+            sky.noon.key = {1.72f, 2.02f, 2.20f}, sky.noon.ambient = {0.42f, 0.57f, 0.80f};
             sky.noon.haze_strength = 0.04f, sky.noon.haze = {0.78f, 0.94f, 1.10f}, sky.noon.beam_strength = 0.05f;
-            sky.noon.brighter = {1.00f, 1.00f, 0.98f};
+            sky.noon.brighter = {1.00f, 1.02f, 1.02f}, sky.noon.exposure = 1.10f, sky.noon.corners = 0.20f;
         } else if (part == kLateSummer) {
             // Years of sun on dry ground: gold, and long shadows the other way.
             sky.noon.key = {1.30f, 1.34f, 1.18f}, sky.noon.ambient = {0.34f, 0.42f, 0.60f};
@@ -166,6 +166,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
     if (state.is_home()) sky.noon = Hours::mood(state, sky.noon);
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
     sky.hour = hour_at(hours, shower);
+    if (state.is_home() && state.hour <= 0 && part_of(state) == kSummerMorning) sky.hour.high = 1.5f;
     sky.hour.air = {sky.hour.air.red * air.red, sky.hour.air.green * air.green, sky.hour.air.blue * air.blue};
     return sky;
 }
