@@ -114,7 +114,7 @@ void weather(bool runs, bool gust, bool rain) {
     if (rain) g.rain = 1, g.pours = 10;
     if (gust) {
         while (g.time < 20 && grass(702, 700, static_cast<int>(g.steps())) < 0.62) g.time += 1. / 60;
-    } else g.wind.strong = 0;
+    } else g.wind.strong = 0, g.time = 1;  // A quiet part of the wave as well as still air.
     g.hero.stride = 30;
     g.hero.run = runs ? 1 : 0;
     Input step{1, 0};
