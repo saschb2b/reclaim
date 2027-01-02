@@ -13,14 +13,22 @@
 namespace reclaim {
 
 class LandView;
-int opening_pictures(bool six, bool hat);
+struct OpeningClip {
+    enum Part { kAll, kSix, kHat, kEvening } part = kAll;
+    bool small() const { return part == kHat || part == kEvening; }
+    bool morning() const { return part == kSix || part == kHat; }
+    bool starts(const State& state) const;
+    bool over(const State& state) const;
+    int pictures() const;
+};
 
 class Trial {
 public:
     Trial(const std::string& folder, Film& record) : opening(record), folder_(folder) {}
     ~Trial() { if (film_out_) opening.close(film_out_); }
     Film& opening;
-    bool asleep = false, six = false, hat = false;
+    bool asleep = false;
+    OpeningClip clip;
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();
     bool film = false, buttons = false, turns = false;

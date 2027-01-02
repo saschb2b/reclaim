@@ -18,7 +18,7 @@ struct WalkHome {
     static constexpr double kRadius = 20, kArm = 18;
     static constexpr double kBend = kHouse.hearth.x - (kHouse.bench.x + 18);
     static constexpr double kLength = kBend + kRadius * kPi;
-    static constexpr int kSteps = int(kLength / Hero::kCycle + 0.5);
+    static constexpr int kSteps = 10;  // Gran sets the stride. Taper takes her right arm.
     static constexpr double kStride = kLength / kSteps;
     Point gran, taper, stick;
     double dir;

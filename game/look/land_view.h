@@ -79,6 +79,7 @@ private:
     bool prepare_draws(bool home);
     void prepare_shore();
     void follow(const Rules& state, int passed);
+    bool frame_pair(const State& state, int passed);
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
     void put_dark(const Rules& state);
@@ -109,7 +110,7 @@ private:
     Point look_{};                          // what would lie in the middle of the picture out of doors,
     Point middle_{};                        // and what does
     Point company_{};
-    double attention_ = 0, closer_ = 1;
+    double attention_ = 0, closer_ = 1, pair_ = 0;
     Point close_to_{};                      // what it looks at closely, and how much
     double close_ = 0;
     double ground_ = 0;                     // and how high the camera takes the land to be there

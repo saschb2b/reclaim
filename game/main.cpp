@@ -550,7 +550,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     if (story && trial->visit == reclaim::EveningRun::kAll) return route(*trial, keys);
     reclaim::FirstGame walk;
     reclaim::Tape yard_sound;
-    bool before_hat = trial && trial->hat;
+    bool before_clip = trial && trial->clip.small();
     if (trial && trial->asleep) sounds_.wait();
     const int context = window_.context();
     int step = 0;
@@ -668,18 +668,18 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             if (home != rules_.is_home()) break;
         }
         // The short film still plays all the way from the title, with the same hand and the same mixer.
-        if (before_hat && rules_.talk.which == reclaim::Talk::kCatchIt) {
+        if (before_clip && trial->clip.starts(rules_)) {
             yard_sound = {};
-            before_hat = false;
+            before_clip = false;
         }
-        if (trial && trial->six && rules_.opening >= reclaim::State::kTable) {
-            if (before_hat || !trial->finish_yard()) return false;
+        if (trial && trial->clip.over(rules_)) {
+            if (before_clip || !trial->finish_yard()) return false;
             if (!yard_sound.save(trial->path("asleep.wav"))) return trial->opening.end = reclaim::Film::kSound, false;
             return true;
         }
         if (trial && trial->asleep) yard_sound.step(sounds_.mixer);
         else speaker_.update(sounds_.mixer, steps * kStep);
-        if (before_hat) {
+        if (before_clip) {
             if (step > reclaim::FirstGame::kLimit) return false;
             continue;
         }
@@ -703,14 +703,14 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                     return false;
                 }
             }
-            if (trial->six && screen_.voices.now().there()) {
+            if (trial->clip.morning() && screen_.voices.now().there()) {
                 const auto& voice = screen_.voices;
                 if (voice.rows() > 4) return false;
                 if (voice.now().t < 2. / 60) std::printf("Step %d, %d rows: %s\n", step, voice.rows(), voice.now().text.c_str());
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
-            const bool told = !trial->six && rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
+            const bool told = trial->clip.part == reclaim::OpeningClip::kAll && rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
             if (told || step > reclaim::FirstGame::kLimit) {
                 if (!trial->finish_yard() || !told) return false;
                 if (!yard_sound.save(trial->path("asleep.wav"))) return trial->opening.end = reclaim::Film::kSound, false;
@@ -767,9 +767,11 @@ static int play(int argc, char** argv, reclaim::Film& film) {
     const int push = mode == "--walk" && argc == 4 ? std::atoi(argv[3]) : 0;
     const bool walk = push > 0 && push <= 100;
     const bool cost = mode == "--cost" && (argc == 6 || argc == 7);
-    const bool hat = mode == "--asleep" && argc == 4 && std::string(argv[3]) == "hat";
-    const bool six = hat || (mode == "--asleep" && argc == 4 && std::string(argv[3]) == "six");
-    const bool scripted = six || cost || walk || (mode == "--asleep" && argc == 3) || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
+    using reclaim::OpeningClip;
+    const std::string part = mode == "--asleep" && argc == 4 ? argv[3] : "";
+    const OpeningClip clip{part == "hat" ? OpeningClip::kHat : part == "six" ? OpeningClip::kSix :
+                           part == "evening" ? OpeningClip::kEvening : OpeningClip::kAll};
+    const bool scripted = clip.part != OpeningClip::kAll || cost || walk || (mode == "--asleep" && argc == 3) || ((story || keys || pages || maps || controls || wait || mode == "--pad") && (argc == 3 || small || large || huge));
     if (argc != 1 && !scripted) return fprintf(stderr, "reclaim [--asleep|--pad|--keys|--wait-pad|--wait-keys|--story-pad|--story-keys|--buttons|--turns|--turn-film|--talk|--talk-night|--talk-okka|--talk-rows|--stay|--run|--twitch|--heard|--heard-heath|--heard-blows|--heard-snores|--heard-dry|--heard-hills|--pieces|--pages|--pages-keys|--map|--map-keys|--controls|--resume|--resume-keys FOLDER [small|large|huge] | --walk FOLDER PERCENT | --cost CSV HEIGHT STRIDE TEST]\n"), 1;
     WindowSettings settings;
     settings.title = "Reclaim";
@@ -778,8 +780,8 @@ static int play(int argc, char** argv, reclaim::Film& film) {
     settings.hidden = scripted && !start;
     if (settings.hidden) settings.width = small ? 640 : large ? 1920 : huge ? 2560 : 1280, settings.height = small ? 480 : large ? 1080 : huge ? 1440 : 720, settings.fixed = true;
     if (mode == "--asleep") {
-        if (!hat) settings.width = 2560, settings.height = 1440;
-        film.wanted = reclaim::opening_pictures(six, hat);
+        if (!clip.small()) settings.width = 2560, settings.height = 1440;
+        film.wanted = clip.pictures();
     }
     if (cost) {
         const std::string test = argv[5];
@@ -807,7 +809,7 @@ static int play(int argc, char** argv, reclaim::Film& film) {
         trial.buttons = mode == "--buttons";
         trial.talks = mode == "--talk" || mode == "--talk-night" || mode == "--talk-okka" || mode == "--talk-rows", trial.night = mode == "--talk-night", trial.okka = mode == "--talk-okka", trial.rows = mode == "--talk-rows";
         trial.turns = turns;
-        trial.asleep = mode == "--asleep", trial.six = six, trial.hat = hat;
+        trial.asleep = mode == "--asleep", trial.clip = clip;
         trial.push = push;
         trial.shows_controls = controls;
         if (cost) {
@@ -845,7 +847,7 @@ int main(int argc, char** argv) {
     beyond::find_console();
     reclaim::Film film;
     const int args = argc - (argc > 1 && std::string(argv[argc - 1]).find("--writing=") == 0 ? 1 : 0);
-    if ((args == 3 || (args == 4 && (std::string(argv[3]) == "hat" || std::string(argv[3]) == "six"))) && std::string(argv[1]) == "--asleep") {
+    if ((args == 3 || (args == 4 && (std::string(argv[3]) == "hat" || std::string(argv[3]) == "six" || std::string(argv[3]) == "evening"))) && std::string(argv[1]) == "--asleep") {
         int code = film.record(argc, argv, play);
         std::string error;
         if (!code && !beyond::rename_file("asleep.partial.mp4", "asleep.mp4", error)) {

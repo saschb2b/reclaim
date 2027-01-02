@@ -143,6 +143,7 @@ bool years(bool keys, State::Part part, int how) {
     beyond::Input devices;
     devices.start(false);
     if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    static_assert(WalkHome::kSteps == 10 && WalkHome::kStride <= 27);
     int tick = 0, passed = 0;
     for (int seed = 1; seed <= 40; ++seed) {
         Bench b(seed);
@@ -209,7 +210,10 @@ bool years(bool keys, State::Part part, int how) {
                     constexpr Event::Kind order[] = {Event::kFoot, Event::kStick, Event::kGranStep};
                     if (last_beat == i || before == g.together || e.kind != order[beats % 3]) wrong = true;
                     if (e.kind == Event::kStick) hole = {e.x, e.y};
-                    if (e.kind == Event::kGranStep && std::abs(length(hole.x - e.x, hole.y - e.y) - 6) > 0.5) wrong = true;
+                    if (e.kind == Event::kGranStep) {
+                        const double across = (hole.x - e.x) * (g.hero.x - e.x) + (hole.y - e.y) * (g.hero.y - e.y);
+                        if (across >= 0 || std::abs(length(hole.x - e.x, hole.y - e.y) - 6) > 0.5) wrong = true;
+                    }
                     ++beats;
                     last_beat = i;
                 }
