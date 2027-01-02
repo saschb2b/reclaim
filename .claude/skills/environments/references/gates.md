@@ -40,7 +40,7 @@ A stranger answers. Questions 2 to 4 come before they read the page.
 1. **C** By day, in all three states: dark and light inside their limits.
 2. **L** Point at three things and say which was here first. How does one see it?
 3. **L** Point at three plants and say why each grows there. "It fills the space" is a no.
-4. **L** Can you find the same odd stone, tree or patch twice, a straight seam, or something that stands *on* the ground?
+4. **L** Can you find the same odd stone, tree or patch twice, a straight seam, or something that stands *on* the ground? A dark line around a thing, a shine on something dry, or a shadow that no light in the picture makes?
 5. **C and L** All of the pack that hunt are [in sight](numbers.md#who-is-in-sight). One that sleeps is a hill and nothing else. A way, a door and something one can take are found at once. Look at 640x480 too.
 6. **L** Beside the grey sheet of gate 2: where one could go, can one still see it?
 7. **C** One picture costs what [the limit](../../../../docs/COST.md) allows.
