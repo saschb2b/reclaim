@@ -111,6 +111,8 @@ def looked_at(i):
         by_hat = open_there[few] >= .20
         by_hat &= (open_there[few] < .42) & (source.bare.of(places[few], normals[few], 28) >= .42) & ~np.isin(source.parts[t[few]], source.hat)
         open_there[few] = np.where(by_hat, HATS, np.where((open_there[few] >= .37) & (open_there[few] < .43), np.where(open_there[few] < .42, .37, .43), open_there[few]))
+        below = np.isin(source.parts[t[few]], [i for i, name in source.names.items() if name == 'hair top'])  # nobody sees it while the hat is on
+        open_there[few] = np.where(below, source.bare.of(places[few], normals[few], 28), open_there[few])
     name = np.array(names)[source.matters[t]]
     eye = np.isin(name, EYES)
     if source.bare:  # its own lining too: one sees that only when it is off

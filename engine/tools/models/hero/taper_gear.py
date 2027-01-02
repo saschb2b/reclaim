@@ -192,8 +192,9 @@ NOCK = (-2.68, 0, .75)  # where an arrow lies on its string
 
 def bottle(cut, at, ways):
     """Grey stoneware, no longer than a hand, with a cord round its neck. Somebody gave it to her. `ways`: to its side, to its back, and up to its mouth."""
-    there = lambda r, a, z: np.asarray(at, float) + ways @ vec(math.cos(a) * r, math.sin(a) * r, z)
-    form = ((.01, -1.42), (.46, -1.42), (.62, -1.30), (.70, -.90), (.72, -.20), (.64, .35), (.40, .78), (.28, 1.00), (.26, 1.30), (.36, 1.42), (.36, 1.54), (.22, 1.56), (.18, 1.20))
+    large = 1.3
+    there = lambda r, a, z: np.asarray(at, float) + ways @ vec(math.cos(a) * r, math.sin(a) * r, z + .55) * large  # held below the middle, so that one sees its neck
+    form = ((.01, -1.42), (.46, -1.42), (.62, -1.30), (.70, -.90), (.72, -.20), (.64, .35), (.40, .78), (.28, 1.00), (.26, 1.30), (.36, 1.42), (.36, 1.54), (.22, 1.56), (.18, 1.20), (.01, 1.20))
     cut.begin('bottle')
     cut.lathe([[there(r, a, z) for a in np.linspace(0, 2 * math.pi, 15)[:-1]] for r, z in form], lambda i, j: 'bottle dark' if i in (1, 11) or i > 11 else 'bottle glaze' if i in (4, 5, 6) and (j * 5 + i) % 14 < 9 else 'bottle')
     cut.begin('bottle cord')
