@@ -626,23 +626,16 @@ void LandModel::build(size_t number) {
         return now > -1 || now > bed - 1 ? 0.0 : smooth(0, 5, bed) * (1 - smooth(0.34, 0.80, way_down(x, y, bed, now)));
     };
     constexpr double kAtShore = 0.42, kFarOut = 0.85;  // Where it has been dry for long the pieces are larger.
-    struct Rock {
-        double x, y, r;
-    };
-    std::vector<Rock> rocks;
-    for (const Thing& thing : land_.things) if (thing.kind == Thing::kRock || thing.kind == Thing::kCrag) rocks.push_back({thing.x, thing.y, thing.r});
-    for (const Cover::Loose& one : cover_->loose()) if (one.r > 3.5) rocks.push_back({one.x, one.y, one.r});
-    const auto is_under_rock = [&](double x, double y) { return std::any_of(rocks.begin(), rocks.end(), [&](const Rock& rock) { return length(x - rock.x, 1.3 * (y - rock.y + 0.42 * rock.r)) < rock.r + 2; }); };
     constexpr float kMud = 50000;  // Until all of them have their place in the mesh, each has its number there.
     std::vector<Corners> mud;
     for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, land_.shores_lost ? kAtShore : kFarOut, dry_at)) {
-        if (is_under_rock(plate.x, plate.y)) continue;
         const double across = (plate.x - piece.left) / kCell + kAround, down = (plate.y - piece.top) / kCell + kAround;
         const int column = static_cast<int>(across), row = static_cast<int>(down);
         const float* const at = &ground.form.heights[static_cast<size_t>(row * (columns + 2 * kAround + 1) + column)];
         const float* const below = at + columns + 2 * kAround + 1;
         PropBuilder::Order order;
-        order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
+        const double north = plate.y + plate.size * *std::min_element(plate.out_y.begin(), plate.out_y.end());  // Whoever stands on it comes after it.
+        order.group = Props::kOnUpper, order.row = builder.row_of(north) - 1, order.y = north, order.x = plate.x;
         Corners corners;
         add_mud_plate(plate, lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column), lerp(static_cast<double>(below[0]), static_cast<double>(below[1]), across - column), down - row), corners);
         builder.add_body(order, Corners(corners.size(), Corner{kMud + static_cast<float>(mud.size()), static_cast<float>(plate.y), 0, 0, 0, 0}));
