@@ -14,6 +14,12 @@ inline FILE*& log_file() {
     return file;
 }
 
+// Only a crash goes here, when a game keeps no general log.
+inline FILE*& crash_file() {
+    static FILE* file = nullptr;
+    return file;
+}
+
 // The player's home folder, nullptr without one. Whoever sets it owns it. From then on "~" stands for it in every line, because players send us
 // that file, and the name of the folder is mostly their own.
 inline const std::string*& log_home() {

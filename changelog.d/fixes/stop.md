@@ -1,0 +1,1 @@
+- **If the game stops with an error, it leaves a line beside your save.** It says what the game was doing and gives the error number. Nothing is sent anywhere.
