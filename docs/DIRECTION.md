@@ -40,7 +40,9 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Taper is the measure for everything that lives.** She is "the visual guidance" for villagers and friends, "but also for like enemies and bosses". "So this is the art style I want to have for living things." Whoever stands beside her looks as if the same hand had made them.
 
-**People as they are, and no toys.** In the first painted board of the story everybody had a ball for a head, two dots for a face, and tubes for arms. The owner refused them: "They do look like Playmobil figures." They want people "in a more natural way, more so as our character was". "I don't want to have characters here that look like baby toys. We are building here an actual game with a heartbreaking story." So a face and a back show how old somebody is and what they feel, in a sketch as well as in the game.
+**People as they are, and no toys.** In the first painted board of the story everybody had a ball for a head, two dots for a face, and tubes for arms. The owner refused them: "They do look like Playmobil figures." "I don't want to have characters here that look like baby toys. We are building here an actual game with a heartbreaking story." In the game the measure is Taper. People there look "more in a natural way, more so as our character was".
+
+**In paint the measure is our concept art.** There people are small, made of a few strokes, and have no face, and the place tells the rest. "There's a nice abstraction there. I like the direction that he was going. It was very generic in its place, but it still conveys what he wanted to show." When we put our 3D models into a pose for a painting, that was "still really bad".
 
 **The engine makes everything they live in.** "And for everything else, you already have built very good out of the engine. This will be the environment and the things they live in."
 

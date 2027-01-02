@@ -14,11 +14,12 @@ Thirty words below a picture are the most. When the order of the scenes is fixed
 ## In which order
 
 1. **Words first.** The [page of the scene](scene.md) says who wants what. Nobody draws before that is clear.
-2. **Draw it.** Then take every line out of the script that a picture says already.
-3. **Show the pictures without the sentences** to somebody who knows nothing, and ask: "What happened?" What they miss is drawn again. It is not explained below the picture instead.
-4. **The owner sees it,** with the sentences.
-5. **Build it.** If the game shows that something does not work, the game is right, and the board changes.
-6. **Pictures from the game take the place of the drawings,** in the request that brings the scene in.
+2. **Paint four of them first,** show them to the owner, and wait for their word. Our first board was painted three times, because the others were done before that word came.
+3. **Draw the others.** Then take every line out of the script that a picture says already.
+4. **Show the pictures without the sentences** to somebody who knows nothing, and ask: "What happened?" What they miss is drawn again. It is not explained below the picture instead.
+5. **The owner sees it,** with the sentences.
+6. **Build it.** If the game shows that something does not work, the game is right, and the board changes.
+7. **Pictures from the game take the place of the drawings,** in the request that brings the scene in.
 
 ## One picture
 
@@ -28,7 +29,7 @@ Thirty words below a picture are the most. When the order of the scenes is fixed
 - **What she is after can be seen,** if only far away. In the same board they no longer knew what she wanted. Since then the water from home falls past in the background of each place, and it gets thinner.
 - **It works in black.** Fill all figures with black, and one still sees who does what.
 - **It comes from the same hand as [our concept pictures](../../../../docs/CONCEPTS.md),** only reduced. The brush, the strokes, the light and the figures are the same, with large shapes, few strokes and three or four colours. The first board was drawn in flat grey, as film studios do it, and the owner refused that.
-- **The place is reduced, and never the people.** Ground, walls and trees get few strokes. A face and a hand get as many as they need, so that one sees what somebody feels. In the second board everybody had a ball for a head and two dots for a face, and the owner said: "We are building here an actual game with a heartbreaking story." So `concepts` paints over [our real bodies](../../characters/SKILL.md).
+- **A large place, and small people in it.** Taper is about a tenth of the picture high and has no face. What happens is told by how somebody stands, how far apart two people are, the light, the shadows, and how large the place is. We went near twice, first with people out of balls and tubes and then with our real models in a pose, and the owner refused both. What they like is the way of the concept pictures: "There's a nice abstraction there ... It was very generic in its place, but it still conveys what he wanted to show."
 - **Water is the strongest blue, and Taper's hat is orange.** So one follows both from picture to picture.
 - **No writing in it.** An arrow is allowed where a movement cannot be seen otherwise.
 - **Draw a scene as the camera of the game sees it,** from the south and steeply from above. The story of a land may be drawn from wherever one understands it best.
