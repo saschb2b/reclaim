@@ -1,5 +1,5 @@
 """Tussock, the long one of the three small ones: a badger cub out of the ground of the heath, with dry grass on its back. python tussock.py FOLDER
-FOLDER gets tussock.glb with its pictures. It is not in the game yet: there it still lies as the dry lump of lumps.py.
+FOLDER gets tussock.glb with its pictures. Dry it is a lump, and that is tussock-dry from lumps.py.
 
 It learns from a badger cub (docs/research/choosing-a-companion.md): a wedge, thin at the nose and highest at the rump, with its head carried lower than its back and a spine that bends to both sides.
 Made to its measure, then shrunk by SMALL."""
@@ -10,7 +10,7 @@ import numpy as np
 
 import clay
 from chick import blinks, bump, on_run, soft
-from clay import wave
+from clay import step, wave
 from lumps import SMALL, on, surface_way, tones
 from rig import LEFT, RUN, STEPS, UP, Rig, ball, bent, limb, pictures, skin, together, unit, vec, write
 
@@ -289,9 +289,9 @@ def lids(r):
 
 # --- How it holds itself ---------------------------------------------------------------------------------------------------
 
-def pose(r, at=(0, 0, 0), root=(0, 0, 0), waist=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), tail=(0, 0), ears=0, shut=0, coat=.0, blown=(0, 0, 0), fore=((0, 0, 0),) * 2, hind=((0, 0, 0),) * 2, **arms):
+def pose(r, at=(0, 0, 0), root=(0, 0, 0), waist=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), tail=(0, 0), ears=0, shut=0, coat=.0, blown=(0, 0, 0), flat=0, fore=((0, 0, 0),) * 2, hind=((0, 0, 0),) * 2, **arms):
     """`root`, `waist`, `chest`, `head`: down, to the left, and over to the left, in degrees. `coat`: how far its grass stands up, from 0 to 1. `fore`, `hind`: for each leg how far it is ahead, up, and how far its heel is up. None: it hangs.
-    `blown`: so far the loose ends of its grass go to the left, up and ahead."""
+    `blown`: so far the loose ends of its grass go to the left, up and ahead. `flat`: how far it lies on the ground, where its grass spreads out to both sides and does not go into the ground."""
     rest = dict(r.at)
     for s, d in SIDES:
         r.at['lid_' + s] = r.at['lid_' + s] - unit(vec(.80 * d, .28, .55)) * .62 * (1 - shut)
@@ -299,7 +299,7 @@ def pose(r, at=(0, 0, 0), root=(0, 0, 0), waist=(0, 0, 0), chest=(0, 0, 0), head
         # Outwards, and ahead again, for it lies backwards
         for side, way in (('top', vec(0, 2.70, 1.60)), ('l', vec(2.60, 1.90, 1.45)), ('r', vec(-2.60, 1.90, 1.45))):
             name = f'coat_{which}_{side}'
-            r.at[name] = r.at[name] + way * coat + vec(*blown)
+            r.at[name] = r.at[name] + way * coat + vec(*blown) + flat * (1 - coat) * vec({'top': 0, 'l': .75, 'r': -.75}[side], {'top': 0}.get(side, 1.15), 0)
     spec = {}
     for s, one, other in zip('lr', fore, hind):
         for name, legs, how in (('arm_' + s, FORE, one), ('thigh_' + s, HIND, other)):
@@ -323,20 +323,116 @@ def moves(r):
         """Straight up on its hind legs, nose in the air, and its paws hang before its chest."""
         air, tilt = .5 - .5 * np.cos(4 * np.pi * u), 12 * soft(.05, .2, u) - 12 * soft(.55, .7, u)
         hangs = {f'arm_{s}': bent(88 + 3 * air, 0, 8 * d) for s, d in SIDES} | {f'fore_{s}': bent(-66, 0, 0) for s, _ in SIDES} | {f'hand_{s}': bent(34, 0, 0) for s, _ in SIDES}
-        return pose(r, (0, .22 + .05 * air, .1), root=(-80, 0, 0), waist=(-4, 0, 0), chest=(4, 0, 0), head=(50 - 2 * air, 0, tilt), tail=(-64, 8 * wave(4 * u)), fore=(None, None), hind=((.55, 0, 0, .1), (.55, 0, 0, -.1)), shut=blinks(u, .32, .85), coat=.05, **hangs)
+        return pose(r, (0, .22 + .05 * air, 1.6), root=(-80, 0, 0), waist=(-4, 0, 0), chest=(4, 0, 0), head=(50 - 2 * air, 0, tilt), tail=(-64, 8 * wave(4 * u)), fore=(None, None), hind=((2.05, 0, 0, .1), (2.05, 0, 0, -.1)), shut=blinks(u, .32, .85), coat=.05, **hangs)
     r.move('gazes', 2.6, (gazes, 40), loop=True)
 
     def afraid(u):
         """Like a balloon: every blade stands up, its back is round, its head low, and it trembles."""
         shakes = wave(9 * u)
         return pose(r, (.03 * shakes, .12, -.2), root=(6, 0, 0), waist=(6, 0, 0), chest=(4, 0, 0), head=(-14, 0, 1.5 * shakes), tail=(34, 4 * shakes), ears=-22, coat=1 + .05 * shakes, fore=((.25, 0, 0, .1), (.25, 0, 0, -.1)), hind=((.2, 0, 0), (.2, 0, 0)))
-    for name in ('hides', 'braces'):
+    for name in ('stares', 'braces'):        # before something that it is afraid of, and in the wind
         r.move(name, .6, (afraid, 20), loop=True)
 
-    def lies(u):
-        """Flat on its belly, with its chin on the ground"""
-        return pose(r, (0, -1.10, 0), root=(2, 6, 0), waist=(3, -8, 0), chest=(2, 8, 4), head=(0, -10, 4), tail=(-55, 20), shut=1, fore=((1.35, 0, 0), (1.55, 0, 0)), hind=((-.1, 0, 0, .7), (-1.1, 0, 0, -.7)))
-    r.move('lies', 1, (lies, 1), loop=True)
+    LYING = dict(at=(0, -1.02, 0), root=(2, 6, 0), waist=(3, -8, 0), chest=(2, 8, 4), head=(-4, -10, 4), tail=(-55, 20), fore=((1.35, 0, 0), (1.55, 0, 0)), hind=((-.1, 0, 0, .7), (-1.1, 0, 0, -.7)), flat=1)
+    r.move('lies', 1, (lambda u: pose(r, shut=1, **LYING), 1), loop=True)
+
+    def between(a, b, k):
+        """From one way of holding itself to another one"""
+        return {name: tuple(between_(p, q, k) for p, q in zip(a[name], b[name])) if isinstance(a[name], tuple) else a[name] + (b[name] - a[name]) * k for name in a}
+
+    def between_(p, q, k):
+        if not isinstance(p, tuple):
+            return p + (q - p) * k
+        p, q = (tuple(x) + (0,) * (4 - len(x)) for x in (p, q))
+        return tuple(x + (y - x) * k for x, y in zip(p, q))
+    STANDING = dict(at=(0, 0, 0), root=(0, 0, 0), waist=(0, 0, 0), chest=(0, 0, 0), head=(-8, 0, 0), tail=(0, 0), fore=((0, 0, 0),) * 2, hind=((0, 0, 0),) * 2, flat=0)
+
+    def add(how, **more):
+        for name, extra in more.items():
+            how[name] = tuple(x + y for x, y in zip(how[name], extra)) if isinstance(extra, tuple) else how[name] + extra
+        return how
+
+    def wakes(u):
+        """Its nose is awake before the rest. It pulls in the air, twice and then once for long. The earth cracks along its back, its eyes open, it shakes the rest off from its head to its tail, and stands."""
+        sniffs = bump(.03, .045, .055, .07, u) + bump(.085, .10, .11, .125, u) + bump(.15, .19, .24, .29, u)
+        lifts, looks, gets_up = soft(.15, .29, u), soft(.42, .47, u), soft(.78, .90, u)
+        arches, shakes = bump(.27, .33, .38, .46, u), bump(.60, .65, .73, .79, u)
+        how = between(LYING, STANDING, gets_up)
+        rolls = [wave(17 * u, -.09 * k) * bump(.60 + .012 * k, .65 + .012 * k, .73 + .012 * k, .79 + .012 * k, u) for k in range(5)]   # It begins at its head.
+        add(how, at=(0, .30 * arches + .55 * shakes * (1 - gets_up), 0), root=(3 * arches, 0, 11 * rolls[3]), waist=(7 * arches, 0, 4 * rolls[2]), chest=(5 * arches - 10 * lifts * (1 - gets_up), 0, 9 * rolls[1]),
+            head=(-13 * sniffs * (1 - gets_up) - 7 * looks * (1 - gets_up), (9 * wave(6 * u) * lifts * (1 - looks)) + 10 * lifts * (1 - gets_up), 16 * rolls[0] + 8 * looks * (1 - gets_up)), tail=(30 * gets_up * bump(.80, .86, .92, .99, u), 22 * rolls[4]))
+        return pose(r, shut=max(1 - soft(.385, .43, u), bump(.515, .525, .53, .545, u), .8 * shakes), ears=-18 * (1 - lifts) + 10 * bump(.44, .46, .50, .54, u), coat=.45 * shakes + .16 * arches, blown=(.5 * rolls[1], 0, 0), **how)
+    r.move('wakes', 4.8, (wakes, 184))
+
+    def sees_her(u):
+        """It gets up on its hind legs, and all its grass stands up, too: it wants to look large. Then the two look at each other, and the grass lies down little by little."""
+        t = 5.6 * u
+        k, air = soft(.10, .55, t), .5 - .5 * np.cos(2 * np.pi * t / 1.4)
+        coat, tilt = soft(.35, .70, t) * (1 - soft(2.3, 4.7, t)), 13 * soft(3.3, 3.5, t) - 20 * soft(4.75, 4.95, t)
+        shakes = wave(9 * t) * coat * .6
+        under = soft(.10, .36, t), soft(.26, .55, t)          # Its hind feet come under it, one after the other.
+        hangs = {f'arm_{s}': bent(88 - 18 * coat, 0, (8 + 14 * coat) * d) for s, d in SIDES} | {f'fore_{s}': bent(-66 + 22 * coat, 0, 0) for s, _ in SIDES} | {f'hand_{s}': bent(34, 0, 0) for s, _ in SIDES}
+        if k < 1:          # its front feet leave the ground
+            hangs = {name: bent(*np.array({'arm': (88, 0, 0), 'for': (-66, 0, 0), 'han': (34, 0, 0)}[name[:3]]) * k) for name in hangs}
+        return pose(r, (.03 * shakes, .22 * k + .05 * air * k, 1.6 * k), root=(-80 * k, 0, 0), waist=(-4 * k, 0, 0), chest=(4 * k, 0, 0), head=(-8 + 58 * k - 2 * air + 4 * coat, 0, tilt + 1.5 * shakes), tail=(-64 * k, 8 * wave(4 * u)), ears=-20 * coat + 6 * bump(3.3, 3.4, 3.6, 3.8, t),
+                    fore=(None, None), hind=((2.05 * under[0], .5 * under[0] * (1 - under[0]) * 4, 0, .1 * k), (2.05 * under[1], .5 * under[1] * (1 - under[1]) * 4, 0, -.1 * k)), shut=blinks(u, .55, .72, .95), coat=max(coat, .05), **hangs)
+    r.move('sees_her', 5.6, (sees_her, 168))
+
+    def bounds(u, stance, long, high, ahead):
+        """Front feet and hind feet, each pair almost together. Its back bends and stretches with them."""
+        fore = [step(u + k, stance, long, high) for k in (.50, .60)]
+        hind = [step(u + k, stance, long, high * .8) for k in (0, .08)]
+        return [(z + .2, y, lifts) for z, y, lifts in fore], [(z - .1, y, lifts) for z, y, lifts in hind], wave(u, -.10)
+
+    def walks(u):
+        fore, hind, rocks = bounds(u, .18, 3.3, .9, 18)
+        return pose(r, (0, .30 + .30 * abs(rocks), 0), root=(7 * rocks, 4 * wave(u), 3 * wave(u)), waist=(5 * rocks, -5 * wave(u), 0), chest=(-7 * rocks, 5 * wave(u), 0), head=(-8 - 6 * rocks, -5 * wave(u), -4 * wave(u)), tail=(12 + 10 * rocks, 9 * wave(u)), ears=4 * wave(2 * u),
+                    blown=(0, .25 + .30 * wave(u, .2), -.20), coat=.06 + .05 * wave(u, .1), fore=fore, hind=hind)
+    r.move('walks', .36, (walks, 20), loop=True, ahead=18)
+
+    def runs(u):
+        """Flat out, with its tail straight behind it and its grass laid back."""
+        fore, hind, rocks = bounds(u, .15, 3.7, 1.1, 24)
+        return pose(r, (0, .25 + .45 * abs(rocks), 0), root=(13 * rocks, 0, 2 * wave(u)), waist=(11 * rocks, 0, 0), chest=(-12 * rocks, 0, 0), head=(-4 - 9 * rocks, 0, -2 * wave(u)), tail=(-38 + 12 * rocks, 5 * wave(u)), ears=-24, blown=(0, .30 + .30 * wave(u, .25), -.75), fore=fore, hind=hind)
+    r.move('runs', .28, (runs, 18), loop=True, ahead=24)
+
+    def halts(u):
+        """All four feet stand, and the rest of it still comes."""
+        k, swings = np.exp(-4.5 * u), np.cos(3 * np.pi * u)
+        return pose(r, (0, -.30 * bump(0, .06, .14, .45, u), .35 * k * swings), root=(-5 * k * swings, 0, 0), chest=(7 * k * swings, 0, 0), head=(-8 + 9 * k * swings, 0, 0), tail=(26 * k, 0), blown=(0, .2 * k, .9 * k * swings), fore=((.5 * k, 0, 0), (.3 * k, 0, 0)), hind=((.3 * k, 0, 0), (0, 0, 0)), shut=blinks(u, .6))
+    r.move('halts', .9, (halts, 40))
+
+    def waits(u):
+        """It has run ahead, and looks back over its shoulder whether she comes."""
+        t = 2.4 * u
+        k, over = soft(.06, .22, t) - soft(2.1, 2.3, t), 9 * soft(.9, 1.05, t) - 9 * soft(2.05, 2.2, t)
+        return pose(r, (0, .04 * np.sin(5 * t), 0), root=(0, 10 * k, 0), waist=(0, 24 * k, 0), chest=(-4 * k, 32 * k, 0), head=(-8 - 9 * k, 52 * k, over), tail=(10 * k, 12 * k * wave(2 * t)), ears=5 * k, fore=((-.2 * k, .5 * bump(.06, .12, .18, .24, t), 0, .5 * k), (.3 * k, 0, 0, .4 * k)), shut=blinks(u, .55))
+    r.move('waits', 2.4, (waits, 80))
+
+    def cowers(u):
+        """Between her boots, and one sees only grass."""
+        shakes = wave(9 * u)
+        return pose(r, (.04 * shakes, -.80, -.3), root=(4, 12, 0), waist=(5, 16, 0), chest=(4, 20, 0), head=(14, 24, 2 * shakes), tail=(-20, 40), ears=-30, shut=.45, coat=.85 + .05 * shakes, flat=1, fore=((.3, 0, 0, .2), (.3, 0, 0, -.2)), hind=((.7, 0, 0, .3), (.7, 0, 0, -.3)))
+    r.move('hides', .6, (cowers, 20), loop=True)
+
+    # At the fire it lies across her boots, with its nose to the dark. What it hears makes its grass stand up, and nothing else of it moves but its head.
+    GUARDING = dict(LYING, head=(-10, 0, 0), chest=(-2, 2, 0), root=(2, 0, 0), waist=(3, -4, 0))
+
+    def guards(u):
+        air = .5 - .5 * np.cos(4 * np.pi * u)
+        return pose(r, shut=max(.35, blinks(u, .2, .7)), ears=5 * bump(.44, .46, .48, .52, u), blown=(0, .10 * air, 0), **add(dict(GUARDING), at=(0, .06 * air, 0), head=(3 * air, 0, 0), tail=(0, 5 * wave(u))))
+    r.move('guards', 4.4, (guards, 64), loop=True)
+
+    def hears(u):
+        air, aside = .5 - .5 * np.cos(4 * np.pi * u), 9 * bump(.20, .24, .55, .59, u) - 8 * bump(.62, .66, .92, .96, u)
+        return pose(r, ears=8, coat=.80 + .05 * wave(8 * u), **add(dict(GUARDING), at=(0, .30 + .03 * air, 0), chest=(-9, 0, 0), head=(-6, aside, .8 * aside), tail=(50, -14)))
+    r.move('hears', 2.2, (hears, 50), loop=True)
+
+    def sleeps(u):
+        """Round like a ring, with its nose under its tail"""
+        air = .5 - .5 * np.cos(2 * np.pi * u)
+        return pose(r, (0, -.98 + .10 * air, 0), root=(2, -16, 0), waist=(3, -24, 0), chest=(3, -30, 0), head=(8, -44, -6), tail=(-50, 46), shut=1, ears=-10, flat=1, blown=(0, .12 * air, 0), fore=((.1, 0, 0, -.9), (.2, 0, 0, -.5)), hind=((.5, 0, 0, -.3), (.5, 0, 0, -.2)))
+    r.move('sleeps', 3.6, (sleeps, 24), loop=True)
 
 
 if __name__ == '__main__':

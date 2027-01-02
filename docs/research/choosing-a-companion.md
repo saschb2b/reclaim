@@ -74,6 +74,7 @@ Each gives a quarter at a time and never the last of it. The chick does this in 
 - It is long and low. [Its hair hangs down at its sides and hides half of its legs, and its tail stands up](https://www.inaturalist.org/observations/65266196), so in dry grass it is a clump of grass that walks.
 - It looks up by [standing on its hind legs, straight and with its nose in the air](https://www.inaturalist.org/observations/381731187).
 - Startled by growling, a cub ["puffs up like a balloon"](https://www.countryfile.com/animals/badger-defence-mechanism). That is the sign that was planned for Tussock: its grass stands up.
+- How ours moves, *mine* where no source is named: its nose is awake before its eyes. It bounds with both front feet and then both hind feet, and bends its back with them, as in the films. When it stands up, its hind feet come under it first. Asleep it is a ring.
 - Cubs [chase each other to and fro and play tag around a tree](https://badgerland.co.uk/animals/family/cubs.html), but outside they stay close to their mother. Running ahead and coming back fits.
 - In the films it is a wedge: thin at the nose, highest at the rump, its head lower than its back. When it turns, its whole back bends to that side. In a run its tail stands straight out behind it.
 - **What we leave:** the black and white mask. It gets one pale line from its nose to its neck, because from above one sees by it where it looks.
