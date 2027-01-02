@@ -111,6 +111,7 @@ void Bench::play(Input input) {
         return;
     }
     if (chasing()) chase(input);
+    else if (game.hat.wearer == Hat::kTaper) bring_hat(input);
     else if (game.talk.on() && !game.talk.across()) {
         const int which = game.talk.which;
         listen(input);
@@ -122,8 +123,7 @@ void Bench::play(Input input) {
                 game.gran.touch = -1;
             } else if (which == Talk::kBasket) return next_part();
         }
-    } else if (game.hat.wearer == Hat::kTaper) bring_hat(input);
-    else play_six(input);
+    } else play_six(input);
     pose();
 }
 
@@ -219,7 +219,9 @@ void Bench::chase(Input input) {
 }
 
 void Bench::bring_hat(Input input) {
-    input.ember = input.roll = input.sweep = input.stone = false;
+    // At full tilt she walks 40 pixels a second under the brim, as in hat_walks.
+    input.ember = input.roll = input.sweep = input.stone = input.run = false;
+    input.x *= 10. / 68, input.y *= 10. / 68;
     game.step(kStep, input);
     if (game.talk.on()) return;
     if (!game.talked[Talk::kTooBig]) return game.begin_talk(Talk::kTooBig, 0);

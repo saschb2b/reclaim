@@ -347,6 +347,9 @@ struct State {
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
     enum Part : uint8_t { kJourney, kSix, kAgain, kTable, kTwelve, kGrown, kSwapped, kAutumn, kRiver } opening = kJourney;
+    bool under_brim() const {
+        return at_bench && ((opening == kAgain && hat.wearer == Hat::kTaper) || (hero.sits && (opening == kSwapped || autumn)));
+    }
     struct Print {
         double when;
         Point foot;

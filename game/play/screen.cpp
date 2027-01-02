@@ -261,7 +261,7 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);
         ink.block(0, 0, w_, h_, 0x100e13, dark);
     } else {
-        const bool brim = (state.opening == State::kSwapped || (state.at_bench && state.autumn && state.hero.sits)) && !state.hat.lifted;
+        const bool brim = state.under_brim() && !state.hat.lifted;
         if (brim && state.talk.which != Talk::kMyTurn) {
             // The boots and what lies beside them. Keep words and signs above the brim.
             const double x = w_ / 2, y = h_ / 2, r = w_ / 6;
@@ -278,7 +278,7 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
                 ink.fade(side, y + d, wide, -d, felt, 1, false);
             }
         }
-        if (brim && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
+        if (brim && state.hero.sits && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
             draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
         if (!state.cut.on()) {
             hearts(state, view);
