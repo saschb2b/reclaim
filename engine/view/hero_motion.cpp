@@ -254,7 +254,8 @@ const HeroBody::Movement* HeroMotion::next_of(const HeroBody& body, const HeroMo
     constexpr int kMinds = 50;
     const bool is_other = has_begun_ && moment.act != last_.act, rests = moment.act == HeroMoment::kStand && !is_loaded(moment);
     fears_ = moment.sight.kind == HeroMoment::Sight::kDanger ? kMinds : std::max(fears_ - passed, 0);
-    if (moment.dies) {
+    // After pouring she is still down. A second kneels_first would put her hat back on.
+    if (moment.dies || (moment.act == HeroMoment::kKneel && last_.act == HeroMoment::kPour)) {
         once_ = nullptr;
     } else if (is_other) {
         const bool lifted = is_loaded(moment) && last_.act == HeroMoment::kPickUp;  // He sets it down on his hat, and lets go.
