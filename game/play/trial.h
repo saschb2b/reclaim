@@ -27,6 +27,7 @@ public:
     bool talks = false, night = false;  // people speak while she walks, by day or in a wet night
     bool okka = false, rows = false;    // or Okka and Taper speak in turn, or there are lines of up to four rows
     bool sound = false;  // of the last evening, into a file beside its pictures
+    bool make_folder() const;  // for its pictures, if nobody has made it yet
     std::string path(const std::string& name) const { return folder_ + "/" + name; }
     int push = 0;  // percent of the stick for a walk
     EveningRun visit = EveningRun::kAll;

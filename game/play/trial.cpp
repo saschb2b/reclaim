@@ -278,13 +278,17 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     }
 }
 
-// Its own journey, so that it needs no file from anywhere: on the heath, at that place and hour, and so far in the story
-bool Trial::make_journey(double x, double y, double clock, int story) {
+bool Trial::make_folder() const {
     std::error_code error;
     std::filesystem::create_directories(std::filesystem::u8path(folder_), error);
+    return !error;
+}
+
+// Its own journey, so that it needs no file from anywhere: on the heath, at that place and hour, and so far in the story
+bool Trial::make_journey(double x, double y, double clock, int story) {
     Save save(folder_);
     Rules game;
-    if (error || save.load(game) == Read::kDamaged) return false;
+    if (save.load(game) == Read::kDamaged) return false;
     game = Rules();
     game.start_heath();
     game.clock = clock;

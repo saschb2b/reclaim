@@ -814,6 +814,7 @@ static int play(int argc, char** argv, reclaim::Film& film) {
         devices.start(!settings.hidden);
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
         reclaim::Trial trial(scripted ? argv[2] : "", film);
+        if (scripted && !cost && !trial.make_folder()) return fprintf(stderr, "There is no folder %s, and it cannot be made.\n", argv[2]), 1;
         trial.film = mode == "--pieces" || mode == "--turn-film";
         trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows" || mode == "--heard-snores" || mode == "--heard-dry" || mode == "--heard-hills";
         trial.buttons = mode == "--buttons";
