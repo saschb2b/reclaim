@@ -49,6 +49,8 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     for (Mark& mark : marks_) mark.lies += seconds;
     marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
     blown_.walk(state, seconds);
+    small_ = figures.small_one;
+    if (small_) shed(*small_);
     for (const Event& event : state.events) {
         if (events_.size() < 200) {
             Told told;
@@ -136,6 +138,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_stroke(state, fx);
     show_shots(state, fx);
     show_sods(state, fx);
+    show_earth(state, fx);
     show_gusts(state, fx);
     show_growth(state, fx);
     show_leaves(state, fx);

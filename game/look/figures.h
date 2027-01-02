@@ -19,7 +19,7 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kYoung, kHat, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
@@ -28,6 +28,8 @@ public:
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     const Snorer* snorer = nullptr;                  // whose breath the sixth hill shows, stepped before this
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
+    // How much of each third of the earth is still on it (Living::earth). The last one is off before it opens an eye.
+    static double earth_on(const SmallOne& small, int third);
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;
     // Where a piece came out of this one of the pack at the last blow, in the land, z up. False if nothing is missing on it. One gap for each blow, so what flies out starts there.
     bool last_gap(int number, beyond::Vector& at) const;
@@ -53,6 +55,9 @@ private:
         double deep = 0;      // and how far that reaches up and down (things.h)
         double line = 1;      // Who is awake has one (LivingPage)
         double blows = 0;     // so hard it blows on the grass ahead of it, up to 1
+        double earth[3] = {}, cracks = 0;  // on the small one, and how far that has come apart
+        double water = 1;     // in the hollow on its head,
+        double wind_x = 0, wind_y = 0;  // and how hard the wind goes through its down, to the east and to the south
     };
     struct One {
         Kind kind = kWolf;
@@ -92,6 +97,9 @@ private:
     Shown shown_of_pack(One& one, const Beast& beast, const Rules& state) const;
     Shown shown_of(One& one, const Person& person, const Rules& state) const;
     Shown shown_of_her(One& one, const Person& her, const Rules& state) const;
+    Shown shown_of_gran(One& one, const Person& her, const Rules& state) const;    // on her bench, at the beginning
+    Shown shown_of(One& one, const Hero& young, const Rules& state) const;          // Taper at six
+    Shown shown_of(One& one, const State::Hat& hat) const;                          // while nobody has it on
     Shown shown_of(One& one, const Dog& dog) const;
     Shown shown_of(One& one, const Sheep& sheep, const Rules& state) const;
     Shown shown_of(One& one, const SmallOne& small, const Rules& state) const;

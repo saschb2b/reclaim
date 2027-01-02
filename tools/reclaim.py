@@ -4,10 +4,11 @@
 reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py build --github TARGET …        GitHub builds what you have pushed, and it comes here in three minutes. Nobody waits for a place. --of origin/main brings the one from before your change
+reclaim.py draw FOLDER 'shot noon.png clock=0.5 x=300 y=760' … GitHub draws these pictures of what you have pushed, and they come into FOLDER. Nobody waits for the graphics card. --of origin/main draws them as they were before
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
-reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
-reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
-reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
+reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes. --short --first passes everybody who waits, for a picture that the owner waits for
+reclaim.py time COMMAND ?                 time one pair on the graphics card for up to three minutes
+reclaim.py cost --compare BEFORE AFTER [yard|heath|dry|awake|lake] [--limit MS]
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
 reclaim.py find SOURCE WORDS …            looks for pictures on the web and lays them on one numbered sheet. Without words it names the sources
@@ -26,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = 'pr-media'
+PROGRAMS = ('shot', 'small_walk', 'reclaim', 'trace', 'hear', 'edge')  # what takes pictures, films or measurements
 ABOUT = f"""# Pictures of our pull requests
 
 This branch has nothing else, and nothing here ever changes or goes: the text of a request links a picture by the commit that brought it. `python3 tools/reclaim.py media`
@@ -100,9 +102,14 @@ def arguments():
     build = does.add_parser('build')
     build.add_argument('--github', action='store_true', help='bring the programs of a pushed commit from GitHub')
     build.add_argument('--of', default='HEAD', help='which commit, with --github')
-    build.add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear', 'edge'])
+    build.add_argument('names', nargs='+', choices=[*PROGRAMS, 'rules'])
+    draw = does.add_parser('draw')
+    draw.add_argument('--of', default='HEAD', help='which commit')
+    draw.add_argument('folder', type=Path)
+    draw.add_argument('looks', nargs='+', metavar='LOOK', help='a program of ours with its words, as one argument')
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
+    heavy.add_argument('--first', action='store_true', help='pass everybody who waits. Only with --short')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('time').add_argument('names', nargs=argparse.REMAINDER)
     does.add_parser('clean').set_defaults(names=[])
@@ -113,7 +120,8 @@ def arguments():
     sheet.add_argument('out', type=Path)
     sheet.add_argument('words', nargs='+')
     cost = does.add_parser('cost')
-    cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities'], nargs='?', default='quick')
+    cost.add_argument('test', choices=['quick', 'full', 'start', 'fresh', 'soak', 'parts', 'qualities', 'yard', 'heath', 'dry', 'awake', 'lake'], nargs='?')
+    cost.add_argument('--limit', type=float, help='widest useful range for the mean difference in ms (default 0.5)')
     programs = cost.add_mutually_exclusive_group()
     programs.add_argument('--compare', type=Path, nargs=2, metavar=('BEFORE', 'AFTER'))
     programs.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
@@ -139,8 +147,12 @@ def main(words=None):
         parser.error('The rules are tests. `gh workflow run ci.yml --ref BRANCH` runs them on GitHub.')
     if given.does == 'build' and given.of != 'HEAD' and not given.github:
         parser.error('--of goes with --github.')
+    if given.does == 'draw' and not all(look.split(' ')[0] in PROGRAMS for look in given.looks):
+        parser.error(f'Each picture is one argument, and it starts with a program: {", ".join(PROGRAMS)}.')
+    if given.does == 'heavy' and given.first and not given.short:
+        parser.error('--first goes with --short.')
     if given.does == 'heavy' and given.short:
-        given.names.insert(0, '--short')
+        given.names[:0] = ['--short', *['--first'] * given.first]
     if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time') and not getattr(given, 'github', False):
         import places
         places.priority(given.does, getattr(given, 'names', []))
@@ -169,15 +181,24 @@ def main(words=None):
             import sheet
             os.environ.update(work.environment(ROOT, common, home))
             return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
+        if given.does == 'draw':
+            import away
+            return away.draw(git, place(), given.folder.resolve(), given.looks, given.of)
         if given.does == 'build' and given.github:
             import away
             return away.main(ROOT, git, place(), given.names, given.of)
         if given.does == 'cost':
             if given.compare:
-                if given.test != 'quick':
-                    sys.exit('Use cost --compare BEFORE AFTER without a test name.')
-                return work.run(ROOT, common, home, 'compare', [p.resolve() for p in given.compare])
-            return work.run(ROOT, common, home, 'cost', [given.test, given.program and given.program.resolve()])
+                scene = given.test or 'walk'
+                if scene not in ('walk', 'yard', 'heath', 'dry', 'awake', 'lake'):
+                    sys.exit('Compare the walk or choose yard, heath, dry, awake or lake.')
+                limit = 0.5 if given.limit is None else given.limit
+                if not 0 < limit < float('inf'):
+                    sys.exit('Give a positive finite limit in milliseconds.')
+                return work.run(ROOT, common, home, 'compare', ([p.resolve() for p in given.compare], scene, limit))
+            if given.limit is not None or given.test in ('yard', 'heath', 'dry', 'awake', 'lake'):
+                sys.exit('A place or a limit needs --compare BEFORE AFTER.')
+            return work.run(ROOT, common, home, 'cost', [given.test or 'quick', given.program and given.program.resolve()])
         return work.run(ROOT, common, home, given.does, given.names)
     except subprocess.CalledProcessError as error:
         sys.exit(f'{error.cmd[0]} failed. See the messages above.')

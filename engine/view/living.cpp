@@ -81,7 +81,7 @@ void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camer
     for (const Stand& stand : stands) {
         if (!stand.living) continue;
         const Living& living = *stand.living;
-        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, 0, 0, 0};
+        One one{living.kind, {}, {}, living.size, {}, {}, {}, 0, 0, 0, 0, {}, std::clamp(living.line, 0.0f, 1.0f), living.in_ground ? living.buried : -1000.0f, {}, {living.earth[0], living.earth[1], living.earth[2], living.cracks}, 0, 0, 0};
         for (size_t i = 0; i < std::min(living.gaps.size(), Living::kGaps); i++) std::copy_n(living.gaps[i].at, 3, &one.gaps[4 * i]), one.gaps[4 * i + 3] = living.gaps[i].wide;
         const HeroBody& body = living.kind->body;
         const double turned = -(living.turned + (camera.is_around() ? camera.turn() : 0)) * 3.14159265358979 / 180, level = camera.sine(), high = camera.cosine();
@@ -248,20 +248,21 @@ void LivingPage::draw_bodies(int surface, Shader shader) {
     graphics_.set_shader(shaders_[shader]);
     graphics_.set_filter(true);
     const auto uniform = [&](const char* name) { return graphics_.find_uniform(graphics_.shader(), name); };
-    const int bones = uniform("Bones"), grows = uniform("Grows"), grown = uniform("Grown"), gaps = uniform("Gaps");
+    const int bones = uniform("Bones"), grows = uniform("Grows"), grown = uniform("Grown"), gaps = uniform("Gaps"), earth = uniform("Earth");
     for (const One& one : all_) {
         if (one.cell.width == 0) continue;
         graphics_.set_view(static_cast<float>(one.left), static_cast<float>(one.top), static_cast<float>(one.width), static_cast<float>(one.height), one.cell);
         graphics_.set_uniform(bones, one.turns.data(), one.turns.size());
         put(graphics_, "Ground", one.ground);
         graphics_.set_uniform(gaps, one.gaps.data(), one.gaps.size());
+        graphics_.set_uniform(earth, one.earth.data(), one.earth.size());
         const float size = one.sizes.all * one.size;
         const auto put_way = [&](const char* name, const Vector& way, float more) { put(graphics_, name, {static_cast<float>(way.x) * size, static_cast<float>(way.y) * size, static_cast<float>(way.z) * size, more}); };
         put_way("Right", one.right, 0);
         put_way("Up", one.up, static_cast<float>(rows_));
         put_way("Eye", one.eye, 1 / kDeep);
-        std::array<float, 8> more{};
-        std::array<float, 2> which{};
+        std::array<float, 12> more{};
+        std::array<float, 3> which{};
         for (size_t i = 0; i < which.size(); i++) {
             const HeroBody::Sizes::Grown& large = one.sizes.grown[i];
             std::copy_n(one.kind->body.bones[static_cast<size_t>(large.bone)].at, 3, more.begin() + static_cast<std::ptrdiff_t>(4 * i));
