@@ -34,7 +34,6 @@ private:
     Place place_at(double x, double y) const;
     void plant_dry(beyond::Planter& planter, int column, int row) const;
     void plant_green(beyond::Planter& planter, int column, int row) const;
-    void plant_print(beyond::Planter& planter, const OldPrint& print) const;
     void plant_cover(beyond::Planter& planter, int column, int row) const;   // where the wind has laid the ground
     void plant_groups(beyond::Planter& planter) const;
     void plant_joints(beyond::Planter& planter) const;

@@ -243,7 +243,6 @@ int main(int argc, char** argv) {
         else all = reclaim::prints_of_two({{1112, 512}, {1168, 458}, {1206, 412}, {1226, 352}}, {{1235, 358}, {1211, 380}, {1190, 403}, {1135, 449}, {1066, 504}});
         // Nobody sinks into what is not mud.
         all.erase(std::remove_if(all.begin(), all.end(), [&](const reclaim::OldPrint& one) { return rules.land.ground[static_cast<size_t>(rules.land.at(one.x, one.y))] != reclaim::Ground::kBed; }), all.end());
-        if (prints == "run" && all.size() > 2) all[all.size() - 2].has_heather = true;
     }
     if (given.count("bank")) {
         reclaim::Land& heath = rules.land;

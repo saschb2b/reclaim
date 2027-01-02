@@ -41,7 +41,6 @@ struct OldPrint {
     bool left = false;
     double deep = 0.7;         // pixels
     double size = 1;
-    bool has_heather = false;  // It is so old that some grows in it.
 };
 
 struct Land {

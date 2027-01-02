@@ -91,12 +91,9 @@ uniform float Old;      // 1: a Dent. What is below one half in its blue says so
 uniform float Round;    // and 1 if that is no foot
 void main() {
     vec2 sole = (foot.xy - vec2(0.0, 1.4)) / vec2(1.8, 2.9), heel = (foot.xy + vec2(0.0, 3.1)) / vec2(1.45, 1.35);
-    // Mud that has got hard keeps the shape of a boot: broad at the ball, narrow behind it, and a straight heel.
-    if (Old > 0.0) {
-        sole.x /= mix(0.70, 1.12, smoothstep(-0.9, 0.35, sole.y));
-        heel = vec2(heel.x, heel.y * mix(1.25, 1.0, smoothstep(0.9, 0.3, abs(heel.x)) * step(0.0, heel.y)));
-    }
     vec2 out_of = dot(sole, sole) < dot(heel, heel) ? sole : heel;
+    // Mud that has got hard keeps the shape of a boot: one long sole, broad at the ball, a little narrower in the middle, and blunt at both ends.
+    if (Old > 0.0) out_of = vec2(foot.x / (1.55 - 0.30 * smoothstep(-2.8, -1.2, foot.y) + 0.75 * smoothstep(-1.2, 1.6, foot.y)), foot.y * abs(foot.y) / 19.0);
     if (Round > 0.0) out_of = foot.xy;
     float far = length(out_of), wet = 0.80 + 0.36 * (mix(-0.33, 0.50, foot.w) - far * far);
     float steep = far < 1.0 ? -0.85 * far * far : 0.30 * (1.0 - smoothstep(1.1, 1.7, far));

@@ -132,7 +132,6 @@ void Undergrowth::plant(Planter& planter) const {
         }
     }
     plant_groups(planter), plant_joints(planter);
-    for (const OldPrint& print : land_.prints) if (print.has_heather && is_here(print.x, print.y)) plant_print(planter, print);
     for (const Thing* const tree : trees_) plant_roots(planter, *tree);
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kLedge) plant_brim(planter, thing), plant_sods(planter, thing);
@@ -213,25 +212,6 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     if (dice() < 0.10) planter.add_flower(across(), down(), 4 + 3 * dice(), dice(), 2.0);
     planter.set_hue(0.62);
     if (dice() < 0.8) planter.add_blades(across(), down(), 2.2 + 3.0 * full * (0.6 + 0.6 * dice()), 0.92);
-}
-
-// Its twigs stand where the heel was.
-void Undergrowth::plant_print(Planter& planter, const OldPrint& print) const {
-    planter.set_hue(0.75);
-    planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
-    for (int n = 0; n < 9; n++) {
-        const Own own{print.x + n * 1.7, print.y + n * 2.3};
-        const double a = own(1) * kTau, far = 1.5 * std::sqrt(own(2)), x = print.x + std::cos(a) * far, y = print.y + std::sin(a) * far * 0.7, high = 2.4 + 2.6 * own(3), leans = (own(4) - 0.5) * 2.4;
-        planter.add_blade(x, y, high, leans, 0.7, Planter::kGreen, 0.55);
-        for (int bell = 0; bell < 3; bell++) {
-            const double part = 1 - 0.24 * bell;
-            MeadowCard bloom;
-            bloom.kind = MeadowCard::kPetals;
-            bloom.x = x + leans * part * part + (own(5 + bell) - 0.5) * 0.9, bloom.y = y + 0.1, bloom.wide = 0.5 + 0.2 * own(8 + bell), bloom.high = high * part;
-            bloom.number = own(11 + bell), bloom.hue = 0.6 + 0.2 * own(14), bloom.light = 0.8 + 0.08 * bell;
-            planter.add(bloom);
-        }
-    }
 }
 
 // The same plants as elsewhere, but each where something keeps the wind from it. All of them lean away from it.
