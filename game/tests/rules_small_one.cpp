@@ -214,9 +214,125 @@ void warns_once() {
     check(g.small.does != SmallOne::kSunk && g.small.up == 1 && length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 90, "and then it is there again");
 }
 
+// Dry it is a piece of the ground. A sip wakes it, and only if she stays with it.
+void wakes_for_her() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.small.dry_out();
+    g.press();
+    const Point lay{g.small.x, g.small.y};
+    check(g.small.does == SmallOne::kLies && g.small.water == 0 && length(lay.x - g.hero.x, lay.y - g.hero.y) < 40, "it lies near her as a lump, and is dry");
+    g.walk(1100, 700);
+    g.run(20);
+    check(g.small.does == SmallOne::kLies && g.small.x == lay.x && g.small.y == lay.y, "it lies there as long as nobody is with it");
+    g.walk(lay.x + 12, lay.y + 8);
+    double waited = 0;
+    for (; g.small.does == SmallOne::kLies && waited < 10; waited += 1.0 / 60) g.press();
+    g.run(3);  // One eye is open by now.
+    check(g.small.does == SmallOne::kWakes && std::sin(g.small.dir) > 0.7, "one sees its face from the south, wherever she stands");
+    g.run(SmallOne::kWaking - 2.8);
+    printf("She stands beside it for %.1f s, and %.1f s later it is somebody, with %.2f of its water\n", waited, SmallOne::kWaking, g.small.water);
+    check(waited < 3 && g.small.does == SmallOne::kKeeps && std::fabs(g.small.water - SmallOne::kSip) < 0.01, "a sip, and it gets up");
+    check(std::cos(turn(g.small.dir, std::atan2(g.hero.y - g.small.y, g.hero.x - g.small.x))) > 0.8, "and looks at her");
+    g.walk(1150, 720);
+    check(length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 60, "from now on it goes with her");
+}
+
+// Somebody else still lies there. It gets hold of that one and moves it by a hand's width at a time, until somebody picks that one up.
+void pulls_the_other() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.run(2);
+    SmallOne other;
+    other.dry_out(), other.is_there = true, other.x = g.small.x + 16, other.y = g.small.y + 6;
+    const Point lay{other.x, other.y}, camp{lay.x - 200, lay.y};
+    g.small.help(&other, camp);
+    double waited = 0;
+    for (; g.small.pulling() <= 0 && waited < 10; waited += 1.0 / 60) g.press();
+    const double to_it = length(g.small.x - other.x, g.small.y - other.y);
+    g.run(3 * SmallOne::kPulling);
+    const double went = lay.x - other.x, now = length(g.small.x - other.x, g.small.y - other.y);
+    printf("It has hold of the other one after %.1f s, and has moved it by %.1f when it has pulled three times\n", waited, went);
+    check(waited < 3 && std::fabs(went - 3 * SmallOne::kPull) < 0.2 && std::fabs(other.y - lay.y) < 1, "it pulls the other one towards the camp");
+    check(std::fabs(now - to_it) < 1 && std::cos(turn(g.small.dir, std::atan2(other.y - g.small.y, other.x - g.small.x))) > 0.9, "and keeps its face to that one");
+    other.is_there = false;
+    g.run(0.2);
+    check(g.small.does != SmallOne::kPulls, "she has picked that one up, and it lets go");
+}
+
+// The wind dries out whoever lies in it, and she keeps it off.
+void is_calm_behind_her() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 655);
+    g.small.is_there = true;
+    const auto blown = [&](double ahead, double aside) {
+        g.blow(0), g.wind.strong = 1;
+        g.small.x = g.hero.x + ahead, g.small.y = g.hero.y + aside;
+        return g.small.blown(g);
+    };
+    const double behind = blown(14, 0), before = blown(-14, 0), beside = blown(0, 20), far = blown(50, 0);
+    printf("The wind at it: behind her %.2f, before her %.2f, beside her %.2f, far behind her %.2f\n", behind, before, beside, far);
+    check(behind < 0.2 && before > 0.5 && beside > 0.5 && far > 0.5, "only close behind her it is calm");
+}
+
+// A jar stands on the ground. It gives some of its water, once, and never all of it.
+void gives_to_the_jar() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.blow(0);
+    g.run(6);
+    const auto stands_there = [&](double seconds) {
+        double nearest = 1e9;
+        for (int i = 0; i < seconds * 60; i++) {
+            g.hero.jar = false, g.jar = {true, {g.hero.x + 12, g.hero.y + 9}};
+            g.press();
+            if (g.small.giving() > 0) nearest = std::min(nearest, length(g.small.x - g.jar.at.x, g.small.y - g.jar.at.y));
+        }
+        return nearest;
+    };
+    const double near = stands_there(9);
+    printf("It gives its water %.1f from the jar, and keeps %.2f\n", near, g.small.water);
+    check(near < 9.5 && g.small.said[SmallOne::kGives] == 1 && std::fabs(g.small.water - (1 - SmallOne::kGift)) < 0.01, "it goes there and gives a little");
+    stands_there(20);
+    check(g.small.said[SmallOne::kGives] == 1, "once in an evening");
+    for (int evening = 0; evening < 8; evening++) g.run(401), stands_there(9);
+    check(g.small.water > 0.05, "and never its last drop, " + std::to_string(g.small.water));
+}
+
+void sleeps_beside_her() {
+    Walk g(1);
+    g.start_heath();
+    g.begin();
+    g.wolves.clear(), g.sleepers.clear();
+    g.put(1000, 700);
+    g.blow(0);
+    bool slept = false;
+    for (int i = 0; i < 40 * 60 && !slept; i++) g.press(), slept = g.small.does == SmallOne::kSleeps;
+    check(slept, "when she rests it falls asleep");
+    g.walk(1060, 700);
+    check(g.small.does != SmallOne::kSleeps && length(g.small.x - g.hero.x, g.small.y - g.hero.y) < 60, "and she never has to wait for it");
+}
+
 }  // namespace
 
 int main() {
+    wakes_for_her();
+    pulls_the_other();
+    is_calm_behind_her();
+    gives_to_the_jar();
+    sleeps_beside_her();
     leaves_all_as_it_is();
     tells_the_turn();
     keeps_up();
