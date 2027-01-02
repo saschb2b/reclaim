@@ -23,7 +23,7 @@ MATTERS = {
     'pupil': (22, 18, 20), 'glint': (255, 255, 250, 0, 1), 'spark': (255, 190, 90, 0, 1), 'line': (44, 32, 32), 'brow': (150, 142, 134), 'hair': (168, 160, 152), 'hair2': (150, 142, 134),
     # Wool as the brown sheep has it, a skirt dyed with heather until it was neither green nor grey, linen that has been washed a thousand times, and one red thing that she has had since she was young
     'jacket': (92, 68, 60), 'jacket hem': (70, 50, 46), 'shirt': (214, 200, 172), 'skirt': (92, 106, 92), 'skirt hem': (66, 78, 70), 'apron': (224, 210, 180), 'apron hem': (196, 178, 146), 'patch': (138, 152, 150),
-    'scarf': (176, 52, 44), 'scarf dark': (138, 38, 38), 'scarf dot': (232, 206, 160), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
+    'scarf': (168, 54, 46), 'scarf dark': (128, 40, 38), 'scarf dot': (208, 128, 100), 'stocking': (126, 104, 88), 'boots': (78, 54, 42), 'sole': (48, 40, 40), 'wood': (188, 142, 94)}
 
 # Wide at the shoulders and narrow enough at the waist that one sees the ground between her and her elbows. The head is smaller than Taper's, or nobody would see how wide she is
 BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.55, 4.25), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
@@ -78,10 +78,15 @@ EDGE = ((0, .845), (18, .825), (36, .765), (52, .660), (66, .520), (78, .380), (
 
 
 def woven(places):
-    """A light stripe along its edge: it lies round her face like a frame, and the camera still sees it."""
-    a = np.abs(np.degrees(np.arctan2(places[:, 0], -(places[:, 1] - .078))))
-    over = places[:, 2] - np.interp(a, *np.array(EDGE).T)
-    return np.where((over > .075) & (over < .115) & (a < 130), 'scarf dot', 'scarf')
+    """Small pale dots in rows, as on such cloths everywhere. No light rim and no light collar below: with those she is a garden gnome from above."""
+    q = places - vec(0, .10, .42)
+    far = np.linalg.norm(q, axis=1)
+    down, round_ = np.arccos(np.clip(q[:, 2] / far, -1, 1)), np.arctan2(q[:, 0], -q[:, 1])
+    row = np.round(down / .30)
+    count = np.maximum(np.round(2 * math.pi * np.sin(row * .30) / .36), 1)
+    column = round_ / (2 * math.pi) * count + .5 * (row % 2)
+    off = np.hypot(down - row * .30, (column - np.round(column)) * 2 * math.pi * np.sin(row * .30) / count)
+    return np.where(off < .052, 'scarf dot', 'scarf')
 
 
 def dotted(shape, low, high, each):
@@ -214,7 +219,7 @@ def build(pose='neutral', **more):
     plain = within(.06, both(.35, beyond(thicker(slab, .22), waist, w.ways(15.3) @ vec(0, 0, 1)), *sleeves), neck)
     ribs = lambda q: .035 * np.sin(q[:, 2] * 2 * math.pi / .62)
     put(cut, 'jacket', lambda q: plain(q) + ribs(q), np.vstack([spine[8:], [w.arms[s][k] for s in two for k in ('shoulder', 'elbow')]]), 3.0, 'jacket', .13)
-    put(cut, 'collar', within(.08, thicker(both(.3, slab, w.neck_shape()), .44), lambda q: neck(q) - .22, lambda q: -.30 - neck(q), ball(place(0, -.25, 20.9), (2.15, 1.95, 1.9), w.ways(20.0))), spine[-10:], 3.2, 'shirt', .12)
+    put(cut, 'collar', within(.08, thicker(both(.3, slab, w.neck_shape()), .44), lambda q: neck(q) - .22, lambda q: -.30 - neck(q), ball(place(0, -.25, 20.9), (2.15, 1.95, 1.9), w.ways(20.0))), spine[-10:], 3.2, 'jacket hem', .12)
     put(cut, 'chest', within(.02, w.bare(), side(w.on_head(0, .1, -.02), w.head_ways @ vec(0, 0, 1)), lambda q: -.8 - neck(q)), spine[-10:], 3.0, 'skin', .12)
     for s in two:  # rolled up over her elbows, in winter as well
         a = w.arms[s]
