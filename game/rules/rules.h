@@ -29,7 +29,7 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    static constexpr double kToTheFire = 0.465, kSunset = 0.51, kGoRound = 0.544, kHomeward = 0.91, kDawn = 0.94;
+    static constexpr double kToTheFire = 0.465, kSunset = 0.51, kGoRound = 0.543, kHomeward = 0.91, kDawn = 0.94;
     bool sits_east() const { return clock >= kGoRound || !wind.lee_is_east; }  // The smoke goes to the other side.
     Point seat_of(Person::Kind who) const;                                     // at the fire, on the side where they sit now
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
@@ -142,6 +142,8 @@ private:
     bool too_far(Beast& wolf, double home, double dt);
     void hunt(Beast& wolf, Beast::Why why);
     bool sense(Beast& wolf, double dt);
+    Point shore(int k) const;
+    void at_lake(Beast& wolf, double dt);
     void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
     void take_post(Beast& wolf);

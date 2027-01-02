@@ -101,6 +101,16 @@ bool older(const std::string& path) {
     for (int step = 0; step < 8 * 60; step++) loaded.step(1.0 / 60, {});
     if (loaded.passed != 6 || loaded.bowl.state != Bowl::kWaiting || loaded.bowl.laps != 2 || loaded.bowl.seconds != 19.5) return false;
 
+    // Stop between the fifth and the sixth with the lake full. The last must still walk, drink and lie down.
+    Rules shore;
+    shore.start_heath(true);
+    shore.on[kWind] = kRoll;
+    shore.clock = Rules::kSunset + 35 / kDay;
+    shore.place_pack();
+    if (shore.passed != 5 || !save.write(shore) || save.load(loaded) != Read::kReady || loaded.passed != 5) return false;
+    for (int step = 0; step < 35 * 60; step++) loaded.step(1.0 / 60, {});
+    for (const Beast& w : loaded.wolves) if (w.trip != Beast::kShore || w.state != Beast::kSleep) return false;
+
     // A night from before there was a walk opens after the six have passed.
     Rules night;
     night.start_heath();

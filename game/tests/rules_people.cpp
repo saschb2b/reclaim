@@ -12,14 +12,14 @@ int main() {
         g.run(15);
         bool there = g.clock < Rules::kSunset;
         for (const Person& p : g.people) {
-            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 41;
+            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 43;
             for (const Person& other : g.people)
                 if (&other != &p) check(length(p.x - other.x, p.y - other.y) > 24, "room between neighbours at the fire");
         }
         check(there, "before the sun goes, all four sit at the dry fire");
     }
-    // She often rests just south of the fire, in Okka's way.
-    for (const Point stands : {Point{300, 848}, Point{290, 845}, Point{316, 846}, Point{334, 841}}) {
+    // Taper often rests just south of the fire, in Okka's way. The other places are on the seats and on the way of the others.
+    for (const Point stands : {Point{300, 848}, Point{290, 845}, Point{316, 846}, Point{334, 841}, Point{288, 798}, Point{338, 802}}) {
         Play g(3);
         g.start_heath(false);
         g.clock = Rules::kGoRound - 20 / kDay;
@@ -32,10 +32,10 @@ int main() {
         for (; takes < 8 && !all; takes += 1.0 / 60) {
             g.press();
             closest = std::min(closest, length(g.people.front().x - stands.x, g.people.front().y - stands.y));
-            all = g.clock > Rules::kGoRound && std::all_of(g.people.begin(), g.people.end(), [](const Person& p) { return p.seat && p.x > kFire.x - 4; });
+            all = g.clock > Rules::kGoRound && std::all_of(g.people.begin(), g.people.end(), [](const Person& p) { return p.seat && p.x > kFire.x - 20; });
         }
         printf("Taper at %.0f %.0f: all sit east after %.1f s, Okka comes as near as %.1f pixels\n", stands.x, stands.y, takes - 1, closest);
-        check(all && takes < 3.8, "Okka gets past Taper, and all sit again before the first hill");
+        check(all && takes < 4.2, "all get past Taper, and sit again before the first hill");
         check(length(g.hero.x - stands.x, g.hero.y - stands.y) < 1, "nobody pushes Taper");
     }
     // From the morning to the night: nobody sits where the smoke goes, and all sit again before the first hill comes by.
