@@ -194,6 +194,23 @@ void bridge() {
     check(crossed && g.hero.y > 690 && g.hero.hp == kHearts, "the bridge carries her over deep water");
 }
 
+// A raft comes up below a leaf of the lake, in each wind.
+void raft_under_a_leaf() {
+    int apart = 0;
+    for (int way = 0; way < 8; way++) {
+        Play g = green(1);
+        g.sleepers.clear(), g.leaves.clear();
+        g.blow(way * kPi / 4);
+        const Point raft{925, 700};
+        g.leaves.push_back({raft.x + 9, raft.y - 6});
+        g.growth.push_back({Growth::kRaft, raft.x, raft.y, 15, 14, 14});
+        g.run(2.5);
+        const Leaf& leaf = g.leaves[0];
+        apart += length(leaf.x - raft.x, (leaf.y - raft.y) * 1.3) > leaf.r + 15 - 2;
+    }
+    check(apart == 8, "the leaf makes room and stays away: " + std::to_string(apart) + " of 8");
+}
+
 }  // namespace
 
 int main() {
@@ -208,5 +225,6 @@ int main() {
     printf("On green grass %d cells burnt without the piece and %d with it\n", plain, fed);
     check(plain < 14 && fed > plain * 5, "only the wind piece feeds a fire on green ground");
     bridge();
+    raft_under_a_leaf();
     return beyond::result();
 }
