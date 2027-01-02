@@ -45,13 +45,17 @@ One page, before anybody builds. `maps` writes it with whoever has a part in it.
 
 ## Filled in: the stone, the thorn tree and the six hills
 
-The place for the ashes on the heath. What happens there stands in [the next day](../../../../docs/THE-NEXT-DAY.md#part-2-up-to-the-stone), and how one sees it first in [the first evening](../../../../docs/FIRST-EVENING.md). The land around it comes from [the plan of the land](../../../../docs/research/one-land.md). Nothing of it stands in the game yet. *Proposal* marks what the lead has not decided.
+The place for the ashes on the heath. What happens there stands in [the next day](../../../../docs/THE-NEXT-DAY.md#part-2-up-to-the-stone), and how one sees it first in [the first evening](../../../../docs/FIRST-EVENING.md). The land around it comes from [the plan of the land](../../../../docs/research/one-land.md). Nothing of it stands in the game yet. *Proposal* marks what nobody has decided.
 
-**Where:** on a rise in the north of the large heath. The stone stands at 3185, 590. From there the ground falls gently to the south, 14 in 100, for 380. After that it is steeper. *Proposal:* a steeper slope hides the lower hills from whoever looks up from the gap in the bank.
+**Where:** on today's heath, about 100 north of where the stone stands now, at about 1230, 226. Everything is placed from the stone, so that all of it can move to the large heath later, to 3185, 590. The ground falls gently to the lake, 14 in 100. *Decided by the lead, 2 January 2027.*
 
-**The ditch:** it begins at the foot of the rise and ends at the sill below the stone, 633 long, 14 deep, with three bends. *Measured:* at her slowest pace of 30 Taper needs 21 seconds for it. Two stops and two places with heather make it about 50. Nobody has played it yet.
+**The ditch:** it is the bed of the old brook, from the north shore of the lake to the sill below the stone, about 630 long, 14 deep, with three bends. The water later comes down where Taper crept up. The road crosses it at one bend, and there one climbs in or out.
 
-**The six:** seen from the stone at -198, 50; -132, 154; -2, 301; 75, 195; 150, 104 and 238, 20. Four of them lie 49 to 57 from the middle of the ditch.
+**How long it takes:** about 40 seconds. Creeping takes 21 at her slowest pace of 30. She stands still twice for 4 to 5, and sweeps heather aside twice for about 3. Nobody has played it yet.
+
+**What they hear:** on the gravel they hear a step at walking pace, and none when she creeps. Heather is loud at any pace. At the first noise the snoring stops, and the nearest hill lifts its edge a little. If she stands still, it snores again after 4 to 5 seconds. At a second noise in that time they get up.
+
+**The six:** they lie on both sides of the ditch, four of them about 50 from its middle. Their places stand in `land.cpp`.
 
 1. **What one decides here:**
    - *At which hour.* By day the six lie round the stone, asleep, and the ways are quiet. She has to get in between them, and asleep they still smell and hear. At night the stone stands alone, and the way there is dangerous.
@@ -59,13 +63,13 @@ The place for the ashes on the heath. What happens there stands in [the next day
    - *At the stone:* on which side of the hollow she kneels. On the wrong one the ashes blow back at her. While she pours them out she hears something behind her, and she can let go and look.
 2. **The law, and by what one sees it:** the wind. The thorn tree leans to the east with all its twigs, and the cloth hangs the same way. The six lie with their backs to the wind. In the ditch no blade moves.
 3. **What was here first, and what came after:** rock, and the spring that came out of it below the stone. People made a basin and a sill for it. So many of them knelt there that the sill is worn low in the middle. They tied strips of cloth into the tree. Then the spring dried up. The tree put its roots around the stone, and the six lay down. There are no signs on the stone.
-4. **What holds it up:** rock from below, with thin earth on it. The stone stands over the mouth of the spring, and the roots hold it like a hand. After the ashes they let go. Then it tips to the east, away from Taper, and lies still.
+4. **What holds it up:** rock from below, with thin earth on it. The stone stands over the mouth of the spring, and the roots hold it like a hand. After the ashes they let go. Then it falls on its side to the east, away from Taper, and lies still. Where it stood, the mouth of the spring is open. One sees the difference at first sight in the usual view.
 5. **By what one sees its size:** Taper, who is 24 high. Beside her the stone has 40 and the tree 88. From 2300 away there is nothing whose size one knows. *Not known:* what could stand there.
 6. **What one sees first, and where one goes from here:** the tree 88 high, the stone 40, six backs of 18 to 22, all on one line with nothing else on it. From here the ditch leads down to the lake.
 
    | From where, how far, how high it stands in the picture | Day | Night | Green |
    | --- | --- | --- | --- |
-   | The way in, about 2800, by a far look that the game does not have yet | against the sky, small, and one can count them | not known | not known |
+   | The way in, about 2800, by a far look that comes with the large heath | against the sky, small, and one can count them | not known | not known |
    | Far, about 2300 on both ways | the same six, larger | not known | not known |
    | Nearer, 770 to 950 | *Proposal:* only five, and a dent | six dents, and nobody | not known |
    | Close, 420 to 540 | one hears it, then one of them breathes | the stone shines | light on the water |
@@ -83,11 +87,11 @@ The place for the ashes on the heath. What happens there stands in [the next day
 
 10. **What has only this place:** a stone that a tree holds, and hills that somebody has counted.
 
-**Who has to give what before the first gate:** `land` the thorn tree with roots that can move and about 60 strips of cloth, `water` the basin and the run, `figures` the bodies of the six, `sound` the snore. `rules` how far a step is heard here: with the numbers of today no sleeping hill hears her in the ditch, not even in the heather.
+**Who has to give what before the first gate:** `land` the thorn tree with roots that can move and about 60 strips of cloth, `water` the basin and the run, `figures` the bodies of the six, `sound` the snore. how far a step is heard here comes with the grey place, and `rules` reads it.
 
-**Not decided:** whether it is built for the large heath at once (the lead), whether a step at walking pace is heard on the gravel (the lead), whether they may come nearer (`rules`), the old gate (the owner), what the six do on the day after (`story`).
+**Not decided:** whether they may come nearer (`rules`), the old gate (the owner), what the six do on the day after (`story`).
 
-**Gates:** none yet. Nobody has tried yet whether the way there at night is dangerous enough, because at the stone she only has to kneel. `maps` and `rules` have to measure both ways again.
+**Gates:** 1, the page, is **on**, by the lead on 2 January 2027. Nobody has tried yet whether the way there at night is dangerous enough, because at the stone she only has to kneel. `maps` and `rules` have to measure both ways again.
 
 ## Questions 4 and 5 in the deep: the harbour
 
