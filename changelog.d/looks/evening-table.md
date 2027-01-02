@@ -1,0 +1,2 @@
+- **On the last evening Gran has beans to shell, and Taper has a cup of tea.** The heap of pods gets smaller while she talks, and one sees in the cup how much is left.
+- **A bucket of water stands in the yard, and it rocks when somebody bumps into it.** Gran has carried it for so long that its handle is bright in the middle.
