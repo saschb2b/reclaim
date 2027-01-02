@@ -40,6 +40,11 @@ public:
         double (*left)(const SmallOne&, int third) = nullptr;     // how much of the earth is still on it in the picture (Figures::earth_on)
     } crust;
 
+    // The night on the dry lake. Its scene says how hard the wind blows there and how far the hat is up against it, both from 0 to 1, and which of the small things happens (docs/boards/first-night.md).
+    struct Lake { double hard = 0, hat = 0; } lake;
+    enum class Small { kCrumb, kCork, kSip, kDrop1, kDrop2, kDrop3 };
+    void hear(Small what, double x, double y, const Rules& state);
+
     // For the tests: how strong the wind is that each ear hears, and how much of a gust there is
     struct Ear {
         double leaves = 0, blades = 0, twigs = 0, air = 0;  // so loud
@@ -67,7 +72,7 @@ private:
     std::atomic<bool> made_{false};
     std::vector<std::vector<uint8_t>> files_;  // the mixer plays out of them
     bool begun_ = false;
-    int loops_[kFar + 1][2] = {};
+    int loops_[kBehindHat + 1][2] = {};
     Ear ears_[2];
     double far_[2] = {};          // of the woods beyond the hills
     Rolls rolls_{5};
@@ -92,6 +97,8 @@ private:
     int last_stick_ = -1;
     double under_brim_ = 0;       // from 0 to 1: she sees nearly nothing, so she listens
     int earth_ = 0;               // pieces that are still on the small one
+    double hard_ = 0, hat_ = 0;   // of the lake, and never in one jump
+    int last_crumb_ = -1;
     double wakes_ = -1;           // seconds since it has begun to, in the last step
     int last_heap_ = -1;          // the breath of the one that fell
     int snored_ = -1;             // Beast::k of the one whose breath that is
