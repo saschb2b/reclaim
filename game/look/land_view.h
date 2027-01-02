@@ -57,6 +57,11 @@ public:
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
+    // Whoever comes back after days sees more of where she wants to go.
+    static Point ahead_of(const State& state) {
+        constexpr double kAhead = 54;
+        return state.after_days.sits ? Point{std::cos(state.hero.dir) * kAhead, std::sin(state.hero.dir) * kAhead * 0.7} : Point{};
+    }
     void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
     void look_closely(double x, double y, double size) { close_to_ = {x, y}, close_ = size; }  // at one place, so many times as large. Less than 1: no longer
     double magnification() const { return closer_; }

@@ -252,7 +252,7 @@ If Taper has stayed at the fire, the scraping begins as soon as Okka's light has
 
 As in the first night, holding Dodge for one second jumps to the next thing that the player has to do. These are `TellHer`, `OneCupEach`, `CoverYourCups` and `Bed`, in this order.
 
-What lies in between counts as done. The jar stands beside the stool, and a finger of water is left in the bottle. `TellHer` still waits for the button, so nobody skips the news by mistake.
+What lies in between counts as done. The jar stands beside the stool, and a finger of water is left in the bottle. `TellHer` still waits for the button, so nobody skips the news by mistake. One press makes one jump. For the next one the player has to let go first.
 
 ## For whoever has time
 

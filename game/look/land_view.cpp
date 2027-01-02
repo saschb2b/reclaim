@@ -244,6 +244,8 @@ void LandView::follow(const Rules& state, int passed) {
     else {
         const Point by = run_.offset(state.hero);
         to.x += by.x, to.y += by.y;
+        const Point more = ahead_of(state);
+        to.x += more.x, to.y += more.y;
     }
     const TiltedCamera::Sides& more = camera.sides();
     const double wide = Scene::kWidth / 2 + more.left + kRim, high = Scene::kHeight / 2 + more.top;
