@@ -356,10 +356,8 @@ void main() {
     // What turns its dark side to an eye that goes around him is as light there as from the south (by_key).
     if (Turned.w != 0.0) thrown.rgb += Key * (KeyBack * (before - max(normal.y, 0.0)) * key) + (Returned[1] + Returned[3]) * (0.5 * turned.y * step(normal.y, 0.0));
 #endif
-    float glows = 0.0;
     if (Own > 0.0) {
-        // Only what has a colour burns by itself. The white of an eye is as light as its place.
-        glows = smoothstep(0.86, 0.96, shape.a) * smoothstep(0.15, 0.40, 1.0 - min(colour.r, min(colour.g, colour.b)) / max(most(colour), 0.01));
+        // Nothing of him burns by itself. His eyes and the orange of his trim are as light as their place.
         made = mix(vec3(kMatt * Matter.x, Matter.yz), vec3(1.0, 0.72, 0.80), min(shape.a, 0.8) * (1.0 - smoothstep(0.86, 0.96, shape.a)));
         gloss = made.x * shape.b;
         edge = brow = 0.0;
@@ -416,7 +414,7 @@ void main() {
     float left = 1.0 - shady * clamp(1.0 - most(by_lamps) / max(most(dull), 0.01), 0.0, 1.0);
     // A gleam has half of the colour that it lies on. White ones as wide as a shell or a dome would take that away.
     vec3 gleam = mix(mix(vec3(1.0), colour / max(most(colour), 0.06), 0.6), colour * 1.8, made.z);
-    vec3 body = mix(Own > 0.0 ? in_its_place(colour * light, sides) : kept(under_light(colour, light)), front.rgb * (Own > 0.0 ? 0.85 : 1.0), glows), bright = rim + reached * (0.20 * min(most(colour), 1.0)) + shine * gleam * (gloss * (1.0 + grain * 2.0) * Strength.y);
+    vec3 body = Own > 0.0 ? in_its_place(colour * light, sides) : kept(under_light(colour, light)), bright = rim + reached * (0.20 * min(most(colour), 1.0)) + shine * gleam * (gloss * (1.0 + grain * 2.0) * Strength.y);
     bright = mix(bright, vec3(most(bright)), Grey.y);
     vec3 lit = (body + (1.0 - body * 0.5) * (1.0 - exp(-bright))) * front.a + (Own > 0.0 ? in_its_place(side.rgb * light, sides) : kept(side.rgb * light)) * side.a;
     gl_FragColor = vec4(edged(lit * left) * 0.8, front.a + side.a);
