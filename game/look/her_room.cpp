@@ -60,7 +60,7 @@ void add_window(const Look& look, Modeller& to) {
     for (int i = 0; i < kRows; i++) to.block({left, y, lerp(low, high, Box::sky_up(i))}, {right, y + 1.5, lerp(low, high, Box::sky_up(i + 1))}, 0, sky(i));
     // One thin cloud. The last light still reaches it from below.
     for (const int layer : {0, 1}) {
-        to.surface(18, 2, sky(layer ? 9 : 14), [&](double across, double down) {
+        to.surface(18, 2, sky(layer ? 8 : 12), [&](double across, double down) {
             const double thick = std::pow(std::sin(kPi * across), 0.7) * (layer ? 0.28 : 0.55) * (0.5 + noise(across * 7, layer, 571)), drifts = 0.5 * (noise(across * 4, 3, 572) - 0.5);
             return Vector{lerp(left + 2.4 + 1.6 * layer, right - 7.5 - 2.2 * layer, across), y + 1.56 + 0.04 * layer, 20.3 + 1.1 * across + drifts - 0.18 * layer + thick * (0.5 - down)};
         });
