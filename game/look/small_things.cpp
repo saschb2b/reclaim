@@ -95,8 +95,6 @@ void add_stool(const Vector& at, Corners& to) {
         stool.rod({{{foot.x * 0.52 - 0.6, foot.y * 0.52, 7.95}, 0.12}, {{foot.x * 0.52 + 0.6, foot.y * 0.52, 7.95}, 0.12}}, crack);
     }
     stool.rod({{{1.2, 0.6, 7.78}, 0.13}, {{3.2, 1.0, 7.8}, 0.12}, {{5.2, 0.8, 7.78}, 0.16}}, crack);  // Nobody has sat on it for a long time, and it has dried out.
-    // Blown sand lies in its middle.
-    stool.ball({-0.9, -0.5, 7.75}, {2.4, 1.7, 0.28}, painted(Box::kBlownSand, Matter::kSand, 0.98, 1)), stool.ball({0.8, 0.3, 7.75}, {1.5, 0.9, 0.22}, painted(Box::kBlownSand, Matter::kSand, 0.94, 1));
     go_around(to, first);
 }
 
