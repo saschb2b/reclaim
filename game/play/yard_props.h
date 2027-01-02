@@ -27,21 +27,6 @@ struct YardProps {
         const Point a = project(x, y), b = project(u, v);
         draw.pen({float(a.x), float(a.y), float(b.x), float(b.y)}, 0, 0, 1, 1, thick * scale);
     }
-    void things() {
-        // Split logs beside the way home, and two posts where the path enters the yard.
-        for (int j = 0; j < 5; j++) for (int n = 0; n < 2; n++) {
-            const double x = Bench::kWood.x - Bench::kSeat.x - 16 + j * 8;
-            const double y = Bench::kWood.y - Bench::kSeat.y - n * 6;
-            line(x, y - 10, x, y + 9, 8, 0x502e20);
-            line(x, y - 10, x, y + 9, 6, 0x91603c);
-            oval(x, y + 9, 3.5, 3, 0xd79c5d);
-            oval(x, y + 9, 2, 1.7, 0xae6d3e);
-        }
-        for (double y : {18., 74.}) {
-            line(498, y, 498, y - 22, 6, 0x543d2f);
-            oval(498, y - 22, 3, 2, 0xd5a060);
-        }
-    }
     void draw_hat(double x, double y) {
         oval(x, y - 13, 10, 5, 0x724422);
         oval(x, y - 14, 10, 4.5, 0xe6a24c);
@@ -62,11 +47,6 @@ struct YardProps {
         if (!g.broom) {
             line(18, 14, 24, -4, 1.2, 0x6a4621);
             for (int i = -3; i <= 3; i++) line(18, 12, 16 + i, 19, 1.1, 0xdaad5d);
-        }
-        if (g.indoors.much > 0.6 && !g.knife) line(163, -81, 163, -68, 1.8, 0xc3bdb3);
-        if (g.gate < 1) {
-            const double a = g.gate * 0.5 * kPi;
-            line(498, 12, 498 + 56 * std::sin(a), 12 + 56 * std::cos(a), 3, 0x68422b);
         }
         // A step only shows after the covering heap has scattered.
         const auto open = [&](double x) {
@@ -121,7 +101,6 @@ struct YardProps {
 
     void show(const Rules& g, double drift) {
         if (g.opening == State::kRiver) return bed(g);
-        things();
         if (g.autumn) leaves(g);
         const double wind = std::cos(g.wind.a) * g.wind.strong;
         for (int i = 0; !g.autumn && i < 50; i++) {

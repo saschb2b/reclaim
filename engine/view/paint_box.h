@@ -53,7 +53,9 @@ public:
         kOfLand = kPlates + 2 * (kAllWalls + 1),
         kBoulderLight = kOfLand, kBoulder, kBoulderDark, kLichen, kDrift, kDriftDark, kThatch, kThatchDark, kThatchOld, kDaub, kDaubDark, kIndoors,
         kHerStone, kHerStoneDark, kMark, kMarkAwake, kHusk, kHuskLight, kHuskOpen, kHeart, kTent, kTentDark, kLampIron, kPlank, kPlankDark, kBlownSand,
-        kColours
+        kWrap,  // the cloth of the woman who raised Taper
+        kPaneSky,  // behind the pane of a house on our land: kSkyRows from its lower edge up, for each of its hours (of_sky)
+        kColours = kPaneSky + 7 * 7
     };
     // The slates of the houses and the ropes of wood around them have the colours of their tiles.
     static constexpr Colour kSteelBlue = kSlate, kDarkSteelBlue = kDarkSlate, kWineRed = kRed, kDarkWineRed = kDarkRed, kLeafGreen = kGreen, kDarkLeafGreen = kDarkGreen,
@@ -61,6 +63,9 @@ public:
     static Colour of_wall(int kind, int tone) { return static_cast<Colour>(is_house_kind(kind) ? kOfHouses + (kind - kHouseWalls) * (kTones + kTints) + tone : kWalls + kind * kTones + tone); }
     static Colour of_one_stone(int kind, int tint) { return static_cast<Colour>(is_house_kind(kind) ? of_wall(kind, kTones) + tint : kOfOneStone + kind * kTints + tint); }
     static Colour of_plate(int kind, bool edge) { return static_cast<Colour>(kPlates + 2 * (kind >= 0 && kind < kAllWalls ? kind : kAllWalls) + (edge ? 1 : 0)); }  // -1: no walls
+    enum SkyHour { kByDay, kLate, kWarmBegins, kWarmest, kWarmGoes, kAtNight, kColdMorning, kSkyHours };
+    static constexpr int kSkyRows = 7;
+    static Colour of_sky(SkyHour hour, int row) { return static_cast<Colour>(kPaneSky + hour * kSkyRows + row); }  // Matter::kFire with a light of 0 shows it just as it is.
     static constexpr int kField = 4;  // pixels of each, across and down
 
     static constexpr int kPerRow = kOfWood;  // the second row begins with the wood
