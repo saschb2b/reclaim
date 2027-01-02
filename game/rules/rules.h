@@ -32,6 +32,8 @@ public:
     static constexpr double kToTheFire = 0.465, kSunset = 0.51, kGoRound = 0.542, kHomeward = 0.91, kDawn = 0.94;
     bool sits_east() const { return clock >= kGoRound || !wind.lee_is_east; }  // The smoke goes to the other side.
     Point seat_of(Person::Kind who) const;                                     // at the fire, on the side where they sit now
+    static constexpr double kLakeWalk = kSunset - 47 / kDay;
+    double pack_leaves() const { return awake ? kLakeWalk : kSunset; }
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= static_cast<double>(land.when[static_cast<size_t>(cell)]); }     // There is water, or the ground beside it has drunk.
