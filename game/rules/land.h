@@ -18,12 +18,13 @@ enum class Ground : uint8_t { kGrass, kPath, kBed, kRock, kWall, kBare, kSand, k
 // What stands there, for the picture. It blocks the way by the cells below it.
 struct Thing {
     // A tree is there by the middle of its trunk, and what the wind has blown together behind a rock by the place where that begins.
-    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank, kBoards, kInside };
+    enum Kind : uint8_t { kRock, kHouse, kMill, kFire, kThorn, kStone, kPod, kCrag, kBush, kTree, kBench, kSign, kCactus, kBones, kDrift, kLedge, kBank, kBoards, kInside, kGate, kWall, kWood };
     Kind kind = kRock;
     double x = 0, y = 0;        // its foot
     double r = 0;               // half as wide, or how large a tree is beside others
     double wide = 0, deep = 0;  // of a house. A ledge is as high as `deep`, and `wide` is how far it goes to the south for each pixel to the east.
                                 // A piece of a bank begins at its foot and goes on by `r` to the east and `wide` to the south. Its `look` is the way down from it, as a part of a whole turn
+                                // A low wall beside the gate begins or ends at its foot and is so long as `r`
     double look = 0;            // from 0 to 1, or which house it is, or what kind of tree: willow, oak, lime, fir or another one
 };
 
@@ -115,7 +116,8 @@ constexpr House kHouse{};
 constexpr Point kLeaves[] = {{300, 268}, {352, 280}, {410, 272}};
 
 void dig_ditch(Land& land);
-Land make_home();
+constexpr int kYardWidth = 960;  // the ground beyond the gate in the first two games
+Land make_home(bool yard = false);
 Land make_heath();
 
 }  // namespace reclaim

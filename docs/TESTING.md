@@ -4,7 +4,7 @@
 Documents, skills, changelog entries and tools need only the host tests. These take no build place.
 A game change adds the game build and its tests. GitHub runs the engine tests before merge.
 An engine change, any `CMakeLists.txt`, `tools/sdl2.sh`, an unknown path, a clean tree on main or a missing base runs everything.
-Use `python3 tools/reclaim.py check all` before a handoff to the owner. It tries the engine on the local graphics card.
+Before a handoff to the owner `python3 tools/reclaim.py check all` tries the engine on the local graphics card. Everything else is [a job for GitHub](#the-whole-check).
 Each name or prefix must match here. A missing test fails the check even when all other names pass.
 Without names the last line counts Linux-only tests left out of the selected groups. GitHub runs the full suite on main.
 
@@ -17,17 +17,55 @@ Without names the last line counts Linux-only tests left out of the selected gro
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
 
+## The whole check
+
+It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself, and [goes in when it has passed](PULL-REQUESTS.md). So a draft rarely needs it. Ask for it there once, while you wait for somebody to look at your work:
+
+```sh
+gh workflow run ci.yml --ref AREA/topic
+gh run list --workflow ci.yml --branch AREA/topic --limit 1
+```
+
+Twenty jobs run for us at once there, and each whole check takes two of them for ten minutes. Seven of them on drafts made everybody wait for a program on 2 January 2027.
+
+On a PC that several share, run only the tests that your change touches, and take your pictures and measurements there. On 2 January 2027 three whole checks held all the places here while eight others waited to take one picture.
+
+`check all` stays for two cases: a version that goes to the owner, and a test that behaves differently on a real graphics card.
+
 ## Picture time
 
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
 When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
-Give it two programs built with the paired clock. The report gives the difference and a range for it.
+Both programs need the moving clock. Add `yard`, `heath`, `dry`, `awake` or `lake` to compare just that place.
+Run it directly so others can draw between turns. It says when the range is too wide to call.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
+
+**Let GitHub compile and draw.** Commit, push, and order your pictures. Each one is a program with its words, as one argument:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/hat 'shot noon.png x=300 y=760 clock=0.5' 'shot night.png x=300 y=760 clock=0.9'
+python3 tools/reclaim.py draw .build/shots/before 'shot noon.png x=300 y=760 clock=0.5' --of origin/main    # as it was before your change
+```
+
+They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is. A picture takes about 50 seconds. If nobody in it moves, add `steps=10`, and it takes half of that.
+
+**Look here only** when you try one small thing many times, when you measure, or when it is urgent. Ask for the program then:
+
+```sh
+python3 tools/reclaim.py build --github shot                     # what you have pushed
+python3 tools/reclaim.py build --github shot --of origin/main    # the one from before your change
+```
+
+It prints where the program lies, in `.build/github/` under the first eight letters of the commit. The two stay side by side, so you can take the same picture with both. Whatever somebody has built already comes at once.
+`--of` takes any commit that is on GitHub, also an old one. Then it brings the models and words of that commit, too, and prints the line that the program needs to find them.
+It needs `gh`, and somebody who is signed in there. Such a build runs no test, so it never counts as [the whole check](#the-whole-check).
+
+Compile here only when you try one small thing many times and look after each change, or when you need a test program.
 
 | What you need | Command |
 | --- | --- |
@@ -36,11 +74,17 @@ From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [bui
 | Build and run just the rules, all game tests or all engine tests | `python3 tools/reclaim.py check rules`, `python3 tools/reclaim.py check game` or `python3 tools/reclaim.py check engine` |
 | A single test or several names that begin alike | `python3 tools/reclaim.py check view_wind` |
 | One picture, trial or prebuilt test. Up to four at once, for two minutes each. | `python3 tools/reclaim.py heavy --short .build/check/game/shot .build/heath.png` |
+| A picture that the owner waits for. It passes everybody in the line, so only when the lead says so. | `python3 tools/reclaim.py heavy --short --first .build/check/game/shot .build/heath.png` |
 | Get the space of old engine test programs back now | `python3 tools/reclaim.py clean` |
 
-Builds and checks queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
+Builds and checks here queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
 Draw the pictures inside the queue, then leave it and encode the film with four threads.
-`cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
+`cost` takes a build place only to compile. It then uses the graphics card alone and keeps its own limits.
+`python3 tools/reclaim.py time COMMAND` gives a ready program the card alone for up to three minutes. It stops the command and its children after that.
+Time one pair of before and after pictures per call so others get a turn in between.
+
+**A film shows only what you have changed,** at 1280x720. A place belongs to one job for three minutes at most, so draw a long film in parts and let others through in between.
+Whoever needs the whole opening films it once, at the end. One such film at 2560x1440 held a place for a quarter of an hour while eighteen jobs waited.
 
 Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
 The oldest ticket goes first. Closing the program gives up its place or ticket. A job started by a heavy one shares its place.
@@ -72,20 +116,26 @@ On Windows the tool also looks for MinGW in the usual MSYS2 folder and Blender u
 Run `ctest --test-dir .build/check -V -R rules` after the build to see the counts and where each play got to.
 
 - `rules_any_play` presses anything for a whole day, at home and on the dry and green heath.
+- `play_asleep` takes four ways to the bench, forty times each with the keys and again with the pad. After every catch it takes the way round and tries again. At twelve it tries to throw early and lets Harm get ahead. On the wet evening it tries to touch from too far away and waits beside Gran. Under the hat it looks three times or never. It leaves the first line at the door for thirty seconds. One press should bring the next speaker. The lines and their speakers are together in `game/rules/yard_lines.h`. Leave the stick alone, then try a short hold and a whole second of Dodge. Only the latter should leave a part. The save test opens each part again and checks the strip that was swept. In the autumn it checks the deep prints and the leaves, then opens a save beside the table and picks up the jar. Forty walks per hand start with the empty bench, some with no deep prints. A sweep without a broom must leave the leaves in place. At the gap one breath comes down the wind. The walk ends at Okka's stool.
+- `play_stop` closes the pipe, fails the encoder, calls the allocation and exception handlers, reports a missing graphics context and stops the drawing process. It also tries a short film and a whole one. No real recording is needed.
+- From an empty folder run `reclaim --asleep .` with FFmpeg on the path. It writes `asleep.mp4` at 2560 by 1440 and 30 pictures a second. Its sound is in `asleep.wav`. A hidden pad chooses Play. It lets go of Skip, gets caught once, goes round and runs after the hat. It throws Harm's stone, goes after him, breaks the cup and looks three times. It sweeps, goes indoors, takes the jar, blows on the hearth, takes the knife, leaves by the gate and follows the old tracks to Okka. Two seconds into a talk in the yard the pair must be near the middle of the picture.
+  The same hand plays once without pictures to count how many the film needs. The last line and `asleep.txt` beside the film give the number sent to FFmpeg, the number wanted and the game exit code. A stopped film keeps the name `asleep.partial.mp4`. Look for the reason and the encoder exit code if it returned. On Windows and Linux the line includes available memory and the system commit charge measured after the stop. Those numbers alone cannot tell whether the machine ran out of memory.
+  A second process writes the line. If the whole process tree is killed, only the partial name can warn you. Run in an empty folder so an earlier film cannot be mistaken for this one.
 - `rules_dodge` puts three hunters ahead of her on the same forty stretches of grass by day and at night. Reach the other side without a bite. Try walking, running, running with a dodge at the leap and pressing dodge all the time. It also checks the road, gaps, fire, the end of protection and who stops when a blow lands. A second trial watches forty blade contacts on both sides. A bite or a dodge can interrupt a sweep. A dodge leaves only the blows that landed.
 - `rules_fire` throws west into an eastward wind from (700, 700) on dry heath. For each of sixty seeds run east 0.8 seconds after the first smoke, then repeat from the first flame. Watch the grass for five seconds. Each new burning cell must have had thirty steps of smoke or an ember on the way. A separate forty hunts start in grass west of the lake. Throw into the path of a hunter and count it only if it turns before she is hurt.
 - `rules_wind` tries each approach 40 times. The walker knows the ground but ignores the wolves. A hunt ends the try. With fire the walker throws one ember, waits for the flames to pass and goes on even if hunted. Only laying the ashes counts. The fire that measures spread starts on grass, clear of the southern sand. See [the price of the warning](research/heat.md).
 - `rules_lee` watches four days. It builds a steep back as high as Taper and an easy slope of the same height. It tries a scent in shelter and across walls and rocks.
-- `rules_waking` wakes the pack with a blow and with the rain. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
+- `rules_waking` wakes the pack with a blow and before sunset. The rain leaves it asleep. It checks that a hunter forgets a knock when Taper falls, watches a heap until dawn and sleeps through another dawn at a fire. It lights the grass under a sheep in two winds.
 - `rules_channel` turns the last stretch below the spring to face east. For twenty beginnings on two days it tries the same four hours as `rules_hours`. The walker follows the cut from the lake, takes the north flank or throws from the east. Each hour uses copies of one moment. Counts show who arrived, who lost the hold to a nose and who laid the ashes on day one, two and both. Only this test builds the waterway. It also checks both winds at the mouth, a retreat from a sentry and the ride back into the lake.
 - `rules_bank` builds a bank that breaks off to the east, then one to the west. A guard stands 60 pixels below it, at eleven places. Before the edge he sees her, 24 pixels behind it he does not, and both ends of each line agree.
 - `rules_hill` gives one awake guard the same forty crossings on level grass and at three places on a rise. It checks sight from both ends of each line. It tries a stone and a nose separately. In the hollow a spark has five seconds to reach two lines three cells away, uphill and downhill. A miss costs the whole five seconds. The same seeds run at four hours, with the wind dying across the slope.
+- `rules_lake` tries forty evenings beside the water. It counts bites and drinks, follows the four from the fire and tries a blow and each lower shore.
 - `rules_first_night` follows a stone past the last pair, waits for three laps, takes a bite, listens to the heap and waits for dawn. A place at the end of their way stands for the bowl.
 - `rules_evening` follows a full evening and one with a missing hill. It counts front and rear feet at the boards, checks the gap before the last one and waits until all six are home. It also tries the first afternoon, a blow on the way and sleeping through dusk. She walks against each of the six on either side of the boards and wades beside them when the ditch fills.
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_talks` hears every talk to its end, with the time of each step. It leaves Okka's first one at each of its steps and comes back: no line may be missing, and none may come twice. It also hurries through one, and asks for the order in which they come. `play_save` stops in a silence and goes on there.
-- `rules_people` turns the wind on both faces of the heath. On the dry heath the four are at the fire before sunset and wait there. In the morning everyone walks to the sheltered side again.
+- `rules_people` turns the wind on both faces of the heath. On the dry heath the four are at the fire before sunset, with 24 pixels from one to the next. Over four evenings nobody sits in the smoke for longer than four seconds. They go round the fire and sit again before the first of the pack comes by, even if Taper stands in their way at any of six places. In the morning everyone walks to the sheltered side again.
 - `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
 - `rules_corners` holds the stick past all eight approaches to the corners of a single rock. It checks speed and clearance on each step. The same corner beside flame and water must stop her.
@@ -267,7 +317,7 @@ done
 
 ## Pictures of the game
 
-`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py build shot` builds it into `.build/check/game/`.
+`shot` makes them without a window that anybody sees, of any place at any moment. `python3 tools/reclaim.py build --github shot` brings it, and `python3 tools/reclaim.py build shot` builds it here into `.build/check/game/`.
 
 ```sh
 export RECLAIM_FILES=$PWD/game

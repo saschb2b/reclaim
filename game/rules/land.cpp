@@ -1,5 +1,6 @@
 #include "game/rules/land.h"
 #include "game/rules/indoors.h"
+#include "game/rules/yard.h"
 
 #include "game/rules/coming.h"
 
@@ -242,7 +243,9 @@ Land build_heath() {
             }
             const bool on_shore = water.inside > -15 && water.inside < 19 && noise(x / 26, y / 26, 9) > 0.44;
             const bool is_free = length(x - kSpring.x, y - kSpring.y) > 74 && !at_ford && !on_path && length(x - 455, y - 950) > 40;
-            if (on_shore && is_free) land.reed[i] = static_cast<float>(0.6 + 0.4 * noise(x / 9, y / 9, 6));
+            // It stands in thick groups with open water between them, low at their edges.
+            const double group = 0.8 * noise(x / 17, y / 14, 6) + 0.2 * noise(x / 6, y / 6, 7);
+            if (on_shore && is_free && group > 0.50) land.reed[i] = static_cast<float>(clamp(0.40 + 4.5 * (group - 0.50), 0, 1));
             const bool at_edge = y < 30 + 36 * noise(x / 60, 0, 3) || y > land.height - 14 || x > land.width - 14 || x < 12;
             const bool in_gate = (x < 20 && std::fabs(y - 620) < 34) || (x > land.width - 30 && std::fabs(y - 520) < 34);
             if (at_edge && !in_gate) land.solid[i] = 1, land.full[i] = 0;
@@ -379,18 +382,19 @@ static bool is_way_to_door(double x, double y) {
     return false;
 }
 
-Land make_home() {
-    Land land = empty_land(true, 760, 440);
-    const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}};
+Land make_home(bool yard) {
+    Land land = yard ? empty_land(true, kYardWidth, 552) : empty_land(true, 760, 440);
+    const Line path{{330, 262}, {420, 280}, {560, 296}, {760, 300}, {960, 310}};
     size_t i = 0;
     for (int row = 0; row < land.rows; row++) {
         for (int column = 0; column < land.columns; column++, i++) {
             const double x = (column + 0.5) * kCell, y = (row + 0.5) * kCell;
             const bool on_path = beside(x, y, path).far < 17 || length((x - 330) / 118, (y - 236) / 44) < 1 ||
-                                 length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25 || is_way_to_door(x, y);
+                                 length(x - kHouse.hearth.x, y - kHouse.hearth.y) < 25 || is_way_to_door(x, y) || Gate::sweeps(x, y) ||
+                                 length((x - kWoodPile.x - 4) / 1.9, y - kWoodPile.y + 2) < 24;
             land.ground[i] = on_path ? Ground::kPath : Ground::kGrass;
             if (!on_path) land.full[i] = static_cast<float>(clamp(0.25 + 0.6 * noise(x / 60, y / 60, 21), 0.15, 0.8));
-            if (x < 14 || y < 34 || y > land.height - 14 || (x > land.width - 10 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
+            if (x < 14 || y < 34 || y > 426 || x >= 760 || (x > 750 && std::fabs(y - 300) > 40)) land.solid[i] = 1;
             land.when[i] = land.green[i] = 9;
         }
     }
@@ -408,6 +412,8 @@ Land make_home() {
     land.things.push_back({Thing::kBench, kHouse.bench.x, kHouse.bench.y, 0, 0, 0, 0});
     block(land, kHouse.hearth.x, kHouse.hearth.y - 2, 8);
     block(land, kHouse.bench.x, kHouse.bench.y - 4, 10);
+    Gate::build(land);
+    build_wood_pile(land);
     land.mark_shelter();
     return land;
 }

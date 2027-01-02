@@ -17,14 +17,21 @@ It prints Markdown and leaves the tables and readings under `.build/cost`.
 
 ## Is a change slower?
 
-Run `python3 tools/reclaim.py cost --compare BEFORE AFTER` with the paths of two programs built with the paired clock.
-Both play the whole walk at Full, 1920 by 1080. One waits while the other draws 180 steps. They switch who goes first on the next 180.
-The clock starts after each handoff. The first picture of each land stays in the two CSV files and out of the comparison.
-The report is in `.build/cost/paired.md`. Different routes stop the comparison.
+Run `python3 tools/reclaim.py cost --compare BEFORE AFTER yard` with the paths of two programs built with the moving clock.
+Leave out `yard` for the whole walk. Choose `heath` for both states of the land, `dry` before the spring opens or `awake` afterwards.
+Use `lake` for the bowl and its rim after the spring opens. The rim extends 60 land pixels on the short axis.
+
+Both programs play every step. They draw at Full, 1920 by 1080, only where asked and only when she moves or arrives.
+For a hitch while she stands still, use `full`. The two programs take turns of 30 steps and swap the lead each turn.
+The clock starts after the handoff. After two minutes the next handoff gives the card back to anyone waiting.
+Even if a program stalls we stop it within three minutes. Run the command directly so it can give up its place.
+The two CSV files keep arrivals. The report in `.build/cost/paired.md` leaves those out. Different routes stop the comparison.
 
 We count late pictures over 1/60 s. Positive differences mean more time or more late pictures after the change.
-Neighbours can share one long interruption. We keep each 360-step section together and [resample blocks](https://otexts.com/fpp3/advanced.html#bootstrapping-and-bagging)
+Neighbours can share one interruption. We keep each 60-step section together and [resample blocks](https://otexts.com/fpp3/advanced.html#bootstrapping-and-bagging)
 2,000 times. The middle 95% of the differences gives a range. If it crosses zero, try again before calling it a win or a loss.
+Choose the widest useful range for the mean difference before starting. The default is 0.5 ms. Use `--limit 0.1` for a smaller change.
+If the range is wider or fewer than ten sections have pictures, the report says it cannot tell and gives no table.
 A load that lasts several sections or favours one program can still fool this check. It measures play with the menus closed.
 
 ## What the walk measures
@@ -185,6 +192,78 @@ The separate walk starts without drawing the title first. Its first yard picture
 
 Both lake runs were slowest at step 11,617 near 879,582. Fewer pictures missed their turn, but the median and memory rose.
 These are single walks on a shared machine. We cannot assign that difference to the new engine alone.
+
+### When a shore grows
+
+How can one plant change without making the whole shore wait?
+
+| Who | What they tried and what got in the way | What we take |
+| --- | --- | --- |
+| [Guerrilla, Horizon Zero Dawn](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn) | Independent placement layers still waited on one another. They reordered work to cut needless waits, even at the cost of extra density maps. | Separate the plants that change independently. |
+| [Sucker Punch, Ghost of Tsushima](https://videodb.org/procedural-grass-in-ghost-of-tsushima/Ibe1JBF5i5Y) | Keeping every grass tile in flight cost too much memory. Eight tiles fit in the buffer. Four draw while four more are prepared. | Keep only living plants. Reuse space when one goes. |
+| [Factorio](https://factorio.com/blog/post/fff-333) | Moving the terrain by copying it all took up to 5 ms on an integrated chip. They kept the old pixels and updated exposed strips. | Keep the parts that have not changed. |
+| [Unreal Engine](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-console-variables-reference) | Registering everything together can stall play. The default limit for registering actors is 5 ms per picture. | Measure a burst as well as a walk. Five ms would spend much of our spare time. |
+| [Voxel Tools](https://voxel-tools.readthedocs.io/en/latest/performance/) | An initial OpenGL call could take 15 ms and eat the entire 8 ms allowance. | Time building the shape separately from sending it and waiting for the chip. |
+
+One growing plant used to make us build all of them again. Now each keeps its corners until its size, height or appearance changes.
+They still go into one block in the same order. Leaves that land can change the block without growing the plants again.
+
+A test on this PC built 27 rafts together in 25.28 ms. Changing one of them then took 1.29 ms, including the copy.
+Eight rafts took 7.12 ms and eight thorn patches took 14.10 ms. These are times on the processor alone.
+Up to nine shapes change together on a roll. Nine new rafts took 11.20 ms on the busy PC.
+When more than nine need work together we take five per picture until we catch up. A thorn counts twice.
+We start the next picture with the first that did not fit.
+The rules keep running. Each plant takes its size at that moment.
+Run `python3 tools/reclaim.py check look_growing` to check the work and the order. The test prints times and never fails because the PC was busy.
+
+On the new walk the root goes on her roll at step 22,022. Count the next 3,000 pictures after three seconds of settling.
+The old range now misses the lake. At Full, 2560 by 1440, with the program on D, the scripted controller took the same steps on both runs.
+We compared the plant code of `6be524b2` and `0c64a543` in turns of 180 steps. A local probe timed the call to `show_growth`.
+It drew every picture after binding the root and skipped the autumn morning.
+
+| Steps 22,202 to 25,201 | Middle ms | P99 ms | Worst ms | Over 16.67 ms | Late with plants over 5 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Whole picture before | 20.12 | 41.80 | 84.90 | 2,650 | 477 |
+| Whole picture after | 19.84 | 37.03 | 66.45 | 2,611 | 17 |
+| Growing plants before | <0.01 | 11.49 | 18.09 | | |
+| Growing plants after | <0.01 | 4.35 | 11.87 | | |
+
+The PC was busy. Even after the change the whole picture missed 60 a second most of the time.
+The worst picture on both walks was step 23,138. Plants took 0.16 ms of it after the change.
+Up to 17 plants were there. None waited a turn. The two pictures at steps 22,303 and 24,077 matched byte for byte.
+To repeat the route, run `python3 tools/reclaim.py cost full` and take the 1440p rows from `.build/cost/full-frames-1440.csv`.
+That draws the whole story and counts growing plants under figures and effects. The separate plant clock was only in the probe.
+
+### At the mill on 2 January 2027
+
+The lake runs above shared the processor with a Linux VM. We did not record its share then.
+Here we counted it in busy threads out of 24. We sampled two seconds before the walk, during it and two seconds after.
+We held all three build places and the card for 39 seconds for the two runs without builds. The VM used less than a fifth of a thread then.
+Other work continued. At 1440p the processor was busier without our builds. These runs cannot tell us what the builds alone cost.
+
+Local build of `30d893a5` on NVMe, Full. The driver kept its cache. A local probe began on the heath at 378,894 with the clock at 0.25.
+The water had been back for 0.20 days. Let 720 steps pass, draw 120 standing pictures, then walk east and west in turn for one second each at stick 0.67.
+Time 600 pictures. The mill, brook, two people and plants are in view. Time the chip on the next 120 pictures of the same walk.
+The main thread and chip clocks overlap. Do not add them. The thread clock includes the driver.
+
+| Size | Other build places in use | Median ms | P99 ms | Worst ms | Over 16.7 ms | Mean thread ms | Mean chip ms | PC load | Linux threads before / during / after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2560 by 1440 | 0 | 9.70 | 16.95 | 32.61 | 7 | 6.35 | 3.75 | 59% | 0.01 / 0.14 / 0.01 |
+| 2560 by 1440 | 3 | 8.49 | 15.01 | 65.94 | 2 | 5.44 | 3.45 | 50% | 0.46 / 0.94 / 1.14 |
+| 1920 by 1080 | 0 | 7.01 | 11.05 | 14.64 | 0 | 4.58 | 2.34 | 31% | 0.19 / 0.18 / 0.16 |
+| 1920 by 1080 | 1 | 7.86 | 12.36 | 14.57 | 0 | 5.55 | 2.39 | 32% | 3.00 / 2.08 / 1.02 |
+
+At 1440p both medians leave room, but neither P99 meets our 12 ms target. The ground and walls cost the chip 1.88 ms on average without builds.
+The 65.94 ms picture first asked for the footprints shader. The usual walk prepares it in the yard. This probe went straight to the heath.
+The worst picture without builds came at 372,894. No new shader appeared there.
+
+### Why the controller waits
+
+With the pad and seed 7 we measured 12,554 steps at `e1a40ba9` and 33,270 after [the slow return of the water](https://github.com/saschb2b/reclaim/pull/102) at `89e3efa7`.
+Both tests played to the end without drawing. On `30d893a5` the same test takes 33,273 steps. The controller now rests until the pod opens and it is day.
+It reaches the east bank at 1300,781 in an east wind. It waits there for a strong west wind for 14,904 steps.
+During the fight it pushes north against the bank at 826,694 for another 5,842 steps. The old one goes back under the mud.
+The fight retries after 150 seconds. The check still plays the whole route. A comparison can leave the stopped pictures out.
 
 ### The whole walk
 

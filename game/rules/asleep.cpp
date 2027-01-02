@@ -1,0 +1,239 @@
+// The title and the first two games in the yard. A journey remembers the part and the ground she swept.
+#include "game/rules/bench.h"
+
+namespace reclaim {
+
+namespace {
+constexpr double kStep = 1. / 60;
+using Gran = State::Gran;
+using Hat = State::Hat;
+}
+
+void Bench::at_gate() {
+    way = {kGate};
+    game.hero.x = kGate.x, game.hero.y = kGate.y;
+    game.wind.a = std::atan2(kSeat.y - kGate.y, kSeat.x - kGate.x);
+    game.hero.dir = game.wind.a;
+}
+
+void Bench::open(State::Part part) {
+    if (part == State::kAutumn) return leaves();
+    if (part == State::kRiver) return river();
+    // The tea table has its place here as soon as the room is ready.
+    if (part == State::kTable) part = State::kTwelve;
+    const bool keep = part == State::kAgain || (part == State::kSix && game.opening == part);
+    auto before = std::move(game.land.ground);
+    game.events.clear();
+    begin(part == State::kTwelve ? kTwelve : part == State::kGrown ? kGrown : part == State::kSwapped ? kSwapped : kSix);
+    Gate::build(game.land);
+    if (keep && before.size() == game.land.cells()) {
+        for (size_t i = 0; i < before.size(); i++)
+            if (game.land.ground[i] == Ground::kStraw && before[i] == Ground::kPath) game.land.ground[i] = Ground::kPath;
+    }
+    if (part == State::kAgain) begin(kAgain);
+    game.opening = part;
+    game.hearth_lit = part == State::kSix || part == State::kAgain;
+    game.people.emplace_back();
+    auto& her = game.people.front();
+    her.x = gran.x, her.y = gran.y, her.dir = kPi, her.seat = true;
+    game.hat.at = kSeat;
+    returning = false;
+    hand = kFree;
+    flying = 0;
+    held = 0;
+    enter(kArrives);
+    at_gate();
+    auto& h = game.hero;
+    if (part == State::kTwelve) {
+        h.x = 396, h.y = 226, h.dir = 1.5, h.sits = true;
+        Person harm;
+        harm.kind = Person::kFenna;  // the small stand-in
+        harm.x = kGate.x, harm.y = kGate.y, harm.small = true;
+        game.people.push_back(harm);
+        game.gate = 1;
+    }
+    if (part >= State::kGrown) game.wet = 0.8;
+    if (part == State::kSwapped) {
+        h.x = kSeat.x, h.y = kSeat.y, h.dir = kPi;
+        her.seat = false;
+        game.hat.wearer = Hat::kTaper;
+        game.cup_broken = true;
+        game.begin_talk(Talk::kMyTurn, 0);
+        prints.clear();
+        enter(kCreeps);
+    }
+    pose();
+}
+
+void Bench::next_part() {
+    const bool down = held > 0;
+    switch (game.opening) {
+    case State::kSix: open(State::kAgain); break;
+    case State::kAgain: case State::kTable: open(State::kTwelve); break;
+    case State::kTwelve: open(State::kGrown); break;
+    case State::kGrown: open(State::kSwapped); break;
+    case State::kSwapped: open(State::kAutumn); break;
+    case State::kAutumn: open(State::kRiver); break;
+    default: break;
+    }
+    if (down) held = 60;  // release before leaving another part
+}
+
+void Bench::pose() {
+    auto& face = game.gran;
+    auto& her = game.people.front();
+    auto& hat = game.hat;
+    const auto& h = game.hero;
+    const auto next = game.opening == State::kSwapped ? (game.together ? Gran::kTogether : creep.watched ? Gran::kTree : Gran::kCreeps) :
+        !her.seat ? Gran::kChases : hat.wearer != Hat::kGran ? Gran::kBare :
+        peeking && back < 1.5 ? Gran::kPeeks : caught == kJam || scent > 0 ? Gran::kSmells :
+        ear.left > 0 ? Gran::kHears : Gran::kAsleep;
+    face.since = next == face.pose ? face.since + kStep : 0;
+    face.pose = next;
+    face.dir = next == Gran::kHears ? std::atan2(ear.at.y - her.y, ear.at.x - her.x) :
+        next == Gran::kPeeks ? std::atan2(h.y - her.y, h.x - her.x) : her.dir;
+    if (hat.wearer == Hat::kGran) {
+        hat.at = {her.x, her.y};
+        hat.height = next == Gran::kPeeks ? 30 : 22;
+    } else if (hat.wearer == Hat::kTaper) {
+        hat.at = {h.x, h.y};
+        hat.height = game.opening == State::kSwapped ? (hat.lifted ? 28 : 17) : 15;
+    }
+}
+
+void Bench::play(Input input) {
+    game.events.clear();
+    held = input.skip ? std::min(61, held + 1) : 0;
+    game.skip = held < 60 ? held / 60. : 0;
+    if (held == 60) return next_part();
+    if (game.opening == State::kAutumn) return autumn(input);
+    if (game.opening >= State::kTwelve) {
+        later(input);
+        if (game.at_bench && !game.autumn) pose();
+        return;
+    }
+    if (chasing()) chase(input);
+    else if (game.talk.on()) {
+        const int which = game.talk.which;
+        listen(input);
+        if (game.gran.let_go >= 0) game.gran.touch += kStep, game.gran.let_go += kStep;
+        if (!game.talk.on()) {
+            if (which == Talk::kGotYou) {
+                returning = true;
+                back = 2;
+                game.gran.touch = game.gran.let_go = -1;
+            } else return next_part();
+        }
+    } else play_six(input);
+    pose();
+}
+
+void Bench::play_six(Input input) {
+    auto& h = game.hero;
+    game.near = {};
+    if (back > 0) {
+        game.step(kStep, {});
+        const bool peeks = peeking;
+        step(input);
+        if (peeks && !peeking && back > 0) game.gran.looks_back = true;
+        if (!back) {
+            game.gran.looks_back = false;
+            if (returning) {
+                returning = false;
+                begin(kAgain);
+                at_gate();
+                game.opening = State::kAgain;
+            } else call(yard_lines::kAsleep);
+        }
+        return;
+    }
+    if (hand != kFree) return touch_her(input);
+    const bool first = !elapsed && round == kSix;
+    if (way.size() == 1 && !input.x && !input.y) {
+        if (round == kSix) {
+            game.step(kStep, {});
+            game.puffs.clear();
+        }
+        if (first) call(yard_lines::kAsleep);
+        elapsed += kStep;
+        return;
+    }
+    const bool touch = input.act;
+    input.act = false;
+    step(input);
+    if (first) call(yard_lines::kAsleep);
+    if (back) {
+        call(caught == kJam ? yard_lines::kJam : yard_lines::kFeet);
+        return;
+    }
+    if (round == kAgain && game.wind_at(kHouse.hearth.x, kHouse.hearth.y).x > 12 && game.wind.t > 2.45) {
+        game.hat.wearer = Hat::kNobody;
+        call(yard_lines::kHat);
+        return;
+    }
+    if (line_left == 2 && !line.empty()) game.say(speaker, line);
+    if (round != kSix || !near()) return;
+    game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
+    if (!touch) return;
+    game.near = {};
+    hand = h.x < kBeside.x - 6 ? kAround : kLast;
+    reaches = 0;
+}
+
+// She has won as soon as the button goes down. The rest of the way she goes by herself, and her hand stays for as long as the button does.
+void Bench::touch_her(const Input& input) {
+    constexpr double kPace = 98, kLongest = 2, kTap = 0.9;
+    constexpr double kTurned = -kPi + 25 * kPi / 180;  // to the back of Gran's head
+    auto& h = game.hero;
+    auto& face = game.gran;
+    const Point from{h.x, h.y};
+    game.step(kStep, {});
+    if (hand == kLies) {
+        face.touch += kStep;
+        if (input.hold || face.touch < kTap) return;
+        hand = kFree;
+        face.let_go = 0;
+        game.begin_talk(Talk::kGotYou, 0);
+        return;
+    }
+    reaches += kStep;
+    if (hand == kAround) {
+        if (game.walk_to(h, kBeside.x, kBeside.y, kPace, kStep) < 2 || reaches > kLongest) hand = kLast;
+    } else {
+        // The ground is closed this near to the bench, so nothing but this takes her there.
+        const double x = kShoulder.x - h.x, y = kShoulder.y - h.y, far = length(x, y), step = std::min(kPace * kStep, far);
+        if (far > step) h.x += x / far * step, h.y += y / far * step;
+        else h.x = kShoulder.x, h.y = kShoulder.y, hand = kLies, face.touch = 0;
+        h.dir = hand == kLies ? kTurned : h.dir + turn(h.dir, far > 8 ? std::atan2(y, x) : kTurned) * 0.3;
+    }
+    h.moves = hand != kLies;
+    h.walked += length(h.x - from.x, h.y - from.y);
+    record({h.x, h.y});
+}
+
+void Bench::chase(Input input) {
+    input.ember = input.roll = input.sweep = input.stone = input.act = false;
+    game.step(kStep, input);
+    flying += kStep;
+    auto& hat = game.hat;
+    auto& her = game.people.front();
+    const auto& h = game.hero;
+    // The gust lifts it first. It skips twice along the path and comes to rest there.
+    const double t = std::min(1., flying / 2.6);
+    const double along = 1 - (1 - t) * (1 - t);
+    hat.at = {kSeat.x + 306 * along, kSeat.y + 46 * along};
+    hat.height = t < 0.5 ? 22 * (1 - 2 * t) + 32 * std::sin(kTau * t) :
+        26 * (1 - t) * std::abs(std::sin(2 * kTau * t));
+    hat.rolled = std::max(0., along - 0.75) * 306;
+    if (her.seat && flying >= 0.5) {
+        her.seat = false;
+        her.x += 16, her.y += 8;
+    }
+    if (!her.seat && length(hat.at.x - her.x, hat.at.y - her.y) > 27)
+        game.walk_to(her, hat.at.x - 22, hat.at.y, 74, kStep);
+    if (hat.height > 8 || length(hat.at.x - h.x, hat.at.y - h.y) > 16) return;
+    hat.wearer = Hat::kTaper;
+    game.begin_talk(Talk::kTooBig, 0);
+}
+
+}  // namespace reclaim

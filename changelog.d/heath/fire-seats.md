@@ -1,0 +1,1 @@
+- **Nobody at the fire sits in the smoke any more.** When the evening turns, Okka and the others get up and go round to the other side.

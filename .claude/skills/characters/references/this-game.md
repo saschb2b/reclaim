@@ -10,8 +10,8 @@ This page is ours. The others in this folder come from Beyond as they are there 
 | The game's camera | 56 degrees down. Something 10 units high shows about 6, one that is 10 units further south about 8 |
 | True size | 5 pixels for a unit in a picture of 1280x960, so Taper is about 100 pixels high. Show a figure three times as large beside it |
 | Ground | Peat, dust, sand, mud, grass, shallow water, boards, by day, at night beside a fire, and in the rain |
-| Light | The engine's own, in steps. No part of a figure throws a shadow on another part |
-| Line | Near-black, .34 units around and .18 inside, for everybody (`kAround` and `kInside` in `engine/view/hero_figure.cpp`) |
+| Light | Still in steps, and no part of a figure throws a shadow on another part. `light` makes it soft, so paint no light and no shade into a picture |
+| Line | Still near-black, .34 units around and .18 inside. It goes, so a shape has to be clear without it (`kAround` and `kInside` in `engine/view/hero_figure.cpp`) |
 
 ## Taper's numbers
 
@@ -125,6 +125,7 @@ They are in `engine/tools/models/hero` and most come from Beyond. They need Pyth
 | --- | --- |
 | The clay of the whole cast, or of some, right into the game | `python clay.py mud sheep` |
 | The pack: its body, all of its movements and what grows on it, and the bed that it leaves, right into the game. With a folder a sheet of its states, too. `few=3 meets=330` in `shot` lets three of them hunt by the rules while she strikes back | `python hollow.py FOLDER` |
+| The chick that goes with Taper, right into the game. With a name a sheet of its states, too | `python chick.py OUT.png` |
 | One of them from the game's camera, without the game: a column for each pose, a row for each way that it is turned, and `black` for the shape alone | `python look.py OUT.png wolf sleeps,lifts,crouches@1 0,60,180 5 black` |
 | What got up out of the ground of the heath: six rough answers, each in seven states, in its material and in black. Then `RECLAIM_FILES=FOLDER/hollow shot …` shows it in the grass of the game in the place of the pack | `python risen.py FOLDER turf,hollow` |
 
@@ -164,4 +165,5 @@ These happened to Taper. Whoever makes the next one begins with them.
 | About to leap, and it looked like one at rest | The black shapes of all states beside each other | Chest down, rump and tail up: a shape that nobody has who rests |
 | "This seems like an AI-driven thing": a lantern as what somebody is, a belt full of things | Any | Gone, and the trade that they stood for as well |
 | The pack like tapirs, then like seals | The game's camera, in black | No animal as a model any more: what has got up here, and hunts by scent? |
+| "They do look like Playmobil figures" | The painted board of the story, large | No people out of balls and tubes any more. In the game they get a body like Taper's. In a concept picture they are small and made of a few strokes, and [in a storyboard](../../writing/references/storyboard.md#how-it-is-drawn) each one is drawn as a whole |
 | Struck with the back of the blade | The game's camera, in a blow | The blade turned over |

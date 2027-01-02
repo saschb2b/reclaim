@@ -1,7 +1,10 @@
 // The same short walk with two pairs of hands. Count what the rules did and keep the pictures that a player saw.
 #pragma once
 
+#include <cstdio>
+
 #include "draw/graphics.h"
+#include "game/play/film.h"
 #include "game/play/hand.h"
 #include "game/play/journey.h"
 #include "game/play/map_page.h"
@@ -10,10 +13,16 @@
 namespace reclaim {
 
 class LandView;
+int opening_pictures();
 
 class Trial {
 public:
-    explicit Trial(const std::string& folder) : folder_(folder) {}
+    Trial(const std::string& folder, Film& record) : opening(record), folder_(folder) {}
+    ~Trial() { if (film_out_) opening.close(film_out_); }
+    Film& opening;
+    bool asleep = false;
+    bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
+    bool finish_yard();
     bool film = false, buttons = false, turns = false;
     bool talks = false, night = false;  // people speak while she walks, by day or in a wet night
     bool okka = false, rows = false;    // or Okka and Taper speak in turn, or there are lines of up to four rows
@@ -44,6 +53,9 @@ public:
     int last() const { return push ? 389 : first_ == 13 ? 660 : first_ + 350; }
 
 private:
+    FILE* film_out_ = nullptr;
+    std::vector<uint8_t> pixels_;
+    std::vector<double> costs_;
     std::string folder_;
     int first_ = 0;
     bool walked_ = false, thrown_ = false, swept_ = false;

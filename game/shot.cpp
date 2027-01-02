@@ -1,5 +1,5 @@
 // Pictures of the land without a window that anybody sees: shot OUT.png key=value ...
-//   q=2 (quality 0-3)  land=dry|awake|home  x= y= (where she is)  clock= (0-1, or how dark it is at home)  days= (since the stone was lifted, up to 3.9)
+//   q=2 (quality 0-3)  land=dry|awake|home|yard (that of the opening, which goes on beyond its gate)  x= y= (where she is)  clock= (0-1, or how dark it is at home)  days= (since the stone was lifted, up to 3.9)
 //   film=KEYS.txt (a film of that instead of a picture, see `Key`)  to=COMMAND (a program that reads its pictures one after the other, 30 for each second, four bytes for each point)
 //   wind_on= root_on= (the skill that has that piece)  do=STEP:ACT,STEP:ACT (more than one act. A number: she walks there from now on, stand: she stops, run and walk: she holds the button from then on or lets it go)
 //   foe= (so far before her lies a wolf)  foes=3 (so many are around her instead, awake and after her, the first one that far away)
@@ -8,6 +8,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
+//   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -18,6 +19,8 @@
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
+//   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
+//   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
 #include <cctype>
@@ -33,6 +36,7 @@
 
 #include "core/png.h"
 #include "game/look/land_view.h"
+#include "game/play/yard_props.h"
 #include "game/rules/bank.h"
 #include "game/rules/coming.h"
 #include "game/rules/waterworks.h"
@@ -173,7 +177,13 @@ int main(int argc, char** argv) {
 
     reclaim::Rules rules;
     const std::string land = word("land", "dry");
-    if (land == "home") rules.start_home();
+    const bool is_yard = number("yard", 0) > 0;
+    if (is_yard) {
+        reclaim::Bench bench;
+        bench.open();
+        rules = bench.game;
+        rules.hero.young = true;
+    } else if (land == "home" || land == "yard") rules.start_home(land == "yard");
     else rules.start_heath(land == "awake" && !given.count("days"));
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
@@ -189,6 +199,13 @@ int main(int argc, char** argv) {
     if (rules.is_home() && !rules.people.empty() && given.count("her_x")) rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0);
     rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
+    if (!is_yard || given.count("gate")) rules.gate = number("gate", 1);
+    if (given.count("tea")) {  // tea=GRAN,TAPER,SUGAR from 0 to 1, and a spoon is in each cup that is below 0
+        double told[3] = {0.9, 0.9, 0};
+        std::sscanf(word("tea", "").c_str(), "%lf,%lf,%lf", &told[0], &told[1], &told[2]);
+        for (int i = 0; i < 2; i++) rules.tea.in_cup[i] = std::fabs(told[i]), rules.tea.spoon_in[i] = told[i] < 0;
+        rules.tea.sugar = told[2];
+    }
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
     // Some of the pack that have seen her already, all around her
@@ -232,7 +249,7 @@ int main(int argc, char** argv) {
     double begun = now();
     ShaderSet shaders(graphics);
     reclaim::LandView view(engine.world, drawing, shaders);
-    view.open(size, quality);
+    view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);
     begun = now();
     // Linking alone misses the first reflections. Record what the driver actually drew.
@@ -260,6 +277,7 @@ int main(int argc, char** argv) {
         graphics.clear(0xff000000);
         graphics.set_view(0, 0, static_cast<float>(size.width), static_cast<float>(size.height), {0, 0, size.width, size.height});
         view.draw(state, {0, 0, static_cast<float>(size.width), static_cast<float>(size.height)});
+        if (is_yard) reclaim::YardProps{drawing, view, size.width, size.height, size.width / view.camera().width()}.show(state, state.time * 40);
         graphics.reset_target();
         uint8_t pixel[4];
         graphics.read(canvas, {0, 0, 1, 1}, pixel);  // waits for the graphics chip
@@ -319,7 +337,7 @@ int main(int argc, char** argv) {
             if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
         }
         const int ended = wait_for_reader(reader);
-        window.close();
+        view.close(), window.close();
         return ended;
     }
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
@@ -387,7 +405,7 @@ int main(int argc, char** argv) {
     bool entered = false, left = false;
     for (int step = 0; step < steps + more * every; step++) {
         reclaim::Input pressed;
-        if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = std::cos(rules.hero.dir), pressed.y = std::sin(rules.hero.dir);
+        if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = number("push", 1) * std::cos(rules.hero.dir), pressed.y = number("push", 1) * std::sin(rules.hero.dir);
         if (const auto now_done = acts.find(step); now_done != acts.end()) {
             const std::string& what = now_done->second;
             if (what == "stand") goes = -1;
@@ -416,6 +434,15 @@ int main(int argc, char** argv) {
         }
         if (given.count("days") && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
+        if (is_yard) {
+            using State = reclaim::State;
+            const auto pose = static_cast<State::Gran::Pose>(static_cast<int>(number("gran", 0)));
+            rules.gran.since = step * (1.0 / 60), rules.gran.pose = pose, rules.gran.dir = given.count("gran_dir") ? number("gran_dir", 0) * reclaim::kPi / 180 : std::atan2(rules.hero.y - reclaim::kHouse.bench.y, rules.hero.x - reclaim::kHouse.bench.x);
+            rules.gran.touch = given.count("touch") ? step * (1.0 / 60) : -1, rules.gran.let_go = given.count("let_go") ? step * (1.0 / 60) : -1, rules.gran.looks_back = number("back", 0) > 0;
+            rules.hat.wearer = static_cast<State::Hat::Wearer>(static_cast<int>(number("hat", 0)));
+            if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
+            if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
+        }
         const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();
         if (is_posed) {
             posed = rules;
@@ -475,7 +502,7 @@ int main(int argc, char** argv) {
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     graphics.on_draw = {};
-    window.close();
+    view.close(), window.close();  // in this order: without a context Linux has no functions left to put the land away
     if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
     return check_room && (!left || late) ? 1 : 0;
 }

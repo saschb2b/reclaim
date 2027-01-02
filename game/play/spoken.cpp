@@ -5,7 +5,7 @@ namespace reclaim {
 namespace {
 
 constexpr int kGran = 0, kTaper = -1;
-constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{351, 814};
+constexpr Point kSand{1210, 440}, kCamp{372, 868}, kComes{420, 872}, kBeside{359, 837};  // at night, when Okka sits east of the fire
 
 }  // namespace
 
@@ -25,9 +25,12 @@ Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(pl
             return;
         }
         if (place != kHeath) {  // As Taper comes upon them on the first evening
-            constexpr Point kSeats[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             state.clock = 0.47;
-            for (size_t i = 0; i < std::size(kSeats); i++) state.people[i].x = kSeats[i].x, state.people[i].y = kSeats[i].y;
+            state.wind.a = state.wind.to = kPi, state.wind.lee_is_east = false;  // so they sit where they sit all night
+            for (Person& one : state.people) {
+                const Point seat = state.seat_of(one.kind);
+                one.x = seat.x, one.y = seat.y;
+            }
         }
         if (place == kFire) {
             state.clock = 0.62;
@@ -35,7 +38,7 @@ Spoken::Spoken(Rules& state, Place place, bool night) : state_(state), place_(pl
             return;
         }
         if (place == kOthers) {
-            state.stool = 1, state.stool_at = {348, 830};
+            state.stool = 1, state.stool_at = {356, 853};
             state.talked[Talk::kHat] = static_cast<int8_t>(Talk::steps_of(Talk::kHat));
             state.talked[Talk::kStone] = static_cast<int8_t>(Talk::steps_of(Talk::kStone));
             return;
@@ -141,10 +144,12 @@ bool Spoken::okka(Input& input) {
 // Fenna, Tjark twice, and Jelle, one after the other
 bool Spoken::others(Input& input) {
     constexpr Person::Kind kOrder[] = {Person::kFenna, Person::kTjark, Person::kTjark, Person::kJelle};
-    constexpr Point kSpots[] = {{345, 792}, {357, 846}, {357, 846}, {334, 772}};
     if (beat_ == 4) return t_ < 60;
     if (t_ == 0 && (beat_ == 0 || kOrder[beat_] != kOrder[beat_ - 1])) {
-        stand(kSpots[beat_].x, kSpots[beat_].y, kPi);
+        // Behind the seat, as the fire sees it
+        const Point seat = state_.seat_of(kOrder[beat_]);
+        const double out = std::atan2(seat.y - reclaim::kFire.y, seat.x - reclaim::kFire.x);
+        stand(seat.x + 25 * std::cos(out), seat.y + 25 * std::sin(out), out + kPi);
         jumped_ = true;
     }
     input.act = t_ == 60;

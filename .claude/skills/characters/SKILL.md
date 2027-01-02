@@ -12,10 +12,12 @@ description: Make, polish or judge anything that lives in this game, all of it m
 1. **A body and not a costume.** It has weight, joints, a neck, hips. Cloth, hair and fur hang on it and follow the wind of the land.
 2. **Large where it speaks.** A grown-up is about three heads high. Head, hands and feet are bigger than life, because one looks from above.
 3. **One idea in the black shape.** From the game's camera one knows at once who that is, and what they are about to do.
-4. **One dark line,** a thinner one inside, of the same width on a hen and on a giant.
-5. **Light in steps:** two or three tones with clear borders. The light is that of the place, whether sun, cloud, fire or lightning.
+4. **No line around them.** Tone and light set them apart from the ground. Where two cloths meet there is a fold.
+5. **Soft light, and it is that of the place:** sun, cloud, fire or a blue night. It goes over into shade without a step, and each material answers in its own way. The owner found our steps and lines ["very harsh"](../../../docs/DIRECTION.md), and `light` takes them out.
 6. **Two quiet colours and a loud one.** Large areas are calm. Detail is a spice at the head, the chest and the hands.
 7. **Somebody.** Age, trade, temper, one habit. Each thing about them answers "why do *they* have this?" Nobody carries a lantern or a belt full of things: the owner sees the habit of a machine in both, and "a character is not defined by a lantern".
+
+**Nobody looks like a toy.** The owner refused the people in our first painted board: "I don't want to have characters here that look like baby toys. We are building here an actual game with a heartbreaking story." What made toys of them was a ball for a head, two dots for a face, arms like tubes, clothes that were only a colour, and one body for everybody. None of it comes back, in clay or in paint.
 
 **Hers alone** are the wide flat hat, the tapers, the plait, the coat with the orange lining, the glove and the long knife. Nobody else gets one of these, and nobody is Taper with another face.
 
@@ -35,7 +37,7 @@ Two kinds of life share this world ([what is known about them](../../../docs/GAM
 - **One reads them before they act.** Each thing that can hurt has a pose of its own before it, which is a different black shape, for as long as the rules say.
 - **They have a day.** They sleep, drink, scratch, look after each other. The movements for that come before the second kind of attack.
 - **No evil faces.** They live here and want something. What is frightening about them is what they can do.
-- **A boss is large, not loud.** The same line and the same tones, one idea, and a part of the land itself.
+- **A boss is large, not loud.** The same light, one idea, and a part of the land itself.
 
 ## The order of work
 
@@ -56,10 +58,11 @@ Two kinds of life share this world ([what is known about them](../../../docs/GAM
 
 From the game's camera, towards and away from you, then front, side and back, in black and in grey, at true size and three times as large:
 
-- [ ] Beside Taper: the same line, the same tones, the same hand?
+- [ ] Beside Taper: the same light, the same care, the same hand?
 - [ ] In black: who is it, and what are they about to do?
 - [ ] No wedge, dent or drawn-on feature in the face from above
 - [ ] One body under the clothes: neck, shoulders, waist and hips
+- [ ] Face and back say how old they are and what they feel
 - [ ] A friendly face at rest, unless this one has a reason
 - [ ] Empty hands hang open, hands that hold have fingers round it, and each thing is fastened somewhere
 - [ ] The stance suits nobody else. Only danger, load or age bends knees

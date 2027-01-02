@@ -1,0 +1,304 @@
+// Both hands go through the game's own buttons. Vary which foot she starts on in each direction.
+#include <cstdio>
+
+#include "game/bench_walk.h"
+#include "game/play/hand.h"
+#include "game/play/journey.h"
+
+using namespace reclaim;
+
+namespace {
+
+bool tries(bool keys, BenchWalk::Way way, State::Part part) {
+    int won = 0, smell = 0, feet = 0, steps = 0;
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    int tick = 0;
+    for (int seed = 1; seed <= 40; seed++) {
+        Bench b(seed);
+        b.open(part);
+        auto& g = b.game;
+        g.hero.stride = 30. * (seed - 1) / 40;
+        Hand hand;
+        BenchWalk walk;
+        for (int i = 0; i < 1800; ++i) {
+            Input in = i < 2 ? Input{} : walk.press(b, way);
+            if (b.chasing()) {
+                FirstGame chase;
+                in = chase.press(b);
+            }
+            press(devices, keys, in);
+            devices.begin_step(tick++);
+            b.play(hand.read(devices, g));
+            steps++;
+            if (b.back || g.talk.on()) break;
+        }
+        smell += b.caught == Bench::kJam;
+        feet += b.caught == Bench::kFeet;
+        won += g.talk.which == (part == State::kSix ? Talk::kGotYou : Talk::kTooBig);
+        if (won + smell + feet != seed) {
+            std::printf("stuck at %.0f %.0f seed %d, way %d, part %d\n", g.hero.x, g.hero.y, seed, way, part);
+            devices.stop();
+            return false;
+        }
+        // A straight walk can make two sounds while the wind is still falling.
+        // Whoever Gran heard must get a second try, even if the gust came on the way back.
+        if (b.back) {
+            FirstGame retry;
+            for (int i = 0; i < 1200 && !g.talk.on(); ++i) {
+                press(devices, keys, retry.press(b));
+                devices.begin_step(tick++);
+                b.play(hand.read(devices, g));
+            }
+            if (!g.talk.on() || b.catches != 1) {
+                std::printf("could not try again after seed %d, way %d, part %d\n", seed, way, part);
+                devices.stop();
+                return false;
+            }
+        }
+    }
+    devices.stop();
+    std::printf("%s part %d way %d: %d/40, nose %d ear %d, %.2f seconds\n", keys ? "keys" : "pad", part, way, won, smell, feet, steps / 2400.);
+    if (part == State::kAgain) return way == BenchWalk::kStraight ? feet > 0 && won > 0 && !smell : won == 40;
+    if (way == BenchWalk::kStraight) return smell == 40;
+    // The gate sets where her first foot falls. A few lucky steps are possible.
+    if (way == BenchWalk::kStraw) return won > 0 && won < 8 && feet == 40 - won;
+    return won == 40;
+}
+
+bool read_at_leisure() {
+    Bench b;
+    b.open(State::kTwelve);
+    b.play({});
+    auto& g = b.game;
+    if (g.talk.which != Talk::kButter || g.saying.who != 0) return false;
+    const auto first = g.saying.text;
+    for (int i = 0; i < 1800; ++i) b.play({});
+    if (g.saying.text != first || g.talk.step || g.has_stone) return false;
+    Input next;
+    next.act = true;
+    b.play(next);
+    return g.talk.step == 1 && g.saying.who == 1 && g.saying.there();
+}
+
+bool waits() {
+    Bench b;
+    b.open();
+    Input skip;
+    skip.skip = true;
+    for (auto part : {State::kSix, State::kAgain, State::kTwelve, State::kGrown}) {
+        for (int i = 0; i < 1800; ++i) b.play({});
+        if (b.game.opening != part || b.catches || b.chasing()) return false;
+        for (int i = 0; i < 59; ++i) b.play(skip);
+        if (b.game.opening != part || b.game.skip < 0.98) return false;
+        b.play({});
+        if (b.game.skip || b.game.opening != part) return false;
+        for (int i = 0; i < 120; ++i) b.play(skip);
+    }
+    if (b.game.opening != State::kSwapped) return false;
+    b.play({});
+    for (int i = 0; i < 60; ++i) b.play(skip);
+    if (b.game.opening != State::kAutumn) return false;
+    b.play({});
+    for (int i = 0; i < 60; ++i) b.play(skip);
+    return !b.game.at_bench && b.game.opening == State::kRiver && b.game.hero.jar;
+}
+
+bool years(bool keys, State::Part part, int how) {
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    int tick = 0, passed = 0;
+    for (int seed = 1; seed <= 40; ++seed) {
+        Bench b(seed);
+        b.open(part);
+        auto& g = b.game;
+        FirstGame walk;
+        walk.looks = how ? 3 : 0;
+        Hand hand;
+        bool knocked = false, cup = false, gate = false, stick = false, step = false;
+        int delay = 0;
+        for (int i = 0; i < 3600 && g.opening == part; ++i) {
+            Input in = walk.press(b);
+            if (part == State::kTwelve) {
+                if (g.hero.sits && !g.has_stone) in.stone = i == seed;  // too early
+                if (g.has_stone && in.stone) in.x = how ? 1 : -1;
+                if (!g.hero.sits && delay++ < how * 240 + seed) in = {};
+            } else if (part == State::kGrown && !g.talk.on()) {
+                if (!b.near()) in.act = i == seed;
+                else if (delay++ < how * 300 + seed) walk.touched = 0, in.act = false;
+            } else if (how && g.talk.which == Talk::kTree && delay++ < seed) in = {};
+            press(devices, keys, in);
+            devices.begin_step(tick++);
+            const double x = g.people.front().x;
+            b.play(hand.read(devices, g));
+            if (g.gran.frozen && g.people.front().x != x) {
+                devices.stop();
+                return false;
+            }
+            for (const Event& e : g.events) {
+                if (e.kind == Event::kKnock && length(e.x - Bench::kWood.x, e.y - Bench::kWood.y) < 33 && b.ear.drawn) knocked = true;
+                if (e.kind == Event::kGate) gate = true;
+                if (e.kind == Event::kCup && in.act) cup = true;
+                if (e.kind == Event::kStick) stick = true;
+                if (e.kind == Event::kGranStep) step = true;
+            }
+        }
+        const bool right = part == State::kTwelve ? gate && knocked && g.opening == State::kGrown :
+                           part == State::kGrown ? cup && g.opening == State::kSwapped :
+                           stick && step && g.opening == State::kAutumn && (how ? b.prints.size() >= 3 : b.prints.empty());
+        if (right) ++passed;
+        else if (seed == 1) std::printf("part %d stopped at %.0f %.0f, %d %d %d %d %d, %zu prints\n", part,
+            g.hero.x, g.hero.y, knocked, gate, cup, step, stick, b.prints.size());
+    }
+    devices.stop();
+    std::printf("%s part %d way %d: %d/40 in %.2f seconds\n", keys ? "keys" : "pad", part, how, passed, tick / 2400.);
+    return passed == 40;
+}
+
+bool leave(bool keys) {
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    int tick = 0, passed = 0;
+    for (int seed = 1; seed <= 40; ++seed) {
+        Bench b(seed);
+        FirstGame walk;
+        walk.looks = seed % 2;
+        if (walk.looks) b.prints.push_back({1, {369, 253}, false});
+        b.open(State::kAutumn);
+        auto& g = b.game;
+        Hand hand;
+        bool wrong = false, gate = false, heard = false, table = false, coals = false;
+        int swept = 0;
+        double room = 1000;
+        for (int i = 0; i < 5400 && g.opening != State::kJourney; ++i) {
+            Input in = walk.press(b);
+            if (i == seed) in.sweep = in.stone = true;
+            if (i == seed + 210) in.sweep = true;  // no broom yet
+            press(devices, keys, in);
+            devices.begin_step(tick++);
+            const auto real = hand.read(devices, g);
+            if (g.at_bench) b.play(real);
+            else {
+                g.events.clear();
+                g.step(1. / 60, real);
+            }
+            for (const Event& e : g.events) {
+                if (e.kind == Event::kLeaves) swept++;
+                if (e.kind == Event::kGate) gate = true;
+                if (e.kind == Event::kBreath) heard = true;
+            }
+            if (g.at_bench && g.indoors.much == 1) {
+                if (g.hero.jar && !table) {
+                    table = true;
+                    if (g.hero.x < Bench::kJar.x + 9) wrong = true;  // come to the free end
+                }
+                if (g.hearth_lit) coals = true;
+            }
+            if (g.talk.which == Talk::kHat) {
+                for (const Person& one : g.people) {
+                    room = std::min(room, length(one.x - g.hero.x, one.y - g.hero.y));
+                    for (const Person& other : g.people)
+                        if (&one != &other) room = std::min(room, length(one.x - other.x, one.y - other.y));
+                }
+            }
+            if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && !g.knife))) wrong = true;
+        }
+        if (seed == 1 || room < 24) std::printf("closest at the fire %.1f pixels\n", room);
+        if (!wrong && room >= 24 && room < 30 && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
+        else {
+            std::printf("seed %d at %.1f %.1f part %d, leg %d, bank %d, swept %d, gate %d, heard %d, wrong %d\n",
+                        seed, g.hero.x, g.hero.y, g.opening, walk.along, walk.bank, swept, gate, heard, wrong);
+            break;
+        }
+    }
+    devices.stop();
+    std::printf("%s from the empty bench through Okka: %d/40 in %.2f seconds\n", keys ? "keys" : "pad", passed, tick / 2400.);
+    return passed == 40;
+}
+
+bool film(bool keys) {
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    FirstGame walk;
+    Bench b;
+    b.open();
+    Hand hand;
+    auto& g = b.game;
+    int i = 0;
+    int breaths = 0;
+    for (; i < 14400 && g.opening != State::kJourney; i++) {
+        press(devices, keys, walk.press(b));
+        devices.begin_step(i);
+        const Input in = hand.read(devices, g);
+        if (g.at_bench) b.play(in);
+        else {
+            g.events.clear();
+            g.step(1. / 60, in);
+            for (const Event& e : g.events) if (e.kind == Event::kBreath) ++breaths;
+        }
+        if (g.saying.there() && !g.saying.t) std::printf("%.2f %s\n", i / 60., g.saying.text.c_str());
+    }
+    devices.stop();
+    std::printf("at the fire after %.2f seconds, caught %d, breaths %d\n", i / 60., b.catches, breaths);
+    return g.talked[Talk::kHat] == Talk::steps_of(Talk::kHat) && g.stool == 1 && breaths == 1 &&
+           !g.at_bench && b.catches == 1 && b.prints.size() == 3;
+}
+}  // namespace
+
+// From wherever she reaches Gran, her hand comes to lie on the same spot, and it stays there as long as the button is down.
+bool holds_on() {
+    int tried = 0, longest = 0;
+    for (int i = 0; i < 24; i++) {
+        Bench b(7);
+        b.open(State::kSix);
+        auto& g = b.game;
+        for (int k = 0; k < 3; k++) b.play({-1, 0});
+        const double a = i * kPi / 12;
+        const Point from{Bench::kSeat.x + 28 * std::cos(a), Bench::kSeat.y + 28 * std::sin(a)};
+        if (!g.fits(from.x, from.y, 5, Rules::kOnFoot)) continue;
+        g.hero.x = from.x, g.hero.y = from.y;
+        b.ear = {};
+        Input press;
+        press.act = press.hold = true;
+        b.play(press);
+        if (b.back) continue;  // Gran was faster.
+        tried++;
+        press.act = false;
+        int steps = 0;
+        while (g.gran.touch < 0 && steps < 200) b.play(press), steps++;
+        longest = std::max(longest, steps);
+        for (int k = 0; k < 300; k++) b.play(press);
+        const bool lies = g.hero.x == Bench::kShoulder.x && g.hero.y == Bench::kShoulder.y && !g.hero.moves && !g.talk.on() && g.gran.let_go < 0;
+        b.play({});
+        if (!lies || !g.talk.on() || g.gran.let_go < 0) {
+            std::printf("her hand does not stay, from %.0f %.0f: she is at %.1f %.1f after %d steps\n", from.x, from.y, g.hero.x, g.hero.y, steps);
+            return false;
+        }
+        for (int k = 0; k < 2000 && g.opening == State::kSix; k++) {
+            Input read;
+            read.act = k % 20 == 0;
+            b.play(read);
+        }
+        if (g.opening != State::kAgain || g.gran.touch >= 0) return std::printf("she does not run back\n"), false;
+    }
+    std::printf("Her hand lay on the shoulder from %d sides, after %.1f seconds at most.\n", tried, longest / 60.);
+    return tried >= 10;
+}
+
+int main() {
+    bool ok = waits() && read_at_leisure() && holds_on();
+    for (bool keys : {false, true}) {
+        ok &= film(keys);
+        ok &= leave(keys);
+        for (auto part : {State::kTwelve, State::kGrown, State::kSwapped})
+            for (int how : {0, 1}) ok &= years(keys, part, how);
+        for (auto part : {State::kSix, State::kAgain})
+            for (auto way : {BenchWalk::kStraight, BenchWalk::kStraw, BenchWalk::kWest, BenchWalk::kWait})
+                ok &= tries(keys, way, part);
+    }
+    return ok ? 0 : 1;
+}

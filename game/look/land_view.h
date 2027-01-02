@@ -30,7 +30,7 @@ public:
     LandView& operator=(const LandView&) = delete;
 
     // For a place of this size in the window. What was there before goes with another quality.
-    void open(const beyond::Size& shown, beyond::Quality quality);
+    void open(const beyond::Size& shown, beyond::Quality quality, bool yard = false);
     void close();
     // Another land, or the same one anew
     void begin(const Rules& state);
@@ -58,6 +58,8 @@ public:
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
     void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
+    void look_closely(double x, double y, double size) { close_to_ = {x, y}, close_ = size; }  // at one place, so many times as large. Less than 1: no longer
+    double magnification() const { return closer_; }
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
@@ -100,12 +102,16 @@ private:
     Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
-    bool is_open_ = false, is_ready_ = false, is_new_ = true, room_ready_ = false;
+    bool yard_ = false, is_open_ = false, is_ready_ = false, is_new_ = true, room_ready_ = false;
     LowAir low_air_;
     double much_air_ = 0.34, much_clouds_ = 1;
     RunView run_;
     Point look_{};                          // what would lie in the middle of the picture out of doors,
     Point middle_{};                        // and what does
+    Point company_{};
+    double attention_ = 0, closer_ = 1;
+    Point close_to_{};                      // what it looks at closely, and how much
+    double close_ = 0;
     double ground_ = 0;                     // and how high the camera takes the land to be there
     bool is_ground_new_ = true;
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture

@@ -8,6 +8,7 @@ On the page each picture is one cell of a table: <img src="NAME/01.png" width="4
 import re
 import struct
 import sys
+from collections import Counter
 from pathlib import Path
 
 CELL = re.compile(r'<img src="([^"]+)"[^>]*?alt="([^"]*)"[^>]*><br>\*\*(\d+)\.\*\* (.*?)(?= \|(?: |$))')
@@ -78,7 +79,13 @@ def fold(text, font, wide):
     return [line for line in lines if line]
 
 
-def sheet(page, title, cells, out, columns=2):
+def columns_for(cells):
+    """Three pictures in a row, or two if that leaves fewer gaps at the ends of the chapters"""
+    chapters = Counter(cell[0] for cell in cells).values()
+    return min(3, 2, key=lambda wide: sum(-many % wide for many in chapters))
+
+
+def sheet(page, title, cells, out):
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     fonts = Path(__file__).resolve().parents[4] / 'game/interface'
     small = ImageFont.truetype(str(fonts / 'FiraSansCondensed.ttf'), LETTERS)
@@ -88,7 +95,7 @@ def sheet(page, title, cells, out, columns=2):
         font.set_variation_by_axes([600])
         return font
 
-    tall = WIDE * 9 // 16
+    tall, columns = WIDE * 9 // 16, columns_for(cells)
     rows, last = [], None
     for cell in cells:
         if cell[0] != last or len(rows[-1][1]) == columns:
@@ -123,7 +130,7 @@ def main(given):
     wrong = list(remarks(page, state, cells))
     print('\n'.join(wrong) if wrong else f'{page.name}: {len(cells)} pictures, all there')
     if len(given) > 1:
-        first, last = (int(number) for number in given[2:4]) if len(given) > 3 else (1, len(cells))
+        first, last = (int(number) for number in given[2:4]) if len(given) > 3 else (0, max(cell[3] for cell in cells))
         wide, high = sheet(page, title, [cell for cell in cells if first <= cell[3] <= last], given[1])
         print(f'{given[1]}: {wide} x {high}')
     return bool(wrong)

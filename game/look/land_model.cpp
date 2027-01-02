@@ -9,6 +9,7 @@
 #include "game/look/her_room.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
+#include "game/look/home_things.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
 #include "game/look/trees.h"
@@ -112,7 +113,7 @@ std::vector<uint8_t> slabs_in(const GroundPlan& plan) {
 }
 
 bool is_same(const Look& a, const Look& b) {
-    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane;
+    return a.awake == b.awake && a.garden == b.garden && a.turned == b.turned && a.lit == b.lit && a.taken == b.taken && a.lee_is_east == b.lee_is_east && a.autumn == b.autumn && a.sleeps == b.sleeps && a.inside == b.inside && a.pane == b.pane && a.is_packed == b.is_packed && a.gate == b.gate && a.tea == b.tea;
 }
 
 // What gets green in days would have to be made anew in every picture. Nobody sees it grow, so it has a few states in a day, and each thing changes at a moment of its own.
@@ -237,19 +238,24 @@ double LandModel::at_corner(const std::vector<float>& of, const Piece& piece, do
     return lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), part), lerp(static_cast<double>(at[wide]), static_cast<double>(at[wide + 1]), part), down - row);
 }
 
+LandCorner LandModel::corner_of(const Piece& piece, size_t at) {
+    const size_t wide = static_cast<size_t>(piece.columns + 1);
+    return {piece.left + static_cast<double>(at % wide) * kCell, piece.top + static_cast<double>(at / wide) * kCell, static_cast<double>(piece.inside[at]),
+            static_cast<double>(piece.when[at]), static_cast<double>(piece.green[at]), static_cast<double>(piece.low[at])};
+}
+
 void LandModel::read(Piece& piece) const {
-    constexpr double kSteep = 1.6;  // The banks of the ditch go down faster than those of the lake.
     for (int row = 0; row <= piece.rows; row++) {
         for (int column = 0; column <= piece.columns; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell;
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
-            if (land_.boards.wide > 0) water.inside = std::max(water.inside, kSteep * ditch_at(x, y).inside);
+            if (land_.boards.wide > 0) water.inside = bed_at(x, y);
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
             piece.inside.push_back(static_cast<float>(water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};
             piece.when.push_back(static_cast<float>(coming.water)), piece.green.push_back(static_cast<float>(coming.green));
-            // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
-            if (land_.comes_slowly) piece.low.push_back(static_cast<float>(clamp(0.75 * smooth(-190, -12, water.inside) + 0.9 * (noise(x / 74, y / 58, 47) - 0.5) + 0.35 * (noise(x / 21, y / 17, 48) - 0.5) + 0.12, 0, 1)));
+            if (land_.comes_slowly) piece.low.push_back(static_cast<float>(low_at(x, y, water.inside)));
+            if (land_.comes_slowly) piece.greens.push_back(green_time(corner_of(piece, piece.inside.size() - 1)));
             double shade = 0;
             for (const Thing& thing : land_.things) {
                 if (thing.kind == Thing::kTree && std::fabs(thing.x - x) < 60 && std::fabs(thing.y - y) < 60 && !stays_dead(land_, thing)) shade = std::max(shade, thing.r * (1 - smooth(14, 46, length(x - thing.x, (y - thing.y) * 1.25))));
@@ -380,6 +386,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, tone(0xC6CED2), 0.42 * smooth(0.40, 0.72, 0.7 * broad + 0.3 * fine) * (1 - litter_here));  // the first frost
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
+            if (land_.is_home) a = worn_yard(x, y, a), b = worn_yard(x, y, b);
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
             if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
             if (edge > 0) a = mix(a, tone(0x4E3B2B), 0.52 * edge), b = mix(b, tone(0x24381F), 0.50 * edge);
@@ -651,17 +658,22 @@ Look LandModel::look_of(const Thing& thing, const Growth& growth, const Rules& s
     const bool is_slow = state.land.comes_slowly;
     look.awake = state.awake ? smooth(growth.when, growth.when + (is_slow ? 1.05 : 0.22), state.wake) : 0;
     if (state.land.is_home) look.awake = 1, look.autumn = state.autumn;
-    if (is_slow && thing.kind == Thing::kTree) look.sleeps = growth.sleeps, look.awake *= look.sleeps;
+    if (thing.kind == Thing::kGate) look.gate = state.gate;
+    if (thing.kind == Thing::kInside) look.tea = state.tea, look.taken = state.hero.jar, look.is_packed = state.knife;
+    if (is_slow && thing.kind == Thing::kTree) {
+        // It shows buds on the first day, short strands on the second, and many long ones on the third.
+        look.sleeps = growth.sleeps, look.awake = state.awake && growth.sleeps ? clamp((state.wake - growth.when + 0.20) / 2.0, 0, 1) : 0;
+    }
     if (thing.kind == Thing::kStone) look.awake = state.awake ? smooth(0, 0.02, state.wake) : 0;
     if (thing.kind == Thing::kBush || thing.kind == Thing::kHouse) look.awake = look.awake > 0.3 ? 1 : 0;
     if (thing.kind == Thing::kThorn) look.garden = state.garden;
     if (thing.kind == Thing::kMill) look.turned = state.turns_mill() ? std::fmod(state.time * 1.1, kTau) : 0.3;
     if (thing.kind == Thing::kPod && is_slow) look.awake = state.awake ? smooth(kIsleIsOne - 0.01, kIsleIsOne + 0.02, state.wake) : 0;
     if (thing.kind == Thing::kPod) look.taken = state.have[kRoot];
-    look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : Hearths::burns(thing, state);
+    look.lit = thing.kind == Thing::kHouse ? state.night() > 0.4 && Hearths::is_lived_in(state) : thing.kind == Thing::kInside ? state.autumn && state.hearth_lit : Hearths::burns(thing, state);
     look.lee_is_east = state.wind.lee_is_east;
     if (state.land.is_home) {
-        look.pane = state.dark > 0.7 ? Look::kDark : state.dark > 0.35 ? Look::kLate : Look::kDay;
+        look.pane = thing.kind == Thing::kInside && state.indoors.much > 0 ? static_cast<int>(std::lround(20 * clamp(state.dark, 0, 1))) : 0;
         look.inside = thing.kind == Thing::kHouse ? smooth(0, 1, state.indoors.much) : thing.kind == Thing::kInside && state.indoors.much > 0 ? 1 : 0;
     }
     return look;
@@ -818,13 +830,8 @@ void LandModel::lay(Scene& scene, const Rules& state) {
     for (const Piece& piece : pieces_) if (piece.model) cover(piece, is_through && piece.awake ? piece.awake : piece.dry);
     if (wake > 0 && is_slow) {
         // A place is dry, then wet and dark, and green long after that.
-        const auto corner_at = [](const Piece& piece, size_t at) {
-            const size_t wide = static_cast<size_t>(piece.columns + 1);
-            return LandCorner{piece.left + static_cast<double>(at % wide) * kCell, piece.top + static_cast<double>(at / wide) * kCell, static_cast<double>(piece.inside[at]),
-                              static_cast<double>(piece.when[at]), static_cast<double>(piece.green[at]), static_cast<double>(piece.low[at])};
-        };
-        by_cells(false, [&](const Piece& piece, size_t at) { return wet_there(corner_at(piece, at), wake); }, 0x1c130b);
-        by_cells(true, [&](const Piece& piece, size_t at) { return green_there(corner_at(piece, at), wake); });
+        by_cells(false, [&](const Piece& piece, size_t at) { return wet_there(corner_of(piece, at), wake); }, 0x1c130b);
+        by_cells(true, [&](const Piece& piece, size_t at) { return green_there(piece.greens[at], is_bed(static_cast<double>(piece.inside[at])), wake); });
     }
     if (wake > 0 && !is_slow && !is_through) by_cells(true, [&](const Piece& piece, size_t at) { return (wake - static_cast<double>(piece.when[at])) * 12; });
     graphics_.set_filter(true);

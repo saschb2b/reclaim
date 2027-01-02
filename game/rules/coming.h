@@ -27,11 +27,15 @@ struct LandCorner {
     double water, green;  // Coming
     double low;           // from 0 on a height to 1 in a hollow
 };
+double bed_at(double x, double y);                 // how far inside the bed of the lake, a brook or the ditch a place of the heath lies. Its banks are the steepest
+double low_at(double x, double y, double inside);  // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
 struct Span {
     double first, last;
 };
 double wet_there(const LandCorner& at, double days);    // how dark the ground is, from the rain and from the water beside it
 double green_there(const LandCorner& at, double days);  // how much of the awake land shows
+double green_there(const Span& time, bool is_bed, double days);  // the same for who keeps green_time, and asks again and again
+bool is_bed(double inside);
 Span wet_time(const LandCorner& at);
 Span green_time(const LandCorner& at);
 // About a third of the trees did not live until the water came. They stand white in the green land, and one remembers the drought by them. The others only sleep: they have their bark, and
