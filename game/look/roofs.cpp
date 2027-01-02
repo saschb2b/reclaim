@@ -144,21 +144,23 @@ void add_roof(const Roof& roof, Modeller& to) {
         const double stalk = 0.46 * (noise(along / 0.8, down * 2.2 + own, 616) - 0.5) + 0.26 * (noise(along / 2.3, down * 3.1 + own, 626) - 0.5);
         return 0.98 + stalk + 0.24 * (noise(along / 17, down * 2 + own, 617) - 0.5) - 0.10 * smooth(0.7, 1.0, down) - 0.40 * smooth(1.1, 1.6, down);
     };
-    const Paint old = straw(roof.is_old ? Box::kThatchOld : Box::kDaubDark, 0.96);
+    const Paint old = straw(roof.is_old ? Box::kOldStraw : Box::kDaubDark, 0.98);
     // What nobody sees from the south has fewer faces.
     const double back = around / 4 - side / 2;
     for (const auto& [from, till, wide] : {std::array<double, 3>{0, back, 7}, {back, around - back, 0.8}, {around - back, around, 7}}) skin.lay(old, from, till, 0, 2, wide * coarse, 7 * coarse, flat, weather, to);
 
-    // Where somebody has mended it, new straw lies over the old. Its stalks end where they end.
-    const double places[][4] = {{-0.46, 0.42, 15, 0.30}, {0.33, 0.66, 11, 0.24}};
-    for (const auto& [x, middle, wide, tall] : places) {
+    // Where somebody has mended it, new straw lies over the old. It hangs down from below the ridge, and its stalks end where they end.
+    const double places[][3] = {{-0.50, 17, 0.66}, {0.36, 10, 0.44}};
+    for (const auto& [x, wide, tall] : places) {
         const double centre = skin.at_front(x * (roof.half - roof.shorter) + 9 * (hash(own, x, 618) - 0.5)), part = roof.half < 60 ? 0.6 : 1;
-        const auto lies = [&, middle = middle, wide = wide * part, tall = tall](double along, double down) {
-            const double far = std::fabs(along - centre) / wide, end = tall * (0.55 + 0.45 * noise(along / 0.9, down > middle ? own : own + 7, 619) + 0.45 * noise(along / 7, down > middle ? own : own + 7, 628)) * std::max(1 - std::pow(far, 6), 0.0);
-            return clamp(5.0 * (end - std::fabs(down - middle)) - 0.02, -1, 0.5);
+        const auto lies = [&, wide = wide * part, tall = tall](double along, double down) {
+            // Its two sides are not straight, either.
+            const double far = std::fabs(along - centre) / (wide * (0.72 + 0.4 * noise(down * 7, along > centre ? own : own + 5, 629)));
+            const double end = tall * (0.62 + 0.34 * noise(along / 0.9, own, 619) + 0.5 * noise(along / 5, own + 7, 628));
+            return clamp(std::min(5.0 * (end - down), 3.0 * (1 - far)), -1, 0.45);
         };
         const auto younger = [&](double along, double down) { return weather(along, down) + 0.05; };
-        skin.lay(straw(Box::kThatch, 0.80), centre - wide * part, centre + wide * part, std::max(middle - tall * 1.5, 0.02), std::min(middle + tall * 1.5, 0.99), 0.8 * coarse, 3.0 * coarse, lies, younger, to);
+        skin.lay(straw(roof.is_old ? Box::kDaubDark : Box::kBlownSand, roof.is_old ? 1.0 : 0.88), centre - wide * part * 1.15, centre + wide * part * 1.15, 0.02, std::min(tall * 1.5, 0.99), 0.8 * coarse, 3.0 * coarse, lies, younger, to);
     }
 
     // Moss is a flat stain with a ragged edge, most where it stays wet, and here and there a low cushion. So much of every roof has it.
