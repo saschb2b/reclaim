@@ -7,7 +7,7 @@ import okka
 from body import settle
 from cut import Cut
 from faces import FACES
-from her_light import GLAD, SHUT, masked, net
+from her_light import GLAD, SHUT, mask_of, net
 
 POSE = 'neutral'
 
@@ -28,7 +28,7 @@ def feels(feeling):
 
 def mask(area, feeling):
     w = person()
-    return masked(area, okka.Okka(**dict(FACES['okka'], **okka.FELT[feeling], neck_form=w.neck_in_head())), w)
+    return mask_of(okka.Okka(**dict(FACES['okka'], **okka.FELT[feeling], neck_form=w.neck_in_head())), w, area)
 
 
 def skirt_net():
