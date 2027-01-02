@@ -9,17 +9,18 @@
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   lost= (how many shores the lake has sunk)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
+//   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)  swept=1 (and somebody has swept all straw out of it)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)  in_bed=1 (somebody lies under the quilt of the child)  bucket=300,250,0.2 (where it stands, and so many seconds after a knock from the west)  basket=1 (in her arms)  basket=280,250 (on the ground)  young=1
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
-//   yard=1 (her yard as the first game finds it, with Gran on the bench and straw before it. 2: somebody has swept all of it)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
+//   away=3 (so many days nobody has played, and she sits there if it is quiet)
 //   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
@@ -189,18 +190,18 @@ int main(int argc, char** argv) {
         rules.hero.young = true;
     } else if (land == "home" || land == "yard") rules.start_home(land == "yard");
     else rules.start_heath(land == "awake" && !given.count("days"));
-    if (given.count("yard")) {
-        reclaim::Bench bench;
-        bench.open(reclaim::State::kSix);
-        rules = bench.game;
-        if (number("yard", 1) > 1) std::replace(rules.land.ground.begin(), rules.land.ground.end(), reclaim::Ground::kStraw, reclaim::Ground::kPath);
+    if (given.count("opening")) {
+        reclaim::Bench yard;
+        yard.open(static_cast<reclaim::State::Part>(number("opening", 1)));
+        rules = yard.game;
+        if (given.count("swept")) std::replace(rules.land.ground.begin(), rules.land.ground.end(), reclaim::Ground::kStraw, reclaim::Ground::kPath);
     }
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
     if (given.count("lost")) rules.sink_lake(static_cast<int>(number("lost", 0)));
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
     if (number("autumn", 0) > 0) rules.people.clear();
-    rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
+    rules.autumn = number("autumn", rules.autumn) > 0, rules.hearth_lit = number("lit", rules.hearth_lit) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
@@ -262,6 +263,8 @@ int main(int argc, char** argv) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
         return 0;
     }
+
+    if (given.count("away")) printf("she %s\n", rules.come_back(number("away", 0)) ? "sits" : "stands");
 
     double begun = now();
     ShaderSet shaders(graphics);
@@ -440,7 +443,7 @@ int main(int argc, char** argv) {
         pressed.run = runs;
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
-        if (given.count("yard") && std::any_of(rules.events.begin(), rules.events.end(), [](const reclaim::Event& event) { return event.kind == reclaim::Event::kSweeps; })) reclaim::Bench::clear_straw(rules);
+        if (given.count("opening") && std::any_of(rules.events.begin(), rules.events.end(), [](const reclaim::Event& event) { return event.kind == reclaim::Event::kSweeps; })) reclaim::Bench::clear_straw(rules);
         if (is_still) rules.clock = hour;
         if (given.count("meets")) {
             did.resize(rules.wolves.size(), -1);

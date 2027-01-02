@@ -65,17 +65,20 @@ void Planter::add_blades(double x, double y, double high, double light) {
     add(card);
 }
 
+// Of straw 0 is left to the rust of dry heather (colour_of in meadow_shaders.h).
+static double hue_of(Planter::Grass grass, double hue) { return grass == Planter::kGreen ? hue : grass == Planter::kRust ? 0 : std::max(hue, 0.10); }
+
 void Planter::add_blade(double x, double y, double high, double lean, double wide, Grass grass, double light) {
     const Own own(x, y);
     MeadowCard card;
-    card.kind = grass == kStraw ? MeadowCard::kStraw : MeadowCard::kBlades;
+    card.kind = grass == kGreen ? MeadowCard::kBlades : MeadowCard::kStraw;
     card.x = x;
     card.y = y;
     card.wide = wide;
     card.high = high;
     card.lean = lean;
     card.number = own(130);
-    card.hue = hue_at(x, y) + (own(131) - 0.3) * 0.5;
+    card.hue = hue_of(grass, hue_at(x, y) + (own(131) - 0.3) * 0.5);
     card.light = light;
     add(card);
 }
@@ -85,7 +88,7 @@ void Planter::add_tuft(double x, double y, double wide, int count, double high, 
     for (int i = 0; i < 2; i++) {
         const Own own(x + i, y);
         MeadowCard card;
-        card.kind = grass == kStraw ? MeadowCard::kStraw : MeadowCard::kBlades;
+        card.kind = grass == kGreen ? MeadowCard::kBlades : MeadowCard::kStraw;
         card.x = x + (own(140) - 0.5);
         card.y = y - 1 + i * 1.8;
         card.wide = wide * (1 - 0.15 * i);
@@ -93,7 +96,7 @@ void Planter::add_tuft(double x, double y, double wide, int count, double high, 
         card.lean = (own(141) - 0.5) * 3;
         card.count = count - i;
         card.number = own(142);
-        card.hue = hue_at(x, y) + 0.15 + 0.2 * own(143);
+        card.hue = hue_of(grass, hue_at(x, y) + 0.15 + 0.2 * own(143));
         add(card);
     }
 }

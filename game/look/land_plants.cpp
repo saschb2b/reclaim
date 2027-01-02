@@ -88,7 +88,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         }
         // In the pictures of the lighter qualities straw is greener than the straw of the others.
         const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
-        for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour &= ~0xffu;
+        for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour = (corner[i].colour & ~0xffu) | std::min(corner[i].colour & 0xffu, 20u);
         for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v) - (is_on_rock ? Meadow::kOnRock : 0);
         const uint32_t cell = cell_at(x, y);
         cell_of[card] = cell;
