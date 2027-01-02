@@ -15,8 +15,14 @@ using Corners = std::vector<beyond::Corner>;
 
 // One that a tree has lost. `look` from 0 to 1 says which colour it has and how it has curled.
 void add_fallen(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, bool autumn, Corners& to);
+// Torn out of the ground: dark earth below with its roots, and what grew on it.
+void add_sod(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, bool green, Corners& to);
 void add_pebble(const beyond::Vector& at, const beyond::Turn& turn, double size, double look, Corners& to);
 void add_coal(const beyond::Vector& at, const beyond::Turn& turn, double size, Corners& to);  // that glows
+
+// Plain for now, until the camp gets things of its own. Both stand with their foot there.
+void add_jar(const beyond::Vector& at, Corners& to);    // with a lid, tied up in a strip of cloth
+void add_stool(const beyond::Vector& at, Corners& to);  // three legs and a round seat
 
 // What grows for some seconds. `there` is how much of it has come out of the ground, from 0 to 1.
 void add_thorns(const Growth& one, double there, double z, Corners& to);

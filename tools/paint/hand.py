@@ -10,7 +10,7 @@ from brush import curve, noise, rgb, smooth
 LINE = 0x2B221F
 
 
-def mixed(a, b, t): return rgb(a)*(1-t)+rgb(b)*t if isinstance(a, int) else np.asarray(a)*(1-t)+(rgb(b) if isinstance(b, int) else np.asarray(b))*t
+def mixed(a, b, t): a, b = (rgb(c) if isinstance(c, int) else np.asarray(c) for c in (a, b)); return a*(1-t)+b*t
 
 
 def three(col):
