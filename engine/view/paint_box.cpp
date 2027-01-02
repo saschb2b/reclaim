@@ -51,8 +51,8 @@ constexpr uint32_t kLandColours[] = {
     0xBDB6A9, 0x8B857C, 0x5C5448, 0xBFF0DC, 0x6D5238, 0x8D6C49, 0xE59A4E, 0xFFF0B8, 0xAD5539, 0x7C3B2A, 0x51402F, 0xA07A4E, 0x6B4C2E, 0xC4A268,
     0x626678,
 };
-static_assert(std::size(kLandColours) == PaintBox::kSky - PaintBox::kOfLand);
-static_assert(PaintBox::kColours == PaintBox::kSky + PaintBox::kSkyHours * PaintBox::kSkyRows);
+static_assert(std::size(kLandColours) == PaintBox::kPaneSky - PaintBox::kOfLand);
+static_assert(PaintBox::kColours == PaintBox::kPaneSky + PaintBox::kSkyHours * PaintBox::kSkyRows);
 // The sky at the lower edge of a pane, a third of the way up and at the upper edge. In the evening a warm strip lies low.
 constexpr uint32_t kSkies[][3] = {{0xC2C6C2, 0xD4D7D2, 0xECEEE8}, {0xB4ACA4, 0xAAABB4, 0x9EA6BC}, {0xBE8E68, 0x8A8496, 0x5E6688}, {0xD98A4A, 0x6A6A86, 0x3E4466}, {0x7C5A56, 0x42466A, 0x282E4E}, {0x1A2038, 0x151B30, 0x10162A}, {0xB8C6D2, 0xCCD7E0, 0xE6ECF0}};
 static_assert(std::size(kSkies) == PaintBox::kSkyHours);
@@ -61,7 +61,7 @@ uint32_t sky_colour(int which) {
     const double up = which % PaintBox::kSkyRows / (PaintBox::kSkyRows - 1.0), third = 1 / 3.0, part = up < third ? up / third : (up - third) / (1 - third);
     const uint32_t from = sky[up < third ? 0 : 1], to = sky[up < third ? 1 : 2];
     uint32_t colour = 0;
-    for (const int shift : {16, 8, 0}) colour |= static_cast<uint32_t>(std::lround(std::lerp(static_cast<double>(from >> shift & 255), static_cast<double>(to >> shift & 255), part))) << shift;
+    for (const int shift : {16, 8, 0}) colour |= static_cast<uint32_t>(std::lround((from >> shift & 255) * (1 - part) + (to >> shift & 255) * part)) << shift;
     return colour;
 }
 constexpr int kWidth = PaintBox::kPerRow * PaintBox::kField, kHeight = PaintBox::kRows * PaintBox::kField;
@@ -121,7 +121,7 @@ Pixels PaintBox::picture() {
     for (int at = 0; at < kWidth * kHeight; at++) {
         const int which = at % kWidth / kField + at / kWidth / kField * kPerRow;
         const int tone = which - kWalls, tint = which - kOfOneStone, house = which - kOfHouses;
-        const uint32_t colour = which >= kColours ? 0 : which >= kSky ? sky_colour(which - kSky) : which >= kOfLand ? kLandColours[which - kOfLand] : which >= kPlates ? plate_of((which - kPlates) / 2, (which - kPlates) % 2) : which >= kOfWood ? kSecondRow[which - kOfWood] : house >= 0 ? of_house(house / (kTones + kTints), house % (kTones + kTints)) : tint >= 0 ? tint_of(tint / kTints, tint % kTints) : tone >= 0 ? wall_colour(tone / kTones, tone % kTones) : which >= kTops ? top_of(which - kTops) : colours[which];
+        const uint32_t colour = which >= kColours ? 0 : which >= kPaneSky ? sky_colour(which - kPaneSky) : which >= kOfLand ? kLandColours[which - kOfLand] : which >= kPlates ? plate_of((which - kPlates) / 2, (which - kPlates) % 2) : which >= kOfWood ? kSecondRow[which - kOfWood] : house >= 0 ? of_house(house / (kTones + kTints), house % (kTones + kTints)) : tint >= 0 ? tint_of(tint / kTints, tint % kTints) : tone >= 0 ? wall_colour(tone / kTones, tone % kTones) : which >= kTops ? top_of(which - kTops) : colours[which];
         for (const int shift : {16, 8, 0}) picture.rgba.push_back(static_cast<uint8_t>(colour >> shift & 255));
         picture.rgba.push_back(255);
     }
