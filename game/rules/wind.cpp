@@ -26,7 +26,8 @@ void Rules::plan_wind() {
 // One sees the front of it cross the land. In her yard the story alone calls the lull.
 void Rules::step_wind(double dt) {
     constexpr double kMean = 0.85, kStill = 0.03;
-    if (!is_home() && (cut.on() || (waits_for_okka && (opening != kRiver || (wind.phase == Wind::kBlows && wind.a == 0))))) return;
+    // On the first afternoon the hours go by faster than the wind does, and it has been planned for the evening.
+    if (!is_home() && (cut.on() || ((waits_for_okka || is_first_afternoon()) && (opening != kRiver || (wind.phase == Wind::kBlows && wind.a == 0))))) return;
     if (opening == kRiver && wind.phase == Wind::kBlows && !wind.t && wind.a != 0) tell(Event::kBreath, hero.x, hero.y);
     wind.t += dt;
     if (wind.phase == Wind::kBlows) {

@@ -10,6 +10,7 @@
 //   lost= (how many shores the lake has sunk)
 //   raft=2 (she stands on one of leaves, and in the picture it has so many seconds left)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
+//   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)  in_bed=1 (somebody lies under the quilt of the child)  bucket=300,250,0.2 (where it stands, and so many seconds after a knock from the west)  basket=1 (in her arms)  basket=280,250 (on the ground)  young=1
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
@@ -41,6 +42,7 @@
 #include "game/look/land_view.h"
 #include "game/play/yard_props.h"
 #include "game/rules/bank.h"
+#include "game/rules/bench.h"
 #include "game/rules/coming.h"
 #include "game/rules/waterworks.h"
 #include "game/play/engine.h"
@@ -188,12 +190,17 @@ int main(int argc, char** argv) {
         rules.hero.young = true;
     } else if (land == "home" || land == "yard") rules.start_home(land == "yard");
     else rules.start_heath(land == "awake" && !given.count("days"));
+    if (given.count("opening")) {
+        reclaim::Bench yard;
+        yard.open(static_cast<reclaim::State::Part>(number("opening", 1)));
+        rules = yard.game;
+    }
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
     if (given.count("lost")) rules.sink_lake(static_cast<int>(number("lost", 0)));
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
     if (number("autumn", 0) > 0) rules.people.clear();
-    rules.autumn = number("autumn", 0) > 0, rules.hearth_lit = number("lit", 0) > 0;
+    rules.autumn = number("autumn", rules.autumn) > 0, rules.hearth_lit = number("lit", rules.hearth_lit) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
     if (given.count("rain")) rules.clouds = std::max(rules.clouds, rules.rain);
     if (given.count("x")) rules.hero.x = number("x", 0), rules.hero.y = number("y", 0);
