@@ -3,7 +3,7 @@
 //   edge                                    walk there: as in the game, N for night or morning, Esc ends it
 //   edge --still WIDE HIGH X Y CLOCK NAME … pictures as NAME.png. X and Y begin at the corner of rim.h, CLOCK is the day from 0 to 1
 //   edge --film CLOCK SECONDS NAME          NAME.mp4 of the way from her gate
-//   edge --time [small] [CLOCK]             how long a picture takes, with the graphics chip, at the edge: with and without the wider view, and with and without the deep. small: 1280 by 720 at the lowest quality
+//   edge --time [small] [CLOCK [X Y]]       how long a picture takes, with the graphics chip, at the nose or at X Y: with and without the wider view, and with and without the deep. small: 1280 by 720 at the lowest quality
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -158,6 +158,7 @@ Input walk(const Trial& trial, size_t& next) {
 struct Order {
     enum Kind { kWalk, kStill, kFilm, kTime } kind = kWalk;
     double clock = kMorning, seconds = 20;
+    Point at = rim::kNose;  // where the time is taken
     beyond::Size size{1920, 1080};
     beyond::Quality quality = beyond::Quality::kFull;
     std::string name;
@@ -211,7 +212,7 @@ bool run(beyond::World& world, beyond::Window& window, beyond::Drawing& drawing,
     if (order.kind == Order::kStill) return true;
     if (order.kind == Order::kTime) {
         // In turns, so that whatever else the computer does disturbs both alike
-        trial.stand(rim::kNose);
+        trial.stand(order.at);
         view.look_at(trial.r.hero.x, trial.r.hero.y);
         settle(60);
         constexpr const char* kViews[] = {"The usual view, without the deep", "The wide view, without the deep", "The wide view, with the deep"};
@@ -297,10 +298,10 @@ int main(int argc, char** argv) {
         order.kind = Order::kFilm, order.clock = std::atof(argv[2]), order.seconds = std::atof(argv[3]), order.name = argv[4];
     } else if (what == "--time") {
         order.kind = Order::kTime;
-        for (int i = 2; i < argc; i++) {
-            if (!std::strcmp(argv[i], "small")) order.size = {1280, 720}, order.quality = beyond::Quality::kSmallest;
-            else order.clock = std::atof(argv[i]);
-        }
+        int i = 2;
+        if (i < argc && !std::strcmp(argv[i], "small")) order.size = {1280, 720}, order.quality = beyond::Quality::kSmallest, i++;
+        if (i < argc) order.clock = std::atof(argv[i++]);
+        if (i + 1 < argc) order.at = {rim::kCorner.x + std::atof(argv[i]), rim::kCorner.y + std::atof(argv[i + 1])};
     } else if (argc > 1) {
         return std::fprintf(stderr, "edge, edge --still WIDE HIGH X Y CLOCK NAME, edge --film CLOCK SECONDS NAME, or edge --time\n"), 2;
     }
