@@ -180,9 +180,10 @@ void Deeds::answer(const Rules& state, const Told& told, Fx& fx) {
         constexpr Colour kSand{1.05f, 0.90f, 0.64f};
         constexpr double kBefore = 40;  // pixels, so that they are in front of the arch
         constexpr int kGrains = 7;
-        const Point along = state.land.channel.at(event.x, event.y).down;
-        const double side = along.y < 0 ? -1 : 1;
-        double x = event.x, y = event.y;
+        const Channel::Reach bed = state.land.channel.at(event.x, event.y);
+        const Point along = bed.down;
+        const double side = along.y < 0 ? -1 : 1, across = clamp(bed.across(event.x, event.y), -9, 9);  // over the bed and not over the road
+        double x = bed.centre.x - along.y * across, y = bed.centre.y + along.x * across;
         for (int i = 0; i < 24 && state.land.bridge_at(x, y) == kPassage; i++) x += along.x * side * 2, y += along.y * side * 2;
         for (const double beside : {-7.0, 1.0, 6.0}) for (int i = 0; i < kGrains; i++) {
             Particle grain = fx.at(x - along.y * beside, y + along.x * beside, 0, kBefore);
@@ -190,8 +191,8 @@ void Deeds::answer(const Rules& state, const Told& told, Fx& fx) {
             grain.z = static_cast<float>(state.land.deck) - 2;
             grain.shape = Particle::kStreak;
             grain.age = -2 * i;  // one after the other
-            grain.up = -0.2f, grain.weight = 0.09f, grain.bounce = 0;
-            grain.size = fx.between(0.35f, 0.7f), grain.life = 46, grain.fades = 0.3f;
+            grain.up = -0.2f, grain.weight = 0.09f;
+            grain.size = fx.between(0.35f, 0.7f), grain.life = 22, grain.fades = 0.2f;  // so long it falls
             grain.colour = grain.last = kSand * fx.between(0.75f, 1.15f);
             fx.add(grain);
         }
