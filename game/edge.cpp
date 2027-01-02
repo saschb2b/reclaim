@@ -37,6 +37,7 @@ struct Trial {
     beyond::Quality quality = beyond::Quality::kFull;
     Point leads{0, 1};
     double near = 0;
+    double made_in = 0;  // seconds for the deep
     bool is_usual = false;  // It sees no more than anywhere else in the game.
     double spread = 1.085;  // so much more than usual the camera sees at the edge
     static constexpr double kLower = 57;  // and so much more of that lies below her
@@ -63,7 +64,9 @@ struct Trial {
     }
     void open(const beyond::Size& size) {
         view.slack = room();
+        const double before = Clock::now();
         deep.open(graphics, size, beyond::is_full(quality) ? 2 : 1);
+        made_in = Clock::now() - before;
         view.over_the_edge = [this](const beyond::Hour& hour) {
             deep.draw(view.camera(), hour, r.time);
             draw_straw(hour);
@@ -230,7 +233,7 @@ bool run(beyond::World& world, beyond::Window& window, beyond::Drawing& drawing,
             const auto at = [&](double part) { return times[i][static_cast<size_t>(part * static_cast<double>(times[i].size()))]; };
             std::printf("%s: a tenth below %.2f, median %.2f, P99 %.2f ms\n", kViews[i], at(0.1), at(0.5), at(0.99));
         }
-        std::printf("The deep has %zu faces.\n", trial.deep.quads());
+        std::printf("The deep has %zu faces, made in %.0f ms.\n", trial.deep.quads(), 1000 * trial.made_in);
         return true;
     }
     settle(40);
