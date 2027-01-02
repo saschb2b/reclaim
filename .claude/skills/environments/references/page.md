@@ -45,19 +45,23 @@ One page, before anybody builds. `maps` writes it with whoever has a part in it.
 
 ## Filled in: the stone, the thorn tree and the six hills
 
-The place for the ashes on the heath, as it is told in [the opening](../../../../docs/OPENING.md#610-the-heath). The numbers come from [the plan of the land](https://github.com/saschb2b/reclaim/pull/105), and nothing of it stands in the game yet. *Proposal* marks what is still open.
+The place for the ashes on the heath. What happens there stands in [the next day](../../../../docs/THE-NEXT-DAY.md#part-2-up-to-the-stone), and how one sees it first in [the first evening](../../../../docs/FIRST-EVENING.md). The land around it comes from [the plan of the land](../../../../docs/research/one-land.md). Nothing of it stands in the game yet. *Proposal* marks what the lead has not decided.
 
-**Where:** a rise at 3185, 590 in the north of the new heath. Its top is flat, about 420 by 160, and its foot about 900 by 350. It stands 72 over the spring at its southern foot. Measured in the drawn land.
+**Where:** on a rise in the north of the large heath. The stone stands at 3185, 590. From there the ground falls gently to the south, 14 in 100, for 380. After that it is steeper. *Proposal:* a steeper slope hides the lower hills from whoever looks up from the gap in the bank.
+
+**The ditch:** it begins at the foot of the rise and ends at the sill below the stone, 633 long, 14 deep, with three bends. *Measured:* at her slowest pace of 30 Taper needs 21 seconds for it. Two stops and two places with heather make it about 50. Nobody has played it yet.
+
+**The six:** seen from the stone at -198, 50; -132, 154; -2, 301; 75, 195; 150, 104 and 238, 20. Four of them lie 49 to 57 from the middle of the ditch.
 
 1. **What one decides here:**
    - *At which hour.* By day the six lie round the stone, asleep, and the ways are quiet. She has to get in between them, and asleep they still smell and hear. At night the stone stands alone, and the way there is dangerous.
-   - *Which way.* By day the wind comes from the west, so whoever comes over the old road is smelled at the stone, and whoever comes through the land of the pack is not. Both ways take 74 to 78 seconds.
-   - *Proposal, at the stone:* she kneels, and one hears a step behind her. She can turn round, and then nothing gets done. Or she stays and does not know.
-2. **The law, and by what one sees it:** the wind. The thorn tree leans to the east with all its twigs. The six lie with their backs to the wind. *Proposal:* a tail of sand behind the stone.
-3. **What was here first, and what came after:** the rise of rock, and the spring below it. Then the stone. The spring dried up, and a thorn found the last damp. Something lay down there, and grass has grown over it.
-4. **What holds it up:** rock from below. The rise is one piece of it, with thin earth on its flat top. The stone stands on the rock. The thorn holds the earth around its roots. *Not known:* what has fallen there, `maps` decides.
+   - *Which way.* In the ditch the wind blows over her, and they do not smell her. But she has to creep, and heather lies across it twice. Over the open ground she is faster, and the wind decides.
+   - *At the stone:* on which side of the hollow she kneels. On the wrong one the ashes blow back at her. While she pours them out she hears something behind her, and she can let go and look.
+2. **The law, and by what one sees it:** the wind. The thorn tree leans to the east with all its twigs, and the cloth hangs the same way. The six lie with their backs to the wind. In the ditch no blade moves.
+3. **What was here first, and what came after:** rock, and the spring that came out of it below the stone. People made a basin and a sill for it. So many of them knelt there that the sill is worn low in the middle. They tied strips of cloth into the tree. Then the spring dried up. The tree put its roots around the stone, and the six lay down. There are no signs on the stone.
+4. **What holds it up:** rock from below, with thin earth on it. The stone stands over the mouth of the spring, and the roots hold it like a hand. After the ashes they let go. Then it tips to the east, away from Taper, and lies still.
 5. **By what one sees its size:** Taper, who is 24 high. Beside her the stone has 40 and the tree 88. From 2300 away there is nothing whose size one knows. *Not known:* what could stand there.
-6. **What one sees first, and where one goes from here:** the tree 88 high, the stone 40, six backs of 18 to 22, all on one line with nothing else on it. From here the bed of the first water leads down to the lake.
+6. **What one sees first, and where one goes from here:** the tree 88 high, the stone 40, six backs of 18 to 22, all on one line with nothing else on it. From here the ditch leads down to the lake.
 
    | From where, how far, how high it stands in the picture | Day | Night | Green |
    | --- | --- | --- | --- |
@@ -67,21 +71,21 @@ The place for the ashes on the heath, as it is told in [the opening](../../../..
    | Close, 420 to 540 | one hears it, then one of them breathes | the stone shines | light on the water |
 
    Morning and dusk are not known at all. These gaps are the next work.
-7. **To be seen at once:** the tree by its shape, the stone, and by day that there are six, at 640x480, too. At night the six dents. **Not to be seen:** that the hills are alive. Only from close by one of them breathes, and one hears it first.
-8. **What stays quiet:** the ground between the hills, 20 to 46 wide, with short grass and nothing else. Nobody says a word.
+7. **To be seen at once:** the tree by its shape, the stone, and by day that there are six, at 640x480, too. At night six flat hollows with pressed grass. From near the basin, the worn sill and the cloth. **Not to be seen:** that the hills are alive. Only from close by one of them breathes, and one hears it first.
+8. **What stays quiet:** a ring of about 100 around the stone. Nothing large stands there, because Taper kneels there with a low camera, and later all six stand around her. Nobody says what the cloth is.
 9. **Three states:**
 
    | | What is different | What one does there |
    | --- | --- | --- |
-   | Dry | Pale grass, bare thorn, a dry basin with a sill | Gets in, kneels down, stays |
-   | On the day when the water comes | It rains. The basin fills and runs over. Something large lies down beside her and drinks | Walks down beside the first water |
+   | Dry | Pale grass, bare thorn, cloth white from the sun, a dry basin with a sill | Creeps up, kneels down, lays down the ashes |
+   | After the ashes | The roots are open, the stone lies on its side. Water fills the basin and runs over the sill down the ditch | Fills the bottle, and goes to Okka, who stands at the end of the ditch |
    | Long after it | *Proposal:* a garden round the stone that grows with what she does on the heath | *Proposal,* what she could not do before: close the old gate at the sill, so that the spring rises by 9 and the old channel runs down to the camp |
 
-10. **What has only this place:** hills that somebody has counted.
+10. **What has only this place:** a stone that a tree holds, and hills that somebody has counted.
 
-**Who has to give what before the first gate:** `figures` the bodies of the six, `rules` how they lie, `sound` the snore, `concepts` the painting.
+**Who has to give what before the first gate:** `land` the thorn tree with roots that can move and about 60 strips of cloth, `water` the basin and the run, `figures` the bodies of the six, `sound` the snore. `rules` how far a step is heard here: with the numbers of today no sleeping hill hears her in the ditch, not even in the heather.
 
-**Not decided:** whether they may come nearer (`rules`), the old gate (the owner), what the six do on the day after (`story`).
+**Not decided:** whether it is built for the large heath at once (the lead), whether a step at walking pace is heard on the gravel (the lead), whether they may come nearer (`rules`), the old gate (the owner), what the six do on the day after (`story`).
 
 **Gates:** none yet. Nobody has tried yet whether the way there at night is dangerous enough, because at the stone she only has to kneel. `maps` and `rules` have to measure both ways again.
 
