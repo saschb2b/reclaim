@@ -143,11 +143,14 @@ void Deeds::shed(const SmallOne& small) {
         if (small.is_there && Figures::earth_on(small, i) > 0.5) {
             on_it |= 1 << i;
         } else if (earth_ >> i & 1 && small.does == SmallOne::kWakes) {
-            const double way = small.dir - (i - 1) * kTau / 3, across = std::cos(way), down = std::sin(way);
-            Sod clod;
-            clod.at = {small.x + across * kOut, small.y + down * kOut, kHigh}, clod.goes = {across * 26, down * 26, 46}, clod.axis = {-down, across, 0};
-            clod.size = 2.3 - 0.3 * (i % 2), clod.look = 0.2 + 0.3 * i, clod.spins = 7, clod.lies = kSoon, clod.is_bare = true;
-            sods_.push_back(clod);
+            constexpr double kWay[] = {1, -1, 3};  // over its right half, over its left one, and behind
+            for (int part = 0; part < 2; part++) {  // a large one and a small one
+                const double way = small.dir + (kWay[i] + (part ? 0.9 : -0.3)) * kTau / 6, across = std::cos(way), down = std::sin(way), goes = part ? 34 : 24;
+                Sod clod;
+                clod.at = {small.x + across * kOut, small.y + down * kOut, kHigh + 2 * part}, clod.goes = {across * goes, down * goes, 46.0 + 12 * part}, clod.axis = {-down, across, 0};
+                clod.size = part ? 1.3 : 2.3 - 0.3 * (i % 2), clod.look = 0.2 + 0.3 * i + 0.13 * part, clod.spins = 7 + 3 * part, clod.lies = kSoon, clod.is_bare = true;
+                sods_.push_back(clod);
+            }
         }
     }
     earth_ = on_it;

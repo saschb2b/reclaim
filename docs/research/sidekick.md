@@ -137,6 +137,8 @@ The first body in the game was smooth and yellow, with an orange beak and water 
 
 **What makes the blue on its head water and no eye** (*mine*, asked of helpers without a hint, one for each picture, and no people). The first hollow was round, bright and had an even rim: "one large blue eye". These things helped: an outline like a puddle, moss at one side only, blades that stand in the water, the dull blue of the sky, small waves in place of one bright spot, and its real eye or its beak in the same picture. A green ring all around and a bright blue made it an eye again.
 
+**What a real chick of the golden plover has, and our first one did not** (*mine*, from photographs). Black in the gold, uneven and as fine as lichen on a stone. A dark cap over a pale face, and it does not get lost in the straw then. A white ring around the neck parts the head from the body, so one sees from far away where it looks. From behind this ring is narrow in ours, because its neck is short.
+
 I found nobody who says how down is made for a body of fifty pixels, and nothing about how a wet chick shakes itself.
 
 ### In numbers that one can build with

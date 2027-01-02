@@ -358,7 +358,7 @@ Figures::Shown Figures::shown_of(One& one, const Sheep& sheep, const Rules& stat
 }
 
 double Figures::earth_on(const SmallOne& small, int third) {
-    constexpr double kFalls[] = {0.45, 0.41, 0.50}, kTakes = 0.02;
+    constexpr double kFalls[] = {0.655, 0.32, 0.69}, kTakes = 0.015;  // as it moves (chick.py)
     if (small.does == SmallOne::kLies) return 1;
     const double part = small.t / SmallOne::kWaking, falls = kFalls[third];
     return small.does == SmallOne::kWakes ? 1 - smooth(falls, falls + kTakes, part) : 0;
@@ -391,7 +391,7 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     else if (small.does == SmallOne::kPulls && small.pulling() > 0) once("pulls", SmallOne::kPulling, std::fmod(small.pulling(), SmallOne::kPulling));
     else if (small.does == SmallOne::kWakes) {
         once("wakes", SmallOne::kWaking, small.t, 0);
-        shown.line = kLump + (1 - kLump) * smooth(0.41, 0.47, shown.part), shown.cracks = smooth(0.22, 0.40, shown.part);
+        shown.line = kLump + (1 - kLump) * smooth(0.22, 0.31, shown.part), shown.cracks = smooth(0.16, 0.30, shown.part);
     } else if (small.does == SmallOne::kGives && small.giving() > 0) once("gives", SmallOne::kGiving, small.giving());
     else if (small.does == SmallOne::kWarns) is(small.t < SmallOne::kStares ? "stares" : "hides");
     else if (small.does == SmallOne::kShows) is("shows", 1.2);

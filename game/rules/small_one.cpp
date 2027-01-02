@@ -107,9 +107,13 @@ void SmallOne::step(const Rules& game, double dt) {
     up = std::min(1.0, up + dt / 0.8);
     if (up < 0.7) return;
     if (does == kWakes) {
-        constexpr double kRuns = 0.7, kIsOut = 2.1;  // the sip into its dent, and the earth off it
+        constexpr double kRuns = 0.7, kIsOut = 4.2;  // the sip into its dent, and the earth off it
         water = std::max(water, kSip * std::min(t / kRuns, 1.0));
-        if (t > kIsOut) dir += turn(dir, way_to(*this, her)) * std::min(1.0, dt * 5);
+        // Until then it turns its face to her only so far that one still sees it from the south.
+        constexpr double kSouth = kTau / 4, kAside = 0.65, kComes = 0.9;
+        const double to = way_to(*this, her), shown = kSouth + std::clamp(turn(kSouth, to), -kAside, kAside);
+        if (t > kIsOut) dir += turn(dir, to) * std::min(1.0, dt * 5);
+        else if (t > kComes) dir += turn(dir, shown) * std::min(1.0, dt * 3);
         return;
     }
 

@@ -227,7 +227,9 @@ void wakes_for_her() {
     g.walk(lay.x + 12, lay.y + 8);
     double waited = 0;
     for (; g.small.does == SmallOne::kLies && waited < 10; waited += 1.0 / 60) g.press();
-    g.run(SmallOne::kWaking + 0.2);
+    g.run(3);  // One eye is open by now.
+    check(g.small.does == SmallOne::kWakes && std::sin(g.small.dir) > 0.7, "one sees its face from the south, wherever she stands");
+    g.run(SmallOne::kWaking - 2.8);
     printf("She stands beside it for %.1f s, and %.1f s later it is somebody, with %.2f of its water\n", waited, SmallOne::kWaking, g.small.water);
     check(waited < 3 && g.small.does == SmallOne::kKeeps && std::fabs(g.small.water - SmallOne::kSip) < 0.01, "a sip, and it gets up");
     check(std::cos(turn(g.small.dir, std::atan2(g.hero.y - g.small.y, g.hero.x - g.small.x))) > 0.8, "and looks at her");
