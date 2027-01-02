@@ -6,6 +6,8 @@
 #include "game/look/her_room.h"
 #include "game/look/sky.h"
 #include "game/look/trees.h"
+#include "view/all_around.h"
+#include "view/figure_page.h"
 #include "view/wind.h"
 
 namespace reclaim {
@@ -37,10 +39,11 @@ LandView::LandView(World& world, Drawing& drawing, ShaderSet& shaders)
       scene_(drawing.graphics, shaders, rooms_), above_shades_(drawing.graphics, rooms_, 1 << 28), lens_(drawing.graphics, shaders), land_(drawing.graphics, rooms_), figures_(drawing.graphics) {}
 
 void LandView::open(const Size& shown, Quality quality, bool yard) {
-    if (is_open_ && shown == shown_ && quality == quality_ && yard == yard_) return;
+    const bool has_other_sides = (low_eye.is_wanted && low_eye.all_sides) != AllAround::is_on();
+    if (is_open_ && shown == shown_ && quality == quality_ && yard == yard_ && !has_other_sides && low_eye.is_wanted == is_low_ready_) return;
     yard_ = yard;
     closer_ = 1, attention_ = 0;
-    const bool is_other = !is_open_ || quality != quality_;
+    const bool is_other = !is_open_ || quality != quality_ || has_other_sides;
     if (is_other) {
         close();
         quality_ = quality;
@@ -48,6 +51,11 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
         rooms_.use({is_full(quality), is_full(quality), quality == Quality::kSmallest});
     }
     shown_ = shown;
+    AllAround::set(low_eye.is_wanted && low_eye.all_sides);
+    if (low_eye.is_wanted) shaders_.see_around(), FigurePage::finest_around = low_eye.fine;
+    shaders_.go_around(false);
+    if (drawn_low_) scene_.camera = game_view_;
+    drawn_low_ = false, is_low_ready_ = low_eye.is_wanted;
     // The engine's own picture is 256 x 224. In a wider place the same camera shows more on both sides, and in a higher one more above and below.
     double part = std::min(static_cast<double>(shown.width) / Scene::kWidth, static_cast<double>(shown.height) / Scene::kHeight);
     // Keep the gate and bench in the same picture. A narrow window follows her a little way.
@@ -60,6 +68,7 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
     usual_ = more;
     scene_.camera.show_beside(more);
     scene_.atlas.show_beside(most);
+    most_ = most;
     rooms_.see_beside(most);
     if (is_other) {
         scene_.open(quality);
@@ -71,7 +80,9 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
     const auto pixels = [](double all, int of, double game) { return static_cast<int>(std::lround(all * of / game)); };
     scene_.set_size({pixels(scene_.camera.width(), fitting.scene.width, Scene::kWidth), pixels(scene_.camera.height(), fitting.scene.height, Scene::kHeight)});
     lens_.open(static_cast<int>(std::lround(scene_.camera.width())), static_cast<int>(std::lround(scene_.camera.height())));
-    scene_.choose_hero(0, Taper::kName);
+    usual_size_ = scene_.size(), low_size_ = fit_to(shown, quality, steps_in(shown), true).scene;
+    constexpr int kFinestSkin = 1201;  // as for a picture of so many rows
+    scene_.choose_hero(0, Taper::kName, low_eye.is_wanted ? kFinestSkin : 0);
     if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
 }
@@ -117,12 +128,20 @@ void LandView::begin(const Rules& state) {
         for (const auto kind : {ShaderSet::kFigure, ShaderSet::kRain, ShaderSet::kRill, ShaderSet::kShoreWide,
                                 ShaderSet::kShoreAcross, ShaderSet::kShoreDown, ShaderSet::kShore}) add(kind);
     }
+    // What the low eye has instead, so that nothing stops when it comes down.
+    for (int kind = 0; low_eye.is_wanted && kind < ShaderSet::kKinds; kind++) {
+        const int usual = shaders_[static_cast<ShaderSet::Kind>(kind)];
+        shaders_.go_around(true);
+        const int low = shaders_[static_cast<ShaderSet::Kind>(kind)];
+        shaders_.go_around(false);
+        if (low >= 0 && low != usual) first_draws_.push_back(low);
+    }
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
     snorer_ = {}, figures_.snorer = &snorer_;
     figures_.begin();
-    is_ready_ = false, is_new_ = true;
+    is_ready_ = false, is_new_ = true, low_tried_ = 0;
     run_.begin(state.hero);
     drawn_ = steps_;
 }
@@ -166,7 +185,7 @@ void LandView::prepare_shore() {
 }
 
 bool LandView::prepare(const Rules& state, bool title) {
-    return prepare_land(state) || (!title && state.is_home() && prepare_room());
+    return prepare_land(state) || (!title && state.is_home() && prepare_room()) || try_low(state);
 }
 
 bool LandView::prepare_room() {
@@ -334,6 +353,7 @@ void LandView::put_dark(const Rules& state) {
 
 void LandView::light(const Rules& state, int passed) {
     Sky sky = sky_of(state);
+    hour_ = sky.hour;
     sky.noon.clouds *= static_cast<float>(much_clouds_);
     // The lighter qualities light what stands at its corners alone, and the rim of a cloud would end at each wall. They keep faint ones without a rim.
     constexpr float kFaint = 0.24f;
@@ -351,7 +371,26 @@ void LandView::set_stands(const Rules& state) {
     stands_.clear();
     if (!state.hero.young) stands_.push_back(taper_.stand(state));
     figures_.add(state, stands_);
+    if (drawn_low_) set_low();
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
+}
+
+// The first picture with other programs can take seconds. So both eyes draw one while nobody sees it.
+bool LandView::try_low(const Rules& state) {
+    if (!low_eye.is_wanted || low_tried_ >= 3) return false;
+    const double part = std::exchange(low_eye.part, low_tried_ == 1 ? 1 : 0);
+    const int target = graphics_.target(), small = graphics_.add_surface(64, 36);
+    graphics_.set_target(small);
+    draw(state, {0, 0, 64, 36});
+    uint8_t pixel[4];
+    graphics_.read(small, {0, 0, 1, 1}, pixel);
+    graphics_.set_target(target);
+    graphics_.remove_texture(small);
+    low_eye.part = part;
+    // Nobody has seen these, so the first one that somebody sees is the first again.
+    is_new_ = true, drawn_ = steps_;
+    taper_.begin();
+    return ++low_tried_ < 3;
 }
 
 // --- The picture ---------------------------------------------------------------------------------------------------------
@@ -366,11 +405,19 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     if (is_close) middle_ = close_to_;
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
+    const bool is_low = low_eye.is_wanted && low_eye.part > 0;
+    if (drawn_low_) scene_.camera = game_view_;
+    if (is_low != drawn_low_) go_low(is_low);
     scene_.camera.aim(0);
     constexpr double kNear = 1.5;
     scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, is_close ? close_ : yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
-    scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
+    if (is_low) {
+        const int most = Atlas::around(is_full(quality_));
+        scene_.begin_around({0, 0, static_cast<float>(state.land.width), static_cast<float>(state.land.height)}, {most, most}, middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0,
+                            low_eye.at.x, low_eye.at.y, std::max(passed, 1));
+        take_low(state);
+    } else scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
@@ -392,6 +439,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
+    if (is_low) contents.behind = {this, [](void* self) { static_cast<LandView*>(self)->draw_afar(); }};
     const int canvas = scene_.draw(contents);
     if (after) after("Scene");
     graphics_.set_settings(before);
@@ -408,6 +456,10 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     lens_.focus_on(over_the_edge ? beyond::Lens::Rows{0.05, 0.98, 0.34} : beyond::Lens::Rows{0.22, 0.86, 0.34});
     Lens::Sources from{canvas, scene_.camera, lighting_, stage_, steps_, 0.5};
     from.is_whole = true;
+    if (is_low) {
+        from.depths = scene_.depths(), from.blur = 0.25;
+        from.air = hour_.horizon * low_eye.dust_light, from.far = {low_eye.dust_from, 1 / low_eye.dust_over, low_eye.dust_most * static_cast<float>(smooth(0.3, 1, low_eye.part))};
+    }
     lens_.draw(from, to);
     graphics_.set_settings(before);
     graphics_.release_recordings();

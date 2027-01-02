@@ -24,6 +24,7 @@ namespace beyond {
 
 class FigurePage {
 public:
+    static inline int finest_around = 0;  // For a scene with an eye that is very near. More than usual, so the page needs several times the memory.
     static constexpr int kWidth = 512, kHeight = 384;  // without heroes of our own, whose cells lie below that, two of them side by side, and everybody else who is modelled below them (living.h).
 
     FigurePage(Graphics& graphics, const ShaderSet& shaders) : graphics_(graphics), shaders_(shaders), living_(graphics), own_(each_with(graphics, std::make_index_sequence<Heroes::kMost>())) {}
