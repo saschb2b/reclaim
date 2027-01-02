@@ -13,6 +13,7 @@
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
 //   air= (how thick it lies where the ground is low, from 0 to 1)
+//   gaze= (how much of a lookout it is, from 0 to 1)  down= away= shows= ahead= (see game/look/lookout.h)
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
@@ -348,10 +349,15 @@ int main(int argc, char** argv) {
         view.step(shown, 1.0 / 60);
         if (given.count("clouds_by")) beyond::Clouds::own.across = std::fmod(beyond::Clouds::own.across + static_cast<float>(number("clouds_by", 0)), 3.0f);
         rules.events.clear();
-        if (given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
+        if (given.count("gaze") || given.count("looks")) (is_posed ? posed : rules).hero.dir = number("looks", -90) * reclaim::kPi / 180;  // seen from behind
         walking = step;
         const double before = now();
         if (given.count("air")) view.set_air(number("air", 0));
+        if (given.count("gaze")) {
+            reclaim::Gaze gaze;
+            gaze.part = number("gaze", 1), gaze.down = number("down", gaze.down), gaze.away = number("away", gaze.away), gaze.high = number("shows", gaze.high), gaze.ahead = number("ahead", gaze.ahead);
+            view.look_out(gaze);
+        }
         if (given.count("look_x")) view.look_at(number("look_x", 0), number("look_y", 0));
         draw(shown);
         spent += now() - before, took.push_back(now() - before);

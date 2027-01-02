@@ -43,6 +43,7 @@ struct Land {
     std::vector<float> reed;
     std::vector<float> high;         // of the ground at each corner of a cell, `columns` + 1 in a row. Empty: all of it is level
     std::vector<Thing> things;
+    std::vector<Point> lookouts;     // Whoever stands still there sees far over the land
     Channel channel;
     Boards boards;
     struct PackWay {

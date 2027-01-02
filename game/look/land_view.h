@@ -9,6 +9,7 @@
 #include "game/look/hearths.h"
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
+#include "game/look/lookout.h"
 #include "game/look/low_air.h"
 #include "game/look/run_view.h"
 #include "game/look/snorer.h"
@@ -66,6 +67,7 @@ public:
     void set_clouds(double much) { much_clouds_ = much; }  // so much of their shadows there is beside usual, for whoever wants to see the land without them
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
+    void look_out(const Gaze& gaze) { gaze_ = gaze; }  // for the next picture, and all after it
     // For a trial, so the game leaves both as they are. The camera may draw back by so much, which has to be said before open(), and what lies beyond the edge of the land is
     // drawn over the scene.
     beyond::TiltedCamera::Sides slack;
@@ -103,6 +105,9 @@ private:
     bool is_open_ = false, is_ready_ = false, is_new_ = true, room_ready_ = false;
     LowAir low_air_;
     double much_air_ = 0.34, much_clouds_ = 1;
+    Gaze gaze_;
+    beyond::TiltedCamera level_;            // the camera without that
+    bool looks_out_ = false;                // whether the last picture was one of those
     RunView run_;
     Point look_{};                          // what would lie in the middle of the picture out of doors,
     Point middle_{};                        // and what does

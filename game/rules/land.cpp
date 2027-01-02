@@ -289,6 +289,7 @@ Land build_heath() {
                       {478, 451}, {507, 454}, {560, 494}, {726, 532}, {775, 528}, {894, 432}, {1054, 371}, {1125, 356}, {1220, 370}};
     add_sands(land);
     add_trees(land);
+    land.lookouts.push_back({612, 664});  // on the way out of the camp, where the step and the mountains lie before her
     dig_ditch(land);  // An old crown may still lean over the footpath to the boards.
     land.mark_shelter();
     return land;
