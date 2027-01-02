@@ -75,21 +75,26 @@ void lay(const Land& land, double x, double y, double turned, HeroPose& pose, do
     }
 }
 
-// How much water there is in it, how far its shoot hangs and whether it lies under a crust of earth: its movements are all made with a full dent and without that (chick.py).
-void fill(const HeroBody& body, double water, double crust, HeroPose& pose) {
-    constexpr float kDeep = 0.92f, kAheadOfIt = 0.225f;  // from the brim of the dent to where the last drop is, and how far the dent leans ahead
-    constexpr double kDry = 0.05, kFresh = 0.4, kHangs = 31, kLeavesHang = 35;  // half of the degrees, as a quaternion wants them
+// How much water there is in it, how far its shoot hangs, and where the wind takes the loose ends of its down: its movements are all made with a full hollow and without wind (chick.py).
+// `left`, `ahead`: how hard the wind blows that way of its own
+void fill(const HeroBody& body, double water, double left, double ahead, HeroPose& pose) {
+    constexpr float kDeep = 0.42f, kAheadOfIt = 0.23f;  // from the brim of the hollow to where the last drop is, and how far the hollow leans ahead
+    constexpr double kDry = 0.05, kFresh = 0.4, kHangs = 50, kLeavesHang = 30;  // half of the degrees, as a quaternion wants them
+    constexpr double kTakes = 0.75, kLiftsIt = 0.18;
     const auto bone = [&](const char* name) { return &pose.bones[static_cast<size_t>(std::max(body.bone(name), 0))]; };
     const auto less = static_cast<float>(1 - water);
     HeroPose::Bone* const in_it = bone("water");
-    in_it->at[1] -= kDeep * less, in_it->at[2] -= kDeep * kAheadOfIt * less, in_it->size = crust > 0 && water < 0.02 ? 0.0f : 1.0f;  // Only three bones can have a size of their own.
+    in_it->at[1] -= kDeep * less, in_it->at[2] -= kDeep * kAheadOfIt * less, in_it->size = water < 0.02 ? 0.0f : 1.0f;
     const double hangs = 1 - smooth(kDry, kFresh, water);
     for (const auto& [name, most] : {std::pair{"shoot", kHangs}, std::pair{"leaves", kLeavesHang}}) {
         const double a = -most * hangs * kPi / 180;
         Quaternion& own = bone(name)->turn;
         own = own * Quaternion{0, 0, static_cast<float>(std::sin(a)), static_cast<float>(std::cos(a))};
     }
-    for (const char* const name : {"crust_0", "crust_1", "crust_2"}) bone(name)->size = static_cast<float>(crust);
+    for (const char* const name : {"coat", "crest"}) {
+        float* const at = bone(name)->at;
+        at[0] += static_cast<float>(kTakes * left), at[1] += static_cast<float>(kLiftsIt * std::hypot(left, ahead)), at[2] += static_cast<float>(kTakes * ahead);
+    }
 }
 
 }  // namespace
@@ -360,12 +365,14 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double at, double over = 0.12) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(at / lasts, 0.0, 1.0), shown.over = over; };
     const double wind = state.gust(small.x, small.y);
+    const double blows = smooth(0.05, 0.9, wind) * (0.8 + 0.2 * std::sin(time_ * 9.1) * std::sin(time_ * 5.3));
+    shown.wind_x = blows * std::cos(state.wind.a), shown.wind_y = blows * std::sin(state.wind.a);
     const bool is_out = wind > (was("braces") ? 0.3 : 0.4);
     if (small.walks) is(is_out || one.pace > (was("runs") ? kCalms : kHurries) ? "runs" : "walks", 0.12);
-    else if (small.does == SmallOne::kLies) is("lies", 0.8), shown.line = kLump, shown.crust = 1;
+    else if (small.does == SmallOne::kLies) is("lies", 0.8), shown.line = kLump;
     else if (small.does == SmallOne::kWakes) {
         once("wakes", SmallOne::kWaking, small.t, 0);
-        shown.line = kLump + (1 - kLump) * smooth(0.58, 0.68, shown.part), shown.crust = shown.part < 0.68;  // Then its pieces are in the ground again.
+        shown.line = kLump + (1 - kLump) * smooth(0.42, 0.6, shown.part);
     } else if (small.does == SmallOne::kGives && small.giving() > 0) once("gives", SmallOne::kGiving, small.giving());
     else if (small.does == SmallOne::kWarns) is(small.t < SmallOne::kStares ? "stares" : "hides");
     else if (small.does == SmallOne::kShows) is("shows", 1.2);
@@ -411,7 +418,10 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
     if (std::fabs(one.nods) > 0.5) turn_head(kind.body, one.nods, one.now, true);
     if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
-    if (one.kind == kSmall) fill(kind.body, what.water, what.crust, one.now);
+    if (one.kind == kSmall) {
+        const double a = turned * kPi / 180;
+        fill(kind.body, what.water, std::cos(a) * what.wind_x - std::sin(a) * what.wind_y, std::sin(a) * what.wind_x + std::cos(a) * what.wind_y, one.now);
+    }
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
     // The grass does not jump.
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };

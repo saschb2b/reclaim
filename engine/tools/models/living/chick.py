@@ -12,17 +12,29 @@ import clay
 from clay import step, wave
 from rig import LEFT, UP, Rig, ball, bent, frame, limb, pictures, skin, together, turn, unit, vec, write
 
-INK = dict(straw=(252, 198, 108), face=(255, 234, 178), wing=(228, 164, 86), inside=(196, 132, 74), beak=(238, 112, 40), foot=(238, 124, 52), water=(56, 206, 228), glint=(250, 248, 240),
-           shoot=(96, 204, 58), leaf=(140, 226, 84), blush=(240, 130, 96), eye=(26, 22, 24), earth=(140, 104, 74), dust=(160, 122, 86))
-I = {name: i for i, name in enumerate(INK)}
-SMALL = .8
-LEAN = 13                                      # The dent leans ahead, and is level when it looks up by that much.
-HEAD, ROUND = vec(0, 5.5, .35), vec(2.85, 2.5, 2.65)
+# Every one has the same bones and movements, and another skin. What each ink is for stands beside the first one.
+LOOKS_OF = dict(
+    plover=dict(  # of the golden plover: a low egg on thin legs, gold and black like lichen on a stone, and white below
+        ink=dict(loam=(150, 112, 62), dark=(74, 54, 40), brown=(138, 98, 54), gold=(204, 156, 72), tip=(238, 204, 124), pale=(244, 232, 204), belly=(226, 214, 192), leg=(74, 62, 56), beak=(66, 50, 42), eye=(20, 15, 15), glint=(214, 220, 214),
+                 water=(20, 42, 52), line=(150, 196, 200), shoot=(92, 122, 56), leaf=(122, 150, 70), hollow=(54, 42, 36)), dust=(138, 133, 127),
+        back=(('dark', 'brown', .24), ('brown', 'gold', .18), ('gold', 'tip', .58)), long=.90, lifts=.17, body=(1.55, 1.4, 2.0), head=(2.0, 1.82, 1.95), legs=.95, beak=((0, -.08, 1.0), .25), messy=.5),
+    moss=dict(  # of the curlew: tall and thin in the leg, a longer beak, and its down is the moss and the lichen of the heath
+        ink=dict(loam=(112, 102, 64), dark=(66, 58, 42), brown=(112, 92, 58), gold=(158, 142, 82), tip=(210, 198, 142), pale=(236, 224, 192), belly=(212, 202, 176), leg=(64, 54, 52), beak=(62, 52, 44), eye=(18, 14, 14), glint=(208, 216, 208),
+                 water=(20, 42, 50), line=(150, 196, 200), shoot=(108, 130, 62), leaf=(138, 156, 78), hollow=(54, 42, 36)), dust=(138, 133, 127),
+        back=(('dark', 'brown', .22), ('brown', 'gold', .20), ('gold', 'tip', .58)), long=.78, lifts=.24, body=(1.4, 1.35, 1.85), head=(1.78, 1.68, 1.78), legs=1.5, beak=((0, -.36, 1.8), .21), messy=.9),
+    cotton=dict(  # of the lapwing: round and pale, long loose down like cotton grass, which every wind takes, and a dark band round the back of its head
+        ink=dict(loam=(188, 168, 136), dark=(72, 58, 52), brown=(164, 138, 104), gold=(214, 194, 158), tip=(240, 230, 208), pale=(248, 242, 228), belly=(234, 228, 212), leg=(82, 68, 64), beak=(70, 56, 50), eye=(22, 17, 17), glint=(214, 220, 214),
+                 water=(24, 48, 58), line=(160, 204, 208), shoot=(96, 124, 62), leaf=(126, 150, 78), hollow=(54, 42, 36)), dust=(138, 133, 127),
+        back=(('brown', 'tip', .30), ('gold', 'pale', .45), ('gold', 'tip', .25)), long=1.30, lifts=.20, body=(1.6, 1.5, 1.8), head=(2.05, 1.9, 2.0), legs=1.0, beak=((0, -.06, .9), .24), messy=.6))
+NAMES = list(LOOKS_OF['plover']['ink'])
+I = {name: i for i, name in enumerate(NAMES)}
+SMALL = .97
+LEAN = 3                                       # The hollow leans ahead, and is level when it looks up by that much.
 DENT = turn(LEFT, LEAN)
 ARM, FORE, HAND = 1.5, 1.6, 2.1
 LOOKS = -19                                    # It looks up at her, whatever it does.
-PIECES = 3                                     # of its crust
 SIDES = (('l', 1), ('r', -1))
+WIDE = .95                                     # from its middle to a foot
 
 
 def soft(a, b, u):
@@ -38,154 +50,223 @@ def blinks(u, *when):
     return max(bump(a - .018, a, a + .012, a + .04, u) for a in when)
 
 
-def in_dent(x, y, z):
-    return HEAD + DENT @ (vec(x, y, z) - HEAD)
-
-
-def from_dent(p):
-    return (p - HEAD) @ DENT + HEAD
-
-
 class Chick(Rig):
-    """A soft skin around its lumps. What is hard (the head, eyes, beak, feet) has a skin of its own, so that its edge is clean."""
+    """A soft skin around its lumps, on which its down grows in tufts. What is hard (eyes, beak, legs, water) has a skin of its own."""
 
-    def __init__(self):
+    def __init__(self, look, seed=3):
         super().__init__('small')
-        self.hard, self.made = [], None
+        self.look, self.hard, self.made, self.dice = look, [], None, np.random.default_rng(seed)
+        self.body_at, self.head_at = vec(0, 2.55 + look['legs'], -.3), vec(0, 4.95 + look['legs'], .75)
+        self.round, self.legs_ = np.array(look['head']), look['legs']
+        self.eye_way = {s_: unit(vec(.70 * d, .26, .68)) for s_, d in SIDES}
 
     def stone(self, bone, shape, ink, at, reach, fine):
         at = np.array(at, float)
-        self.hard.append((self.bones.index(bone), shape, I[ink] if isinstance(ink, str) else ink, at - reach, at + reach, fine))
+        self.hard.append((self.bones.index(bone), shape, I[ink], at - reach, at + reach, fine))
 
-    def body(self, soft_=.35):
+    def in_dent(self, x, y, z):
+        return self.head_at + DENT @ vec(x, y, z)
+
+    def from_dent(self, p):
+        return (p - self.head_at) @ DENT
+
+    def body(self, soft_=.3):
         if self.made:
             return self.made
-        places, quads, normal = skin(together([shape for _, shape, _ in self.lumps], .7), (-5, -.5, -6), (5, 10, 6), .42)
-        far = np.stack([shape(places) for _, shape, _ in self.lumps], axis=1)
-        share, much = np.exp(-(far - far.min(axis=1, keepdims=True)) / soft_), np.zeros((len(places), len(self.bones)))
+        places, quads, normal = skin(together([shape for _, shape, _ in self.lumps], .45), (-8, -.5, -5), (8, 10, 6), .36)
+        # the shallow hollow on its head is pressed into that skin
+        q = self.from_dent(places)
+        top = self.round[1]
+        far = np.hypot(q[:, 0], q[:, 2]) / (self.round[0] * .54)
+        in_it = (q[:, 1] > .3 * top) & (far < 1)
+        places = places - (DENT @ UP) * (np.where(in_it, .62 * np.sqrt(np.maximum(1 - far ** 2, 0)), 0))[:, None]
+        apart = np.stack([shape(places) for _, shape, _ in self.lumps], axis=1)
+        share, much = np.exp(-(apart - apart.min(axis=1, keepdims=True)) / soft_), np.zeros((len(places), len(self.bones)))
         for i, (bone, _, _) in enumerate(self.lumps):
             much[:, bone] = np.maximum(much[:, bone], share[:, i])
-        much[much < .04] = 0
-        out = [[places], [quads], [normal], [much / much.sum(axis=1, keepdims=True)], [np.array([ink for _, _, ink in self.lumps])[far.argmin(axis=1)]]]
+        much[much < .06] = 0
+        much /= much.sum(axis=1, keepdims=True)
+        out = [[places], [quads], [normal], [much], [self.skin_ink(places, much, in_it & (far < .92))]]
         count = len(places)
-        for bone, shape, ink, low, high, fine in self.hard:
-            p, q, n = skin(shape, low, high, fine)
-            for to, what in zip(out, (p, q + count, n, np.eye(len(self.bones))[np.full(len(p), bone)], ink(p) if callable(ink) else np.full(len(p), ink))):
+        for p, q_, n, m, c in (self.down(places, quads, normal, much), *(self.stones())):
+            for to, what in zip(out, (p, q_ + count, n, m, c)):
                 to.append(what)
             count += len(p)
         places, *rest = (np.concatenate(o) for o in out)
         self.made = (places * SMALL, *rest)
         return self.made
 
+    def skin_ink(self, places, much, in_hollow):
+        """What shows between the tufts has the colour of those around it."""
+        h, b = self.from_dent(places) / self.round, (places - self.body_at) / np.array(self.look['body'])
+        on_head = much.argmax(axis=1) == self.bones.index('head')
+        light = np.where(on_head, (h[:, 2] > -.10) & (h[:, 1] < .16), (b[:, 1] < -.15) | ((b[:, 2] > .55) & (b[:, 1] < .5)))
+        return np.where(in_hollow, I['hollow'], np.where(light, I['belly'], I['loam']))
+
+    def stones(self):
+        for bone, shape, ink, low, high, fine in self.hard:
+            p, q, n = skin(shape, low, high, fine)
+            yield p, q, n, np.eye(len(self.bones))[np.full(len(p), bone)], np.full(len(p), ink)
+
+    def down(self, places, quads, normal, much):
+        """Tufts as flat blades that lie on each other like tiles, dark at the root and paler at the tip. Their light is that of the body below them, or it would glitter."""
+        look, dice = self.look, self.dice
+        a, b, c, d = (places[quads[:, k]] for k in range(4))
+        size = (np.linalg.norm(np.cross(b - a, c - a), axis=1) + np.linalg.norm(np.cross(c - a, d - a), axis=1)) / 2
+        every = .15
+        count = dice.poisson(size / every)
+        which = np.repeat(np.arange(len(quads)), count)
+        s_, t_ = dice.random((2, len(which), 1))
+        at = (1 - s_) * (1 - t_) * a[which] + s_ * (1 - t_) * b[which] + s_ * t_ * c[which] + (1 - s_) * t_ * d[which]
+        up, hangs = normal[quads[which, 0]], much[quads[which, 0]]
+        bone = hangs.argmax(axis=1)
+        is_ = lambda *names: np.isin(bone, [i for i, name in enumerate(self.bones) if name.split('_')[0] in names])
+        on_head, on_wing = is_('head'), is_('arm', 'fore', 'hand')
+        h = self.from_dent(at) / self.round           # on a ball
+        b_ = (at - self.body_at) / np.array(look['body'])
+        in_hollow = on_head & (h[:, 1] > .3) & (np.hypot(h[:, 0], h[:, 2]) < .40)
+        by_eye = np.min([np.linalg.norm(at - (self.head_at + w * self.round), axis=1) for w in self.eye_way.values()], axis=0) < .54
+        by_beak = np.linalg.norm(at - (self.head_at + vec(0, .03, .98) * self.round), axis=1) < .42
+        stays = ~(in_hollow | by_eye | by_beak)
+        at, up, hangs, on_head, on_wing, h, b_ = (v[stays] for v in (at, up, hangs, on_head, on_wing, h, b_))
+        n = len(at)
+        # which way it grows: back from the beak, back and down along the body, out along a wing
+        way = np.tile(vec(0, -.35, -1), (n, 1))
+        way[on_head] = np.column_stack([.5 * h[on_head, 0], -.45 - .3 * (h[on_head, 1] < 0), np.full(on_head.sum(), -1)])
+        way[on_wing] = np.column_stack([np.sign(at[on_wing, 0]), np.zeros(on_wing.sum()), np.full(on_wing.sum(), -.5)])
+        way = way + dice.normal(0, look['messy'] * .45, (n, 3))
+        way -= up * (way * up).sum(axis=1, keepdims=True)
+        way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-6)
+        aside = np.cross(up, way)
+        # Who wears which colour
+        kinds = look['back']
+        # Dark bands along its back and crown, broken into spots: from far away one sees the bands, and from near that it is lichen.
+        bands = np.cos(2 * np.pi * np.abs(at[:, 0]) / 1.5) * (.55 + .45 * np.sin(3.1 * at[:, 2] + 2 * np.sign(at[:, 0])))
+        order = np.clip(.60 - .52 * bands + dice.normal(0, .10, n), 0, .999)
+        edges = np.cumsum([k[2] for k in kinds])
+        kind = np.searchsorted(edges, order)
+        root, tip = (np.array([I[k[j]] for k in kinds])[np.minimum(kind, len(kinds) - 1)] for j in (0, 1))
+
+        def wear(where, a_, b__):
+            root[where], tip[where] = I[a_], I[b__]
+        wear(~on_head & ~on_wing & (b_[:, 1] < -.15), 'belly', 'belly')
+        wear(~on_head & ~on_wing & (b_[:, 2] > .55) & (b_[:, 1] < .5), 'belly', 'pale')
+        face = on_head & (h[:, 2] > -.10) & (h[:, 1] < .16 + .25 * np.abs(h[:, 0]))
+        wear(face, 'pale', 'pale')
+        wear(on_head & (np.abs(h[:, 1] - .20) < .11) & (h[:, 2] > -.6) & (h[:, 2] < .30), 'dark', 'dark')  # behind the eye
+        wear(on_head & (np.abs(h[:, 0]) < .10) & (h[:, 1] > .25) & (h[:, 2] > .1), *(('brown', 'gold') if look is LOOKS_OF['cotton'] else ('dark', 'brown')))  # a dark line over its brow
+        nape = on_head & (h[:, 2] < -.45)
+        wear(nape & (h[:, 1] < .15), 'belly', 'pale')
+        if look is LOOKS_OF['cotton']:
+            wear(nape & (h[:, 1] >= .05), 'dark', 'dark')
+        long = look['long'] * (.7 + .6 * dice.random(n)) * np.where(on_head, np.where(h[:, 1] > .5, .5, .72), 1) * np.where(face, .7, 1) * np.where(on_wing, .55, 1) * np.where(~on_head & (b_[:, 1] < -.3), .7, 1)
+        wide = .19 + .07 * dice.random(n)
+        lifts = look['lifts'] * (.6 + .8 * dice.random(n))
+        rows = []
+        for part, high, w in ((-.12, -.10, 1.0), (.5, .55, .85), (1.0, 1.0, .10)):
+            middle = at + way * (long * part)[:, None] + up * (long * lifts * high * max(part, .2))[:, None]
+            rows += [middle - aside * (wide * w)[:, None], middle + aside * (wide * w)[:, None]]
+        lit = up + .45 * UP + dice.normal(0, .08, (n, 3))
+        lit /= np.linalg.norm(lit, axis=1, keepdims=True)
+        # A quad has one colour, so the two halves of a blade have corners of their own.
+        corner = np.stack([rows[0], rows[1], rows[2], rows[3], rows[2], rows[3], rows[4], rows[5]], axis=1).reshape(-1, 3)
+        first = np.arange(n)[:, None] * 8
+        faces = np.vstack([first + (0, 1, 3, 2), first + (4, 5, 7, 6)])
+        colour = np.repeat(np.column_stack([root, tip]), 4, axis=1).reshape(-1)
+        # Its outer end hangs on a bone of its own, too: that is how wind and a shake go through it.
+        loose = np.where(on_head, self.bones.index('crest'), self.bones.index('coat'))
+        weights = np.repeat(hangs, 8, axis=0)
+        most = np.argsort(-weights, axis=1)[:, 2:]
+        np.put_along_axis(weights, most, 0, axis=1)
+        weights /= weights.sum(axis=1, keepdims=True)
+        follows = np.tile([0, 0, .35, .35, .35, .35, .8, .8], n) * np.repeat(~on_wing, 8)
+        weights *= (1 - follows)[:, None]
+        weights[np.arange(len(weights)), np.repeat(loose, 8)] += follows
+        return corner, faces, np.repeat(lit, 8, axis=0), weights, colour
+
     def shrink(self):
         """All of it, when it is finished."""
         self.body()
         self.at = {name: at * SMALL for name, at in self.at.items()}
         for m in self.moves:
-            m['poses'] = [(q, t * SMALL, s, joint * SMALL, world) for q, t, s, joint, world in m['poses']]
+            m['poses'] = [(q, t * SMALL, s_, joint * SMALL, world) for q, t, s_, joint, world in m['poses']]
             m['ahead'] *= SMALL
 
 
 # --- Its body --------------------------------------------------------------------------------------------------------------
 
-def head_shape(p):
-    """A ball, and a dent pressed into it with a thumb: no rim, a soft edge, and not quite round."""
-    q = from_dent(p)
-    around = np.arctan2(q[:, 2] - HEAD[2], q[:, 0])
-    out, dent = ball(HEAD, ROUND)(p), limb((0, 6.7, HEAD[2]), (0, 8.6, HEAD[2]), 1.35, 2.15)(q) - .13 * np.cos(3 * around + .6) - .1 * np.cos(2 * around - .4)
-    edge = np.maximum(.8 - np.abs(out + dent), 0)
-    return np.maximum(out, -dent) + edge * edge * .3125
-
-
-def head_ink(p):
-    q = from_dent(p)
-    around = np.arctan2(q[:, 2] - HEAD[2], q[:, 0])
-    in_it = (np.hypot(q[:, 0], q[:, 2] - HEAD[2]) < 1.72 + .1 * np.cos(3 * around + .6)) & (q[:, 1] > 5.3)
-    in_face = (np.hypot(p[:, 0] / 2.2, (p[:, 1] - 4.9) / 1.35) < 1) & (p[:, 2] > 1.2)
-    return np.where(in_it, I['inside'], np.where(in_face, I['face'], I['straw']))
-
-
-def crust(k):
-    """One of the pieces of earth over it. Together they are a mound with a hollow on top, which is its dent, and one sees cracks between them."""
-    a, b = (2 * np.pi * (k + i) / PIECES + .5 for i in (0, 1))
-    first, last = vec(np.sin(a), 0, np.cos(a)), vec(np.sin(b), 0, np.cos(b))
-
-    def far(p):
-        bumps = .16 * np.sin(1.7 * p[:, 0] + 2.1 * p[:, 2] + k) * np.sin(1.9 * p[:, 1] + 1.3 * p[:, 2])
-        crack = .10 + .12 * np.sin(2.3 * p[:, 1] + 1.1 * k)
-        mound = ball((0, 1.1, 0), (4.75, 4.5, 4.75))(p) + bumps
-        shell = np.maximum(mound, -(mound + .8))
-        side = np.maximum(-(p @ np.cross(UP, first)), p @ np.cross(UP, last)) + crack
-        return np.maximum(np.maximum(shell, side), np.maximum(-ball((0, 6.2, .1), (2.0, 1.8, 1.95))(p), .1 - p[:, 1]))
-    return far
-
-
-def made():
-    r = Chick()
-    r.bone('root', None, (0, 2.7, -.2))
-    r.bone('head', 'root', (0, 3.9, .2))
-    r.bone('tail', 'root', (0, 3.2, -2.0))
-    r.bone('water', 'head', in_dent(0, 7.3, 0))
-    base = in_dent(1.25, 7.25, -1.45)
-    top = base + (0, 1.5, 0)
+def made(kind='plover', seed=3):
+    look = LOOKS_OF[kind]
+    r = Chick(look, seed)
+    body, head, tall = r.body_at, r.head_at, look['legs']
+    wide, high, deep = look['body']
+    hip = 1.25 + tall
+    r.bone('root', None, body + (0, -.1, .1))
+    r.bone('head', 'root', head + (0, -1.3, -.55))
+    r.bone('tail', 'root', body + (0, .3, -deep * .8))
+    r.bone('water', 'head', r.in_dent(0, r.round[1] * .8, 0))
+    base = r.in_dent(.62 * r.round[0], .80 * r.round[1], -.42 * r.round[2])
+    top = base + (.1, 1.15, -.1)
     r.bone('shoot', 'head', base)
     r.bone('leaves', 'shoot', top)
-    r.bone('drop', 'root', (0, 2.7, 0))
-    for s, d in SIDES:
-        x = 1.75
-        for name, parent, long in (('arm_', 'root', ARM), ('fore_', 'arm_' + s, FORE), ('hand_', 'fore_' + s, HAND)):
-            r.bone(name + s, parent, (x * d, 3.55, .25))
+    r.bone('drop', 'root', body)
+    for s_, d in SIDES:
+        x = wide * .80
+        for name, parent, long in (('arm_', 'root', ARM), ('fore_', 'arm_' + s_, FORE), ('hand_', 'fore_' + s_, HAND)):
+            r.bone(name + s_, parent, (x * d, body[1] + .55, .35))
             x += long
-    for s, d in SIDES:
-        r.bone('thigh_' + s, 'root', (1.15 * d, 1.7, 0))
-        r.bone('shin_' + s, 'thigh_' + s, (1.15 * d, 1.1, .35))
-        r.bone('foot_' + s, 'shin_' + s, (1.15 * d, .55, 0))
-        r.leg('leg_' + s, 'thigh_' + s, 'shin_' + s, 'foot_' + s, (1.15 * d, .1, 0), -1)
-    eyes = {s: unit(vec(.60 * d, -.17, .78)) for s, d in SIDES}
-    for s, way in eyes.items():
-        r.bone('lid_' + s, 'head', HEAD + way * ROUND * .95)
-    for k in range(PIECES):
-        r.bone(f'crust_{k}', 'root', (0, .2, 0))
+    for s_, d in SIDES:
+        r.bone('thigh_' + s_, 'root', (WIDE * d, hip, -.1))
+        r.bone('shin_' + s_, 'thigh_' + s_, (WIDE * d, hip * .58, -.45))
+        r.bone('foot_' + s_, 'shin_' + s_, (WIDE * d, .3, 0))
+        r.leg('leg_' + s_, 'thigh_' + s_, 'shin_' + s_, 'foot_' + s_, (WIDE * d, .1, 0), -1)
+    for s_, way in r.eye_way.items():
+        r.bone('lid_' + s_, 'head', head + way * r.round * .85)
+    r.bone('coat', 'root', body)                # the loose ends of the down on its body,
+    r.bone('crest', 'head', head)               # and on its head
 
-    # A drop of clay with a pinched tail
-    r.lump('root', ball((0, 2.75, -.35), (2.05, 1.55, 2.15)), I['straw'])
-    r.lump('root', ball((0, 2.7, .55), (1.55, 1.25, 1.4)), I['face'])
-    r.lump('tail', limb((0, 3.1, -1.9), (0, 4.5, -3.35), 1.0, .32), I['straw'])
-    for s, d in SIDES:
-        r.lump('thigh_' + s, limb((1.15 * d, 1.7, 0), (1.15 * d, 1.0, .1), .75, .55), I['straw'])
-        toes = [limb((1.2 * d, .45, .5), (1.2 * d + a, .38, 2.0 - .25 * abs(a)), .5, .4) for a in (-.75, 0, .75)]
-        r.stone('foot_' + s, together([ball((1.2 * d, .5, .35), (.85, .5, 1.1)), *toes], .25), 'foot', (1.2 * d, .5, .7), 2.2, .3)
+    r.lump('root', ball(body, (wide, high, deep)), 0)
+    r.lump('root', ball(body + (0, .25, .75), (wide * .82, high * .9, deep * .6)), 0)
+    r.lump('head', limb(body + (0, .7, .9), head + (0, -.5, -.3), 1.05, 1.0), 0)
+    r.lump('head', ball(head, r.round), 0)
+    r.lump('tail', limb(body + (0, .2, -deep * .75), body + (0, .45, -deep * 1.25), .75, .3), 0)
+    for s_, d in SIDES:
+        r.lump('thigh_' + s_, limb((WIDE * d, hip + .3, -.15), (WIDE * d, hip * .72, -.30), .62, .36), 0)
+        a, b, c = (r.at[name + s_] for name in ('arm_', 'fore_', 'hand_'))
+        r.lump('arm_' + s_, limb(a, b, .42, .42), 0)
+        r.lump('fore_' + s_, limb(b, c, .40, .36), 0)
+        r.lump('hand_' + s_, limb(c, c + (HAND * d * .8, 0, 0), .38, .2, flat=.6, over=(0, 1, 0)), 0)
 
-    r.stone('head', head_shape, head_ink, HEAD, 3.9, .32)
-    r.stone('head', together([limb((0, 4.55, 2.6), (0, 4.45, 3.5), .5, .2, flat=1.3)], .2), 'beak', (0, 4.5, 3.0), 1.2, .2)
-    for d in (1, -1):
-        at = HEAD + unit(vec(.80 * d, -.42, .5)) * (2.8, 2.3, 2.6) * .97
-        r.stone('head', ball(at, (.42, .3, .42)), 'blush', at, .7, .17)
-    for s, way in eyes.items():
-        at = HEAD + way * ROUND * .95
-        r.stone('head', ball(at, .78), 'eye', at, 1.1, .2)
-        glint = at + unit(vec(.16 * np.sign(way[0]), .62, .60)) * .78 * .88
-        r.stone('head', ball(glint, .234), 'glint', glint, .4, .12)
-        r.stone('lid_' + s, ball(at, .95), 'straw', at, 1.2, .22)
-        aside = unit(np.cross(UP, way))
-        line = [at + .95 * unit(way + a * aside + b * np.cross(way, aside)) for a, b in ((-.7, .5), (0, .22), (.7, .5))]
-        r.stone('lid_' + s, together([limb(line[0], line[1], .15), limb(line[1], line[2], .15)], .05), 'eye', at, 1.3, .17)
-    r.stone('water', lambda p: ball(HEAD + (0, 1.8, 0), (1.72, .2, 1.72))(from_dent(p)), 'water', in_dent(0, 7.3, 0), (2.3, 1.0, 2.3), .24)
-    at = in_dent(-.6, 7.43, 1.0)
-    r.stone('water', ball(at, (.5, .09, .2)), 'glint', at, (.9, .4, .5), .12)
-    r.stone('drop', ball((0, 2.7, 0), (.42, .5, .42)), 'water', (0, 2.7, 0), .8, .2)
-    r.stone('shoot', limb(base - (0, .3, 0), base + (0, 1.7, 0), .24, .15), 'shoot', base + (0, .8, 0), (.6, 1.6, .6), .17)
-    for d, long, ink in ((1, 1.0, 'leaf'), (-1, .8, 'shoot')):
-        r.stone('leaves', limb(top + (.1 * d, 0, 0), top + (1.35 * d * long, .75 * long, 0), .22, .55 * long, flat=.3, over=(0, 1, 0)), ink, top, 2.2, .2)
-    # Wings: arms of clay that fold like those of a bird
-    for s, d in SIDES:
-        a, b, c = (r.at[name + s] for name in ('arm_', 'fore_', 'hand_'))
-        end = c + (HAND * d, 0, 0)
-        r.stone('arm_' + s, limb(a, b, .5, .55), 'straw', (a + b) / 2, 1.6, .28)
-        r.stone('fore_' + s, limb(b, c, .55, .62), 'straw', (b + c) / 2, 1.7, .28)
-        r.stone('hand_' + s, together([limb(c, c + ((HAND - .5) * d, 0, z * .42), .55, .46, flat=.55, over=(0, 1, 0)) for z in (-1.1, 0, 1.1)], .25), 'wing', (c + end) / 2, (2.1, 1.0, 1.7), .28)
-    for k in range(PIECES):
-        r.stone(f'crust_{k}', crust(k), lambda p: np.where(np.sin(2.9 * p[:, 0] + 1.3 * p[:, 1]) * np.sin(2.3 * p[:, 2] - p[:, 1]) > .35, I['dust'], I['earth']), (0, 2.7, 0), (5.4, 3.6, 5.4), .78)
+        knee, ankle = r.at['shin_' + s_], r.at['foot_' + s_]
+        r.stone('thigh_' + s_, limb((WIDE * d, hip * .9, -.18), knee, .24, .17), 'leg', knee + (0, .4, .1), 1.0, .17)
+        r.stone('shin_' + s_, together([limb(knee, ankle, .15, .13), ball(knee, .2)], .1), 'leg', (knee + ankle) / 2, .5 + hip * .35, .15)
+        # Three toes ahead and a short one behind, with knots like a root
+        toes = [limb(ankle + (0, -.08, 0), ankle + (x, -.19, z), .13, .07) for x, z in ((-.62, .95), (0, 1.25), (.62, .95), (0, -.5))]
+        r.stone('foot_' + s_, together([ball(ankle, .17), *toes], .08), 'leg', ankle + (0, 0, .35), 1.15, .13)
+
+    (bx, by, bz), thick = look['beak']
+    start = head + vec(0, .02, .88) * r.round
+    middle = start + vec(bx, by, bz) * (.55, .25, .55)
+    r.stone('head', together([limb(start, middle, thick, thick * .72), limb(middle, start + (bx, by, bz), thick * .72, .07)], .08), 'beak', start + vec(bx, by, bz) / 2, .55 + bz * .5, .12)
+    for s_, way in r.eye_way.items():
+        at = head + way * r.round * .85
+        r.stone('head', ball(at, .50), 'eye', at, .66, .14)
+        glint = at + unit(way + (0, .75, .1)) * .47
+        r.stone('head', ball(glint, .12), 'glint', glint, .24, .08)
+        lid = ball(at, .58)
+        r.stone('lid_' + s_, lid, 'brown', at, .76, .18)
+        # the upper lid is always a little over it: nobody calm stares
+        over = at + (0, .06, 0)
+        r.stone('head', lambda p, at=over, way=way: np.maximum(ball(at, .58)(p), -((p - at) @ unit(UP - way * .15) - .34)), 'brown', at, .8, .13)
+    level = r.round[1] * .80
+    r.stone('water', lambda p: ball((0, level, 0), (r.round[0] * .50, .12, r.round[2] * .50))(r.from_dent(p)), 'water', r.in_dent(0, level, 0), (1.6, .8, 1.6), .17)
+    # one thin line of light along its far rim
+    arc = [r.in_dent(r.round[0] * .36 * np.sin(w), level + .11, -r.round[2] * .36 * np.cos(w)) for w in (-1.0, -.5, 0, .4)]
+    r.stone('water', together([limb(a, b, .06) for a, b in zip(arc, arc[1:])], .03), 'line', r.in_dent(-.1, level, -.5), 1.0, .085)
+    r.stone('drop', ball(body, (.3, .38, .3)), 'water', body, .6, .15)
+    r.stone('shoot', limb(base - (0, .4, 0), top, .11, .07), 'shoot', (base + top) / 2, 1.1, .1)
+    for d, long, ink in ((1, .85, 'leaf'), (-1, .62, 'shoot')):
+        r.stone('leaves', limb(top, top + (.95 * d * long, .55 * long, .1 * d), .10, .26 * long, flat=.35, over=(0, 1, 0)), ink, top, 1.3, .11)
     moves(r)
     r.shrink()
     return r
@@ -194,7 +275,7 @@ def made():
 # --- How it holds itself ---------------------------------------------------------------------------------------------------
 
 # Which way each part of a wing goes, and which way its upper side looks
-FOLDED = ((.45, -.45, -.8), (.25, -.35, .9), (.12, -.55, -.85)), ((1, .2, 0), (1, .2, 0), (1, .25, 0))
+FOLDED = ((.02, -.42, -.9), (.05, -.30, .95), (-.02, -.25, -.95)), ((1, .2, 0), (1, .2, 0), (1, .25, 0))
 COVERS = ((.62, .80, .15), (-.28, 1, .12), (-.99, .16, .10)), ((.7, -.7, 0), (1, -.1, 0), (.42, 1, 0))
 SPREAD = ((.9, .1, -.1), (.95, .1, -.1), (.95, .0, -.25)), ((0, 1, 0),) * 3
 
@@ -212,17 +293,17 @@ def wings_of(whole, kinds):
     return out
 
 
-def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, out=0, wings=(0, 0, 0), shoot=(0, 0), tail=(0, 0), slosh=(0, 0), feet=((0, 0, 0),) * 2, drop=None, shut=0, flows=9, breaks=0, sinks=0):
+def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, out=0, wings=(0, 0, 0), shoot=(0, 0), tail=(0, 0), slosh=(0, 0), feet=((0, 0, 0),) * 2, drop=None, shut=0, flows=9, blown=(0, 0, 0)):
     """`wings`: one for both or one for each (wings_of). `shut`: how far its eyes are. `flows`: so many degrees at most the water stays level while its head leans.
-    `breaks`, `sinks`: how far the crust has come off it, and how far it is in the ground again."""
+    `blown`: so far the loose ends of its down go to the left, up and ahead."""
     rest = dict(r.at)
     wings = wings if isinstance(wings[0], tuple) else (wings, wings)
-    for name in ('head', 'water', 'shoot', 'leaves', 'lid_l', 'lid_r'):
+    for name in ('head', 'water', 'shoot', 'leaves', 'lid_l', 'lid_r', 'crest'):
         r.at[name] = r.at[name] + (0, rise, out)
     for (s, d), (covers, _, _) in zip(SIDES, wings):
-        r.at['lid_' + s] = r.at['lid_' + s] - unit(vec(.60 * d, -.17, .78)) * 1.9 * (1 - shut)
+        r.at['lid_' + s] = r.at['lid_' + s] - r.eye_way[s] * 1.1 * (1 - shut)
         for name in ('arm_', 'fore_', 'hand_'):
-            r.at[name + s] = r.at[name + s] + vec(.6 * d, 1.3 + rise, .1) * covers
+            r.at[name + s] = r.at[name + s] + vec(.35 * d, 1.55 + rise, -.45) * covers
     if drop is not None:
         r.at['drop'] = vec(*drop)
     root, neck = bent(pitch, around, tilt), bent(*head)
@@ -230,22 +311,20 @@ def pose(r, high=0, ahead=0, pitch=0, tilt=0, around=0, head=(0, 0, 0), rise=0, 
     axis = np.cross(normal, up)
     size = np.linalg.norm(axis)
     level = turn(axis / size, min(.6 * np.degrees(np.arcsin(min(size, 1))), flows)) if size > 1e-4 else np.eye(3)
-    pieces = {}
-    for k in range(PIECES):
-        way = 2 * np.pi * (k + .5) / PIECES + .5
-        falls = vec(np.sin(way), 0, np.cos(way))
-        r.at[f'crust_{k}'] = r.at[f'crust_{k}'] + falls * 2.6 * breaks - (0, high + 4.5 * sinks, 0)
-        pieces[f'crust_{k}'] = root.T @ turn(np.cross(UP, falls), 62 * breaks)
-    spec = {f'leg_{s}': ((1.15 * d, .1 + y, z), lifts) for (s, d), (z, y, lifts) in zip(SIDES, feet)}
+    for name, turned in (('coat', root), ('crest', root @ neck)):
+        r.at[name] = r.at[name] + turned.T @ vec(*blown)
+    spec = {f'leg_{s}': ((WIDE * d, .1 + y, z), lifts) for (s, d), (z, y, lifts) in zip(SIDES, feet)}
     made_ = r.pose((0, high, ahead), feet=spec, root=root, head=neck, water=level @ bent(slosh[0], 0, slosh[1]), tail=bent(-tail[0], tail[1]), shoot=bent(shoot[0], 0, shoot[1]),
-                   leaves=bent(shoot[0] * .7, 0, shoot[1] * .7), **wings_of(root, wings), **pieces)
+                   leaves=bent(shoot[0] * .7, 0, shoot[1] * .7), **wings_of(root, wings))
     r.at = rest
     return made_
 
 
 # --- What it does ----------------------------------------------------------------------------------------------------------
 
-LIES = dict(high=-1.15, head=(-13, 0, 0), rise=-1.55, tail=(-38, 0), feet=((.3, 0, 0),) * 2, shut=1)
+def curled(r):
+    """Down on the ground, its head turned to its left and drawn in under that wing. The hollow on its head still looks up, or no sip could get into it."""
+    return dict(high=-.95 - r.legs_, tilt=6, head=(28, 95, 20), rise=-1.3, out=-.5, wings=((.58, .08, 0), (0, 0, 0)), tail=(-20, 14), feet=((-.3, 0, 0),) * 2, shut=1)
 
 
 def moves(r):
@@ -281,7 +360,7 @@ def moves(r):
     r.move('halts', 1.1, (halts, 50))
 
     def covers(u):
-        return pose(r, high=-.8 + .05 * wave(3 * u), pitch=5, tilt=1.5 * wave(3 * u), head=(LOOKS + 4, 0, 2 * wave(4 * u)), rise=-.3, wings=(1, 0, 0), slosh=(4 * wave(4 * u), 4 * wave(3 * u)),
+        return pose(r, high=-.6 - .6 * r.legs_ + .05 * wave(3 * u), pitch=5, tilt=1.5 * wave(3 * u), head=(LOOKS + 4, 0, 2 * wave(4 * u)), rise=-.3, wings=(1, 0, 0), slosh=(4 * wave(4 * u), 4 * wave(3 * u)),
                     shoot=(6 * wave(3 * u), -44 + 14 * wave(2 * u)), tail=(-12, 8 * wave(4 * u)), feet=((.4, 0, 0),) * 2)
     for name in ('braces', 'hides'):           # in the wind, and behind her
         r.move(name, .6, (covers, 20), loop=True)
@@ -296,7 +375,7 @@ def moves(r):
 
     def shows(u):
         """It sits down before what it has found, and one wing points there."""
-        return pose(r, high=-1.15 + .08 * wave(u), head=(LOOKS + 24, 20, 10), rise=-.7, wings=((0, 0, 0), (.9, 0, 0)), shoot=(0, 8 * wave(u)), feet=((.9, 0, 0),) * 2)
+        return pose(r, high=-.9 - r.legs_ + .08 * wave(u), head=(LOOKS + 24, 20, 10), rise=-.7, wings=((0, 0, 0), (.9, 0, 0)), shoot=(0, 8 * wave(u)), feet=((.9, 0, 0),) * 2)
     r.move('shows', 3, (shows, 16), loop=True)
 
     def gives(u):
@@ -314,42 +393,60 @@ def moves(r):
     def sleeps(u):
         """With water in its dent, so its head stays level even now."""
         air = .5 - .5 * np.cos(2 * np.pi * u)
-        return pose(r, high=-1.25 + .18 * air, head=(-13, 0, 7), rise=-.95 + .22 * air, wings=(0, .05 * air, -25), slosh=(1.5 * wave(u), 0), shoot=(20, 26 + 5 * air), tail=(-8 + 6 * air, 0), feet=((.9, 0, 0),) * 2, shut=1)
+        return pose(r, high=-.95 - r.legs_ + .18 * air, head=(-13, 0, 7), rise=-.95 + .22 * air, wings=(0, .05 * air, -25), slosh=(1.5 * wave(u), 0), shoot=(20, 26 + 5 * air), tail=(-8 + 6 * air, 0), feet=((.9, 0, 0),) * 2, shut=1)
     r.move('sleeps', 3.6, (sleeps, 24), loop=True)
 
     # Dry, it is a piece of the heath. This one does not breathe.
-    r.move('lies', 1, (lambda u: pose(r, **LIES), 1), loop=True)
+    r.move('lies', 1, (lambda u: pose(r, **curled(r)), 1), loop=True)
 
     def wakes(u):
-        """The sip runs in. One crack, and the earth falls off it. It opens its eyes, looks at her, and gets up."""
-        breaks, sinks = .10 * soft(.20, .24, u) + .90 * soft(.34, .46, u) ** 2, soft(.50, .68, u)
-        k = soft(.34, .44, u)                  # out of the earth
-        gets_up, shakes = soft(.70, .84, u), bump(.44, .48, .54, .60, u)
-        mixed = {name: a + (b - a) * k for name, a, b in (('high', LIES['high'], -1.0), ('rise', LIES['rise'], -.5))}
-        return pose(r, high=mixed['high'] + gets_up * (.82 + .5 * bump(.74, .80, .84, .94, u)), rise=mixed['rise'] + .5 * gets_up, tilt=7 * shakes * wave(12 * u) + 1.5 * bump(.18, .21, .26, .32, u) * wave(20 * u),
-                    head=(-13 + (LOOKS - 11 + 13) * soft(.60, .72, u), 0, 14 * shakes * wave(12 * u, .2) + 13 * bump(.86, .92, .98, 1, u)), wings=(0, .5 * shakes + .3 * bump(.72, .78, .84, .94, u), 10 + 20 * wave(12 * u) * shakes),
-                    slosh=(9 * bump(.08, .12, .2, .3, u) * wave(10 * u), 8 * shakes * wave(9 * u)), shoot=(14 * shakes * wave(9 * u), 10 * shakes * wave(7 * u)), tail=(-38 + 46 * k, 20 * shakes * wave(14 * u)),
-                    feet=((.3 + .6 * k - .9 * k * gets_up, 0, 0),) * 2, shut=1 - soft(.58, .64, u) + bump(.66, .675, .685, .70, u), breaks=breaks, sinks=sinks)
-    r.move('wakes', 3.4, (wakes, 110))
+        """The sip runs in, and it trembles. It shakes itself until the dust flies off. Then it opens its eyes, looks at her, and gets up."""
+        lies = curled(r)
+        k, gets_up = soft(.34, .46, u), soft(.72, .86, u)
+        trembles, shakes = bump(.20, .30, .34, .40, u), bump(.42, .47, .56, .64, u)
+        mixed = {name: lies[name] + (b - lies[name]) * k for name, b in dict(high=-.8 - r.legs_, rise=-.35, out=0, tilt=0).items()}
+        head = tuple(a + (b - a) * k for a, b in zip(lies['head'], (-13, 0, 0)))
+        rolls = wave(13 * u)
+        return pose(r, high=mixed['high'] + gets_up * (.62 + r.legs_ + .4 * bump(.76, .82, .86, .95, u)), rise=mixed['rise'] + .35 * gets_up, out=mixed['out'], tilt=mixed['tilt'] + 9 * shakes * rolls + 1.6 * trembles * wave(30 * u), around=10 * shakes * wave(13 * u, .15),
+                    head=(head[0] + (LOOKS + 2) * soft(.62, .74, u), head[1] + 2 * trembles * wave(29 * u), head[2] + 17 * shakes * wave(13 * u, .25) + 10 * bump(.88, .93, .98, 1, u)), wings=((.58 * (1 - k), .08 * (1 - k) + .45 * shakes, 24 * rolls * shakes), (0, .45 * shakes, -24 * rolls * shakes)),
+                    slosh=(9 * bump(.06, .10, .2, .3, u) * wave(10 * u), 8 * shakes * wave(9 * u)), shoot=(14 * shakes * wave(9 * u), 20 * shakes * wave(13 * u, .3)), tail=(-20 * (1 - k) + 6 * k, 14 * (1 - k) + 22 * shakes * wave(13 * u, .4)),
+                    feet=((-.3 * (1 - gets_up), 0, 0),) * 2, shut=1 - soft(.62, .68, u) + bump(.72, .735, .745, .76, u), blown=(.35 * shakes * wave(13 * u, .35), .22 * shakes, 0))
+    r.move('wakes', 3.4, (wakes, 130))
+
+
+def colours(look, dust=0):
+    """Its inks, under so much dust."""
+    grey, out = np.array(look['dust'], float), []
+    for name in NAMES:
+        own = np.array(look['ink'][name], float)
+        much = dust * (0 if name in ('eye', 'glint', 'water', 'line') else dict(shoot=.5, leaf=.5, hollow=.3).get(name, .86))
+        out.append(own * (1 - much) + grey * (.55 + .45 * own.mean() / 140) * much)
+    return [tuple(int(min(v, 255)) for v in c) for c in out]
+
+
+def put(chick, folder, dust=0):
+    for name_, picture in zip(('colour', 'shape'), pictures(colours(chick.look, dust))):
+        clay.png(folder / f'small-{name_}.png', picture)
+    write(chick, folder / 'small.glb', 'small')
 
 
 if __name__ == '__main__':
-    chick = made()
-    for name_, picture in zip(('colour', 'shape'), pictures(list(INK.values()))):
-        clay.png(clay.TO / f'small-{name_}.png', picture)
-    write(chick, clay.TO / 'small.glb', 'small')
-    if len(sys.argv) > 1:
+    kind_ = sys.argv[1] if len(sys.argv) > 1 else 'plover'
+    chick = made(kind_)
+    if len(sys.argv) < 3:
+        put(chick, clay.TO)
+    else:
         from PIL import Image
 
         import look
         corners, quads_, normal_, much_, ink_ = chick.body()
 
-        def seen(move, part, turned):
+        def seen(move, part, turned, large=15, steep=56):
+            look.STEEP = steep
             poses = next(m['poses'] for m in chick.moves if m['name'] == move)
             places_, way_ = look.bent_to(chick, chick.body(), poses[round(part * (len(poses) - 1))])
-            gone = ({'water', 'glint'} if move == 'lies' else set()) | ({'earth', 'dust'} if move not in ('lies', 'wakes') or part > .68 else set())  # as figures.cpp has it
-            stays = ~np.isin(ink_[quads_[:, 0]], [I[name] for name in gone])
-            return look.picture(places_, quads_[stays], way_, ink_, turned, 15, (15, 14), .66, palette=np.array(list(INK.values()), float))
-        rows = [[('lies', 0, 20), ('lies', 0, 140), ('wakes', .3, 20), ('wakes', .42, 20), ('wakes', .5, 20), ('wakes', .7, 20), ('wakes', 1, 20)], [('stands', 0, t) for t in (0, 45, 90, 180)] + [('stands', .2, 20), ('gazes', .3, 30), ('sleeps', .5, 20)],
-                [('walks', .1, 45), ('walks', .5, 45), ('runs', .2, 45), ('braces', .2, 30), ('halts', .2, 45), ('shows', .2, 20), ('stares', 1, 60)], [('gives', part, 60) for part in (0, .2, .3, .38, .5, .6, .88)]]
-        Image.fromarray(np.vstack([np.hstack([seen(*one) for one in row]) for row in rows])).save(pathlib.Path(sys.argv[1]))
+            stays = ~np.isin(ink_[quads_[:, 0]], [I[name] for name in (('water', 'line') if move == 'lies' else ())])
+            return look.picture(places_, quads_[stays], way_, ink_, turned, large, (15, 14), .70, palette=np.array(colours(chick.look, move == 'lies'), float))
+        rows = [[('stands', 0, t, 24, 12) for t in (0, 45, 90, 180)], [('stands', 0, t, 24) for t in (0, 45, 90, 180)], [('lies', 0, 20, 24), ('lies', 0, 120, 24), ('sleeps', .5, 20, 24), ('braces', .2, 30, 24)],
+                [('walks', .4, 45, 24), ('runs', .2, 45, 24), ('gives', .4, 60, 24), ('wakes', .5, 20, 24)]]
+        Image.fromarray(np.vstack([np.hstack([seen(*one) for one in row]) for row in rows])).save(pathlib.Path(sys.argv[2]))

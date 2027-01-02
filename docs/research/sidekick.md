@@ -125,6 +125,18 @@ Looked up on 29 December 2026, after the owner had seen a heap of sand and asked
 
 **We do it as the chick does, because it has everything that studies call sweet and lives on a heath, and differently in what it is made of and in what it is like:** it has got up out of the sand and the straw of this land, and it is braver than somebody so small should be.
 
+### A chick, and no toy
+
+The first body in the game was smooth and yellow, with an orange beak and water like a plate, and the owner saw a toy in it. What makes a small animal believable:
+
+- **Nothing shines but the eye.** The makers of Trico took the gloss off everything else, because too much of it ["just starts looking a bit cheap"](https://gendesign.co.jp/qa_01/interview05en.html). Their feathers were set one by one, and show the wind and what it feels.
+- **It is loose.** Of the Rot in Kena their makers say that ["they jiggle and they feel really loose"](https://gameinformer.com/2020/09/24/all-about-kena-bridge-of-spirits-adorable-rot-companions).
+- **Fur is sharp only where it breaks the outline.** More of it [can overwhelm the whole body](https://sketchfab.com/blogs/community/art-spotlight-curious-fox). Real down is thin and uneven too, and [its fringe blurs the edge of a chick](https://www.nature.com/articles/s41598-021-84227-4).
+- **The chicks of the heath wear the heath.** That of the golden plover is gold and black above and white below. That of the lapwing has a black band round the back of its head and a white nape. That of the curlew is buff with dark bands, and has blue-grey legs ([Witherby](https://archive.org/download/practicalhandboo21418with/practicalhandboo21418with_djvu.txt), [Bent](https://gutenberg.org/ebooks/77498.txt.utf-8)).
+- **In danger they lie flat and do not move,** with the neck drawn in and [the eye open](https://link.springer.com/article/10.1007/s00265-024-03482-3).
+
+I found nobody who says how down is made for a body of fifty pixels, and nothing about how a wet chick shakes itself.
+
 ### In numbers that one can build with
 
 | Of | What is known | For ours, 8 units high (*mine*) |
