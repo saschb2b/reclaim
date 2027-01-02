@@ -1,0 +1,1 @@
+- **Fenna has a body of her own.** Everything on her that the wind could take is tied up: a blue cloth around her head, linen around her arms and legs. She carries a bag of pebbles. She stands, walks, runs and sits on the ground.
