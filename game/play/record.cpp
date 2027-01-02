@@ -1,4 +1,4 @@
-// Journeys 1 to 14. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 15. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 14;
+constexpr uint8_t kJourney = 15;
 
 class Record {
 public:
@@ -24,7 +24,7 @@ public:
         fields(width, height);
         if (read_) {
             r.dice = Dice(seed);
-            m = home ? make_home(file_[4] >= 14 && width == kYardWidth) : make_heath();
+            m = home ? make_home(file_[4] >= 15 && width == kYardWidth) : make_heath();
         }
         if (!ok_ || width != m.width || height != m.height) return false;
         // The grass can burn and grow back. Even the bed of the lake can become an island.
@@ -51,6 +51,9 @@ public:
         uint32_t sweep = static_cast<uint32_t>(r.sweep_at);
         fields(r.spread, sweep, r.awake, r.wake, r.clouds, r.rain, r.wet, r.pours, r.garden);
         if (read_) r.sweep_at = sweep;
+        const bool was_quick = read_ && file_[4] < 14 && r.awake;  // All of the water came within half a minute, and after that nothing did.
+        if (was_quick) r.wake = kLongAgo;
+        if (!ok_ || r.wake < 0 || r.wake > kLongAgo) return false;
         fields(r.have[0], r.have[1], r.on[0], r.on[1], r.hold);
         // The rules find what is near again on the next step. A hint may use that hold right away.
         auto& p = r.panel;
@@ -58,6 +61,7 @@ public:
         fields(p.kind, p.place, p.row, p.rows, c.kind, c.then, c.t, c.hold, c.end, c.x, c.y, c.until, c.text);
         fields(r.saying, r.caption, r.hint, r.hint_t, r.dead, r.dark, r.story.at, r.story.t, r.story.told, r.told);
         fields(r.autumn, r.hearth_lit, r.over, r.over_t, r.swept, r.places, r.rest, r.wakes_old);
+        const bool was_coming = was_quick && c.kind == Cut::kAwake;
         auto& n = r.notes;
         fields(n.smelled, n.seen, n.heard, n.fires, n.rests, n.fell, n.dry, n.green);
         // Keep version 1 whole. Its single die gives the first weather after the saved wind.
@@ -160,7 +164,7 @@ public:
             if (read_ && t.which >= 0 && t.which < Talk::kMany && t.step >= Talk::steps_of(t.which)) t = {};  // The talk has become shorter since.
             if (t.on() && (t.which < 0 || t.which >= Talk::kMany || t.who < 0 || size_t(t.who) >= r.people.size() || t.step < 0 || t.step >= Talk::steps_of(t.which))) return false;
         }
-        if (file_[4] >= 14) {
+        if (file_[4] >= 15) {
             field(r.opening);
             const bool yard = r.opening != State::kJourney && r.opening != State::kRiver;
             if (r.opening > State::kRiver || yard != (home && width == kYardWidth) || (home && r.opening == State::kRiver)) return false;
@@ -195,6 +199,7 @@ public:
         // Older journeys still have grass where the ditch now runs.
         if (read_ && !home && m.ground[size_t(m.at(kCrossing.x, kCrossing.y))] != Ground::kBoards) dig_ditch(m);
         if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
+        if (was_coming) c = {}, r.bring_all_water(), r.on[kWind] = std::max<int8_t>(r.on[kWind], kSweep);
         return true;
     }
 

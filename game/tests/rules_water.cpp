@@ -24,19 +24,56 @@ void water() {
     };
     check(deep() == 0, "the lake bed is dry");
     check(g.wait(4.5, [&] { return g.awake; }, button(&Input::hold)) && !g.hero.jar, "she leaves the ashes under the stone");
-    g.run(6);
+    check(g.wait(4.1, [&] { return !g.cut.on(); }) && !g.panel.open(), "the stick is hers again after four seconds");
     check(g.rain > 0 && deep() == 0, "first it rains on dust");
-    check(g.wait(24, [&] { return g.panel.open(); }) && g.panel.kind == Panel::kBind && g.have[kWind], "the land gives the wind");
-    check(deep() > 1500, "water fills the lake");
+    check(g.have[kWind] && g.has(kWind, kSweep), "the land gives the wind");
     for (const Beast& w : g.wolves) check(w.post.y < 170, "the pack moves to the ridge");
-    check(g.sleepers.size() > 5 && g.leaves.size() > 5, "the sleepers and leaves are there");
+    check(g.sleepers.size() > 5 && g.leaves.empty() && g.sheep.empty(), "the sleepers are there, and nothing that needs a lake or grass");
     check(g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero), "the brook leaves her on firm ground");
+    g.wolves.clear();
+
+    // Whoever runs ahead to the mill has to see the water arrive there, and it must not be a long wait.
+    check(g.walk(560, 920, false, false, 30), "she is at the mill");
+    check(!g.turns_mill() && g.depth_of(g.land.at(kWheel.x, kWheel.y)) == 0, "before the water");
+    check(g.wait(90, [&] { return g.turns_mill(); }), "that comes within one and a half minutes");
+    check(deep() < 600 && !g.is_isle(), "the lake is still only a pool");
+    g.run(150);
+    check(deep() > 1500, "water fills the lake on the same day");
+    check(g.hero.hp == kHearts && g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero), "and she is dry and well");
+    g.sleep_until(0.04), g.wait(5, [&] { return !g.cut.on(); });
+    g.sleep_until(0.62), g.wait(5, [&] { return !g.cut.on(); });
+    g.sleep_until(0.04), g.wait(5, [&] { return !g.cut.on(); });
+    g.run(1);
+    check(g.is_isle() && g.leaves.size() > 5 && g.garden == 1, "after a night the leaves are up and the spring is green");
+
+    // The button for the wind is her choice where she rests.
+    check(g.walk(1264, 350), "back at the spring");
+    g.press(button(&Input::act));
+    check(g.panel.kind == Panel::kResting, "she rests at the spring");
+    for (int i = 0; i < 6 && g.panel.rows.at(static_cast<size_t>(g.panel.row)) != Panel::kWindRow; i++) g.press(button(&Input::down));
     g.press(button(&Input::right));
     check(g.has(kWind, kThrow), "the wind can go on a stone");
     g.press(button(&Input::roll));
     check(g.has(kWind, kRoll) && g.panel.open(), "the roll button puts the wind on the roll at once");
-    g.press(button(&Input::act));
+    g.press(button(&Input::back));
     check(!g.panel.open(), "she can carry on");
+}
+
+// It comes more slowly than she walks, and no ford ever closes before her.
+void front() {
+    double last = 0;
+    bool grows = true, open = true;
+    for (size_t i = 1; i < kUpperBrook.size(); i++) {
+        const double when = coming_at(kUpperBrook[i].x, kUpperBrook[i].y).water * kDay, far = length(kUpperBrook[i].x - kUpperBrook[i - 1].x, kUpperBrook[i].y - kUpperBrook[i - 1].y);
+        grows &= when > last && (i == 1 || far / (when - last) < 30);
+        last = when;
+    }
+    check(grows && last > 12 && last < 40, "the front goes down the brook at a quarter of her pace");
+    Play g(1);
+    g.start_heath();
+    g.awake = true;
+    for (g.wake = 0; g.wake < kLongAgo; g.wake += 0.01) for (const Point& ford : kFords) open &= g.depth_at(ford.x, ford.y) <= kDeep;
+    check(open, "the fords stay fords");
 }
 
 void sleepers() {
@@ -161,6 +198,7 @@ void bridge() {
 
 int main() {
     water();
+    front();
     sleepers();
     isle();
     for (Skill skill : {kSweep, kThrow, kEmber, kRoll}) {
