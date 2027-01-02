@@ -42,7 +42,7 @@ void Rules::step_sleepers(double dt) {
     for (Beast& f : sleepers) {
         if (f.hit_stop > 0) continue;
         f.t += dt, f.fresh += dt;
-        if (f.state == Beast::kGone || wake < static_cast<double>(land.when[static_cast<size_t>(land.at(f.post.x, f.post.y))]) + 0.1) continue;
+        if (f.state == Beast::kGone || wake < static_cast<double>(land.when[static_cast<size_t>(land.at(f.post.x, f.post.y))]) + 0.1 || (f.state == Beast::kUnder && depth_at(f.post.x, f.post.y) < 0.12)) continue;
         f.under = f.state == Beast::kUnder || f.state == Beast::kRise;
         push(f, dt, kLeaping, 6);
         if (!f.under) hold_in_thorns(f);

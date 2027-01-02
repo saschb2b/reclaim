@@ -663,7 +663,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kTree: {
         Season season;
         if (look.autumn) season = late_autumn();
-        add_tree(thing, look.awake, season, leaves, built.plant), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
+        add_tree(thing, look.awake, season, leaves, built.plant, look.sleeps), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
     case Thing::kBench: add_bench(to, thing.look > 0), built.wide = thing.look > 0 ? 7 : 20, built.deep = thing.look > 0 ? 20 : 8; break;

@@ -35,19 +35,39 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 
 void Rules::step_people(double dt) {
     int number = 0;
+    const bool watch = awake && (passed || std::any_of(wolves.begin(), wolves.end(), [](const Beast& w) {
+        return w.trip == Beast::kToLake || w.trip == Beast::kOut;
+    }));
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
-        if (!awake && clock >= kToTheFire && clock < kDawn) {
-            const bool bed = passed == 6 && quiet >= 2.5;
-            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : kSeats[one.kind - Person::kOkka];
+        if ((!awake || watch) && clock >= kToTheFire && clock < kDawn) {
+            constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
+            const bool bed = !watch && passed == 6 && quiet >= 2.5;
+            const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : (follow ? bank : watch ? by_the_road : kSeats)[one.kind - Person::kOkka];
             one.wait = one.long_way = 0;
             one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
-            one.seat = !bed && !one.walks;
-            if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
+            one.seat = !bed && !follow && !one.walks;
+            if (!one.walks && watch) one.dir += turn(one.dir, passed ? -0.25 : kPi) * std::min(1.0, dt * 5);
+            else if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
             one.inside = bed && !one.walks;
             number++;
             continue;
         }
+        // The first water of their lives comes down to the mill, and nobody stays where they were.
+        constexpr double kFirstGoes = 9 / kDay, kNextGoes = 3.5 / kDay, kStay = 0.3;
+        if (awake && wake < kStay) {
+            constexpr Point kBank[] = {{424, 926}, {448, 900}, {404, 948}, {440, 944}};
+            const Point& at = kBank[one.kind - Person::kOkka];
+            one.wait = 0;
+            if (wake < kFirstGoes + kNextGoes * number++) continue;
+            one.inside = one.seat = false, one.long_way += dt;
+            one.walks = one.long_way < 24 && walk_to(one, at.x, at.y, 56, dt, kOnFoot, 5) >= 4;
+            if (!one.walks) one.dir = std::atan2(kWheel.y - one.y, kWheel.x - one.x), one.long_way = 24;
+            continue;
+        }
+        if (one.long_way >= 24) one.long_way = 0, one.walks = true, one.seat = one.kind == Person::kOkka;
         if (one.inside || (one.seat && one.kind != Person::kOkka)) {
             one.inside = false, one.walks = true, one.seat = one.kind == Person::kOkka;
         }
@@ -115,7 +135,7 @@ void Rules::speak_with(Person& person) {
     if (person.kind == Person::kOkka) waits_for_okka = false;
     const int who = static_cast<int>(&person - people.data());
     if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
-    const int stage = old_rests() ? 2 : awake ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
+    const int stage = old_rests() ? 2 : turns_mill() ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;

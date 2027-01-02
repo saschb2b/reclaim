@@ -16,7 +16,7 @@ python3 tools/reclaim.py sheet --pictures .build/sheets/both.png ours.png "their
 - What lies outside of a limit by day is red, and the command ends with 1.
 - It needs Pillow and NumPy.
 
-**On the day when the water comes** is a guess today: `land=awake wake=0.3 rain=1 wet=1`. When `water` has its days in the game, change it in `STATES` at the head of `tools/sheet.py`.
+**On the day when the water comes** is `land=dry days=0.1 rain=1 wet=0.36`: 48 seconds after the stone is lifted, in the first rain, which the dry ground drinks.
 
 ## The limits
 
