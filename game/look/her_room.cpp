@@ -100,10 +100,12 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
     to.block({left, back, 0}, {right, front - 0.4, 5}, 0.8, wood(Box::kPlankDark, 0.9));
     to.block({left + 1, back + 1, 4}, {right - 1, front - 1.2, 8}, 1.8, wool(Box::kGreyLinen, 0.85), 0.8);
     // The pillow is full of chaff, with a hollow where a head lies every night.
-    to.surface(12, 14, wool(Box::kLinen, 0.92), [&](double across, double way) {
-        const double full = std::pow(std::max(0.0, 16 * across * (1 - across) * way * (1 - way)), 0.3), px = lerp(left + 1.3, left + 9.2, across), py = lerp(back + 1.2, front - 2.6, way);
-        const double hollow = 0.8 * std::exp(-(std::pow((across - 0.66) / 0.36, 2) + std::pow((way - 0.55) / 0.3, 2))), creases = 0.8 * (noise(px / 1.5 + py / 3, py / 2.2, 565 + is_hers) - 0.5);
-        return Vector{px + 0.5 * (noise(py / 2, 1, 566) - 0.5), py, 7.2 + full * (3.5 - hollow + creases)};
+    constexpr int kPillow = 16;
+    to.lit_surface(kPillow, kPillow, painted(Box::kLinen, Matter::kCloth, 0.94, 1), false, [&](int column, int row) -> Modeller::Lit {
+        const double across = column / double(kPillow), way = row / double(kPillow), full = std::pow(std::max(0.0, 16 * across * (1 - across) * way * (1 - way)), 0.42), px = lerp(left + 1.3, left + 9.2, across), py = lerp(back + 1.2, front - 2.6, way);
+        const double hollow = std::exp(-(std::pow((across - 0.66) / 0.36, 2) + std::pow((way - 0.55) / 0.3, 2))), creases = noise(px / 1.5 + py / 3, py / 2.2, 565 + is_hers) - 0.5;
+        const double pulled = 0.7 * (1 - full) * (noise(px / 1.3 + py / 1.9, 1, 566) - 0.5);  // The cloth pulls towards its seams.
+        return {{px + pulled, py + pulled, 7.2 + full * (3.7 - 1.0 * hollow + 1.1 * creases)}, (0.66 + 0.4 * full) * (1 - 0.16 * hollow) * (1 + 0.5 * creases)};
     });
     // The quilt is of patches of what the two of them have worn.
     constexpr Box::Colour kHers[] = {Box::kTent, Box::kDaubDark, Box::kTentDark, Box::kHuskLight}, kChild[] = {Box::kHuskLight, Box::kTent, Box::kLichen, Box::kDaub};
@@ -123,10 +125,12 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
             const int which = static_cast<int>(4 * hash(i + 7 * row, is_hers, 407));
-            to.surface(kFine, kFine, wool(is_hers ? kHers[which] : kChild[which], 0.84 + 0.24 * hash(i, row, 409)), [&](double across, double way) {
-                const double px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), seam = 0.55 * std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.4);
-                const double folds = 1.5 * (noise(px / 2.3 + py / 5, py / 4.5, 561 + is_hers) - 0.5) + 0.8 * (noise(px / 1.2, py / 1.9, 562) - 0.5);  // washed thin, it falls into creases
-                return Vector{px, py, lies(px, py) - 0.45 + seam + folds * (0.55 + 0.45 * way_in(px)) * stroked(px, py)};
+            to.lit_surface(kFine, kFine, painted(is_hers ? kHers[which] : kChild[which], Matter::kCloth, 0.9 + 0.24 * hash(i, row, 409), 1), false, [&](int column, int below) -> Modeller::Lit {
+                const double across = column / double(kFine), way = below / double(kFine), px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), sewn = std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.4);
+                const double folds = (1.5 * (noise(px / 2.3 + py / 5, py / 4.5, 561 + is_hers) - 0.5) + 0.8 * (noise(px / 1.2, py / 1.9, 562) - 0.5)) * (0.55 + 0.45 * way_in(px)) * stroked(px, py);  // washed thin, it falls into creases
+                // The light of the fire comes low over the bed, so what rises is light and what lies beside it is dark.
+                const double high = lies(px, py), rises = has_child ? 0.68 + 0.5 * smooth(0, 2.4, high - 8.6) + 0.5 * (high - lies(px + 0.8, py + 0.5)) : 0.94;
+                return {{px, py, high - 0.45 + 0.55 * sewn + folds}, rises * (0.8 + 0.2 * sewn) * (1 + 0.42 * folds)};
             });
         }
     }
@@ -141,10 +145,11 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
     // Nobody tucks the quilt of a child in so well that it stays. Its edge falls over the board.
     for (int i = 0; i < kAcross && has_quilt && !is_hers; i++) {
         const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross;
-        to.surface(kFine, 10, wool(kChild[(i * 3 + 1) % 4], 0.84 + 0.2 * hash(i, 4, 409)), [&](double across, double way) {
-            const double px = x + across * (wide + 0.05), over = smooth(0, 0.35, way), falls = smooth(0.25, 1, way), fold = noise(px / 1.7, 2, 569) - 0.5;
-            const double long_as = (has_child ? 4.6 : 2.6) + 1.5 * (noise(px / 5, 7, 570) - 0.5) + 0.5 * fold;
-            return Vector{px + 0.5 * falls * fold, front - 1.0 + 1.8 * over + 0.25 * falls + 1.1 * fold * falls + 0.25, 8.15 + 0.35 * std::sin(kPi * std::min(way * 2.2, 1.0)) - long_as * falls};
+        constexpr int kLong = 10;
+        to.lit_surface(kFine, kLong, painted(kChild[(i * 3 + 1) % 4], Matter::kCloth, 0.84 + 0.2 * hash(i, 4, 409), 1), false, [&](int column, int below) -> Modeller::Lit {
+            const double across = column / double(kFine), way = below / double(kLong), px = x + across * (wide + 0.05), over = smooth(0, 0.35, way), falls = smooth(0.25, 1, way), fold = noise(px / 1.7, 2, 569) - 0.5;
+            const double long_as = (has_child ? 4.6 : 2.6) + 1.5 * (noise(px / 5, 7, 570) - 0.5) + 0.5 * fold, sewn = std::pow(std::sin(kPi * across), 0.4);
+            return {{px + 0.5 * falls * fold, front - 0.75 + 1.8 * over + 0.25 * falls + 1.1 * fold * falls, 8.15 + 0.35 * std::sin(kPi * std::min(way * 2.2, 1.0)) - long_as * falls}, (1 - 0.3 * falls) * (0.82 + 0.18 * sewn) * (1 + 0.9 * fold * falls)};
         });
     }
     // The curtain is drawn aside and tied with a strip of itself. So it is narrow there, and wide above and below.
