@@ -273,10 +273,15 @@ int main(int argc, char** argv) {
     begun = now();
     // Linking alone misses the first reflections. Record what the driver actually drew.
     const bool check_room = number("check_room", 0) != 0;
-    bool late = false;
+    const bool check_heath = number("check_heath", 0) != 0;
+    bool late = false, prints = false, living = false;
     int walking = 0;
     std::set<std::string_view> drawn;
-    if (check_room) graphics.on_draw = [&](std::string_view name) {
+    if (check_room || check_heath) graphics.on_draw = [&](std::string_view name) {
+        if (walking > 0) {
+            prints |= name == "prints of feet";
+            living |= name == "the living on their page";
+        }
         if (!name.empty() && drawn.insert(name).second && walking > 0) {
             printf("step %d first drew with %s\n", walking, std::string(name).c_str());
             late = true;
@@ -530,5 +535,9 @@ int main(int argc, char** argv) {
     graphics.on_draw = {};
     view.close(), window.close();  // in this order: without a context Linux has no functions left to put the land away
     if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
-    return check_room && (!left || late) ? 1 : 0;
+    if (check_heath && (!living || (is_full(quality) && !prints))) {
+        printf("The walk missed %s.\n", !living ? "the living figures" : "the footprints");
+        return 1;
+    }
+    return (check_room && !left) || late ? 1 : 0;
 }

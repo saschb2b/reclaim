@@ -1,0 +1,1 @@
+- **The first steps after Continue on the heath are smoother.** The game used to pause when the first footprints or figures appeared.

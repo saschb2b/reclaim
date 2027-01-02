@@ -185,6 +185,28 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 
 `reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
 
+## Continue on the heath
+
+Run the game with an empty folder. It writes a save there, opens the title, presses Continue and runs west to the camp.
+It counts programs that finish compiling or draw for the first time after loading. One is enough to fail. The line gives the step, the part of the picture and the program.
+GitHub uses Mesa with its cache disabled and a small window. The check has no time limit per picture.
+
+```sh
+python3 tools/reclaim.py build reclaim
+folder=$(mktemp -d .build/camp.XXXXXX)
+MESA_SHADER_CACHE_DISABLE=true python3 tools/reclaim.py time .build/check/game/reclaim --check-continue "$folder" huge
+```
+
+Only Mesa reads that switch. A fresh copy of the program can miss the driver cache on Windows. Do not clear the player's cache.
+
+To check the land alone, start on the dry heath without visiting the yard. Run west until somebody comes into view.
+The walk must draw the living figures and, on Full or Best, footprints. It fails if any program draws for the first time after the first picture.
+This checks the land. It does not open a save or draw the title.
+
+```sh
+python3 tools/reclaim.py time .build/check/game/shot .build/west.png land=dry x=1400 y=640 clock=.25 wide=2560 high=1440 q=2 walk=180 from=60 do=60:run steps=480 check_heath=1
+```
+
 ## The first steps at home
 
 Walk in and out at noon. Try Full and then Smallest (`q=0`). After the first yard picture the walk must draw with only programs that have drawn before. The check fails if Taper misses the room or never comes out. Read the longest time separately. It should stay below 100 ms.

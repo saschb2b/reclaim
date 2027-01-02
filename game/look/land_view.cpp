@@ -102,21 +102,13 @@ void LandView::begin(const Rules& state) {
     above_shades_.close();
     rooms_.turn(state.autumn ? late_autumn() : Season());
     land_.begin(state);
-    // The first fire in the yard and the return of the water used to stop play.
-    // These are the programs the walk first asked for between loading pictures.
+    // A save can start here without a visit to the yard. Register the page even if nobody is in sight.
     first_uses_.stop();
-    first_draws_.clear();
     next_uses_ = FirstUses::kTitle;
-    const auto add = [&](ShaderSet::Kind kind) {
-        if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
-    };
-    if (state.is_home()) {
-        for (const auto kind : {ShaderSet::kPrint, ShaderSet::kOutline, ShaderSet::kFireShadowFigure, ShaderSet::kRoamingShade,
-                                ShaderSet::kFog, ShaderSet::kFireLine}) add(kind);
-    } else {
-        for (const auto kind : {ShaderSet::kFigure, ShaderSet::kRain, ShaderSet::kRill, ShaderSet::kShoreWide,
-                                ShaderSet::kShoreAcross, ShaderSet::kShoreDown, ShaderSet::kShore}) add(kind);
-    }
+    first_draws_ = shaders_.for_land(state.is_home());
+    scene_.living_programs(first_draws_);
+    std::sort(first_draws_.begin(), first_draws_.end());
+    first_draws_.erase(std::unique(first_draws_.begin(), first_draws_.end()), first_draws_.end());
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
@@ -141,6 +133,7 @@ bool LandView::prepare_draws(bool home) {
         else {
             first_uses_.stop();
             first_draws_.clear();
+            room_ready_ = true;
             if (!home) prepare_shore();
         }
     }
@@ -170,27 +163,7 @@ bool LandView::prepare(const Rules& state, bool title) {
 }
 
 bool LandView::prepare_room() {
-    if (room_ready_) return false;
-    if (first_draws_.empty()) {
-        next_uses_ = FirstUses::kTitle;
-        // She can first see the woman when the roof opens.
-        scene_.living_programs(first_draws_);
-        for (const auto kind : {ShaderSet::kSunbeam, ShaderSet::kSunPatch, ShaderSet::kStillInLight}) {
-            if (shaders_.has(kind)) first_draws_.push_back(shaders_[kind]);
-        }
-        // The two lighter qualities use the outdoor programs in the house too.
-        if (is_full(quality_)) {
-            // The first reflection pass comes as soon as the roof starts to open.
-            for (const auto kind : {ShaderSet::kMeadowMirrored, ShaderSet::kPlantMirrored, ShaderSet::kBodyMirrored}) {
-                first_draws_.push_back(shaders_[kind]);
-            }
-            first_draws_.push_back(shaders_[ShaderSet::kRelief]);
-            first_draws_.push_back(shaders_[ShaderSet::kBody]);
-        }
-    }
-    prepare_draws(true);
-    room_ready_ = first_draws_.empty();
-    return !room_ready_;
+    return !room_ready_ && prepare_draws(true);
 }
 
 bool LandView::prepare_land(const Rules& state) {

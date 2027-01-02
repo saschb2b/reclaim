@@ -13,7 +13,7 @@ namespace reclaim {
 
 class LandMap {
 public:
-    LandMap(beyond::Drawing& drawing, LandView& view) : graphics_(drawing.graphics), drawing_(drawing), view_(view) {}
+    LandMap(beyond::Drawing& drawing, LandView& view);
 
     void begin(const Rules& state, Point middle);  // The tiles around this place come first.
     bool step();  // one tile. False if nothing was left to do

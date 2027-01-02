@@ -81,6 +81,8 @@ public:
     bool for_title() const { return title_; }
     Quality requested() const { return static_cast<Quality>(asked_); }
     std::vector<int> for_first_picture();  // still to translate for the title
+    // Programs for an independent land. Include those registered by the game and by its figures.
+    std::vector<int> for_land(bool home) const;
     std::vector<int> for_rooms() const;  // the ones that can be translated while the title goes on
     bool is_asked() const { return asked_ >= 0; }  // whether anybody has
     std::vector<int> all_asked_for() const;        // the shaders themselves
@@ -204,6 +206,8 @@ private:
     Graphics& graphics_;
     const bool has_patterns_;
     std::deque<std::string> texts_;  // Graphics only keeps views of them
+    enum Land { kSceneOnly, kAtHome, kInField, kBoth };
+    Land early_[kSets][kKinds] = {};
     int numbers_[kSets][kKinds] = {};
     int around_[kSets][kKinds] = {};                    // for an eye behind the player: others for the scene, and the same for all the rest
     bool added_[kSets] = {}, goes_around_[kSets] = {};  // whether these are there
