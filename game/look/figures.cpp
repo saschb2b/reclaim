@@ -1,4 +1,5 @@
 #include "game/look/figures.h"
+#include "game/look/heap.h"
 
 #include <algorithm>
 #include <cmath>
@@ -148,10 +149,10 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         one.lies = One::kAsleep;
         is("sleeps", 0.3);
         shown.line = 0, shown.half = 11, shown.deep = 0, shown.presses = 0;
-        if (one.number == kSnorer) {  // It lets its breath go from 0.42 to 0.78 (hollow.py), and the grass before it bows.
+        if (snorer && one.number == snorer->number) {  // One sees the breath that one hears, and the grass before it bows while it lets that go (hollow.py).
             constexpr double kReaches = 18;
-            is("snores", 1.2);
-            if (std::strcmp(one.shown.name, "snores") == 0) shown.blows = smooth(0.42, 0.47, one.phase) * (1 - smooth(0.6, 0.8, one.phase));
+            once("snores", Snorer::kLasts, snorer->part, 1.2);
+            shown.blows = smooth(0.42, 0.47, shown.part) * (1 - smooth(0.6, 0.8, shown.part));
             shown.presses = 2 * shown.blows, shown.ahead = kReaches;
         }
         return shown;
@@ -175,7 +176,7 @@ Figures::Shown Figures::shown_of_pack(One& one, const Beast& beast, const Rules&
         if (goes) is("walks", 0.35);
         else is(beast.drinks && (!state.awake || (state.clock > 0.4 && state.clock < 0.6)) ? "drinks" : "rests", 0.6);
         break;
-    case Beast::kGuard: is(goes ? "walks" : "stands", 0.35); break;
+    case Beast::kGuard: is(goes ? "walks" : standing(beast, state.bowl), 0.35); break;
     case Beast::kAlert:  // What it has noticed: tall into the wind, stretched out after somebody, or bent down to the ground
         is(goes ? "stalks" : beast.sign == Beast::kSeen ? "watches" : beast.sign == Beast::kHeard ? "hears" : "listens", 0.3);
         if (std::strcmp(shown.name, "listens") == 0) shown.presses = kLongPresses, shown.ahead = kLongAhead;
@@ -486,7 +487,7 @@ void Figures::step(const Rules& state, double seconds) {
         if (one.state != beast.state) one.state = beast.state, one.in_state = 0;
         if (kind == kWolf) one.bites = !beast.bit || (beast.state != Beast::kLeap && beast.state != Beast::kPant) ? 0 : one.bites + (beast.hit_stop > 0 ? 0 : seconds), feel(one, beast, state, seconds);
         go(kind, number, beast, beast, state);
-        if (kind == kWolf) answer(one, seconds);
+        if (kind == kWolf) answer(one, seconds), breathe(beast, one.living.pose);
         one.in_state += seconds, one.rose += seconds;
         if (kind == kWolf) lay_bed(one, beast, state.land, seconds);
     };

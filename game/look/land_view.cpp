@@ -15,7 +15,6 @@ using namespace beyond;
 namespace {
 
 constexpr double kStepsEachSecond = 60;
-constexpr float kAsLargeAsClouds = 720;  // pixels of their picture (view/wind.h)
 
 // How high the land is around a place: a middle of what lies up to a third of a picture away
 double broad_height(const Land& land, double x, double y) {
@@ -53,9 +52,11 @@ void LandView::open(const Size& shown, Quality quality) {
     const Fitting fitting = fit_to(own, quality, steps_in(own));
     const Placing placing{shown, (shown.width - own.width) / 2, (shown.height - own.height) / 2, own};
     const TiltedCamera::Sides more = sides_of(placing, fitting.scene);
+    const TiltedCamera::Sides most{more.left + slack.left, more.top + slack.top, more.right + slack.right, more.bottom + slack.bottom};
+    usual_ = more;
     scene_.camera.show_beside(more);
-    scene_.atlas.show_beside(more);
-    rooms_.see_beside(more);
+    scene_.atlas.show_beside(most);
+    rooms_.see_beside(most);
     if (is_other) {
         scene_.open(quality);
         effects_.open(quality, shaders_.noise());
@@ -69,6 +70,10 @@ void LandView::open(const Size& shown, Quality quality) {
     scene_.choose_hero(0, Taper::kName);
     if (is_other) figures_.open(scene_.size().height);
     is_open_ = true;
+}
+
+void LandView::draw_back(const TiltedCamera::Sides& more) {
+    scene_.camera.show_beside({usual_.left + more.left, usual_.top + more.top, usual_.right + more.right, usual_.bottom + more.bottom});
 }
 
 void LandView::close() {
@@ -111,6 +116,7 @@ void LandView::begin(const Rules& state) {
     low_air_.begin(state.land);
     taper_.begin();
     deeds_.begin();
+    snorer_ = {}, figures_.snorer = &snorer_;
     figures_.begin();
     is_ready_ = false, is_new_ = true;
     run_.begin(state.hero);
@@ -207,16 +213,17 @@ void LandView::step(const Rules& state, double seconds) {
     if (state.cut.on()) run_.begin(state.hero);
     else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
-    deeds_.step(state, seconds);
+    snorer_.step(state, seconds);
     figures_.step(state, seconds);
     // The camera takes its time, but her first step has it back at once.
     constexpr double kRises = 2.8, kFalls = 0.45;
     gaze_.part = std::clamp(gaze_.part + (state.looks_out() ? seconds / kRises : -seconds / kFalls), 0.0, 1.0);
+    deeds_.step(state, figures_, seconds);  // What a blow tears out flies from where it is missing now.
     // The shadows of the clouds go with the wind that everything else goes with.
     const Point way{std::cos(state.wind.a), std::sin(state.wind.a)};
     Clouds::is_own = true;
-    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kAsLargeAsClouds);
-    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 1.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 1.0f);
+    const double speed = (6 + 16 * state.wind.strong) * seconds / static_cast<double>(kCloudsWide);
+    Clouds::own.across = std::fmod(Clouds::own.across - static_cast<float>(way.x * speed), 3.0f), Clouds::own.down = std::fmod(Clouds::own.down - static_cast<float>(way.y * speed), 3.0f);  // The larger of their two pictures begins again after two, and the other one after three.
     beyond::Wind::across = static_cast<float>(way.x), beyond::Wind::down = static_cast<float>(way.y);
 }
 
@@ -286,7 +293,11 @@ void LandView::put_dark(const Rules& state) {
 }
 
 void LandView::light(const Rules& state, int passed) {
-    const Sky sky = sky_of(state);
+    Sky sky = sky_of(state);
+    sky.noon.clouds *= static_cast<float>(much_clouds_);
+    // The lighter qualities light what stands at its corners alone, and the rim of a cloud would end at each wall. They keep faint ones without a rim.
+    constexpr float kFaint = 0.24f;
+    if (!beyond::is_full(quality_)) sky.noon.clouds = std::min(sky.noon.clouds, kFaint), sky.noon.clouds_single = 0;
     lighting_.guests = effects_.lamps();
     Heroes heroes;
     heroes.add(0, state.hero.x, state.hero.y);
@@ -313,7 +324,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     follow(state, passed);
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
-    if (looks_out_) scene_.camera = usual_;
+    if (looks_out_) scene_.camera = level_;
     if (const bool looks_out = gaze_.part > 0; looks_out != looks_out_) {
         // The flat pictures have to show as much of the land as the far eye sees.
         const TiltedCamera::Sides far{384, 720, 384, 0}, more = scene_.camera.sides();
@@ -326,7 +337,7 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
     scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
-    if (looks_out_) usual_ = scene_.camera, scene_.camera = lifted(usual_, gaze_, state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y));
+    if (looks_out_) level_ = scene_.camera, scene_.camera = lifted(level_, gaze_, state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y));
     const Atlas& atlas = scene_.atlas;
     const Rectangle seen{atlas.x, atlas.y, atlas.x + static_cast<float>(atlas.part.width), atlas.y + static_cast<float>(atlas.part.height)};
     land_.follow(state, seen);
@@ -364,8 +375,10 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const Size size = scene_.size();
     graphics_.set_view(0, 0, static_cast<float>(scene_.camera.width()), static_cast<float>(scene_.camera.height()), {0, 0, size.width, size.height});
     graphics_.set_blend_factors(5, 6, 1, 2);  // alpha keeps the rows of the picture
-    low_air_.draw(graphics_, scene_.camera, state.land, sky_of(state).hour, much_air_ * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
-    if (looks_out_) draw_frame(graphics_, scene_.camera, sky_of(state).hour, smooth(0, 1, gaze_.part));
+    const Sky sky = sky_of(state);
+    if (over_the_edge) over_the_edge(sky.hour);
+    low_air_.draw(graphics_, scene_.camera, state.land, sky.hour, much_air_ * static_cast<double>(sky.low) * (1 - state.rain), state.time, {state.hero.x, state.hero.y});
+    if (looks_out_) draw_frame(graphics_, scene_.camera, sky.hour, smooth(0, 1, gaze_.part));
     put_dark(state);
     graphics_.reset_target();
     graphics_.set_settings(before);

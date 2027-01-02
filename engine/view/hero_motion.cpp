@@ -337,7 +337,9 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
 
     // Whatever has to be at a place of the game's is there sooner, and the blade stays in his hand.
     constexpr double kOnce = 5, kHalf = 0.5, kRound = 7;
-    if (changes) {
+    if (changes && moment.at_once) {
+        longest_ = 0;
+    } else if (changes) {
         const double quick = once_ ? std::min(plan.quick, kOnce) : plan.quick;
         const bool rolls = moment.act == HeroMoment::kDodge;  // Then the blade is not to strike, and one sees where it goes.
         leave(quick, plan.exact ? kHalf : 1, !plan.blade && !has_blade_ ? 0 : rolls ? kRound : quick);
@@ -347,7 +349,7 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
 
     constexpr double kTurning = 0.26, kAtOnce = 0.62;  // of what is left, in a step
     const double apart = nearest(wanted - turned_), before = turned_;
-    turned_ = is_new ? wanted : nearest(turned_ + apart * (1 - std::pow(1 - (plan.exact ? kAtOnce : kTurning), std::max(passed, 1))));
+    turned_ = is_new || (changes && moment.at_once) ? wanted : nearest(turned_ + apart * (1 - std::pow(1 - (plan.exact ? kAtOnce : kTurning), std::max(passed, 1))));
     const double turning = is_new ? 0 : nearest(turned_ - before);
     if (is_new) near_ = light_ = {};
     near_.go(turning, 0.05, 0.17, std::max(passed, 1)), light_.go(turning, 0.026, 0.11, std::max(passed, 1));

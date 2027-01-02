@@ -60,7 +60,7 @@ bool Rules::bite(Beast& beast) {
 void Rules::strike(Beast& beast, int much, double from_x, double from_y, double hard, bool blade) {
     const double far = length(beast.x - from_x, beast.y - from_y), away = far > 0 ? far : 1;
     const double dx = (beast.x - from_x) / away, dy = (beast.y - from_y) / away;
-    if (beast.kind == Beast::kOld && beast.state != Beast::kStuck) {
+    if (is_hard(beast)) {
         if (blade) hero.hit_stop = std::max(hero.hit_stop, kDullStop);
         tell(Event::kDull, beast.x, beast.y, dx, dy);
         events.back().blade = blade;
@@ -134,7 +134,7 @@ bool Rules::sense(Beast& wolf, double dt) {
         wolf.suspects += std::min(1.6, smell) * dt * (is_asleep ? 0.72 : 0.95);
         wolf.has_aim = true, wolf.aim = {from->from_x, from->from_y}, wolf.why = Beast::kSmelled, sure = true;
     }
-    const auto sound = wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
+    const auto sound = bowl.holds(wolf) && wolf.k == kDigger ? Ear::kQuiet : wolf.ear.listen(heard, wolf, is_asleep || wolf.rising > 0, dt);
     // A first footstep can interrupt a walk, but it takes two to replace a place it already knows.
     const bool listening = sound == Ear::kFirst && wolf.state == Beast::kAlert;
     if (!sure && !listening && sound != Ear::kQuiet) {
@@ -184,9 +184,11 @@ void Rules::step_wolf(Beast& w, double dt) {
     w.t += dt;
     w.near = length(h.x - w.x, h.y - w.y);
     if (w.under) {
-        if (w.hp > 0 && w.t >= 1.1) rise(w);  // Dawn came while it was still falling apart.
+        if (w.state == Beast::kBeaten && w.t >= Beast::kFallen && std::fmod(w.t - Beast::kFallen, Beast::kBreath) < dt) tell(Event::kHeapBreath, w.x, w.y);
+        if (w.hp > 0 && w.t >= Beast::kFallen) rise(w);  // Dawn came while it was still falling apart.
         return;
     }
+    if (w.k == kSnorer && bowl.state == Bowl::kLooking) return;
     if (w.rising > 0) {
         w.rising = std::max(0.0, w.rising - dt);
         w.push_x = w.push_y = 0;
@@ -324,9 +326,14 @@ void Rules::step_wolf(Beast& w, double dt) {
 
 // The last wind put them to bed. The dawn wind chooses where they go back to.
 void Rules::raise_pack() {
+    if (bowl.waits()) {
+        const auto beaten = [](const Beast& w) { return w.k == kDigger && w.under; };
+        if (!std::any_of(wolves.begin(), wolves.end(), beaten)) bowl.laps = 3;
+    }
+    if (bowl.tonight()) bowl.state = Bowl::kAfter;
     for (Beast& w : wolves) {
         w.hp = kTough;
-        if (w.state == Beast::kBeaten && w.t >= 1.1) rise(w);
+        if (w.state == Beast::kBeaten && w.t >= Beast::kFallen) rise(w);
     }
 }
 

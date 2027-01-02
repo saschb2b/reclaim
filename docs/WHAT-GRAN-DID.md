@@ -2,6 +2,8 @@
 
 > **This page gives away the largest secret of the game.** Whoever wants to play first stops here.
 
+**This page no longer holds.** Since 2 January 2027 [the circle](THE-CIRCLE.md#what-gran-did) says what Gran did. It stays here only until `story` has taken out what is still useful.
+
 1 January 2027, by `story`. *Proposal, all of it.* The story is the owner's, and only the shape of [the deep](THE-DEEP.md) is decided.
 
 ## Three reasons
