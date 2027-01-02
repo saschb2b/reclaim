@@ -576,9 +576,13 @@ void LandModel::build(size_t number) {
         return now > -1 || now > bed - 1 ? 0.0 : smooth(0, 5, bed) * (1 - smooth(0.34, 0.80, way_down(x, y, bed, now)));
     };
     constexpr double kAtShore = 0.42, kFarOut = 0.85;  // Where it has been dry for long the pieces are larger.
-    std::vector<const Thing*> rocks;
-    for (const Thing& thing : land_.things) if (thing.kind == Thing::kRock || thing.kind == Thing::kCrag) rocks.push_back(&thing);
-    const auto is_under_rock = [&](double x, double y) { return std::any_of(rocks.begin(), rocks.end(), [&](const Thing* rock) { return length(x - rock->x, 1.3 * (y - rock->y + 0.42 * rock->r)) < rock->r + 2; }); };
+    struct Rock {
+        double x, y, r;
+    };
+    std::vector<Rock> rocks;
+    for (const Thing& thing : land_.things) if (thing.kind == Thing::kRock || thing.kind == Thing::kCrag) rocks.push_back({thing.x, thing.y, thing.r});
+    for (const Cover::Loose& one : cover_->loose()) if (one.r > 3.5) rocks.push_back({one.x, one.y, one.r});
+    const auto is_under_rock = [&](double x, double y) { return std::any_of(rocks.begin(), rocks.end(), [&](const Rock& rock) { return length(x - rock.x, 1.3 * (y - rock.y + 0.42 * rock.r)) < rock.r + 2; }); };
     constexpr float kMud = 50000;  // Until all of them have their place in the mesh, each has its number there.
     std::vector<Corners> mud;
     for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, land_.shores_lost ? kAtShore : kFarOut, dry_at)) {
