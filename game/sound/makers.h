@@ -52,7 +52,8 @@ enum Sounding {
     kFirstBreath,                                               // Then it breathes for the first time.
     kCrumbs, kCrumbsEnd = kCrumbs + 8,                          // what the wind pulls off a dry one,
     kCork = kCrumbsEnd, kSip, kLastDrops, kLastDropsEnd = kLastDrops + 3,  // and the last water in the bottle
-    kSoundings = kLastDropsEnd
+    kPlover = kLastDropsEnd, kPloverEnd = kPlover + 15,         // what the small one says, each call three times
+    kSoundings = kPloverEnd
 };
 
 Wave make_sound(int which);
