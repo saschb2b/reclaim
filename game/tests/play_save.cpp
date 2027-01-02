@@ -105,10 +105,10 @@ bool older(const std::string& path) {
     Rules shore;
     shore.start_heath(true);
     shore.on[kWind] = kRoll;
-    shore.clock = Rules::kSunset + 35 / kDay;
+    shore.clock = Rules::kLakeWalk + 35 / kDay;
     shore.place_pack();
     if (shore.passed != 5 || !save.write(shore) || save.load(loaded) != Read::kReady || loaded.passed != 5) return false;
-    for (int step = 0; step < 35 * 60; step++) loaded.step(1.0 / 60, {});
+    for (int step = 0; step < 45 * 60; step++) loaded.step(1.0 / 60, {});
     for (const Beast& w : loaded.wolves) if (w.trip != Beast::kShore || w.state != Beast::kSleep) return false;
 
     // A night from before there was a walk opens after the six have passed.

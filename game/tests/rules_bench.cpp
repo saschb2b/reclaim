@@ -147,9 +147,21 @@ void play(Bench::Round round, BenchWalk::Way way, const char* name) {
     if (way != BenchWalk::kStraw) check(won == (way == BenchWalk::kStraight ? 0 : 40), name);
 }
 
+void last_morning() {
+    Bench b;
+    b.open(State::kAutumn);
+    check(b.game.gate == 0 && !Gate::is_open(b.game.land), "the gate is shut when the last morning begins");
+    b.game.gate = 1;
+    b.open(State::kAutumn);
+    check(b.game.gate == 1 && Gate::is_open(b.game.land), "and stays open when one comes back to it");
+    const Land& land = b.game.land;
+    check(land.solid[static_cast<size_t>(land.at(kWoodPile.x, kWoodPile.y - 11))] && !land.solid[static_cast<size_t>(land.at(kWoodPile.x, kWoodPile.y - 19))], "nothing unseen behind the wood pile");
+}
+
 }  // namespace
 
 int main() {
+    last_morning();
     passage();
     west();
     south();

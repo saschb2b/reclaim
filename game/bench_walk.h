@@ -154,7 +154,10 @@ struct FirstGame {
             ask.act = ++pause >= 56;
             return ask;
         }
-        const double x = okka.x - h.x, y = okka.y - h.y, far = std::max(1., length(x, y));
+        // Before the wind turns she sits west of the fire. Go round it to the south, between the stones and the dog.
+        const bool goes_round = okka.x < kFire.x && h.x > kFire.x + 3;
+        const Point to = goes_round ? Point{kFire.x, h.x > kFire.x + 40 && h.y < kFire.y + 20 ? kFire.y + 40 : kFire.y + 26} : Point{okka.x, okka.y};
+        const double x = to.x - h.x, y = to.y - h.y, far = std::max(1., length(x, y));
         return {x / far, y / far};
     }
     Input years(const Bench& b) {

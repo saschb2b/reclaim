@@ -299,7 +299,8 @@ Figures::Shown Figures::shown_of_gran(One& one, const Person& her, const Rules& 
     shown.turned = degrees_of(her.dir), shown.half = 6, shown.over = 0.3;
     const double aside = std::remainder(degrees_of(gran.dir) - shown.turned, 360.0);  // to her left
     if (!her.seat) {
-        shown.name = one.pace > 4 ? "chases" : "stands", shown.over = 0.2;
+        const bool has_hat = state.hat.wearer == State::Hat::kGran;
+        shown.name = one.pace > 4 ? (has_hat ? "walks_in_hat" : "chases") : has_hat ? "stands_in_hat" : "stands", shown.over = 0.2;
         const double to_her = std::remainder(degrees_of(std::atan2(state.hero.y - her.y, state.hero.x - her.x)) - shown.turned, 360.0);
         if (one.pace <= 4) shown.looks = clamp(to_her, -kNeck, kNeck);
         return shown;
