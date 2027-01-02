@@ -13,6 +13,8 @@ import places
 import reclaim
 import work
 
+PATIENCE = 120  # seconds until a job counts as stuck. On a full computer Python alone can need half a minute to start
+
 
 class SharedTests(unittest.TestCase):
     def setUp(self):
@@ -47,16 +49,16 @@ class SharedTests(unittest.TestCase):
             lost = wait(2, 1)
             last = wait(3, 2)
             lost.kill()
-            lost.wait(timeout=10)
+            lost.wait(timeout=PATIENCE)
             # Even a new arrival through the other door must see the earlier tickets.
             newest = wait(4, 2, True)
             one.close()
             self.assertEqual(first.stdout.readline().strip(), 'started')
-            first.communicate(input='go', timeout=15)
+            first.communicate(input='go', timeout=PATIENCE)
             self.assertEqual(first.returncode, 7)
-            output, _ = last.communicate(input='go', timeout=15)
+            output, _ = last.communicate(input='go', timeout=PATIENCE)
             self.assertIn('started', output)
-            output, _ = newest.communicate(input='go', timeout=15)
+            output, _ = newest.communicate(input='go', timeout=PATIENCE)
             self.assertIn('started', output)
             self.assertFalse(list(slots.glob('wait-*')))
 
@@ -73,7 +75,7 @@ class SharedTests(unittest.TestCase):
                     children.callback(job.kill)
                     self.assertIn('Ticket 1', job.stdout.readline())
                     self.assertIsNone(job.poll())
-                done, _ = job.communicate(timeout=10)
+                done, _ = job.communicate(timeout=PATIENCE)
                 self.assertEqual(done.strip(), 'done')
 
     def test_timing_waits_for_the_last_picture_and_blocks_later_ones(self):
@@ -97,9 +99,9 @@ class SharedTests(unittest.TestCase):
             self.assertEqual(timer.stdout.readline().strip(), 'started')
             self.assertIsNone(places.lock(folder / '1', shared=True))
             self.assertIsNone(places.lock(folder / '1'))
-            timer.communicate(input='stop', timeout=15)
+            timer.communicate(input='stop', timeout=PATIENCE)
             self.assertEqual(timer.returncode, 0)
-            output, _ = later.communicate(input='stop', timeout=15)
+            output, _ = later.communicate(input='stop', timeout=PATIENCE)
             self.assertIn('started', output)
             self.assertEqual(later.returncode, 0)
             self.assertFalse(list(folder.glob('wait-*')))
@@ -151,7 +153,7 @@ class SharedTests(unittest.TestCase):
             read = 'import os; print(os.nice(0))'
             expected = max(5, os.nice(0))
         for option in ([], ['--short']):
-            job = subprocess.check_output([sys.executable, reclaim.__file__, 'heavy', *option, sys.executable, '-c', read], text=True, timeout=15)
+            job = subprocess.check_output([sys.executable, reclaim.__file__, 'heavy', *option, sys.executable, '-c', read], text=True, timeout=PATIENCE)
             self.assertEqual(int(job), expected)
 
     def test_cost_keeps_normal_priority(self):
@@ -168,7 +170,7 @@ class SharedTests(unittest.TestCase):
     def test_a_heavy_job_does_not_wait_for_itself(self):
         inner = [sys.executable, reclaim.__file__, 'heavy', 'python', '-c', 'print("done")']
         with work.place(self.home / 'slots', 3, 'first'), work.place(self.home / 'slots', 3, 'second'):
-            done = subprocess.run([sys.executable, reclaim.__file__, 'heavy', *inner], stdout=subprocess.PIPE, text=True, timeout=30)
+            done = subprocess.run([sys.executable, reclaim.__file__, 'heavy', *inner], stdout=subprocess.PIPE, text=True, timeout=PATIENCE)
         self.assertEqual(done.stdout.strip(), 'done')
 
     def test_cache_is_shared_but_sources_and_builds_are_local(self):
