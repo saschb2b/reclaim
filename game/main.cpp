@@ -11,6 +11,7 @@
 #include "game/play/engine.h"
 #include "game/play/first.h"
 #include "game/play/trial.h"
+#include "game/play/stop.h"
 #include "game/play/journey.h"
 #include "game/play/map_page.h"
 #include "game/play/screen.h"
@@ -21,6 +22,10 @@
 #include "game/sound/tape.h"
 #include "system/clock.h"
 #include "system/window.h"
+#define SDL_MAIN_HANDLED
+#include "system/program.h"
+#include "core/log.h"
+#include "system/real_files.h"
 #include "view/hero_body.h"
 
 bool read_model(const std::string& path, std::vector<uint8_t>& to);
@@ -546,15 +551,18 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     reclaim::Tape yard_sound;
     bool before_hat = trial && trial->hat;
     if (trial && trial->asleep) sounds_.wait();
+    const int context = window_.context();
     int step = 0;
     for (;;) {
         take_events(window_, devices_);
         if (window_.closing()) {
             keep();
+            if (trial) trial->opening.end = reclaim::Film::kWindow;
             if (trial || !window_.closed_by_player() || !playing) return !trial;
             window_.stay();
             pages_.ask();
         }
+        if (trial && trial->asleep && !trial->opening.context(window_.has_context() && window_.context() == context)) return false;
         if (!trial && (!window_.visible() || !window_.focused())) {
             hand_ = {};
             clock_.interrupt();
@@ -663,8 +671,11 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             yard_sound = {};
             before_hat = false;
         }
-        if (trial && trial->six && rules_.opening >= reclaim::State::kTable)
-            return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav"));
+        if (trial && trial->six && rules_.opening >= reclaim::State::kTable) {
+            if (before_hat || !trial->finish_yard()) return false;
+            if (!yard_sound.save(trial->path("asleep.wav"))) return trial->opening.end = reclaim::Film::kSound, false;
+            return true;
+        }
         if (trial && trial->asleep) yard_sound.step(sounds_.mixer);
         else speaker_.update(sounds_.mixer, steps * kStep);
         if (before_hat) {
@@ -699,8 +710,11 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
             const bool told = !trial->six && rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
-            if (told || step > reclaim::FirstGame::kLimit)
-                return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && told;
+            if (told || step > reclaim::FirstGame::kLimit) {
+                if (!trial->finish_yard() || !told) return false;
+                if (!yard_sound.save(trial->path("asleep.wav"))) return trial->opening.end = reclaim::Film::kSound, false;
+                return true;
+            }
             continue;
         }
         if (trial && trial->shows_controls) {
@@ -732,7 +746,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
 
 }  // namespace
 
-int main(int argc, char** argv) {
+static int play(int argc, char** argv, reclaim::Film& film) {
+    beyond::begin_program();
 #ifdef RECLAIM_COMMIT
     if (argc == 2 && std::string(argv[1]) == "--version") return puts(RECLAIM_COMMIT) < 0 ? 1 : 0;
 #endif
@@ -761,7 +776,10 @@ int main(int argc, char** argv) {
     const bool start = cost && (std::string(argv[5]) == "start" || std::string(argv[5]) == "kept");
     settings.hidden = scripted && !start;
     if (settings.hidden) settings.width = small ? 640 : large ? 1920 : huge ? 2560 : 1280, settings.height = small ? 480 : large ? 1080 : huge ? 1440 : 720, settings.fixed = true;
-    if (mode == "--asleep" && !hat) settings.width = 2560, settings.height = 1440;
+    if (mode == "--asleep") {
+        if (!hat) settings.width = 2560, settings.height = 1440;
+        film.wanted = reclaim::opening_pictures(six, hat);
+    }
     if (cost) {
         const std::string test = argv[5];
         if (test != "frames" && test != "paired" && test != "pair-walk" && test != "pair-yard" && test != "pair-heath" && test != "pair-dry" && test != "pair-awake" && test != "pair-lake" && test != "parts" && test != "soak" && !start) return 1;
@@ -782,7 +800,7 @@ int main(int argc, char** argv) {
         Input devices;
         devices.start(!settings.hidden);
         devices.controllers.choose(ControllerFamily::kAutomatic, true);
-        reclaim::Trial trial(scripted ? argv[2] : "");
+        reclaim::Trial trial(scripted ? argv[2] : "", film);
         trial.film = mode == "--pieces" || mode == "--turn-film";
         trial.sound = mode == "--heard" || mode == "--heard-heath" || mode == "--heard-blows" || mode == "--heard-snores" || mode == "--heard-dry" || mode == "--heard-hills";
         trial.buttons = mode == "--buttons";
@@ -820,4 +838,41 @@ int main(int argc, char** argv) {
     }
     window.close();
     return ok ? 0 : 1;
+}
+
+int main(int argc, char** argv) {
+    beyond::find_console();
+    reclaim::Film film;
+    const int args = argc - (argc > 1 && std::string(argv[argc - 1]).find("--writing=") == 0 ? 1 : 0);
+    if ((args == 3 || (args == 4 && (std::string(argv[3]) == "hat" || std::string(argv[3]) == "six"))) && std::string(argv[1]) == "--asleep") {
+        int code = film.record(argc, argv, play);
+        std::string error;
+        if (!code && !beyond::rename_file("asleep.partial.mp4", "asleep.mp4", error)) {
+            film.end = reclaim::Film::kEncoder;
+            code = 1;
+        }
+        return film.report("asleep.txt", code);
+    }
+    const bool player = argc == 1;
+    std::string folder = player ? reclaim::Save::folder() : argc > 2 && std::string(argv[1]) != "--cost" ? std::string(argv[2]) + "/" : "./";
+    reclaim::StopNote note;
+    if (player && !folder.empty()) {
+#ifdef RECLAIM_COMMIT
+        note.open(folder + "stopped.txt", RECLAIM_COMMIT);
+#else
+        note.open(folder + "stopped.txt", "local build");
+#endif
+    }
+    const int code = play(argc, argv, film);
+    beyond::end_program();
+    if (code) {
+        const std::string line = std::string(player ? "Playing" : "Testing the game") + " stopped, exit " + std::to_string(code) + ".\n";
+        std::fputs(line.c_str(), stderr);
+        if (!player) {
+            std::string error;
+            beyond::write_quickly(folder + "stopped.txt", {reinterpret_cast<const uint8_t*>(line.data()), line.size()}, error);
+        }
+    }
+    if (player) note.close(code);
+    return code;
 }

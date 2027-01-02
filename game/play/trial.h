@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "draw/graphics.h"
+#include "game/play/film.h"
 #include "game/play/hand.h"
 #include "game/play/journey.h"
 #include "game/play/map_page.h"
@@ -12,10 +13,13 @@
 namespace reclaim {
 
 class LandView;
+int opening_pictures(bool six, bool hat);
 
 class Trial {
 public:
-    explicit Trial(const std::string& folder) : folder_(folder) {}
+    Trial(const std::string& folder, Film& record) : opening(record), folder_(folder) {}
+    ~Trial() { if (film_out_) opening.close(film_out_); }
+    Film& opening;
     bool asleep = false, six = false, hat = false;
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();
