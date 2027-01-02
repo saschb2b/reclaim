@@ -258,7 +258,7 @@ void Trial::take_words(Rules& state) const {
 
 void Trial::come_back(beyond::Input& devices) {
     devices.controllers.add_script({{12, binding(Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
-    devices.controllers.push_sticks({{kPushes, 1, 0, kStands + 10}});
+    devices.controllers.push_sticks({{kPushes, 0, 1, kStands + 10}});
 }
 
 bool Trial::came_back(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height) {
