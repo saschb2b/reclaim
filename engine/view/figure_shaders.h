@@ -174,6 +174,7 @@ vec3 as_there(vec3 colour) {
     high = most(colour) + 0.001;
     return mix(colour * (kMost * (1.0 - exp(high * -1.25 / kMost)) / high), kMost * (1.0 - exp(colour * (-1.25 / kMost))), 0.3);
 }
+const float kDarkSide = 0.60, kSunnySide = 1.38;  // so light the sides of one of ours are, away from the sun and towards it
 // White cloth in the sun is no lighter than the wall beside it, and under the moon it is less than that. Colours are darker, and keep all they have.
 vec3 as_white_as(vec3 colour, float wall) {
     float is = max(dot(colour, vec3(0.30, 0.55, 0.15)), 0.001), from = wall - 0.30;
@@ -285,7 +286,7 @@ uniform vec4 Turned;       // of a card that turns to its eye: the cosine less 1
 uniform vec3 Returned[4];  // what comes back from around him (returned_light.h): for what is level, and what faces the east, the south and the west
 const float kInShade = 0.25;  // so much darker a shadow makes him where no lamp lights him: one must not have to look for him
 const float kSoft = 0.45;     // so far the light of a lamp goes around one of ours
-const float kAhead = 0.20, kDarkSide = 0.60, kSunnySide = 1.38, kSky = 2.0, kFire = 1.10;  // how the sides of one of ours share the light
+const float kAhead = 0.20, kSky = 2.0, kFire = 1.10;  // how the sides of one of ours share the light
 const float kMatt = 0.20;     // so much of a shine is left on cloth, skin and feathers
 void main() {
     float below = under();
@@ -452,11 +453,16 @@ void main() {
     float looks_up = clamp(0.5 - 0.5 * normal.y, 0.0, 1.0);
 #endif
     light = mix(light, vec3(most(light)), Grey.y);
+    float sides = 1.0;
     if (Own > 0.0) {
         light = mix(light, vec3(most(light)), 0.10) + Edge * (0.55 * looks_up);
         brow = 0.0;
+#ifndef SMALL
+        float aside = KeyWay.x / (abs(KeyWay.x) + 0.12);
+        sides = mix(kDarkSide, kSunnySide, smoothstep(-0.45, 1.0, dot(normal, normalize(vec3(aside, -0.40, 0.85 - 0.35 * abs(aside))))));
+#endif
     } else light = max(FigureLight.a > 0.0 ? vec3(FigureLight.a) : light, 0.80 * most(light));
-    vec3 lit = (Own > 0.0 ? as_there(front.rgb * light) : kept(under_light(front.rgb, light))) * front.a + kept(side.rgb * light) * side.a;
+    vec3 lit = (Own > 0.0 ? as_white_as(sides * as_there(front.rgb * light), 0.80 - 0.16 * clamp(most(Edge) * 3.0, 0.0, 1.0)) : kept(under_light(front.rgb, light))) * front.a + kept(side.rgb * light) * side.a;
     float left = mix(Under.x, Under.y, min(stands.w / 22.0, 1.0));
     gl_FragColor = vec4(edged(lit * left) * (0.8 - 0.8 * Shaded.y), front.a + side.a);
     if (Wading.y > 0.0) gl_FragColor = wade(gl_FragColor, below, light * left) * through();
