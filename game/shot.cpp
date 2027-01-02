@@ -19,6 +19,7 @@
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
+//   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
 //   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)
@@ -344,7 +345,7 @@ int main(int argc, char** argv) {
             if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
         }
         const int ended = wait_for_reader(reader);
-        window.close();
+        view.close(), window.close();
         return ended;
     }
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
@@ -450,10 +451,16 @@ int main(int argc, char** argv) {
             if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
         }
-        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || !play.empty();
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
+            if (given.count("okka")) {  // X:Y:DEGREES:SITS
+                double x = 0, y = 0, way = 90;
+                int sits = 0;
+                std::sscanf(word("okka", "").c_str(), "%lf:%lf:%lf:%d", &x, &y, &way, &sits);
+                for (reclaim::Person& one : posed.people) if (one.kind == reclaim::Person::kOkka) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = false;
+            }
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
             put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);
             if (!play.empty()) {
@@ -509,7 +516,7 @@ int main(int argc, char** argv) {
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     graphics.on_draw = {};
-    window.close();
+    view.close(), window.close();  // in this order: without a context Linux has no functions left to put the land away
     if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
     return check_room && (!left || late) ? 1 : 0;
 }

@@ -128,10 +128,11 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
             sky.noon.key = tint(sky.noon.key, Colour{0.62f, 0.90f, 1.16f}, rains), sky.noon.ambient = tint(sky.noon.ambient, Colour{0.36f, 0.56f, 0.70f}, rains), sky.noon.haze = tint(sky.noon.haze, Colour{0.62f, 0.76f, 0.88f}, rains);
             sky.noon.brighter = tint(sky.noon.brighter, Colour{0.98f, 1.00f, 1.01f}, rains), sky.noon.beam_strength *= 1 - rains;
         } else if (part == kWetEvening) {
-            // The rain is over, and below the clouds the sun comes in from the side once more, over wet ground. The shade is cold already.
-            sky.noon.key = {1.34f, 1.22f, 0.98f}, sky.noon.ambient = {0.30f, 0.42f, 0.64f};
+            // The rain is over, and below the clouds the sun comes in from the side once more, over wet ground. It is golden and not orange, so that every
+            // thing keeps its own colour, and the shade has the blue of the sky.
+            sky.noon.key = {1.20f, 1.29f, 1.02f}, sky.noon.ambient = {0.27f, 0.44f, 0.82f};
             sky.noon.haze_strength = 0.10f, sky.noon.haze = {0.90f, 0.74f, 0.60f}, sky.noon.mist = 0.10f;
-            sky.noon.brighter = {1.00f, 0.99f, 0.98f}, sky.noon.saturation *= 0.94f;
+            sky.noon.brighter = {0.98f, 1.00f, 1.00f}, sky.noon.saturation *= 0.94f;
         } else if (state.autumn) {
             // Grey from one side to the other. Nothing throws a shadow, and every colour but that of the leaves has gone.
             sky.noon.key = {0.56f, 0.84f, 1.18f}, sky.noon.ambient = {0.38f, 0.50f, 0.68f}, sky.noon.ground = sky.noon.ground * 0.5f;
@@ -169,8 +170,8 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         if (const float pale = state.is_first_afternoon() ? static_cast<float>(1 - smooth(Rules::kFirstHour, 0.42, clock)) : 0; pale > 0) {
             Mood bleached = sky.noon;
             const auto times = [](Colour& colour, const Colour& by) { colour = {colour.red * by.red, colour.green * by.green, colour.blue * by.blue}; };
-            times(bleached.key, {1.08f, 1.15f, 1.42f}), times(bleached.ambient, {1.20f, 1.30f, 1.36f});
-            bleached.saturation *= 0.62f, bleached.exposure *= 1.26f, bleached.corners *= 0.4f;
+            times(bleached.key, {1.15f, 1.15f, 1.36f}), times(bleached.ambient, {1.20f, 1.30f, 1.36f});
+            bleached.saturation *= 0.74f, bleached.exposure *= 1.26f, bleached.corners *= 0.4f;
             bleached.haze = {1.00f, 1.02f, 1.04f}, bleached.haze_strength = 0.24f, bleached.brighter = {1.00f, 1.00f, 1.02f};
             bleached.clouds *= 0.35f;
             sky.noon = mix(sky.noon, bleached, pale), high = 1 + 0.6f * pale;

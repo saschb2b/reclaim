@@ -58,7 +58,7 @@ void evening(bool missing, bool trace) {
         check(g.passed == before + 1 && length(one.x - here.x, one.y - here.y) < 4, "count a real passage in order");
         check(g.land.boards.carry(one.x, one.y) && g.underfoot(one.x, one.y) == Footing::kBoards, "the knock comes from wood");
         check(!before || std::abs(gap - (before == kSnorer ? 8 : 3)) < 0.4, "one at a time, then a long silence");
-        for (const Person& p : g.people) check(p.seat && !p.inside && !p.walks, "the four wait together");
+        for (const Person& p : g.people) check(p.seat && !p.inside && !p.walks && Rules::to_wood({p.x, p.y}) < 6, "the four wait together, and each on a log or a stump");
         last = g.time;
     }
     check(rear == g.passed && g.passed == (missing ? 5 : 6), "nobody counts a heap");

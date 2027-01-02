@@ -2,8 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <map>
-#include <utility>
 
 #include "game/rules/fallen.h"
 #include "game/look/small_things.h"
@@ -28,6 +26,8 @@ constexpr double kLow = 0.35;  // over the floor lies the middle of one
 Turn lying(double way, double lean, double towards) {
     return turned(turn_around({0, 0, 1}, way), turn_around({std::cos(towards), std::sin(towards), 0}, lean));
 }
+
+constexpr uint32_t kMostQuads = 64, kTogether = 6, kSpare = 400;  // in one leaf, places that a patch gets at once, and places that no patch has yet
 
 // In grass they lie on the blades.
 double low_at(const Rules& state, double x, double y) {
@@ -107,7 +107,6 @@ void Blown::walk(const Rules& state, double seconds) {
 }
 
 void Blown::step(const Rules& state, double seconds) {
-    laid_ += seconds;
     if (autumn_ != state.autumn) clear(), autumn_ = state.autumn;
     const bool is_new = heaps_ != state.swept.size() || std::any_of(state.swept.begin(), state.swept.end(), [&](const Swept& heap) {
         const int number = static_cast<int>(&heap - state.swept.data());
@@ -199,43 +198,101 @@ void Blown::add(const One& one, double z, std::vector<Corner>& to) const {
     add_fallen({one.at.x, one.at.y, z + one.at.z}, one.turn, one.size * (1 - one.fades), one.look, autumn_, to);
 }
 
-bool Blown::has_changed() const {
-    constexpr double kSoon = 0.5;
-    const auto lies = [](const One& one) { return one.rests && one.fades <= 0; };
-    return std::any_of(all_.begin(), all_.end(), [&](const One& one) { return one.corners.empty() ? laid_ > kSoon && lies(one) : !lies(one); });
+void Blown::lay(LooseBodies::Block& to, Floor floor, const void* self) {
+    constexpr size_t kOneByOne = 400;
+    std::vector<char> held(places_.size());
+    std::vector<std::pair<One*, double>> come;
+    for (One& one : all_) {
+        const bool lies = one.rests && one.fades <= 0;
+        if (!lies) one.place = -1;
+        else if (one.place >= 0) held[static_cast<size_t>(one.place)] = true;
+        else if (const double z = floor(self, one.at.x, one.at.y); z >= -100) come.push_back({&one, z});
+    }
+    std::vector<int> gone;
+    for (size_t i = 0; i < places_.size(); i++) if (places_[i].taken && !held[i]) gone.push_back(static_cast<int>(i));
+    if (come.empty() && gone.empty()) return;
+    if (come.size() + gone.size() > kOneByOne) return lay_all(to, floor, self);
+    to.parts.clear(), to.before = to.version++;
+    for (const int number : gone) {
+        Place& place = places_[static_cast<size_t>(number)];
+        place.taken = false, free_[place.patch].push_back(number);
+        std::fill_n(to.corners.begin() + static_cast<ptrdiff_t>(4 * place.first), 4 * place.room, Corner{});
+        to.parts.push_back({place.first, place.room});
+    }
+    for (const auto& [one, z] : come) if (!lay_one(to, *one, z)) return lay_all(to, floor, self);
 }
 
-void Blown::lay(LooseBodies::Block& to, Floor floor, const void* self) {
-    constexpr double kPatch = 48;  // Those on one patch of ground are one body, or each of them would have to be drawn by itself.
-    laid_ = 0;
-    std::map<std::pair<int, int>, std::vector<const One*>> patches;
-    for (One& one : all_) {
-        if (!one.rests || one.fades > 0) {
-            one.corners.clear();
-            continue;
-        }
-        const double z = floor(self, one.at.x, one.at.y);
-        if (z < -100) continue;
-        if (one.corners.empty()) add(one, z, one.corners);
-        patches[{static_cast<int>(std::floor(one.at.y / kPatch)), static_cast<int>(std::floor(one.at.x / kPatch))}].push_back(&one);
-    }
-    for (const auto& [place, leaves] : patches) {
-        const size_t from = to.corners.size();
-        for (const One* const one : leaves) to.corners.insert(to.corners.end(), one->corners.begin(), one->corners.end());
+// Those on one patch of ground are one body, or each of them would have to be drawn by itself.
+constexpr double kPatch = 48;
+
+bool Blown::lay_one(LooseBodies::Block& to, One& one, double z) {
+    corners_.clear();
+    add(one, z, corners_);
+    const Patch patch{static_cast<int>(std::floor(one.at.y / kPatch)), static_cast<int>(std::floor(one.at.x / kPatch))};
+    const uint32_t quads = static_cast<uint32_t>(corners_.size() / 4);
+    std::vector<int>& free = free_[patch];
+    const auto fits = [&](int number) { return places_[static_cast<size_t>(number)].room >= quads; };
+    auto found = std::find_if(free.begin(), free.end(), fits);
+    if (found == free.end()) {
+        if (quads > kMostQuads || 4 * static_cast<size_t>(spare_ + kTogether * kMostQuads) > to.corners.size()) return false;
         LooseBodies::Body body;
-        body.x = (place.second + 0.5) * kPatch, body.y = (place.first + 0.5) * kPatch, body.row = body.y, body.lies = true;
+        body.x = (patch.second + 0.5) * kPatch, body.y = (patch.first + 0.5) * kPatch, body.row = body.y, body.lies = true;
+        body.first = spare_, body.count = kTogether * kMostQuads;
+        to.bodies.push_back(body);
+        for (uint32_t i = 0; i < kTogether; i++, spare_ += kMostQuads) free.push_back(static_cast<int>(places_.size())), places_.push_back({spare_, kMostQuads, patch, false});
+        found = free.end() - 1;
+    }
+    one.place = *found;
+    free.erase(found);
+    Place& place = places_[static_cast<size_t>(one.place)];
+    place.taken = true;
+    std::copy(corners_.begin(), corners_.end(), to.corners.begin() + static_cast<ptrdiff_t>(4 * place.first));
+    to.parts.push_back({place.first, quads});
+    return true;
+}
+
+void Blown::lay_all(LooseBodies::Block& to, Floor floor, const void* self) {
+    std::map<Patch, std::vector<One*>> patches;
+    for (One& one : all_) {
+        if (!one.rests || one.fades > 0) continue;
+        if (floor(self, one.at.x, one.at.y) >= -100) patches[{static_cast<int>(std::floor(one.at.y / kPatch)), static_cast<int>(std::floor(one.at.x / kPatch))}].push_back(&one);
+        else one.place = -1;
+    }
+    corners_.clear(), std::swap(corners_, to.corners);
+    const std::vector<Place> before = std::exchange(places_, {});
+    to.clear(), free_.clear();
+    for (const auto& [patch, leaves] : patches) {
+        const size_t from = to.corners.size();
+        for (One* const one : leaves) {
+            const size_t first = to.corners.size();
+            if (one->place >= 0) {
+                const Place& old = before[static_cast<size_t>(one->place)];
+                const auto corner = corners_.begin() + static_cast<ptrdiff_t>(4 * old.first);
+                to.corners.insert(to.corners.end(), corner, corner + static_cast<ptrdiff_t>(4 * old.room));
+            } else {
+                add(*one, floor(self, one->at.x, one->at.y), to.corners);
+            }
+            one->place = static_cast<int>(places_.size());
+            places_.push_back({static_cast<uint32_t>(first / 4), static_cast<uint32_t>((to.corners.size() - first) / 4), patch, true});
+        }
+        LooseBodies::Body body;
+        body.x = (patch.second + 0.5) * kPatch, body.y = (patch.first + 0.5) * kPatch, body.row = body.y, body.lies = true;
         to.add(body, from);
     }
+    spare_ = static_cast<uint32_t>(to.corners.size() / 4);
+    to.corners.resize(to.corners.size() + 4 * static_cast<size_t>(kSpare * kMostQuads));
 }
 
 void Blown::build(LooseBodies& to, Floor floor, const void* self) const {
     for (const One& one : all_) {
+        // Among many each lies on others, and one hardly sees the ground below it.
+        const bool has_shade = !autumn_ || !one.rests || std::fmod(one.look * 97, 1.0) < 0.12;
+        if (one.place >= 0 && !has_shade) continue;
         const double z = floor(self, one.at.x, one.at.y), size = one.size * (1 - one.fades);
         if (z < -100) continue;
         const double air = smooth(0, 30, one.at.z), wide = size * (1.1 + 1.4 * air);
-        // Among many each lies on others, and one hardly sees the ground below it.
-        if (!autumn_ || !one.rests || std::fmod(one.look * 97, 1.0) < 0.12) to.shades.push_back({one.at.x + 0.4, one.at.y + 0.5, wide, wide * 0.7, (one.at.z < 1.2 ? 0.38 : 0.16) * (1 - 0.8 * air)});
-        if (!one.corners.empty()) continue;
+        if (has_shade) to.shades.push_back({one.at.x + 0.4, one.at.y + 0.5, wide, wide * 0.7, (one.at.z < 1.2 ? 0.38 : 0.16) * (1 - 0.8 * air)});
+        if (one.place >= 0) continue;
         const size_t from = to.moving.corners.size();
         add(one, z, to.moving.corners);
         LooseBodies::Body body;
