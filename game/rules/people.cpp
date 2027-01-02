@@ -36,7 +36,7 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 // A half circle with their backs to the wind, 24 pixels or more from one to the next. When they change sides, Okka goes round the south of the fire. The others
 // go round the north one after the other, so nobody has to pass anybody. In the west they sit farther north, as the smoke of the near house crosses the south.
 Point Rules::seat_of(Person::Kind who) const {
-    constexpr Point kEast[] = {{34, 19}, {0, -41}, {39, -7}, {25, -30}}, kWest[] = {{-41, -2}, {-40, -28}, {0, -41}, {-24, -46}};  // Okka, Fenna, Tjark and Jelle
+    constexpr Point kEast[] = {{34, 19}, {0, -43}, {39, -7}, {25, -30}}, kWest[] = {{-41, 2}, {-40, -24.5}, {0, -43}, {-26, -46}};  // Okka, Fenna, Tjark and Jelle
     const Point& from = (sits_east() ? kEast : kWest)[who - Person::kOkka];
     return {kFire.x + from.x, kFire.y + from.y};
 }
@@ -80,7 +80,7 @@ void Rules::step_people(double dt) {
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
         if ((watch || (!awake && clock >= kToTheFire)) && clock < kDawn) {
-            constexpr Point by_the_road[] = {{339, 815}, {325, 792}, {334, 838}, {300, 781}};
+            constexpr Point by_the_road[] = {{339, 815}, {325, 792}, {334, 838}, {300, 779}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;
             const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
