@@ -52,7 +52,7 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
             const bool is_whole = side > 0 && left > bridge_to_ - 4 && here.deep > 9;
             if (here.is_bridge || (!is_whole && (hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)))) continue;
             const double turns = (hash(left, side, 527) - 0.5) * 0.12;
-            kerbs_.push_back({beside_way(here, side * (here.half + kKerb / 2 - 0.5)), {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526), two, side});
+            kerbs_.push_back({beside_way(here, side * (here.half + kKerb / 2 - 0.5)), {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, std::max(is_whole ? 2.2 : -9.0, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526)), two, side});
         }
     }
     // What has fallen into it
