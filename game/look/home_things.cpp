@@ -263,9 +263,14 @@ void add_ash_jar(const Vector& at, bool is_tied, Modeller& to) {
 void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
     constexpr double kCups[2] = {-54.0, -66.4}, kRow = -61.6;
     const double z = high;
-    // Rings of sixty years of cups, all of them where she sits
-    constexpr Point kRings[] = {{-53.2, -58.4}, {-50.9, -60.3}, {-55.4, -57.9}};
-    for (const Point& ring : kRings) to.cord(oval({ring.x, ring.y}, 1.75, 1.6, 20), z - 0.1, 0.17, wood(Box::kPlank, 0.62 + 0.05 * (ring.x + 55), 1), true);
+    // Sixty years of cups have stained the wood where she sits. They are only colour, and one of them never closed.
+    constexpr Vector kRings[] = {{-53.2, -58.4, 1}, {-50.9, -60.3, 0.66}, {-55.4, -57.9, 0.94}};  // its middle, and how much of it there is
+    for (const Vector& ring : kRings) {
+        to.surface(1, 24, wood(Box::kPlankDark, 0.98 + 0.03 * (ring.x + 55), 1), [&](double across, double way) {
+            const double angle = ring.x + kTau * ring.z * way, out = 1.68 + (across - 0.5) * (0.16 + 0.16 * noise(way * 5, ring.x, 525)) * (ring.z < 1 ? smooth(0, 0.12, way) * smooth(0, 0.12, 1 - way) : 1);
+            return Vector{ring.x + std::cos(angle) * out, ring.y + std::sin(angle) * out * 0.92, z + 0.03};
+        });
+    }
     if (autumn || tea.has_pot) {
         // Its lid has broken, so now it has one of wood. Straw round the handle keeps the heat from her hand.
         const double x = autumn ? -68 : -60.2, y = autumn ? -68.6 : -67.0;
@@ -281,11 +286,14 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
         const double x = kCups[i], full = autumn ? 0 : clamp(tea.in_cup[i], 0, 1), wide = i ? 1 : 1.16, thick = i ? 0 : 0.35;
         // Hers is the ugly one: brown, crooked, and with a piece out of its rim.
         const Paint glaze = i ? clay(Box::kHuskLight, 1.35) : clay(Box::kHusk, 1.15);
-        to.turned(x, kRow, {{1.15 * wide, z}, {1.35 * wide + thick, z + 0.5}, {2.05 * wide + thick, z + 1.9}, {2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}, {1.7 * wide, z + 2.0}, {1.1 * wide, z + 0.8}, {0, z + 0.7}}, glaze, i ? 1 : 0.9);
+        // What is added later covers what was there. So first its inside, then the tea, and then the wall in front of both.
+        const double flat = i ? 1 : 0.9, high_up = z + lerp(0.8, 2.7, full), wet = lerp(1.1, 1.96, clamp((high_up - z - 0.8) / 2.0, 0, 1)) * wide;
+        to.turned(x, kRow, {{2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}, {1.7 * wide, z + 2.0}, {1.1 * wide, z + 0.8}, {0, z + 0.7}}, glaze, flat);
+        to.turned(x, kRow, {{wet, high_up}, {0, high_up + 0.01}}, painted(Box::kHuskOpen, Matter::kGlass, 0.46, 1), flat);
+        to.turned(x, kRow, {{1.15 * wide, z}, {1.35 * wide + thick, z + 0.5}, {2.05 * wide + thick, z + 1.9}, {2.35 * wide, z + 3.1}, {2.02 * wide, z + 3.15}}, glaze, flat);
         if (i == 0) to.ball({x + 1.9, kRow + 1.35, z + 3.0}, {0.6, 0.5, 0.35}, painted(Box::kBlownSand, Matter::kRough, 0.95, 1));
-        to.plate(oval({x, kRow}, lerp(0.9, 2.0, full) * wide, lerp(0.85, 1.9, full) * wide * (i ? 1 : 0.9), 16), {x, kRow}, z + 0.72, z + lerp(0.8, 2.7, full), 0.05, painted(Box::kHuskOpen, Matter::kGlass, 0.58, 1));
         const double side = i ? 1 : -1;
-        if (!autumn && tea.spoon_in[i]) add_spoon({x - 0.4 * side, kRow + 0.2, z + 1.5}, {x + 2.4 * side, kRow - 1.6, z + 6.2}, to);
+        if (!autumn && tea.spoon_in[i]) add_spoon({x - 0.4 * side, kRow + 0.2, high_up + 0.1}, {x + 2.4 * side, kRow - 1.6, z + 6.2}, to);
         else add_spoon({x - 3.3 * side, kRow + 0.6, z + 0.35}, {x - 3.9 * side, kRow + 5.2, z + 0.5}, to);
     }
     if (autumn) return;
