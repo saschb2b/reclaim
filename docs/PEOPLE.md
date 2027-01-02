@@ -84,6 +84,8 @@ Four people live here now. When Okka was a child there were about sixty. They bu
 
 About seventy-six, the oldest at the camp.
 
+Okka lives in the northwest house. Just south of her door she keeps the wash tub on the right and a few rows of beans on the left, even in the dry years.
+
 - **Wants this year:** to stay in her own house as long as she can, and to get the beans through the summer. She has wanted to see Rike again for fifty years.
 - **Worries about:** the other three, because four people are too few. She would also like to know whether her brother Wim is still alive.
 - **Knows about Gran:** that the two had quarrelled, that Rike kept watch that night, and that she was gone in the morning. Okka thinks that Rike left because of her. Her mother was dead, and the spring stayed dry. So she thinks that her mother died for nothing.
