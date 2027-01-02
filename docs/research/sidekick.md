@@ -125,14 +125,34 @@ Looked up on 29 December 2026, after the owner had seen a heap of sand and asked
 
 **We do it as the chick does, because it has everything that studies call sweet and lives on a heath, and differently in what it is made of and in what it is like:** it has got up out of the sand and the straw of this land, and it is braver than somebody so small should be.
 
+### A chick, and no toy
+
+The first body in the game was smooth and yellow, with an orange beak and water like a plate, and the owner saw a toy in it. What makes a small animal believable:
+
+- **Nothing shines but the eye.** The makers of Trico took the gloss off everything else, because too much of it ["just starts looking a bit cheap"](https://gendesign.co.jp/qa_01/interview05en.html). Their feathers were set one by one, and show the wind and what it feels.
+- **It is loose.** Of the Rot in Kena their makers say that ["they jiggle and they feel really loose"](https://gameinformer.com/2020/09/24/all-about-kena-bridge-of-spirits-adorable-rot-companions).
+- **Fur is sharp only where it breaks the outline.** More of it [can overwhelm the whole body](https://sketchfab.com/blogs/community/art-spotlight-curious-fox). Real down is thin and uneven too, and [its fringe blurs the edge of a chick](https://www.nature.com/articles/s41598-021-84227-4).
+- **The chicks of the heath wear the heath.** That of the golden plover is gold and black above and white below. That of the lapwing has a black band round the back of its head and a white nape. That of the curlew is buff with dark bands, and has blue-grey legs ([Witherby](https://archive.org/download/practicalhandboo21418with/practicalhandboo21418with_djvu.txt), [Bent](https://gutenberg.org/ebooks/77498.txt.utf-8)).
+- **In danger they lie flat and do not move,** with the neck drawn in and [the eye open](https://link.springer.com/article/10.1007/s00265-024-03482-3).
+
+**What makes the blue on its head water and no eye** (*mine*, asked of helpers without a hint, one for each picture, and no people). The first hollow was round, bright and had an even rim: "one large blue eye". These things helped: an outline like a puddle, moss at one side only, blades that stand in the water, the dull blue of the sky, small waves in place of one bright spot, and its real eye or its beak in the same picture. A green ring all around and a bright blue made it an eye again.
+
+**What a real chick of the golden plover has, and our first one did not** (*mine*, from photographs). Black in the gold, uneven and as fine as lichen on a stone. A dark cap over a pale face, and it does not get lost in the straw then. A white ring around the neck parts the head from the body, so one sees from far away where it looks. From behind this ring is narrow in ours, because its neck is short.
+
+**What makes its face friendly from near** (*mine*, asked of helpers without a hint, and no people). Our first face looked grumpy, because the black above its eyes read as a brow that is drawn together. Real chicks have pale down all around the eye, and the black only begins above that. With such a ring, larger eyes and a beak of horn, all helpers said "curious" or "hopeful". All of them also said "owl-like": white around both eyes at once and a beak that points down do that. Now gold comes down between the eyes as far as the beak and lies below them, only a narrow pale ring is left, and the beak is longer and points ahead. It stands on long thin legs, and the last two helpers said "chick-like bird".
+
+**What makes its down soft** (*mine*, beside photos of golden plover chicks from near). Pale blades as long as a third of its head, each of one flat colour, looked like spikes, and its white patches looked cut out of paper. Real down is short and fine, dark at the root and gold at the tip, and where two colours meet, single hairs of one stand in the other. So each hair runs through colours from its root to its tip, and no patch has a border. Around an eye the hairs grow away from it, or what hangs over it is a frown. Each eye has one small light. Two large ones are those of a toy.
+
+I found nobody who says how down is made for a body of fifty pixels, and nothing about how a wet chick shakes itself.
+
 ### In numbers that one can build with
 
 | Of | What is known | For ours, 8 units high (*mine*) |
 | --- | --- | --- |
 | Head | A larger head was rated [cuter on a child's face, and it counted most when only the outline was seen](https://pmc.ncbi.nlm.nih.gov/articles/PMC10813407) | Half of the height, as wide as the body: 4 high, 4.4 wide. That is 10 pixels on the small screen |
 | Forehead | In babies [1.3 times as high as the face from the eyes down](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and more is cuter | The eyes sit below the middle of the head, and the head is tilted up. From our camera one sees none of the face otherwise |
-| Eyes | Each [18.5% of the width of the face](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535). 15% smaller is [clearly less cute, and 15% larger is hardly cuter](https://pmc.ncbi.nlm.nih.gov/articles/PMC8786738/) than as in life | A quarter, 1.1 wide. As in life it would be less than 2 pixels on the small screen |
-| Nose, for us the beak | [15% of the length of the head](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and less is cuter | 0.7 long, broad and blunt |
+| Eyes | Each [18.5% of the width of the face](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535). 15% smaller is [clearly less cute, and 15% larger is hardly cuter](https://pmc.ncbi.nlm.nih.gov/articles/PMC8786738/) than as in life | More than a third, 1.6 wide. At a quarter they looked small from near, and as in life one would be less than 2 pixels on the small screen |
+| Nose, for us the beak | [15% of the length of the head](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and less is cuter | 1.7 long and narrow, and it breaks the outline from the side. At 0.7 nobody saw it |
 | Animals | The same measures work [on dogs and cats, and for children, too](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884) | |
 | Who needs help | Young that need care were rated [cuter than young that manage alone](https://phys.org/news/2015-06-infant-animals-cute.html), birds as well. A small study | It looks as if the wind could carry it off, and it can |
 | Walk | Dots that walk like a baby look clumsy, and [the clumsier, the more people want to help](https://www.researchsquare.com/article/rs-6320584/v1). They looked cute, too, but that was weak. Not yet checked by others | Short steps, a body that rolls from side to side, and a stumble now and then |

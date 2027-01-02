@@ -32,9 +32,9 @@ bool is_grass(const Rules& state, double x, double y) {
 }  // namespace
 
 void Deeds::begin() {
-    const uint32_t still = bodies_.still.version, moving = bodies_.moving.version;
+    const uint32_t still = bodies_.still.version, moving = bodies_.moving.version, many = bodies_.many.version;
     *this = Deeds();
-    bodies_.still.version = still + 1, bodies_.moving.version = moving + 1;
+    bodies_.still.version = still + 1, bodies_.moving.version = moving + 1, bodies_.many.version = many + 1;
 }
 
 // It leaves her hand and comes down after its time.
@@ -49,6 +49,8 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     for (Mark& mark : marks_) mark.lies += seconds;
     marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
     blown_.walk(state, seconds);
+    small_ = figures.small_one;
+    if (small_) shed(*small_);
     for (const Event& event : state.events) {
         if (events_.size() < 200) {
             Told told;
@@ -136,6 +138,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     show_stroke(state, fx);
     show_shots(state, fx);
     show_sods(state, fx);
+    show_earth(state, fx);
     show_gusts(state, fx);
     show_growth(state, fx);
     show_leaves(state, fx);
@@ -388,13 +391,13 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         }
         if (one.kind != Growth::kRaft) bodies_.shades.push_back({one.x + 2, one.y + 1.5, one.r * 1.1 * there + 0.5, one.r * 0.62 * there + 0.5, 0.42 * there});
     }
-    if (!changed && !blown_.has_changed()) return;
+    if (!changed) return;
     bodies_.still.clear();
     growing_.lay(bodies_.still);
-    blown_.lay(bodies_.still, floor_of, &fx);
 }
 
 void Deeds::show_leaves(const Rules& state, Fx& fx) {
+    blown_.lay(bodies_.many, floor_of, &fx);
     blown_.build(bodies_, floor_of, &fx);
     for (const Leaf& leaf : state.leaves) {
         const size_t from = bodies_.moving.corners.size();

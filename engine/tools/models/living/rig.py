@@ -147,6 +147,7 @@ class Rig:
 
     def __init__(self, name):
         self.name, self.bones, self.parent, self.at, self.lumps, self.legs, self.moves = name, [], [], {}, [], {}, []
+        self.picture = ()                      # what else on_picture has to know of its picture
 
     def bone(self, name, parent, at):
         self.bones.append(name)
@@ -231,20 +232,46 @@ class Rig:
 # --- The pictures that all clay shares -------------------------------------------------------------------------------------
 
 TILES, TILE = 4, 64
+RUN, STEPS = 100, 156                          # Inks from RUN on are places on a run of colours, in so many steps.
+WAYS = 2 * TILES * TILE                        # and below the fields, each row of points has that run twice, once for each of so many ways that a hair can face
 
 
-def on_picture(normal, colour):
-    """Clay has no picture of its own. Each colour has a round field in one that all share, with every way that a surface can face: up in its middle and down at its rim."""
+def faces():
+    """Those ways, evenly around a ball."""
+    i = np.arange(WAYS) + .5
+    y, turn_ = 1 - 2 * i / WAYS, i * np.pi * (1 + 5 ** .5)
+    return np.column_stack([np.sqrt(1 - y * y) * np.cos(turn_), y, np.sqrt(1 - y * y) * np.sin(turn_)])
+
+
+def rows(inks):
+    """Rows of fields that so many inks need"""
+    return max(TILES, -(-inks // TILES))
+
+
+def on_picture(normal, colour, inks=TILES * TILES, runs=False):
+    """Clay has no picture of its own. Each colour has a round field in one that all share, with every way that a surface can face: up in its middle and down at its rim.
+    A hair faces one way only, and its colour runs from one end to the other. So it lies along a row of points."""
+    out, hair = on_field(normal, np.minimum(colour, RUN - 1)), colour >= RUN
+    if runs:
+        way = np.argmax(normal[hair] @ faces().T, axis=1)
+        half, side = TILES * TILE // 2, TILES * TILE
+        out[:, 1] *= TILES / (rows(inks) + TILES)
+        out[hair] = np.column_stack([(way % 2 * half + .5 + (colour[hair] - RUN) / (STEPS - 1) * (half - 1)) / side, (rows(inks) * TILE + way // 2 + .5) / ((rows(inks) + TILES) * TILE)])
+    return out
+
+
+def on_field(normal, colour):
     down = np.arccos(np.clip(normal[:, 1], -1, 1)) / np.pi
     flat = normal[:, [0, 2]] / np.maximum(np.linalg.norm(normal[:, [0, 2]], axis=1, keepdims=True), 1e-9)
     in_tile = .5 + flat * (np.minimum(down, .96) * (.5 - 1.5 / TILE))[:, None]
     return (np.column_stack([colour % TILES, colour // TILES]) + in_tile) / TILES
 
 
-def pictures(colours):
-    """Red, green, blue and how open a place is, and which way it faces and that nothing of it is metal."""
-    side = TILES * TILE
-    colour, shape = np.zeros((side, side, 4), np.uint8), np.zeros((side, side, 4), np.uint8)
+def pictures(colours, run=None):
+    """Red, green, blue and how open a place is, and which way it faces and that nothing of it is metal. `run`: the colours that a hair goes through, as (place from 0 to 1, colour)."""
+    side, fields = TILES * TILE, rows(len(colours)) * TILE
+    high = fields + (side if run else 0)
+    colour, shape = np.zeros((high, side, 4), np.uint8), np.zeros((high, side, 4), np.uint8)
     v, u = np.meshgrid((np.arange(TILE) + .5) / TILE - .5, (np.arange(TILE) + .5) / TILE - .5, indexing='ij')
     far = np.hypot(u, v)
     angle = np.clip(far / (.5 - 1.5 / TILE), 0, 1) * np.pi
@@ -255,6 +282,13 @@ def pictures(colours):
         here = slice(i // TILES * TILE, (i // TILES + 1) * TILE), slice(i % TILES * TILE, (i % TILES + 1) * TILE)
         colour[here] = np.dstack([np.broadcast_to(one, (TILE, TILE, 3)), is_open * 255]).round()
         shape[here] = np.dstack([way * 255, np.zeros((TILE, TILE))]).round()
+    if run:
+        half, places = side // 2, [place for place, _ in run]
+        along = np.column_stack([np.interp(np.linspace(0, 1, half), places, [one[k] for _, one in run]) for k in range(3)])
+        for i, (x, y, z) in enumerate(faces()):
+            here = fields + i // 2, slice(i % 2 * half, (i % 2 + 1) * half)
+            colour[here] = np.column_stack([along, np.full(half, 255)]).round()
+            shape[here] = np.round([(x * .5 + .5) * 255, (.5 - z * .5) * 255, (y * .5 + .5) * 255, 0])
     return colour, shape
 
 
@@ -278,11 +312,12 @@ def write(rig, path, picture, **how):
     whole = np.floor(parts / parts.sum(axis=1, keepdims=True) * 255 + .5).astype(int)
     whole[:, 0] += 255 - whole.sum(axis=1)
     order, whole = (np.column_stack([a, np.zeros((len(a), 4 - a.shape[1]), int)]) for a in (np.where(whole > 0, order, 0), whole))
-    # A quad with corners of two colours is all of its first one, for which that corner is there twice.
-    corners, which = np.unique(np.column_stack([quads.reshape(-1), np.repeat(colour[quads[:, 0]], 4)]), axis=0, return_inverse=True)
+    # A quad with corners of two inks is all of its first one, for which that corner is there twice. Only hairs run from one colour into another.
+    ink = np.where(colour[quads[:, :1]] < RUN, colour[quads[:, :1]], colour[quads])
+    corners, which = np.unique(np.column_stack([quads.reshape(-1), ink.reshape(-1)]), axis=0, return_inverse=True)
     own, quads = corners[:, 0], which.reshape(-1, 4)
-    shared = dict(POSITION=put(places[own], 'VEC3', FLOAT), TEXCOORD_0=put(on_picture(normal[own], corners[:, 1]), 'VEC2', FLOAT), JOINTS_0=put(order[own], 'VEC4', BYTE), WEIGHTS_0=put(whole[own], 'VEC4', BYTE))
-    triangles = np.vstack([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]])
+    shared = dict(POSITION=put(places[own], 'VEC3', FLOAT), TEXCOORD_0=put(on_picture(normal[own], corners[:, 1], *rig.picture), 'VEC2', FLOAT), JOINTS_0=put(order[own], 'VEC4', BYTE), WEIGHTS_0=put(whole[own], 'VEC4', BYTE))
+    triangles = np.vstack([quads[:, [2, 0, 1]], quads[:, [0, 2, 3]]])  # Each begins with the edge that it shares, and by that the game finds the other half (hero_body.cpp).
     doc['meshes'] = [dict(name=rig.name, primitives=[dict(attributes=shared, indices=put(triangles.reshape(-1), 'SCALAR', SHORT), material=0)])]
     count, joints = len(rig.bones), np.array(list(rig.at.values()))
     doc['nodes'] = []

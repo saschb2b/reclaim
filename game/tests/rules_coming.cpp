@@ -8,7 +8,28 @@
 using beyond::check;
 using namespace reclaim;
 
+// How much darker the ground gets on one pixel, across the four lines at which the rules stop asking for the ditch, and where its damp ends. At the bank of the
+// lake it does so for good reason.
+double edge_of_damp(double days) {
+    const auto wet = [&](double x, double y) {
+        const double inside = bed_at(x, y);
+        const Coming coming = coming_at(x, y);
+        return wet_there({x, y, inside, coming.water, coming.green, low_at(x, y, inside)}, days);
+    };
+    double most = 0;
+    const auto cross = [&](double x, double y, double across, double down) {
+        if (std::fabs(water_at(x, y).inside) > 4) most = std::max(most, std::fabs(wet(x + across, y + down) - wet(x - across, y - down)));
+    };
+    for (const double x : {400, 740, 299, 865}) for (double y = 620; y < 1035; y += 4) cross(x, y, 0.5, 0);
+    for (const double y : {725, 925, 617, 1035}) for (double x = 300; x < 865; x += 4) cross(x, y, 0, 0.5);
+    return most;
+}
+
 int main() {
+    double edge = 0;
+    for (double days = 0.3; days < 1.4; days += 0.01) edge = std::max(edge, edge_of_damp(days));
+    printf("The darkest step beside the ditch: %.3f\n", edge);
+    check(edge < 0.1, "the damp around the ditch ends nowhere in a line");
     double jump = 0;
     int corners = 0;
     bool rests = true, begins = true, ends = true;

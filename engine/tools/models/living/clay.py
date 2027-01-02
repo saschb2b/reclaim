@@ -12,9 +12,9 @@ import numpy as np
 from rig import Rig, ball, bent, limb, pictures, write
 
 TO = pathlib.Path(__file__).parents[4] / 'game/models/living'
-SMOKE, PALE, WOOL, FACE, DOG, MUD, WET, OLD, MOSS, SKIN, CLOAK, STRAW, WOOD, HAIR, SAND = range(15)
+SMOKE, PALE, WOOL, FACE, DOG, MUD, WET, OLD, MOSS, SKIN, CLOAK, STRAW, WOOD, HAIR = range(14)
 COLOURS = {SMOKE: (124, 118, 116), PALE: (172, 163, 150), WOOL: (206, 196, 174), FACE: (82, 72, 66), DOG: (166, 122, 80), MUD: (116, 88, 72), WET: (164, 128, 108), OLD: (104, 100, 80), MOSS: (112, 126, 70),
-           SKIN: (190, 142, 112), CLOAK: (140, 112, 96), STRAW: (176, 150, 104), WOOD: (110, 84, 62), HAIR: (188, 182, 172), SAND: (158, 126, 80)}
+           SKIN: (190, 142, 112), CLOAK: (140, 112, 96), STRAW: (176, 150, 104), WOOD: (110, 84, 62), HAIR: (188, 182, 172)}
 
 
 def wave(u, at=0):
@@ -305,30 +305,7 @@ def jelle():
     return t.r
 
 
-# --- The small one that goes with her ---------------------------------------------------------------------------------------
-
-def small():
-    """A lump that has a front, and no more than that: whoever looks from above sees where it is and where it looks. What it is made of and what its face is like is decided elsewhere."""
-    r = Rig('small')
-    r.bone('root', None, (0, 0, 0))
-    r.bone('body', 'root', (0, 1.6, 0))
-    r.bone('front', 'body', (0, 4.6, 1.6))
-    r.lump('root', ball((0, 1.2, 0), (4.2, 1.9, 4.2)), SAND)
-    r.lump('body', ball((0, 4.2, 0), (3.6, 3.9, 3.6)), SAND)
-    r.lump('front', ball((0, 5, 2.9), (1.7, 1.5, 1.7)), WOOD)
-
-    def pose(high=0, down=0, tilt=0, left=0):
-        return r.pose((0, high, 0), body=bent(down, 0, tilt), front=bent(0, left))
-    r.move('stands', 3.2, (lambda u: pose(high=.18 * wave(u)), 16), loop=True)
-    r.move('braces', 1.1, (lambda u: pose(high=-1.3, down=16 + 3 * wave(u), tilt=4 * wave(2 * u)), 16), loop=True)  # out in the wind
-    r.move('walks', .42, (lambda u: pose(high=1.1 * abs(wave(u / 2)), down=12, tilt=9 * wave(u)), 14), loop=True, ahead=15)
-    r.move('shows', 1.2, (lambda u: pose(high=.9 + .5 * abs(wave(u)), down=24 + 14 * wave(u)), 16), loop=True)
-    r.move('stares', .9, (lambda u: pose(high=2.2 * min(1, 5 * u), down=-14 * min(1, 5 * u)), 10))
-    r.move('hides', .5, (lambda u: pose(high=-1.6 + .1 * wave(2 * u), down=8, tilt=3 * wave(2 * u)), 10), loop=True)
-    return r
-
-
-CAST = (dog, sheep, mud, old, okka, fenna, tjark, jelle, small)
+CAST = (dog, sheep, mud, old, okka, fenna, tjark, jelle)
 
 
 def png(path, picture):

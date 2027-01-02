@@ -4,6 +4,7 @@ from functools import lru_cache
 
 import numpy as np
 
+import hats
 import her
 from body import settle
 from cut import Cut
@@ -32,10 +33,12 @@ def feels(feeling):
 
 
 def mask(area, feeling):
-    """The front of her face with this feeling as a net of places and triangles, so little before the other one that nobody sees it."""
+    return mask_of(her.Old(**dict(FACES['her'], **her.FELT[feeling], neck_form=person().neck_in_head())), person(), area)
+
+
+def mask_of(face, w, area):
+    """The front of this face as a net of places and triangles, so little before the other one that nobody sees it."""
     wide, low, high, across, up = area
-    w = person()
-    face = her.Old(**dict(FACES['her'], **her.FELT[feeling], neck_form=w.neck_in_head()))
     round_, z = np.meshgrid(np.radians(np.linspace(-1, 1, across + 1)), np.linspace(low, high, up + 1))
     round_ = round_ * np.interp(z, (.05, .11, .20, .30), (26, 42, 60, wide)).clip(0, wide)  # narrow at the chin, or it would go on along her neck
     out = np.column_stack([np.sin(round_.ravel()), -np.cos(round_.ravel()), np.zeros(round_.size)])
@@ -85,32 +88,32 @@ def net(grid, thick, rows, columns, closed=False, lining=True, off=0):
 def wrap_net():
     grid = her.wrap_as(person(), her.POSES[POSE])
     r, c = np.linspace(0, 1, grid.shape[0])[:, None], np.linspace(0, 1, grid.shape[1])[None]
-    return net(grid, her.thin(r, c, .40, .14), 18, 45, off=(.42 * smooth(.66, .40, r) * smooth(.02, .12, c) * smooth(.80, .66, c))[..., None])  # over her sleeve
+    return net(grid, her.thin(r, c, .40, .14), 15, 40, off=(.42 * smooth(.66, .40, r) * smooth(.02, .12, c) * smooth(.80, .66, c))[..., None])  # over her sleeve
 
 
 def skirt_net():
     grid = her.skirt_as(person(), her.POSES[POSE])
     r = np.linspace(0, 1, grid.shape[0])[:, None]
-    return net(grid, her.thin(r, np.linspace(0, 1, grid.shape[1])[None], .26, .12, True), 10, 36, closed=True)
+    return net(grid, her.thin(r, np.linspace(0, 1, grid.shape[1])[None], .26, .12, True), 9, 34, closed=True)
 
 
 # So light these are at least, for one sees them in the open as soon as she lifts her arm
 LEAST = {'wrap inside': .60, 'dress': .45, 'sash': .45, 'hair2': .60}
 
 GROUPS = [
-    dict(name='face', parts=['head'], bake=['marks'], how='plain', faces=1300, small=330, sharp=1.9, out=.10, below='hair'),
+    dict(name='face', parts=['head'], bake=['marks'], how='plain', faces=1240, small=330, sharp=1.9, out=.10, below='hair'),
     dict(name='hair', parts=['hair'], how='skin', fine=.055, faces=700, sharp=1.2, out=.2),
     dict(name='breast', parts=['chest'], how='plain', faces=300, out=.15),
     dict(name='dress', parts=['dress', 'sash', 'roll*'], how='skin', fine=.08, faces=950, sharp=1.1, out=.25),
     dict(name='arm-1', parts=['arm-1'], how='plain', faces=700, out=.10), dict(name='arm1', parts=['arm1'], how='plain', faces=480, out=.10),
     *[dict(name=f'boot{s}', parts=[f'boot{s}', f'sole{s}', f'leg{s}'], how='skin', fine=.09, faces=230) for s in (1, -1)],
     dict(name='skirt', parts=['skirt'], form=skirt_net, how='given', small=400, out=.14),
-    dict(name='wrap', parts=['wrap'], form=wrap_net, how='given', small=560, out=.14, sharp=.9),
+    dict(name='wrap', parts=['wrap'], form=wrap_net, how='given', small=560, out=.26, sharp=.9),
     dict(name='wrap edge', parts=['wrap edge'], how='plain', faces=300, out=.2), dict(name='wrap fist', parts=['wrap fist'], how='plain', faces=90, out=.2),
     dict(name='wrap knot', parts=['wrap knot'], how='plain', faces=220, out=.2),
     dict(name='glad', of='glad', parts=['head'], bake=['marks'], form=lambda: mask(GLAD, 'glad'), how='given', sharp=1.9, out=.30),
-    dict(name='shut', of='shut', parts=['head'], bake=['marks'], form=lambda: mask(SHUT, 'shut'), how='given', sharp=1.9, out=.30)]
+    dict(name='shut', of='shut', parts=['head'], bake=['marks'], form=lambda: mask(SHUT, 'shut'), how='given', sharp=1.9, out=.30), {**hats.GROUP, 'faces': 880}]
 
 
 def things():
-    return {name: feels(name) for name in ('glad', 'shut')}
+    return {**{name: feels(name) for name in ('glad', 'shut')}, 'hat': hats.alone(person(), 0, 0)}

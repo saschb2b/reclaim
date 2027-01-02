@@ -457,9 +457,16 @@ void add_pod(const Look& look, Modeller& to) {
     }
 }
 
-void add_bench(Modeller& to) {
-    for (const double x : {-13.0, 13.0}) to.block({x - 2, -8, 0}, {x + 2, -1, 7}, 0.8, wood(Box::kDriftDark, 1, true));
-    to.block({-18, -9.5, 7}, {18, 0.5, 9.6}, 0.9, wood(Box::kDrift));
+// As high as the knee of an old woman. In the yard of the beginning it goes from north to south, and whoever sits on it has the gate behind her.
+void add_bench(Modeller& to, bool goes_south) {
+    constexpr double kHigh = 5.2, kThick = 1.7, kHalf = 18, kFoot = 13;
+    if (goes_south) {
+        for (const double y : {-kFoot, kFoot}) to.block({-3.5, y - 2, 0}, {3.5, y + 2, kHigh - kThick}, 0.8, wood(Box::kDriftDark, 1, true));
+        to.block({-5, -kHalf, kHigh - kThick}, {5, kHalf, kHigh}, 0.7, wood(Box::kDrift));
+        return;
+    }
+    for (const double x : {-kFoot, kFoot}) to.block({x - 2, -8, 0}, {x + 2, -1, kHigh - kThick}, 0.8, wood(Box::kDriftDark, 1, true));
+    to.block({-kHalf, -9.5, kHigh - kThick}, {kHalf, 0.5, kHigh}, 0.7, wood(Box::kDrift));
 }
 
 void add_sign(Modeller& to) {
@@ -585,6 +592,22 @@ void add_loose(double x, double y, double z, double r, double own, Corners& to) 
     add_boulder(there, 0, 0, r, r * (0.75 + 0.3 * own), own * 9, stone(own < 0.5 ? Box::kBoulderLight : Box::kBoulder, 0.86 + 0.16 * own));
 }
 
+std::vector<CampWood> camp_wood(const Land& land) {
+    std::vector<CampWood> all;
+    if (std::none_of(land.things.begin(), land.things.end(), [](const Thing& thing) { return thing.kind == Thing::kFire && thing.x == kFire.x && thing.y == kFire.y; })) return all;
+    const auto lies = [&](const Point& from, double north, auto&& add) {
+        constexpr double kRow = 8;  // Things take turns in rows of a tile, and nobody may sit in the row of his own wood.
+        CampWood one;
+        one.at = {kFire.x + from.x, kFire.y + from.y}, one.back = kFire.y + north - kRow;
+        Modeller there(space_at(one.at.x, one.at.y, land.height_at(one.at.x, one.at.y)), true, one.body);
+        add(there);
+        all.push_back(std::move(one));
+    };
+    for (const auto& [from, along] : kLogs) lies(from, std::min(from.y, along.y), [&, from = from, along = along](Modeller& to) { add_log({along.x - from.x, along.y - from.y}, to); });
+    for (const Point& seat : kStumps) lies(seat, seat.y, [](Modeller& to) { add_stump(to); });
+    return all;
+}
+
 double foot_of(const Land& land, const Thing& thing) { 
     if (thing.kind == Thing::kLedge) return land.height_at(thing.x, thing.y - 16) - thing.deep;
     if (thing.kind == Thing::kBoards) return 0;  // They lie from one bank to the other.
@@ -661,7 +684,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
         add_tree(thing, look.awake, season, leaves, built.plant, look.sleeps), built.wide = 15 * thing.r, built.deep = 9 * thing.r;
         break;
     }
-    case Thing::kBench: add_bench(to), built.wide = 20, built.deep = 8; break;
+    case Thing::kBench: add_bench(to, thing.look > 0), built.wide = thing.look > 0 ? 7 : 20, built.deep = thing.look > 0 ? 20 : 8; break;
     case Thing::kGate: add_gate(look.gate, built.body), built.wide = 0; break;
     case Thing::kWall: add_field_wall(thing, built.body); break;
     case Thing::kWood: add_wood_pile(look.autumn, built.body); break;
