@@ -1,24 +1,21 @@
 """Tussock, the long one of the three small ones: a badger cub out of the ground of the heath, with dry grass on its back. python tussock.py FOLDER
 FOLDER gets tussock.glb with its pictures. Dry it is a lump, and that is tussock-dry from lumps.py.
 
-It learns from a badger cub (docs/research/choosing-a-companion.md): a wedge, thin at the nose and highest at the rump, with its head carried lower than its back and a spine that bends to both sides.
-Made to its measure, then shrunk by SMALL."""
+It learns from a badger cub (docs/research/choosing-a-companion.md): a wedge, thin at the nose and highest at the rump, with its head carried lower than its back and a spine that bends to both sides."""
 import pathlib
 import sys
 
 import numpy as np
 
-import clay
-from chick import blinks, bump, on_run, soft
+from awake import SIDES, Awake
+from chick import blinks, bump, soft
 from clay import step, wave
-from lumps import SMALL, on, surface_way, tones
-from rig import LEFT, RUN, STEPS, UP, Rig, ball, bent, limb, pictures, skin, together, unit, vec, write
+from lumps import on, surface_way, tones
+from rig import RUN, STEPS, UP, ball, bent, limb, skin, together, unit, vec
 
 INKS = dict(eye=(16, 13, 14), glint=(214, 220, 214), nose=(40, 33, 31), claw=(74, 66, 58))
 # From wet earth over its own brown to straw, and at the end the pale line on its head
 COLOURS = ((0, (40, 32, 27)), (.16, (66, 53, 42)), (.30, (98, 81, 61)), (.42, (110, 89, 55)), (.58, (141, 118, 72)), (.74, (162, 142, 97)), (.88, (182, 168, 134)), (1, (206, 196, 172)))
-UNDER = 24
-SIDES = (('l', 1), ('r', -1))
 SPINE = (vec(0, 2.37, -3.0), vec(0, 2.51, -1.5), vec(0, 2.31, .1), vec(0, 2.16, 1.30))
 THICK = (1.40, 1.62, 1.42, 1.14)
 HEAD, SNOUT = vec(0, 2.58, 2.80), vec(0, 1.94, 4.40)          # a cub's: large, broad, and with a short blunt snout
@@ -26,22 +23,9 @@ EYE = .46
 COAT = ('top', 'l', 'r')
 
 
-class Tussock(Rig):
+class Tussock(Awake):
     def __init__(self, seed=7):
-        super().__init__('tussock')
-        self.names, self.picture, self.dice, self.hard, self.made = list(INKS), (len(INKS) + UNDER, True), np.random.default_rng(seed), [], None
-
-    def shade(self, place):
-        """The ink of its skin at this place of the run"""
-        return len(self.names) + np.round(np.clip(place, 0, 1) * (UNDER - 1)).astype(int)
-
-    def stone(self, bone, shape, ink, at, reach, fine, seen=None):
-        """`seen`: nobody sees what of it looks away from there."""
-        at = np.array(at, float)
-        self.hard.append((bone, shape, self.names.index(ink), at - reach, at + reach, fine, seen))
-
-    def whole(self, k=.35):
-        return together([shape for _, shape, _ in self.lumps], k)
+        super().__init__('tussock', INKS, COLOURS, seed)
 
     def line_at(self, p):
         """How much of the pale line is here, from 0 to 1. It begins behind its nose, goes over its crown and ends at its neck."""
@@ -58,38 +42,8 @@ class Tussock(Rig):
             return self.made
         shape = self.whole()
         places, quads, normal = skin(shape, (-4, -.3, -6.5), (4, 6, 6), .34)
-        apart = np.stack([one(places) for _, one, _ in self.lumps], axis=1)
-        share, much = np.exp(-(apart - apart.min(axis=1, keepdims=True)) / .38), np.zeros((len(places), len(self.bones)))
-        for i, (bone, _, _) in enumerate(self.lumps):
-            much[:, bone] = np.maximum(much[:, bone], share[:, i])
-        much = self.three(much)
-        parts = [(places, quads, normal, much, self.skin_ink(places, normal, much.argmax(axis=1)))]
-        parts += [self.fur(places, quads, normal, much), *self.grass(), *self.stones(shape)]
-        out, count = [[], [], [], [], []], 0
-        for p, q, n, m, c in parts:
-            for to, what in zip(out, (p * SMALL, q + count, n, m, c)):
-                to.append(what)
-            count += len(p)
-        self.made = tuple(np.concatenate(o) for o in out)
-        return self.made
-
-    @staticmethod
-    def three(much, most=3):
-        """No corner follows more than three bones."""
-        much = much.copy()
-        np.put_along_axis(much, np.argsort(-much, axis=1)[:, most:], 0, axis=1)
-        much[much < .05 * much.max(axis=1, keepdims=True)] = 0
-        return much / much.sum(axis=1, keepdims=True)
-
-    def stones(self, whole):
-        for bone, shape, ink, low, high, fine, seen in self.hard:
-            p, q, n = skin(shape, low, high, fine)
-            hidden = whole(p) < -.14 if not bone.startswith('lid') else np.zeros(len(p), bool)
-            if seen is not None:
-                hidden |= n @ seen < -.1
-            q = q[~hidden[q].all(axis=1)]
-            used, q = np.unique(q, return_inverse=True)
-            yield p[used], q.reshape(-1, 4), n[used], np.eye(len(self.bones))[np.full(len(used), self.bones.index(bone))], np.full(len(used), ink)
+        much = self.three(self.nearest(places))
+        return self.put_together((places, quads, normal, much, self.skin_ink(places, normal, much.argmax(axis=1))), self.fur(places, quads, normal, much), *self.grass(), *self.stones(shape))
 
     def fur(self, places, quads, normal, much):
         """Short hair on its head, neck and legs, two from each root. Where its line is they are pale, so the line has no hard edge."""
@@ -187,10 +141,7 @@ class Tussock(Rig):
         tone = np.stack([root + (tip - root) * (k // 2 / pieces) ** .8 for k in range(count)], axis=1)
         # How much it follows its root, and how much the two bones of the coat above and beside it
         index = self.bones.index
-        apart = np.stack([shape_(at) for _, shape_, _ in self.lumps], axis=1)
-        mine = np.zeros((n, len(self.bones)))
-        for i, (bone, _, _) in enumerate(self.lumps):
-            mine[:, bone] = np.maximum(mine[:, bone], np.exp(-(apart[:, i] - apart.min(axis=1)) / .38))
+        mine = self.nearest(at)
         loose, high = np.zeros((n, len(self.bones))), np.cos(around) ** 2
         for where, which in ((~ahead, 'rear'), (ahead, 'fore')):
             loose[where, index(f'coat_{which}_top')] = high[where]
@@ -202,25 +153,6 @@ class Tussock(Rig):
 
     def eye_at(self, d):
         return HEAD + vec(.72 * d, .16, 1.06)
-
-    def palette(self):
-        return np.array(list(INKS.values()) + on_run(COLOURS, np.linspace(0, 1, UNDER)) + on_run(COLOURS, np.linspace(0, 1, STEPS)), float)
-
-    def seen_ink(self):
-        ink = self.body()[4]
-        return np.where(ink < RUN, ink, ink - RUN + len(INKS) + UNDER)
-
-    def put(self, folder, name='tussock'):
-        for what, picture in zip(('colour', 'shape'), pictures(list(INKS.values()) + on_run(COLOURS, np.linspace(0, 1, UNDER)), COLOURS)):
-            clay.png(folder / f'{name}-{what}.png', picture)
-        write(self, folder / f'{name}.glb', name)
-
-    def shrink(self):
-        self.body()
-        self.at = {name: at * SMALL for name, at in self.at.items()}
-        for m in self.moves:
-            m['poses'] = [(q, t * SMALL, s_, joint * SMALL, world) for q, t, s_, joint, world in m['poses']]
-            m['ahead'] *= SMALL
 
 
 # --- Its body --------------------------------------------------------------------------------------------------------------

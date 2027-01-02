@@ -8,7 +8,7 @@ import numpy as np
 
 import chick
 import clay
-from rig import RUN, STEPS, UP, Rig, ball, bent, limb, pictures, skin, together, unit, vec, write
+from rig import RUN, STEPS, UP, Rig, ball, bent, limb, pictures, skin, together, turn, unit, vec, write
 
 SMALL = .88      # as large as they are beside the chick
 BURNT = .56      # Dry clay at night is as dark as the lake around it, or they would shine like chalk.
@@ -61,6 +61,28 @@ class Lump(Rig):
             points = on(lies_on, points, above)
         ends = np.linspace(thick, thick * .5, len(points))
         self.piece(together([limb(a, b, t, u) for a, b, t, u in zip(points, points[1:], ends, ends[1:])], .03), ink, points.min(axis=0) - .3, points.max(axis=0) + .3, fine)
+
+    def crack(self, points, shape, wide=.06, ends=.10, each=.17, up=None):
+        """A thin gap in dry clay: dark below, with a broken edge that has the colour of the clay around it. It gets thinner to its end and is nowhere straight. `up`: these places lie on the surface already, and it faces that way."""
+        flat = up is not None
+        points, dice = np.array(points, float), self.dice
+        long = np.append(0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1)))
+        many = np.linspace(0, long[-1], max(4, int(long[-1] / each)))
+        p = np.column_stack([np.interp(many, long, points[:, k]) for k in range(3)])
+        p = p if flat else on(shape, p, 0)
+        up = np.broadcast_to(up, p.shape) if flat else surface_way(shape, p)
+        along = np.gradient(p, axis=0)
+        side = np.cross(up, along)
+        side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-6)
+        n = len(p)
+        p = p + side * dice.normal(0, .055, (n, 1))
+        p = p if flat else on(shape, p, 0)
+        thin = np.interp(np.linspace(0, 1, n), (0, .3, 1), (.8, 1, .25))
+        for above, much, tone, uneven in ((.045, 1.7, .36, .5), (.065, 1, ends, .35)):
+            left, right = (wide * much * thin * np.exp(dice.normal(0, uneven, n)) for _ in range(2))
+            corner = np.stack([p + up * above - side * left[:, None], p + up * above + side * right[:, None]], axis=1).reshape(-1, 3)
+            first = 2 * np.arange(n - 1)[:, None]
+            self.parts.append((corner, first + (0, 1, 3, 2), np.repeat(up, 2, axis=0), np.repeat(self.shade(tone + dice.normal(0, .03, n)), 2), 0))
 
     def blades(self, shape, at, way, long, wide, lifts, root, tip, falls=.0, pieces=3):
         """Each goes `way` and lies on that surface, which it leaves by `lifts` at its tip. `root` and `tip` are places on the run."""
@@ -117,6 +139,24 @@ def on(shape, p, above=0.):
     for _ in range(3):
         p = p - surface_way(shape, p) * (shape(p) - above)[:, None]
     return p
+
+
+def scales(tail, at, dice, way=(0, 0, -1), tones_=(.0, .08, .22, .08)):
+    """The flat tail of a beaver has scales like a fish, and each lies over the next one. `at`: places above it. They come down onto it, and only those stay that lie on it as a whole. `way`: to its end"""
+    back = unit(vec(*way))
+    side = np.cross(UP, back)
+    for _ in range(25):
+        at[:, 1] = np.clip(at[:, 1] - tail(at), -.5, 2)
+    stays = np.abs(tail(at)) < .05
+    for o in (side * .34, -side * .34, back * .5):
+        stays &= tail(at + o - UP * .1) < -.02
+    at = at[stays]
+    up = surface_way(tail, at)
+    at, up = at[up[:, 1] > .75], up[up[:, 1] > .75]
+    n = len(at)
+    corner = np.stack([at - back * .10 + UP * .01, at + side * .25 + back * .16 + UP * .03, at + back * .44 + UP * .10, at - side * .25 + back * .16 + UP * .03], axis=1).reshape(-1, 3)
+    colour = np.clip(np.array(tones_) + dice.normal(0, .025, (n, 1)), 0, 1)
+    return corner, np.arange(4 * n).reshape(n, 4), np.repeat(up, 4, axis=0), RUN + np.round(colour * (STEPS - 1)).astype(int).reshape(-1), at
 
 
 def tones(p, seed, waves=(1.5, 3.5)):
@@ -182,7 +222,7 @@ def tussock():
             r.line([a, a + way * .28 - (0, .06, 0), a + way * .50 - (0, .16, 0)], .13, 'claw', .10)
     # Cracks where it has dried out
     for points in ([(-.45, 2, 1.9), (-.85, 2, 2.3), (-.9, 1.6, 2.9), (-1.2, 1.1, 3.1)], [(1.2, 1.6, 1.5), (1.4, 1.2, 1.9), (1.5, .8, 1.7)], [(1.3, 1.5, -2.8), (1.9, 1.0, -2.6), (2.0, .6, -2.2)], [(1.3, .7, 1.5), (1.9, .7, 2.0)]):
-        r.line(points, .085, 'shut', .09, whole, .02)
+        r.crack(points, whole)
 
     # The grass on its back. It has grown in tufts, parts along its spine, and the wind has laid it over to one side and backwards. Its ends hang to the ground.
     dice, tufts, ridge, each = r.dice, 84, 16, 9
@@ -211,8 +251,8 @@ def tussock():
 # --- Last sip: a beaver kit out of the clay of the lake, which has sunk down around its bowl --------------------------------
 
 def sip():
-    deep, wet, earth, sun = burnt((74, 61, 51), (108, 92, 77), (158, 141, 120), (246, 230, 200))
-    r = Lump('sip', dict(zip(('shut',), burnt((30, 24, 22)))), ((0, deep), (.30, wet), (.62, earth), (1, sun)), ((0, wet), (1, earth)))
+    mud, deep, wet, earth, sun = burnt((27, 21, 18), (74, 61, 51), (108, 92, 77), (158, 141, 120), (246, 230, 200))
+    r = Lump('sip', dict(zip(('shut', 'tooth'), burnt((30, 24, 22), (164, 128, 78)))), ((0, mud), (.12, deep), (.32, wet), (.62, earth), (1, sun)), ((0, mud), (.6, deep), (1, wet)))
     belly = ball((0, 1.10, .40), (3.35, 1.32, 2.85))
     hollow = ball((0, 2.75, .85), (2.40, 2.00, 2.00))
     round_ = np.linspace(0, 2 * np.pi, 19)
@@ -225,7 +265,10 @@ def sip():
     neck = limb((0, 1.3, -2.1), head + (-.1, -.3, -.3), 1.0, .8)
     ears = [ball(of_head(d * 1.22, .92, -.25), (.42, .42, .26)) for d in (1, -1)]
     feet = [together([ball((d * 1.85, .42, 2.60), (.80, .40, .70)), *[limb((d * 1.85 + x, .38, 2.8), (d * 1.85 + 1.5 * x + .15 * d, .22, 3.45), .26, .17) for x in (-.42, 0, .42)]], .30) for d in (1, -1)]            # webbed
-    tail = together([ball((-3.05, .42, -2.05), (1.75, .30, 1.10)), limb((-1.6, .7, -1.5), (-2.5, .5, -1.9), .6, .5)], .3)
+    lies = turn(UP, 24)                      # its tail: broad, flat and dark, on the ground behind it
+    end = vec(-1.75, .32, -5.1)
+    flap = ball((0, 0, 0), (1.95, .28, 2.35))
+    tail = together([lambda p: flap((p - end) @ lies), limb((-.2, 1.0, -2.2), (-.95, .48, -3.5), .78, .50)], .45)
     vessel = cut(together([belly, *[limb(a, b, .36, .36) for a, b in zip(rim, rim[1:])]], .35), hollow, .18)
     whole = rough(together([vessel, skull, neck, *ears, *feet, tail], .22), 30, .08)
 
@@ -234,8 +277,9 @@ def sip():
         inside = step(.22, .04, hollow(p)) * step(2.15, 1.85, p[:, 1])
         bottom = np.clip(.02 + .22 * (p[:, 1] - .85) + .03 * tones(p, 8), 0, .3)
         tone = np.clip(.56 + .07 * tones(p, 6) + .09 * n[:, 1] - .16 * step(.8, .1, p[:, 1]), .3, 1)
+        tone = tone + (.05 + .03 * tones(p, 6) - tone) * step(.25, .05, tail(p)) * step(-2.4, -3.3, p[:, 2])
         return r.shade(tone + (bottom - tone) * inside)
-    r.piece(whole, ink, (-5.4, 0, -4.2), (4.2, 4.2, 4.4), .27, UP * .8)
+    r.piece(whole, ink, (-5.4, 0, -8.2), (4.2, 4.2, 4.4), .27, UP * .8)
     # Its two hands lie over the dent in which there is nothing any more.
     for d in (1, -1):
         shoulder, elbow, wrist, palm = vec(1.75 * d, 1.75, -1.10), vec(2.38 * d, 2.02, .05), vec(1.80 * d, 2.24, .86), vec(1.26 * d, 2.14, 1.06 + .12 * d)
@@ -253,17 +297,26 @@ def sip():
     # The clay has cracked, most of all at the bottom of the bowl.
     bottom = lambda x, z: (x, 1.3, z)
     for points in ([bottom(0, .9), bottom(.35, 1.5), bottom(.9, 2.0)], [bottom(0, .9), bottom(-.6, 1.3), bottom(-1.2, 1.5)], [bottom(0, .9), bottom(.1, .2), bottom(-.3, -.5)], [bottom(.1, .3), bottom(.8, .0), bottom(1.3, -.1)]):
-        r.line(points, .085, 'shut', .10, vessel, .02)
+        r.crack(points, vessel, .075, .0)
     for points in ([(.5, 2.5, 2.5), (.9, 1.9, 2.9), (.6, 1.3, 3.0), (.8, .8, 2.9)], [(-.8, 2.5, 2.4), (-1.0, 1.8, 2.8), (-.5, 1.4, 3.0)], [(-2.4, 2.4, 1.2), (-3.0, 1.8, 1.4), (-3.0, 1.1, .8)], [(2.3, 2.4, 1.6), (2.9, 1.7, 1.5), (3.1, 1.2, .9)],
                    [(.1, 4, -1.0), (-.3, 3.6, -1.6), (.0, 3.0, -2.1), (-.5, 2.4, -2.4)], [(1.3, 3.6, -1.1), (1.8, 3.1, -1.6)]):
-        r.line(points, .085, 'shut', .09, whole, .02)
-    # The scales of its flat tail
-    for a, b in (((-4.4, .7, -2.5), (-2.9, .7, -1.2)), ((-4.0, .7, -2.9), (-2.4, .7, -1.5)), ((-3.3, .7, -3.0), (-2.2, .7, -2.0)), ((-3.9, .7, -1.3), (-2.9, .7, -3.0)), ((-3.2, .7, -1.1), (-2.2, .7, -2.7))):
-        r.line([a, b], .055, 'shut', .08, tail, .0)
+        r.crack(points, whole)
+    at = np.array([(x + (.24 if k % 2 else 0), 2, z) for k, z in enumerate(np.arange(2.2, -2.4, -.36)) for x in np.arange(-1.92, 1.93, .48)])
+    corner, quads, lit, colour, _ = scales(rough(tail, 30, .08), end + at @ lies.T, r.dice, lies @ (0, 0, -1), (.0, .15, .55, .15))
+    r.parts.append((corner, quads, lit, colour, 0))
+    for d in (1, -1):
+        tooth = of_head(.13 * d, -.62, 1.50)
+        r.piece(ball(tooth, (.11, .24, .08)), 'tooth', tooth - .4, tooth + .4, .07)
     return r
 
 
 # --- The chick under its crust ----------------------------------------------------------------------------------------------------
+
+def floor(of, x, z):
+    """The ground of the hollow on the chick's head, at this place from its middle"""
+    far = np.hypot(x, z)
+    return of.in_dent(x * of.round[0], of.round[1] * (1 - far ** 2) ** .5 - chick.DEEP * (1 - min(far / chick.rim_at(np.arctan2(x, z)), 1) ** 6) + .02, z * of.round[2])
+
 
 def dry():
     """The chick as it lies there (chick.py), and dry earth around it in plates with cracks between them. Its hollow is open, or no sip could get in, and where a piece is missing one sees its down.
@@ -277,7 +330,8 @@ def dry():
     dent, head = joint[of.bones.index('water')], joint[of.bones.index('head')]
     deep, earth_, sun = burnt((30, 24, 21), (132, 117, 99), (206, 192, 166))
     grey = lambda colours: [tuple(.66 * np.array(c)) for c in colours]
-    bird = {f'bird{i}': colour for i, colour in enumerate(grey(chick.colours(chick.LOOK, .55)))}
+    dull = dict(chick.LOOK, ink=dict(chick.LOOK['ink'], shoot=(92, 88, 50), leaf=(112, 106, 62)))          # Nothing on this land is fresh green any more.
+    bird = {f'bird{i}': colour for i, colour in enumerate(grey(chick.colours(dull, .55)))}
     run_ = chick.run(chick.LOOK, .55)
     r = Lump('small-dry', dict(bird, shut=burnt((26, 21, 19))[0]), ((0, deep), (.45, earth_), (1, sun)), tuple(zip([place for place, _ in run_], grey([c for _, c in run_]))))
     r.small = chick.SMALL
@@ -319,7 +373,7 @@ def dry():
         def ink(p, n):
             _, to_edge = plates(p)
             tone = np.clip(.52 + .07 * tones(p, 63) + .16 * n[:, 1] - .16 * step(.9, .1, p[:, 1]), .2, 1)
-            return r.shade(tone * (.10 + .90 * step(.02, .13, to_edge)))
+            return r.shade(tone * (.34 + .66 * step(.0, .075, to_edge + .02 * tones(p, 65, (5, 9)))))
         shapes.append(shape)
         r.piece(shape, ink, (-4.4, 0, -4.6), (4.4, 5.4, 4.6), .21, UP * .7, bone=piece + 1)
 
@@ -334,6 +388,11 @@ def dry():
     opened = np.min([np.linalg.norm(corner - place, axis=2).min(axis=1) - wide for place, wide in zip((*face, bare), (1.35, 1.35, 1.2, 1.5))], axis=0) < 0
     wet = np.isin(inks[quads[:, 0]], [chick.I[k] for k in ('water', 'shallow', 'glint')])
     seen = (under.max(axis=1) > 0) & (~off | opened | (inside(corner.mean(axis=1)) > .25)) & ~wet & (faces[quads].mean(axis=1)[:, 1] > -.35)
+    # The crack in its empty hollow is thin as well, and not the one of chick.py.
+    way, turned = world[k] @ chick.DENT, lambda x, z: posed(floor(of, x, z))
+    seen &= ~((inks[quads[:, 0]] == chick.I['eye']) & (np.linalg.norm(corner.mean(axis=1) - turned(0, 0), axis=1) < 1.35))
+    for points in (((-.02, .02), (.12, -.12), (.14, -.27), (.25, -.36)), ((-.02, .02), (-.20, -.06), (-.33, -.20)), ((-.02, .02), (-.02, .20), (.09, .36))):
+        r.crack([turned(x, z) for x, z in points], None, .055, .0, up=way @ UP)
     used, left = np.unique(quads[seen], return_inverse=True)
     r.parts.append((bent_[used], left.reshape(-1, 4), faces[used], inks[used], 0))
     return r
