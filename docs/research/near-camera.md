@@ -14,4 +14,4 @@ I opened each of these pages. **Mine** marks what I think. The last two columns 
 
 **How long.** No maker of these games says it. Two engines give examples. Unity has [four seconds for the way there and one for the way back.](https://docs.unity3d.com/Packages/com.unity.cinemachine@2.9/manual/CinemachineBrainProperties.html) The one for Fortnite has [three quarters of a second that start and end softly.](https://dev.epicgames.com/documentation/en-us/fortnite/camera-component-transitions-in-unreal-engine-for-fortnite)
 
-**Mine:** three seconds down while she walks the last steps and kneels, and one and a half back as soon as somebody pushes the stick. So nobody waits for the camera.
+**Chosen on 2 January 2027:** the low eye, and not the usual camera nearer by. From above one sees a hat and three stones, and from the ground her face and the night. It takes about two seconds each way, and starts and ends softly.
