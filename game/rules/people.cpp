@@ -40,7 +40,7 @@ void Rules::step_people(double dt) {
     }));
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
-        if ((!awake || watch) && clock >= kToTheFire && clock < kDawn) {
+        if ((!awake || watch) && (clock >= kToTheFire || is_first_afternoon()) && clock < kDawn) {
             constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;

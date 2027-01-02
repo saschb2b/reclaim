@@ -31,7 +31,9 @@ public:
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
     // Okka, Fenna, Tjark and Jelle. Leave the way from the boards open beside Okka.
     static constexpr Point kSeats[] = {{326, 818}, {284, 794}, {273, 832}, {315, 788}};
+    static constexpr double kArrives = 0.33, kLate = 0.47;  // She comes to the heath under a high sun, and it goes down while she meets those at the fire.
     static constexpr double kToTheFire = 0.465, kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
+    bool is_first_afternoon() const { return bowl.tonight() && clock < kLate; }
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= static_cast<double>(land.when[static_cast<size_t>(cell)]); }     // There is water, or the ground beside it has drunk.

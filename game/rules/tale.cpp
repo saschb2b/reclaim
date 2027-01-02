@@ -187,8 +187,9 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
-        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
+        clock = kLate, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
+        clock = kArrives;
         signs = learned;
         break;
     }
@@ -449,7 +450,12 @@ void Rules::step(double dt, Input input) {
     if (waits_for_okka && (passed_camp || length(hero.x - kSpring.x, hero.y - kSpring.y) <
                          0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
     if (opening == kRiver && !waits_for_okka && !talk.on()) opening = kJourney;
-    if (!cut.on() && !waits_for_okka) {
+    if (!cut.on() && is_first_afternoon()) {
+        // All the way through the dry land the sun stands high. Near the fire it begins to go down, and it is late when she has met them.
+        constexpr double kNear = 150, kTakes = 20;
+        if (!waits_for_okka || clock > kArrives || length(hero.x - kFire.x, hero.y - kFire.y) < kNear) clock = std::min(kLate, clock + dt * (kLate - kArrives) / kTakes);
+        notes.dry += waits_for_okka ? 0 : dt;
+    } else if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
         if (!talk.on() || talk.runs() || clock >= kSunset) clock += dt / kDay;  // The evening waits for two who talk.
