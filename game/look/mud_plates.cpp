@@ -143,11 +143,11 @@ void add_mud_plate(const MudPlate& plate, double z, Corners& to) {
     Modeller there(space, true, to);
     const auto own = [&](int which) { return hash(plate.own, which, 676); };
     // They are all of one mud. Some have a little more sand in them, and some lie in the dust.
-    const Modeller::Paint paint = plate.is_river ? painted(own(0) < 0.75 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 0.90, 1) : painted(own(0) < 0.35 ? PaintBox::kDaubDark : own(0) < 0.55 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 1, 1);
+    const Modeller::Paint paint = plate.is_river ? painted(own(0) < 0.75 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 0.80, 1) : painted(own(0) < 0.35 ? PaintBox::kDaubDark : own(0) < 0.55 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 1, 1);
     double most = 1;
     for (size_t i = 0; i < plate.out_x.size(); i++) most = std::max(most, length(plate.out_x[i], plate.out_y[i]));
-    const double high = lerp(0.15, 1.0 + 0.7 * own(1), plate.dry), thin = plate.is_river ? 2.6 : 1, curl = thin * plate.dry * (0.10 + 0.35 * own(2) * own(2)), dent = thin * plate.dry * (0.10 + 0.30 * own(3)), light = 0.86 + 0.20 * own(4);
-    const double tilt_x = 0.7 * (own(5) - 0.5) * plate.dry / most, tilt_y = 0.7 * (own(6) - 0.5) * plate.dry / most;
+    const double thin = plate.is_river ? 0.6 : 1, high = thin * lerp(0.15, 1.0 + 0.7 * own(1), plate.dry), curl = (plate.is_river ? 1.5 : 1) * plate.dry * (0.10 + 0.35 * own(2) * own(2)), dent = plate.dry * (0.10 + 0.30 * own(3)), light = 0.86 + 0.20 * own(4);
+    const double tilt_x = 0.7 * thin * thin * (own(5) - 0.5) * plate.dry / most, tilt_y = 0.7 * thin * thin * (own(6) - 0.5) * plate.dry / most;
     const int corners = static_cast<int>(plate.out_x.size());
     // From its foot, which lies under the edge, over that into the dent
     there.lit_surface(corners, 4, paint, false, [&](int column, int row) {
