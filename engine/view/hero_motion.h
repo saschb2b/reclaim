@@ -37,6 +37,7 @@ struct HeroMoment {
     double x = 0, y = 0;  // in the room
     HeroGear gear;
     bool is_hidden = false;  // under the cape
+    bool is_bare = false;    // His hat is off. Bodies that have no hair for that keep it.
     bool sits = false;       // on the cucco of the arcade, whose wing is before his legs
     bool is_weak = false;    // The game warns him that he has hardly a heart left.
     bool dies = false;       // He has none, turns round and round, and then he falls.

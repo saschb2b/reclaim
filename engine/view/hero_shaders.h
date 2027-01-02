@@ -107,6 +107,7 @@ uniform sampler2D Depths;
 uniform vec4 Lines;       // so wide they are around him, across and down, and inside of him
 uniform float Step;       // so much nearer is something that has a line
 uniform float Flash;      // 1 in a picture in which lightning goes through him: light lines on a dark body
+uniform float Lit;        // What is as open as this lies in light. The shade of a hat is a little below that, and all other shade far below (light.py), so without a hat this is lower.
 float far_at(vec2 aside) { return texture2D(Depths, place + aside).r; }
 float nearest(vec2 wide) {
     vec2 aslant = wide * 0.7071;
@@ -120,7 +121,7 @@ void main() {
         return;
     }
     vec4 here = texture2D(gm_BaseTexture, place);
-    float open = here.a, much = open < 0.20 ? 0.24 : open < 0.42 ? 0.72 : 1.0;
+    float open = here.a, much = open < 0.20 ? 0.24 : open < Lit ? 0.72 : 1.0;
     vec3 colour = here.rgb * (slope.a > 0.92 ? vec3(1.0) : much * (much < 1.0 ? vec3(0.95, 0.96, 1.05) : vec3(1.0)));
     bool is_line = far_at(vec2(0.0)) - nearest(Lines.zw) > Step;
     if (Flash > 0.5) colour = is_line ? vec3(1.0, 0.93, 0.55) : vec3(0.10, 0.09, 0.26) + 0.16 * dot(colour, vec3(0.3, 0.6, 0.1));

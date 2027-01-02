@@ -76,6 +76,7 @@ struct Hero : Body {
     bool braced = false;  // pressing against an edge this step
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
+    bool bare = false;           // has taken her hat off
     Point safe{30, 620};         // where there was firm ground last
 };
 

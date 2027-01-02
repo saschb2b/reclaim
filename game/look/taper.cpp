@@ -131,6 +131,7 @@ Moment Taper::moment(const Rules& state) const {
     const double across = std::cos(dir), down = std::sin(dir);
     shown.way = std::fabs(across) > std::fabs(down) ? (across > 0 ? Moment::kRight : Moment::kLeft) : down > 0 ? Moment::kDown : Moment::kUp;
     shown.is_weak = hero.hp <= 1;
+    shown.is_bare = hero.bare || (state.at_bench && state.hat.wearer != State::Hat::kTaper);  // There is one hat in the whole story.
     shown.is_held = hero.hit_stop > 0, shown.at_once = act_ == Moment::kHurt;
     shown.ducks = hero.roll > 0 && !hero.flies ? 0 : is_safe(state);
     shown.listens = state.talk.on() || state.saying.there() || state.caption.there();
