@@ -37,7 +37,8 @@ On a PC that several share, run only the tests that your change touches, and tak
 Before changing the picture, run `python3 tools/reclaim.py cost`. Run it again after the change on the same PC.
 Give the chip, size, median and P99 in ms beside the pictures of the request. If the story misses the change, measure its own scene too.
 When other work makes the difference hard to see, run `python3 tools/reclaim.py cost --compare BEFORE AFTER`.
-Give it two programs built with the paired clock. The report gives the difference and a range for it.
+Both programs need the moving clock. Add `yard`, `heath`, `dry`, `awake` or `lake` to compare just that place.
+Run it directly so others can draw between turns. It says when the range is too wide to call.
 See [the measurements](COST.md) for what the numbers mean.
 
 ## Working together
@@ -69,7 +70,9 @@ Compile here only when you try one small thing many times and look after each ch
 
 Builds and checks here queue themselves. Use `heavy` for other work that fills the processor, `heavy --short` for a quick look. Read logs and count results outside the queue.
 Draw the pictures inside the queue, then leave it and encode the film with four threads.
-`cost` takes a build place only to compile. It then uses the graphics card alone, as does `python3 tools/reclaim.py time COMMAND` for a measurement of a ready program.
+`cost` takes a build place only to compile. It then uses the graphics card alone and keeps its own limits.
+`python3 tools/reclaim.py time COMMAND` gives a ready program the card alone for up to three minutes. It stops the command and its children after that.
+Time one pair of before and after pictures per call so others get a turn in between.
 
 **A film shows only what you have changed,** at 1280x720. A place belongs to one job for three minutes at most, so draw a long film in parts and let others through in between.
 Whoever needs the whole opening films it once, at the end. One such film at 2560x1440 held a place for a quarter of an hour while eighteen jobs waited.
