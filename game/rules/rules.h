@@ -32,6 +32,7 @@ public:
     static constexpr double kToTheFire = 0.465, kSunset = 0.51, kGoRound = 0.542, kHomeward = 0.91, kDawn = 0.94;
     bool sits_east() const { return clock >= kGoRound || !wind.lee_is_east; }  // The smoke goes to the other side.
     Point seat_of(Person::Kind who) const;                                     // at the fire, on the side where they sit now
+    static double to_wood(const Point& at);                                    // how far it is to the next log or stump at the fire
     static constexpr double kLakeWalk = kSunset - 47 / kDay;
     double pack_leaves() const { return awake ? kLakeWalk : kSunset; }
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
@@ -68,6 +69,7 @@ public:
     void throw_it(Skill kind);
     void place_ashes();
     void bring_all_water(double days = kLongAgo);  // or as much as comes in so many
+    void sink_lake(int shores);  // so many are bare from now on, out of `kMostShores`
     void wake_old();
     void make_wolves();
     void lie_to(Beast& wolf);
@@ -179,6 +181,7 @@ private:
     void go_in(Person& her, double dt);
     void knock();
     void step_people(double dt);
+    bool wash(Person& one, double dt);
     Point way_round(const Person& one, const Point& seat) const;
     void speak_with(Person& person);
 

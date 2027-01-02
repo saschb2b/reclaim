@@ -28,6 +28,7 @@ struct Look {
     double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
     double gate = 1;         // how far that of the yard is open
     Tea tea;                 // what is on her table
+    bool in_bed = false;     // somebody lies under the quilt of the child
     int pane = 0;            // what is behind its window: how dark it is at home, in twentieths
 };
 
@@ -45,6 +46,14 @@ void add_ledge_end(const Thing& ledge, int side, Corners& to);
 
 // A stone that lies loose, half sunken into what the wind has left
 void add_loose(double x, double y, double z, double r, double own, Corners& to);
+
+// The logs and stumps around the fire of the camp, one after the other. `back` is where its turn is: whoever sits on it has to come after it.
+struct CampWood {
+    Point at;
+    double back = 0;
+    Corners body;
+};
+std::vector<CampWood> camp_wood(const Land& land);
 
 // How high its foot stands. A ledge and a bank are where their turf goes on behind them at the same height.
 double foot_of(const Land& land, const Thing& thing);
