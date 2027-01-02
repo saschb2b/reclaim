@@ -1,0 +1,1 @@
+- **Each scene at Gran's house has its own light.** A bright morning when Taper is six, a golden afternoon when she is twelve, low sun over the wet yard on the last evening, and a grey morning after it. On the last evening the fire under the pot burns.
