@@ -379,15 +379,6 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 a = mix(a, mud, bed);
                 b = mix(b, tone(0x4B4A2E), 0.75 * smooth(-9, -2, inside));  // wet soil at the shore
                 b = mix(b, mix(tone(0xA8935F), tone(0x5E5A3E), smooth(2, 20, inside)), bed);
-                if (const double water = inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); water < inside - 1) {
-                    // What the lake has left: at its old shore the mud is dry and has cracks, below that there is a thin green skin on it, and beside the water it is black and wet.
-                    const double down = clamp(inside / (inside - water) + 0.34 * (noise(x / 21, y / 15, 65) - 0.5) + 0.16 * (fine - 0.5), 0, 1), skin = smooth(0.18, 0.42, down) * (1 - smooth(0.55, 0.80, down));
-                    Tone left = mix(tone(0xB09C78), tone(0x5A4733), smooth(0.22, 0.60, down));
-                    left = mix(left, tone(0x36291E), smooth(0.58, 0.92, down));
-                    left = mix(left, tone(0x5F6B33), 0.42 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
-                    left = mix(left, tone(0x3E2E21), 0.72 * crack * (1 - smooth(0.45, 0.75, down)));
-                    b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
-                }
             }
             if (land_.is_home) {  // Its other picture is that of the autumn: the violet has faded, and below the trees lies what they have lost.
                 const double litter_here = at_corner(piece.litter, piece, x + 0.5, y + 0.5);
@@ -398,6 +389,15 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 b = mix(b, mix(tone(0x7E4E28), tone(0xB07A34), noise(x / 5, y / 4, 64)), 0.80 * lies);
             }
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
+            if (const double water = !land_.shores_lost ? inside : inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); inside > -3 && water < inside - 1) {
+                // What the lake has left: at its old shore the mud is dry and has cracks, below that there is a thin green skin on it, and beside the water it is black and wet.
+                const double down = clamp(inside / (inside - water) + 0.34 * (noise(x / 21, y / 15, 65) - 0.5) + 0.16 * (fine - 0.5), 0, 1), skin = smooth(0.18, 0.42, down) * (1 - smooth(0.55, 0.80, down));
+                Tone left = mix(tone(0xB09C78), tone(0x5A4733), smooth(0.22, 0.60, down));
+                left = mix(left, tone(0x36291E), smooth(0.58, 0.92, down));
+                left = mix(left, tone(0x5F6B33), 0.42 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
+                left = mix(left, tone(0x3E2E21), 0.72 * (1 - smooth(0.5, 1.9, clod_at(x + 4 * fine, y).crack)) * (1 - smooth(0.45, 0.75, down)));
+                b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
+            }
             if (edge < 0) a = mix(a, tone(0xC0A46E), -0.45 * edge * (1 - rock)), b = mix(b, tone(0x93A04E), -0.30 * edge * (1 - rock));
             if (edge > 0) a = mix(a, tone(0x4E3B2B), 0.52 * edge), b = mix(b, tone(0x24381F), 0.50 * edge);
             if (land_.is_home && Floor::has(x, y)) {
