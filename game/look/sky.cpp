@@ -128,8 +128,8 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
             const char* text = std::getenv(name);
             if (!text) return;
             float f[9]; for (float& one : f) { char* end = nullptr; one = std::strtof(text, &end); text = end; }
-            const float much = static_cast<float>(middle < 17 ? smooth(15, 16.8, hours) * (1 - smooth(16.8, 18.8, hours)) : smooth(16.8, 18.8, hours) * (1 - smooth(19.6, 20.6, hours)));
-            const auto by = [&](Colour& c, const float* g) { c = {c.red * (1 + (g[0] - 1) * much), c.green * (1 + (g[1] - 1) * much), c.blue * (1 + (g[2] - 1) * much)}; };
+            const float weight = static_cast<float>(middle < 17 ? smooth(15, 16.8, hours) * (1 - smooth(16.8, 18.8, hours)) : smooth(16.8, 18.8, hours) * (1 - smooth(19.6, 20.6, hours)));
+            const auto by = [&](Colour& c, const float* g) { c = {c.red * (1 + (g[0] - 1) * weight), c.green * (1 + (g[1] - 1) * weight), c.blue * (1 + (g[2] - 1) * weight)}; };
             by(order.key, f), by(order.ambient, f + 3), by(order.air, f + 6);
         };
         attempt("TRY_16", 16.8), attempt("TRY_18", 18.8);
