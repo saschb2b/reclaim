@@ -6,6 +6,8 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
+#include <utility>
 #include <vector>
 
 #include "game/rules/rules.h"
@@ -23,9 +25,8 @@ public:
     // A stroke of a blade that reaches so far, from a place towards `dir`. It meets one after the other, as it goes round.
     void sweep(double x, double y, double dir, double reach);
     void push(double x, double y, double r, double across, double down);  // air that goes by
-    // Those that have lain for a moment stay in a block of their own, which is only built again when one of them has gone or many have come.
+    // Each that lies has a place of its own in a block. When one comes or goes, only that place changes.
     using Floor = double (*)(const void* self, double x, double y);
-    bool has_changed() const;
     void lay(beyond::LooseBodies::Block& to, Floor floor, const void* self);
     void build(beyond::LooseBodies& to, Floor floor, const void* self) const;  // all others, and what is dark below them
     void walk(const Rules& state, double seconds);  // Feet go through them, too.
@@ -44,8 +45,17 @@ private:
         double lies = 0;               // so long it has lain there
         double fades = 0;              // It has come to rest where nobody would look for it.
         bool rests = true;
-        std::vector<beyond::Corner> corners;  // as long as it is among those that lie
+        int place = -1;                // among those that lie
     };
+    // A few quads of the block, on one patch of ground
+    using Patch = std::pair<int, int>;
+    struct Place {
+        uint32_t first = 0, room = 0;
+        Patch patch;
+        bool taken = false;
+    };
+    void lay_all(beyond::LooseBodies::Block& to, Floor floor, const void* self);
+    bool lay_one(beyond::LooseBodies::Block& to, One& one, double z);  // false: there is no room left
     void heap_up(const Rules& state);
     void strew(const Rules& state);                 // a few that lie about
     void bring(const Rules& state, double seconds);  // and what the wind brings
@@ -56,7 +66,10 @@ private:
     std::vector<One> all_;
     size_t heaps_ = 0;
     bool autumn_ = false;
-    double laid_ = 0;                  // seconds since they were
+    std::vector<Place> places_;
+    std::map<Patch, std::vector<int>> free_;  // places without a leaf
+    uint32_t spare_ = 0;               // From this quad on the block belongs to no patch yet.
+    std::vector<beyond::Corner> corners_;  // of one leaf, or of all before they were laid again
     double comes_ = 0;                 // seconds until the wind brings the next one
     beyond::Dice dice_;
 };

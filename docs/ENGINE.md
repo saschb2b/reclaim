@@ -35,6 +35,12 @@ Take it when it has something that we want, and at least before a land is finish
 
 ## What we change in it
 
+**If the game stops.** The engine can send just its crash line to a file of its own.
+During play that is `stopped.txt` in the game's save folder. Ordinary errors go there too.
+Each line gives the start time in UTC, the version, what the game was doing and the exit code.
+A clean end removes an empty file and keeps earlier errors. Nothing leaves the computer.
+For [a recording](TESTING.md) another process waits for the game, since a forced stop can leave no time to write.
+
 **Before fire and water first appear.** The engine records how each shader draws in `engine/view/first_uses.cpp`.
 We added the line of fire with the same blend as the other particles.
 `LandView::prepare` links the programs for the next land and tries one draw at a time on a small surface.
@@ -101,7 +107,7 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
-| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose`. They are lighter in the dark, so that one finds them. What belongs to the land says `is_land` and gets as dark as that |
+| Things that belong to no piece of the land and to nobody: a stone in the air, leaves on a path, a hedge that grows for a while | `LooseBodies` in `view/loose_bodies.h`, handed over as `Scene::Contents::loose`. Hundreds of small ones that lie go into its block `many`: one that comes or goes sends only its own quads (`Block::parts`). They are lighter in the dark, so that one finds them. What belongs to the land says `is_land` and gets as dark as that |
 | One fire along a line, and not many flames side by side: the front of one in the grass | `FireLine` in `view/fire_line.h`, handed over with `OwnEffects::fire`. In the game `Fires` in `game/look/fires.h` makes it of the cells that burn, with its light and its smoke. `Fires::hearth` is a small one with a number for how high it burns |
 | Grass that burns, tuft by tuft, from brown over black to nothing | `Meadow::kBurns` in `view/meadow.h`. In the game `game/look/land_burnt.cpp` says how far each tuft is, and paints the soot |
 | Sparks, dust, drops, flames and lamps that our rules ask for | `OwnEffects` in `view/own_effects.h`, a door to the engine's own effects |
