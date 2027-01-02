@@ -100,7 +100,7 @@ private:
     const int pixels_ = kPixels, rays_ = kRays + kRaysAround;  // in one step, and all of them
     std::vector<int16_t> turned_, turned_under_;  // the heights turned over
     Found found_[2];
-    std::vector<int16_t> carried_, passed_;
+    std::vector<int16_t> carried_, passed_, carried_above_, passed_above_;
     RoomShade shade_;
     std::vector<uint8_t> squares_;  // in which something is dark
     int done_ = 0, row_ = 0;  // pieces, and rows of the ray in hand

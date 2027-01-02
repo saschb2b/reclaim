@@ -91,6 +91,9 @@ void HeightMap::add(const Corner* corners, size_t quads, Sort sort, const Props*
             all.middle = 0;
             all.thick = 2;
         }
+        // So does a limb that hangs out over the ground, and one above another one is a trunk again.
+        constexpr float kOverGround = 8, kLimb = 4;
+        if (part == PlantPart::kStem && sort == kPlants && is_wood(corners[0]) && *std::min_element(all.high, all.high + 4) > kOverGround) all.thick = kLimb;
         if (part == PlantPart::kWhole) stand_up(all, static_cast<int>(corners[0].colour >> 27) == kCactusPicture);
         if (sort != kRelief) all.bits = kHasFloor | (part == PlantPart::kCrown ? kIsCrown : 0);
         if (sort == kBodies) all.least = kStands;
