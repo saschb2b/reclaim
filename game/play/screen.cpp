@@ -278,7 +278,7 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
                 ink.fade(side, y + d, wide, -d, felt, 1, false);
             }
         }
-        if (brim && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
+        if (brim && state.hero.sits && !state.talk.on() && !state.talked[Talk::kTree] && !skip_left_ && state.near.act == Act::kNone)
             draw_sign(ink, PageSize(size.width, size.height), Key::kMove, "Look", w_ / 2, h_ - 22 * s_, 1);
         if (!state.cut.on()) {
             hearts(state, view);

@@ -1,5 +1,6 @@
 // Where the words of somebody stand, asked without a picture.
 #include "game/play/speech.h"
+#include "game/play/rows.h"
 #include "system_checks.h"
 
 namespace {
@@ -81,9 +82,19 @@ void on(int width, int height) {
     }
 }
 
+void rows() {
+    const auto measure = [](std::string_view line) { return static_cast<double>(line.size()); };
+    using Lines = std::vector<std::string>;
+    check(balanced_rows("one two three four", 14, measure) == Lines{"one two", "three four"}, "no last word on its own");
+    check(balanced_rows("a b c d e f g h", 6, measure) == Lines{"a b c", "d e f", "g h"}, "keep the row count");
+    check(balanced_rows("a b c d\n\none two three four", 14, measure) == Lines{"a b c d", "", "one two", "three four"}, "keep deliberate breaks");
+    check(balanced_rows("abc abcdef abc", 3, measure) == Lines{"abc", "abcdef", "abc"}, "never break a word");
+}
+
 }  // namespace
 
 int main() {
+    rows();
     on(1920, 1080);
     on(640, 480);
     return beyond::result();
