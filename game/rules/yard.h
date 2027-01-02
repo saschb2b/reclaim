@@ -20,6 +20,21 @@ struct Gate {
 constexpr Point kWoodPile{320, 311};  // its foot in front
 void build_wood_pile(Land& land);
 
+// It stands where somebody has put it down. Whoever walks into it pushes it a little, and then it rocks and stands still again.
+struct Bucket {
+    static constexpr double kHalf = 3.4;  // of its rim, and a good circle for who walks into it
+    static constexpr double kRocks = 1.4, kSlides = 0.14;  // seconds
+    bool is_there = false;
+    Point at;              // the middle of its foot
+    double way = 0;        // in which it was pushed
+    double since = kRocks;  // seconds, and from kRocks on it is still
+    void knock(double way_in) {
+        if (since > 0.25) way = way_in, since = 0;
+    }
+    void step(double dt);
+    double leans() const;  // along `way`, as an angle
+};
+
 // What is on the table in the evening. Gran takes beans out of their pods, and Taper may stay up until her cup is empty.
 struct Tea {
     int cup = 0;          // Taper's: 5 is full, 0 is empty
