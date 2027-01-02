@@ -49,7 +49,9 @@ def between_ways(one, two, much):
 
 
 class Skeleton:
-    def __init__(self):
+    names, parents, grown = NAMES, PARENTS, GROWN
+
+    def __init__(self, of=None):
         self.rest = None
         w = okka.person(okka.POSES['neutral'])
         self.skirt = okka.skirt_as(w)
@@ -140,6 +142,9 @@ class Skeleton:
         turns = np.array([now[n][1] @ self.rest[n][1].T for n in NAMES])
         shows = p.get('shows', {})
         return turns, np.array([now[n][0] for n in NAMES]), [*[HIDDEN + (1 - HIDDEN) * shows.get(n, 0) for n in ('glad', 'shut')], max(p.get('spoon', 0), SMALL)]
+
+    def weights(self, light):
+        return weights(self, light)
 
     def local(self, turns, places):
         r, t = turns.copy(), places.copy()

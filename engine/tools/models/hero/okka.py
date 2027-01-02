@@ -159,6 +159,14 @@ def her_head(cut, w, p):
     cut.ears = 'head', w.head_at, w.head_ways, size, face.s['ears'], face.s['ear'], face.s['fine']
 
 
+def __getattr__(name):
+    """Her skeleton, for whoever packs her (her_pack.py). Only when asked for, because okka_bones.py needs this file first."""
+    if name == 'Skeleton':
+        from okka_bones import Skeleton
+        return Skeleton
+    raise AttributeError(name)
+
+
 def head_and_hat(cut, w, p, pose):
     """As head_show.py and face_show.py ask for it."""
     her_head(cut, w, p)
