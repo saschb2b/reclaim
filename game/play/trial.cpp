@@ -4,27 +4,54 @@
 #include <filesystem>
 
 #include "core/png.h"
+#include "game/bench_walk.h"
 #include "system/clock.h"
 #include "game/look/land_view.h"
 #include "system/real_files.h"
 
 namespace reclaim {
 
+// Count the pictures with the same hand, before sending a single one. Play opens at step 96.
+int opening_pictures() {
+    beyond::Input devices;
+    devices.start(false);
+    devices.controllers.add_script({{96, binding(Key::kUse).pad, 99}}, beyond::ControllerKind::kXbox);
+    Bench yard;
+    yard.open();
+    FirstGame walk;
+    Hand hand;
+    auto& game = yard.game;
+    int step = 0;
+    for (; step < 14400; ++step) {
+        if (step > 96) press(devices, false, walk.press(yard));
+        devices.begin_step(step);
+        if (step <= 96) continue;
+        game.events.clear();
+        const auto input = hand.read(devices, game);
+        if (game.at_bench) yard.play(input);
+        else game.step(1. / 60, input);
+        if (game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
+    }
+    devices.stop();
+    return step / 2 + 1;
+}
+
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != 2560 || size.height != 1440) return false;
+    if (size.width != 2560 || size.height != 1440) return opening.end = Film::kSize, false;
     if (!film_out_) {
-        const char* command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.mp4";
+        const char* command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
 #ifdef _WIN32
         film_out_ = _popen(command, "wb");
 #else
         film_out_ = popen(command, "w");
 #endif
-        if (!film_out_) return false;
+        if (!film_out_) return opening.end = Film::kEncoder, false;
+        std::setvbuf(film_out_, nullptr, _IONBF, 0);
         pixels_.resize(static_cast<size_t>(size.width * size.height * 4));
     }
     graphics.read(canvas, {0, 0, size.width, size.height}, pixels_.data());
     costs_.push_back((beyond::Clock::now() - began) * 1000);
-    return std::fwrite(pixels_.data(), 1, pixels_.size(), film_out_) == pixels_.size();
+    return opening.write(film_out_, pixels_.data(), pixels_.size());
 }
 
 bool Trial::finish_yard() {
@@ -33,11 +60,9 @@ bool Trial::finish_yard() {
         std::fprintf(f, "%zu pictures including readback. Half below %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2]);
         std::fclose(f);
     }
-#ifdef _WIN32
-    return _pclose(film_out_) == 0;
-#else
-    return pclose(film_out_) == 0;
-#endif
+    const bool saved = opening.close(film_out_);
+    film_out_ = nullptr;
+    return saved;
 }
 
 void Trial::start(beyond::Input& devices, bool keys, bool wait) {
