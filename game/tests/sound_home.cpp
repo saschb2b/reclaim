@@ -64,13 +64,13 @@ double lasts(const Wave& wave) {
 // In the yard, without any wind, and only what the sounds do about it. Returns the loudest fiftieth of a second, and when it comes.
 struct Loudest { double loud = 0, at = 0; };
 template <class Change>
-Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change) {
+Loudest in_yard(Sounds& sounds, Rules& state, double seconds, Change change, double wind = 0) {
     Tape tape;
     for (int step = 0; step < static_cast<int>(seconds * 60); step++) {
         state.events.clear(), state.heard.clear();
-        state.wind.strong = 0;
+        state.wind.strong = wind;
         change(step);
-        sounds.step(state, 1.0 / 60, 0);
+        sounds.step(state, 1.0 / 60, static_cast<float>(wind > 0 ? step : 0));
         tape.step(sounds.mixer);
     }
     Loudest to;
@@ -99,6 +99,18 @@ void yard() {
     const Loudest cup = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kCup, state.hero.x, state.hero.y}); });
     const Loudest stick = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x - 20, state.hero.y}); });
     printf("in the yard: nothing %.4f, gate shuts %.3f at %.2f s, opens %.3f, cup %.3f at %.2f s, stick %.3f at %.2f s\n", still.loud, shut.loud, shut.at, open.loud, cup.loud, cup.at, stick.loud, stick.at);
+    // Under the brim she sees nearly nothing, and Gran comes from the east in the usual wind.
+    state.opening = State::kSwapped, state.hat.lifted = false;
+    state.hero.x = Bench::kSeat.x, state.hero.y = Bench::kSeat.y;
+    in_yard(sounds, state, 4, [](int) {}, 0.85);
+    const Loudest wind = in_yard(sounds, state, 4, [](int) {}, 0.85);
+    double quietest = 99;
+    for (const double far : {100.0, 60.0, 20.0}) {
+        const Loudest comes = in_yard(sounds, state, 2, [&](int step) { if (step == 30) state.events.push_back({Event::kStick, state.hero.x + far, state.hero.y}); }, 0.85);
+        printf("under the brim her stick from %3.0f pixels away is %.1f dB louder than the loudest of the wind\n", far, 20 * std::log10(comes.loud / wind.loud));
+        quietest = std::min(quietest, 20 * std::log10(comes.loud / wind.loud));
+    }
+    check(quietest > 6, "under the brim one hears her stick from 100 pixels away");
     check(std::abs(shut.at - 0.64) < 0.08, "the blow comes when the gate is shut");
     check(open.loud > 4 * still.loud && open.loud < 0.7 * shut.loud, "a gate that opens is heard, and has no blow");
     check(std::abs(cup.at - 0.5) < 0.08 && cup.loud > 4 * still.loud, "the cup breaks when the rules say so");
