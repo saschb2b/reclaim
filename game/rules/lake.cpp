@@ -44,7 +44,8 @@ void Rules::at_lake(Beast& w, double dt) {
         constexpr int bends[] = {0, 0, 1, 2, 2, 3};
         const bool passing = bend < bends[w.k];
         const Point at = passing ? behind[bend] : shore(w.k);
-        const double far = walk_to(w, at.x, at.y, 60, dt);
+        // Beyond the boards the hurry goes out of them. The last one walks the rest of the way.
+        const double far = walk_to(w, at.x, at.y, 60 - 8.4 * w.k, dt);
         w.post = {w.x, w.y};
         if (far > (passing ? 9 : 3) && !(far < 18 && length(at.x - hero.x, at.y - hero.y) < 15)) return;
         if (passing) {
@@ -59,7 +60,7 @@ void Rules::at_lake(Beast& w, double dt) {
         const bool coming = std::any_of(wolves.begin(), wolves.end(), [](const Beast& one) {
             return !one.under && !one.hunts() && (one.trip == Beast::kOut || (one.drinks && one.t < 2));
         });
-        if (w.t < 3 || (coming && w.t < 40)) return;
+        if (w.t < 3 || (coming && w.t < 60)) return;
         w.drinks = false;
     }
     if (!is_night() || w.k >= land.shores_lost) {

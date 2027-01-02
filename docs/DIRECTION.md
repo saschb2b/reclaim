@@ -68,6 +68,8 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Built on what others have proved.** "At no time you just build things based on your pure assumptions and training data, but you build on the shoulder of giants. You build on something that others already have proven works, that others have already polished and have good concepts for." And it is not about copying: "We don't clone it, but their ideas, their directions, their failures, their tellings, their wins, their concepts are always worth pre-referencing and pre-researching before any direction is going to happen." It holds for figures, "but general game concepts, game design as well". The skill [look-first](../.claude/skills/look-first/SKILL.md) says how.
 
+**Seen before it is made.** The owner had to pick six storyboards for us by hand, because we had only read about storyboards. After that they wanted "one skill that is purely intended for giving you the toolset that you need", so that we find good "references for any topic" ourselves. That is the skill [find-references](../.claude/skills/find-references/SKILL.md).
+
 **Ideas in paint, before anything is built.** Somebody "purely dedicated" to concepts, in "a very rough painting style": "new vegetations, new tree structures, new ground, new area maps, hierarchies, new house designs, new enemies, new attack patterns". "Probably most of that gets discarded, but maybe there are some gems in there to build upon and further use." The agent [concepts](../.claude/agents/concepts.md) paints them. What came of it "is to be collected in the repo as well. would be nice to accumulate over time and to later have progression. only keep the 'good' ones". So [the collection](CONCEPTS.md) shows each of them from the first paint to the game.
 
 **A way to make good places that does not get lost.** After the layers of Path of Exile 2 the owner wanted a skill "that clarifies and persists how good environments could and should be designed, so that we have the structure, the workflow, the guardrails, quality gates".
@@ -123,6 +125,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Every text that somebody reads, in the game and around it, follows the skill [writing](../.claude/skills/writing/SKILL.md). This comes before any other decision about the story |
 | 2 January 2027 | The world turns out to be different from what it seemed, step by step. What is behind it is the owner's idea, and so is that Taper has a reason of her own to go down. What lies at the bottom is decided as well. [The circle](THE-CIRCLE.md) says all of it, and [the end](THE-END.md) is still a proposal |
 | | A story is shown as [a storyboard](../.claude/skills/writing/references/storyboard.md), in the order and in the way of the six that the owner has sent |
+| | Whoever makes something has looked at pictures of it first. [Find-references](../.claude/skills/find-references/SKILL.md) says where they come from and how one chooses |
 
 ## Taste
 

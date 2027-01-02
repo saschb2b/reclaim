@@ -9,7 +9,7 @@ namespace {
 Play evening() {
     Play g(31);
     g.start_heath(true);
-    g.clock = Rules::kSunset - 0.1 / kDay;
+    g.clock = Rules::kLakeWalk - 0.1 / kDay;
     g.put(771, 675);
     return g;
 }
@@ -17,6 +17,7 @@ Play evening() {
 void watch(const Play& base) {
     int bites = 0, all = 0, drinks = 0;
     double earliest = 1e9, latest = 0;
+    double first = 0, sixth = 0;
     for (int seed = 0; seed < 40; seed++) {
         Play g = base;
         if (seed % 2) g.bring_all_water(0.42 + (seed - 1) * 0.005);
@@ -25,7 +26,7 @@ void watch(const Play& base) {
         bool drank[6] = {};
         bool noticed = false, together = false;
         double last = 0;
-        for (int step = 0; step < 70 * 60; step++) {
+        for (int step = 0; step < 80 * 60; step++) {
             const int count = g.passed;
             g.press();
             if (g.passed != count) {
@@ -41,6 +42,9 @@ void watch(const Play& base) {
             for (const Beast& w : g.wolves) {
                 if (w.drinks && !drank[w.k]) {
                     drank[w.k] = true, drinks++;
+                    const double sunset = (g.clock - Rules::kSunset) * kDay;
+                    if (!w.k) first += sunset, check(std::abs(sunset + 25) < 3, "the first drinks in sunlight");
+                    if (w.k == kSnorer) sixth += sunset, check(std::abs(sunset - 20) < 4, "the sixth drinks in blue dusk");
                     if (!seed) printf("Drink %d at %.2f, %.0f %.0f\n", w.k, g.time, w.x, w.y);
                 }
                 noticed |= w.hunts() || w.ear.follows || w.suspects > 0;
@@ -64,6 +68,7 @@ void watch(const Play& base) {
             for (const Beast& w : g.wolves) check(w.state == Beast::kSleep && w.trip == Beast::kShore, "still at the lake at dawn");
         }
     }
+    printf("Mean first and last drinks relative to sunset %.2f and %.2f seconds\n", first / 40, sixth / 40);
     printf("The last gap lasted %.2f to %.2f seconds\n", earliest, latest);
     printf("At the shore %d/40 quiet evenings, %d bites, %d/240 drank\n", all, bites, drinks);
     check(all == 40 && !bites && drinks == 240, "all six drink and lie down beside her");
@@ -74,20 +79,20 @@ void too_soon(Play g) {
     Play slept = g;
     slept.sleep_until(0.62);
     slept.run(3);
-    for (const Beast& w : slept.wolves) check(w.trip == Beast::kBed, "sleeping through sunset still asks how high the water was then");
+    for (const Beast& w : slept.wolves) check(w.trip == Beast::kBed, "sleeping through the walk still asks how high the water was then");
     g.run(90);
-    for (const Beast& w : g.wolves) check(w.trip == Beast::kBed && w.state == Beast::kSleep, "the water came too late for this dusk");
+    for (const Beast& w : g.wolves) check(w.trip == Beast::kBed && w.state == Beast::kSleep, "the water came too late for this walk");
     g.sleep_until(0.04);
     g.run(3);
-    g.clock = Rules::kSunset - 0.1 / kDay;
-    g.run(70);
+    g.clock = Rules::kLakeWalk - 0.1 / kDay;
+    g.run(80);
     for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep, "they come the next evening");
 }
 
 void rising(Play g) {
     g.bring_all_water(0.42);
     bool drank[6] = {};
-    for (int step = 0; step < 70 * 60; step++) {
+    for (int step = 0; step < 80 * 60; step++) {
         g.press();
         for (const Beast& w : g.wolves) if (w.drinks && !drank[w.k]) {
             drank[w.k] = true;
@@ -100,7 +105,7 @@ void rising(Play g) {
 
 void missed(Play g) {
     g.run(28);
-    g.sleep_until(0.04);
+    g.sleep_until(0.62);
     g.run(3);
     for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep && w.x < 930, "sleeping during the walk leaves all six on the bank");
 }
