@@ -74,10 +74,10 @@ struct Trail {
 // How somebody goes, in pixels and degrees: from step to step, how far each foot is from the line, how far the right one and the left one point out, and how deep.
 struct Gait {
     double step, aside, right, left, deep, size;
-    OldPrint::Kind kind;
 };
+// Mud that is thrown back behind a boot looks like toes and turns the whole way round, so nothing lies there.
 // One who walked here young has a right foot that points far out. She runs as well, and then her steps are twice as long and her feet almost on one line.
-constexpr Gait kWalks{10, 1.55, 40, 8, 0.75, 1, OldPrint::kBoot}, kRuns{30, 0.8, 40, 8, 1.0, 1, OldPrint::kRun}, kIsOld{5.0, 1.7, 22, 20, 0.6, 0.96, OldPrint::kBoot};
+constexpr Gait kWalks{10, 1.55, 40, 8, 0.75, 1}, kRuns{30, 0.8, 40, 8, 1.0, 1}, kIsOld{5.0, 1.7, 22, 20, 0.6, 0.96};
 
 class Tracks {
 public:
@@ -88,7 +88,7 @@ public:
         to_.push_back({kind, at.x - std::sin(way) * far, at.y + std::cos(way) * far, way + turned * kPi / 180, left, deep, size});
     }
     void step(const Gait& gait, double along, bool left, double own) {
-        put(gait.kind, along + 0.05 * gait.step * own, left ? -gait.aside : gait.aside, (left ? -gait.left : gait.right) + 4 * own, left, gait.deep, gait.size);
+        put(OldPrint::kBoot, along + 0.05 * gait.step * own, left ? -gait.aside : gait.aside, (left ? -gait.left : gait.right) + 4 * own, left, gait.deep, gait.size);
     }
 
 private:
@@ -118,12 +118,6 @@ void add_print(const OldPrint& print, Corners& to) {
         Modeller ahead(front, false, to);
         hollow(ahead, print.deep, 0.42, own, [&](double a) { return sole(a, side); });
         hollow(behind, print.deep, 0.22, own + 0.5, [&](double a) { return Dot{std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * 0.90, -std::cos(a) * 0.84}; });
-        if (print.kind == OldPrint::kBoot) return;
-        // Whoever runs throws the mud back.
-        for (int lump = 0; lump < 6; lump++) {
-            const double r = 0.34 + 0.40 * hash(own * 99, lump, 875), far = 3.4 + 5.0 * hash(own * 99, lump, 876);
-            ground.ball({(hash(own * 99, lump, 877) - 0.5) * (0.8 + 0.5 * far), far, r * 0.5}, {r, r * 0.9, r * 0.8}, painted(Box::kUmber, Matter::kRough, 1, 0.9));
-        }
         return;
     }
     // The heel of the hand, and five fingers that are spread as far as they go. The thumb is on the inner side.
@@ -155,7 +149,7 @@ std::vector<OldPrint> prints_of_a_run(const std::vector<Point>& line, int slips)
         if (i == slips) {  // The heel shoots ahead, one hand comes down beside it, and the other foot catches her close by.
             const double right = left ? -2.2 : 2.2, turned = left ? -14 : 14;
             tracks.put(OldPrint::kSlip, along - 2, right * 0.3, turned, left, 0.7);
-            tracks.put(OldPrint::kRun, along + 7.5, right, turned * 1.5, left, 1.2);
+            tracks.put(OldPrint::kBoot, along + 7.5, right, turned * 1.5, left, 1.2);
             tracks.put(OldPrint::kHand, along + 1, left ? 9 : -9, left ? 24 : -24, !left, 0.9);
             along += 21;
             continue;
