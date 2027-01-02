@@ -47,6 +47,19 @@ Whatever has a link is a finding. Helpers have read these pages, and I have not 
 - **The same for all:** the story, the water, what they notice and when, how far one sees it, and that they cannot be lost.
 - **Different:** body, gait, sleep, voice, the sign for a warning, and the place on Taper.
 
+**How each carries its water, and gives it.** From our camera one sees the top of them, so that is where the water is. One reads four amounts: full, half, a sip, none.
+
+| | Chick | Tussock | Last sip |
+| --- | --- | --- | --- |
+| Carries it | In the dent on its head | As drops in the grass on its back | In its bowl |
+| Full | A wide blue spot, and the shoot stands up | Green and upright, with blue drops | Blue up to the brim |
+| A sip | A small spot, and the shoot begins to hang | Yellow and lying, with one or two drops | A spot in a wide dark ring of wet clay |
+| Gives it to a jar | Leans over it, and two drops run out of the dent | Shakes itself once above it | Puts its bowl to the rim and tips it |
+| To a plant | The same, at its foot | Lies down over it, and the drops run off | The same, at its foot |
+| To a person | Into a hand that is held out low | Strokes along the hand, which is wet then | Lifts its bowl, and one drinks |
+
+Each gives a quarter at a time and never the last of it. The chick does this in the game, for a jar. The other two are only ideas.
+
 **What they share.** The rules, all scenes of the story, the eyes, the colours and the tools that make them. They do not share what makes them different: the chick has thirteen movements, and each of the others needs its own. My guess is that each costs a little more than half of the chick. Nobody has measured that.
 
 **What I would throw away:** different powers, numbers, a page to choose from, a question "are you sure?", a swap at any time, and the two others as helpers in a fight.
