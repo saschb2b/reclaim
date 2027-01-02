@@ -204,6 +204,8 @@ Journey 14 counts the days since the stone was lifted, up to 3.9. Earlier journe
 
 Journey 15 adds one byte for the part of the opening. The ordinary journey has zero there. The yard extends beyond the gate. Continue starts each summer again. At six it keeps the straw she swept away. In the autumn it keeps her place, broom, knife, gate and the print, foot and time of each turn. The river bed is already on the heath. The value for the tea table is reserved. For now it opens the late summer instead. Older journeys keep their own yard and carry on where they were.
 
+Journey 16 adds one byte for how far the lake has sunk. In older ones it is full.
+
 **Rows of words** use [the idea behind balanced lines in Chrome](https://developer.chrome.com/docs/css-ui/css-text-wrap-balance). Keep the number of rows. The longest row must lose a word before the block can be any narrower. Try just below that width until a row would be added. A deliberate break stays where it is.
 
 **The morning at six** comes from [the script at Gran's house](AT-GRANS-HOUSE.md). Write each line once there. Keep its passage name, for example `### Jam`. Move the whole passage where you like in that scene. Write `> **Gran:** words` or `> **Taper:** words` on a line of its own. In a conversation, `> *Silence 1.5 s*` waits a second and a half. Plain sentences are for the reader alone.

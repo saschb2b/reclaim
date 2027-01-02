@@ -115,7 +115,7 @@ void levels(Play g) {
     g.run(18);
     for (int lost = 0; lost <= 6; lost++) {
         Play level = g;
-        level.shores_lost = lost;
+        level.sink_lake(lost);
         level.run(2);
         int hunting = 0;
         for (const Beast& w : level.wolves) hunting += w.trip == Beast::kRange;
@@ -125,6 +125,32 @@ void levels(Play g) {
     g.sleep_until(0.04);
     g.run(3);
     for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep, "sleeping through the night leaves them at the lake");
+}
+
+// One shore lower the six walk further down to drink. What swam there is in the water again, and the brook still turns the wheel.
+void lower(Play g) {
+    const auto cells = [](const Play& of) { int n = 0; for (size_t i = 0; i < of.land.cells(); i++) n += of.depth_of(int(i)) > kDeep; return n; };
+    const int full = cells(g);
+    Play low = g;
+    low.sink_lake(1);
+    const int one = cells(low);
+    printf("Deep cells %d, one shore lower %d\n", full, one);
+    check(one < full * 0.8 && one > full * 0.3, "a shore less, and still a lake");
+    check(low.turns_mill() && low.depth_at(508, 726) < 0.05, "the brook runs on, the ditch lies dry");
+    low.sink_lake(0);
+    check(low.land.shores_lost == 1, "it does not fill again by itself");
+    for (const Leaf& leaf : low.leaves) check(low.depth_at(leaf.x, leaf.y) >= 0.3, "no leaf lies on the mud");
+    for (const Beast& f : low.sleepers) check(low.depth_at(f.post.x, f.post.y) >= 0.12, "what sleeps in the mud has water over it");
+    bool drank[6] = {};
+    for (int step = 0; step < 80 * 60; step++) {
+        low.press();
+        for (const Beast& w : low.wolves) if (w.drinks && !drank[w.k]) {
+            drank[w.k] = true;
+            printf("Lower bank %d %.0f %.0f, %.0f inside the old shore\n", w.k, w.x, w.y, water_at(w.x, w.y).inside);
+            check(low.depth_at(w.x + 15 * std::cos(w.dir), w.y + 15 * std::sin(w.dir)) > 0.05, "they drink from the water and not from the mud");
+        }
+    }
+    for (const bool one_drank : drank) check(one_drank, "all six find the lower shore");
 }
 
 void strike(Play g) {
@@ -146,6 +172,7 @@ int main() {
     rising(base);
     missed(base);
     levels(base);
+    lower(base);
     strike(base);
     watch(base);
     return beyond::result();
