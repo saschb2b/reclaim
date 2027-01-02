@@ -17,7 +17,7 @@ from rig import LEFT, UP, Rig, ball, bent, frame, limb, pictures, skin, together
 LOOK = dict(
     ink=dict(loam=(104, 82, 46), dark=(44, 36, 30), brown=(94, 72, 44), gold=(184, 150, 58), tip=(226, 200, 112), pale=(246, 242, 230), belly=(222, 216, 202), leg=(74, 66, 62), eye=(16, 13, 14), glint=(214, 220, 214),
              water=(62, 92, 112), shallow=(112, 124, 108), horn=(128, 106, 88), shoot=(92, 122, 56), leaf=(122, 150, 70), hollow=(150, 120, 84)), dust=(138, 133, 127),
-    back=(('dark', 'dark', .30), ('dark', 'gold', .34), ('gold', 'tip', .36)), long=.66, lifts=.19, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, -.12, 1.35), .44), messy=.5)
+    back=(('dark', 'dark', .30), ('dark', 'gold', .34), ('gold', 'tip', .36)), long=.66, lifts=.19, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, .0, 1.75), .35), messy=.5)
 NAMES = list(LOOK['ink'])
 I = {name: i for i, name in enumerate(NAMES)}
 SMALL = .97
@@ -59,7 +59,7 @@ class Chick(Rig):
         self.look, self.hard, self.made, self.dice = look, [], None, np.random.default_rng(seed)
         self.body_at, self.head_at = vec(0, 2.55 + look['legs'], -.3), vec(0, 5.12 + look['legs'], .80)
         self.round, self.legs_ = np.array(look['head']), look['legs']
-        self.eye_way = {s_: unit(vec(.60 * d, .06, .80)) for s_, d in SIDES}
+        self.eye_way = {s_: unit(vec(.67 * d, .06, .74)) for s_, d in SIDES}
 
     def eye_at(self, side):
         return self.head_at + self.eye_way[side] * self.round * .635
@@ -183,14 +183,14 @@ class Chick(Rig):
             root[where], tip[where] = I[a_], I[b__]
         wear(~on_head & ~on_wing & (b_[:, 1] < -.15), 'belly', 'belly')
         wear(~on_head & ~on_wing & (b_[:, 2] > .55) & (b_[:, 1] < .5), 'belly', 'pale')
-        face = on_head & (h[:, 2] > -.10) & (h[:, 1] < .05 + .12 * np.abs(h[:, 0]))
+        face = on_head & (h[:, 2] > -.10) & (h[:, 1] < -.22 - .9 * np.maximum(np.abs(h[:, 0]) - .22, 0))   # below its beak only: with white around both eyes at once it is an owl
         wear(face, 'pale', 'pale')
-        wear(on_head & (to_eye < 1.16), 'pale', 'pale')   # Black above an eye is an angry brow. So it stands free, with pale down all around.
+        wear(on_head & (to_eye < 1.06), 'pale', 'pale')   # Black above an eye is an angry brow. So a narrow ring of pale down lies around it, and its crown comes down to the beak between the two.
         # A white ring around its neck parts the head from the body, so one sees from far away where it looks.
         neck = self.head_at + (0, -1.5, -.75)
-        ring = (on_head & (h[:, 1] < np.where(h[:, 2] < -.2, .24, -.2))) | (~on_head & ~on_wing & (np.linalg.norm((at - neck) / (1.15, .9, 1), axis=1) < 1.6))
+        ring = (on_head & (h[:, 1] < np.where(h[:, 2] < -.2, .24, -.62))) | (~on_head & ~on_wing & (np.linalg.norm((at - neck) / (1.15, .9, 1), axis=1) < 1.6))
         wear(ring, 'pale', 'pale')
-        wear(on_rim & (order > .45) & (to_eye > 1.16), 'gold', 'tip')
+        wear(on_rim & (order > .45) & (to_eye > 1.06), 'gold', 'tip')
         # Its wings are darker than its back and pale at the tip, so that one sees what they do before its head.
         far_out = (np.abs(at[:, 0]) - look['body'][0] * .80 - ARM - FORE) / HAND
         wear(on_wing & (order < .6), 'dark', 'brown')
@@ -289,7 +289,7 @@ def made(seed=3):
     r.stone('head', together([limb(start, middle, thick, thick * .74), limb(middle, tip, thick * .74, .09)], .10), 'horn', (start + tip) / 2, .62 + bz * .5, .15)
     r.stone('head', limb(start + (0, thick * .86, .12), middle + (0, thick * .66, .10), .09, .07), 'pale', (start + middle) / 2 + (0, thick * .8, .1), .5, .09)
     for _, d in SIDES:
-        mouth = [start + (d * (thick + .16), .02, -.02), start + (d * (thick + .02), -.10, .16), (start + tip) / 2 + (d * thick * .74, -.08, .05), tip + (d * .05, -.07, -.10)]
+        mouth = [start + (d * (thick + .02), -.10, .16), (start + tip) / 2 + (d * thick * .74, -.08, .05), tip + (d * .05, -.07, -.10)]
         r.stone('head', together([limb(a, b, .055) for a, b in zip(mouth, mouth[1:])], .02), 'eye', (start + tip) / 2 + (d * .2, 0, 0), .95, .11)
     for s_, way in r.eye_way.items():
         at = r.eye_at(s_)
@@ -505,7 +505,7 @@ def moves(r):
         up, aside, over = (a + (b - a) * k for a, b in zip(lies['head'], (-32, -34, 0)))
         rolls = wave(19 * u)
         return pose(r, high=mixed['high'] + gets_up * (.62 + r.legs_ + .4 * bump(.83, .87, .90, .96, u)), rise=mixed['rise'] + .35 * gets_up, out=mixed['out'], tilt=mixed['tilt'] + 9 * shakes * rolls + 1.6 * trembles * wave(42 * u), around=10 * shakes * wave(19 * u, .15),
-                    head=(up - 9 * looks, aside * (1 - .75 * soft(.66, .77, u)) * (1 - gets_up) + 2 * trembles * wave(41 * u), over + 8 * looks * (1 - gets_up) + 10 * shakes * wave(19 * u, .25) + 10 * bump(.91, .95, .985, 1, u)),
+                    head=(up - 9 * looks, aside * (1 - 1.4 * soft(.66, .77, u)) * (1 - gets_up) + 2 * trembles * wave(41 * u), over + 8 * looks * (1 - gets_up) + 10 * shakes * wave(19 * u, .25) + 10 * bump(.91, .95, .985, 1, u)),
                     wings=((.58 * (1 - k), .08 * (1 - k) + .45 * shakes, 24 * rolls * shakes, TUCKS), (0, .45 * shakes, -24 * rolls * shakes)),
                     slosh=(9 * bump(.04, .07, .14, .21, u) * wave(14 * u), 8 * shakes * wave(13 * u)), shoot=(14 * shakes * wave(13 * u), 20 * shakes * wave(19 * u, .3)), tail=(-20 * (1 - k) + 6 * k, 14 * (1 - k) + 22 * shakes * wave(19 * u, .4)),
                     feet=((-.3 * (1 - gets_up), 0, 0),) * 2, shut=(1 - soft(.385, .43, u) + bump(.515, .525, .53, .545, u) + .8 * shakes, 1 - soft(.76, .80, u)), blown=(.35 * shakes * wave(19 * u, .35), .22 * shakes, 0))
