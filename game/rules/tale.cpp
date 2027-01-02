@@ -69,7 +69,7 @@ void Rules::start_heath(bool is_awake) {
     for (const auto& one : kPeople) {
         Person person;
         person.kind = one.kind, person.west = one.west, person.east = one.east, person.seat = one.seat, person.small = one.small;
-        person.x = one.east.x, person.y = one.east.y, person.dir = kPi / 2;
+        person.x = one.east.x, person.y = one.east.y, person.dir = one.seat ? std::atan2(kFire.y - one.east.y, kFire.x - one.east.x) : kPi / 2;
         people.push_back(person);
     }
     dog.there = true;

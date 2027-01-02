@@ -4,7 +4,7 @@ import numpy as np
 from her_moves import alive, lids, more, moved, wave
 from okka import NEUTRAL
 
-SEAT = 4.2  # the stumps at the fire (yard.cpp)
+SEAT = 4.2  # the logs at the fire (yard.cpp)
 HIPS = 9.0
 
 
@@ -15,17 +15,17 @@ def hand(at, out, pole, grip=(0, -1, .1)):
 # Sending somebody away. Her fists lie where most ground shows between her arms and her body, from before and from behind: that is how one knows her when she is small
 SCOLDS = dict(NEUTRAL, hips=(.25, 0, -.04), below=(0, -1, -1.5), above=(0, 0, 2), head=(0, -8, 0), feet=((2.5, -.5, 0), (-2.4, .35, 0)), toes=((.40, -1, 0), (-.46, -1, 0)), knees=((.2, -1, 0), (-.2, -1, 0)),
               left=hand((4.5, -.1, 6.95), (-.85, -.17, -.63), (1, -.37, .03), (.1, .25, 1)), right=hand((-4.5, -.1, 6.95), (.85, -.17, -.63), (-1, -.37, .03), (-.1, .25, 1)), fingers={1: .95, -1: .95})
-# How she stands all day: her weight on one leg, and a hand in her back, where it hurts
+# How she stands all day: her weight on one leg, a hand in her back, where it hurts, and the other one at the edge of her apron. Both elbows out is only for SCOLDS
 STANDS = dict(NEUTRAL, hips=(-.55, -.1, -.10), below=(0, 2, 3), above=(0, 8, -4), head=(4, -14, 2), feet=((2.5, -.9, 0), (-1.9, .3, 0)), toes=((.50, -1, 0), (-.28, -1, 0)), knees=((.3, -1, 0), (-.15, -1, 0)),
-              left=hand((3.3, 1.2, 7.6), (-.60, .55, -.55), (1, -.90, .10), (.50, .1, -.8)), right=hand((-4.3, -.9, 6.2), (.06, -.20, -1), (-.30, 1, 0), (-.1, -1, 0)), fingers={1: .30, -1: .45})
+              left=hand((3.3, 1.2, 7.6), (-.60, .55, -.55), (1, -.90, .10), (.50, .1, -.8)), right=hand((-3.3, -2.2, 6.4), (.25, -.45, -.85), (-.05, 1, -.35), (-.9, -.2, -.2)), fingers={1: .30, -1: .45})
 # And when she has heard it
 HANGS = dict(SCOLDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.3, -.5, 6.0), (-.04, -.12, -1), (.22, 1, 0), (.1, -1, 0)), right=hand((-4.3, -.5, 6.0), (.04, -.12, -1), (-.22, 1, 0), (-.1, -1, 0)), loose=dict(left=.6, right=.6), fingers={1: .30, -1: .30})
 # At the pot, whose middle is 13 before her and 9 high (yard.cpp): she folds in her hips like a table, and her left hand on her thigh carries her back
 COOKS = dict(NEUTRAL, hips=(0, 2.6, -.30), below=(0, 44, 0), above=(0, 50, 0), head=(0, -26, 0), neck=(0, -.4, .2), feet=((2.3, .9, 0), (-2.2, -.2, 0)), toes=((.35, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.15, -1, 0)),
              left=hand((2.7, -1.9, 6.9), (-.15, -.60, -.80), (1, .55, .2), (-1, 0, .2)), right=hand((-2.2, -9.2, 14.6), (.25, -.9, -.35), (-1, .25, .25), (.05, .50, .86)), fingers={1: .55, -1: 1.0}, spoon=1.0)
-# On a stump, upright: one leg stretched out to the fire, one hand on her knee and the other one propped beside her. Seen from its side nothing is before her face
-SITS = dict(NEUTRAL, hips=(0, .2, SEAT + 1.55 - HIPS), below=(0, -6, 0), above=(0, -5, 0), head=(0, -12, 0), feet=((3.6, -8.6, 0), (-2.2, -1.6, 0)), toes=((.45, -1, .6), (-.25, -1, 0)), knees=((.35, -.3, 1), (-.2, -.9, 1)),
-            left=hand((5.0, 1.6, 5.6), (.2, -.3, -.9), (.6, 1, 0), (-1, 0, .1)), right=hand((-2.4, -3.4, 7.1), (.25, -.95, -.2), (-.35, 1, 0), (1, 0, .1)), fingers={1: .55, -1: .55})
+# On a log, as on every evening for forty years: both feet on the ground, her thighs a flat lap, her forearms on them, one hand in the other one, and her back bent a little to the fire
+SITS = dict(NEUTRAL, hips=(0, .3, SEAT + 1.55 - HIPS), below=(0, 8, 0), above=(0, 20, 0), head=(0, -20, 0), feet=((2.5, -4.9, 0), (-2.5, -4.3, 0)), toes=((.30, -1, 0), (-.35, -1, 0)), knees=((.25, -.5, 1), (-.3, -.5, 1)),
+            left=hand((.9, -5.0, 6.9), (-.55, -.75, -.25), (.6, .8, -.3), (.1, -.3, 1)), right=hand((-1.0, -4.6, 7.3), (.60, -.70, -.25), (-.6, .8, -.3), (-.1, -.3, 1)), fingers={1: .50, -1: .60})
 
 
 def stands(t):

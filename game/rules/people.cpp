@@ -81,7 +81,7 @@ void Rules::step_people(double dt) {
         if (!one.walks) continue;
         const Point& at = one.is_east != one.seat ? one.east : one.west;  // Who sits at the fire sits on its other side.
         if (walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4 && (one.long_way += dt) <= 14) continue;
-        one.walks = false, one.long_way = 0, one.dir = kPi / 2;
+        one.walks = false, one.long_way = 0, one.dir = one.seat ? std::atan2(kFire.y - one.y, kFire.x - one.x) : kPi / 2;
     }
     if (dog.there) {
         dog.t += dt;

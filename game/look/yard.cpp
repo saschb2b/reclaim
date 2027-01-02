@@ -42,11 +42,15 @@ void add_fireplace(const Look& look, bool has_kettle, Modeller& to) {
     to.rod({{top, 0.35}, {{0, -2, 12}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
     to.ball({0, -2, 8.8}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
     to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 11.4, 12.4, 0.4, painted(Box::kIron, Matter::kIron));
-    // Stumps to sit on, where the people of the heath have their places (tale.cpp, people.cpp). As narrow as that, or they stand out of a skirt.
-    for (const Point& seat : {Point{31, 8}, Point{26, -4}, Point{-30, 4}}) {
+    // Two logs to sit on, below the places of Okka and Tjark (Rules::kSeats, and where Okka sits by day), and a stump for each of the other two. One has to see them beside a skirt, or nobody sees that she sits.
+    constexpr double kHigh = 4.2, kThick = 2.3;
+    for (const auto& [from, along] : {std::pair{Point{22.5, -12.3}, Point{33.7, 14.5}}, std::pair{Point{-33.6, -3.2}, Point{-23.9, 16.3}}}) {
+        to.rod({{{from.x, from.y, kHigh - kThick}, kThick}, {{along.x, along.y, kHigh - kThick}, kThick * 1.06}}, wood(Box::kDriftDark, 0.95));
+        to.ball({along.x, along.y, kHigh - kThick}, {kThick * 0.9, 0.5, kThick * 0.9}, wood(Box::kPlank, 1.05));
+    }
+    for (const Point& seat : {Point{-16, -28}, Point{15, -34}}) {
         to.rod({{{seat.x, seat.y, 0}, 3.3}, {{seat.x, seat.y, 3.0}, 2.9}}, wood(Box::kDriftDark, 0.9));
-        to.plate(oval({seat.x, seat.y}, 2.9, 2.8, 14), {seat.x, seat.y}, 2.8, 4.2, 0.4, wood(Box::kPlank, 1.05));
-        to.plate(oval({seat.x + 0.3, seat.y}, 1.7, 1.6, 12), {seat.x + 0.3, seat.y}, 4.1, 4.35, 0.1, wood(Box::kDrift));
+        to.plate(oval({seat.x, seat.y}, 2.9, 2.8, 14), {seat.x, seat.y}, 2.8, kHigh, 0.4, wood(Box::kPlank, 1.05));
     }
 }
 
