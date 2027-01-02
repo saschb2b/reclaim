@@ -28,10 +28,13 @@ void add_ridge(const Thing& thing, double grown, bool fine, Modeller& to) {
         const double side = 2.0 * column / across - 1, own = hash(thing.x + column, thing.y + row, 741);
         const bool is_end = row == 0 || row == along;
         const double y = thing.deep * row / along + (is_end ? 7.0 * (noise((thing.x + 13 * side) / 5, row, 743) - 0.5) + 3.0 * side * side * (row ? -1 : 1) : 0);
-        const double ends = smooth(0, 7, std::min(y, thing.deep - y)), ragged = 7.0 * (noise((thing.y + y) / 5, thing.x + (side > 0 ? 9 : 0), 742) - 0.5) * smooth(0.5, 1, std::fabs(side));
+        const double ends = smooth(0, 7, std::min(y, thing.deep - y)), stray = noise((thing.y + y) / 5, thing.x + (side > 0 ? 9 : 0), 742) - 0.5;
+        // Two ridges meet in the furrow between them, and only outside of both does the edge stray into the grass.
+        const bool is_furrow = (side > 0) == (thing.x < BeanBed::kLeft + BeanBed::kBetween / 2);
+        const double ragged = (is_furrow ? (side > 0 ? 1.5 : -1.5) : 5.5 * stray) * smooth(0.5, 1, std::fabs(side));
         const double high = BeanBed::kHigh * ends * (0.12 + 0.88 * (1 - smooth(0.30, 0.86, std::fabs(side)))) * (0.80 + 0.40 * own);
         const double below = 1 - 0.34 * grown * (1 - smooth(0.45, 0.80, std::fabs(side)));
-        return Modeller::Lit{{side * thing.wide / 2 + ragged, y, high - 0.15}, (0.66 + 0.50 * (1 - smooth(0.15, 0.80, std::fabs(side)))) * (0.78 + 0.42 * own) * below};
+        return Modeller::Lit{{side * thing.wide / 2 + ragged, y, high - 0.15}, (0.66 + 0.50 * (1 - smooth(0.15, 0.80, std::fabs(side)))) * (0.78 + 0.42 * own) * below * (is_furrow ? 1 - 0.25 * smooth(0.6, 1, std::fabs(side)) : 1)};
     });
 }
 
@@ -142,7 +145,7 @@ void add_beans(const Thing& thing, double grown, bool fine, Modeller& to) {
     }
     // What holds all pairs together is a long pole in their forks, and a string around each fork.
     const double row = BeanBed::kStep;
-    Paint bark = open_to_light(Box::kDriftDark, Matter::kWood, 1.0);
+    Paint bark = open_to_light(Box::kDrift, Matter::kWood, 0.9);
     bark.fibres = Modeller::kBark, bark.young = 3;
     if (!BeanBed::is_first(number)) to.rod({{{0.2, -row - 1.5, kCross + 1.5}, 0.5}, {{-0.3, -row / 2, kCross + 0.9}, 0.55}, {{0.1, 1.5, kCross + 1.5}, 0.6}}, bark);
     for (const double z : {-0.5, 0.4, 1.2}) to.rod({{{-1.2, 1.1, kCross + z}, 0.28}, {{0, 1.8, kCross + z + 0.4}, 0.3}, {{1.2, 1.1, kCross + z - 0.2}, 0.28}}, open_to_light(Box::kRope, Matter::kCloth, 0.95));

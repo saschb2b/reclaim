@@ -30,7 +30,7 @@ struct BeanBed {
     static constexpr double kWide = 27, kDeep = kPairs * kStep + 5;  // of a ridge
     static constexpr bool is_first(int pair) { return pair % kPairs == 0; }
     // Grass stands up to its edge and a little over it.
-    static bool has(double x, double y) { return std::fabs(x - kLeft - kBetween / 2) < (kBetween + kWide) / 2 - 2 && y > kTop + 2 && y < kTop + kDeep - 2; }
+    static bool has(double x, double y) { return std::fabs(x - kLeft - kBetween / 2) < (kBetween + kWide) / 2 - 4 && y > kTop + 4 && y < kTop + kDeep - 4; }
 };
 
 }  // namespace reclaim
