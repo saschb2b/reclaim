@@ -19,7 +19,7 @@ constexpr const char* kWords[Away::kPlaces] = {
     // kWaterComes: she has laid the ashes under the stone, hours ago at most. It rains, and the water is on its way. The jar is empty, and nobody has got up.
     "It's finally rained, Gran. I wish you could see it. I'll go down to the old lake and see if it's filling up.",
     // kWaterThere: the lake is full and the heath turns green. The pod lies on an island that she has not opened yet.
-    "You'd know what that huge seed on the island is, Gran. I want to get over there and look inside.",
+    "You'd know what that huge seed is, Gran. I'll see if those big leaves carry me over to the island.",
     // kOldAwake: she has the root from the pod. That has woken the old one in the mud by the lake, and it is not at rest yet.
     "I shouldn't have taken that root, Gran. I've woken something huge in the lake, and I have to get it back to sleep.",
     // kOldRests: the old one rests, and the garden round the stone is in bloom. Nothing is left to do here but to stay for an evening, or to go on.
