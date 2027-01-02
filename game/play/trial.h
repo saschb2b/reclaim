@@ -21,7 +21,7 @@ public:
     ~Trial() { if (film_out_) opening.close(film_out_); }
     Film& opening;
     bool asleep = false, sip = false;
-    static constexpr int kSipSteps = 1200;
+    static constexpr int kSipSteps = 1200 + LastSip::wakes + 1;
     static Input at_lake(int step);
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();

@@ -250,17 +250,21 @@ void Screen::panel(const Rules& state) {
 // Until the hand and bottle are on the body. Project the neck above the one that will drink.
 static void bottle(Ink& ink, const Rules& state, const LandView& view, beyond::Size size) {
     const auto& sip = state.sip;
-    if (!sip.busy() || !state.hero.sits) return;
-    const double t = sip.ticks / 60.;
-    const double alpha = sip.phase == LastSip::kKneel ? smooth(4.5, 5.2, t) : sip.given() ? 1 - smooth(0.9, 1.4, t) : 1;
+    using S = LastSip;
+    if (!sip.busy() || !state.hero.sits || sip.phase == S::kWake) return;
+    const int tick = sip.ticks;
+    const double alpha = sip.phase == S::kKneel ? smooth(270, 312, tick) : sip.given() ? 1 - smooth(309, 340, tick) : 1;
     if (!alpha) return;
-    const double y = LastSip::middle.y, z = state.land.height_at(sip.hand, y);
+    // The bowl rests between two hands, just in front of the flat one's head.
+    const bool bowl = sip.at == 0;
+    const double x = sip.hand + (bowl ? 0.2 : sip.at == 1 ? 2.5 : 0);
+    const double y = S::middle.y + (bowl ? 1.4 : 0), z = state.land.height_at(x, y);
     const auto there = [&](double high) {
-        const auto p = view.seen(sip.hand, y, z + high);
+        const auto p = view.seen(x, y, z + high);
         return Point{p.x * size.width, p.y * size.height};
     };
     const PageSize page(size.width, size.height);
-    const double s = page.s, tilt = sip.given() ? smooth(0, 0.23, t) * (1 - smooth(0.76, 1.2, t)) : 0;
+    const double s = page.s, tilt = sip.given() ? smooth(0, 14, tick) * (1 - smooth(280, 308, tick)) : 0;
     const Point above = there(14);
     const auto at = [&](double x, double h) {
         const double a = -2.35 * tilt;
@@ -268,16 +272,22 @@ static void bottle(Ink& ink, const Rules& state, const LandView& view, beyond::S
                      above.y + s * (h * std::cos(a) + x * std::sin(a))};
     };
     const Point lip = at(0, -5);
-    if (sip.given() && t > 0.18 && t < 0.8) {
-        const Point dent = there(5);
-        const double part = smooth(0.18, 0.32, t);
-        ink.pen({lip, {lerp(lip.x, dent.x, part), lerp(lip.y, dent.y, part)}}, s, 0x7adaff, 1 - smooth(0.65, 0.8, t));
+    if (sip.given()) {
+        const Point dent = there(bowl ? 1.15 : sip.at == 1 ? 2.5 : 5);
+        const auto water = [&](double part) { return Point{lerp(lip.x, dent.x, part), lerp(lip.y, dent.y, part)}; };
+        const int stream = tick - S::stream;
+        if (stream > 0 && stream < S::runs + 9)
+            ink.pen({water(smooth(S::runs, S::runs + 9, stream)), water(smooth(0, 9, stream))}, 0.75 * s, 0x7adaff, 1);
+        for (const int drop : S::drops) if (tick >= drop - 11 && tick <= drop) {
+            const double a = (tick - drop + 11) / 11.;
+            ink.pen({water(a * a), water(a * a + 0.12)}, 1.1 * s, 0x7adaff, 1);
+        }
     }
     ink.pen({at(0, -5), at(0, 3)}, 3.2 * s, 0x473326, alpha);
     ink.pen({at(0, -2), at(0, 4)}, 5.6 * s, 0x543b2b, alpha);
     ink.pen({at(0, -4.7), at(0, 3.4)}, 1.8 * s, 0xeecf95, alpha);
     ink.pen({at(0, -1.5), at(0, 3.4)}, 4.4 * s, 0xc98d53, alpha);
-    ink.pen({at(0, 1.5), at(0, 3.4)}, 4.1 * s, 0x69d8ff, alpha * (sip.given() ? 1 - smooth(0.2, 0.7, t) : 1));
+    ink.pen({at(0, 1.5), at(0, 3.4)}, 4.1 * s, 0x69d8ff, alpha * (sip.given() ? 1 - smooth(S::stream, S::stream + S::runs, tick) : 1));
     ink.pen({at(2.6, -1), at(2.6, 1.7)}, 2.4 * s, 0xe8c6a3, alpha);
     ink.pen({at(1, -0.5), at(3, -0.5)}, 1.6 * s, 0xffe6c6, alpha);
     if (sip.phase == LastSip::kChoose && sip.at >= 0 && sip.hand == LastSip::place(sip.at))

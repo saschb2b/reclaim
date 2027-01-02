@@ -112,7 +112,9 @@ bool at_lake(const std::string& path, bool keys) {
         if (g.sip.at != who || g.sip.phase != S::kChoose || !reload() || g.sip.hand != S::place(who)) return fail(__LINE__);
         save.due(g);
         play(1, button(&Input::act));
-        if (g.sip.phase != S::kWake || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
+        if (g.sip.phase != S::kPour || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
+        play(S::wakes, {1});
+        if (g.sip.phase != S::kWake || !g.hero.sits) return fail(__LINE__);
         play(288, {1});
         if (!reload() || g.sip.ticks != 288 || !g.hero.sits) return fail(__LINE__);
         for (int i = 0; i < 3; i++) {

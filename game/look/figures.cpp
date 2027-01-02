@@ -11,7 +11,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "sip", "tussock"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -468,6 +468,16 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double at, double over = 0.12) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(at / lasts, 0.0, 1.0), shown.over = over; };
     for (int i = 0; i < 3; i++) shown.earth[i] = earth_on(small, i);
+    if (one.kind == kSip || one.kind == kTussock) {
+        const double dry = one.kind == kSip ? 8 : 62;
+        const double turn_to_her = small.does == SmallOne::kLies ? 0 : small.does == SmallOne::kWakes ? smooth(2.8, 4.5, small.t) : 1;
+        shown.turned = lerp(dry, shown.turned, turn_to_her);
+        // So far they have only their dry poses. They turn to her before she gets up.
+        if (!kinds_[one.kind].body.movement("wakes")) {
+            shown.name = "lies", shown.line = kLump;
+            return shown;
+        }
+    }
     const double wind = small.blown(state);
     const double blows = smooth(0.05, 0.9, wind) * (0.8 + 0.2 * std::sin(time_ * 9.1) * std::sin(time_ * 5.3));
     shown.wind_x = blows * std::cos(state.wind.a), shown.wind_y = blows * std::sin(state.wind.a);
@@ -512,7 +522,8 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.back += (what.back - one.back) * (is_new ? 1 : std::min(1.0, seconds * 30));
     const double facing = what.turned * kPi / 180;
     one.x = one.lies == One::kInPieces ? one.fell_x : body.x - one.back * std::sin(facing), one.y = one.lies == One::kInPieces ? one.fell_y : body.y - one.back * std::cos(facing);
-    const HeroBody::Movement* const movement = kind.body.movement(what.name);
+    const HeroBody::Movement* movement = kind.body.movement(what.name);
+    if (!movement && (one.kind == kSip || one.kind == kTussock)) movement = kind.body.movement("stands");
     if (!movement) return;
     if (what.lasts > 0) one.phase = std::min(what.part, 1.0);
     else if (movement->ahead > 0) one.phase = std::fmod(one.phase + one.pace * seconds / static_cast<double>(movement->ahead), 1);
@@ -531,7 +542,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     // The grass does not jump.
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || (one.kind == kSmall && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || ((one.kind == kSmall || one.kind == kSip || one.kind == kTussock) && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
     if (one.kind == kWolf && one.number == kSnorer) one.living.lain = one.living.line;  // It oversleeps, and one sees on which side.
     std::copy_n(what.earth, 3, one.living.earth), one.living.cracks = static_cast<float>(what.cracks);
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
@@ -669,9 +680,10 @@ void Figures::step(const Rules& state, double seconds) {
         go(kHat, 0, hat, state.hat);
     }
     if (state.sip.phase != LastSip::kAway) {
+        constexpr Kind bodies[] = {kSip, kTussock, kSmall};
         for (size_t i = 0; i < lumps.size(); ++i) {
             lumps[i].at_lake(state, static_cast<int>(i), seconds);
-            go(kSmall, static_cast<int>(i), lumps[i], lumps[i], state);
+            go(bodies[i], static_cast<int>(i), lumps[i], lumps[i], state);
         }
     } else if (small_one) go(kSmall, 0, *small_one, *small_one, state);
 }

@@ -320,14 +320,15 @@ struct Notes {
 
 // One last sip. Left to right, the flat, the long and the round one.
 struct LastSip {
-    enum Phase : uint8_t { kAway, kWaiting, kKneel, kChoose, kLeave, kWake, kSeen } phase = kAway;
-    static constexpr Point middle{778, 750}, knees{801, 754};
+    enum Phase : uint8_t { kAway, kWaiting, kKneel, kChoose, kLeave, kWake, kSeen, kPour } phase = kAway;
+    static constexpr Point middle{830, 820}, knees{858, 818};
     static constexpr double place(int i) { return middle.x + 12 * (i - 1); }
+    static constexpr int stream = 11, runs = 144, drops[] = {185, 218, 272}, wakes = 371;
     int8_t at = -1;  // nobody until the first tilt
     int ticks = 0, held = 0;
     double hand = knees.x - 4;
-    bool busy() const { return phase == kKneel || phase == kChoose || phase == kWake; }
-    bool given() const { return phase == kWake || phase == kSeen; }
+    bool busy() const { return phase == kKneel || phase == kChoose || phase == kPour || phase == kWake; }
+    bool given() const { return phase == kPour || phase == kWake || phase == kSeen; }
 };
 
 struct State {
