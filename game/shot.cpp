@@ -273,7 +273,7 @@ int main(int argc, char** argv) {
         auto& low = view.low_eye;
         std::sscanf(word("eye", "").c_str(), "%lf,%lf,%lf,%lf,%lf,%lf,%lf", &low.at.x, &low.at.y, &low.at.z, &low.at.away, &low.at.down, &low.at.turn, &low.at.view);
         std::sscanf(word("dust", "").c_str(), "%f,%f,%f,%f", &low.dust_from, &low.dust_over, &low.dust_most, &low.dust_light);
-        low.is_wanted = true, low.part = number("part", 1), low.all_sides = number("sides", 0) > 0;
+        low.is_wanted = true, low.part = number("part", 1), low.all_sides = number("sides", 0) > 0, low.camp = given.count("sip") > 0;
     }
     view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);

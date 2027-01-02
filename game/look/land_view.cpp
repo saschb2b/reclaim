@@ -411,7 +411,14 @@ void LandView::take_low(const Rules& state) {
     eye.z += state.land.height_at(eye.x, eye.y);
     eye.west = 0, eye.north = 0, eye.east = state.land.width, eye.south = state.land.height;
     // The lightest quality has no dust. There the land ends before the first trees, and the plain goes on.
-    if (!shaders_.has(ShaderSet::kAroundLens)) eye.north = std::max(0.0, eye.y - 90);
+    if (!shaders_.has(ShaderSet::kAroundLens)) {
+        constexpr double kAhead = 90;
+        const double way = eye.turn * kPi / 180, x = eye.x + kAhead * std::sin(way), y = eye.y - kAhead * std::cos(way);
+        if (std::cos(way) > 0.5) eye.north = std::max(eye.north, y);
+        if (std::cos(way) < -0.5) eye.south = std::min(eye.south, y);
+        if (std::sin(way) > 0.5) eye.east = std::min(eye.east, x);
+        if (std::sin(way) < -0.5) eye.west = std::max(eye.west, x);
+    }
     if (low_eye.part < 1) {
         TiltedCamera::Follow above = game_view_.as_follow(eye.aspect);
         above.wide = 1;  // That is for the narrow picture of the other game. Ours fills the window already.
@@ -487,7 +494,7 @@ void LandView::draw_afar() {
             four(left, up, left + one, up + one, up, up + one, at(row), at(row + 1));
         }
     };
-    if (hour_.stars > 0) glow(high * 0.045, 0.35), glow(high * 0.006, 1);
+    if (low_eye.camp && hour_.stars > 0) glow(high * 0.045, 0.35), glow(high * 0.006, 1);
     graphics_.set_blend_factors(5, 6, 1, 2);
 }
 
