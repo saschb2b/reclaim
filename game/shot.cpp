@@ -339,7 +339,7 @@ int main(int argc, char** argv) {
             if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
         }
         const int ended = wait_for_reader(reader);
-        window.close();
+        view.close(), window.close();
         return ended;
     }
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
@@ -504,7 +504,7 @@ int main(int argc, char** argv) {
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     graphics.on_draw = {};
-    window.close();
+    view.close(), window.close();  // in this order: without a context Linux has no functions left to put the land away
     if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
     return check_room && (!left || late) ? 1 : 0;
 }
