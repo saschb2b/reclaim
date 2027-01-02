@@ -6,7 +6,7 @@ reclaim.py build TARGET …                 builds only shot, reclaim, trace, ru
 reclaim.py build --github TARGET …        GitHub builds what you have pushed, and it comes here in three minutes. Nobody waits for a place. --of origin/main brings the one from before your change
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes. --short --first passes everybody who waits, for a picture that the owner waits for
-reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
+reclaim.py time COMMAND ?                 time one pair on the graphics card for up to three minutes
 reclaim.py cost --compare BEFORE AFTER [yard|heath|dry|awake|lake] [--limit MS]
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there

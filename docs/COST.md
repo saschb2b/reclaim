@@ -231,7 +231,7 @@ It drew every picture after binding the root and skipped the autumn morning.
 The PC was busy. Even after the change the whole picture missed 60 a second most of the time.
 The worst picture on both walks was step 23,138. Plants took 0.16 ms of it after the change.
 Up to 17 plants were there. None waited a turn. The two pictures at steps 22,303 and 24,077 matched byte for byte.
-To repeat the route, run `python3 tools/reclaim.py time .build/check/game/reclaim --cost .build/lake.csv 1440 1 frames`.
+To repeat the route, run `python3 tools/reclaim.py cost full` and take the 1440p rows from `.build/cost/full-frames-1440.csv`.
 That draws the whole story and counts growing plants under figures and effects. The separate plant clock was only in the probe.
 
 ### The whole walk

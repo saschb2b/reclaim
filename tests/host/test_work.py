@@ -1,5 +1,6 @@
 """The queue, the compiler cache and what a small build leaves on the disk."""
 import contextlib
+import io
 import os
 import shutil
 import subprocess
@@ -142,6 +143,16 @@ class SharedTests(unittest.TestCase):
         with patch('places.SHORT_SECONDS', 0.3):
             self.assertEqual(places.command(self.home, ['--short', sys.executable, '-c', 'import time; time.sleep(20)']), 124)
         self.assertEqual(places.command(self.home, ['--short', sys.executable, '-c', 'import sys; sys.exit(7)']), 7)
+
+    def test_timing_has_three_minutes_and_releases_the_card(self):
+        self.assertEqual(places.TIME_SECONDS, 180)
+        with patch('places.TIME_SECONDS', 0.3), contextlib.redirect_stderr(io.StringIO()) as notice:
+            self.assertEqual(places.command(self.home, [sys.executable, '-c', 'import time; time.sleep(20)'], timed=True), 124)
+        self.assertIn('You have three minutes', notice.getvalue())
+        self.assertIn('Stopped the timing', notice.getvalue())
+        self.assertIn('one before and after pair', notice.getvalue())
+        with places.lock(self.home / 'looks' / '1'):
+            self.assertNotIn('RECLAIM_TIMING', os.environ)
 
     def test_a_short_look_cannot_start_a_build(self):
         with patch.dict(os.environ, RECLAIM_PLACE='short'), patch('work.build'), self.assertRaisesRegex(SystemExit, 'short'):
