@@ -204,7 +204,7 @@ def drip(p):
         if age > .5:
             for t in g.uniform(0, 6.3, int(30*age)): q = on(i, t, g.uniform(1-.2*age, 1.0)); b = Bodies(); tuft(b, g, n=int(g.integers(3, 7)), tall=g.uniform(2.5, 5.5), col=(0x7E9E4E, 0x9DB862, 0x5F8040, 0xB9CC7A)); v.put(b, (*q, max(z0(*q), z)), hide=False, least=1.)
         if to is not None:                                        # it runs over into the next one
-            X, Y, Z2, r2 = BOWLS[to][:4]; t = np.arctan2(Y-y, X-x); w = 3.4+1.6*age; A, B, E = (np.array(q) for q in (on(i, t, 1-(.09+.24*age)-.06), on(i, t, 1.), on(to, np.arctan2(y-Y, x-X), .70))); q, h = [(*A, z-1.2), (*B, z-.6)], z-.6
+            X, Y, Z2, r2 = BOWLS[to][:4]; t = np.arctan2(Y-y, X-x); w = 3.4+1.6*age; back = np.arctan2(y-Y, x-X); wet = lambda k: all(z0(*(np.array(on(to, back, k))+d)) < Z2+.4 for d in ((0, 0), (w*.8, 0), (-w*.8, 0), (0, w))); A, B, E = (np.array(q) for q in (on(i, t, 1-(.09+.24*age)-.06), on(i, t, 1.), on(to, back, next((k for k in np.linspace(.8, -.3, 23) if wet(k)), .2)))); q, h = [(*A, z-1.2), (*B, z-.6)], z-.6
             for u in np.linspace(.12, 1, 9): c = B*(1-u)+E*u; h = max(min(h, z0(*c)+.6), Z2-1); q.append((*c, h if u < 1 else Z2-1))        # down its own side, never up again
             for o_, k, c in ((0, 1, 0xB9DADB), (-.5, .55, 0xE6F5F3), (.6, .25, 0xFFFFFF)): v.line([(a_+o_, b_, c_) for a_, b_, c_ in q], w*k, c, press=(.7, .8, 1.5))
             for k in (1, 1.8): v.p.stroke([v.e.on((E[0]+np.cos(u)*w*1.5*k, E[1]+np.sin(u)*w*1.1*k, Z2-1.5))[:2] for u in np.linspace(-2.9, .1, 9)], 1.1*U*.4, 0xF6FFFC, dry=.1, tooth=.1, step=2, pick=0)
@@ -212,7 +212,7 @@ def drip(p):
     for x, y, z, w, l, sag in sorted(nets, key=lambda q: -q[1]):
         hang = lambda u, v_: (x+u*w/2*(1-.10*v_*v_), y+v_*l/2*(1-.25*u*u), z-sag*(1-u*u)*(1-.55*v_*v_)+2*np.sin(u*5+x)); NZ = z-sag
         for u in g.uniform(-.74, .74, int(w/7)):                  # the drops fall from the lower edge, straight into the water below it
-            q = hang(u, -.95); i = min(range(len(BOWLS)), key=lambda i: np.hypot(BOWLS[i][0]-q[0], BOWLS[i][1]-q[1]+4)); X, Y, Z2, r = BOWLS[i][:4]; c = (np.clip(q[0], X-r*.55, X+r*.55), np.clip(q[1]+g.uniform(-6, 12), Y-r*.5, Y+r*.5)); NZ = q[2]; fall(*c, Z2-1.5)
+            q = hang(u, -.95); i = min(range(len(BOWLS)), key=lambda i: np.hypot(BOWLS[i][0]-q[0], BOWLS[i][1]-q[1]+4)); X, Y, Z2, r = BOWLS[i][:4]; c = (np.clip(q[0], X-r*.55, X+r*.55), np.clip(q[1]+g.uniform(-6, 12), Y-r*.5, Y+r*.5)); NZ = q[2]; z0(*c) < Z2+.4 and fall(*c, Z2-1.5)
         for u in np.linspace(-.9, .9, int(w/13)): e = hang(u, -.9); h = (-.55, .1, .7)[int(np.clip((u+1)*1.5, 0, 2))]; v.line([(x+h*w/2+4, y+90, z+150), (x+(h*.4+u*.6)*w/2, y+l*.9, z+62), (e[0], y+l*.35, z+6)], .8, 0xCDBB8C)
         b = Bodies(); V = np.linspace(-1, 1, 7); P = np.linspace(-1, 1, 15); [b.sheet(([hang(a, c) for a in P], [hang(a, c2) for a in P]), (0x93AE5A, 0x77954C, 0x56703C), 0x4B4230, group='net') for c, c2 in zip(V[:-1], V[1:])]; v.put(b, (0, 0, 0), hide=False)
         for _ in range(int(w*2.6)): u, c = g.uniform(-.97, .97), g.uniform(-1, .95); q = hang(u, c); k = (0x6F9646, 0x9FB95C, 0xC3D07C, 0x5F8040)[g.integers(4)]; h = g.uniform(2.5, 6); v.line([q, (q[0]+g.normal()*1.2, q[1], q[2]+h)], .8, k, press=(1, .8, .3))

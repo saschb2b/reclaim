@@ -167,7 +167,19 @@ For [the deep](../THE-DEEP.md). The question: by what does one see that a hole i
 
 ## What holds each shore up
 
-The owner wants each layer of the deep to be built in its own way, so that one would tell them apart without their colours. So two cuts through the land were drawn, and each shore has to answer three questions. Within one cut no answer comes twice. All of it is a proposal.
+The owner wants each layer of the deep to be built in its own way, so that one would tell them apart without their colours. So two cuts through the land were drawn, and each shore has to answer three questions. Within one cut no answer comes twice.
+
+**The lead has chosen A, with the white basins of B on its second shore.** In B the land above would hide the view from Gran's bench. The owner may still change this. [The collection](../CONCEPTS.md) has the cut and the second shore.
+
+| | Built of | Held by | The way through |
+| --- | --- | --- | --- |
+| 1, the harbour | wood: stages, low houses, boats | beams in the old sea wall, so from the side | ladders by day, and at night the boats that rise |
+| 2, the drip | nets with moss on them, and below them basins of lime | the nets hang from the rock, and the basins stand on each other | from net to net, and down from rim to rim |
+| 3, the pillars | single stones, as high as hills | their own foot far below, so from below | plants lie down across the gaps as long as the sun is on them |
+
+On the second shore the nets catch the mist. Drops fall from them into the basins, and each basin runs over into the next. Each basin is a thing of its own: a young one is thin and white, an old one is thick and grown over.
+
+The two cuts as they were drawn first:
 
 | | Built of | Held by | The way through |
 | --- | --- | --- | --- |
