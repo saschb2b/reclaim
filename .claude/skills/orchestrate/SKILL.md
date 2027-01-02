@@ -75,7 +75,7 @@ One page. What everybody has to know stands in this repository, and the brief li
 
 ## Limits
 
-- **[GitHub compiles and checks](../../../docs/TESTING.md#working-together).** Here people look and measure, three heavy jobs at once. When the queue grows, see first what stands in it.
+- **[GitHub compiles, checks and draws](../../../docs/TESTING.md#working-together).** Here people measure and try, three heavy jobs at once. When the queue grows, see what stands in it.
 - `python3 tools/reclaim.py heavy --short COMMAND` allows four looks, two minutes each. `cost` and `time COMMAND` measure alone.
 - **They wait inside their turn** for what they have started. Nobody wakes them when it ends.
 - **You do not poll.** They report.

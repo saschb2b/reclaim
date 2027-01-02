@@ -246,18 +246,16 @@ LandCorner LandModel::corner_of(const Piece& piece, size_t at) {
 }
 
 void LandModel::read(Piece& piece) const {
-    constexpr double kSteep = 1.6;  // The banks of the ditch go down faster than those of the lake.
     for (int row = 0; row <= piece.rows; row++) {
         for (int column = 0; column <= piece.columns; column++) {
             const double x = piece.left + column * kCell, y = piece.top + row * kCell;
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
-            if (land_.boards.wide > 0) water.inside = std::max(water.inside, kSteep * ditch_at(x, y).inside);
+            if (land_.boards.wide > 0) water.inside = bed_at(x, y);
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
             piece.inside.push_back(static_cast<float>(water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};
             piece.when.push_back(static_cast<float>(coming.water)), piece.green.push_back(static_cast<float>(coming.green));
-            // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
-            if (land_.comes_slowly) piece.low.push_back(static_cast<float>(clamp(0.75 * smooth(-190, -12, water.inside) + 0.9 * (noise(x / 74, y / 58, 47) - 0.5) + 0.35 * (noise(x / 21, y / 17, 48) - 0.5) + 0.12, 0, 1)));
+            if (land_.comes_slowly) piece.low.push_back(static_cast<float>(low_at(x, y, water.inside)));
             if (land_.comes_slowly) piece.greens.push_back(green_time(corner_of(piece, piece.inside.size() - 1)));
             double shade = 0;
             for (const Thing& thing : land_.things) {
