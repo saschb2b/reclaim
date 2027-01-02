@@ -43,10 +43,10 @@ Dot sole(double a, double side) {
     return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * lerp(0.78, 1.16, smooth(-0.7, 0.45, along)) * outer, -along * 1.72};
 }
 
-// What a foot leaves that slides ahead: as wide as its ball all the way, and where it began it only scratched the ground.
-Dot skid(double a) {
-    const double along = std::cos(a), wide = std::copysign(std::pow(std::fabs(std::sin(a)), 0.5), std::sin(a));
-    return {wide * lerp(1.0, 1.35, 0.5 + 0.5 * along), along > 0 ? -2.15 * along : -9.5 * along};
+// What a heel scratches that slides ahead. It begins as nothing and gets broader, up to the boot that stands at its end.
+Dot scratch(double a) {
+    const double along = std::cos(a);
+    return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.6), std::sin(a)) * lerp(0.15, 0.95, 0.5 + 0.5 * along), -along * 6.5};
 }
 
 // A line on the ground. Whoever goes along it does not turn at its corners from one step to the next.
@@ -77,7 +77,7 @@ struct Gait {
     OldPrint::Kind kind;
 };
 // One who walked here young has a right foot that points far out. She runs as well, and then her steps are twice as long and her feet almost on one line.
-constexpr Gait kWalks{10, 1.55, 40, 8, 0.75, 1, OldPrint::kBoot}, kRuns{24, 0.9, 40, 8, 1.0, 1, OldPrint::kRun}, kIsOld{5.0, 1.5, 14, 12, 0.6, 0.86, OldPrint::kBoot};
+constexpr Gait kWalks{10, 1.55, 40, 8, 0.75, 1, OldPrint::kBoot}, kRuns{30, 0.8, 40, 8, 1.0, 1, OldPrint::kRun}, kIsOld{5.0, 1.7, 22, 20, 0.6, 0.96, OldPrint::kBoot};
 
 class Tracks {
 public:
@@ -108,7 +108,7 @@ void add_print(const OldPrint& print, Corners& to) {
     const double side = print.left ? -1 : 1, own = hash(print.x, print.y, 874);
     if (print.kind != OldPrint::kHand) {
         Modeller ground(space, false, to);
-        if (print.kind == OldPrint::kSlip) return hollow(ground, print.deep, 0.9, own, [&](double a) { return skid(a); });
+        if (print.kind == OldPrint::kSlip) return hollow(ground, print.deep, 0.5, own, scratch);
         // The heel of a boot is a piece of its own. So one sees which way somebody went.
         ModelSpace heel = space;
         heel.corner = space.corner + space.down * 1.92;
@@ -153,13 +153,15 @@ std::vector<OldPrint> prints_of_a_run(const std::vector<Point>& line, int slips)
         const bool left = i % 2;
         const double own = hash(i, 3, 871) * 2 - 1;
         if (i == slips) {  // The heel shoots ahead, one hand comes down beside it, and the other foot catches her close by.
-            tracks.put(OldPrint::kSlip, along + 5, left ? -1.6 : 1.6, left ? -20 : 20, left, 1.1);
-            tracks.put(OldPrint::kHand, along - 1, left ? -8.5 : 8.5, left ? -28 : 28, left, 0.9);
-            along += 13;
+            const double right = left ? -2.2 : 2.2, turned = left ? -14 : 14;
+            tracks.put(OldPrint::kSlip, along - 2, right * 0.3, turned, left, 0.7);
+            tracks.put(OldPrint::kRun, along + 7.5, right, turned * 1.5, left, 1.2);
+            tracks.put(OldPrint::kHand, along + 1, left ? 9 : -9, left ? 24 : -24, !left, 0.9);
+            along += 21;
             continue;
         }
         tracks.step(kRuns, along, left, own);
-        along += i == slips + 1 ? 15 : kRuns.step;
+        along += i == slips + 1 ? 20 : kRuns.step;
     }
     return all;
 }
