@@ -10,7 +10,7 @@
 
 ## In the dry land
 
-The light goes. Four people sit at the fire, and all four have their backs to the way, because the wind comes from there. So they hear everything, and nothing of them blows over to the six. Earlier in the evening the wind still goes the other way, and they sit on the other side of the fire. Just before the first of the six comes by, they get up and go round it. There is a [fifth stool](JOYS.md#7-the-fifth-stool), and the dog lies under it. Nobody is sitting on that one. The pot is empty, and somebody scrapes it out all the same.
+The light goes. Four people sit at the fire, and all four have their backs to the way, because the wind comes from there. So they hear everything, and nothing of them blows over to the six. Earlier in the evening the wind still goes the other way, and they sit on the other side of the fire. Just before the first of the six comes by, they get up and go round it. Logs and stumps lie on both sides, so nobody has to carry a seat. There is a [fifth stool](JOYS.md#7-the-fifth-stool), and the dog lies under it. Nobody is sitting on that one. The pot is empty, and somebody scrapes it out all the same.
 
 You can sit down on the fifth stool. The dog moves over. Nobody says anything. Taper sits as they do, with her back to the way. Any push of the stick gets her up again.
 

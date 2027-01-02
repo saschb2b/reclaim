@@ -203,3 +203,9 @@ target_include_directories(test_play_save PRIVATE ${PROJECT_SOURCE_DIR}/engine/t
 target_compile_options(test_play_save PRIVATE ${strict})
 target_link_libraries(test_play_save PRIVATE game_rules system)
 add_test(NAME play_save COMMAND test_play_save)
+
+add_executable(test_play_stop tests/play_stop.cpp play/film.cpp)
+target_include_directories(test_play_stop PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_stop PRIVATE ${strict})
+target_link_libraries(test_play_stop PRIVATE game_rules system)
+add_test(NAME play_stop COMMAND test_play_stop)
