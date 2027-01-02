@@ -82,7 +82,7 @@ void Rules::step_people(double dt) {
         if (reading && number < 2) { number++; continue; }
         const bool talking = talk.on() && number == talk.who;
         if (one.paused && one.work == Person::kIdle) one.walks = true;
-        one.paused = (one.walks || one.work != Person::kIdle || one.paused) && (talking || (saying.there() && saying.who == number));
+        one.paused = (one.walks || one.work != Person::kIdle) && (talking || (saying.there() && saying.who == number));
         if (one.paused) one.walks = false;
         if (talking || one.paused) { number++; continue; }  // The wind can wait.
         if (one.kind == Person::kOkka && wash(one, dt)) { number++; continue; }

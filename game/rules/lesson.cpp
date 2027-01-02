@@ -26,13 +26,13 @@ bool Rules::lesson(double dt) {
         }
         one.paused = asks;
         if (asks) { one.walks = false; return; }
-        one.walks = walk_to(one, x, 748, 48, dt, kOnFoot, 5) >= 1;
+        one.walks = walk_to(one, x, kBookSeat.y, 48, dt, kOnFoot, 5) >= 1;
         one.seat = !one.walks;
         one.work = one.walks ? Person::kToBook : work;
         if (one.seat) one.dir = kPi / 2 + (work == Person::kTeaches ? -1 : 1) * kPi / 15;
     };
-    sit(okka, 251, Person::kTeaches);
-    sit(fenna, 259, Person::kReads);
+    sit(okka, kBookSeat.x - 4, Person::kTeaches);
+    sit(fenna, kBookSeat.x + 4, Person::kReads);
     if (asks || !okka.seat || !fenna.seat) return true;
 
     // She points, holds the word for the child, then lets her catch up before the next one.

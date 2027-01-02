@@ -1,1 +1,1 @@
-- **Fenna learns to read.** Okka shows her a word and waits until Fenna finds it too. You can stop either of them to talk.
+- **Okka and Fenna sit together.** In the morning you can find them on a short log beside the house.
