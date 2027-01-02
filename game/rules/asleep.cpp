@@ -38,6 +38,7 @@ void Bench::open(State::Part part) {
     her.x = gran.x, her.y = gran.y, her.dir = kPi, her.seat = true;
     game.hat.at = kSeat;
     returning = false;
+    hand = kFree;
     flying = 0;
     held = 0;
     enter(kArrives);
@@ -119,12 +120,12 @@ void Bench::play(Input input) {
     else if (game.talk.on() && !game.talk.across()) {
         const int which = game.talk.which;
         listen(input);
-        if (game.gran.touch >= 0) game.gran.touch += kStep;
+        if (game.gran.let_go >= 0) game.gran.touch += kStep, game.gran.let_go += kStep;
         if (!game.talk.on()) {
             if (which == Talk::kGotYou) {
                 returning = true;
                 back = 2;
-                game.gran.touch = -1;
+                game.gran.touch = game.gran.let_go = -1;
             } else if (which == Talk::kBasket) return next_part();
         }
     } else play_six(input);
@@ -152,6 +153,7 @@ void Bench::play_six(Input input) {
         }
         return;
     }
+    if (hand != kFree) return touch_her(input);
     const bool first = !elapsed && round == kSix;
     const bool touch = input.act && !game.talk.on();
     const bool outside = way.size() == 1 && !input.x && !input.y;
@@ -191,10 +193,39 @@ void Bench::play_six(Input input) {
     game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
     if (!touch) return;
     game.near = {};
-    game.gran.touch = 0;
-    h.moves = false;
-    h.dir = std::atan2(gran.y - h.y, gran.x - h.x);
-    game.begin_talk(Talk::kGotYou, 0);
+    hand = h.x < kBeside.x - 6 ? kAround : kLast;
+    reaches = 0;
+}
+
+// She has won as soon as the button goes down. The rest of the way she goes by herself, and her hand stays for as long as the button does.
+void Bench::touch_her(const Input& input) {
+    constexpr double kPace = 98, kLongest = 2, kTap = 0.9;
+    constexpr double kTurned = -kPi + 25 * kPi / 180;  // to the back of Gran's head
+    auto& h = game.hero;
+    auto& face = game.gran;
+    const Point from{h.x, h.y};
+    game.step(kStep, {});
+    if (hand == kLies) {
+        face.touch += kStep;
+        if (input.hold || face.touch < kTap) return;
+        hand = kFree;
+        face.let_go = 0;
+        game.begin_talk(Talk::kGotYou, 0);
+        return;
+    }
+    reaches += kStep;
+    if (hand == kAround) {
+        if (game.walk_to(h, kBeside.x, kBeside.y, kPace, kStep) < 2 || reaches > kLongest) hand = kLast;
+    } else {
+        // The ground is closed this near to the bench, so nothing but this takes her there.
+        const double x = kShoulder.x - h.x, y = kShoulder.y - h.y, far = length(x, y), step = std::min(kPace * kStep, far);
+        if (far > step) h.x += x / far * step, h.y += y / far * step;
+        else h.x = kShoulder.x, h.y = kShoulder.y, hand = kLies, face.touch = 0;
+        h.dir = hand == kLies ? kTurned : h.dir + turn(h.dir, far > 8 ? std::atan2(y, x) : kTurned) * 0.3;
+    }
+    h.moves = hand != kLies;
+    h.walked += length(h.x - from.x, h.y - from.y);
+    record({h.x, h.y});
 }
 
 void Bench::chase(Input input) {
