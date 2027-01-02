@@ -134,18 +134,21 @@ void add_jar(const Vector& at, Corners& to) {
 void add_stool(const Vector& at, Corners& to) {
     const size_t first = to.size();
     Modeller stool(space_at(at), true, to);
-    // Its legs stand wide apart, so that a dog has room under it. They go through the seat, and a wedge holds each of them.
-    const Paint leg = painted(Box::kDriftDark, Matter::kWood, 0.9, 0.75), end = painted(Box::kDriftDark, Matter::kWood, 0.75, 1), crack = painted(Box::kIndoors, Matter::kWood, 0.8, 1);
-    Outline seat;
-    for (int i = 0; i < 18; i++) seat.push_back({std::cos(kTau * i / 18) * (5.3 + 0.45 * hash(i, 1, 524)), std::sin(kTau * i / 18) * (4.5 + 0.35 * hash(i, 2, 524))});
+    // Its legs stand wide apart, so that a dog has room under it. They end below the seat: three ends on top of it look like a face from above.
+    const Paint leg = painted(Box::kPlankDark, Matter::kWood, 0.85, 0.75);
     constexpr Point kFeet[] = {{0.3, -5.0}, {-6.0, 3.4}, {5.9, 3.6}};
     for (const Point& foot : kFeet) stool.rod({{{foot.x, foot.y, 0}, 0.72}, {{foot.x * 0.55, foot.y * 0.55, 6.8}, 0.95}}, leg);
-    stool.plate(seat, {0, 0}, 6.5, 7.8, 0.35, painted(Box::kDrift, Matter::kWood, 1.05, 0.8));  // after the legs, or they would lie over it
-    for (const Point& foot : kFeet) {
-        stool.plate(oval({foot.x * 0.52, foot.y * 0.52}, 0.85, 0.78, 10), {foot.x * 0.52, foot.y * 0.52}, 7.6, 7.95, 0.1, end);
-        stool.rod({{{foot.x * 0.52 - 0.6, foot.y * 0.52, 7.95}, 0.12}, {{foot.x * 0.52 + 0.6, foot.y * 0.52, 7.95}, 0.12}}, crack);
+    // Two boards beside each other, sawn round by hand. After the legs, or they would lie over it
+    constexpr int kAround = 9;
+    constexpr double kTurned = 0.35, kGap = 0.12;
+    for (const int side : {0, 1}) {
+        Outline board;
+        for (int i = 0; i <= kAround; i++) {
+            const double angle = kTurned + kPi * side + kPi * i / kAround, wide = 5.3 + 0.45 * hash(i, side, 524);
+            board.push_back({std::cos(angle) * wide - std::sin(kTurned) * (side ? -kGap : kGap), std::sin(angle) * wide * 0.86 + std::cos(kTurned) * (side ? -kGap : kGap)});
+        }
+        stool.plate(board, {0, side ? -2.2 : 2.2}, 6.5, side ? 7.7 : 7.85, 0.35, painted(Box::kPlankDark, Matter::kWood, side ? 0.95 : 1.05, 0.8));
     }
-    stool.rod({{{1.2, 0.6, 7.78}, 0.13}, {{3.2, 1.0, 7.8}, 0.12}, {{5.2, 0.8, 7.78}, 0.16}}, crack);  // Nobody has sat on it for a long time, and it has dried out.
     go_around(to, first);
 }
 

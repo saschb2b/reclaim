@@ -1,6 +1,6 @@
 # What the camp says about Gran
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. The people change as well: they will say that they are sorry, and they are no longer told apart by a trick of speech. Build nothing from this page.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. The people change as well: they will say that they are sorry, and they are no longer told apart by a trick of speech. Build nothing from this page. The new words for the first evening stand [on a page of their own](FIRST-EVENING.md).
 
 29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet, and the talks are built with these old lines until the new ones are there. It is for the first day at the camp on the heath, before the water comes. Taper wears Gran's hat and has her in a jar.
 
@@ -85,7 +85,7 @@ Taper has no answer to that.
 - **It stays open whether Gran was at the stone.** Taper asks, and gets the hand and the onions, as at the table. She was young then, and it was the same trick.
 - **The name explains itself.** "Not this time, Rike." may come before or after. No line says that Rike is Gran. Tjark looks at the hat.
 - **The barn:** Gran came by with embers, and Taper has some from the same hearth. Nobody says so.
-- **After the water** nobody speaks of her any more. Okka has lost her beans.
+- **After the water** nobody speaks of her any more. Okka says, "There's water for the beans now. I hope it lasts."
 
 **What it needs:** two people who talk in turn. Today each says one line of their own when one presses the button. A jar that Taper can put down, and a foot that pushes a stool.
 

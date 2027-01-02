@@ -1,6 +1,7 @@
 #include "game/play/trial.h"
 
 #include <cstdio>
+#include <filesystem>
 
 #include "core/png.h"
 #include "game/bench_walk.h"
@@ -11,7 +12,7 @@
 namespace reclaim {
 
 // Count the pictures with the same hand, before sending a single one. Play opens at step 96.
-int opening_pictures() {
+int opening_pictures(bool six, bool hat) {
     beyond::Input devices;
     devices.start(false);
     devices.controllers.add_script({{96, binding(Key::kUse).pad, 99}}, beyond::ControllerKind::kXbox);
@@ -20,8 +21,8 @@ int opening_pictures() {
     FirstGame walk;
     Hand hand;
     auto& game = yard.game;
-    int step = 0;
-    for (; step < 14400; ++step) {
+    int step = 0, skip = 0;
+    for (; step < FirstGame::kLimit; ++step) {
         if (step > 96) press(devices, false, walk.press(yard));
         devices.begin_step(step);
         if (step <= 96) continue;
@@ -29,20 +30,23 @@ int opening_pictures() {
         const auto input = hand.read(devices, game);
         if (game.at_bench) yard.play(input);
         else game.step(1. / 60, input);
-        if (game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
+        if (hat && game.talk.which == Talk::kCatchIt) skip = step / 2, hat = false;
+        if (six && game.opening >= State::kTable) break;
+        if (!six && game.talked[Talk::kHat] == Talk::steps_of(Talk::kHat)) break;
     }
     devices.stop();
-    return step / 2 + 1;
+    // The short clips stop before the new scene. The full film includes the last reply.
+    return step / 2 - skip + (six ? 0 : 1);
 }
 
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != 2560 || size.height != 1440) return opening.end = Film::kSize, false;
+    if (size.width != (hat ? 1280 : 2560) || size.height != (hat ? 720 : 1440)) return opening.end = Film::kSize, false;
     if (!film_out_) {
-        const char* command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s 2560x1440 -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
+        const auto command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
 #ifdef _WIN32
-        film_out_ = _popen(command, "wb");
+        film_out_ = _popen(command.c_str(), "wb");
 #else
-        film_out_ = popen(command, "w");
+        film_out_ = popen(command.c_str(), "w");
 #endif
         if (!film_out_) return opening.end = Film::kEncoder, false;
         std::setvbuf(film_out_, nullptr, _IONBF, 0);
@@ -56,7 +60,7 @@ bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size
 bool Trial::finish_yard() {
     std::sort(costs_.begin(), costs_.end());
     if (FILE* f = std::fopen(path("yard-time.txt").c_str(), "w")) {
-        std::fprintf(f, "%zu pictures including readback. Half below %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2]);
+        std::fprintf(f, "%zu pictures including readback. Half below %.2f ms. P99 %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2], costs_[costs_.size() * 99 / 100]);
         std::fclose(f);
     }
     const bool saved = opening.close(film_out_);
@@ -272,6 +276,42 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     case kAgain: return state.is_home() && take(Pages::kPlay, "home");
     default: return true;
     }
+}
+
+// Its own journey, so that it needs no file from anywhere: on the heath, at that place and hour, and so far in the story
+bool Trial::make_journey(double x, double y, double clock, int story) {
+    std::error_code error;
+    std::filesystem::create_directories(std::filesystem::u8path(folder_), error);
+    Save save(folder_);
+    Rules game;
+    if (error || save.load(game) == Read::kDamaged) return false;
+    game = Rules();
+    game.start_heath();
+    game.clock = clock;
+    if (story == Away::kToTheFire) game.waits_for_okka = true;
+    if (story == Away::kToTheStone) game.notes.rests = 1;
+    if (story == Away::kAtTheStone) game.hero.x = kSpring.x, game.hero.y = kSpring.y + 40, game.remember();
+    if (story >= Away::kWaterComes) game.bring_all_water(story == Away::kWaterComes ? 0.2 : kLongAgo), game.on[kWind] = kSweep;
+    if (story >= Away::kOldAwake) game.have[kRoot] = true, game.on[kRoot] = kThrow, game.wake_old();
+    if (story == Away::kOldRests) game.old.front().state = Beast::kRests, game.garden = 3;
+    game.hero.x = x, game.hero.y = y, game.hero.safe = {x, y};
+    game.place_pack();
+    game.remember();
+    return game.place_in_story() == story && game.fits(x, y, 5, Rules::kAsHero) && save.write(game);
+}
+
+void Trial::come_back(beyond::Input& devices) {
+    devices.controllers.add_script({{12, binding(Key::kUse).pad, 14}}, beyond::ControllerKind::kXbox);
+    devices.controllers.push_sticks({{kPushes, 0, 1, kStands + 10}});
+}
+
+bool Trial::came_back(int step, const Pages& menu, const Rules& state, beyond::Graphics& graphics, int canvas, int width, int height) {
+    if (step == 40) printf("she %s\n", state.after_days.sits ? "sits" : "stands");
+    if (step == 40) return menu.page() == Pages::kPlay && save("sits", graphics, canvas, width, height);
+    if (step == kSaysIt) return save("says", graphics, canvas, width, height);
+    if (step == kPushes) stood_ = {state.hero.x, state.hero.y};
+    if (step == kPushes + 1) printf("she walked %.2f px with the first push\n", length(state.hero.x - stood_.x, state.hero.y - stood_.y));
+    return step != kStands || (!state.after_days.sits && save("walks", graphics, canvas, width, height));
 }
 
 void Trial::controls(beyond::Input& devices) {
