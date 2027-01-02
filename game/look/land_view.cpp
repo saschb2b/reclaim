@@ -78,7 +78,7 @@ void LandView::open(const Size& shown, Quality quality, bool yard) {
     const auto pixels = [](double all, int of, double game) { return static_cast<int>(std::lround(all * of / game)); };
     scene_.set_size({pixels(scene_.camera.width(), fitting.scene.width, Scene::kWidth), pixels(scene_.camera.height(), fitting.scene.height, Scene::kHeight)});
     lens_.open(static_cast<int>(std::lround(scene_.camera.width())), static_cast<int>(std::lround(scene_.camera.height())));
-    usual_size_ = scene_.size(), low_size_ = fit_to(shown, quality, steps_in(shown)).scene;
+    usual_size_ = scene_.size(), low_size_ = fit_to(shown, quality, steps_in(shown), true).scene;
     constexpr int kFinestSkin = 1201;  // as for a picture of so many rows
     scene_.choose_hero(0, Taper::kName, low_eye.is_wanted ? kFinestSkin : 0);
     if (is_other) figures_.open(scene_.size().height);
