@@ -55,6 +55,12 @@ target_compile_options(test_sound_snore PRIVATE ${strict})
 target_link_libraries(test_sound_snore PRIVATE game_sound system)
 add_test(NAME sound_snore COMMAND test_sound_snore)
 
+add_executable(test_look_sky tests/look_sky.cpp)
+target_include_directories(test_look_sky PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_sky PRIVATE ${strict})
+target_link_libraries(test_look_sky PRIVATE game_look)
+add_test(NAME look_sky COMMAND test_look_sky)
+
 add_executable(test_sound_passing tests/sound_passing.cpp)  # whether one can count the six with closed eyes
 target_compile_definitions(test_sound_passing PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_passing PRIVATE ${strict})
