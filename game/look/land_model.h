@@ -62,6 +62,12 @@ private:
         std::unique_ptr<Pool> pool;
         std::vector<std::pair<float, uint32_t>> floods;  // its cells that will lie in the water, in the order in which that comes,
         size_t flooded = 0;                              // and how many of them do by now
+        struct Mud {
+            float when;            // the water gets there,
+            uint32_t first, quads;  // and where it is in the mesh
+        };
+        std::vector<Mud> mud;                            // The pieces of its dry bed (mud_plates.h), in the same order,
+        size_t gone = 0;                                 // and how many of them have gone soft
         uint32_t renews = 0;                      // the picture in which its shadows are made again, 0 for none
     };
     // When something begins to get green, and whether it is a tree that only sleeps. That never changes, and it takes long to find out.
@@ -114,6 +120,7 @@ private:
     void build(size_t number);
     void let_light_in(beyond::HeightMap& heights, const beyond::RoomModel& model) const;
     void put(Slot& slot, const Look& look);
+    void soften(Piece& piece, const Piece::Mud& mud, bool is_wet);
     void fill(const Slot& slot, Built built);
     static Growth growth_of(const Thing& thing, const Land& land);
     static Look look_of(const Thing& thing, const Growth& growth, const Rules& state);
