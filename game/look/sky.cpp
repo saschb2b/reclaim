@@ -59,8 +59,8 @@ constexpr Order kOrders[] = {
     {15, 0.86f, 0.46f, 0.92f, 1, 0, 0.38f, 1, 1, 1.2f, 0.5f, 0.9f, {1.10f, 1.08f, 1.05f}, {0.82f, 0.88f, 1.06f}, {1, 1, 1}},
     // Late: hardly a cloud, and everything that stands draws a long line over warm ground. The sun is gold and not orange, so that every thing keeps its own colour,
     // and one sees each stone in the shade, which has the grey blue of the sky.
-    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.82f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {0.95f, 1.41f, 1.68f}, {1.29f, 1.56f, 2.18f}, {1.00f, 1.08f, 1.25f}},
-    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.82f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {0.69f, 1.33f, 1.95f}, {1.33f, 1.62f, 2.16f}, {0.90f, 1.10f, 1.45f}},
+    {16.8, 0.80f, 0.80f, 1.24f, 1, 0, 0.82f, 0.8f, 1.1f, 1.6f, 0.7f, 1, {1.18f, 1.55f, 1.08f}, {1.23f, 1.61f, 2.49f}, {1.00f, 1.08f, 1.25f}},
+    {18.8, 0.70f, 0.80f, 1.24f, 0.8f, 0, 0.82f, 0.7f, 1.3f, 1.3f, 0.9f, 1, {0.81f, 1.44f, 1.42f}, {1.28f, 1.66f, 2.37f}, {0.90f, 1.10f, 1.45f}},
     {19.2, 0.70f, 0.55f, 0.95f, 0.5f, 0.5f, 0.78f, 0.62f, 1.35f, 1.15f, 1.05f, 0.85f, {0.58f, 1.13f, 1.56f}, {1.19f, 1.40f, 1.68f}, {0.88f, 1.10f, 1.30f}},
     // Dusk: no sun and no edges. What is left of the light goes from one side to the other. From here each step is darker and cooler, and green is never the least of
     // the three colours, or all of it turns violet. Grey wood stays grey, and the fire is the only warm thing.
