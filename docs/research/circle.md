@@ -4,7 +4,7 @@
 
 2 January 2027, by the lead. The owner remembered that Made in Abyss begins as a friendly story, and that one understands more of its real world with each layer. They asked for research on how it does that, for an idea of their own: a circle in which somebody has to die so that the others have water.
 
-Whatever has a link is a finding. Helpers have read these pages, I have not opened them myself. **Mine** marks what I think. What came of it is [The circle](../THE-CIRCLE.md).
+Whatever has a link is a finding. Helpers have read these pages, I have not opened them myself. **Mine** marks what I think. What came of it is part of [the story](../STORY.md).
 
 ## Made in Abyss
 

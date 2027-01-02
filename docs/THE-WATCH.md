@@ -2,7 +2,9 @@
 
 > **This page gives away the most important scene of the game.** Whoever wants to play first stops here.
 
-2 January 2027, by `story`. *Proposal, all of it.* The owner has not read it yet, and nothing of it is built. The lines are examples, and the name Antje is mine. Why there is such a custom stands in [the circle](THE-CIRCLE.md).
+2 January 2027, by `story`. *Proposal, all of it.* The owner has not read it yet, and nothing of it is built. The lines are examples, and the name Antje is mine. Why there is such a custom stands in [the story](STORY.md).
+
+**[The story](STORY.md) is newer than this page, and where the two differ it holds.** There Hille is Antje's daughter, and the player can fetch her. This page gets written again when the owner has read the story.
 
 **Before anybody builds this scene,** somebody who works with people in such a crisis has to read it.
 

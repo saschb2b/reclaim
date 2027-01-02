@@ -2,9 +2,9 @@
 
 > **This page names the ends of several games, films and legends, and of ours.** Whoever wants to play first stops here.
 
-2 January 2027, by the lead and `story`. The owner asked for something at the bottom that keeps [the circle](../THE-CIRCLE.md) going, and for an end that is not easy. `story` and the lead have each written an answer without knowing the other one's.
+2 January 2027, by the lead and `story`. The owner asked for something at the bottom that keeps the circle going, and for an end that is not easy. `story` and the lead have each written an answer without knowing the other one's.
 
-Whatever has a link is a finding. Helpers have read these pages, we have not opened them ourselves. **Mine** marks what the lead thinks. What came of it is [the end](../THE-END.md).
+Whatever has a link is a finding. Helpers have read these pages, we have not opened them ourselves. **Mine** marks what the lead thinks. The end that came of it has been replaced by [the story](../STORY.md).
 
 ## Others who go down or end a circle
 
@@ -52,7 +52,7 @@ They differ in what lies at the bottom. Two readers got both, without names and 
 
 **What the three have changed in it,** besides smaller holes: the small one does not seem to die any more, and it does not rain the same morning. Two places go under water. Wim does not keep a secret, and nobody is blamed for calling the dead. The land learns it from a sentence that somebody says, and not from a sound. Okka learns what Gran did.
 
-Apart from the owner only programs have read it. They are [poor judges](writing.md) of what moves people, so the holes that they found count for more than their choice. The owner's yes stands on [the page](../THE-CIRCLE.md#what-the-owner-wants).
+Apart from the owner only programs have read it. They are [poor judges](writing.md) of what moves people, so the holes that they found count for more than their choice. What the owner said about it stands in [the story](../STORY.md#what-the-owner-said).
 
 ## Decided
 
