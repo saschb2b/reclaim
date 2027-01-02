@@ -255,14 +255,14 @@ void LandView::follow(const Rules& state, int passed) {
         to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
         // Stay with the two of them between replies. Only a walk takes the view away.
         const Hero& h = state.hero;
-        const bool seated = state.under_brim();
+        const bool brim = state.under_brim();
         const bool talking = state.talk.on() && !state.talk.across() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
-        if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
-        else if (talking) {
-            const auto& other = state.people[size_t(state.talk.who)];
+        if (brim && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
+        else if (talking || state.basket) {
+            const auto& other = talking ? state.people[size_t(state.talk.who)] : state.people.front();
             company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
         } else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
-        const bool near = seated || talking || (state.autumn && !h.jar);
+        const bool near = brim || talking || state.basket || (state.autumn && !h.jar);
         if (is_new_ || (!near && length(h.x - company_.x, h.y - company_.y) > 250)) attention_ = near ? 1 : 0;
         if (near || h.moves) attention_ = clamp(attention_ + (near ? 1 : -1) * passed / 105., 0, 1);
         const double part = smooth(0, 1, attention_);
