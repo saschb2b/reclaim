@@ -11,6 +11,9 @@ namespace reclaim {
 
 using Corners = std::vector<beyond::Corner>;
 
+// How far down from its old shore to the water of today a place in a sunken lake is, from 0 to 1. `bed` and `now` say how far inside the water it was and is.
+double way_down(double x, double y, double bed, double now);
+
 struct MudPlate {
     double x = 0, y = 0;               // its middle
     std::vector<double> out_x, out_y;  // its corners around that, as the hands of a clock go

@@ -72,6 +72,10 @@ void split(const Outline& outline, double number, int depth, std::vector<std::pa
 
 }  // namespace
 
+double way_down(double x, double y, double bed, double now) {
+    return clamp(bed / std::max(bed - now, 1.0) + 0.22 * (noise(x / 21, y / 15, 65) - 0.5) + 0.10 * (noise(x / 17, y / 17, 32) - 0.5), 0, 1);
+}
+
 std::vector<MudPlate> mud_plates(double left, double top, double right, double bottom, const std::function<double(double x, double y)>& dry_at) {
     std::vector<MudPlate> plates;
     std::vector<std::pair<Outline, double>> pieces;

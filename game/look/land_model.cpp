@@ -10,7 +10,6 @@
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
 #include "game/look/home_things.h"
-#include "game/look/mud_cracks.h"
 #include "game/look/mud_plates.h"
 #include "game/look/old_works.h"
 #include "game/look/tones.h"
@@ -374,13 +373,11 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             if (land_.is_home) a = worn_yard(x, y, a), b = worn_yard(x, y, b);
             cover_->paint(x, y, slabs[to / 4] ? slabs[to / 4] / 255.0 : -1, a, b);
             if (const double water = !land_.shores_lost ? inside : inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); inside > -3 && water < inside - 1) {
-                // What the lake has left: pale mud at its old shore, torn by cracks (mud_cracks.h), a thin green skin on it here and there, and black mud only beside the water. Each time
+                // What the lake has left: pale mud at its old shore, broken into pieces (mud_plates.h), a thin green skin on it here and there, and black mud only beside the water. Each time
                 // that stood still for a while it has cut a small step, so one sees that it has gone down slowly.
                 const double down = way_down(x, y, inside, water), skin = smooth(0.10, 0.25, down) * (1 - smooth(0.45, 0.70, down));
                 const double way = (inside + 5 * (noise(x / 40, y / 32, 67) - 0.5) + 1.6 * (noise(x / 7, y / 6, 69) - 0.5)) / 4.2, part = way - std::floor(way), stood = 0.35 + 0.65 * hash(std::floor(way), 3, 70);
                 Tone left = mix(tone(0xB6A27E), tone(0x7C6247), smooth(0.40, 0.76, down));
-                const double alike = plate_at(x, y) - 0.5;  // No two of its plates have dried alike.
-                left = mix(left, alike < 0 ? tone(0x8E7A5C) : tone(0xD2C29E), 0.44 * std::fabs(alike) * (1 - smooth(0.45, 0.80, down)));
                 left = mix(left, tone(0x6B7438), 0.40 * skin * smooth(0.46, 0.66, noise(x / 9, y / 7, 66)));
                 left = mix(left, tone(0x54412E), 0.62 * stood * smooth(0.55, 0.86, part) * (1 - smooth(0.95, 1, part)) * smooth(0.10, 0.30, down));
                 left = mix(left, tone(0xCDBB95), 0.35 * stood * (1 - smooth(0.05, 0.22, part)) * smooth(0.10, 0.30, down));
@@ -573,6 +570,8 @@ void LandModel::build(size_t number) {
         const double now = inside_now(x, y, land_.shores_lost);
         return now > -1 || now > bed - 1 ? 0.0 : smooth(1, 6, bed) * (1 - smooth(0.34, 0.80, way_down(x, y, bed, now)));
     };
+    constexpr float kMud = 50000;  // Until all of them have their place in the mesh, each has its number there.
+    std::vector<Corners> mud;
     for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, dry_at)) {
         const double across = (plate.x - piece.left) / kCell + kAround, down = (plate.y - piece.top) / kCell + kAround;
         const int column = static_cast<int>(across), row = static_cast<int>(down);
@@ -582,7 +581,9 @@ void LandModel::build(size_t number) {
         order.group = Props::kOnUpper, order.row = builder.row_of(plate.y), order.y = plate.y, order.x = plate.x;
         Corners corners;
         add_mud_plate(plate, lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column), lerp(static_cast<double>(below[0]), static_cast<double>(below[1]), across - column), down - row), corners);
-        builder.add_body(order, corners);
+        builder.add_body(order, Corners(corners.size(), Corner{kMud + static_cast<float>(mud.size()), static_cast<float>(plate.y), 0, 0, 0, 0}));
+        piece.mud.push_back({land_.shores_lost ? static_cast<float>(kNever) : static_cast<float>(coming_at(plate.x, plate.y).water), 0, static_cast<uint32_t>(corners.size() / 4)});
+        mud.push_back(std::move(corners));
     }
     plant(piece, *model);
     if (leaves) {
@@ -596,12 +597,20 @@ void LandModel::build(size_t number) {
     }
     for (uint32_t quad = 0; quad < props.corners.size() / 4; quad++) {
         const float x = props.corners[quad * 4].x;
+        if (x >= kMud) {
+            const size_t which = static_cast<size_t>(std::lround(x - kMud));
+            piece.mud[which].first = quad;
+            std::copy(mud[which].begin(), mud[which].end(), props.corners.begin() + static_cast<std::ptrdiff_t>(quad) * 4);
+            quad += piece.mud[which].quads - 1;
+            continue;
+        }
         if (x > -5000) continue;
         Slot& slot = slots_[static_cast<size_t>(std::lround(-5000 - x))];
         const bool is_plant = quad < props.starts[static_cast<size_t>(Props::kGroups * props.rows)];
         uint32_t& first = is_plant ? slot.plant : slot.body;
         if (first == 0 || quad < first) first = quad;
     }
+    std::sort(piece.mud.begin(), piece.mud.end(), [](const Piece::Mud& a, const Piece::Mud& b) { return a.when < b.when; });
     piece.model = model.get();
     for (size_t i = first_slot; i < slots_.size(); i++) put(slots_[i], look_of(slots_[i].thing, slots_[i].growth, first_)), slots_[i].has_shade = slots_[i].shown.awake > 0.8;
 
@@ -748,6 +757,14 @@ double LandModel::come(const Rules& state) {
     return state.awake ? state.wake : -1;
 }
 
+// What the water has reached is no piece any more. It lies so far below the ground that nobody sees it, and comes back if the day begins again.
+void LandModel::soften(Piece& piece, const Piece::Mud& mud, bool is_wet) {
+    constexpr float kBelow = 60;
+    std::vector<Corner>& corners = piece.model->props.corners;
+    for (size_t at = mud.first * 4; at < (mud.first + mud.quads) * 4; at++) corners[at].z += is_wet ? -kBelow : kBelow;
+    if (piece.model->props_mesh) graphics_.change_mesh(piece.model->props_mesh, mud.first, &corners[mud.first * 4], mud.quads);
+}
+
 void LandModel::follow(const Rules& state, const Rectangle& seen) {
     const double wake = come(state);
     Wake::at = static_cast<float>(wake);
@@ -761,6 +778,8 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
             while (piece.flooded < piece.floods.size() && static_cast<double>(piece.floods[piece.flooded].first) <= wake) piece.model->wet[piece.floods[piece.flooded++].second] = 1;
             while (piece.flooded > 0 && static_cast<double>(piece.floods[piece.flooded - 1].first) > wake) piece.model->wet[piece.floods[--piece.flooded].second] = 0;
             has_moved = has_moved || piece.flooded != before;
+            while (piece.gone < piece.mud.size() && static_cast<double>(piece.mud[piece.gone].when) <= wake) soften(piece, piece.mud[piece.gone++], true);
+            while (piece.gone > 0 && static_cast<double>(piece.mud[piece.gone - 1].when) > wake) soften(piece, piece.mud[--piece.gone], false);
         }
         for (Piece& piece : pieces_) if (piece.pool && piece.pool->follow(wake)) has_moved = true;
         if (has_moved) rooms_.change_water();
