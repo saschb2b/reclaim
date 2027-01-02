@@ -305,7 +305,7 @@ double add_wall(Maker& to, int shore, double left, double right, double along) {
             nx /= n, ny /= n, nz /= n;
             const double middle = wall.top - (p[0].z + p[3].z) / 2;
             const bool is_rough = r < rows, is_earth = !shore && middle < 13 + 16 * noise(a.x / 21, 0.5, 61);
-            double shade = std::min(lerp(0.78, wall.light(nx, ny, nz), is_rough ? 0.62 : 1), 0.90) * (0.965 + 0.07 * own);
+            double shade = std::min(lerp(0.78, wall.light(nx, ny, nz), is_rough ? 0.85 : 1), 0.97) * (0.965 + 0.07 * own);
             Tone tone = wall.tone(a.x, middle, 0.35 + 0.3 * own);
             if (!is_rough) shade *= lerp(0.50, 0.80, wall.deep);
             if (is_earth) tone = mixed({0.42f, 0.29f, 0.20f}, {0.36f, 0.25f, 0.18f}, own), shade = 0.90 + 0.1 * hash(a.x, r, 65);
@@ -354,8 +354,8 @@ void add_column(Maker& to, const Wall& wall, const Point& middle, const Point& o
             to.add(p[k], times(tone, light * foot * joint), strength, (k == 1 || k == 2 ? wide : 0) / (120 * wall.size) + 0.61 * hash(own, i, 9), p[k].z / (430 * wall.size) + hash(own, 10));
         }
     }
-    const bool is_green = noise(middle.x / (70 * wall.size), from / (70 * wall.size), 64) > 0.62;
-    const Tone flat_ = is_green ? times(mixed(tone, kFloors[std::min(wall.shore, kShores - 1)], 0.38), 0.96) : times(tone, 1.0 / (0.86 + 0.24 * hash(own, 5)) * (0.88 + 0.16 * hash(own, 12)));
+    const bool is_green = noise(middle.x / (70 * wall.size), from / (70 * wall.size), 64) > 0.70;
+    const Tone flat_ = is_green ? times(mixed(tone, kFloors[std::min(wall.shore, kShores - 1)], 0.28), 0.98) : times(tone, 1.0 / (0.86 + 0.24 * hash(own, 5)) * (0.88 + 0.16 * hash(own, 12)));
     for (const int k : {0, 3}) for (const int i : {k, k + 1, k + 2, (k + 3) % 6}) {
         const Spot at = top(i);
         to.add(at, flat_, 0.5 + 0.5 * 0.35, at.x / (kPatternOfFloor * wall.size), at.y / (kPatternOfFloor * wall.size));
@@ -499,14 +499,14 @@ struct Builder {
         double nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         const double n = std::max(std::sqrt(nx * nx + ny * ny + nz * nz), 1e-9) * (nz < 0 ? -1 : 1);
         nx /= n, ny /= n, nz /= n;
-        return 0.50 + 0.58 * std::max(0.0, 0.52 * nx - 0.34 * ny + 0.78 * nz);
+        return 0.56 + 0.60 * std::max(0.0, 0.52 * nx - 0.34 * ny + 0.78 * nz);
     }
     // Three kinds of houses, all low and with walls of stones from the shore: an old boat as a roof, straw under ropes, and turf between two gables.
     enum Kind { kBoat, kStraw, kTurf };
     void house(double x, double y, double z, double size, double own, Kind kind, double turn) const {
         constexpr int kSides = 18, kCourses = 4;
-        constexpr Tone kPaints[] = {{0.34f, 0.40f, 0.43f}, {0.52f, 0.43f, 0.30f}, {0.47f, 0.31f, 0.26f}, {0.37f, 0.41f, 0.33f}};
-        constexpr Tone kStones{0.50f, 0.47f, 0.42f}, kRope{0.68f, 0.61f, 0.48f};
+        constexpr Tone kPaints[] = {{0.44f, 0.54f, 0.59f}, {0.74f, 0.60f, 0.40f}, {0.68f, 0.43f, 0.34f}, {0.50f, 0.57f, 0.44f}};
+        constexpr Tone kStones{0.72f, 0.67f, 0.60f}, kRope{0.90f, 0.82f, 0.66f};
         const double longs = size * (kind == kBoat ? 25 : kind == kStraw ? 21 : 17) * (0.88 + 0.3 * hash(own, 21)), half = size * (kind == kBoat ? 10 : 11.5), wall = size * (kind == kBoat ? 6 : 8), high = size * (kind == kBoat ? 11 : kind == kStraw ? 10 : 11);
         const double ridge = kind == kTurf ? longs : kind == kStraw ? longs - 0.85 * half : 0.82 * longs, round = kind == kTurf ? 14 : kind == kStraw ? 3.2 : 1.75, bends = kind == kTurf ? 1.25 : kind == kStraw ? 1.8 : 2.1;
         const double c = std::cos(turn), s = std::sin(turn);
@@ -524,9 +524,9 @@ struct Builder {
         };
         // Its shadow, and the ground that many feet have made bare
         for (const double soft : {1.0, 0.55}) for (int i = 0; i < kSides; i++) {
-            const auto at = [&](int n) { const Point out = outline(n, 5 * soft * size); const Spot p = lies(out.x, out.y, 0); return Spot{p.x - 7 * size, p.y + 6 * size, z + (soft < 1 ? 0.5 : 0.3)}; };
-            const Spot middle{x - 7 * size, y + 6 * size, z + (soft < 1 ? 0.5 : 0.3)};
-            face(middle, at(i), at(i + 1), at(i + 1), {0.38f, 0.33f, 0.22f}, soft < 1 ? 0.84 : 1.12);
+            const auto at = [&](int n) { const Point out = outline(n, 3 * soft * size); const Spot p = lies(out.x, out.y, 0); return Spot{p.x - 5 * size, p.y + 5 * size, z + (soft < 1 ? 0.5 : 0.3)}; };
+            const Spot middle{x - 5 * size, y + 5 * size, z + (soft < 1 ? 0.5 : 0.3)};
+            face(middle, at(i), at(i + 1), at(i + 1), {0.52f, 0.45f, 0.28f}, soft < 1 ? 0.80 : 1.0);
         }
         for (int i = 0; i < kSides; i++) {
             const Point a = outline(i, 0.8 * size), b = outline(i + 1, 0.8 * size);
@@ -534,16 +534,16 @@ struct Builder {
             const double nx = c * (a.x + b.x) / longs - s * (a.y + b.y) / half, ny = s * (a.x + b.x) / longs + c * (a.y + b.y) / half;
             face(p[0], p[1], p[2], p[3], kStones, (0.62 + 0.12 * std::clamp(0.5 * nx - 0.35 * ny, -1.0, 1.0)) * (0.9 + 0.2 * hash(own, i, 23)));
             // Grass grows on the top of the thick wall.
-            if (kind == kStraw) face(p[0], p[1], roof(i + 1, 1, 0), roof(i, 1, 0), {0.50f, 0.50f, 0.30f}, 0.86);
+            if (kind == kStraw) face(p[0], p[1], roof(i + 1, 1, 0), roof(i, 1, 0), {0.63f, 0.64f, 0.37f}, 0.95);
         }
-        const Tone paint = mixed({0.47f, 0.43f, 0.38f}, kPaints[static_cast<int>(3.99 * hash(own, 24))], 0.25 + 0.45 * hash(own, 25));
-        const Tone straw = mixed({0.61f, 0.52f, 0.36f}, {0.47f, 0.42f, 0.35f}, hash(own, 26)), turf = mixed({0.49f, 0.48f, 0.28f}, {0.56f, 0.49f, 0.30f}, hash(own, 27));
+        const Tone paint = mixed({0.66f, 0.61f, 0.54f}, kPaints[static_cast<int>(3.99 * hash(own, 24))], 0.35 + 0.45 * hash(own, 25));
+        const Tone straw = mixed({0.86f, 0.71f, 0.46f}, {0.68f, 0.60f, 0.49f}, hash(own, 26)), turf = mixed({0.60f, 0.64f, 0.35f}, {0.72f, 0.64f, 0.37f}, hash(own, 27));
         const auto cut = [&](int r) { return kind == kBoat ? std::pow(static_cast<double>(r) / kCourses, 0.8) : static_cast<double>(r) / kCourses; };
         for (int i = 0; i < kSides; i++) for (int r = 0; r < kCourses; r++) {
             const Spot p[] = {roof(i, cut(r), 0), roof(i + 1, cut(r), 0), roof(i + 1, cut(r + 1), 0), roof(i, cut(r + 1), 0)};
             // Boards run along a boat, and straw runs down a roof. Old patches differ from newer ones.
             const double strip = kind == kBoat ? 0.90 + 0.18 * hash(own, r + (i < kSides / 2 ? 0 : 9), 28) : 0.95 + 0.10 * hash(own, i, 28);
-            Tone tone = kind == kBoat ? mixed(paint, {0.50f, 0.47f, 0.42f}, 0.5 * hash(own, i / 2 + 20 * r, 29)) : kind == kStraw ? mixed(straw, {0.44f, 0.45f, 0.28f}, 0.5 * smooth(0.6, 0.9, hash(own, i / 3, 29))) : mixed(turf, straw, 0.4 * hash(own, i + 20 * r, 29));
+            Tone tone = kind == kBoat ? mixed(paint, {0.72f, 0.67f, 0.60f}, 0.5 * hash(own, i / 2 + 20 * r, 29)) : kind == kStraw ? mixed(straw, {0.60f, 0.60f, 0.36f}, 0.5 * smooth(0.6, 0.9, hash(own, i / 3, 29))) : mixed(turf, straw, 0.4 * hash(own, i + 20 * r, 29));
             tone = seen(tone, sunlit(p[0], p[1], p[2], p[3]) * strip * (r == kCourses - 1 ? 0.90 : 1));
             for (int k = 0; k < 4; k++) to.add(p[k], tone, 0.5 * 0.34, (i + (k == 1 || k == 2)) * 0.06 + own, (r + (k > 1)) * 0.02 + own * 0.7);
         }
@@ -584,7 +584,7 @@ struct Builder {
         return {x + std::cos(turn) * far, y + std::sin(turn) * far, z + 22 * size};
     }
     void tree(double x, double y, double z, double size, double own) const {
-        const Tone leaves = mixed({0.36f, 0.41f, 0.25f}, {0.57f, 0.49f, 0.27f}, own * own);
+        const Tone leaves = mixed({0.43f, 0.50f, 0.29f}, {0.70f, 0.58f, 0.31f}, own * own);
         constexpr int kSides = 7;
         // A crown is made of some uneven bunches, and the wind has pushed all of them to one side.
         for (int n = 0; n < 3; n++) {

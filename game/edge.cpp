@@ -325,7 +325,7 @@ int main(int argc, char** argv) {
             drawing.graphics.keep_programs(std::move(programs), "edge", true);
         }
         ok = run(engine.world, window, drawing, devices, order);
-        if (const std::vector<uint8_t>* const programs = kept ? drawing.graphics.programs_to_keep() : nullptr) beyond::write_file(kept, *programs, error);
+        if (const std::vector<uint8_t>* const programs = kept ? drawing.graphics.programs_to_keep() : nullptr) beyond::write_file(kept, {programs->data(), programs->size()}, error);
         devices.stop();
         drawing.stop();
     }
