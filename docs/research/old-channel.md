@@ -42,3 +42,49 @@ Nothing here gets a round back with grass on it. Only the six have one, and here
 | Long after it (*wished*) | The bed is full, the skins lie flat and close the ground, the posts of the rope have leaves | Nobody hides below any more. She rides a leaf under the bridge |
 
 **Gates:** 1 is on for today's heath, 1 January 2027, by the lead: one can choose, and one sees why each way could be wrong. The crackling skins are the price of the bed. The page named the dusk as the time of the choice then. It is the night, because at dusk the six do nothing to her.
+
+## Real channels that have run dry
+
+We looked at 60 photographs of aqueducts and mill races, and at four of dry ones in full size: [at a smelt mill](https://www.geograph.org.uk/photo/6552924), [at Reeth](https://www.geograph.org.uk/photo/7986192), [in a wood](https://www.geograph.org.uk/photo/8469487) and [at Dawlish](https://www.geograph.org.uk/photo/7036978).
+
+- Both edges go on without a gap. Where a top stone is missing, the lower ones are still there.
+- Both edges are equally wide, and the land grows right up to them.
+- The floor is darker than the land and of another stuff: earth and litter, no clean slabs.
+- One wall throws a hard shadow over about half of the floor.
+- Where one gets down, the wall ends cleanly, and a few flat stones lie in the gap.
+
+## Gate 2, 2 January 2027: back
+
+The answer of somebody who had not built it, on the pictures of c3a53a25:
+
+> **BEFORE**
+>
+> 3. On the grey picture I see the pale bridge deck first, then her white hat against the black arch. I would follow the sand from the lower left over the deck. The bridge alone holds the place up. Right of the two loose stones the bed flattens into the sand.
+> 4. My guess is that one chooses over the deck or under the arch, but I see no reason to prefer either. I see no wind. I took water for the law: paved bed, wall, pale sand spit. Which way it ran I cannot see.
+> 5. One fights on the sand at the left, or in the bed before the arch. There is room for her and three others, but not under the arch. Nobody would miss the two stones at the far right or the worm-like groove at the upper right.
+>
+> **AFTER**
+>
+> 1. **Not met. The sheet shows red.**
+>    - **Dry, empty sky:** dark is 0.08 and needs 0.15. Light is 0.55, exactly at its limit.
+>    - **Dry, five clouds:** dark is 0.08 and needs 0.30. Light is 0.51 and may be 0.40.
+>    - **Dry, 640x480:** both fail, with dark 0.06 and light 0.58.
+>    - **Long after, by day:** dark fails in all three pictures (0.14, 0.28, 0.11).
+>    - My eyes agree. Only the arch and a short strip of bed are dark, and the rest is one sand tone.
+> 2. **Not shown.** The sheet counts light, time and figures in sight. Nothing on it says that a program walked the ways, so I cannot confirm it.
+> 6. **Where I differ from the page:**
+>    - **Law:** the page says one sees the wind. I do not, in any picture. Its leaning rim is only wished, and the sand tongue is listed as missing. The pale spit on the near rim reads as washed up by water.
+>    - **Choice:** the page has hiding in the bed against running on the road. The bed does not look like a hiding place. In `dry-night.png` her hat in the bed is the brightest thing. I did not recognise any skins that crackle, so the price of the bed is invisible.
+>    - **What holds it up:** the page says walls on both sides. Below the bridge I see one, on the far side. The near side is a soft sand slope without a kerb, though above the bridge the near kerb is there.
+>    - **First sight:** the page says the arch, then the way down. I saw the deck first, and never found a way down.
+>    - **Quiet:** the roadway is meant to be quiet, but it is the largest light patch and the loudest thing by day.
+>    - **Long after:** the water also stands behind the far wall at the right, and in a second arm at the bottom. There the wall holds back nothing.
+>    - **Agreed:** on the day of the water the floor is only damp. The size also fits: about three of her side by side.
+> 7. The wind needs the hair on the rim, and the hiding needs the rolled-up skins. The course of the bed only becomes clear in `long-after-day.png`, when water and green draw it. Dry, the shape does not carry itself. That is the fault.
+>
+> BACK TO STEP 2, BECAUSE in `dry-day.png` the bed right of the two loose stones has no near wall and no shadow, so it reads as flat paving and not as a trench that hides her.
+>
+> Do not touch: the arch with its black mouth, the curve of the far wall, the width of the bed.
+> Not to be judged from pictures: the sound of the skins, the pair on the bridge, whether she is really hidden, the ways a program walked.
+
+Question 2 is answered by `rules_bridge`: a program gets through on each way, by day, at dusk and at night.
