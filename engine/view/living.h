@@ -92,6 +92,7 @@ private:
     size_t next_ = 0;
     double rows_ = 1;  // how much taller the picture is than they are
     int fine_ = 1, wide_ = 0, high_ = 0;
+    double thin_ = 1;  // how wide its lines are against those at true size
     int shaders_[kShaders] = {-1, -1, -1, -1};
     std::vector<std::string> texts_;
     int seen_[2] = {}, depths_[2] = {}, made_wide_ = 0, made_high_ = 0;  // their colours and the ways of their surface, on the way to the page

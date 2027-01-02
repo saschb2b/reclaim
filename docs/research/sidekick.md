@@ -139,6 +139,8 @@ The first body in the game was smooth and yellow, with an orange beak and water 
 
 **What a real chick of the golden plover has, and our first one did not** (*mine*, from photographs). Black in the gold, uneven and as fine as lichen on a stone. A dark cap over a pale face, and it does not get lost in the straw then. A white ring around the neck parts the head from the body, so one sees from far away where it looks. From behind this ring is narrow in ours, because its neck is short.
 
+**What makes its face friendly from near** (*mine*, asked of helpers without a hint, and no people). Our first face looked grumpy, because the black above its eyes read as a brow that is drawn together. Real chicks have pale down all around the eye, and the black only begins above that. With such a ring, larger eyes with two lights each and a beak of horn, both helpers said "curious" and "hopeful". Both also said "owl": two large eyes that look to the front do that, and the beak is what speaks against it.
+
 I found nobody who says how down is made for a body of fifty pixels, and nothing about how a wet chick shakes itself.
 
 ### In numbers that one can build with
@@ -147,8 +149,8 @@ I found nobody who says how down is made for a body of fifty pixels, and nothing
 | --- | --- | --- |
 | Head | A larger head was rated [cuter on a child's face, and it counted most when only the outline was seen](https://pmc.ncbi.nlm.nih.gov/articles/PMC10813407) | Half of the height, as wide as the body: 4 high, 4.4 wide. That is 10 pixels on the small screen |
 | Forehead | In babies [1.3 times as high as the face from the eyes down](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and more is cuter | The eyes sit below the middle of the head, and the head is tilted up. From our camera one sees none of the face otherwise |
-| Eyes | Each [18.5% of the width of the face](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535). 15% smaller is [clearly less cute, and 15% larger is hardly cuter](https://pmc.ncbi.nlm.nih.gov/articles/PMC8786738/) than as in life | A quarter, 1.1 wide. As in life it would be less than 2 pixels on the small screen |
-| Nose, for us the beak | [15% of the length of the head](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and less is cuter | 0.7 long, broad and blunt |
+| Eyes | Each [18.5% of the width of the face](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535). 15% smaller is [clearly less cute, and 15% larger is hardly cuter](https://pmc.ncbi.nlm.nih.gov/articles/PMC8786738/) than as in life | More than a third, 1.6 wide. At a quarter they looked small from near, and as in life one would be less than 2 pixels on the small screen |
+| Nose, for us the beak | [15% of the length of the head](https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535), and less is cuter | 1.3 long, broad, and it breaks the outline from the side. At 0.7 nobody saw it |
 | Animals | The same measures work [on dogs and cats, and for children, too](https://pmc.ncbi.nlm.nih.gov/articles/PMC4019884) | |
 | Who needs help | Young that need care were rated [cuter than young that manage alone](https://phys.org/news/2015-06-infant-animals-cute.html), birds as well. A small study | It looks as if the wind could carry it off, and it can |
 | Walk | Dots that walk like a baby look clumsy, and [the clumsier, the more people want to help](https://www.researchsquare.com/article/rs-6320584/v1). They looked cute, too, but that was weak. Not yet checked by others | Short steps, a body that rolls from side to side, and a stumble now and then |

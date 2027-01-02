@@ -72,10 +72,12 @@ void LivingPage::close() {
 }
 
 void LivingPage::lay(const std::vector<Stand>& stands, const TiltedCamera& camera, int fine, int wide) {
+    constexpr double kThinner = 1.6, kThinnest = 3.5;  // A line that holds a small body together at true size is a thick black one from near.
     constexpr double kAside = 24, kAbove = 40, kBelow = 60;  // As on the page of figures: their shadows reach so far.
     all_.clear();
     cards_.clear();
     next_ = 0, fine_ = fine, rows_ = 1 / camera.upright();
+    thin_ = 1 - 0.5 * std::clamp((camera.near() - kThinner) / (kThinnest - kThinner), 0.0, 1.0);
     const int before = wide_ == 0 ? 0 : high_;
     wide_ = wide;
     for (const Stand& stand : stands) {
@@ -283,7 +285,7 @@ void LivingPage::finish(int to, Shader shader, int top, int painted) {
     graphics_.set_target(to);
     graphics_.set_shader(shaders_[shader]);
     const float across = 1 / static_cast<float>(made_wide_), down = 1 / static_cast<float>(made_high_), page = 1 / static_cast<float>(graphics_.width(to)), rows = 1 / static_cast<float>(graphics_.height(to));
-    const float around = static_cast<float>(std::max(kAround * fine_, 1.0)), inside = static_cast<float>(std::max(kInside * fine_, 0.8));
+    const float around = static_cast<float>(std::max(kAround * thin_ * fine_, 1.0)), inside = static_cast<float>(std::max(kInside * thin_ * fine_, 0.8));
     put(graphics_, "Step", static_cast<float>(kApart / (2 * static_cast<double>(kDeep))));
     put(graphics_, "Flash", 0.0f);
     put_texture(graphics_, "Slopes", seen_[1], 0);
