@@ -1,4 +1,4 @@
-// Stand-ins for the props in the first two games. The painted straw follows the ground a broom can clear.
+// Stand-ins for the props in the first two games.
 #pragma once
 #include "game/rules/bench.h"
 #include "game/look/land_view.h"
