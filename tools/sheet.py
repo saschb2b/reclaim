@@ -108,7 +108,8 @@ def pictures_of_place(folder, given, quick):
 def take(program, wanted, home, folder, quick):
     """Makes the pictures in the shared queue, a quick look in the short lane. Gives what one picture costs for each file, in words."""
     import places
-    env = {'RECLAIM_FILES': str(ROOT / 'game'), 'RECLAIM_KEPT': str(folder.parent / 'kept.bin'), **os.environ}
+    its_own = Path(program).resolve().parent / 'game'  # `build --github --of COMMIT` lays the files of that commit beside its programs
+    env = {'RECLAIM_FILES': str(its_own if its_own.is_dir() else ROOT / 'game'), 'RECLAIM_KEPT': str(folder.parent / 'kept.bin'), **os.environ}
     cost = {}
     with places.heavy(home, quick):
         for path, words in wanted:
@@ -208,7 +209,7 @@ def main(out, rest, home, pictures=False, quick=False, program=None):
     else:
         program = program or ROOT / '.build/check/game' / ('shot.exe' if os.name == 'nt' else 'shot')
         if not program.is_file():
-            sys.exit('First build the program that makes pictures: python3 tools/reclaim.py build shot')
+            sys.exit('First bring the program that makes pictures: python3 tools/reclaim.py build --github shot. Then give the file that it prints with --program.')
         folder = out.parent / out.stem
         folder.mkdir(parents=True, exist_ok=True)
         wanted = pictures_of_place(folder, words_of(rest), quick)
