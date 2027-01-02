@@ -266,10 +266,10 @@ static void bottle(Ink& ink, const Rules& state, const LandView& view, beyond::S
     const PageSize page(size.width, size.height);
     const double s = page.s, tilt = sip.given() ? smooth(0, 14, tick) * (1 - smooth(280, 308, tick)) : 0;
     const Point above = there(14);
-    const auto at = [&](double x, double h) {
+    const auto at = [&](double across, double h) {
         const double a = -2.35 * tilt;
-        return Point{above.x + s * (x * std::cos(a) - h * std::sin(a) + 3.5 * tilt),
-                     above.y + s * (h * std::cos(a) + x * std::sin(a))};
+        return Point{above.x + s * (across * std::cos(a) - h * std::sin(a) + 3.5 * tilt),
+                     above.y + s * (h * std::cos(a) + across * std::sin(a))};
     };
     const Point lip = at(0, -5);
     if (sip.given()) {
