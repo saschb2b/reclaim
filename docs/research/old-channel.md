@@ -163,3 +163,5 @@ Both answers point at the same place. The bed is only 2.5 deep there, because th
 
 - **The way down gets a shape of its own.** The bed is now 9 deep there instead of 2.5. Steps of flat stones lead down through the near edge and up again through the far one.
 - **Dark at 0.10 is enough here.** The sand beside the bed stays open, because one has to see the hills come. The limit of 0.15 holds for all other places.
+
+After that the lead looked at the pictures by day, at dusk, at night and at the steps, and gate 2 is **on**. Five loose stones still float on the ground. They come first in the next step.
