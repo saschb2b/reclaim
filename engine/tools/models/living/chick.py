@@ -17,7 +17,7 @@ from rig import LEFT, UP, Rig, ball, bent, frame, limb, pictures, skin, together
 LOOK = dict(
     ink=dict(loam=(104, 82, 46), dark=(44, 36, 30), brown=(94, 72, 44), gold=(184, 150, 58), tip=(226, 200, 112), pale=(246, 242, 230), belly=(222, 216, 202), leg=(74, 66, 62), eye=(16, 13, 14), glint=(214, 220, 214),
              water=(62, 92, 112), shallow=(112, 124, 108), horn=(128, 106, 88), shoot=(92, 122, 56), leaf=(122, 150, 70), hollow=(150, 120, 84)), dust=(138, 133, 127),
-    back=(('dark', 'dark', .30), ('dark', 'gold', .34), ('gold', 'tip', .36)), long=.66, lifts=.19, body=(1.55, 1.4, 2.0), head=(2.0, 1.82, 1.95), legs=.95, beak=((0, -.12, 1.35), .44), messy=.5)
+    back=(('dark', 'dark', .30), ('dark', 'gold', .34), ('gold', 'tip', .36)), long=.66, lifts=.19, body=(1.42, 1.3, 1.95), head=(2.0, 1.82, 1.95), legs=1.45, beak=((0, -.12, 1.35), .44), messy=.5)
 NAMES = list(LOOK['ink'])
 I = {name: i for i, name in enumerate(NAMES)}
 SMALL = .97
@@ -57,7 +57,7 @@ class Chick(Rig):
     def __init__(self, look, seed=3):
         super().__init__('small')
         self.look, self.hard, self.made, self.dice = look, [], None, np.random.default_rng(seed)
-        self.body_at, self.head_at = vec(0, 2.55 + look['legs'], -.3), vec(0, 4.95 + look['legs'], .75)
+        self.body_at, self.head_at = vec(0, 2.55 + look['legs'], -.3), vec(0, 5.12 + look['legs'], .80)
         self.round, self.legs_ = np.array(look['head']), look['legs']
         self.eye_way = {s_: unit(vec(.60 * d, .06, .80)) for s_, d in SIDES}
 
@@ -248,7 +248,7 @@ def made(seed=3):
     r.bone('leaves', 'shoot', top)
     r.bone('drop', 'root', body)
     for s_, d in SIDES:
-        x = wide * .80
+        x = wide * .92
         for name, parent, long in (('arm_', 'root', ARM), ('fore_', 'arm_' + s_, FORE), ('hand_', 'fore_' + s_, HAND)):
             r.bone(name + s_, parent, (x * d, body[1] + .55, .35))
             x += long
@@ -264,19 +264,19 @@ def made(seed=3):
 
     r.lump('root', ball(body, (wide, high, deep)), 0)
     r.lump('root', ball(body + (0, .25, .75), (wide * .82, high * .9, deep * .6)), 0)
-    r.lump('head', limb(body + (0, .7, .9), head + (0, -.5, -.3), 1.05, 1.0), 0)
+    r.lump('head', limb(body + (0, .7, .9), head + (0, -.6, -.3), .98, .88), 0)
     r.lump('head', ball(head, r.round), 0)
     r.lump('tail', limb(body + (0, .2, -deep * .75), body + (0, .45, -deep * 1.25), .75, .3), 0)
     for s_, d in SIDES:
-        r.lump('thigh_' + s_, limb((WIDE * d, hip + .3, -.15), (WIDE * d, hip * .72, -.30), .62, .36), 0)
+        r.lump('thigh_' + s_, limb((WIDE * d, hip + .3, -.15), (WIDE * d, hip * .74, -.30), .56, .32), 0)
         a, b, c = (r.at[name + s_] for name in ('arm_', 'fore_', 'hand_'))
         r.lump('arm_' + s_, limb(a, b, .42, .42), 0)
         r.lump('fore_' + s_, limb(b, c, .40, .36), 0)
         r.lump('hand_' + s_, limb(c, c + (HAND * d * .8, 0, 0), .38, .2, flat=.6, over=(0, 1, 0)), 0)
 
         knee, ankle = r.at['shin_' + s_], r.at['foot_' + s_]
-        r.stone('thigh_' + s_, limb((WIDE * d, hip * .9, -.18), knee, .24, .17), 'leg', knee + (0, .4, .1), 1.0, .17)
-        r.stone('shin_' + s_, together([limb(knee, ankle, .15, .13), ball(knee, .2)], .1), 'leg', (knee + ankle) / 2, .5 + hip * .35, .15)
+        r.stone('thigh_' + s_, limb((WIDE * d, hip * .9, -.18), knee, .20, .14), 'leg', knee + (0, .4, .1), 1.0, .17)
+        r.stone('shin_' + s_, together([limb(knee, ankle, .125, .11), ball(knee, .17)], .1), 'leg', (knee + ankle) / 2, .5 + hip * .35, .15)
         # Three toes ahead and a short one behind, with knots like a root
         toes = [limb(ankle + (0, -.08, 0), ankle + (x, -.19, z), .13, .07) for x, z in ((-.62, .95), (0, 1.25), (.62, .95), (0, -.5))]
         r.stone('foot_' + s_, together([ball(ankle, .17), *toes], .08), 'leg', ankle + (0, 0, .35), 1.15, .13)
@@ -505,7 +505,7 @@ def moves(r):
         up, aside, over = (a + (b - a) * k for a, b in zip(lies['head'], (-32, -34, 0)))
         rolls = wave(19 * u)
         return pose(r, high=mixed['high'] + gets_up * (.62 + r.legs_ + .4 * bump(.83, .87, .90, .96, u)), rise=mixed['rise'] + .35 * gets_up, out=mixed['out'], tilt=mixed['tilt'] + 9 * shakes * rolls + 1.6 * trembles * wave(42 * u), around=10 * shakes * wave(19 * u, .15),
-                    head=(up - 9 * looks, aside * (1 - gets_up) + 2 * trembles * wave(41 * u), over + 8 * looks * (1 - gets_up) + 10 * shakes * wave(19 * u, .25) + 10 * bump(.91, .95, .985, 1, u)),
+                    head=(up - 9 * looks, aside * (1 - .75 * soft(.66, .77, u)) * (1 - gets_up) + 2 * trembles * wave(41 * u), over + 8 * looks * (1 - gets_up) + 10 * shakes * wave(19 * u, .25) + 10 * bump(.91, .95, .985, 1, u)),
                     wings=((.58 * (1 - k), .08 * (1 - k) + .45 * shakes, 24 * rolls * shakes, TUCKS), (0, .45 * shakes, -24 * rolls * shakes)),
                     slosh=(9 * bump(.04, .07, .14, .21, u) * wave(14 * u), 8 * shakes * wave(13 * u)), shoot=(14 * shakes * wave(13 * u), 20 * shakes * wave(19 * u, .3)), tail=(-20 * (1 - k) + 6 * k, 14 * (1 - k) + 22 * shakes * wave(19 * u, .4)),
                     feet=((-.3 * (1 - gets_up), 0, 0),) * 2, shut=(1 - soft(.385, .43, u) + bump(.515, .525, .53, .545, u) + .8 * shakes, 1 - soft(.76, .80, u)), blown=(.35 * shakes * wave(19 * u, .35), .22 * shakes, 0))
