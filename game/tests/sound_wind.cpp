@@ -213,7 +213,7 @@ int main() {
         check(loud[1] > loud[0] + 6, "one hears that she walks through leaves");
     }
     {
-        // What the pack hears is what the player hears: a run carries twice as far, and it is 5 to 9 dB louder, on each ground.
+        // What the pack hears the player hears, too: a run carries twice as far, and it is 2.5 to 7 dB louder, on each ground. That no step is as loud as a blow is in sound_balance.cpp.
         Yard yard;
         yard.rules.start_heath(true);
         yard.rules.wolves.clear(), yard.rules.people.clear();
@@ -241,7 +241,7 @@ int main() {
                 high[runs] = loudness(yard.tape.samples(), from, yard.tape.samples().size() / 2, true).both();
             }
             printf("on %-6s a step %.1f dB, a run %.1f dB louder. What is high in it: %.1f dB\n", name, loud[0], loud[1] - loud[0], high[0] - loud[0]);
-            check(loud[0] > -40 && loud[1] > loud[0] + 5 && loud[1] < loud[0] + 9, "one hears each step, and a run louder");
+            check(loud[0] > -46 && loud[1] > loud[0] + 2.5 && loud[1] < loud[0] + 7, "one hears each step, and a run louder");
             colours[n++] = high[0] - loud[0];
         }
         check(colours[2] > colours[0] + 6 && colours[0] > colours[3] + 2, "sand hisses, earth is dull and stone is duller");

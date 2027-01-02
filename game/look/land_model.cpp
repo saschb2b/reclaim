@@ -507,10 +507,14 @@ void LandModel::build(size_t number) {
     for (Corner& corner : model->relief.corners) {
         constexpr float kOver = 0.8f, kAt = 0.01f;
         const float west = static_cast<float>(piece.left), north = static_cast<float>(piece.top), east = west + static_cast<float>(columns * kTile), south = north + static_cast<float>(rows * kTile);
+        const float was_x = corner.x, was_y = corner.y;
         if (corner.x < west + kAt) corner.x = west - kOver;
         else if (corner.x > east - kAt) corner.x = east + kOver;
         if (corner.y < north + kAt) corner.y = north - kOver;
         else if (corner.y > south - kAt) corner.y = south + kOver;
+        // Both pieces read the same place in the flat picture where they overlap.
+        corner.u += corner.x - was_x;
+        corner.v += corner.y - was_y;
     }
 
     Props& props = model->props;
