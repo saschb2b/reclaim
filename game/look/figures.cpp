@@ -77,14 +77,24 @@ void lay(const Land& land, double x, double y, double turned, HeroPose& pose, do
 
 // How much water there is in it, how far its shoot hangs, and where the wind takes the loose ends of its down: its movements are all made with a full hollow and without wind (chick.py).
 // `left`, `ahead`: how hard the wind blows that way of its own
-void fill(const HeroBody& body, double water, double left, double ahead, HeroPose& pose) {
-    constexpr float kDeep = 0.42f, kAheadOfIt = 0.23f;  // from the brim of the hollow to where the last drop is, and how far the hollow leans ahead
+// `turned`: where it faces, in degrees
+void fill(const HeroBody& body, double water, double turned, double left, double ahead, HeroPose& pose) {
+    constexpr float kDeep = 0.14f, kAheadOfIt = 0.17f;  // from the brim of the hollow to where the last drop is, for it is flat, and how far the hollow leans ahead
     constexpr double kDry = 0.05, kFresh = 0.4, kHangs = 50, kLeavesHang = 30;  // half of the degrees, as a quaternion wants them
     constexpr double kTakes = 0.75, kLiftsIt = 0.18;
     const auto bone = [&](const char* name) { return &pose.bones[static_cast<size_t>(std::max(body.bone(name), 0))]; };
     const auto less = static_cast<float>(1 - water);
     HeroPose::Bone* const in_it = bone("water");
     in_it->at[1] -= kDeep * less, in_it->at[2] -= kDeep * kAheadOfIt * less, in_it->size = water < 0.02 ? 0.0f : 1.0f;
+    // The small waves lie level in the picture, so they go round in the hollow while the head turns. What goes up in the picture is this way from it, in its own.
+    HeroPose::Bone* const sky = bone("sky");
+    sky->size = in_it->size;
+    constexpr double kUp = 0.559, kNorth = 0.829;
+    Quaternion way{static_cast<float>(kNorth * std::sin(turned * kPi / 180)), static_cast<float>(kUp), static_cast<float>(-kNorth * std::cos(turned * kPi / 180)), 0}, all;
+    for (int i = body.bone("water"); i >= 0; i = body.bones[static_cast<size_t>(i)].parent) all = pose.bones[static_cast<size_t>(i)].turn * all;
+    way = back(all) * way * all;
+    const double round = std::atan2(-way.x, -way.z) / 2;
+    sky->turn = {0, static_cast<float>(std::sin(round)), 0, static_cast<float>(std::cos(round))};
     const double hangs = 1 - smooth(kDry, kFresh, water);
     for (const auto& [name, most] : {std::pair{"shoot", kHangs}, std::pair{"leaves", kLeavesHang}}) {
         const double a = -most * hangs * kPi / 180;
@@ -429,7 +439,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
     if (one.kind == kSmall) {
         const double a = turned * kPi / 180;
-        fill(kind.body, what.water, std::cos(a) * what.wind_x - std::sin(a) * what.wind_y, std::sin(a) * what.wind_x + std::cos(a) * what.wind_y, one.now);
+        fill(kind.body, what.water, turned, std::cos(a) * what.wind_x - std::sin(a) * what.wind_y, std::sin(a) * what.wind_x + std::cos(a) * what.wind_y, one.now);
     }
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
     // The grass does not jump.

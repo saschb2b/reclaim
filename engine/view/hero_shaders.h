@@ -77,7 +77,7 @@ vec3 under_earth(vec3 own) {
     float much = round < 1.0 || round >= 3.0 ? Earth.x : round < 2.0 ? Earth.y : Earth.z, light = dot(own, vec3(0.34));
     // What is deep stays dark, and what is green keeps a little of that.
     vec3 earth = vec3(0.541, 0.518, 0.490) * (0.55 + 0.82 * light);
-    own = mix(own, earth, much * mix(0.3, 0.88, smoothstep(0.16, 0.26, light)) * (own.g > own.r ? 0.6 : 1.0));
+    own = mix(own, earth, much * mix(0.3, 0.88, smoothstep(0.16, 0.26, light)) * (own.g > own.r ? 0.8 : 1.0));
     float to_crack = min(part, 1.0 - part) * 2.0944 * length(rests.xz);
     return to_crack < 0.24 * Earth.w ? own * (1.0 - 0.72 * much) : own;
 }

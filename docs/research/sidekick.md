@@ -135,6 +135,8 @@ The first body in the game was smooth and yellow, with an orange beak and water 
 - **The chicks of the heath wear the heath.** That of the golden plover is gold and black above and white below. That of the lapwing has a black band round the back of its head and a white nape. That of the curlew is buff with dark bands, and has blue-grey legs ([Witherby](https://archive.org/download/practicalhandboo21418with/practicalhandboo21418with_djvu.txt), [Bent](https://gutenberg.org/ebooks/77498.txt.utf-8)).
 - **In danger they lie flat and do not move,** with the neck drawn in and [the eye open](https://link.springer.com/article/10.1007/s00265-024-03482-3).
 
+**What makes the blue on its head water and no eye** (*mine*, asked of helpers without a hint, one for each picture, and no people). The first hollow was round, bright and had an even rim: "one large blue eye". These things helped: an outline like a puddle, moss at one side only, blades that stand in the water, the dull blue of the sky, small waves in place of one bright spot, and its real eye or its beak in the same picture. A green ring all around and a bright blue made it an eye again.
+
 I found nobody who says how down is made for a body of fifty pixels, and nothing about how a wet chick shakes itself.
 
 ### In numbers that one can build with

@@ -189,15 +189,16 @@ bool SmallOne::can_help(const Rules& game) const {
     return helps_ && helps_->is_there && helps_->does == kLies && far_from(*this, {helps_->x, helps_->y}) < kLost && far_from(*helps_, to_) > 2 * kHolds && far_from(game.hero, {helps_->x, helps_->y}) < kLost;
 }
 
-// It stands on the side to which it wants that one, with its back to there. It moves that one, and then goes back by as much itself (chick.py).
+// It stands on the side to which it wants that one, with its back to there, and a little to the north, so that one sees its face. It moves that one, and then goes back by as much itself (chick.py).
 void SmallOne::pull(const Rules& game, double dt) {
+    constexpr double kAslant = 0.6;
     constexpr double kSlides = 0.30 * kPulling, kSlid = 0.52 * kPulling, kFollows = 0.74 * kPulling, kFollowed = 0.94 * kPulling;
     SmallOne& other = *helps_;
-    const double away = way_to(other, to_);
-    at = on(other, away, kHolds);
+    const double away = way_to(other, to_), stands = away + clamp(turn(away, -kPi / 2), -kAslant, kAslant);
+    at = on(other, stands, kHolds);
     if (there_ <= 0 && far_from(*this, at) > 2) return walk(game, at, 70, true, dt);
-    walks = false, dir += turn(dir, away + kPi) * std::min(1.0, dt * 10);
-    if (there_ <= 0 && std::fabs(turn(dir, away + kPi)) > 0.15) return;
+    walks = false, dir += turn(dir, stands + kPi) * std::min(1.0, dt * 10);
+    if (there_ <= 0 && std::fabs(turn(dir, stands + kPi)) > 0.15) return;
     const double before = std::fmod(there_, kPulling), now = before + dt;
     const auto goes = [&](Body& one, double begins, double ends) {
         const double much = kPull * (smooth(begins, ends, now) - smooth(begins, ends, before));
