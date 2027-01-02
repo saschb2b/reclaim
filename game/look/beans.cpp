@@ -20,6 +20,9 @@ constexpr double kCross = 33, kFoot = 7.5;  // how high two poles meet, and how 
 
 Vector between(const Vector& a, const Vector& b, double part) { return {lerp(a.x, b.x, part), lerp(a.y, b.y, part), lerp(a.z, b.z, part)}; }
 
+// The dice of one plant. `hash` cuts its numbers to whole ones, and `own` is a number between 0 and 1.
+double dice_of(double own, int i, int salt) { return hash(own * 65536, i, salt); }
+
 // A height map knows no holes, so a few poles would throw the shadow of a wall. They throw none, and the ridge below gets darker as the leaves get thicker.
 Paint open_to_light(Box::Colour colour, Matter::Kind matter, double light, double foot = 1) { return painted(colour, matter, light, foot, kLies); }
 
@@ -86,35 +89,40 @@ public:
     explicit Growth(bool fine) : fine_(fine) {}
 
     // One leaf is a heart with a single long tip. It hangs from `from` towards `way`, and `aside` turns it on its own stalk.
-    void add_blade(const Vector& from, double way, double hangs, double aside, double size, const Paint& paint) {
-        blades_.push_back({from, way, hangs, aside, size, paint});
+    void add_blade(const Vector& from, double way, double hangs, double aside, double size, const Paint& paint, double broad = 1) {
+        blades_.push_back({from, way, hangs, aside, size, broad, paint});
     }
 
-    // Three of them on one stalk, as all beans have them: one ahead, and one to each side. Old ones are dark, and the newest ones light.
-    void add_leaf(const Vector& from, double way, double size, double young, double own) {
+    // Three of them on one stalk, as all beans have them: one ahead, and one to each side. Old ones are dark, and the newest ones light. `open`: how much of the sky gets to it. 0 is deep in the row.
+    void add_leaf(const Vector& from, double way, double size, double young, double open, double own) {
         const Box::Colour old = own < 0.45 ? Box::kForest : own < 0.80 ? Box::kDarkGreen : Box::kWoodMoss;
-        const double stalk = 0.55 * size, hangs = 0.55 + 0.45 * hash(own, 2, 754);
+        const double stalk = 0.55 * size, hangs = 0.55 + 0.45 * dice_of(own, 2, 754);
         const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.25 * size};
         for (const int leaf : {-1, 1, 0}) {
             if (!fine_ && leaf) continue;
-            const double one = hash(own, leaf, 755);
-            const Paint paint = open_to_light(young > 0.5 ? Box::kForest : old, Matter::kGrass, lerp(0.56, 1.15, young) + 0.26 * one);
+            const double one = dice_of(own, leaf, 755);
+            const Paint paint = open_to_light(young > 0.5 ? Box::kForest : old, Matter::kGrass, (lerp(0.66, 1.15, young) + 0.24 * one) * lerp(0.42, 1.08, open));
             const Vector ahead{heart.x + std::cos(way) * 0.42 * size, heart.y + std::sin(way) * 0.42 * size, heart.z - 0.30 * size};
             add_blade(leaf ? heart : ahead, way, hangs + 0.25 * (one - 0.5), 1.45 * leaf + 0.3 * (one - 0.5), size * (leaf ? 0.92 : 1.0) * (fine_ ? 1 : 1.7), paint);
         }
     }
 
-    // Scarlet flowers stand one above the other on a stalk that reaches out of the leaves. The lowest ones are open, and the last ones are buds.
+    // Scarlet flowers stand one above the other on a stalk that reaches out of the leaves. The lowest ones are open, each with a hood above a broad lip, and the last ones are buds.
     void add_flowers(const Vector& from, double way, double own) {
-        const int count = fine_ ? 6 : 3;
-        const double tall = 5.0 + 2.5 * own, lean = 0.75;
+        const int count = fine_ ? 4 + static_cast<int>(2.9 * own) : 3;
+        const double tall = 4.5 + 3.5 * own, lean = 0.45 + 0.5 * dice_of(own, 1, 761);
         const auto at = [&](double part) { return Vector{from.x + std::cos(way) * tall * lean * part, from.y + std::sin(way) * tall * lean * part, from.z + tall * part * (1 - 0.25 * part)}; };
-        rods_.push_back({at(0.6), {{at(0), 0.20}, {at(0.5), 0.17}, {at(1), 0.10}}, open_to_light(Box::kForest, Matter::kGrass, 1.0)});
+        rods_.push_back({at(0.5), {{at(0), 0.17}, {at(0.5), 0.14}, {at(1), 0.08}}, open_to_light(Box::kForest, Matter::kGrass, 0.9)});
         for (int i = 0; i < count; i++) {
-            const double part = 0.42 + 0.58 * i / (count - 1), open = 1 - 0.62 * smooth(0.55, 1, part), aside = (i % 2 ? 1 : -1) * 0.62 * open;
-            Vector on = at(part);
-            on.x -= std::sin(way) * aside, on.y += std::cos(way) * aside;
-            balls_.push_back({on, {0.62 * open, 0.50 * open, 0.56 * open}, open_to_light(i % 3 == 1 ? Box::kScarlet : Box::kCarmine, Matter::kCloth, 1.0)});
+            const double part = 0.40 + 0.60 * i / (count - 1), one = dice_of(own, i, 762), looks = way + (i % 2 ? 1.25 : -1.25) + 0.9 * (one - 0.5);
+            const Vector stalk = at(part), on{stalk.x + std::cos(looks) * 0.35, stalk.y + std::sin(looks) * 0.35, stalk.z};
+            const Paint red = open_to_light(one < 0.6 ? Box::kScarlet : Box::kCarmine, Matter::kCloth, 0.80 + 0.3 * one);
+            if (part > 0.72 || !fine_) {
+                balls_.push_back({on, {fine_ ? 0.26 : 0.55, fine_ ? 0.26 : 0.55, fine_ ? 0.40 : 0.55}, red});
+                continue;
+            }
+            add_blade(on, looks, -0.5, 0, 1.15, red, 1.5);
+            add_blade(on, looks, 0.9, 0.3 * (one - 0.5), 1.45, red, 1.5);
         }
     }
 
@@ -142,7 +150,7 @@ public:
 private:
     struct Blade {
         Vector from;
-        double way, hangs, aside, size;
+        double way, hangs, aside, size, broad;
         Paint paint;
     };
     struct Rod {
@@ -160,7 +168,7 @@ private:
         const Vector right{y, -x, 0}, down{x * level, y * level, -falls}, out{x * falls, y * falls, level};
         const Vector ahead = down * std::cos(blade.aside) + right * std::sin(blade.aside), beside = right * std::cos(blade.aside) + down * -std::sin(blade.aside);
         to.surface(2, fine_ ? 4 : 3, blade.paint, [&](double across, double along) {
-            const double side = 2 * across - 1, wide = 0.56 * blade.size * std::pow(std::sin(kPi * std::pow(0.03 + 0.97 * along, 0.52)), 0.9);
+            const double side = 2 * across - 1, wide = 0.56 * blade.broad * blade.size * std::pow(std::sin(kPi * std::pow(0.03 + 0.97 * along, 0.52)), 0.9);
             // Beside its stalk it reaches back a little, it is folded along its middle, and its tip bends down.
             const double far = blade.size * (along - 0.16 * std::fabs(side) * (1 - along) * (1 - along));
             return blade.from + ahead * far + beside * (side * wide) + out * (0.20 * wide * std::fabs(side) - 0.20 * blade.size * along * along);
@@ -180,11 +188,16 @@ void add_vine(const Pole& pole, int side, double climbs, double grown, double ow
     const double whole = pole.top.z - pole.foot.z, outward = side > 0 ? 0 : kPi;
     const Paint green = open_to_light(Box::kForest, Matter::kGrass, 1.0);
     if (climbs < kYoung) {
-        // A young one is a thin stem that stands by itself, with two broad leaves, and it has not found the pole yet.
-        const double tall = 2.0 + 0.5 * climbs, way = own * kTau, size = 2.5 + 0.35 * climbs;
-        const Vector foot{pole.foot.x + side * 1.4, pole.foot.y + 1.0, pole.foot.z + 1.9}, top{foot.x + 0.5 * (own - 0.5), foot.y, foot.z + tall};
-        to.add_rod({{foot, 0.24}, {between(foot, top, 0.5), 0.20}, {top, 0.16}}, green);
-        for (const double turn : {0.0, kPi}) to.add_blade(top, way + turn, 0.15, 0, size, open_to_light(Box::kForest, Matter::kGrass, 1.05 + 0.15 * own));
+        // A young one is a thin stem that stands by itself, with two broad leaves on short stalks, and it has not found the pole yet.
+        const double tall = 2.6 + 0.6 * climbs, way = own * kTau, size = (1.7 + 0.28 * climbs) * (0.85 + 0.3 * dice_of(own, 1, 763));
+        const Vector foot{pole.foot.x + side * 1.6, pole.foot.y + 1.0, pole.foot.z + 1.9}, top{foot.x + 1.4 * (dice_of(own, 2, 763) - 0.5), foot.y, foot.z + tall};
+        to.add_rod({{foot, 0.20}, {between(foot, top, 0.5), 0.17}, {top, 0.13}}, open_to_light(Box::kWoodMoss, Matter::kGrass, 1.0));
+        for (const double turn : {0.0, kPi}) {
+            const double one = dice_of(own, turn > 0 ? 3 : 4, 763), looks = way + turn + 0.7 * (one - 0.5);
+            const Vector out{top.x + std::cos(looks) * 0.7, top.y + std::sin(looks) * 0.7, top.z + 0.3};
+            to.add_rod({{top, 0.11}, {between(top, out, 0.5), 0.10}, {out, 0.08}}, green);
+            to.add_blade(out, looks, 0.35 + 0.4 * one, 0, size * (0.9 + 0.2 * one), open_to_light(Box::kForest, Matter::kGrass, 0.80 + 0.18 * one));
+        }
         return;
     }
     const auto around = [&](double z, double far) {
@@ -201,15 +214,16 @@ void add_vine(const Pole& pole, int side, double climbs, double grown, double ow
     // Leaves hang over each other like the tiles of a roof, and those of two poles meet between them. So a grown row is closed.
     const int leaves = static_cast<int>(whole * (fine ? 1.9 : 1.1));
     for (int i = 0; i < leaves; i++) {
-        const double z = 1 + (whole + 1.5) * (i + hash(pole.own, i, 756)) / leaves, age = climbs - z;
+        const double z = 1 + (whole + 1.5) * (i + dice_of(pole.own, i, 756)) / leaves, age = climbs - z;
         if (age < -1) continue;
-        const double dice = hash(pole.own, i, 744), spreads = smooth(4, 20, age) * BeanBed::kStep * (hash(pole.own, i, 757) - 0.5);
+        const double dice = dice_of(pole.own, i, 744), spreads = smooth(4, 20, age) * BeanBed::kStep * (dice_of(pole.own, i, 757) - 0.5);
         Vector on = pole.at(clamp(z / whole, 0, 1));
-        on.y += spreads, on.z = pole.foot.z + z, on.x += side * 1.2 * hash(pole.own, i, 758);
-        const double way = outward + side * 0.35 + 2.0 * (dice - 0.5), size = (2.7 + 1.0 * hash(pole.own, i, 745)) * smooth(-2, 8, age);
-        to.add_leaf(on, way, size, std::max(1 - smooth(1, 9, age), smooth(0.86, 1.0, z / whole) * 0.8), hash(pole.own, i, 746));
-        if (grown > 0.72 && z > 10 && dice > 0.42 && dice < 0.58 && hash(pole.own, i, 759) < 0.62) {
-            to.add_flowers({on.x + std::cos(way) * 1.5, on.y + std::sin(way) * 1.5, on.z + 0.6}, way, hash(pole.own, i, 760));
+        const double open = dice_of(pole.own, i, 758);
+        on.y += spreads, on.z = pole.foot.z + z, on.x += side * 2.4 * open;
+        const double way = outward + side * 0.35 + 2.0 * (dice - 0.5), size = (2.7 + 1.0 * dice_of(pole.own, i, 745)) * smooth(-2, 8, age);
+        to.add_leaf(on, way, size, std::max(1 - smooth(1, 9, age), smooth(0.86, 1.0, z / whole) * 0.8), age < 9 ? 1 : open, dice_of(pole.own, i, 746));
+        if (grown > 0.72 && z > 10 && dice > 0.42 && dice < 0.58 && dice_of(pole.own, i, 759) < 0.36) {
+            to.add_flowers({on.x + std::cos(way) * 1.5, on.y + std::sin(way) * 1.5, on.z + 0.6}, way, dice_of(pole.own, i, 760));
         } else if (grown > 0.94 && z > 7 && z < 24 && dice > 0.28 && dice < 0.40) {
             const Vector hangs{on.x + std::cos(way) * 2.6, on.y + std::sin(way) * 2.6, on.z + 0.8};
             for (const double by : {-0.5, 0.6}) to.add_rod({{{hangs.x, hangs.y + by, hangs.z}, 0.20}, {{hangs.x + 0.3 * side, hangs.y + 1.4 * by, hangs.z - 2.8}, 0.34}, {{hangs.x, hangs.y + 1.2 * by, hangs.z - 5.6 - by}, 0.14}}, open_to_light(Box::kForest, Matter::kGrass, 1.25));
