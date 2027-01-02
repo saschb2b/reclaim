@@ -62,7 +62,7 @@ Wave crust_falls(int k) {
     lands(low, high, rolls, kLargeLands + 0.10, 0.6, 0.18);  // It hops once.
     shape(low, [](double f) { return (bell(f, 260, 0.9) + 0.35 * bell(f, 900, 1.0)) * above(f, 90); });
     shape(high, [](double f) { return above(f, 400) * below(f, 7000); });
-    set_loudness(low, 0.040), set_loudness(high, 0.026);
+    set_loudness(low, 0.038), set_loudness(high, 0.034);
     return together(low, high, 0.62, 0.72);
 }
 
@@ -75,7 +75,7 @@ Wave crust_shakes() {
         snaps(to, rolls, at, 0.35 * rolls.part(), size_of(rolls) * (0.15 + 0.85 * turns) * (1 - 0.8 * soft(0.45, 0.95, at)));
     }
     shape(to, [](double f) { return (bell(f, 2600, 1.2) + 0.4 * bell(f, 900, 0.9)) * above(f, 400); });
-    set_loudness(to, 0.022);
+    set_loudness(to, 0.030);
     return together(to, Wave(to.size(), 0.0f), 0.90, 1.03);
 }
 
