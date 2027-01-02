@@ -36,6 +36,12 @@ void add_ridge(const Thing& thing, double grown, bool fine, Modeller& to) {
         const double below = 1 - 0.34 * grown * (1 - smooth(0.45, 0.80, std::fabs(side)));
         return Modeller::Lit{{side * thing.wide / 2 + ragged, y, high - 0.15}, (0.66 + 0.50 * (1 - smooth(0.15, 0.80, std::fabs(side)))) * (0.78 + 0.42 * own) * below * (is_furrow ? 1 - 0.25 * smooth(0.6, 1, std::fabs(side)) : 1)};
     });
+    // What the spade has not broken up
+    for (int i = 0; i < (fine ? 60 : 16); i++) {
+        const double side = 1.7 * (hash(thing.x, i, 750) - 0.5), y = thing.deep * (0.05 + 0.9 * hash(thing.x, i, 751)), r = 0.35 + 0.75 * std::pow(hash(thing.x, i, 752), 2);
+        const double high = BeanBed::kHigh * 0.9 * (1 - smooth(0.30, 0.86, std::fabs(side))) * smooth(0, 7, std::min(y, thing.deep - y));
+        to.ball({side * thing.wide / 2, y, high}, {r * 1.25, r, r * 0.8}, open_to_light(Box::kUmber, Matter::kEarth, 0.66 + 0.40 * hash(thing.x, i, 753)));
+    }
 }
 
 // A pole as it was cut from a hedge: with its bark on, and not one of them straight
@@ -74,8 +80,8 @@ void add_pole(const Pole& pole, bool is_mended, bool fine, Modeller& to) {
 
 // Three small leaves on one stalk, as all beans have them. `down` is where its tip hangs.
 void add_leaf(const Vector& from, double way, double size, double own, bool fine, Modeller& to) {
-    const Box::Colour colour = own < 0.35 ? Box::kLeaf : own < 0.75 ? Box::kLeafGreen : Box::kForest;
-    const Paint green = open_to_light(colour, Matter::kLeaves, 0.90 + 0.35 * hash(own, 1, 743));
+    const Box::Colour colour = own < 0.22 ? Box::kLeaf : own < 0.62 ? Box::kLeafGreen : Box::kForest;
+    const Paint green = open_to_light(colour, Matter::kLeaves, 0.72 + 0.34 * hash(own, 1, 743));
     const double stalk = 0.7 * size;
     const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.35 * size};
     for (int leaf = fine ? -1 : 0; leaf <= (fine ? 1 : 0); leaf++) {
@@ -90,7 +96,7 @@ void add_leaf(const Vector& from, double way, double size, double own, bool fine
 
 // It winds up its pole. All beans turn the same way: who looks along the pole from below sees it go round like the hands of a clock.
 void add_vine(const Pole& pole, double climbs, double grown, double own, bool fine, Modeller& to) {
-    constexpr double kTurn = 6.5, kLeaves = 1.5;
+    constexpr double kTurn = 6.5, kLeaves = 1.15;
     const double whole = pole.top.z - pole.foot.z;
     const auto around = [&](double z, double far) {
         const double a = own * kTau + z / kTurn * kTau;
@@ -107,7 +113,7 @@ void add_vine(const Pole& pole, double climbs, double grown, double own, bool fi
     for (int i = 0; i * kLeaves < whole - 1; i++) {
         const double z = 1.2 + i * kLeaves, age = climbs - z, dice = hash(pole.own, i, 744);
         if (age < 0 || (i > 1 && dice > (fine ? 0.92 : 0.6))) continue;
-        const double size = (i < 2 ? 2.4 : 2.6 + 1.5 * hash(pole.own, i, 745)) * smooth(-1.5, 9, age) * (1 - 0.15 * z / whole), way = i * 2.4 + own * 9 + 0.6 * dice;
+        const double size = (i < 2 ? 2.4 : 2.1 + 1.1 * hash(pole.own, i, 745)) * smooth(-1.5, 9, age) * (1 - 0.15 * z / whole), way = i * 2.4 + own * 9 + 0.6 * dice;
         add_leaf(around(z, pole.thick + 0.4), way, size, hash(pole.own, i, 746), fine, to);
         // Red flowers on a stalk of their own, and below them the first beans. They hang on the side that has room.
         const Vector at = around(z, pole.thick + 2.6);
