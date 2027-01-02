@@ -319,6 +319,7 @@ struct Away {
     static constexpr double kLong = 2;  // days of ours
     bool sits = false, said = false;
     double t = 0;
+    Point to;                           // where she wants to go, and looks
     std::string words;
     static const char* words_at(Place place);
 };

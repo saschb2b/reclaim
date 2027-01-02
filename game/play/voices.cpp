@@ -9,6 +9,18 @@ namespace {
 constexpr double kSaid = 8.8, kRow = 14.5;  // how high an H is, and from line to line. The whole letters are 46 pixels high at 1080p.
 constexpr double kWidest = 176;             // 32 letters fit
 constexpr double kTall = 25, kSits = 19, kHalf = 6;  // of a body, in pixels of the land
+constexpr double kStone = 30, kJar = 9;     // and of what Taper looks at after days without her
+
+// No word stands alone in the last row, if the others can take less.
+std::vector<std::string> rows_of(const Ink& ink, std::string_view words, double high, double wide) {
+    auto rows = split(ink, Face::kText, words, high, wide);
+    for (double less = wide - high / 2; rows.size() > 1 && rows.back().find(' ') == std::string::npos && less > wide / 2; less -= high / 2) {
+        auto others = split(ink, Face::kText, words, high, less);
+        if (others.size() != rows.size()) break;
+        rows = std::move(others);
+    }
+    return rows;
+}
 
 }  // namespace
 
@@ -65,9 +77,14 @@ void Voices::draw(Ink& ink, const State& state, const LandView& view, const Page
         if (static_cast<int>(i) == now_.who) body_ = body;
         else if (!one.inside) others.push_back(body);
     }
+    // She shows with her eyes where she wants to go, and to whom she talks.
+    if (is_hero && state.after_days.sits) {
+        others.push_back(stands(state.after_days.to.x, state.after_days.to.y, kStone));
+        if (state.jar.is_down) others.push_back(stands(state.jar.at.x, state.jar.at.y, kJar));
+    }
     if (!is_hero && !is_there) body_ = stands(now_.at.x, now_.at.y, kTall);
 
-    const auto rows = split(ink, Face::kText, now_.text, high, std::min(kWidest * s, page.w - 2 * kEdge * s));
+    const auto rows = rows_of(ink, now_.text, high, std::min(kWidest * s, page.w - 2 * kEdge * s));
     double wide = 0;
     for (const auto& row : rows) wide = std::max(wide, ink.wide(Face::kText, row, high));
     const double tall = (static_cast<double>(rows.size()) - 1) * kRow * s + 1.5 * high;

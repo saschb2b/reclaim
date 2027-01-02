@@ -59,6 +59,7 @@ bool Rules::come_back(double days) {
     after_days.place = place_in_story(), after_days.words = Away::words_at(after_days.place);
     Hero& h = hero;
     const Point to = after_days.place == Away::kToTheFire ? kFire : after_days.place == Away::kOldAwake && !old.empty() ? Point{old[0].x, old[0].y} : after_days.place == Away::kWaterComes || after_days.place == Away::kWaterThere ? kPod : kSpring;
+    after_days.to = to;
     if (length(to.x - h.x, to.y - h.y) > 40) h.dir = std::atan2(to.y - h.y, to.x - h.x);
     after_days.sits = true;
     h.moves = h.braced = false, h.run = 0;
