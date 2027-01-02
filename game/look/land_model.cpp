@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "game/look/cover.h"
+#include "game/look/drift.h"
 #include "game/look/her_room.h"
 #include "game/rules/fallen.h"
 #include "game/look/hearths.h"
@@ -329,6 +330,11 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
     for (size_t i = 0; i < slabs.size(); i++) if (slabs[i]) kinds[i] = GroundStyle::kSunken;
     const std::vector<float> light_in_it = light_in(base, kinds);
     const Broad light_there(light_in_it, wide, 16), light_near(light_in_it, wide, 4);
+    std::vector<const Thing*> drifts;
+    for (const Thing& thing : land_.things) {
+        const double far = 6 * thing.r;
+        if (thing.kind == Thing::kDrift && thing.x > piece.left - far && thing.x < piece.left + wide + far && thing.y > piece.top - far && thing.y < piece.top + high + far) drifts.push_back(&thing);
+    }
     size_t to = 0;
     for (int py = 0; py < high; py++) {
         for (int px = 0; px < wide; px++, to += 4) {
@@ -356,6 +362,9 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
             a = mix(a, tone(0x9D845C), bare);
             if (sand > 0) a = mix(a, mix(tone(0xAE8A54), tone(0xD0B076), clamp(0.10 + 0.13 * dune_at(x, y) + 0.7 * (broad - 0.4) + 0.3 * (fine - 0.5), 0, 1)), sand);
             a = mix(a, tone(0x7E725F), rock);
+            double blown = 0;
+            for (const Thing* const drift : drifts) blown = std::max(blown, sand_of(*drift, x, y));
+            a = mix(a, mix(tone(0xAA8D58), tone(0xB6975F), fine), 0.9 * blown);
             // Awake: deep greens, lighter where it is high
             Tone b = mix(tone(0x3F6A34), tone(0x6C963F), smooth(0.25, 0.8, broad * 0.55 + fine * 0.45));
             b = mix(b, tone(0x2F5A34), 0.6 * smooth(0.5, 0.72, noise(x / 110, y / 110, 35)));
