@@ -36,6 +36,7 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `evening.py` | One whole picture in coloured chalk: the six on their way to the last mud, seen from the notch in the south. The way, the heights and the place of the eye come from the plan of the land |
 | `thirst.py` | How gate number 6 opens, in five moments, with its roots from the ground and its tree from far away. The wall is laid out of single stones, and the roots look for their way through its joints |
 | `hunt.py` | How the three pairs hunt at night, in chalk, one strip for each |
+| `boards/` | The storyboards, with pen and brush in greys. `figures.py` is the box that every board takes its people from, `land.py` has what stands around them, and `first_night.py` draws the 27 pictures of the first night |
 
 None of them uses more than two processes, so that others can work on the same computer.
 

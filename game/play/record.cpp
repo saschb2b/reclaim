@@ -130,6 +130,7 @@ public:
         }
         if (file_[4] >= 11) {
             fields(r.passed, r.quiet, r.waits_for_okka);
+            if (read_) r.arrives = r.waits_for_okka;
             if (r.passed < 0 || r.passed > 6 || r.quiet < 0) return false;
         }
         for (Beast& wolf : r.wolves) {

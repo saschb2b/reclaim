@@ -149,7 +149,7 @@ Moment Taper::moment(const Rules& state) const {
         shown.act = Moment::kPowder, part = std::fmod(state.time / length_of(Moment::kPowder), 1);
     } else if (state.hold > 0 || hero.braced) {
         shown.act = Moment::kPush, part = std::fmod(state.time / length_of(Moment::kPush), 1);
-    } else if (hero.sits) {
+    } else if (state.kneels()) {
         shown.act = Moment::kPickUp;  // down on her knees, at the fire
     } else if (const Talk::Step* const now = state.talk.now(); now && now->kind == Talk::Step::kPutsDown && !hero.moves) {
         shown.act = Moment::kPickUp, part = 1 - std::fabs(2 * state.talk.t / now->lasts - 1);  // down on her knees, and up again

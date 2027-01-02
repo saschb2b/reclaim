@@ -187,8 +187,9 @@ void Rules::do_then(Cut::Then then, double until) {
     case Cut::kToHeath: {
         const auto learned = signs;
         start_heath();
-        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
+        clock = kLate, waits_for_okka = true, bowl.state = Bowl::kWaiting;
         plan_wind();
+        clock = kFirstHour, arrives = true;
         signs = learned;
         break;
     }
@@ -241,7 +242,7 @@ Near Rules::reach() const {
         if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || people[i].work != Person::kIdle) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || (opening == kJourney && !waits_for_okka)) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     // On the first evening she comes to Okka past the place to rest, and Okka is the one to ask.
     const bool talks_first = opening == kRiver && waits_for_okka && best.act == Act::kTalk;
     for (size_t i = 0; i < places.size() && !talks_first; i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
@@ -408,6 +409,7 @@ void Rules::step(double dt, Input input) {
     if (panel.open()) return step_panel(input);
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
+    step_away(dt, input);
     if (input.run) signs.run = 0;
     if (input.tapped_dodge || input.roll) signs.dodge = 0;
     for (double* left : {&signs.run, &signs.dodge}) if (*left > 0) *left = *left > dt + 1e-9 ? *left - dt : 0;
@@ -455,7 +457,12 @@ void Rules::step(double dt, Input input) {
     if (waits_for_okka && (passed_camp || length(hero.x - kSpring.x, hero.y - kSpring.y) <
                          0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
     if (opening == kRiver && !waits_for_okka && !talk.on()) opening = kJourney;
-    if (!cut.on() && !waits_for_okka) {
+    if (!cut.on() && is_first_afternoon()) {
+        // All the way through the dry land the sun stands high. Near the fire it begins to go down, and it is late when she has met them.
+        constexpr double kNear = 150, kTakes = 20;
+        if (!waits_for_okka || clock > kFirstHour || length(hero.x - kFire.x, hero.y - kFire.y) < kNear) clock = std::min(kLate, clock + dt * (kLate - kFirstHour) / kTakes);
+        notes.dry += waits_for_okka ? 0 : dt;
+    } else if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
         if (!talk.on() || talk.runs() || clock >= pack_leaves()) clock += dt / kDay;  // The evening waits for two who talk.

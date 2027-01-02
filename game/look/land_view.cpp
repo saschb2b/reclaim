@@ -213,7 +213,7 @@ TiltedCamera::Point LandView::seen(double x, double y, double z) const {
 // --- What goes on --------------------------------------------------------------------------------------------------------
 
 void LandView::step(const Rules& state, double seconds) {
-    steps_++;
+    steps_ = state.steps();
     if (state.cut.on()) run_.begin(state.hero);
     else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
@@ -244,6 +244,8 @@ void LandView::follow(const Rules& state, int passed) {
     else {
         const Point by = run_.offset(state.hero);
         to.x += by.x, to.y += by.y;
+        const Point more = ahead_of(state);
+        to.x += more.x, to.y += more.y;
     }
     const TiltedCamera::Sides& more = camera.sides();
     const double wide = Scene::kWidth / 2 + more.left + kRim, high = Scene::kHeight / 2 + more.top;

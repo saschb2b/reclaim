@@ -58,6 +58,10 @@ void test_flow() {
 void test_day() {
     const Hour dawn = hour_at(5.25), morning = hour_at(7), evening = hour_at(18), blue = hour_at(20.25), night = hour_at(24);
     check(morning.sun.way[0] > 0.8f && evening.sun.way[0] < -0.8f, "the sun comes up on the right and goes down on the left");
+    Hour june = morning;
+    june.high = 1.5f;
+    const Slant usual = at_hour(kFall, morning), in_june = at_hour(kFall, june);
+    check(std::hypot(in_june.across, in_june.down) < 0.8f * std::hypot(usual.across, usual.down) && in_june.soft < usual.soft, "a higher sun throws shorter and firmer shadows");
     check(at_hour(kFall, morning).across < -1 && at_hour(kFall, evening).across > 1, "and long shadows lie on the other side");
     check(low_sun(morning) > 0.6f && low_sun(evening) > 0.7f && low_sun(night) == 1, "for that it stands low");
     check(dawn.sun.much == 0 && dawn.moon.much == 0 && dawn.mist > 0.7f, "first light has neither, and mist");
