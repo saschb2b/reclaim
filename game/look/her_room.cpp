@@ -109,14 +109,16 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
         const double over = std::max(0.0, 1 - std::pow((y - front + 8.1) / 6.9, 2)), down = lerp(1, 0.62, smooth(from + 6, till - 2, x)) * (1 - 0.8 * smooth(till - 3.5, till, x));
         return 8.6 + 3.0 * over * down;
     };
+    const auto way_in = [&](double x) { return smooth(from, from + 3, x) * (1 - smooth(till - 3, till, x)); };
     for (int row = 0; row < kDown && has_quilt; row++) {
         for (int i = 0; i < kAcross; i++) {
             const double x = lerp(from, till, i / double(kAcross)), wide = (till - from) / kAcross, y = lerp(back + 1.4, front - 0.6, row / double(kDown)), deep = (front - back - 2) / kDown;
             const int which = static_cast<int>(4 * hash(i + 7 * row, is_hers, 407));
             if (has_child) {
                 to.surface(5, 5, wool(kChild[which], 0.86 + 0.2 * hash(i, row, 409)), [&](double across, double way) {
-                    const double px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), seam = 0.5 * std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.5);
-                    return Vector{px, py, lies(px, py) - 0.35 + seam};
+                    const double px = x + across * (wide + 0.05), py = y + way * (deep + 0.05), seam = 0.34 * std::pow(std::sin(kPi * across) * std::sin(kPi * way), 0.5);
+                    const double folds = 0.9 * (noise(px / 2.1 + py / 5, py / 4.5, 561) - 0.5) + 0.5 * (noise(px / 1.1, py / 1.6, 562) - 0.5);  // washed thin, it falls into creases
+                    return Vector{px, py, lies(px, py) - 0.3 + seam + folds * (0.45 + 0.55 * way_in(px))};
                 });
                 continue;
             }
@@ -124,12 +126,10 @@ void add_bed(double left, double right, bool is_hers, bool has_quilt, bool has_c
         }
     }
     if (has_child && has_quilt) {  // Its upper edge is folded back, as one does it for a child.
-        std::vector<Modeller::Knot> fold;
-        for (int i = 0; i <= 8; i++) {
-            const double y = lerp(back + 1.8, front - 1.4, i / 8.0);
-            fold.push_back({{from + 0.5, y, lies(from, y)}, 0.85});
-        }
-        to.rod(fold, wool(Box::kLinen, 0.9));
+        to.surface(6, 16, wool(Box::kLinen, 0.84), [&](double across, double way) {
+            const double y = lerp(back + 1.6, front - 1.2, way), ragged = 0.9 * (noise(y / 1.9, 3, 563) - 0.5), x = from - 0.5 + across * (3.1 + ragged);
+            return Vector{x, y, lies(x, y) + 0.15 + 0.55 * std::sin(kPi * std::min(across * 1.1, 1.0)) + 0.5 * (noise(x / 1.4, y / 1.8, 564) - 0.5)};
+        });
     }
     to.block({left, front - 1.6, 0}, {right, front + 0.6, 7.6}, 0.9, wood(Box::kPlank, 0.95));  // the board over which one climbs in
     to.block({left - 1, front - 1.6, kHigh - 5}, {right + 1, front + 1.0, kHigh - 1.6}, 1.0, wood(Box::kDriftDark, 0.9));

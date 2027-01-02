@@ -256,13 +256,45 @@ void add_ash_jar(const Vector& at, bool is_tied, Modeller& to) {
 
 namespace {
 
+// What a hand has made without a mould: its wall goes in and out, and its rim up and down. `own` makes each one different.
+struct ByHand {
+    double x, y, z, uneven;
+    int own;
+    double chip = -9, chipped = 0;  // at which angle a piece of its rim is missing, and how deep
+    // `up` is 1 at the rim
+    Vector at(double angle, double radius, double high, double up = 0) const {
+        const auto wave = [&](double wide, int which) { return 2 * noise(9 + wide * std::cos(angle), 9 + wide * std::sin(angle), own + which) - 1; };
+        const double out = radius * (1 + uneven * (wave(0.9, 0) + 0.5 * wave(2.6, 1))), gone = chipped * up * std::max(0.0, 1 - std::pow(std::remainder(angle - chip, kTau) / 0.26, 2));
+        return {x + std::cos(angle) * out, y + std::sin(angle) * out * 0.95, z + high + up * uneven * 3.2 * wave(0.8, 2) - gone};
+    }
+    // Its wall from one ring to the next. Rings that go up show its outside, and rings that go down or inwards its inside. `ragged` is how uneven its first edge is, or below 0 its last one.
+    void wall(const std::vector<Dot>& rings, const Paint& paint, double from_up, double to_up, Modeller& to, double ragged = 0) const {
+        const int rows = 2 * (static_cast<int>(rings.size()) - 1);
+        to.shell(28, rows, paint, [&](double across, double way) {
+            const double angle = kTau * across, place = way * (static_cast<double>(rings.size()) - 1);
+            const size_t ring = std::min(static_cast<size_t>(place), rings.size() - 2);
+            const double part = place - static_cast<double>(ring), high = lerp(rings[ring].y, rings[ring + 1].y, part);
+            return at(angle, lerp(rings[ring].x, rings[ring + 1].x, part), high + std::fabs(ragged) * (ragged > 0 ? 1 - way : way) * (noise(9 + 1.9 * std::cos(angle), 9 + 1.9 * std::sin(angle), own + 7) - 0.5), lerp(from_up, to_up, way));
+        });
+    }
+};
+
 // A dish that is open at the top. What is added later covers what was there: so first its inside, then what is in it, and then the wall in front of both.
+// Its foot has never had any glaze, and the rim has lost its own where lips or hands have been.
+struct Dish {
+    double foot, rim, high, thick, bare;  // `bare`: up to where one sees the clay
+    Paint inside, outside, naked, worn;
+};
 template <typename Fill>
-void add_dish(double x, double y, double z, double foot, double rim, double high, const Paint& paint, Modeller& to, Fill&& fill) {
-    const double inside = rim * 0.87;
-    to.turned(x, y, {{rim, z + high}, {inside, z + high + 0.05}, {lerp(foot, inside, 0.55), z + high * 0.5}, {foot * 0.92, z + 0.6}, {0, z + 0.5}}, paint, 0.95);
+void add_dish(const ByHand& hand, const Dish& dish, Modeller& to, Fill&& fill) {
+    const double in = dish.rim - dish.thick, h = dish.high;
+    const auto wide = [&](double part) { return lerp(dish.foot, dish.rim, std::pow(part, 0.8)); };
+    hand.wall({{dish.rim, h}, {in, h + 0.04}}, dish.worn, 1, 1, to);
+    hand.wall({{in, h + 0.04}, {wide(0.6) - dish.thick, h * 0.6}, {dish.foot * 0.9, 0.55}, {0.01, 0.5}}, dish.inside, 1, 0, to);
     fill();
-    to.turned(x, y, {{foot, z}, {foot + 0.2, z + 0.4}, {lerp(foot, rim, 0.7), z + high * 0.55}, {rim, z + high}, {inside, z + high + 0.05}}, paint, 0.95);
+    hand.wall({{dish.foot, 0}, {dish.foot + 0.12, 0.25}, {wide(0.5), h * 0.5}, {wide(0.94), h * 0.94}}, dish.naked, 0, 0.9, to);
+    hand.wall({{wide(dish.bare) + 0.05, h * dish.bare}, {wide(0.7) + 0.06, h * 0.7}, {wide(0.94) + 0.05, h * 0.94}}, dish.outside, 0, 0.9, to, h * 0.3);
+    hand.wall({{wide(0.94), h * 0.94}, {dish.rim, h}, {in, h + 0.04}}, dish.worn, 0.9, 1, to);
 }
 
 // A pod of beans. One sees where each of them lies in it.
@@ -270,6 +302,7 @@ void add_pod(const Vector& middle, double way, double rises, double size, double
     const Vector along{std::cos(way) * size, std::sin(way) * size, rises}, aside{-std::sin(way) * 0.32 * size, std::cos(way) * 0.32 * size, 0};
     const Paint green = painted(Box::kLeafGreen, Matter::kRough, light, 0.72);
     to.rod({{middle - along, 0.2}, {middle - along * 0.55 + aside, 0.5}, {middle + aside * 1.3, 0.56}, {middle + along * 0.55 + aside, 0.5}, {middle + along, 0.16}}, green);
+    to.rod({{middle + along, 0.14}, {middle + along * 1.18 + Vector{0, 0, 0.1}, 0.2}}, wood(Box::kDriftDark, 0.95, 1));  // where it hung
     for (const double part : {-0.5, 0.0, 0.5}) to.ball(middle + along * part + aside * 1.2 + Vector{0, 0, 0.16}, {0.5, 0.5, 0.52}, painted(Box::kLeafGreen, Matter::kRough, light * 1.12, 0.8));
 }
 
@@ -302,32 +335,47 @@ void add_tea(const Tea& tea, bool autumn, double high, Modeller& to) {
         });
     }
     if (autumn || tea.has_pot) {
-        // Its lid has broken, so now it has one of wood. Straw round the handle keeps the heat from her hand. The spout looks to Taper's cup.
+        // Its lid has broken, so now it has one that somebody has cut out of a board. Straw round the handle keeps the heat from her hand. The spout looks to Taper's cup.
         const double x = autumn ? -65.0 : -58.4, y = -69.0;
-        to.rod({{{x - 2.7, y, z + 4.0}, 0.42}, {{x - 4.9, y + 0.3, z + 4.1}, 0.5}, {{x - 5.1, y + 0.3, z + 2.4}, 0.5}, {{x - 3.0, y, z + 1.4}, 0.42}}, clay(Box::kUmber, 1.1));
-        for (int i = 0; i < 5; i++) to.ball({x - 5.05 + 0.05 * std::abs(i - 2), y + 0.3, z + 2.3 + 0.45 * i}, {0.68, 0.68, 0.3}, straw(0.56 + 0.06 * (i % 2)));
-        to.turned(x, y, {{1.8, z}, {2.8, z + 0.8}, {3.38, z + 2.3}, {3.08, z + 3.7}, {2.0, z + 4.6}, {1.7, z + 4.9}, {0, z + 4.9}}, clay(Box::kUmber, 1.18), 0.95);
-        to.plate(oval({x, y}, 1.9, 1.75, 16), {x, y}, z + 4.7, z + 5.3, 0.25, wood(Box::kPlank, 1.05, 1)), to.ball({x, y, z + 5.7}, {0.55, 0.55, 0.5}, wood(Box::kPlankDark, 1, 1));
-        to.rod({{{x + 2.6, y + 0.5, z + 1.9}, 0.8}, {{x + 3.9, y + 0.9, z + 2.9}, 0.6}, {{x + 4.7, y + 1.2, z + 4.5}, 0.45}}, clay(Box::kUmber, 1.18));
+        const ByHand pot{x, y, z, 0.03, 531};
+        const Paint fired = painted(Box::kUmber, Matter::kRough, 1.18, 0.7), sooty = painted(Box::kUmber, Matter::kRough, 0.62, 0.9);
+        to.rod({{{x - 2.7, y, z + 4.0}, 0.42}, {{x - 4.8, y + 0.3, z + 4.2}, 0.5}, {{x - 5.1, y + 0.3, z + 2.5}, 0.52}, {{x - 3.0, y, z + 1.4}, 0.44}}, fired);
+        for (int i = 0; i < 6; i++) to.block({x - 5.75 + 0.07 * std::abs(i - 2), y - 0.4, z + 2.0 + 0.4 * i}, {x - 4.35 + 0.1 * hash(i, 1, 531), y + 1.0 + 0.12 * hash(i, 2, 531), z + 2.37 + 0.4 * i}, 0.18, straw(0.5 + 0.14 * hash(i, 3, 531)));
+        pot.wall({{1.9, 0}, {2.85, 0.8}, {3.38, 2.2}, {3.1, 3.6}, {2.2, 4.5}, {1.75, 4.9}}, fired, 0, 0.3, to);
+        pot.wall({{1.95, 0}, {2.92, 0.8}, {3.42, 2.1}, {3.32, 2.7}}, sooty, 0, 0, to, -1.5);  // It has stood in the ashes every day.
+        Outline lid;
+        for (int i = 0; i < 9; i++) lid.push_back({x + 0.1 + std::cos(kTau * i / 9) * (1.8 + 0.35 * hash(i, 4, 531)), y + std::sin(kTau * i / 9) * (1.65 + 0.3 * hash(i, 5, 531))});
+        to.plate(lid, {x, y}, z + 4.75, z + 5.25, 0.16, wood(Box::kPlank, 0.95, 1));
+        to.block({x - 0.9, y - 0.38, z + 5.1}, {x + 0.75, y + 0.34, z + 5.95}, 0.22, wood(Box::kDriftDark, 1.05, 1));
+        to.rod({{{x + 2.6, y + 0.5, z + 1.9}, 0.85}, {{x + 3.9, y + 0.9, z + 2.8}, 0.62}, {{x + 4.6, y + 1.15, z + 4.2}, 0.5}}, fired);
     }
     if (tea.pods > 0 && !autumn) {
         // The bowl fills up as the heap gets smaller.
         constexpr double kBowl = -65.4, kBowlRow = -66.0;
         const int done = kHeap[4] - kHeap[std::min(tea.pods, 4)];
-        add_dish(kBowl, kBowlRow, z, 1.7, 3.0, 1.9, wood(Box::kDriftDark, 1.05), to, [&] {
+        // She has carved it herself. It has split once, and two bits of wire hold it together.
+        const ByHand bowl{kBowl, kBowlRow, z, 0.045, 541};
+        const Paint cut = wood(Box::kDriftDark, 1.12), used = wood(Box::kPlankDark, 1.2, 1);
+        add_dish(bowl, {1.8, 3.1, 1.9, 0.42, 0.3, used, cut, cut, wood(Box::kDrift, 1.0, 1)}, to, [&] {
             for (int i = 0; i < 8 + done * 2; i++) {
                 const double angle = i * 2.4, far = 0.36 * std::sqrt(static_cast<double>(i)) * (1 - 0.1 * hash(i, 1, 526)), lies = 0.75 + 0.012 * done * (1.4 - 0.3 * far) + 0.35 * smooth(1.2, 2.4, far);
-                to.ball({kBowl + std::cos(angle) * far, kBowlRow + std::sin(angle) * far * 0.9, z + lies}, {0.42, 0.34, 0.3}, painted(Box::kLinen, Matter::kGlaze, 0.8 + 0.16 * hash(i, 2, 526), 0.9));
+                to.ball({kBowl + std::cos(angle) * far, kBowlRow + std::sin(angle) * far * 0.9, z + lies}, {0.42, 0.34, 0.3}, painted(Box::kLinen, Matter::kRough, 0.72 + 0.2 * hash(i, 2, 526), 0.9));
             }
         });
+        constexpr double kSplit = 1.15;
+        const auto on_wall = [&](double angle, double up) { return bowl.at(angle, lerp(1.8, 3.1, std::pow(up / 1.9, 0.8)) + 0.05, up, up / 1.9); };
+        to.rod({{on_wall(kSplit, 1.9), 0.12}, {on_wall(kSplit + 0.05, 1.1), 0.1}, {on_wall(kSplit - 0.03, 0.4), 0.05}}, wood(Box::kIndoors, 0.8, 1));
+        for (const double up : {0.85, 1.4}) to.rod({{on_wall(kSplit - 0.17, up), 0.09}, {on_wall(kSplit + 0.17, up + 0.06), 0.09}}, iron(1.1));
     }
     if (autumn || tea.has_cup) {
-        // Inside it is pale, so that one sees from far away how much is left.
+        // Inside it is pale, so that one sees from far away how much is left. Its glaze has run down and never reached the foot, and a piece of the rim is gone.
         const double x = autumn ? -54.4 : -53.5, y = autumn ? -61.0 : -65.8, full = autumn ? 0 : clamp(tea.cup / 5.0, 0, 1);
-        add_dish(x, y, z, 1.25, 2.4, 3.2, clay(Box::kHuskLight, 1.45), to, [&] {
-            // A dry ring stays at its bottom.
-            const double level = z + lerp(0.62, 2.85, full), wet = full > 0 ? lerp(1.2, 2.02, full) : 0.8;
-            to.turned(x, y, {{wet, level}, {0, level + 0.01}}, painted(Box::kUmber, Matter::kGlass, full > 0 ? 0.62 : 0.9, 1), 0.95);
+        const ByHand cup{x, y, z, 0.035, 551, 0.75, 0.5};
+        const auto glazed = [](double light) { return painted(Box::kHuskLight, Matter::kRough, light, 0.85); };
+        add_dish(cup, {1.3, 2.45, 3.2, 0.34, 0.42, painted(Box::kDaub, Matter::kRough, 1.12, 0.75), glazed(1.3), painted(Box::kHusk, Matter::kRough, 0.95, 0.8), painted(Box::kDaubDark, Matter::kRough, 1.05, 1)}, to, [&] {
+            // At its bottom stays a dark ring that no washing takes away.
+            const double level = lerp(0.62, 2.8, full), wet = full > 0 ? lerp(1.2, 2.04, std::pow(full, 0.85)) : 0.85;
+            cup.wall({{wet, level}, {0.01, level}}, full > 0 ? painted(Box::kUmber, Matter::kGlass, 0.5, 1) : painted(Box::kUmber, Matter::kRough, 0.95, 1), 0, 0, to);
         });
     }
     if (autumn || tea.pods <= 0) return;
