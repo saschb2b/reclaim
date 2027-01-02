@@ -61,6 +61,7 @@ private:
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
         std::vector<float> inside, when, green, low, shade;  // of the water, of what grows, of what stays wet for long and below the trees, at the corners of the cells,
+        std::vector<Span> greens;                 // from when until when each of those corners gets green,
         std::vector<float> edge;                  // how close below an edge that is (edge_at),
         std::vector<float> raised;                // how much the ground is raised there by what covers it (cover.h),
         std::vector<float> litter;                // and how many leaves will lie there in the autumn. Only at her home
@@ -104,6 +105,7 @@ private:
     void follow_straw(const Rules& state, const beyond::Rectangle& seen);  // and the same in the picture
 
     void read(Piece& piece) const;
+    static LandCorner corner_of(const Piece& piece, size_t at);
     // A piece knows how high everything is that stands in it, and so where shadows fall. What reaches over its border counts in the next one, too, and a tree
     // that gets its leaves throws another shadow than before.
     void join();
