@@ -53,6 +53,7 @@ private:
         std::vector<uint8_t> burnt;               // and what is shown of every cell and of those just outside
         std::vector<uint32_t> soot;               // the picture of its ash, with kFine places for a cell across and down,
         std::vector<uint8_t> grain;               // and the grain of the ground there
+        std::vector<float> bed;  // how far inside the water when the lake is full. `inside` is how it stands now
         std::vector<float> inside, when, green, low, shade;  // of the water, of what grows, of what stays wet for long and below the trees, at the corners of the cells,
         std::vector<Span> greens;                 // from when until when each of those corners gets green,
         std::vector<float> edge;                  // how close below an edge that is (edge_at),

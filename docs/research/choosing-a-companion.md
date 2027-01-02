@@ -37,7 +37,7 @@ Whatever has a link is a finding. Helpers have read these pages, and I have not 
 | Shape | Upright, on two legs | Long, on four legs | Low and wide |
 | Moves | Hops behind her | Runs ahead and comes back | Waddles, and is carried when she runs |
 | Character | Curious | Brave, until something moves | Careful, and will not be hurried |
-| Its place | The brim of her hat | Under her coat | On her back |
+| Its place | The brim of her hat | Close beside her boots | On her back |
 | Warns | Flaps | Its grass stands up, and it points | Covers its water |
 | Sleeps as | A lump of clay with a shoot | A clump of grass | A puddle |
 
