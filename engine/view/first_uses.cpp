@@ -105,6 +105,15 @@ void FirstUses::find(Quality quality, Place place, const std::vector<int>& shade
             }
         }
     }
+    // A new program still needs a first draw before anyone has recorded its other uses.
+    if (place != kRooms) return;
+    static constexpr Way page{kRooms, 2, "2612", ""}, mesh{kRooms, 3, "", "", 15, false, true};
+    const auto recorded = names();
+    for (const int shader : shaders) {
+        if (std::find(recorded.begin(), recorded.end(), graphics_.shader_name(shader)) != recorded.end()) continue;
+        const auto vertex = graphics_.vertex_text(shader);
+        uses_.push_back({vertex.find("attribute vec3 in_Position") == vertex.npos ? &page : &mesh, shader});
+    }
 }
 
 static constexpr int kSide = 16;  // pixels

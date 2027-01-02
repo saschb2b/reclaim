@@ -220,6 +220,16 @@ jobs:
             ldd ./reclaim | tee ../libraries
             if grep -Ei 'SDL|libstdc\+\+|libgcc_s|not found' ../libraries; then exit 1; fi
           fi
+      - name: Continue from the title to the camp without a shader cache
+        if: runner.os == 'Linux' && !inputs.programs
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+          MESA_SHADER_CACHE_DISABLE: "true"
+          SDL_AUDIODRIVER: dummy
+          RECLAIM_FILES: ${{ github.workspace }}/game
+        run: |
+          mkdir .build/continue
+          .build/check/game/reclaim --check-continue .build/continue small
       - name: Walk, sweep twice and throw a stone
         if: runner.os == 'Linux' && github.event_name != 'pull_request' && !inputs.programs
         run: |
