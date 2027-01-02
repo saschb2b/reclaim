@@ -71,6 +71,7 @@ public:
     void throw_it(Skill kind);
     void place_ashes();
     void bring_all_water(double days = kLongAgo);  // or as much as comes in so many
+    void sink_lake(int shores);  // so many are bare from now on, out of `kMostShores`
     void wake_old();
     void make_wolves();
     void lie_to(Beast& wolf);
@@ -182,6 +183,7 @@ private:
     void go_in(Person& her, double dt);
     void knock();
     void step_people(double dt);
+    bool wash(Person& one, double dt);
     Point way_round(const Person& one, const Point& seat) const;
     void speak_with(Person& person);
 

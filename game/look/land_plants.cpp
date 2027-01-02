@@ -16,7 +16,7 @@ using namespace beyond;
 void LandModel::plant(Piece& piece, RoomModel& model) {
     using U = Undergrowth;
     Planter planter(piece.top, piece.rows * kCell);
-    U(land_, *cover_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.inside).plant(planter);
+    U(land_, *cover_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.bed).plant(planter);
     model.meadow = planter.take();
     const bool leaves = rooms_.has_leaves();
     std::vector<const Thing*> ledges;
@@ -65,7 +65,13 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             else if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
             else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
             else if (is_awake) when = at_corner(piece.inside, piece, x, y) > 0 ? green + 0.65 + 0.35 * own : green + kTurn[kind].from + kTurn[kind].over * own;  // Reed has to come up from below the water.
-            else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
+            else when = at_corner(piece.bed, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
+            // Where the lake has left its reed, some of it stands dead and the rest is gone. Right at the old shore a little still finds water.
+            if (const double bed = at_corner(piece.bed, piece, x, y); land_.shores_lost && at_corner(piece.inside, piece, x, y) < 0.5 && land_.reed[static_cast<size_t>(land_.at(x, y))] > 0) {
+                const bool is_dead = smooth(-12, 1, bed) > hash(x, y, 46);
+                if (is_awake && kind == MeadowCard::kBlades && is_dead) when = kNeverComes;
+                if (!is_awake && kind == MeadowCard::kStraw && is_dead && hash(x, y, 47) < 0.55) when = kNeverComes;
+            }
             when = std::min(when, kNeverComes);
         }
         // In the pictures of the lighter qualities straw is greener than the straw of the others.

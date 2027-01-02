@@ -30,8 +30,6 @@ constexpr double kUpperLong = 353, kLowerLong = 555, kDitchLong = 377, kMargins 
 }  // namespace
 
 Coming coming_at(double x, double y) {
-    // On the bed of the lake: where the old brook ran, from its mouth to the deepest place and on to the way out
-    static const Line kThread{{1010, 610}, {1004, 648}, {968, 684}, {918, 716}, {880, 770}, {806, 806}, {735, 835}};
     constexpr double kThreadLong = 383, kDeepest = 0.57;
     const double wobble = (noise(x / 38, y / 38, 5) - 0.5) * 14;
     const Beside up = beside(x, y, kUpperBrook), low = beside(x, y, kLowerBrook), thread = beside(x, y, kThread);
