@@ -323,6 +323,7 @@ void LivingPage::finish(int to, Shader shader, int top) {
     put(graphics_, "Near", {near * across, near * down});
     put(graphics_, "Step", static_cast<float>(kApart / (2 * static_cast<double>(kDeep))));
     put(graphics_, "Flash", 0.0f);
+    put(graphics_, "Lit", 0.42f);
     put_texture(graphics_, "Slopes", seen_[1], 0);
     put_texture(graphics_, "Depths", depths_[0], 0);
     const float up = static_cast<float>(top), right = static_cast<float>(wide_), high = static_cast<float>(high_);

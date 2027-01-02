@@ -21,7 +21,7 @@ enum class Read { kEmpty, kReady, kUnknown, kDamaged };
 class Save {
 public:
     explicit Save(std::string folder);
-    static std::string folder();
+    static std::string folder(bool sip = false);
     Read options(Options& into);
     bool write(const Options& options);
     Read load(Rules& into);

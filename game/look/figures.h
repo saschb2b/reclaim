@@ -19,7 +19,7 @@ namespace reclaim {
 
 class Figures {
 public:
-    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kYoung, kHat, kHeld, kKinds };
+    enum Kind : uint8_t { kWolf, kMud, kOld, kDog, kSheep, kBed, kHer, kOkka, kFenna, kTjark, kJelle, kSmall, kYoung, kHat, kHeld, kSip, kTussock, kDry, kDryTussock, kKinds };
 
     explicit Figures(beyond::Graphics& graphics) : graphics_(graphics) {}
     void open(int rows);  // for a picture as high as this
@@ -29,6 +29,7 @@ public:
     const Snorer* snorer = nullptr;                  // whose breath the sixth hill shows, stepped before this
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does,
     const SmallOne* other_one = nullptr;             // and who still lies there as a lump, for that one to pull
+    std::array<SmallOne, 3> lumps;  // on the dry lake, from left to right
     // How much of each third of the earth is still on it (Living::earth). The last one is off before it opens an eye.
     static double earth_on(const SmallOne& small, int third);
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;

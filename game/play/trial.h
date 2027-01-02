@@ -20,7 +20,13 @@ public:
     Trial(const std::string& folder, Film& record) : opening(record), folder_(folder) {}
     ~Trial() { if (film_out_) opening.close(film_out_); }
     Film& opening;
-    bool asleep = false, six = false, hat = false;
+    bool asleep = false, sip = false, six = false, hat = false;
+    // After the first look, let her put the hat back on and the eye return to the heath.
+    int drinker = 2;
+    int pour_at() const { return drinker == 1 ? 604 : 728; }
+    int walk_off() const { return pour_at() + LastSip::wakes + LastSip::gets_up(drinker) + 72; }
+    int sip_steps() const { return (walk_off() + 91) / 2 * 2; }  // the film takes even steps only
+    Input at_lake(int step) const;
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();
     bool film = false, buttons = false, turns = false;

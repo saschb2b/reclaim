@@ -3,6 +3,7 @@ In poses `right` is the gloved hand that strikes (her left one in the game, bone
 import math
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 import taper
 from body import Person
@@ -427,6 +428,103 @@ LANDS = dict(REST, fingers={-1: 0, 1: .5}, shrug={-1: (12, 6), 1: (9, 10)}, loos
              right=palm(-1, (-4.6, -6.4, .85), (0, 0, -1), (-.3, -1, 0), (-1, .5, .3)), left=((3.6, -4.2, 6.6), (.1, -.5, -.8), (.9, -.1, -.2), (1, .4, .1)), knife='hip', wind=(0, .8, 2.2), wick=(0, 1.5, 2.5))
 
 
+# She kneels behind three small ones that have dried out, in the middle and with her face to us. They lie in a row before her, each 10 from the next. Her hat is a wall at the end of it where the wind comes from:
+# its rim stands on the ground there, and her glove holds it. Out of her bare hand comes the water. Her arms are short, so for the ones at the ends she goes over on her knees, and the hat leans over with her.
+# (Kneeling as in the drawings that we looked at: the thigh ahead lies level, the knee behind is right below her hips, and the toes behind it are bent.)
+ROW, NEXT, STANDS_AT = -9.0, 10.0, -15.6  # before her the row, from one to the next, and where the rim stands beyond the last one
+
+
+def wall(leans, grip=46, rim=7.75):
+    """Her hat off her head, and how it is turned. It stands on its rim and leans so far over the row, in degrees. `grip`: so far from its highest place towards her is the side that she has in her glove."""
+    k, g = math.radians(leans), math.radians(grip)
+    high, up = vec(math.sin(k), 0, math.cos(k)), vec(-math.cos(k), 0, math.sin(k))
+    at = vec(STANDS_AT, ROW + 2.6, -.1) + high * rim
+    near = high * math.cos(g) + vec(0, 1, 0) * math.sin(g)
+    return at, np.column_stack([-near, np.cross(up, -near), up])
+
+
+def at_brim(off, far=7.75):
+    """Her glove at its edge: fingers outside, thumb inside."""
+    at, ways = off
+    return at - ways[:, 0] * far + ways[:, 2] * .2, ways[:, 1], unit(ways[:, 0] * .75 + ways[:, 2] * .55), (-1, .2, .35)
+
+
+def beside(leans, goes, **more):
+    """Down on one knee, and so far along the row."""
+    feet = tuple((x + goes, y, z) for x, y, z in ((2.5, -2.9, 0), (-1.5, 4.6, 1.3)))
+    return dict(REST, fingers={-1: .8, 1: .78}, shrug={-1: (10, 0), 1: (4, 4)}, loose=dict(right=0, left=0), feet=feet, toes=((.20, -1, 0), (-.05, -.55, -.85)), knees=((.30, -1, .30), (-.25, -1, -.45)), hat_off=wall(leans), right=at_brim(wall(leans)),
+                knife='hip', wind=(0, -.5, .2), wick=(0, 0, -1), **more)
+
+
+UPRIGHT = (.30, -.10, .95), (-.55, -.80, 0), (1, .2, -.4)
+TIPPED = (-.58, -.34, -.74), (-.45, -.85, .25), (1, .1, -.1)
+# At the far end from the hat, in the middle, and at the hat: waiting with the bottle upright, and pouring. A search has found how she has to lean for both hands to be where they belong
+def leaning(leans, goes, waits, pours):
+    return tuple(beside(leans, goes, hips=hips, below=below, above=above, head=head, left=(at, *held)) for (hips, below, above, head, at), held in ((waits, UPRIGHT), (pours, TIPPED if goes < 2 else ((-.10, -.72, -.68), (-.45, -.60, .62), (1, .1, -.1)))))
+
+
+DOWN_THERE, POURING = zip(leaning(52.5, 3.0, ((3.3, 0, -4.75), (-5, 20, 6.5), (-10.5, 29.5, -2), (30, -40, -2), (9.2, -6.7, 11.0)), ((3.3, 0, -4.75), (-3.5, 19, 6), (-9.5, 30, -.5), (30, -46, -2), (10.2, -6.5, 11.0))),
+                          leaning(35.5, 0, ((-.2, 1.0, -4.75), (.5, 14.5, 0), (0, 28, -.4), (4, -38, 2), (.8, -7.0, 11.0)), ((-.2, 1.0, -4.75), (0, 14, -.4), (0, 28, -.3), (4, -44, 2), (1.6, -7.4, 11.0))),
+                          leaning(16.5, -4.8, ((-4.7, .6, -4.75), (1.5, 16.5, -13.6), (-1.5, 28.5, -13.4), (-15, -40, 8), (-7.8, -7.0, 11.2)), ((-5.2, .6, -4.75), (2.4, 17.6, -13.6), (-4, 30, -13.6), (-14, -46, 8), (-7.8, -7.5, 11.2))))
+BESIDE = DOWN_THERE[1]
+TAKES_HAT = dict(REST, fingers={-1: .5, 1: .6}, shrug={-1: (22, 0), 1: (2, 0)}, loose=dict(right=0, left=.2), hips=(.1, .2, -.5), below=(0, 4, 0), above=(0, 8, 0), head=(4, -6, 4), feet=((1.9, -.9, 0), (-1.5, .6, 0)), toes=((.30, -1, 0), (-.25, -1, 0)),
+             knees=((.25, -1, 0), (-.15, -1, 0)), left=((3.0, -.5, 9.6), (.2, -.3, 1), (-.3, -.3, -.9), (1, .6, -.1)), knife='hip')
+GOES_DOWN = dict(BESIDE, hips=(.3, .8, -2.9), below=(2, 12, -1), above=(4, 20, 1), head=(6, -27, 4), feet=((2.5, -2.9, 0), (-1.5, 4.0, .6)), toes=((.20, -1, 0), (-.10, -.8, -.5)), knees=((.30, -1, .15), (-.20, -1, -.1)), left=((2.4, -4.0, 9.4), (.3, 0, 1), (-.5, -.7, -.2), (1, .4, -.3)))
+
+
+def kneels(t):
+    """Down beside somebody small: her glove takes the brim, the hat goes over to where the wind comes from, and her knee is on the ground before the hat is. `t`: 1 is down."""
+    free = (-5, 0, 8), (0, -1, 0), (0, 0, -1), (-1, 1, 0)
+    body = lambda p: {**{k: v for k, v in p.items() if k != 'hat_off'}, 'right': free}
+    rows = ((0, body(dict(REST, left=TAKES_HAT['left'], knife='hip'))), (.28, body(TAKES_HAT)), (.66, body(GOES_DOWN)), (1, body(BESIDE)))
+    p = through(rows, soft, lambda q: q)(t)
+    goes = soft(min(max((t - .28) / .62, 0), 1))
+    w = Person(p, taper.BUILD)
+    (on, ways), (off, turned) = taper.hat_at(w), BESIDE['hat_off']
+    # Her hand leads, and the hat hangs on it: off her head to the front, for a moment before her breast as one holds a hat, and down at her side. Straight to the side it would go through her neck
+    before = unit(vec(.35, -.80, -.48))
+    crown = unit(vec(0, -.50, .87) - before * (vec(0, -.50, .87) @ before))
+    before = np.column_stack([before, np.cross(crown, before), crown])
+    between_ = lambda a, b, k: a @ Rotation.from_rotvec(Rotation.from_matrix(a.T @ b).as_rotvec() * k).as_matrix()
+    now = between_(between_(ways, before, goes), between_(before, turned, goes), goes)
+    far = 6.5 + 1.25 * goes
+    first, last = (np.asarray(at_brim(q, much)[0]) for q, much in (((on, ways), 6.5), ((off, turned), 7.75)))
+    here = (1 - goes) ** 2 * first + 2 * goes * (1 - goes) * vec(-5.4, -6.4, 14.6) + goes ** 2 * last
+    hat = here + now[:, 0] * far - now[:, 2] * .2, now
+    at = at_brim(hat, far)
+    rises = soft(min(t / .26, 1))
+    if rises < 1:
+        here = tuple(np.asarray(q, float) for q in taper.on_hip(REST))
+        arc = vec(-2.4, -1.4, 0) * 4 * rises * (1 - rises)
+        # A hand turns over and is never for one moment without a way
+        held = lambda grip, out: np.column_stack([unit(grip), unit(out - unit(grip) * (out @ unit(grip))), np.cross(unit(grip), unit(out - unit(grip) * (out @ unit(grip))))])
+        now = between_(held(*here[1:3]), held(*at[1:3]), rises)
+        at = here[0] * (1 - rises) + np.asarray(at[0]) * rises + arc, now[:, 0], now[:, 1], here[3] * (1 - rises) + np.asarray(at[3], float) * rises
+    return dict(p, right=at, hat_off=hat, wind=(0, -.5 * goes, .2), wick=(0, 0, -1.0 * goes))
+
+
+def pours(there):
+    """As long as somebody wants it: she breathes, looks, and what comes out of the bottle gets a little more and a little less."""
+    def at_time(t):
+        b, late, p = math.sin(two * t), math.sin(two * t - .9), POURING[there]
+        at, grip, *rest = p['left']
+        return dict(p, above=(p['above'][0], p['above'][1] + 1.2 * b, p['above'][2]), head=(p['head'][0] + 2 * late, p['head'][1] + 1.5 * b, p['head'][2]),
+                    left=(tuple(np.add(at, (.10 * late, .05 * b, .12 * b))), (grip[0], grip[1], grip[2] - .07 * late), *rest), wind=(.1 * b, -.5, .2), wick=(0, 0, -1))
+    return at_time
+
+
+def stays(there):
+    """Down there with the bottle upright, before it and between two times."""
+    def at_time(t):
+        b, p = math.sin(two * t), DOWN_THERE[there]
+        return dict(p, above=(p['above'][0], p['above'][1] + 1.0 * b, p['above'][2]), head=(p['head'][0], p['head'][1] + 1.2 * math.sin(two * t - .9), p['head'][2]), wind=(.1 * b, -.5, .2))
+    return at_time
+
+
+def begins_to_pour(t):
+    return mix(BESIDE, POURING[1], soft(t))
+
+
 def hurt_after(t):
     p = keys(((0, hurt(0)), (.24, LANDS, fast_in), (.36, dict(LANDS, hips=(.4, 1.3, -4.7), above=(-16, 47, 6), wind=(0, .3, -.6))), (.62, dict(LANDS, hips=(.3, .9, -4.1), above=(-12, 36, 5))), (1, REST)))(t)
     k = (t - .36) / .34  # her head goes from side to side
@@ -768,6 +866,14 @@ MOVES = {
     **{name: dict(pose=hook(at), seconds=.5, loop=True) for name, at in HOOKS_TO.items()},
     **{name: dict(pose=led(rod(*at), 15), seconds=4 / 16) for name, at in RODS_TO.items()},
     'powder': dict(pose=led(powder, 25), seconds=5 / 12),
+    'kneels_first': dict(pose=kneels, seconds=1.4, look=.3, faces=((0, 'open', 'open', 'small'), (.4, 'worried', 'worried', 'small'))),
+    # In the picture west and east of the middle one. The game mixes them (HeroMoment::along).
+    **{'kneels' + where: dict(pose=stays(i), seconds=2.6, loop=True, look=0, faces=((0, 'worried', 'worried', 'small'),)) for i, where in enumerate(('_west', '', '_east'))},
+    **{'pours' + where: dict(pose=pours(i), seconds=2.6, loop=True, look=0, faces=((0, 'worried', 'worried', 'small'),)) for i, where in enumerate(('_west', '', '_east'))},
+    'pours_first': dict(pose=begins_to_pour, seconds=.4, look=0, faces=((0, 'worried', 'worried', 'small'),)),
+    'pours_glad': dict(pose=pours(1), seconds=2.6, loop=True, look=0, faces=((0, 'open', 'open', 'smirk'), (.35, 'glad', 'glad', 'smirk'), (.75, 'open', 'open', 'smirk'))),
+    **{name: dict(pose=lambda t: kneels(1 - t), seconds=1.2, look=.3, faces=((0, *face), (.7, 'open', 'open', 'smile')))
+       for name, face in (('kneels_after', ('worried', 'worried', 'small')), ('pours_after', ('open', 'open', 'small')), ('pours_glad_after', ('open', 'open', 'smirk')))},
     'hurt_first': dict(pose=hurt_first, seconds=9 / 60),
     'hurt': dict(pose=hurt, seconds=.2, loop=True),
     'hurt_after': dict(pose=hurt_after, seconds=38 / 60),

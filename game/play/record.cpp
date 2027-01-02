@@ -1,4 +1,4 @@
-// Journeys 1 to 16. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 17. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 16;
+constexpr uint8_t kJourney = 17;
 
 class Record {
 public:
@@ -180,6 +180,17 @@ public:
             field(lost);
             if (lost > (home ? 0 : kMostShores)) return false;
             m.shores_lost = lost;
+        }
+        if (file_[4] >= 17) {
+            auto& sip = r.sip;
+            field(sip.phase);
+            if (sip.phase != LastSip::kAway) {
+                fields(sip.at, sip.ticks, sip.held, sip.hand);
+                if (home || sip.phase > LastSip::kPour || sip.at < -1 || sip.at > 2 || (sip.given() && sip.at < 0) ||
+                    sip.ticks < 0 || sip.ticks > LastSip::gets_up(sip.at) || (sip.phase == LastSip::kPour && sip.ticks >= LastSip::wakes) || sip.held < 0 || sip.held > 61 ||
+                    sip.hand < LastSip::place(0) || sip.hand > LastSip::place(2)) return false;
+                if (read_) sip.pose(r.hero);
+            }
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;

@@ -11,8 +11,12 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held", "sip", "tussock", "small-dry", "tussock-dry"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
+
+bool is_small(Figures::Kind kind) {
+    return kind == Figures::kSmall || kind == Figures::kDry || kind == Figures::kSip || kind == Figures::kTussock || kind == Figures::kDryTussock;
+}
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
 
@@ -464,12 +468,26 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     shown.line = smooth(0.4, 1, small.up);
     shown.presses = 8 * smooth(0, 0.3, small.up);  // It is so low that a tuft right before it hides half of it.
     constexpr double kHurries = 120, kCalms = 95, kHalts = 1.1;
-    constexpr double kLump = 0.4;  // Its shadow is as dark as its line is wide, so a lump has a little of both.
+    constexpr double kLump = 0.95;  // A firm shadow, just below 1 so the earth still takes the light of the ground.
     shown.over = 0.2;
     const auto was = [&](const char* name) { return std::strcmp(one.shown.name, name) == 0; };
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double at, double over = 0.12) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(at / lasts, 0.0, 1.0), shown.over = over; };
     for (int i = 0; i < 3; i++) shown.earth[i] = earth_on(small, i);
+    if (state.sip.phase != LastSip::kAway) {
+        // The crust and the body under it face the same way when the earth starts to fall.
+        const double dry = one.kind == kSip ? 8 : one.kind == kTussock || one.kind == kDryTussock ? 62 : -15;
+        if (small.does == SmallOne::kLies) shown.turned = dry;
+        if (small.does == SmallOne::kWakes) shown.turned = dry + std::remainder(shown.turned - dry, 360.) * smooth(2.8, 4.5, small.t);
+        if (one.kind == kSip) {  // Still only a dry pose for the flat one.
+            shown.name = "lies", shown.line = kLump;
+            return shown;
+        }
+        if (one.kind == kTussock && small.does == SmallOne::kWakes && state.sip.ticks >= LastSip::first_look) {
+            once("sees_her", LastSip::together(1) / 60., (state.sip.ticks - LastSip::first_look) / 60.);
+            return shown;
+        }
+    }
     const double wind = small.blown(state);
     const double blows = smooth(0.05, 0.9, wind) * (0.8 + 0.2 * std::sin(time_ * 9.1) * std::sin(time_ * 5.3));
     shown.wind_x = blows * std::cos(state.wind.a), shown.wind_y = blows * std::sin(state.wind.a);
@@ -514,7 +532,8 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     one.back += (what.back - one.back) * (is_new ? 1 : std::min(1.0, seconds * 30));
     const double facing = what.turned * kPi / 180;
     one.x = one.lies == One::kInPieces ? one.fell_x : body.x - one.back * std::sin(facing), one.y = one.lies == One::kInPieces ? one.fell_y : body.y - one.back * std::cos(facing);
-    const HeroBody::Movement* const movement = kind.body.movement(what.name);
+    const HeroBody::Movement* movement = kind.body.movement(what.name);
+    if (!movement && one.kind == kSip) movement = kind.body.movement("stands");
     if (!movement) return;
     if (what.lasts > 0) one.phase = std::min(what.part, 1.0);
     else if (movement->ahead > 0) one.phase = std::fmod(one.phase + one.pace * seconds / static_cast<double>(movement->ahead), 1);
@@ -533,7 +552,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     // The grass does not jump.
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || (one.kind == kSmall && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || (is_small(one.kind) && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
     if (one.kind == kWolf && one.number == kSnorer) one.living.lain = one.living.line;  // It oversleeps, and one sees on which side.
     std::copy_n(what.earth, 3, one.living.earth), one.living.cracks = static_cast<float>(what.cracks);
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
@@ -690,8 +709,19 @@ void Figures::step(const Rules& state, double seconds) {
         hat.x = state.hat.at.x, hat.y = state.hat.at.y;
         go(kHat, 0, hat, state.hat);
     }
-    if (small_one) go(kSmall, 0, *small_one, *small_one, state);
-    if (other_one) go(kSmall, 1, *other_one, *other_one, state);
+    if (state.sip.phase != LastSip::kAway) {
+        constexpr Kind asleep[] = {kSip, kDryTussock, kDry}, awake[] = {kSip, kTussock, kSmall};
+        for (size_t i = 0; i < lumps.size(); ++i) {
+            lumps[i].at_lake(state, static_cast<int>(i), seconds);
+            const bool dry = lumps[i].does == SmallOne::kLies;
+            const Kind body = dry ? asleep[i] : awake[i];
+            if (asleep[i] != awake[i]) find(dry ? awake[i] : asleep[i], static_cast<int>(i)).shown.is_there = false;
+            go(body, static_cast<int>(i), lumps[i], lumps[i], state);
+        }
+    } else {
+        if (small_one) go(kSmall, 0, *small_one, *small_one, state);
+        if (other_one) go(kSmall, 1, *other_one, *other_one, state);
+    }
 }
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {
@@ -732,7 +762,7 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         const double foot = one.y + kFeet;
         stand.spot.y = stand.spot.foot = stand.spot.order = foot;
         stand.spot.z = one.shown.up - one.shown.buried + state.land.height_at(one.x, one.y);
-        stand.touch.x = one.x, stand.touch.y = one.kind == kSmall ? one.y - 1.5 : foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
+        stand.touch.x = one.x, stand.touch.y = is_small(one.kind) ? one.y - 1.5 : foot, stand.touch.half = one.shown.half, stand.touch.deep = one.shown.deep, stand.touch.air = stand.touch.parted = one.shown.up;
         if (one.kind == kWolf && one.blow.is_on()) {  // Its rim is off the ground on the side of the blade.
             constexpr double kAside = 5;
             const double leans = one.blow.leans();

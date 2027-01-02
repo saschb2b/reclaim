@@ -1,0 +1,1 @@
+- **Taper takes her hat off.** Below it her hair is combed back into the tail, and the hat is hollow with a lining. She can kneel down, stand the hat on the ground against the wind, and pour water out of a small bottle.

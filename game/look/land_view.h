@@ -66,6 +66,7 @@ public:
     void look_closely(double x, double y, double size) { close_to_ = {x, y}, close_ = size; }  // at one place, so many times as large. Less than 1: no longer
     double magnification() const { return closer_; }
     beyond::Quality quality() const { return quality_; }
+    const SmallOne& lump(int which) const { return figures_.lumps[static_cast<size_t>(which)]; }
     void go_with(const SmallOne* one, const SmallOne* other = nullptr) { figures_.small_one = one, figures_.other_one = other; }  // Nobody goes with her until somebody says so.
     const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
     int64_t steps() const { return steps_ % 100000; }  // the time of the gusts that one sees (view/wind.h)

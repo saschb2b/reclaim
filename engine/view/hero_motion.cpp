@@ -54,6 +54,9 @@ constexpr Plan kPlans[HeroMoment::kActs] = {
     {"Descending_Bottom2", false, "down_4", Runs::kByPicture, 5, true},
     {"Dodge", true, "dodge", Runs::kByPicture, 2, true},
     {"Run", true, "run", Runs::kByWay, 7, false, "guard"},
+    {"Kneel", false, "kneels", Runs::kByTime, 6, true},
+    {"Pour", false, "pours", Runs::kByTime, 6, true},
+    {"PourGlad", false, "pours_glad", Runs::kByTime, 6, true},
 };
 // Who sets something in motion does it from the middle of the body, and the rest comes after it, joint by joint (.claude/skills/characters/references/skeleton.md): so much longer each takes, and so many degrees it may swing on.
 constexpr struct {
@@ -180,6 +183,15 @@ InDoorway InDoorway::of(const HeroMoment& moment, bool from_behind) {
 
 bool HeroMotion::has_way(HeroMoment::Act act) { return act >= 0 && kPlans[act].has_way; }
 
+bool HeroMotion::kneels() const { return now_ && (now_->name.rfind("kneels", 0) == 0 || now_->name.rfind("pours", 0) == 0); }
+
+bool HeroMotion::has_hat_off() const {
+    constexpr double kTaken = 0.36;  // the hat has left her head (taper_moves.kneels)
+    if (!kneels()) return false;
+    const auto ends = [&](const char* with) { return now_->name.size() > 6 && now_->name.compare(now_->name.size() - 6, 6, with) == 0; };
+    return now_->name == "kneels_first" ? part_ > kTaken : ends("_after") ? part_ < 1 - kTaken : true;
+}
+
 const char* HeroMotion::name_of(HeroMoment::Act act) { return kPlans[act].movement; }
 
 void HeroMotion::begin(const HeroBody& body) {
@@ -242,7 +254,8 @@ const HeroBody::Movement* HeroMotion::next_of(const HeroBody& body, const HeroMo
     constexpr int kMinds = 50;
     const bool is_other = has_begun_ && moment.act != last_.act, rests = moment.act == HeroMoment::kStand && !is_loaded(moment);
     fears_ = moment.sight.kind == HeroMoment::Sight::kDanger ? kMinds : std::max(fears_ - passed, 0);
-    if (moment.dies) {
+    // After pouring she is still down. A second kneels_first would put her hat back on.
+    if (moment.dies || (moment.act == HeroMoment::kKneel && last_.act == HeroMoment::kPour)) {
         once_ = nullptr;
     } else if (is_other) {
         const bool lifted = is_loaded(moment) && last_.act == HeroMoment::kPickUp;  // He sets it down on his hat, and lets go.
@@ -322,6 +335,7 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
         take(body.bone("hat")), take(body.bone("crown"));
         for (const int bone : loose_) take(bone);
     }
+    go_along(body, moment, is_new, passed);
     if (counted && moment.reach != 1) {
         for (const char* name : {"hips", "leg_l", "leg_r", "shin_l", "shin_r", "foot_l", "foot_r"}) {
             const int index = body.bone(name);
@@ -368,6 +382,28 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
     wear(body, moment, is_new ? 100 : passed);
     last_ = moment;
     has_begun_ = true;
+}
+
+// One and the same kneeling in three places of a row. He goes from one to the next on his knees, and gets up from wherever he is.
+void HeroMotion::go_along(const HeroBody& body, const HeroMoment& moment, bool is_new, int passed) {
+    if (!kneels()) {
+        along_ = 0;
+        return;
+    }
+    constexpr double kGoes = 0.13;  // of what is left, in a step
+    const bool is_down = moment.act == HeroMoment::kKneel || moment.act == HeroMoment::kPour || moment.act == HeroMoment::kPourGlad, comes = now_->name == "kneels_first", gets_up = !is_down;
+    if (is_down) along_ += (std::clamp(moment.along, -1.0, 1.0) - along_) * (is_new ? 1 : 1 - std::pow(1 - kGoes, passed));
+    const auto eased = [](double v) { return v = std::clamp(v, 0.0, 1.0), v * v * (3 - 2 * v); };
+    const double much = std::fabs(along_) * (comes ? eased((part_ - 0.55) / 0.45) : gets_up ? 1 - eased(part_ / 0.4) : 1);
+    const auto* const there = body.movement((now_->name.rfind("pours", 0) == 0 ? "pours" : "kneels") + std::string(along_ < 0 ? "_west" : "_east"));
+    if (much <= 0 || !there) return;
+    body.pose(*there, there->loops && !once_ ? static_cast<float>(part_) : 0.0f, loosely_);
+    for (size_t i = 0; i < here_.bones.size(); i++) {
+        HeroPose::Bone& bone = here_.bones[i];
+        const HeroPose::Bone& other = loosely_.bones[i];
+        bone.turn = between(bone.turn, other.turn, static_cast<float>(much));
+        for (int j = 0; j < 3; j++) bone.at[j] += (other.at[j] - bone.at[j]) * static_cast<float>(much);
+    }
 }
 
 // He starts to walk with the foot that is nearer to where he has it, instead of with the same one each time.

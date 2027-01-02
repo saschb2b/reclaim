@@ -170,6 +170,24 @@ void hunted() {
     check(row > 0.85 && row < 0.96, "a hunter 100 pixels behind is still in the picture");
 }
 
+void stays_down(const beyond::HeroBody& body) {
+    using M = beyond::HeroMoment;
+    beyond::HeroMotion motion;
+    motion.begin(body);
+    M shown;
+    shown.act = M::kStand;
+    motion.step(body, shown, 1);
+    shown.act = M::kKneel;
+    for (int step = 0; step < 90; ++step) motion.step(body, shown, 1);
+    for (auto act : {M::kPour, M::kKneel, M::kPourGlad}) {
+        shown.act = act;
+        for (int step = 0; step < 90; ++step) {
+            motion.step(body, shown, 1);
+            check(motion.has_hat_off(), "the hat stays down from the first drop to the first look");
+        }
+    }
+}
+
 void corrections() {
     Hero h;
     RunView view;
@@ -196,6 +214,7 @@ int main() {
         !body.read({file.data(), file.size()}, error)) return 1;
     for (int percent : {20, 35, 50, 75, 100}) walk(body, percent);
     for (Way way : {kRuns, kChanges}) walk(body, 100, way);
+    stays_down(body);
     against_the_edge();
     corrections();
     camera();

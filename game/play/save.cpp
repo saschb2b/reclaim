@@ -10,8 +10,8 @@
 
 namespace reclaim {
 
-std::string Save::folder() {
-    char* path = SDL_GetPrefPath("", "Reclaim");
+std::string Save::folder(bool sip) {
+    char* path = SDL_GetPrefPath("", sip ? "Reclaim-Sip" : "Reclaim");
     std::string result = path ? path : "";
     SDL_free(path);
     return result;
@@ -91,6 +91,7 @@ bool Save::due(const Rules& state) {
         steps_ = 0;
         return true;
     }
+    if (state.sip.phase == LastSip::kPour && state.sip.ticks == 0) steps_ = 45 * 60;
     const bool now = ++steps_ >= 45 * 60 || state.is_home() != home_ || state.awake != awake_ || state.dark != dark_ ||
                      rests_ != state.notes.rests || state.autumn != autumn_ || state.panel.open() != panel_ ||
                      (sitting_ && !state.hero.sits);

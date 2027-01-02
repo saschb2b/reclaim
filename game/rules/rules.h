@@ -20,6 +20,7 @@ public:
 
     void start_home(bool yard = false);
     void start_heath(bool is_awake = false);
+    void start_sip();  // the dry lake alone
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
     bool come_back(double days);  // after so many of ours without her, right after a journey is opened. Returns whether she sits there
@@ -124,6 +125,7 @@ private:
 
     // hero.cpp, skills.cpp
     bool walk_hero(double dx, double dy);
+    void step_sip(double dt, const Input& input);
     void step_hero(double dt, const Input& input);
     void step_roll(double dt);
     void shove_back(Point step);

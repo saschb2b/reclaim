@@ -39,10 +39,22 @@ int opening_pictures(bool six, bool hat) {
     return step / 2 - skip + (six ? 0 : 1);
 }
 
+// Walk in, look along the row, pour and start back.
+Input Trial::at_lake(int step) const {
+    Input in;
+    if (step < 106) in.x = 1;
+    if (step >= 492 && step < 504) in.x = -1;
+    if ((step >= 568 && step < 580) || (drinker == 2 && step >= 640 && step < 652)) in.x = 1;
+    in.act = step == pour_at();
+    if (step >= walk_off() && step < walk_off() + 42) in.x = -1;
+    return in;
+}
+
 bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began) {
-    if (size.width != (hat ? 1280 : 2560) || size.height != (hat ? 720 : 1440)) return opening.end = Film::kSize, false;
+    const bool small = hat || sip;
+    if (size.width != (small ? 1280 : 2560) || size.height != (small ? 720 : 1440)) return opening.end = Film::kSize, false;
     if (!film_out_) {
-        const auto command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart asleep.partial.mp4";
+        const auto command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -preset veryfast -threads 4 -crf 19 -pix_fmt yuv420p -movflags +faststart " + (sip ? "sip.mp4" : "asleep.partial.mp4");
 #ifdef _WIN32
         film_out_ = _popen(command.c_str(), "wb");
 #else
@@ -59,7 +71,7 @@ bool Trial::yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size
 
 bool Trial::finish_yard() {
     std::sort(costs_.begin(), costs_.end());
-    if (FILE* f = std::fopen(path("yard-time.txt").c_str(), "w")) {
+    if (FILE* f = std::fopen(path(sip ? "sip-time.txt" : "yard-time.txt").c_str(), "w")) {
         std::fprintf(f, "%zu pictures including readback. Half below %.2f ms. P99 %.2f ms.\n", costs_.size(), costs_[costs_.size() / 2], costs_[costs_.size() * 99 / 100]);
         std::fclose(f);
     }

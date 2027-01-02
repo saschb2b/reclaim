@@ -52,7 +52,8 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     for (Mark& mark : marks_) mark.lies += seconds;
     marks_.erase(std::remove_if(marks_.begin(), marks_.end(), [](const Mark& mark) { return mark.lies > 9; }), marks_.end());
     blown_.walk(state, seconds);
-    small_ = figures.small_one;
+    row_ = state.sip.phase == LastSip::kAway ? nullptr : figures.lumps.data();
+    small_ = row_ ? row_ + (state.sip.given() ? state.sip.at : 0) : figures.small_one;
     if (small_) shed(*small_);
     const auto rests = [&](Rest& rest, bool is_there, const Point& at) {
         if (is_there) rest = {at, 1};

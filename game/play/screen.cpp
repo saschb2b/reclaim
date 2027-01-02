@@ -248,6 +248,36 @@ void Screen::panel(const Rules& state) {
     ink.hint(Key::kBack, "Back", mid + 37 * s_, h_ * 0.91, hint_, 1);
 }
 
+// Her body carries the bottle. Only the falling water and the sign are on the glass.
+static void pour(Ink& ink, const Rules& state, const LandView& view, beyond::Size size) {
+    const auto& sip = state.sip;
+    using S = LastSip;
+    if (sip.at < 0 || (sip.phase != S::kChoose && sip.phase != S::kPour)) return;
+    const double x = S::place(sip.at), y = S::middle.y, z = state.land.height_at(x, y);
+    const auto there = [&](double across, double down, double high) {
+        const auto p = view.seen(x + across, y + down, z + high);
+        return Point{p.x * size.width, p.y * size.height};
+    };
+    const PageSize page(size.width, size.height);
+    const double s = page.s;
+    if (sip.phase == S::kChoose) {
+        const Point below = there(0, 5, 0);
+        if (sip.hand == x) draw_sign(ink, page, Key::kUse, "Pour", below.x, below.y + 16 * s, 1);
+        return;
+    }
+    const Point lip = there(0, 0, 9);
+    // The flat one holds its bowl in its lap.
+    const Point dent = sip.at == 0 ? there(0.2, 1.4, 1.15) : sip.at == 1 ? there(2.5, 0, 2.5) : there(0, 0, 5);
+    const auto water = [&](double part) { return Point{lerp(lip.x, dent.x, part), lerp(lip.y, dent.y, part)}; };
+    const int stream = sip.ticks - S::stream;
+    if (stream > 0 && stream < S::runs + 9)
+        ink.pen({water(smooth(S::runs, S::runs + 9, stream)), water(smooth(0, 9, stream))}, 0.75 * s, 0x7adaff, 1);
+    for (const int drop : S::drops) if (sip.ticks >= drop - 11 && sip.ticks <= drop) {
+        const double a = (sip.ticks - drop + 11) / 11.;
+        ink.pen({water(a * a), water(a * a + 0.12)}, 1.1 * s, 0x69d8ff, 1);
+    }
+}
+
 void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
     const auto before = g_.settings();
     g_.set_filter(true);
@@ -256,7 +286,8 @@ void Screen::draw(const Rules& state, const LandView& view, beyond::Size size) {
     s_ = std::max(0.5, std::min(std::round(stage_ / 120 + 0.02) / 2, w_ / 184));
     const double pixels = std::max(14. / 11, std::min(w_ / 400, h_ / 300) * 0.6);
     hint_ = 11 * (pixels < 1.75 ? pixels : std::round(pixels));
-    if (state.panel.open()) panel(state);
+    if (state.sip.phase != LastSip::kAway && state.sip.phase != LastSip::kSeen) pour(ink, state, view, size);
+    else if (state.panel.open()) panel(state);
     else if (state.cut.kind == Cut::kFade) {  // Nobody says anything in the dark.
         const auto& cut = state.cut;
         const double dark = clamp(std::min(cut.t, cut.hold + 1.2 - cut.t) / 0.6, 0, 1);

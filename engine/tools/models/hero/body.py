@@ -307,12 +307,12 @@ def put(cut, part, shape, points, more, matter, each=0.15):
     cut.later.append((cut.part, lambda: [piece(shape, points, more, each, matter)]))
 
 
-def head_on(cut, w, face, hair=(), marks=(), low=-.10, each=.014, look=None, keep=None):
-    """A head with its hair on a body. `keep(places)` says how far places lie outside of what may be seen."""
+def head_on(cut, w, face, hair=(), marks=(), low=-.10, each=.014, look=None, keep=None, rest=None):
+    """A head with its hair on a body. `keep(places)` says how far places lie outside of what may be seen. `rest`: the part and more surfaces for what a hat hides, which is there when it is off."""
     size, ways = w.b['head'], w.head_ways
     jobs = [('head', lambda: face.pieces(each, look, low)), ('marks', lambda: list(marks))] + [(part, job) for part, job in hair]
 
-    def set_on(job, trimmed):
+    def set_on(job, trimmed, keep=keep):
         def done():
             out = []
             for places, triangles, normals, names in job():
@@ -326,6 +326,11 @@ def head_on(cut, w, face, hair=(), marks=(), low=-.10, each=.014, look=None, kee
     for part, job in jobs:
         cut.begin(part)
         cut.later.append((cut.part, set_on(job, part != 'marks')))
+    if rest:
+        part, more = rest
+        cut.begin(part)
+        for job in [job for _, job in hair[1:]] + list(more):  # without the first: its plain cap, which is there where the hat ends
+            cut.later.append((cut.part, set_on(job, True, lambda q: -keep(q) - .30)))  # a little of both, so that no gap is seen between them
 
 
 ONLY = ()  # what the parts begin with that are to be made; nothing: all (part_show.py)

@@ -4,6 +4,8 @@
 #include <filesystem>
 
 #include "game/play/journey.h"
+#include "game/play/hand.h"
+#include "game/rules/small_one.h"
 #include "game/rules/bench.h"
 #include "game/play/save.h"
 #include "core/zip.h"
@@ -55,6 +57,91 @@ bool plays(const std::string& path, bool keys) {
     devices.stop();
     std::printf("%d saves, %d rests, ashes %d, arrival %d, garden %d\n", saves, rests, ashes, arrived, garden);
     return ok && under && rests && ashes && arrived && garden;
+}
+
+// Come back empty-handed. Leave the game before, during and after the sip.
+bool at_lake(const std::string& path, bool keys) {
+    using S = LastSip;
+    Save save(path);
+    Rules g;
+    if (save.load(g) != Read::kReady) return false;
+    beyond::Input devices;
+    devices.start(false);
+    if (!keys) devices.controllers.add_script({}, beyond::ControllerKind::kXbox);
+    Hand hand;
+    int tick = 0;
+    const auto play = [&](int steps, Input in = {}) {
+        for (int i = 0; i < steps; i++) {
+            if (keys) {
+                devices.keyboard.set(binding(Key::kLeft).arrow, in.x < 0);
+                devices.keyboard.set(binding(Key::kRight).arrow, in.x > 0);
+            }
+            Input pressed = in;
+            if (keys) pressed.x = 0;
+            press(devices, keys, pressed);
+            devices.begin_step(tick++);
+            g.events.clear();
+            g.step(1. / 60, hand.read(devices, g));
+        }
+    };
+    const auto reload = [&] { return save.write(g) && save.load(g) == Read::kReady; };
+    const auto fail = [&](int line) {
+        std::printf("sip line %d, step %d, phase %d, at %d, sits %d, %.1f %.1f\n", line, tick, g.sip.phase, g.sip.at, g.hero.sits, g.hero.x, g.hero.y);
+        return false;
+    };
+    for (int who = 0; who < 3; who++) {
+        g.start_sip();
+        play(165, {1});
+        if (g.sip.phase != S::kKneel || !g.hero.sits || g.hero.care != Hero::kKneels) return fail(__LINE__);
+        if (g.hero.x != S::middle.x || g.hero.y != S::middle.y - 9 || g.hero.dir != kPi / 2) return fail(__LINE__);
+        play(80, button(&Input::skip));
+        if (g.sip.phase != S::kChoose || g.sip.at != -1) return fail(__LINE__);
+        play(1, button(&Input::act));
+        play(60, button(&Input::skip));
+        if (g.sip.phase != S::kLeave || g.hero.sits || g.hero.care != Hero::kNotNow) return fail(__LINE__);
+        play(45, {1});
+        SmallOne small;
+        small.at_lake(g, 0, 1. / 60);
+        if (g.sip.phase != S::kWaiting || small.blown(g) < 0.1) return fail(__LINE__);
+        play(420, {-1});
+        if (g.sip.at != -1 || !g.hero.sits || g.sip.phase != S::kChoose) return fail(__LINE__);
+        play(1);
+        play(40, {who == 2 ? 1. : -1.});
+        play(1);
+        // A second tilt at the edge cannot wrap round. A held tilt in the middle cannot repeat.
+        play(40, {who == 0 ? -1. : 1.});
+        play(60 * 70);
+        if (g.sip.at != who || g.sip.phase != S::kChoose || !reload() || g.sip.hand != S::place(who)) return fail(__LINE__);
+        if (g.hero.care != Hero::kKneels || g.hero.along != (who - 1) * 10) return fail(__LINE__);
+        save.due(g);
+        play(1, button(&Input::act));
+        if (g.sip.phase != S::kPour || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
+        if (g.hero.care != Hero::kPours || g.hero.along != (who - 1) * 10) return fail(__LINE__);
+        play(S::drops[2], {1});
+        if (g.hero.care != Hero::kPours) return fail(__LINE__);
+        play(1, {1});
+        if (g.hero.care != Hero::kKneels) return fail(__LINE__);
+        play(S::wakes - S::drops[2] - 1, {1});
+        if (g.sip.phase != S::kWake || !g.hero.sits || g.hero.care != Hero::kKneels) return fail(__LINE__);
+        play(287, {1});
+        if (g.hero.care != Hero::kKneels) return fail(__LINE__);
+        play(1, {1});
+        if (!reload() || g.sip.ticks != 288 || !g.hero.sits || g.hero.care != Hero::kIsSeen || g.hero.along != (who - 1) * 10) return fail(__LINE__);
+        for (int i = 0; i < 3; i++) {
+            small.at_lake(g, i, 1. / 60);
+            if (small.blown(g) || small.does != (i == who ? SmallOne::kWakes : SmallOne::kLies)) return fail(__LINE__);
+            if (i == who && (small.water != SmallOne::kSip || small.dir != std::atan2(g.hero.y - small.y, g.hero.x - small.x))) return fail(__LINE__);
+        }
+        play(who == 1 ? 335 : 119);
+        if (!g.hero.sits || g.hero.care != Hero::kIsSeen) return fail(__LINE__);
+        if (who == 1 && (!reload() || g.sip.ticks != 623 || g.hero.care != Hero::kIsSeen)) return fail(__LINE__);
+        play(1);
+        play(12, {1});
+        if (g.hero.sits || g.hero.care != Hero::kNotNow || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
+    }
+    devices.stop();
+    std::printf("%s: left, middle and right. Left and came back. Thirteen reloads and three first looks.\n", keys ? "keys" : "pad");
+    return true;
 }
 
 bool older(const std::string& path) {
@@ -129,7 +216,7 @@ bool older(const std::string& path) {
         std::string error;
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
-    if (!shorten(10, 2 + 107 + Talk::kMany + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (!shorten(10, 3 + 107 + Talk::kMany + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     if (loaded.land.ground[boards] != Ground::kBoards || loaded.land.grass[boards] != 0) return false;
     // A day after the stone a save comes back in the middle of it. In the older ones all of the water came in the one film, so it is all there.
     Rules brook;
@@ -138,7 +225,7 @@ bool older(const std::string& path) {
     brook.place_ashes();
     for (int step = 0; step < 2 * 60; step++) brook.step(1.0 / 60, {});
     if (!save.write(brook) || save.load(loaded) != Read::kReady || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || !beyond::read_file(path + "/journey", file)) return false;
-    if (!shorten(15, 1) || loaded.land.shores_lost != 0 || !shorten(14, 1) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
+    if (!shorten(15, 2) || loaded.land.shores_lost != 0 || !shorten(14, 1) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
     if (!shorten(13, 0) || loaded.wake != kLongAgo || loaded.cut.on() || !loaded.have[kWind] || loaded.on[kWind] != kSweep || loaded.garden != 1 || loaded.leaves.size() < 6 || loaded.sheep.empty() || loaded.places.size() != 3) return false;
     // The lake comes back as low as it was.
     Rules low;
@@ -146,6 +233,7 @@ bool older(const std::string& path) {
     low.on[kWind] = kRoll;
     low.sink_lake(1);
     if (!save.write(low) || save.load(loaded) != Read::kReady || loaded.land.shores_lost != 1 || loaded.land.depth != low.land.depth) return false;
+    if (!beyond::read_file(path + "/journey", file) || !shorten(16, 1) || loaded.land.shores_lost != 1 || loaded.sip.phase != LastSip::kAway) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -160,8 +248,8 @@ bool older(const std::string& path) {
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 16) return false;
-    for (uint8_t version = 15; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 17) return false;
+    for (uint8_t version = 16; version > 0; version--) {
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
         const size_t drop = version >= 14 ? 1 : version == 13 ? 0 : version == 12 ? 107 + Talk::kMany : version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
@@ -278,7 +366,7 @@ bool talks_on(const std::string& path) {
     g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = 1, g.talk.t = 0;
     std::vector<uint8_t> file;
     if (!save.write(g) || save.load(loaded) != Read::kReady || !loaded.talk.on() || !beyond::read_file(path + "/journey", file)) return false;
-    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 3;  // before time, three places, jar, stool, opening and the lake
+    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 4;  // before time, three places, jar, stool, opening, shore and sip
     int step = 0;
     std::memcpy(&step, file.data() + at, sizeof step);
     if (step != 1) return false;
@@ -349,13 +437,13 @@ bool damaged(const std::string& path) {
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
     const double impossible = -0.5;
-    // After the stool come its two coordinates, the opening part and the checksum.
-    std::memcpy(data.data() + data.size() - 5 - 3 * sizeof(double), &impossible, sizeof(double));
+    // After the stool come its two coordinates, the opening, shore, sip and checksum.
+    std::memcpy(data.data() + data.size() - 7 - 3 * sizeof(double), &impossible, sizeof(double));
     sum();
     if (!reject(Read::kDamaged)) return false;
     const double restored = 0;
-    std::memcpy(data.data() + data.size() - 5 - 3 * sizeof(double), &restored, sizeof(double));
-    data[data.size() - 5] = 255;
+    std::memcpy(data.data() + data.size() - 7 - 3 * sizeof(double), &restored, sizeof(double));
+    data[data.size() - 7] = 255;
     sum();
     if (!reject(Read::kDamaged)) return false;
     data.resize(100);
@@ -382,6 +470,7 @@ int main(int argc, char** argv) {
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
         if (!after_days(path + "/days")) std::puts("days"), ok = false;
         if (!plays(path, keys)) return std::puts("journey failed"), 1;
+        if (!at_lake(path, keys)) return std::puts("last sip failed"), 1;
         for (auto test : {older, yard, talks_on, begins_again, damaged}) {
             if (test(path)) continue;
             std::puts(test == older ? "older" : test == yard ? "opening" : test == talks_on ? "talk" : test == begins_again ? "again" : "damaged");

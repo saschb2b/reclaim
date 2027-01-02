@@ -76,6 +76,9 @@ struct Hero : Body {
     bool braced = false;  // pressing against an edge this step
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
+    bool bare = false;           // has taken her hat off
+    enum Care : int8_t { kNotNow, kKneels, kPours, kIsSeen } care = kNotNow;  // down beside somebody small, with her hat against the wind: waits, pours, and they have looked at her
+    double along = 0;            // and where in the row before her she is at it: pixels from the middle, east is above 0. The next one lies 10 from it.
     Point safe{30, 620};         // where there was firm ground last
 };
 
@@ -341,7 +344,25 @@ struct Notes {
     double dry = 0, green = 0;
 };
 
+// One last sip. Left to right, the flat, the long and the round one.
+struct LastSip {
+    enum Phase : uint8_t { kAway, kWaiting, kKneel, kChoose, kLeave, kWake, kSeen, kPour } phase = kAway;
+    static constexpr Point middle{830, 820}, knees{middle.x, middle.y - 9};
+    static constexpr double place(int i) { return middle.x + 10 * (i - 1); }
+    static constexpr int stream = 24, runs = 144, drops[] = {198, 231, 285}, wakes = 384;
+    static constexpr int first_look = 288;  // the same 4.8 s for all three
+    static constexpr int together(int who) { return who == 1 ? 336 : 120; }  // Tussock stands tall before its grass settles.
+    static constexpr int gets_up(int who) { return first_look + together(who); }
+    int8_t at = -1;  // nobody until the first tilt
+    int ticks = 0, held = 0;
+    double hand = middle.x;
+    bool busy() const { return phase == kKneel || phase == kChoose || phase == kPour || phase == kWake; }
+    bool given() const { return phase == kPour || phase == kWake || phase == kSeen; }
+    void pose(Hero& hero) const;
+};
+
 struct State {
+    LastSip sip;
     Land land;
     std::vector<uint8_t> seen;  // once per cell, even when water comes back
     bool kneels() const { return hero.sits || after_days.sits; }

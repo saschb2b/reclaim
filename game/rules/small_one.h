@@ -40,7 +40,7 @@ public:
     static constexpr double kCallLasts[kCalls] = {0.64, 0.40, 0.48, 0.73, 0.35};  // seconds, as its voice has it (sound/plover.cpp)
     static constexpr double kHoldsBack = 10;  // So long it says nothing else, and what it did not say it does not say later. Only when it is afraid it does not wait.
     static constexpr double kStares = 0.9;  // seconds of a warning before it runs to her,
-    static constexpr double kWaking = 4.8, kGiving = 2.8;  // of getting up, and of giving
+    static constexpr double kWaking = LastSip::first_look / 60., kGiving = 2.8;  // of getting up, and of giving
     static constexpr double kPulling = 2.4, kPull = 1.8;   // seconds for pulling once, and how far that gets somebody
     static constexpr double kSip = 0.35, kGift = 0.25;     // so much she gives it, and so much it gives to the jar
     bool is_there = false;       // Nobody has met it at home.
@@ -52,6 +52,7 @@ public:
     int said[kDoes] = {};        // how often it has begun each
 
     void step(const Rules& game, double dt);
+    void at_lake(const Rules& game, int which, double dt);
     void dry_out();                         // It lies there as a lump. If nobody has met it yet, that is where she comes to this land.
     void drink();                           // A sip for the lump, and it is somebody again.
     void help(SmallOne* other, Point to) { helps_ = other, to_ = to; }  // As long as that one lies there, it wants it over there. Nobody: nullptr
