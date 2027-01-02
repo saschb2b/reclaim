@@ -1,4 +1,5 @@
-"""Writes the woman who raised Taper, or Taper at six, with her skeleton and all movements as one file that Blender and the game open: python her_pack.py [her|young|hats]
+"""Writes one of our people with the skeleton and all movements as one file that Blender and the game open: python her_pack.py [her|young|hats]
+Whoever is built otherwise than the woman who raised Taper has a `Skeleton` of their own in HERO.py, with `names`, `parents`, `at_rest`, `pose`, `local`, `grown` and `weights`, as hats.py has it.
 game/models/living/her.glb, and beside it her-colour.png and her-shape.png. After `python light.py her`. Everything in it is ours."""
 import importlib
 import sys
@@ -51,7 +52,7 @@ def sampled(hero):
 
 def main(hero):
     light, small, bones = Light(hero), Light(hero, True), skeleton(hero)
-    much = np.vstack([bones.weights(one) if hero == 'hats' else weights(bones, one) for one in (light, small)])
+    much = np.vstack([bones.weights(one) if hasattr(bones, 'weights') else weights(bones, one) for one in (light, small)])
     file, *count = bound(hero, light, small, much, bones.names, bones.parents, bones.at_rest, {})
     for name, (r, t, large) in sampled(hero).items():
         q = quaternion(Y_UP @ r @ Y_UP.T)
