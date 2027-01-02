@@ -340,7 +340,7 @@ void LandView::light(const Rules& state, int passed) {
 
 void LandView::set_stands(const Rules& state) {
     stands_.clear();
-    stands_.push_back(taper_.stand(state));
+    if (!state.hero.young) stands_.push_back(taper_.stand(state));
     figures_.add(state, stands_);
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
 }
@@ -353,11 +353,13 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     const int passed = static_cast<int>(std::clamp<int64_t>(steps_ - drawn_, 0, 30));
     drawn_ = steps_;
     follow(state, passed);
+    const bool is_close = close_ >= 1;
+    if (is_close) middle_ = close_to_;
     rooms_.stand_at(state.hero.x, state.hero.y);
     rooms_.turn(state.autumn ? late_autumn() : Season());
     scene_.camera.aim(0);
     constexpr double kNear = 1.5;
-    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
+    scene_.camera.come_near({scene_.camera.width() / 2, scene_.camera.height() / 2, 1}, is_close ? close_ : yard_ ? closer_ : lerp(1, kNear, smooth(0, 1, state.indoors.much)));
     scene_.camera.rise(ground_);
     scene_.begin(middle_.x - Scene::kWidth / 2.0, middle_.y - Scene::kHeight / 2.0, std::max(passed, 1));
     const Atlas& atlas = scene_.atlas;
