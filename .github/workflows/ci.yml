@@ -1,5 +1,5 @@
 name: Checks
-run-name: ${{ inputs.programs && format('Programs for {0} of {1}', inputs.programs, inputs.commit || github.sha) || '' }}
+run-name: ${{ inputs.looks && format('Pictures of {0}', inputs.commit || github.sha) || inputs.programs && format('Programs for {0} of {1}', inputs.programs, inputs.commit || github.sha) || '' }}
 on:
   push:
     branches: [main]
@@ -11,6 +11,8 @@ on:
         description: Windows or Linux. Builds only the programs there, without a single test. `reclaim.py build --github` asks for it
       commit:
         description: Which commit the programs are made of, in full. Without it the newest of the branch
+      looks:
+        description: Beside Linux. One picture on each line, such as `shot noon.png clock=0.5`. `reclaim.py draw` asks for it
 permissions:
   contents: read
 concurrency:
@@ -60,7 +62,7 @@ jobs:
   # The engine and the game with their tests. A draft is built where it is made.
   # Programs alone need only this one job. Twenty run for us at once, and each other job would wait for a place of its own.
   engine:
-    name: ${{ inputs.programs && 'Programs' || 'engine' }} (${{ matrix.os }})
+    name: ${{ inputs.looks && 'Pictures' || inputs.programs && 'Programs' || 'engine' }} (${{ matrix.os }})
     needs: unit
     if: ${{ !cancelled() && (inputs.programs || needs.unit.result == 'success' && !github.event.pull_request.draft && needs.unit.outputs.systems != '[]') }}
     strategy:
@@ -77,6 +79,7 @@ jobs:
       CCACHE_MAXSIZE: 600M
       PROGRAMS: shot small_walk reclaim trace hear
       COMMIT: ${{ inputs.commit || github.sha }}
+      LOOKS: ${{ inputs.looks }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: sources
@@ -94,8 +97,10 @@ jobs:
       - name: Get the Linux build tools and software renderer
         if: runner.os == 'Linux'
         run: |
+          packages=(ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri)
+          if [[ $LOOKS == *.mp4* ]]; then packages+=(ffmpeg); fi
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build libsdl2-dev libegl-dev libgles-dev libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends "${packages[@]}"
       - name: Use MinGW on Windows
         if: runner.os == 'Windows'
         run: |
@@ -138,6 +143,7 @@ jobs:
           if [[ $RUNNER_OS == Linux ]]; then targets+=(engine_tests); fi
           if [[ "${{ inputs.programs != '' }}" == true ]]; then
             targets=()
+            if [[ $LOOKS ]]; then PROGRAMS=$(sed 's/ .*//' <<< "$LOOKS" | sort -u); fi
             for name in $PROGRAMS; do # an older commit may not have all of them
               if ninja -C .build/check -t query "$name" > /dev/null 2>&1; then targets+=("$name"); fi
             done
@@ -149,9 +155,35 @@ jobs:
         with:
           path: .build/ccache
           key: objects-${{ matrix.os }}-${{ github.sha }}
+      # Mesa draws them with the processor, so they say nothing about how fast the game is
+      - name: Draw the pictures
+        if: inputs.looks
+        env:
+          LIBGL_ALWAYS_SOFTWARE: 1
+          SDL_AUDIODRIVER: dummy
+          RECLAIM_FILES: ${{ github.workspace }}/game
+        run: |
+          mkdir pictures
+          cd pictures
+          failed=0
+          while read -ra words; do
+            if [[ ! ${words[0]} ]]; then continue; fi
+            echo "> ${words[*]}" | tee -a said.txt
+            start=$SECONDS
+            timeout 1200 "../.build/check/game/${words[0]}" "${words[@]:1}" < /dev/null 2>&1 | tee -a said.txt || failed=1
+            echo "$((SECONDS - start)) seconds" | tee -a said.txt
+          done <<< "$LOOKS"
+          exit $failed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.looks && !cancelled()
+        with:
+          name: Pictures
+          path: pictures
+          if-no-files-found: error
+          retention-days: 1
       # Whoever takes pictures, films or measurements gets them from here instead of compiling
       - name: Lay the programs together
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !inputs.looks
         run: |
           mkdir programs
           if [[ $RUNNER_OS == Windows ]]; then end=.exe; fi
@@ -159,7 +191,7 @@ jobs:
             if [[ -f .build/check/game/$name$end ]]; then cp ".build/check/game/$name$end" programs/; fi
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !inputs.looks
         with:
           name: Programs-${{ runner.os }}-${{ env.COMMIT }}
           path: programs

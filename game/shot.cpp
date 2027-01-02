@@ -8,7 +8,7 @@
 //   wide= high= (of the picture)  more= (so many pictures, one every `every` steps, as OUT-1.png and so on)
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
-//   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
+//   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)  in_bed=1 (somebody lies under the quilt of the child)  bucket=300,250,0.2 (where it stands, and so many seconds after a knock from the west)  basket=1 (in her arms)  basket=280,250 (on the ground)  young=1
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -200,11 +200,17 @@ int main(int argc, char** argv) {
     rules.hour = number("hour", 0);
     if (given.count("inside")) rules.indoors.much = 1;
     if (!is_yard || given.count("gate")) rules.gate = number("gate", 1);
-    if (given.count("tea")) {  // tea=GRAN,TAPER,SUGAR from 0 to 1, and a spoon is in each cup that is below 0
-        double told[3] = {0.9, 0.9, 0};
-        std::sscanf(word("tea", "").c_str(), "%lf,%lf,%lf", &told[0], &told[1], &told[2]);
-        for (int i = 0; i < 2; i++) rules.tea.in_cup[i] = std::fabs(told[i]), rules.tea.spoon_in[i] = told[i] < 0;
-        rules.tea.sugar = told[2];
+    rules.in_bed = number("in_bed", 0) != 0;
+    if (given.count("bucket")) {
+        rules.bucket.is_there = true;
+        std::sscanf(word("bucket", "").c_str(), "%lf,%lf,%lf", &rules.bucket.at.x, &rules.bucket.at.y, &rules.bucket.since);
+    }
+    if (given.count("basket")) rules.basket = std::sscanf(word("basket", "").c_str(), "%lf,%lf", &rules.basket_at.x, &rules.basket_at.y) < 2, rules.basket_stands = !rules.basket;
+    if (given.count("young")) rules.hero.young = true;
+    if (given.count("tea")) {  // tea=CUP,PODS,HAS_CUP,HAS_POT
+        int told[4] = {0, 0, 1, 1};
+        std::sscanf(word("tea", "").c_str(), "%d,%d,%d,%d", &told[0], &told[1], &told[2], &told[3]);
+        rules.tea.cup = told[0], rules.tea.pods = told[1], rules.tea.has_cup = told[2] != 0, rules.tea.has_pot = told[3] != 0;
     }
     if (given.count("tale")) rules.story.at = static_cast<int>(number("tale", 0)), rules.story.told = static_cast<uint32_t>(number("told", 0));
     if (given.count("foe") && !given.count("foes") && !rules.wolves.empty()) rules.wolves[0].x = rules.hero.x + std::cos(rules.hero.dir) * number("foe", 22), rules.wolves[0].y = rules.hero.y + std::sin(rules.hero.dir) * number("foe", 22);
@@ -337,7 +343,7 @@ int main(int argc, char** argv) {
             if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
         }
         const int ended = wait_for_reader(reader);
-        window.close();
+        view.close(), window.close();
         return ended;
     }
     const int steps = static_cast<int>(number("steps", 30)), at = static_cast<int>(number("at", steps - 8)), more = static_cast<int>(number("more", 0)), every = static_cast<int>(number("every", 30));
@@ -517,7 +523,7 @@ int main(int argc, char** argv) {
     printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     graphics.on_draw = {};
-    window.close();
+    view.close(), window.close();  // in this order: without a context Linux has no functions left to put the land away
     if (check_room && !left) printf("She did not %s the room.\n", entered ? "leave" : "enter");
     return check_room && (!left || late) ? 1 : 0;
 }
