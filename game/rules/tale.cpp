@@ -61,7 +61,7 @@ void Rules::start_heath(bool is_awake) {
         Point west, east;
         bool seat, small;
     } kPeople[] = {
-        {Person::kOkka, {270, 826}, {331, 830}, true, false},
+        {Person::kOkka, {259, 824}, {336, 830}, true, false},
         {Person::kFenna, {346, 738}, {438, 736}, false, true},
         {Person::kTjark, {170, 934}, {262, 934}, false, false},
         {Person::kJelle, {368, 950}, {448, 914}, false, false},
@@ -69,7 +69,7 @@ void Rules::start_heath(bool is_awake) {
     for (const auto& one : kPeople) {
         Person person;
         person.kind = one.kind, person.west = one.west, person.east = one.east, person.seat = one.seat, person.small = one.small;
-        person.x = one.east.x, person.y = one.east.y, person.dir = kPi / 2;
+        person.x = one.east.x, person.y = one.east.y, person.dir = one.seat ? std::atan2(kFire.y - one.east.y, kFire.x - one.east.x) : kPi / 2;
         people.push_back(person);
     }
     dog.there = true;
@@ -241,7 +241,7 @@ Near Rules::reach() const {
         if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || people[i].work != Person::kIdle) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     // On the first evening she comes to Okka past the place to rest, and Okka is the one to ask.
     const bool talks_first = opening == kRiver && waits_for_okka && best.act == Act::kTalk;
     for (size_t i = 0; i < places.size() && !talks_first; i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));

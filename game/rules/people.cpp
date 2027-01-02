@@ -36,9 +36,20 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 // A half circle with their backs to the wind, 24 pixels or more from one to the next. When they change sides, Okka goes round the south of the fire. The others
 // go round the north one after the other, so nobody has to pass anybody. In the west they sit farther north, as the smoke of the near house crosses the south.
 Point Rules::seat_of(Person::Kind who) const {
-    constexpr Point kEast[] = {{34, 19}, {0, -41}, {39, -7}, {25, -30}}, kWest[] = {{-41, -2}, {-40, -28}, {4, -54}, {-20, -46}};  // Okka, Fenna, Tjark and Jelle
+    constexpr Point kEast[] = {{34, 19}, {0, -43}, {39, -7}, {25, -30}}, kWest[] = {{-41, 2}, {-40, -24.5}, {0, -43}, {-26, -46}};  // Okka, Fenna, Tjark and Jelle
     const Point& from = (sits_east() ? kEast : kWest)[who - Person::kOkka];
     return {kFire.x + from.x, kFire.y + from.y};
+}
+
+double Rules::to_wood(const Point& at) {
+    const Point from{at.x - kFire.x, at.y - kFire.y};
+    double least = 1e9;
+    for (const auto& log : kLogs) {
+        const double x = log.to.x - log.from.x, y = log.to.y - log.from.y, along = clamp(((from.x - log.from.x) * x + (from.y - log.from.y) * y) / (x * x + y * y), 0.0, 1.0);
+        least = std::min(least, length(from.x - log.from.x - along * x, from.y - log.from.y - along * y));
+    }
+    for (const Point& stump : kStumps) least = std::min(least, length(from.x - stump.x, from.y - stump.y));
+    return least;
 }
 
 // Taper often rests just south of the fire. Then Okka goes round her and the dog. The others step aside for whoever is in the way, away from the fire.
@@ -67,9 +78,13 @@ void Rules::step_people(double dt) {
         return w.trip == Beast::kToLake || w.trip == Beast::kOut;
     }));
     for (Person& one : people) {
-        if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
+        const bool talking = talk.on() && number == talk.who;
+        one.paused = one.work != Person::kIdle && (talking || (saying.there() && saying.who == number));
+        if (one.paused) one.walks = false;
+        if (talking || one.paused) { number++; continue; }  // The wind can wait.
+        if (one.kind == Person::kOkka && wash(one, dt)) { number++; continue; }
         if ((watch || (!awake && clock >= kToTheFire)) && clock < kDawn) {
-            constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            constexpr Point by_the_road[] = {{339, 815}, {325, 792}, {334, 838}, {300, 779}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;
             const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
@@ -117,7 +132,7 @@ void Rules::step_people(double dt) {
         if (!one.walks) continue;
         const Point& at = one.is_east != one.seat ? one.east : one.west;  // Who sits at the fire sits on its other side.
         if (walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4 && (one.long_way += dt) <= 14) continue;
-        one.walks = false, one.long_way = 0, one.dir = kPi / 2;
+        one.walks = false, one.long_way = 0, one.dir = one.seat ? std::atan2(kFire.y - one.y, kFire.x - one.x) : kPi / 2;
     }
     if (dog.there) {
         dog.t += dt;

@@ -227,7 +227,7 @@ void trips() {
     }
     for (const bool is_dusk : {true, false}) for (const Way way : {kRoad, kWall, kMud, kCareful, kHurries}) {
         const Trip one = travel(is_dusk ? dusks : nights, way);
-        printf("%s, %s. %d/40 there unhurt, one stopped over her %d, jumped down %d, hunted %d, bitten %d, %.1f s\n", is_dusk ? "Dusk" : "Night", kWays[way], one.there, one.stopped, one.jumped, one.called,
+        printf("%s, %s. %d/40 there, one stopped over her %d, jumped down %d, hunted %d, bitten %d, %.1f s\n", is_dusk ? "Dusk" : "Night", kWays[way], one.there, one.stopped, one.jumped, one.called,
                one.bitten, one.seconds);
         if (!is_dusk) bitten[way] = one.bitten;
         if (!is_dusk && way == kRoad) hunted = one.called;

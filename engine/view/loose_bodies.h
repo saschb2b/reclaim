@@ -26,7 +26,13 @@ struct LooseBodies {
         std::vector<Corner> corners;
         std::vector<Body> bodies;
         uint32_t version = 0;
-        void clear() { corners.clear(), bodies.clear(), version++; }
+        // Whoever has the version `before` needs only these quads to have the present one. Without any, all of it is new.
+        struct Part {
+            uint32_t first = 0, count = 0;
+        };
+        std::vector<Part> parts;
+        uint32_t before = 0;
+        void clear() { corners.clear(), bodies.clear(), parts.clear(), version++; }
         // Build it into this, and then say what it is.
         void add(Body body, size_t from) {
             body.first = static_cast<uint32_t>(from / 4), body.count = static_cast<uint32_t>((corners.size() - from) / 4);
@@ -34,6 +40,7 @@ struct LooseBodies {
         }
     };
     Block still, moving;                 // those that stay as they are for a while, and those that do not
+    Block many;                          // and a great number of small ones, of which now and then one comes or goes (Block::parts)
     // The soft dark on the floor right below one, half as wide and deep as it is, and up to 1
     struct Shade {
         double x = 0, y = 0, wide = 1, deep = 1, dark = 0.5;

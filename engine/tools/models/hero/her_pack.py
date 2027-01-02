@@ -1,7 +1,7 @@
-"""Writes one of our people with the skeleton and all movements as one file that Blender and the game open: python her_pack.py [her|young|hats]
-Whoever is built otherwise than the woman who raised Taper has a `Skeleton` of their own in HERO.py, with `names`, `parents`, `at_rest`, `pose`, `local`, `grown` and `weights`, as hats.py has it.
+"""Writes one of our people with the skeleton and all movements as one file that Blender and the game open: python her_pack.py [her|young|hats|okka]
+Whoever is built otherwise than the woman who raised Taper has a `Skeleton` of their own in HERO.py or HERO_bones.py, with `names`, `parents`, `at_rest`, `pose`, `local`, `grown` and `weights`, as hats.py has it.
 game/models/living/her.glb, and beside it her-colour.png and her-shape.png. After `python light.py her`. Everything in it is ours."""
-import importlib
+import importlib.util
 import sys
 from functools import lru_cache
 from multiprocessing import Pool
@@ -13,7 +13,7 @@ from light_show import Light
 from pack import TO, Y_UP, bound, fewer, finished, movement
 from ways import quaternion
 
-EACH = 20  # moments in a second that are worked out: she is never quick
+EACH = 20  # moments in a second that are worked out: nobody here is quick
 
 
 @lru_cache
@@ -23,8 +23,8 @@ def moves(hero):
 
 @lru_cache
 def skeleton(hero):
-    of = importlib.import_module(hero)
-    return getattr(of, 'Skeleton', Skeleton)(of=of)
+    of, own = importlib.import_module(hero), f'{hero}_bones'
+    return getattr(importlib.import_module(own) if importlib.util.find_spec(own) else of, 'Skeleton', Skeleton)(of=of)
 
 
 def moment(job):

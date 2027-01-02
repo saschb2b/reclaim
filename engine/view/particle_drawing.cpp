@@ -325,7 +325,8 @@ void ParticleDrawing::use_shader(const Frame& frame, Kind kind) {
     graphics_.set_shader(shaders_[kind == kSign ? ShaderSet::kSign : kind == kRunning ? ShaderSet::kThread : kind == kFire ? ShaderSet::kFireLine : ShaderSet::kParticle]);
     put(graphics_, "Time", frame.time);
     if (kind == kRunning) put(graphics_, "Beat", {static_cast<float>(std::fmod(frame.time * kSandBeats, kAnew)), static_cast<float>(std::fmod(frame.time * kDustBeats, kAnew))});
-    put(graphics_, "Fine", 1 / std::max(frame.density.down, 1.0f));
+    const float near = frame.camera.is_around() ? 1 : static_cast<float>(frame.camera.near());  // On its ground they are drawn in pixels of the game.
+    put(graphics_, "Fine", 1 / std::max(frame.density.down * near, 1.0f));
     put_texture(graphics_, "Noise", shaders_.pattern(ShaderSet::kNoise), Graphics::kFiltered | Graphics::kRepeated);
 }
 
