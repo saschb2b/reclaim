@@ -282,11 +282,77 @@ The player goes back through the yard alone. It is nearly night, and the wind ha
 
 Gran has waited at the door. They go in together, and it gets dark. What happened in the morning one hears later, when Taper tells it to Okka.
 
+## 5. The gate, three weeks later, an autumn morning
+
+**The player:** sits on the empty bench, sweeps leaves, takes the jar, the ember and the knife, and goes out through the gate.
+**Before:** Taper lives in the house alone. **Afterwards:** she is on her way with the jar, and she may have no water in winter because of it.
+**True:** a woman [took her grandmother's ashes halfway round the world](https://thespinoff.co.nz/society/18-07-2018/travelling-with-the-dead-one-final-journey-with-my-grandmother) to the place where she had been happiest: "In my carry on luggage is a little grey plastic box. On that little grey plastic box is a name." I found no account of neighbours who wanted the ashes to go somewhere else.
+
+| | Wants now | If they do not get it | Why today | Does not say |
+| --- | --- | --- | --- | --- |
+| **Imke,** Harm's mother. The name is a proposal | To take the jar down to the harbour on her cart | She comes there without it, and they give her less water for the farms | The cart goes down today, and only once a month | That she does not like the trade herself |
+| **Harm** | To hear that Taper comes back | He does not know how long he should wait | She leaves | That he would like to live in the house with her. He nearly says it, and Taper thinks that he means the work |
+| **Taper** | To get away before she puts it off again | She stays, and the jar stays on the table | Three weeks are over, and every morning she has said "tomorrow" | That she had asked Gran to wait until breakfast |
+
+**Said straight out:** "I miss her, too."
+**The joke:** none. They smile once, about how much Gran cooked.
+**What comes back:** nothing new.
+
+The first thing one sees is the table in the house. On it stand one cup and a jar with a lid, tied up in a strip of Gran's wrap. There are two stools. One sees them for a few seconds, and then the yard.
+
+Leaves lie all over it. Taper sits on the bench with Gran's hat over her eyes. The place beside her is empty. The player can push up the hat and turn round as often as they like. Nobody is there.
+
+When they get up, the broom leans at the wood pile. If they sweep, prints come out from under the leaves. It has not rained since that evening, and the mud has dried. Two people have walked from the bench to the door side by side, one of them with a stick. If nobody sweeps, the wind uncovers the first of them.
+
+In the house one bed has no blanket. Taper blows on the hearth until something glows, and puts the ember into a small pot. She takes the long knife from beside the door. The sign beside the jar says:
+
+> *Take Gran*
+
+The player carries the jar in both arms across the yard. Outside the gate stands the cart with its barrels. Imke sits on it, and Harm waits at the gate.
+
+> **Harm:** Morning. My mother wants to ask you something. Did you sleep at all?
+> **Taper:** A bit. I have to go today, or I'll never go.
+> **Imke:** I've got room for her on the cart, Taper. We're going down to the harbour this morning.
+> **Imke:** They lay them beside the spring there, with all the others. My father's there, too.
+> **Taper:** Thank you, Imke. But she wanted to go up to the heath, to the stone.
+> **Imke:** There's hardly anybody left up there. Who's going to look after her?
+> **Taper:** I don't know. I promised it to her.
+
+Imke looks at the jar, and then at her barrels.
+
+> **Imke:** Then I can't promise you water for the winter. I'm sorry, I'm not the one who decides that.
+> **Taper:** Who does?
+> **Imke:** The people in the harbour. We get our water from them, and they get our dead. It's always been like that.
+> **Taper:** I'll see about the water when I'm back.
+> **Imke:** All right. She was always good to us. Look after yourself.
+
+She turns the cart round. That takes a while, and Harm stays with Taper.
+
+> **Harm:** This is for you. It's bread and cheese. It should last you two days.
+> **Taper:** That's kind of you.
+> **Harm:** Do you know when you'll be back? It's all right if you don't.
+> **Taper:** Before winter, I think.
+> **Harm:** Good. It's a long winter if you're on your own. I was thinking that maybe I could...
+
+He looks over at the house.
+
+> **Taper:** You don't have to look after everything. It'd be a great help if you fed the hens.
+> **Harm:** I'll feed them, and I'll shut them in at night. You don't have to hurry back because of them.
+> **Taper:** Thank you. There are some eggs in the house. Take them with you.
+> **Harm:** I miss her, too. She always gave me a second plate, even when I said I was full.
+> **Taper:** She did that to everybody.
+
+Harm opens the gate wide, because Taper has the jar in her arms. The player goes through. Nobody has to say goodbye for it to go on: whoever walks off while the others talk hears the line to its end, and Harm calls the rest after her.
+
+Behind the gate the way runs along an edge for a moment. There is no other side to see and no bottom, only pale haze. The dust on the way blows down into it. Then the way turns off towards the heath.
+
 ## What is different from the old opening
 
 - **Gran plays because she wants to sit down,** and Taper plays for the story. So the two scenes hang together.
 - **The sugar, the onions, the goat and "You'll carry me" are gone.** Gran asks for it on the last evening instead.
-- **"My turn", the game with the tree, moves from the last evening to the year in which Taper is twelve.** On the last evening Gran says that she is going to die, and nobody plays after that.
+- **"My turn", the game with the tree, moves from the last evening to the year in which Taper is twelve.** On the last evening Gran says that she is going to die, and nobody plays after that. So the single deep prints in the autumn are gone. Under the leaves one finds the prints of two people who walk to the house.
+- **At the gate Imke wants to take the jar along.** So Taper gives something up for her promise, and she does not know yet what it means.
+- **Nobody jokes about butter.** Harm says that he misses Gran.
 
 ## What three readers said
 
@@ -296,8 +362,8 @@ Three programs that knew nothing else, two Claudes and a Codex, told the first t
 - **They want to know** what happened at the stone, and why Gran stays up afterwards.
 - **They stopped** where it was unclear whether the player or Taper was meant, and at the rule about the cup. Both are mended. One wondered why Gran fills the cup again when an empty one means bedtime. She does it because she does not want to go on with the story.
 
-Three others read all four scenes later, together with what came after them.
+Three others read the whole beginning, up to the first night. What they said stands [on the other page](ON-THE-HEATH.md#what-three-readers-said).
 
 ## What comes next
 
-The gate, on the morning when Taper leaves with the jar, gets written again.
+The gate gets written again after the owner's yes to the story, and so does the page [on the heath](ON-THE-HEATH.md).
