@@ -23,6 +23,30 @@ So the end belongs to both. Had the ashes failed first and the small one saved t
 
 Without the first two nobody knows what it costs. Without the third the spring is a miracle.
 
+## How it carries the water, and what that shows
+
+*Proposal,* by `sidekick`, tried in clay beside Taper.
+
+- **It bends its knees and keeps the bowl still.** Women in Kenya who carry much on their heads with little effort have [a softer step, with more bend in the knee](https://wennergren.org/grantee/andrew-yegian). So its feet hurry and its bowl does not move. The water stays level when it leans back to look up.
+- **From above one sees four amounts, and no more:** full, half, the last sip, empty. The bowl is a funnel, so less water is a smaller blue spot. On the small screen a full bowl is nine pixels wide.
+- **Wind takes crumbs of its clay, and tongues take its water.** That is why it stays with Taper: in her lee nothing comes off it. In the wind the water only shivers, so that one can see from above why a bowl went empty. A sandgrouse that carries water to its chicks does lose it in the air, [about half in half an hour](https://news.mit.edu/2023/scientists-uncover-sandgrouse-hold-water-feathers-0411). We leave that out, because two ways to lose water would be hard to tell apart.
+- **When Taper stands in the wind** it creeps up to her on the side that is calm. In the open it leans over the bowl and holds the rim with both hands, and the water shivers. Behind her the hands come off. So one sees where the lee is without any sign for it.
+- **When it is afraid** it puts both hands over the bowl and leaves its eyes open. It crouches, trembles and looks at what frightens it.
+- **In the rain it does not hide.** The heath has no rain until the end, and then a shower every afternoon. It goes out from behind her, puts both arms down and lets it run over. After that the bowl is full to the brim, and it walks as if on eggs. Where it spills, a leaf comes up.
+
+**What does not work yet.** Three language models, which are not people, saw pictures of 7, 6 (Sheaf) and 12 (Tussock) in clay. They had them in different orders and knew nothing of the game.
+
+| Asked | 7, Last sip | 6, Sheaf | 12, Tussock |
+| --- | --- | --- | --- |
+| Which one is seen first? | 1 | 2 | 0 |
+| Which one makes one smile while it walks? | 1 | 0 | 2 |
+| Which one comes closest to somebody asleep? | 0 | 0 | 3 |
+| Which one would you take along? | 0 | 0 | 3 |
+
+They took 7 for "a walking flower pot", "a glowing egg-lantern" and "a dropped cookie". It walks behind Taper, so one often looks at its back and into the bowl, and its face is on the other side. Asleep it is only a bowl. When the two meet that is wanted: it is a thing until two hands come out of the clay. Later it has to be somebody in its sleep as well. Hands on the rim and feet that stick out could mend both. That has not been tried.
+
+**Another one that people will think of:** the [living jars](https://eldenring.wiki.gg/wiki/Jar-Bairn) in Elden Ring, a pot with arms and legs, one of them a child. Ours is open and one looks into it, it has a face, and there is water in it.
+
 ## What else it explains
 
 **Why the pack is after it.** They hunt because they are thirsty, and it carries the only water in the land. So the attack in which one finds it needs no other reason. When the lake is back they leave it alone.
