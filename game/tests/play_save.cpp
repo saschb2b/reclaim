@@ -91,12 +91,13 @@ bool at_lake(const std::string& path, bool keys) {
     for (int who = 0; who < 3; who++) {
         g.start_sip();
         play(165, {1});
-        if (g.sip.phase != S::kKneel || !g.hero.sits) return fail(__LINE__);
+        if (g.sip.phase != S::kKneel || !g.hero.sits || g.hero.care != Hero::kKneels) return fail(__LINE__);
+        if (g.hero.x != S::middle.x || g.hero.y != S::middle.y - 9 || g.hero.dir != kPi / 2) return fail(__LINE__);
         play(80, button(&Input::skip));
         if (g.sip.phase != S::kChoose || g.sip.at != -1) return fail(__LINE__);
         play(1, button(&Input::act));
         play(60, button(&Input::skip));
-        if (g.sip.phase != S::kLeave || g.hero.sits) return fail(__LINE__);
+        if (g.sip.phase != S::kLeave || g.hero.sits || g.hero.care != Hero::kNotNow) return fail(__LINE__);
         play(45, {1});
         SmallOne small;
         small.at_lake(g, 0, 1. / 60);
@@ -110,13 +111,15 @@ bool at_lake(const std::string& path, bool keys) {
         play(40, {who == 0 ? -1. : 1.});
         play(60 * 70);
         if (g.sip.at != who || g.sip.phase != S::kChoose || !reload() || g.sip.hand != S::place(who)) return fail(__LINE__);
+        if (g.hero.care != Hero::kKneels || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         save.due(g);
         play(1, button(&Input::act));
         if (g.sip.phase != S::kPour || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
+        if (g.hero.care != Hero::kPours || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         play(S::wakes, {1});
         if (g.sip.phase != S::kWake || !g.hero.sits) return fail(__LINE__);
         play(288, {1});
-        if (!reload() || g.sip.ticks != 288 || !g.hero.sits) return fail(__LINE__);
+        if (!reload() || g.sip.ticks != 288 || !g.hero.sits || g.hero.care != Hero::kIsSeen || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         for (int i = 0; i < 3; i++) {
             small.at_lake(g, i, 1. / 60);
             if (small.blown(g) || small.does != (i == who ? SmallOne::kWakes : SmallOne::kLies)) return fail(__LINE__);
@@ -124,7 +127,7 @@ bool at_lake(const std::string& path, bool keys) {
         }
         play(120);
         play(12, {1});
-        if (g.hero.sits || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
+        if (g.hero.sits || g.hero.care != Hero::kNotNow || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
     }
     devices.stop();
     std::printf("%s: left, middle and right. Left and came back. Twelve reloads and three first looks.\n", keys ? "keys" : "pad");

@@ -17,7 +17,7 @@ void Rules::start_sip() {
 void Rules::step_sip(double dt, const Input& input) {
     using S = LastSip;
     const double x = hero.x - S::middle.x, y = hero.y - S::middle.y;
-    const double far = length(std::max(0., std::abs(x) - 12), y);
+    const double far = length(std::max(0., std::abs(x) - 10), y);
     if (!sip.busy()) {
         // After getting up, let her walk clear before she can kneel again.
         if (far > 30) sip.phase = S::kWaiting;
@@ -35,11 +35,11 @@ void Rules::step_sip(double dt, const Input& input) {
     sip.held = input.skip ? std::min(61, sip.held + 1) : 0;
     if (sip.phase == S::kKneel) {
         ++sip.ticks;
-        // Walk round the row on whichever side she came from.
+        // Come round the nearer end if the row is between her and the place to kneel.
         Point to = S::knees;
-        if (x < 19) {
-            to.y = S::middle.y + (y < 0 ? -15 : 15);
-            if (x < -16 && std::abs(y) < 14) to.x = hero.x;
+        if (y > -8) {
+            to.x += x < 0 ? -21 : 21;
+            if (std::abs(x) < 20 && y > 0) to.y = S::middle.y + 12;
         }
         const double dx = to.x - hero.x, dy = to.y - hero.y, d = length(dx, dy);
         if (d > 1 && sip.held != 60 && sip.ticks < 360) {
@@ -47,7 +47,7 @@ void Rules::step_sip(double dt, const Input& input) {
             walk.x = 0.65 * dx / d, walk.y = 0.65 * dy / d;
             return step_hero(dt, walk);
         }
-        hero.x = S::knees.x, hero.y = S::knees.y, hero.dir = kPi;
+        hero.x = S::knees.x, hero.y = S::knees.y, hero.dir = kPi / 2;
         hero.moves = false, hero.run = 0, hero.sits = true;
         if (sip.ticks >= 360 || sip.held == 60) sip.phase = S::kChoose, sip.ticks = 0;
         return;
@@ -64,7 +64,7 @@ void Rules::step_sip(double dt, const Input& input) {
         }
         if (sip.at < 0) return;
         const double to = S::place(sip.at);
-        sip.hand += clamp(to - sip.hand, -100 * dt, 100 * dt);
+        sip.hand += clamp(to - sip.hand, -30 * dt, 30 * dt);
         if (input.act && sip.hand == to) sip.phase = S::kPour;
         return;
     }
