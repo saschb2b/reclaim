@@ -35,9 +35,9 @@ struct Gait {
     double step, aside, right, left, deep, size;
 };
 // Mud that is thrown back behind a boot looks like toes and turns the whole way round, so nothing lies there.
-// One who walked here young has a right foot that points far out. She runs as well, and then her steps are twice as long and her feet almost on one line.
+// One who walked here young has a right foot that points far out. She runs as well, and then her steps are almost four times as long and her feet almost on one line.
 constexpr double kBoot = 0.76;  // as large as the prints that she leaves herself (Scene)
-constexpr Gait kWalks{10, 1.8, 32, 8, 0.85, kBoot}, kRuns{30, 1.0, 32, 8, 1.0, kBoot}, kIsOld{5.5, 2.1, 20, 18, 0.75, 0.92 * kBoot};
+constexpr Gait kWalks{10.5, 1.5, 32, 8, 0.85, kBoot}, kRuns{38, 1.0, 32, 8, 1.0, kBoot}, kIsOld{6.2, 1.9, 20, 18, 0.75, 0.92 * kBoot};
 
 class Tracks {
 public:
@@ -102,7 +102,7 @@ std::vector<OldPrint> prints_of_a_run(const std::vector<Point>& line, int slips)
             continue;
         }
         tracks.step(kRuns, along, left, own);
-        along += i == slips + 1 ? 20 : kRuns.step;
+        along += i == slips + 1 ? 24 : kRuns.step;
     }
     return all;
 }
@@ -113,7 +113,7 @@ std::vector<OldPrint> prints_of_two(const std::vector<Point>& there, const std::
     const double far = trail.whole();
     for (const bool is_old : {false, true}) {
         const Gait& gait = is_old ? kIsOld : kWalks;
-        Tracks tracks(trail, is_old ? -5.5 : 5.5, all);
+        Tracks tracks(trail, is_old ? -9 : 5, all);
         const int steps = static_cast<int>(far / gait.step);
         for (int i = 0; i < steps; i++) tracks.step(gait, far - (steps - i) * gait.step, i % 2, hash(i, is_old ? 5 : 7, 871) * 2 - 1);
         for (const bool left : {false, true}) tracks.step(gait, far, left, 0);  // There they have stood.

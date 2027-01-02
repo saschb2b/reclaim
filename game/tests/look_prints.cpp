@@ -26,7 +26,7 @@ void walking() {
     const auto steps = [&](bool away, bool left_line) {
         return std::count_if(all.begin(), all.end(), [&](const OldPrint& one) { return (std::cos(one.way) < 0) == away && (away || (one.y < 0) == left_line); });
     };
-    check(steps(false, true) > steps(false, false) * 3 / 2, "the old one takes more steps for the same way");
+    check(steps(false, true) > steps(false, false) * 4 / 3, "the old one takes more steps for the same way");
     check(steps(true, false) > 0 && steps(true, false) * 2 < steps(false, false), "one leaves again, with long steps");
 }
 

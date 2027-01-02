@@ -239,7 +239,7 @@ int main(int argc, char** argv) {
     if (given.count("root_on")) rules.have[reclaim::kRoot] = true, rules.on[reclaim::kRoot] = static_cast<int8_t>(skill_of(word("root_on", "")));
     if (const std::string prints = word("prints", ""); !prints.empty()) {
         std::vector<reclaim::OldPrint>& all = rules.land.prints;
-        if (prints == "run") all = reclaim::prints_of_a_run({{995, 560}, {962, 670}, {905, 830}}, 4);
+        if (prints == "run") all = reclaim::prints_of_a_run({{995, 560}, {962, 670}, {905, 830}}, 3);
         else all = reclaim::prints_of_two({{1112, 512}, {1168, 458}, {1206, 412}, {1226, 352}}, {{1235, 358}, {1211, 380}, {1190, 403}, {1135, 449}, {1066, 504}});
         // Nobody sinks into what is not mud.
         all.erase(std::remove_if(all.begin(), all.end(), [&](const reclaim::OldPrint& one) { return rules.land.ground[static_cast<size_t>(rules.land.at(one.x, one.y))] != reclaim::Ground::kBed; }), all.end());
