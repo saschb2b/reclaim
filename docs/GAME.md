@@ -82,7 +82,7 @@ The game begins in the yard of Taper's grandmother, a long time ago. Taper is si
 
 **The game on the bench teaches the law of the heath.** Gran smells and hears by the same rules as the pack. So whoever has learned to reach the bench can also reach the stone, and no further lesson is needed.
 
-**Why Taper goes.** On her last evening Gran asks Taper to take her ashes to the stone on the heath, and Taper promises it. Gran also wants to tell her what happened up there, and Taper asks her to wait until breakfast. By then Gran is dead. So Taper goes because she has promised, and because she wants to know the rest. At the camp she has to tell Okka, who was Gran's best friend and called her Rike. Later she goes down for [a reason of her own](THE-CIRCLE.md#what-drives-taper). *Not built yet.*
+**Why Taper goes.** On her last evening Gran asks Taper to take her ashes to the stone on the heath, and Taper promises it. Gran also wants to tell her what happened up there, and Taper asks her to wait until breakfast. By then Gran is dead. So Taper goes because she has promised, and because she wants to know the rest. At the camp she has to tell Okka, who was Gran's best friend and called her Rike. Then she goes down after the water. [The story](STORY.md) says why, and gives everything away. *Not built yet.*
 
 ## The first land: the heath
 
@@ -148,7 +148,7 @@ It does not say farewell. When the last of the ashes are laid down, it is still 
 
 ## Why the land is like this
 
-It is decided why the springs are dry, why the ground gets up, and what Gran had to do with it. [The circle](THE-CIRCLE.md) has it and gives away the whole story. Its details are still a *proposal*.
+It is decided why the springs are dry, why the ground gets up, and what Gran had to do with it. [The story](STORY.md) has it and gives everything away. Its details are still a *proposal*.
 
 ## Not decided yet
 

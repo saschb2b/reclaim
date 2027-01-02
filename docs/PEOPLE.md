@@ -2,13 +2,15 @@
 
 > **This page says what Gran kept secret, and who else knows a part of it.** Whoever wants to play first should not read it.
 
-2 January 2027, by `story`, from notes of the lead. *Proposal.* What happened fifty years ago and what lies at the bottom is decided, and stands on the page about [the circle](THE-CIRCLE.md#what-gran-did). The rest the owner has not read yet.
+**[The story](STORY.md) is newer than this page, and where the two differ it holds.** Gran's letters, the stone in the spring, Wim and the list of who says "Sleep well" are thrown away there. This page gets written again when the owner has read the story.
+
+2 January 2027, by `story`, from notes of the lead. *Proposal.* The owner has not read it yet.
 
 This page says who the people are, so that everybody writes the same ones. Read the part about a person before you write a line for them, and the skill [writing](../.claude/skills/writing/SKILL.md) as well. The two lines under each name are examples. They do not stand in the game.
 
 ## Fifty years ago
 
-[The circle](THE-CIRCLE.md#what-gran-did) tells it in order. Here is who they were that night. The ages are mine, and nobody in the game has to say them.
+Here is who they were that night. The ages are mine, and nobody in the game has to say them.
 
 - **Geske, Okka's mother, was sixty and healthy.** She kept sheep and was the oldest at the camp. She went up because it was her turn. She told Rike that she did not want to. Okka she only asked whether it could not wait for a year.
 - **Rike was about twenty-five.** She had promised Geske to take her away as soon as the camp was asleep. Then both of them fell asleep.
@@ -37,7 +39,7 @@ About seventy-five when she dies. Her name is Henrike. At home people call her t
 
 Six, twelve, and about twenty-five when Gran dies.
 
-- **Wants:** at six, to have Gran to herself. At twelve, to be with her friends, and she is sometimes short with Gran because of it. At twenty-five, that Gran is well. After that she wants to do what she has promised, and to find out what Gran wanted to tell her. From the second shore on she wants to put an end to [the circle](THE-CIRCLE.md#what-drives-taper).
+- **Wants:** at six, to have Gran to herself. At twelve, to be with her friends, and she is sometimes short with Gran because of it. At twenty-five, that Gran is well. After that she wants to do what she has promised, and to find out what Gran wanted to tell her. She also wants to bring the water home.
 - **Worries about:** that she will be alone in the house. Later, that she could have known the end of the story if she had listened for one more hour.
 - **Knows about Gran:** the story of the stone up to the place where it stops. She does not know that Gran had another name, or a friend, or that somebody died that night.
 - **The others:** Harm is her oldest friend. She has never been to the camp and knows nobody there.

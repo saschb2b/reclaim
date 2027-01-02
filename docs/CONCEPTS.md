@@ -77,7 +77,7 @@ What the people of the heath have built. The wind turns at night, so Prow and Do
 
 ## The bottom
 
-> **These pictures give away the whole story.** Whoever wants to play first stops here. [The circle](THE-CIRCLE.md) tells what they show.
+> **These pictures give away the whole story.** Whoever wants to play first stops here. They were painted for an older end, in which twelve people lived at the wall. [The story](STORY.md) has the newer one.
 
 | What it is, and why | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Painted&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; | Model | &numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;Game&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp;&numsp; |
 | --- | --- | --- | --- |

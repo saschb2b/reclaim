@@ -1,4 +1,4 @@
-"""The bottom of the deep. It gives away the story, see docs/THE-CIRCLE.md.
+"""The bottom of the deep. It gives away the story, see docs/STORY.md.
 
 python tools/paint/bottom.py OUT.png wide|foot|boat|near [small]
 

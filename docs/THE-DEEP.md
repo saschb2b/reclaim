@@ -41,7 +41,7 @@ Each old shore is a ring around the hole and a small land of its own, with every
 
 - **What people have left gets newer further down.** At the edge the stages are grown over. Further down there are pots, a toy, a net that has been mended. At the bottom a fire is still warm. One follows people who followed the water, and with each shore one is closer to them.
 - **Each shore shows the next one:** one light, or one thing that moves. Nobody tells you to go there.
-- **Whatever she unties on the way down floats in the end.** When the sea comes back, a long breath carries her up, past everything that she has seen. So nobody has to climb the whole way back. [The end](THE-END.md) says how far the water rises.
+- **Whatever she unties on the way down floats in the end.** A long breath carries her up, past everything that she has seen. So nobody has to climb the whole way back. Whether the water rises is [decided at the bottom](STORY.md#the-three-ways).
 - **What one brings from above is useful below, and the other way round.** A piece from the heath does something new on a shore, and what one learns below opens something up here.
 
 ## How each shore is built
@@ -85,7 +85,7 @@ The owner wants each layer to have [a structure of its own](DIRECTION.md#what-th
 
 ## The end of the story
 
-[The circle](THE-CIRCLE.md) says why the sea has sunk and what lies at the bottom, and [the end](THE-END.md) what happens there. Whoever wants to find out by playing stops here.
+[The story](STORY.md) says why the sea has sunk, what lies at the bottom, and what happens there. Whoever wants to find out by playing stops here.
 
 - **Each basin on the second shore has grown around one person,** who once slept there. Nobody tells Taper, and she can see that no two are alike.
 - **The wall at the bottom is the largest basin.** It has grown around the first one.
