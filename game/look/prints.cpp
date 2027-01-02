@@ -13,7 +13,7 @@ namespace {
 
 using Box = PaintBox;
 
-// The ground hides whatever lies lower than it does, and in spots also what lies right on top of it. So all of this lies over it: the floor of the hollow a little, and the edge as high as it should be deep.
+// The ground hides whatever lies lower than it does, and in spots also what lies right on top of it. So all of this lies over it: the floor of the hollow a little, and the edge hardly more, or one sees a small bowl that stands there.
 //
 // Where the light comes from over this land for most of a day, on the floor
 constexpr Point kSun{0.71, -0.71};
@@ -35,15 +35,15 @@ void hollow(const ModelSpace& space, Corners& to, double deep, double rim, doubl
             return Modeller::Lit{{at.x * here.x, at.y * here.x, here.y * deep}, 1};
         });
     };
-    rings(2, painted(Box::kThatchDark, Matter::kRough, 0.80, 1), [](const Dot&, double, double, int row) { return row == 0 ? Dot{0.02, 0.45} : row == 1 ? Dot{0.80, 0.45} : Dot{1, 0.60}; });
+    rings(2, painted(Box::kPlankDark, Matter::kRough, 0.80, 1), [](const Dot&, double, double, int row) { return row == 0 ? Dot{0.02, 0.42} : row == 1 ? Dot{0.80, 0.42} : Dot{1, 0.46}; });
     rings(1, painted(Box::kLampIron, Matter::kRough, 0.60, 1), [&](const Dot&, double far, double sunny, int row) {
         const double wide = std::min(0.75 * smooth(-0.35, 0.8, sunny), 0.75 * far);
-        return row == 0 ? Dot{1 - wide / far, 0.72} : Dot{1, 0.95};
+        return row == 0 ? Dot{1 - wide / far, 0.47} : Dot{1, 0.52};
     });
     if (rim <= 0) return;
     rings(2, painted(Box::kDaubDark, Matter::kRough, 0.95, 1), [&](const Dot& at, double far, double sunny, int row) {
         const double left = smooth(0.38, 0.62, noise(own * 97 + 4 + 1.5 * at.x, own * 53 + 4 + 1.5 * at.y, 873)) * (0.12 + 0.88 * smooth(0.3, -0.5, sunny));
-        return row == 0 ? Dot{1, 0.95} : row == 1 ? Dot{1 + 0.45 * rim * left / far, 1} : Dot{1 + rim * left / far, 0.04};
+        return row == 0 ? Dot{1, 0.52} : row == 1 ? Dot{1 + 0.6 * rim * left / far, 0.56} : Dot{1 + rim * left / far, 0.30};
     });
 }
 
@@ -53,10 +53,10 @@ Dot sole(double a, double side) {
     return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * lerp(0.78, 1.16, smooth(-0.7, 0.45, along)) * outer, -along * 1.72};
 }
 
-// What a heel scratches that slides ahead. It begins as nothing and gets broader, up to the boot that stands at its end.
+// What a heel scratches that slides ahead. It begins narrow and gets broader, up to the boot that stands at its end.
 Dot scratch(double a) {
     const double along = std::cos(a);
-    return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.6), std::sin(a)) * lerp(0.15, 0.95, 0.5 + 0.5 * along), -along * 6.5};
+    return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.6), std::sin(a)) * lerp(0.5, 0.95, 0.5 + 0.5 * along), -along * 5};
 }
 
 // A line on the ground. Whoever goes along it does not turn at its corners from one step to the next.
@@ -117,7 +117,7 @@ void add_print(const OldPrint& print, Corners& to) {
     space.right = space.right * print.size, space.down = space.down * print.size;
     const double side = print.left ? -1 : 1, own = hash(print.x, print.y, 874);
     if (print.kind != OldPrint::kHand) {
-        if (print.kind == OldPrint::kSlip) return hollow(space, to, print.deep, 0.5, own, scratch);
+        if (print.kind == OldPrint::kSlip) return hollow(space, to, print.deep, 0.3, own, scratch);
         // The heel of a boot is a piece of its own. So one sees which way somebody went.
         ModelSpace heel = space;
         heel.corner = space.corner + space.down * 1.92;
