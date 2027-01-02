@@ -291,11 +291,11 @@ struct Text {
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
     static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
-    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kHorse, kUncle, kRain, kMyTurn, kTree, kMoved, kSways, kShoulder, kAtGate,
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kHorse, kUncle, kRain, kMyTurn, kTree, kMoved, kSways, kShoulder, kHalfBarrel,
                            kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket,
-                           kNeverLooked, kStoneInHand, kWoodBack, kAshes, kSlippery, kHens, kMany };
+                           kNeverLooked, kStoneInHand, kWoodBack, kAshes, kSlippery, kHens, kHarmsBottle, kMany };
     struct Step {
-        enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
+        enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat, kTiesBottle } kind;
         int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
         double lasts;            // A line lasts as long as it is.
         const char* text;
@@ -310,6 +310,7 @@ struct Talk {
     double lasts() const;        // of this step, with the breath after a line
     Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
+    bool at_gate() const { return which == kHalfBarrel || which == kHarmsBottle; }
     bool across() const;        // from one side of the yard to the other, with the stick free
     bool runs() const;           // in the yard the stick stays free and Use brings the next line
 };
@@ -439,8 +440,14 @@ struct State {
         double held = 0;        // seconds fully open
         int at = 0;
         double t = 0;
-        uint32_t told = 0;       // a bit for each line that comes once
+        // One bit for each thing said or done only once at home.
+        enum Once : uint32_t { kPath = 1, kUnder = 2, kLull = 4, kTurns = 8, kEar = 16, kBelow = 32, kWatered = 64, kEmberTaken = 128, kBottle = 256 };
+        uint32_t told = 0;
     } story;
+    bool has_bottle() const { return !land.is_home || (story.told & Story::kBottle); }
+    bool has_ember() const { return story.told & Story::kEmberTaken; }
+    bool hens_watered() const { return story.told & Story::kWatered; }
+    bool drew_water = false;  // this bucket came up with water
     std::vector<std::string> told;
     bool autumn = false, hearth_lit = false, over = false;
     double over_t = 0;

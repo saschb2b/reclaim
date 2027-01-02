@@ -8,15 +8,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'docs/AT-GRANS-HOUSE.md'
 FONT = ROOT / 'game/interface/text.bin'
-SCENES = {1, 3, 4}
+SCENES = {1, 3, 4, 5}
+DIRECTIONS = {'Table', 'EmptyBench', 'Prints', 'Well', 'TakeGran', 'Edge', 'What it needs'}
 CALLS = 'Jam Still Noise Feet Run BehindWood Idle'.split()
 TALKS = 'AtTheGate DidYouLook Looked Broom GotYou Hat TooBig Basket'.split()
 CALLS += 'Wood Gate HomeAgain'.split()
 TALKS += 'MyTurn Tree Moved Sways Shoulder NeverLooked Horse Uncle StoneInHand WoodBack Rain Ashes Slippery Hens'.split()
-SPEAKERS = {'Taper': 'Talk::kTaper', 'Gran': 'Person::kHer', 'Harm': 'Talk::kThem',
+TALKS += ['HalfBarrel', 'HarmsBottle']
+SPEAKERS = {'Imke': 'Talk::kThem', 'Taper': 'Talk::kTaper', 'Gran': 'Person::kHer', 'Harm': 'Talk::kThem',
             **{name: 'Person::k' + name for name in ('Okka', 'Fenna', 'Tjark', 'Jelle')}}
 # As in talks.cpp. Only a silence gets its length from the script.
-DEEDS = {'Down', 'Knock', 'Stool', 'Around', 'NoBarn', 'Spark', 'AtHat'}
+DEEDS = {'Down', 'Knock', 'Stool', 'Around', 'NoBarn', 'Spark', 'AtHat', 'TieBottle'}
 
 
 def widths():
@@ -78,12 +80,14 @@ def pack(text, font):
                 reading, name = bool(scene and int(scene[1]) in SCENES), ''
             elif reading and line.startswith('### '):
                 name = line[4:]
+                if name in DIRECTIONS:
+                    continue
                 if name not in CALLS + TALKS:
                     raise ValueError(f'unknown passage {name}')
                 if name in parts:
                     raise ValueError(f'second {name}, first at line {starts[name]}')
                 parts[name], starts[name] = [], number
-            elif reading and line.startswith('>'):
+            elif reading and name not in DIRECTIONS and line.startswith('>'):
                 if not name:
                     raise ValueError('put a ### Name before the first line')
                 if name in CALLS and parts[name]:

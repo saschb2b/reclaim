@@ -7,6 +7,8 @@ namespace reclaim {
 
 // A leaf hangs on the post in the north and opens into the yard. Then it lies to the west. Low walls of field stones go on to both sides.
 struct Gate {
+    static constexpr Point kHarm{734, 296}, kCart{768, 278}, kWell{706, 360};
+    static constexpr double kLift = 6;  // seconds to draw up the bucket
     static constexpr double kLine = 748, kHinge = 268, kPost = 324, kLeaf = 50;  // from north to south
     static constexpr double kWall = 64;                                         // so far to both sides
     static void build(Land& land);

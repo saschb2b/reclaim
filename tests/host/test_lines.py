@@ -30,10 +30,17 @@ A note for the actor.
         self.assertIn(r'\"Yes.\"', packed)
         self.assertRegex(packed, r'(?s)kGotYou\[\].*kThem.*kSilent.*1\.5.*kKnock.*kOkka')
 
+    def test_at_the_cart(self):
+        packed = lines.pack(self.page, self.font)
+        self.assertIn("kHalfBarrel[]", packed)
+        self.assertIn("kHarmsBottle[]", packed)
+        self.assertEqual(packed.count("kTieBottle"), 1)
+        self.assertNotIn("Take Gran", packed)  # the sign by the jar
+
     def test_marks_the_bad_line(self):
         for body, why in [('### Jam', 'second Jam'), ('### Unknown', 'unknown passage'),
                           ('> **Who:** Here.', 'unknown speaker'), ('> *Silence -1 s*', 'unknown action'),
-                          ('> **Taper** Yes.', 'expected'), ('> **Gran:** ☃', 'no letter')]:
+                          ('> **Taper** Yes.', 'expected'), ('> **Gran:** â˜ƒ', 'no letter')]:
             page = self.page.replace('### GotYou', '### GotYou\n' + body)
             number = page[:page.index('### GotYou')].count('\n') + 2
             with self.assertRaisesRegex(ValueError, f':{number}: {why}'):

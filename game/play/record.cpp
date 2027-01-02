@@ -170,7 +170,7 @@ public:
             if (r.opening > State::kRiver || yard != (home && width == kYardWidth) || (home && r.opening == State::kRiver)) return false;
             if (r.opening == State::kAutumn) {
                 fields(r.broom, r.knife, r.gate, r.prints);
-                if (!r.autumn || r.people.size() != 1 || r.gate < 0 || r.gate > 1) return false;
+                if (!r.autumn || (r.people.size() != 1 && r.people.size() != 2) || r.gate < 0 || r.gate > 1) return false;
                 for (const auto& print : r.prints) if (m.at(print.foot.x, print.foot.y) < 0 || print.when < 0) return false;
             }
         }

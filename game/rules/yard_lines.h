@@ -8,14 +8,11 @@ namespace reclaim::yard_lines {
 using Step = Talk::Step;
 constexpr Step gran(const char* words) { return {Step::kSays, Person::kHer, 0, words}; }
 constexpr Step taper(const char* words) { return {Step::kSays, Talk::kTaper, 0, words}; }
-constexpr Step harm(const char* words) { return {Step::kSays, Talk::kThem, 0, words}; }  // Taper's neighbour on the step
 
 inline constexpr Step kSoap = gran("Soap. For him?");
 inline constexpr Step kJamHat = gran("Jam! My hat!");
 inline constexpr Step kRacket = gran("Ha! Jam!");
 inline constexpr Step kBest = gran("Best of three.");
-
-inline constexpr Step kAtGate[] = {taper("Butter."), harm("My mother sends it.")};
 
 constexpr Step okka(const char* words) { return {Step::kSays, Talk::kThem, 0, words}; }
 inline constexpr Step kDown{Step::kPutsDown, Talk::kTaper, 1, nullptr};
@@ -28,6 +25,8 @@ inline constexpr Step kAround{Step::kWalksRound, Talk::kThem, 3, nullptr};
 inline constexpr Step kNoBarn{Step::kLooksRound, Talk::kTaper, 1.4, nullptr};
 inline constexpr Step kSpark{Step::kBeats, Talk::kThem, 1.2, nullptr};
 inline constexpr Step kAtHat{Step::kLooksAtHat, Talk::kThem, 0.8, nullptr};
+
+inline constexpr Step kTieBottle{Step::kTiesBottle, Talk::kThem, 3, nullptr};
 
 #include "morning.inc"
 

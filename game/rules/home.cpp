@@ -57,12 +57,11 @@ bool Rules::is_swept() {
 void Rules::step_home(double dt) {
     if (cut.on()) return;
     step_indoors(dt);
-    enum Told : uint32_t { kPath = 1, kUnder = 2, kLull = 4, kTurns = 8, kEar = 16, kBelow = 32 };
     constexpr int kHer = 0;
     // The twelve seconds run only while she is neither opening nor holding.
     if (story.at != 7 || story.phase != Story::kAround) story.t += dt;
     const auto next = [&] { story.at++, story.t = 0; };
-    const auto once = [&](Told what, double after) {
+    const auto once = [&](Story::Once what, double after) {
         if (story.told & what || story.t <= after) return false;
         story.told |= what;
         return true;
@@ -72,26 +71,26 @@ void Rules::step_home(double dt) {
     else at_hand = 0;
     switch (story.at) {
     case 0:
-        if (once(kPath, 3.2)) say(kHer, "Sweep the path first."), show_hint(kSweep);
+        if (once(Story::kPath, 3.2)) say(kHer, "Sweep the path first."), show_hint(kSweep);
         if (is_swept()) next();
         break;
     case 1:
-        if (once(kUnder, 0.7)) say(kHer, "That'll do.");
+        if (once(Story::kUnder, 0.7)) say(kHer, "That'll do.");
         if (story.t > 3.6) next();
         break;
     case 2:
-        if (once(kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
-        if (once(kTurns, 5)) say(kHer, "Take the other door!");
+        if (once(Story::kLull, 2.6)) wind.phase = Wind::kLull, wind.t = 0, wind.to = 0, tell(Event::kLull, 0, 0);
+        if (once(Story::kTurns, 5)) say(kHer, "Take the other door!");
         if (goes_in) go_in(people[kHer], dt);
         break;
     case 3:
         go_in(people[kHer], dt);
         break;
     case 4:
-        if (once(kEar, 0.4)) say(kHer, "Put your ear on the step.");
+        if (once(Story::kEar, 0.4)) say(kHer, "Put your ear on the step.");
         break;
     case 5:
-        if (once(kBelow, 0.2)) remark("It's breathing.");
+        if (once(Story::kBelow, 0.2)) remark("It's breathing.");
         if (story.t > 3.4) say(kHer, "Still asleep? Light the fire."), show_hint(kEmber), next();
         break;
     case 6:
