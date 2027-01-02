@@ -145,7 +145,7 @@ class Skeleton:
         else:
             out.update(self.of.plaits(w, p))
         # A hat that nobody wears hides in her head, and one that she wears sits as the pose has it
-        sits = p.get('hat')
+        sits = p.get('hat') if np.ndim(p.get('hat')) else None
         out['hat'] = hats.on_head(w, *(sits or (0, 0, 0))) if first or sits else (middle, w.head_ways)
         for name, before, now, shares in cloth:
             before, now = before.reshape(-1, 3), now.reshape(-1, 3)
