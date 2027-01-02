@@ -4,6 +4,7 @@
 reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
 reclaim.py build --github TARGET …        GitHub builds what you have pushed, and it comes here in three minutes. Nobody waits for a place. --of origin/main brings the one from before your change
+reclaim.py draw FOLDER 'shot noon.png clock=0.5 x=300 y=760' … GitHub draws these pictures of what you have pushed, and they come into FOLDER. Nobody waits for the graphics card. --of origin/main draws them as they were before
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes. --short --first passes everybody who waits, for a picture that the owner waits for
 reclaim.py time COMMAND ?                 time one pair on the graphics card for up to three minutes
@@ -26,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = 'pr-media'
+PROGRAMS = ('shot', 'small_walk', 'reclaim', 'trace', 'hear')  # what takes pictures, films or measurements
 ABOUT = f"""# Pictures of our pull requests
 
 This branch has nothing else, and nothing here ever changes or goes: the text of a request links a picture by the commit that brought it. `python3 tools/reclaim.py media`
@@ -100,7 +102,11 @@ def arguments():
     build = does.add_parser('build')
     build.add_argument('--github', action='store_true', help='bring the programs of a pushed commit from GitHub')
     build.add_argument('--of', default='HEAD', help='which commit, with --github')
-    build.add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
+    build.add_argument('names', nargs='+', choices=[*PROGRAMS, 'rules'])
+    draw = does.add_parser('draw')
+    draw.add_argument('--of', default='HEAD', help='which commit')
+    draw.add_argument('folder', type=Path)
+    draw.add_argument('looks', nargs='+', metavar='LOOK', help='a program of ours with its words, as one argument')
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('--first', action='store_true', help='pass everybody who waits. Only with --short')
@@ -141,6 +147,8 @@ def main(words=None):
         parser.error('The rules are tests. `gh workflow run ci.yml --ref BRANCH` runs them on GitHub.')
     if given.does == 'build' and given.of != 'HEAD' and not given.github:
         parser.error('--of goes with --github.')
+    if given.does == 'draw' and not all(look.split(' ')[0] in PROGRAMS for look in given.looks):
+        parser.error(f'Each picture is one argument, and it starts with a program: {", ".join(PROGRAMS)}.')
     if given.does == 'heavy' and given.first and not given.short:
         parser.error('--first goes with --short.')
     if given.does == 'heavy' and given.short:
@@ -173,6 +181,9 @@ def main(words=None):
             import sheet
             os.environ.update(work.environment(ROOT, common, home))
             return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
+        if given.does == 'draw':
+            import away
+            return away.draw(git, place(), given.folder.resolve(), given.looks, given.of)
         if given.does == 'build' and given.github:
             import away
             return away.main(ROOT, git, place(), given.names, given.of)

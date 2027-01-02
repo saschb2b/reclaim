@@ -53,7 +53,16 @@ See [the measurements](COST.md) for what the numbers mean.
 
 From the root of your checkout, use Python 3 with Git, CMake, Ninja and the [build tools](ENGINE.md#build) on your path. On Windows you can use `python` for `python3`.
 
-**Let GitHub compile, and look here.** Commit, push, and ask for the program:
+**Let GitHub compile and draw.** Commit, push, and order your pictures. Each one is a program with its words, as one argument:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/hat 'shot noon.png x=300 y=760 clock=0.5' 'shot night.png x=300 y=760 clock=0.9'
+python3 tools/reclaim.py draw .build/shots/before 'shot noon.png x=300 y=760 clock=0.5' --of origin/main    # as it was before your change
+```
+
+They come into that folder. GitHub draws them with the processor, so they say nothing about how fast the game is. A picture takes about 50 seconds. If nobody in it moves, add `steps=10`, and it takes half of that.
+
+**Look here only** when you try one small thing many times, when you measure, or when it is urgent. Ask for the program then:
 
 ```sh
 python3 tools/reclaim.py build --github shot                     # what you have pushed
