@@ -80,6 +80,10 @@ private:
     int earth_ = 0;                  // pieces that are still on it
     std::vector<Shot> last_shots_;
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
+    struct Rest {                    // where Taper sits, or the jar stands: the grass there lies flat, and gets up after that
+        Point at;
+        double much = 0;
+    } seat_, jar_;
     Growing growing_;
     beyond::LooseBodies bodies_;
 };

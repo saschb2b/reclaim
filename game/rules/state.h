@@ -318,6 +318,17 @@ struct Jar {  // while it is not at her belt
     Point at;
 };
 
+// Taper after days without her (away.cpp). She sits until the first press and says one sentence.
+struct Away {
+    enum Place : uint8_t { kToTheFire, kFirstNight, kToTheStone, kAtTheStone, kWaterComes, kWaterThere, kOldAwake, kOldRests, kPlaces } place = kToTheFire;
+    static constexpr double kLong = 2;  // days of ours
+    bool sits = false, said = false;
+    double t = 0;
+    Point to;                           // where she wants to go, and looks
+    std::string words;
+    static const char* words_at(Place place);
+};
+
 struct Cut {  // while nobody plays
     enum Kind : uint8_t { kNone, kFade, kAwake } kind = kNone;
     enum Then : uint8_t { kNothing, kEvening, kAutumn, kToHeath, kUntil } then = kNothing;
@@ -353,14 +364,17 @@ struct State {
     LastSip sip;
     Land land;
     std::vector<uint8_t> seen;  // once per cell, even when water comes back
+    bool kneels() const { return hero.sits || after_days.sits; }
     bool has_seen(double x, double y) const {
         const int i = land.at(x, y);
         return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
     }
     double time = 0, clock = 0.12;
+    int64_t steps() const { return std::llround(time * 60); }  // one clock for the feet and the grass
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
+    bool arrives = false;         // and until it is late there
     Bowl bowl;
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
@@ -429,6 +443,7 @@ struct State {
     Talk talk;
     int8_t talked[Talk::kMany] = {};  // so many steps of each are over
     Jar jar;
+    Away after_days;
     double stool = 0;            // how far Okka has pushed it, from 0 to 1,
     Point stool_at;              // and where it stands after that (Rules::stool_place)
     int hint = kOnNothing;       // the skill whose button is shown

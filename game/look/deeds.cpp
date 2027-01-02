@@ -18,6 +18,8 @@ constexpr Colour kSpark{1.25f, 0.92f, 0.42f}, kFlames{1.20f, 0.52f, 0.12f}, kWar
 constexpr Colour kStraw{0.72f, 0.60f, 0.30f}, kFresh{0.34f, 0.56f, 0.20f};
 constexpr double kStoneSize = 2.7;
 constexpr double kDrivenBack = 0.15;  // It drives her back for so many seconds, and her heels stir the ground up where she comes to a stop (taper.cpp).
+constexpr double kSeat = 7, kJar = 10;  // So far around her, when she sits, and around the jar the grass lies flat, in pixels. Otherwise it hides the jar.
+constexpr double kGetsUp = 0.8;         // and it takes so many seconds to stand again
 constexpr int kEmbers = 100;  // lamps
 constexpr int kBlade = 900;   // OwnEffects::band
 
@@ -53,6 +55,12 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     row_ = state.sip.phase == LastSip::kAway ? nullptr : figures.lumps.data();
     small_ = row_ ? row_ + (state.sip.given() ? state.sip.at : 0) : figures.small_one;
     if (small_) shed(*small_);
+    const auto rests = [&](Rest& rest, bool is_there, const Point& at) {
+        if (is_there) rest = {at, 1};
+        else rest.much = std::max(rest.much - seconds / kGetsUp, 0.0);
+    };
+    rests(seat_, state.after_days.sits, {state.hero.x, state.hero.y});
+    rests(jar_, state.jar.is_down && !state.at_bench, state.jar.at);
     for (const Event& event : state.events) {
         if (events_.size() < 200) {
             Told told;
@@ -115,6 +123,7 @@ void Deeds::show(const Rules& state, Effects& effects) {
     Fx fx(effects);
     bodies_.moving.clear();
     bodies_.shades.clear();
+    bodies_.weights.clear();
     for (const Told& told : events_) if (told.waits <= 0) answer(state, told, fx);
     events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
     for (const Ripple& drink : drinks_) {
@@ -158,6 +167,8 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
+    bodies_.weights.push_back({seat_.at.x, seat_.at.y, kSeat * seat_.much});
+    bodies_.weights.push_back({jar_.at.x, jar_.at.y, kJar * jar_.much});
     if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     if (state.bucket.is_there) stands(state.bucket.at, Bucket::kHalf, [&](const Vector& at, auto& to) { add_bucket(state.bucket, at.z, to); });

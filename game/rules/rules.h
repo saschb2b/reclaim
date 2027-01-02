@@ -23,6 +23,7 @@ public:
     void start_sip();  // the dry lake alone
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
+    bool come_back(double days);  // after so many of ours without her, right after a journey is opened. Returns whether she sits there
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -30,12 +31,14 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
+    static constexpr double kFirstHour = 0.33, kLate = 0.47;  // She comes to the heath under a high sun, and it goes down while she meets those at the fire.
     static constexpr double kToTheFire = 0.465, kSunset = 0.51, kGoRound = 0.542, kHomeward = 0.91, kDawn = 0.94;
     bool sits_east() const { return clock >= kGoRound || !wind.lee_is_east; }  // The smoke goes to the other side.
     Point seat_of(Person::Kind who) const;                                     // at the fire, on the side where they sit now
     static double to_wood(const Point& at);                                    // how far it is to the next log or stump at the fire
     static constexpr double kLakeWalk = kSunset - 47 / kDay;
     double pack_leaves() const { return awake ? kLakeWalk : kSunset; }
+    bool is_first_afternoon() const { return arrives && bowl.tonight() && clock < kLate; }
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= static_cast<double>(land.when[static_cast<size_t>(cell)]); }     // There is water, or the ground beside it has drunk.
@@ -58,6 +61,8 @@ public:
     bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
+    bool is_quiet() const;                           // on dry ground, with nothing awake near her and nothing going on
+    Away::Place place_in_story() const;
     struct Made {
         const char *name, *text;
     };
@@ -92,7 +97,8 @@ private:
     // wind.cpp, fire.cpp
     void plan_wind();
     void step_wind(double dt);
-    double local_wind(double x, double y, Point& direction) const;
+    double local_wind(double x, double y, Point& direction, bool steady = false) const;
+    double step_cover(double x, double y) const;
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
@@ -112,7 +118,9 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false, double cover = 0) {
+        heard.push_back({x, y, r * (1 - 0.55 * std::max(rain, cover)), knock});
+    }
     Point near_water(double x, double y, double deep = 0.3, double reach = 340) const;  // the same place if there is none
 
     // hero.cpp, skills.cpp
@@ -166,6 +174,8 @@ private:
     void step_sleepers(double dt);
     void step_old(double dt);
     void lie_down(Beast& beast);
+
+    void step_away(double dt, const Input& input);  // away.cpp
 
     // tale.cpp, home.cpp, people.cpp
     void say(int who, const std::string& text);

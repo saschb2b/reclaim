@@ -1,4 +1,5 @@
 // Repeat the real hand from the first save onwards. After each rest let a new game take over.
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 
@@ -319,6 +320,26 @@ bool yard(const std::string& path) {
            river.hero.jar && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
 }
 
+// How long nobody has played is the date of the file. Once she sits there, whoever plays and saves has to be away again before she does it a second time.
+bool after_days(const std::string& path) {
+    std::error_code error;
+    if (!fs::create_directory(fs::u8path(path), error)) return false;
+    Save save(path);
+    if (save.days_away() != 0) return false;
+    Rules g(5), loaded;
+    g.start_heath();
+    g.hero.x = 640, g.hero.y = 420;
+    if (save.load(loaded) != Read::kEmpty || !save.write(g) || save.days_away() > 0.01) return false;
+    const auto put_back = [&](int hours) { fs::last_write_time(fs::u8path(path + "/journey"), fs::file_time_type::clock::now() - std::chrono::hours(hours), error); };
+    put_back(47);
+    if (save.load(loaded) != Read::kReady || loaded.come_back(save.days_away())) return false;
+    put_back(49);
+    if (!loaded.come_back(save.days_away()) || !loaded.jar.is_down || loaded.hero.jar) return false;
+    if (!save.write(loaded) || save.load(loaded) != Read::kReady || loaded.come_back(save.days_away()) || loaded.after_days.sits || loaded.jar.is_down || !loaded.hero.jar) return false;
+    put_back(-49);
+    return save.days_away() == 0;
+}
+
 // Left in the middle of a talk, it goes on in the same step.
 bool talks_on(const std::string& path) {
     Play g(3);
@@ -447,6 +468,7 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
+        if (!after_days(path + "/days")) std::puts("days"), ok = false;
         if (!plays(path, keys)) return std::puts("journey failed"), 1;
         if (!at_lake(path, keys)) return std::puts("last sip failed"), 1;
         for (auto test : {older, yard, talks_on, begins_again, damaged}) {
