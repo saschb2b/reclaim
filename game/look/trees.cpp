@@ -207,7 +207,7 @@ void make_young(Corner& corner, double much) {
     const int first = static_cast<int>(corner.u), own = first >> 7 & 63, lighter = std::min(own + static_cast<int>(36 * much), 63);
     corner.u = static_cast<float>(first + ((lighter - own) << 7));
     const double light = (corner.colour >> 16 & 255) / 255.0;
-    corner.colour = (corner.colour & ~0xff0000u) | static_cast<uint32_t>(std::lround(255 * lerp(light, std::max(light, 0.88), 0.8 * much))) << 16;
+    corner.colour = (corner.colour & ~0xff0000u) | static_cast<uint32_t>(std::lround(255 * lerp(light, std::max(light, 0.92), much))) << 16;
 }
 // It grows from its stalk, and is narrow at first.
 void grow_leaf(Corner* quad, double much, double wide) {
@@ -243,7 +243,7 @@ void add_buds(std::vector<Corner>& to, size_t boughs, const Thing& thing, const 
         const double number = static_cast<double>(at - boughs);
         if (hash(number, thing.x, 78) > kBudOn) continue;
         Corner bud[4] = {crown[like], crown[like + 1], crown[like + 2], crown[like + 3]};
-        const double own = hash(number, thing.x, 79), turn = kTau * hash(number, thing.x, 80), much = smooth(0.14 * own, 0.05 + 0.14 * own, green) * (1 - smooth(0.34, 0.50, green));
+        const double own = hash(number, thing.x, 79), turn = kTau * hash(number, thing.x, 80), much = smooth(0.08 + 0.07 * own, 0.13 + 0.07 * own, green) * (1 - smooth(0.34, 0.50, green));
         const double size = 1.4 + 1.2 * smooth(0.10, 0.40, green);  // in pixels
         float middle[3] = {};
         for (int i = 0; i < 4; i++) middle[0] += to[at + static_cast<size_t>(i)].x / 4, middle[1] += to[at + static_cast<size_t>(i)].y / 4, middle[2] += to[at + static_cast<size_t>(i)].z / 4;
@@ -287,7 +287,7 @@ void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double o
         const double out = farthest > nearest ? (flex - nearest) / (farthest - nearest) : number, lies_low = 1 - smooth(0.25, 0.60, (colour >> 16 & 255) / 255.0);
         const double when = 0.12 + 0.50 * strand + 0.18 * out + 0.02 * number + 0.04 * lies_low, age = smooth(when, when + 0.14, much);
         for (size_t i = at; i < at + 4; i++) make_young(of[i], 1 - old);
-        grow_leaf(&of[at], age, (0.5 + 0.5 * age) * lerp(slim * lerp(0.35, 1.30, smooth(0.15, 0.50, out)), 1, old));  // Where it comes out of the bough a young strand is a bare twig.
+        grow_leaf(&of[at], age, (0.5 + 0.5 * age) * lerp(slim * lerp(0.16, 1.45, smooth(0.14, 0.46, out)), 1, old));  // Where it comes out of the bough a young strand is a bare twig.
     }
 }
 
