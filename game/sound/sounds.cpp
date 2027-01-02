@@ -5,6 +5,7 @@
 #include "game/rules/bench.h"
 #include "game/rules/fallen.h"
 #include "game/rules/small_one.h"
+#include "game/sound/plover.h"
 #include "game/sound/sleep.h"
 #include "view/wind.h"
 
@@ -14,6 +15,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
+constexpr double kCalls[] = {0.17, 0.17, 0.19, 0.09, 0.12};  // in the order of SmallOne::Call
 constexpr double kLakeWind = 0.85, kOutside = 0.12, kCrumb = 1.6, kPop = 0.5, kThread = 0.5, kDrop = 1.0;
 constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044;
 }
@@ -408,6 +410,17 @@ void Sounds::crack(const Rules& state) {
     earth_ = on_it, wakes_ = is_waking ? small->t : -1;
 }
 
+// What the small one says, as soon as the rules let it speak.
+void Sounds::speak(const Rules& state) {
+    const SmallOne* const small = crust.on;
+    if (!small || !small->is_there) return;
+    if (calls_ >= 0 && small->calls != calls_) {
+        const int from = kPlover + small->call * kCallsOfEach;
+        shot(one_of(from, from + kCallsOfEach, last_call_), loud::kCalls[small->call], small->x, small->y, state);
+    }
+    calls_ = small->calls;
+}
+
 void Sounds::hear(Small what, double x, double y, const Rules& state) {
     if (!begun_) return;
     const int which = what == Small::kCrumb ? one_of(kCrumbs, kCrumbsEnd, last_crumb_) : what == Small::kCork ? kCork : what == Small::kSip ? kSip : kLastDrops + static_cast<int>(what) - static_cast<int>(Small::kDrop1);
@@ -432,6 +445,7 @@ void Sounds::step(const Rules& state, double seconds, float gusts) {
     heap(state);
     yard(seconds, state);
     crack(state);
+    speak(state);
 
     // The world goes with the picture. When the words say that she has died, there is nothing at all, and then the morning comes up slowly.
     double dark = 0;
