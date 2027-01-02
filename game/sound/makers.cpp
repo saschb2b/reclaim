@@ -4,6 +4,8 @@
 #include "game/sound/dry.h"
 #include "game/sound/home.h"
 #include "game/sound/passing.h"
+#include "game/sound/plover.h"
+#include "game/sound/sip.h"
 #include "game/sound/sleep.h"
 #include "game/sound/strikes.h"
 #include "game/sound/tools.h"
@@ -346,6 +348,8 @@ Wave made(int which) {
     case kFlames: return flames();
     case kGlow: return glow();
     case kFar: return far_woods();
+    case kHardWind: return lake_wind(ring(kHardWind, 2));
+    case kBehindHat: return behind_hat(ring(kBehindHat));
     case kCatches: return catches();
     case kDeepLeft: return deep(53);
     case kDeepRight: return deep(59);
@@ -357,6 +361,9 @@ Wave made(int which) {
     if (which < kStoneSteps) return sand_step(which - kSandSteps, false);
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
+    static_assert(kPloverEnd - kPlover == SmallOne::kCalls * kCallsOfEach);
+    if (which >= kPlover) return plover(static_cast<SmallOne::Call>((which - kPlover) / kCallsOfEach), (which - kPlover) % kCallsOfEach);
+    if (which >= kFirstBreath) return which == kFirstBreath ? first_breath() : which < kCrumbsEnd ? crumb(which - kCrumbs) : which == kCork ? cork() : which == kSip ? sip_runs() : sip_drop(which - kLastDrops);
     if (which >= kCrustCracks) return which == kCrustCracks ? crust_cracks() : which == kCrustShakes ? crust_shakes() : crust_falls(which - kCrustFalls);
     if (which >= kGoats) return goat(which - kGoats);
     if (which >= kGateOpens) return which <= kGateShuts ? gate(0, which == kGateShuts) : which < kPoursEnd ? pour(which - kPours) : which == kSugar ? sugar(0) : which == kCupDown ? cup_down(0) : which == kCupBreaks ? cup_breaks() : stick(which - kSticks);
@@ -383,10 +390,12 @@ Wave make_sound(int which) {
 }
 
 const char* name_of_sound(int which) {
-    constexpr const char* kNames[] = {"leaves-soft", "leaves-hard", "blades-soft", "blades-hard", "twigs", "air", "flames", "glow", "far", "catches", "deep-left", "deep-right"};
+    constexpr const char* kNames[] = {"leaves-soft", "leaves-hard", "blades-soft", "blades-hard", "twigs", "air", "flames", "glow", "far", "lake", "behind-hat", "catches", "deep-left", "deep-right"};
     if (which < kCracks) return kNames[which];
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    if (which >= kPlover) return "small-one";
+    if (which >= kFirstBreath) return which == kFirstBreath ? "first-breath" : which < kCrumbsEnd ? "crumb" : which == kCork ? "cork" : which == kSip ? "sip" : "last-drop";
     if (which >= kCrustCracks) return which == kCrustCracks ? "crust-cracks" : which == kCrustShakes ? "crust-shakes" : "crust-falls";
     if (which >= kGoats) return "goat";
     if (which >= kGateOpens) return which == kGateOpens ? "gate-opens" : which == kGateShuts ? "gate-shuts" : which < kPoursEnd ? "tea" : which == kSugar ? "sugar" : which == kCupDown ? "cup-down" : which == kCupBreaks ? "cup-breaks" : "stick";

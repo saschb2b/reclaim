@@ -289,7 +289,8 @@ struct Text {
 // Two who speak in turn. The rows are in talks.cpp. The picture draws what this says and needs nothing else.
 struct Talk {
     static constexpr int8_t kTaper = -1, kThem = -2;  // Taper, and whoever the talk is with
-    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kAtGate, kMany };
+    enum Which : int8_t { kNothing = -1, kHat, kStone, kBarn, kRike, kMonday, kAll, kGotYou, kTooBig, kButter, kUncle, kCup, kMyTurn, kTree, kMoved, kPant, kShoulder, kAtGate,
+                           kAtTheGate, kDidYouLook, kLooked, kBroom, kCatchIt, kBasket, kMany };
     struct Step {
         enum Kind : uint8_t { kSays, kSilent, kPutsDown, kKnocks, kPushes, kWalksRound, kLooksRound, kBeats, kLooksAtHat } kind;
         int8_t by;               // who does it: kTaper, kThem, or a Person::Kind when more than two speak
@@ -306,12 +307,24 @@ struct Talk {
     double lasts() const;        // of this step, with the breath after a line
     Step::Kind looks() const;    // kLooksAtHat, also in the silence after it. Else kSays, and they look at each other.
     static int steps_of(int which);
+    bool across() const;        // from one side of the yard to the other, with the stick free
     bool runs() const;           // in the yard the stick stays free and Use brings the next line
 };
 
 struct Jar {  // while it is not at her belt
     bool is_down = false;
     Point at;
+};
+
+// Taper after days without her (away.cpp). She sits until the first press and says one sentence.
+struct Away {
+    enum Place : uint8_t { kToTheFire, kFirstNight, kToTheStone, kAtTheStone, kWaterComes, kWaterThere, kOldAwake, kOldRests, kPlaces } place = kToTheFire;
+    static constexpr double kLong = 2;  // days of ours
+    bool sits = false, said = false;
+    double t = 0;
+    Point to;                           // where she wants to go, and looks
+    std::string words;
+    static const char* words_at(Place place);
 };
 
 struct Cut {  // while nobody plays
@@ -331,16 +344,18 @@ struct Notes {
 struct State {
     Land land;
     std::vector<uint8_t> seen;  // once per cell, even when water comes back
+    bool kneels() const { return hero.sits || after_days.sits; }
     bool has_seen(double x, double y) const {
         const int i = land.at(x, y);
         return i >= 0 && static_cast<size_t>(i) < seen.size() && seen[static_cast<size_t>(i)] != 0;
     }
     double time = 0, clock = 0.12;
+    int64_t steps() const { return std::llround(time * 60); }  // one clock for the feet and the grass
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
+    bool arrives = false;         // and until it is late there
     Bowl bowl;
-    int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
@@ -356,6 +371,9 @@ struct State {
     std::vector<Leaf> leaves;
     std::vector<Ring> rings;
     enum Part : uint8_t { kJourney, kSix, kAgain, kTable, kTwelve, kGrown, kSwapped, kAutumn, kRiver } opening = kJourney;
+    bool under_brim() const {
+        return at_bench && ((opening == kAgain && hat.wearer == Hat::kTaper) || (hero.sits && (opening == kSwapped || autumn)));
+    }
     struct Print {
         double when;
         Point foot;
@@ -405,6 +423,7 @@ struct State {
     Talk talk;
     int8_t talked[Talk::kMany] = {};  // so many steps of each are over
     Jar jar;
+    Away after_days;
     double stool = 0;            // how far Okka has pushed it, from 0 to 1,
     Point stool_at;              // and where it stands after that (Rules::stool_place)
     int hint = kOnNothing;       // the skill whose button is shown
@@ -418,9 +437,13 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
-    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double gate = 1;             // of the yard, from 0, shut, to 1
     Tea tea;                     // what stands on her table
+    bool in_bed = false;         // Taper lies in her own one, with her head at its left end
+    Bucket bucket;               // on the path in the yard
+    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
+    bool basket_stands = false;  // Or else it stands on the ground at `basket_at`, if it is there at all.
+    Point basket_at;
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

@@ -28,7 +28,7 @@ bool Rules::at_work(Person& one, double dt) {
     const double now = since_dawn();
     const bool afternoon = !mill && !sheep.empty() && now >= 153 && now < 193;
     const bool morning = mill ? now >= 16 && now < 53 : now >= 21 && now < 59;
-    if (opening != kJourney || waits_for_okka || (awake && wake < 0.3) || (!morning && !afternoon)) {
+    if (opening != kJourney || waits_for_okka || is_first_afternoon() || (awake && wake < 0.3) || (!morning && !afternoon)) {
         if (one.work != Person::kIdle) {
             one.work = Person::kIdle, one.worked = 0;
             one.walks = true;

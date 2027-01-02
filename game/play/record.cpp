@@ -1,4 +1,4 @@
-// Journeys 1 to 15. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 16. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 15;
+constexpr uint8_t kJourney = 16;
 
 class Record {
 public:
@@ -125,6 +125,7 @@ public:
         }
         if (file_[4] >= 11) {
             fields(r.passed, r.quiet, r.waits_for_okka);
+            if (read_) r.arrives = r.waits_for_okka;
             if (r.passed < 0 || r.passed > 6 || r.quiet < 0) return false;
         }
         for (Beast& wolf : r.wolves) {
@@ -173,6 +174,12 @@ public:
                 if (!r.autumn || r.people.size() != 1 || r.gate < 0 || r.gate > 1) return false;
                 for (const auto& print : r.prints) if (m.at(print.foot.x, print.foot.y) < 0 || print.when < 0) return false;
             }
+        }
+        if (file_[4] >= 16) {
+            uint8_t lost = static_cast<uint8_t>(m.shores_lost);
+            field(lost);
+            if (lost > (home ? 0 : kMostShores)) return false;
+            m.shores_lost = lost;
         }
         for (const Smoke& one : r.smoke) {
             if (one.cell < 0 || size_t(one.cell) >= m.cells() || !(r.tag[size_t(one.cell)] & kSmoking)) return false;

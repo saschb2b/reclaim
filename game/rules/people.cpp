@@ -87,7 +87,7 @@ void Rules::step_people(double dt) {
         if (talking || one.paused) { number++; continue; }  // The wind can wait.
         if (one.kind == Person::kOkka && wash(one, dt)) { number++; continue; }
         if ((one.kind == Person::kJelle || one.kind == Person::kTjark) && at_work(one, dt)) { number++; continue; }
-        if ((watch || (!awake && clock >= kToTheFire)) && clock < kDawn) {
+        if ((watch || (!awake && (clock >= kToTheFire || is_first_afternoon()))) && clock < kDawn) {
             constexpr Point by_the_road[] = {{339, 815}, {325, 792}, {334, 838}, {300, 779}};
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;

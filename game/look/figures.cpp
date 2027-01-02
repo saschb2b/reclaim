@@ -691,6 +691,7 @@ void Figures::step(const Rules& state, double seconds) {
         go(kHat, 0, hat, state.hat);
     }
     if (small_one) go(kSmall, 0, *small_one, *small_one, state);
+    if (other_one) go(kSmall, 1, *other_one, *other_one, state);
 }
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {

@@ -36,6 +36,7 @@ enum Block : uint8_t { kFree, kThere, kSheer };
 
 struct Land {
     bool is_home = false, comes_slowly = false;  // the second: its water takes days (coming.h)
+    int shores_lost = 0;  // how far the lake has sunk: 0 is full, and each one lays `kShore` of its bed bare (Rules::sink_lake)
     int width = 0, height = 0, columns = 0, rows = 0;
     std::vector<uint8_t> solid, shelter;  // what ends the way there, a `Block`, and how far the wind drops behind it
     std::vector<Ground> ground;
@@ -102,12 +103,17 @@ constexpr Point kStumps[] = {{25, -30}, {0, -43}, {-26, -46}};
 constexpr Point kPod{1052, 764}, kShelter{668, 600}, kSign{1862, 508};
 constexpr Point kBed{905, 742};                  // of the old one
 extern const Line kUpperBrook, kLowerBrook;
+extern const Line kThread;                       // on the bed of the lake: where the old brook ran, from its mouth to the deepest place and on to the way out
 
 // How far inside the water a place will be (below 0: on land), and when the water or the green gets there
 struct Water {
     double inside, when;
 };
 Water water_at(double x, double y);
+// The same once the lake has sunk. Its brooks run as before and have cut their way through the bare bed, in and out. The ditch lies too high and gets nothing.
+constexpr double kShore = 24;
+constexpr int kMostShores = 6;  // After three only the brook is left.
+double inside_now(double x, double y, int shores_lost);
 // How far inside the sands a place is, and how high they lie there: in long waves that rise slowly on the side from which the wind comes most days, and fall off
 // steeply behind their crests.
 double sand_at(double x, double y);
