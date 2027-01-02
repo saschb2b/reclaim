@@ -536,7 +536,10 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
     }
     for (const One& one : all_) {
         if (!one.shown.is_there || !one.living.kind) continue;
-        if ((one.kind >= kHer && one.kind <= kJelle && state.people.empty()) || (one.kind == kSheep && state.sheep.empty())) continue;
+        // The yard stays, but not everybody in it does. In autumn only Harm is there.
+        if (one.kind >= kHer && one.kind <= kJelle &&
+            std::none_of(state.people.begin(), state.people.end(), [&](const Person& person) { return one.kind == kHer + person.kind; })) continue;
+        if (one.kind == kSheep && state.sheep.empty()) continue;
         Stand stand;
         stand.type = one.shown.is_danger ? &kDanger : &kCalm;
         stand.living = &one.living;

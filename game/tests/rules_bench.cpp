@@ -135,7 +135,7 @@ void play(Bench::Round round, BenchWalk::Way way, const char* name) {
                 waits++;
                 check(b.game.fits(b.game.hero.x, b.game.hero.y, 5, Rules::kAsHero), "runs clear of the wood and the fire");
             }
-            check(!b.back && waits < 180 && b.game.hero.x == Bench::kGate.x, "back before three seconds");
+            check(!b.back && waits < 180 && b.game.hero.x == Bench::kClayGate.x, "back before three seconds");
         }
         if (way == BenchWalk::kThrowAtWood) check(b.woodpile, "she turns to the wood pile");
         if (way == BenchWalk::kTurn) check(b.prints.size() == 3, "one print for each look");
