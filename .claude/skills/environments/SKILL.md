@@ -70,6 +70,7 @@ Work stops there. [The questions](references/gates.md), at most seven for each g
 - **Something that must not be seen, and is,** such as a sleeper that one knows from afar.
 - **The same odd thing twice in one picture.**
 - **Things sprinkled evenly.** Then nothing is first. In heaps, with rest between them.
+- **Dark lines around things, or light, shade and gloss painted into a picture.** Light is soft and comes from the sky, a fire or a lamp, and surfaces are matt. The owner [wants to believe it](../../../docs/DIRECTION.md), and gate 3 asks for it.
 - **Something put there only because it was empty.** Give it a reason, or let it be quiet.
 
 ## When somebody says "it looks off"
