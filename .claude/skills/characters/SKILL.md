@@ -17,6 +17,8 @@ description: Make, polish or judge anything that lives in this game, all of it m
 6. **Two quiet colours and a loud one.** Large areas are calm. Detail is a spice at the head, the chest and the hands.
 7. **Somebody.** Age, trade, temper, one habit. Each thing about them answers "why do *they* have this?" Nobody carries a lantern or a belt full of things: the owner sees the habit of a machine in both, and "a character is not defined by a lantern".
 
+**Nobody looks like a toy.** The owner refused the people in our first painted board: "I don't want to have characters here that look like baby toys. We are building here an actual game with a heartbreaking story." What made toys of them was a ball for a head, two dots for a face, arms like tubes, clothes that were only a colour, and one body for everybody. None of it comes back, in clay or in paint.
+
 **Hers alone** are the wide flat hat, the tapers, the plait, the coat with the orange lining, the glove and the long knife. Nobody else gets one of these, and nobody is Taper with another face.
 
 ## The land has shaped them
@@ -28,7 +30,7 @@ Before the first line, ask what the law of this land has done to this body in a 
 Two kinds of life share this world ([what is known about them](../../../docs/GAME.md#what-lives-here)), and one tells them apart at once.
 
 - **The born:** people, rabbits, fish, birds. They are as in life, and one may eat the smaller ones.
-- **The others** have got up out of the ground of their land. One sees out of which, and what it can do: peat, sand and mud break, hold and move differently. Ask what got up here and what it wants, and never which animal it should be. If somebody has a name for it, animal or fable, begin again. No runes, no glowing core, no limbs that jerk.
+- **The others** have got up out of the ground of their land. One sees out of which, and what it can do: peat, sand and mud break, hold and move differently. Ask what got up here and what it wants, and never which animal it should be. If somebody has a name for it, animal or fable, begin again. Only the sidekick may look like a young animal, because the owner has named a chick. No runes, no glowing core, no limbs that jerk.
 
 ## Whoever can hurt somebody
 
@@ -60,6 +62,7 @@ From the game's camera, towards and away from you, then front, side and back, in
 - [ ] In black: who is it, and what are they about to do?
 - [ ] No wedge, dent or drawn-on feature in the face from above
 - [ ] One body under the clothes: neck, shoulders, waist and hips
+- [ ] Face and back say how old they are and what they feel
 - [ ] A friendly face at rest, unless this one has a reason
 - [ ] Empty hands hang open, hands that hold have fingers round it, and each thing is fastened somewhere
 - [ ] The stance suits nobody else. Only danger, load or age bends knees

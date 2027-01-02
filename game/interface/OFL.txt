@@ -1,4 +1,5 @@
-Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+Copyright 2019 The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
+Digitized data copyright 2012-2016, The Mozilla Foundation and Telefonica S.A. (Fira Sans, https://github.com/mozilla/Fira)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

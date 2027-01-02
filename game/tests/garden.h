@@ -33,7 +33,7 @@ struct Garden : Play {
     bool stone() {
         walk(kFire.x, kFire.y + 26);
         if (!rest_until_night()) return false;
-        // The pack sleeps where the last wind left it. Wait for a turn, then approach from downwind.
+        // The road belongs to the pack. Come downwind once they have left the stone.
         for (int tries = 0; tries < 8 && !awake; tries++) {
             if (dead > 0) run(3);
             if (!is_night() || clock > 0.85) {
@@ -42,7 +42,7 @@ struct Garden : Play {
                 if (!rest_until_night()) return false;
             }
             const auto ready = [&] {
-                return wind.phase != Wind::kLull && std::fabs(turn(wind.a, wolves.at(2).wind)) >= 1.2 && wind.t < wind.next - 14;
+                return wind.phase != Wind::kLull && std::cos(wind.a) < 0 && wind.t < wind.next - 14;
             };
             for (int i = 0; i < 16 && clock < 0.85 && is_night() && !ready(); i++) run(4);
             if (!is_night() || !ready()) continue;
@@ -50,14 +50,34 @@ struct Garden : Play {
             walk(clamp(kSpring.x + c * 330, 900, 1560), clamp(kSpring.y + s * 260, 120, 620), true, true);
             const auto alarm = [&] { return dead > 0 || hunted(); };
             if (!alarm()) walk(kSpring.x + c * 14, 346, false, true);
-            if (!alarm()) wait(3, [&] { return awake || alarm(); }, button(&Input::hold));
+            if (!alarm()) wait(4.5, [&] { return awake || alarm(); }, button(&Input::hold));
             if (!awake) for (int i = 0; i < 12 * 60 && dead <= 0; i++) press(to(700, 600));
         }
-        return awake && wait(30, [&] { return panel.open(); }) && bind_roll(kWind);
+        return awake && wait(6, [&] { return !cut.on(); }) && wind_on_roll();
+    }
+
+    // The water needs its time. She puts the wind on the roll where she rests, and sleeps there until the pod on the isle opens and it is day.
+    bool wind_on_roll() {
+        for (int rests = 0; rests < 5 && (!is_isle() || is_night() || !has(kWind, kRoll)); rests++) {
+            if (!walk(1264, 350)) {
+                if (dead > 0) run(3);
+                continue;
+            }
+            act();
+            if (panel.kind != Panel::kResting) return false;
+            for (size_t i = 0; i < panel.rows.size() && panel.rows.at(static_cast<size_t>(panel.row)) != Panel::kWindRow; i++) press(button(&Input::down));
+            press(button(&Input::roll));
+            if (!has(kWind, kRoll) || !panel.open()) return false;
+            for (size_t i = 0; i < panel.rows.size() && panel.row != 0; i++) press(button(&Input::up));
+            if (panel.row != 0) return false;
+            act();
+            settle();
+        }
+        return is_isle() && has(kWind, kRoll);
     }
 
     bool bind_roll(Piece piece) {
-        if (!have[piece] || panel.kind != Panel::kBind || panel.rows.front() != (piece == kWind ? Panel::kWindRow : Panel::kRootRow)) return false;
+        if (!have[piece] || panel.kind != Panel::kBind || panel.rows.front() != Panel::kRootRow) return false;
         for (int i = 0; i < kSkills && !has(piece, kRoll); i++) press(button(&Input::right));
         act();
         return has(piece, kRoll) && !panel.open();
@@ -85,7 +105,7 @@ struct Garden : Play {
         const bool roll = hero.cool[kRoll] <= 0;
         if (one.state == Beast::kStuck) {
             if (length(one.x - hero.x, one.y - hero.y) > 58) return toward;
-            return {toward.x * 0.2, toward.y * 0.2, hero.cool[kSweep] <= 0};
+            return hero.cool[kSweep] <= 0 ? Input{toward.x, toward.y, true} : Input{};
         }
         if (one.state == Beast::kJump && one.t > 0.42 && roll && length(one.to.x - hero.x, one.to.y - hero.y) < 80) {
             Input dodge{0.3 * side, -1};
@@ -102,9 +122,9 @@ struct Garden : Play {
         return {0.8 * side, (606 - hero.y) * 0.05};
     }
 
-    // The fight can end on the isle. Pass the tree before gliding north, even with eight-way keys.
+    // The fight can end on the isle or in the shallows around it, with no way on foot to the shore. Pass the tree before gliding north, even with eight-way keys.
     void leave_isle() {
-        if (kIsle.inside(hero.x, hero.y) <= -20) return;
+        if (!way(850, 606, false).empty()) return;
         walk(1010, 736);
         for (int i = 0; i < 8 * 60 && hero.y >= 606 && dead <= 0; i++) {
             Input in = to(980, 590);
@@ -130,21 +150,22 @@ struct Garden : Play {
     bool stay() {
         run(1);
         leave_isle();
-        walk(1264, 350);
-        if (dead > 0) {
-            run(3);
-            walk(1264, 350);
+        // A bridge of leaves can fade under her on the way back. Look for the shore again.
+        if (!walk(1264, 350)) {
+            if (dead > 0) run(3);
+            leave_isle();
+            if (!walk(1264, 350)) return false;
         }
         act();
         if (panel.kind != Panel::kResting || panel.place != Place::kAtGarden) return false;
         for (size_t i = 0; i < panel.rows.size() && panel.rows.at(static_cast<size_t>(panel.row)) != Panel::kStay; i++) press(button(&Input::down));
         act();
         if (!over) return false;
+        const double x = hero.x, before = clock;
+        press({-1, 0});
+        if (hero.x >= x || clock == before) return false;
         run(2);
-        act();
-        const double before = clock;
-        run(5);
-        return !over && !panel.open() && clock != before;
+        return over && !panel.open() && wait(1, [&] { return !over; }, {-1, 0});
     }
 };
 

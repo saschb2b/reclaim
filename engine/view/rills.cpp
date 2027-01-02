@@ -9,6 +9,7 @@
 
 #include "view/chance.h"
 #include "view/growth.h"
+#include "view/hour_look.h"
 #include "view/rings.h"
 #include "view/shader_tools.h"
 #include "view/water.h"
@@ -232,13 +233,44 @@ void lay(const Rill& rill, double left, double top, int number, std::vector<Corn
 
 }  // namespace
 
-std::vector<Rill> find_rills(const std::vector<float>& water, int width, int height) { return LowGround(water, width, height).connect(); }
+std::vector<Rill> find_rills(const std::vector<float>& water, int width, int height, bool round_bends) {
+    auto paths = LowGround(water, width, height).connect();
+    if (!round_bends) return paths;
+    // Chaikin's corner cutting after the last bend from wind(). Both ends stay in the puddles.
+    for (Rill& path : paths) {
+        for (int pass = 0; pass < 2; pass++) {
+            Rill soft;
+            soft.reserve(path.size() * 2);
+            soft.push_back(path.front());
+            for (size_t i = 1; i + 1 < path.size(); i++) {
+                const RillPlace& here = path[i];
+                for (const RillPlace& next : {path[i - 1], path[i + 1]}) soft.push_back({0.75 * here.x + 0.25 * next.x, 0.75 * here.y + 0.25 * next.y});
+            }
+            soft.push_back(path.back());
+            path.swap(soft);
+        }
+    }
+    return paths;
+}
 
 void Rills::close() {
     for (const Model& model : models_) {
         if (model.mesh) graphics_.remove_block(model.mesh);
     }
     models_.clear();
+}
+
+// Those of rooms that are not there any more
+void Rills::forget() {
+    const auto is_gone = [&](const Model& model) {
+        bool is_there = false;
+        rooms_.each_model([&](const RoomModel& room) { is_there = is_there || room.serial == model.serial; });
+        return !is_there;
+    };
+    for (const Model& model : models_) {
+        if (model.mesh && is_gone(model)) graphics_.remove_block(model.mesh);
+    }
+    models_.erase(std::remove_if(models_.begin(), models_.end(), is_gone), models_.end());
 }
 
 const Rills::Model* Rills::find(const RoomModel& room) const {
@@ -260,14 +292,14 @@ bool Rills::prepare() {
 const Rills::Model& Rills::model_of(const RoomModel& room) {
     if (const Model* const known = find(room)) return *known;
     const size_t most = room.floor == kOwnLand ? 16 : 4;  // rooms
-    if (models_.size() == most) close();
+    if (models_.size() >= most) forget();
     Rings rings;
     rings.read(&shaders_.noise());
     Model model;
     model.serial = room.serial;
     if (rings.ready()) {
         std::vector<Corner> corners;
-        const std::vector<Rill> rills = find_rills(water_of(room, rings), room.props.width * kTile / kRillStep, room.props.height * kTile / kRillStep);
+        const std::vector<Rill> rills = find_rills(water_of(room, rings), room.props.width * kTile / kRillStep, room.props.height * kTile / kRillStep, room.floor == kOwnLand);
         for (size_t i = 0; i < rills.size(); i++) lay(rills[i], room.props.x, room.props.y, static_cast<int>(i), corners);
         model.quads = static_cast<uint32_t>(corners.size() / 4);
         if (model.quads > 0) model.mesh = graphics_.add_mesh(corners.data(), model.quads);
@@ -290,10 +322,13 @@ void Rills::draw(const Frame& frame) {
             graphics_.set_shader(shaders_[ShaderSet::kRill]);
             look.put_lamps();
             look.put_wind();
+            if (rooms_.is_own()) look.put_patterns();
+            else put(graphics_, "InPools", 0.0f);
             put(graphics_, "Runs", runs);
         }
         begun = true;
         look.put_room(light, room.present);
+        if (rooms_.is_own()) put_sky(graphics_, frame.lighting, room);
         graphics_.draw_mesh(model.mesh, 0, model.quads, graphics_.plain().texture);
     });
     if (begun) graphics_.set_shader(-1);

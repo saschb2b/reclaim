@@ -1,0 +1,1 @@
+- **The blow lands with the blade.** She can dodge out of a sweep. Whoever the blade has yet to reach gets away.

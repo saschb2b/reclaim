@@ -26,7 +26,8 @@ void Rules::plan_wind() {
 // One sees the front of it cross the land. In her yard the story alone calls the lull.
 void Rules::step_wind(double dt) {
     constexpr double kMean = 0.85, kStill = 0.03;
-    if (!is_home() && cut.on()) return;
+    if (!is_home() && (cut.on() || (waits_for_okka && (opening != kRiver || (wind.phase == Wind::kBlows && wind.a == 0))))) return;
+    if (opening == kRiver && wind.phase == Wind::kBlows && !wind.t && wind.a != 0) tell(Event::kBreath, hero.x, hero.y);
     wind.t += dt;
     if (wind.phase == Wind::kBlows) {
         wind.strong += (kMean - wind.strong) * std::min(1.0, dt);
@@ -49,13 +50,15 @@ void Rules::step_wind(double dt) {
 void Rules::step_weather(double dt) {
     constexpr double kFrom = 0.285, kTo = 0.345, kGathers = 0.03, kComes = 3.5, kSoaks = 8, kDries = 60;
     if (pours > 0 && !cut.on()) pours = std::max(0.0, pours - dt);
-    const bool is_first = cut.kind == Cut::kAwake || pours > 0, is_afternoon = awake && !is_home();
-    const bool falls = cut.kind == Cut::kAwake ? cut.t > 1.4 : pours > 7 || (is_afternoon && !is_first && clock > kFrom && clock < kTo);
+    const bool is_first = cut.kind == Cut::kAwake || pours > 0, is_afternoon = awake && wake > 0.5 && !is_home();  // not on the day of the first rain
+    const bool falls = cut.kind == Cut::kAwake ? cut.t > 0.3 : pours > 7 || (is_afternoon && !is_first && clock > kFrom && clock < kTo);
     const bool gathers = is_first || (is_afternoon && clock > kFrom - kGathers && clock < kTo + 0.01);
     const auto go = [&](double& value, double to, double takes) { value += clamp(to - value, -dt / takes, dt / takes); };
     go(clouds, gathers ? 1 : 0.3, kComes);
     go(rain, falls ? 1 : 0, kComes);
-    go(wet, rain > 0.25 ? 1 : 0, rain > 0.25 ? kSoaks : kDries);
+    // The dry ground drinks most of the first rain. So the front is the first water that lies there, and no puddle takes that from it.
+    constexpr double kDrinks = 0.36;
+    go(wet, rain <= 0.25 ? 0 : is_first ? kDrinks : 1, rain > 0.25 ? kSoaks : kDries);
 }
 
 double Rules::local_wind(double x, double y, Point& direction) const {
@@ -89,7 +92,7 @@ Point Rules::wind_at(double x, double y) const {
 void Rules::step_scent(double dt) {
     constexpr double kOften = 0.18, kLasts = 2.05, kSwift = 5.0, kStrays = 34;
     hero.puff -= dt;
-    if (hero.puff <= 0 && !hero.sits && depth_at(hero.x, hero.y) < 0.1 && !is_home() && !cut.on()) {
+    if (hero.puff <= 0 && !hero.sits && depth_at(hero.x, hero.y) < 0.1 && (!is_home() || at_bench) && !cut.on()) {
         hero.puff = kOften;
         puffs.push_back({hero.x, hero.y, hero.x, hero.y});
     }
@@ -135,7 +138,7 @@ Leaf* Rules::leaf_below_hero() {
 // Whoever stands on a leaf sails.
 void Rules::step_leaves(double dt) {
     constexpr double kTakes = 0.62, kSlow = 0.9, kApart = 34, kFloats = 0.3;
-    const Leaf* const below = hero.roll > 0 ? nullptr : leaf_below_hero();
+    const Leaf* const below = hero.roll > 0 || hero.hit_stop > 0 ? nullptr : leaf_below_hero();
     for (Leaf& leaf : leaves) {
         const Point way = wind_at(leaf.x, leaf.y);
         leaf.across += (way.x * kTakes - leaf.across) * dt * kSlow;

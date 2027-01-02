@@ -26,7 +26,7 @@ void hill(Land& land) {
 
 void watch(Play& g, double x) {
     Beast& wolf = g.wolves.front();
-    wolf.state = Beast::kGuard, wolf.t = 0, wolf.keeps = false, wolf.wind = g.wind.a;
+    wolf.state = Beast::kGuard, wolf.t = 0, wolf.wind = g.wind.a;
     wolf.x = x, wolf.y = 508, wolf.post = {x, 508}, wolf.dir = kPi;
 }
 

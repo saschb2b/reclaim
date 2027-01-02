@@ -1,67 +1,67 @@
-"""Pack Nunito and the glass heart for Reclaim. Run offline with Pillow. The build takes the finished sheets.
-The distance field and pair measurements follow Beyond's engine/tools/letters.py.
+"""Pack the letters, the signs of the map and the glass heart for Reclaim: python tools/letters.py [head text signs heart]
+
+Run offline with Pillow and NumPy. The build takes the finished sheets. The distance field and pair measurements follow Beyond's engine/tools/letters.py.
 """
-from pathlib import Path
-from multiprocessing import Pool
 import math
 import struct
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from pages.signs import FINER as SIGN_FINER, SIGNS as MAP_SIGNS, sign as map_sign
+
 HERE = Path(__file__).resolve().parents[1] / 'game' / 'interface'
+# What the letters are for: the font, its weight, its size, and how much wider than usual the letters stand. At the right size an H is 40 high.
+# To give the pages other letters, change `head` or `text` here and run this.
+FACES = {
+    'head': ('Grenze.ttf', 480, 66, 1.2),               # words that one chooses, and what somewhere is called
+    'text': ('FiraSansCondensed.ttf', 400, 58, 0.8),    # sentences, and what a button does
+}
 SIGNS = ''.join(chr(i) for i in [*range(32, 127), *range(160, 384)]) + 'ẞȘșȚț‘’“”„…–—€'
-SIZE, FINER, SPREAD = 56, 4, 7
+FINER, SPREAD = 4, 7
 SIDE, ROW = 96, 20
 
 
-def font():
-    opened = ImageFont.truetype(str(HERE / 'Nunito.ttf'), SIZE * FINER)
-    opened.set_variation_by_axes([740])
+def font(face):
+    file, weight, size, _ = FACES[face]
+    opened = ImageFont.truetype(str(HERE / file), size * FINER)
+    try:
+        opened.set_variation_by_axes([weight])
+    except OSError:  # It has only one weight.
+        pass
     return opened
 
 
-def distances(inside, width, height):
-    """The square of the distance from every pixel to the next one that is inside, after Felzenszwalb and Huttenlocher."""
-    far = 1e12
-    field = [[0.0 if inside[y * width + x] else far for y in range(height)] for x in range(width)]
-    field = [envelope(column) for column in field]
-    return [envelope([field[x][y] for x in range(width)]) for y in range(height)]
+def distances(inside, most):
+    """The square of the distance from every pixel to the next one that is inside, as far as `most`."""
+    field = np.where(inside, 0.0, 1e12)
+    for axis in (0, 1):
+        wide = np.pad(field, [(most, most) if i == axis else (0, 0) for i in (0, 1)], constant_values=1e12)
+        size = field.shape[axis]
+        field = np.min([np.take(wide, np.arange(size) + most + d, axis) + d * d for d in range(-most, most + 1)], 0)
+    return field
 
 
-def envelope(values):
-    """The lower envelope of the parabolas that stand on the values."""
-    count, place, starts, last = len(values), [0], [-math.inf], 0
-    for q in range(1, count):
-        while True:
-            p = place[last]
-            cross = (values[q] + q * q - values[p] - p * p) / (2 * q - 2 * p)
-            if cross > starts[last]:
-                break
-            place.pop()
-            starts.pop()
-            last -= 1
-        place.append(q)
-        starts.append(cross)
-        last += 1
-    starts.append(math.inf)
-    result, k = [], 0
-    for q in range(count):
-        while starts[k + 1] < q:
-            k += 1
-        result.append((q - place[k]) ** 2 + values[place[k]])
-    return result
+def cell(large, finer):
+    """How far each pixel is from the edge of what is white. 0.5 lies on the edge."""
+    inside, most = np.asarray(large) >= 128, (SPREAD + 1) * finer
+    far = np.where(inside, np.sqrt(distances(~inside, most)) - 0.5, 0.5 - np.sqrt(distances(inside, most)))
+    out = Image.fromarray(np.clip(np.round(255 * (0.5 + far / finer / (2 * SPREAD))), 0, 255).astype(np.uint8))
+    return out.resize((large.width // finer, large.height // finer), Image.Resampling.BOX)
 
 
-def cell(sign):
-    side = SIDE * FINER
-    large = Image.new('L', (side, side))
-    ImageDraw.Draw(large).text((12 * FINER, 66 * FINER), sign, font=font(), fill=255, anchor='ls')
-    values = large.tobytes()
-    out = distances([v >= 128 for v in values], side, side)
-    into = distances([v < 128 for v in values], side, side)
-    large.putdata([max(0, min(255, round(255 * (0.5 + d / FINER / (2 * SPREAD)))))
-                   for d in (math.sqrt(into[y][x]) - 0.5 if values[y * side + x] >= 128 else 0.5 - math.sqrt(out[y][x])
-                             for y in range(side) for x in range(side))])
-    return large.resize((SIDE, SIDE), Image.Resampling.BOX)
+def letter(what):
+    face, sign = what
+    large = Image.new('L', (SIDE * FINER, SIDE * FINER))
+    ImageDraw.Draw(large).text((12 * FINER, 66 * FINER), sign, font=font(face), fill=255, anchor='ls')
+    return cell(large, FINER)
+
+
+def one_sign(i):
+    return cell(map_sign(MAP_SIGNS[i], SIDE - 24, 12), SIGN_FINER)
 
 
 def heart():
@@ -81,26 +81,38 @@ def heart():
     image.save(HERE / 'heart.png')
 
 
-def make():
+def letters(face, pool):
     sheet = Image.new('L', (ROW * SIDE, -(-len(SIGNS) // ROW) * SIDE))
-    with Pool(6) as pool:
-        for i, glyph in enumerate(pool.imap(cell, SIGNS)):
-            sheet.paste(glyph, (i % ROW * SIDE, i // ROW * SIDE))
-    sheet.convert('RGB').save(HERE / 'round.png')
-    opened = font()
+    for i, glyph in enumerate(pool.imap(letter, [(face, sign) for sign in SIGNS])):
+        sheet.paste(glyph, (i % ROW * SIDE, i // ROW * SIDE))
+    sheet.convert('RGB').save(HERE / f'{face}.png')
+    opened, more = font(face), FACES[face][3]
     def width(text):
         return round(opened.getlength(text, features=['-liga']) * 64 / FINER)
     advance = {c: width(c) for c in SIGNS}
-    with (HERE / 'metrics.bin').open('wb') as out:
+    with (HERE / f'{face}.bin').open('wb') as out:
         for c in SIGNS:
-            out.write(struct.pack('<HHh', 0, ord(c), advance[c]))
+            out.write(struct.pack('<HHh', 0, ord(c), advance[c] + round(more * 64)))
         for a in SIGNS:
             for b in SIGNS:
                 move = width(a + b) - advance[a] - advance[b]
                 if abs(move) >= 8:
                     out.write(struct.pack('<HHh', ord(a), ord(b), move))
-    heart()
+
+
+def make(what):
+    with Pool(6) as pool:
+        for face in FACES:
+            if face in what:
+                letters(face, pool)
+        if 'signs' in what:
+            sheet = Image.new('L', (len(MAP_SIGNS) * SIDE, SIDE))
+            for i, glyph in enumerate(pool.imap(one_sign, range(len(MAP_SIGNS)))):
+                sheet.paste(glyph, (i * SIDE, 0))
+            sheet.convert('RGB').save(HERE / 'signs.png')
+    if 'heart' in what:
+        heart()
 
 
 if __name__ == '__main__':
-    make()
+    make(sys.argv[1:] or [*FACES, 'signs', 'heart'])

@@ -6,21 +6,21 @@
 
 #include <vector>
 
+#include "game/look/cover.h"
 #include "game/rules/land.h"
 #include "view/planter.h"
 
 namespace reclaim {
 
-double litter_at(const Thing& tree, double x, double y);  // how many of its leaves lie there in the autumn, from 0 to 1
 double bald_at(double x, double y);  // how much of the sand stays bare when everything else gets green, from 0 to 1
 
 class Undergrowth {
 public:
     // How the planter is told what a card is: by its height over the ground, which nothing else needs.
-    static constexpr float kStays = 0, kIsDry = 0.02f, kIsAwake = 0.04f;
+    static constexpr float kStays = 0, kIsDry = 0.02f, kIsAwake = 0.04f, kIsLeft = 0.06f, kIsTaken = 0.08f, kIsShoot = 0.10f;  // the first two of the last three by the front of the water
 
     // For a part of the land that begins at this cell. `inside` says for the corners of its cells how far they will lie in the water.
-    Undergrowth(const Land& land, int column, int row, int columns, int rows, const std::vector<float>& inside);
+    Undergrowth(const Land& land, const Cover& cover, int column, int row, int columns, int rows, const std::vector<float>& inside);
     void plant(beyond::Planter& planter) const;
 
 private:
@@ -34,8 +34,12 @@ private:
     Place place_at(double x, double y) const;
     void plant_dry(beyond::Planter& planter, int column, int row) const;
     void plant_green(beyond::Planter& planter, int column, int row) const;
+    void plant_cover(beyond::Planter& planter, int column, int row) const;   // where the wind has laid the ground
+    void plant_groups(beyond::Planter& planter) const;
+    void plant_joints(beyond::Planter& planter) const;
     void plant_autumn(beyond::Planter& planter, int column, int row) const;  // at her home, instead of all that is dry
     void plant_reed(beyond::Planter& planter, int column, int row) const;
+    void plant_shoots(beyond::Planter& planter, int column, int row) const;
     void plant_yard(beyond::Planter& planter) const;
     void plant_old_yard(beyond::Planter& planter) const;  // what grows along the walls of her house, and where nobody walks
     void plant_roots(beyond::Planter& planter, const Thing& tree) const;
@@ -45,6 +49,7 @@ private:
     size_t cell(int column, int row) const { return static_cast<size_t>((row_ + row) * land_.columns + column_ + column); }
 
     const Land& land_;
+    const Cover& cover_;
     const int column_, row_, columns_, rows_;
     const std::vector<float>& inside_;
     std::vector<const Thing*> trees_;   // that have their shade here

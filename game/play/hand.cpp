@@ -17,33 +17,25 @@ Piece choosing(const Panel& panel) {
     return row == Panel::kWindRow ? kWind : row == Panel::kRootRow ? kRoot : kPieces;
 }
 
-bool hunted_talk(const State& state) {
-    return state.near.act == Act::kTalk && std::any_of(state.wolves.begin(), state.wolves.end(), [](const Beast& wolf) {
-        return wolf.hp > 0 && !wolf.under && wolf.hunts();
-    });
-}
-
 Input Hand::read(const beyond::Input& devices, const State& state) {
-    using Pad = beyond::Controllers;
     const auto& pad = devices.controllers;
-    const auto& keys = devices.keyboard;
     const int slot = devices.shows_controller() ? devices.controller_in_hand() : -1;
-    const auto held = [&](int button, int key) { return pad.down(slot, Pad::kFirstButton + button) || keys.down(key); };
-    const auto tap = [&](int button, int key) { return pad.pressed(slot, Pad::kFirstButton + button) || keys.pressed(key); };
+    const auto held = [&](Key key) { return binding(key).down(devices, slot); };
+    const auto tap = [&](Key key) { return binding(key).pressed(devices, slot); };
     Input input;
-    const int x = (held(15, 'D') || keys.down(39)) - (held(14, 'A') || keys.down(37));
-    const int y = (held(13, 'S') || keys.down(40)) - (held(12, 'W') || keys.down(38));
+    const int x = held(Key::kRight) - held(Key::kLeft);
+    const int y = held(Key::kDown) - held(Key::kUp);
     const Point tilt = stick(pad, slot);
     input.x = x || y ? x : tilt.x;
     input.y = x || y ? y : tilt.y;
     const double size = length(input.x, input.y);
     if (size > 1) input.x /= size, input.y /= size;
 
-    const bool rolls = !state.panel.open() && !state.over && (state.near.act == Act::kNone || hunted_talk(state));
-    const bool lower = pad.pressed(slot, Pad::kFirstButton + beyond::kLowerButton);
-    input.act = keys.pressed('E') || (lower && !rolls);
-    input.hold = keys.down('E') || (!rolls && pad.down(slot, Pad::kFirstButton + beyond::kLowerButton));
-    input.back = tap(beyond::kRightButton, 27);
+    input.act = tap(Key::kUse);
+    input.skip = state.at_bench && held(Key::kRoll);
+    input.hold = held(Key::kUse);
+    input.back = state.panel.open() && tap(Key::kBack);
+    input.run = !state.panel.open() && held(Key::kRun);
     // One move for each tilt. Let the stick come back near the middle before counting the same way again.
     int way = direction_;
     if (size < 0.3) way = 0;
@@ -54,22 +46,29 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
         direction_ = way;
     }
 
-    const bool pressed[] = {tap(beyond::kRightButton, 'J'), tap(beyond::kLeftButton, 'K'), tap(beyond::kUpperButton, 'I'), tap(5, 32) || (lower && rolls)};
     bool* const use[] = {&input.sweep, &input.stone, &input.ember, &input.roll};
     if (choosing(state.panel) != kPieces) {
-        // The right button sweeps here too. Keep with the lower button.
-        input.back = keys.pressed(27);
-        for (int i = 0; i < kSkills; i++) *use[i] = pressed[i], left_[i] = 0;
+        // B tries the dodge here. Escape still closes the choice.
+        input.back = devices.keyboard.pressed(binding(Key::kBack).key);
+        for (int i = 0; i < kSkills; i++) *use[i] = tap(kSkillKeys[i]), left_[i] = 0;
         return input;
     }
     for (int i = 0; i < kSkills; i++) {
         int& left = left_[i];
-        if (pressed[i]) left = 7;  // this step and the next tenth of a second
-        if (state.panel.open() || state.over || state.dead > 0 || state.hold > 0) left = 0;
+        if (tap(kSkillKeys[i])) {
+            left = 7;  // this step and the next tenth of a second
+            if (i == kRoll) {
+                input.tapped_dodge = true;
+                dodge_dir_ = size > 0 ? Point{input.x, input.y} : Point{std::cos(state.hero.dir), std::sin(state.hero.dir)};
+            }
+        }
+        if (state.panel.open() || state.dead > 0 || state.hold > 0) left = 0;
         if (!left) continue;
+        if (state.hero.hit_stop > 0 && i != kRoll) continue;
         left--;
-        if (state.cut.on() || state.hero.sits || state.hero.roll > 0 || state.hero.cool[i] > 1.0 / 60) continue;
+        if (state.hero.stumble > 1.0 / 60 + 1e-9 || state.cut.on() || (state.hero.sits && !(state.has_stone && i == kThrow)) || state.hero.roll > 0 || state.hero.cool[i] > 1.0 / 60) continue;
         *use[i] = true;
+        if (i == kRoll) input.dodge_dir = dodge_dir_;
         left = 0;
     }
     return input;

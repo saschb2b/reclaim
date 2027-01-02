@@ -3,6 +3,13 @@
 
 namespace reclaim {
 
+double Rules::depth_of(int cell) const {
+    if (cell < 0 || !is_wet(cell)) return 0;
+    const size_t i = static_cast<size_t>(cell);
+    const double since = wake - static_cast<double>(land.when[i]), fills = static_cast<double>(land.fills[i]);
+    return static_cast<double>(land.depth[i]) * (since < fills ? since / fills : 1);
+}
+
 bool Rules::is_blocked(double x, double y, How how) const {
     const int cell = land.at(x, y);
     if (cell < 0 || land.solid[static_cast<size_t>(cell)]) return true;
@@ -29,13 +36,30 @@ bool Rules::walk_hero(double dx, double dy) {
     constexpr double r = 5;
     const bool across = std::abs(dx) > std::abs(dy);
     const double step = std::abs(across ? dx : dy);
-    if (std::abs(across ? dy : dx) > step * 0.1 || fits(hero.x + dx, hero.y + dy, r, kAsHero))
-        return go(hero, dx, dy, r, kAsHero);
-    if (fits(hero.x + dx, hero.y + dy, r, kFlying)) return false;  // Stop at the water.
-
     const auto safe = [&](double x, double y) {
         return fits(x, y, r, kAsHero) && depth_at(x, y) <= kDeep && fire[static_cast<size_t>(land.at(x, y))] <= 0;
     };
+    // The footprint is ten pixels wide. An eight-pixel tooth of the ledge can slip between its corners.
+    const double front = dy > 0 ? 1 : -1;
+    const double toe = hero.y + front * r * 0.6;
+    if (std::abs(across ? dy : dx) > step * 0.1) {
+        const bool along = go(hero, dx, 0, r, kAsHero);
+        if (!land.steep_at(hero.x, toe + dy) && go(hero, 0, dy, r, kAsHero)) return true;
+        if (along) return true;
+        // A roll or an old journey can already have put a boot on either side. Back out on this bank.
+        if (!land.steep_at(hero.x, toe)) return false;
+        const double in = std::fmod(toe, kCell);
+        const double out = front > 0 ? in + 1e-6 : kCell - in;
+        const double y = hero.y - front * out;
+        if (!safe(hero.x, y) || !safe(hero.x + dx, y)) return false;
+        const double move = -front * std::min(step, out);
+        return safe(hero.x, hero.y + move) && go(hero, 0, move, r, kAsHero);
+    }
+    if (fits(hero.x + dx, hero.y + dy, r, kAsHero)) {
+        if (!across && land.steep_at(hero.x + dx, toe + dy)) return false;
+        return go(hero, dx, dy, r, kAsHero);
+    }
+    if (fits(hero.x + dx, hero.y + dy, r, kFlying)) return false;  // Stop at the water.
     // How far must the trailing edge of her footprint go to clear the cell?
     for (int side : {-1, 1}) {
         const double edge = across ? hero.y + dy - side * r * 0.6 : hero.x + dx - side * r;
@@ -127,8 +151,8 @@ void Rules::ripple(double x, double y, double r) {
     if (rings.size() > 60) rings.erase(rings.begin());
 }
 
-Point Rules::near_water(double x, double y, double deep) const {
-    for (double far = 8; far < 340; far += 8) {
+Point Rules::near_water(double x, double y, double deep, double reach) const {
+    for (double far = 8; far < reach; far += 8) {
         for (double a = 0; a < kTau; a += kTau / 20) {
             const Point at{x + std::cos(a) * far, y + std::sin(a) * far};
             if (depth_at(at.x, at.y) > deep) return at;

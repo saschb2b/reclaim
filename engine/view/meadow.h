@@ -6,6 +6,7 @@
 // pixels cut out what they show. Plain data in and out, so it can be tested by itself.
 #pragma once
 
+#include <functional>
 #include <cstdint>
 #include <vector>
 
@@ -44,10 +45,12 @@ struct MeadowCard {
 struct Meadow {
     // On a land of our own a card can wait for the water: it comes with that, goes with it, or is gone already. `when` is from 0 to 1.6, and all four
     // corners of the card have it. For one that burns it says how much of it has, from 0 to 1.
-    enum Growing { kAlways, kComes = 2, kGoes = 4, kGone = 6, kBurns = 8 };
+    enum Growing { kAlways, kComes = 2, kLands, kGoes, kGone = 6, kPasses, kBurns };  // The front of the water lets fall the one and takes the other along.
     static float growing(Growing how, double when, bool mirrored) { return static_cast<float>(2 * how + (mirrored ? 0 : 1) + when / 4); }
     // The same for the lighter qualities, where v also says which picture a card shows. `v` is what MeadowCard::add_to has put there.
     static float growing(Growing how, double when, float v) { return static_cast<float>(static_cast<double>(v) - 128.0 * how - when / 4); }
+    // To be taken from v of a card with a picture that grows on a rock. It finds its light by itself, because the picture of the floor has none there.
+    static constexpr float kOnRock = 4096;
     // What a card says, in either of these ways, and the same card when it says something else
     static Growing growing_of(float v, float& when);
     static float changed(Growing how, double when, float v);
@@ -63,6 +66,8 @@ struct Meadow {
     // The cards of a layer whose roots lie north of `to` but not of `from`, both in the room.
     Props::Range between(Layer layer, double from, double to) const;
     Props::Range in_row(Layer layer, int row) const;
+    // Takes out every card for which `is_gone(its first corner)`.
+    void take_out(const std::function<bool(const Corner&)>& is_gone);
 };
 
 }  // namespace beyond

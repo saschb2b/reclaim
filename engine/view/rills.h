@@ -17,7 +17,7 @@ using Rill = std::vector<RillPlace>;  // from its upper end to the lower one, in
 
 // `water` says for places kRillStep pixels apart how much of it has collected there (rings.h). It is below 0 where the ground is not bare.
 constexpr int kRillStep = 2;
-std::vector<Rill> find_rills(const std::vector<float>& water, int width, int height);
+std::vector<Rill> find_rills(const std::vector<float>& water, int width, int height, bool round_bends = false);
 
 class Rills {
 public:
@@ -27,12 +27,14 @@ public:
     bool prepare();
     void close();
     void draw(const Frame& frame);  // those on the upper floor
+    int count() const { return static_cast<int>(models_.size()); }  // of the rooms that it knows
 
 private:
     struct Model {
         int serial = 0, mesh = 0;   // of the room, and 0 if it has none
         uint32_t quads = 0;
     };
+    void forget();
     const Model* find(const RoomModel& room) const;
     const Model& model_of(const RoomModel& room);
 

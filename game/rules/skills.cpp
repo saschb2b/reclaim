@@ -3,6 +3,7 @@
 //
 // There is no list of combinations here: two rules on one skill give the new thing by themselves.
 #include "game/rules/rules.h"
+#include "game/rules/blade.h"
 
 namespace reclaim {
 
@@ -14,16 +15,22 @@ uint32_t bit(const Beast& beast) { return 1u << beast.number; }
 void Rules::sweep_it() {
     const Hero& h = hero;
     const bool root = has(kRoot, kSweep);
-    hero.sweep = 0.2, hero.cool[kSweep] = 0.42;
+    hero.sweep = Blade::kLasts, hero.cool[kSweep] = 0.42;
+    hero.blade = {};
+    hero.blade.from = {h.x, h.y};
     tell(Event::kSweeps, h.x, h.y);
-    hear(h.x, h.y, 42);
+    hear(h.x, h.y, carries(underfoot(h.x, h.y)));
     if (Leaf* const leaf = leaf_below_hero()) {  // The blade is an oar, too.
         leaf->across += std::cos(h.dir) * 34, leaf->down += std::sin(h.dir) * 34;
         ripple(h.x - std::cos(h.dir) * 16, h.y - std::sin(h.dir) * 16, 100);
     }
     each_foe([&](Beast& foe) {
         const double far = length(foe.x - h.x, foe.y - h.y);
-        if (far < 32 + size_of(foe) && (far < 14 || std::fabs(turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x))) < 1.1)) strike(foe, 1, h.x, h.y, 110);
+        const double aside = turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x));
+        if (far >= Blade::kReach + size_of(foe) || (far >= 14 && std::fabs(aside) >= 1.1)) return;
+        // A soft body lets the edge in to its middle. A hard one stops it at the skin.
+        const double before = is_hard(foe) ? Blade::touches(far, size_of(foe)).before * Blade::side(h.dir) : 0;
+        hero.blade.touches.push_back({foe.number, Blade::arrives(h.dir, aside - before), foe.state == Beast::kSleep});
     });
     land.each(h.x + std::cos(h.dir) * 18, h.y + std::sin(h.dir) * 18, 20, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
@@ -36,6 +43,27 @@ void Rules::sweep_it() {
     } else if (root) {
         for (const double a : {-0.75, 0.0, 0.75}) grow(Growth::kHedge, h.x + std::cos(h.dir + a) * 27, h.y + std::sin(h.dir + a) * 27, 12, 8);
     }
+}
+
+// The press chooses whom she caught. The edge decides when. One sweep spends only its longest pause.
+void Rules::step_blade(double dt) {
+    Sweep& blade = hero.blade;
+    if (dead > 0) {
+        blade = {};
+        return;
+    }
+    const double spent = blade.pause;
+    for (Sweep::Touch& touch : blade.touches) {
+        touch.left -= dt;
+        if (touch.left > 0) continue;
+        each_foe([&](Beast& foe) {
+            if (foe.number == touch.number) strike(foe, touch.asleep ? 2 : 1, blade.from.x, blade.from.y, 240, true);
+        });
+    }
+    auto& left = blade.touches;
+    left.erase(std::remove_if(left.begin(), left.end(), [](const Sweep::Touch& touch) { return touch.left <= 0; }), left.end());
+    blade.pause = std::max(spent, hero.hit_stop);
+    hero.hit_stop = blade.pause - spent;
 }
 
 void Rules::step_gusts(double dt) {
@@ -111,7 +139,7 @@ void Rules::land_it(const Shot& shot) {
     const bool wades = depth_at(shot.x, shot.y) > 0.05;
     if (shot.kind == kThrow) {
         tell(wades ? Event::kPlop : Event::kKnock, shot.x, shot.y);
-        hear(shot.x, shot.y, 140);
+        hear(shot.x, shot.y, 140, true);
         if (wades) ripple(shot.x, shot.y, 175);
         if (shot.root && !wades) grow(Growth::kThorn, shot.x, shot.y, 22, 9);
         return;
@@ -141,9 +169,11 @@ void Rules::step_sparks(double dt) {
 void Rules::roll_it() {
     const bool by_wind = has(kWind, kRoll);
     const double tail = std::max(0.0, std::cos(turn(hero.dir, wind.a))) * std::min(1.0, gust(hero.x, hero.y) * 1.25);
+    hero.blade = {};
     hero.flies = by_wind;
-    hero.roll = by_wind ? 0.2 + 0.62 * tail : 0.27;
-    hero.cool[kRoll] = hero.roll + 0.3;
+    hero.roll = by_wind ? 0.2 + 0.62 * tail : Hero::kDodge;
+    hero.cool[kRoll] = hero.roll + (by_wind ? 0.3 : 0);
+    hero.roll_phase = hero.hit_stop = hero.sweep = hero.throwing = 0;
     hero.sown = 0;
     tell(by_wind ? Event::kGlides : Event::kRolls, hero.x, hero.y);
     hear(hero.x, hero.y, 34);

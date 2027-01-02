@@ -1,1 +1,1 @@
-- **Pause the game with Start or P.** Change the picture, button signs and vibration from the title or while paused. If the controller drops out, the game waits for you.
+- **Pause the game with Start or P.** It stays sharp behind six words, and the map is one of them. Options are one short list. Controls shows your own controller as a fine line drawing, one of twelve, with the names of its buttons. Press one and it turns to gold. With keys it shows where they lie. If the controller drops out, the game waits for you.

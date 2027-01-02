@@ -18,20 +18,20 @@ void Rules::remember() {
     });
 }
 
-void Rules::new_game(bool home) {
+void Rules::new_game(Land place) {
     std::vector<Event> kept = std::move(events);
     static_cast<State&>(*this) = State();
     events = std::move(kept);
-    land = home ? make_home() : make_heath();
+    land = std::move(place);
     hero.x = 30, hero.y = 620;
-    hero.jar = !home;
+    hero.jar = !is_home();
     fire.assign(land.cells(), 0);
     ash.assign(land.cells(), 0);
     tag.assign(land.cells(), 0);
 }
 
 void Rules::say(int who, const std::string& text) {
-    saying = {text, 0, 1.6 + static_cast<double>(text.size()) * 0.055, who, {}};
+    saying = {text, 0, Text::needs(text.size()), who, {}};
     if (who >= 0 && static_cast<size_t>(who) < people.size()) saying.at = {people[static_cast<size_t>(who)].x, people[static_cast<size_t>(who)].y};
 }
 
@@ -51,7 +51,7 @@ void Rules::fade(const std::string& text, Cut::Then then) {
 }
 
 void Rules::start_heath(bool is_awake) {
-    new_game(false);
+    new_game(make_heath());
     clock = 0.1;
     plan_wind();
     rest = {64, 634};
@@ -77,55 +77,99 @@ void Rules::start_heath(bool is_awake) {
     dog.x = dog.home.x, dog.y = dog.home.y;
     places = {{kFire.x, kFire.y, {300, 848}, Place::kAtFire}, {kShelter.x, kShelter.y, {kShelter.x + 4, kShelter.y + 20}, Place::kAtShelter}};
     if (!is_awake) return remember();
-    awake = true, wake = 1.5, garden = 1, have[kWind] = true, hero.jar = false;
-    let_water_come();
+    bring_all_water();
     hero.x = kSpring.x + 44, hero.y = kSpring.y + 20;
     rest = {hero.x, hero.y};
     make_wolves();
     remember();
 }
 
-// The ashes go into the ground, and the water comes back.
+// The ashes go into the ground, and the water comes back. From here on the clock of the water runs, and nobody has to wait for it (coming.h).
 void Rules::place_ashes() {
+    if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
+    passed = 0, quiet = 0;
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
-    remark("I left a part of her there.");
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
-        wolf.keeps = false, wolf.suspects = 0;
+        wolf.suspects = 0, wolf.ear = {};
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
-        if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
-        wolf.state = Beast::kReturn, wolf.t = -20;
+        if (wolf.state != Beast::kSleep) wolf.state = Beast::kReturn, wolf.t = -20;
     }
+    let_water_come();
+}
+
+// As if the stone had been lifted long ago.
+void Rules::bring_all_water(double days) {
+    awake = true, wake = 0, have[kWind] = true, hero.jar = false;
+    let_water_come(), step_water(days * kDay);
 }
 
 void Rules::let_water_come() {
     make_sleepers();
+    places.erase(std::remove_if(places.begin(), places.end(), [](const Place& one) { return one.kind == Place::kAtGarden; }), places.end());
     leaves.clear();
-    int k = 0;
-    for (const Point& at : kPads) {
-        Leaf leaf{at.x, at.y};
-        leaf.look = k++;
+    sheep.clear();
+    places.push_back({kSpring.x, kSpring.y, {kSpring.x + 34, kSpring.y + 24}, Place::kAtGarden});
+}
+
+// The clock of the water, while she plays and while she sleeps. Every large leaf comes up once, in the first night, when it is deep enough for it there.
+void Rules::pass_days(double days) {
+    const double before = wake;
+    wake = std::min(kLongAgo, wake + days);
+    constexpr double kFirstLeaf = 0.36, kNextLeaf = 0.012, kFloats = 0.3, kSmall = 5, kGrowsIn = 40;
+    for (int k = 0; k < static_cast<int>(std::size(kPads)); k++) {
+        const int cell = land.at(kPads[k].x, kPads[k].y);
+        const size_t i = static_cast<size_t>(cell);
+        const double floats = static_cast<double>(land.when[i]) + static_cast<double>(land.fills[i]) * std::min(1.0, kFloats / static_cast<double>(land.depth[i]));
+        const double comes = std::max(floats, kFirstLeaf + kNextLeaf * k);
+        if (comes < before || comes >= wake) continue;
+        Leaf leaf{kPads[k].x, kPads[k].y};
+        leaf.look = k, leaf.r = std::min(leaf.r, kSmall + (wake - comes) * kDay * (leaf.r - kSmall) / kGrowsIn);
         leaves.push_back(leaf);
     }
-    k = 0;
-    sheep.clear();
-    for (const Point& at : {Point{560, 770}, Point{590, 792}, Point{530, 800}, Point{604, 758}}) {
-        Sheep one;
-        one.x = at.x, one.y = at.y, one.home = at, one.dir = k, one.t = k, one.look = k;
-        sheep.push_back(one);
-        k++;
+    for (Leaf& leaf : leaves) leaf.r = std::min(Leaf().r, leaf.r + days * kDay * (Leaf().r - kSmall) / kGrowsIn);
+}
+
+// What the water changes, each at its own place and when it is there. All of it asks the clock, so it does not matter whether she walked, fought or slept.
+void Rules::step_water(double dt) {
+    if (!awake || is_home()) return;
+    pass_days(dt / kDay);
+    const bool is_over = wake >= kLongAgo;
+    if (is_green(land.at(kSpring.x, kSpring.y + 20))) garden = std::max(garden, 1);
+
+    // The sheep walk over from the camp when there is something to eat.
+    constexpr Point kPasture[] = {{560, 770}, {590, 792}, {530, 800}, {604, 758}}, kFold{352, 800};
+    if (sheep.empty() && !is_night() && is_green(land.at(kPasture[0].x, kPasture[0].y))) {
+        int k = 0;
+        for (const Point& at : kPasture) {
+            Sheep one;
+            one.x = is_over ? at.x : kFold.x + 12 * (k % 2), one.y = is_over ? at.y : kFold.y + 14 * k;
+            one.home = one.to = at, one.goes = !is_over, one.dir = k, one.t = is_over ? k : 30, one.look = k;
+            sheep.push_back(one);
+            k++;
+        }
     }
-    places.push_back({kSpring.x, kSpring.y, {kSpring.x + 34, kSpring.y + 24}, Place::kAtGarden});
+
+    // It rises under whoever stands there. That is no fall, it only carries them to the bank.
+    if (wake > 1.2) return;
+    const auto save = [&](Body& body) { if (depth_at(body.x, body.y) > kDeep) set_free(body.x, body.y, 5, kOnFoot); };
+    for (Person& one : people) save(one);
+    save(dog);
+    for (Sheep& one : sheep) save(one);
+    for (Beast& wolf : wolves) if (!wolf.under && !wolf.rising) save(wolf);
+    const int cell = land.at(hero.x, hero.y);
+    const bool rises = is_wet(cell) && wake < static_cast<double>(land.when[static_cast<size_t>(cell)] + land.fills[static_cast<size_t>(cell)]);
+    if (rises && hero.roll <= 0 && depth_of(cell) > kDeep && !is_carried(hero.x, hero.y)) tell(Event::kSplash, hero.x, hero.y), save(hero);
 }
 
 void Rules::do_then(Cut::Then then, double until) {
     switch (then) {
-    case Cut::kInside: {
-        dark = 0.8;
+    case Cut::kEvening: {
+        dark = 0.8, indoors = {};
         Person& her = people[0];
         her.inside = false, her.x = 386, her.y = 218, her.dir = kPi;  // her ear reaches the step from here
         hero.x = 412, hero.y = 238, hero.dir = -kPi / 2;
@@ -134,15 +178,20 @@ void Rules::do_then(Cut::Then then, double until) {
     }
     case Cut::kAutumn:
         people.clear();
-        dark = 0, hearth_lit = false, autumn = true;
+        dark = 0, hearth_lit = false, autumn = true, indoors = {};
         swept.clear();
         for (const Point& at : kLeaves) swept.push_back({at.x, at.y});
         hero.x = 372, hero.y = 262, hero.dir = kPi, hero.young = false;
         story.at = 9, story.t = 0;
         break;
-    case Cut::kToHeath:
+    case Cut::kToHeath: {
+        const auto learned = signs;
         start_heath();
+        clock = 0.47, waits_for_okka = true, bowl.state = Bowl::kWaiting;
+        plan_wind();
+        signs = learned;
         break;
+    }
     case Cut::kUntil:
         begin_until(until);
         break;
@@ -163,24 +212,16 @@ void Rules::step_cut(double dt) {
         if (cut.t > 1.2 + cut.hold) cut = {};
         return;
     }
-    // First it only rains. Then the camera goes with the water: down the brook, into the lake, out past the mill, and home.
-    static const Line kLakeWay{{1010, 615}, {960, 730}, {735, 835}};
-    constexpr double kOnlyRain = 8;
-    if (cut.t > kOnlyRain) wake = std::min(1.5, wake + dt * (wake < 0.28 ? 0.055 : wake < 0.5 ? 0.062 : wake < 0.72 ? 0.075 : 0.22));
-    const Point to = wake < 0.28 ? along(kUpperBrook, (wake - 0.02) / 0.26) : wake < 0.5 ? along(kLakeWay, (wake - 0.28) / 0.22) : wake < 0.72 ? along(kLowerBrook, (wake - 0.5) / 0.2 * 0.7) : Point{hero.x, hero.y};
+    // It begins to rain, the spring runs over, and the camera shows that to her. Then it is hers again, and she can go beside the water or ahead of it.
+    constexpr double kLooks = 4, kRainsOn = 48;
+    const Point to = cut.t < kLooks - 0.9 ? Point{kSpring.x - 6, kSpring.y + 34} : Point{hero.x, hero.y - 10};
     cut.x += (to.x - cut.x) * std::min(1.0, dt * 2.6), cut.y += (to.y - cut.y) * std::min(1.0, dt * 2.6);
-    const auto save = [&](Body& body) { if (depth_at(body.x, body.y) > kDeep) set_free(body.x, body.y, 5, kOnFoot); };
-    save(hero);
-    for (Person& one : people) save(one);
-    save(dog);
-    for (Beast& wolf : wolves) if (!wolf.under && !wolf.rising) save(wolf);
-    if (wake > 0.6 && sleepers.empty()) let_water_come();
-    if (wake < 1.5 || (cut.end += dt) <= 1.6) return;
+    if (cut.t < kLooks) return;
     cut = {};
-    pours = 26;
-    garden = 1, have[kWind] = true, hero.safe = {hero.x, hero.y};
-    remark("A part of the land came with me.");
-    open_panel(Panel::kBind, kWind, Place::kAtFire);
+    pours = kRainsOn;
+    have[kWind] = true;
+    if (on[kWind] == kOnNothing) on[kWind] = kSweep;
+    show_hint(static_cast<Skill>(on[kWind]));
 }
 
 // --- What lies within reach -----------------------------------------------------------------------------------------
@@ -194,16 +235,16 @@ Near Rules::reach() const {
     };
     if (is_home()) {
         for (const int side : {0, 1}) {
-            if (story.at < 4 || story.at >= 9) add(kHouse.x + (side ? 1 : -1) * (kHouse.wide / 2 + 10), kHouse.y + 16, 24, "Open", Act::kOpen, side);
+            if (!Indoors::is_open(land, side)) add(Indoors::door(side).x, Indoors::door(side).y, 24, "Open", Act::kOpen, side);
         }
         if (story.at == 4 || story.at == 9) add(kHouse.step.x, kHouse.step.y + 6, 34, "Listen", Act::kListen, 0, 1.1);
-        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take", Act::kTake);
+        if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if (!people[i].walks && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     for (size_t i = 0; i < places.size(); i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
-    if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 2.4);
-    if (!have[kRoot]) add(kPod.x, kPod.y, 32, awake ? "Reach in" : "Knock", Act::kReach, 0, awake ? 1 : 0);
+    if (!awake) add(kSpring.x, kSpring.y + 14, 30, "Lift the stone", Act::kLift, 0, 4);
+    if (!have[kRoot]) add(kPod.x, kPod.y, 32, is_isle() ? "Reach in" : "Knock", Act::kReach, 0, is_isle() ? 1 : 0);
     add(kSign.x, kSign.y + 10, 30, "Read", Act::kRead);
     return best;
 }
@@ -211,36 +252,35 @@ Near Rules::reach() const {
 void Rules::do_near(const Near& what) {
     const size_t which = static_cast<size_t>(what.which);
     switch (what.act) {
-    case Act::kOpen: return enter(what.which);
+    case Act::kOpen: return knock();
     case Act::kListen:
         hero.laid = 1.6;
         tell(Event::kBreath, hero.x, hero.y);
         if (story.at == 4) story.at = 5, story.t = 0;
-        else remark("It still breathes.");
+        else remark("Still there.");
         return;
     case Act::kTake:
         hero.jar = true;
-        return remark("Her writing. \"Take me back to my stones. A little of me at each.\"");
-    case Act::kTalk: return talk(people[which]);
+        return remark("To the thorn tree, then.");
+    case Act::kTalk: return speak_with(people[which]);
     case Act::kRest: return sit_down(places[which]);
     case Act::kLift: return place_ashes();
     case Act::kReach:
-        if (!awake) return remark("Hard as stone. Something rattles inside."), tell(Event::kKnock, kPod.x, kPod.y);
+        if (!is_isle()) return remark("It rattles."), tell(Event::kKnock, kPod.x, kPod.y);
         have[kRoot] = true;
         garden = std::max(garden, 2);
         tell(Event::kGain, kPod.x, kPod.y);
-        remark("It takes root wherever I let it.");
         open_panel(Panel::kBind, kRoot, Place::kAtFire);
         wakes_old = 1.2;
         return;
-    case Act::kRead: return remark("The next land is not built yet. The heath goes on, though.");
+    case Act::kRead: return remark("No way on yet.");
     case Act::kNone: return;
     }
 }
 
 void Rules::sit_down(const Place& place) {
     rest = place.seat;
-    hero.hp = kHearts, hero.moves = false;
+    hero.hp = kHearts, hero.moves = hero.braced = false;
     notes.rests++;
     open_panel(Panel::kResting, kWind, place.kind);
 }
@@ -252,7 +292,9 @@ void Rules::sleep_until(double until) {
 }
 
 void Rules::begin_until(double until) {
+    waits_for_okka = false;
     const bool dawn = clock < kDawn && (until < clock || until >= kDawn);
+    if (awake) pass_days((until < clock ? 1 : 0) + until - clock);  // The water does not sleep.
     if (until < clock) begin_morning();
     clock = until, hero.sits = false, time += 60;
     puffs.clear();
@@ -261,17 +303,20 @@ void Rules::begin_until(double until) {
     std::fill(fire.begin(), fire.end(), 0.0f);
     std::fill(ash.begin(), ash.end(), 0.0f);
     land.grass = land.full;
-    wind = {};  // They lay down in the last wind of the day.
+    wind = {};
     if (dawn) raise_pack();
     for (Beast& wolf : wolves) {
-        if (wolf.under || wolf.rising > 0) continue;
-        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0;
-        lie_to(wolf);
+        if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
+        wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
+        if (awake && (wolf.trip == Beast::kShore || wolf.trip == Beast::kRange || (dawn && (wolf.trip == Beast::kToLake || wolf.trip == Beast::kOut)))) {
+            wolf.post = shore(wolf.k);
+            wolf.trip = Beast::kShore, wolf.next = 0, wolf.drinks = false;
+        } else lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = is_night() && !wolf.keeps ? Beast::kSleep : Beast::kRest;
+        wolf.state = Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
-    // At night the wind has turned while she slept. The pack still lies in the old lee.
+    place_pack();
     if (is_night()) wind.a = kPi, wind.lee_is_east = false;
     plan_wind();
 }
@@ -327,6 +372,25 @@ void Rules::step_panel(const Input& input) {
     if (row == Panel::kStay) over = true, over_t = 0;
 }
 
+// Let the way open before offering a run. A sleeping hill must get up close enough to see.
+void Rules::first_signs() {
+    if (cut.on() || dead > 0 || talk.on() || saying.there() || caption.there() || near.act != Act::kNone) return;
+    if (signs.dodge < 0) {
+        for (const Beast& w : wolves) {
+            if (w.state == Beast::kAlert && w.rising > 0 && length(w.x - hero.x, w.y - hero.y) < 120) {
+                signs.dodge = FirstSigns::kLasts;
+                if (signs.run > 0) signs.run = 0;
+                return;
+            }
+        }
+    }
+    if (signs.run >= 0 || signs.dodge > 0 || !hero.moves || hero.roll > 0 || awake) return;
+    const Point way{std::cos(hero.dir), std::sin(hero.dir)};
+    for (int d = 8; d <= 144; d += 8)
+        if (!fits(hero.x + d * way.x, hero.y + d * way.y, 5, kAsHero)) return;
+    signs.run = FirstSigns::kLasts;
+}
+
 // --- One step of everything -----------------------------------------------------------------------------------------
 
 void Rules::step(double dt, Input input) {
@@ -336,25 +400,34 @@ void Rules::step(double dt, Input input) {
     for (Text* const one : {&saying, &caption}) if (one->there() && (one->t += dt) > one->lasts) *one = {};
     if (hint != kOnNothing && (hint_t += dt) > 9) hint = kOnNothing;
     if (panel.open()) return step_panel(input);
-    if (over) {
-        over_t += dt;
-        if (over_t > 1 && input.act) over = false;
-        return;
-    }
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
+    if (input.run) signs.run = 0;
+    if (input.tapped_dodge || input.roll) signs.dodge = 0;
+    for (double* left : {&signs.run, &signs.dodge}) if (*left > 0) *left = *left > dt + 1e-9 ? *left - dt : 0;
     if (dead > 0 && (dead -= dt) <= 0) come_back();
+    hero.hit_stop = std::max(0.0, hero.hit_stop - dt);
+    for (auto* pack : {&wolves, &sleepers, &old})
+        for (Beast& one : *pack) one.hit_stop = std::max(0.0, one.hit_stop - dt);
     step_wind(dt);
     step_weather(dt);
     step_fire(dt);
     step_growth(dt);
+    if (cut.kind != Cut::kFade) step_water(dt);
     step_leaves(dt);
     if (cut.kind != Cut::kAwake) step_hero(dt, input);
     step_scent(dt);
     step_gusts(dt);
     step_shots(dt);
     step_sparks(dt);
-    near = cut.on() || dead > 0 || hero.roll > 0 ? Near() : reach();
+    const bool talks = step_talk(dt, input.act);
+    if (at_bench) return;  // The separate yard has its own story and no map.
+    near = talks || cut.on() || dead > 0 || hero.roll > 0 || hero.stumble > 0 || hero.hit_stop > 0 ? Near() : reach();
+    // Stay leaves the garden quiet until she leaves the seat or chooses to rest again.
+    if (over) {
+        over_t += dt;
+        if (near.act != Act::kRest || input.act) over = false;
+    }
     if (near.act != Act::kNone && near.hold > 0) {
         if (input.hold && hero.hp > 0 && !hero.moves) {
             hold += dt;
@@ -364,7 +437,7 @@ void Rules::step(double dt, Input input) {
         }
     } else {
         hold = 0;
-        if (input.act) do_near(near);
+        if (input.act && !talks) do_near(near);
     }
     for (Ring& ring : rings) ring.t += dt;
     rings.erase(std::remove_if(rings.begin(), rings.end(), [](const Ring& ring) { return ring.t >= ring.lasts; }), rings.end());
@@ -372,21 +445,29 @@ void Rules::step(double dt, Input input) {
         step_home(dt);
         return remember();
     }
-    if (!cut.on()) {
+    const bool passed_camp = opening == kRiver ? hero.y < kFire.y - 100 || hero.x > kFire.x + 350 : hero.x > kFire.x + 120;
+    if (waits_for_okka && (passed_camp || length(hero.x - kSpring.x, hero.y - kSpring.y) <
+                         0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
+    if (opening == kRiver && !waits_for_okka && !talk.on()) opening = kJourney;
+    if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
-        clock += dt / kDay;
+        if (!talk.on() || talk.runs() || clock >= kSunset) clock += dt / kDay;  // The evening waits for two who talk.
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
+    if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
+    else if (passed) quiet += dt;
     step_people(dt);
+    step_bowl(dt);
     step_wolves(dt);
+    if (signs.run < 0 || signs.dodge < 0) first_signs();
     make_room();
     step_sleepers(dt);
     step_old(dt);
-    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old(), remark("Something turned over in the lake.");
-    if (old_rests() && garden < 3) garden = 3, remark("It sleeps again. This time in the water.");
-    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("Not yet. I have not found her stone.");
+    if (wakes_old > 0 && !cut.on() && (wakes_old -= dt) <= 0) wakes_old = 0, wake_old();
+    if (old_rests() && garden < 3) garden = 3;
+    if (hero.x > land.width - 34 && hero.jar) hero.x = land.width - 36, remark("The thorn tree's the other way.");
     if (hero.x < 14) hero.x = 14;
     remember();
 }

@@ -22,6 +22,9 @@ struct Look {
     bool taken = false;      // the pod has given what was in it
     bool lee_is_east = true; // on that side the doors are open
     bool autumn = false;     // the leaves have turned
+    bool sleeps = false;     // a tree without leaves has its bark, and is not dead
+    double inside = 0;       // how far the roof and the front of her house have given way, so that one sees who is in there
+    enum Pane : uint8_t { kDay, kLate, kDark } pane = kDay;  // what is behind its window
 };
 
 // The bodies of a thing, and what it has of plants. `change` is true for what looks different from time to time: it has a place of its own in the mesh.
@@ -33,8 +36,16 @@ struct Built {
 Built build(const Thing& thing, const Look& look, bool leaves);
 bool changes(Thing::Kind kind);
 
+// What has broken off where a ledge ends and no other one goes on: `side` is -1 for its left end. Blocks lean against it and get lower, so that it goes into the ground.
+void add_ledge_end(const Thing& ledge, int side, Corners& to);
+
+// A stone that lies loose, half sunken into what the wind has left
+void add_loose(double x, double y, double z, double r, double own, Corners& to);
+
 // How high its foot stands. A ledge and a bank are where their turf goes on behind them at the same height.
 double foot_of(const Land& land, const Thing& thing);
+constexpr double kWallFrom = 30;  // A step of the ground is lower than that, and what is higher is a wall.
+bool has_turf(const Thing& ledge);  // A high wall of rock is bare for long stretches.
 // The turf over a ledge: where it ends in front, for a place so far to the right of its middle, and how high it lies at a place of the land. -1: beside it, -2: on the bare stone in front of it
 double turf_front(const Thing& ledge, double x);
 double turf_reach(const Thing& bank, double along);  // The same for a piece of a bank, from 0 to 1 along it

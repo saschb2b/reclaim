@@ -31,16 +31,18 @@ bool read(const std::string& path, std::vector<uint8_t>& to) {
 
 int main() {
     const std::vector<Who> all = {
-        {"wolf", {"rests", "sleeps", "lifts", "stands", "listens", "watches", "hears", "walks", "stalks", "runs", "crouches", "leaps", "pants", "flees", "keeps_away", "drinks", "waits", "seeks", "gets_up", "falls", "lies", "gathers"}},
+        {"wolf", {"rests", "sleeps", "snores", "lifts", "stands", "listens", "watches", "hears", "walks", "stalks", "runs", "crouches", "leaps", "bites", "pants", "flees", "keeps_away", "drinks", "waits", "seeks", "gets_up", "falls", "lies", "gathers"}},
         {"mud", {"swims", "rises", "leaps", "stuck", "crawls", "digs"}},
         {"old", {"swims", "jumps", "lies", "gapes", "tired"}},
         {"dog", {"sleeps", "lifts", "stands", "walks", "runs"}},
         {"sheep", {"stands", "grazes", "walks"}},
-        {"her", {"stands", "walks", "watches", "listens", "gets_up", "shoulder", "opens", "holds"}},
+        {"bed", {"opens"}},
+        {"her", {"stands", "walks", "watches", "listens", "gets_up", "at_right", "at_left", "opens", "holds"}},
         {"okka", {"sits", "walks"}},
-        {"fenna", {"stands", "walks"}},
-        {"tjark", {"stands", "walks"}},
+        {"fenna", {"sits", "stands", "walks"}},
+        {"tjark", {"sits", "stands", "walks"}},
         {"jelle", {"sits", "stands", "walks"}},
+        {"small", {"stands", "walks", "braces", "shows", "stares", "hides"}},
     };
     for (const Who& who : all) {
         std::vector<uint8_t> file;

@@ -366,17 +366,15 @@ void lay_puddles(float bare, float off, vec4 eye, float time, inout vec3 colour,
 constexpr const char* kWays = R"(
 uniform vec3 Ways;          // clouds before the main light, wind, puddles, or below 0: how deep feet sink into sand or dust, and -2 in snow
 #ifdef FULL
-uniform float Mud;          // whether the ground is open land, where rain falls on dust and makes mud of it
 uniform float Nets;         // how much of the light on walls comes back from water. That draws the same bright lines on them as on its own bed
 float net_at(vec2 at) {
     vec4 one = noise(at / 104.0), other = noise((at + (one.rg - 0.5) * 15.0) / 122.0 + 0.37);
     return smoothstep(0.30, 0.72, min(one.b, other.b)) * (0.35 + 0.65 * smoothstep(0.38, 0.62, other.r));
 }
 #endif
-uniform vec2 CloudsAt;      // so far these have gone (Clouds in wind.h)
 // How much of the main light the clouds let through.
 float let_through(float key, vec2 from, float time) {
-    if (Ways.x > 0.0) key *= 1.0 - Ways.x * smoothstep(0.45, 0.70, noise(from / 720.0 + CloudsAt).g);
+    if (Ways.x > 0.0) key *= 1.0 - Ways.x * cover_at(from);
     return key;
 }
 )";
@@ -560,7 +558,7 @@ void main() {
         dark.a = min(dark.a, below.a);
         if (roof) dark.r = mark_on_top(below.r) * smoothstep(0.3, 0.6, normal.z);
     }
-    sunned = 1.0 - SunFall.w * (1.0 - reach.x * (1.0 - dark.a));
+    sunned = 1.0 - SunFall.w * left_by_clouds(world.xy, Ways.x) * (1.0 - reach.x * (1.0 - dark.a));
     // The fish cuts off light from the glass roof as well. Use its soft outline on the shadow map. Lamps still reach the carpet.
     if (Swimming.z > 0.0 && dark.a > 0.0) {
         float near = 1.0 - smoothstep(0.7, 1.1, distance(world.xy, Swimming.xy) / Swimming.w);
@@ -713,7 +711,7 @@ void main() {
     gloss *= 1.0 - 0.70 * grass * soaked;
 
     float hidden = 0.0;  // how much of the sky something hides in water
-    float pool = 0.0, damp = 0.0, seen = 1.0, glow = 0.0, glitter = 0.0, grazing = 0.0, shows = 0.0, strikes = 0.0, flash = clamp(Night.x - 4.0, 0.0, 1.0);
+    float muddy = 0.0, pool = 0.0, damp = 0.0, seen = 1.0, glow = 0.0, glitter = 0.0, grazing = 0.0, shows = 0.0, strikes = 0.0, flash = clamp(Night.x - 4.0, 0.0, 1.0);
     if (lies > 0.5) {
         lay_free(level, sunk, water, seen, colour, slope, gloss, sharpness);
         if (Ground.a < 0.0) sunk *= 1.0 - water;
@@ -794,20 +792,23 @@ void main() {
         }
     }
 
-    if (Soaked.x > 0.0 && lies < 0.5) {
+    // A brook at one end brings the water canvas to the whole row. Open ground above the water still takes rain.
+    if (Soaked.x > 0.0 && (lies < 0.5 || (Mud > 0.0 && hollow <= 0.0))) {
         float bare = cliff ? 0.0 : level * (1.0 - grass) * (1.0 - water);
         if (Mud * bare > 0.0) {
             // On dust every drop leaves a dark spot, until all of them have grown together. Then it goes soft, and whatever a foot has pressed into it is full first.
             vec2 lot = world.xy * vec2(0.36, 0.40) + 0.9 * noise(world.xy / 9.0).rg, one = floor(lot);
             vec3 drop = fract(sin(vec3(dot(one, vec2(12.99, 78.23)), dot(one, vec2(39.35, 11.14)), dot(one, vec2(73.16, 52.24)))) * vec3(438.55, 224.63, 317.21));
-            float wide = 0.10 + 0.24 * drop.x * drop.x, came = smoothstep(0.0, 0.12, Soaked.x * 2.4 - 0.10 - 1.4 * fract(drop.x * 7.0 + drop.y));
+            // Only half of the places ever get one, or what stays dry between them would be a net. And while it dries there are none.
+            float wide = 0.10 + 0.24 * drop.x * drop.x, came = step(0.5, fract(drop.z * 5.0 + drop.y * 3.0)) * smoothstep(0.0, 0.05, Soaked.y) * smoothstep(0.0, 0.12, Soaked.x * 2.4 - 0.10 - 1.4 * fract(drop.x * 7.0 + drop.y));
             float drops = came * (1.0 - smoothstep(wide, wide + 0.16, length(fract(lot) - 0.5 - (drop.yz - 0.5) * (0.86 - 2.0 * wide))));
-            float all = smoothstep(0.22, 0.58, Soaked.x + 0.40 * (0.5 - noise(world.xy / 21.0).b)), spots = max(drops * 0.62, all) * bare, soft = smoothstep(0.30, 0.85, Soaked.x) * bare;
+            float all = smoothstep(0.22, 0.58, Soaked.x + 0.55 * (0.5 - noise(world.xy / 120.0).r) + 0.25 * (0.5 - noise(world.xy / 37.0).g)), spots = max(drops * 0.62, all) * bare, soft = smoothstep(0.30, 0.85, Soaked.x) * bare;
             colour *= mix(vec3(1.0), vec3(0.66, 0.59, 0.54), spots);
             lay_mud(0.569 + (pool_at(world.xy) - water_from(0.76, 0.585)), soft, colour, slope, gloss, sharpness);
             sunk = max(sunk, 1.3 * trod * soft);
         }
         pool = rained(bare, sunk, time, colour, slope, gloss, sharpness);
+        muddy = Mud * pool;
         sunk *= 1.0 - pool;
         grain *= 1.0 - pool;
     }
@@ -935,10 +936,10 @@ void main() {
     }
     if (pool * Soaked.x > 0.0) {
         vec3 view = normalize(world - EyeAt);
-        float cloud = smoothstep(0.30, 0.72, noise((world.xy + slope * 2.0) / vec2(150.0, 80.0) + vec2(time * 0.0004, 0.0)).g);
-        lit += (sky_in_pool(reflect(view, normal)) * (InPools * (0.70 + 0.60 * cloud)) + stars_in(vec3(view.xy, -view.z), slope * 2.0, time) * (0.8 * Zenith.a)) * (pool * (1.0 - 0.85 * hidden) * (0.4 + 0.6 * open));
+        // What stands on bare earth is thin and full of it. It is never as light as water that runs.
+        lit += pool_sky(view, normal, slope, time) * (pool * (1.0 - 0.55 * muddy) * (1.0 - 0.85 * hidden) * (0.4 + 0.6 * open));
         // A thin line of light where its surface bends up to the stones
-        lit += Horizon.rgb * (InPools * 0.7 * pool * (1.0 - pool) * (0.4 + 0.6 * open));
+        lit += Horizon.rgb * (InPools * 0.7 * pool * (1.0 - pool) * (1.0 - Mud) * (0.4 + 0.6 * open));
     }
     // They have their light already.
     lit = lit * (1.0 - 0.8 * walls.a) + walls.rgb;
@@ -1243,7 +1244,7 @@ void main() {
         slope *= bare;
     }
     float storms = step(0.001, Night.z);  // storm_shade.h
-    sunned = 1.0 - SunFall.w * dark.a;
+    sunned = 1.0 - SunFall.w * left_by_clouds(world.xy, Ways.x) * dark.a;
     find_sky(face.z, 1.0);
     float open = shade.x * (1.0 - 0.25 * storms * dark.r), key = let_through(mix(open, 1.0, 0.5), world.xy, Time) * moonlight(world.xy);
     float gloss = matter.x * smoothstep(0.02, 0.14, max(pixel.r, max(pixel.g, pixel.b))) * (1.0 - deep), sharpness = matter.y;

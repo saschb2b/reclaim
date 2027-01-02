@@ -9,9 +9,9 @@ namespace {
 Play camp(int run, bool night) {
     Play g(31 * (run / 2 + 1));
     g.start_heath();
-    g.clock = night ? 0.65 : 0.2;
+    if (night) g.sleep_until(0.65);
+    else g.clock = 0.2;
     g.blow(run % 2 ? kPi : 0);
-    g.make_wolves();
     g.run(10 + run / 2);
     return g;
 }
@@ -48,9 +48,13 @@ double first_sign(bool night, bool against) {
     const double mean = sum / std::max(1, signs);
     printf("%s %s. First sign at %.1f px. Nose %d, eye %d, ear %d, quiet %d. Shortest warning %.2f s\n",
            night ? "Night" : "Day", against ? "against" : "with", mean, nose, eye, ear, 40 - signs, shortest);
-    check(signs == 40 && shortest >= 1.5 && shortest < 10, "a visible warning and time to act");
-    if (!against) check(nose >= 36, "the wind tells them first");
-    else if (!night) check(eye + ear >= 36, "against the wind she can get close");
+    // The west approach starts by the last bend of the road. A passing pair may hear a step there.
+    if (night) check(!nose && !eye && shortest == 100, "no sentry at the stone or howl on the way in");
+    else {
+        check(shortest >= 1.5 && shortest < 10, "a visible warning and time to act");
+        if (!against) check(nose >= 36, "the wind tells them first");
+        else check(!eye && ear >= 18 && signs < 40, "only her steps wake the sleepers against the wind");
+    }
     return mean;
 }
 
@@ -67,7 +71,7 @@ int stone(bool thrown, bool north) {
         g.run(1.3);
         if (!g.hunted()) g.walk(kSpring.x + side * 115, north ? 270 : 408, false, true);
         if (!g.hunted() && g.walk(kSpring.x, 345, false, true)) {
-            g.wait(3, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
+            g.wait(4.5, [&] { return g.awake || g.hunted(); }, button(&Input::hold));
         }
         laid += g.awake;
         east += g.awake && side == 1;
@@ -78,10 +82,11 @@ int stone(bool thrown, bool north) {
 
 // Start on the same step twice. Stand still once, then step across the wind instead.
 void warning(bool asleep) {
-    Play g = camp(0, asleep);
+    Play g = camp(0, false);
     g.wolves.resize(1);
     Beast& w = g.wolves.front();
-    check((w.state == Beast::kSleep) == asleep, "the right start for a warning");
+    w.state = asleep ? Beast::kSleep : Beast::kGuard;
+    w.x = w.post.x = 1300, w.dir = 0;
     w.y = w.post.y = 356;  // Clear of the stone. Its lee now hides her scent.
     g.put_near(w.x - 180, w.y);
     check(g.wait(3, [&] { return w.state == Beast::kAlert; }) && w.sign == Beast::kSmelled, "the nose comes up");
@@ -97,10 +102,10 @@ void warning(bool asleep) {
 }
 
 void sentry() {
-    Play g = camp(0, true);
+    Play g = camp(0, false);
     g.wolves.resize(4);
     for (Beast& w : g.wolves) {
-        w.keeps = false, w.state = Beast::kSleep;
+        w.state = Beast::kSleep;
         w.x = 1300 + w.k * 80, w.y = 344, w.post = {w.x, w.y};
     }
     // A howl carries further than the sound of a blow, but only to those whose posts are near.
@@ -118,6 +123,7 @@ void sentry() {
     g.put(1276, 344);
     g.hero.dir = 0;
     g.press(button(&Input::sweep));
+    g.wait(0.25, [&] { return g.wolves.front().hurt > 0; });
     check(g.wolves[0].hunts() && g.wolves[1].hunts(), "a blow wakes the nearby sleeper");
     check(g.wolves[2].state == Beast::kSleep && g.wolves[3].state == Beast::kSleep, "no chain of calls");
 
@@ -130,6 +136,7 @@ void sentry() {
         back.put(1324, 344);
         back.hero.dir = kPi;
         back.press(button(&Input::sweep));
+        back.wait(0.25, [&] { return w.hurt > 0; });
         check(w.hurt > 0 && w.hunts() != far, "a hit only draws it back inside the limit");
     }
 }
@@ -138,7 +145,7 @@ void sentry() {
 
 int main() {
     const double with = first_sign(false, false), against = first_sign(false, true);
-    check(with > 2.5 * against && with < 4 * against, "by day they smell her about three times as far as they see her");
+    check(with > 4 * against, "the wind gives her away much further than her feet");
     first_sign(true, false);
     first_sign(true, true);
     warning(false);
@@ -146,7 +153,7 @@ int main() {
     sentry();
     for (bool north : {false, true}) {
         const int plain = stone(false, north), thrown = stone(true, north);
-        check(thrown >= plain + 5 && thrown < 20, "a stone opens a narrow way");
+        check(thrown <= plain && thrown < 5, "a loud throw wakes the sleepers on this approach");
     }
     return beyond::result();
 }

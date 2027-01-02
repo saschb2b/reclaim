@@ -1,0 +1,1 @@
+- **Taper keeps going along a ledge.** Press straight into it and she leans forward. With wind on Dodge, the sign says Glide. Choose Stay in the garden and you can walk at once.

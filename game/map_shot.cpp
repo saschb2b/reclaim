@@ -1,5 +1,5 @@
 // Pictures of the map without a window that anybody sees: map_shot FOLDER/BEGIN key=value ...
-//   land=dry|awake  wake= (-1 to 1.5)  clock= (0-1)  been= (where she has been)  view= (pictures)
+//   land=dry|awake  passes= (seconds of the game before it opens)  days= (since the stone was lifted, up to 3.9)  clock= (0-1)  been= (where she has been)  view= (pictures)
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -68,9 +68,9 @@ int main(int argc, char** argv) {
         graphics.keep_programs(std::move(programs), "shot", true);
     }
     reclaim::Rules rules;
-    rules.start_heath(given["land"] == "awake");
+    rules.start_heath(given["land"] == "awake" && !given.count("days"));
     rules.clock = number("clock", 0.33);
-    if (given.count("wake")) rules.wake = number("wake", 0), rules.awake = true;
+    if (given.count("days")) rules.bring_all_water(number("days", 0));
     rules.cut = {};
 
     ShaderSet shaders(graphics);
@@ -83,19 +83,21 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 5; i++) view.step(rules, 1.0 / 60);
 
     // been=X:Y,X:Y,... the way that she has gone
-    reclaim::Seen seen;
-    seen.open(rules.land);
+    rules.seen.assign(rules.land.cells(), 0);
+    const auto look = [&](double x, double y) { rules.hero.x = x, rules.hero.y = y, rules.remember(); };
+    const reclaim::Point stands{rules.hero.x, rules.hero.y};
     const std::string been = given["been"];
     double from_x = -1, from_y = -1;
     for (size_t at = 0; at < been.size();) {
         double x = 0, y = 0;
         if (std::sscanf(been.c_str() + at, "%lf:%lf", &x, &y) != 2) break;
         const int parts = from_x < 0 ? 1 : 24;
-        for (int i = 1; i <= parts; i++) seen.look(rules.land, {from_x < 0 ? x : from_x + (x - from_x) * i / parts, from_x < 0 ? y : from_y + (y - from_y) * i / parts});
+        for (int i = 1; i <= parts; i++) look(from_x < 0 ? x : from_x + (x - from_x) * i / parts, from_x < 0 ? y : from_y + (y - from_y) * i / parts);
         from_x = x, from_y = y;
         at = std::min(been.find(',', at), been.size() - 1) + 1;
     }
-    if (been.empty()) std::fill(seen.cells.begin(), seen.cells.end(), 1.0f);
+    if (been.empty()) std::fill(rules.seen.begin(), rules.seen.end(), uint8_t{1});
+    rules.hero.x = stands.x, rules.hero.y = stands.y;
     reclaim::LandMap map(drawing, view);
     const auto wait = [&](int canvas) {
         uint8_t pixel[4];
@@ -118,6 +120,14 @@ int main(int argc, char** argv) {
     };
     play("the first");
     for (int i = 0; i < 40; i++) play("then");
+    // The day goes on, as in the game, and the shadows of each piece of the land follow it as soon as they can.
+    for (int i = 0; i < number("passes", 0) * 60; i++) {
+        rules.clock += 1.0 / 60 / reclaim::kDay;
+        view.step(rules, 1.0 / 60);
+        graphics.set_target(canvas);
+        view.draw(rules, {0, 0, static_cast<float>(size.width), static_cast<float>(size.height)});
+        graphics.reset_target();
+    }
     const std::vector<uint8_t> usual = play("before the map"), again = play("once more");
     const auto differ = [&](const std::vector<uint8_t>& one, const std::vector<uint8_t>& other) {
         size_t count = 0;
@@ -126,7 +136,7 @@ int main(int argc, char** argv) {
     };
     for (int i = 0; i < 3; i++) {
         begun = now();
-        map.begin(rules, seen);
+        map.begin(rules, {rules.land.width / 2.0, rules.land.height / 2.0});
         const double ready = now();
         double longest = 0;
         int tiles = 1;

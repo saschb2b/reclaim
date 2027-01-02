@@ -77,7 +77,7 @@ void Growing::lay(beyond::LooseBodies::Block& to) const {
         to.corners.insert(to.corners.end(), shape.corners.begin(), shape.corners.end());
         beyond::LooseBodies::Body body;
         body.x = one.x, body.y = one.y, body.row = one.y + 4;
-        body.grows = one.kind == Growth::kHedge, body.lies = one.kind == Growth::kRaft;
+        body.grows = one.kind == Growth::kHedge, body.lies = body.is_land = one.kind == Growth::kRaft;
         to.add(body, from);
     }
 }

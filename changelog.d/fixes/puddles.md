@@ -1,0 +1,1 @@
+- **Puddles stay in place as you walk past.** In the rain, whole strips of the village used to turn dry when the brook came into view.

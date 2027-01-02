@@ -8,20 +8,42 @@ namespace {
 struct Story : Garden {
     using Garden::Garden;
 
+    // From every side she comes to the nearer arm and stays behind Taper, where the hat hides neither of them.
+    bool beside_her() {
+        for (const Point& from : {Point{-14, 0}, Point{14, 0}, Point{4, 14}, Point{-4, -14}}) {
+            const Person& her = people.at(0);
+            const Point at{her.x + from.x, her.y + from.y};
+            walk(at.x, at.y);
+            if (at_hand || !wait(4, [&] { return at_hand != 0; })) return false;
+            if ((at_hand > 0) != (her.x > hero.x) || her.y >= hero.y || std::abs(std::abs(her.x - hero.x) - 11.7) > 1.1) return false;
+            press(to(hero.x, hero.y + 10));
+            if (at_hand) return false;
+        }
+        return true;
+    }
+
     bool home() {
         start_home();
         settle();
+        if (!beside_her()) return false;
         for (const Point& leaf : kLeaves) {
             walk(leaf.x + 22, leaf.y);
             aim(leaf, &Input::sweep);
             run(0.5);
         }
         if (story.at < 1 || !wait(20, [&] { return people.at(0).inside; })) return false;
-        walk(261, 220);
+        walk(Indoors::door(0).x, Indoors::door(0).y);
         act();
         if (story.at != 2 || near.act != Act::kOpen || !saying.there()) return false;
-        walk(399, 218);
-        act();
+        walk(Indoors::door(1).x, Indoors::door(1).y);
+        walk(Indoors::at(50, -20).x, Indoors::at(50, -20).y);
+        if (!wait(4, [&] { return story.at == 3; }) || cut.on() || gust(hero.x, hero.y) > 0) return false;
+        // Out and in again, and it is the same hour. Only what the two of them have in there takes the tale on.
+        walk(Indoors::door(1).x, Indoors::door(1).y);
+        run(9);
+        if (cut.on() || story.at != 3 || dark != 0) return false;
+        walk(Indoors::at(50, -20).x, Indoors::at(50, -20).y);
+        if (!wait(10, [&] { return cut.on(); })) return false;
         settle();
         if (story.at != 4) return false;
         walk(kHouse.step.x + 6, kHouse.step.y + 14);

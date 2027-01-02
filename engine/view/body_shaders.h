@@ -961,7 +961,7 @@ void main() {
     }
     if (facing.z > 0.6 && high > 4.0) dark.r = mark_above(world.xy);  // Stand::kFlat
     // Less than a floor: one sees its form by its own light and dark sides, and most of its shade is its own.
-    sunned = 1.0 - 0.82 * SunFall.w * (1.0 - reach.x * (1.0 - dark.a) * (1.0 - Shaded.x));
+    sunned = 1.0 - 0.82 * SunFall.w * left_by_clouds(world.xy, Overcast) * (1.0 - reach.x * (1.0 - dark.a) * (1.0 - Shaded.x));
     find_sky(0.5 * normal.z, 1.0);
     // What is steep has light from more than above it.
     float open = world.w * under * mix(1.0, reach.y, 0.55 + 0.45 * clamp(normal.z, 0.0, 1.0)) * (1.0 - 0.45 * dark.r), key = mix(open, 1.0, 0.5) * moonlight(world.xy) * through_clouds(world.xy);
@@ -1251,8 +1251,10 @@ uniform float Floor;
 uniform float Fades;    // for every pixel of height (mirror.h)
 uniform vec2 Shaded;
 varying vec4 seen;      // how much of it the game's light shows, and how much is left
+varying float over;     // the floor. What stands in deep water has its foot below that, and it would be seen over the water as a pale block
 void main() {
     vec3 stands = place();
+    over = card > 0.5 ? 1.0 : stands.z - Floor;
     float left = max(1.0 - max(card > 0.5 ? rise : stands.z - Floor, 0.0) * Fades, 0.2);
     if (card > 0.5) stands -= Lean * rise;
     else stands.z = Floor * 2.0 - stands.z;
@@ -1265,9 +1267,13 @@ void main() {
 constexpr const char* kBodyMirroredFragment = R"(
 varying vec2 at;
 varying vec4 seen;
+varying float over;
 uniform sampler2D gm_BaseTexture;
 uniform vec4 Canvas;
-void main() { gl_FragColor = texture2D(gm_BaseTexture, at * Canvas.xy) * seen; }
+void main() {
+    if (over < -0.5) discard;
+    gl_FragColor = texture2D(gm_BaseTexture, at * Canvas.xy) * seen;
+}
 )";
 
 }  // namespace beyond

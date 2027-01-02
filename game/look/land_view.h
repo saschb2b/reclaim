@@ -10,8 +10,11 @@
 #include "game/look/figures.h"
 #include "game/look/land_model.h"
 #include "game/look/low_air.h"
+#include "game/look/run_view.h"
+#include "game/look/snorer.h"
 #include "game/look/taper.h"
 #include "view/effects.h"
+#include "view/first_uses.h"
 #include "view/fitting.h"
 #include "view/lens.h"
 #include "view/lighting.h"
@@ -27,12 +30,15 @@ public:
     LandView& operator=(const LandView&) = delete;
 
     // For a place of this size in the window. What was there before goes with another quality.
-    void open(const beyond::Size& shown, beyond::Quality quality);
+    void open(const beyond::Size& shown, beyond::Quality quality, bool yard = false);
     void close();
     // Another land, or the same one anew
     void begin(const Rules& state);
     // A portion of what is needed before anybody sees it. False if nothing was left to do.
-    bool prepare(const Rules& state);
+    bool prepare(const Rules& state, bool title = false);
+    // The title sees the closed roof. After it, try one link or draw per call before play begins.
+    bool prepare_room();
+    bool room_ready() const { return room_ready_; }
     double done() const { return 0.9 * land_.done() + (is_ready_ ? 0.1 : 0); }
 
     // After every step of the rules, so that nothing of what happens in it is lost
@@ -42,47 +48,76 @@ public:
     // For the map (land_map.h): a tile of the land from straight above, with nobody in it. Gives the canvas, whose colours are those of the scene. All tiles are drawn
     // between the first two, and the third says how much of the land each of them shows.
     void begin_above(const beyond::Size& pixels);
+    // It has shadows of its own, all of the same sun: those of the game follow the sun around her, and those further away stay behind. A portion of them. False if
+    // all are there.
+    bool prepare_above(const Rules& state);
     int draw_above(const Rules& state, double left, double top);
     beyond::Rectangle above() const;
     void end_above();
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
-    void look_at(double x, double y) { look_ = {x, y}, is_new_ = false; }
+    void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
+    double magnification() const { return closer_; }
     beyond::Quality quality() const { return quality_; }
+    void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
+    int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
+    void set_clouds(double much) { much_clouds_ = much; }  // so much of their shadows there is beside usual, for whoever wants to see the land without them
     // The timing run listens after each part of the picture.
     std::function<void(const char*)> after;
+    // For a trial, so the game leaves both as they are. The camera may draw back by so much, which has to be said before open(), and what lies beyond the edge of the land is
+    // drawn over the scene.
+    beyond::TiltedCamera::Sides slack;
+    void draw_back(const beyond::TiltedCamera::Sides& more);  // no more than that, and only until the next open()
+    std::function<void(const beyond::Hour&)> over_the_edge;
 
 private:
+    bool prepare_land(const Rules& state);
+    bool prepare_draws(bool home);
+    void prepare_shore();
     void follow(const Rules& state, int passed);
     void light(const Rules& state, int passed);
     void set_stands(const Rules& state);
+    void put_dark(const Rules& state);
 
     beyond::Graphics& graphics_;
     beyond::ShaderSet& shaders_;
+    beyond::FirstUses first_uses_{graphics_};
+    std::vector<int> first_draws_;
+    beyond::FirstUses::Place next_uses_ = beyond::FirstUses::kTitle;
     beyond::RoomModels rooms_;
-    beyond::Lighting lighting_;
+    beyond::Lighting lighting_, above_lighting_;
     beyond::Effects effects_;
     beyond::Scene scene_;
+    beyond::ShadeMaps above_shades_;
     beyond::Lens lens_;
     LandModel land_;
     Taper taper_;
     Deeds deeds_;
     Hearths hearths_;
+    Snorer snorer_;
     Figures figures_;  // everybody else
     beyond::Quality quality_ = beyond::Quality::kFull;
     beyond::Size shown_;
-    bool is_open_ = false, is_ready_ = false, is_new_ = true;
+    bool yard_ = false, is_open_ = false, is_ready_ = false, is_new_ = true, room_ready_ = false;
     LowAir low_air_;
-    double much_air_ = 0.34;
-    Point look_{};                          // what lies in the middle of the picture
+    double much_air_ = 0.34, much_clouds_ = 1;
+    RunView run_;
+    Point look_{};                          // what would lie in the middle of the picture out of doors,
+    Point middle_{};                        // and what does
+    Point company_{};
+    double attention_ = 0, closer_ = 1;
+    double ground_ = 0;                     // and how high the camera takes the land to be there
+    bool is_ground_new_ = true;
     int64_t steps_ = 0;                     // of the rules, and up to which of them there was a picture
     int64_t drawn_ = 0;
     std::vector<beyond::Stand> stands_;
     const std::vector<beyond::Fall> falls_;
     beyond::Stage stage_;
     beyond::Size before_above_{};
+    beyond::TiltedCamera::Sides usual_;
 };
 
 }  // namespace reclaim

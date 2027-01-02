@@ -15,10 +15,28 @@ It prints Markdown and leaves the tables and readings under `.build/cost`.
 | `soak` | Ten minutes at 1080p in her yard. The game keeps running at 60 steps a second. |
 | `--program FILE` | Use a downloaded game that knows `--cost`. This works with any row. |
 
+## Is a change slower?
+
+Run `python3 tools/reclaim.py cost --compare BEFORE AFTER` with the paths of two programs built with the paired clock.
+Both play the whole walk at Full, 1920 by 1080. One waits while the other draws 180 steps. They switch who goes first on the next 180.
+The clock starts after each handoff. The first picture of each land stays in the two CSV files and out of the comparison.
+The report is in `.build/cost/paired.md`. Different routes stop the comparison.
+
+We count late pictures over 1/60 s. Positive differences mean more time or more late pictures after the change.
+Neighbours can share one long interruption. We keep each 360-step section together and [resample blocks](https://otexts.com/fpp3/advanced.html#bootstrapping-and-bagging)
+2,000 times. The middle 95% of the differences gives a range. If it crosses zero, try again before calling it a win or a loss.
+A load that lasts several sections or favours one program can still fool this check. It measures play with the menus closed.
+
+## What the walk measures
+
 The controller plays from her yard to the ending and back. The game takes every step even in the short run.
 It draws at full quality in a hidden window. The clock starts when the view receives the step. It stops after the swap when the chip is done.
 That includes waiting for the chip. It leaves out the rules, controller, monitor refresh and the time we take to write the readings.
 We count the first picture of each land. Its preparation has its own clock.
+
+A `late` row names a shader first prepared while drawing that picture. The report lists these away from arrivals.
+In the quick walk a name can appear later because the walk skips pictures. Use `full` for the step.
+The driver can also hold up the first draw of a program that was already linked. Look at the time even when the list is empty.
 
 The median is the middle picture. P99 is the time that covers 99 in 100 pictures, rounded up to a whole rank.
 Look at the worst picture too. A single long stop can disappear even in P99. The place is where she stood, in game coordinates.
@@ -45,6 +63,20 @@ Windows, Ryzen 9 5900X, 32 GiB of RAM, Radeon RX 7900 XTX, driver 32.0.32029.201
 There was no second physical chip to test. We have no numbers for a weak chip.
 The early runs used the SATA drive C for the program. The game used Full, the third of the four qualities.
 The driver managed its own cache. We could not verify its location or contents.
+
+### The pause menu while she walks
+
+We compared `e4dd909` with `f4dcd0b` (the pause menu). Both had the same paired clock added.
+The programs ran from NVMe on a busy PC at Full, 1920 by 1080. The menu stayed closed.
+We left out steps 0 and 4,040 when she entered the yard and the heath. The worst picture in both came at step 1,650 in the yard.
+
+| Walk | Pictures | Median ms | P99 ms | Worst ms | Over 1/60 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 14,847 | 8.29 | 20.39 | 470.35 | 600 |
+| After | 14,847 | 8.15 | 20.55 | 430.87 | 543 |
+
+Across 42 sections the mean changed by -0.101 ms per picture. The 95% range went from -0.277 to +0.050 ms.
+Late pictures per thousand changed by -3.84, with a range from -10.19 to +1.95. Neither showed a clear change.
 
 ### Ten minutes in the yard
 

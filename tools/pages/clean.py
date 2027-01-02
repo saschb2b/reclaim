@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import signs
+
 ROOT = Path(__file__).resolve().parents[2]
 WHITE, GOLD, GREY = (244, 240, 230), (255, 191, 104), (176, 172, 162)
 EDGE, FOOT = 27, 17  # from the left and right edge, and from the lower one to the middle of the buttons
@@ -165,62 +167,9 @@ def pause(picture, pair, fonts, chosen=0):
     return tell(f'pause {pair} {page.w}', page)
 
 
-# --- The signs of the map: flat, white, one size. Drawn here on a field of 100 x 100, on which each fills about 80. ------------------------------------------------
-
-def sign_house(draw):
-    draw.polygon([(50, 10), (94, 48), (86, 57), (50, 27), (14, 57), (6, 48)], fill=255)
-    draw.polygon([(50, 36), (80, 61), (80, 88), (60, 88), (60, 64), (40, 64), (40, 88), (20, 88), (20, 61)], fill=255)
-
-
-def sign_fire(draw):
-    def flame(size, foot):
-        side = [(0, -78), (7, -62), (22, -46), (29, -26), (24, -9), (10, 0)]
-        turned = [(-10, 0), (-25, -10), (-28, -28), (-17, -44), (-13, -30), (-4, -52)]
-        return [(50 + x * size, foot + y * size) for x, y in curve(side + turned)]
-    draw.polygon(flame(1, 80), fill=255)
-    draw.polygon(flame(0.45, 78), fill=0)
-    draw.rounded_rectangle((16, 85, 84, 93), 4, fill=255)
-
-
-def sign_stone(draw):
-    draw.polygon(curve([(20, 92), (15, 60), (22, 24), (38, 8), (62, 8), (78, 24), (85, 60), (80, 92)]), fill=255)
-    turns = [(50 + (2 + 2.5 * a) * math.cos(a + 0.6), 49 + (2 + 2.5 * a) * math.sin(a + 0.6)) for a in np.linspace(0, 9.2, 80)]
-    draw.line(turns, fill=0, width=6, joint='curve')
-
-
-def sign_seed(draw):
-    for turn in (-52, 0, 52):
-        a = math.radians(turn - 90)
-        place = [(12, 0), (34, 13), (62, 7), (78, 0), (62, -7), (34, -13)]
-        draw.polygon(curve([(50 + x * math.cos(a) - y * math.sin(a), 88 + x * math.sin(a) + y * math.cos(a)) for x, y in place]), fill=255)
-    draw.ellipse((42, 80, 58, 96), fill=255)
-
-
-def curve(points):
-    """A round line through the points, all around."""
-    n, out = len(points), []
-    for i in range(n):
-        a, b, c, d = (np.array(points[(i + j) % n], float) for j in (-1, 0, 1, 2))
-        for t in np.linspace(0, 1, 10, endpoint=False):
-            out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
-    return out
-
-
-SIGNS = {'house': sign_house, 'fire': sign_fire, 'stone': sign_stone, 'seed': sign_seed}
-
-
 def sign(name, side):
-    large = Image.new('L', (800, 800))
-    class Larger:
-        def __init__(self, draw): self.draw = draw
-        def __getattr__(self, what):
-            def do(points, *others, width=None, **more):
-                points = [tuple(8 * v for v in p) for p in points] if isinstance(points[0], tuple) else tuple(8 * v for v in points)
-                if width: more['width'] = 8 * width
-                getattr(self.draw, what)(points, *(8 * o for o in others), **more)
-            return do
-    SIGNS[name](Larger(ImageDraw.Draw(large)))
-    return large.resize((side, side), Image.Resampling.BOX)
+    draws = {'house': signs.house, 'fire': signs.fire, 'stone': signs.stone, 'seed': signs.seed}[name]
+    return signs.sign(draws, 100).resize((side, side), Image.Resampling.BOX)
 
 
 def land_map(picture, pair, fonts, view, places, her, name=None):

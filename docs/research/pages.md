@@ -15,16 +15,23 @@ The owner wants them clean, "clean overall in the gaming sense", with Horizon Fo
 
 It is the land from straight above, drawn by the engine with the same models as the game (`game/look/land_above.cpp`, `land_map.cpp`). So whatever the land gets, the map has too: the lake is there when the water is.
 
-- **Light:** always an early afternoon, without rain. So one can read it at night, and what is high throws a shadow.
+- **Light:** by day that of now, without rain, for the shadows are those of now. The engine makes them long before one sees them. Early, late and at night it is the light of the afternoon, so one can always read it.
 - **Colour:** darker and paler than the game. Green gives up most, bright things give way to the signs, the way is the palest line there is, and water keeps its colour.
 - **Trees:** grown once more for an eye straight above, because those of the game are made for an eye in the south. A living one is a crown and its shadow. A dead one is some thin boughs around one place. Water mirrors nothing there.
 - **Where nobody has been:** black, with one rough edge.
-- **Cost:** 30 tiles for the whole heath, on one sheet, when the page opens. On a large graphics card about 0.1 seconds, and 0.2 the first time, when the trees have to grow. The lighter qualities still show the trees of the game. After that a picture of the map is a single quad. A larger land needs a coarse sheet for all of it and fine tiles for the part that one sees.
-- **Signs:** 12.5 high, at least 22 pixels. The name stands beside a sign only when that lies in the middle of the page.
+- **Cost:** 30 tiles for the whole heath, on one sheet. They are made once while the land loads, in 0.2 seconds on a large graphics card. So the page opens in 0.01. The tiles of now follow while one looks, two in a picture. Only after the water has come or gone all of them are made before the page opens, in 0.1. The lighter qualities still show the trees of the game. After that a picture of the map is a single quad. A larger land needs a coarse sheet for all of it and fine tiles for the part that one sees.
+- **On it one can** move with the stick or WASD and go nearer with the shoulder buttons or Q and R. It opens with Taper in the middle. The view or select button, or M, opens it and closes it, and B or Esc closes it as well. It comes to rest on a place by itself when one lets go beside it.
+- **Signs:** 12.5 high, at least 22 pixels, and only where she has been. The name stands beside a sign only when that lies in the middle of the page.
+
+## Options and controls
+
+- **Ground:** nearly black, the same on both, and nothing on it but rows hardly lighter than it.
+- **Options:** one list, no tabs. The chosen row says on the right what it does, in one sentence. The signs of the buttons show themselves there.
+- **Controls:** the controller that one holds, large, as fine lines. There are twelve, true in their outlines and in the place of every button, and without the signs of their makers. They are our own, from Beyond. Each of the six deeds has its name, and so have the stick that walks, the map and the pause. Nothing else: a button without a deed is faint. The line of each name ends at its button and crosses no other. What one presses turns to gold. Somebody with keys sees the keyboard and where the keys lie on it. All of it comes from the one table of the buttons, `game/play/buttons.h`.
 
 ## The numbers
 
-For a page of 400 x 300, as in `game/play/pages.h`. `tools/pages/clean.py` draws from them.
+For a page of 400 x 300, as in `game/play/page_parts.h`. `tools/pages/clean.py` draws from them.
 
 | What | How much |
 | --- | --- |

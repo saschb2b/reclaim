@@ -11,11 +11,14 @@ The lead decides what is made and looks at it. You make it, and you bring it in.
 - **You look first** (skill [look-first](../look-first/SKILL.md)). On a new topic your first report is what others did, why, and what it changes here. Nothing is built before that.
 - **The rules and the picture are two topics.** The rules can be proven without a picture, and the picture only shows them.
 - **If you have a file in `.claude/agents/`,** it says who you are. Read it as your order.
+- **You need a sentence for the game?** Ask `story`. Until you have it, put in a plain one and mark it as a placeholder.
 
 ## On a shared computer
 
-Use [the shared queue](../../../docs/TESTING.md#working-together) for every build, check and heavy command. For a picture, `python3 tools/reclaim.py build shot` is enough.
-Before the last proof run the whole check. Never clean another checkout.
+Builds and checks use [the shared queue](../../../docs/TESTING.md#working-together) as needed. For a picture, `python3 tools/reclaim.py build shot` is enough.
+Run `python3 tools/reclaim.py check` for your changes and `check all` before a version goes to the owner. Never clean another checkout.
+Draw the pictures inside the queue. Encode the film outside it with `-threads 4`.
+Do not download programs. Build them here or let GitHub build them. Keep anything that is not ours out of the shared folder.
 
 ## Every piece is a pull request
 
@@ -46,7 +49,7 @@ gh pr ready && gh pr merge --auto --merge --match-head-commit $(git rev-parse HE
 ## Report
 
 - **After looking, after the first rough version,** before you polish it, and when it is done. If you are stuck, at once.
-- **The result first,** in five lines or fewer: what one can see or do now, what is weak, what you did not try. Then the paths of the pictures, whole and at full size, and the link of the request.
+- **The result first,** by the skill [writing](../writing/SKILL.md), in five lines or fewer: what one can see or do now, what is weak, what you did not try. Then the paths of the pictures, whole and at full size, and the link of the request.
 - **Your own doubts are worth more than praise.** The lead finds the weak place anyway.
 - **What you had to find out** and the next one would have to find out again goes into a document, not into the report.
 - **Never end your turn while a job of yours still runs.** Nobody wakes you when it ends. Wait for it.

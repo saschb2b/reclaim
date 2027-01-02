@@ -27,11 +27,68 @@ add_library(game_look STATIC ${look})
 target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
+# What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+add_library(game_sound STATIC ${sound})
+target_compile_options(game_sound PRIVATE ${strict})
+target_link_libraries(game_sound PUBLIC game_rules view sound)
+
+add_executable(test_sound_wind tests/sound_wind.cpp)  # what each ear gets from the wind of the rules, as numbers
+target_compile_definitions(test_sound_wind PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_wind PRIVATE ${strict})
+target_link_libraries(test_sound_wind PRIVATE game_sound system)
+add_test(NAME sound_wind COMMAND test_sound_wind)
+
+add_executable(test_sound_strikes tests/sound_strikes.cpp)  # when a blow is heard, how long, and that one cannot take it for another
+target_compile_definitions(test_sound_strikes PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_strikes PRIVATE ${strict})
+target_link_libraries(test_sound_strikes PRIVATE game_sound system)
+add_test(NAME sound_strikes COMMAND test_sound_strikes)
+add_executable(test_sound_ground tests/sound_ground.cpp)  # that straw, leaves and heather are louder than earth, on a small speaker, too
+target_compile_definitions(test_sound_ground PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_ground PRIVATE ${strict})
+target_link_libraries(test_sound_ground PRIVATE game_sound system)
+add_test(NAME sound_ground COMMAND test_sound_ground)
+add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
+target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_snore PRIVATE ${strict})
+target_link_libraries(test_sound_snore PRIVATE game_sound system)
+add_test(NAME sound_snore COMMAND test_sound_snore)
+
+add_executable(test_look_sky tests/look_sky.cpp)
+target_include_directories(test_look_sky PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_sky PRIVATE ${strict})
+target_link_libraries(test_look_sky PRIVATE game_look)
+add_test(NAME look_sky COMMAND test_look_sky)
+
+add_executable(test_sound_passing tests/sound_passing.cpp)  # whether one can count the six with closed eyes
+target_compile_definitions(test_sound_passing PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_passing PRIVATE ${strict})
+target_link_libraries(test_sound_passing PRIVATE game_sound system)
+add_test(NAME sound_passing COMMAND test_sound_passing)
+
+add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
+target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_definitions(test_look_walk PRIVATE RECLAIM_FOLDER="${PROJECT_SOURCE_DIR}")
+target_compile_options(test_look_walk PRIVATE ${strict})
+target_link_libraries(test_look_walk PRIVATE game_look)
+add_test(NAME look_walk COMMAND test_look_walk)
+
 add_executable(test_look_blown tests/look_blown.cpp)
 target_include_directories(test_look_blown PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_look_blown PRIVATE ${strict})
 target_link_libraries(test_look_blown PRIVATE game_look)
 add_test(NAME look_blown COMMAND test_look_blown)
+add_executable(test_look_hit tests/look_hit.cpp)
+target_include_directories(test_look_hit PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_hit PRIVATE ${strict})
+target_link_libraries(test_look_hit PRIVATE game_look)
+add_test(NAME look_hit COMMAND test_look_hit)
+add_executable(test_look_impact tests/look_impact.cpp)
+target_include_directories(test_look_impact PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_impact PRIVATE ${strict})
+target_link_libraries(test_look_impact PRIVATE game_look)
+add_test(NAME look_impact COMMAND test_look_impact)
 
 add_executable(test_look_growing tests/look_growing.cpp)
 target_include_directories(test_look_growing PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -50,25 +107,44 @@ add_executable(shot shot.cpp)  # pictures of any moment, without a window that a
 target_compile_options(shot PRIVATE ${strict})
 target_link_libraries(shot PRIVATE game_look)
 
+add_executable(small_walk small_walk.cpp)  # a film of the small one on a walk in which nobody helps it
+target_include_directories(small_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(small_walk PRIVATE ${strict})
+target_link_libraries(small_walk PRIVATE game_look)
+
 add_executable(map_shot map_shot.cpp)  # pictures of the map, likewise
 target_compile_options(map_shot PRIVATE ${strict})
 target_link_libraries(map_shot PRIVATE game_look)
 
-file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/metrics.bin interface/*.txt)
+file(GLOB_RECURSE models CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" models/*.glb models/*.png interface/*.png interface/*.bin interface/*.txt)
 set(packed "${CMAKE_CURRENT_BINARY_DIR}/models.cpp")
 add_custom_command(OUTPUT "${packed}"
   COMMAND ${CMAKE_COMMAND} "-Dmodels=${models}" "-Dout=${packed}" -P play/models.cmake
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   DEPENDS ${models} play/models.cmake VERBATIM)
 
+add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
+target_compile_options(bench PRIVATE ${strict})
+target_link_libraries(bench PRIVATE game_look)
+
+add_executable(edge edge.cpp play/hand.cpp "${packed}")  # a trial in grey: the edge of the hole, to walk along
+target_compile_options(edge PRIVATE ${strict})
+target_link_libraries(edge PRIVATE game_look)
+
 file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
 add_executable(reclaim WIN32 main.cpp ${play} "${packed}")
 target_compile_options(reclaim PRIVATE ${strict})
-target_link_libraries(reclaim PRIVATE game_look)
+target_link_libraries(reclaim PRIVATE game_look game_sound)
 if(RECLAIM_COMMIT)
   target_compile_definitions(reclaim PRIVATE RECLAIM_COMMIT="${RECLAIM_COMMIT}")
   target_link_options(reclaim PRIVATE -s -static-libstdc++ -static-libgcc)
 endif()
+
+add_executable(hear sound/hear.cpp play/journey.cpp play/hand.cpp)  # what one hears, as files and never out of a speaker
+target_include_directories(hear PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_definitions(hear PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(hear PRIVATE ${strict})
+target_link_libraries(hear PRIVATE game_sound system)
 
 add_executable(test_play_hand tests/play_hand.cpp play/hand.cpp play/meadow.cpp)
 target_include_directories(test_play_hand PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -76,7 +152,25 @@ target_compile_options(test_play_hand PRIVATE ${strict})
 target_link_libraries(test_play_hand PRIVATE game_rules system)
 add_test(NAME play_hand COMMAND test_play_hand)
 
+add_executable(test_play_speech tests/play_speech.cpp play/speech.cpp)  # where the words of somebody stand
+target_include_directories(test_play_speech PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_speech PRIVATE ${strict})
+target_link_libraries(test_play_speech PRIVATE game_rules view system)
+add_test(NAME play_speech COMMAND test_play_speech)
+
+add_executable(test_play_controllers tests/play_controllers.cpp play/controllers_drawn.cpp)
+target_include_directories(test_play_controllers PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_controllers PRIVATE ${strict})
+target_link_libraries(test_play_controllers PRIVATE game_rules system)
+add_test(NAME play_controllers COMMAND test_play_controllers)
+
 target_include_directories(reclaim PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+add_executable(test_play_asleep tests/play_asleep.cpp play/journey.cpp play/hand.cpp)
+target_include_directories(test_play_asleep PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_play_asleep PRIVATE ${strict})
+target_link_libraries(test_play_asleep PRIVATE game_rules system)
+add_test(NAME play_asleep COMMAND test_play_asleep)
+
 add_executable(test_journey tests/journey.cpp play/journey.cpp play/hand.cpp)
 target_include_directories(test_journey PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
 target_compile_options(test_journey PRIVATE ${strict})

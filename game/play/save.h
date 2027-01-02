@@ -10,9 +10,9 @@ namespace reclaim {
 
 struct Options {
     bool full = false, sync = true, rumble = true;
-    int family = 0;
+    int family = 0, sound = 8;  // from 0, silent, to 10
     bool operator==(const Options& other) const {
-        return full == other.full && sync == other.sync && rumble == other.rumble && family == other.family;
+        return full == other.full && sync == other.sync && rumble == other.rumble && family == other.family && sound == other.sound;
     }
 };
 
@@ -26,6 +26,9 @@ public:
     bool write(const Options& options);
     Read load(Rules& into);
     bool write(Rules& state);
+    // For a new journey: the old one is called `journey.old` from now on, and one that lay there goes. A file that nobody could read stays where it is.
+    // False if the old one could not be moved. Then it is as it was.
+    bool set_aside();
     bool due(const Rules& state);
     bool blocked() const { return locked_; }
 
@@ -34,6 +37,7 @@ private:
     bool put(const char* name, std::vector<uint8_t>& data);
     std::string folder_;
     bool locked_ = true, options_locked_ = true;
+    State::Part part_ = State::kJourney;
     int steps_ = 0, rests_ = 0;
     double dark_ = 0;
     bool home_ = true, awake_ = false, autumn_ = false, panel_ = false, sitting_ = false;

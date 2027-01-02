@@ -39,11 +39,14 @@ void chase(Beast& w, Point mark) {
 
 // One call, never a chain. A howl reaches the camp. A blow calls only those still close enough to help.
 void Rules::call_pack(const Beast& caller, bool hit) {
+    if (awake && caller.trip != Beast::kRange) return;
     for (Beast& w : wolves) {
+        if (awake && w.trip != Beast::kRange) continue;
         if (&w == &caller || w.hp <= 0 || w.under || (w.state == Beast::kRest && w.rising > 0)) continue;
         if (w.state != Beast::kRest && w.state != Beast::kGuard && w.state != Beast::kSleep && w.state != Beast::kAlert) continue;
-        if (length(w.post.x - caller.post.x, w.post.y - caller.post.y) > (hit ? kHelp : kCall)) continue;
-        if (hit && length(w.x - caller.x, w.y - caller.y) > kHelp) continue;
+        if (hit && caller.k == kDigger && bowl.holds(caller) && w.k == kSnorer && w.ear.follows) continue;
+        if (!hit && (w.trip == Beast::kOut || w.trip == Beast::kIn)) continue;
+        if (length(w.x - caller.x, w.y - caller.y) > (hit ? kHelp : kCall)) continue;
         chase(w, caller.aim);
     }
 }
@@ -62,6 +65,7 @@ void Rules::answer_hit(Beast& w) {
     if (w.state == Beast::kReturn && (length(w.x - w.post.x, w.y - w.post.y) > kLimit ||
                                      length(hero.x - w.post.x, hero.y - w.post.y) > kLimit)) return;
     w.has_aim = true, w.aim = {hero.x, hero.y}, w.outside = 0;
+    if (awake && w.trip == Beast::kShore) w.drinks = false;
     call_pack(w, true);
     if (w.hp > 0 && (!w.hunts() || w.state == Beast::kListen || w.state == Beast::kBank)) chase(w, w.aim);
 }

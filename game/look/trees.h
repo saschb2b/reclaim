@@ -15,11 +15,10 @@ namespace reclaim {
 // `green` says how much of its leaves is there, from 0 to 1. The middle of its trunk is where the thing stands.
 // Without `leaves` it is a few nets that show pictures of it (view/plant_page.h), as in the lighter qualities.
 // How far the leaves have turned after she has died
-// A fir stays as it is in the autumn, and nothing falls from it.
-inline bool keeps_its_leaves(const Thing& tree) { return static_cast<int>(tree.look) == 3; }
 inline beyond::Season late_autumn() { return {beyond::Season::kAutumn, 0.62f}; }
 
-void add_tree(const Thing& thing, double green, const beyond::Season& season, bool leaves, std::vector<beyond::Corner>& to);
+// One that `sleeps` has its bark, some moss and a few small leaves before it is green.
+void add_tree(const Thing& thing, double green, const beyond::Season& season, bool leaves, std::vector<beyond::Corner>& to, bool sleeps = false);
 // The same tree for an eye straight above it, for the map: its crown, or as long as it is dry some thin bare boughs around one place. That hides what it stands on.
 void add_tree_from_above(const Thing& thing, double green, const beyond::Season& season, std::vector<beyond::Corner>& to);
 double reach_of(const Thing& thing);  // of its crown to each side

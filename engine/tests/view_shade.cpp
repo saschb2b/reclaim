@@ -120,6 +120,35 @@ void test_crown() {
     check(all.without_owner == 0 && all.missing == 0 && all.apart < 0.02, "so slow rays say, too: " + std::to_string(all.apart));
 }
 
+// Two boughs over each other, as on a bare tree: each has a shadow of its own, and between them it is light.
+void test_boughs() {
+    const Slant fall{0.05f, 0.6f, 0.03f};
+    for (const bool is_higher_first : {false, true}) {
+        HeightMap heights = room_of({});
+        heights.under.assign(heights.rises.size(), HeightMap::kOpen);
+        heights.any = true;
+        const auto lay = [&](int first, int low) {
+            constexpr int kThick = 4;
+            for (int row = first; row < first + kThick; row++) {
+                for (int column = 40; column < 90; column++) {
+                    const size_t place = static_cast<size_t>(row * kWide + column);
+                    heights.rises[place] = static_cast<int16_t>((low + kThick) * HeightMap::kSteps), heights.under[place] = static_cast<int16_t>(low * HeightMap::kSteps);
+                }
+            }
+        };
+        // The light comes from the first rows, so a ray meets one of them after the other.
+        lay(20, is_higher_first ? 54 : 30);
+        lay(30, is_higher_first ? 10 : 60);
+        const RoomShade shade = shade_of(heights, fall);
+        const std::string way = is_higher_first ? "the higher one first" : "the lower one first";
+        const int near = is_higher_first ? 39 : 41, far = is_higher_first ? 55 : 69;
+        check(light(shade, 65, near) < 0.2f && light(shade, 65, far) < 0.2f, way + ": both throw a shadow");
+        check(light(shade, 65, (near + far) / 2) > 0.95f, way + ": and between them it is light");
+        const ShadeCompared all = compare_shade(heights, fall, shade, 1);
+        check(all.without_owner == 0 && all.missing == 0 && all.apart < 0.02, way + ": so slow rays say, too: " + std::to_string(all.apart));
+    }
+}
+
 // The gates of the village have a beam over their way: light gets below it, and it has a shadow of its own there.
 void test_beams() {
     const Sheet sheet;
@@ -529,6 +558,7 @@ int main() {
     test_length();
     test_rays();
     test_crown();
+    test_boughs();
     test_beams();
     test_two_rooms();
     test_feet();

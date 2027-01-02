@@ -5,28 +5,29 @@ namespace reclaim {
 
 namespace {
 
-constexpr int kStages = 3, kMostLines = 3;  // before the water, with it, and once the old one rests
+constexpr int kStages = 4, kMostLines = 3;  // before the water, with it, once the old one rests, and before the water once they have spoken about Gran (talks.cpp)
 constexpr const char* kLines[][kStages][kMostLines] = {
     {},  // her
     {
-        {"That is her hat.", "She left in the night the brook stopped. Nobody here ever asked.", "Her stone is up there, by the thorn tree. We do not go there. They do."},
-        {"She made us promise never to lift it.", "Well. Now it runs.", "My mother had a tale about the lake. I thought it was only to make us sleep."},
-        {"So it was not only a tale.", "You can go on. You can also stay for a while. She never knew how to do that."},
+        {"The beans aren't for the dog.", "Sit down. You make a draught."},
+        {"I had beans down there."},
+        {"Still here? Then fetch wood."},
     },
     {
-        {"They lie where the wind does not reach them. Like us!", "At night they sleep. All but one.", "I threw a stone once. They all went to look. Not at me. At the stone."},
-        {"There is something in the water. It has no eyes!", "If you stand still, it does not hear you.", "The big leaves go where the wind goes. I am not allowed."},
-        {"We have an island now. It breathes!"},
+        {"Why are they allowed up?", "Why do they run to a stone?", "Did you know they're warm?"},
+        {"How does it see without eyes?", "How long can you stand still?", "Are you allowed on the leaves?"},
+        {"Did the island just move?"},
     },
     {
-        {"If he can smell you, so can they.", "We walk round the house when it turns. At night we do not. Nobody does.", "Dry grass, a spark, and the wind on the right side. We lost a barn that way."},
-        {"They moved up to the ridge. They come down to drink at dusk, like everybody.", "My sheep have never seen so much green. They do not trust it yet."},
-        {"He sleeps on the shore now, the dog. Next to it. As if they knew each other."},
+        {"Mind the sparks. The barn...", "If you feed him once, he..."},
+        {"They drink right beside my...", "A fence would be..."},
+        {"Somebody keeps giving him..."},
+        {"If you feed him once, he...", "Not so near the fire, or..."},
     },
     {
-        {"The water used to turn it. I only grew old beside it.", "What lies in the old lake bed? A tree that never opens. My father tried an axe."},
-        {"Do you hear that? It turns!", "The tree on the isle has opened. You would need the wind to get there.", "Something bit my wheel."},
-        {"It turns, it turns. I had forgotten how little I sleep when it does."},
+        {"Want to buy a mill?", "That tree cost me an axe."},
+        {"Not for sale any more.", "A bitten wheel. Who pays that?"},
+        {"I'd pay you to stop it at night."},
     },
 };
 
@@ -34,7 +35,42 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 
 void Rules::step_people(double dt) {
     int number = 0;
+    const bool watch = awake && (passed || std::any_of(wolves.begin(), wolves.end(), [](const Beast& w) {
+        return w.trip == Beast::kToLake || w.trip == Beast::kOut;
+    }));
     for (Person& one : people) {
+        if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
+        if ((!awake || watch) && clock >= kToTheFire && clock < kDawn) {
+            constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
+            constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
+            const bool bed = !watch && passed == 6 && quiet >= 2.5;
+            const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
+            const Point at = bed ? (one.kind == Person::kTjark ? one.east : one.west) : (follow ? bank : watch ? by_the_road : kSeats)[one.kind - Person::kOkka];
+            one.wait = one.long_way = 0;
+            one.walks = !one.inside && walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4;
+            one.seat = !bed && !follow && !one.walks;
+            if (!one.walks && watch) one.dir += turn(one.dir, passed ? -0.25 : kPi) * std::min(1.0, dt * 5);
+            else if (one.seat) one.dir = std::atan2(kFire.y - one.y, kFire.x - one.x);
+            one.inside = bed && !one.walks;
+            number++;
+            continue;
+        }
+        // The first water of their lives comes down to the mill, and nobody stays where they were.
+        constexpr double kFirstGoes = 9 / kDay, kNextGoes = 3.5 / kDay, kStay = 0.3;
+        if (awake && wake < kStay) {
+            constexpr Point kBank[] = {{424, 926}, {448, 900}, {404, 948}, {440, 944}};
+            const Point& at = kBank[one.kind - Person::kOkka];
+            one.wait = 0;
+            if (wake < kFirstGoes + kNextGoes * number++) continue;
+            one.inside = one.seat = false, one.long_way += dt;
+            one.walks = one.long_way < 24 && walk_to(one, at.x, at.y, 56, dt, kOnFoot, 5) >= 4;
+            if (!one.walks) one.dir = std::atan2(kWheel.y - one.y, kWheel.x - one.x), one.long_way = 24;
+            continue;
+        }
+        if (one.long_way >= 24) one.long_way = 0, one.walks = true, one.seat = one.kind == Person::kOkka;
+        if (one.inside || (one.seat && one.kind != Person::kOkka)) {
+            one.inside = false, one.walks = true, one.seat = one.kind == Person::kOkka;
+        }
         // Finish a walk begun by day. A turn at night can wait until morning.
         if (is_night()) one.wait = 0;
         else if (one.is_east != wind.lee_is_east && wind.phase != Wind::kLull) {
@@ -46,7 +82,6 @@ void Rules::step_people(double dt) {
         const Point& at = one.is_east != one.seat ? one.east : one.west;  // Who sits at the fire sits on its other side.
         if (walk_to(one, at.x, at.y, 48, dt, kOnFoot, 5) >= 4 && (one.long_way += dt) <= 14) continue;
         one.walks = false, one.long_way = 0, one.dir = kPi / 2;
-        remark("The other door. Here, too, everybody takes the other door.", true);
     }
     if (dog.there) {
         dog.t += dt;
@@ -56,7 +91,7 @@ void Rules::step_people(double dt) {
                 dog.state = Dog::kComes, dog.t = 0;
                 tell(Event::kBark, dog.x, dog.y);
                 for (size_t i = 0; i < people.size(); i++) {
-                    if (people[i].kind == Person::kTjark && !dog.knows) say(static_cast<int>(i), "He never gets up. He only knew one smell like that.");
+                    if (people[i].kind == Person::kTjark && !dog.knows && !talk.on()) say(static_cast<int>(i), "You didn't feed him, did...");
                 }
                 dog.knows++;
             }
@@ -96,14 +131,17 @@ void Rules::step_people(double dt) {
     }
 }
 
-void Rules::talk(Person& person) {
-    const int stage = old_rests() ? 2 : awake ? 1 : 0;
+void Rules::speak_with(Person& person) {
+    if (person.kind == Person::kOkka) waits_for_okka = false;
+    const int who = static_cast<int>(&person - people.data());
+    if (const int next = talk_with(person); next != Talk::kNothing) return begin_talk(next, who);
+    const int stage = old_rests() ? 2 : turns_mill() ? 1 : is_told(person) && kLines[person.kind][3][0] ? 3 : 0;
     if (person.stage != stage) person.stage = stage, person.talks = 0;
     const auto& lines = kLines[person.kind][stage];
     int many = 0;
     while (many < kMostLines && lines[many]) many++;
     person.dir = std::atan2(hero.y - person.y, hero.x - person.x);
-    if (many) say(static_cast<int>(&person - people.data()), lines[person.talks++ % many]);
+    if (many) say(who, lines[person.talks++ % many]);
 }
 
 }  // namespace reclaim

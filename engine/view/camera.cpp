@@ -22,6 +22,7 @@ Matrix matrix_of(const double (&numbers)[16]) {
 }  // namespace
 
 void TiltedCamera::aim(double rim) {
+    away_ -= std::exchange(risen_, 0) * cosine_;
     const Sides more = std::exchange(more_, Sides());
     x += more.left;
     y += more.top;
@@ -40,7 +41,14 @@ void TiltedCamera::aim(double rim) {
     widen(more);
 }
 
+void TiltedCamera::rise(double height) {
+    risen_ += height;
+    away_ += height * cosine_;
+    shift_ -= height * sine_;
+}
+
 void TiltedCamera::take(const Shot& shot) {
+    risen_ = 0;
     more_ = Sides();
     off_x_ = west_ = east_ = 0;
     low_ = 1;
@@ -63,6 +71,7 @@ void TiltedCamera::take(const Shot& shot) {
 }
 
 void TiltedCamera::take(const Follow& follow) {
+    risen_ = 0;
     const double tilt = (90 - follow.down) * kDegree, wide = 1 / std::tan(follow.view / 2 * kDegree);
     more_ = Sides();
     off_x_ = off_y_ = low_ = beyond_ = 0;
@@ -531,11 +540,12 @@ TiltedCamera::Point TiltedCamera::in_game(double camera_x, double camera_y, doub
 }
 
 bool TiltedCamera::may_show(const float (&low)[3], const float (&high)[3]) const {
-    constexpr double kMore = 2;  // Its lens takes what is close to an edge, too.
+    // Its lens takes what is close to an edge, too. On a map a tree lies on its back, but what asks knows only how it stands.
+    const double more = is_map_ ? 96 : 2;
     int left = 0, above = 0, right = 0, below = 0;
     for (int i = 0; i < 8; i++) {
         const Point at = project(static_cast<double>(i & 1 ? high[0] : low[0]), static_cast<double>(i & 2 ? high[1] : low[1]), static_cast<double>(i & 4 ? high[2] : low[2]));
-        left += at.x < -kMore, above += at.y < -kMore, right += at.x > width_ + kMore, below += at.y > height_ + kMore;
+        left += at.x < -more, above += at.y < -more, right += at.x > width_ + more, below += at.y > height_ + more;
     }
     return std::max({left, above, right, below}) < 8;
 }
