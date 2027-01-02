@@ -39,6 +39,7 @@ public:
     int said[kDoes] = {};        // how often it has begun each
 
     void step(const Rules& game, double dt);
+    void at_lake(const Rules& game, int which, double dt);
     void dry_out();                         // It lies there as a lump. If nobody has met it yet, that is where she comes to this land.
     void drink();                           // A sip for the lump, and it is somebody again.
     void help(SmallOne* other, Point to) { helps_ = other, to_ = to; }  // As long as that one lies there, it wants it over there. Nobody: nullptr

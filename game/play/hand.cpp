@@ -32,7 +32,7 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
     if (size > 1) input.x /= size, input.y /= size;
 
     input.act = tap(Key::kUse);
-    input.skip = state.at_bench && held(Key::kRoll);
+    input.skip = (state.at_bench || state.sip.busy()) && held(Key::kRoll);
     input.hold = held(Key::kUse);
     input.back = state.panel.open() && tap(Key::kBack);
     input.run = !state.panel.open() && held(Key::kRun);
@@ -47,6 +47,10 @@ Input Hand::read(const beyond::Input& devices, const State& state) {
     }
 
     bool* const use[] = {&input.sweep, &input.stone, &input.ember, &input.roll};
+    if (state.sip.busy()) {
+        for (int& left : left_) left = 0;
+        return input;
+    }
     if (choosing(state.panel) != kPieces) {
         // B tries the dodge here. Escape still closes the choice.
         input.back = devices.keyboard.pressed(binding(Key::kBack).key);

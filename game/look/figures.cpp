@@ -662,7 +662,12 @@ void Figures::step(const Rules& state, double seconds) {
         hat.x = state.hat.at.x, hat.y = state.hat.at.y;
         go(kHat, 0, hat, state.hat);
     }
-    if (small_one) go(kSmall, 0, *small_one, *small_one, state);
+    if (state.sip.phase != LastSip::kAway) {
+        for (size_t i = 0; i < lumps.size(); ++i) {
+            lumps[i].at_lake(state, static_cast<int>(i), seconds);
+            go(kSmall, static_cast<int>(i), lumps[i], lumps[i], state);
+        }
+    } else if (small_one) go(kSmall, 0, *small_one, *small_one, state);
 }
 
 void Figures::add(const Rules& state, std::vector<Stand>& to) const {

@@ -1,4 +1,4 @@
-// Journeys 1 to 15. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 17. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 15;
+constexpr uint8_t kJourney = 17;
 
 class Record {
 public:
@@ -172,6 +172,22 @@ public:
                 fields(r.broom, r.knife, r.gate, r.prints);
                 if (!r.autumn || r.people.size() != 1 || r.gate < 0 || r.gate > 1) return false;
                 for (const auto& print : r.prints) if (m.at(print.foot.x, print.foot.y) < 0 || print.when < 0) return false;
+            }
+        }
+        if (file_[4] >= 16) {
+            uint8_t lost = static_cast<uint8_t>(r.shores_lost);
+            field(lost);
+            if (lost > (home ? 0 : 6)) return false;
+            r.shores_lost = lost;
+        }
+        if (file_[4] >= 17) {
+            auto& sip = r.sip;
+            field(sip.phase);
+            if (sip.phase != LastSip::kAway) {
+                fields(sip.at, sip.ticks, sip.held, sip.hand);
+                if (home || sip.phase > LastSip::kSeen || sip.at < -1 || sip.at > 2 || (sip.given() && sip.at < 0) ||
+                    sip.ticks < 0 || sip.ticks > 408 || sip.held < 0 || sip.held > 61 ||
+                    sip.hand < LastSip::place(0) || sip.hand > LastSip::knees.x) return false;
             }
         }
         for (const Smoke& one : r.smoke) {

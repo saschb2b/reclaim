@@ -169,12 +169,16 @@ void Deeds::show_earth(const Rules& state, Fx& fx) {
         piece.colour = piece.last = kEarth * fx.between(0.75f, 1.15f);
         fx.add(piece);
     };
-    const auto place = [&] { return fx.at(small_->x + static_cast<double>(fx.around(0, 2.6f)), small_->y + static_cast<double>(fx.around(0, 1.8f)), static_cast<double>(fx.between(1, 6)), 3); };
-    const Point wind = state.wind_at(small_->x, small_->y);
-    const double much = small_->does == SmallOne::kLies ? kMost * smooth(kCalm, kHard, small_->blown(state)) : 0;
-    for (int i = 0; i < std::min(fx.passed(), 4); i++) {
-        if (static_cast<double>(fx.chance()) < much) crumb(place(), wind.x / 60 * static_cast<double>(fx.between(0.7f, 1.3f)), wind.y / 60 + static_cast<double>(fx.around(0, 0.12f)), fx.between(0.1f, 0.7f), fx.between(0.25f, 0.65f));
+    for (int j = 0; j < (row_ ? 3 : 1); ++j) {
+        const auto& one = row_ ? row_[j] : *small_;
+        const auto place = [&] { return fx.at(one.x + static_cast<double>(fx.around(0, 2.6f)), one.y + static_cast<double>(fx.around(0, 1.8f)), static_cast<double>(fx.between(1, 6)), 3); };
+        const Point wind = state.wind_at(one.x, one.y);
+        const double much = one.does == SmallOne::kLies ? kMost * smooth(kCalm, kHard, one.blown(state)) : 0;
+        for (int i = 0; i < std::min(fx.passed(), 4); i++) {
+            if (static_cast<double>(fx.chance()) < much) crumb(place(), wind.x / 60 * static_cast<double>(fx.between(0.7f, 1.3f)), wind.y / 60 + static_cast<double>(fx.around(0, 0.12f)), fx.between(0.1f, 0.7f), fx.between(0.25f, 0.65f));
+        }
     }
+    const Point wind = state.wind_at(small_->x, small_->y);
     for (const Sod& clod : sods_) {
         if (!clod.is_bare) continue;
         // Dust where it breaks off, and crumbs while it falls to pieces

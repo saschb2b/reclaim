@@ -28,6 +28,7 @@ public:
     void step(const Rules& state, double seconds);   // after the rules, with the events of that step
     const Snorer* snorer = nullptr;                  // whose breath the sixth hill shows, stepped before this
     const SmallOne* small_one = nullptr;             // who goes with her, if anybody does
+    std::array<SmallOne, 3> lumps;  // on the dry lake, from left to right
     // How much of each third of the earth is still on it (Living::earth). The last one is off before it opens an eye.
     static double earth_on(const SmallOne& small, int third);
     void add(const Rules& state, std::vector<beyond::Stand>& to) const;

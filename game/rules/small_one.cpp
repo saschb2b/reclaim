@@ -149,7 +149,22 @@ void SmallOne::step(const Rules& game, double dt) {
     if (!walks) dir += turn(dir, looks_) * std::min(1.0, dt * 8);
 }
 
+// All three are still until the hand pours. Never let lie() give them water for waiting.
+void SmallOne::at_lake(const Rules& game, int which, double dt) {
+    const auto& sip = game.sip;
+    const bool drinks = sip.given() && sip.at == which;
+    if (drinks && sip.phase == LastSip::kSeen && is_there && does != kLies && dt > 0) return step(game, dt);
+    is_there = true, up = 1, walks = false;
+    her_ = {game.hero.x, game.hero.y};
+    x = LastSip::place(which), y = LastSip::middle.y;
+    dir = std::atan2(LastSip::knees.y - y, LastSip::knees.x - x);
+    does = drinks ? kWakes : kLies;
+    t = drinks ? std::min(kWaking, sip.ticks / 60.) : 0;
+    water = kSip * std::min(t / 0.7, 1.);
+}
+
 double SmallOne::blown(const Rules& game) const {
+    if (game.sip.busy() && game.hero.sits) return 0;
     constexpr double kFar = 34, kHalf = 9, kSoft = 5;  // how far behind her it is calm, and how wide that is
     const double across = game.hero.x - x, down = game.hero.y - y, to = game.wind.a;
     const double before = -(across * std::cos(to) + down * std::sin(to)), aside = std::fabs(down * std::cos(to) - across * std::sin(to));

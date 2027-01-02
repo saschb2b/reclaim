@@ -76,6 +76,7 @@ private:
     };
     std::vector<Sod> sods_;
     const SmallOne* small_ = nullptr;
+    const SmallOne* row_ = nullptr;
     int earth_ = 0;                  // pieces that are still on it
     std::vector<Shot> last_shots_;
     double stroke_ = -1, stroke_dir_ = 0;  // seconds since a sweep has begun, below 0 there is none
