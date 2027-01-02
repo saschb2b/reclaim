@@ -1,6 +1,8 @@
 #include "game/look/beans.h"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
 #include "game/rules/ditch.h"
 #include "view/paint_box.h"
@@ -78,53 +80,139 @@ void add_pole(const Pole& pole, bool is_mended, bool fine, Modeller& to) {
     }
 }
 
-// Three small leaves on one stalk, as all beans have them. `down` is where its tip hangs.
-void add_leaf(const Vector& from, double way, double size, double own, bool fine, Modeller& to) {
-    const Box::Colour colour = own < 0.22 ? Box::kLeaf : own < 0.62 ? Box::kLeafGreen : Box::kForest;
-    const Paint green = open_to_light(colour, Matter::kLeaves, 0.58 + 0.30 * hash(own, 1, 743));
-    const double stalk = 0.7 * size;
-    const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.35 * size};
-    for (int leaf = fine ? -1 : 0; leaf <= (fine ? 1 : 0); leaf++) {
-        const double turn = way + 1.25 * leaf, long_ = size * (leaf ? 0.88 : 1.05) * (fine ? 1 : 1.9), half = 0.46 * long_, out_x = std::cos(turn), out_y = std::sin(turn);
-        to.surface(2, fine ? 3 : 2, green, [&](double across, double along) {
-            const double wide = half * std::sin(kPi * std::pow(0.10 + 0.90 * along, 0.72)), side = 2 * across - 1, far = long_ * along;
-            // It is folded along its middle, and its tip hangs.
-            return Vector{heart.x + out_x * far * 0.85 - out_y * side * wide, heart.y + out_y * far * 0.85 + out_x * side * wide, heart.z - 0.62 * far * along - 0.22 * wide * std::fabs(side)};
+// What grows on the poles. All of it is sorted before it is drawn, because what is closer to the viewer has to come later.
+class Growth {
+public:
+    explicit Growth(bool fine) : fine_(fine) {}
+
+    // One leaf is a heart with a single long tip. It hangs from `from` towards `way`, and `aside` turns it on its own stalk.
+    void add_blade(const Vector& from, double way, double hangs, double aside, double size, const Paint& paint) {
+        blades_.push_back({from, way, hangs, aside, size, paint});
+    }
+
+    // Three of them on one stalk, as all beans have them: one ahead, and one to each side. Old ones are dark, and the newest ones light.
+    void add_leaf(const Vector& from, double way, double size, double young, double own) {
+        const Box::Colour old = own < 0.45 ? Box::kForest : own < 0.80 ? Box::kDarkGreen : Box::kWoodMoss;
+        const double stalk = 0.55 * size, hangs = 0.55 + 0.45 * hash(own, 2, 754);
+        const Vector heart{from.x + std::cos(way) * stalk, from.y + std::sin(way) * stalk, from.z + 0.25 * size};
+        for (const int leaf : {-1, 1, 0}) {
+            if (!fine_ && leaf) continue;
+            const double one = hash(own, leaf, 755);
+            const Paint paint = open_to_light(young > 0.5 ? Box::kForest : old, Matter::kGrass, lerp(0.56, 1.15, young) + 0.26 * one);
+            const Vector ahead{heart.x + std::cos(way) * 0.42 * size, heart.y + std::sin(way) * 0.42 * size, heart.z - 0.30 * size};
+            add_blade(leaf ? heart : ahead, way, hangs + 0.25 * (one - 0.5), 1.45 * leaf + 0.3 * (one - 0.5), size * (leaf ? 0.92 : 1.0) * (fine_ ? 1 : 1.7), paint);
+        }
+    }
+
+    // Scarlet flowers stand one above the other on a stalk that reaches out of the leaves. The lowest ones are open, and the last ones are buds.
+    void add_flowers(const Vector& from, double way, double own) {
+        const int count = fine_ ? 6 : 3;
+        const double tall = 5.0 + 2.5 * own, lean = 0.75;
+        const auto at = [&](double part) { return Vector{from.x + std::cos(way) * tall * lean * part, from.y + std::sin(way) * tall * lean * part, from.z + tall * part * (1 - 0.25 * part)}; };
+        rods_.push_back({at(0.6), {{at(0), 0.20}, {at(0.5), 0.17}, {at(1), 0.10}}, open_to_light(Box::kForest, Matter::kGrass, 1.0)});
+        for (int i = 0; i < count; i++) {
+            const double part = 0.42 + 0.58 * i / (count - 1), open = 1 - 0.62 * smooth(0.55, 1, part), aside = (i % 2 ? 1 : -1) * 0.62 * open;
+            Vector on = at(part);
+            on.x -= std::sin(way) * aside, on.y += std::cos(way) * aside;
+            balls_.push_back({on, {0.62 * open, 0.50 * open, 0.56 * open}, open_to_light(i % 3 == 1 ? Box::kScarlet : Box::kCarmine, Matter::kCloth, 1.0)});
+        }
+    }
+
+    void add_rod(const std::vector<Modeller::Knot>& knots, const Paint& paint) { rods_.push_back({knots[knots.size() / 2].at, knots, paint}); }
+
+    void draw(Modeller& to) const {
+        struct One {
+            double far;
+            int kind;
+            size_t which;
+        };
+        std::vector<One> all;
+        const auto far = [](const Vector& at) { return at.y * Modeller::kViewer.y + at.z * Modeller::kViewer.z; };
+        for (size_t i = 0; i < blades_.size(); i++) all.push_back({far(blades_[i].from), 0, i});
+        for (size_t i = 0; i < rods_.size(); i++) all.push_back({far(rods_[i].middle), 1, i});
+        for (size_t i = 0; i < balls_.size(); i++) all.push_back({far(balls_[i].at) + 0.5, 2, i});
+        std::sort(all.begin(), all.end(), [](const One& a, const One& b) { return a.far < b.far; });
+        for (const One& one : all) {
+            if (one.kind == 0) put(blades_[one.which], to);
+            else if (one.kind == 1) to.rod(rods_[one.which].knots, rods_[one.which].paint);
+            else to.ball(balls_[one.which].at, balls_[one.which].size, balls_[one.which].paint);
+        }
+    }
+
+private:
+    struct Blade {
+        Vector from;
+        double way, hangs, aside, size;
+        Paint paint;
+    };
+    struct Rod {
+        Vector middle;
+        std::vector<Modeller::Knot> knots;
+        Paint paint;
+    };
+    struct Ball {
+        Vector at, size;
+        Paint paint;
+    };
+
+    void put(const Blade& blade, Modeller& to) const {
+        const double x = std::cos(blade.way), y = std::sin(blade.way), level = std::cos(blade.hangs), falls = std::sin(blade.hangs);
+        const Vector right{y, -x, 0}, down{x * level, y * level, -falls}, out{x * falls, y * falls, level};
+        const Vector ahead = down * std::cos(blade.aside) + right * std::sin(blade.aside), beside = right * std::cos(blade.aside) + down * -std::sin(blade.aside);
+        to.surface(2, fine_ ? 4 : 3, blade.paint, [&](double across, double along) {
+            const double side = 2 * across - 1, wide = 0.56 * blade.size * std::pow(std::sin(kPi * std::pow(0.03 + 0.97 * along, 0.52)), 0.9);
+            // Beside its stalk it reaches back a little, it is folded along its middle, and its tip bends down.
+            const double far = blade.size * (along - 0.16 * std::fabs(side) * (1 - along) * (1 - along));
+            return blade.from + ahead * far + beside * (side * wide) + out * (0.20 * wide * std::fabs(side) - 0.20 * blade.size * along * along);
         });
     }
-}
 
-// It winds up its pole. All beans turn the same way: who looks along the pole from below sees it go round like the hands of a clock.
-void add_vine(const Pole& pole, double climbs, double grown, double own, bool fine, Modeller& to) {
-    constexpr double kTurn = 6.5, kLeaves = 1.15;
-    const double whole = pole.top.z - pole.foot.z;
+    const bool fine_;
+    std::vector<Blade> blades_;
+    std::vector<Rod> rods_;
+    std::vector<Ball> balls_;
+};
+
+// It winds up its pole. All beans turn the same way: who looks along the pole from below sees it go round like the hands of a clock. `side` is that of the ridge
+// on which the pole stands.
+void add_vine(const Pole& pole, int side, double climbs, double grown, double own, bool fine, Growth& to) {
+    constexpr double kTurn = 6.5, kYoung = 5;
+    const double whole = pole.top.z - pole.foot.z, outward = side > 0 ? 0 : kPi;
+    const Paint green = open_to_light(Box::kForest, Matter::kGrass, 1.0);
+    if (climbs < kYoung) {
+        // A young one is a thin stem that stands by itself, with two broad leaves, and it has not found the pole yet.
+        const double tall = 2.0 + 0.5 * climbs, way = own * kTau, size = 2.5 + 0.35 * climbs;
+        const Vector foot{pole.foot.x + side * 1.4, pole.foot.y + 1.0, pole.foot.z + 1.9}, top{foot.x + 0.5 * (own - 0.5), foot.y, foot.z + tall};
+        to.add_rod({{foot, 0.24}, {between(foot, top, 0.5), 0.20}, {top, 0.16}}, green);
+        for (const double turn : {0.0, kPi}) to.add_blade(top, way + turn, 0.15, 0, size, open_to_light(Box::kForest, Matter::kGrass, 1.05 + 0.15 * own));
+        return;
+    }
     const auto around = [&](double z, double far) {
         const double a = own * kTau + z / kTurn * kTau;
         const Vector on = pole.at(clamp(z / whole, 0, 1));
         return Vector{on.x + std::cos(a) * far, on.y - std::sin(a) * far, on.z};
     };
-    const int per_turn = fine ? 7 : 4, knots = static_cast<int>(whole / kTurn * per_turn);
-    std::vector<Modeller::Knot> stem;
-    for (int i = 0; i <= knots; i++) {
-        const double z = climbs * i / knots;
-        stem.push_back({around(z, pole.thick + 0.42), 0.46 - 0.24 * i / knots});
+    const int per_turn = fine ? 7 : 4, knots = std::max(static_cast<int>(climbs / kTurn * per_turn), 2);
+    for (int i = 0; i + 2 <= knots; i += 2) {
+        std::vector<Modeller::Knot> stem;
+        for (int k = i; k <= std::min(i + 2, knots); k++) stem.push_back({around(climbs * k / knots, pole.thick + 0.25), 0.30 - 0.14 * k / knots});
+        to.add_rod(stem, green);
     }
-    to.rod(stem, open_to_light(Box::kLeafGreen, Matter::kLeaves, 0.95));
-    for (int i = 0; i * kLeaves < whole - 1; i++) {
-        const double z = 1.2 + i * kLeaves, age = climbs - z, dice = hash(pole.own, i, 744);
-        if (age < 0 || (i > 1 && dice > (fine ? 0.92 : 0.85))) continue;
-        const double size = (i < 2 ? 2.4 : 2.1 + 1.1 * hash(pole.own, i, 745)) * smooth(-1.5, 9, age) * (1 - 0.15 * z / whole), way = i * 2.4 + own * 9 + 0.6 * dice;
-        add_leaf(around(z, pole.thick + 0.4), way, size, hash(pole.own, i, 746), fine, to);
-        // Red flowers on a stalk of their own, and below them the first beans. They hang on the side that has room.
-        const Vector at = around(z, pole.thick + 2.6);
-        if (grown > 0.72 && z > 9 && dice < 0.13) {
-            constexpr Vector kOpen[] = {{-0.9, 1.6, 0}, {0.8, 1.9, 0.6}, {0.1, 1.2, 2.3}};  // the oldest ones first, and the last one is still a bud
-            for (int flower = 0; flower < 3; flower++) {
-                const double r = flower == 2 ? 0.34 : 0.62;
-                to.ball({at.x + kOpen[flower].x, at.y + kOpen[flower].y, at.z + kOpen[flower].z}, {r * 1.55, r, r * 0.62}, open_to_light(flower == 1 ? Box::kBlush : Box::kCoral, Matter::kCloth, 0.95));
-            }
-        } else if (grown > 0.94 && z > 7 && z < 24 && dice < 0.27) {
-            for (const double side : {-0.5, 0.6}) to.rod({{{at.x + side, at.y + 1.7, at.z}, 0.24}, {{at.x + 1.5 * side, at.y + 2.0, at.z - 2.4}, 0.34}, {{at.x + 1.2 * side, at.y + 1.9, at.z - 4.8 - side}, 0.15}}, open_to_light(Box::kLeafGreen, Matter::kLeaves, 1.35));
+    // Leaves hang over each other like the tiles of a roof, and those of two poles meet between them. So a grown row is closed.
+    const int leaves = static_cast<int>(whole * (fine ? 1.9 : 1.1));
+    for (int i = 0; i < leaves; i++) {
+        const double z = 1 + (whole + 1.5) * (i + hash(pole.own, i, 756)) / leaves, age = climbs - z;
+        if (age < -1) continue;
+        const double dice = hash(pole.own, i, 744), spreads = smooth(4, 20, age) * BeanBed::kStep * (hash(pole.own, i, 757) - 0.5);
+        Vector on = pole.at(clamp(z / whole, 0, 1));
+        on.y += spreads, on.z = pole.foot.z + z, on.x += side * 1.2 * hash(pole.own, i, 758);
+        const double way = outward + side * 0.35 + 2.0 * (dice - 0.5), size = (2.7 + 1.0 * hash(pole.own, i, 745)) * smooth(-2, 8, age);
+        to.add_leaf(on, way, size, std::max(1 - smooth(1, 9, age), smooth(0.86, 1.0, z / whole) * 0.8), hash(pole.own, i, 746));
+        if (grown > 0.72 && z > 10 && dice > 0.42 && dice < 0.58 && hash(pole.own, i, 759) < 0.62) {
+            to.add_flowers({on.x + std::cos(way) * 1.5, on.y + std::sin(way) * 1.5, on.z + 0.6}, way, hash(pole.own, i, 760));
+        } else if (grown > 0.94 && z > 7 && z < 24 && dice > 0.28 && dice < 0.40) {
+            const Vector hangs{on.x + std::cos(way) * 2.6, on.y + std::sin(way) * 2.6, on.z + 0.8};
+            for (const double by : {-0.5, 0.6}) to.add_rod({{{hangs.x, hangs.y + by, hangs.z}, 0.20}, {{hangs.x + 0.3 * side, hangs.y + 1.4 * by, hangs.z - 2.8}, 0.34}, {{hangs.x, hangs.y + 1.2 * by, hangs.z - 5.6 - by}, 0.14}}, open_to_light(Box::kForest, Matter::kGrass, 1.25));
         }
     }
 }
@@ -135,6 +223,7 @@ void add_beans(const Thing& thing, double grown, bool fine, Modeller& to) {
     if (grown <= 0) return;
     if (thing.deep > 0) return add_ridge(thing, grown, fine, to);
     const int number = static_cast<int>(thing.look);
+    Growth growth(fine);
     for (const int side : {-1, 1}) {
         const double own = hash(thing.x + side, thing.y, 747), two = hash(thing.x + side, thing.y, 748), goes_on = 1.14 + 0.14 * two;
         Pole pole;
@@ -147,7 +236,7 @@ void add_beans(const Thing& thing, double grown, bool fine, Modeller& to) {
         add_pole(pole, number == BeanBed::kMended && side > 0, fine, to);
         // Some come up sooner than others.
         const double climbs = (pole.top.z - 2) * clamp((grown * 1.25 - 0.25 * hash(thing.x + side, thing.y, 749)) * 1.02, 0.07, 1);
-        add_vine(pole, climbs, grown, two, fine, to);
+        add_vine(pole, side, climbs, grown, two, fine, growth);
     }
     // What holds all pairs together is a long pole in their forks, and a string around each fork.
     const double row = BeanBed::kStep;
@@ -155,6 +244,7 @@ void add_beans(const Thing& thing, double grown, bool fine, Modeller& to) {
     bark.fibres = Modeller::kBark, bark.young = 3;
     if (!BeanBed::is_first(number)) to.rod({{{0.2, -row - 1.5, kCross + 1.5}, 0.5}, {{-0.3, -row / 2, kCross + 0.9}, 0.55}, {{0.1, 1.5, kCross + 1.5}, 0.6}}, bark);
     for (const double z : {-0.5, 0.4, 1.2}) to.rod({{{-1.2, 1.1, kCross + z}, 0.28}, {{0, 1.8, kCross + z + 0.4}, 0.3}, {{1.2, 1.1, kCross + z - 0.2}, 0.28}}, open_to_light(Box::kRope, Matter::kCloth, 0.95));
+    growth.draw(to);
 }
 
 }  // namespace reclaim
