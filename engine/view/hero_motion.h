@@ -47,6 +47,7 @@ struct HeroMoment {
     double ducks = 0;        // From 1 to 0: he keeps his head down and an arm before his face, whatever else he does
     bool at_once = false;    // This begins with no passage from what he did before: a blow is there at once.
     double lee = 0;          // From -1 to 1: he runs against the wind or with it
+    double along = 0;        // While he kneels behind a row of small ones: from the one at its western end, -1, over the middle to the one in the east, 1
     // Where he looks if that is between two ways: 0 to the south and 90 to the east
     static constexpr double kAsWay = 1000;
     double turned = kAsWay;
@@ -118,6 +119,7 @@ private:
     void breathe(const HeroMoment& moment, bool begins, int passed);
     int by_chance(int least, int most);
     double step_like(const HeroBody& body, const HeroBody::Movement& walk);
+    void go_along(const HeroBody& body, const HeroMoment& moment, bool is_new, int passed);
     void leave(double quick, double loose, double with_blade);  // `with_blade`: so many steps the arm takes that has it, 0 if it is in its sheath
     void settle(int passed);
     void sway();
@@ -129,6 +131,7 @@ private:
     bool rolls_with_it_ = false;         // It was there when he began to roll.
     double held_ = 0;                    // So many steps is what hangs on him ahead of a body that a blow holds.
     std::vector<int> loose_;             // the bones of that
+    double along_ = 0;                   // where he is at the row by now,
     double lee_ = 0;                     // the wind he runs with, a little later than it is there
     HeroMoment last_;
     HeroPose loosely_;                   // as the movement has that
