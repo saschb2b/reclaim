@@ -120,11 +120,11 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 
 ## Build
 
-A compiler for C++17, CMake, Ninja and SDL2 are needed:
+A compiler for C++17, Python 3, CMake, Ninja and SDL2 are needed:
 
 ```sh
-sudo apt-get install g++ cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
-pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
+sudo apt-get install g++ python3 cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
+pacman -S mingw-w64-x86_64-{gcc,python,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
 python3 tools/reclaim.py build reclaim
 ```
 
@@ -216,9 +216,11 @@ At build time [the reader](../tools/lines.py) checks each line against the width
 | --- | --- | --- |
 | Taper walks, sweeps or throws within a step | It goes on | It goes on |
 | She goes more than a step away, or something hits her | The line stands to its end, a silence breaks off, a movement ends. Then it waits for Use | It goes on |
-| Use | Shows the next line at once | Belongs to the game, and signs stay |
+| Use | Shows the next line at once | Brings the next reply in the yard |
 | They turn to each other | Yes | No, the story turns them |
 | A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
+
+`kAcross` is a talk like `kRuns` that starts across the yard. The picture stays wide. The stick stays free, even while Taper reads a reply. A call such as the one about jam comes with what happened and fades on its own.
 
 The jar and the stool are plain shapes in `small_things.cpp` (`add_jar`, `add_stool`), and `Deeds::show_talk` puts them where the rules have them.
 
