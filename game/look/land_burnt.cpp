@@ -122,8 +122,12 @@ void LandModel::follow_fire(const Rules& state, const Rectangle& seen) {
         bool is_changed = false;
         for (int row = -1; row <= piece.rows; row++) {
             for (int column = -1; column <= piece.columns; column++) {
-                const Burnt now = burnt_at(state, left + column, top + row);
-                const uint8_t shown = static_cast<uint8_t>(std::lround(now.soot * 11) << 4 | std::lround(now.grass * 14) | (now.is_fresh && now.grass > 0 ? 1 : 0));
+                // Nearly everywhere there is no fire, no ash and all of the grass.
+                const int there = column + left < 0 || row + top < 0 || column + left >= land_.columns || row + top >= land_.rows ? -1 : (row + top) * land_.columns + column + left;
+                const size_t cell = static_cast<size_t>(std::max(there, 0));
+                const bool is_whole = there < 0 || (state.fire[cell] <= 0 && state.ash[cell] <= 0 && static_cast<double>(state.land.grass[cell]) >= kFull * static_cast<double>(first_.land.full[cell]));
+                const Burnt now = is_whole ? Burnt{} : burnt_at(state, left + column, top + row);
+                const uint8_t shown = is_whole ? 0 : static_cast<uint8_t>(std::lround(now.soot * 11) << 4 | std::lround(now.grass * 14) | (now.is_fresh && now.grass > 0 ? 1 : 0));
                 uint8_t& before = piece.burnt[static_cast<size_t>((row + 1) * wide + column + 1)];
                 if (shown == before) continue;
                 before = shown, is_changed = true;
