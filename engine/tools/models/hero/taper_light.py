@@ -111,12 +111,14 @@ def beyond_wrist(p, back):
     return ((p - at) @ way > 0) & (np.linalg.norm(p - at, axis=1) < 5)
 
 
+HAT = ('brim', 'crown', 'wick', 'wick end', 'hold', 'badge', 'taper*')  # what she can take off
 GROUPS = [
     dict(name='face', of='no ears', parts=['head'], bake=['marks'], where=lambda p: ~(under(BAND, p) | under(LIPS, p)), how='plain', faces=640, small=240, sharp=1.7, out=.10, below='hair'),
     dict(name='ear', of='ear', parts=['head'], how='plain', faces=260, sharp=3.0, out=.05, flat=at_ear()),
     dict(name='ear drop', of='ear', parts=['drop'], how='plain', faces=60, sharp=1.5, out=.05),
     dict(name='hair', parts=['hair'], without=['brass'], how='skin', cut=True, fine=.055, faces=1700),
-    dict(name='hat', parts=['brim', 'crown', 'wick', 'hold', 'badge'], how='skin', fine=.06, faces=1500, sharp=1.25, out=.35),
+    dict(name='hair top', parts=['hair top'], how='skin', cut=True, fine=.055, faces=800),
+    dict(name='hat', parts=['brim', 'crown', 'wick', 'hold', 'badge'], how='skin', fine=.06, faces=1900, sharp=1.25, out=.35),
     dict(name='tapers', parts=['taper*'], how='plain', closed=True, faces=150),
     dict(name='wick end', parts=['wick end'], how='plain', faces=60),
     dict(name='body', parts=['chest', 'shirt', 'shirt hem', 'coat', 'wrap', 'torn', 'lapels', 'collar', 'belt', 'belt edge', 'buckle', 'ring*', 'linen*'],

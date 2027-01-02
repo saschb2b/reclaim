@@ -291,7 +291,7 @@ def weights(skeleton, light):
     on = smooth(chin - .95, chin - .05, q[who, 2])
     eyes, nose = in_face(skeleton.hero, in_head(who))
     give(who, 'head', on * (1 - eyes - nose)), give(who, 'eyes', on * eyes), give(who, 'nose', on * nose), give(who, 'chest', 1 - on)
-    give(group('ear', 'ear drop'), 'head', 1.0)
+    give(group('ear', 'ear drop', 'hair top'), 'head', 1.0)
     give(group('tapers'), 'hat', 1.0)
     # Only the fold above the band opens. Its lower edge stays stitched to the wick.
     who = group('hat')

@@ -23,18 +23,22 @@ from show import EYES, flushed, shaded
 
 HERE = pathlib.Path(__file__).parent
 SKIN = ('skin', 'blush', 'lip')
+LINING = ('under', 'under2', 'binding')
+HATS = .40  # the shade of a hat. All other shade is below .38, and light is from .42 on (kHeroPaintFragment)
 OUT = HERE.parents[3] / 'build/hero/light'
 
 
 class Source:
     """A figure, or a thing of its own, as arrays."""
 
-    def __init__(self, cut, floor=True):
+    def __init__(self, cut, floor=True, hat=()):
         self.cut = cut
         self.corners, self.triangles, self.planes, self.matters, self.parts, self.normals = cut.arrays()
         self.of, self.rows = cut.bent()
         self.names = {i: name for name, i in cut.parts.items()}
         self.openness = Openness(cut, floor)
+        self.hat = [i for i, name in self.names.items() if any(name == p or p.endswith('*') and name.startswith(p[:-1]) for p in hat)]
+        self.bare = Openness(cut, floor, without=self.hat) if self.hat else None
 
     def chosen(self, group, parts):
         """Which triangles belong to it. A name with a star stands for all that begin so."""
@@ -103,12 +107,19 @@ def looked_at(i):
     few = np.flatnonzero((at // fine % 4 == 1) & (at % fine % 4 == 1))  # how open it is there changes slowly
     open_there = np.full(len(at), -1.0)
     open_there[few] = source.openness.of(places[few], normals[few], 28)
+    if source.bare:  # what only the hat keeps the light from has a shade of its own (HATS): the game draws it as light when the hat is off
+        by_hat = open_there[few] >= .20
+        by_hat &= (open_there[few] < .42) & (source.bare.of(places[few], normals[few], 28) >= .42) & ~np.isin(source.parts[t[few]], source.hat)
+        open_there[few] = np.where(by_hat, HATS, np.where((open_there[few] >= .37) & (open_there[few] < .43), np.where(open_there[few] < .42, .37, .43), open_there[few]))
     name = np.array(names)[source.matters[t]]
     eye = np.isin(name, EYES)
+    if source.bare:  # its own lining too: one sees that only when it is off
+        lining = np.isin(source.parts[t], source.hat) & np.isin(name, LINING) & (open_there >= 0) & (open_there < .42)
+        open_there = np.where(lining, HATS, open_there)
     veil = getattr(source.cut, 'veil', None)
     if veil:
         under = np.isin(source.parts[t], [source.cut.parts[n] for n in veil[0] if n in source.cut.parts])
-        open_there = np.where(under, np.where(eye | ((places - veil[1]) @ veil[2] < 0), .95, .36), open_there)
+        open_there = np.where(under, np.where(eye | ((places - veil[1]) @ veil[2] < 0), .95, HATS if source.bare else .36), open_there)
     open_there = shaded(source.cut, source.parts[t], places, open_there, normals)
     colour = flushed(source.cut, source.parts[t], source.matters[t], places, matter[:, :3] / 255, normals)
     return (at, open_there >= 0, np.where(np.isin(name, SKIN), .27, sum((np.isin(name, [n]) * much for n, much in WORK['least'].items()), np.zeros(len(at)))), np.column_stack([colour, open_there]),
@@ -119,7 +130,7 @@ def main(hero, side=1024, again=False):
     """again: only the colours are new, the form is what Blender made of it the last time."""
     started, fine = time.time(), side * 2
     settings = importlib.import_module(f'{hero}_light')
-    sources = {'figure': Source(made(hero, getattr(settings, 'POSE', 'neutral'))), **{name: Source(cut, False) for name, cut in settings.things().items()}}
+    sources = {'figure': Source(made(hero, getattr(settings, 'POSE', 'neutral')), hat=getattr(settings, 'HAT', ())), **{name: Source(cut, False) for name, cut in settings.things().items()}}
     job, groups, seen = {}, [], []
     for i, group in enumerate(settings.GROUPS):
         source = sources[group.get('of', 'figure')]
@@ -154,7 +165,7 @@ def main(hero, side=1024, again=False):
     dyed = np.zeros(there.shape, np.uint8)
     WORK.update(dyes=getattr(settings, 'DYES', []), least=getattr(settings, 'LEAST', {}), seen=seen, of=of, found=found, where=where, which=which, outward=outward, fine=fine)
     order = np.argsort(-np.bincount(of[of >= 0], minlength=len(seen)))  # each group by itself, the largest first
-    for openness in {id(source): source.openness for source, _ in seen}.values():
+    for openness in {id(one): one for source, _ in seen for one in (source.openness, source.bare) if one}.values():
         openness.light(28)  # once for all groups, and not by several threads at the same time, which NumPy does not outlive
     with crew(4) as pool:
         for at, *told in pool.imap_unordered(looked_at, [int(i) for i in order]):
