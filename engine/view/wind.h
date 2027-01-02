@@ -35,6 +35,8 @@ struct Clouds {
 // How far the water has come that wakes a land of our own (Rules::wake in game/rules). What grows says itself when that is (Meadow::Growing).
 struct Wake {
     inline static float at = 0;
+    inline static float grows = 0.05f;  // how long a card takes until it is as large as it gets, in the same measure
+    inline static float brown = 0;      // how much earth the water of such a land has in it, from 0 to 1
 };
 
 }  // namespace beyond

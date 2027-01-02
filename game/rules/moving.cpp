@@ -3,6 +3,13 @@
 
 namespace reclaim {
 
+double Rules::depth_of(int cell) const {
+    if (cell < 0 || !is_wet(cell)) return 0;
+    const size_t i = static_cast<size_t>(cell);
+    const double since = wake - static_cast<double>(land.when[i]), fills = static_cast<double>(land.fills[i]);
+    return static_cast<double>(land.depth[i]) * (since < fills ? since / fills : 1);
+}
+
 bool Rules::is_blocked(double x, double y, How how) const {
     const int cell = land.at(x, y);
     if (cell < 0 || land.solid[static_cast<size_t>(cell)]) return true;
@@ -144,8 +151,8 @@ void Rules::ripple(double x, double y, double r) {
     if (rings.size() > 60) rings.erase(rings.begin());
 }
 
-Point Rules::near_water(double x, double y, double deep) const {
-    for (double far = 8; far < 340; far += 8) {
+Point Rules::near_water(double x, double y, double deep, double reach) const {
+    for (double far = 8; far < reach; far += 8) {
         for (double a = 0; a < kTau; a += kTau / 20) {
             const Point at{x + std::cos(a) * far, y + std::sin(a) * far};
             if (depth_at(at.x, at.y) > deep) return at;
