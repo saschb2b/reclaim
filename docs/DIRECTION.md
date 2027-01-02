@@ -127,6 +127,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Every text that somebody reads, in the game and around it, follows the skill [writing](../.claude/skills/writing/SKILL.md). This comes before any other decision about the story |
 | 2 January 2027 | The world turns out to be different from what it seemed, step by step. What is behind it is the owner's idea, and so is that Taper has a reason of her own to go down. What lies at the bottom is decided as well. [The circle](THE-CIRCLE.md) says all of it, and [the end](THE-END.md) is still a proposal |
 | | A story is shown as [a storyboard](../.claude/skills/writing/references/storyboard.md), in the order and in the way of the six that the owner has sent |
+| | The chick has [the voice of a plover](research/small-voice.md#its-voice), nearly one pure tone. It was the first of three |
 | | Whoever makes something has looked at pictures of it first. [Find-references](../.claude/skills/find-references/SKILL.md) says where they come from and how one chooses |
 
 ## Taste

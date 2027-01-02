@@ -192,6 +192,7 @@ private:
     void knock();
     void step_people(double dt);
     bool wash(Person& one, double dt);
+    bool lesson(double dt);
     Point way_round(const Person& one, const Point& seat) const;
     void speak_with(Person& person);
 
