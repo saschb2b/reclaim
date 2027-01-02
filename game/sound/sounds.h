@@ -65,6 +65,7 @@ private:
     void heap(const Rules& state);
     void yard(double seconds, const Rules& state);
     void crack(const Rules& state);
+    void speak(const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 
@@ -99,6 +100,7 @@ private:
     int earth_ = 0;               // pieces that are still on the small one
     double hard_ = 0, hat_ = 0;   // of the lake, and never in one jump
     int last_crumb_ = -1;
+    int calls_ = -1, last_call_ = -1;  // of the small one: how many one has heard
     double wakes_ = -1;           // seconds since it has begun to, in the last step
     int last_heap_ = -1;          // the breath of the one that fell
     int snored_ = -1;             // Beast::k of the one whose breath that is

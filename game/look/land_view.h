@@ -67,7 +67,7 @@ public:
     double magnification() const { return closer_; }
     beyond::Quality quality() const { return quality_; }
     const SmallOne& lump(int which) const { return figures_.lumps[static_cast<size_t>(which)]; }
-    void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    void go_with(const SmallOne* one, const SmallOne* other = nullptr) { figures_.small_one = one, figures_.other_one = other; }  // Nobody goes with her until somebody says so.
     const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
     int64_t steps() const { return steps_ % 100000; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
