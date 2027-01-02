@@ -2,7 +2,7 @@
 
 > **This page says what Gran kept secret, and who else knows a part of it.** Whoever wants to play first should not read it.
 
-2 January 2027, by `story`, from notes of the lead. *Proposal, all of it.* The owner has not read it yet. What happened fifty years ago has a newer answer on the page about [the circle](THE-CIRCLE.md). I correct this page when the owner has decided.
+2 January 2027, by `story`, from notes of the lead. *Proposal, all of it.* The owner has not read it yet. What happened fifty years ago stands on the page about [the circle](THE-CIRCLE.md#what-gran-did), and the owner has said yes to its idea. Where this page says something else, that one holds until I have corrected this one.
 
 This page says who the people are, so that everybody writes the same ones. Read the part about a person before you write a line for them, and the skill [writing](../.claude/skills/writing/SKILL.md) as well. The two lines under each name are examples. They do not stand in the game.
 
