@@ -93,6 +93,10 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
     return all.emplace(key, std::move(parts)).first->second;
 }
 
+// A pine that died long ago is silver-grey, and darker than the ground in the sun. So much of its light a dead one keeps, and of the pale picture of it (of 255).
+constexpr double kOfDead = 0.60;
+constexpr uint32_t kSilver = 84;
+
 // A dead one has neither bark nor moss, and no grass grows at its foot. When the water is there all of that comes back in patches. What is so dry that no leaf
 // will ever hide it falls off then: that is further than `reach` from the middle of the trunk.
 void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green, double moss, bool sleeps) {
@@ -110,7 +114,7 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
         }
         for (int i = 0; i < 4; i++) {
             change_bark(quad[i], sleeps ? (much < 0.8 ? BarkSort::kFurrowed : bark) : much < 0.5 ? BarkSort::kBare : bark, much * moss);
-            shade_wood(quad[i], 1 - (at >= boughs ? 0.75 : 0.35) * green);  // by the leaves above it
+            shade_wood(quad[i], (1 - (at >= boughs ? 0.75 : 0.35) * green) * (!sleeps && much < 0.5 ? kOfDead : 1));  // by the leaves above it
         }
     }
 }
@@ -334,7 +338,9 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
         const auto add = [&](const std::vector<Corner>& part, double much) {
             const size_t first = to.size();
             plant_there(part, left, foot, 0, mirrored, number, to);
-            for (size_t i = first; i < to.size() && sleeps && (&part == &own.dead_foot || &part == &own.boughs); i++) to[i].colour &= ~0xff0000u;  // It has its bark (kPlantNetVertex).
+            // The picture of dead wood is as pale as bone. One that sleeps has its bark, and one that is dead is grey and a little warm (kPlantNetVertex).
+            const uint32_t pale = sleeps ? 0 : kSilver;
+            for (size_t i = first; i < to.size() && (&part == &own.dead_foot || &part == &own.boughs); i++) to[i].colour = (to[i].colour & ~0xff0000u) | pale << 16;
             swell(to, first, much, thing.x, foot);
         };
         add(own.dead_foot, lives ? 0 : 1), add(own.foot, lives ? 1 : 0);
