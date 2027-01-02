@@ -69,17 +69,32 @@ void watch(const Play& base) {
 }
 
 void too_soon(Play g) {
-    auto depths = g.land.depth;
-    std::fill(g.land.depth.begin(), g.land.depth.end(), 0);
-    g.run(1);
-    g.land.depth = depths;
-    g.run(30);
+    g.bring_all_water(0.1);
+    Play slept = g;
+    slept.sleep_until(0.62);
+    slept.run(3);
+    for (const Beast& w : slept.wolves) check(w.trip == Beast::kBed, "sleeping through sunset still asks how high the water was then");
+    g.run(90);
     for (const Beast& w : g.wolves) check(w.trip == Beast::kBed && w.state == Beast::kSleep, "the water came too late for this dusk");
     g.sleep_until(0.04);
     g.run(3);
     g.clock = Rules::kSunset - 0.1 / kDay;
     g.run(70);
     for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep, "they come the next evening");
+}
+
+void rising(Play g) {
+    g.bring_all_water(0.42);
+    bool drank[6] = {};
+    for (int step = 0; step < 70 * 60; step++) {
+        g.press();
+        for (const Beast& w : g.wolves) if (w.drinks && !drank[w.k]) {
+            drank[w.k] = true;
+            printf("Rising bank %d %.0f %.0f at %.2f days\n", w.k, w.x, w.y, g.wake);
+            check(g.depth_at(w.x + 15 * std::cos(w.dir), w.y + 15 * std::sin(w.dir)) > 0.05, "a drink reaches the moving water");
+        }
+    }
+    for (const Beast& w : g.wolves) check(drank[w.k] && w.trip == Beast::kShore && w.state == Beast::kSleep, "all six find the rising lake");
 }
 
 void missed(Play g) {
@@ -122,6 +137,7 @@ void strike(Play g) {
 int main() {
     const Play base = evening();
     too_soon(base);
+    rising(base);
     missed(base);
     levels(base);
     strike(base);
