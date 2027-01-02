@@ -373,6 +373,9 @@ bool LandView::try_low(const Rules& state) {
     graphics_.set_target(target);
     graphics_.remove_texture(small);
     low_eye.part = part;
+    // Nobody has seen these, so the first one that somebody sees is the first again.
+    is_new_ = true, drawn_ = steps_;
+    taper_.begin();
     return ++low_tried_ < 3;
 }
 
