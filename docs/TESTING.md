@@ -17,6 +17,14 @@ Without names the last line counts Linux-only tests left out of the selected gro
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
 
+At the dry lake a crack in the mud should continue across the join at x = 1024. With FFmpeg on the path, check the normal view at night.
+The test compares the change in brightness across that join with those beside it.
+
+```sh
+python3 tools/reclaim.py heavy --short .build/check/game/shot .build/join.png q=3 land=dry x=1019 y=653 clock=.9 alone=1 wide=2560 high=1440
+python3 tools/check_ground.py .build/join.png
+```
+
 ## The whole check
 
 It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself, and [goes in when it has passed](PULL-REQUESTS.md). So a draft rarely needs it. Ask for it there once, while you wait for somebody to look at your work:
