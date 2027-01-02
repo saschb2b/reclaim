@@ -417,7 +417,6 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
-    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double gate = 1;             // of the yard, from 0, shut, to 1
     Tea tea;                     // what stands on her table
     bool in_bed = false;         // Taper lies in her own one, with her head at its left end
