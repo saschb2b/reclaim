@@ -24,7 +24,7 @@ public:
     }
     void set_hue(double hue) { hue_ = hue; }  // of green grass, from 0 for a cool one to 1 for a warm one
 
-    enum Grass { kGreen, kStraw };
+    enum Grass { kGreen, kStraw, kRust };  // the last is dry heather
     // Short blades side by side, of which a lawn is made.
     void add_blades(double x, double y, double high, double light = 1);
     void add_blade(double x, double y, double high, double lean, double wide, Grass grass = kGreen, double light = 1);
