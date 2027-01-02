@@ -399,7 +399,7 @@ void LandView::go_low(bool low) {
     shaders_.go_around(low);
     scene_.set_size(low ? low_size_ : usual_size_, low);
     lens_.close();
-    const double wide = low ? static_cast<double>(Scene::kHeight) * low_size_.width / low_size_.height : scene_.camera.width(), high = low ? Scene::kHeight : scene_.camera.height();
+    const double wide = low ? static_cast<double>(Scene::kHeight) * shown_.width / shown_.height : scene_.camera.width(), high = low ? Scene::kHeight : scene_.camera.height();
     lens_.open(static_cast<int>(std::lround(wide)), static_cast<int>(std::lround(high)));
     if (!low) scene_.atlas.show_beside(most_);
 }
@@ -407,7 +407,7 @@ void LandView::go_low(bool low) {
 void LandView::take_low(const Rules& state) {
     game_view_ = scene_.camera;
     TiltedCamera::Follow eye = low_eye.at;
-    eye.aspect = static_cast<double>(low_size_.width) / low_size_.height;
+    eye.aspect = static_cast<double>(shown_.width) / shown_.height;  // A lighter quality may draw on fewer points across.
     eye.z += state.land.height_at(eye.x, eye.y);
     eye.west = 0, eye.north = 0, eye.east = state.land.width, eye.south = state.land.height;
     // The lightest quality has no dust. There the land ends before the first trees, and the plain goes on.
