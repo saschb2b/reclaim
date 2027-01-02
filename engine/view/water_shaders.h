@@ -578,6 +578,8 @@ vec3 on_water(vec3 lit, float water, float seen, vec3 sun, inout vec3 shines) {
         // In the evening all that stands beside it is as dark in it as it is there.
         lit = lit * (1.0 - 0.40 * mirrored.a * water) + mirrored.rgb * min(Ambient + Key, 1.0) * (0.40 * water * (1.0 - own));
         lit += sky_on_water(lean, fold, time) * (water * (1.0 - 0.9 * mirrored.a) * (1.0 - foam));
+        // Its skin bends up at the edge and shows the low sky there. At night that is how one finds the front of it.
+        if (Earthy > 0.0) lit += Horizon.rgb * (Earthy * InPools * 9.0 * of_night() * water * (1.0 - water));
         lit = mix(lit, vec3(0.86, 0.90, 0.88) * min(dull, 1.1), foam * water);
         return with_rings(lit, water) + glints(sun, time) * water;
     }

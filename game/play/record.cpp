@@ -1,4 +1,4 @@
-// Journeys 1 to 12. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
+// Journeys 1 to 14. Keep this reader when the next version comes. No pointers, padding or C++ containers on disk.
 #include "game/play/save.h"
 
 #include <cstring>
@@ -9,7 +9,7 @@ namespace {
 
 static_assert(sizeof(int) == 4 && sizeof(double) == 8 && sizeof(float) == 4);
 
-constexpr uint8_t kJourney = 12;
+constexpr uint8_t kJourney = 14;
 
 class Record {
 public:
@@ -51,6 +51,9 @@ public:
         uint32_t sweep = static_cast<uint32_t>(r.sweep_at);
         fields(r.spread, sweep, r.awake, r.wake, r.clouds, r.rain, r.wet, r.pours, r.garden);
         if (read_) r.sweep_at = sweep;
+        const bool was_quick = read_ && file_[4] < 14 && r.awake;  // All of the water came within half a minute, and after that nothing did.
+        if (was_quick) r.wake = kLongAgo;
+        if (!ok_ || r.wake < 0 || r.wake > kLongAgo) return false;
         fields(r.have[0], r.have[1], r.on[0], r.on[1], r.hold);
         // The rules find what is near again on the next step. A hint may use that hold right away.
         auto& p = r.panel;
@@ -58,6 +61,7 @@ public:
         fields(p.kind, p.place, p.row, p.rows, c.kind, c.then, c.t, c.hold, c.end, c.x, c.y, c.until, c.text);
         fields(r.saying, r.caption, r.hint, r.hint_t, r.dead, r.dark, r.story.at, r.story.t, r.story.told, r.told);
         fields(r.autumn, r.hearth_lit, r.over, r.over_t, r.swept, r.places, r.rest, r.wakes_old);
+        const bool was_coming = was_quick && c.kind == Cut::kAwake;
         auto& n = r.notes;
         fields(n.smelled, n.seen, n.heard, n.fires, n.rests, n.fell, n.dry, n.green);
         // Keep version 1 whole. Its single die gives the first weather after the saved wind.
@@ -153,6 +157,21 @@ public:
             if (b.state > Bowl::kAfter || b.laps > 3 || b.seconds < 0 || b.seconds > kDay ||
                 (b.state != Bowl::kAfter && (b.state == Bowl::kHalf) != (b.laps == 3)) || (home && b.state != Bowl::kAway)) return false;
         } else if (r.waits_for_okka) r.bowl.state = Bowl::kWaiting;
+        if (file_[4] >= 13) {
+            // Count them, so that a file with fewer or more talks still opens.
+            uint8_t many = Talk::kMany;
+            field(many);
+            for (int i = 0; i < many && ok_; i++) {
+                int8_t none = 0, &steps = i < Talk::kMany ? r.talked[i] : none;
+                field(steps);
+                if (read_) steps = static_cast<int8_t>(std::clamp(int{steps}, 0, Talk::steps_of(i)));
+            }
+            auto& t = r.talk;
+            fields(t.which, t.who, t.step, t.t, t.from, t.start, t.round, r.jar.is_down, r.jar.at, r.stool, r.stool_at);
+            if (t.t < 0 || t.t > 60 || r.stool < 0 || r.stool > 1 || (r.jar.is_down && m.at(r.jar.at.x, r.jar.at.y) < 0)) return false;
+            if (read_ && t.which >= 0 && t.which < Talk::kMany && t.step >= Talk::steps_of(t.which)) t = {};  // The talk has become shorter since.
+            if (t.on() && (t.which < 0 || t.which >= Talk::kMany || t.who < 0 || size_t(t.who) >= r.people.size() || t.step < 0 || t.step >= Talk::steps_of(t.which))) return false;
+        }
         if (!ok_ || at_ != file_.size() || m.at(h.x, h.y) < 0 || (!home && m.at(h.safe.x, h.safe.y) < 0)) return false;
         if (read_ && file_[4] < 4) r.remember();
         if (home && r.story.at < 9 && r.people.empty()) return false;
@@ -170,6 +189,7 @@ public:
         // Older journeys still have grass where the ditch now runs.
         if (read_ && !home && m.ground[size_t(m.at(kCrossing.x, kCrossing.y))] != Ground::kBoards) dig_ditch(m);
         if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
+        if (was_coming) c = {}, r.bring_all_water(), r.on[kWind] = std::max<int8_t>(r.on[kWind], kSweep);
         return true;
     }
 

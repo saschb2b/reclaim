@@ -6,6 +6,7 @@
 #include "game/play/save.h"
 #include "core/zip.h"
 #include "system/real_files.h"
+#include "play.h"
 
 namespace {
 using namespace reclaim;
@@ -116,8 +117,16 @@ bool older(const std::string& path) {
         std::string error;
         return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady;
     };
-    if (!shorten(10, 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
+    if (!shorten(10, 113 + 10 + 13 + 13 * night.wolves.size()) || loaded.passed != 6 || !loaded.events.empty()) return false;
     if (loaded.land.ground[boards] != Ground::kBoards || loaded.land.grass[boards] != 0) return false;
+    // A day after the stone a save comes back in the middle of it. In the older ones all of the water came in the one film, so it is all there.
+    Rules brook;
+    brook.start_heath();
+    brook.hero.jar = true;
+    brook.place_ashes();
+    for (int step = 0; step < 2 * 60; step++) brook.step(1.0 / 60, {});
+    if (!save.write(brook) || save.load(loaded) != Read::kReady || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || !beyond::read_file(path + "/journey", file)) return false;
+    if (!shorten(13, 0) || loaded.wake != kLongAgo || loaded.cut.on() || !loaded.have[kWind] || loaded.on[kWind] != kSweep || loaded.garden != 1 || loaded.leaves.size() < 6 || loaded.sheep.empty() || loaded.places.size() != 3) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;
@@ -132,13 +141,14 @@ bool older(const std::string& path) {
     if (!save.write(r)) return false;
 
     // Restore the ending and checksum of each earlier version.
-    if (!beyond::read_file(path + "/journey", file) || file[4] != 12) return false;
-    for (uint8_t version = 11; version > 0; version--) {
+    if (!beyond::read_file(path + "/journey", file) || file[4] != 14 || !shorten(13, 0)) return false;
+    for (uint8_t version = 12; version > 0; version--) {
         const size_t timers = 8 * (r.wolves.size() + r.old.size() + r.sleepers.size() + r.sheep.size());
         const size_t pauses = 40 + 9 * (r.wolves.size() + r.old.size() + r.sleepers.size());
-        const size_t drop = version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
+        const size_t drop = version == 12 ? 113 : version == 11 ? 10 : version == 10 ? 13 + 13 * r.wolves.size() : version == 9 ? 26 * r.wolves.size() : version == 8 ? 28 : version == 7 ? 16 : version == 6 ? pauses : version == 5 ? 8 : version == 4 ? 17 :
                             version == 3 ? (r.land.cells() + 7) / 8 : version == 2 ? timers : 4;
         if (!shorten(version, drop)) return false;
+        if (loaded.talk.on() || loaded.jar.is_down || loaded.stool != 0 || loaded.talked[Talk::kHat] != 0) return false;
         if (version < 7 && (std::abs(loaded.hero.roll_phase - 1.0 / 3) > 1e-9 || loaded.hero.cool[kRoll] != loaded.hero.roll)) return false;
         if (version >= 7 && (loaded.hero.roll_phase != 1 || loaded.hero.roll != 0.135)) return false;
         if (loaded.signs.run != (version >= 8 ? 0 : -1) || loaded.signs.dodge != (version >= 8 ? 1.5 : -1)) return false;
@@ -149,6 +159,44 @@ bool older(const std::string& path) {
             !save.write(loaded) || save.load(loaded) != Read::kReady || !loaded.has_seen(r.hero.x, r.hero.y)) return false;
     }
     return true;
+}
+
+// Left in the middle of a talk, it goes on in the same step.
+bool talks_on(const std::string& path) {
+    Play g(3);
+    g.start_heath();
+    g.wolves.clear();
+    const Person& okka = g.people.front();
+    g.put_near(okka.x, okka.y + 14);
+    g.press();
+    g.press(button(&Input::act));
+    if (!g.wait(30, [&] { return g.talk.on() && g.talk.now()->kind == Talk::Step::kKnocks && g.talk.t > 1; })) return false;
+    Save save(path);
+    Play loaded;
+    if (save.load(loaded) != Read::kReady || !save.write(g) || save.load(loaded) != Read::kReady || loaded.talk.t != g.talk.t || loaded.talk.step != g.talk.step || !loaded.jar.is_down || loaded.hero.jar ||
+        loaded.talked[Talk::kHat] != g.talked[Talk::kHat]) return false;
+    for (int i = 0; i < 60 * 30 && g.talk.on(); i++) {
+        g.press(), loaded.press();
+        if (loaded.saying.text != g.saying.text || loaded.talk.step != g.talk.step) return false;
+    }
+    if (g.talk.on() || g.stool != 1 || loaded.stool != 1) return false;
+    // A row that has fewer steps one day still opens.
+    g.talked[Talk::kStone] = 100;
+    if (!save.write(g) || save.load(loaded) != Read::kReady || loaded.talked[Talk::kStone] != Talk::steps_of(Talk::kStone)) return false;
+    // So does one that was saved in a step which is no longer there. The talk is over then.
+    g.talk.which = Talk::kStone, g.talk.who = 0, g.talk.step = 1, g.talk.t = 0;
+    std::vector<uint8_t> file;
+    if (!save.write(g) || save.load(loaded) != Read::kReady || !loaded.talk.on() || !beyond::read_file(path + "/journey", file)) return false;
+    const size_t end = file.size() - 4, at = end - sizeof(int) - 12 * sizeof(double) - 1;  // the step, before its time, three places, the jar and the stool
+    int step = 0;
+    std::memcpy(&step, file.data() + at, sizeof step);
+    if (step != 1) return false;
+    step = 90;
+    std::memcpy(file.data() + at, &step, sizeof step);
+    const auto sum = beyond::crc32({file.data(), end});
+    std::memcpy(file.data() + end, &sum, 4);
+    std::string error;
+    return beyond::write_file(path + "/journey", {file.data(), file.size()}, error) && save.load(loaded) == Read::kReady && !loaded.talk.on();
 }
 
 // Settings from before there was any sound get it, and nothing else in them changes.
@@ -210,7 +258,7 @@ bool damaged(const std::string& path) {
         std::memcpy(data.data() + data.size() - 4, &crc, 4);
     };
     const double impossible = -0.5;
-    std::memcpy(data.data() + data.size() - 4 - sizeof(double), &impossible, sizeof(double));
+    std::memcpy(data.data() + data.size() - 4 - 3 * sizeof(double), &impossible, sizeof(double));  // the stool, before its place
     sum();
     if (!reject(Read::kDamaged)) return false;
     data.resize(100);
@@ -235,7 +283,7 @@ int main(int argc, char** argv) {
         Save saved(path);
         ok &= saved.options(after) == Read::kEmpty && saved.write(before) &&
               Save(path).options(after) == Read::kReady && before == after && older_options(path);
-        ok &= plays(path, keys) && older(path) && begins_again(path) && damaged(path);
+        ok &= plays(path, keys) && older(path) && talks_on(path) && begins_again(path) && damaged(path);
     }
     fs::remove_all(root, error);
     return ok && !error ? 0 : 1;

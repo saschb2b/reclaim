@@ -192,4 +192,28 @@ Journey 9 keeps the start of the sweep, how much of the pause it has spent and w
 
 Journey 10 keeps where each of the pack heard a step or a knock and how long it will listen there. Earlier journeys start with a free ear.
 
+Journey 12 keeps the last mud and how much of it the two of the first night have left. Journey 13 keeps how far each talk has come, the step and its time, and where the jar stands. In older ones nobody has spoken about Gran yet. A row of talks may become shorter or longer later: the file counts them, and a number that is too high means the end.
+
+Journey 14 counts the days since the stone was lifted, up to 3.9. Earlier journeys counted to 1.5 in half a minute, so one with its water back loads with all of it there, and one from the middle of that film gets the wind at once.
+
+**A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else. 
+
+| A talk needs | Where |
+| --- | --- |
+| A number | The end of `Talk::Which`, never between two others: saves count them. `kMany` stays last |
+| Its steps | A row of `says`, `taper`, `silence(seconds)` and what somebody does, and an entry in `kRows` with the person it is with |
+| Who speaks a line | `kThem` is the person it is with, `kTaper` is Taper, and a `Person::Kind` is any third one who is there |
+| How long a line stands | Nothing to write: 1.6 s and 0.055 s for each letter, then 0.3 s until the next |
+| How it begins | `begin_talk(which, who)`, by Use (`talk_with`) or from the story. It begins where `talked[which]` says |
+
+| What happens | `kOneBegins` | `kRuns` |
+| --- | --- | --- |
+| Taper walks, sweeps or throws within a step | It goes on | It goes on |
+| She goes more than a step away, or something hits her | The line stands to its end, a silence breaks off, a movement ends. Then it waits for Use | It goes on |
+| Use | Shows the next line at once | Belongs to the game, and signs stay |
+| They turn to each other | Yes | No, the story turns them |
+| A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
+
+The jar and the stool are plain shapes in `small_things.cpp` (`add_jar`, `add_stool`), and `Deeds::show_talk` puts them where the rules have them.
+
 Keep each reader when the format changes. Add a new version and convert the old one in memory before writing. Changing what a number means, including the order of skills or how the ground is built, needs the same care as adding a field. Check the version, size, checksum and contents in a fresh game first. Never overwrite an unknown journey with a fresh start.

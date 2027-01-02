@@ -133,7 +133,7 @@ Moment Taper::moment(const Rules& state) const {
     shown.is_weak = hero.hp <= 1;
     shown.is_held = hero.hit_stop > 0, shown.at_once = act_ == Moment::kHurt;
     shown.ducks = hero.roll > 0 && !hero.flies ? 0 : is_safe(state);
-    shown.listens = state.saying.there() || state.caption.there();
+    shown.listens = state.talk.on() || state.saying.there() || state.caption.there();
     double part = 0;  // of what she does
     if (state.dead > 0) {
         shown.act = Moment::kDead, part = std::min((2.2 - state.dead) / 0.6, 1.0);
@@ -149,6 +149,10 @@ Moment Taper::moment(const Rules& state) const {
         shown.act = Moment::kPush, part = std::fmod(state.time / length_of(Moment::kPush), 1);
     } else if (hero.sits) {
         shown.act = Moment::kPickUp;  // down on her knees, at the fire
+    } else if (const Talk::Step* const now = state.talk.now(); now && now->kind == Talk::Step::kPutsDown && !hero.moves) {
+        shown.act = Moment::kPickUp, part = 1 - std::fabs(2 * state.talk.t / now->lasts - 1);  // down on her knees, and up again
+    } else if (now && now->kind == Talk::Step::kLooksRound && !hero.moves) {
+        shown.act = Moment::kStand, shown.turned += 75 * std::sin(kTau * state.talk.t / now->lasts);  // to one side and to the other
     } else if (hero.moves) {
         shown.act = runs_ ? Moment::kRun : Moment::kWalk, part = strides_ - std::floor(strides_);
         if (runs_) {
