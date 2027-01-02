@@ -42,10 +42,10 @@ void add_boulder(Modeller& to, double x, double y, double r, double high, double
     to.shell(columns, rows, paint, [&](double across, double below) {
         const double angle = -kPi / 2 - kTau * across, down = 0.02 + 0.98 * below, side = std::cos(angle), front = std::sin(angle);
         // It is widest a little above the ground. Stones are never as round as a ball: most of them have a flat back and a blunt side.
-        const double out = std::pow(std::sin(kPi / 2 * std::min(down * 1.12, 1.0)), 0.80) - 0.07 * smooth(0.85, 1, down), up = std::pow(std::cos(kPi / 2 * down), 0.72);
-        const double lump = 0.84 + 0.34 * noise(side * 1.1 + own * 7, front * 1.1 + down * 1.3 + 20, 701) + 0.10 * (noise(side * 2.6 + own * 5, front * 2.6 + down * 3 + 40, 702) - 0.5);
+        const double out = std::pow(std::sin(kPi / 2 * std::min(down * 1.12, 1.0)), 0.80) - 0.07 * smooth(0.85, 1, down), up = std::pow(std::cos(kPi / 2 * down), 0.85);
+        const double lump = 0.80 + 0.42 * noise(side * 1.1 + own * 7, front * 1.1 + down * 1.3 + 20, 701) + 0.18 * (noise(side * 2.6 + own * 5, front * 2.6 + down * 3 + 40, 702) - 0.5);
         const double far = r * out * lump;
-        return Vector{lerp(peak_x, x, down) + side * far, lerp(peak_y, y, down) + front * far * 0.72, high * up * (0.90 + 0.16 * noise(side * 1.4 * out + own * 3, front * 1.4 * out + 60, 703))};
+        return Vector{lerp(peak_x, x, down) + side * far, lerp(peak_y, y, down) + front * far * 0.72, high * up * (0.74 + 0.18 * noise(side * 1.4 * out + own * 3, front * 1.4 * out + 60, 703))};
     });
 }
 
@@ -485,8 +485,8 @@ void add_drift(const Thing& thing, const Look& look, Modeller& to) {
     if (left < 0.02) return;
     const auto at = [&](double across, double down) {
         // The wind frays it: it ends in tongues, and those of its two sides have nothing to do with each other.
-        const double side = down * 2 - 1, which = side < 0 ? 31 : 32, tongues = 0.55 + 0.60 * noise(across * far / 9 + own, which, 704) + 0.38 * (noise(across * far / 2.6 + own, which, 705) - 0.5);
-        const double wide = lerp(1, tongues, smooth(0.15, 0.8, std::fabs(side)) * smooth(0, 0.2, across)), long_ = 0.80 + 0.34 * noise(side * 2.2 + own, 33, 706) + 0.12 * noise(side * 8 + own, 34, 707);
+        const double side = down * 2 - 1, which = side < 0 ? 31 : 32, tongues = 0.42 + 0.72 * noise(across * far / 8 + own, which, 704) + 0.75 * (noise(across * far / 3 + own, which, 705) - 0.5);
+        const double wide = lerp(1, tongues, smooth(0.15, 0.8, std::fabs(side)) * smooth(0, 0.2, across)), long_ = 0.80 + 0.34 * noise(side * 2.2 + own, 33, 706) + 0.24 * noise(side * 8 + own, 34, 707);
         const double half = r * 0.80 * std::pow(1 - across, 0.55), bend = r * 0.20 * std::sin(across * 3 + thing.look * 6) * across;
         // Its crest lies a little to the south, and it is as steep behind that as sand can be.
         const double over = side < 0.2 ? smooth(-1, 0.2, side) : 1 - smooth(0.2, 1, side);
@@ -495,12 +495,12 @@ void add_drift(const Thing& thing, const Look& look, Modeller& to) {
     to.surface(to.is_fine() ? 36 : 16, to.is_fine() ? 12 : 8, painted(Box::kBlownSand, Matter::kSand, 1, 0.55), at);
     // Grass that it has covered comes up through it again, most where the sand is thin.
     const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw};
-    for (int tuft = 0; tuft < 15; tuft++) {
+    for (int tuft = 0; tuft < 18; tuft++) {
         const double across = 0.12 + 0.84 * hash(own, tuft, 709), down = hash(own, tuft, 710);
         const Vector foot = at(across, down);
         for (int i = 0; i < 2 + static_cast<int>(3 * hash(own, tuft, 711)); i++) {
-            const double one = hash(own + i, tuft, 712), lean = 2.6 * (one - 0.35), tall = (2.2 + 2.6 * hash(own + i, tuft, 713)) * (0.6 + 0.4 * across), aside = 1.5 * (hash(own + i, tuft, 714) - 0.5);
-            to.rod({{{foot.x + aside, foot.y, foot.z - 0.4}, 0.28}, {{foot.x + aside + lean * 0.35, foot.y + 0.2, foot.z + tall * 0.6}, 0.22}, {{foot.x + aside + lean, foot.y + 0.4, foot.z + tall}, 0.05}},
+            const double one = hash(own + i, tuft, 712), lean = 4.4 * (one - 0.35), tall = (4.0 + 4.4 * hash(own + i, tuft, 713)) * (0.6 + 0.4 * across), aside = 1.5 * (hash(own + i, tuft, 714) - 0.5);
+            to.rod({{{foot.x + aside, foot.y, foot.z - 0.4}, 0.42}, {{foot.x + aside + lean * 0.35, foot.y + 0.2, foot.z + tall * 0.6}, 0.34}, {{foot.x + aside + lean, foot.y + 0.4, foot.z + tall}, 0.05}},
                    painted(dry[static_cast<int>(3 * one)], Matter::kGrass, 0.78 + 0.25 * one, 0.6));
         }
     }

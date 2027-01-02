@@ -1,0 +1,1 @@
+- **Dead trees are silver-grey.** They no longer shine at noon and in the moonlight. Boulders are round, as ice has left them, and the sand behind them ends in tongues with dry grass in it.
