@@ -44,7 +44,6 @@ struct Clay : YardProps {
         view.step(still, 1. / 60);
         view.look_at(plan ? 444 : clamp(h.x, 356, 482), plan ? 244 : clamp(h.y - 14, 143, 321));
         view.draw(still, {0, 0, static_cast<float>(width), kHeight});
-        ground(b.game.land);
         const double wind = std::cos(b.game.wind.a) * b.game.wind.strong;
         for (int i = 0; i < 22; i++) {
             const double t = std::fmod(b.elapsed * 0.45 + i / 22., 1.);

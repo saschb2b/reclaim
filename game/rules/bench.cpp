@@ -21,6 +21,21 @@ bool Creep::step(Body& who, Point to, double pace, bool seen, double dt) {
     return false;
 }
 
+// The summer wind takes the loose straw west, and the bench breaks the drift on the far side.
+bool Bench::strewn(const Point& at, bool is_late) {
+    const double x = at.x - kSeat.x, y = at.y - kSeat.y, edge = 0.94 + 0.18 * noise(x / 23, y / 16, 5);
+    if (!is_late && x < -50 && std::abs(y) < 14 * edge) return false;
+    return length((x + 25) / 113, y / (is_late ? 86 : 68)) < edge;
+}
+
+void Bench::clear_straw(Rules& game) {
+    const Hero& h = game.hero;
+    game.land.each(h.x + 18 * std::cos(h.dir), h.y + 18 * std::sin(h.dir), 22, [&](int cell, double, double) {
+        Ground& ground = game.land.ground[static_cast<size_t>(cell)];
+        if (ground == Ground::kStraw) ground = Ground::kPath;
+    });
+}
+
 void Bench::say(Talk::Step words) {
     if (!words.text) return;
     line = words.text;
@@ -76,16 +91,11 @@ void Bench::begin(Round next) {
     // Both doors stay shut during the game in the yard.
     for (size_t i = 0; i < land.cells(); i++) {
         const Point p = land.middle(static_cast<int>(i));
-        const double x = p.x - kSeat.x, y = p.y - kSeat.y;
         const bool pile = std::abs(p.x - kWood.x) < 20 && std::abs(p.y - kWood.y) < 12;
         if (std::abs(p.x - kHouse.x) < kHouse.wide / 2 && std::abs(p.y - kHouse.y) < kHouse.deep / 2) land.solid[i] = kThere;
         if (pile) land.solid[i] = kThere, land.ground[i] = Ground::kWall;
         if (land.solid[i] || round >= kGrown) continue;
-        // The summer wind takes the loose straw west. It settles in a broad drift by the bench.
-        const double edge = 0.94 + 0.18 * noise(x / 23, y / 16, 5);
-        // The bench breaks the drift on the far side. In late summer the straw is everywhere.
-        if (round == kSix && x < -50 && std::abs(y) < 14 * edge) continue;
-        if (length((x + 25) / 113, y / (round == kSix ? 68 : 86)) < edge) {
+        if (strewn(p, round != kSix)) {
             land.ground[i] = Ground::kStraw;
             land.grass[i] = land.full[i] = 0;
         }
@@ -187,10 +197,7 @@ void Bench::step(Input input) {
     if (h.moves && round < kGrown) record({h.x, h.y});
     const bool sweep = std::any_of(game.events.begin(), game.events.end(), [](const Event& e) { return e.kind == Event::kSweeps; });
     if (sweep && round <= kTwelve) {
-        game.land.each(h.x + 18 * std::cos(h.dir), h.y + 18 * std::sin(h.dir), 22, [&](int cell, double, double) {
-            Ground& ground = game.land.ground[static_cast<size_t>(cell)];
-            if (ground == Ground::kStraw) ground = Ground::kPath;
-        });
+        clear_straw(game);
     }
     if (round == kGrown) {
         if (near()) noticed = true;

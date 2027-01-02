@@ -39,6 +39,7 @@ private:
     void plant_joints(beyond::Planter& planter) const;
     void plant_autumn(beyond::Planter& planter, int column, int row) const;  // at her home, instead of all that is dry
     void plant_reed(beyond::Planter& planter, int column, int row) const;
+    void plant_straw(beyond::Planter& planter, int column, int row) const;   // that the wind has laid down before her bench
     void plant_shoots(beyond::Planter& planter, int column, int row) const;
     void plant_bare_bed(beyond::Planter& planter, int column, int row) const;
     void plant_yard(beyond::Planter& planter) const;

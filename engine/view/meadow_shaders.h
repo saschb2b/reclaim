@@ -118,6 +118,8 @@ vec3 unfold(vec3 up) {
         }
     }
 #endif
+    bool is_stalks = kind > 2.5 && kind < 3.5 && count > 2.5;
+    if (is_stalks) high *= 1.5;  // MeadowCard::kLongStalks
     corner = vec2(turn > 0.5 && turn < 2.5 ? 1.0 : -1.0, turn > 1.5 ? 1.0 : 0.0);
     spread = vec4(corner, in_Colour.r, number);
     // Dry grass has the shape of fresh grass, and colours of its own.
@@ -130,7 +132,7 @@ vec3 unfold(vec3 up) {
     if (burnt > 0.0 && kind < 0.5) spread.z = 4.0 + min(burnt, 0.99);
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
-    if (kind > 4.5 && kind < 5.5) {
+    if ((kind > 4.5 && kind < 5.5) || is_stalks) {
         // It lies on the ground, and one does not see it through whoever lies on it.
         bent(0.0);
         sheen = 0.0;
@@ -380,7 +382,36 @@ vec4 ivy() {
     }
     return vec4(colour, there);
 }
+// Loose straw: long thin stalks over each other, some of them broken, each with its shadow on what lies below it. The wider the card, the more of them.
+vec4 stalks() {
+    vec2 at = vec2(on.x * card.x, on.y * card.y * 0.5), to_light = vec2(cos(on.w * 6.28), -sin(on.w * 6.28));
+    float half_long = card.y * 0.5, many = floor(card.x * 2.7 + 0.5), sunny = dot(kToLight, vec2(to_light.x, -to_light.y)), there = 0.0, shade = 0.0;
+    vec3 colour = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+        if (float(i) > many - 0.5) break;
+        float own = random(float(i) + 1.0), other = fract(own * 57.31), third = fract(own * 411.7);
+        float reach = half_long * (0.46 + 0.52 * other), along = (at.y - (third * 2.0 - 1.0) * (half_long - reach)) / reach;
+        // Each is bent a little, and every third one is broken in its middle.
+        float bend = (own - 0.5) * 2.0 * (along * along - 0.4), broken = step(0.66, third) * max(along - 0.1, 0.0) * 0.17 * reach * sign(other - 0.5);
+        float middle = ((float(i) + 0.5) / many * 2.0 - 1.0) * card.x * 0.74 + (other - 0.5) * 0.14 * at.y + bend + broken;
+        float thick = 0.085 + 0.055 * third, aside = at.x - middle;
+        if (abs(aside) > thick + 0.62 || abs(along) > 1.2) continue;  // Neither it nor its shadow gets here.
+        float ends = clamp((1.0 - abs(along)) * reach * Canvas.z + 0.5, 0.0, 1.0);
+        float covers = clamp((thick - abs(aside)) * Canvas.z + 0.5, 0.0, min(1.0, thick * Canvas.z * 2.0)) * ends;
+        float below = 0.50 * (1.0 - smoothstep(thick * 0.6, thick + 0.40, abs(aside + 0.22 * sunny))) * ends;
+        colour *= 1.0 - below * (1.0 - covers);
+        shade = max(shade, below);
+        // It is smooth and round. Most are pale, a few are old and brown, and a few have all the light and are nearly white.
+        vec3 stalk = mix(vec3(0.84, 0.73, 0.44), vec3(1.10, 1.02, 0.72), clamp(on.z * 0.5 + 0.7 * other - 0.1, 0.0, 1.0)) * ((0.80 + 0.28 * own) * (1.0 + 0.20 * sunny * clamp(aside / thick, -1.0, 1.0)));
+        stalk = mix(stalk, vec3(1.22, 1.20, 1.06), step(0.84, fract(own * 23.7)));
+        colour = mix(colour, stalk, covers);
+        there = max(there, covers);
+    }
+    float all = max(there, shade);
+    return vec4(mix(vec3(0.16, 0.10, 0.05), colour / max(there, 0.01), there / max(all, 0.01)), all);
+}
 vec4 frond() {
+    if (card.w > 25.5) return stalks();
     if (card.w > 24.5) return ivy();
     float up = on.y, aside = on.x - card.z * (up * up - up), wide = card.x * sin(3.14 * pow(up * 0.9 + 0.1, 0.75));
     float tooth = abs(fract(up * 7.0 - abs(aside) * 0.55) - 0.5) * 2.0;

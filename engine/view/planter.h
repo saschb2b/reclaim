@@ -34,6 +34,8 @@ public:
     void add_bloom(double x, double y, double high, MeadowCard::Bloom bloom, double wide);
     void add_clover(double x, double y);
     void add_fern(double x, double y, double size);
+    // Stalks of straw on the ground, so long and turned by this part of a whole turn: two for every pixel of half its width.
+    void add_stalks(double x, double y, double wide, double high, double turn, double hue, double light = 1);
     void add_mushroom(double x, double y);
     void add_mushroom(double x, double y, double wide, double high, MeadowCard::Cap cap, double light = 1);
     void add_fallen(double x, double y, bool only_leaves = false);  // a leaf or a twig

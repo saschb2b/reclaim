@@ -9,7 +9,7 @@
 //   film=OUT.mp4 (those `more` pictures become a film instead, as fast as the game goes. ffmpeg has to be there)
 //   lost= (how many shores the lake has sunk)
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
-//   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)
+//   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)  swept=1 (and somebody has swept all straw out of it)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)  in_bed=1 (somebody lies under the quilt of the child)  bucket=300,250,0.2 (where it stands, and so many seconds after a knock from the west)  basket=1 (in her arms)  basket=280,250 (on the ground)  young=1
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
@@ -194,6 +194,7 @@ int main(int argc, char** argv) {
         reclaim::Bench yard;
         yard.open(static_cast<reclaim::State::Part>(number("opening", 1)));
         rules = yard.game;
+        if (given.count("swept")) std::replace(rules.land.ground.begin(), rules.land.ground.end(), reclaim::Ground::kStraw, reclaim::Ground::kPath);
     }
     if (given.count("clock")) (rules.is_home() ? rules.dark : rules.clock) = number("clock", 0);
     if (given.count("days")) rules.bring_all_water(number("days", 0));
@@ -442,6 +443,7 @@ int main(int argc, char** argv) {
         pressed.run = runs;
         const double hour = rules.clock, wake = rules.wake, wet = rules.wet, rain = rules.rain, clouds = rules.clouds;
         rules.step(1.0 / 60, pressed);
+        if (given.count("opening") && std::any_of(rules.events.begin(), rules.events.end(), [](const reclaim::Event& event) { return event.kind == reclaim::Event::kSweeps; })) reclaim::Bench::clear_straw(rules);
         if (is_still) rules.clock = hour;
         if (given.count("meets")) {
             did.resize(rules.wolves.size(), -1);
@@ -525,7 +527,8 @@ int main(int argc, char** argv) {
     if (film) close_film(film);
     printf("she is at %.0f %.0f\n", rules.hero.x, rules.hero.y);
     std::sort(took.begin(), took.end());
-    printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000);
+    printf("%d pictures, %.1f ms each, half of them below %.1f, the longest after the fifth %.1f, the quietest tenth below %.2f\n", steps + more * every, spent / (steps + more * every) * 1000, took[took.size() / 2] * 1000, most * 1000,
+           took[took.size() / 10] * 1000);  // Other programs on a busy computer disturb this one least.
     if (const std::vector<uint8_t>* const programs = kept ? graphics.programs_to_keep() : nullptr) write_file(kept, *programs);
     graphics.on_draw = {};
     view.close(), window.close();  // in this order: without a context Linux has no functions left to put the land away

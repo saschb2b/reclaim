@@ -165,6 +165,7 @@ void LandModel::begin(const Rules& state) {
     land_ = state.land;
     let_ways_run_out(land_);
     first_ = state;
+    trodden_.assign(land_.cells(), 0);
     works_ = std::make_unique<OldWorks>(land_);
     cover_ = std::make_unique<Cover>(land_, *works_);
     for (int top = 0; top < land_.rows; top += kSide) {
@@ -811,6 +812,7 @@ void LandModel::follow(const Rules& state, const Rectangle& seen) {
         break;  // the next one in the next picture
     }
     follow_fire(state, seen);
+    follow_straw(state, seen);
 }
 
 // --- The flat picture ------------------------------------------------------------------------------------------------

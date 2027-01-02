@@ -39,8 +39,9 @@ void show_card() {
     // All pictures of grass have the same green, also those of dry grass.
     float says = spread.z < -0.5 ? -1.0 - spread.z : 0.0, wet = step(39.5, says), aged = floor(says - 40.0 * wet) / 31.0;  // as in colour_of
     if (spread.z > 1.5 || wet > 0.5) tint *= mix(Hues[2], Hues[3], in_Colour.r);
-    else if (kind < 0.5 || (kind > 2.5 && kind < 3.5)) tint *= mix(Hues[0], Hues[1], in_Colour.r);
+    else if (kind < 0.5 || (kind > 2.5 && kind < 3.5 && count < 2.5)) tint *= mix(Hues[0], Hues[1], in_Colour.r);
     tint *= mix(vec3(1.0), mix(vec3(1.9, 1.35, 1.0), mix(vec3(0.80, 0.80, 0.94), vec3(0.64, 0.64, 0.78), smoothstep(0.5, 1.0, aged)), wet), mix(aged, smoothstep(0.0, 0.5, aged), wet));
+    if (kind > 2.5 && kind < 3.5 && count > 2.5) tint *= vec3(0.82, 0.85, 0.86);  // Stalks this small have lost their shadows in the picture.
     if (spread.z > 3.5) tint *= mix(mix(vec3(1.0), vec3(0.64, 0.40, 0.26), smoothstep(4.0, 4.4, spread.z)), vec3(0.11, 0.10, 0.16), smoothstep(4.35, 4.8, spread.z));  // as in colour_of
 #ifndef SMALL
     // Where a room is dark, only the picture of a floor knows how far its light reaches. There a card finds that of the lamps itself.

@@ -23,7 +23,7 @@ struct MeadowCard {
     static constexpr double kRosyPetal = 0.5, kGoldenPetal = 0.8;  // from this hue on. The others are violet
     enum Moss : uint8_t { kFresh, kDeep, kSlime, kDry, kSea, kPale };  // the hue of moss is one of them (Planter::add_moss)
     static constexpr int kMossTones = 6;
-    enum Frond { kFern = 1, kIvy };  // the same of a frond. Ivy hangs down from its root
+    enum Frond { kFern = 1, kIvy, kStalks };  // the same of a frond. Ivy hangs down from its root, and loose stalks of straw lie on the ground
     enum Cap { kBrown = 1, kRosy, kOrange, kYellow, kTeal };  // the same of a mushroom. All but the brown ones of the forest shine a little
     Kind kind = kBlades;
     double x = 0, y = 0, z = 0;  // its root
@@ -38,6 +38,7 @@ struct MeadowCard {
     static constexpr double kBelow = 7;  // so far south of its root a stump is, so that whoever steps on it comes after it
     static constexpr double kAroundPebble = 1.35;  // times the stone: what its card has room for, with its shade
     static constexpr double kWidest = 7.8, kHighest = 15.8, kFarthest = 7.9;
+    static constexpr double kLongStalks = 1.5;  // So many times its `high` a card of kStalks is long, which is more than the others have room for.
     // Four of them. v is below 0, which nothing else that grows has: -1 - 2 * the picture that the lighter qualities show, and 1 less if it is mirrored.
     void add_to(std::vector<Corner>& corners) const;
 };

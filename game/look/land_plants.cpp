@@ -36,6 +36,11 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
 
     // Which of them wait for the water, and in which cell each stands that can burn
     const size_t cells = static_cast<size_t>(piece.columns * piece.rows);
+    const auto cell_at = [&](double x, double y) {
+        return static_cast<uint32_t>(std::clamp(static_cast<int>((y - piece.top) / kCell), 0, piece.rows - 1) * piece.columns + std::clamp(static_cast<int>((x - piece.left) / kCell), 0, piece.columns - 1));
+    };
+    const auto is_stalks = [](const Corner& corner) { return (corner.colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kFrond) && corner.colour >> 29 == static_cast<uint32_t>(MeadowCard::kStalks - 1); };
+    piece.stalks.clear();
     std::vector<uint32_t> cell_of(piece.grass.size() / 4, ~0u);
     piece.starts.assign(cells + 1, 0);
     for (size_t card = 0; card < cell_of.size(); card++) {
@@ -48,6 +53,13 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         high = std::max(high, over);
         const float ground = static_cast<float>(high);
         for (int i = 0; i < 4; i++) corner[i].z = ground;
+        if (is_stalks(*corner)) {
+            Stalks stalks;
+            stalks.cell = cell_at(at_x, at_y), stalks.card = static_cast<uint32_t>(card);
+            find_ends(stalks, *corner);
+            piece.stalks.push_back(stalks);
+            continue;
+        }
         if (grows < U::kIsDry / 2) {
             for (int i = 0; i < 4 && is_on_rock; i++) corner[i].v -= Meadow::kOnRock;
             continue;
@@ -78,8 +90,8 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
         const bool is_straw = (corner->colour >> 24 & 7) == static_cast<uint32_t>(MeadowCard::kStraw);
         for (int i = 0; i < 4 && is_straw && !leaves; i++) corner[i].colour = (corner[i].colour & ~0xffu) | std::min(corner[i].colour & 0xffu, 20u);
         for (int i = 0; i < 4; i++) corner[i].v = leaves ? Meadow::growing(how, when, false) : Meadow::growing(how, when, corner[i].v) - (is_on_rock ? Meadow::kOnRock : 0);
-        const size_t cell = static_cast<size_t>(std::clamp(static_cast<int>((y - piece.top) / kCell), 0, piece.rows - 1) * piece.columns + std::clamp(static_cast<int>((x - piece.left) / kCell), 0, piece.columns - 1));
-        cell_of[card] = static_cast<uint32_t>(cell);
+        const uint32_t cell = cell_at(x, y);
+        cell_of[card] = cell;
         piece.starts[cell + 1]++;
     }
     for (size_t i = 0; i < cells; i++) piece.starts[i + 1] += piece.starts[i];
@@ -87,6 +99,8 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
     std::vector<uint32_t> next = piece.starts;
     for (size_t card = 0; card < cell_of.size(); card++) if (cell_of[card] != ~0u) piece.cards[next[cell_of[card]]++] = static_cast<uint32_t>(card);
     piece.singed.assign(piece.cards.size(), 0);
+    std::sort(piece.stalks.begin(), piece.stalks.end(), [](const Stalks& a, const Stalks& b) { return a.cell != b.cell ? a.cell < b.cell : a.card < b.card; });
+    piece.strewn.assign(piece.stalks.size(), 0), piece.is_strewn = false;
     model.meadow.corners = piece.grass;
 }
 
