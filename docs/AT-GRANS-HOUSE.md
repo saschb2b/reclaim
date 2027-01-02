@@ -23,6 +23,8 @@ The yard: the gate is in the east, the house in the north, and the bench in the 
 **The joke:** none that anybody makes on purpose.
 **What comes back:** the hand on the shoulder, on the last evening.
 
+### AtTheGate
+
 Smoke from the chimney, loose straw and the sheets on the line all move from the gate towards the bench. Gran sits down and pulls her wide hat over her eyes. At the gate stands a girl of six with jam on her face.
 
 > **Taper:** I'm at the gate, Gran!
@@ -30,20 +32,28 @@ Smoke from the chimney, loose straw and the sheets on the line all move from the
 
 The player creeps up to her.
 
+### Jam
+
 **If the wind is behind Taper,** Gran notices her halfway:
 
 > **Gran:** I can smell jam, Taper!
+
+### DidYouLook
 
 Taper runs back to the gate by herself.
 
 > **Taper:** Did you look?
 > **Gran:** No, I didn't. You've got jam on your face, and the wind's blowing from you to me.
 
+### Still
+
 If it happens a second time:
 
 > **Gran:** Try it from the other side, sweetheart. Then I can't smell you.
 
 After that she says nothing more about it. She wets a finger and holds it up into the wind.
+
+### Looked
 
 **If the player turns Taper's head** while she runs, they see that Gran has lifted the hat a little and is watching her. This comes once.
 
@@ -52,14 +62,44 @@ After that she says nothing more about it. She wets a finger and holds it up int
 
 **If Taper goes round the bench,** the wind blows from Gran to her. There lies straw, and it is loud. Each of these lines comes once:
 
-| What the player does | What is said |
-| --- | --- |
-| Steps on the straw | **Gran:** What was that noise? |
-| Steps again before she has settled | **Gran:** I can hear you in the straw! |
-| Runs | **Gran:** I can hear you running. |
-| Takes the broom and sweeps | **Gran:** Is that my broom? **Taper:** The straw's so loud. |
-| Stands behind the wood pile | **Gran:** I've lost you. Where are you? |
-| Does nothing for a while | **Gran:** Come whenever you like. |
+### Noise
+
+Steps on the straw.
+
+> **Gran:** What was that noise?
+
+### Feet
+
+Steps again before she has settled.
+
+> **Gran:** I can hear you in the straw!
+
+### Run
+
+Runs.
+
+> **Gran:** I can hear you running.
+
+### Broom
+
+Takes the broom and sweeps.
+
+> **Gran:** Is that my broom?
+> **Taper:** The straw's so loud.
+
+### BehindWood
+
+Stands behind the wood pile.
+
+> **Gran:** I've lost you. Where are you?
+
+### Idle
+
+Does nothing for a while.
+
+> **Gran:** Come whenever you like.
+
+### GotYou
 
 **When Taper stands beside Gran,** the button puts her hand on Gran's shoulder. Gran pushes up the hat.
 
@@ -72,15 +112,21 @@ After that she says nothing more about it. She wets a finger and holds it up int
 > **Taper:** Can we play once more?
 > **Gran:** Once more. I'm glad to sit down for a bit. I've been up since five with the washing.
 
+### Hat
+
 Taper runs to the gate. The player takes the way that has just worked. Now the smoke goes straight up, and the sheets hang still. After five seconds the wind comes back from the other side. It takes the hat off Gran's head and rolls it across the yard.
 
 > **Taper:** Gran, your hat!
 > **Gran:** Catch it, Taper!
 
+### TooBig
+
 The player runs after it, and Gran gets up and comes along, much slower. Taper picks it up and puts it on. It comes down to her shoulders, and the player sees only the ground before her feet. Gran's voice shows where she is.
 
 > **Taper:** It's much too big. I can't see anything.
 > **Gran:** I'm over here. Walk slowly, there's a bucket in front of you.
+
+### Basket
 
 The player brings her the hat.
 
@@ -441,4 +487,4 @@ Two others, both Claudes, read only the gate.
 
 ## What comes next
 
-The way to the camp and the evening there get written again. [The first night](FIRST-NIGHT.md) is written already.
+[The first evening](FIRST-EVENING.md) on the heath, after it [the first night](FIRST-NIGHT.md), then [the next day](THE-NEXT-DAY.md), and [the evening with the water](THE-FIRST-WATER.md).

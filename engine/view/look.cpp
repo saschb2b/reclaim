@@ -9,6 +9,7 @@
 #include "view/lamp_shade.h"
 #include "view/leaf_shade.h"
 #include "view/living.h"
+#include "view/loose_bodies.h"
 #include "view/matter.h"
 #include "view/openings.h"
 #include "view/plant_page.h"
@@ -353,6 +354,12 @@ void Look::put_heavy() const {
         // How much it combs in steps of 1 / 32, and the way of that, in one number
         const double much = std::round(std::min(std::hypot(east, south), 1.0) * 32), combs = much > 0 ? much * 8 + std::atan2(south, east) + 3.14159265 : 0;
         for (const double value : {stand.middle + std::sin(way) * ahead, stand.spot.y + std::cos(way) * ahead, static_cast<double>(one.presses), combs}) *next++ = static_cast<float>(value);
+    }
+    if (frame_.loose) {
+        for (const LooseBodies::Weight& one : frame_.loose->weights) {
+            if (one.presses <= 0 || next == std::end(heavy)) continue;
+            for (const double value : {one.x, one.y, one.presses, 0.0}) *next++ = static_cast<float>(value);
+        }
     }
     put(graphics_, "Heavy", heavy);
 }

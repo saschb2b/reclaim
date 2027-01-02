@@ -94,6 +94,8 @@ Loading the land does not count. We saw 0.22 seconds for a warm draw and over ni
 We cannot ask the driver what it kept. A very slow repeat can show the line too.
 Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new-downloads).
 
+The [wave that bends the grass](../engine/core/gust.h) takes the wind direction and the number of steps from the game. The pack, the picture and the sound use that wave together. The shaders keep the same numbers in `kGusts`.
+
 **A land of our own.** Beyond's picture knows the rooms of its game: one wind, a weather by itself, water where a map has it. Ours is an open land that a game makes of pieces, 64 tiles wide each, and it changes while one is there. Its floor is `kOwnLand` in the tables of looks, and `engine/tests/view_own_land.cpp` holds what we rely on:
 
 | What | Where |
@@ -104,6 +106,7 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | A bare tree throws its boughs and not a blot | `RoomShadeBuilder::sweep` in `view/room_shade.h` |
 | How far the water has come. What grows says when it comes or goes | `Wake::at` in `view/wind.h`, `Meadow::Growing` in `view/meadow.h` |
 | What time it is and how wet, and light and shadows follow | `Lighting::set_land` in `view/lighting.h`, `Shower` in `view/hours.h` |
+| A sun that stands higher than usual, as in June: shorter shadows with firmer edges. At 1 all is as in Beyond | `Hour::high` in `view/hours.h` |
 | Dust that turns to mud, and prints that fill first | `Mud` in `view/relief_shaders.h` |
 | The lighter qualities show pictures of all that grows there, dead wood as well, and their cards come and go with the water | `all_trees`, `dead_tree`, `dead_bush` in `view/plants.h`, `Meadow::growing` with a picture |
 | One thing of a large mesh is changed | `Graphics::add_loose_mesh`, `change_mesh` in `draw/graphics.h` |
@@ -117,7 +120,8 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 | An old stone channel that the ground has nearly closed, with water in it later. Only a trial: `shot OUT.png channel=1` lays it, the heath of the game has none | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
 | A second set of shadows for the same rooms, in another light: the map has its own | `ShadeMaps::change_places` in `view/shade_maps.h` |
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
-| In a land of our own the moon draws a thin line on the heads and shoulders of all who live there, but not beside a fire | `Rim` in `view/figure_shaders.h`, `Figures::night_around` |
+| In a land of our own the sky of the night lies softly on the heads and shoulders of all who live there, but not beside a fire | `Edge` in `view/figure_shaders.h`, `Figures::night_around` |
+| Whoever lives in our land has no black lines and no steps of light. The place lights one side softly, and by that one finds them | `Own` in `view/figure_shaders.h`, `kHeroPaintFragment` in `view/hero_shaders.h` |
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
 | A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
@@ -126,11 +130,11 @@ Run `python3 tools/reclaim.py cost fresh` to [check both starts](COST.md#two-new
 
 ## Build
 
-A compiler for C++17, CMake, Ninja and SDL2 are needed:
+A compiler for C++17, Python 3, CMake, Ninja and SDL2 are needed:
 
 ```sh
-sudo apt-get install g++ cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
-pacman -S mingw-w64-x86_64-{gcc,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
+sudo apt-get install g++ python3 cmake ninja-build libsdl2-dev libegl-dev libgles-dev               # Debian and Ubuntu
+pacman -S mingw-w64-x86_64-{gcc,python,cmake,ninja} && sh tools/sdl2.sh                            # Windows, in the MSYS2 shell MINGW64
 python3 tools/reclaim.py build reclaim
 ```
 
@@ -206,6 +210,12 @@ Journey 15 adds one byte for the part of the opening. The ordinary journey has z
 
 Journey 16 adds one byte for how far the lake has sunk. In older ones it is full.
 
+**Rows of words** use [the idea behind balanced lines in Chrome](https://developer.chrome.com/docs/css-ui/css-text-wrap-balance). Keep the number of rows. The longest row must lose a word before the block can be any narrower. Try just below that width until a row would be added. A deliberate break stays where it is.
+
+**The morning at six** comes from [the script at Gran's house](AT-GRANS-HOUSE.md). Write each line once there. Keep its passage name, for example `### Jam`. Move the whole passage where you like in that scene. Write `> **Gran:** words` or `> **Taper:** words` on a line of its own. In a conversation, `> *Silence 1.5 s*` waits a second and a half. Plain sentences are for the reader alone.
+
+At build time [the reader](../tools/lines.py) checks each line against the widths and letter pairs that the game uses. Four rows fit. It names the line on the page when it cannot read it. The game needs neither the file nor Python. A new passage belongs in `CALLS` for one line or in `TALKS` for a row of steps. A deed such as `> *Knock*` names a step in the rules. Its length stays there. The names follow the idea of [named passages in Yarn Spinner](https://docs.yarnspinner.dev/write-yarn-scripts/scripting-fundamentals/lines-nodes-and-options). Only the names connect the two, so no change of order on the page changes the numbers in a save.
+
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else.
 
 | A talk needs | Where |
@@ -220,9 +230,11 @@ Journey 16 adds one byte for how far the lake has sunk. In older ones it is full
 | --- | --- | --- |
 | Taper walks, sweeps or throws within a step | It goes on | It goes on |
 | She goes more than a step away, or something hits her | The line stands to its end, a silence breaks off, a movement ends. Then it waits for Use | It goes on |
-| Use | Shows the next line at once | Belongs to the game, and signs stay |
+| Use | Shows the next line at once | Brings the next reply in the yard |
 | They turn to each other | Yes | No, the story turns them |
 | A fade, a fall, or the water comes | It ends, and what is over stays over | The same |
+
+`kAcross` is a talk like `kRuns` that starts across the yard. The picture stays wide. The stick stays free, even while Taper reads a reply. A call such as the one about jam comes with what happened and fades on its own.
 
 The jar and the stool are plain shapes in `small_things.cpp` (`add_jar`, `add_stool`), and `Deeds::show_talk` puts them where the rules have them.
 

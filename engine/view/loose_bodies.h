@@ -46,6 +46,11 @@ struct LooseBodies {
         double x = 0, y = 0, wide = 1, deep = 1, dark = 0.5;
     };
     std::vector<Shade> shades;
+    // Something rests here, and so far around it the grass of the meadow lies flat, away from it.
+    struct Weight {
+        double x = 0, y = 0, presses = 0;
+    };
+    std::vector<Weight> weights;
 };
 
 // The corners of whatever a Modeller has made go in rows. Here they go around each quad.

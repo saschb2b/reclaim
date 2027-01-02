@@ -196,12 +196,17 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     ++salt;  // The first draw chose heather. Keep the others where they were.
     const int tufts = is_heather ? 1 : 1 + static_cast<int>(full * 1.8 + dice());
     for (int n = 0; n < tufts; n++) planter.add_tuft(across(), down(), 1.6 + 1.6 * dice(), 3 + static_cast<int>(3 * dice()), 2.6 + 11.5 * full * (0.65 + 0.45 * dice()), Planter::kStraw);
-    if (is_heather) {  // small bells along each twig
+    if (is_heather) {
         for (int n = 0; n < 4; n++) {
             const double x = across(), y = down(), high = 3.4 + 3.6 * dice(), leans = (dice() - 0.5) * 2, hue = 0.60 + 0.22 * dice();
-            planter.add_blade(x, y, high, leans, 0.7, Planter::kGreen, 0.55);
+            planter.add_blade(x, y, high, leans, 0.7, land_.is_home ? Planter::kGreen : Planter::kRust, land_.is_home ? 0.55 : 0.85);
             for (int bell = 0; bell < 3; bell++) {
                 const double part = 1 - 0.24 * bell;
+                // On the dry heath it has withered. Twigs are left, and hardly a flower.
+                if (!land_.is_home && hash(x, y, 91 + bell) > 0.03) {
+                    if (bell < 2) planter.add_blade(x + 0.5 * bell - 0.3, y + 0.05, high * (0.55 + 0.3 * hash(x, y, 95 + bell)), leans + (bell ? 1.6 : -1.6), 0.7, Planter::kRust, 0.74 + 0.14 * bell);
+                    continue;
+                }
                 MeadowCard bloom;
                 bloom.kind = MeadowCard::kPetals;
                 bloom.x = x + leans * part * part + (dice() - 0.5) * 0.9, bloom.y = y + 0.1, bloom.wide = 0.50 + 0.22 * dice(), bloom.high = high * part;
@@ -240,7 +245,7 @@ void Undergrowth::plant_cover(Planter& planter, int column, int row) const {
         card.kind = is_grass || own(44) < 0.85 ? MeadowCard::kStraw : MeadowCard::kBlades;
         card.x = x, card.y = y, card.count = 5 + static_cast<int>(3.99 * own(57)), card.wide = 0.72 * card.count * own.between(45, 0.85, 1.1);
         card.high = (is_grass ? 2.6 + 4.4 * spot.high : 3.3 + 3.2 * spot.high) * own.between(46, 0.65, 1.45) * (0.6 + 0.4 * spot.carpet);
-        card.lean = own.between(58, 0.2, 1.4) + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : own.between(48, 0.72, 0.95);
+        card.lean = own.between(58, 0.2, 1.4) + 1.2 * spot.high, card.number = own(47), card.hue = is_grass ? own.between(48, 0.3, 0.8) : card.kind == MeadowCard::kStraw ? 0 : own.between(48, 0.72, 0.95);  // 0 is rust
         card.light = is_grass ? own.between(49, 0.62, 0.86) : own.between(49, card.kind == MeadowCard::kStraw ? 0.42 : 0.30, card.kind == MeadowCard::kStraw ? 0.60 : 0.42);
         planter.add(card);
     }

@@ -31,7 +31,7 @@ struct Bench {
     double scent = 0, elapsed = 0, back = 0, stood = 0, line_left = 0;
     int catches = 0, jams = 0;
     bool cup = true, noticed = false, looked = false, peeking = false;
-    bool released = false, goat = false, broom = false, woodpile = false, ran = false, soap = false;
+    bool released = false, rustled = false, feet = false, idle = false, broom = false, woodpile = false, ran = false, soap = false;
     std::string line;
     int speaker = 0;
 
@@ -48,7 +48,7 @@ struct Bench {
 
 private:
     int held = 0;
-    enum Stage { kArrives, kSits, kHandsOver, kRuns, kWaits, kCloses, kBreaks, kTakesHat, kCreeps, kWrap } stage = kArrives;
+    enum Stage { kArrives, kSits, kHandsOver, kRuns, kWaits, kCloses, kBreaks, kTakesHat, kCreeps, kWrap, kToBasket, kBesideHouse, kBehindHouse } stage = kArrives;
     double since = 0;
     void enter(Stage next) { stage = next; since = 0; }
     void later(Input input);
@@ -67,6 +67,9 @@ private:
     void play_six(Input input);
     void touch_her(const Input& input);
     void chase(Input input);
+    void bring_hat(Input input);
+    void round_house();
+    void pass_bucket(Input& input);
     void pose();
     void say(Talk::Step words);
     void call(Talk::Step words) { game.say(game.who_does(words), words.text); }
