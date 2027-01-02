@@ -40,7 +40,7 @@ void add_boulder(Modeller& to, double x, double y, double r, double high, double
     const int columns = r < 7 || !to.is_fine() ? 9 : 14, rows = r < 7 || !to.is_fine() ? 4 : 6;
     const double peak_x = x + r * (hash(own * 31, 1, 42) - 0.5) * 0.5, peak_y = y - r * 0.16;
     to.shell(columns, rows, paint, [&](double across, double below) {
-        const double angle = -kPi / 2 - kTau * across, down = 0.02 + 0.98 * below, side = std::cos(angle), front = std::sin(angle);
+        const double angle = -kPi / 2 - kTau * across, down = 0.0004 + 0.9996 * below, side = std::cos(angle), front = std::sin(angle);
         // It is widest a little above the ground. Stones are never as round as a ball: most of them have a flat back and a blunt side.
         const double out = std::pow(std::sin(kPi / 2 * std::min(down * 1.12, 1.0)), 0.80) - 0.07 * smooth(0.85, 1, down), up = std::pow(std::cos(kPi / 2 * down), 0.85);
         const double lump = 0.80 + 0.42 * noise(side * 1.1 + own * 7, front * 1.1 + down * 1.3 + 20, 701) + 0.18 * (noise(side * 2.6 + own * 5, front * 2.6 + down * 3 + 40, 702) - 0.5);
