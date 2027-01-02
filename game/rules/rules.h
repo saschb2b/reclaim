@@ -68,6 +68,8 @@ public:
     void ripple(double x, double y, double r);
     Dice dice;
     Dice breezes{dice.seed()};  // Her footsteps and sparks cannot change the weather.
+    static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
+    static bool is_hard(const Beast& beast) { return beast.kind == Beast::kOld && beast.state != Beast::kStuck; }  // No blade gets in.
 
 private:
     void new_game(bool home);
@@ -114,7 +116,6 @@ private:
             for (Beast& one : *all) if (one.hp > 0 && !one.under) act(one);
         }
     }
-    static double size_of(const Beast& beast) { return beast.kind == Beast::kOld ? 34 : 9; }
     void sweep_it();
     void step_blade(double dt);
     void step_gusts(double dt);

@@ -281,6 +281,30 @@ void blade() {
         return std::any_of(g.events.begin(), g.events.end(), [](const Event& e) { return e.kind == Event::kDull && e.blade; });
     }), "the edge meets stone");
     check(g.hero.hit_stop == 0.1 && !one.hit_stop && one.hp == hp, "only the blade stops against stone");
+
+    // From wherever she strikes, the edge stops outside: at the skin, and not at the middle of so wide a body.
+    for (const double dir : {0.0, kPi, kPi / 2, -kPi / 2}) {
+        for (const double far : {38.0, 44.0, 52.0, 60.0}) {
+            for (const double aside : {-0.5, 0.0, 0.5}) {
+                Play p = grass();
+                p.wake_old();
+                Beast& hard = p.old.front();
+                hard.under = false, hard.state = Beast::kMouth, p.hero.dir = dir;
+                hard.x = p.hero.x + far * std::cos(dir + aside), hard.y = p.hero.y + far * std::sin(dir + aside);
+                p.press(button(&Input::sweep));
+                double after = 0, deepest = 99;
+                const bool met = p.wait(0.25, [&] {
+                    after += 1.0 / 60;
+                    return p.hero.hit_stop > 0;
+                });
+                const double way = dir + Blade::angle(dir, after - 1.0 / 60);  // a step before, for it has met it since then
+                for (double out = 0; out <= Blade::kReach; out += 2) deepest = std::min(deepest, length(p.hero.x + out * std::cos(way) - hard.x, p.hero.y + out * std::sin(way) - hard.y));
+                // On the side from where she swings, and as close as this, the blade begins in it. Then it goes no further.
+                const bool begins_in = aside * Blade::side(dir) - Blade::touches(far, 34).before < -Blade::kHalf;
+                check(met && (begins_in ? after < 0.06 : deepest > 33), "the edge stops at the skin, " + std::to_string(deepest) + " from the middle, " + std::to_string(far) + " away");
+            }
+        }
+    }
 }
 
 void flame() {

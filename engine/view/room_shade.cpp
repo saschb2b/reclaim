@@ -77,6 +77,31 @@ struct WayDown {
     }
 };
 
+// What is dark on a ray where light gets below things: up to two stretches with light between them, so that every bough of a bare tree throws a shadow of its
+// own. The lower one is first. A third one goes to the one it is next to.
+struct Dark {
+    static constexpr int16_t kNone = -HeightMap::kOpen / 2, kNear = 3 * HeightMap::kSteps / 2;  // Boughs that are closer together count as one.
+    int16_t low, high, low_above, high_above;
+    // One step on, past what stands there from `from` to `till`. After it both are lower by the fall of the ray.
+    void pass(int16_t from, int16_t till, const WayDown& way) {
+        // Only numbers of 16 bits and no way around any of them, so that a processor takes eight places at a time: -1 is yes, and 0 no.
+        const auto yes = [](bool is) { return static_cast<int16_t>(-static_cast<int16_t>(is)); };
+        const auto either = [](int16_t which, int16_t one, int16_t other) { return static_cast<int16_t>((which & one) | (~which & other)); };
+        const int16_t gone = narrow(-way.half), is_gone = yes(high <= gone);
+        int16_t a = either(is_gone, low_above, low), b = either(is_gone, high_above, high), c = either(is_gone, HeightMap::kOpen, low_above), d = either(is_gone, kNone, high_above);
+        const int16_t has_first = yes(b > gone), has_two = yes(d > gone), is_something = yes(from != HeightMap::kOpen);
+        a = either(has_first, a, HeightMap::kOpen);
+        const int16_t is_below = has_first & yes(till < narrow(a - kNear)), is_above = has_first & yes(narrow(from - kNear) > b);
+        const int16_t above = is_something & is_above, below = is_something & is_below & ~has_two, joins = is_something & ~is_above & ~below;
+        c = either(above, std::min(c, from), either(below, a, c)), d = either(above, std::max(d, till), either(below, b, d));
+        a = either(below, from, either(joins, std::min(a, from), a)), b = either(below, till, either(joins, std::max(b, till), b));
+        const int16_t are_one = yes(d > gone) & yes(b >= c);
+        b = either(are_one, std::max(b, d), b), d = either(are_one, kNone, d), c = either(are_one, HeightMap::kOpen, c);
+        low = narrow(std::max<int16_t>(a, 0) - way.fall), high = narrow(std::max<int16_t>(b, 0) - way.fall);
+        low_above = narrow(std::max<int16_t>(c, 0) - way.fall), high_above = narrow(std::max<int16_t>(d, 0) - way.fall);
+    }
+};
+
 }  // namespace
 
 RoomShadeBuilder::RoomShadeBuilder(const HeightMap& heights, const Slant& fall, int beside) : heights_(heights), fall_(fall), beside_(beside) {}
@@ -155,6 +180,7 @@ bool RoomShadeBuilder::sweep(float across, float down, float phase, bool main) {
         constexpr int16_t kNothing = -HeightMap::kOpen / 2;  // comes from beside the room
         carried_.assign(static_cast<size_t>(width + 2 * margin), kNothing);
         if (kHangs) passed_.assign(carried_.size(), HeightMap::kOpen);
+        if (kHangs && main) passed_above_.assign(carried_.size(), HeightMap::kOpen), carried_above_.assign(carried_.size(), kNothing);
     }
     const int begins = std::max(row_, 1), ends = std::min(begins + std::max(pixels_ / width, 1), height);
     row_ = ends < height ? ends : 0;
@@ -166,9 +192,20 @@ bool RoomShadeBuilder::sweep(float across, float down, float phase, bool main) {
         if (kHangs) {
             const int16_t* const low = under + static_cast<size_t>(before) * static_cast<size_t>(width);
             int16_t* const passed = passed_.data() + margin - shift_of(row - 1);
-            for (int i = 0; i < width; i++) passed[i] = way.under(passed[i], carried[i], low[i]);
+            if (main) {
+                int16_t *const passed_above = passed_above_.data() + margin - shift_of(row - 1), *const carried_above = carried_above_.data() + margin - shift_of(row - 1);
+                for (int i = 0; i < width; i++) {
+                    Dark dark{passed[i], carried[i], passed_above[i], carried_above[i]};
+                    dark.pass(low[i], high[i], way);
+                    passed[i] = dark.low, carried[i] = dark.high, passed_above[i] = dark.low_above, carried_above[i] = dark.high_above;
+                }
+            } else {
+                for (int i = 0; i < width; i++) passed[i] = way.under(passed[i], carried[i], low[i]);
+            }
         }
-        for (int i = 0; i < width; i++) carried[i] = narrow(std::max(carried[i], high[i]) - way.fall);
+        if (!kHangs || !main) {
+            for (int i = 0; i < width; i++) carried[i] = narrow(std::max(carried[i], high[i]) - way.fall);
+        }
         const int16_t* const here = carried_.data() + margin - shift_of(row);
         const int16_t* const from = kHangs ? passed_.data() + margin - shift_of(row) : here;
         const size_t first = static_cast<size_t>(at) * static_cast<size_t>(width);
@@ -185,6 +222,17 @@ bool RoomShadeBuilder::sweep(float across, float down, float phase, bool main) {
         for (int i = 0; i < width; i++) dark[i] = static_cast<uint16_t>(dark[i] + way.dark<kHangs>(from[i], here[i], 0));
         for (int i = 0; i < width; i++) above[i] = static_cast<uint16_t>(above[i] + way.dark<kHangs>(from[i], here[i], top_of(own[i])));
         int16_t *const lowest = found.first.data() + first, *const highest = found.last.data() + first;
+        if (kHangs) {
+            const int16_t *const from_above = passed_above_.data() + margin - shift_of(row), *const here_above = carried_above_.data() + margin - shift_of(row);
+            for (int i = 0; i < width; i++) dark[i] = static_cast<uint16_t>(dark[i] + way.dark<true>(from_above[i], here_above[i], 0));
+            for (int i = 0; i < width; i++) above[i] = static_cast<uint16_t>(above[i] + way.dark<true>(from_above[i], here_above[i], top_of(own[i])));
+            for (int i = 0; i < width; i++) {
+                const int16_t top = std::max(here[i], here_above[i]);
+                lowest[i] = std::min(lowest[i], top);
+                highest[i] = std::max(highest[i], top);
+            }
+            continue;
+        }
         for (int i = 0; i < width; i++) {
             lowest[i] = std::min(lowest[i], here[i]);
             highest[i] = std::max(highest[i], here[i]);

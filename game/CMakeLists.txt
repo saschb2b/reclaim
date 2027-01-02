@@ -28,7 +28,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/sleep.cpp sound/sleep.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -44,6 +44,11 @@ target_compile_definitions(test_sound_strikes PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_strikes PRIVATE ${strict})
 target_link_libraries(test_sound_strikes PRIVATE game_sound system)
 add_test(NAME sound_strikes COMMAND test_sound_strikes)
+add_executable(test_sound_ground tests/sound_ground.cpp)  # that straw, leaves and heather are louder than earth, on a small speaker, too
+target_compile_definitions(test_sound_ground PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_ground PRIVATE ${strict})
+target_link_libraries(test_sound_ground PRIVATE game_sound system)
+add_test(NAME sound_ground COMMAND test_sound_ground)
 add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
 target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_snore PRIVATE ${strict})
@@ -54,6 +59,18 @@ target_compile_definitions(test_sound_bridge PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_bridge PRIVATE ${strict})
 target_link_libraries(test_sound_bridge PRIVATE game_sound system)
 add_test(NAME sound_bridge COMMAND test_sound_bridge)
+
+add_executable(test_look_sky tests/look_sky.cpp)
+target_include_directories(test_look_sky PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_sky PRIVATE ${strict})
+target_link_libraries(test_look_sky PRIVATE game_look)
+add_test(NAME look_sky COMMAND test_look_sky)
+
+add_executable(test_sound_passing tests/sound_passing.cpp)  # whether one can count the six with closed eyes
+target_compile_definitions(test_sound_passing PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_passing PRIVATE ${strict})
+target_link_libraries(test_sound_passing PRIVATE game_sound system)
+add_test(NAME sound_passing COMMAND test_sound_passing)
 
 add_executable(test_look_walk tests/look_walk.cpp play/hand.cpp)
 target_include_directories(test_look_walk PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -72,6 +89,11 @@ target_include_directories(test_look_hit PRIVATE ${PROJECT_SOURCE_DIR}/engine/te
 target_compile_options(test_look_hit PRIVATE ${strict})
 target_link_libraries(test_look_hit PRIVATE game_look)
 add_test(NAME look_hit COMMAND test_look_hit)
+add_executable(test_look_impact tests/look_impact.cpp)
+target_include_directories(test_look_impact PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
+target_compile_options(test_look_impact PRIVATE ${strict})
+target_link_libraries(test_look_impact PRIVATE game_look)
+add_test(NAME look_impact COMMAND test_look_impact)
 
 add_executable(test_look_bodies tests/look_bodies.cpp)  # whether everybody has a body, with a movement for all that they do
 target_include_directories(test_look_bodies PRIVATE ${PROJECT_SOURCE_DIR}/engine/tests)
@@ -103,6 +125,10 @@ add_custom_command(OUTPUT "${packed}"
 add_executable(bench yard.cpp play/hand.cpp play/ink.cpp "${packed}")
 target_compile_options(bench PRIVATE ${strict})
 target_link_libraries(bench PRIVATE game_look)
+
+add_executable(edge edge.cpp play/hand.cpp "${packed}")  # a trial in grey: the edge of the hole, to walk along
+target_compile_options(edge PRIVATE ${strict})
+target_link_libraries(edge PRIVATE game_look)
 
 file(GLOB play CONFIGURE_DEPENDS play/*.cpp play/*.h)
 add_executable(reclaim WIN32 main.cpp ${play} "${packed}")

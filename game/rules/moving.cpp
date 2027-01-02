@@ -40,13 +40,32 @@ bool Rules::walk_hero(double dx, double dy) {
     constexpr double r = 5;
     const bool across = std::abs(dx) > std::abs(dy);
     const double step = std::abs(across ? dx : dy);
-    if (std::abs(across ? dy : dx) > step * 0.1 || fits(hero.x + dx, hero.y + dy, r, kAsHero))
-        return go(hero, dx, dy, r, kAsHero);
-    if (fits(hero.x + dx, hero.y + dy, r, kFlying)) return false;  // Stop at the water.
-
     const auto safe = [&](double x, double y) {
         return fits(x, y, r, kAsHero) && depth_at(x, y) <= kDeep && fire[static_cast<size_t>(land.at(x, y))] <= 0;
     };
+    // Below the bridge the edges of its road are over her head.
+    const auto is_steep = [&](double x, double y) { return land.steep_at(x, y) && !(land.bridge_at(x, y) && is_low(hero)); };
+    // The footprint is ten pixels wide. An eight-pixel tooth of the ledge can slip between its corners.
+    const double front = dy > 0 ? 1 : -1;
+    const double toe = hero.y + front * r * 0.6;
+    if (std::abs(across ? dy : dx) > step * 0.1) {
+        const bool along = go(hero, dx, 0, r, kAsHero);
+        if (!is_steep(hero.x, toe + dy) && go(hero, 0, dy, r, kAsHero)) return true;
+        if (along) return true;
+        // A roll or an old journey can already have put a boot on either side. Back out on this bank.
+        if (!is_steep(hero.x, toe)) return false;
+        const double in = std::fmod(toe, kCell);
+        const double out = front > 0 ? in + 1e-6 : kCell - in;
+        const double y = hero.y - front * out;
+        if (!safe(hero.x, y) || !safe(hero.x + dx, y)) return false;
+        const double move = -front * std::min(step, out);
+        return safe(hero.x, hero.y + move) && go(hero, 0, move, r, kAsHero);
+    }
+    if (fits(hero.x + dx, hero.y + dy, r, kAsHero)) {
+        if (!across && is_steep(hero.x + dx, toe + dy)) return false;
+        return go(hero, dx, dy, r, kAsHero);
+    }
+    if (fits(hero.x + dx, hero.y + dy, r, kFlying)) return false;  // Stop at the water.
     // How far must the trailing edge of her footprint go to clear the cell?
     for (int side : {-1, 1}) {
         const double edge = across ? hero.y + dy - side * r * 0.6 : hero.x + dx - side * r;

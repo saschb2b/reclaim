@@ -147,6 +147,15 @@ bool blows(Garden& g) {
     return true;
 }
 
+// At dusk beside the fire, until the sixth hill has passed and everybody goes to bed.
+bool hills(Garden& g) {
+    g.start_heath();
+    g.clock = 0.51;
+    g.put(300, 848);
+    g.run(44);
+    return g.passed == 6;
+}
+
 // By day against the wind along the road, past the pack in its beds, until one hears the sixth hill. Then it gets calm, the wind turns, and it has her in the nose.
 bool snores(Garden& g) {
     g.start_heath();
@@ -228,6 +237,29 @@ bool dusk(Garden& g) {
     if (!goes({{664, 706}, {698, 726}, {734, 738}, {740, 690}, {740, 580}, {668, 624}, {628, 652}, {588, 684}})) return false;
     g.run(2);
     return g.hero.hp == kHearts;
+}
+
+// From the straw over bare earth, where nobody hears her, into the heather. There at her usual pace and back running.
+bool dry(Garden& g) {
+    constexpr double kLine = 640, kStraw = 640, kHeather = 1400;
+    g.start_heath();
+    g.wolves.clear();  // nobody comes in between
+    g.wind.strong = 0.35, g.wind.next = 1e9;
+    g.put_near(kStraw, kLine);
+    const auto goes = [&](double x, bool runs) {
+        for (int i = 0; i < 20 * 60 && length(x - g.hero.x, kLine - g.hero.y) > 5; i++) {
+            Input in = g.to(x, kLine);
+            in.run = runs;
+            g.press(in);
+        }
+        return length(x - g.hero.x, kLine - g.hero.y) <= 5;
+    };
+    g.run(1.5);
+    if (!goes(kHeather, false)) return false;
+    g.run(1.5);
+    if (!goes(kStraw, true)) return false;
+    g.run(1.5);
+    return true;
 }
 
 // Over earth, grass, a ford and sand: slowly, at her usual pace, and running.
@@ -400,6 +432,8 @@ bool journey(beyond::Input& devices, bool keys, int seed, const Picture& picture
         return ok && passed;
     };
     if (visit == EveningRun::kGrounds) return reached(grounds(g), "grounds");
+    if (visit == EveningRun::kDry) return reached(dry(g), "dry");
+    if (visit == EveningRun::kHills) return reached(hills(g), "hills");
     if (visit == EveningRun::kBlows) return reached(blows(g), "blows");
     if (visit == EveningRun::kSnores) return reached(snores(g), "snores");
     if (visit == EveningRun::kBelow) return reached(below(g), "below");

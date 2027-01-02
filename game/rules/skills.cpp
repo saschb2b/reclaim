@@ -28,8 +28,10 @@ void Rules::sweep_it() {
         if (is_apart(foe)) return;
         const double far = length(foe.x - h.x, foe.y - h.y);
         const double aside = turn(h.dir, std::atan2(foe.y - h.y, foe.x - h.x));
-        if (far < Blade::kReach + size_of(foe) && (far < 14 || std::fabs(aside) < 1.1))
-            hero.blade.touches.push_back({foe.number, Blade::arrives(h.dir, aside), foe.state == Beast::kSleep});
+        if (far >= Blade::kReach + size_of(foe) || (far >= 14 && std::fabs(aside) >= 1.1)) return;
+        // A soft body lets the edge in to its middle. A hard one stops it at the skin.
+        const double before = is_hard(foe) ? Blade::touches(far, size_of(foe)).before * Blade::side(h.dir) : 0;
+        hero.blade.touches.push_back({foe.number, Blade::arrives(h.dir, aside - before), foe.state == Beast::kSleep});
     });
     land.each(h.x + std::cos(h.dir) * 18, h.y + std::sin(h.dir) * 18, 20, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);

@@ -34,13 +34,15 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 
 **Layers that are huge, and each built in its own way.** The owner has shown fifteen pictures of Made in Abyss for "their art direction, their complexity of this layer, their scope of this layer, and how huge it should feel and how diverse each layer is in comparison to each other". "And the structural integrity that each of them has is really complex, interesting and you need to look at for each layer." What one sees there: a ring of houses stands on a sheer wall, green ledges hang over nothing, ruins as large as mountains lean against each other, and bare trunks carry leaves like a roof. One would know these places apart without any colour. They look huge because of small things: trees like moss, water that fades before it lands, clouds below one's feet, and walls that get paler with each ring. We take no place, figure or name from them. [How each shore of ours is built](THE-DEEP.md#how-each-shore-is-built) is a proposal.
 
+**A world that is not what it seems at first.** On the surface Made in Abyss is a "bright, happy, kid-friendly anime". Then "the more you go down these layers the more of this real world unravels and the more conflict you see, the more cultural differences you see, the more hate you see, the more war you see". The owner wants that for ours. In the beginning "you are young, you are naive, you are in this isolated bubble", and what happens there feels like "a special event". Further on "you begin to realize what is actually happening here" and "what people need to endure". "On the one hand you are disgusted by the system, but on the other hand you begin to understand why the system exists and has to exist in this world." Each answer makes one ask: "What if there's more?" They have also said what the system is, what drives Taper, and what they want to find at the bottom. That stands on [a page of its own](THE-CIRCLE.md), because it gives away the whole story.
+
 **The world of Beyond, and as much of its engine as possible.** Its clouds, its light and "the lighting and shadow system that we worked really, really hard on", its water, the mud that collects the rain, the footsteps, the lush forest, the sand and the cacti.
 
 **Taper is the measure for everything that lives.** She is "the visual guidance" for villagers and friends, "but also for like enemies and bosses". "So this is the art style I want to have for living things." Whoever stands beside her looks as if the same hand had made them.
 
 **The engine makes everything they live in.** "And for everything else, you already have built very good out of the engine. This will be the environment and the things they live in."
 
-**Life that comes out of a substance.** The first figures of clay gave the owner the idea: no real animals as enemies, and no "full-fledged fantasy-driven things" either, but a world of our own "where creatures and living things are coming into existence from a substance". It needs no name. "It's a mystery. So we keep a mystery around it, how life comes to be. But for her it's all natural, it's her world, she knows it just like this."
+**Life that comes out of a substance.** The first figures of clay gave the owner the idea: no real animals as enemies, and no "full-fledged fantasy-driven things" either, but a world of our own "where creatures and living things are coming into existence from a substance". It needs no name. "It's a mystery. So we keep a mystery around it, how life comes to be. But for her it's all natural, it's her world, she knows it just like this." Later they found a reason why it gets up in one place and not in another. Where the land is not supplied with what it lives on, "the environment itself turns into these monsters", and "it can only be at ease if we are on a regular basis supplying it".
 
 **And ordinary life beside it.** People have to eat, and "they can't fully live on just vegetables". So it is a mixture: "normal things like fish and rabbits", and the others "from this unknown realm", some "living in peace and harmony with us", some that one has to fight off.
 
@@ -111,6 +113,7 @@ What this game wants to be, so that whoever works on it decides as its owner wou
 | | Which of the painted plants and houses get built, the lead chooses: "You decide what's matching the best vibe here for our game." The owner may still say no to any of them |
 | 1 January 2027 | The world is [wide above and deep in the middle](THE-DEEP.md): a land where people live, and unknown layers below it. How it is mixed with Gran and the water is still a proposal |
 | | Every text that somebody reads, in the game and around it, follows the skill [writing](../.claude/skills/writing/SKILL.md). This comes before any other decision about the story |
+| 2 January 2027 | The world turns out to be different from what it seemed, step by step. What is behind it is the owner's idea, and so is that Taper has a reason of her own to go down. What lies at the bottom is decided as well. [The circle](THE-CIRCLE.md) says all of it, and [the end](THE-END.md) is still a proposal |
 
 ## Taste
 
@@ -138,7 +141,7 @@ These come from Beyond, where the owner said them while playing. They hold here,
 
 Each has a proposal in [GAME.md](GAME.md#not-decided-yet), and the work goes on with it until there is an answer.
 
-1. Whether Gran had a part in the water being gone. That it is her who has died is decided.
+1. Whether the game [ends](THE-END.md) as the lead has written it down, and whether the price is right.
 2. Whether a hero who swings a knife fits a story about ashes and water.
 3. Who the sidekick is to Taper, and what becomes of it in the end.
 4. The name of the game.

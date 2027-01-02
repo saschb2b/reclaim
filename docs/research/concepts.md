@@ -35,6 +35,7 @@ Whatever has a link is a finding, and somebody has opened that page. **Mine** ma
 | `gate.py` | The fourth sheet: eight ways in which the old gate at the spring could be shut, and how each opens |
 | `evening.py` | One whole picture in coloured chalk: the six on their way to the last mud, seen from the notch in the south. The way, the heights and the place of the eye come from the plan of the land |
 | `thirst.py` | How gate number 6 opens, in five moments, with its roots from the ground and its tree from far away. The wall is laid out of single stones, and the roots look for their way through its joints |
+| `hunt.py` | How the three pairs hunt at night, in chalk, one strip for each |
 
 None of them uses more than two processes, so that others can work on the same computer.
 
@@ -117,6 +118,82 @@ For the gate that has grown shut. The first picture had an octopus on a box. The
 
 **Not found:** a page that measures how such roots lie in the joints of a wall, or what is left when they go. That they lift the stones and hold them up at the same time I only read in a search. The rest is mine, and rough.
 
+## Two who hunt are more than twice one
+
+For the three pairs at night. The question: what does a pair do that one alone cannot, and how does somebody still get out? Whatever has a link was opened.
+
+| Who | What they do | Why it works | What goes wrong | What we take |
+| --- | --- | --- | --- | --- |
+| [Wolves in a calculated model](https://phys.org/news/2011-10-wolf-strategy-simple.html) | Two rules are enough: go near until it is just still safe, then keep away from the others | They end up all round the prey without a leader and without a call. Sometimes one looks as if it lay in ambush | "Do not prove" that real wolves have no plan | The floor of the lake: each keeps 82 away from her and as far as it can from the other. So they always stand opposite each other, and nobody has to write that down |
+| [Ornstein and Smough](https://en.wikipedia.org/wiki/Ornstein_and_Smough) in Dark Souls | One is thin and fast, the other slow and large. One hides from the large one behind a pillar and fights the fast one meanwhile | One can never look at both | To watch both alone is hard. If one dies the other gets stronger | Two different tasks, never two of the same. And the place always has something that parts them. We do not make the last one stronger |
+| [The Hunters](https://www.halopedia.org/Mgalekgolo) in Halo | Two who are bound to each other, with a shield in front. If one falls, the other gets furious | One feels that they belong together | The page says little about how they work together | How the other one takes it is a question for `rules` and `figures`: ours could run to it |
+
+**Mine, one sentence for each pair:** on the bridge one drives and one drops. On the sand one shows itself, so that she walks to the one that waits. On the lake the one she does not look at comes nearer.
+
+**What holds for all three:** one sees one of them first and always early enough. The second has given itself away before it comes, by something that also belongs to the land: grit, a heap without a tail, a second track. And the way out is a law of the land and not a door: what has no legs gets up no stones, the wind carries her scent away, and soft mud carries only somebody light.
+
+**What the rules can do today,** read in `wolves.cpp` and `pack.cpp` on 1 January 2027. ° marks what `hills`, who makes these rules, told us:
+
+- **Sight at night:** 82 ahead, less if she is hidden, and 32 all around.
+- **Going:** 60 a second to the mud and 80 on the hunt and home. After her 126, and only 34 once the trail is shorter than 56.
+- **Leap:** it gets ready within 60 for 0.42 seconds and turns after her for the first 0.25 of them. Then it leaps straight ahead, 62 in 0.26, bites within 14, and pants for 0.7. Two at most attack at a time°, the others circle at 82.
+- **Ears and nose:** a step carries 38 on plain ground, 60 in heather, straw and leaves, and 84 in water, and running doubles it°. Scent lives for 2.05 seconds in the wind and comes 410 to 690 far if nothing is in its way°, and twice as long in still air°. From the first scent to the howl she has at least 1.55. The howl carries 150, a blow 105°.
+- **Pairs:** two share a way and can call each other°. They neither wait for each other nor attack together yet°.
+
+**What the three strips would need,** and all of it is new:
+
+- **The bridge:** a place where one can lie above and another walk below°. A leap of 62 clears no wider gap°.
+- **The sand:** one that waits as a heap until the other has shown itself. Taper smells nothing, so whatever lies upwind of her has to be heard°.
+- **The lake:** one that stops when it is looked at, and mud that holds the heavy ones back°.
+
+**Not found:** how two wolves share the work, how often they succeed, and what the prey sees first. The page of the Yellowstone park and the study itself did not open.
+
+## What makes a depth readable
+
+For [the deep](../THE-DEEP.md). The question: by what does one see that a hole is deep, when one looks into it from above? Whatever has a link was opened.
+
+| Where | What makes the depth readable there | In the thumbnails |
+| --- | --- | --- |
+| [Chand Baori](https://en.wikipedia.org/wiki/Chand_Baori), a stepwell | The same small step again and again, 3,500 on 13 floors | The same shore again and again, always narrower and paler. Real steps were too tidy and looked like a carpet |
+| [Xiaozhai Tiankeng](https://en.wikipedia.org/wiki/Xiaozhai_Tiankeng), a fallen cave roof, over 500 m deep | Two bowls inside each other with "a sloping ledge" between them. The eye gets a stop halfway | Each old shore is such a ledge |
+| [Sarisariñama](https://en.wikipedia.org/wiki/Sarisari%C3%B1ama), a hole with a forest at its bottom | Something whose size one knows stands above and below | Trees and boats, the same above and far down |
+| [Cave of Swallows](https://en.wikipedia.org/wiki/Cave_of_Swallows), 333 m of free fall | The birds rise "in concentric circles" and take time for it | The flock of shells comes up in a turn and not straight |
+| [Far air](https://en.wikipedia.org/wiki/Aerial_perspective) | What is far loses contrast and goes towards the colour of the air | Pale at the bottom and never black |
+| [How we see depth](https://en.wikipedia.org/wiki/Depth_perception) | Covering only says what is in front. Known size and a pattern that gets finer say how far | A bare hole stayed flat in our first try. With trees in it, it was deep at once |
+
+**From the game's own eye**, 56 degrees down and 460 away, as in the thumbnails 1, 2, 7, 8, 13, 16 and 18: what lies 430 below her is about half as large there, **calculated** with that eye. The wall on our side always hides itself, so a hole that opens behind her shows little of its wall. It is deepest where the ground ends **below** her in the picture and the land goes on far under it. So the ways belong to the far side of the hole, with the open edge towards us.
+
+**Not found:** a page on how other games show a great depth to a camera from above, and how long the sun stays on the floor of such a hole.
+
+## What holds each shore up
+
+The owner wants each layer of the deep to be built in its own way, so that one would tell them apart without their colours. So two cuts through the land were drawn, and each shore has to answer three questions. Within one cut no answer comes twice.
+
+**The lead has chosen A, with the white basins of B on its second shore.** In B the land above would hide the view from Gran's bench. The owner may still change this. [The collection](../CONCEPTS.md) has the cut and the second shore.
+
+| | Built of | Held by | The way through |
+| --- | --- | --- | --- |
+| 1, the harbour | wood: stages, low houses, boats | beams in the old sea wall, so from the side | ladders by day, and at night the boats that rise |
+| 2, the drip | nets with moss on them, and below them basins of lime | the nets hang from the rock, and the basins stand on each other | from net to net, and down from rim to rim |
+| 3, the pillars | single stones, as high as hills | their own foot far below, so from below | plants lie down across the gaps as long as the sun is on them |
+
+On the second shore the nets catch the mist. Drops fall from them into the basins, and each basin runs over into the next. Each basin is a thing of its own: a young one is thin and white, an old one is thick and grown over.
+
+The two cuts as they were drawn first:
+
+| | Built of | Held by | The way through |
+| --- | --- | --- | --- |
+| **A, open to the sky** | | | |
+| 1, the harbour | wood: stages, low houses, boats | beams in the old sea wall, so from the side | ladders by day, and at night the boats that rise |
+| 2, the hanging meadows | moss that has grown through old nets | ropes from the rock, so from above | from net to net, and each one sinks under a step |
+| 3, the pillars | single stones, as high as hills | their own foot far below, so from below | plants lie down across the gaps as long as the sun is on them |
+| **B, under the land** | | | |
+| 1, the boats that got stuck | all the boats of the lake, taken down by the last water | each other, jammed between two walls | over, under and through them. At night they lift a little and other gaps open |
+| 2, the roots | the roots of the bushes on the heath | the ground above, out of which they grow | along them and around them, and over nets that catch the drops |
+| 3, the white basins | lime that the water has left | each basin by the rim of the one below it | down from rim to rim with the sun |
+
+**What makes it large** in these pictures: Taper, houses and trees are crumbs, cloud lies below the edge, each wall behind the next is paler, and under the first ground one sees a second one.
+
 ## What was there and is not wanted
 
 One line each, so that nobody paints it twice. What was chosen stands in [the collection](../CONCEPTS.md). The lead's reason for the plants and the houses: they could stand in any land.
@@ -153,5 +230,15 @@ One line each, so that nobody paints it twice. What was chosen stands in [the co
 - 4, A stone each: a beam under a pile that everybody added to. Without the gate it may come back as a pile for luck beside a road.
 - 7, Up to it: a wide stair with a lid, and the water comes down it.
 - 8, The small part: a huge leaning stone with a small plug.
+
+**The deep**, on [the sheet with twenty rough ideas](https://raw.githubusercontent.com/saschb2b/reclaim/d6642fe8db177254d25e376f4f56f311b5ada5a5/prs/concepts/the-deep/deep-sheet.jpg):
+
+- 4, Full of morning: mist fills the hole, and five tops look out.
+- 5, The river that never lands: a river falls over the edge and becomes mist.
+- 8, The skins of the mud: dry pieces of mud go to the water and drink.
+- 9, What the breath rolls up: balls of rope and roots along the fence.
+- 10, Shores on roots: pieces of the shore with reeds walk past.
+
+Nobody has decided yet about 6, the old lake for one night, and 7, the river goes home. 3, The shade goes down, is kept for the moment when the gate opens.
 
 **The small ones**, on [their sheet](https://raw.githubusercontent.com/saschb2b/reclaim/0b0eba0c9f7e3b84c616b7b8acb5e61c3263b1d1/prs/concepts/first-sheets/small.jpg): three of the sixteen are still in the race, 6, 7 and 12.

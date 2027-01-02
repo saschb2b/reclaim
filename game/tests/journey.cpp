@@ -26,6 +26,6 @@ int main(int argc, char** argv) {
         if (argc > 1) play(std::atoi(argv[1]), keys);
         else for (int seed : {1, 3, 7, 11, 42}) play(seed, keys);
     }
-    if (argc == 1) for (const auto visit : {reclaim::EveningRun::kGrounds, reclaim::EveningRun::kBlows, reclaim::EveningRun::kSnores, reclaim::EveningRun::kBelow, reclaim::EveningRun::kDusk}) play(7, false, visit);  // what is filmed with its sound
+    if (argc == 1) for (const auto visit : {reclaim::EveningRun::kGrounds, reclaim::EveningRun::kBlows, reclaim::EveningRun::kSnores, reclaim::EveningRun::kDry, reclaim::EveningRun::kHills, reclaim::EveningRun::kBelow, reclaim::EveningRun::kDusk}) play(7, false, visit);  // what is filmed with its sound
     return passed ? 0 : 1;
 }
