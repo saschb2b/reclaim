@@ -54,6 +54,9 @@ constexpr Plan kPlans[HeroMoment::kActs] = {
     {"Descending_Bottom2", false, "down_4", Runs::kByPicture, 5, true},
     {"Dodge", true, "dodge", Runs::kByPicture, 2, true},
     {"Run", true, "run", Runs::kByWay, 7, false, "guard"},
+    {"Kneel", false, "kneels", Runs::kByTime, 6, true},
+    {"Pour", false, "pours", Runs::kByTime, 6, true},
+    {"PourGlad", false, "pours_glad", Runs::kByTime, 6, true},
 };
 // Who sets something in motion does it from the middle of the body, and the rest comes after it, joint by joint (.claude/skills/characters/references/skeleton.md): so much longer each takes, and so many degrees it may swing on.
 constexpr struct {
@@ -179,6 +182,15 @@ InDoorway InDoorway::of(const HeroMoment& moment, bool from_behind) {
 }
 
 bool HeroMotion::has_way(HeroMoment::Act act) { return act >= 0 && kPlans[act].has_way; }
+
+bool HeroMotion::kneels() const { return now_ && (now_->name.rfind("kneels", 0) == 0 || now_->name.rfind("pours", 0) == 0); }
+
+bool HeroMotion::has_hat_off() const {
+    constexpr double kTaken = 0.36;  // the hat has left her head (taper_moves.kneels)
+    if (!kneels()) return false;
+    const auto ends = [&](const char* with) { return now_->name.size() > 6 && now_->name.compare(now_->name.size() - 6, 6, with) == 0; };
+    return now_->name == "kneels_first" ? part_ > kTaken : ends("_after") ? part_ < 1 - kTaken : true;
+}
 
 const char* HeroMotion::name_of(HeroMoment::Act act) { return kPlans[act].movement; }
 
