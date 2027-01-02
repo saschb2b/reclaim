@@ -340,6 +340,7 @@ struct State {
     Wind wind;
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
+    bool arrives = false;         // and until it is late there
     Bowl bowl;
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed

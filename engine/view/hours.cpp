@@ -309,6 +309,7 @@ Slant at_hour(const Slant& noon, const Hour& hour) {
     const auto now = find(kSky, hour.clock);
     const Sky& day = noon_of(kSky);
     Slant fall{noon.across * (now(&Sky::across) / day.across), noon.down * (now(&Sky::down) / day.down), noon.soft * (now(&Sky::soft) / day.soft)};
+    if (hour.high != 1) fall = {fall.across / hour.high, fall.down / hour.high, fall.soft / hour.high};
     const float far = std::sqrt(fall.across * fall.across + fall.down * fall.down);
     if (far > kMostSlanted) fall = {fall.across * kMostSlanted / far, fall.down * kMostSlanted / far, fall.soft};
     return fall;
