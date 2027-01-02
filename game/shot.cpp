@@ -10,7 +10,7 @@
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=0.9,-0.4,1 (Gran's cup, Taper's, and how far the large sugar has come. Below 0 the spoon is in the cup)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
-//   her_x= her_y= (where the one who raised her is)  tale= told= (how far the tale at home is, Rules::step_home)
+//   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
 //   bank=20 (nothing but grass and a bank that high, from north to south at x=800. It breaks off to the east, or to the west with bank_west=1)
 //   clouds_x= clouds_y= (how far the clouds have gone, each from 0 to 1, and to 3 for the large ones of the night. One place of the land lies in the sun with one, and in their shade with another)  clouds_by=0.01 (so far they go across in each step besides, for all of a passage in one run)  clouds=0 (they throw no shadow)
@@ -21,7 +21,7 @@
 //   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
-//   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)
+//   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)  basket=1 (she carries it)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
 #include <cctype>
@@ -445,9 +445,11 @@ int main(int argc, char** argv) {
             const auto pose = static_cast<State::Gran::Pose>(static_cast<int>(number("gran", 0)));
             rules.gran.since = step * (1.0 / 60), rules.gran.pose = pose, rules.gran.dir = given.count("gran_dir") ? number("gran_dir", 0) * reclaim::kPi / 180 : std::atan2(rules.hero.y - reclaim::kHouse.bench.y, rules.hero.x - reclaim::kHouse.bench.x);
             rules.gran.touch = given.count("touch") ? step * (1.0 / 60) : -1, rules.gran.let_go = given.count("let_go") ? step * (1.0 / 60) : -1, rules.gran.looks_back = number("back", 0) > 0;
+            rules.basket = given.count("basket") > 0;
             rules.hat.wearer = static_cast<State::Hat::Wearer>(static_cast<int>(number("hat", 0)));
             if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
+            else if (given.count("her_x") && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0), rules.people[0].dir = rules.gran.dir;
         }
         const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || !play.empty();
         if (is_posed) {
