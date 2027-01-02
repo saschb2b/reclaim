@@ -96,6 +96,7 @@ constexpr Point kFire{300, 822};                 // where the people of the heat
 // What they sit on, seen from the fire: two logs, each from its far end to its near one, and three stumps. Every seat of Rules::seat_of lies on one of them.
 constexpr struct { Point from, to; } kLogs[] = {{{40.3, -13.5}, {32.6, 26.5}}, {{-40, -34}, {-41.2, 10}}};
 constexpr Point kStumps[] = {{25, -30}, {0, -43}, {-26, -46}};
+constexpr Point kAtWheel[] = {{368, 950}, {448, 914}};  // Jelle has a block to sit on at both sides of his mill, one for each wind. In the land
 constexpr Point kPod{1052, 764}, kShelter{668, 600}, kSign{1862, 508};
 constexpr Point kBed{905, 742};                  // of the old one
 extern const Line kUpperBrook, kLowerBrook;

@@ -1,37 +1,36 @@
-"""Moments of Okka's movements, drawn from the light model as the game draws it: python okka_play.py OUT.png [NAME=T,T…]… [fine=8] [from=0,180] [down=56] [black=1]
-After `python light.py okka`."""
+"""Moments of the movements of somebody at the camp, drawn from the light model: python camp_play.py OUT.png HERO [NAME=T,T…]… [fine=8] [from=0,180] [down=56] [black=1]
+After `python light.py HERO`."""
+import importlib
 import sys
 
 import cv2
 import numpy as np
 
-import okka_bones
 from her_play import carried
 from light_show import BACK, Light
-from okka_moves import MOVES
 
 
 def at(light, much, skeleton, pose):
     turns, places, sizes = skeleton.pose(pose)
-    turned, moved = carried(much, turns, places, skeleton.at_rest, okka_bones.PARENTS)
+    turned, moved = carried(much, turns, places, skeleton.at_rest, skeleton.parents)
     q = np.einsum('nij,nj->ni', turned, light.places) + moved
-    for name, size in zip(('glad', 'shut', 'spoon'), sizes):
-        bone = okka_bones.NAMES.index(name)
+    for name, size in zip(skeleton.grown, sizes):
+        bone = skeleton.names.index(name)
         who = much[:, bone] > .5
         q[who] = places[bone] + (q[who] - places[bone]) * size
     return q, turned
 
 
-def main(out, words):
+def main(out, hero, words):
     given = dict(word.split('=') for word in words if '=' in word)
     fine, down, black = float(given.pop('fine', 8)), float(given.pop('down', 56)), given.pop('black', '0') != '0'
     sides = [float(v) for v in given.pop('from', '0').split(',')]
-    light, skeleton = Light('okka'), okka_bones.Skeleton()
-    much, rows = okka_bones.weights(skeleton, light), []
+    light, skeleton, moves = Light(hero), importlib.import_module(f'{hero}_bones').Skeleton(), importlib.import_module(f'{hero}_moves').MOVES
+    much, rows = skeleton.weights(light), []
     for name, moments in given.items():
         row = []
         for t in moments.split(','):
-            q, turned = at(light, much, skeleton, MOVES[name]['pose'](float(t)))
+            q, turned = at(light, much, skeleton, moves[name]['pose'](float(t)))
             row += [light.seen((side, down), fine, q, turned) for side in sides]
         rows.append(row)
     lines = []
@@ -45,4 +44,4 @@ def main(out, words):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2:])
+    main(sys.argv[1], sys.argv[2], sys.argv[3:])

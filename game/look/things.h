@@ -46,7 +46,7 @@ void add_ledge_end(const Thing& ledge, int side, Corners& to);
 // A stone that lies loose, half sunken into what the wind has left
 void add_loose(double x, double y, double z, double r, double own, Corners& to);
 
-// The logs and stumps around the fire of the camp, one after the other. `back` is where its turn is: whoever sits on it has to come after it.
+// The logs and stumps around the fire of the camp and at the mill, one after the other. `back` is where its turn is: whoever sits on it has to come after it.
 struct CampWood {
     Point at;
     double back = 0;

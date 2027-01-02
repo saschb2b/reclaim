@@ -27,7 +27,7 @@ MATTERS = {
 
 # Wide at the shoulders and narrow enough at the waist that one sees the ground between her and her elbows. The head is smaller than Taper's, or nobody would see how wide she is
 BUILD = dict(HERS, hips=9.0, neck=15.1, head=6.6, leg=(3.85, 3.75), arm=(4.80, 4.45), shoulder=3.55, ribs=(2.40, 1.62, 1.80), waist=(1.62, 1.36, 1.50), pelvis=(2.10, 1.60, 1.45), hip=(1.35, 1.45, 1.50), seat=1.15, bust=1.12, joint=1.55,
-             thigh=(1.42, 1.02), calf=1.05, ankle=.70, neck_thick=.135, hand=1.27, upper=(.74, .58), fore=(.72, .46), deltoid=1.00, girdle=(.92, .82), slope=(.68, .66, .56, .44), foot=(4.5, 1.30))
+             thigh=(1.42, 1.02), calf=1.05, ankle=.70, neck_thick=.135, hand=1.27, upper=(.74, .58), fore=(.72, .46), deltoid=1.00, girdle=(.92, .82), slope=(.68, .66, .56, .44), foot=(5.1, 1.18))
 
 NEUTRAL = dict(hips=(0, 0, 0), below=(0, 0, 0), above=(0, 0, 0), head=(0, -4, 0), neck=(0, -.55, .15), feet=((2.1, 0, 0), (-2.1, 0, 0)), toes=((.24, -1, 0), (-.24, -1, 0)), knees=((.12, -1, 0), (-.12, -1, 0)),
                left=((9.4, -.2, 7.2), (0, -1, -.05), (.72, -.05, -.69), (.2, 1, .1)), right=((-9.4, -.2, 7.2), (0, -1, -.05), (-.72, -.05, -.69), (-.2, 1, .1)), fingers={1: .35, -1: .35})
@@ -276,7 +276,7 @@ def build(pose='neutral', **more):
     cut.begin('apron')
     cut.cloth(front, .16, linen, 'apron hem')
     for s in two:
-        shape, sole, _ = w.boot(s, .22)
+        shape, sole, _ = w.shoe(s, .22)
         l = w.legs[s]
         around = [l['ankle'], l['knee'], l['foot'], l['foot'] + l['way'] * w.b['foot'][0] * .75]
         put(cut, f'boot{s}', shape, around, 2.0, 'boots', .13)

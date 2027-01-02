@@ -605,6 +605,7 @@ std::vector<CampWood> camp_wood(const Land& land) {
     };
     for (const auto& [from, along] : kLogs) lies(from, std::min(from.y, along.y), [&, from = from, along = along](Modeller& to) { add_log({along.x - from.x, along.y - from.y}, to); });
     for (const Point& seat : kStumps) lies(seat, seat.y, [](Modeller& to) { add_stump(to); });
+    for (const Point& seat : kAtWheel) lies({seat.x - kFire.x, seat.y - kFire.y}, seat.y - kFire.y, [](Modeller& to) { add_stump(to); });
     return all;
 }
 

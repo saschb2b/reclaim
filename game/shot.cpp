@@ -18,7 +18,7 @@
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
-//   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
+//   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1. So do fenna=, tjark= and jelle=)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
 //   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)
@@ -444,15 +444,16 @@ int main(int argc, char** argv) {
             if (rules.hat.wearer == State::Hat::kNobody) rules.hat.at = {number("hat_x", 380), number("hat_y", 270)}, rules.hat.height = number("hat_up", 0);
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
         }
-        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || !play.empty();
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || given.count("fenna") || given.count("tjark") || given.count("jelle") || !play.empty();
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
-            if (given.count("okka")) {  // X:Y:DEGREES:SITS
+            constexpr std::pair<const char*, reclaim::Person::Kind> kCamp[] = {{"okka", reclaim::Person::kOkka}, {"fenna", reclaim::Person::kFenna}, {"tjark", reclaim::Person::kTjark}, {"jelle", reclaim::Person::kJelle}};
+            for (const auto& [name, kind] : kCamp) {
                 double x = 0, y = 0, way = 90;
                 int sits = 0;
-                std::sscanf(word("okka", "").c_str(), "%lf:%lf:%lf:%d", &x, &y, &way, &sits);
-                for (reclaim::Person& one : posed.people) if (one.kind == reclaim::Person::kOkka) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = false;
+                if (std::sscanf(word(name, "").c_str(), "%lf:%lf:%lf:%d", &x, &y, &way, &sits) < 2) continue;  // X:Y:DEGREES:SITS
+                for (reclaim::Person& one : posed.people) if (one.kind == kind) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = false, one.inside = false;
             }
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
             put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);

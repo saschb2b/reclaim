@@ -279,6 +279,39 @@ class Person(Body):
         return shape, without(0.08, sole, arch), top
 
 
+    def shoe(self, turned, high=.40, tight=1.0):
+        """A laced work boot: a shaft that is narrower than the foot, a heel, a hollow before it, an instep that falls to the laces, a toe cap. From above one has to see which way it points. The
+        leather up to `high` of the shin, its sole with a heel of its own, and where the shaft ends. Somebody who walks on two round clubs is a toy."""
+        b, l = self.b, self.legs[turned]
+        long, half = b['foot']
+        way, up = l['way'], l['up']
+        ways = np.stack([np.cross(way, up), way, up], axis=1)
+        there = lambda x, y, z: l['foot'] + ways @ vec(x, y, z)
+        # From the heel to the tip: how far along, how wide, how high, and how far it leans to the inside, as a foot does
+        rows = np.array([(-.315, .30, .86, 0), (-.27, .62, 1.30, 0), (-.16, .74, 1.55, 0), (.00, .70, 1.62, .0), (.14, .74, 1.34, .02), (.28, .90, 1.08, .05), (.42, 1.0, .92, .07), (.55, .92, .86, .09), (.67, .68, .76, .11), (.755, .34, .54, .12)])
+        y, wide, tall, lean = rows[:, 0] * long, rows[:, 1] * half, rows[:, 2], -turned * rows[:, 3] * half * 2
+
+        def last(more):
+            def far(p):
+                q = (p - l['foot']) @ ways
+                w, h, x = np.interp(q[:, 1], y, wide) + more, np.interp(q[:, 1], y, tall) + more, q[:, 0] - np.interp(q[:, 1], y, lean)
+                k = ((np.abs(x) / w) ** 2.4 + (np.maximum(q[:, 2], 0) / h) ** 2.4) ** (1 / 2.4)
+                return np.maximum((k - 1) * np.minimum(w, h) * .9, np.maximum(q[:, 1] - y[-1] - more, y[0] - more - q[:, 1]))
+            return far
+        r, top = b['ankle'] * tight, l['ankle'] + (l['knee'] - l['ankle']) * high
+        heel = l['ankle'] + up * -.25 - way * .10
+        shaft = both(.35, limb(heel, l['ankle'] + up * .55, r + .20, r + .12), limb(l['ankle'] + up * .55, top, r + .12, r + .34))
+        leather = both(.55, last(0), shaft)
+        cap, laces = there(0, long * .47, 0), [there(s * .26 * half, long * t, z) for t, z in ((.33, 1.03), (.20, 1.28)) for s in (1, -1)]
+        edge = lambda p: np.abs((p - cap) @ way + .12 * ((p - cap) @ ways[:, 0]) ** 2)  # the toe cap is a second leather, a little higher
+        shape = lambda p: leather(p) - .05 * smooth(-.05, .05, (p - cap) @ way + .12 * ((p - cap) @ ways[:, 0]) ** 2) + .05 * np.exp(-(edge(p) / .09) ** 2)
+        shape = without(.10, shape, limb(laces[0], laces[1], .07), limb(laces[2], laces[3], .07))
+        shape = within(.06, shape, side(there(0, 0, .30), -up), side(top, top - l['ankle']))
+        rim = within(.05, last(.13), side(there(0, 0, .0), -up), side(there(0, 0, .36), up))
+        hollow = ball(there(0, long * .10, -.02), (half * 2, long * .115, .26), ways)
+        return shape, without(.05, rim, hollow), top
+
+
 def band(shape, more, at, way, high, k=0.07):
     """A ring around something, `high` along `way` and standing out by `more`."""
     at, way = vec(*at), unit(way)
