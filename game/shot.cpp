@@ -16,6 +16,7 @@
 //   play=SECONDS:STATE:SPEED:DEGREES:SIGN,... play_x= play_y= (one of the pack alone, which does this from there, one after the other. What comes after the state may be left out. SIGN: what it has noticed, by its number in Beast::Why)
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
+//   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
 #include <algorithm>
@@ -313,10 +314,16 @@ int main(int argc, char** argv) {
         }
         if (given.count("wake") && !given.count("runs")) rules.wake = wake;
         if (given.count("rain") || given.count("wet")) rules.wet = wet, rules.rain = rain, rules.clouds = clouds;
-        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || !play.empty();
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || !play.empty();
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
+            if (given.count("okka")) {  // X:Y:DEGREES:SITS
+                double x = 0, y = 0, way = 90;
+                int sits = 0;
+                std::sscanf(word("okka", "").c_str(), "%lf:%lf:%lf:%d", &x, &y, &way, &sits);
+                for (reclaim::Person& one : posed.people) if (one.kind == reclaim::Person::kOkka) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = false;
+            }
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
             put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);
             if (!play.empty()) {

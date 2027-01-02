@@ -32,10 +32,13 @@ def feels(feeling):
 
 
 def mask(area, feeling):
-    """The front of her face with this feeling as a net of places and triangles, so little before the other one that nobody sees it."""
-    wide, low, high, across, up = area
     w = person()
-    face = her.Old(**dict(FACES['her'], **her.FELT[feeling], neck_form=w.neck_in_head()))
+    return masked(area, her.Old(**dict(FACES['her'], **her.FELT[feeling], neck_form=w.neck_in_head())), w)
+
+
+def masked(area, face, w):
+    """The front of this face on this body as a net of places and triangles, so little before the other one that nobody sees it."""
+    wide, low, high, across, up = area
     round_, z = np.meshgrid(np.radians(np.linspace(-1, 1, across + 1)), np.linspace(low, high, up + 1))
     round_ = round_ * np.interp(z, (.05, .11, .20, .30), (26, 42, 60, wide)).clip(0, wide)  # narrow at the chin, or it would go on along her neck
     out = np.column_stack([np.sin(round_.ravel()), -np.cos(round_.ravel()), np.zeros(round_.size)])
