@@ -29,7 +29,15 @@ These five things, and nothing else.
 - **Another one** heard it by message and was [alone with it in a hotel room](https://lithub.com/jen-mediano-on-letter-writing-losing-touch-and-second-hand-mourning). Here Okka is not alone, and Taper eats with her.
 - **Too little water.** In a dry year in Nepal ["one family gets only one gagri (traditional water pot) water per day"](https://kathmandupost.com/national/2016/03/28/mugu-parched-as-prolonged-drought-dries-water-sources). Here it is one cup for each of them for the night.
 
-A helper has read these three pages for me. I have not found an account of somebody who brings such news to a stranger.
+A helper has read these pages and the ones about the holes for me. I have not found an account of somebody who brings such news to a stranger.
+
+## Where the water comes from
+
+The four have dug a hole in the bed of the lake, at the last mud. During the day a little water seeps into it, and at night the hills drink it up. So the camp and the hills want the same last water. Tjark digs the hole out again every morning.
+
+People in the north of Kenya dig such holes in a dry river. They go down ["just a couple of feet before clean water seeps up through the sand"](https://ewasolions.org/water-for-wildlife/). Elephants come every night and push the sand back in, "and we often have to re-dig the entire hole the next day". These holes were dug for the animals. Others [dig them for themselves](https://thewaterproject.org/community/?p=223228).
+
+It fits [the first night](FIRST-NIGHT.md#nest): one hill drinks the last mud dry, and the other one has its head in a hole. That is the hole of the camp. The three small ones were lying below it.
 
 ## Who wants what
 
@@ -78,8 +86,7 @@ Fenna runs past two people who are at work, and she points at them. Both look up
 - **Tjark** stands between four posts. He holds up a beam with his shoulder and tries to reach his hammer with one foot.
 - **Jelle** kneels in a dry ditch beside a mill and greases the axle of the wheel. He pushes the wheel, and it turns half a round and stops.
 
-> **Fenna:** That's my dad. He's building a barn, and he won't let me hold anything.
-> **Fenna:** And that's Jelle. He greases his wheel every day, but there's never any water.
+> **Fenna:** That's my dad. He's building a barn. And that's Jelle. He greases his wheel every day, but there's no water.
 
 **The player:** walks past them. Whoever stops beside one of them can [help him](#for-whoever-has-time) now or later.
 **If not:** Fenna waits beside Okka's house and waves.
@@ -91,7 +98,7 @@ It begins when Taper comes round the corner of Okka's house. Okka has her back t
 > **Okka:** Rike? Is that you?
 > **Taper:** No, I'm Taper. Who's Rike?
 > **Okka:** She was my best friend. That's her hat.
-> **Taper:** It was my gran's. Her name's Henrike.
+> **Taper:** It's my gran's. Her name's Henrike.
 > **Okka:** Then you're her granddaughter! Where is she? Is she coming?
 
 She puts down the bowl, walks past Taper and looks along the way. Nobody else is on it.
@@ -123,7 +130,7 @@ She wipes her face with the wet cloth, picks up the bowl and goes to the fire.
 
 ### PutHerDown
 
-Five stools stand beside the fire, all on its right side. The dog lies under the fifth one. The wind has turned by now and blows the smoke away to the left. Fenna sits down beside the fifth stool and looks at the jar.
+Five stools stand to the right of the fire, and the wind blows the smoke away to the left. The dog lies under the last stool, because nobody ever sits there. Fenna sits down on the one next to it and looks at the jar.
 
 > **Fenna:** Is that your gran in there?
 > **Taper:** Yes. I should have told you when you asked me.
@@ -136,9 +143,13 @@ It gets dark from now on.
 
 ### OneCupEach
 
-Okka fills four cups out of a jug and gives one to each of the others. She pushes the last one, her own, over to Taper. Taper shakes her head and points at the bottle on her bag. Then Okka turns the jug upside down over the pot. Two drops fall out.
+Okka fills four cups out of a jug, one for each of the four. She holds out her own to Taper. Taper shakes her head and points at Harm's bottle on her bag, so Okka keeps her cup. Then she turns the jug upside down over the pot. Two drops fall out.
+
+A spade leans beside Tjark's stool, and the clay on it is still wet.
 
 > **Okka:** That's one cup each until morning. The beans will have to do without.
+> **Taper:** Is that all the water you've got?
+> **Tjark:** It's all that came up in our hole in the lake today. At night the hills drink the rest.
 
 **The player:** holds the button, and Taper pours out of Harm's bottle into the pot. If they let go she stops, and they can go on. When only a finger of water is left, Okka lays her hand on the bottle.
 **If not:** everybody eats hard beans. Taper drinks out of her bottle with them, until a finger is left.
@@ -149,10 +160,10 @@ Whoever pours only a little drinks the rest with the meal. So a finger is always
 
 ### NotUpThere
 
-Everybody has a bowl on their knees. Fenna's cup stands on the ground in front of the jar, and it is still full.
+Everybody has a bowl on their knees. Fenna's cup stands on the ground between the stools and the fire, and it is still full.
 
 > **Jelle:** These are the first soft beans I've had this month.
-> **Taper:** Okka, how do I get up to the old spring? Gran asked me to take her there.
+> **Taper:** Okka, I want to take Gran up to the old spring tomorrow. She asked me to.
 > **Okka:** I don't want anybody to go up there.
 > **Taper:** Because of the hills?
 > **Okka:** Because of them, too. We bury our people here, beside the houses. She could lie next to my mother.
@@ -160,8 +171,8 @@ Everybody has a bowl on their knees. Fenna's cup stands on the ground in front o
 
 Okka puts down her spoon.
 
-> **Taper:** Can we talk about it tomorrow?
-> **Okka:** Yes. Tomorrow.
+> **Taper:** Can we talk about it in the morning?
+> **Okka:** Yes. In the morning.
 
 Jelle says his line only if Taper has poured.
 
@@ -174,12 +185,10 @@ Jelle says his line only if Taper has poured.
 
 It begins when it is nearly dark. Something heavy scrapes over dry ground, far away on the right. Nobody turns round. They all sit with their backs to it. Tjark, Jelle and Okka lay a hand over their cups.
 
-> **Tjark:** Cover your cups. They're on their way down to the lake.
-> **Taper:** Is there any water left in it?
-> **Tjark:** Only a bit of mud. They'd much rather have ours.
+> **Tjark:** They're on their way down to the lake. Cover your cups, they can smell water.
 > **Fenna:** There are six of them. Nobody goes to bed before the last one's gone past.
 
-The dog gets up and wants to growl. Fenna holds its muzzle shut with both hands. Now nobody has a hand on her cup.
+The dog gets up and wants to growl. Fenna holds its muzzle shut with both hands. Now nobody has a hand on Fenna's cup.
 
 > **Fenna:** My cup!
 
@@ -187,6 +196,8 @@ The dog gets up and wants to growl. Fenna holds its muzzle shut with both hands.
 **If not:** Okka bends over and does it.
 
 ### SixGoPast
+
+**Camera:** it goes down beside the fire and looks to the right. The cup with Taper's hand on it is large in front. Behind it sit the others with the light on their faces, and behind them the hill stands at the edge of the light. Nobody at the fire turns round, so only the player sees it.
 
 On the right, at the edge of the light, the hills go over the old boards, one behind the other. They are dark mounds as high as Taper's shoulder, with grass on top and roots hanging down. One can count them by ear, too: each makes the boards knock once. The fifth has gone past, and then it is quiet for about five seconds.
 
@@ -198,8 +209,6 @@ Then the sixth one comes, and it is in a hurry. The grass on its back is flat on
 **If not:** the hill takes one step towards the cup, and then another one. Then Okka lays her hand on it. Nothing gets spilled, and nobody gets hurt on this evening.
 
 The wind comes back, and the hill trots after the others. Tjark breathes out.
-
-**Camera:** it goes down behind the stools. The cup with Taper's hand on it is large in front, and the hill is behind it in the dark.
 
 ### GoodNight
 
@@ -237,7 +246,13 @@ It begins at the door of the house. Through the open door one sees the fire, and
 
 The picture gets dark for two seconds. Then the fire has burned low, Okka's stool is empty, and the dog lies beside the jar. The wind blows from the lake and brings a scraping. In between something very small squeaks. From here on it is [the first night](FIRST-NIGHT.md#digging).
 
-Whoever stays at the fire does not see the picture get dark. The scraping begins when Okka's light has gone out.
+If Taper has stayed at the fire, the scraping begins as soon as Okka's light has gone out.
+
+## Holding Dodge
+
+As in the first night, holding Dodge for one second jumps to the next thing that the player has to do. These are `TellHer`, `OneCupEach`, `CoverYourCups` and `Bed`, in this order.
+
+What lies in between counts as done. The jar stands beside the stool, and a finger of water is left in the bottle. `TellHer` still waits for the button, so nobody skips the news by mistake.
 
 ## For whoever has time
 
@@ -283,22 +298,30 @@ For somebody who does not dawdle. I have counted three seconds for each line, an
 - **Fenna:** breaks twigs, points, and holds the dog's muzzle with both hands.
 - **Okka:** wrings out a cloth, tips a bowl, lays her hand on the jar, and mends.
 - **Tjark and Jelle:** hold up a beam, and grease a wheel that turns half a round.
-- **Things:** four cups, a jug, a pot, five bowls, and the bottle with a level of water that one can see.
+- **The camera beside the fire:** `concepts` draws the picture first. Then `rooms` builds it with the function for "One last sip".
+- **Things:** four cups, a jug, a pot, five bowls and a spade with wet clay on it. One has to see how much water is in the bottle.
 - **Sound:** boards that knock once for each hill, and the breath of the sixth. Okka's voice from far away, without words.
 - **Saved are** that Okka knows it, where the jar stands and how much water is left. The beam and the wheel are saved as well.
 
 ## What may go wrong
 
-- **It is a lot of talk before the first hill comes near.** If testers get impatient, `PastTheOthers` loses its two lines first.
+- **It is a lot of talk before the first hill comes near.** If testers get impatient, `PastTheOthers` loses its line first.
 - **The hand over the cup** may look as if Taper wants to take it away. Tjark says "Cover your cups" first, and three others do it before the player has to.
 - **The sixth hill must not look like a fight.** Nothing may light up on the screen, and the button for the knife does nothing while Taper sits.
+- **Somebody may wonder why the hills don't simply take the cups.** They stay away from the fire. At `SixGoPast` one has to see that the light stops them.
+
+## What two readers said
+
+Two Claudes that knew nothing else told it back. No person has read it yet.
+
+- **Both say the same** about what Okka and Taper want, and about where the water comes from. Both know why the hills get up and why the sixth one stops. They found the sixth hill by the wind and the smoke.
+- **Both noticed** that Okka has another reason and does not say it. Both want to know what happened between her and Rike, and what squeaks down at the lake.
+- **Both were a little impatient** in `PastTheOthers`. It had two lines and has one now.
+- **Both stopped** at the cups and at the end of `Bed`, and one of them at the stools and at the camera. I have written these places again, and nobody has read them since.
 
 ## What changes on other pages
 
-Nothing of this is changed yet. It waits until the page is decided.
-
-- **[The circle](THE-CIRCLE.md#what-gran-did)** lets Okka say "It was the night my mother died." That moves to the next day.
-- **[The people](PEOPLE.md#taper)** let Taper answer "No. She didn't tell me." on the first evening. That moves to the next day as well.
+- **[The circle](THE-CIRCLE.md#what-gran-did)** and **[the people](PEOPLE.md#taper):** "It was the night my mother died." and "No. She didn't tell me." belong to the next day now.
 - **[The evening](EVENING.md)** keeps its rule for every other evening. Only on this one the sixth hill stops and the wind turns before supper.
 - **The old lines** in [the first walk](FIRST-WALK.md) and in [what the camp says about Gran](ABOUT-GRAN.md) have no place any more.
 
