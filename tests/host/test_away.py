@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -19,15 +20,15 @@ WORKFLOW = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
 
 class GitHub:
     """Answers as GitHub does, and remembers what it was asked."""
-    def __init__(self, laid=False, ends='success', knows=True):
-        self.laid, self.ends, self.knows, self.going, self.calls = laid, ends, knows, False, []
+    def __init__(self, laid=False, ends='success', knows=True, says=''):
+        self.laid, self.ends, self.knows, self.says, self.going, self.calls = laid, ends, knows, says, False, []
 
     def __call__(self, *words, may_fail=False):
         words = [str(word) for word in words]
         self.calls.append(words[:2] if words[0] != 'api' else ['api'])
         if words[:2] == ['workflow', 'run']:
             self.going, self.ref = self.knows, words[words.index('--ref') + 1]
-            return '' if self.knows else None
+            return self.says if self.knows else None
         if words[:2] == ['run', 'download']:
             for name in ('shot', 'reclaim'):
                 (Path(words[-1]) / (name + away.SYSTEMS[sys.platform][1])).write_bytes(b'program')
@@ -53,11 +54,20 @@ class AwayTests(unittest.TestCase):
             self.addCleanup(patch.stop)
 
     def ask(self, hub, names=('shot',), changed='', heads=f'{COMMIT}\trefs/heads/land/straw', of='HEAD'):
-        answers = {'fetch': '', 'rev-parse': COMMIT, 'status': changed, 'ls-remote': heads}
+        answers = {'fetch': '', 'status': changed, 'ls-remote': heads}
+
+        def git(*words, **_):
+            if words[0] == 'rev-parse':
+                return COMMIT if words[-1] != 'HEAD' or of == 'HEAD' else 'f' * 40
+            if words[0] == 'archive':
+                with zipfile.ZipFile(words[2].partition('=')[2], 'w') as pack:
+                    pack.writestr('game/words.md', f'the words of {words[3]}')
+            return answers.get(words[0])
+
         said = io.StringIO()
         with mock.patch.object(away, 'gh', hub), contextlib.redirect_stdout(said):
             try:
-                result = away.main(self.root, lambda *words, **_: answers[words[0]], 'some/where', list(names), of)
+                result = away.main(self.root, git, 'some/where', list(names), of)
             except SystemExit as stop:
                 result = str(stop.code)
         return result, said.getvalue()
@@ -70,6 +80,10 @@ class AwayTests(unittest.TestCase):
         calls = len(hub.calls)
         self.assertEqual(self.ask(hub, ('shot', 'reclaim'))[0], 0)
         self.assertEqual(len(hub.calls), calls, 'what lies here is not asked for again')
+
+    def test_a_newer_program_says_which_run_it_is(self):
+        hub = GitHub(says='https://github.com/some/where/actions/runs/88')
+        self.assertIn('/runs/88', self.ask(hub)[1])
 
     def test_what_somebody_has_built_is_only_brought(self):
         hub = GitHub(laid=True)
@@ -95,6 +109,14 @@ class AwayTests(unittest.TestCase):
         self.assertIn('newest `main`', self.ask(GitHub(knows=False))[0])
         self.assertNotIn(['workflow', 'run'], hub.calls)
         self.assertEqual(self.ask(GitHub(), changed=' M game/look/hat.cpp', of='origin/main')[0], 0, 'an older commit has nothing to do with what is changed here')
+
+    def test_another_commit_brings_its_models_and_words(self):
+        folder = self.root / '.build/github' / COMMIT[:8]
+        self.assertNotIn('RECLAIM_FILES', self.ask(GitHub())[1])
+        for _ in range(2):  # the programs are here already, and the second time the files are, too
+            self.assertIn(f'export RECLAIM_FILES={(folder / "game").as_posix()}', self.ask(GitHub(), of='origin/main')[1])
+            self.assertEqual((folder / 'game/words.md').read_text(), f'the words of {COMMIT}')
+        self.assertFalse((folder / 'game.zip').exists())
 
     def test_only_the_last_few_stay(self):
         for at in range(7):

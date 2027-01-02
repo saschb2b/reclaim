@@ -8,7 +8,7 @@ import time
 
 SYSTEMS = {'win32': ('Windows', '.exe'), 'linux': ('Linux', '')}
 LOOK, LONGEST = 15, 40 * 60  # seconds. Everybody here shares 5,000 questions in an hour
-KEEP = 4  # folders of 120 MB
+KEEP = 4  # folders of 120 MB at most
 SOURCES = ('game', 'engine', 'CMakeLists.txt', 'tools/sdl2.sh')  # what the programs are made of
 
 
@@ -40,15 +40,17 @@ def went_wrong(place, run):
 
 
 def asked(place, commit, branch, system):
-    """Starts a build without tests, and gives its run as soon as it has a number."""
-    if gh('workflow', 'run', 'ci.yml', '--repo', place, '--ref', branch, '-f', f'programs={system}', may_fail=True) is None:
+    """Starts a build without tests, and gives its run."""
+    said = gh('workflow', 'run', 'ci.yml', '--repo', place, '--ref', branch, '-f', f'programs={system}', may_fail=True)
+    if said is None:
         sys.exit(f'GitHub did not start. Is `gh` signed in, and does {branch} have the newest `main`?')
-    for _ in range(12):
+    run = re.search(r'/runs/(\d+)', said)
+    for _ in range(0 if run else 12):  # an older `gh` does not say which one it is
         time.sleep(5)
-        run = at_work(place, commit)
-        if run:
-            return run
-    sys.exit(f'The run did not come. {branch} may have moved on, so ask again.')
+        if at_work(place, commit):
+            break
+    run = run[1] if run else at_work(place, commit)
+    return run or sys.exit(f'The run did not come. {branch} may have moved on, so ask again.')
 
 
 def wait(place, commit, branch, name, system):
@@ -75,6 +77,16 @@ def tidy(folder, newest):
     old = [one for one in folder.iterdir() if one.is_dir() and re.fullmatch(r'[0-9a-f]{8}', one.name) and one != newest]
     for one in sorted(old, key=lambda one: one.stat().st_mtime, reverse=True)[KEEP - 1:]:
         shutil.rmtree(one, ignore_errors=True)
+
+
+def files_of(git, commit, folder):
+    """The folder `game` of another commit. Its programs do not know the models and words that lie in yours."""
+    if not (folder / 'game').is_dir():
+        pack = folder / 'game.zip'
+        git('archive', '--format=zip', f'--output={pack}', commit, 'game')
+        shutil.unpack_archive(pack, folder)
+        pack.unlink()
+    print(f'export RECLAIM_FILES={(folder / "game").as_posix()}')
 
 
 def main(root, git, place, names, of):
@@ -109,4 +121,6 @@ def main(root, git, place, names, of):
         tidy(folder.parent, folder)
     for name in names:
         print((folder / (name + end)).relative_to(root).as_posix())
+    if commit != git('rev-parse', 'HEAD'):
+        files_of(git, commit, folder)
     return 0

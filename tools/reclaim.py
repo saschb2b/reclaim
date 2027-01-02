@@ -141,7 +141,7 @@ def main(words=None):
         parser.error('--of goes with --github.')
     if given.does == 'heavy' and given.short:
         given.names.insert(0, '--short')
-    if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time'):
+    if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time') and not getattr(given, 'github', False):
         import places
         places.priority(given.does, getattr(given, 'names', []))
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
