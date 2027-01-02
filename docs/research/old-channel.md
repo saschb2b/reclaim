@@ -96,3 +96,66 @@ Question 2 is answered by `rules_bridge`: a program gets through on each way, by
 - Flat stones lead from the road into the bed.
 
 **What still fails:** dark, by day under an empty sky, is below 0.15. Even a black bed would not bring it there, because the bed is only 7 % of the picture. The rest is the sand of the road. It is open and lit so that one sees the hills come, and nobody should fill it with things. We tried three rocks beside it. They brought 0.01, and their tails of sand lay across the bed. A higher bank west of the road could throw the shade that is missing. It would move the ways of the six, so it belongs to the large land and to `maps`.
+
+## Gate 2, once more, 2 January 2027: back
+
+The answer of somebody else, on the pictures of e5cd2900. They got this page without the answer above.
+
+> **Judgement of the old channel: it goes back to step 2.** I answered BEFORE from the nine single pictures, before I opened the sheet or the page.
+>
+> **BEFORE**
+>
+> **3.**
+> - **Where I would go:** into the dark mouth under the slab, because Taper stands there. The second way is over the slab, from the sand at lower left to the sand at upper right.
+> - **What I see first:** the pale top of the slab, then the hat. The hat covers part of the mouth.
+> - **What holds it up:** the slab and the two wall lines. In grey the slab reads as a tilted floor or roof, not as a bridge. The bed is clear for a short way only and fades out at lower right.
+>
+> **4.**
+> - **The choice:** over or under. I see no price on either way.
+> - **The law:** I see no wind. No grass leans clearly, and no sand lies against one side. I took water for the law.
+>
+> **5.**
+> - **Where one fights:** there is room for four on the open sand at lower left and upper right, but not in the bed.
+> - **In the awake pictures:** the middle creature sits in the near wall.
+> - **What could go:** the two loose blocks at far right, and the scrap of wall at the bottom right edge.
+>
+> **AFTER**
+>
+> **1. Failed.**
+>
+> | Dry, by day | Dark | Light |
+> | --- | --- | --- |
+> | Empty sky | 0.10, needs 0.15 | 0.55, exactly at the limit |
+> | Middle of five clouds | 0.10, needs 0.30 | 0.49, at most 0.40 |
+> | 640x480, empty sky | 0.08, needs 0.15 | 0.58, at most 0.55 |
+>
+> My eyes agree: the only strong dark is the short piece of bed at the bridge. Two pictures without red numbers are also weak:
+> - **Dry morning:** dark is 0.02, and the upper half is washed out.
+> - **Night when the water comes:** bed and arch sink into black, and only the slab is left.
+>
+> **2. Not shown.** Neither the sheet nor the page has a result of a walk through. I do not count this as passed.
+>
+> **6. Where my answers differ from the page:**
+> - **First sight:** the page says the arch, dark in a light wall, then the way down. I see the roadway from above. The arch is a sliver, and no way down stands out.
+> - **What stays quiet:** the page says the roadway. It is the brightest and most patterned surface here.
+> - **The law:** the page says wind, shown by sand on the western kerb and along the floor. I see neither. Only the leaning plants are marked as wished.
+> - **The price:** the page says dry skins that crackle, with a bare strip along the wall. I see paving from edge to edge, and no skins.
+> - **Cover:** the page says the bed hides her for about 70 on each side. The near wall looks like a low, broken kerb, and at lower right the floor runs level into the land.
+> - **The line:** the page says straight and drawn by people. I see a bent line that falls apart at lower right. The page's own photographs show edges that go on without a gap.
+> - **The road:** I cannot tell it from the sand. The flat stones run along the kerb, not onto the bridge.
+> - **Long after:** the page has a full bed and a leaf to ride (wished). She stands in it no deeper than her shins, and the water spills past the line of the bed at lower right.
+>
+> What agrees: two ways, the walls as support, a darker floor, a damp floor without standing water when the water comes, and roughly the width for three.
+>
+> **7. What only gets good with plants:**
+> - **The dark:** "long after, day" just reaches 0.15, helped by the big shadow of the leafy tree at upper left. Dry, the banks and walls do not give enough.
+> - **The edge:** at lower right, reeds and water cover a bank that is not there.
+>
+> I take step 2 to be the rough shape, because the page says only gate 1 is on.
+>
+> BACK TO STEP 2, BECAUSE in dry-day.png the channel loses its depth and its near wall right of the two loose blocks, where the paving runs level into the sand, so there is neither a hiding bed nor enough dark.
+>
+> Do not touch: the crossing of over and under, the dark mouth with the bright hat in front of it, and the dark floor beside the bridge.
+> Could not judge: whether the ways can be walked, whether the bed really hides her, sound, the pair on the bridge, and anything that moves, wind included.
+
+Both answers point at the same place. The bed is only 2.5 deep there, because that is where one gets down from the road. This is the second "back" at this gate, so the lead decides.
