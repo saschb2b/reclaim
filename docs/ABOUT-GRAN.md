@@ -1,6 +1,6 @@
 # What the camp says about Gran
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. The new ones stand in the script [on the heath](ON-THE-HEATH.md#2-at-the-fire-before-sunset). The people change as well: they will say that they are sorry, and they are no longer told apart by a trick of speech. Build nothing from this page.
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. The people change as well: they will say that they are sorry, and they are no longer told apart by a trick of speech. Build nothing from this page.
 
 29 December 2026, by `story`. The lead has decided it so. The owner has not read it yet, and the talks are built with these old lines until the new ones are there. It is for the first day at the camp on the heath, before the water comes. Taper wears Gran's hat and has her in a jar.
 
