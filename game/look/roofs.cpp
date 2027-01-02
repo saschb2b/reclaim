@@ -74,8 +74,8 @@ public:
 
     // Every few stalks lie in a bundle, and those are deeper or higher than the ones beside them.
     double relief(double along, double down) const {
-        const double one = noise(along / 0.8, down * 2.2 + roof_.own, 614) - 0.5, few = noise(along / 2.3, down * 3.1 + roof_.own, 626) - 0.5, bundle = noise(along / 6.5, down * 1.7 + roof_.own, 615) - 0.5;
-        return (1.0 * one + 0.55 * few + 0.7 * bundle) * smooth(0, 0.12, down);
+        const double one = noise(along / 0.8, down * length_ / 14 + roof_.own, 614) - 0.5, few = noise(along / 2.3, down * length_ / 11 + roof_.own, 626) - 0.5, bundle = noise(along / 6.5, down * length_ / 18 + roof_.own, 615) - 0.5;
+        return (0.9 * one + 0.30 * few + 0.22 * bundle) * smooth(0, 0.12, down);
     }
 
     // One layer of it between these places along the eaves and down the slope. `lies(along, down)` is how far above the skin it is. It
@@ -129,6 +129,7 @@ private:
 
     const Roof roof_;
     const double ridge_, deep_, round_;
+    const double length_ = down();  // of its stalks
     std::vector<Vector> line_;
     std::vector<double> far_;
 };
@@ -137,12 +138,12 @@ private:
 
 void add_roof(const Roof& roof, Modeller& to) {
     const Skin skin(roof);
-    const double own = roof.own, coarse = to.is_fine() ? 1 : 2.2, around = skin.around(), side = (roof.front - roof.back) * 0.4;
+    const double own = roof.own, coarse = to.is_fine() ? 1 : 2.2, around = skin.around(), side = (roof.front - roof.back) * 0.4, long_ = skin.down();
     const auto flat = [](double, double) { return 0.0; };
     // No two bundles have had the same weather, and near the eaves it stays wet for longest.
     const auto weather = [&](double along, double down) {
-        const double stalk = 0.46 * (noise(along / 0.8, down * 2.2 + own, 616) - 0.5) + 0.26 * (noise(along / 2.3, down * 3.1 + own, 626) - 0.5);
-        return 0.98 + stalk + 0.24 * (noise(along / 17, down * 2 + own, 617) - 0.5) - 0.10 * smooth(0.7, 1.0, down) - 0.40 * smooth(1.1, 1.6, down);
+        const double stalk = 0.42 * (noise(along / 0.8, down * long_ / 14 + own, 616) - 0.5) + 0.12 * (noise(along / 2.3, down * long_ / 11 + own, 626) - 0.5);
+        return 0.98 + stalk + 0.20 * (noise(along / 17, down * long_ / 20 + own, 617) - 0.5) - 0.10 * smooth(0.7, 1.0, down) - 0.40 * smooth(1.1, 1.6, down);
     };
     const Paint old = straw(roof.is_old ? Box::kOldStraw : Box::kDaubDark, 0.98);
     // What nobody sees from the south has fewer faces.
@@ -166,9 +167,8 @@ void add_roof(const Roof& roof, Modeller& to) {
     // Moss is a flat stain with a ragged edge, most where it stays wet, and here and there a low cushion. So much of every roof has it.
     if (roof.is_old) {
         constexpr double kPart = 0.17;
-        const double long_ = skin.down();
         const auto grows = [&](double along, double down) {
-            return noise(along / 15, down * long_ / 13 + own, 620) + 0.60 * noise(along / 4.2, down * long_ / 5 + own, 621) + 0.55 * noise(along / 1.7, down * long_ / 2.6 + own, 622) + 0.16 * smooth(0.45, 1.0, down);
+            return 0.9 * noise(along / 15, down * long_ / 13 + own, 620) + 0.50 * noise(along / 3.4, down * long_ / 6 + own, 621) + 0.75 * noise(along / 1.1, down * long_ / 3.2 + own, 622) + 0.16 * smooth(0.45, 1.0, down);
         };
         std::vector<double> all;
         for (double along = back; along < around - back; along += 2.3) {
@@ -179,7 +179,7 @@ void add_roof(const Roof& roof, Modeller& to) {
         const double needs = *least;
         const auto lies = [&](double along, double down) {
             const double much = grows(along, down) - needs, cushion = smooth(0.62, 0.85, noise(along / 6, down * long_ / 6 + own, 623));
-            return much < 0 ? std::max(much * 4, -1.0) : std::min(much * 6, 1.0) * (0.35 + 1.5 * cushion + 0.5 * noise(along / 1.6, down * long_ / 1.8 + own, 627));
+            return much < 0 ? std::max(much * 4, -1.0) : std::min(much * 2.5, 1.0) * (0.22 + 0.9 * cushion + 0.25 * noise(along / 1.6, down * long_ / 1.8 + own, 627));
         };
         const auto light = [&](double along, double down) { return 0.74 + 0.42 * noise(along / 1.8, down * long_ / 2 + own, 624); };
         skin.lay(painted(Box::kMossStone, Matter::kEarth, 0.95, 0.8), back, around - back, 0.04, 1.3, 1.0 * coarse, 1.3 * coarse, lies, light, to);
