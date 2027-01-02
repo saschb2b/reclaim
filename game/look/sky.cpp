@@ -1,6 +1,8 @@
 #include "game/look/sky.h"
 #include "game/look/her_room.h"
 
+#include <string>
+#include <vector>
 #include <cstdlib>
 #include <algorithm>
 #include <cmath>
@@ -69,10 +71,27 @@ constexpr Order kOrders[] = {
 
 Order order_at(double hours) {
     hours = std::fmod(hours, 24);
+    // Trial: TRY_ROWS has hours,in_shade,key,ambient,air (11 numbers) for each row that it changes or puts in
+    static std::string was = "-";
+    static std::vector<Order> rows;
+    const char* const given = std::getenv("TRY_ROWS");
+    if (const std::string text = given ? given : ""; text != was) {
+        was = text, rows.assign(std::begin(kOrders), std::end(kOrders));
+        const char* at = was.c_str();
+        while (*at) {
+            float f[11];
+            for (float& one : f) { char* end = nullptr; one = std::strtof(at, &end); at = *end ? end + 1 : end; }
+            size_t place = 0;
+            while (place < rows.size() && rows[place].hours < static_cast<double>(f[0]) - 0.01) place++;
+            if (place == rows.size() || rows[place].hours > static_cast<double>(f[0]) + 0.01) { const Order copy = rows[place ? place - 1 : 0]; rows.insert(rows.begin() + static_cast<std::ptrdiff_t>(place), copy); }
+            Order& row = rows[place];
+            row.hours = static_cast<double>(f[0]), row.in_shade = f[1], row.key = {f[2], f[3], f[4]}, row.ambient = {f[5], f[6], f[7]}, row.air = {f[8], f[9], f[10]};
+        }
+    }
     size_t next = 1;
-    while (next < std::size(kOrders) && kOrders[next].hours <= hours) next++;
-    const Order &a = kOrders[next - 1], &b = kOrders[next % std::size(kOrders)];
-    const double end = next < std::size(kOrders) ? b.hours : 24;
+    while (next < rows.size() && rows[next].hours <= hours) next++;
+    const Order &a = rows[next - 1], &b = rows[next % rows.size()];
+    const double end = next < rows.size() ? b.hours : 24;
     const float part = static_cast<float>(smooth(0, 1, (hours - a.hours) / (end - a.hours)));
     const auto between = [&](float Order::*which) { return a.*which + (b.*which - a.*which) * part; };
     const auto mixed = [&](Colour Order::*which) { return tint(a.*which, b.*which, part); };

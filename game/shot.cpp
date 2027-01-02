@@ -23,6 +23,7 @@
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
 //   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)
 // RECLAIM_KEPT=FILE keeps what the driver has made of the shaders, so that the next picture does not wait for that.
+#include <fstream>
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -409,7 +410,19 @@ int main(int argc, char** argv) {
     bool runs = false;
     std::vector<double> took;
     bool entered = false, left = false;
+    // Trial: each line of plan= has a clock and the numbers for one of the `more` pictures
+    std::vector<std::pair<double, std::string>> plan;
+    if (std::ifstream file(word("plan", "")); file) for (std::string line; std::getline(file, line);) plan.emplace_back(std::atof(line.c_str()), line.find(' ') == std::string::npos ? "" : line.substr(line.find(' ') + 1));
     for (int step = 0; step < steps + more * every; step++) {
+        if (!plan.empty() && (step == 0 || (step >= steps && (step - steps) % every == 0))) {
+            const auto& now_is = plan[std::min(step < steps ? size_t{0} : static_cast<size_t>((step - steps) / every) + 1, plan.size() - 1)];
+            rules.clock = now_is.first;
+#if defined(_WIN32)
+            _putenv_s("TRY_ROWS", now_is.second.c_str());
+#else
+            setenv("TRY_ROWS", now_is.second.c_str(), 1);
+#endif
+        }
         reclaim::Input pressed;
         if (given.count("walk") && step >= static_cast<int>(number("from", 0))) pressed.x = number("push", 1) * std::cos(rules.hero.dir), pressed.y = number("push", 1) * std::sin(rules.hero.dir);
         if (const auto now_done = acts.find(step); now_done != acts.end()) {
