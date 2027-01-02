@@ -37,7 +37,7 @@ A helper has read these pages for me.
 | **Fenna** | That Taper comes back safely, and to show what she knows | Nobody ever asks her about the hills | Somebody is really going up there | That she has been up there herself |
 
 **Said straight out:** "I miss you, Gran."
-**The joke:** Fenna lets a stone wake up if the player is too fast.
+**The joke:** Fenna plays the hill that snores.
 **What comes back:** the stone that is still warm. Gran told it when Taper was six.
 
 ## Part 1. At the camp
@@ -105,22 +105,24 @@ It begins at the last house. Fenna kneels in the sand. She has one big stone in 
 
 She puts a pebble at the end of the line.
 
-**The player:** moves the pebble along the line with the stick. If it goes too fast or leaves the line, Fenna taps on one of the small stones. Then the pebble has to go back a little.
-**If not:** Fenna moves it herself.
+> **Taper:** My gran took off her shoes, so they couldn't hear her. And one of them was snoring.
+> **Fenna:** That's the one who's always late! If he stops snoring, he's listening. Then you have to stand still.
+> **Fenna:** I'll be him, and you try to get past me.
 
-> **Fenna:** Now he's woken up! You have to be slower.
+She lies down on her back beside the stones, shuts her eyes and snores. Now and then she stops in the middle of it.
 
-She says this only the first time. When the pebble is halfway there, they go on.
+**The player:** moves the pebble along the line with the stick, as long as she snores. When she stops, the pebble has to lie still until she begins again. If it moves, she opens one eye and taps on a stone, and the pebble goes back a little. She stops about three times.
+**If not:** she snores for a while. Then she sits up and moves the pebble herself.
 
-> **Taper:** My gran took off her shoes, so they couldn't hear her.
-> **Fenna:** That's clever. One of them snores. If he stops, he's listening, and you have to stand still.
+When the pebble lies beside the big stone, she sits up.
+
 > **Taper:** How do you know all that?
 
 Fenna looks at the dog while she answers.
 
 > **Fenna:** I just watch them a lot. Here, take the pebble. If you throw it, they listen to that.
 
-Now Taper has a pebble to throw.
+Now Taper has a pebble to throw, and the player has tried out what matters in `Ditch`.
 
 ## Part 2. Up to the stone
 
@@ -219,7 +221,7 @@ Okka does not answer.
 > **Taper:** Aren't you glad?
 > **Okka:** I thought it didn't work any more.
 > **Taper:** What didn't?
-> **Okka:** I'll tell you another time. Come away from there, please.
+> **Okka:** Not here. Please come away from there.
 
 She puts the strip of cloth into her pocket and holds out her hand. This page ends here. The lake is filling up, and everybody is waiting at the camp.
 
@@ -231,7 +233,7 @@ At `TheyGetUp` nobody is there. The water comes first, and then the six come run
 
 ## Holding Dodge
 
-Holding Dodge for one second jumps to the next thing that the player has to do. These are `WringOut`, `ImGoing`, `TakeHer`, the foot of the rise, and `OkkaComes`. `Ditch` and `Ashes` cannot be jumped over, because the player does them.
+Holding Dodge for one second jumps to the next thing that the player has to do. One press makes one jump. These are `WringOut`, `ImGoing`, `TakeHer`, the foot of the rise, and `OkkaComes`. `Ditch` and `Ashes` cannot be jumped over, because the player does them.
 
 ## For whoever has time
 
@@ -266,18 +268,19 @@ Without the walking, and for somebody who does not dawdle. I have counted three 
 
 | | There | New |
 | --- | --- | --- |
-| **The walk** | The heath, six hills that sleep by day and go out at night, and the camp | The ditch up to the stone. It belongs to the large heath |
+| **The walk** | The heath, six hills that sleep by day and go out at night, and the camp | The ditch up to the stone. It gets built now, at today's spring. `environments` plans it together with the stone |
 | **The wind** | It turns with the hour, and sleeping hills smell Taper | Nobody smells her in the ditch |
 | **The loud ground** | Loud and quiet ground, sweeping, and a stone that makes them listen | The snoring stops when the hill listens |
 | **The ashes** | Holding *Lift the stone* for four seconds. Then it rains, and the spring runs over | Taper kneels, and three handfuls take the place of lifting. The stone tips over by itself |
 | **The water** | It runs down to the lake, and the lake fills until the evening | The hills drink at the spring and sink into the wet ground |
-| **Talks** | Two people speak in turn, and the player can leave | Lines that come while one turns a blanket, or moves a pebble |
+| **Talks** | Two people speak in turn, and the player can leave | Lines that come while one turns a blanket |
 
 ## What else it needs
 
 - **Taper:** wrings out a blanket, kneels with her hat in one hand, and takes ashes out of a jar with the other one. She lays her hand on the stone.
 - **Okka:** wrings, lets go, and comes up through the ditch out of breath.
 - **Hills:** all six get up at once, drink side by side, and sink down until only grass is left.
+- **Fenna:** lies on her back, snores with her whole body, and opens one eye.
 - **The small one:** asleep in the hat, holds on to a boot, and lays its head on the ground. It gets water poured over it.
 - **Things:** a blanket that twists, Fenna's seven stones, a thorn tree with strips of cloth, and a stone that tips over.
 - **Sound:** the snoring has to be heard over the wind, and one has to notice at once that it stops. Whoever plays without sound sees the grass on that hill stand still.
@@ -293,6 +296,6 @@ Without the walking, and for somebody who does not dawdle. I have counted three 
 
 ## What I left out
 
-- **The watch until first light.** [The circle](THE-CIRCLE.md#what-each-place-has-kept-of-that-farewell) lets Taper stay awake beside the ashes for the first night. Here the water comes at once, as on the board of the whole story, and Okka calls her away. She could sit there in the evening after it.
+- **The watch until first light.** Taper does not stay awake beside the ashes. The water comes at once, and Okka calls her away. The player sits through such a night only at [the drip](THE-WATCH.md).
 - **Okka says only a part of it.** That she told her mother to go, and that it was a custom, comes much later.
 - **Jelle's wet wheel.** It is good for the next page, when water runs to the mill again.
