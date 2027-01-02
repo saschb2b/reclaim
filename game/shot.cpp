@@ -506,10 +506,10 @@ int main(int argc, char** argv) {
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
-            for (std::string left = word("people", ""); !left.empty(); left = left.find(',') == std::string::npos ? "" : left.substr(left.find(',') + 1)) {
+            for (std::string rest = word("people", ""); !rest.empty(); rest = rest.find(',') == std::string::npos ? "" : rest.substr(rest.find(',') + 1)) {
                 double x = 0, y = 0, way = 90;
                 int who = 1, sits = 0;
-                std::sscanf(left.c_str(), "%d:%lf:%lf:%lf:%d", &who, &x, &y, &way, &sits);
+                std::sscanf(rest.c_str(), "%d:%lf:%lf:%lf:%d", &who, &x, &y, &way, &sits);
                 if (who == 9) posed.dog.x = x, posed.dog.y = y, posed.dog.dir = way * reclaim::kPi / 180, posed.dog.there = true;
                 for (reclaim::Person& one : posed.people) if (one.kind == who) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = one.inside = false;
             }
