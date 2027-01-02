@@ -142,7 +142,7 @@ void Rules::step_water(double dt) {
     if (is_green(land.at(kSpring.x, kSpring.y + 20))) garden = std::max(garden, 1);
 
     // The sheep walk over from the camp when there is something to eat.
-    constexpr Point kPasture[] = {{560, 770}, {590, 792}, {530, 800}, {604, 758}}, kFold{352, 800};
+    constexpr Point kPasture[] = {{560, 770}, {590, 792}, {530, 800}, {604, 758}};
     if (sheep.empty() && !is_night() && is_green(land.at(kPasture[0].x, kPasture[0].y))) {
         int k = 0;
         for (const Point& at : kPasture) {

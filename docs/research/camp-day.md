@@ -31,4 +31,6 @@
 
 **The lesson.** From 110 to 153 seconds they sit east of the northwest house. Okka sits at (251, 748) and Fenna at (259, 748). The book lies across their knees. When Okka stops at a word, Fenna finds it with her finger before they move on. When Taper speaks to either of them, both wait. If Taper steps between them, they make room.
 
+**The wheel and the sheep.** Jelle stands south of the axle at (446, 957). He can grease it while it is still. Once the wheel turns he keeps his hands clear. Tjark checks the sleeping place at (352, 800) even in the dry years. After the pasture turns green he takes four sheep out and brings them back before supper. There is no fence yet. If the camp gets a fold, its gate will be at (466, 834).
+
 **What I could not find.** These sources give visible actions and stops. They give no total counts of animation clips.

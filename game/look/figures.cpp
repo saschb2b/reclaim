@@ -439,7 +439,9 @@ Figures::Shown Figures::shown_of(One& one, const Dog& dog) const {
 Figures::Shown Figures::shown_of(One& one, const Sheep& sheep, const Rules& state) const {
     Shown shown;
     const bool goes = one.pace > 2;
-    shown.turned = degrees_of(goes ? sheep.dir : state.wind.a + 0.5 * (hash(sheep.look, 3) - 0.5));  // All of them stand with their backs to the wind.
+    // Out at pasture they stand with their backs to the wind. Back at camp each settles in its own way.
+    const bool home = length(sheep.x - kFold.x, sheep.y - kFold.y) < 80;
+    shown.turned = degrees_of(goes || home ? sheep.dir : state.wind.a + 0.5 * (hash(sheep.look, 3) - 0.5));
     shown.half = 6;
     shown.name = goes ? "walks" : std::fmod(time_ / 9 + hash(sheep.look, 5), 1) < 0.6 ? "grazes" : "stands", shown.over = 0.4;
     return shown;
