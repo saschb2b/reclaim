@@ -60,6 +60,36 @@ What I expect of a dry noon: 0.30 of the picture less than half as light, instea
 
 **A proposal for the rules, not ours to decide:** an eye that stands in the sun sees less into the shade. A cloud that comes with the wind would then be an ally that one waits for. It would give something and take nothing, unlike the sun of V Rising.
 
+## Who stands in it
+
+Written on 2 January 2027. The question: how is somebody seen from above lit so that one believes that she stands there, and still finds her at once?
+
+| Who | What they did | What went wrong | What we take |
+| --- | --- | --- | --- |
+| [No Rest for the Wicked](https://80.lv/articles/interview-inside-the-tech-and-artistic-inspirations-of-no-rest-for-the-wicked-from-moon-studios) | "Pronounced rim lighting", used "quite extensively", after the cutscenes of Vagrant Story. Large hands, "so movements would read clearly from a distance" | Players could not see in the dark. A mend shortly after the start [improved the rim light in the shade](https://gamingbolt.com/?p=585764) "to improve game readability in dark areas". In 2026 one still writes that it is [too dark away from any light](https://forum.norestforthewicked.com/t/should-the-game-be-this-dark/21885) | In the shade and at night a figure needs light of its own |
+| Diablo IV | A light only for figures: a rim around them, and a pool around the hero | One player found them ["much too bright"](https://us.forums.blizzard.com/en/d3/t/an-element-of-the-d4-lighting-doesnt-look-right-and-a-menu-option-request/6270) and the rim "really artificial", and asked for a switch | No rim. The same light lies wide and soft on one side |
+| The same game, [its programmers](https://news.blizzard.com/en-us/article/23964183/iv) | Light goes a little way through skin | Without that "a face would look like plastic" | What lies in a fold is darker and keeps its colour |
+| Path of Exile 2 | | The land [covers the figures](https://www.pathofexile.com/forum/view-thread/3598854) | Light does not help behind a wall |
+
+**Measured** in six figures of three pictures of No Rest for the Wicked, a few spots each, as L* from 0 to 100: the bright side is about 12 lighter than the ground beside it, the dark side about 13 darker. Most of them also have a colour that the ground has not.
+
+**Measured** in our own picture as one plays it (the lightest third of Taper, and the ground beside her): noon 70 and 56, moon 59 and 34, fire 60 and 64. Her side away from the sun has 37. At the fire she is found by her colours and by the blue on her other side.
+
+**What went wrong with us.** The sun stands so high that everything one sees of a figure has the same light: for her it stands lower. The curve that keeps bright things from burning out presses both sides together: the sides come after it. And the mean of some far points around each point put small copies of every edge onto her skin.
+
+**Not found:** a maker who says how much lighter a figure has to be than its ground, or anything about how Kena is lit.
+
+## An evening
+
+**Measured** on 2 January 2027 in [a photo of a path over a heath in the last sun](https://www.geograph.org.uk/photo/8360821), as L* from 0 to 100: the path has 48 in the sun and 33 to 40 in the shade, and its shade is a grey blue. Grass has 57 in the sun and 21 in the shade. So the sun makes things golden, and nothing becomes orange.
+
+| Ours at the camp, in the sun and in the shade of a house | An hour before sunset | At sunset | At dusk |
+| --- | --- | --- | --- |
+| Before | 58 and 17 | 58 and 25 | 53 and 35 |
+| Now | 66 and 38 | 55 and 37 | 51 and 34 |
+
+**What went wrong with us.** The engine has an orange evening for walls and water, and brown ground under it loses every other colour. Green was the least of the three between sunset and night, so that everything was violet for a while. And the fire went on at its full strength in one moment.
+
 ## Not found
 
 - A maker of Path of Exile 2 on why its light lies as it does. Their talk on how it is drawn is only a film.
