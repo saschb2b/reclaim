@@ -42,7 +42,7 @@ Input Trial::at_lake(int step) {
     if (step >= 492 && step < 504) in.x = -1;
     if ((step >= 568 && step < 580) || (step >= 640 && step < 652)) in.x = 1;
     in.act = step == 728;
-    if (step >= 1144 && step < 1185) in.y = 1;
+    if (step >= 1144 + LastSip::wakes && step < 1185 + LastSip::wakes) in.y = 1;
     return in;
 }
 

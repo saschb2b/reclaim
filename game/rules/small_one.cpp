@@ -158,9 +158,10 @@ void SmallOne::at_lake(const Rules& game, int which, double dt) {
     her_ = {game.hero.x, game.hero.y};
     x = LastSip::place(which), y = LastSip::middle.y;
     dir = std::atan2(LastSip::knees.y - y, LastSip::knees.x - x);
-    does = drinks ? kWakes : kLies;
-    t = drinks ? std::min(kWaking, sip.ticks / 60.) : 0;
-    water = kSip * std::min(t / 0.7, 1.);
+    const bool wakes = drinks && sip.phase != LastSip::kPour;
+    does = wakes ? kWakes : kLies;
+    t = wakes ? std::min(kWaking, sip.ticks / 60.) : 0;
+    water = !drinks ? 0 : wakes ? kSip : kSip * clamp(double(sip.ticks - LastSip::stream) / LastSip::runs, 0, 1);
 }
 
 double SmallOne::blown(const Rules& game) const {

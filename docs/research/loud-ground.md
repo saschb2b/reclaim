@@ -19,7 +19,7 @@ What has a link is a finding, and I have opened that page or measured that recor
 | Heather | Small dry leaves that brush along the leg, and six to ten twigs that snap, each clearly alone | 3 dB from twigs and bracken |
 | Leaves | What we had: thousands of faint ticks, and leaves that are pushed along | [measured before](sound.md) |
 
-- **Loudness comes from the rule alone.** At the same carry all grounds are equally loud. A step that carries 60 pixels instead of 38 is 4 dB louder.
+- **One knows loud ground by its kind of sound, and hardly by its level.** What is dry cracks sharply, and the wind steps back by 10 dB as long as she walks on it. To an ear it is only 1 to 3 dB louder than earth, because [no step is as loud as a blow](steps.md#what-we-do).
 - **Small speakers give little below 500 Hz.** That is where earth has most of its noise, and what is dry has nearly none there. So the difference grows on them, from 4 to about 7 dB. **Mine:** that is the reason to make the loud ones bright and not deep.
 
 ## Not found

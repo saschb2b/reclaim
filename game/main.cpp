@@ -6,6 +6,7 @@
 
 #include "game/bench_walk.h"
 #include "game/play/yard_props.h"
+#include "game/look/figures.h"
 #include "game/look/land_view.h"
 #include "game/play/cost.h"
 #include "game/play/engine.h"
@@ -510,6 +511,31 @@ bool Play::stand_on(reclaim::Trial& trial, bool home, bool water) {
     return prepare(&trial, rules_);
 }
 
+// The same ticks empty the bottle in the picture and at the ear.
+static void hear_lake(reclaim::Sounds& sounds, const reclaim::Rules& state, const reclaim::LandView& view) {
+    using S = reclaim::LastSip;
+    using Note = reclaim::Sounds::Small;
+    const auto& sip = state.sip;
+    if (sip.phase == S::kAway) {
+        sounds.lake = {}, sounds.crust = {};
+        return;
+    }
+    const int which = sip.given() ? sip.at : 0;
+    sounds.crust = {&view.lump(which), reclaim::Figures::earth_on};
+    const int tick = sip.ticks;
+    sounds.lake.hard = 1;
+    sounds.lake.hat = !state.hero.sits ? 0 : sip.phase == S::kKneel ? reclaim::smooth(60, 114, tick) : 1;
+    const int step = static_cast<int>(std::round(state.time * 60));
+    if (!state.hero.sits && step % 43 == 15) sounds.hear(Note::kCrumb, S::place((step / 43) % 3), S::middle.y, state);
+    if (sip.phase == S::kKneel && tick == 286) sounds.hear(Note::kCork, state.hero.x, state.hero.y, state);
+    if (sip.phase != S::kPour) return;
+    const auto hear = [&](Note note) { sounds.hear(note, S::place(which), S::middle.y, state); };
+    if (tick == S::stream) hear(Note::kSip);
+    if (tick == S::drops[0]) hear(Note::kDrop1);
+    if (tick == S::drops[1]) hear(Note::kDrop2);
+    if (tick == S::drops[2]) hear(Note::kDrop3);
+}
+
 bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool maps, const std::string& resume, bool lake) {
     if (!screen_.ink.open()) return false;
     constexpr double kStep = 1.0 / 60;
@@ -525,7 +551,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         pages_.continuing = pages_.journey == Read::kReady;
         pages_.unsaved = save.blocked();
     }
-    if (!trial || trial->sound || trial->asleep) sounds_.make();
+    if (!trial || trial->sound || trial->asleep || trial->sip) sounds_.make();
     sounds_.set_volume(options.sound);
     sounds_.seen = &view_.snorer();
     if (lake) {
@@ -540,7 +566,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     else if (!pages_.continuing) bench_.open();
     else if (rules_.opening != reclaim::State::kJourney && rules_.opening != reclaim::State::kRiver) bench_.open(rules_.opening);
     else screen_.resume(rules_);
-    if (goes_along_) small_.dry_out(), view_.go_with(&small_);
+    if (!lake && goes_along_) small_.dry_out(), view_.go_with(&small_), sounds_.crust = {&small_, reclaim::Figures::earth_on};
     bool playing = lake;
     const auto keep = [&] {
         if (!trial && playing) pages_.unsaved = !save.write(rules_);
@@ -554,7 +580,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     if (story && trial->visit == reclaim::EveningRun::kAll) return route(*trial, keys);
     reclaim::FirstGame walk;
     reclaim::Tape yard_sound;
-    if (trial && trial->asleep) sounds_.wait();
+    if (trial && (trial->asleep || trial->sip)) sounds_.wait();
     const int context = window_.context();
     int step = 0;
     for (;;) {
@@ -666,12 +692,13 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             if (pages_.vibrates()) hand_.feel(devices_, rules_);
             if ((home != rules_.is_home() || yard != rules_.at_bench) && !prepare(trial, rules_)) return !trial && window_.closing();
             view_.step(screen_.meadow.shown(rules_), kStep);
+            if (lake) hear_lake(sounds_, rules_, view_);
             sounds_.step(rules_, kStep, static_cast<float>(view_.steps()));
             step++;
             changed = true;
             if (home != rules_.is_home()) break;
         }
-        if (trial && trial->asleep) yard_sound.step(sounds_.mixer);
+        if (trial && (trial->asleep || trial->sip)) yard_sound.step(sounds_.mixer);
         else speaker_.update(sounds_.mixer, steps * kStep);
         if (!changed) continue;
         if (story && !pages_.open()) return route(*trial, keys);
@@ -681,7 +708,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
         if (trial && trial->sip) {
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             if (step == trial->kSipSteps)
-                return trial->finish_yard() && rules_.sip.phase == reclaim::LastSip::kSeen && rules_.sip.at == 2 && rules_.hero.y > reclaim::LastSip::knees.y + 20;
+                return trial->finish_yard() && yard_sound.save(trial->path("sip.wav")) && rules_.sip.phase == reclaim::LastSip::kSeen && rules_.sip.at == 2 && rules_.hero.y > reclaim::LastSip::knees.y + 20;
             show();
             continue;
         }

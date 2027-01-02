@@ -17,6 +17,14 @@ Without names the last line counts Linux-only tests left out of the selected gro
 After building `shot`, run `python3 tools/reclaim.py heavy python3 tools/check_rain.py` with FFmpeg on the path.
 She walks north in the village in the rain. At two joins the test looks for sky in the puddles on both sides, in the two highest qualities.
 
+At the dry lake a crack in the mud should continue across the join at x = 1024. With FFmpeg on the path, check the normal view at night.
+The test compares the change in brightness across that join with those beside it.
+
+```sh
+python3 tools/reclaim.py heavy --short .build/check/game/shot .build/join.png q=3 land=dry x=1019 y=653 clock=.9 alone=1 wide=2560 high=1440
+python3 tools/check_ground.py .build/join.png
+```
+
 ## The whole check
 
 It runs on GitHub, on Linux and Windows, and takes about ten minutes. A request that is ready gets it by itself, and [goes in when it has passed](PULL-REQUESTS.md). So a draft rarely needs it. Ask for it there once, while you wait for somebody to look at your work:
@@ -135,6 +143,7 @@ Run `ctest --test-dir .build/check -V -R rules` after the build to see the count
 - `rules_crossing` tries the stone by day and the road by night from forty starts for each of three hands. It prints arrivals, hunts, bites and mean time including waits. The careful hand tries the stone in a southerly wind. The day comparison in `rules_channel` tries the present road and a copy of the land with the old bed cut into it.
 - `rules_hours` leaves the pack alone for two days from twenty beginnings. At each hour it copies the same moment for each side and walk. Taper tries straight ahead, then by a flank, then by the same flank after throwing a stone. Only laying the ashes before the hunt counts. A way is open if the same walk succeeds at least five times on each day. The last count for each side says how often it worked twice from the same beginning.
 - `rules_talks` hears every talk to its end, with the time of each step. It leaves Okka's first one at each of its steps and comes back: no line may be missing, and none may come twice. It also hurries through one, and asks for the order in which they come. `play_save` stops in a silence and goes on there.
+- `rules_wash` follows [Okka's morning](research/camp-day.md) in both winds. Taper stands at either end of the walk and between, calls to her at five stages of the work, and sleeps until morning or night.
 - `rules_people` turns the wind on both faces of the heath. On the dry heath the four are at the fire before sunset, with 24 pixels from one to the next. Over four evenings nobody sits in the smoke for longer than four seconds. They go round the fire and sit again before the first of the pack comes by, even if Taper stands in their way at any of six places. In the morning everyone walks to the sheltered side again.
 - `rules_seen` checks the edges of the view, walks to the fire and follows the return of water. The camera alone must never uncover the isle. `play_save` reads the older journeys. It checks the first and last bits of the map and resumes with smoke on the ground and an ember in the air.
 - `rules_shove` bites from eight directions at four distances and six gaps. Check that the shove keeps its direction and stops at a wall, deep water or the edge of the land. A clear cell across the barrier is still a failure.
@@ -173,6 +182,14 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 `reclaim --turns FOLDER` drives a hidden pad for ten seconds on the heath. Each line starting with `turn` gives the step, Taper's x and y, facing, stride, seconds left in a dodge and the picture centre in land pixels. The two dodges start on steps 132 and 314. The four short taps at rest start on step 432. Compare the first six numbers of each line before comparing the two views. Taper must take the same steps in both.
 
 `reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
+
+## One last sip
+
+`reclaim --last-sip` opens at the western shore. It uses its own journey in `Reclaim-Sip`. Walk east. When she has knelt, tilt left or right, or use the arrow keys. Each tilt moves once. Only Pour spends the sip. Holding Dodge for one second skips to the choice. Let go and hold it again to leave.
+
+For the film, run `reclaim --sip .` in an empty folder with FFmpeg on the path. A hidden pad looks at all three, gives the sip to the round one and walks away. It writes `sip.mp4` at 1280 by 720, the sound in `sip.wav` and the picture times in `sip-time.txt`. It reads and writes no journey.
+
+`play_save` tries all three choices with a pad and with keys. It leaves once, comes back, waits seventy seconds, then reloads before the sip, on the press, after the eye has opened and after the first steps away. It checks the first look, the two still asleep and the first step away.
 
 ## The first steps at home
 

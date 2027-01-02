@@ -7,6 +7,7 @@ void Rules::start_sip() {
     start_heath();
     wolves.clear(), old.clear(), sleepers.clear();
     clock = 0.63;
+    signs.run = signs.dodge = 0;
     wind.a = kPi, wind.to = 0, wind.next = (kDawn - clock) * kDay, wind.lee_is_east = false;
     hero.x = LastSip::middle.x - 137, hero.y = LastSip::middle.y, hero.dir = 0;
     sip.phase = LastSip::kWaiting;
@@ -64,7 +65,11 @@ void Rules::step_sip(double dt, const Input& input) {
         if (sip.at < 0) return;
         const double to = S::place(sip.at);
         sip.hand += clamp(to - sip.hand, -100 * dt, 100 * dt);
-        if (input.act && sip.hand == to) sip.phase = S::kWake;
+        if (input.act && sip.hand == to) sip.phase = S::kPour;
+        return;
+    }
+    if (sip.phase == S::kPour) {
+        if (++sip.ticks == S::wakes) sip.phase = S::kWake, sip.ticks = 0;
         return;
     }
     // Leave them two seconds to see each other.

@@ -1,0 +1,1 @@
+- **On the dry heath Okka walks from her washing place to the beans in the morning.** You can stop her on the way to talk.
