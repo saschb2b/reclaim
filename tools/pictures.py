@@ -22,6 +22,9 @@ BY_HAND = 2021  # newer drawings and models are often generated, and those do no
 MOST, COLUMNS, CELL, DAYS = 30, 5, (400, 300), 30
 LETTERS = Path(__file__).resolve().parents[1] / 'game/interface/FiraSansCondensed.ttf'
 PICTURE = r'\.(?:jpe?g|png|webp|gif)'
+# What iNaturalist knows of an animal or a plant besides its name: the kind of note, and its value
+STATES = {'young': (1, 8), 'egg': (1, 7), 'larva': (1, 6), 'track': (22, 26), 'feather': (22, 23),
+          'flower': (12, 13), 'seed': (12, 14), 'bud': (12, 15), 'autumn': (36, 39), 'bare': (36, 40)}
 
 
 class Found(NamedTuple):
@@ -151,7 +154,10 @@ def paintings(words):
 # --- the thing itself ---
 
 def nature(words):
-    hits = data(f'https://api.inaturalist.org/v1/observations?taxon_name={urllib.parse.quote(words)}&photos=true&quality_grade=research&order_by=votes&per_page=30&locale=en')['results']
+    name, _, state = words.rpartition(' ')
+    kind, value = STATES.get(state.lower(), ('', '')) if name else ('', '')
+    asked = f'taxon_name={urllib.parse.quote(name)}&term_id={kind}&term_value_id={value}' if kind else f'taxon_name={urllib.parse.quote(words)}'
+    hits = data(f'https://api.inaturalist.org/v1/observations?{asked}&photos=true&quality_grade=research&order_by=votes&per_page=30&locale=en')['results']
     return [Found(f"{(hit.get('taxon') or {}).get('preferred_common_name') or hit['species_guess']}, {(hit.get('observed_on') or '')[:7]}", *(hit['photos'][0]['url'].replace('/square.', f'/{size}.') for size in ('medium', 'original')), hit['uri']) for hit in hits if hit.get('photos')]
 
 

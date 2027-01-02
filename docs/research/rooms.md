@@ -29,6 +29,23 @@ The question: which things tell that two people live here, before anybody says s
 
 **Mine: each thing twice, once large and once small.** A chair and a stool, two pairs of shoes at the door, a high peg and a low one. Nobody has to say who lived here. On the chest lies a game for two that has not been finished. In the autumn all of it is still there.
 
+## What a gate, a wood pile and a tea table tell
+
+The question: what does use do to these things, so that one sees it without a word? These are real ones again.
+
+| What | How it is made, and why | Where it goes wrong | For us | What I leave |
+| --- | --- | --- | --- | --- |
+| [A farm gate of boards](https://www.resilience.org/stories/2011-06-06/easy-practical-farm-gate/) | A brace runs from the heel up to the far end. A flat stone keeps the lowest board off the ground, or it rots | Its own weight is too much for the hinges. It sags and drags, even with a brace | The leaf hangs down at its end and has scraped its ring into the earth. The post leans after it | [Loose poles](https://en.wikipedia.org/wiki/Slip_gate) instead of a leaf. They cannot fall shut |
+| [Stacked wood](https://northernwoodlands.org/articles/article/stacking-firewood) | The bark lies on top and sheds the water. The ends go up first, crosswise | [The ends fall, so they show who can do it](https://woodheat.org/stacking-firewood.html) | Gran's end stands. The pile has been begun at the other side. Bark and stones lie on top | A shed over it |
+| [Tea in East Frisia](https://www.niedersachsen-tourism.com/experience-discover/cultural-experiences/unesco-world-heritage-site-in-niedersachsen/east-frisian-tea-culture) | Sugar comes first, and the tea cracks it. [Three cups at least](https://www.borkum.de/en/blog/a-hot-tradition/). A spoon in the cup says: enough | A guest who does not know it gets one cup after the other | The spoon in the cup is a word that needs no text | The thin porcelain and the cream |
+| [A jar with loops at its shoulder](https://www.clevelandart.org/print/art/1989.88) | Cords probably went through them and held the lid | | The strip goes over the lid and round the neck, as on a parcel | The loops |
+| [A pot that carries fire](https://en.wikipedia.org/wiki/Fire_pot) | Earthenware. People who moved on carried it all day and lit the evening's fire from it. Some have a lid with holes, so that the smoke gets out | I found nothing on that | Small, of thick clay, with a rope of straw round it and three slits in a sooty lid. Nobody can take it for the jar | Incense |
+| [A stool with three legs](https://en.wikipedia.org/wiki/Stool_(seat)) | The legs go right through a thick seat. They were dry already and the seat was not, so it closed round them | I found nothing on that | One sees the three ends in the seat, each with its wedge. The empty one at the camp has dried out and cracked | Turned legs |
+
+**Mine: who it was.** A goat has bitten the top board of the gate. A child has ridden on its far end and rubbed the second board smooth. Beside the pile stands a child's stack, small and crooked. The rings on the table are all on Gran's side, and her cup is the ugly one. While she lives her jar stands on the sill like any other. In the autumn it stands on the table, tied with a strip of her wrap, beside one cup.
+
+I found nothing on gates that hang without iron, so ours has two iron bands. They are what cries.
+
 ## What we do
 
 **We do it as Project Zomboid does, because it is the same house in the same place and nobody waits, and differently in that the picture comes closer and holds still as in Mortal Crux, because a house without its roof is only a house without its roof.**

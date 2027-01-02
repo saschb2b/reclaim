@@ -100,7 +100,7 @@ bool Rules::stool_place(Point& at) const {
     if (stool >= 1) return true;
     for (const Person& one : people) {
         if (one.kind != Person::kOkka) continue;
-        const Point was{one.x + (one.x > kFire.x ? -10 : 10), one.y + 16};  // on the side of the fire, and so far down that it hides neither of her feet
+        const Point was{one.x + clamp((kFire.x - one.x) / 3, -10, 10), one.y + 16};  // on the side of the fire, and so far down that it hides neither of her feet. She takes it along when she goes round.
         at = {was.x + (at.x - was.x) * stool, was.y + (at.y - was.y) * stool};
         return true;
     }

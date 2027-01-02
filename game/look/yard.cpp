@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "game/rules/land.h"
 #include "view/paint_box.h"
 #include "view/solids.h"
 #include "view/village_models.h"
@@ -42,29 +43,19 @@ void add_fireplace(const Look& look, bool has_kettle, Modeller& to) {
     to.rod({{top, 0.35}, {{0, -2, 12}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
     to.ball({0, -2, 8.8}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
     to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 11.4, 12.4, 0.4, painted(Box::kIron, Matter::kIron));
-    // Two logs to sit on, below the places of Okka and Tjark (Rules::kSeats, and where Okka sits by day), and a stump for each of the other two. One has to see them beside a skirt, or nobody sees that she sits.
+    // What they sit on (land.h). One has to see it beside a skirt, or nobody sees that she sits.
     constexpr double kHigh = 4.2, kThick = 2.3;
-    for (const auto& [from, along] : {std::pair{Point{22.5, -12.3}, Point{33.7, 14.5}}, std::pair{Point{-33.6, -3.2}, Point{-23.9, 16.3}}}) {
+    for (const auto& [from, along] : kLogs) {
         to.rod({{{from.x, from.y, kHigh - kThick}, kThick}, {{along.x, along.y, kHigh - kThick}, kThick * 1.06}}, wood(Box::kDriftDark, 0.95));
         to.ball({along.x, along.y, kHigh - kThick}, {kThick * 0.9, 0.5, kThick * 0.9}, wood(Box::kPlank, 1.05));
     }
-    for (const Point& seat : {Point{-16, -28}, Point{15, -34}}) {
+    for (const Point& seat : kStumps) {
         to.rod({{{seat.x, seat.y, 0}, 3.3}, {{seat.x, seat.y, 3.0}, 2.9}}, wood(Box::kDriftDark, 0.9));
         to.plate(oval({seat.x, seat.y}, 2.9, 2.8, 14), {seat.x, seat.y}, 2.8, kHigh, 0.4, wood(Box::kPlank, 1.05));
     }
 }
 
 void add_her_things(const Look& look, double half, Modeller& to) {
-    // Wood for the winter, with its cut ends to the front. In the autumn after her most of it is still there.
-    constexpr int kAcross = 5;
-    for (int row = 0; row < 4; row++) {
-        for (int i = 0; i < kAcross - row % 2; i++) {
-            const double own = hash(i, row, 213), x = -half * 0.58 + (i + 0.5 * (row % 2)) * 4.1, z = 1.9 + row * 3.4, thick = 1.75 + 0.4 * own, front = 6.4 + 1.6 * hash(i, row, 214);
-            if (row == 3 && i > 1) continue;
-            to.rod({{{x, 1, z}, thick}, {{x, front, z}, thick}}, wood(own > 0.5 ? Box::kDriftDark : Box::kDrift, 0.85));
-            to.ball({x, front, z}, {thick * 0.86, 0.5, thick * 0.86}, wood(Box::kPlank, 1.0 + 0.2 * own));
-        }
-    }
     // Her broom beside the window, and a pail
     const double at = half * 0.30;
     to.rod({{{at, 5.4, 5}, 0.6}, {{at + 3.4, 1.8, 25}, 0.55}}, wood(Box::kDrift));

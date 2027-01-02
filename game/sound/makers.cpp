@@ -1,6 +1,7 @@
 #include "game/sound/makers.h"
 
 #include "game/sound/dry.h"
+#include "game/sound/home.h"
 #include "game/sound/passing.h"
 #include "game/sound/sleep.h"
 #include "game/sound/strikes.h"
@@ -355,6 +356,8 @@ Wave made(int which) {
     if (which < kStoneSteps) return sand_step(which - kSandSteps, false);
     if (which < kStoneEnd) return stone_step(which - kStoneSteps, false);
     if (which < kWadeEnd) return wade_step(which - kWadeSteps);
+    if (which >= kGoats) return goat(which - kGoats);
+    if (which >= kGateOpens) return which <= kGateShuts ? gate(0, which == kGateShuts) : which < kPoursEnd ? pour(which - kPours) : which == kSugar ? sugar(0) : which == kCupDown ? cup_down(0) : which == kCupBreaks ? cup_breaks() : stick(which - kSticks);
     if (which >= kPlankSteps) return which < kPlankRuns ? plank_step(which - kPlankSteps, false) : plank_step(which - kPlankRuns, true);
     if (which >= kBoards) return hill_boards((which - kBoards) % 6, which >= kOffBoards);
     if (which >= kHillSteps) return which < kHillEnd ? hill_step(which - kHillSteps, false) : hill_step(which - kHurries, true);
@@ -382,6 +385,8 @@ const char* name_of_sound(int which) {
     if (which < kCracks) return kNames[which];
     if (which < kLeafEnd) return which < kCracksEnd ? "crack" : which < kEarthEnd ? "step-earth" : which < kGrassEnd ? "step-grass" : "step-leaves";
     if (which < kRuns) return which < kSandEnd ? "step-sand" : which < kStoneEnd ? "step-stone" : "step-water";
+    if (which >= kGoats) return "goat";
+    if (which >= kGateOpens) return which == kGateOpens ? "gate-opens" : which == kGateShuts ? "gate-shuts" : which < kPoursEnd ? "tea" : which == kSugar ? "sugar" : which == kCupDown ? "cup-down" : which == kCupBreaks ? "cup-breaks" : "stick";
     if (which >= kPlankSteps) return which < kPlankRuns ? "step-boards" : "step-boards-run";
     if (which >= kHillSteps) return which < kHillEnd ? "step-hill" : which < kHurriesEnd ? "step-hill-late" : which < kBoardsEnd ? "boards" : "boards-end";
     if (which >= kSnores) return "snore";

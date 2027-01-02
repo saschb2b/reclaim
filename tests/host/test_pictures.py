@@ -60,6 +60,14 @@ class AnswerTests(unittest.TestCase):
         asked.assert_called_once_with('https://www.pinterest.com/somebody/hats-and-more.rss')
         self.assertEqual(found, [pictures.Found('hat', 'https://i.pinimg.com/236x/1/2/hat.jpg', 'https://i.pinimg.com/736x/1/2/hat.jpg', 'https://www.pinterest.com/somebody/hats-and-more.rss')])
 
+    def test_young_ones_tracks_and_autumn(self):
+        for words, asked in (('canis lupus track', 'taxon_name=canis%20lupus&term_id=22&term_value_id=26&'), ('canis lupus', 'taxon_name=canis%20lupus&'), ('track', 'taxon_name=track&')):
+            with mock.patch.object(pictures, 'data', return_value={'results': []}) as service:
+                self.assertEqual(pictures.nature(words), [])
+            self.assertIn('?' + asked + 'photos=true', service.call_args.args[0])
+        for state in pictures.STATES:
+            self.assertTrue(f'`{state}`' in SKILL or state in ('larva', 'bud'), state)
+
     def test_the_whole_picture_behind_a_small_copy(self):
         self.assertEqual(pictures.whole_size('https://there/up/a-map-500x281.jpg'), 'https://there/up/a-map.jpg')
         self.assertEqual(pictures.whole_size('https://there/236x/a-map.jpg'), 'https://there/236x/a-map.jpg')
