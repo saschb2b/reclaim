@@ -76,7 +76,7 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             if (grows > (U::kIsTaken + U::kIsShoot) / 2) how = Meadow::kComes, when = green - 0.06 + 0.12 * own;
             else if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
             else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
-            else if (is_awake) when = green + kTurn[kind].from + kTurn[kind].over * own + (at_corner(piece.inside, piece, x, y) > 0 ? 1.1 : 0);  // Reed has to come up from below the water.
+            else if (is_awake) when = at_corner(piece.inside, piece, x, y) > 0 ? green + 0.65 + 0.35 * own : green + kTurn[kind].from + kTurn[kind].over * own;  // Reed has to come up from below the water.
             else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
             when = std::min(when, kNeverComes);
         }
