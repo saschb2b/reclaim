@@ -15,9 +15,9 @@ The lead decides what is made and looks at it. You make it, and you bring it in.
 
 ## On a shared computer
 
-Builds and checks use [the shared queue](../../../docs/TESTING.md#working-together) as needed. For a picture, `python3 tools/reclaim.py build shot` is enough.
-Run `python3 tools/reclaim.py check` for your changes and `check all` before a version goes to the owner. Never clean another checkout.
-Draw the pictures inside the queue. Encode the film outside it with `-threads 4`.
+Builds and checks use [the shared queue](../../../docs/TESTING.md#working-together) as needed. For a picture, `python3 tools/reclaim.py build --github shot` is enough.
+Run `python3 tools/reclaim.py check NAME …` for what your change touches. [The whole check runs on GitHub](../../../docs/TESTING.md#the-whole-check), also for a draft: here it would hold a place that somebody needs for a picture. Never clean another checkout.
+Draw the pictures inside the queue, and [only of what you have changed](../../../docs/TESTING.md#working-together). Encode the film outside it with `-threads 4`.
 Do not download programs. Build them here or let GitHub build them. Keep anything that is not ours out of the shared folder.
 
 ## Every piece is a pull request
@@ -28,13 +28,13 @@ From its first commit, in the shape of [docs/PULL-REQUESTS.md](../../../docs/PUL
 git fetch origin && git worktree add .build/w/wind -b heath/wind origin/main        # AREA/topic
 git add FILES && git commit -m "What is better now" && git push -u origin HEAD
 gh pr create --draft --title "What a player will notice" --body-file DRAFT.md
-git fetch origin && git merge origin/main && python3 tools/reclaim.py check         # when it is finished
+git fetch origin && git merge origin/main && python3 tools/reclaim.py check NAME    # when it is finished
 gh pr ready && gh pr merge --auto --merge --match-head-commit $(git rev-parse HEAD)
 ```
 
 - **Draft:** you work on it. Push after every step. **Open** says what is still missing.
 - **The lead's yes comes first** for a new look, a new body and a new rule. Everything else you arm yourself as soon as it is proved.
-- **Ready and armed in one step,** by its maker. A red check is the maker's until it has merged.
+- **Ready and armed in one step,** by its maker. Look again after ten minutes. A red check is the maker's until it has merged.
 - **Label `owner`** if only the owner can go on, with one question. **Label `stuck`** as soon as you know it, with the reason.
 - **Small and soon.** What takes more than a day goes in piece by piece, switched off until it is whole.
 - **What nobody wants any more** is closed with one sentence why, and its branch goes.

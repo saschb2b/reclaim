@@ -153,13 +153,7 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) {
-        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
-        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
-            at.z += 12.6;  // on the table
-            add_jar(at, to);
-        });
-    }
+    if (state.jar.is_down && !state.at_bench) stands(state.jar.at, 3.3, add_jar);  // That on the table belongs to the room (her_room.cpp).
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
@@ -378,12 +372,10 @@ void Deeds::show_gusts(const Rules& state, Fx& fx) {
 // --- What grows, and what floats -----------------------------------------------------------------------------------------
 
 void Deeds::show_growth(const Rules& state, Fx& fx) {
-    constexpr double kComes = 0.45, kGoes = 0.9, kSteps = 24;
-    std::vector<double> now;
-    const auto there_of = [](const Growth& one) { return smooth(0, kComes, one.lasts - one.t) * smooth(0, kGoes, one.t); };
-    for (const Growth& one : state.growth) {
-        const double there = std::round(there_of(one) * kSteps) / kSteps;
-        now.insert(now.end(), {static_cast<double>(one.kind), one.x, one.y, there});
+    const bool changed = growing_.follow(state.growth, floor_of, &fx);
+    for (size_t i = 0; i < state.growth.size(); i++) {
+        const Growth& one = state.growth[i];
+        const double there = growing_.amount(i);
         if (one.lasts - one.t < 0.03) {
             const Particle at = fx.at(one.x, one.y);
             if (one.kind == Growth::kRaft) fx.drops(at, 5, 9, 6);
@@ -396,25 +388,9 @@ void Deeds::show_growth(const Rules& state, Fx& fx) {
         }
         if (one.kind != Growth::kRaft) bodies_.shades.push_back({one.x + 2, one.y + 1.5, one.r * 1.1 * there + 0.5, one.r * 0.62 * there + 0.5, 0.42 * there});
     }
-    if (now == known_) return;
-    known_ = now;
+    if (!changed) return;
     bodies_.still.clear();
-    Corners& to = bodies_.still.corners;
-    for (size_t i = 0; i < state.growth.size(); i++) {
-        const Growth& one = state.growth[i];
-        const double there = known_[i * 4 + 3], z = fx.floor_at(one.x, one.y);
-        if (there <= 0) continue;
-        const size_t from = to.size();
-        LooseBodies::Body body;
-        body.x = one.x, body.y = one.y, body.row = one.y + 4;
-        switch (one.kind) {
-        case Growth::kHedge: add_hedge(one, there, z, to), body.grows = true; break;
-        case Growth::kThorn: add_thorns(one, there, z, to); break;
-        case Growth::kLily: add_lily(one, there, z, to); break;
-        case Growth::kRaft: add_raft(one, there, to), body.lies = body.is_land = true; break;
-        }
-        bodies_.still.add(body, from);
-    }
+    growing_.lay(bodies_.still);
 }
 
 void Deeds::show_leaves(const Rules& state, Fx& fx) {

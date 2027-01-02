@@ -74,6 +74,7 @@ void Bench::twelve(Input input) {
         break;
     case kCloses:
         game.gate = 1 - smooth(0, 0.6, since);
+        Gate::open(game.land, game.gate > 0.5);
         if (since >= 0.6 && since - kStep < 0.6) game.tell(Event::kGate, kGate.x, kGate.y);
         if (since >= 1.2) next_part();
         break;
