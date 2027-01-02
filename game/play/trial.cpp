@@ -1,6 +1,7 @@
 #include "game/play/trial.h"
 
 #include <cstdio>
+#include <filesystem>
 
 #include "core/png.h"
 #include "system/clock.h"
@@ -249,11 +250,21 @@ bool Trial::again(int step, const Pages& menu, const Rules& state, beyond::Graph
     }
 }
 
-void Trial::take_words(Rules& state) const {
-    std::vector<uint8_t> file;
-    if (!beyond::read_file(path("words"), file)) return;
-    state.after_days.words.assign(file.begin(), file.end());
-    while (!state.after_days.words.empty() && state.after_days.words.back() <= ' ') state.after_days.words.pop_back();
+// Its own journey, so that it needs no file from anywhere: on the dry heath, at that place and hour
+bool Trial::make_journey(double x, double y, double clock, const std::string& words) {
+    words_ = words;
+    std::error_code error;
+    std::filesystem::create_directories(std::filesystem::u8path(folder_), error);
+    Save save(folder_);
+    Rules game;
+    if (error || save.load(game) == Read::kDamaged) return false;
+    game = Rules();
+    game.start_heath();
+    game.clock = clock;
+    game.hero.x = x, game.hero.y = y, game.hero.safe = {x, y};
+    game.place_pack();
+    game.remember();
+    return game.fits(x, y, 5, Rules::kAsHero) && save.write(game);
 }
 
 void Trial::come_back(beyond::Input& devices) {

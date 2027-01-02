@@ -292,7 +292,11 @@ python3 tools/reclaim.py heavy .build/check/game/reclaim --resume .build/shots/l
 python3 tools/reclaim.py heavy .build/check/game/reclaim --resume-keys .build/shots/load large
 ```
 
-`reclaim --away FOLDER` opens the journey of that folder as if two days had gone by. It saves the title, Taper on the ground, her sentence and her first steps (`continue`, `sits`, `says` and `walks`). If a file `words` lies in the folder, she says what stands there.
+`reclaim --away FOLDER large X Y CLOCK WORDS` makes a journey on the dry heath, with Taper at that place and hour, and opens it as if two days had gone by. It saves the title, Taper on the ground, her sentence and her first steps (`continue`, `sits`, `says` and `walks`). GitHub can draw it, too:
+
+```sh
+python3 tools/reclaim.py draw .build/shots/back 'reclaim --away day large 852 644 0.22 A sentence to look at.' 'reclaim --away night large 852 644 0.66 Nobody may see this.'
+```
 
 ## To the green garden
 
