@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <utility>
 
 #include "game/look/cover.h"
@@ -583,7 +584,8 @@ void LandModel::build(size_t number) {
         Corners corners;
         add_mud_plate(plate, lerp(lerp(static_cast<double>(at[0]), static_cast<double>(at[1]), across - column), lerp(static_cast<double>(below[0]), static_cast<double>(below[1]), across - column), down - row), corners);
         builder.add_body(order, Corners(corners.size(), Corner{kMud + static_cast<float>(mud.size()), static_cast<float>(plate.y), 0, 0, 0, 0}));
-        piece.mud.push_back({land_.shores_lost ? static_cast<float>(kNever) : static_cast<float>(coming_at(plate.x, plate.y).water), 0, static_cast<uint32_t>(corners.size() / 4)});
+        piece.mud.push_back({land_.shores_lost ? std::numeric_limits<float>::infinity() : static_cast<float>(coming_at(plate.x, plate.y).water), 0, static_cast<uint32_t>(corners.size() / 4)});
+        go_around(corners);
         mud.push_back(std::move(corners));
     }
     for (const CampWood& one : camp_wood(land_)) {
@@ -764,11 +766,11 @@ double LandModel::come(const Rules& state) {
     return state.awake ? state.wake : -1;
 }
 
-// What the water has reached is no piece any more. It lies so far below the ground that nobody sees it, and comes back if the day begins again.
+// What the water has reached is no piece any more. It lies so far beside the land that nobody sees it, and comes back if the day begins again.
 void LandModel::soften(Piece& piece, const Piece::Mud& mud, bool is_wet) {
-    constexpr float kBelow = 60;
+    constexpr float kBeside = 8192;
     std::vector<Corner>& corners = piece.model->props.corners;
-    for (size_t at = mud.first * 4; at < (mud.first + mud.quads) * 4; at++) corners[at].z += is_wet ? -kBelow : kBelow;
+    for (size_t at = mud.first * 4; at < (mud.first + mud.quads) * 4; at++) corners[at].x += is_wet ? -kBeside : kBeside;
     if (piece.model->props_mesh) graphics_.change_mesh(piece.model->props_mesh, mud.first, &corners[mud.first * 4], mud.quads);
 }
 
