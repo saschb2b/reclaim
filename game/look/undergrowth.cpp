@@ -121,6 +121,8 @@ void Undergrowth::plant(Planter& planter) const {
     for (int row = 0; row < rows_; row++) {
         for (int column = 0; column < columns_; column++) {
             const double x = (column_ + column + 0.5) * kCell, y = (row_ + row + 0.5) * kCell;
+            // Nothing grows or lies on old prints, or one could not read them.
+            if (land_.ground[cell(column, row)] == Ground::kBed && std::any_of(land_.prints.begin(), land_.prints.end(), [&](const OldPrint& print) { return std::max(std::fabs(print.x - x), std::fabs(print.y - y)) < 7; })) continue;
             cover_.at(x, y).there > hash(x, y, 651) ? plant_cover(planter, column, row) : plant_dry(planter, column, row);
             land_.is_home ? plant_autumn(planter, column, row) : plant_green(planter, column, row);
             if (land_.reed[cell(column, row)] > 0) plant_reed(planter, column, row);
@@ -152,7 +154,6 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
     if (land_.solid[i] && !land_.is_home && !brim) return;
     if (land_.is_home && length(x0 + 4 - kHouse.hearth.x, (y0 + 4 - kHouse.hearth.y) * 1.3) < 25) return;  // Nothing grows beside a fire.
     if (ground == Ground::kBed) {
-        for (const OldPrint& print : land_.prints) if (std::max(std::fabs(print.x - x0 - 4), std::fabs(print.y - y0 - 4)) < 7) return;  // No stone covers a print.
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
         if (dice() < 0.05) planter.add_tuft(across(), down(), 1.6, 3, 3 + 3 * dice(), Planter::kStraw);
