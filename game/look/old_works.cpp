@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "game/rules/waterworks.h"
 #include "view/paint_box.h"
 
 namespace reclaim {
@@ -122,22 +123,45 @@ double OldWorks::water_in(double x, double y) const {
 
 void OldWorks::pave(GroundPlan& plan, const std::function<double(double, double)>& grown) const {
     const double all = begins_.back();
-    const auto put = [&](double along, double across, double long_, double deep, double own, bool is_floor) {
-        const Place here = place(along);
-        const Point side{-here.way.y, here.way.x};
+    const auto lay = [&](const Point& at, const Point& way, double long_, double deep, double own) {
+        const Point side{-way.y, way.x};
         GroundPlan::Stone one;
         one.ground = GroundStyle::kDoorstep;
         one.corners = 8;
-        one.x = static_cast<float>(here.at.x + side.x * across - plan.left), one.y = static_cast<float>(here.at.y + side.y * across - plan.top);
+        one.x = static_cast<float>(at.x - plan.left), one.y = static_cast<float>(at.y - plan.top);
         if (one.x < -20 || one.y < -20 || one.x > static_cast<float>(plan.width() + 20) || one.y > static_cast<float>(plan.height() + 20)) return;
-        if (!is_floor && grown(here.at.x + side.x * across, here.at.y + side.y * across) > 0.3) return;  // Nobody sees them below what grows there.
         constexpr double kCorners[8][2] = {{-1, -0.55}, {-0.72, -1}, {0.72, -1}, {1, -0.55}, {1, 0.55}, {0.72, 1}, {-0.72, 1}, {-1, 0.55}};
         const double turn = 0.10 * (own - 0.5);
         for (int i = 0; i < 8; i++) {
             const double a = kCorners[i][0] * long_ / 2 * (0.92 + 0.12 * hash(own * 77, i, 501)), b = kCorners[i][1] * deep / 2 * (0.92 + 0.12 * hash(own * 77, i, 502)), c = a - b * turn, d = b + a * turn;
-            one.corner_x[i] = one.x + static_cast<float>(here.way.x * c + side.x * d), one.corner_y[i] = one.y + static_cast<float>(here.way.y * c + side.y * d);
+            one.corner_x[i] = one.x + static_cast<float>(way.x * c + side.x * d), one.corner_y[i] = one.y + static_cast<float>(way.y * c + side.y * d);
         }
         plan.stones.push_back(one);
+    };
+    // Flat stones lead from the road down into the bed.
+    const Line& down = way_into_channel();
+    constexpr double kStep = 13;
+    double ahead = kStep;
+    for (size_t i = 1; i < down.size(); i++) {
+        const Point from = down[i - 1], to = down[i];
+        const double span = length(to.x - from.x, to.y - from.y);
+        const Point way{(to.x - from.x) / span, (to.y - from.y) / span};
+        for (; ahead < span; ahead += kStep) {
+            const double own = hash(from.x + ahead, 7, 541), beside = 5 * (hash(from.x + ahead, 7, 542) - 0.5);
+            lay({from.x + way.x * ahead - way.y * beside, from.y + way.y * ahead + way.x * beside}, way, 9 + 2.5 * own, 9.5, own);
+        }
+        ahead -= span;
+    }
+    const auto put = [&](double along, double across, double long_, double deep, double own, bool is_floor) {
+        const Place here = place(along);
+        const Point at{here.at.x - here.way.y * across, here.at.y + here.way.x * across};
+        if (!is_floor && grown(at.x, at.y) > 0.3) return;  // Nobody sees them below what grows there.
+        if (!is_floor && std::any_of(down.begin() + 1, down.end(), [&](const Point& to) {
+                const Point& from = *(&to - 1);
+                const double part = clamp(((at.x - from.x) * (to.x - from.x) + (at.y - from.y) * (to.y - from.y)) / (length(to.x - from.x, to.y - from.y) * length(to.x - from.x, to.y - from.y)), 0, 1);
+                return length(at.x - lerp(from.x, to.x, part), at.y - lerp(from.y, to.y, part)) < 15;
+            })) return;
+        lay(at, here.way, long_, deep, own);
     };
     // The floor of it, and a strip beside it where somebody once walked along to look after it
     for (int row = 0; row < 7; row++) {

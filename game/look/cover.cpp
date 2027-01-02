@@ -207,7 +207,7 @@ Cover::Spot Cover::at(double x, double y) const {
         if (way_down > 0) spot.sand *= 1 - 0.8 * way_down, spot.moss *= 1 - way_down, spot.trodden = std::max(spot.trodden, way_down * spot.inside);
         const int cell = land_.at(x + 7 * rag, y + 7 * rag);
         spot.skins = cell >= 0 && land_.ground[static_cast<size_t>(cell)] == Ground::kSkins ? spot.inside : 0;
-        spot.shade = spot.inside * smooth(6, 21, beside.deep);
+        spot.shade = spot.inside * smooth(5, 16, beside.deep);
     }
     // Sand lies against its windy edge and has run over it here and there, and on the other side the turf has. At the foot of the far wall lies what has come down.
     if (beside.out() < 24 && (beside.along < works_.bridge_begins() - 12 || beside.along > works_.bridge_ends() + 14)) {
@@ -299,7 +299,7 @@ void Cover::paint(double x, double y, double own, Tone& dry, Tone& awake) const 
     if (spot.inside > 0) {
         a = mix(a, tone(0x5E5140), 0.30 * spot.inside * (1 - spot.sand)), a = mix(a, tone(0x47532F), 0.85 * spot.damp), a = a * (1 - 0.40 * spot.wall);
         b = mix(b, tone(0x4B5038), 0.6 * spot.inside), b = b * (1 - 0.3 * spot.wall);
-        a = mix(a, Tone(a * 0.46), spot.shade), b = mix(b, Tone(b * 0.6), spot.shade);  // The land around it takes half of the sky.
+        a = mix(a, Tone(a * 0.34), spot.shade), b = mix(b, Tone(b * 0.5), spot.shade);  // The land around it takes most of the sky.
     }
     a = a * (1 - 0.30 * spot.root);
     a = mix(a, mix(tone(0x46372A), tone(0x57452F), fine), 0.88 * spot.foot), b = mix(b, mix(tone(0x263520), tone(0x34472A), fine), 0.85 * spot.foot);

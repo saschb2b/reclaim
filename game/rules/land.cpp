@@ -16,14 +16,12 @@ const Line kPaths[] = {
     {{1270, 350}, {1500, 440}, {1700, 500}, {1920, 520}},
 };
 
-// Before the bridge a trodden way leaves the road and goes down into the old channel.
-const Line kWayDown{{588, 684}, {628, 722}, {682, 754}, {722, 756}, {734, 738}};
-
 struct Stone {
     double x, y, r;
 };
 constexpr Stone kRocks[] = {
     {820, 330, 22}, {905, 250, 16}, {1010, 215, 20}, {1090, 286, 11}, {1104, 262, 9}, {1130, 180, 14}, {1395, 290, 22}, {1372, 452, 18}, {1490, 330, 14},
+    {553, 627, 22}, {574, 645, 14}, {534, 608, 13},  // on the windy side of the old channel. The six walk past them on both sides
     {700, 430, 16}, {610, 520, 14}, {1240, 560, 16}, {1420, 600, 20}, {1560, 760, 24}, {1330, 990, 20}, {900, 1040, 18}, {640, 1050, 16}, {180, 420, 20},
     {420, 380, 18}, {520, 250, 16}, {1700, 300, 22}, {1760, 700, 18}, {1650, 980, 22}, {1500, 1080, 16}, {262, 560, 12}, {1120, 1080, 16}, {960, 360, 12},
     {1330, 215, 14}, {1300, 470, 11}, {560, 610, 10}, {1010, 470, 12}, {820, 1110, 14}, {1790, 420, 13}, {770, 200, 14},
@@ -236,7 +234,7 @@ Land build_heath() {
             land.depth[i] = static_cast<float>(depth);
             bool on_path = false;
             for (const Line& path : kPaths) on_path = on_path || beside(x, y, path).far < 13 + 4 * noise(x / 20, y / 20, 8);
-            on_path = on_path || beside(x, y, kWayDown).far < 9 + 3 * noise(x / 20, y / 20, 8);
+            on_path = on_path || beside(x, y, way_into_channel()).far < 9 + 3 * noise(x / 20, y / 20, 8);
             const bool is_bare = length(x - kFire.x, (y - kFire.y) * 1.2) < 118 + 26 * noise(x / 30, y / 30, 4) || length(x - 420, y - 950) < 46;
             const bool on_isle = kIsle.inside(x, y) > -4;
             const double sand = sand_at(x, y);

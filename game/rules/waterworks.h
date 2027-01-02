@@ -8,6 +8,9 @@ namespace reclaim {
 // From the rock below the step of the heath down to the lake. Where it has no depth twice in the middle of its way, a bridge goes over it.
 std::vector<Channel::Section> channel_of_the_heath();
 
+// Before the bridge a trodden way leaves the road and goes down into it.
+const Line& way_into_channel();
+
 // Sinks it into the ground. Its sides are too steep to walk. Nothing grows in it, and below the sun the mud on its floor has curled up into loud skins.
 void lay_channel(Land& land, std::vector<Channel::Section> line);
 

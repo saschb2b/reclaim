@@ -274,8 +274,6 @@ void LandModel::read(Piece& piece) const {
 // Below an edge the sky is half hidden, so it is dark there at every hour. That says at noon, too, which side is the higher one. Above 0 a place lies in this
 // shade, and below 0 on top, where wind and sun have bleached the earth.
 double LandModel::edge_at(double x, double y) const {
-    // Between the two walls of the old channel there is even less sky than below one edge.
-    if (const Channel::Reach bed = land_.channel.at(x, y); bed.inside() && bed.depth > 2) return 1.3 * smooth(2, 16, bed.depth);
     double least = 40, side = 0;
     for (const Thing& thing : land_.things) {
         if (thing.kind == Thing::kBank) {

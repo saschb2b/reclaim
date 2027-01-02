@@ -13,6 +13,11 @@ std::vector<Channel::Section> channel_of_the_heath() {
     return line;
 }
 
+const Line& way_into_channel() {
+    static const Line way{{588, 684}, {628, 722}, {682, 754}, {722, 756}, {734, 738}};
+    return way;
+}
+
 bool is_mud_below(const Land& land, double x, double y) { return land.channel.at(x, y).across(x, y) > -7; }
 
 namespace {

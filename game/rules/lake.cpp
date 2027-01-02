@@ -5,7 +5,7 @@ namespace reclaim {
 
 // Look towards the lake from six points outside the bank. Leave the gap in the middle for Taper.
 Point Rules::shore(int k) const {
-    constexpr Point from[] = {{714, 805}, {706, 742}, {730, 701}, {803, 646}, {848, 620}, {905, 603}};
+    constexpr Point from[] = {{714, 805}, {706, 742}, {740, 692}, {803, 646}, {848, 620}, {905, 603}};
     const Point p = from[k];
     const double x = kLake.x - p.x, y = kLake.y - p.y, far = length(x, y);
     const auto along = [&](double d) { return Point{p.x + x * d / far, p.y + y * d / far}; };
@@ -22,14 +22,14 @@ Point Rules::shore(int k) const {
 
 void Rules::at_lake(Beast& w, double dt) {
     if (w.trip == Beast::kOut) {
-        // The last four pass behind the ones already drinking. Keep the middle of the bank clear.
+        // The last four go back over the bridge, behind the ones already drinking. Keep the middle of the bank clear.
         const int bend = w.next - land.pack.boards - 2;
         constexpr Point behind[] = {{616, 715}, {721, 604}, {798, 564}};
-        constexpr int bends[] = {0, 0, 1, 2, 2, 3};
+        constexpr int bends[] = {0, 0, 2, 2, 2, 3};
         const bool passing = bend < bends[w.k];
         const Point at = passing ? behind[bend] : shore(w.k);
         // Beyond the boards the hurry goes out of them. The last one walks the rest of the way.
-        const double far = walk_to(w, at.x, at.y, 60 - 8.4 * w.k, dt);
+        const double far = walk_to(w, at.x, at.y, 60 - 8.25 * w.k, dt);
         w.post = {w.x, w.y};
         if (far > (passing ? 9 : 3) && !(far < 18 && length(at.x - hero.x, at.y - hero.y) < 15)) return;
         if (passing) {
