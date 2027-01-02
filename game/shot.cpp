@@ -11,6 +11,7 @@
 //   hour= (at home, 0-24, beside clock=)  inside=1 (she has been in her house for a while)
 //   opening=1 (that part of the opening in the yard, by its number in State::Part, instead of `land`)
 //   gate= (that of the yard, from 0, shut, to 1)  tea=5,4,1,1 (Taper's cup from 5, full, to 0, the heap of pods from 4 to 1 or 0 for none, and whether the cup and the pot stand on the table)  in_bed=1 (somebody lies under the quilt of the child)  bucket=300,250,0.2 (where it stands, and so many seconds after a knock from the west)  basket=1 (in her arms)  basket=280,250 (on the ground)  young=1
+//   eye=X,Y,Z,AWAY,DOWN,TURN,VIEW (the low eye there instead, as TiltedCamera::Follow has them, and Z counts from the ground)  part= (so far down it is, from 0 to 1)  dust=FROM,OVER,MOST,LIGHT  sides=1 (the land has its backs, too)  camp=1 (its fire far away)  dives=STAYS,LASTS (a film of the way down and up, which to= reads)
 //   look_x= look_y= (the middle of the picture, if that is not where she is)
 //   her_x= her_y= (where the one who raised her is. In the yard she stands there)  tale= told= (how far the tale at home is, Rules::step_home)
 //   pack=2,0,3 (each wolf beside her stays in one state, by its number in Beast::State, and all of them look to face= degrees, or each another way)  apart=52 rows=38 (how much room each of them has)
@@ -21,7 +22,7 @@
 //   struck=STEP:DEGREES,... (a blade drives it there, 0 to the east and 90 to the south. The fourth is the last one)
 //   mud=13,8 old=19 (the same for those in the mud and for the old one)  alone=1 (nobody but her)
 //   away=3 (so many days nobody has played, and she sits there if it is quiet)
-//   okka=X:Y:DEGREES:SITS (Okka is there, looks that way, and sits if the last one is 1)
+//   people=WHO:X:Y:DEGREES:SITS,... (1 Okka, 2 Fenna, 3 Tjark, 4 Jelle, 9 the dog: each is there, looks that way, and sits if the last one is 1)  sits=1 (Taper does)
 //   few=3 (only so many of the pack)  meets=STEP (from then on she goes at whoever hunts her and strikes. The rules do the rest, and what each of the pack turns to is printed)
 //   yard=1 (the yard of the beginning, with Taper at six. She goes with walk= and push=, from 0 to 1)  gran= (what Gran does there, by its number in State::Gran::Pose)  gran_dir= (degrees, where the sound is)
 //   touch=1 (Taper lays her hand on her shoulder)  let_go=1 (and has just taken it away)  hat= (whose it is, by its number in State::Hat::Wearer)  hat_x= hat_y= hat_up= (where it flies)  back=1 (she looks over her shoulder)  basket=1 (she carries it)
@@ -268,6 +269,12 @@ int main(int argc, char** argv) {
     double begun = now();
     ShaderSet shaders(graphics);
     reclaim::LandView view(engine.world, drawing, shaders);
+    if (given.count("eye")) {  // eye=X,Y,Z,AWAY,DOWN,TURN,VIEW: LandView::LowEye, as TiltedCamera::Follow has them, and part=
+        auto& low = view.low_eye;
+        std::sscanf(word("eye", "").c_str(), "%lf,%lf,%lf,%lf,%lf,%lf,%lf", &low.at.x, &low.at.y, &low.at.z, &low.at.away, &low.at.down, &low.at.turn, &low.at.view);
+        std::sscanf(word("dust", "").c_str(), "%f,%f,%f,%f", &low.dust_from, &low.dust_over, &low.dust_most, &low.dust_light);
+        low.is_wanted = true, low.part = number("part", 1), low.all_sides = number("sides", 0) > 0, low.camp = number("camp", 0) > 0;
+    }
     view.open(size, quality, is_yard);
     printf("opened in %.2f s\n", now() - begun);
     begun = now();
@@ -307,6 +314,38 @@ int main(int argc, char** argv) {
         for (size_t at = 3; at < picture.rgba.size(); at += 4) picture.rgba[at] = 255;
         write_file(path, write_png(picture));
     };
+    if (given.count("dives")) {  // dives=STAYS,LASTS: the low eye goes down in so many seconds, stays, and comes up again. to= reads the pictures.
+        double stays = 3, lasts = 2;
+        std::sscanf(word("dives", "").c_str(), "%lf,%lf", &stays, &lasts);
+        FILE* const reader = start_reader(word("to", ""));
+        if (!reader) return printf("nobody reads it\n"), 1;
+        std::vector<uint8_t> picture(static_cast<size_t>(size.width * size.height * 4));
+        graphics.on_draw = [&](std::string_view name) {
+            if (!name.empty() && drawn.insert(name).second) printf("first drew with %s\n", std::string(name).c_str());
+        };
+        double since = now();
+        view.after = [&](const char* part) {
+            if (const double took = 1000 * (now() - since); took > 15) printf("%s: %.1f ms\n", part, took);
+            since = now();
+        };
+        for (int step = 0; step < static_cast<int>(60 * (2 + stays + 2 * lasts)); step++) {
+            const double second = step / 60.0 - 1, hour = rules.clock;
+            rules.step(1.0 / 60, {});
+            rules.clock = hour;
+            view.step(rules, 1.0 / 60);
+            view.low_eye.part = second <= 0 ? 0 : second < lasts ? reclaim::smooth(0, lasts, second) : second < lasts + stays ? 1 : 1 - reclaim::smooth(0, lasts, second - lasts - stays);
+            const double before = since = now();
+            draw(rules);
+            if (const double took = 1000 * (now() - before); took > 25) printf("%.2f s: %.1f ms\n", step / 60.0, took);
+            rules.events.clear();
+            if (step % 2) continue;
+            graphics.read(canvas, {0, 0, size.width, size.height}, picture.data());
+            if (std::fwrite(picture.data(), 1, picture.size(), reader) != picture.size()) return printf("the reader has stopped\n"), 1;
+        }
+        const int ended = wait_for_reader(reader);
+        view.close(), window.close();
+        return ended;
+    }
     if (given.count("film")) {
         std::vector<Stop> stops;
         const std::vector<Key> keys = read_keys(word("film", ""), stops);
@@ -463,15 +502,16 @@ int main(int argc, char** argv) {
             if (pose == State::Gran::kChases && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].dir = 0, rules.people[0].x += 74.0 / 60;
             else if (given.count("her_x") && !rules.people.empty()) rules.people[0].seat = false, rules.people[0].x = number("her_x", 0), rules.people[0].y = number("her_y", 0), rules.people[0].dir = rules.gran.dir;
         }
-        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("okka") || !play.empty();
+        const bool is_posed = given.count("pack") || given.count("mud") || given.count("old") || given.count("alone") || given.count("people") || !play.empty();
         if (is_posed) {
             posed = rules;
             if (given.count("alone")) posed.wolves.clear(), posed.sleepers.clear(), posed.people.clear(), posed.sheep.clear(), posed.dog.there = false;
-            if (given.count("okka")) {  // X:Y:DEGREES:SITS
+            for (std::string rest = word("people", ""); !rest.empty(); rest = rest.find(',') == std::string::npos ? "" : rest.substr(rest.find(',') + 1)) {
                 double x = 0, y = 0, way = 90;
-                int sits = 0;
-                std::sscanf(word("okka", "").c_str(), "%lf:%lf:%lf:%d", &x, &y, &way, &sits);
-                for (reclaim::Person& one : posed.people) if (one.kind == reclaim::Person::kOkka) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = false;
+                int who = 1, sits = 0;
+                std::sscanf(rest.c_str(), "%d:%lf:%lf:%lf:%d", &who, &x, &y, &way, &sits);
+                if (who == 9) posed.dog.x = x, posed.dog.y = y, posed.dog.dir = way * reclaim::kPi / 180, posed.dog.there = true;
+                for (reclaim::Person& one : posed.people) if (one.kind == who) one.x = x, one.y = y, one.dir = way * reclaim::kPi / 180, one.seat = sits, one.walks = one.inside = false;
             }
             if (given.count("old")) posed.wake_old(), put(posed, "old", posed.old, 90, step / 60.0);
             put(posed, "pack", posed.wolves, number("apart", 52), step / 60.0);
@@ -500,6 +540,7 @@ int main(int argc, char** argv) {
             }
             put(posed, "mud", posed.sleepers, 44, step / 60.0);
         }
+        if (given.count("sits")) (is_posed ? posed : rules).hero.sits = true;
         const reclaim::Rules& shown = is_posed ? posed : rules;
         view.step(shown, 1.0 / 60);
         if (given.count("clouds_by")) beyond::Clouds::own.across = std::fmod(beyond::Clouds::own.across + static_cast<float>(number("clouds_by", 0)), 3.0f);

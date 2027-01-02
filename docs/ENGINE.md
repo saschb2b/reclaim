@@ -125,6 +125,7 @@ The [wave that bends the grass](../engine/core/gust.h) takes the wind direction 
 | Trees turn in the tones of our land and not in those of a village, and none is bare | `Tree::turns` in `view/plants.h`, `turns_in_our_land` in `view/season_leaves.h` |
 | A land of any number of pieces keeps the rills of all of them, and only those of pieces that are gone make room. Before, more than 16 pushed each other out and loading never ended | `Rills::forget` in `view/rills.cpp` |
 | The camera stands higher where the land does, and what lies up there is as large as the floor is below | `TiltedCamera::rise` in `view/camera.h`, asked for by `LandView::draw` |
+| For a scene of the story [the eye comes down to the ground](research/near-camera.md) and goes up again | `LandView::low_eye`. Ask for it before `open`, and then set `part` in every picture, from 0 to 1. `game/look/low_eye.cpp` draws the sky and the hills behind the land. In Simple, which has no dust, the land ends before its first trees. |
 | Taper can see [further ahead on a run](research/running-camera.md) | `RunView` measures her steps. `LandView::follow` aims a little further along the way and keeps the same height and borders. |
 | All of the land is ground on which something can fall | `RoomModels::has_floor` in `view/rooms.h` |
 

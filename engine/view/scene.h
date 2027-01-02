@@ -5,6 +5,7 @@
 // row of the picture in which something stands, for the lens.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -102,7 +103,7 @@ public:
     Structure& structure() { return structure_; }  // for what the rooms remember (remembered.h), on their floors
     WallSoot& soot() { return soot_; }             // and on their walls,
     // Draws this one of the players in 3D, by the name of his file, or "" for the game's own drawings (hero_figure.h). Whether it can.
-    bool choose_hero(int hero, const std::string& name) { return figures_.own(hero).choose(name, size_.height) && !name.empty(); }
+    bool choose_hero(int hero, const std::string& name, int least = 0) { return figures_.own(hero).choose(name, std::max(size_.height, least)) && !name.empty(); }
     void living_programs(std::vector<int>& programs) { figures_.living_programs(programs); }
     HeroFigure::Crown crown(int hero) const { return figures_.crown(hero); }
     HungThings& hung() { return hung_things_; }    // and for what goes by the things that hang on their walls
