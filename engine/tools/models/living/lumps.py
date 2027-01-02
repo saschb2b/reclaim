@@ -1,5 +1,5 @@
 """The other two small ones as they lie on the dry lake, before anybody has given them water: python lumps.py FOLDER [SHEET.png]
-FOLDER gets tussock.glb and sip.glb with their pictures. SHEET.png has all three from the game's camera, in colour and in black.
+FOLDER gets tussock.glb and sip.glb with their pictures, and small-dry.glb, the chick under its crust. SHEET.png has all three from the game's camera, in colour and in black.
 game/models/living has both, and the scene in which one of the three gets the last sip shows them. Tussock learns from a badger cub and Last sip from a beaver kit (docs/research/choosing-a-companion.md)."""
 import pathlib
 import sys
@@ -34,7 +34,7 @@ class Lump(Rig):
         inks = dict(inks, **{f'shade{i}': colour for i, colour in enumerate(chick.on_run(clay, np.linspace(0, 1, SHADES)))})
         self.names, self.inks, self.run, self.dice = list(inks), list(inks.values()), run, np.random.default_rng(seed)
         self.picture = (len(inks), True)
-        self.parts = []
+        self.parts, self.small = [], SMALL
         self.bone('root', None, (0, .5, 0))
         for move in MOVES:
             self.move(move, 1, (lambda u: self.pose((0, 0, 0)), 1), loop=True)
@@ -43,14 +43,14 @@ class Lump(Rig):
         """The ink of earth that is so pale, from 0 to 1"""
         return self.first + np.round(np.clip(part, 0, 1) * (SHADES - 1)).astype(int)
 
-    def piece(self, shape, ink, low, high, fine, seen=None):
+    def piece(self, shape, ink, low, high, fine, seen=None, bone=0):
         """`ink`: its name, or what says for each place which one it has. `seen`: nobody sees what of it looks away from there."""
         p, q, n = skin(shape, low, high, fine)
         if seen is not None:
             q = q[~(n @ seen < -.25)[q].all(axis=1)]
             used, q = np.unique(q, return_inverse=True)
             p, n, q = p[used], n[used], q.reshape(-1, 4)
-        self.parts.append((p, q, n, ink(p, n) if callable(ink) else np.full(len(p), self.names.index(ink))))
+        self.parts.append((p, q, n, ink(p, n) if callable(ink) else np.full(len(p), self.names.index(ink)), bone))
 
     def line(self, points, thick, ink, fine=.10, lies_on=None, above=.0):
         """A crack, a shut eye or a toe, along these places. `lies_on`: the surface to which they are drawn."""
@@ -86,14 +86,14 @@ class Lump(Rig):
         first = np.arange(n)[:, None] * count
         quads = np.vstack([first + (2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(pieces)])
         tone = np.stack([root + (tip - root) * (k // 2 / pieces) ** .7 for k in range(count)], axis=1)
-        self.parts.append((corner, quads, np.repeat(lit, count, axis=0), RUN + np.round(np.clip(tone, 0, 1) * (STEPS - 1)).astype(int).reshape(-1)))
+        self.parts.append((corner, quads, np.repeat(lit, count, axis=0), RUN + np.round(np.clip(tone, 0, 1) * (STEPS - 1)).astype(int).reshape(-1), 0))
 
     def body(self):
-        places, quads, normal, ink, count = [], [], [], [], 0
-        for p, q, n, i in self.parts:
-            places.append(p), quads.append(q + count), normal.append(n), ink.append(i)
+        places, quads, normal, hangs, ink, count = [], [], [], [], [], 0
+        for p, q, n, i, bone in self.parts:
+            places.append(p), quads.append(q + count), normal.append(n), ink.append(i), hangs.append(np.eye(len(self.bones))[np.full(len(p), bone)])
             count += len(p)
-        return SMALL * np.concatenate(places), np.concatenate(quads), np.concatenate(normal), np.ones((count, 1)), np.concatenate(ink)
+        return self.small * np.concatenate(places), np.concatenate(quads), np.concatenate(normal), np.concatenate(hangs), np.concatenate(ink)
 
     def put(self, folder, name):
         for what, picture in zip(('colour', 'shape'), pictures(self.inks, self.run)):
@@ -211,7 +211,7 @@ def tussock():
 # --- Last sip: a beaver kit out of the clay of the lake, which has sunk down around its bowl --------------------------------
 
 def sip():
-    deep, wet, earth, sun = burnt((30, 23, 20), (80, 66, 55), (158, 141, 120), (246, 230, 200))
+    deep, wet, earth, sun = burnt((74, 61, 51), (108, 92, 77), (158, 141, 120), (246, 230, 200))
     r = Lump('sip', dict(zip(('shut',), burnt((30, 24, 22)))), ((0, deep), (.30, wet), (.62, earth), (1, sun)), ((0, wet), (1, earth)))
     belly = ball((0, 1.10, .40), (3.35, 1.32, 2.85))
     hollow = ball((0, 2.75, .85), (2.40, 2.00, 2.00))
@@ -263,25 +263,93 @@ def sip():
     return r
 
 
+# --- The chick under its crust ----------------------------------------------------------------------------------------------------
+
+def dry():
+    """The chick as it lies there (chick.py), and dry earth around it in plates with cracks between them. Its hollow is open, or no sip could get in, and where a piece is missing one sees its down.
+    Three bones, for the earth comes off in three pieces: the left half, the right one, and what is behind. Both are one body, because the game draws one figure after the other and never one inside of another."""
+    of = chick.made()
+    lies = next(m['poses'] for m in of.moves if m['name'] == 'lies')[0]
+    joint, world = lies[3] / chick.SMALL, lies[4]
+    rest = np.array([of.at[name] for name in of.bones]) / chick.SMALL
+    lumps_ = [(lambda p, i=i, shape=shape: shape((p - joint[i]) @ world[i] + rest[i])) for i, shape, _ in of.lumps if of.bones[i].split('_')[0] not in ('thigh', 'shin', 'foot')]
+    inside = together(lumps_, .6)
+    dent, head = joint[of.bones.index('water')], joint[of.bones.index('head')]
+    deep, earth_, sun = burnt((30, 24, 21), (132, 117, 99), (206, 192, 166))
+    grey = lambda colours: [tuple(.66 * np.array(c)) for c in colours]
+    bird = {f'bird{i}': colour for i, colour in enumerate(grey(chick.colours(chick.LOOK, .55)))}
+    run_ = chick.run(chick.LOOK, .55)
+    r = Lump('small-dry', dict(bird, shut=burnt((26, 21, 19))[0]), ((0, deep), (.45, earth_), (1, sun)), tuple(zip([place for place, _ in run_], grey([c for _, c in run_]))))
+    r.small = chick.SMALL
+    for name in ('left', 'right', 'behind'):
+        r.bone(name, 'root', (0, 1.5, 0))
+    for m in r.moves:
+        m['poses'] = [r.pose() for _ in m['poses']]
+    # The plates are what lies nearest to one of these places, as on a dried lake.
+    middle = vec(0, 1.9, -.2)
+    i = np.arange(15) + .5
+    high, turn_ = 1 - 1.25 * i / 15, i * np.pi * (1 + 5 ** .5)
+    seeds = np.column_stack([np.sqrt(np.maximum(1 - high * high, 0)) * np.cos(turn_), high, np.sqrt(np.maximum(1 - high * high, 0)) * np.sin(turn_)]) + np.random.default_rng(4).normal(0, .10, (15, 3))
+    of_piece = np.where(seeds[:, 2] < -.35, 2, np.where(seeds[:, 0] > 0, 0, 1))
+    bare = middle + unit(vec(-.55, .62, .45)) * 1.0
+    for _ in range(12):
+        bare = bare - surface_way(inside, bare[None])[0] * inside(bare[None])
+    k = of.bones.index('head')
+    posed = lambda at: joint[k] + world[k] @ (at - rest[k])
+    face = [posed(of.head_at + way * of.round * .95) for way in of.eye_way.values()] + [posed(of.head_at + vec(0, -.14, 1.2) * of.round)]
+
+    def plates(p):
+        way = (p - middle) / (1, .85, 1)
+        way = way / np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-6) + .05 * np.column_stack([tones(p, 50 + k, (2, 4)) for k in range(3)])
+        near = -(way @ seeds.T)
+        first = near.argmin(axis=1)
+        order = np.partition(near, 1, axis=1)
+        return first, (order[:, 1] - order[:, 0]) * 1.6
+    shapes = []
+    for piece in range(3):
+        def shape(p, piece=piece):
+            first, to_edge = plates(p)
+            far = inside(p)
+            out = far - .34 - .03 * tones(p, 61, (1.5, 3)) + .20 * np.exp(-(to_edge / .075) ** 2)
+            # Its face looks out, with a torn edge around it.
+            open_ = np.min([np.linalg.norm(p - at, axis=1) - wide for at, wide in zip((*face, bare), (1.05, 1.05, .9, .95))], axis=0) + .22 * tones(p, 64, (3, 6)) * .7
+            other = np.where(of_piece[first] == piece, -to_edge, to_edge) + .02
+            return np.maximum.reduce([rough(lambda q: out, 62, .04)(p), -far - .02, other, 1.30 - np.linalg.norm((p - dent) * (1, .8, 1), axis=1), -open_, .03 - p[:, 1]])
+
+        def ink(p, n):
+            _, to_edge = plates(p)
+            tone = np.clip(.52 + .07 * tones(p, 63) + .16 * n[:, 1] - .16 * step(.9, .1, p[:, 1]), .2, 1)
+            return r.shade(tone * (.10 + .90 * step(.02, .13, to_edge)))
+        shapes.append(shape)
+        r.piece(shape, ink, (-4.4, 0, -4.6), (4.4, 5.4, 4.6), .21, UP * .7, bone=piece + 1)
+
+    # Of the bird only what the earth does not hide
+    at, quads, normal, much, inks = of.body()
+    at, rests = at / chick.SMALL, rest
+    bent_ = sum(much[:, [b]] * ((at - rests[b]) @ world[b].T + joint[b]) for b in range(len(of.bones)))
+    faces = sum(much[:, [b]] * (normal @ world[b].T) for b in range(len(of.bones)))
+    corner = bent_[quads]
+    under = np.min([one(corner.reshape(-1, 3)) for one in shapes], axis=0).reshape(-1, 4)
+    off = np.linalg.norm((corner - dent) * (1, .8, 1), axis=2).min(axis=1) > 1.85
+    opened = np.min([np.linalg.norm(corner - place, axis=2).min(axis=1) - wide for place, wide in zip((*face, bare), (1.35, 1.35, 1.2, 1.5))], axis=0) < 0
+    wet = np.isin(inks[quads[:, 0]], [chick.I[k] for k in ('water', 'shallow', 'glint')])
+    seen = (under.max(axis=1) > 0) & (~off | opened | (inside(corner.mean(axis=1)) > .25)) & ~wet & (faces[quads].mean(axis=1)[:, 1] > -.35)
+    used, left = np.unique(quads[seen], return_inverse=True)
+    r.parts.append((bent_[used], left.reshape(-1, 4), faces[used], inks[used], 0))
+    return r
+
+
 if __name__ == '__main__':
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
-    both = dict(tussock=tussock(), sip=sip())
+    both = {'tussock': tussock(), 'sip': sip(), 'small-dry': dry()}
     for name_, one in both.items():
         one.put(folder, name_)
     if len(sys.argv) > 2:
         from PIL import Image
 
         import look
-        first = chick.made()
-        ink_ = first.body()[4]
-        ink_ = np.where(ink_ < RUN, ink_, ink_ - RUN + len(chick.NAMES) + chick.UNDER)
-        palette_ = np.array(chick.colours(chick.LOOK, 1) + chick.on_run(chick.run(chick.LOOK, 1), np.linspace(0, 1, STEPS)), float)
-        lies = next(m['poses'] for m in first.moves if m['name'] == 'lies')[0]
-        place, way_ = look.bent_to(first, first.body(), lies)
-        quads_ = first.body()[1]
-        quads_ = quads_[~np.isin(ink_[quads_[:, 0]], [chick.I[k] for k in ('water', 'shallow', 'glint')])]
-        all_ = [(place, quads_, way_, ink_, palette_)] + [(*one.body()[:3], one.seen_ink(), one.palette()) for one in both.values()]
+        all_ = [(*one.body()[:3], one.seen_ink(), one.palette()) for one in (both[name_] for name_ in ('small-dry', 'tussock', 'sip'))]
         rows = [np.hstack([look.picture(p, q, n, i, t, large, (16, 14), .62, black=black, palette=c) for (p, q, n, i, c), t in zip(all_, turned)])
-                for turned, large, black in (((20, 65, 0), 40, False), ((20, 65, 0), 40, True), ((140, -50, 60), 40, False))]
+                for turned, large, black in (((-15, 65, 0), 40, False), ((-15, 65, 0), 40, True), ((140, -50, 60), 40, False))]
         Image.fromarray(np.vstack(rows)).save(sys.argv[2])
