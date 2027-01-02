@@ -28,7 +28,7 @@ public:
     Footing underfoot(double x, double y) const;
     bool is_home() const { return land.is_home; }
     bool has(Piece piece, Skill skill) const { return on[piece] == static_cast<int8_t>(skill); }
-    static constexpr double kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
+    static constexpr double kToTheFire = 0.465, kSunset = 0.51, kHomeward = 0.91, kDawn = 0.94;
     bool is_night() const { return clock > 0.56 && clock < kDawn; }
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
@@ -42,6 +42,9 @@ public:
     bool is_blocked(double x, double y, How how) const;
     bool fits(double x, double y, double r, How how) const;
     bool is_in_view(const Body& from, const Body& to) const;
+    int talk_with(const Person& person) const;       // the one that is next with somebody, or Talk::kNothing
+    bool stool_place(Point& at) const;               // the empty one at the fire, beside Okka until she pushes it. False if there is none
+    bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
     struct Made {
@@ -164,7 +167,17 @@ private:
     void go_in(Person& her, double dt);
     void knock();
     void step_people(double dt);
-    void talk(Person& person);
+    void speak_with(Person& person);
+
+    // talks.cpp
+    void begin_talk(int which, int who);
+    void begin_step();
+    void end_step();
+    bool is_away() const;
+    int who_does(const Talk::Step& step) const;  // one of the people, or -1 for Taper
+    bool step_talk(double dt, bool use);
+    void walk_round();
+
     void let_water_come();
     Near reach() const;
     void do_near(const Near& what);
