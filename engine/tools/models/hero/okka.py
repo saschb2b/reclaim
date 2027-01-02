@@ -42,7 +42,7 @@ head.OUTLINE['okka'] = np.array([
     (0.26, .304, -.326, -.022, .15, 2.15), (0.32, .322, -.329, -.008, .18, 2.25), (0.38, .334, -.328, .004, .24, 2.35), (0.45, .338, -.320, .020, .30, 2.30), (0.52, .332, -.306, .040, .32, 2.20), (0.60, .300, -.264, .060, .32, 2.05), (0.70, .200, -.162, .070, .22, 2.0)])
 FACES['okka'] = dict(head.HER, outline='okka', fine=.10, planes=True, turn_out=7, front=1.0, veil=.60,
                      eye=(.160, -.207, .436), eye_scale=.98, iris=.72, pupil=.46, slant=-.06, open_up=.44, open_down=.24, flat=.55, lid=.026, lashes=.35,
-                     cheek_up=-.004, bone=.010, jaw=.020, full=.010, chin_out=.012, round=1.0, lips=.46, line=.36, mouth_wide=.128, mouth_up=-.022, smile=.016, smirk=.0, bend=2.4, nose_high=1.0, flush=FLUSH, ears=(1, -1), ear=1.05,
+                     cheek_up=-.004, bone=.010, jaw=.020, full=.010, chin_out=.012, round=1.0, lips=.46, line=.36, mouth_wide=.128, mouth_up=-.022, smile=.016, smirk=.0, bend=2.4, nose_high=1.0, flush=FLUSH, ears=(), ear=1.05,
                      brows=((.056, .604, .017), (.124, .612, .027), (.214, .592, .025), (.296, .548, .011)))
 FELT = dict(rest={}, shut=dict(shut=1.0, brow_add=((-.004,) * 4,) * 2), glad=dict(shut=.55, meet=.10, slant=-.06, brow_add=((.012, .020, .016, .002),) * 2, smile=.046, mouth_wide=.150, mouth_up=-.012, lips=.42, laughs=.8))
 
@@ -73,15 +73,15 @@ class Okka(Old):
         return self.marks([between(line, 10) for line in lines], 'fold', .002)
 
 
-# The edge of the cloth: above her forehead, before her ears, and low in her neck
-EDGE = ((0, .745), (20, .735), (42, .690), (62, .590), (78, .470), (96, .350), (120, .240), (180, .170))
+# The edge of the cloth: behind the hair over her forehead, over her ears, and low in her neck
+EDGE = ((0, .845), (18, .825), (36, .765), (52, .660), (66, .520), (78, .380), (92, .240), (120, .150), (180, .120))
 
 
 def woven(places):
     """A light stripe along its edge: it lies round her face like a frame, and the camera still sees it."""
     a = np.abs(np.degrees(np.arctan2(places[:, 0], -(places[:, 1] - .078))))
     over = places[:, 2] - np.interp(a, *np.array(EDGE).T)
-    return np.where((over > .070) & (over < .115) & (a < 130), 'scarf dot', 'scarf')
+    return np.where((over > .075) & (over < .115) & (a < 130), 'scarf dot', 'scarf')
 
 
 def dotted(shape, low, high, each):
@@ -94,21 +94,22 @@ def dotted(shape, low, high, each):
 def hair(blow=0.0):
     """A strip of grey under the cloth, and the cloth: knotted in her neck, its corner on her back."""
     low, high = (-.75, -.60, -.45), (.75, 1.20, 1.30)
-    strip = cap(((0, .690), (18, .680), (40, .628), (58, .520), (70, .440), (100, .36), (180, .24)), .026)
+    strip = cap(((0, .672), (18, .662), (40, .606), (56, .500), (66, .400), (78, .300), (100, .26), (180, .24)), .034)
     plain = cap(EDGE, .034)
 
     def close(p):  # a cloth and no helmet: its folds run from the knot over her head
         q = p - vec(0, .50, .20)
         a = np.arctan2(q[:, 0], q[:, 2] - .55 * q[:, 1])
-        away = smooth(.10, .30, np.linalg.norm(q, axis=1)) * smooth(-.26, .16, p[:, 1])
+        away = smooth(.10, .30, np.linalg.norm(q, axis=1)) * smooth(.02, .34, p[:, 1])
         return plain(p) + .030 * away * (np.abs(np.cos(a * 4.5 + .7 * np.sin(2 * a))) ** .7 - .5)
-    full = both(.06, close, within(.05, ball((0, .38, .36), (.235, .190, .235)), lambda p: .15 - p[:, 2]))  # the hair that is wound up under it
+    full = both(.12, both(.05, close, mirrored(ball((.335, .050, .400), (.060, .100, .135)))),  # her ears are under it
+                within(.05, ball((0, .33, .38), (.290, .225, .270)), lambda p: .15 - p[:, 2]))  # the hair that is wound up under it
     turned_over = chain(between([on_edge(a, .036) for a in np.linspace(-150, 150, 31)], 64), np.full(64, .022), .004)
 
     def front(p):  # only what one sees: farther up it would come through the cloth
         a = np.abs(np.degrees(np.arctan2(p[:, 0], -(p[:, 1] - .078))))
         return np.maximum(p[:, 2] - np.interp(a, *np.array(EDGE).T) - .05, .12 * (a - 125) / 57)
-    combed = within(.01, lambda p: strip(p) + .010 * np.exp(-(np.sin(np.arctan2(p[:, 0], p[:, 2] - .42) * 7) / .30) ** 2) * smooth(-.30, -.12, p[:, 1]), front)
+    combed = within(.01, lambda p: strip(p) + .012 * np.exp(-(np.sin(np.arctan2(p[:, 0], p[:, 2] - .30) * 9) / .30) ** 2) + .022 * np.exp(-(p[:, 0] / .020) ** 2), front)
     return [surface(combed, low, high, .012, 'hair'), dotted(full, low, high, .011), surface(turned_over, low, high, .012, 'scarf dark')]
 
 

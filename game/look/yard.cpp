@@ -42,11 +42,11 @@ void add_fireplace(const Look& look, bool has_kettle, Modeller& to) {
     to.rod({{top, 0.35}, {{0, -2, 17}, 0.35}}, painted(Box::kDarkIron, Matter::kIron));
     to.ball({0, -2, 12.6}, {4.6, 4.2, 4.0}, painted(Box::kDarkIron, Matter::kIron));
     to.plate(oval({0, -2}, 4.0, 3.4, 12), {0, -2}, 15.2, 16.2, 0.4, painted(Box::kIron, Matter::kIron));
-    // Stumps to sit on, where the people of the heath have their places (tale.cpp, people.cpp). Two stand side by side.
-    for (const Point& seat : {Point{31, 8}, Point{26, -5}, Point{-30, 4}}) {
-        to.rod({{{seat.x, seat.y, 0}, 4.6}, {{seat.x, seat.y, 3.0}, 4.1}}, wood(Box::kDriftDark, 0.9));
-        to.plate(oval({seat.x, seat.y}, 4.0, 3.9, 14), {seat.x, seat.y}, 2.8, 4.2, 0.4, wood(Box::kPlank, 1.05));
-        to.plate(oval({seat.x + 0.3, seat.y}, 2.3, 2.2, 12), {seat.x + 0.3, seat.y}, 4.1, 4.35, 0.1, wood(Box::kDrift));
+    // Stumps to sit on, where the people of the heath have their places (tale.cpp, people.cpp). As narrow as that, or they stand out of a skirt.
+    for (const Point& seat : {Point{31, 8}, Point{26, -4}, Point{-30, 4}}) {
+        to.rod({{{seat.x, seat.y, 0}, 3.3}, {{seat.x, seat.y, 3.0}, 2.9}}, wood(Box::kDriftDark, 0.9));
+        to.plate(oval({seat.x, seat.y}, 2.9, 2.8, 14), {seat.x, seat.y}, 2.8, 4.2, 0.4, wood(Box::kPlank, 1.05));
+        to.plate(oval({seat.x + 0.3, seat.y}, 1.7, 1.6, 12), {seat.x + 0.3, seat.y}, 4.1, 4.35, 0.1, wood(Box::kDrift));
     }
 }
 

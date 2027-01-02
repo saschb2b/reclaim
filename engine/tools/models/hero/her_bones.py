@@ -22,6 +22,7 @@ BONES = [('root', None), ('hips', 'root'), ('waist', 'hips'), ('chest', 'waist')
 NAMES = [n for n, _ in BONES]
 PARENTS = [NAMES.index(p) if p else -1 for _, p in BONES]
 HIDDEN = .80  # a face that she does not show lies inside her head
+GROWN = 'glad', 'shut'  # the bones whose size a movement changes
 
 
 def on_net(r, c):

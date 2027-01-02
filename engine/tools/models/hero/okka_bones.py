@@ -12,12 +12,14 @@ from ways import frame, smooth, unit, vec
 
 AROUND = ('front', 'left', 'behind', 'right')
 SMALL = .02  # a spoon that she does not hold
+GROWN = 'glad', 'shut', 'spoon'
 BONES = [('root', None), ('hips', 'root'), ('waist', 'hips'), ('chest', 'waist'), ('head', 'chest'), ('glad', 'head'), ('shut', 'head'),
          *[(n + e, o if o == 'chest' else o + e) for e in ('_r', '_l') for n, o in (('cap', 'chest'), ('arm', 'cap'), ('fore', 'arm'), ('hand', 'fore'), ('finger', 'hand'), ('tip', 'finger'), ('thumb', 'hand'))],
          *[(n + e, o if o == 'hips' else o + e) for e in ('_r', '_l') for n, o in (('leg', 'hips'), ('shin', 'leg'), ('foot', 'shin'))],
          *[(f'lap {n}', 'hips') for n in AROUND], *[(f'hem {n}', f'lap {n}') for n in AROUND], ('spoon', 'hand_r')]
 NAMES = [n for n, _ in BONES]
 PARENTS = [NAMES.index(p) if p else -1 for _, p in BONES]
+SEAT = dict(leg=(4.1, 3.9), shin=(1.0, 4.5))  # when she sits, how high both rings of her skirt are at least, and how far from her middle: wider than a stump
 LAP, KNEE = .16, .52  # so far down the skirt it goes with her thighs, and there with her shins
 
 
@@ -40,8 +42,8 @@ def on_skirt(r, a):
     return out
 
 
-def halfway(one, two):
-    u, _, v = np.linalg.svd(one + two)
+def between_ways(one, two, much):
+    u, _, v = np.linalg.svd(one * (1 - much) + two * much)
     return u @ np.diag([1, 1, np.sign(np.linalg.det(u @ v))]) @ v
 
 
@@ -95,13 +97,23 @@ class Skeleton:
                     s = 1 if j == 1 else -1
                     turned, now = ways[s], goes[s]
                 else:
-                    turned, now = halfway(ways[1], ways[-1]), (goes[1] + goes[-1]) / 2
+                    turned, now = between_ways(ways[1], ways[-1], .5), (goes[1] + goes[-1]) / 2
                 # A lap is flat: the cloth lies on her thighs then, and does not stand off them as it does from a standing woman
                 sits = smooth(.30, .95, -(turned @ vec(0, 0, -1))[1])
                 if bone == 'leg' and sits > 0:
                     middle = (out['leg_l'][0] + out['leg_r'][0] + out['shin_l'][0] + out['shin_r'][0]) / 4
                     off = (now - middle) @ (turned @ vec(0, 1, 0)) * (turned @ vec(0, 1, 0))
                     now = now - off * .42 * sits
+                # Behind her it stays where it was, and hangs over whatever she sits on
+                stays = (0, .55, 1, .55)[j] * sits
+                if stays > 0:
+                    ways = out['hips'][1] @ self.rest['hips'][1].T
+                    hangs = out['hips'][0] + ways @ (at - self.rest['hips'][0])
+                    low, wide = SEAT[bone]
+                    off = hangs - out['hips'][0]
+                    off[2] = 0
+                    hangs = out['hips'][0] + off * max(wide / np.linalg.norm(off), 1) + vec(0, 0, max(hangs[2], low) - out['hips'][0][2])
+                    now, turned = now + (hangs - now) * stays, between_ways(turned, ways, stays)
                 out[full] = now, turned
         return out
 
