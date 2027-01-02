@@ -78,9 +78,11 @@ People live on a wide land around one great hole, and Gran's house stands at its
 
 ## Home
 
-The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve and when she is grown. The third time Gran no longer notices anything. Then the two swap places, and in the autumn nobody comes. [The first ten minutes](TEN-MINUTES.md) give the words and the steps. Then she walks to the camp, and [follows the prints of a goat](FIRST-WALK.md) if she likes. *The children still stay outside. In the autumn she takes the jar from the table, blows on the hearth and takes the knife beside the door. For now the gate opens onto the lower brook. The long road and the view from the gap wait for the large heath.*
+The game begins in the yard of Taper's grandmother, a long time ago. Taper is six and calls her Gran. Gran sits with her back to her, says that she is asleep, and Taper creeps up. Gran smells her when the wind blows from Taper to her, and hears straw, and a stone that falls makes her look the other way. They play it again when Taper is twelve, and then the two swap places. When Taper is grown, Gran no longer notices anything, and in the autumn nobody sits there. The script tells the first four scenes line by line, [at Gran's house](AT-GRANS-HOUSE.md). The gate and the way to the camp get written again.
 
-When she looks back under the brim, Gran stops. Her foot leaves a deep print. In the autumn Taper can sweep the leaves off that very place. The stick lifts the brim. Use gets her up.
+*In the game today* the two still swap places on the last evening. The stick lifts the brim. When Taper looks back, Gran stops and leaves a deep print. The evening at the table comes later.
+
+In autumn, press Use to get up. One sweep uncovers a print. Taper takes the jar from the table, blows on the hearth and takes the knife beside the door. For now the gate opens onto the lower brook. The long road and the view from the gap wait for the large heath.
 
 In the yard, press Use for the next line of a conversation. A call across the yard passes on its own. Hold Dodge for one second to leave this part. Let go before leaving the next one.
 
