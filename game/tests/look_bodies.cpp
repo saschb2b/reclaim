@@ -42,7 +42,7 @@ int main() {
         {"fenna", {"sits", "stands", "walks"}},
         {"tjark", {"sits", "stands", "walks"}},
         {"jelle", {"sits", "stands", "walks"}},
-        {"small", {"stands", "walks", "braces", "shows", "stares", "hides"}},
+        {"small", {"stands", "walks", "runs", "halts", "gazes", "braces", "shows", "stares", "hides", "gives", "sleeps", "lies", "wakes", "pulls"}},
     };
     for (const Who& who : all) {
         std::vector<uint8_t> file;
