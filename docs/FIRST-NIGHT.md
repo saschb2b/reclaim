@@ -5,7 +5,7 @@
 2 January 2027, by `story`. The pictures stand [on the board](boards/first-night.md), and this page says what the game does, step by step.
 
 - **Part 2, "One last sip", is decided.** The owner has seen its nine pictures and said yes. It gets built now.
-- **Parts 1 and 3 are a *proposal*.** Their pictures are still being drawn.
+- **Parts 1 and 3 are a *proposal*.** Their pictures are on the board now as well, and the owner has not decided about them yet.
 
 **Before:** Taper is alone with the jar. **Afterwards:** somebody goes with her, and the player has decided who gets the last water.
 **Nobody speaks.** The others at the camp are asleep.
