@@ -172,7 +172,7 @@ bool years(bool keys, State::Part part, int how) {
             } else {
                 if (g.talk.which == Talk::kAshes) {
                     promise = g.hero.sits == walk.sit;
-                    if (walk.sit && (g.hero.y != b.kSeat.y || g.people.front().y != b.kSeat.y || g.hero.x - g.people.front().x < 16)) wrong = true;
+                    if (walk.sit && (g.hero.x != b.kSeat.x || g.people.front().x != b.kSeat.x || g.hero.y - g.people.front().y < 16)) wrong = true;
                 }
                 if (g.together > 60 && delay++ < seed) in = {};
                 if (g.indoors.much > 0) home = gate;
@@ -184,6 +184,9 @@ bool years(bool keys, State::Part part, int how) {
             const double before = g.together;
             b.play(hand.read(devices, g));
             if (g.opening != part) break;
+            const bool under_hat = part == State::kTwelve && g.hero.sits;
+            if (g.hat.wearer != (under_hat ? State::Hat::kTaper : State::Hat::kGran)) wrong = true;
+            if (g.talk.which == Talk::kWoodBack && (g.gran.let_go < 0 || g.hero.x != Bench::kShoulder.x || g.hero.y != Bench::kShoulder.y)) wrong = true;
             if (g.gran.frozen && her.x != was.x) wrong = true;
             if (g.gran.pose == State::Gran::kTogether) {
                 if (!in.x && !in.y && before && (her.x != was.x || her.y != was.y)) wrong = true;
@@ -253,6 +256,7 @@ bool leave(bool keys) {
                 if (e.kind == Event::kGate) gate = true;
                 if (e.kind == Event::kBreath) heard = true;
             }
+            if (g.at_bench && g.hat.wearer != State::Hat::kTaper) wrong = true;
             if (g.at_bench && g.indoors.much == 1) {
                 if (g.hero.jar && !table) {
                     table = true;

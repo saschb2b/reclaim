@@ -40,8 +40,8 @@ void Bench::grown(Input input) {
         if (offer(kSeat, "Sit")) {
             h.sits = true;
             // Each takes half of the 36 pixel seat.
-            her.x = kSeat.x - 9, her.dir = kPi / 4;
-            h.x = kSeat.x + 9, h.y = kSeat.y, h.dir = 3 * kPi / 4;
+            her.y = kSeat.y - 9, her.dir = 3 * kPi / 4;
+            h.x = kSeat.x, h.y = kSeat.y + 9, h.dir = -3 * kPi / 4;
         } else if (length(input.x, input.y) <= 0.3) break;
         game.near = {};
         game.gran.touch = -1;

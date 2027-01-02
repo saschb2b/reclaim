@@ -71,6 +71,7 @@ private:
     enum Hand { kFree, kAround, kLast, kLies } hand = kFree;  // on the way to her shoulder
     double reaches = 0;  // seconds on that way
     void play_six(Input input);
+    void reach_shoulder();
     void touch_her(const Input& input);
     void chase(Input input);
     void bring_hat(Input input);

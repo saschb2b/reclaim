@@ -192,8 +192,12 @@ void Bench::play_six(Input input) {
     if (round != kSix || !near()) return;
     game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
     if (!touch) return;
+    reach_shoulder();
+}
+
+void Bench::reach_shoulder() {
     game.near = {};
-    hand = h.x < kBeside.x - 6 ? kAround : kLast;
+    hand = game.hero.x < kBeside.x - 6 ? kAround : kLast;
     reaches = 0;
 }
 
@@ -210,7 +214,8 @@ void Bench::touch_her(const Input& input) {
         if (input.hold || face.touch < kTap) return;
         hand = kFree;
         face.let_go = 0;
-        game.begin_talk(Talk::kGotYou, 0);
+        if (game.opening == State::kTwelve) game.begin_talk(Talk::kWoodBack, 1);
+        else game.begin_talk(Talk::kGotYou, 0);
         return;
     }
     reaches += kStep;

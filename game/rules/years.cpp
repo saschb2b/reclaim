@@ -127,9 +127,15 @@ void Bench::twelve(Input input) {
 
 void Bench::last_round(Input input) {
     auto& h = game.hero;
+    if (hand != kFree) return touch_her(input);
     if (game.talk.on()) {
         listen(input);
-        if (!game.talk.on()) enter(kRuns);
+        game.gran.touch += kStep, game.gran.let_go += kStep;
+        if (!game.talk.on()) {
+            game.gran.touch = game.gran.let_go = -1;
+            h.x = kBeside.x, h.y = kBeside.y;
+            enter(kRuns);
+        }
         return;
     }
     if (back) {
@@ -155,10 +161,8 @@ void Bench::last_round(Input input) {
     } else if (near()) {
         game.near = {Act::kReach, 0, gran.x, gran.y, kReach, "Touch"};
         if (touch) {
-            game.near = {};
-            game.gran.touch = 0;
             game.has_stone = false;
-            game.begin_talk(Talk::kWoodBack, 1);
+            reach_shoulder();
         }
     } else if (ear.drawn && line_left == 2) call(yard_lines::kWood);
 }
