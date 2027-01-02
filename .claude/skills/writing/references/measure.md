@@ -19,7 +19,7 @@ These are two scenes of one game, so they are an example and no rule. Look again
 - if its longest line has fewer than twelve words, because then nobody says a whole thought;
 - if more than half of its lines have four words or fewer;
 - if one person only asks;
-- if somebody says more at once than fits into four rows on the screen;
+- if somebody says more than 23 words or 115 letters at once, because that is what fits into four rows on the screen;
 - if the same word comes back in three parts or more, and it is not a name. Is it there because people would say it, or because we like the link? Places do not count, since people talk about where they are.
 
 Mark the jokes by hand. More than one in a scene is too many, and so are two in a row.

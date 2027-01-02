@@ -35,8 +35,8 @@ void mix(const HeroPose& from, HeroPose& to, float part) {
     }
 }
 
-// Turned round to its left, wherever its body has it, and the chest goes a part of the way with it.
-void turn_head(const HeroBody& body, double degrees, HeroPose& pose) {
+// Turned round to its left or down, wherever its body has it, and the chest goes a part of the way with it.
+void turn_head(const HeroBody& body, double degrees, HeroPose& pose, bool down = false) {
     constexpr double kChest = 0.25;
     for (const auto& [name, share] : {std::pair{"chest", kChest}, std::pair{"head", 1 - kChest}}) {
         const int bone = body.bone(name);
@@ -45,7 +45,8 @@ void turn_head(const HeroBody& body, double degrees, HeroPose& pose) {
         for (int i = body.bones[static_cast<size_t>(bone)].parent; i >= 0; i = body.bones[static_cast<size_t>(i)].parent) over = pose.bones[static_cast<size_t>(i)].turn * over;
         const double half = degrees * share * kPi / 360;
         Quaternion& own = pose.bones[static_cast<size_t>(bone)].turn;
-        own = back(over) * Quaternion{0, static_cast<float>(std::sin(half)), 0, static_cast<float>(std::cos(half))} * over * own;
+        const auto s = static_cast<float>(std::sin(half)), c = static_cast<float>(std::cos(half));
+        own = back(over) * (down ? Quaternion{s, 0, 0, c} : Quaternion{0, s, 0, c}) * over * own;
     }
 }
 
@@ -293,6 +294,15 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.half = 6;
     const bool sits = person.seat || (person.kind == Person::kJelle && !state.awake);  // He sits at a wheel that does not turn.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
+    // What they do in a talk (Talk::Step). Movements of their own for the knuckle on the lid, the foot at the stool and the hand on the sleeve can go here.
+    if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
+        using Step = Talk::Step;
+        const auto now = state.talk.now()->kind;
+        if (now == Step::kKnocks || now == Step::kPushes) shown.nods = 26;
+        if (now == Step::kBeats) shown.nods = 22, shown.looks = 34;  // at the sleeve
+        if (state.talk.looks() == Step::kLooksAtHat) shown.nods = -10;
+        if (now == Step::kKnocks && state.jar.is_down) shown.looks = clamp(std::remainder(degrees_of(std::atan2(state.jar.at.y - person.y, state.jar.at.x - person.x)) - shown.turned, 360.0), -52, 52);
+    }
     return shown;
 }
 
@@ -361,7 +371,9 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     else one.phase = std::fmod(one.phase + seconds / static_cast<double>(movement->seconds) * (0.92 + 0.16 * hash(one.number, one.kind, 62)), 1);
     kind.body.pose(*movement, static_cast<float>(one.phase), one.now);
     one.looks += (what.looks - one.looks) * (is_new ? 1 : std::min(1.0, seconds * 5));
+    one.nods += (what.nods - one.nods) * (is_new ? 1 : std::min(1.0, seconds * 5));
     if (std::fabs(one.looks) > 0.5) turn_head(kind.body, one.looks, one.now);
+    if (std::fabs(one.nods) > 0.5) turn_head(kind.body, one.nods, one.now, true);
     if (one.kind == kWolf) shape(one.number, one.now), lay(land, one.x, one.y, turned, one.now);
     if (!is_new && one.since < what.over) mix(one.before, one.now, static_cast<float>(smooth(0, what.over, one.since)));
     // The grass does not jump.

@@ -34,6 +34,7 @@ private:
     void show_gusts(const Rules& state, Fx& fx);
     void show_growth(const Rules& state, Fx& fx);
     void show_leaves(const Rules& state, Fx& fx);
+    void show_talk(const Rules& state, Fx& fx);
     Point where_met(const Rules& state, const Event& event) const;
     beyond::Vector way_of(const Event& event) const;
     void tear(const Rules& state, const Told& told);
