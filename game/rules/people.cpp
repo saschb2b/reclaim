@@ -34,9 +34,9 @@ constexpr const char* kLines[][kStages][kMostLines] = {
 }  // namespace
 
 // A half circle with their backs to the wind, 24 pixels or more from one to the next. When they change sides, Okka goes round the south of the fire. The others
-// go round the north one after the other, so nobody has to pass anybody.
+// go round the north one after the other, so nobody has to pass anybody. In the west they sit farther north, as the smoke of the near house crosses the south.
 Point Rules::seat_of(Person::Kind who) const {
-    constexpr Point kEast[] = {{34, 19}, {0, -41}, {39, -7}, {25, -30}}, kWest[] = {{-34, 19}, {-39, -7}, {0, -41}, {-25, -30}};  // Okka, Fenna, Tjark and Jelle
+    constexpr Point kEast[] = {{34, 19}, {0, -41}, {39, -7}, {25, -30}}, kWest[] = {{-41, -2}, {-40, -28}, {4, -54}, {-20, -46}};  // Okka, Fenna, Tjark and Jelle
     const Point& from = (sits_east() ? kEast : kWest)[who - Person::kOkka];
     return {kFire.x + from.x, kFire.y + from.y};
 }

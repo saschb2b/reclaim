@@ -12,7 +12,7 @@ int main() {
         g.run(15);
         bool there = g.clock < Rules::kSunset;
         for (const Person& p : g.people) {
-            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 43;
+            there = there && p.seat && length(p.x - kFire.x, p.y - kFire.y) < 56;
             for (const Person& other : g.people)
                 if (&other != &p) check(length(p.x - other.x, p.y - other.y) > 24, "room between neighbours at the fire");
         }
@@ -35,7 +35,7 @@ int main() {
             all = g.clock > Rules::kGoRound && std::all_of(g.people.begin(), g.people.end(), [](const Person& p) { return p.seat && p.x > kFire.x - 20; });
         }
         printf("Taper at %.0f %.0f: all sit east after %.1f s, Okka comes as near as %.1f pixels\n", stands.x, stands.y, takes - 1, closest);
-        check(all && takes < 4.2, "all get past Taper, and sit again before the first hill");
+        check(all && takes < 4.6, "all get past Taper, and sit again before the first hill");
         check(length(g.hero.x - stands.x, g.hero.y - stands.y) < 1, "nobody pushes Taper");
     }
     // From the morning to the night: nobody sits where the smoke goes, and all sit again before the first hill comes by.
@@ -50,7 +50,7 @@ int main() {
             g.press();
             int sit = 0;
             bool is_lee = false;
-            for (const Person& p : g.people) if (p.seat && length(p.x - kFire.x, p.y - kFire.y) < 46) sit++, is_lee |= (p.x - kFire.x) * std::cos(g.wind.a) > 4;
+            for (const Person& p : g.people) if (p.seat && length(p.x - kFire.x, p.y - kFire.y) < 56) sit++, is_lee |= (p.x - kFire.x) * std::cos(g.wind.a) > 4;
             if (g.clock > Rules::kToTheFire && is_lee) smoke += 1.0 / 60;
             sat |= sit == 4;
             if (sat && sit < 4) walks += 1.0 / 60;
