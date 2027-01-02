@@ -36,10 +36,13 @@ vec2 bent(float lean) {
     vec2 to = vec2(lean, 0.0);
     sheen = 0.0;
     if (Wind.y > 0.0) {
-        float time = Wind.x, tall = high / 9.0, blow = gust(root, time) * Wind.y;
+        float time = Wind.x, tall = high / 9.0, passing = gust(root, time), blow = passing * Wind.y;
         float beat = sin(time * 0.085 + root.x * 0.12 + number * 4.0);
         to += kDownwind * (tall * sqrt(tall) * (Wind.y * 0.5 + 2.2 * blow + 0.8 * beat * (0.3 * Wind.y + blow)) * (1.0 - 0.7 * hangs));
         sheen = blow;
+        // On the heath the blades turn their backs to the sun together. The tips catch it first, as the gust covers a footfall.
+        if (Grows > 0.1 && kind < 0.5 && spread.z < 3.5)
+            sheen += 0.9 * smoothstep(0.40, 0.60, passing) * smoothstep(0.18, 0.96, Wind.y);
     }
 #ifdef FULL
     float lies = 0.0;

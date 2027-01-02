@@ -1,0 +1,1 @@
+- **Watch the tips of the grass.** A lighter band crosses the heath as a gust comes to cover your steps.
