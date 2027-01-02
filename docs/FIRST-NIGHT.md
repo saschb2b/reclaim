@@ -160,7 +160,7 @@ The one that came along stands in front of the jar, which is tied up in Gran's c
 | `SeesHer` | It looks up at her | It stands up on its hind legs, and all its grass stands up, too. It wants to look large. While the two look at each other, the grass slowly lies down | It looks up at her for a while. Then it takes one hand off its water |
 | `WakesOthers` | It pushes the long one with its head | It jumps at the round one, jumps back and waits to be chased. Nobody comes. It tries once more | It sets up the limp shoot of the round one and lets go. The shoot falls over. It sets it up again |
 | `Pulls` | It pulls the long one by its grass | It hugs the round one with both front paws and shuffles backwards with it. After a hand's width it falls on its back, with the round one on its belly | It does not pull. [It takes Taper's finger](#the-flat-one-asks-for-help) |
-| `Carries` | It walks close in front of her boots | [It goes first](#the-long-one-goes-first) | It holds up both arms. Taper lifts it onto the other two, and it puts one arm round each |
+| `Carries` | It walks close in front of her boots | [It goes first](#the-long-one-goes-first) | It holds up both arms. Taper lifts it onto the other two, and it puts one arm round each. For them it takes both hands off its water |
 | `OverTheJar` | It stands on the tips of its feet and bends over, and a few drops run out of its dent | It puts its front paws on the jar and shakes itself once. A few drops fall on the cloth, and one hits Taper's cheek. The lid rattles. It holds still and looks whether anybody has woken up | It lays its bowl against the jar and tips it until a few drops run out. Then it smooths down the wet cloth, as one tucks somebody in |
 | `Listens` | [It looks where she looks](#the-round-one-looks-where-she-looks) | It lies down across her boots, with its nose to the dark. Its grass lies flat. Each time it hears something, the grass stands up | It leans against the leg of the stool. One hand covers its water, and the other lies flat on the ground to feel who is walking out there |
 
@@ -174,7 +174,7 @@ The one that came along stands in front of the jar, which is tied up in Gran's c
 
 #### The round one looks where she looks
 
-*In `Listens`.* It sits beside her and looks into the dark. When the player turns Taper's head with the stick, it turns its own head the same way, a moment later. If she looks at the jar, it looks at the jar. If she looks at it, it looks up at her.
+*In `Listens`.* It sits beside her and looks into the dark. The stick turns Taper's head, and a button gets her up, as on the bench in the autumn. When her head turns, it turns its own the same way, a moment later. If she looks at the jar, it looks at the jar. If she looks at it, it looks up at her.
 
 **If not:** it looks into the dark, and now and then up at her, to see where she is looking.
 
@@ -193,6 +193,20 @@ Then a crumb of earth rolls off the stone. At once it is between her boots, and 
 **The player:** picks both up with one button, as with the others.
 **If not:** it does not let go of her finger. It looks at the light, and then at her, and then at the light again. It does not get faster or louder.
 
+### What is built first
+
+For each of the three these four come first: `Wakes`, `SeesHer`, its own scene, and `Listens`. Then one can already tell them apart. In the other steps the long one and the flat one do what the round one does, until theirs are there.
+
+| | Its own scene |
+| --- | --- |
+| The round one | in `Listens` |
+| The long one | in `Carries` |
+| The flat one | in `Pulls` |
+
+`OverTheJar` comes next, because there one sees what each of them believes about the jar. `WakesOthers` and the rest come last.
+
+**How the flat one trusts her:** in `SeesHer` it takes one hand off its water. In `Pulls` it holds her finger with both. In `Carries` both arms lie round the others, and nobody covers the water. So that has to stay visible, and it must not close its hands again in between. At the fire, in `Listens`, one hand lies on the water again.
+
 ### What the real animals do
 
 - **Young badgers** [puff up "like a balloon"](https://www.countryfile.com/animals/badger-defence-mechanism) when something growls. They [stand straight up on their hind legs](https://www.inaturalist.org/observations/381731187), and they [chase each other](https://badgerland.co.uk/animals/family/cubs.html) for fun. Badgers [hold their bedding between the front paws and shuffle backwards](https://betterplaneteducation.org.uk/factsheets/badgers-badger-habits) with it, and they [flee into the nearest sett](https://www.daera-ni.gov.uk/articles/advice-badgers).
@@ -207,6 +221,7 @@ Then a crumb of earth rolls off the stone. At once it is between her boots, and 
 - **The long one and the flat one:** each as a dry lump and awake. Only the round one is in the game.
 - **Only for the long one:** it stands on its hind legs, its grass stands up and lies down, it shuffles backwards with somebody in its paws, and it shakes itself.
 - **Only for the flat one:** it takes one hand off its water, holds a finger and holds up its arms. Taper needs a hand whose little finger can be taken, and arms in which three have room.
+- **Her head, while she sits:** at the fire any push of the stick gets her up today. Only on the bench in the yard the stick makes her look round. For `Listens` the fire needs the same as the bench, and `play` builds that.
 - **The wind:** crumbs that fly, and that lie still as soon as the hat is there.
 - **The camera:** it comes near at the hole, with the three in the wind, and beside the fire. How near and from where is still being tried.
 
