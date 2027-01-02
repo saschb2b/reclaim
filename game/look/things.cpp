@@ -35,18 +35,15 @@ Paint stone(Box::Colour colour, double light = 1, bool mossy = false) { return p
 Paint wood(Box::Colour colour, double light = 1, bool upright = false) { return painted(colour, Matter::kWood, light, 0.75, upright ? kGrownUp : 0); }
 Paint thatch(Box::Colour colour, double light = 1) { return painted(colour, Matter::kSand, light, 0.70); }
 
-// A boulder that ice has carried here and rain has washed since: round, with a few broad dents. `own` tells them apart.
+// A boulder of a few flat faces. `own` tells them apart.
 void add_boulder(Modeller& to, double x, double y, double r, double high, double own, const Paint& paint) {
-    const int columns = r < 7 || !to.is_fine() ? 9 : 14, rows = r < 7 || !to.is_fine() ? 4 : 6;
-    const double peak_x = x + r * (hash(own * 31, 1, 42) - 0.5) * 0.5, peak_y = y - r * 0.16;
-    to.shell(columns, rows, paint, [&](double across, double below) {
-        const double angle = -kPi / 2 - kTau * across, down = 0.0004 + 0.9996 * below, side = std::cos(angle), front = std::sin(angle);
-        // It is widest a little above the ground. Stones are never as round as a ball: most of them have a flat back and a blunt side.
-        const double out = std::pow(std::sin(kPi / 2 * std::min(down * 1.12, 1.0)), 0.80) - 0.07 * smooth(0.85, 1, down), up = std::pow(std::cos(kPi / 2 * down), 0.85);
-        const double lump = 0.80 + 0.42 * noise(side * 1.1 + own * 7, front * 1.1 + down * 1.3 + 20, 701) + 0.18 * (noise(side * 2.6 + own * 5, front * 2.6 + down * 3 + 40, 702) - 0.5);
-        const double far = r * out * lump;
-        return Vector{lerp(peak_x, x, down) + side * far, lerp(peak_y, y, down) + front * far * 0.72, high * up * (0.74 + 0.18 * noise(side * 1.4 * out + own * 3, front * 1.4 * out + 60, 703))};
-    });
+    Outline outline;
+    constexpr int kSides = 9;
+    for (int i = 0; i < kSides; i++) {
+        const double angle = kTau * i / kSides + own, far = r * (0.82 + 0.30 * hash(own * 97, i, 41));
+        outline.push_back({x + std::cos(angle) * far, y + std::sin(angle) * far * 0.72});
+    }
+    to.rock(outline, {x + r * (hash(own * 31, 1, 42) - 0.5) * 0.5, y - r * 0.16, high}, 0, high * 0.62, paint);
 }
 
 void add_rock(const Thing& thing, Modeller& to) {

@@ -1,0 +1,1 @@
+- **Dead trees are silver-grey.** They no longer shine at noon and in the moonlight. The sand behind the boulders ends in tongues, and dry grass stands in it.
