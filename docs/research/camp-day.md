@@ -2,7 +2,7 @@
 
 2 January 2027
 
-**Mine.** **Follow one bowl.** Okka wrings out the washing, carries the same bowl to the beans and tips it until the last drop falls. Later Fenna sits beside her. Okka puts one finger down and waits for Fenna's to catch up. All tasks come from [the four lives](../PEOPLE.md). Places for washing and beans still need marking on the land.
+**Mine.** **Follow one bowl.** Okka wrings out the washing, carries the same bowl to the beans and tips it until the last drop falls. Later Fenna sits beside her. Okka puts one finger down and waits for Fenna's to catch up. All tasks come from [the four lives](../PEOPLE.md). The tub and the beans are close enough for Taper to see both from the yard.
 
 | What can be read from across the yard | Where it went wrong and what we take |
 |---|---|
@@ -11,7 +11,7 @@
 | [Animal Crossing](https://nookipedia.com/wiki/Hobby) has six hobbies. Reading and bending over a flower with a lens show two ways of studying. | [Villagers sit on the floor beside a seat](https://www.reddit.com/r/AnimalCrossing/comments/1rzkn30). Place the stool before the sitter and make the two hands meet on one page. |
 | [Stardew Valley](https://stardewvalleywiki.com/Clint) moves the smith from counter to anvil at five and to supper at seven. After the repair he visits the boiler room on Fridays. | [His shop closes that day](https://stardewvalleywiki.com/Blacksmith). Keep conversation available at every job. Jelle's destination changes with the brook. |
 
-**Mine. A day at the camp.** **Seconds from first light.** Dawn is 0.94 on the game clock. These are windows for work. Finish a handful, walk the distance, skip a missed chore. The first meeting with Okka and the first rush to the wheel keep their own rules. These are proposals for the later days.
+**Mine. A day at the camp.** **Seconds from first light.** Dawn is 0.94 on the game clock. The hours give everyone time to finish what they have in hand and walk to the next place. If Taper keeps someone talking too long, they let the next job go for the day. The first meeting with Okka and the first rush to the wheel keep their own rules. These are proposals for the later days.
 
 | Seconds | Okka | Jelle | Tjark | Fenna | Dog |
 |---|---|---|---|---|---|
@@ -23,10 +23,10 @@
 | 252 to sixth | Sit clear of smoke | Sit beside her | Listen | Wait after five | Head up, keep quiet |
 | Sixth to 480 | Mend by fire a little longer, then bed | Bed first | Stop at door, look back at fire | Bed after Jelle | Sleep near fire |
 
-**Three changes.** Wind moves the lesson and mending into shelter. Dry sunset is 273.6 seconds. Count actual feet and stay out all night if one is missing. With water the shore walk takes precedence from 226.6 seconds. Okka dips only at a wet bank. The four sheep currently appear only on green ground. Until then Tjark checks the empty fold and Fenna takes stored fuel. Keep that rule for the first pass.
+**Three changes.** When the wind picks up, Okka takes the book and her mending into the shelter. On dry ground the sun sets 273.6 seconds after dawn. The four count the hills as they pass. If one is missing, everyone stays out all night. When the water comes back, the walk to the shore comes first from 226.6 seconds on. Okka can fill the bowl at the bank as soon as the water reaches it. The four sheep appear only on green ground. Until then Tjark checks the empty fold and Fenna takes fuel from the store.
 
-**Nine shared human movements.** Walk, sit or rise, bend and lift, carry, tip, reach and point, rub or stir, tap, throw. Use the existing head turn and change what is in the hands. The dog needs lie, trot and nose down. A sniff of Taper's ashes still wins.
+**Nine shared human movements.** The four can all walk, sit down and get up, bend and lift, carry, tip, reach and point, rub or stir, tap and throw. They can turn their heads already. Often only the thing in their hands changes. The dog lies down, trots and puts its nose to the ground. It will still leave anything for a sniff of Taper's ashes.
 
-**First walk, on dry ground.** At 26 seconds Okka starts towards the tub, then at 51 seconds she takes the bowl to the beans. Waking at the fire brings Taper to 48 seconds. Even then she can see the work. The tub at (229, 800) and the plants at (176, 800) are temporary places below the northwest house. Okka reaches 13 pixels over the tub and 10 over the plants. The pour takes 2.4 seconds. Taper can stand in the way or stop her to talk. The first evening stays as it is.
+**First walk, on dry ground.** At 26 seconds Okka starts towards the tub, then at 51 seconds she takes the bowl to the beans. Waking at the fire brings Taper to 48 seconds. Even then she can see the work. The tub at (229, 800) and the plants at (176, 800) stand just south of Okka's house in the northwest. Okka reaches 13 pixels over the tub and 10 over the plants. The pour takes 2.4 seconds. Taper can stand in the way or stop her to talk. The first evening stays as it is.
 
-**What I could not find.** These sources give visible actions and stops. They give no total counts of animation clips. No house has yet been named as Okka's.
+**What I could not find.** These sources give visible actions and stops. They give no total counts of animation clips.
