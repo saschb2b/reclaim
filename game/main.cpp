@@ -703,6 +703,14 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
                     return false;
                 }
             }
+            if (rules_.at_bench && (rules_.gran.pose == reclaim::State::Gran::kTogether || rules_.talk.which == reclaim::Talk::kHens)) {
+                const auto& gran = rules_.people.front();
+                const auto middle = view_.seen((rules_.hero.x + gran.x) / 2, (rules_.hero.y + gran.y) / 2);
+                if (std::abs(middle.x - 0.5) > 0.15 || view_.magnification() < 1.8) {
+                    std::fprintf(stderr, "Walk home at step %d, centre %.2f, scale %.2f\n", step, middle.x, view_.magnification());
+                    return false;
+                }
+            }
             if (trial->clip.morning() && screen_.voices.now().there()) {
                 const auto& voice = screen_.voices;
                 if (voice.rows() > 4) return false;

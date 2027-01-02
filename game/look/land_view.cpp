@@ -234,9 +234,10 @@ bool LandView::frame_pair(const State& state, int passed) {
     const auto& h = state.hero;
     const bool under = state.under_brim() && !state.hat.lifted && talk.which != Talk::kMyTurn;
     const bool talking = !under && talk.on() && !talk.across() && talk.who >= 0 && size_t(talk.who) < state.people.size();
+    const bool together = state.at_bench && state.gran.pose == State::Gran::kTogether;
     double near = 0;
-    if (talking) {
-        const auto& other = state.people[size_t(talk.who)];
+    if (talking || together) {
+        const auto& other = talking ? state.people[size_t(talk.who)] : state.people.front();
         const auto& camera = scene_.camera;
         const double width = std::abs(h.x - other.x) + 96, height = std::abs(h.y - other.y) + 96;
         near = std::min(camera.width() / width, camera.height() / height);
@@ -246,10 +247,10 @@ bool LandView::frame_pair(const State& state, int passed) {
         company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
     } else if (under) company_ = {h.x - 12, h.y - 14};
     else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
-    // Stay with the two of them between replies. Only a walk takes the view away.
+    // Stay with the two of them between replies. Pull back when Taper walks away alone.
     if (is_new_) pair_ = near;
-    else if (talking || under || h.moves || state.autumn) pair_ = lerp(pair_, near, 1 - std::pow(0.94, passed));
-    return state.under_brim() || talking || state.basket || (state.autumn && !h.jar);
+    else if (talking || together || under || h.moves || state.autumn) pair_ = lerp(pair_, near, 1 - std::pow(0.94, passed));
+    return state.under_brim() || talking || together || state.basket || (state.autumn && !h.jar);
 }
 
 // She stays in the middle, a little less of what lies behind her is seen than of what is ahead, and beyond its borders nobody sees the land end.

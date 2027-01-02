@@ -31,6 +31,11 @@ inline constexpr Step kAtHat{Step::kLooksAtHat, Talk::kThem, 0.8, nullptr};
 
 #include "morning.inc"
 
+// The two turns on the bench. Gran asks about the stone, then Taper answers.
+inline constexpr auto& kAsksForTheStone = kAshes[4];
+inline constexpr auto& kTurnsToGran = kAshes[5];
+static_assert(kAsksForTheStone.by == Person::kHer && kTurnsToGran.by == Talk::kTaper);
+
 // Single replies in the bench study.
 inline constexpr Step kTreeOnce = kTree[1];
 inline constexpr Step kWind = kMoved[1];

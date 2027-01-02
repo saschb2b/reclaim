@@ -176,6 +176,10 @@ bool years(bool keys, State::Part part, int how) {
                     promise = g.hero.sits == walk.sit;
                     if (walk.sit && (g.hero.x != b.kSeat.x || g.people.front().x != b.kSeat.x || g.hero.y - g.people.front().y < 16)) wrong = true;
                 }
+                if (g.hero.sits && g.talk.which == Talk::kAshes && g.talk.t > 0.5) {
+                    const bool asking = g.talk.step == 4, answering = g.talk.step == 5;
+                    if ((g.gran.dir < kPi) != (asking || answering) || (g.hero.dir > kPi) != answering) wrong = true;
+                }
                 if (g.together > 60 && delay++ < seed) in = {};
                 if (g.indoors.much > 0) home = gate;
             }
