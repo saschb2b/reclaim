@@ -75,6 +75,12 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
         }
     }
     last_shots_ = state.shots;
+    // A drink leaves small rings. They spread out from the wet side of the rim.
+    for (const Beast& w : state.wolves) {
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest || std::fmod(w.t, 1.2) >= seconds) continue;
+        const double x = w.x + 15 * std::cos(w.dir), y = w.y + 15 * std::sin(w.dir);
+        if (state.depth_at(x, y) > 0) rings_.push_back({x, y, 0, 1.4, 33, false});
+    }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
@@ -128,7 +134,13 @@ void Deeds::show_talk(const Rules& state, Fx& fx) {
         bodies_.moving.add(body, from);
         bodies_.shades.push_back({at.x + 0.8, at.y + 0.8, half * 1.25, half * 0.85, 0.5});
     };
-    if (state.jar.is_down) stands(state.jar.at, 3.3, add_jar);
+    if (state.jar.is_down) {
+        if (!state.at_bench) stands(state.jar.at, 3.3, add_jar);
+        else if (state.indoors.much > 0) stands(state.jar.at, 3.3, [](Vector at, Corners& to) {
+            at.z += 12.6;  // on the table
+            add_jar(at, to);
+        });
+    }
     if (Point at; state.stool_place(at)) stands(at, 5, add_stool);
     const Talk::Step* const now = state.talk.now();
     if (!now || now->kind != Talk::Step::kBeats || state.talk.t > 0.6 * now->lasts) return;
