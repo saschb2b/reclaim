@@ -64,7 +64,7 @@ void Rules::start_heath(bool is_awake) {
         {Person::kOkka, {259, 824}, {336, 830}, true, false},
         {Person::kFenna, {346, 738}, {438, 736}, false, true},
         {Person::kTjark, {170, 934}, {262, 934}, false, false},
-        {Person::kJelle, {368, 950}, {448, 914}, false, false},
+        {Person::kJelle, kAtWheel[0], kAtWheel[1], false, false},
     };
     for (const auto& one : kPeople) {
         Person person;

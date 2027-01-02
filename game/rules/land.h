@@ -99,6 +99,7 @@ constexpr Point kBookSeat{255, 748};             // the middle of the short log 
 constexpr struct { Point from, to; } kLogs[] = {{{40.3, -13.5}, {32.6, 26.5}}, {{-40, -34}, {-41.2, 10}},
     {{kBookSeat.x - 9 - kFire.x, kBookSeat.y - kFire.y}, {kBookSeat.x + 9 - kFire.x, kBookSeat.y - kFire.y}}};
 constexpr Point kStumps[] = {{25, -30}, {0, -43}, {-26, -46}};
+constexpr Point kAtWheel[] = {{368, 950}, {448, 914}};  // Jelle has a block to sit on at both sides of his mill, one for each wind. In the land
 constexpr Point kPod{1052, 764}, kShelter{668, 600}, kSign{1862, 508};
 constexpr Point kBed{905, 742};                  // of the old one
 extern const Line kUpperBrook, kLowerBrook;

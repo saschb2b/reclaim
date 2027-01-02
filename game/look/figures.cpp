@@ -406,10 +406,11 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.turned = degrees_of(person.dir);
     shown.is_there = !person.inside;
     shown.half = 6;
-    const bool sits = (person.seat && (state.is_home() || Rules::to_wood({person.x, person.y}) < 6)) || (person.kind == Person::kJelle && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
+    const auto at_wheel = [&] { return std::any_of(std::begin(kAtWheel), std::end(kAtWheel), [&](const Point& at) { return length(person.x - at.x, person.y - at.y) < 6; }); };
+    const bool sits = (person.seat && (state.is_home() || Rules::to_wood({person.x, person.y}) < 6)) || (person.kind == Person::kJelle && at_wheel() && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
     if (person.seat && one.pace <= 4 && !state.is_home()) {  // On a log one turns the head to somebody, and not oneself. It has two sides.
-        if (sits && person.kind != Person::kOkka) shown.up = 3.6;  // The others are still made to sit on the ground.
+        if (sits && (person.kind == Person::kFenna || person.kind == Person::kTjark)) shown.up = 3.6;  // Both are still made to sit on the ground.
         double sits_to = person.by_book() ? 0 : degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
         if (std::fabs(std::remainder(shown.turned - sits_to, 360.0)) > 110) sits_to += 180;
         shown.looks = clamp(std::remainder(shown.turned - sits_to, 360.0), -50, 50), shown.turned = sits_to;
@@ -418,6 +419,7 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
         using Step = Talk::Step;
         const auto now = state.talk.now()->kind;
+        if (person.kind == Person::kJelle) shown.nods = -14;  // He lifts his chin, or the peak of his cap hides his eyes.
         if (now == Step::kKnocks || now == Step::kPushes) shown.nods = 26;
         if (now == Step::kBeats) shown.nods = 22, shown.looks = 34;  // at the sleeve
         if (state.talk.looks() == Step::kLooksAtHat) shown.nods = -10;

@@ -48,7 +48,7 @@ GROUPS = [
     dict(name='breast', parts=['chest'], how='plain', faces=240, out=.15),
     dict(name='dress', parts=['jacket', 'collar', 'roll*', 'band'], how='skin', fine=.08, faces=1150, sharp=1.1, out=.25), dict(name='bow', parts=['bow'], how='plain', faces=220, out=.2),
     *[dict(name=f'arm{s}', parts=[f'arm{s}'], how='plain', faces=720, out=.10) for s in (-1, 1)],
-    *[dict(name=f'boot{s}', parts=[f'boot{s}', f'sole{s}', f'leg{s}'], how='skin', fine=.09, faces=300) for s in (1, -1)],
+    *[dict(name=f'boot{s}', parts=[f'boot{s}', f'sole{s}', f'welt{s}', f'lace{s}', f'leg{s}'], how='skin', fine=.075, faces=380) for s in (1, -1)],
     dict(name='skirt', parts=['skirt'], form=skirt_net, how='given', small=420, out=.14), dict(name='apron', parts=['apron'], form=apron_net, how='given', small=160, out=.14),
     dict(name='spoon', parts=['spoon'], how='plain', faces=90, out=.2),
     dict(name='glad', of='glad', parts=['head'], bake=['marks'], form=lambda: mask(GLAD, 'glad'), how='given', sharp=1.9, out=.30),
