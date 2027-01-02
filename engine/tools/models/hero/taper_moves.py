@@ -438,7 +438,7 @@ def wall(leans, grip=46, rim=7.75):
     """Her hat off her head, and how it is turned. It stands on its rim and leans so far over the row, in degrees. `grip`: so far from its highest place towards her is the side that she has in her glove."""
     k, g = math.radians(leans), math.radians(grip)
     high, up = vec(math.sin(k), 0, math.cos(k)), vec(-math.cos(k), 0, math.sin(k))
-    at = vec(STANDS_AT, ROW + 1.2, -.1) + high * rim
+    at = vec(STANDS_AT, ROW + 2.6, -.1) + high * rim
     near = high * math.cos(g) + vec(0, 1, 0) * math.sin(g)
     return at, np.column_stack([-near, np.cross(up, -near), up])
 
@@ -459,12 +459,13 @@ def beside(leans, goes, **more):
 UPRIGHT = (.30, -.10, .95), (-.55, -.80, 0), (1, .2, -.4)
 TIPPED = (-.58, -.34, -.74), (-.45, -.85, .25), (1, .1, -.1)
 # At the far end from the hat, in the middle, and at the hat: waiting with the bottle upright, and pouring. A search has found how she has to lean for both hands to be where they belong
-DOWN_THERE = (beside(63, 4.0, hips=(4.2, .35, -4.75), below=(-5.5, 19, 7), above=(-15, 31, 4), head=(40, -44, -4), left=((9.3, -6.9, 11.1), *UPRIGHT)),
-              beside(34, -.4, hips=(-.2, 1.0, -4.75), below=(.5, 14, 0), above=(0, 28, 0), head=(4, -40, 2), left=((.8, -7.0, 11.0), *UPRIGHT)),
-              beside(15, -5.0, hips=(-5.2, .75, -4.75), below=(2, 16, -13), above=(0, 29, -13), head=(-16, -42, 8), left=((-7.8, -7.0, 11.2), *UPRIGHT)))
-POURING = (dict(beside(64, 4.3), **{k: v for k, v in DOWN_THERE[0].items() if k not in ('hat_off', 'right', 'feet')}) | dict(hips=(4.5, .35, -4.75), above=(-15.5, 33, 4), head=(40, -50, -4), left=((10.7, -6.6, 11.1), (-.10, -.72, -.68), (-.45, -.60, .62), (1, .1, -.1))),
-           dict(DOWN_THERE[1], hips=(-.4, 1.0, -4.75), head=(4, -46, 2), left=((1.6, -7.5, 11.0), *TIPPED)),
-           dict(beside(11.5, -6.0), **{k: v for k, v in DOWN_THERE[2].items() if k not in ('hat_off', 'right', 'feet')}) | dict(hips=(-6.2, .7, -4.75), below=(2, 16.5, -15), head=(-16, -48, 9), left=((-8.4, -7.6, 11.2), *TIPPED)))
+def leaning(leans, goes, waits, pours):
+    return tuple(beside(leans, goes, hips=hips, below=below, above=above, head=head, left=(at, *held)) for (hips, below, above, head, at), held in ((waits, UPRIGHT), (pours, TIPPED if goes < 2 else ((-.10, -.72, -.68), (-.45, -.60, .62), (1, .1, -.1)))))
+
+
+DOWN_THERE, POURING = zip(leaning(52.5, 3.0, ((3.3, 0, -4.75), (-5, 20, 6.5), (-10.5, 29.5, -2), (30, -40, -2), (9.2, -6.7, 11.0)), ((3.3, 0, -4.75), (-3.5, 19, 6), (-9.5, 30, -.5), (30, -46, -2), (10.2, -6.5, 11.0))),
+                          leaning(35.5, 0, ((-.2, 1.0, -4.75), (.5, 14.5, 0), (0, 28, -.4), (4, -38, 2), (.8, -7.0, 11.0)), ((-.2, 1.0, -4.75), (0, 14, -.4), (0, 28, -.3), (4, -44, 2), (1.6, -7.4, 11.0))),
+                          leaning(16.5, -4.8, ((-4.7, .6, -4.75), (1.5, 16.5, -13.6), (-1.5, 28.5, -13.4), (-15, -40, 8), (-7.8, -7.0, 11.2)), ((-5.2, .6, -4.75), (2.4, 17.6, -13.6), (-4, 30, -13.6), (-14, -46, 8), (-7.8, -7.5, 11.2))))
 BESIDE = DOWN_THERE[1]
 TAKES_HAT = dict(REST, fingers={-1: .5, 1: .6}, shrug={-1: (22, 0), 1: (2, 0)}, loose=dict(right=0, left=.2), hips=(.1, .2, -.5), below=(0, 4, 0), above=(0, 8, 0), head=(4, -6, 4), feet=((1.9, -.9, 0), (-1.5, .6, 0)), toes=((.30, -1, 0), (-.25, -1, 0)),
              knees=((.25, -1, 0), (-.15, -1, 0)), left=((3.0, -.5, 9.6), (.2, -.3, 1), (-.3, -.3, -.9), (1, .6, -.1)), knife='hip')
@@ -870,9 +871,9 @@ MOVES = {
     **{'kneels' + where: dict(pose=stays(i), seconds=2.6, loop=True, look=0, faces=((0, 'worried', 'worried', 'small'),)) for i, where in enumerate(('_west', '', '_east'))},
     **{'pours' + where: dict(pose=pours(i), seconds=2.6, loop=True, look=0, faces=((0, 'worried', 'worried', 'small'),)) for i, where in enumerate(('_west', '', '_east'))},
     'pours_first': dict(pose=begins_to_pour, seconds=.4, look=0, faces=((0, 'worried', 'worried', 'small'),)),
-    'pours_glad': dict(pose=pours(1), seconds=2.6, loop=True, look=0, faces=((0, 'open', 'open', 'smile'), (.35, 'glad', 'glad', 'smile'), (.75, 'open', 'open', 'smile'))),
+    'pours_glad': dict(pose=pours(1), seconds=2.6, loop=True, look=0, faces=((0, 'open', 'open', 'smirk'), (.35, 'glad', 'glad', 'smirk'), (.75, 'open', 'open', 'smirk'))),
     **{name: dict(pose=lambda t: kneels(1 - t), seconds=1.2, look=.3, faces=((0, *face), (.7, 'open', 'open', 'smile')))
-       for name, face in (('kneels_after', ('worried', 'worried', 'small')), ('pours_after', ('open', 'open', 'small')), ('pours_glad_after', ('open', 'open', 'smile')))},
+       for name, face in (('kneels_after', ('worried', 'worried', 'small')), ('pours_after', ('open', 'open', 'small')), ('pours_glad_after', ('open', 'open', 'smirk')))},
     'hurt_first': dict(pose=hurt_first, seconds=9 / 60),
     'hurt': dict(pose=hurt, seconds=.2, loop=True),
     'hurt_after': dict(pose=hurt_after, seconds=38 / 60),

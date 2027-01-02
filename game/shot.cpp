@@ -200,7 +200,7 @@ int main(int argc, char** argv) {
     if (given.count("lost")) rules.sink_lake(static_cast<int>(number("lost", 0)));
     if (given.count("wind")) rules.wind.a = rules.wind.to = number("wind", 0) * reclaim::kPi / 180, rules.wind.lee_is_east = std::cos(rules.wind.a) > 0;
     if (number("autumn", 0) > 0) rules.people.clear();
-    rules.hero.bare = number("bare", 0) > 0;
+    rules.hero.bare = number("bare", rules.hero.bare) > 0;
     rules.hero.care = static_cast<reclaim::Hero::Care>(static_cast<int>(number("care", 0))), rules.hero.along = number("along", 0);
     rules.autumn = number("autumn", rules.autumn) > 0, rules.hearth_lit = number("lit", rules.hearth_lit) > 0;
     rules.rain = number("rain", rules.rain), rules.wet = number("wet", rules.wet);
