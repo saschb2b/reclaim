@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "view/loose_bodies.h"
 #include "view/paint_box.h"
 #include "view/solids.h"
 #include "view/turn.h"
@@ -54,6 +55,7 @@ void add_hoop(double low, double wide, double light, Modeller& to) {
 }  // namespace
 
 void add_bucket(const Bucket& bucket, double floor, Corners& to) {
+    const size_t first = to.size();
     // It rocks on the edge of its foot, on that side to which it leans.
     const double leans = bucket.leans(), side = leans < 0 ? -1 : 1;
     const Vector way{std::cos(bucket.way), std::sin(bucket.way), 0};
@@ -122,11 +124,13 @@ void add_bucket(const Bucket& bucket, double floor, Corners& to) {
     std::vector<Knot> worn;
     for (int i = 0; i <= 8; i++) worn.push_back({bail(lerp(kArm - 0.02, 1 - kArm + 0.02, i / 8.0)), 0.24 + 0.14 * std::sin(kPi * i / 8)});
     pail.rod(worn, iron(Box::kIron, 1.5));
+    go_around(to, first);
 }
 
 // --- The basket ------------------------------------------------------------------------------------------------------
 
 void add_bean_basket(const Vector& at, double way, Corners& to) {
+    const size_t first = to.size();
     const Vector ahead{std::cos(way), std::sin(way), 0};
     ModelSpace space;
     space.corner = at, space.right = {-ahead.y, ahead.x, 0}, space.down = ahead * -1, space.out = {0, 0, 1};
@@ -184,6 +188,7 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
     for (int i = 0; i < 11; i++) wind(lerp(kFrom, kTill, i / 10.0) + 0.05 * (hash(i, 3, 575) - 0.5), 0.2 + 0.06 * hash(i, 4, 575), wood(Box::kBlownSand, 1.0 + 0.16 * hash(i, 2, 575), 1));
     const Vector end = place(kTill + 0.05, kTop - 0.3, 0.5);
     basket.rod({{end, 0.2}, {end + Vector{0.3, 0.55, -0.5}, 0.1}}, wood(Box::kBlownSand, 1.05, 1));  // the end that was never cut off
+    go_around(to, first);
 }
 
 }  // namespace reclaim
