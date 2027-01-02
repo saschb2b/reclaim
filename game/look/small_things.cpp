@@ -87,9 +87,10 @@ void add_stool(const Vector& at, Corners& to) {
     const Paint leg = painted(Box::kDriftDark, Matter::kWood, 0.9, 0.75), end = painted(Box::kDriftDark, Matter::kWood, 0.75, 1), crack = painted(Box::kIndoors, Matter::kWood, 0.8, 1);
     Outline seat;
     for (int i = 0; i < 18; i++) seat.push_back({std::cos(kTau * i / 18) * (5.3 + 0.45 * hash(i, 1, 524)), std::sin(kTau * i / 18) * (4.5 + 0.35 * hash(i, 2, 524))});
-    stool.plate(seat, {0, 0}, 6.5, 7.8, 0.35, painted(Box::kDrift, Matter::kWood, 1.05, 0.8));
-    for (const Vector& foot : {Vector{0.3, -5.0, 0}, Vector{-6.0, 3.4, 0}, Vector{5.9, 3.6, 0}}) {
-        stool.rod({{foot, 0.72}, {{foot.x * 0.55, foot.y * 0.55, 6.8}, 0.95}}, leg);
+    constexpr Point kFeet[] = {{0.3, -5.0}, {-6.0, 3.4}, {5.9, 3.6}};
+    for (const Point& foot : kFeet) stool.rod({{{foot.x, foot.y, 0}, 0.72}, {{foot.x * 0.55, foot.y * 0.55, 6.8}, 0.95}}, leg);
+    stool.plate(seat, {0, 0}, 6.5, 7.8, 0.35, painted(Box::kDrift, Matter::kWood, 1.05, 0.8));  // after the legs, or they would lie over it
+    for (const Point& foot : kFeet) {
         stool.plate(oval({foot.x * 0.52, foot.y * 0.52}, 0.85, 0.78, 10), {foot.x * 0.52, foot.y * 0.52}, 7.6, 7.95, 0.1, end);
         stool.rod({{{foot.x * 0.52 - 0.6, foot.y * 0.52, 7.95}, 0.12}, {{foot.x * 0.52 + 0.6, foot.y * 0.52, 7.95}, 0.12}}, crack);
     }
