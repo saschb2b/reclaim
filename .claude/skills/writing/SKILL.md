@@ -33,7 +33,7 @@ It is the same in every land. People here work outdoors and have known each othe
 3. **Answer four questions for each person.** What do they want from the other one now? What happens if they do not get it? Why today? What do they not say, and why?
 4. **Write it long,** in a file that you throw away afterwards. Everybody says straight out what they want, know and feel, in whole sentences. Nobody is funny yet.
 5. **Take out** what the player can see or knows already. Leave the other sentences whole. At least one thing that matters is still said straight out.
-6. **Draw it** as [a storyboard](references/storyboard.md) of four to eight rough pictures. Then take out each line that a picture says already.
+6. **Draw it** as [a storyboard](references/storyboard.md) of four to nine shots. Then take out each line that a picture says already.
 7. **Read it aloud,** first all of it, then the lines of each person alone.
 8. **Count, have it told back, and let `story` compare it with [the people](../../../docs/PEOPLE.md).** [How](#does-it-work) stands below.
 9. **Give it to the owner,** the pictures and the words together. They decide.
