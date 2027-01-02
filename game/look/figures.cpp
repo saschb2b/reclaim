@@ -404,8 +404,14 @@ Figures::Shown Figures::shown_of(One& one, const Person& person, const Rules& st
     shown.turned = degrees_of(person.dir);
     shown.is_there = !person.inside;
     shown.half = 6;
-    const bool sits = person.seat || (person.kind == Person::kJelle && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
+    const bool sits = (person.seat && (state.is_home() || Rules::to_wood({person.x, person.y}) < 6)) || (person.kind == Person::kJelle && (!state.awake || (state.wake < 0.3 && person.long_way <= 0)));  // He sits at a wheel that does not turn, until he hears the water.
     shown.name = one.pace > 4 ? "walks" : sits ? "sits" : "stands", shown.over = sits ? 0.35 : 0.2;
+    if (person.seat && one.pace <= 4 && !state.is_home()) {  // On a log one turns the head to somebody, and not oneself. It has two sides.
+        if (sits && person.kind != Person::kOkka) shown.up = 3.6;  // The others are still made to sit on the ground.
+        double sits_to = degrees_of(std::atan2(kFire.y - person.y, kFire.x - person.x));
+        if (std::fabs(std::remainder(shown.turned - sits_to, 360.0)) > 110) sits_to += 180;
+        shown.looks = clamp(std::remainder(shown.turned - sits_to, 360.0), -50, 50), shown.turned = sits_to;
+    }
     // What they do in a talk (Talk::Step). Movements of their own for the knuckle on the lid, the foot at the stool and the hand on the sleeve can go here.
     if (state.talk.on() && &person == &state.people[static_cast<size_t>(state.talk.who)]) {
         using Step = Talk::Step;

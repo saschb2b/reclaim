@@ -54,7 +54,7 @@ def body(r, w, boots=.55, face=(.33, .36), nose=.10, extra=()):
     feet = [part for s in (1, -1) for part in w.boot(s, boots)[:2]]
     ends = [l[k] for l in w.legs.values() for k in ('hip', 'knee', 'ankle', 'foot')] + [a[k] for a in w.arms.values() for k in ('shoulder', 'elbow', 'wrist', 'at')]
     toes = [l['foot'] + l['way'] * 3 for l in w.legs.values()]
-    r.lump(both(.30, w.bare(), *legs, *arms, *feet, *extra), [*w.places, *ends, *toes], 2.2)
+    r.lump(both(.30, w.bare(), *legs, *arms, *feet, *extra), [*w.places, *ends, *toes], max(2.2, 2.4 * w.b['hand']))
     h, size, ways = w.on_head, w.b['head'], w.head_ways
     of = lambda p, q: ball(h(*p), vec(*q) * size, ways)
     head = both(.5, of((0, .06, .60), (.40, .45, .40)), of((0, -.10, .36), (face[0], .32, face[1])), of((0, -.22, .13), (face[0] * .62, .19, .12)), *[of((s * .43, .06, .42), (.06, .09, .13)) for s in (1, -1)])
