@@ -24,14 +24,13 @@ void LandModel::tread(const Rules& state) {
         constexpr double kFoot = 5;
         state.land.each(who.x, who.y, kFoot, [&](int cell, double, double) { trodden_[static_cast<size_t>(cell)] = 1; });
     };
-    if (state.hero.moves) press(state.hero);
-    for (const Person& person : state.people) if (!person.seat) press(person);
+    press(state.hero);
+    for (const Person& person : state.people) press(person);
 }
 
 void LandModel::follow_straw(const Rules& state, const Rectangle& seen) {
     if (!land_.is_home || trodden_.size() != state.land.cells()) return;
     tread(state);
-    // Where a broom has been, or nothing lies any more, new straw will lie as the wind has left it.
     for (Piece& piece : pieces_) {
         if (!piece.model || piece.left > seen.right || piece.top > seen.bottom || piece.left + piece.columns * kCell < seen.left || piece.top + piece.rows * kCell < seen.top) continue;
         const bool is_in_props = !piece.places.empty();
