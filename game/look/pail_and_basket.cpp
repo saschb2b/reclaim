@@ -68,9 +68,10 @@ void add_bucket(const Bucket& bucket, double floor, Corners& to) {
     Modeller pail(space, true, to);
     static const Staves staves;
     // What is added later covers what was there: its inside, the water, and then the staves in front of both.
+    // Sun and water have made the wood grey. So it also stands out from the path, which has the colour of fresh wood.
     const auto stave = [&](int i, bool inside) {
         const double from = staves.from[i], till = staves.from[i + 1], own = hash(i, 3, 571);
-        const Paint paint = wood(own > 0.55 ? Box::kDrift : Box::kPlank, (inside ? 0.62 : 0.8) + 0.24 * hash(i, 4, 571), inside ? 1 : 0.6);
+        const Paint paint = wood(own > 0.35 ? Box::kDriftDark : Box::kDrift, (inside ? 0.72 : 1.02) * (own > 0.35 ? 1 : 0.72) + 0.2 * hash(i, 4, 571), inside ? 1 : 0.62);
         pail.surface(2, 3, paint, [&](double across, double down) {
             const double angle = lerp(from, till, inside ? 1 - across : across) + 0.032 * (across < 0.5 ? 1 : -1) * (across > 0.1 && across < 0.9 ? 0 : 1) * (inside ? -1 : 1);
             return on_stave(angle, down * Staves::high(i), inside ? kThick : 0);
@@ -89,7 +90,7 @@ void add_bucket(const Bucket& bucket, double floor, Corners& to) {
         return Vector{x, y, level_at(x, y)};
     });
     // One sees the sky in it, as a pale edge on the far side.
-    pail.surface(8, 1, painted(Box::kSky, Matter::kGlass, 0.95, 1), [&](double across, double down) {
+    pail.surface(8, 1, painted(Box::kSky, Matter::kGlass, 1.15, 1), [&](double across, double down) {
         const double angle = lerp(-2.5, -0.9, across), far = wide * (0.9 - 0.2 * down * std::sin(kPi * across)), x = std::cos(angle) * far, y = std::sin(angle) * far;
         return Vector{x, y, level_at(x, y) + 0.03};
     });
@@ -144,7 +145,7 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
     };
     // What grew on the bank that year, peeled or not: every rod has a colour and a thickness of its own.
     const auto willow = [](int rod, double light) {
-        constexpr Box::Colour kRods[] = {Box::kPlankDark, Box::kOchre, Box::kUmber, Box::kDrift, Box::kUmber};
+        constexpr Box::Colour kRods[] = {Box::kPlankDark, Box::kUmber, Box::kDriftDark, Box::kDrift, Box::kUmber};
         return wood(kRods[static_cast<size_t>(5 * hash(rod, 4, 573))], light * (0.78 + 0.4 * hash(rod, 1, 573)), 0.85);
     };
     // Its floor and the dark between the rods
@@ -174,11 +175,11 @@ void add_bean_basket(const Vector& at, double way, Corners& to) {
     // The rim is two thick rods, twisted round each other. In one place it broke, and somebody has wound new, pale willow round it.
     for (const int strand : {0, 1}) {
         std::vector<Knot> rim;
-        for (int i = 0; i <= 54; i++) {
-            const double twist = kPi * strand + kTau * 9 * i / 54;
-            rim.push_back({place(kTau * i / 54, kTop - 0.05 + 0.24 * std::sin(twist), 0.05 + 0.24 * std::cos(twist)), strand ? 0.3 : 0.36});
+        for (int i = 0; i <= 84; i++) {
+            const double twist = kPi * strand + kTau * 14 * i / 84;
+            rim.push_back({place(kTau * i / 84, kTop - 0.05 + 0.15 * std::sin(twist), 0.05 + 0.15 * std::cos(twist)), strand ? 0.34 : 0.38});
         }
-        basket.rod(rim, wood(strand ? Box::kUmber : Box::kOchre, strand ? 1.0 : 0.98, 1));
+        basket.rod(rim, wood(strand ? Box::kUmber : Box::kPlankDark, strand ? 0.95 : 1.2, 1));
     }
     constexpr double kFrom = 0.95, kTill = 1.75;  // on the side that looks to her, and to us when she comes towards us
     const auto wind = [&](double angle, double thick, const Paint& paint) {
