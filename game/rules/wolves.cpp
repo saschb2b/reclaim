@@ -266,7 +266,7 @@ void Rules::step_wolf(Beast& w, double dt) {
         const double trail = length(w.aim.x - w.x, w.aim.y - w.y);
         const double ahead = std::atan2(w.aim.y - w.y, w.aim.x - w.x);
         const bool in_sight = sure && w.why == Beast::kSeen;
-        const bool across_water = awake && (depth_at(w.aim.x, w.aim.y) > kDeep || kIsle.inside(w.aim.x, w.aim.y) > -8);
+        const bool across_water = awake && (depth_at(w.aim.x, w.aim.y) > kDeep || (is_isle() && kIsle.inside(w.aim.x, w.aim.y) > -8));
         const bool bank = across_water && depth_at(w.x + std::cos(ahead) * 24, w.y + std::sin(ahead) * 24) > kDeep;
         w.lost = sure ? 0 : w.lost + dt;
         if (too_far(w, home, dt) || dead > 0 || (w.state == Beast::kListen && !sure && w.t > 3.75)) {
