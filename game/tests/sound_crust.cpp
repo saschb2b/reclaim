@@ -20,11 +20,13 @@ void check(bool right, const char* what) {
     if (!right) wrong++;
 }
 
-// How loud it is in each fiftieth of a second of its waking, and when each piece has left it in the picture
+// How loud it is in each fiftieth of a second of its waking, how much of that is left above 700 Hz, and when each piece has left it in the picture
 struct Waking {
-    std::vector<double> loud;
+    std::vector<double> loud, high;
     double left[3] = {-1, -1, -1};
-    double most(double from, double to) const { return *std::max_element(loud.begin() + static_cast<std::ptrdiff_t>(from * 50), loud.begin() + static_cast<std::ptrdiff_t>(to * 50)); }
+    static double most(const std::vector<double>& of, double from, double to) { return *std::max_element(of.begin() + static_cast<std::ptrdiff_t>(from * 50), of.begin() + static_cast<std::ptrdiff_t>(to * 50)); }
+    double most(double from, double to) const { return most(loud, from, to); }
+    double most_high(double from, double to) const { return most(high, from, to); }
 };
 Waking wake(Sounds& sounds, double wind, bool is_there) {
     Rules state{7};
@@ -46,10 +48,17 @@ Waking wake(Sounds& sounds, double wind, bool is_there) {
         (step < 0 ? before : tape).step(sounds.mixer);
     }
     constexpr size_t kPart = Tape::kSpeed / 50 * 2;
+    const double lets = std::exp(-kTau * 700 / Tape::kSpeed);
+    double was[2] = {}, once[2] = {}, twice[2] = {};
     for (size_t i = 0; i + kPart <= tape.samples().size(); i += kPart) {
-        double sum = 0;
-        for (size_t k = i; k < i + kPart; k++) sum += std::pow(tape.samples()[k] / 32768.0, 2);
-        to.loud.push_back(std::sqrt(sum / static_cast<double>(kPart)));
+        double sum = 0, above = 0;
+        for (size_t k = i; k < i + kPart; k++) {
+            const size_t ear = k % 2;
+            const double now = tape.samples()[k] / 32768.0, first = lets * (once[ear] + now - was[ear]);
+            twice[ear] = lets * (twice[ear] + first - once[ear]), once[ear] = first, was[ear] = now;
+            sum += now * now, above += twice[ear] * twice[ear];
+        }
+        to.loud.push_back(std::sqrt(sum / static_cast<double>(kPart))), to.high.push_back(std::sqrt(above / static_cast<double>(kPart)));
     }
     sounds.crust = {};
     return to;
@@ -79,12 +88,19 @@ int main() {
     }
     const double cracks = calm.most(0.74, 1.46), look = calm.most(2.25, 2.86), shakes = calm.most(2.9, 3.12), after = calm.most(4.5, 6);
     printf("nothing %.5f, cracks %.4f, one eye looks %.5f, shakes itself %.4f, after it %.5f, wind %.4f\n", still, cracks, look, shakes, after, wind);
-    printf("over the loudest of the wind: cracks %.1f dB, first piece %.1f, shaking %.1f\n", decibels(windy.most(0.74, 1.46), wind), decibels(windy.most(1.5, 2.1), wind), decibels(windy.most(2.9, 3.12), wind));
+    const double high = only_wind.most_high(0, 6);
+    double least = 99;
+    struct Part { const char* what; double from, until; };
+    for (const auto& [what, from, until] : std::vector<Part>{{"cracks", 0.74, 1.46}, {"first piece", 1.5, 2.1}, {"shaking", 2.9, 3.12}, {"last pieces", 3.15, 3.9}}) {
+        const double over = decibels(windy.most_high(from, until), high);
+        printf("in the usual wind: %-11s %5.1f dB over its loudest moment, above 700 Hz %5.1f\n", what, decibels(windy.most(from, until), wind), over);
+        least = std::min(least, over);
+    }
     check(calm.most(0, 0.72) < 2 * still + 1e-4 && cracks > 10 * still, "it is quiet until the cracks spread");
     check(lands, "a clod is heard when it comes down in the picture");
-    check(look < cracks / 30, "while one eye looks at her, nothing is heard of it");
-    check(after < cracks / 30, "when it is up, the earth is still");
-    check(windy.most(0.74, 1.46) > 2 * wind && windy.most(1.5, 2.1) > 2 * wind, "in the usual wind one hears the cracks and the first piece");
+    check(look < 1.3 * still, "while one eye looks at her, nothing is heard of it");
+    check(after < 1.3 * still, "when it is up, the earth is still");
+    check(least > 6, "in the usual wind one hears all of it, on a small speaker, too");
     printf("%d wrong\n", wrong);
     return wrong ? 1 : 0;
 }
