@@ -20,6 +20,22 @@ Point Rules::shore(int k) const {
     return p;
 }
 
+// While she is away. It only goes down, and what lived where the bed is bare now has moved on with the water.
+void Rules::sink_lake(int shores) {
+    shores = std::min(shores, kMostShores);
+    if (land.is_home || shores <= land.shores_lost) return;
+    land.shores_lost = shores;
+    for (size_t i = 0; i < land.cells(); i++) {
+        if (land.depth[i] <= 0) continue;
+        const Point at = land.middle(static_cast<int>(i));
+        land.depth[i] = std::min(land.depth[i], static_cast<float>(clamp(inside_now(at.x, at.y, shores) / 26, 0, 1)));
+    }
+    constexpr double kFloats = 0.35;
+    const auto move = [&](double& x, double& y) { if (depth_at(x, y) < kFloats) { const Point to = near_water(x, y, kFloats); x = to.x, y = to.y; } };
+    for (Leaf& leaf : leaves) move(leaf.x, leaf.y);
+    for (Beast& one : sleepers) if (one.state == Beast::kUnder && depth_at(one.post.x, one.post.y) < 0.12) move(one.post.x, one.post.y), one.x = one.post.x, one.y = one.post.y;
+}
+
 void Rules::at_lake(Beast& w, double dt) {
     if (w.trip == Beast::kOut) {
         // The last four pass behind the ones already drinking. Keep the middle of the bank clear.
@@ -46,7 +62,7 @@ void Rules::at_lake(Beast& w, double dt) {
         if (w.t < 3 || (coming && w.t < 40)) return;
         w.drinks = false;
     }
-    if (!is_night() || w.k >= shores_lost) {
+    if (!is_night() || w.k >= land.shores_lost) {
         if (w.trip == Beast::kRange) {
             w.trip = Beast::kShore, w.next = 0;
             w.state = Beast::kReturn, w.t = 0;

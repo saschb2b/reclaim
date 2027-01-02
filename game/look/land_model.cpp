@@ -251,7 +251,8 @@ void LandModel::read(Piece& piece) const {
             Water water = land_.is_home ? Water{-999, 0} : water_at(x, y);
             if (land_.boards.wide > 0) water.inside = std::max(water.inside, kSteep * ditch_at(x, y).inside);
             if (works_->is_there()) water.inside = std::max(water.inside, works_->water_in(x, y));
-            piece.inside.push_back(static_cast<float>(water.inside));
+            piece.bed.push_back(static_cast<float>(water.inside));
+            piece.inside.push_back(static_cast<float>(land_.shores_lost ? std::min(water.inside, inside_now(x, y, land_.shores_lost)) : water.inside));
             const Coming coming = land_.comes_slowly ? coming_at(x, y) : Coming{std::min(water.when, kNever), std::min(water.when, kNever)};
             piece.when.push_back(static_cast<float>(coming.water)), piece.green.push_back(static_cast<float>(coming.green));
             // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
@@ -316,7 +317,7 @@ LandModel::Share LandModel::share_at(double x, double y, double inside) const {
     return share;
 }
 
-double LandModel::shore_at(const Piece& piece, double x, double y) const { return at_corner(piece.inside, piece, x + 0.5, y + 0.5) + (noise(x / 5, y / 5, 34) - 0.5) * 3; }
+double LandModel::shore_at(const Piece& piece, double x, double y) const { return at_corner(piece.bed, piece, x + 0.5, y + 0.5) + (noise(x / 5, y / 5, 34) - 0.5) * 3; }
 
 // The painter of the engine has made soil and sand of it, with all their small heights. Here they get the colours of this land, dry and awake.
 void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) {
@@ -378,6 +379,15 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 a = mix(a, mud, bed);
                 b = mix(b, tone(0x4B4A2E), 0.75 * smooth(-9, -2, inside));  // wet soil at the shore
                 b = mix(b, mix(tone(0xA8935F), tone(0x5E5A3E), smooth(2, 20, inside)), bed);
+                if (const double water = inside - at_corner(piece.bed, piece, x + 0.5, y + 0.5) + at_corner(piece.inside, piece, x + 0.5, y + 0.5); water < inside - 1) {
+                    // What the lake has left: at its old shore the mud is dry and has cracks, below that there is a thin green skin on it, and beside the water it is black and wet.
+                    const double down = clamp(inside / (inside - water) + 0.34 * (noise(x / 21, y / 15, 65) - 0.5) + 0.16 * (fine - 0.5), 0, 1), skin = smooth(0.18, 0.42, down) * (1 - smooth(0.55, 0.80, down));
+                    Tone left = mix(tone(0x968464), tone(0x5A4733), smooth(0.20, 0.62, down));
+                    left = mix(left, tone(0x36291E), smooth(0.58, 0.92, down));
+                    left = mix(left, tone(0x5F6B33), 0.62 * skin * smooth(0.36, 0.60, noise(x / 9, y / 7, 66)));
+                    left = mix(left, tone(0x3E2E21), 0.72 * crack * (1 - smooth(0.45, 0.75, down)));
+                    b = mix(b, left, smooth(-2, 2.5, inside) * (1 - smooth(-1.5, 2.5, water)));
+                }
             }
             if (land_.is_home) {  // Its other picture is that of the autumn: the violet has faded, and below the trees lies what they have lost.
                 const double litter_here = at_corner(piece.litter, piece, x + 0.5, y + 0.5);

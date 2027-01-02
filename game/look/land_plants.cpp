@@ -16,7 +16,7 @@ using namespace beyond;
 void LandModel::plant(Piece& piece, RoomModel& model) {
     using U = Undergrowth;
     Planter planter(piece.top, piece.rows * kCell);
-    U(land_, *cover_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.inside).plant(planter);
+    U(land_, *cover_, static_cast<int>(piece.left) / kCell, static_cast<int>(piece.top) / kCell, piece.columns, piece.rows, piece.bed).plant(planter);
     model.meadow = planter.take();
     const bool leaves = rooms_.has_leaves();
     std::vector<const Thing*> ledges;
@@ -65,7 +65,9 @@ void LandModel::plant(Piece& piece, RoomModel& model) {
             else if (grows > (U::kIsLeft + U::kIsTaken) / 2) how = Meadow::kPasses, when = water + 0.001 * own;
             else if (grows > (U::kIsAwake + U::kIsLeft) / 2) how = Meadow::kLands, when = water + 0.003;
             else if (is_awake) when = green + kTurn[kind].from + kTurn[kind].over * own + (at_corner(piece.inside, piece, x, y) > 0 ? 1.1 : 0);  // Reed has to come up from below the water.
-            else when = at_corner(piece.inside, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
+            else when = at_corner(piece.bed, piece, x, y) > -3 ? water + 0.01 * own : green + (own < 0.36 ? 0.1 : 0.7 + 1.2 * own);  // The night's rain lays a third of the straw flat. The rest stays until the green is higher.
+            // Where the lake has left its reed it stands dead. Right at the old shore some of it still finds water.
+            if (const double bed = at_corner(piece.bed, piece, x, y); bed > at_corner(piece.inside, piece, x, y) + 1 && smooth(-12, 1, bed) > hash(x, y, 46)) when = kNeverComes;
             when = std::min(when, kNeverComes);
         }
         // In the pictures of the lighter qualities straw is greener than the straw of the others.
