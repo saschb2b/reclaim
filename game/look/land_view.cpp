@@ -358,6 +358,7 @@ void LandView::set_stands(const Rules& state) {
     stands_.clear();
     if (!state.hero.young) stands_.push_back(taper_.stand(state));
     figures_.add(state, stands_);
+    if (drawn_low_) set_low();
     std::stable_sort(stands_.begin(), stands_.end(), [](const Stand& a, const Stand& b) { return a.level != b.level ? a.level < b.level : a.spot.order < b.spot.order; });
 }
 
@@ -377,6 +378,19 @@ bool LandView::try_low(const Rules& state) {
     is_new_ = true, drawn_ = steps_;
     taper_.begin();
     return ++low_tried_ < 3;
+}
+
+// A figure is a picture that stands upright, and its foot is drawn two pixels before its middle. From above that is right. From low down it would float, so it comes
+// towards the eye until one sees its foot where the ground is.
+void LandView::set_low() {
+    constexpr double kFeet = 2, kMost = 8;
+    const TiltedCamera::Way eye = scene_.camera.eye(), ahead = scene_.camera.ahead();
+    for (Stand& stand : stands_) {
+        if (!stand.type->casts) continue;  // what lies flat
+        const double far = (stand.middle - static_cast<double>(eye.x)) * static_cast<double>(ahead.x) + (stand.spot.y - static_cast<double>(eye.y)) * static_cast<double>(ahead.y);
+        const double down = (static_cast<double>(eye.z) - stand.spot.z) / std::max(far, 1.0), nearer = clamp(kFeet / std::max(down, 0.05) - kFeet, 0, std::min(kMost, std::max(far, 0.0) * 0.3));
+        stand.spot.aside -= nearer * static_cast<double>(ahead.x), stand.spot.y -= nearer * static_cast<double>(ahead.y);
+    }
 }
 
 // Each of the two has a canvas and a lens of its own size, and the low one sees from all sides and by depths.

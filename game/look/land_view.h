@@ -94,6 +94,7 @@ private:
     void put_dark(const Rules& state);
     void go_low(bool low);
     void take_low(const Rules& state);
+    void set_low();
     bool try_low(const Rules& state);
     void draw_afar();  // behind the land for the low eye: the sky, a line of hills and the plain before them
 
