@@ -169,7 +169,11 @@ class Skeleton:
         now = self.joints(p)
         turns = np.array([now[n][1] @ self.rest[n][1].T for n in self.names])
         shows = p.get('shows', {})
-        return turns, np.array([now[n][0] for n in self.names]), [*[HIDDEN + (1 - HIDDEN) * shows.get(n, 0) for n in ('glad', 'shut')], 1.0 if p.get('hat') else .02]
+        places = np.array([now[n][0] for n in self.names])
+        if 'lies' in p:  # all of her at once, as somebody has laid her down: a turn, and where her feet go
+            whole, at = (np.array(q) for q in p['lies'])
+            turns, places = whole @ turns, places @ whole.T + at
+        return turns, places, [*[HIDDEN + (1 - HIDDEN) * shows.get(n, 0) for n in ('glad', 'shut')], 1.0 if p.get('hat') else .02]
 
     def local(self, turns, places):
         r, t = turns.copy(), places.copy()
