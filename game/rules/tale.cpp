@@ -18,13 +18,13 @@ void Rules::remember() {
     });
 }
 
-void Rules::new_game(bool home) {
+void Rules::new_game(Land place) {
     std::vector<Event> kept = std::move(events);
     static_cast<State&>(*this) = State();
     events = std::move(kept);
-    land = home ? make_home() : make_heath();
+    land = std::move(place);
     hero.x = 30, hero.y = 620;
-    hero.jar = !home;
+    hero.jar = !is_home();
     fire.assign(land.cells(), 0);
     ash.assign(land.cells(), 0);
     tag.assign(land.cells(), 0);
@@ -51,7 +51,7 @@ void Rules::fade(const std::string& text, Cut::Then then) {
 }
 
 void Rules::start_heath(bool is_awake) {
-    new_game(false);
+    new_game(make_heath());
     clock = 0.1;
     plan_wind();
     rest = {64, 634};
@@ -88,16 +88,16 @@ void Rules::start_heath(bool is_awake) {
 void Rules::place_ashes() {
     if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
+    passed = 0, quiet = 0;
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;
     tell(Event::kLift, kSpring.x, kSpring.y);
     for (Beast& wolf : wolves) {
         lie_to(wolf);
-        wolf.suspects = 0;
+        wolf.suspects = 0, wolf.ear = {};
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
-        if (wolf.state == Beast::kSleep) wolf.rising = 1.5;
-        wolf.state = Beast::kReturn, wolf.t = -20;
+        if (wolf.state != Beast::kSleep) wolf.state = Beast::kReturn, wolf.t = -20;
     }
     let_water_come();
 }
@@ -308,9 +308,12 @@ void Rules::begin_until(double until) {
     for (Beast& wolf : wolves) {
         if (wolf.under || (wolf.state == Beast::kRest && wolf.rising > 0)) continue;
         wolf.hp = 4, wolf.suspects = 0, wolf.t = 0, wolf.rising = 0, wolf.ear = {};
-        lie_to(wolf);
+        if (awake && (wolf.trip == Beast::kShore || wolf.trip == Beast::kRange || (dawn && (wolf.trip == Beast::kToLake || wolf.trip == Beast::kOut)))) {
+            wolf.post = shore(wolf.k);
+            wolf.trip = Beast::kShore, wolf.next = 0, wolf.drinks = false;
+        } else lie_to(wolf);
         wolf.x = wolf.post.x, wolf.y = wolf.post.y;
-        wolf.state = awake ? Beast::kRest : Beast::kSleep;
+        wolf.state = Beast::kSleep;
     }
     for (Beast& one : old) if (one.state != Beast::kRests) one.hp = 22;
     place_pack();
@@ -442,16 +445,18 @@ void Rules::step(double dt, Input input) {
         step_home(dt);
         return remember();
     }
-    if (waits_for_okka && (hero.x > kFire.x + 120 || length(hero.x - kSpring.x, hero.y - kSpring.y) <
+    const bool passed_camp = opening == kRiver ? hero.y < kFire.y - 100 || hero.x > kFire.x + 350 : hero.x > kFire.x + 120;
+    if (waits_for_okka && (passed_camp || length(hero.x - kSpring.x, hero.y - kSpring.y) <
                          0.5 * length(rest.x - kSpring.x, rest.y - kSpring.y))) waits_for_okka = false;
+    if (opening == kRiver && !waits_for_okka && !talk.on()) opening = kJourney;
     if (!cut.on() && !waits_for_okka) {
         (awake ? notes.green : notes.dry) += dt;
         const bool before_dawn = clock < kDawn;
-        if (!talk.on() || talk.runs() || clock >= kSunset) clock += dt / kDay;  // The evening waits for two who talk.
+        if (!talk.on() || talk.runs() || clock >= pack_leaves()) clock += dt / kDay;  // The evening waits for two who talk.
         if (before_dawn && clock >= kDawn) raise_pack();
         if (clock >= 1) clock -= 1, begin_morning();
     }
-    if (clock < kSunset || clock >= kDawn) passed = 0, quiet = 0;
+    if (clock < pack_leaves() || clock >= kDawn) passed = 0, quiet = 0;
     else if (passed) quiet += dt;
     step_people(dt);
     step_bowl(dt);
