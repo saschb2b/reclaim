@@ -14,6 +14,7 @@ namespace {
 
 // So loud each is where it is loudest. The loops themselves lie 20 dB below the most.
 namespace loud {
+constexpr double kLakeWind = 0.85, kOutside = 0.12, kCrumb = 1.6, kPop = 0.5, kThread = 0.5, kDrop = 1.0;
 constexpr double kCrowns = 1.1, kMeadow = 0.42, kTwig = 0.58, kEar = 0.50, kFlutter = 0.42, kHiss = 0.30, kCrackles = 0.34, kCatch = 0.60, kBreath = 0.55, kEarth = 0.60, kGrass = 0.50, kSand = 0.55, kStone = 0.75, kWade = 0.62, kLeaf = 0.6, kStraw = 0.49, kHeather = 0.55, kMiss = 0.36, kPeat = 0.62, kClink = 0.64, kLast = 0.70, kSnore = 0.62, kPlank = 0.50, kHill = 0.22, kBoard = 1.1, kCamp = 0.5, kGate = 0.85, kCup = 0.8, kCane = 0.9, kCreep = 0.55, kSoaked = 0.20, kCrust = 1.0, kWoods = 0.044;
 }
 enum Group { kOther, kWindGroup, kFireGroup, kStepGroup, kDeepGroup, kGroups };
@@ -155,12 +156,14 @@ void Sounds::listen(const Rules& state, float gusts, Ear (&to)[2]) const {
 void Sounds::blow(double seconds, const Rules& state, float gusts) {
     Ear now[2];
     listen(state, gusts, now);
+    hard_ = louder(hard_, lake.hard, seconds, 1.0, 1.0), hat_ = louder(hat_, lake.hat, seconds, 0.16, 0.10);
+    const double open = 1 - 0.94 * hat_;  // Behind the hat all that is high stays outside.
     constexpr double kUp = 0.22, kDown = 0.70;  // leaves go on for a moment
     for (const int side : {0, 1}) {
         Ear& ear = ears_[side];
         for (double Ear::*what : {&Ear::leaves, &Ear::blades, &Ear::twigs, &Ear::air, &Ear::bright}) ear.*what = louder(ear.*what, now[side].*what, seconds, kUp, kDown);
         const double hard = smooth(0.30, 0.95, ear.bright), easy = std::sqrt(1 - hard * hard);
-        const auto set = [&](int which, double gain) { mixer.set_gain(loops_[which][side], gain, 1000 * seconds); };
+        const auto set = [&](int which, double gain) { mixer.set_gain(loops_[which][side], gain * open, 1000 * seconds); };
         set(kLeavesSoft, loud::kCrowns * ear.leaves * easy), set(kLeavesHard, loud::kCrowns * ear.leaves * hard);
         set(kBladesSoft, loud::kMeadow * ear.blades * easy), set(kBladesHard, loud::kMeadow * ear.blades * hard);
         set(kTwigs, loud::kTwig * ear.twigs), set(kAir, loud::kEar * ear.air);
@@ -168,6 +171,8 @@ void Sounds::blow(double seconds, const Rules& state, float gusts) {
         const double comes = std::cos(state.wind.to), hither = state.wind.phase == Wind::kLull ? (side ? -comes : comes) : 0;
         far_[side] = louder(far_[side], (state.autumn ? 0.6 : 1) * (state.is_home() ? 1 : 0.6) * (1 + 0.22 * hither), seconds, 1.2, 1.6);
         set(kFar, loud::kWoods * far_[side]);
+        const double in_wind = 1 + (side ? -0.22 : 0.22) * std::cos(state.wind.a);
+        set(kHardWind, loud::kLakeWind * hard_ * in_wind), mixer.set_gain(loops_[kBehindHat][side], loud::kOutside * hard_ * hat_, 1000 * seconds);
         mixer.set_pitch(loops_[kTwigs][side], 0.45 + 0.65 * ear.bright);
         mixer.set_pitch(loops_[kLeavesHard][side], 0.92 + 0.14 * ear.bright);
     }
@@ -387,18 +392,28 @@ void Sounds::yard(double seconds, const Rules& state) {
 
 // The small one wakes: the earth on it cracks, a piece falls, one eye looks at her, and nothing is heard. Then it shakes itself, and the rest goes.
 void Sounds::crack(const Rules& state) {
-    constexpr double kCracks = 0.158 * SmallOne::kWaking, kShakes = 0.604 * SmallOne::kWaking;  // as the picture shows them (look/figures.cpp, chick.py)
+    constexpr double kCracks = 0.158 * SmallOne::kWaking, kShakes = 0.604 * SmallOne::kWaking, kBreathes = 0.80 * SmallOne::kWaking;  // as the picture shows them (look/figures.cpp, chick.py)
     const SmallOne* const small = crust.on;
+    const double loud = loud::kCrust * (1 - 0.45 * hat_);  // It was made for the wind of the day.
     const bool is_waking = small && crust.left && small->is_there && small->does == SmallOne::kWakes;
     const auto begins = [&](double at) { return is_waking && wakes_ < at && small->t >= at && small->t < at + 0.1; };
-    if (begins(kCracks)) shot(kCrustCracks, loud::kCrust, small->x, small->y, state);
-    if (begins(kShakes)) shot(kCrustShakes, loud::kCrust, small->x, small->y, state);
+    if (begins(kCracks)) shot(kCrustCracks, loud, small->x, small->y, state);
+    if (begins(kShakes)) shot(kCrustShakes, loud, small->x, small->y, state);
+    if (begins(kBreathes)) shot(kFirstBreath, loud, small->x, small->y, state);
     int on_it = 0;
     for (int i = 0; i < 3 && small && crust.left; i++) {
         if (small->is_there && crust.left(*small, i) > 0.5) on_it |= 1 << i;
-        else if (earth_ >> i & 1 && is_waking) shot(kCrustFalls + i, loud::kCrust, small->x, small->y, state);
+        else if (earth_ >> i & 1 && is_waking) shot(kCrustFalls + i, loud, small->x, small->y, state);
     }
     earth_ = on_it, wakes_ = is_waking ? small->t : -1;
+}
+
+void Sounds::hear(Small what, double x, double y, const Rules& state) {
+    if (!begun_) return;
+    const int which = what == Small::kCrumb ? one_of(kCrumbs, kCrumbsEnd, last_crumb_) : what == Small::kCork ? kCork : what == Small::kSip ? kSip : kLastDrops + static_cast<int>(what) - static_cast<int>(Small::kDrop1);
+    // A crumb that rolls in the storm has to come through it, and behind the hat the same one would be a stone.
+    const double much = what == Small::kCrumb ? loud::kCrumb * (1 - 0.45 * hat_) : what == Small::kCork ? loud::kPop : what == Small::kSip ? loud::kThread : loud::kDrop;
+    shot(which, much, x, y, state, what == Small::kCrumb ? rolls_.between(0.85, 1.2) : 1);
 }
 
 void Sounds::step(const Rules& state, double seconds, float gusts) {
