@@ -20,7 +20,7 @@ python3 tools/reclaim.py find land peat bog --take 8 16                  # bring
 python3 tools/reclaim.py find trailer Hades --film 2 --from 41 --to 43   # thirty stills of two seconds
 ```
 
-It takes about ten seconds and needs no key. It prints where the sheet is, and you open that file. What one of us has found stays for everybody on this computer, so the same words cost nothing the second time.
+It takes ten seconds, needs no key, and prints where the sheet is. You open that file. What one of us has found stays for everybody on this computer, so the same words cost nothing the second time.
 
 ## Where to look
 
@@ -31,7 +31,7 @@ It takes about ten seconds and needs no key. It prints where the sheet is, and y
 | Menus, maps, signs on the screen | `menus` and the name of the game | 21 pages of *Horizon Zero Dawn*, its map, too |
 | Light, colour and frame of a scene | `films` and the name of the film | Stills from the whole film |
 | **Storyboards,** colour scripts, backgrounds | `animation` with `storyboard`, `color script`, `background`, or a film | The boards of *ParaNorman* in three greys |
-| How many people draw one thing | `drawings` | Five boards of the kind that the owner had sent |
+| How people draw one thing | `drawings`. With `tutorial` or `study` at the end it brings lessons | Thirty lessons on heads |
 | Land and weather as a mood | `paintings` with one word: `heath`, `drought`, `storm` | Few, but good ones |
 | A plant or an animal | `nature` and its name. The Latin one is exact. A last word asks for more: `young`, `egg`, `track`, `feather`, `flower`, `seed`, `autumn`, `bare` | `pluvialis apricaria young` brings chicks. Without `young` all thirty were grown birds |
 | **Land, farms, mills, weirs, walls, ways** | `land` | Thirty peat bogs. This is what our heath is made of |
@@ -50,7 +50,7 @@ It takes about ten seconds and needs no key. It prints where the sheet is, and y
 2. **Ask at least two sources that are far apart:** the thing itself, and somebody who has drawn, built or filmed it well. For something in the game, add one that is seen from above.
 3. **Use other words before you use more pictures.** Take the word of the people who work with it, a narrower one, the Latin one, or another language. "Trug" finds what "basket" never finds.
 4. **Open the sheet and choose three to seven.** They should differ from each other. Five that show the same thing are one. Keep one that shows how it goes wrong.
-5. **Bring these in full size and open each one.** On the sheet you see what it is, and only in full size how it is made.
+5. **Bring these in full size and open each one.** Only then you see how it is made.
 6. **Write down what you see, in words that one can build from:** numbers, order, proportions, what touches what. "Two iron hoops, the lower one wider. Two staves stand higher and have a hole for the handle." If you cannot write five such lines, you have not looked long enough.
 7. **Put your own work beside them at the same size.** Do that before you show it to anybody, and say in your report which one is still better and why.
 
@@ -66,7 +66,7 @@ It takes about ten seconds and needs no key. It prints where the sheet is, and y
 
 - **No picture of others goes into this repository,** into a request, into a changelog or onto a public page. It stays in the team's folder on this computer. In the repository stand your words and the address of the page.
 - **Nothing is traced, cut out or put into the game.** We take how something is made, and never the strokes, the figure or the texture. This also holds for pictures that are free.
-- **Nobody works around a refusal.** If a source says no, take another one. The command gives a neutral name and never the name of a browser.
+- **Nobody works around a refusal.** If a source says no, take another one. Ask one thing after the other, ten at once shut a source for all of us. The command never pretends to be a browser.
 - **No name of this project or its owner** goes into a search.
 
 ## What belongs into your report
