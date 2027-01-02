@@ -23,9 +23,9 @@ HANGS = dict(SCOLDS, above=(0, 7, 0), head=(0, -12, 0), left=hand((4.3, -.5, 6.0
 # At the pot, whose middle is 13 before her and 9 high (yard.cpp): she folds in her hips like a table, and her left hand on her thigh carries her back
 COOKS = dict(NEUTRAL, hips=(0, 2.6, -.30), below=(0, 44, 0), above=(0, 50, 0), head=(0, -26, 0), neck=(0, -.4, .2), feet=((2.3, .9, 0), (-2.2, -.2, 0)), toes=((.35, -1, 0), (-.35, -1, 0)), knees=((.15, -1, 0), (-.15, -1, 0)),
              left=hand((2.7, -1.9, 6.9), (-.15, -.60, -.80), (1, .55, .2), (-1, 0, .2)), right=hand((-2.2, -9.2, 14.6), (.25, -.9, -.35), (-1, .25, .25), (.05, .50, .86)), fingers={1: .55, -1: 1.0}, spoon=1.0)
-# On a log, as on every evening for forty years: both feet on the ground, her thighs a flat lap, her forearms along them, her hands loose at her knees, and her back bent a little to the fire
-SITS = dict(NEUTRAL, hips=(0, .3, SEAT + 1.55 - HIPS), below=(0, 8, 0), above=(0, 20, 0), head=(0, -20, 0), feet=((2.5, -4.9, 0), (-2.5, -4.3, 0)), toes=((.30, -1, 0), (-.35, -1, 0)), knees=((.25, -.5, 1), (-.3, -.5, 1)),
-            left=hand((1.9, -6.0, 6.3), (-.10, -.80, -.60), (.7, .8, -.1), (-.15, -.5, .85)), right=hand((-1.9, -5.5, 6.4), (.10, -.80, -.60), (-.7, .8, -.1), (.15, -.5, .85)), fingers={1: .45, -1: .50})
+# On a log, as on every evening for forty years. What says from above that she sits is the edge at her knees: so her thighs reach out further than her hands, and both her shins stand before the log
+SITS = dict(NEUTRAL, hips=(0, .3, SEAT + 1.55 - HIPS), below=(0, 8, 0), above=(0, 15, 0), head=(0, -20, 0), feet=((2.4, -6.2, 0), (-2.4, -5.4, 0)), toes=((.30, -1, 0), (-.35, -1, 0)), knees=((.25, -.5, 1), (-.3, -.5, 1)),
+            left=hand((2.0, -4.3, 6.75), (-.20, -.85, -.35), (.75, .9, -.1), (-.25, -.2, 1)), right=hand((-1.9, -3.7, 6.8), (.20, -.85, -.35), (-.75, .9, -.1), (.25, -.2, 1)), fingers={1: .45, -1: .50})
 
 
 def stands(t):
