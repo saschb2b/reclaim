@@ -649,6 +649,8 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             yard_sound = {};
             before_hat = false;
         }
+        if (trial && trial->six && rules_.opening >= reclaim::State::kTable)
+            return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav"));
         if (trial && trial->asleep) yard_sound.step(sounds_.mixer);
         else speaker_.update(sounds_.mixer, steps * kStep);
         if (before_hat) {
@@ -682,7 +684,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
             }
             if (!trial->yard_frame(draw_.graphics, canvas_, size_, began)) return false;
             show();
-            const bool told = trial->six ? rules_.opening >= reclaim::State::kTable : rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
+            const bool told = !trial->six && rules_.talked[reclaim::Talk::kHat] == reclaim::Talk::steps_of(reclaim::Talk::kHat);
             if (told || step > reclaim::FirstGame::kLimit)
                 return trial->finish_yard() && yard_sound.save(trial->path("asleep.wav")) && told;
             continue;
