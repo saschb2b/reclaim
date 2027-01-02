@@ -35,7 +35,7 @@ target_compile_options(game_look PRIVATE ${strict})
 target_link_libraries(game_look PUBLIC game_rules view system)
 
 # What one hears. It asks the rules, and the engine for the gusts that one sees. Nobody asks it.
-set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/crust.cpp sound/crust.h sound/sip.cpp sound/sip.h sound/plover.cpp sound/plover.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
+set(sound sound/noise.cpp sound/noise.h sound/makers.cpp sound/makers.h sound/strikes.cpp sound/strikes.h sound/home.cpp sound/home.h sound/crust.cpp sound/crust.h sound/sip.cpp sound/sip.h sound/plover.cpp sound/plover.h sound/raft.cpp sound/raft.h sound/dry.cpp sound/dry.h sound/sleep.cpp sound/sleep.h sound/passing.cpp sound/passing.h sound/tools.h sound/sounds.cpp sound/sounds.h sound/tape.cpp sound/tape.h sound/speaker.h)
 add_library(game_sound STATIC ${sound})
 target_compile_options(game_sound PRIVATE ${strict})
 target_link_libraries(game_sound PUBLIC game_rules view sound)
@@ -71,6 +71,11 @@ target_compile_definitions(test_sound_plover PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_plover PRIVATE ${strict})
 target_link_libraries(test_sound_plover PRIVATE game_sound system)
 add_test(NAME sound_plover COMMAND test_sound_plover)
+add_executable(test_sound_raft tests/sound_raft.cpp)  # that one hears a raft of leaves go, softly, and nothing of it before
+target_compile_definitions(test_sound_raft PRIVATE SDL_MAIN_HANDLED=)
+target_compile_options(test_sound_raft PRIVATE ${strict})
+target_link_libraries(test_sound_raft PRIVATE game_sound system)
+add_test(NAME sound_raft COMMAND test_sound_raft)
 add_executable(test_sound_snore tests/sound_snore.cpp)  # from where one hears that a hill is asleep
 target_compile_definitions(test_sound_snore PRIVATE SDL_MAIN_HANDLED=)
 target_compile_options(test_sound_snore PRIVATE ${strict})
