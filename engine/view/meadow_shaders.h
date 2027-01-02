@@ -13,7 +13,7 @@ namespace beyond {
 constexpr const char* kMeadowCorner = R"(
 #ifndef BLADE_PAGE
 uniform vec3 Walkers[4]; // where the heroes walk, and 1 for each who is there (heroes.h). Behind the last of them all are 0
-uniform vec3 Heavy[16];   // what lies on the grass and presses it down, and how far around it (living.h). Behind the last of them all are 0
+uniform vec4 Heavy[16];   // what lies on the grass and presses it down, how far around it, and which way it combs that (look.cpp). Behind the last of them all are 0
 uniform float Wake;      // Meadow::Growing
 #ifdef FULL
 uniform vec3 Steps[12];  // where they have walked, the last place first, and how much the grass still lies there (trail.h)
@@ -70,6 +70,8 @@ vec2 bent(float lean) {
         float far = length(way), under = (1.0 - smoothstep(Heavy[i].z - 2.0, Heavy[i].z + 3.0, far)) * (1.0 - hangs);
         covered = max(covered, (1.0 - smoothstep(Heavy[i].z - 7.0, Heavy[i].z - 3.0, far)) * (1.0 - hangs));
         to = mix(to, way / max(far, 0.1) * high * 0.9, under);
+        float combs = floor(Heavy[i].w / 8.0), turned = Heavy[i].w - 8.0 * combs;
+        to = mix(to, -vec2(cos(turned), sin(turned)) * high * 0.9, combs / 32.0 * (1.0 - smoothstep(Heavy[i].z + 2.0, Heavy[i].z + 12.0, far)) * (1.0 - hangs));
     }
     float far = length(to), most = high * 0.93;
     return far > most ? to * (most / far) : to;
@@ -114,12 +116,13 @@ vec3 unfold(vec3 up) {
     sizes = vec4(wide, high, 0.0, kind * 8.0 + shape);
     vec3 at = in_Position;
     if (kind > 4.5 && kind < 5.5) {
-        // It lies on the ground.
+        // It lies on the ground, and one does not see it through whoever lies on it.
+        bent(0.0);
         sheen = 0.0;
         spread.y = corner.y * 2.0 - 1.0;
         // Stones and moss keep their light side where it is.
         float way = shape > 3.5 ? 0.0 : number * 6.28;
-        vec2 there = vec2(spread.x * wide, spread.y * high * 0.5);
+        vec2 there = vec2(spread.x * wide, spread.y * high * 0.5) * (1.0 - covered);
         return at + vec3(there.x * cos(way) - there.y * sin(way), there.x * sin(way) + there.y * cos(way), 0.2);
     }
     if (kind > 3.5) {

@@ -9,6 +9,7 @@
 #include <thread>
 #include <vector>
 
+#include "game/look/snorer.h"
 #include "game/rules/rules.h"
 #include "game/sound/makers.h"
 #include "sound/mixer.h"
@@ -31,6 +32,7 @@ public:
     void set_volume(int tenths);  // from 0 to 10, as in the options
 
     beyond::Mixer mixer;
+    const Snorer* seen = nullptr;  // that of the view, whose step comes before this one (look/land_view.h)
 
     // For the tests: how strong the wind is that each ear hears, and how much of a gust there is
     struct Ear {
@@ -47,6 +49,8 @@ private:
     void walk(const Rules& state);
     void fight(const Rules& state);
     void lay_ear(double seconds, const Rules& state);
+    void sleep(double seconds, const Rules& state);
+    void heap(const Rules& state);
     int one_of(int from, int to, int& last);
     void shot(int which, double loud, double x, double y, const Rules& state, double pitch = 1);
 
@@ -68,6 +72,10 @@ private:
     double breathes_ = 0;         // seconds left of the breath below
     int breath_[2] = {-1, -1};
     Point laid_at_;
+    int snores_[2] = {-1, -1}, last_snore_ = -1;
+    int last_heap_ = -1;          // the breath of the one that fell
+    int snored_ = -1;             // Beast::k of the one whose breath that is
+    Snorer own_;                  // where nobody sees anything
     double shown_ = 0;            // how much of the world there is, while the picture is dark
 };
 

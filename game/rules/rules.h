@@ -33,7 +33,7 @@ public:
     double night() const { return is_home() ? dark : smooth(0.49, 0.59, clock) * (1 - smooth(0.91, 1, clock)); }
     bool is_wet(int cell) const { return awake && wake >= land.when[static_cast<size_t>(cell)]; }
     double depth_of(int cell) const { return cell >= 0 && is_wet(cell) ? land.depth[static_cast<size_t>(cell)] : 0; }
-    double depth_at(double x, double y) const { return depth_of(land.at(x, y)); }
+    double depth_at(double x, double y) const { return land.boards.carry(x, y) ? 0 : depth_of(land.at(x, y)); }
     double gust(double x, double y) const;           // how strong the wind is there, about 0 to 1
     Point wind_at(double x, double y) const;         // and how far it carries something in a second
     const Growth* growth_at(Growth::Kind kind, double x, double y) const;
@@ -131,6 +131,9 @@ private:
     bool sense(Beast& wolf, double dt);
     void pack_day(Beast& wolf, double dt, bool silent = false);
     void step_wolves(double dt);
+    void take_post(Beast& wolf);
+    void step_bowl(double dt);
+    void leave_mud();
     void pace_bank(Beast& wolf, double ahead, double dt);
     void make_room();
     void step_wolf(Beast& wolf, double dt);
@@ -155,7 +158,9 @@ private:
     void step_home(double dt);
     void step_evening(double dt);
     void step_beside(double dt);
-    void enter(int side);
+    void step_indoors(double dt);
+    void go_in(Person& her, double dt);
+    void knock();
     void step_people(double dt);
     void talk(Person& person);
     void let_water_come();

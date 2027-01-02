@@ -2,6 +2,8 @@
 
 *What one sees, hears and presses. The reasons stand in [the opening](OPENING.md).*
 
+**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+
 ## 1
 
 A yard on a summer morning. A bench, a wood pile, a house. On the bench sits an old woman with a wide hat. Over it the title: RECLAIM. **Play.**
@@ -154,6 +156,8 @@ He lets it out again.
 
 He looks at the jar. Then he steps aside and lets you through.
 
+Behind the gate the way runs along an edge for a moment. There is no other side to see and no bottom, only pale haze, and the dust on the way blows down into it. Then the way turns off.
+
 The way is long. It is late in the afternoon when you go through a gap in a bank. Behind it lies wide dry land. Far away, against the sky, a thorn tree, a stone, and round it six hills with grass on them. A dry river bed leads there.
 
 The wind comes from the stone. It brings one sound, once: somebody snores.
@@ -162,7 +166,7 @@ Then it drops. When it comes back, it comes from the side.
 
 ## 5
 
-You walk up the river bed. The mud is as hard as stone, and prints are in it, so old that heather grows out of one of them. Feet with long steps, and beside them small hoofs. They come towards you.
+You walk up the river bed. The mud is as hard as stone, and prints are in it, so old that heather grows out of one of them. Feet with long steps, one of them turned out, and beside them small hoofs. They come towards you.
 
 Further up there are only the feet, twice as deep. Then a long skid, and a round dent where somebody sat down. The hoofs run off in a bend. Then four hoofs, dug in deep, and in front of them the scrape of two heels: somebody has pulled. Here the prints come down from the bank. Up there stands a grey post with an end of rope on it. It has been cut.
 
