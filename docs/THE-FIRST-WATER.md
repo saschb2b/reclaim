@@ -275,7 +275,7 @@ Without the walking. I have counted three seconds for each line and added what o
 Two Claudes that knew nothing else read the day and this evening in one go. No person has read it yet.
 
 - **Where the water comes from:** both say that it comes from the dead, and that Gran's ashes made the spring run. One is about 80 percent sure. It also thinks that the spring gives water whenever it gets a dead person.
-- **Both guess that Okka's mother lay down there,** and that her death had to do with water. They took it from "don't lie down up there", "I thought it didn't work any more", and Jelle's wet wheel. Nobody had told them.
+- **Both guess that Okka's mother lay down there,** and that her death had to do with water. They took it from "I thought it didn't work any more", from Jelle's wet wheel, and from a warning not to lie down up there. Nobody had told them. The warning is gone now, and nobody has read the two pages without it.
 - **Neither knows** what Rike did in that night, or whether the mother went up because she wanted to.
 - **Both say why Okka is silent:** she sees how glad the others are. Neither is angry with her.
 - **Both liked** the sixth hill that is late, and the full cup in front of the jar.

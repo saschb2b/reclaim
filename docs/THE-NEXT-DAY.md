@@ -83,9 +83,8 @@ Okka shakes out her end.
 
 Okka lets go of the blanket, and her end falls into the dust.
 
-> **Okka:** I can't stop you. But don't lie down up there. Not even for a moment.
-> **Taper:** I won't.
-> **Okka:** And come back before it gets dark.
+> **Okka:** I can't stop you. But come back before it gets dark.
+> **Taper:** I will.
 
 She picks up the blanket, goes into the house and shuts the door.
 
@@ -289,7 +288,7 @@ Without the walking, and for somebody who does not dawdle. I have counted three 
 ## What may go wrong
 
 - **Two talks come close together** in `WringOut` and `ImGoing`. The blanket has to feel good to turn, or it is only a talk with a stick.
-- **Okka may seem stubborn** if one does not hear that she is afraid. "Not even for a moment" has to sound worried.
+- **Okka may seem stubborn** if one does not hear that she is afraid.
 - **Somebody may think that Taper wanted to do harm** by saying nothing. One has to see that she is ashamed: she looks away.
 - **Six hills that get up at once are frightening.** It takes only three seconds, and none of them turns to her.
 - **The dead must not look useful.** Nobody at the spring thanks Gran for the water, and the word comes only from Okka, who is frightened by it.
@@ -301,7 +300,7 @@ Two Claudes that knew nothing else told it back. No person has read it yet.
 - **Both say who wants what.** Okka wants the jar to stay at the camp, and above all Taper to stay away from the spring. Taper wants to keep her promise.
 - **Both say that Okka knows something about this water.** They took it from her hand on her mouth and from "I thought it didn't work any more."
 - **Both guess more than that:** that the spring gives water for a dead person, and that Okka's mother lay down there because of it. Both think that the strips of cloth stand for dead people.
-- **After that two sentences are gone from `WringOut`:** that the mother lay down beside the spring, and that Rike went along so she would not be alone. Two new readers have read it without them, together with [the evening after it](THE-FIRST-WATER.md#what-two-readers-said).
+- **After that two sentences are gone from `WringOut`:** that the mother lay down beside the spring, and that Rike went along so she would not be alone. Two new readers have read it without them, together with [the evening after it](THE-FIRST-WATER.md#what-two-readers-said). After them Okka's warning not to lie down up there went out of `ImGoing`, too.
 - **Both noticed** that Taper does not tell Okka everything, and that Fenna looks at the dog.
 - **They stopped** at the open ground beside the ditch and at Okka's last answer. One of them did not know at first who had left and who was dead. All three places are written again, and nobody has read them since.
 - **One found Taper dense,** because she asked "Aren't you glad?" She asks "What's wrong?" now.
