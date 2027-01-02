@@ -477,15 +477,29 @@ void add_sign(Modeller& to) {
 }
 
 // What the wind has let fall behind a rock. It is highest there, and runs out in a tongue. With the water it goes: grass holds what is left of it.
-void add_drift(const Thing& thing, const Look& look, Modeller& to) {
-    const double left = 1 - look.awake, r = thing.r, far = r * (2.3 + 1.1 * thing.look), high = r * 0.44 * left;
+void add_drift(const Thing& thing, const Look& look, Modeller& to, Modeller& rough) {
+    const double left = 1 - look.awake, r = thing.r, far = r * (2.3 + 1.1 * thing.look), high = r * 0.44 * left, own = thing.x + thing.y;
     if (left < 0.02) return;
-    to.surface(12, 8, painted(Box::kBlownSand, Matter::kSand, 1, 0.55), [&](double across, double down) {
-        const double side = down * 2 - 1, half = r * 0.80 * std::pow(1 - across, 0.55), bend = r * 0.20 * std::sin(across * 3 + thing.look * 6) * across;
+    const auto at = [&](double across, double down) {
+        // The wind frays it: it ends in tongues, and those of its two sides have nothing to do with each other.
+        const double side = down * 2 - 1, which = side < 0 ? 31 : 32, tongues = 0.42 + 0.72 * noise(across * far / 8 + own, which, 704) + 0.75 * (noise(across * far / 3 + own, which, 705) - 0.5);
+        const double wide = lerp(1, tongues, smooth(0.15, 0.8, std::fabs(side)) * smooth(0, 0.2, across)), long_ = 0.80 + 0.34 * noise(side * 2.2 + own, 33, 706) + 0.24 * noise(side * 8 + own, 34, 707);
+        const double half = r * 0.80 * std::pow(1 - across, 0.55), bend = r * 0.20 * std::sin(across * 3 + thing.look * 6) * across;
         // Its crest lies a little to the south, and it is as steep behind that as sand can be.
         const double over = side < 0.2 ? smooth(-1, 0.2, side) : 1 - smooth(0.2, 1, side);
-        return Vector{far * across, bend - r * 0.42 + side * half * 0.70, high * std::pow(1 - across, 1.25) * over};
-    });
+        return Vector{far * across * long_, bend - r * 0.42 + side * half * 0.70 * wide, high * std::pow(1 - across, 1.25) * over * (0.86 + 0.28 * noise(across * 5 + own, side * 2 + 5, 708))};
+    };
+    to.surface(to.is_fine() ? 26 : 14, 8, painted(Box::kBlownSand, Matter::kSand, 1, 0.55), at);
+    // Grass that it has covered comes up through it again, most where the sand is thin.
+    const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw};
+    for (int tuft = 0; tuft < 4 + static_cast<int>(r / 2.5); tuft++) {
+        const double across = 0.12 + 0.84 * hash(own, tuft, 709), down = hash(own, tuft, 710);
+        const Vector foot = at(across, down);
+        for (int i = 0; i < 2 + static_cast<int>(3 * hash(own, tuft, 711)); i++) {
+            const double one = hash(own + i, tuft, 712), lean = 4.4 * (one - 0.35), tall = (4.0 + 4.4 * hash(own + i, tuft, 713)) * (0.6 + 0.4 * across), aside = 1.5 * (hash(own + i, tuft, 714) - 0.5);
+            rough.rod({{{foot.x + aside, foot.y, foot.z - 0.4}, 0.42}, {{foot.x + aside + lean, foot.y + 0.4, foot.z + tall}, 0.05}}, painted(dry[static_cast<int>(3 * one)], Matter::kGrass, 0.78 + 0.25 * one, 0.6));
+        }
+    }
 }
 
 void add_bones(Corners& to, double x, double y) {
@@ -691,7 +705,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
-    case Thing::kDrift: add_drift(thing, look, to); break;
+    case Thing::kDrift: add_drift(thing, look, to, rough); break;
     case Thing::kBank: add_bank_piece(thing, look, to, rough), built.wide = thing.deep > 6 ? 17 : 0, built.deep = 10; break;
     case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
     case Thing::kBoards: add_boards(thing, to); break;
