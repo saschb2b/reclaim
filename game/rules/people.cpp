@@ -79,13 +79,8 @@ void Rules::step_people(double dt) {
     }));
     for (Person& one : people) {
         if (talk.on() && number == talk.who) { number++; continue; }  // The wind can wait.
-<<<<<<< HEAD
         if ((watch || (!awake && (clock >= kToTheFire || is_first_afternoon()))) && clock < kDawn) {
-            constexpr Point by_the_road[] = {{326, 818}, {320, 798}, {332, 838}, {310, 782}};
-=======
-        if ((watch || (!awake && clock >= kToTheFire)) && clock < kDawn) {
             constexpr Point by_the_road[] = {{339, 815}, {325, 792}, {334, 838}, {300, 779}};
->>>>>>> origin/main
             constexpr Point bank[] = {{388, 818}, {426, 793}, {396, 838}, {388, 779}};
             const bool bed = !watch && passed == 6 && quiet >= 2.5;
             const bool follow = watch && passed == 6 && quiet >= (one.kind == Person::kFenna ? 0.6 : 1.4);
