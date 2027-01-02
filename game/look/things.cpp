@@ -477,7 +477,7 @@ void add_sign(Modeller& to) {
 }
 
 // What the wind has let fall behind a rock. It is highest there, and runs out in a tongue. With the water it goes: grass holds what is left of it.
-void add_drift(const Thing& thing, const Look& look, Modeller& to) {
+void add_drift(const Thing& thing, const Look& look, Modeller& to, Modeller& rough) {
     const double left = 1 - look.awake, r = thing.r, far = r * (2.3 + 1.1 * thing.look), high = r * 0.44 * left, own = thing.x + thing.y;
     if (left < 0.02) return;
     const auto at = [&](double across, double down) {
@@ -489,16 +489,15 @@ void add_drift(const Thing& thing, const Look& look, Modeller& to) {
         const double over = side < 0.2 ? smooth(-1, 0.2, side) : 1 - smooth(0.2, 1, side);
         return Vector{far * across * long_, bend - r * 0.42 + side * half * 0.70 * wide, high * std::pow(1 - across, 1.25) * over * (0.86 + 0.28 * noise(across * 5 + own, side * 2 + 5, 708))};
     };
-    to.surface(to.is_fine() ? 36 : 16, to.is_fine() ? 12 : 8, painted(Box::kBlownSand, Matter::kSand, 1, 0.55), at);
+    to.surface(to.is_fine() ? 26 : 14, 8, painted(Box::kBlownSand, Matter::kSand, 1, 0.55), at);
     // Grass that it has covered comes up through it again, most where the sand is thin.
     const Box::Colour dry[] = {Box::kThatch, Box::kThatchOld, Box::kStraw};
-    for (int tuft = 0; tuft < 18; tuft++) {
+    for (int tuft = 0; tuft < 4 + static_cast<int>(r / 2.5); tuft++) {
         const double across = 0.12 + 0.84 * hash(own, tuft, 709), down = hash(own, tuft, 710);
         const Vector foot = at(across, down);
         for (int i = 0; i < 2 + static_cast<int>(3 * hash(own, tuft, 711)); i++) {
             const double one = hash(own + i, tuft, 712), lean = 4.4 * (one - 0.35), tall = (4.0 + 4.4 * hash(own + i, tuft, 713)) * (0.6 + 0.4 * across), aside = 1.5 * (hash(own + i, tuft, 714) - 0.5);
-            to.rod({{{foot.x + aside, foot.y, foot.z - 0.4}, 0.42}, {{foot.x + aside + lean * 0.35, foot.y + 0.2, foot.z + tall * 0.6}, 0.34}, {{foot.x + aside + lean, foot.y + 0.4, foot.z + tall}, 0.05}},
-                   painted(dry[static_cast<int>(3 * one)], Matter::kGrass, 0.78 + 0.25 * one, 0.6));
+            rough.rod({{{foot.x + aside, foot.y, foot.z - 0.4}, 0.42}, {{foot.x + aside + lean, foot.y + 0.4, foot.z + tall}, 0.05}}, painted(dry[static_cast<int>(3 * one)], Matter::kGrass, 0.78 + 0.25 * one, 0.6));
         }
     }
 }
@@ -706,7 +705,7 @@ Built build(const Thing& thing, const Look& look, bool leaves) {
     case Thing::kSign: add_sign(to), built.wide = 6, built.deep = 4; break;
     case Thing::kCactus: add_cactus(thing, look, leaves, to, built.plant), built.wide = 8, built.deep = 5; break;
     case Thing::kBones: add_bones(built.body, thing.x, thing.y), built.wide = 13, built.deep = 9; break;
-    case Thing::kDrift: add_drift(thing, look, to); break;
+    case Thing::kDrift: add_drift(thing, look, to, rough); break;
     case Thing::kBank: add_bank_piece(thing, look, to, rough), built.wide = thing.deep > 6 ? 17 : 0, built.deep = 10; break;
     case Thing::kLedge: add_ledge(thing, look, to, rough), built.wide = thing.look < 2 ? thing.r * 1.1 : 0, built.deep = 10; break;
     case Thing::kBoards: add_boards(thing, to); break;
