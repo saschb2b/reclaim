@@ -31,13 +31,13 @@ void one_at_a_time() {
     plants[1].t -= 0.1;
     check(!shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "time passes without a change");
     plants[1].t = 0.45;
-    check(shapes.follow(plants, floor_at, nullptr) && shapes.built() == 1, "only the raft shrinks");
+    check(shapes.follow(plants, floor_at, nullptr) && shapes.built() == 1, "only the raft sinks");
     plants.erase(plants.begin());
     check(shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "the hedge goes and the others keep their shapes");
     LooseBodies::Block block;
     shapes.lay(block);
     Corners expected;
-    add_raft(plants[0], 0.5, expected);
+    add_raft(plants[0], 22 / 24., 1, 0.5, expected);
     add_thorns(plants[1], 1, 3.3, expected);
     add_lily(plants[2], 1, 1.5, expected);
     check(std::equal(expected.begin(), expected.end(), block.corners.begin(), block.corners.end(), same), "same corners in the same order");
@@ -52,6 +52,18 @@ void one_at_a_time() {
     check(shapes.follow(plants, higher, nullptr) && shapes.built() == 2, "a different size and a different flower");
     check(shapes.follow({}, floor_at, nullptr) && !shapes.built(), "the shore is empty");
     check(!shapes.follow({}, floor_at, nullptr), "it stays empty");
+}
+
+// Whoever stands on a raft sees in time that it goes, and it carries her until then.
+void a_raft_goes() {
+    Growth raft{Growth::kRaft, 0, 0, 15, 5, 14, 0, 0.4};
+    check(RaftEnd::of(raft).wilts == 0, "five seconds before its end it is whole");
+    raft.t = 2.5;
+    check(RaftEnd::of(raft).wilts > 0.25 && RaftEnd::of(raft).sunk == 0, "two and a half before that it is brown at its rim");
+    raft.t = RaftEnd::kSinks;
+    check(RaftEnd::of(raft).wilts == 1 && RaftEnd::of(raft).sunk == 0, "it sinks last of all");
+    raft.t = 0.02;
+    check(RaftEnd::of(raft).sunk > 0.95, "and then it is gone");
 }
 
 // More than ever appeared together on the walk. Report wall time, but test work, even on a busy machine.
@@ -74,7 +86,7 @@ void whole_bank() {
     shapes.follow(plants, floor_at, nullptr);
     for (Growth& plant : plants) plant.t = 0.1;
     shapes.follow(plants, floor_at, nullptr);
-    check(shapes.amount(5) < 0.1 && shapes.amount(10) == 1, "the next takes its size of today");
+    check(shapes.amount(5) < 0.85 && shapes.amount(10) == 1, "the next takes its size of today");
     plants.clear();
     check(shapes.follow(plants, floor_at, nullptr) && !shapes.built(), "none left to build");
 }
@@ -83,6 +95,7 @@ void whole_bank() {
 
 int main() {
     one_at_a_time();
+    a_raft_goes();
     whole_bank();
     return beyond::result();
 }

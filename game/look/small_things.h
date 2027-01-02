@@ -28,7 +28,7 @@ void add_stool(const beyond::Vector& at, Corners& to);  // three legs and a roun
 // What grows for some seconds. `there` is how much of it has come out of the ground, from 0 to 1.
 void add_thorns(const Growth& one, double there, double z, Corners& to);
 void add_lily(const Growth& one, double there, double z, Corners& to);
-void add_raft(const Growth& one, double there, Corners& to);  // roots and round leaves on the water
+void add_raft(const Growth& one, double there, double wilts, double sunk, Corners& to);  // roots and round leaves on the water. `wilts`, `sunk`: RaftEnd in growing.h
 void add_hedge(const Growth& one, double there, double z, Corners& to);  // of leaves and wood (view/plants.h)
 
 // One of the lake that is large enough to stand on

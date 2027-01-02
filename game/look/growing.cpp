@@ -8,8 +8,10 @@
 
 namespace reclaim {
 
+RaftEnd RaftEnd::of(const Growth& raft) { return {smooth(kWilts, kSinks, raft.t), smooth(kSinks, 0, raft.t)}; }
+
 bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void* self) {
-    constexpr double kComes = 0.45, kGoes = 0.9, kSteps = 24;
+    constexpr double kComes = 0.45, kGoes = 0.9, kSteps = 24, kEndSteps = 12;
     built_ = 0;
     int work = 0;
     bool changed = plants.size() != shapes_.size();
@@ -25,14 +27,16 @@ bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void*
             changed = true;
             const auto next = std::find_if(shapes_.begin() + static_cast<ptrdiff_t>(i), shapes_.end(), same);
             if (next == shapes_.end()) {
-                shapes_.push_back({one, z, 0, 0, {}});
+                shapes_.push_back({one, z, {}, {}, {}});
                 if (i + 1 < shapes_.size()) std::swap(shapes_[i], shapes_.back());
             } else std::swap(shapes_[i], *next);
         }
         Shape& shape = shapes_[i];
-        const double much = smooth(0, kComes, one.lasts - one.t) * smooth(0, kGoes, one.t);
-        shape.wanted = std::round(much * kSteps) / kSteps;
-        if (shape.wanted != shape.there && shape.wanted > 0) work += one.kind == Growth::kThorn ? 2 : 1;
+        const bool is_raft = one.kind == Growth::kRaft;
+        const RaftEnd end = is_raft ? RaftEnd::of(one) : RaftEnd{};
+        const double much = smooth(0, kComes, one.lasts - one.t) * (is_raft ? 1 - 0.2 * end.sunk : smooth(0, kGoes, one.t));
+        shape.wanted = {std::round(much * kSteps) / kSteps, {std::round(end.wilts * kEndSteps) / kEndSteps, std::round(end.sunk * kEndSteps) / kEndSteps}};
+        if (!(shape.wanted == shape.there) && shape.wanted.much > 0) work += one.kind == Growth::kThorn ? 2 : 1;
     }
     shapes_.resize(plants.size());
 
@@ -46,8 +50,8 @@ bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void*
         const size_t i = (first + step) % plants.size();
         Shape& shape = shapes_[i];
         const Growth& one = plants[i];
-        const double there = shape.wanted;
-        if (there == shape.there) continue;
+        const double there = shape.wanted.much;
+        if (shape.wanted == shape.there) continue;
         const int cost = there == 0 ? 0 : one.kind == Growth::kThorn ? 2 : 1;
         if (cost > left) {
             first_ = i;
@@ -55,7 +59,7 @@ bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void*
         }
         left -= cost;
         changed = true;
-        shape.there = there;
+        shape.there = shape.wanted;
         shape.corners.clear();
         if (there <= 0) continue;
         built_++;
@@ -63,7 +67,7 @@ bool Growing::follow(const std::vector<Growth>& plants, Floor floor, const void*
         case Growth::kHedge: add_hedge(one, there, shape.z, shape.corners); break;
         case Growth::kThorn: add_thorns(one, there, shape.z, shape.corners); break;
         case Growth::kLily: add_lily(one, there, shape.z, shape.corners); break;
-        case Growth::kRaft: add_raft(one, there, shape.corners); break;
+        case Growth::kRaft: add_raft(one, there, shape.there.end.wilts, shape.there.end.sunk, shape.corners); break;
         }
     }
     return changed;

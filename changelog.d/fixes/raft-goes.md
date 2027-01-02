@@ -1,0 +1,1 @@
+- **A raft of leaves shows that it will go.** About two and a half seconds before, its leaves turn brown from the rim and hang into the water, and bubbles come up. Then it sinks.
