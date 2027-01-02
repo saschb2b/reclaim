@@ -94,7 +94,8 @@ Time one pair of before and after pictures per call so others get a turn in betw
 **A film shows only what you have changed,** at 1280x720. A place belongs to one job for three minutes at most, so draw a long film in parts and let others through in between.
 Whoever needs the whole opening films it once, at the end. One such film at 2560x1440 held a place for a quarter of an hour while eighteen jobs waited.
 
-Three heavy jobs can run at once. Each waiter sees its ticket number and how many jobs are ahead of it.
+Three heavy jobs can run at once. The first can always start. On Windows and Linux the next two wait if less than 6 GiB of physical memory is available.
+Short looks have their own places and never wait for memory. Each waiter sees its ticket number and how many jobs are ahead of it.
 The oldest ticket goes first. Closing the program gives up its place or ticket. A job started by a heavy one shares its place.
 Two builds of the same checkout also wait for one another.
 
