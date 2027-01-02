@@ -45,7 +45,7 @@ private:
     size_t quads_ = 0;
     beyond::Size size_;
     std::vector<Piece> ground_, body_;
-    Piece bottom_{}, veils_[2]{};
+    Piece bottom_, pillars_, veils_[2];
     std::vector<Smoke> smokes_;
 };
 

@@ -3,7 +3,7 @@
 //   edge                                    walk there: as in the game, N for night or morning, Esc ends it
 //   edge --still WIDE HIGH X Y CLOCK NAME … pictures as NAME.png. X and Y begin at the corner of rim.h, CLOCK is the day from 0 to 1
 //   edge --film CLOCK SECONDS NAME          NAME.mp4 of the way from her gate
-//   edge --time                             how long a picture takes, with the graphics chip, at the edge with and without the deep
+//   edge --time [small]                     how long a picture takes, with the graphics chip, at the edge with and without the deep. small: 1280 by 720 at the lowest quality
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -34,7 +34,7 @@ struct Trial {
     const Line way = rim::way();
     Rules r{7};
     TheDeep deep;
-    double fine = 2;
+    beyond::Quality quality = beyond::Quality::kFull;
     Point leads{0, 1};
     double near = 0;
     double spread = 1.085;  // so much more than usual the camera sees at the edge
@@ -62,12 +62,12 @@ struct Trial {
     }
     void open(const beyond::Size& size) {
         view.slack = room();
-        deep.open(graphics, size, fine);
+        deep.open(graphics, size, beyond::is_full(quality) ? 2 : 1);
         view.over_the_edge = [this](const beyond::Hour& hour) {
             deep.draw(view.camera(), hour, r.time);
             draw_straw(hour);
         };
-        view.open(size, beyond::Quality::kFull);
+        view.open(size, quality);
         view.set_clouds(0.5);
         view.begin(r);
         while (view.prepare(r)) {}
@@ -154,6 +154,7 @@ struct Order {
     enum Kind { kWalk, kStill, kFilm, kTime } kind = kWalk;
     double clock = kMorning, seconds = 20;
     beyond::Size size{1920, 1080};
+    beyond::Quality quality = beyond::Quality::kFull;
     std::string name;
     struct Still { double x, y, clock; std::string name; };
     std::vector<Still> stills;
@@ -167,6 +168,7 @@ bool run(beyond::World& world, beyond::Window& window, beyond::Drawing& drawing,
     LandView view(world, drawing, shaders);
     Trial trial(g, view);
     trial.r.clock = order.clock;
+    trial.quality = order.quality;
     size_t next = 1;
     g.set_window(size.width, size.height);
     trial.open(size);
@@ -283,8 +285,9 @@ int main(int argc, char** argv) {
         for (int i = 4; i < argc; i += 4) order.stills.push_back({std::atof(argv[i]), std::atof(argv[i + 1]), std::atof(argv[i + 2]), argv[i + 3]});
     } else if (what == "--film" && argc == 5) {
         order.kind = Order::kFilm, order.clock = std::atof(argv[2]), order.seconds = std::atof(argv[3]), order.name = argv[4];
-    } else if (what == "--time" && argc == 2) {
+    } else if (what == "--time") {
         order.kind = Order::kTime;
+        if (argc > 2) order.size = {1280, 720}, order.quality = beyond::Quality::kSmallest;
     } else if (argc > 1) {
         return std::fprintf(stderr, "edge, edge --still WIDE HIGH X Y CLOCK NAME, edge --film CLOCK SECONDS NAME, or edge --time\n"), 2;
     }

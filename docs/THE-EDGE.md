@@ -4,11 +4,11 @@ The first page of a place, as [the skill for places](../.claude/skills/environme
 
 **Where:** between Gran's gate and the dead river, about 1,600 long. The hole is in the south. Taper walks it in 20 to 30 seconds, on the autumn morning, with the jar.
 
-1. **What one decides here:** nothing. One looks. What one takes along is a place to go to: water glitters at the bottom, and it is the only water one has seen.
+1. **What one decides here:** nothing. One looks. What one takes along is a place to go to: water glitters at the bottom, and it is the only water in the picture.
 2. **The law, and by what one sees it:** the wind goes down into the hole by day. Straw from the way blows over the edge and sinks.
 3. **What was here first, and what came after:** the sea, which has left a line on the rock wherever it stood for a while. Then the river, which fell over the edge. Then people, who went down after the water. Then grass, which has grown over their way.
 4. **What holds it up:** a lip of earth and roots over upright rock. Beside the nose a corner has broken off, and its pieces lie on the first shore.
-5. **By what one sees its size:** a boat. Taper is 24 high, and a boat down there is a little longer than she is. On the first shore, 600 below her, it is as small as her hat.
+5. **By what one sees its size:** a boat. Taper is 24 high, and a boat down there is about as long as she is high. On the first shore, 600 below her, it is as small as her hat.
 6. **What one sees first, and where one goes from here:**
 
    | From where | What one sees |
@@ -54,4 +54,8 @@ The first page of a place, as [the skill for places](../.claude/skills/environme
 
 ## How it is built
 
-The rock is a fixed body, and its light is worked out once. In the trial each pixel looked for the rock anew, and that took 3.5 ms of a picture. The limit is 1 ms at 1920 by 1080 on a Radeon RX 7900 XTX.
+The rock is a fixed body, and its light is worked out once, when the land is made. `game/rules/rim.h` says where the ground ends, `game/look/the_deep.h` makes what lies below, and the program `edge` shows both.
+
+- **The price:** TIMES. In the trial it was 3.5 ms, because each pixel looked for the rock anew. The limit is 1 ms.
+- **The shores** lie 600, 1,100, 1,700 and 2,400 below her, and the water 3,300. Before the nose all shores are narrow, so that one sees past them down to the water.
+- **For the fall** there is a white stain down the rock below the mouth of the river, and a dry basin with a bed on each shore.

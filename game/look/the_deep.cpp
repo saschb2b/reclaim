@@ -37,6 +37,7 @@ varying vec4 colour;     // with its own shade, and how much of the pattern one 
 varying vec2 place;
 uniform sampler2D Page;
 uniform vec3 Light, Deep;
+uniform float Fades;     // 1 for the pillars, which get lost in the haze from their tops on
 void main() {
     float lost = 0.9 * (1.0 - exp(-pow(-min(at.z, 0.0) / 1900.0, 1.5)));
     vec4 page = texture2D(Page, place);
@@ -45,7 +46,7 @@ void main() {
     float own = is_floor ? page.g : page.r;
     vec3 seen = colour.rgb * (1.0 + 1.3 * much * (own - 0.5));
     seen = mix(seen, vec3(0.86, 0.92, 0.90), lost);
-    gl_FragColor = vec4(seen * mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)), 1.0);
+    gl_FragColor = vec4(seen * mix(Light, Deep, smoothstep(0.0, 1500.0, -at.z)), mix(1.0, 1.0 - smoothstep(0.02, 1.0, place.y), Fades));
 })";
 
 // The water at the bottom, and the pale air around it. Each point of light is there for a moment only, and now and then the air closes over all of it.
@@ -61,7 +62,7 @@ void main() {
     vec2 drift = vec2(Time * 0.0016, 0.0);
     float air = 0.65 * texture2D(Page, at.xy / 3600.0 + drift).b + 0.35 * texture2D(Page, at.xy / 1300.0 - 0.7 * drift).b;
     vec3 pale = mix(vec3(0.92, 1.03, 1.04), vec3(1.16, 1.22, 1.20), smoothstep(0.30, 0.72, air));
-    pale = mix(pale, vec3(1.14, 1.17, 1.15), 0.85 * exp(-0.40 * far * far));
+    pale = mix(pale, vec3(1.10, 1.15, 1.14), 0.85 * exp(-0.40 * far * far));
     float shore = far + 0.50 * (texture2D(Page, place * 0.13 + 0.3).b - 0.5) + 0.10 * (texture2D(Page, place * 0.6).b - 0.5);
     float water = 1.0 - smoothstep(0.62, 1.0, shore);
     vec3 blue = mix(vec3(0.03, 0.38, 0.80), vec3(0.20, 0.66, 0.92), smoothstep(0.1, 0.8, shore));
@@ -170,7 +171,7 @@ double even_coast(double x, double wide) {
     return sum / 9;
 }
 struct Ring { double wide, out, sways, long_, begins; };
-constexpr Ring kRings[] = {{0, 0, 0, 1, 0}, {46, 82, 30, 240, 0.9}, {110, 122, 26, 330, 2.1}, {190, 148, 22, 420, 4.0}, {260, 168, 18, 520, 5.2}};
+constexpr Ring kRings[] = {{0, 0, 0, 1, 0}, {70, 82, 26, 420, 0.9}, {160, 122, 22, 560, 2.1}, {240, 148, 20, 700, 4.0}, {320, 168, 18, 860, 5.2}};
 constexpr double kLeans = 14;  // so much further out is the foot of a wall than its edge
 
 // Everything about one column of the land: where each shore ends, and how much further south one has to go there for each pixel away from the edge.
@@ -183,7 +184,7 @@ struct Column {
             steep[i] = std::sqrt(1 + std::min(slope * slope, 9.0));
             if (!i) { edge[i] = rim::coast(x); continue; }
             // Before the nose all of them are narrow, so that one sees past them down to the water. To both sides they get wider.
-            const double free = smooth(40, 420, std::fabs(at)), out = ring.out * (1 + 0.55 * free) + free * ring.sways * (std::sin(at / ring.long_ * 2.3 + ring.begins) + 0.5 * std::sin(at / ring.long_ * 5.9 + 2 * ring.begins)) + 6 * std::sin(at / 31 + ring.begins);
+            const double free = smooth(40, 420, std::fabs(at)), out = ring.out * (1 + 0.55 * free) + free * ring.sways * (std::sin(at / ring.long_ * 2.3 + ring.begins) + 0.25 * std::sin(at / ring.long_ * 5.9 + 2 * ring.begins)) + 4 * std::sin(at / 31 + ring.begins);
             edge[i] = std::max(even_coast(x, ring.wide) + out * steep[i], edge[i - 1] + (kLeans + 9) * steep[i]);
         }
     }
@@ -224,7 +225,7 @@ void add_wall(Maker& to, int shore, double left, double right) {
     };
     const auto line_at = [&](double x, double block, double groove) {
         Line line{x, groove, Column(x), block, {}};
-        for (const Row& row : rows) line.out.push_back(stands_out(x, block, row.part, row.z) - groove * 3.4 * std::min(size, 2.0));
+        for (const Row& row : rows) line.out.push_back(stands_out(x, block, row.part, row.z) - groove * 3.4 * std::min(size, 2.0) * smooth(0, 12, top - row.z));
         return line;
     };
     std::vector<Line> lines;
@@ -266,7 +267,7 @@ void add_wall(Maker& to, int shore, double left, double right) {
                 if (!is_ledge && row > 0 && rows[row].is_first) shade *= 1 - 0.20 * smooth(0, 5 * size, line.out[row - 1] - line.out[row]);
                 if (is_earth) tone = mixed({0.47f, 0.31f, 0.20f}, {0.30f, 0.20f, 0.15f}, smooth(0, -20, at.z)), shade = 0.9 + 0.2 * hash(block, 7);
                 if (!shore && !is_earth) shade *= lerp(0.62, 1, smooth(-22, -90, at.z));  // in the shade of what hangs over
-                to.add(at, times(tone, shade), (is_ledge ? 0.5 + 0.5 * 0.4 : 0.5 * (is_earth ? 0.5 : lerp(0.52, 0.24, deep))), u / (kPatternOfRock * size) + 0.37 * hash(block, 8), at.z / (kPatternOfRock * size));
+                to.add(at, times(tone, shade), (is_ledge ? 0.5 + 0.5 * 0.4 : 0.5 * (is_earth ? 0.5 : lerp(0.42, 0.22, deep))), u / (kPatternOfRock * size) + 0.37 * hash(block, 8), at.z / (kPatternOfRock * size));
             };
             corner(p[0], a, r, along), corner(p[1], b, r, along + far), corner(p[2], b, r + 1, along + far), corner(p[3], a, r + 1, along);
         }
@@ -299,7 +300,7 @@ void add_floor(Maker& to, int shore, double left, double right) {
     while (a.x < right) {
         const auto b = row(a.x + step);
         const auto put = [&](const decltype(a)& of, double part, double edge) {
-            const double y = part > 1 ? of.end : lerp(of.from, of.end - line, part);
+            const double y = part > 1 ? of.end + 1.5 : lerp(of.from, of.end - line, part);
             to.add({of.x, y, z}, tone_at(of.x, y, of.from + 26 * size, of.end, edge), 0.5 + 0.5 * lerp(0.55, 0.3, deep), of.x / (kPatternOfFloor * size), y / (kPatternOfFloor * size));
         };
         for (size_t i = 0; i + 1 < std::size(kParts); i++) put(a, kParts[i], 0), put(b, kParts[i], 0), put(b, kParts[i + 1], 0), put(a, kParts[i + 1], 0);
@@ -458,24 +459,24 @@ void add_fallen(const Builder& build) {
 // The third shore is made of single pillars. From up here one sees only their green tops, and how they get lost in the haze below.
 void add_pillar(Maker& to, double x, double y, double top, double wide, double own) {
     constexpr int kSides = 9;
-    const double bottom = -kDeep[kShores + 1] + 120;
+    const double bottom = top - 420;
     const auto at = [&](int i, double part) {
         const double a = kTau * (i % kSides) / kSides, far = wide * (0.82 + 0.36 * hash(own * 9, i % kSides)) * (1 + 0.5 * part * part);
         return Spot{x + far * std::cos(a), y + far * std::sin(a), lerp(top, bottom, part)};
     };
     constexpr double kCuts[] = {0, 0.12, 0.3, 0.55, 1};
-    const auto put = [&](const Spot& p, const Tone& tone) { to.add(p, tone, 0.5 * 0.3, (p.x + 0.7 * p.y) / 700, p.z / 700); };
+    const auto put = [&](const Spot& p, const Tone& tone) { to.add(p, tone, 0.5 * 0.25, (p.x + 0.7 * p.y) / 700, (top - p.z) / (top - bottom)); };
     for (int i = 0; i < kSides; i++) {
         const double light = 0.90 - 0.14 * std::cos(kTau * (i + 0.5) / kSides) + 0.08 * hash(i, own * 5);
         for (size_t n = 0; n + 1 < std::size(kCuts); n++) {
             const Tone tone = times(kWalls[3], light * (0.94 + 0.12 * hash(i, static_cast<double>(n), 8)));
             put(at(i, kCuts[n]), tone), put(at(i + 1, kCuts[n]), tone), put(at(i + 1, kCuts[n + 1]), tone), put(at(i, kCuts[n + 1]), tone);
         }
-        const auto green = [&](const Spot& p, double much) { to.add(p, times(kFloors[2], much), 0.5 + 0.5 * 0.5, p.x / 500, p.y / 500); };
+        const auto green = [&](const Spot& p, double much) { to.add(p, times(kFloors[2], much), 0.5 + 0.5 * 0.2, p.x / 500, 0); };
         green({x, y, top + 6}, 1.02), green(at(i, 0), 0.92), green(at(i + 1, 0), 0.92), green(at(i + 1, 0), 0.92);
     }
-    const Builder build{to, 0.75};
-    for (int i = 0; i < 4; i++) build.tree(x + wide * 0.62 * std::cos(i * 2.4 + own * 6), y + wide * 0.62 * std::sin(i * 2.4 + own * 6), top, 1.4 + 0.8 * hash(own, i), hash(i, own));
+    const Builder build{to, 0.55};
+    for (int i = 0; i < 5; i++) build.tree(x + wide * 0.62 * std::cos(i * 2.4 + own * 6), y + wide * 0.62 * std::sin(i * 2.4 + own * 6), top, 1.4 + 0.8 * hash(own, i), hash(i, own));
 }
 
 }  // namespace
@@ -586,13 +587,16 @@ void TheDeep::make_body() {
             body_.push_back(piece(first));
         }
     }
-    for (int i = 0; i < 46; i++) {
-        const uint32_t from = to.count();
-        const double at = rim::kNose.x + (i % 2 ? 1 : -1) * (520 + 2400 * hash(i, 51)), down = Column(at).edge[kShores] + 40 + 420 * hash(i, 52) * hash(i, 56);
-        if (length(at - rim::kNose.x, down - rim::kNose.y - 237) < 520) continue;
-        add_pillar(to, at, down, -1700 - 800 * hash(i, 53), 30 + 42 * hash(i, 54), hash(i, 55));
-        body_.push_back(piece(from));
+    std::vector<Point> stand;
+    const uint32_t pillars = to.count();
+    for (int i = 0; i < 220 && stand.size() < 44; i++) {
+        const double at = rim::kNose.x + (i % 2 ? 1 : -1) * (300 + 2700 * hash(i, 51)), down = Column(at).edge[kShores] + 50 + 620 * hash(i, 52) * hash(i, 56);
+        if (length(at - rim::kNose.x, down - rim::kNose.y - 237) < 480) continue;
+        if (std::any_of(stand.begin(), stand.end(), [&](const Point& other) { return length(other.x - at, other.y - down) < 190; })) continue;
+        stand.push_back({at, down});
+        add_pillar(to, at, down, -1750 - 750 * hash(i, 53), 34 + 40 * hash(i, 54), hash(i, 55));
     }
+    pillars_ = piece(pillars);
     // The bottom. The water lies where one looks straight down from the nose.
     uint32_t first = to.count();
     const double x = rim::kNose.x + 30, y = rim::kNose.y + 257 - 20, wide = 190, high = 112, z = -kDeep[kShores + 1];
@@ -678,12 +682,16 @@ void TheDeep::draw_body(const TiltedCamera& camera, const Hour& hour, double tim
     g.set_colour_writes(false, false, false, false);
     draw(ground_);
     g.set_colour_writes(true, true, true, true);
+    give_one(rock_, "Fades", 0);
     draw(body_);
     use(water_);
     give(water_, "Deep", deep), give_one(water_, "Time", time), give_one(water_, "Shines", 1 - 0.75 * static_cast<double>(hour.dark));
     draw({bottom_});
     g.set_blending(true);
     g.set_blend_factors(5, 6, 1, 2);
+    use(rock_);
+    give_one(rock_, "Fades", 1);
+    draw({pillars_});
     g.set_depth(Graphics::kTested);
     use(mist_);
     give(mist_, "Deep", deep), give_one(mist_, "Time", time);

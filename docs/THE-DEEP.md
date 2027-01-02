@@ -64,9 +64,9 @@ The owner wants each layer to have [a structure of its own](DIRECTION.md#what-th
 - **Ways run where the wall is behind her and the open edge towards us,** so that one looks over her shoulder into the hole.
 - **Whatever hangs comes from the wall behind her.** If it came from above, it would hang between her and our eye.
 - **Far below is pale and soft,** never black, and nothing there has as much contrast as she has.
-- **Nobody can see below something that hangs over.** The lip of earth at the edge shows itself by a thick dark front with turf hanging from it, and by its shade on the wall. Of the harbour one sees only what reaches out past the shelf, and of the drip only the tops of its pillars.
+- **Nobody can see below something that hangs over.** The lip of earth at the edge shows itself by a thick dark front with turf hanging from it, and by its shade on the wall. Of the harbour one sees what lies on the shelf or reaches out past it, and of the basins and the pillars only the tops.
 - **Nothing small is thin.** At 600 below her, things are 0.39 times as large. A fence there needs posts 3 thick, or it flickers. The piece of meadow around it is about 100 wide.
-- **No slab stands above her.** On the third shore it would be a roof between her and us. The slabs lean open to the south, or they fade out.
+- **Nothing lies flat above her.** Slabs of stone on the third shore would be a roof between her and us. They lean open to the south, or they fade out.
 - **The map stays one sheet.** The shores lie in it as rings, the deeper the darker, and the middle stays black until somebody has been there.
 
 ## What changes now
