@@ -22,6 +22,7 @@ public:
     void start_heath(bool is_awake = false);
     void step(double seconds, Input input);
     void place_pack();  // after sleeping through dusk or opening a journey from before the evening walk
+    bool come_back(double days);  // after so many of ours without her, right after a journey is opened. Returns whether she sits there
     void remember();  // also for a journey saved before there was a map
 
     // --- What one may ask ------------------------------------------------------------------------------------------
@@ -59,6 +60,8 @@ public:
     bool is_told(const Person& person) const;        // and whether all of theirs are over
     bool old_rests() const { return !old.empty() && old[0].state == Beast::kRests; }
     bool is_hunted() const;
+    bool is_quiet() const;                           // on dry ground, with nothing awake near her and nothing going on
+    Away::Place place_in_story() const;
     struct Made {
         const char *name, *text;
     };
@@ -93,7 +96,8 @@ private:
     // wind.cpp, fire.cpp
     void plan_wind();
     void step_wind(double dt);
-    double local_wind(double x, double y, Point& direction) const;
+    double local_wind(double x, double y, Point& direction, bool steady = false) const;
+    double step_cover(double x, double y) const;
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
@@ -113,7 +117,9 @@ private:
     bool go(Body& body, double across, double down, double r, How how);
     void set_free(double& x, double& y, double r, How how) const;
     double walk_to(Body& body, double x, double y, double speed, double dt, How how = kOnFoot, double r = 6);
-    void hear(double x, double y, double r, bool knock = false) { heard.push_back({x, y, r * (1 - 0.55 * rain), knock}); }  // Rain is louder than a step.
+    void hear(double x, double y, double r, bool knock = false, double cover = 0) {
+        heard.push_back({x, y, r * (1 - 0.55 * std::max(rain, cover)), knock});
+    }
     Point near_water(double x, double y, double deep = 0.3, double reach = 340) const;  // the same place if there is none
 
     // hero.cpp, skills.cpp
@@ -167,6 +173,8 @@ private:
     void step_old(double dt);
     void lie_down(Beast& beast);
 
+    void step_away(double dt, const Input& input);  // away.cpp
+
     // tale.cpp, home.cpp, people.cpp
     void say(int who, const std::string& text);
     void remark(const std::string& text, bool once = false);
@@ -184,6 +192,7 @@ private:
     void knock();
     void step_people(double dt);
     bool wash(Person& one, double dt);
+    bool lesson(double dt);
     Point way_round(const Person& one, const Point& seat) const;
     void speak_with(Person& person);
 

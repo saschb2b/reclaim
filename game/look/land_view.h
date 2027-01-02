@@ -58,13 +58,18 @@ public:
     const beyond::TiltedCamera& camera() const { return scene_.camera; }
     // Where the picture shows a place of the land that is so high over the ground, from 0 to 1
     beyond::TiltedCamera::Point seen(double x, double y, double z = 0) const;
+    // Whoever comes back after days sees more of where she wants to go.
+    static Point ahead_of(const State& state) {
+        constexpr double kAhead = 54;
+        return state.after_days.sits ? Point{std::cos(state.hero.dir) * kAhead, std::sin(state.hero.dir) * kAhead * 0.7} : Point{};
+    }
     void look_at(double x, double y) { look_ = {x, y}, run_.place(look_), is_new_ = false, is_ground_new_ = true; }
     void look_closely(double x, double y, double size) { close_to_ = {x, y}, close_ = size; }  // at one place, so many times as large. Less than 1: no longer
     double magnification() const { return closer_; }
     beyond::Quality quality() const { return quality_; }
-    void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
+    void go_with(const SmallOne* one, const SmallOne* other = nullptr) { figures_.small_one = one, figures_.other_one = other; }  // Nobody goes with her until somebody says so.
     const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
-    int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
+    int64_t steps() const { return steps_ % 100000; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     void set_clouds(double much) { much_clouds_ = much; }  // so much of their shadows there is beside usual, for whoever wants to see the land without them
     // The timing run listens after each part of the picture.

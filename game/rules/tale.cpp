@@ -242,7 +242,7 @@ Near Rules::reach() const {
         if (story.at == 9 && !hero.jar) add(kHouse.bench.x + 8, kHouse.bench.y + 6, 36, "Take Gran", Act::kTake);
         return best;
     }
-    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || people[i].work != Person::kIdle) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
+    for (size_t i = 0; i < people.size(); i++) if ((!people[i].walks || (opening == kJourney && !waits_for_okka)) && !people[i].inside) add(people[i].x, people[i].y, 30, "Talk", Act::kTalk, static_cast<int>(i));
     // On the first evening she comes to Okka past the place to rest, and Okka is the one to ask.
     const bool talks_first = opening == kRiver && waits_for_okka && best.act == Act::kTalk;
     for (size_t i = 0; i < places.size() && !talks_first; i++) add(places[i].seat.x, places[i].seat.y, places[i].kind == Place::kAtGarden ? 26 : 32, "Rest", Act::kRest, static_cast<int>(i));
@@ -405,6 +405,7 @@ void Rules::step(double dt, Input input) {
     if (panel.open()) return step_panel(input);
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};
+    step_away(dt, input);
     if (input.run) signs.run = 0;
     if (input.tapped_dodge || input.roll) signs.dodge = 0;
     for (double* left : {&signs.run, &signs.dodge}) if (*left > 0) *left = *left > dt + 1e-9 ? *left - dt : 0;

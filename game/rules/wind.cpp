@@ -1,5 +1,6 @@
 // The wind, and what it carries: the hero's scent, and the leaves of the lake.
 #include "game/rules/rules.h"
+#include "engine/core/gust.h"
 
 namespace reclaim {
 
@@ -62,7 +63,7 @@ void Rules::step_weather(double dt) {
     go(wet, rain <= 0.25 ? 0 : is_first ? kDrinks : 1, rain > 0.25 ? kSoaks : kDries);
 }
 
-double Rules::local_wind(double x, double y, Point& direction) const {
+double Rules::local_wind(double x, double y, Point& direction, bool steady) const {
     constexpr double kFront = 300;  // pixels in a second
     const double c = std::cos(wind.a), s = std::sin(wind.a), on_way = x * c + y * s, across = y * c - x * s;
     double strong = wind.strong;
@@ -74,8 +75,19 @@ double Rules::local_wind(double x, double y, Point& direction) const {
         direction = {bed.down.x * sign(along), bed.down.y * sign(along)};
         strong *= std::abs(along);
     }
+    if (steady) return strong * lee(x, y, direction.x, direction.y);
     const double phase = time * 0.62 - on_way / 230 + 0.35 * std::sin(across / 90 + time * 0.23), part = phase - std::floor(phase);
     return strong * lee(x, y, direction.x, direction.y) * (0.62 + 0.42 * smooth(0, 0.2, part) * (1 - smooth(0.3, 0.85, part)));
+}
+
+// This gust is the one the player can see coming. The shorter waves that carry scent must not break it up.
+double Rules::step_cover(double x, double y) const {
+    if (is_home() || wind.phase == Wind::kLull) return 0;
+    Point direction;
+    const double strong = local_wind(x, y, direction, true);
+    const float wave = beyond::GustWave::at(static_cast<float>(x), static_cast<float>(y), static_cast<float>(steps() % 100000),
+                                             static_cast<float>(std::cos(wind.a)), static_cast<float>(std::sin(wind.a)));
+    return smooth(0.40, 0.60, wave) * smooth(0.03, 0.85, strong);
 }
 
 double Rules::gust(double x, double y) const {
