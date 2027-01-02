@@ -10,8 +10,8 @@ Point Rules::shore(int k) const {
     const double x = kLake.x - p.x, y = kLake.y - p.y, far = length(x, y);
     const auto along = [&](double d) { return Point{p.x + x * d / far, p.y + y * d / far}; };
     for (double d = -16; d < far; d += 2) {
-        const Point wet = along(d);
-        if (kLake.inside(wet.x, wet.y) < -7 || depth_at(wet.x, wet.y) <= 0.05) continue;
+        const Point edge = along(d);
+        if (kLake.inside(edge.x, edge.y) < -7 || depth_at(edge.x, edge.y) <= 0.05) continue;
         for (double back = 6; back <= 30; back += 2) {
             const Point at = along(d - back);
             if (fits(at.x, at.y, 6, Rules::kOnFoot)) return at;

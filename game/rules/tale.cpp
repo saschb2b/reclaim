@@ -88,6 +88,7 @@ void Rules::start_heath(bool is_awake) {
 void Rules::place_ashes() {
     if (bowl.waits()) bowl.state = Bowl::kSaved;
     hero.jar = false, awake = true, wake = 0, hold = 0, hero.laid = 2;
+    passed = 0, quiet = 0;
     puffs.clear();
     cut = {};
     cut.kind = Cut::kAwake, cut.x = hero.x, cut.y = hero.y;

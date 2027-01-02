@@ -19,6 +19,7 @@ void watch(const Play& base) {
     double earliest = 1e9, latest = 0;
     for (int seed = 0; seed < 40; seed++) {
         Play g = base;
+        if (seed % 2) g.bring_all_water(0.42 + (seed - 1) * 0.005);
         g.blow(seed * kTau / 40);
         g.put(771 - seed % 5 * 3, 675 - seed % 4 * 3);
         bool drank[6] = {};
@@ -98,7 +99,7 @@ void rising(Play g) {
 }
 
 void missed(Play g) {
-    g.run(10);
+    g.run(28);
     g.sleep_until(0.04);
     g.run(3);
     for (const Beast& w : g.wolves) check(w.trip == Beast::kShore && w.state == Beast::kSleep && w.x < 930, "sleeping during the walk leaves all six on the bank");
