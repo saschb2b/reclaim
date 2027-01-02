@@ -3,7 +3,7 @@
 namespace reclaim {
 
 namespace {
-constexpr double kFalls = 9;  // from the edge down to its foot, seen from above
+constexpr double kFalls = 12;  // from the edge down to its foot, seen from above
 constexpr double kStep = 5;   // so long is a piece of it. Shorter than Taper is wide, or she would be drawn before or behind the wrong one.
 }  // namespace
 
@@ -20,10 +20,24 @@ std::vector<Lip> lip_of(const Bank& bank) {
         const Point a = bank.line[i - 1], b = bank.line[i], down{(b.x - a.x) / span, (b.y - a.y) / span}, out{down.y, -down.x};
         // Each piece that still stands comes out slowly towards the south and ends there with a bite.
         if (along >= till) slip = till, till += 26 + 50 * std::pow(hash(++number, bank.line[0].x, 91), 1.4);
-        const double part = (along - slip) / (till - slip), deep = std::min(8 + 11 * hash(number, bank.line[0].y, 92), 0.42 * (till - slip)), bites = 0.62 + 0.22 * hash(number, 5, 92);
+        const double part = (along - slip) / (till - slip), deep = std::min(5 + 11 * hash(number, bank.line[0].y, 92), 0.30 * (till - slip)), bites = 0.58 + 0.16 * hash(number, 5, 92);
         const double way = down.y >= 0 ? part : 1 - part, bite = deep * (way < bites ? smooth(0, bites, way) : 1 - smooth(bites, 1, way)) - deep * 0.5;
         const double t = (along - gone) / span, ends = smooth(0, 70, along) * smooth(0, 70, whole - along), ragged = 2.4 * (noise(along / 7, bank.line[0].x, 93) - 0.5);
         lips.push_back({{lerp(a.x, b.x, t) + out.x * (bite + ragged), lerp(a.y, b.y, t) + out.y * (bite + ragged)}, out, bank.high * ends});
+    }
+    // Earth has no corners: each place takes a little from its neighbours, and the way down turns slowly.
+    const std::vector<Lip> sharp = lips;
+    const int last = static_cast<int>(sharp.size()) - 1;
+    for (int n = 0; n <= last; n++) {
+        Point at, out;
+        double much = 0;
+        for (int near = -3; near <= 3; near++) {
+            const Lip& other = sharp[static_cast<size_t>(std::clamp(n + near, 0, last))];
+            const double part = 4 - std::abs(near), close = std::abs(near) < 2 && n > 0 && n < last ? 2 - std::abs(near) : near == 0 ? 1 : 0;
+            at.x += other.at.x * close, at.y += other.at.y * close, much += close, out.x += other.out.x * part, out.y += other.out.y * part;
+        }
+        const double long_ = std::max(length(out.x, out.y), 1e-6);
+        lips[static_cast<size_t>(n)].at = {at.x / much, at.y / much}, lips[static_cast<size_t>(n)].out = {out.x / long_, out.y / long_};
     }
     return lips;
 }
@@ -70,7 +84,7 @@ void add_bank(Land& land, const Bank& bank) {
         const Lip &a = lips[i], &b = lips[i + 1];
         const double high = (a.high + b.high) / 2;
         if (high < 3) continue;
-        // The way down is the same for both ends of a piece, so it fits to the next one.
+        // The way down is the same for both ends of a piece. It turns so slowly that the next one fits to it.
         land.things.push_back({Thing::kBank, a.at.x, a.at.y, b.at.x - a.at.x, b.at.y - a.at.y, high, std::atan2(a.out.y, a.out.x) / (2 * kPi) + 0.5});
     }
 }
