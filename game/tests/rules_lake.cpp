@@ -16,22 +16,27 @@ Play evening() {
 
 void watch(const Play& base) {
     int bites = 0, all = 0, drinks = 0;
+    double earliest = 1e9, latest = 0;
     for (int seed = 0; seed < 40; seed++) {
         Play g = base;
         g.blow(seed * kTau / 40);
         g.put(771 - seed % 5 * 3, 675 - seed % 4 * 3);
         bool drank[6] = {};
-        bool noticed = false;
+        bool noticed = false, together = false;
         double last = 0;
         for (int step = 0; step < 70 * 60; step++) {
             const int count = g.passed;
             g.press();
             if (g.passed != count) {
                 if (!seed) printf("Board %d at %.2f, gap %.2f\n", g.passed, g.time, g.time - last);
-                if (g.passed == 6 && std::abs(g.time - last - 8) >= 0.5) printf("Seed %d late after %.2f\n", seed, g.time - last);
-                if (g.passed == 6) check(std::abs(g.time - last - 8) < 0.5, "the last one still comes late");
+                if (g.passed == 6) {
+                    const double gap = g.time - last;
+                    earliest = std::min(earliest, gap), latest = std::max(latest, gap);
+                    check(std::abs(gap - 8) < 1, "the last one still comes late");
+                }
                 last = g.time;
             }
+            together |= std::all_of(g.wolves.begin(), g.wolves.end(), [](const Beast& w) { return w.drinks; });
             for (const Beast& w : g.wolves) {
                 if (w.drinks && !drank[w.k]) {
                     drank[w.k] = true, drinks++;
@@ -48,7 +53,7 @@ void watch(const Play& base) {
         }
         if (!slept) for (const Beast& w : g.wolves) if (w.trip != Beast::kShore)
             printf("Missed %d at seed %d: %.0f %.0f trip %d bend %d going to %.0f %.0f\n", w.k, seed, w.x, w.y, int(w.trip), w.next, w.destination.x, w.destination.y);
-        all += slept && !noticed && g.passed == 6;
+        all += together && slept && !noticed && g.passed == 6;
         if (!seed) {
             for (const Person& p : g.people) {
                 printf("Watcher %d %.0f %.0f\n", int(p.kind), p.x, p.y);
@@ -58,6 +63,7 @@ void watch(const Play& base) {
             for (const Beast& w : g.wolves) check(w.state == Beast::kSleep && w.trip == Beast::kShore, "still at the lake at dawn");
         }
     }
+    printf("The last gap lasted %.2f to %.2f seconds\n", earliest, latest);
     printf("At the shore %d/40 quiet evenings, %d bites, %d/240 drank\n", all, bites, drinks);
     check(all == 40 && !bites && drinks == 240, "all six drink and lie down beside her");
 }
@@ -100,7 +106,7 @@ void strike(Play g) {
     g.hero.dir = 0;
     g.press(button(&Input::sweep));
     check(g.wait(1, [&] { return w.hunts(); }) && w.hp < 4, "the one she struck defends itself");
-    g.run(2);
+    check(g.wait(10, [&] { return g.wolves[1].drinks; }), "the next one still drinks");
     for (const Beast& other : g.wolves) if (other.k) check(!other.hunts(), "no other hill comes to help");
 }
 

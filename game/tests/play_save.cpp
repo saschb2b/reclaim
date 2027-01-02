@@ -103,6 +103,7 @@ bool older(const std::string& path) {
     // Stop between the fifth and the sixth with the lake full. The last must still walk, drink and lie down.
     Rules shore;
     shore.start_heath(true);
+    shore.on[kWind] = kRoll;
     shore.clock = Rules::kSunset + 35 / kDay;
     shore.place_pack();
     if (shore.passed != 5 || !save.write(shore) || save.load(loaded) != Read::kReady || loaded.passed != 5) return false;

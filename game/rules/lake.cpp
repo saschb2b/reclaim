@@ -43,9 +43,9 @@ void Rules::at_lake(Beast& w, double dt) {
     }
     if (w.drinks) {
         const bool coming = std::any_of(wolves.begin(), wolves.end(), [](const Beast& one) {
-            return !one.under && one.trip == Beast::kOut && !one.hunts();
+            return !one.under && !one.hunts() && (one.trip == Beast::kOut || (one.drinks && one.t < 2));
         });
-        if (w.t < 3 || (coming && w.t < 30)) return;
+        if (w.t < 3 || (coming && w.t < 40)) return;
         w.drinks = false;
     }
     if (!is_night() || w.k >= shores_lost) {
