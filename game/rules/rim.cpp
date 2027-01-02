@@ -126,7 +126,7 @@ Land make() {
         land.when[i] = 9;
         const double over = beyond(p.x, p.y), walked = far_from(steps, p);
         const Beside river = beside_bed(p.x, p.y);
-        const bool is_bed = p.y < kMouth.y + 40 && river.far < river.reaches + 8 * (noise(p.x / 13, p.y / 13, 72) - 0.5) + 44 * smooth(0.2, -0.4, river.outer) * (noise(p.x / 24, p.y / 24, 81) - 0.55);  // On the flat side grass and stones reach into each other.
+        const bool is_bed = p.y < kMouth.y + 40 && river.far < river.reaches + 8 * (noise(p.x / 13, p.y / 13, 72) - 0.5) + smooth(0.25, -0.15, river.outer) * (52 * (noise(p.x / 24, p.y / 24, 81) - 0.52) + 34 * (noise(p.x / 10, p.y / 10, 84) - 0.5));  // On the flat side grass and stones reach into each other.
         if (over > -7) land.solid[i] = kSheer;
         else if (p.y < kCorner.y - 560) land.solid[i] = kThere;  // Nothing grows on ground that is closed, so it is closed only where nobody looks.
         if (over > 16) continue;  // The turf there hides the last of it.
@@ -181,6 +181,14 @@ Land make() {
         const bool is_mud = hash(out, y, 83) > lerp(1.1, 0.10, smooth(0.10, 0.80, mud_at(down, at)));  // Towards its edge the gravel lies over the mud.
         if (at.far > at.reaches + 12 * smooth(0.2, -0.4, at.outer) - 3 || beyond(x, down) > -2 || is_mud || hash(out, y, 78) > 0.15 + 0.85 * smooth(0.28, 0.62, fast)) continue;
         land.cobbles.push_back({x, down, 0.9 + (1.6 + 5.2 * fast) * std::pow(hash(out, y, 79), 2.6), hash(out, y, 80)});
+    }
+    // On the flat side the last high water has carried small ones out into the grass, and the further out the fewer.
+    for (double y = kMouth.y + 20; y > kCorner.y - 560; y -= 4) for (double out = -100; out <= 100; out += 4) {
+        const double x = bed(y) + out + 4 * hash(out, y, 85), down = y + 4 * hash(out, y, 86);
+        const Beside at = beside_bed(x, down);
+        const double beside = at.far - at.reaches;
+        if (at.outer > 0.05 || beside < -14 || beyond(x, down) > -6 || hash(out, y, 87) > 0.34 * smooth(34, -6, beside) * smooth(0.30, 0.65, noise(x / 15, down / 15, 88))) continue;
+        land.cobbles.push_back({x, down, 0.7 + 1.9 * std::pow(hash(out, y, 89), 2), hash(out, y, 90)});
     }
     land.mark_shelter();
     return land;

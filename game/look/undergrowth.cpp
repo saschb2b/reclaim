@@ -156,6 +156,11 @@ void Undergrowth::plant_dry(Planter& planter, int column, int row) const {
         planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));  // They would lie on the water, which is drawn over the ground.
         if (dice() < 0.05) planter.add_pebble(across(), down(), 0.8 + 1.8 * dice(), dice() < 0.5 ? Planter::kOchre : Planter::kGrey);
         if (!land_.mud.empty()) for (int n = 0; n < 3; n++) if (dice() < 0.5 - 0.46 * smooth(0.15, 0.75, static_cast<double>(land_.mud[i]))) planter.add_pebble(across(), down(), 0.4 + 1.5 * dice() * dice(), dice() < 0.08 ? Planter::kOchre : Planter::kGrey);
+        if (!land_.mud.empty() && land_.mud[i] < 0.1f) {  // The grass beside a dry river reaches into its gravel.
+            int beside = 0;
+            for (int n = 0; n < 25; n++) beside += land_.ground[static_cast<size_t>(std::clamp(row_ + row + n / 5 - 2, 0, land_.rows - 1) * land_.columns + std::clamp(column_ + column + n % 5 - 2, 0, land_.columns - 1))] == Ground::kGrass;
+            for (int n = 0; n < 2; n++) if (dice() < 0.055 * beside) planter.add_tuft(across(), down(), 1.6, 3, 2.5 + 3.5 * dice(), Planter::kStraw);
+        }
         if (dice() < 0.05) planter.add_tuft(across(), down(), 1.6, 3, 3 + 3 * dice(), Planter::kStraw);
         if (!land_.comes_slowly) return;
         // What has lain there for years goes ahead of the water in a dark heap, and stays in two lines where that reaches the banks.
