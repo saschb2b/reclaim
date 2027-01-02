@@ -234,7 +234,7 @@ Land build_heath() {
             land.depth[i] = static_cast<float>(depth);
             bool on_path = false;
             for (const Line& path : kPaths) on_path = on_path || beside(x, y, path).far < 13 + 4 * noise(x / 20, y / 20, 8);
-            on_path = on_path || beside(x, y, way_into_channel()).far < 9 + 3 * noise(x / 20, y / 20, 8);
+            on_path = on_path || beside(x, y, way_into_channel()).far < 9 + 3 * noise(x / 20, y / 20, 8) || beside_steps(x, y) < 10 + 3 * noise(x / 20, y / 20, 8);
             const bool is_bare = length(x - kFire.x, (y - kFire.y) * 1.2) < 118 + 26 * noise(x / 30, y / 30, 4) || length(x - 420, y - 950) < 46;
             const bool on_isle = kIsle.inside(x, y) > -4;
             const double sand = sand_at(x, y);

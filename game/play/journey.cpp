@@ -225,7 +225,7 @@ bool dusk(Garden& g) {
         }
         return true;
     };
-    if (!goes({{628, 722}, {682, 756}, {722, 758}, {734, 738}, {698, 726}, {664, 706}, {650, 686}})) return false;
+    if (!goes({{628, 722}, {668, 758}, {698, 778}, {734, 738}, {698, 726}, {664, 706}, {650, 686}})) return false;
     uint32_t over = 0;
     const auto passed = [&] {
         for (const Beast& w : g.wolves) if (g.land.bridge_at(w.x, w.y) == kPassage) over |= 1u << w.k;

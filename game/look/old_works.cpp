@@ -49,10 +49,12 @@ OldWorks::OldWorks(const Land& land) : land_(land), line_(land.channel.line) {
             on += long_;
             const double closed = 1 - smooth(1, 9, here.deep), lost = noise(left / 40, side * 3.0, 524);
             // Right after the bridge the near edge is whole. Without it the bed would look like paving in the sand.
-            const bool is_whole = side > 0 && left > bridge_to_ - 4 && here.deep > 9;
+            const bool is_whole = side > 0 && left > bridge_to_ - 4 && here.deep > 8;
             if (here.is_bridge || (!is_whole && (hash(left, side, 525) < 0.10 + 0.45 * closed || lost < (side > 0 ? 0.42 : 0.24)))) continue;
             const double turns = (hash(left, side, 527) - 0.5) * 0.12;
-            kerbs_.push_back({beside_way(here, side * (here.half + kKerb / 2 - 0.5)), {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, std::max(is_whole ? 2.2 : -9.0, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526)), two, side});
+            const Point at = beside_way(here, side * (here.half + kKerb / 2 - 0.5));
+            if (beside_steps(at.x, at.y) < kStepsHalf + 0.6 * long_ / 2) continue;
+            kerbs_.push_back({at, {here.way.x - here.way.y * turns, here.way.y + here.way.x * turns}, long_ / 2, std::max(is_whole ? 2.2 : -9.0, 2.5 - 1.7 * closed - 0.9 * two - hash(left, side, 526)), two, side});
         }
     }
     // What has fallen into it
@@ -203,6 +205,7 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
             along += long_;
             if (here.is_bridge || low + kHigh < -here.deep + 1.5 || hash(left, course, 514) < 0.07) continue;
             const Point at = beside_way(here, -here.half);
+            if (beside_steps(at.x, at.y) < kStepsHalf + 0.6 * long_ / 2) continue;
             add(at, here.way, 0, at.y, [&](Modeller& to) { to.block({-long_ / 2 + 0.25, -7, low}, {long_ / 2 - 0.25, 0.9 * two, low + kHigh - 0.3}, 0.9, stone(two, 0.72 + 0.10 * course), 0); });
         }
     }
@@ -210,6 +213,31 @@ void OldWorks::build(PropBuilder& builder, const Rectangle& area, bool fine) con
         add(kerb.at, kerb.way, 0, kerb.at.y + (kerb.side > 0 ? 4 : 2), [&](Modeller& to) {
             to.tapered({-kerb.half + 0.3, -kKerb / 2, kerb.half - 0.3, kKerb / 2, -3}, {-kerb.half + 0.8, -kKerb / 2 + 0.5, kerb.half - 0.8, kKerb / 2 - 0.5, kerb.high}, 1.1, stone(kerb.own), 0.3);
         });
+    }
+    // Steps through both edges: one long stone or two for each, and upright ones at their sides that hold the ground back
+    const Line& steps = steps_through_channel();
+    for (size_t i = 1; i < steps.size(); i++) {
+        constexpr double kTread = 7;
+        const Point start = steps[i - 1], end = steps[i];
+        const double span = length(end.x - start.x, end.y - start.y);
+        const Point ahead{(end.x - start.x) / span, (end.y - start.y) / span}, over{-ahead.y, ahead.x};
+        for (double on = kTread / 2; on < span; on += kTread) {
+            const Point middle{start.x + ahead.x * on, start.y + ahead.y * on};
+            const Beside here = beside(middle.x, middle.y);
+            if (here.out() < -3) continue;  // That is the floor.
+            const double own = hash(on, static_cast<double>(i), 561), parts = 5 * (own - 0.5);
+            for (const bool is_second : {false, true}) {
+                const double a = is_second ? parts + 0.3 : -kStepsHalf + 2 * own, b = is_second ? kStepsHalf - 2 * (1 - own) : parts - 0.3, half = (b - a) / 2;
+                const Point at{middle.x + over.x * (a + b) / 2, middle.y + over.y * (a + b) / 2};
+                add(at, over, land_.height_at(at.x, at.y), at.y - 6, [&](Modeller& to) { to.block({-half, -kTread / 2 + 0.2, -4}, {half, kTread / 2 - 0.2, 0.5 + 0.4 * hash(on, a, 562)}, 0.8, stone(hash(on, b, 563), 0.95), 0); });
+            }
+            if (here.out() > kStepsLong - 6) continue;  // There it is as end as the land.
+            for (const int side : {-1, 1}) {
+                const double two = hash(on, side, 564);
+                const Point at{middle.x + over.x * side * (kStepsHalf + 2.5), middle.y + over.y * side * (kStepsHalf + 2.5)};
+                add(at, ahead, 0, at.y + 2, [&](Modeller& to) { to.block({-kTread / 2 + 0.2, -2.6, -11}, {kTread / 2 - 0.2, 2.6, 0.6 + 1.6 * two}, 0.9, stone(two, 0.9), 0.2); });
+            }
+        }
     }
     for (const Kerb& block : fallen_) add(block.at, block.way, -block.high, block.at.y + 3, [&](Modeller& to) { to.block({-6, -4, -1.5}, {5, 4, 3 + 2 * block.own}, 1.2, stone(block.own, 0.8), 0.3); });
 

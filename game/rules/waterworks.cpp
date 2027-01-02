@@ -7,15 +7,31 @@ namespace reclaim {
 std::vector<Channel::Section> channel_of_the_heath() {
     constexpr double kBroad = 48, kFloor = -24;
     constexpr double kLine[][3] = {{498, 574, 0}, {526, 583, 4}, {556, 594, 17}, {582, 606, 24}, {604, 622, 24}, {613.7, 632.9, 24}, {614.3, 633.7, 0}, {641.7, 671.9, 0}, {642.3, 672.7, 24},
-                                   {650, 684, 24}, {670, 704, 23}, {694, 720, 18.5}, {722, 732.7, 2.5}, {744, 740, 2.5}, {768, 745, 13}, {800, 750, 9}, {850, 756, 0}};
+                                   {650, 684, 24}, {670, 704, 23}, {694, 720, 18.5}, {722, 732.7, 9.5}, {744, 740, 9}, {768, 745, 13}, {800, 750, 9}, {850, 756, 0}};
     std::vector<Channel::Section> line;
     for (const auto& one : kLine) line.push_back({one[0], one[1], kBroad, one[2], kFloor});
     return line;
 }
 
 const Line& way_into_channel() {
-    static const Line way{{588, 684}, {628, 722}, {682, 754}, {722, 756}, {734, 738}};
+    static const Line way{{588, 684}, {628, 722}, {668, 758}, {698, 778}};
     return way;
+}
+
+const Line& steps_through_channel() {
+    static const Line steps{{698, 778}, {734, 738}, {747, 686}};
+    return steps;
+}
+
+double beside_steps(double x, double y) {
+    const Line& steps = steps_through_channel();
+    double least = 1e9;
+    for (size_t i = 1; i < steps.size(); i++) {
+        const Point from = steps[i - 1], to = steps[i];
+        const double dx = to.x - from.x, dy = to.y - from.y, part = clamp(((x - from.x) * dx + (y - from.y) * dy) / (dx * dx + dy * dy), 0, 1);
+        least = std::min(least, length(x - from.x - dx * part, y - from.y - dy * part));
+    }
+    return least;
 }
 
 bool is_mud_below(const Land& land, double x, double y) { return land.channel.at(x, y).across(x, y) > -7; }
@@ -65,7 +81,9 @@ void lay_channel(Land& land, std::vector<Channel::Section> line) {
     for (size_t i = 0; i < sunk.size(); i++) {
         const Channel::Reach here = land.channel.at(static_cast<double>(i % wide) * kCell, static_cast<double>(i / wide) * kCell);
         if (here.along <= 0 || here.along >= 1) continue;
-        sunk[i] = static_cast<float>(here.depth * (1 - smooth(here.width / 2 - 1, here.width / 2 + kSoftens, here.far)));
+        const double x = static_cast<double>(i % wide) * kCell, y = static_cast<double>(i / wide) * kCell, out = here.far - here.width / 2;
+        const double cut = (1 - smooth(kStepsHalf - 1, kStepsHalf + kSoftens, beside_steps(x, y))) * clamp(1 - out / kStepsLong, 0, 1);
+        sunk[i] = static_cast<float>(here.depth * std::max(1 - smooth(-1, kSoftens, out), cut));
         land.high[i] -= sunk[i];
     }
     for (size_t i = 0; i < land.cells(); i++) {

@@ -43,7 +43,7 @@ void night(Play g, Hand hand, Score& score) {
     const auto& road = g.land.pack.out;
     Line way{road[6], road[5], road[4], road[3], road[2]};
     constexpr size_t kWaits = 4;  // the last bend before the road
-    if (hand == kListen) way = {{628, 722}, {682, 756}, {722, 758}, {734, 738}, {740, 690}, road[5], road[4], road[3], road[2]};
+    if (hand == kListen) way = {{628, 722}, {668, 758}, {698, 778}, {734, 738}, {740, 690}, road[5], road[4], road[3], road[2]};
     g.put(road[7].x, road[7].y);
     const double start = g.time;
     size_t next = 0;

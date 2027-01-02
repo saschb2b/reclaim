@@ -11,6 +11,11 @@ std::vector<Channel::Section> channel_of_the_heath();
 // Before the bridge a trodden way leaves the road and goes down into it.
 const Line& way_into_channel();
 
+// Where that way ends, steps go down into it and up again on the far side. They are cut through both of its edges.
+constexpr double kStepsHalf = 13, kStepsLong = 27;  // pixels to each side of their line, and out from the edge
+const Line& steps_through_channel();
+double beside_steps(double x, double y);  // pixels from their line
+
 // Sinks it into the ground. Its sides are too steep to walk. Nothing grows in it, and below the sun the mud on its floor has curled up into loud skins.
 void lay_channel(Land& land, std::vector<Channel::Section> line);
 
