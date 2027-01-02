@@ -63,7 +63,7 @@ public:
     beyond::Quality quality() const { return quality_; }
     void go_with(const SmallOne* one) { figures_.small_one = one; }  // Nobody goes with her until somebody says so.
     const Snorer& snorer() const { return snorer_; }  // which one of the pack one sees breathe deeply, and how far that breath is
-    int64_t steps() const { return steps_; }  // the time of the gusts that one sees (view/wind.h)
+    int64_t steps() const { return steps_ % 100000; }  // the time of the gusts that one sees (view/wind.h)
     void set_air(double much) { much_air_ = much; }    // that lies where the ground is low, from 0 to 1
     void set_clouds(double much) { much_clouds_ = much; }  // so much of their shadows there is beside usual, for whoever wants to see the land without them
     // The timing run listens after each part of the picture.

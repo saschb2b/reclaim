@@ -62,11 +62,7 @@ void Rules::step_hero(double dt, const Input& input) {
                 const bool wades = depth > 0.05 && !is_carried(h.x, h.y);
                 tell(wades ? Event::kWade : Event::kFoot, h.x, h.y);
                 if (wades) ripple(h.x, h.y, carries(Footing::kWater));
-                else {
-                    // On open heath the wind rises from 0.53 to 0.884. Only the crest covers her steps.
-                    const double cover = is_home() ? 0 : smooth(0.75, 0.88, gust(h.x, h.y));
-                    hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run), false, cover);
-                }
+                else hear(h.x, h.y, carries(underfoot(h.x, h.y)) * (1 + h.run), false, step_cover(h.x, h.y));
             }
         }
         if (!h.blade.touches.empty()) step_blade(dt);

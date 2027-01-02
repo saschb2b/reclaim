@@ -91,7 +91,8 @@ private:
     // wind.cpp, fire.cpp
     void plan_wind();
     void step_wind(double dt);
-    double local_wind(double x, double y, Point& direction) const;
+    double local_wind(double x, double y, Point& direction, bool steady = false) const;
+    double step_cover(double x, double y) const;
     double lee(double x, double y, double c, double s) const;
     bool stops_scent(double x, double y, double to_x, double to_y) const;
     void step_weather(double dt);
