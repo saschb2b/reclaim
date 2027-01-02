@@ -17,14 +17,21 @@ It prints Markdown and leaves the tables and readings under `.build/cost`.
 
 ## Is a change slower?
 
-Run `python3 tools/reclaim.py cost --compare BEFORE AFTER` with the paths of two programs built with the paired clock.
-Both play the whole walk at Full, 1920 by 1080. One waits while the other draws 180 steps. They switch who goes first on the next 180.
-The clock starts after each handoff. The first picture of each land stays in the two CSV files and out of the comparison.
-The report is in `.build/cost/paired.md`. Different routes stop the comparison.
+Run `python3 tools/reclaim.py cost --compare BEFORE AFTER yard` with the paths of two programs built with the moving clock.
+Leave out `yard` for the whole walk. Choose `heath` for both states of the land, `dry` before the spring opens or `awake` afterwards.
+Use `lake` for the bowl and its rim after the spring opens. The rim extends 60 land pixels on the short axis.
+
+Both programs play every step. They draw at Full, 1920 by 1080, only where asked and only when she moves or arrives.
+For a hitch while she stands still, use `full`. The two programs take turns of 30 steps and swap the lead each turn.
+The clock starts after the handoff. After two minutes the next handoff gives the card back to anyone waiting.
+Even if a program stalls we stop it within three minutes. Run the command directly so it can give up its place.
+The two CSV files keep arrivals. The report in `.build/cost/paired.md` leaves those out. Different routes stop the comparison.
 
 We count late pictures over 1/60 s. Positive differences mean more time or more late pictures after the change.
-Neighbours can share one long interruption. We keep each 360-step section together and [resample blocks](https://otexts.com/fpp3/advanced.html#bootstrapping-and-bagging)
+Neighbours can share one interruption. We keep each 60-step section together and [resample blocks](https://otexts.com/fpp3/advanced.html#bootstrapping-and-bagging)
 2,000 times. The middle 95% of the differences gives a range. If it crosses zero, try again before calling it a win or a loss.
+Choose the widest useful range for the mean difference before starting. The default is 0.5 ms. Use `--limit 0.1` for a smaller change.
+If the range is wider or fewer than ten sections have pictures, the report says it cannot tell and gives no table.
 A load that lasts several sections or favours one program can still fool this check. It measures play with the menus closed.
 
 ## What the walk measures
@@ -224,7 +231,7 @@ It drew every picture after binding the root and skipped the autumn morning.
 The PC was busy. Even after the change the whole picture missed 60 a second most of the time.
 The worst picture on both walks was step 23,138. Plants took 0.16 ms of it after the change.
 Up to 17 plants were there. None waited a turn. The two pictures at steps 22,303 and 24,077 matched byte for byte.
-To repeat the route, run `python3 tools/reclaim.py time .build/check/game/reclaim --cost .build/lake.csv 1440 1 frames`.
+To repeat the route, run `python3 tools/reclaim.py cost full` and take the 1440p rows from `.build/cost/full-frames-1440.csv`.
 That draws the whole story and counts growing plants under figures and effects. The separate plant clock was only in the probe.
 
 ### The whole walk
@@ -268,7 +275,7 @@ Figures and effects alone took 38.03 ms per picture at the hearth over steps 2,7
 
 We have no handheld here. For planning, take the [Steam Deck OLED](https://www.steamdeck.com/en/tech) at 1280 by 720.
 Its four 32-bit memory channels at 6400 MT/s give 102.4 GB/s. The [RX 7900 XTX](https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html) has 960 GB/s.
-If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 Ã— 2.3 / (8 Ã— 1.6), or 17.25.
+If memory alone limits the same work, multiply by 9.38. If it scales with the number and speed of compute units, use 96 × 2.3 / (8 × 1.6), or 17.25.
 Both assumptions could miss the real time in either direction. They omit the different processors, drivers, shared power and memory, and the work a chip can do per clock.
 Even the faster case needs less than 1.78 ms on this card for 60 pictures a second on the handheld. The other needs less than 0.97 ms.
 

@@ -414,13 +414,16 @@ bool Play::route(reclaim::Trial& trial, bool keys) {
 
 bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     if (!cost.ready() || !screen_.ink.open()) return false;
+    const bool paired = test.rfind("pair-", 0) == 0;
+    const std::string place = paired ? test.substr(5) : "";
+    const bool start_away = paired && place != "walk" && place != "yard";
     rules_.start_home();
     const double began = Clock::now();
     const bool launch = test == "start" || test == "kept";
     const bool behind = launch && first_picture(cost.quality, [&](bool notice) { cost.loading(notice); });
-    if (!behind && !prepare(nullptr, rules_, &cost, launch)) return false;
+    if (!start_away && !behind && !prepare(nullptr, rules_, &cost, launch)) return false;
     if (window_.closing()) return false;
-    cost.note("load", rules_, 0, began);
+    if (!start_away) cost.note("load", rules_, 0, began);
     if (launch) {
         const double start = Clock::now();
         devices_.begin_step(0);
@@ -433,16 +436,27 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
     }
     pages_.skip();
     if (test == "frames") view_.after = [&](const char* name) { cost.mark(name); };
-    bool home = true;
+    bool home = true, was_home = true;
+    double x = 0, y = 0;
     const auto frame = [&](const reclaim::Rules& state, const reclaim::Input& input, int step) {
         // The last picture has finished on the chip. Change turns before starting the next clock.
-        if (test == "paired" && step % 180 == 0) {
+        if ((paired && step % 30 == 0) || (test == "paired" && step % 180 == 0)) {
             std::printf("turn %d\n", step);
             std::fflush(stdout);
             if (std::getchar() != '+') return false;
         }
         take_events(window_, devices_);
         if (window_.closing()) return false;
+        bool moved = true;
+        if (paired) {
+            const bool yard = state.is_home();
+            moved = !step || yard != was_home || x != state.hero.x || y != state.hero.y;
+            x = state.hero.x, y = state.hero.y, was_home = yard;
+            const bool here = place == "walk" || (yard ? place == "yard" :
+                place == "heath" || place == (state.awake ? "awake" : "dry") ||
+                (place == "lake" && state.awake && reclaim::kLake.inside(x, y) >= -60));
+            if (!here) return true;
+        }
         const bool change = home != state.is_home();
         if (change) {
             const double start = Clock::now();
@@ -450,7 +464,7 @@ bool Play::measure(reclaim::Cost& cost, int stride, const std::string& test) {
             cost.note("load", state, step, start);
             home = state.is_home();
         }
-        const bool draws = change || step % stride == 0;
+        const bool draws = moved && (change || step % stride == 0);
         const double start = Clock::now();
         if (draws) cost.begin();
         screen_.step(state, input);
@@ -732,7 +746,7 @@ int main(int argc, char** argv) {
     if (mode == "--asleep") settings.width = 2560, settings.height = 1440;
     if (cost) {
         const std::string test = argv[5];
-        if (test != "frames" && test != "paired" && test != "parts" && test != "soak" && !start) return 1;
+        if (test != "frames" && test != "paired" && test != "pair-walk" && test != "pair-yard" && test != "pair-heath" && test != "pair-dry" && test != "pair-awake" && test != "pair-lake" && test != "parts" && test != "soak" && !start) return 1;
         settings.height = std::atoi(argv[3]);
         if (!start && settings.height != 720 && settings.height != 1080 && settings.height != 1440) return 1;
         if (start && settings.height != 0) return 1;
