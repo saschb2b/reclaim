@@ -192,6 +192,7 @@ public:
         const PoolGame* pool = nullptr;  // and the game at the table of the pub
         const IceGame* ice = nullptr;
         const LooseBodies* loose = nullptr;    // and what belongs to none of them (loose_bodies.h)
+        const std::vector<Dent>* dents = nullptr;  // old prints in hard ground
     };
     // Draws all of it. Gives the canvas with the scene.
     int draw(const Contents& contents);

@@ -2,62 +2,11 @@
 
 #include <cmath>
 
-#include "view/modeller.h"
-#include "view/paint_box.h"
-
 namespace reclaim {
 
 using namespace beyond;
 
 namespace {
-
-using Box = PaintBox;
-
-// The ground hides whatever lies lower than it does, and in spots also what lies right on top of it. So all of this lies over it: the floor of the hollow a little, and the edge hardly more, or one sees a small bowl that stands there.
-//
-// Where the light comes from over this land for most of a day, on the floor
-constexpr Point kSun{0.71, -0.71};
-
-// A hollow with an outline around its middle. `edge(a)` is how far that is there, in pixels to the right and ahead of whoever made it. As in real mud its floor has nearly
-// the colour of the ground. What one reads is the dark below the wall on the side of the sun, and across from it an edge that catches the light and has broken off in
-// places, by `own` each in other ones.
-template <typename Edge>
-void hollow(const ModelSpace& space, Corners& to, double deep, double rim, double own, Edge&& edge) {
-    constexpr int kRound = 24;
-    Modeller ground(space, false, to);
-    const Point sun{space.right.x * kSun.x + space.right.y * kSun.y, space.down.x * kSun.x + space.down.y * kSun.y};
-    // `place(at, far, sunny, row)`: how many times as far out as the outline, and how high in parts of `deep`
-    const auto rings = [&](int rows, const Modeller::Paint& paint, auto&& place) {
-        ground.lit_surface(kRound, rows, paint, false, [&](int column, int row) {
-            const Dot at = edge(-column * kTau / kRound);
-            const double far = std::max(std::hypot(at.x, at.y), 0.01), sunny = (at.x * sun.x + at.y * sun.y) / far;
-            const Dot here = place(at, far, sunny, row);
-            return Modeller::Lit{{at.x * here.x, at.y * here.x, here.y * deep}, 1};
-        });
-    };
-    rings(2, painted(Box::kPlankDark, Matter::kRough, 0.80, 1), [](const Dot&, double, double, int row) { return row == 0 ? Dot{0.02, 0.42} : row == 1 ? Dot{0.80, 0.42} : Dot{1, 0.46}; });
-    rings(1, painted(Box::kLampIron, Matter::kRough, 0.60, 1), [&](const Dot&, double far, double sunny, int row) {
-        const double wide = std::min(1.15 * smooth(-0.6, 0.7, sunny), 0.85 * far);
-        return row == 0 ? Dot{1 - wide / far, 0.47} : Dot{1, 0.52};
-    });
-    if (rim <= 0) return;
-    rings(2, painted(Box::kDaubDark, Matter::kRough, 0.95, 1), [&](const Dot& at, double far, double sunny, int row) {
-        const double left = smooth(0.48, 0.66, noise(own * 97 + 4 + 1.5 * at.x, own * 53 + 4 + 1.5 * at.y, 873)) * smooth(0.1, -0.6, sunny);
-        return row == 0 ? Dot{1, 0.52} : row == 1 ? Dot{1 + 0.6 * rim * left / far, 0.56} : Dot{1 + rim * left / far, 0.30};
-    });
-}
-
-// The front of a boot, from the toes to the middle of the foot. It is broad at the ball, and its inner side is straighter than the outer one.
-Dot sole(double a, double side) {
-    const double along = std::cos(a), outer = std::sin(a) * side > 0 ? 1.08 : 0.92;
-    return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * lerp(0.78, 1.16, smooth(-0.7, 0.45, along)) * outer, -along * 1.72};
-}
-
-// What a heel scratches that slides ahead. It begins narrow and gets broader, up to the boot that stands at its end.
-Dot scratch(double a) {
-    const double along = std::cos(a);
-    return {std::copysign(std::pow(std::fabs(std::sin(a)), 0.6), std::sin(a)) * lerp(0.5, 0.95, 0.5 + 0.5 * along), -along * 5};
-}
 
 // A line on the ground. Whoever goes along it does not turn at its corners from one step to the next.
 struct Trail {
@@ -87,12 +36,13 @@ struct Gait {
 };
 // Mud that is thrown back behind a boot looks like toes and turns the whole way round, so nothing lies there.
 // One who walked here young has a right foot that points far out. She runs as well, and then her steps are twice as long and her feet almost on one line.
-constexpr Gait kWalks{10, 1.55, 40, 8, 0.75, 1}, kRuns{30, 0.8, 40, 8, 1.0, 1}, kIsOld{5.0, 1.7, 22, 20, 0.6, 0.96};
+constexpr double kBoot = 0.76;  // as large as the prints that she leaves herself (Scene)
+constexpr Gait kWalks{10, 1.8, 32, 8, 0.85, kBoot}, kRuns{30, 1.0, 32, 8, 1.0, kBoot}, kIsOld{5.5, 2.1, 20, 18, 0.75, 0.92 * kBoot};
 
 class Tracks {
 public:
     Tracks(const Trail& trail, double beside, std::vector<OldPrint>& to) : trail_(trail), beside_(beside), to_(to) {}
-    void put(OldPrint::Kind kind, double along, double right, double turned, bool left, double deep, double size = 1) {
+    void put(OldPrint::Kind kind, double along, double right, double turned, bool left, double deep, double size = kBoot) {
         const Point at = trail_.at(along), next = trail_.at(along + 1), last = trail_.at(along - 1);
         const double way = std::atan2(next.y - last.y, next.x - last.x), far = beside_ + right;
         to_.push_back({kind, at.x - std::sin(way) * far, at.y + std::cos(way) * far, way + turned * kPi / 180, left, deep, size});
@@ -109,37 +59,28 @@ private:
 
 }  // namespace
 
-void add_print(const OldPrint& print, Corners& to) {
-    ModelSpace space;
-    const double ahead_x = std::cos(print.way), ahead_y = std::sin(print.way);
-    space.corner = {print.x, print.y, 0}, space.right = {-ahead_y, ahead_x, 0}, space.down = {-ahead_x, -ahead_y, 0}, space.out = {0, 0, 1};
-    space.whole = true;
-    space.right = space.right * print.size, space.down = space.down * print.size;
-    const double side = print.left ? -1 : 1, own = hash(print.x, print.y, 874);
-    if (print.kind != OldPrint::kHand) {
-        if (print.kind == OldPrint::kSlip) return hollow(space, to, print.deep, 0.3, own, scratch);
-        // The heel of a boot is a piece of its own. So one sees which way somebody went.
-        ModelSpace heel = space;
-        heel.corner = space.corner + space.down * 1.92;
-        ModelSpace front = space;
-        front.corner = space.corner - space.down * 0.80;
-        hollow(front, to, print.deep, 0.42, own, [&](double a) { return sole(a, side); });
-        hollow(heel, to, print.deep, 0.22, own + 0.5, [&](double a) { return Dot{std::copysign(std::pow(std::fabs(std::sin(a)), 0.75), std::sin(a)) * 0.90, -std::cos(a) * 0.84}; });
-        return;
-    }
-    // The heel of the hand, and five fingers that are spread as far as they go. The thumb is on the inner side.
-    const auto dent = [&](double x, double y, double turned, double wide, double high, double rim) {
-        ModelSpace place = space;
-        const double c = std::cos(turned), s = std::sin(turned);
-        place.corner = space.corner + space.right * x + space.down * y;
-        place.right = space.right * c + space.down * s, place.down = space.down * c - space.right * s;
-        hollow(place, to, print.deep, rim, own + x, [&](double a) { return Dot{std::sin(a) * wide, -std::cos(a) * high}; });
-    };
-    dent(0, 0.9, 0, 1.45, 1.45, 0.45);
-    for (int finger = 0; finger < 5; finger++) {
-        constexpr double kTurned[] = {-1.20, -0.48, -0.14, 0.20, 0.58}, kLong[] = {1.05, 1.30, 1.45, 1.32, 1.05};
-        const double turned = side * kTurned[finger], far = 1.25 + kLong[finger];
-        dent(std::sin(turned) * far, 0.9 - std::cos(turned) * far, turned, 0.44, kLong[finger], 0);
+void press(const std::vector<OldPrint>& prints, std::vector<Dent>& to) {
+    to.clear();
+    for (const OldPrint& print : prints) {
+        const double side = print.left ? -1 : 1;
+        // A place beside the middle of it and ahead of it, and how far it is turned there
+        const auto dent = [&](double beside, double ahead, double turned, double wide, double far) {
+            const double across = std::cos(print.way), down = std::sin(print.way);
+            to.push_back({print.x + across * ahead - down * beside, print.y + down * ahead + across * beside, std::cos(print.way + turned), std::sin(print.way + turned), print.deep, wide, far, false});
+        };
+        switch (print.kind) {
+        case OldPrint::kBoot: to.push_back({print.x, print.y, std::cos(print.way), std::sin(print.way), print.deep, print.size, print.size, true}); break;
+        case OldPrint::kSlip: dent(0, 0, 0, 0.9, 5.5); break;
+        case OldPrint::kHand:
+            // The heel of the hand, and five fingers that are spread as far as they go. The thumb is on the inner side.
+            dent(0, -1.0, 0, 1.6, 1.5);
+            for (int finger = 0; finger < 5; finger++) {
+                constexpr double kTurned[] = {-1.25, -0.52, -0.16, 0.20, 0.60}, kLong[] = {1.15, 1.40, 1.60, 1.45, 1.15};
+                const double turned = side * kTurned[finger], far = 1.75 + kLong[finger];
+                dent(std::sin(turned) * far, std::cos(turned) * far - 1.0, turned, 0.58, kLong[finger]);
+            }
+            break;
+        }
     }
 }
 
@@ -155,7 +96,7 @@ std::vector<OldPrint> prints_of_a_run(const std::vector<Point>& line, int slips)
         if (i == slips) {  // The heel shoots ahead, one hand comes down beside it, and the other foot catches her close by.
             const double right = left ? -2.2 : 2.2, turned = left ? -14 : 14;
             tracks.put(OldPrint::kSlip, along - 2, right * 0.3, turned, left, 0.7);
-            tracks.put(OldPrint::kBoot, along + 7.5, right, turned * 1.5, left, 1.2);
+            tracks.put(OldPrint::kBoot, along + 7.5, right, turned * 1.5, left, 1.0);
             tracks.put(OldPrint::kHand, along + 1, left ? 9 : -9, left ? 24 : -24, !left, 0.9);
             along += 21;
             continue;

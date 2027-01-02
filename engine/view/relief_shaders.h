@@ -779,11 +779,13 @@ void main() {
         // Feet sink into sand, dust and carpets, but not into a stone that looks out of them.
         vec4 foot = print_at((at.xy - Flat.zw) / (FlatSize + 0.5));
         loose *= level * (1.0 - water);
-        print = (foot.rg * 2.0 - 1.0) * (1.7 * loose);
+        // What is old was there before the ground got hard (Dent in prints.h).
+        float gives = max(loose, clamp(0.98 - 2.0 * foot.b, 0.0, 1.0) * level * (1.0 - water));
+        print = (foot.rg * 2.0 - 1.0) * (1.7 * gives);
         slope += print;
-        trod = (1.0 - foot.a) * loose;
+        trod = (1.0 - foot.a) * gives;
         // As in all sand the side away from the light is darker by itself (ground_looks.cpp).
-        colour *= 1.0 - 0.14 * (1.0 - foot.a) * loose + 0.17 * dot(print, vec2(-0.93, 0.37));
+        colour *= 1.0 - 0.14 * trod + 0.17 * dot(print, vec2(-0.93, 0.37));
         if (Ways.z < -1.5) {
             // Down there snow is as blue as all of its shade, and some crystals throw the sun at us. Which ones they are depends on where one stands.
             colour *= mix(vec3(1.0), vec3(0.60, 0.70, 0.90), smoothstep(0.28, 0.60, 1.0 - foot.a) * loose);

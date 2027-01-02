@@ -381,6 +381,8 @@ void LandView::draw(const Rules& state, const Rectangle& to) {
     Scene::Contents contents{stands_, falls_, lighting_, stage_, effects_, steps_, false, lighting_.heroes};
     contents.last = lens_.blurred();
     contents.loose = &deeds_.bodies();
+    press(state.land.prints, dents_);
+    contents.dents = &dents_;
     const int canvas = scene_.draw(contents);
     if (after) after("Scene");
     graphics_.set_settings(before);

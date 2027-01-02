@@ -5,7 +5,6 @@
 #include <cmath>
 #include <utility>
 
-#include "game/look/prints.h"
 #include "game/look/cover.h"
 #include "game/look/her_room.h"
 #include "game/rules/fallen.h"
@@ -564,14 +563,6 @@ void LandModel::build(size_t number) {
         order.group = Props::kOnUpper, order.row = builder.row_of(one.y), order.y = one.y, order.x = one.x;
         Corners corners;
         add_loose(one.x, one.y, land_.height_at(one.x, one.y), one.r, one.own, corners);
-        builder.add_body(order, corners);
-    }
-    for (const OldPrint& print : land_.prints) {
-        if (print.x < model->left || print.x >= model->right || print.y < model->top || print.y >= model->bottom) continue;
-        PropBuilder::Order order;
-        order.group = Props::kOnUpper, order.row = builder.row_of(print.y - 6), order.y = print.y - 6, order.x = print.x;  // It lies under everybody's feet.
-        Corners corners;
-        add_print(print, corners);
         builder.add_body(order, corners);
     }
     plant(piece, *model);
