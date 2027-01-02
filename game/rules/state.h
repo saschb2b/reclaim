@@ -76,6 +76,9 @@ struct Hero : Body {
     bool braced = false;  // pressing against an edge this step
     bool young = false;
     bool jar = false;            // carries her ashes at the belt
+    bool bare = false;           // has taken her hat off
+    enum Care : int8_t { kNotNow, kKneels, kPours, kIsSeen } care = kNotNow;  // down beside somebody small, with her hat against the wind: waits, pours, and they have looked at her
+    double along = 0;
     Point safe{30, 620};         // where there was firm ground last
 };
 
@@ -330,14 +333,18 @@ struct Notes {
 // One last sip. Left to right, the flat, the long and the round one.
 struct LastSip {
     enum Phase : uint8_t { kAway, kWaiting, kKneel, kChoose, kLeave, kWake, kSeen, kPour } phase = kAway;
-    static constexpr Point middle{830, 820}, knees{858, 818};
-    static constexpr double place(int i) { return middle.x + 12 * (i - 1); }
-    static constexpr int stream = 11, runs = 144, drops[] = {185, 218, 272}, wakes = 371;
+    static constexpr Point middle{830, 820}, knees{middle.x, middle.y - 9};
+    static constexpr double place(int i) { return middle.x + 10 * (i - 1); }
+    static constexpr int stream = 24, runs = 144, drops[] = {198, 231, 285}, wakes = 384;
     int8_t at = -1;  // nobody until the first tilt
     int ticks = 0, held = 0;
-    double hand = knees.x - 4;
+    double hand = middle.x;
     bool busy() const { return phase == kKneel || phase == kChoose || phase == kPour || phase == kWake; }
     bool given() const { return phase == kPour || phase == kWake || phase == kSeen; }
+    void pose(Hero& hero) const {
+        hero.care = !busy() || !hero.sits ? Hero::kNotNow : phase == kPour ? Hero::kPours : phase == kWake ? Hero::kIsSeen : Hero::kKneels;
+        hero.along = at < 0 || !busy() ? 0 : place(at) - middle.x;
+    }
 };
 
 struct State {
@@ -353,7 +360,6 @@ struct State {
     Hero hero;
     bool waits_for_okka = false;  // only on first coming through the gap
     Bowl bowl;
-    int shores_lost = 0;  // Water will set this when the lake begins to sink.
     int passed = 0;  // how many the four have heard this evening
     double quiet = 0;  // seconds since the last one passed
     std::vector<Beast> wolves, sleepers;
@@ -431,9 +437,13 @@ struct State {
     double hour = 0;             // at home, from 0 to 24. 0: `dark` says how late it is
     static constexpr double kGetsUp = 2.2;  // the length of her movement at the step
     Indoors indoors;             // how far she is in her house
-    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
     double gate = 1;             // of the yard, from 0, shut, to 1
     Tea tea;                     // what stands on her table
+    bool in_bed = false;         // Taper lies in her own one, with her head at its left end
+    Bucket bucket;               // on the path in the yard
+    bool basket = false;         // Taper carries that for the beans in front of her, in both arms.
+    bool basket_stands = false;  // Or else it stands on the ground at `basket_at`, if it is there at all.
+    Point basket_at;
     double wrap = 0;             // how far she has opened her arms
     int at_hand = 0;             // Her hand lies on Taper's arm: 1 with Taper to her right, -1 to her left.
     struct Story {

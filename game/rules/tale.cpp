@@ -401,7 +401,10 @@ void Rules::step(double dt, Input input) {
     ripples.clear();
     for (Text* const one : {&saying, &caption}) if (one->there() && (one->t += dt) > one->lasts) *one = {};
     if (hint != kOnNothing && (hint_t += dt) > 9) hint = kOnNothing;
-    if (sip.phase != LastSip::kAway && sip.phase != LastSip::kSeen) return step_sip(dt, input);
+    if (sip.phase != LastSip::kAway && sip.phase != LastSip::kSeen) {
+        step_sip(dt, input);
+        return sip.pose(hero);
+    }
     if (panel.open()) return step_panel(input);
     if (cut.on()) step_cut(dt);
     if (cut.on() || dead > 0) input = {};

@@ -77,7 +77,7 @@ jobs:
     env:
       CCACHE_DIR: ${{ github.workspace }}/.build/ccache
       CCACHE_MAXSIZE: 600M
-      PROGRAMS: shot small_walk reclaim trace hear
+      PROGRAMS: shot small_walk reclaim trace hear edge
       COMMIT: ${{ inputs.commit || github.sha }}
       LOOKS: ${{ inputs.looks }}
     steps:

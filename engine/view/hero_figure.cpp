@@ -14,6 +14,7 @@ namespace beyond {
 
 namespace {
 constexpr float kDeep = 64;       // Nothing of him is further from his middle, in pixels of the game.
+constexpr float kLit = 0.42f, kLitBare = 0.38f;  // As open as this a place lies in light, with his hat on and without it (hero_shaders.h).
 constexpr double kAround = 0.34, kInside = 0.18, kApart = 0.7;  // How wide his lines are, and how much nearer something is that has one
 
 // Where the game draws what its hero has in his hand, so far to the right and down from the middle of his feet, for the first three pictures of the movement. Read off its
@@ -112,6 +113,7 @@ bool HeroFigure::choose(const std::string& name, int rows) {
         motion_.begin(body_);
         feels_.begin();
         hat_ = body_.bone("hat"), crown_ = {};
+        has_hair_ = std::any_of(body_.parts.begin(), body_.parts.end(), [](const HeroBody::Part& part) { return part.name == "hair top"; });
         head_ = body_.bone("head"), shield_ = body_.bone("shield"), hand_ = body_.bone("hand_l"), eyes_ = body_.bone("eyes"), sideways_ = body_.movement("aside");
         return true;
     }
@@ -196,13 +198,14 @@ void HeroFigure::step(const HeroMoment& moment, int passed) {
 // his shoulders like a plate, so there he bows his head. `around`: where the eye is, from ahead of him. What he feels turns it, too.
 HeroBody::Turned HeroFigure::face(double around, const TiltedCamera& camera, const Vector& right) {
     constexpr double kPi = 3.14159265358979, kLifts = 0.58, kAside = 0.2, kLow = 0.5, kHigh = 0.8, kLevel = 0.05;
+    constexpr double kBare = 0.45;  // No brim is before his eyes.
     const double steep = std::clamp((camera.cosine() - kLow) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
     around = std::remainder(around, 2 * kPi);
     const HeroBody::Share& side = body_.shares[around < 0 ? 0 : 1];
     const double share = side.stands + (side.goes - side.stands) * motion_.going();
     const double half = std::copysign(std::min(std::abs(around), kPi - std::abs(around)) * share * steep / 2, around);
-    const double away = std::min(std::cos(around), 0.0), bows = static_cast<double>(body_.bows) * kPi / 180 * std::clamp((camera.cosine() - kLevel) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
-    const double beside = std::abs(std::sin(around)), lifts = kLifts * (1 - kAside * beside);
+    const double away = std::min(std::cos(around), 0.0), bows = is_bare() ? 0 : static_cast<double>(body_.bows) * kPi / 180 * std::clamp((camera.cosine() - kLevel) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
+    const double beside = std::abs(std::sin(around)), lifts = kLifts * (is_bare() || motion_.has_hat_off() ? kBare : 1) * (1 - kAside * beside);
     const double lift = (lifts * (away < 0 ? beside : 1) * steep + bows * away * away) * (1 - motion_.holds()) / 2;  // A load needs the crown level from every side.
     const auto part = [](double number) { return static_cast<float>(number); };
     aside_ = -half * 360 / kPi;
@@ -236,7 +239,10 @@ const HeroPose& HeroFigure::slid(const TiltedCamera& camera, const Vector& right
 bool HeroFigure::is_worn(const HeroBody::Part& part) const {
     const auto is_one = [&](const char* kind, int level) { return part.name.rfind(kind, 0) != 0 || part.name == kind + std::to_string(level + 1); };
     if (part.name == "bow" || part.name == "string") return shown_.act == HeroMoment::kBow;
+    if (part.name == "hair top") return is_bare() || motion_.kneels();  // under his hat
+    if (is_bare() && (part.name == "hat" || part.name == "tapers" || part.name == "wick end" || part.name == "flame")) return false;
     if (part.name == "flame") return shown_.gear.is_lit;
+    if (part.name == "bottle") return motion_.has_hat_off();  // in the other hand
     // "right eye open", "mouth smile"
     const auto is_what = [&](std::string_view kind, const char* what) { return part.name.rfind(kind, 0) != 0 || part.name.compare(kind.size(), std::string::npos, what) == 0; };
     const auto eye = [&](HeroFace::Side side) { return HeroFace::name_of(feels_.eye(side)); };
@@ -348,6 +354,7 @@ void HeroFigure::finish(int to, Shader shader, const Area& own, int painted) {
     put(graphics_, "Lines", {around, around, inside, inside});
     put(graphics_, "Step", static_cast<float>(kApart / (2 * kDeep)));
     put(graphics_, "Flash", is_struck() ? 1.0f : 0.0f);
+    put(graphics_, "Lit", is_bare() || motion_.has_hat_off() ? kLitBare : kLit);
     put_texture(graphics_, "Slopes", seen_[1], 0);
     put_texture(graphics_, "Depths", depths_[0], 0);
     const float wide = pixel * static_cast<float>(cell.width), tall = pixel * static_cast<float>(cell.height);

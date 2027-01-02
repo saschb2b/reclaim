@@ -91,12 +91,13 @@ bool at_lake(const std::string& path, bool keys) {
     for (int who = 0; who < 3; who++) {
         g.start_sip();
         play(165, {1});
-        if (g.sip.phase != S::kKneel || !g.hero.sits) return fail(__LINE__);
+        if (g.sip.phase != S::kKneel || !g.hero.sits || g.hero.care != Hero::kKneels) return fail(__LINE__);
+        if (g.hero.x != S::middle.x || g.hero.y != S::middle.y - 9 || g.hero.dir != kPi / 2) return fail(__LINE__);
         play(80, button(&Input::skip));
         if (g.sip.phase != S::kChoose || g.sip.at != -1) return fail(__LINE__);
         play(1, button(&Input::act));
         play(60, button(&Input::skip));
-        if (g.sip.phase != S::kLeave || g.hero.sits) return fail(__LINE__);
+        if (g.sip.phase != S::kLeave || g.hero.sits || g.hero.care != Hero::kNotNow) return fail(__LINE__);
         play(45, {1});
         SmallOne small;
         small.at_lake(g, 0, 1. / 60);
@@ -110,13 +111,15 @@ bool at_lake(const std::string& path, bool keys) {
         play(40, {who == 0 ? -1. : 1.});
         play(60 * 70);
         if (g.sip.at != who || g.sip.phase != S::kChoose || !reload() || g.sip.hand != S::place(who)) return fail(__LINE__);
+        if (g.hero.care != Hero::kKneels || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         save.due(g);
         play(1, button(&Input::act));
         if (g.sip.phase != S::kPour || !save.due(g) || !reload() || g.sip.at != who) return fail(__LINE__);
+        if (g.hero.care != Hero::kPours || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         play(S::wakes, {1});
         if (g.sip.phase != S::kWake || !g.hero.sits) return fail(__LINE__);
         play(288, {1});
-        if (!reload() || g.sip.ticks != 288 || !g.hero.sits) return fail(__LINE__);
+        if (!reload() || g.sip.ticks != 288 || !g.hero.sits || g.hero.care != Hero::kIsSeen || g.hero.along != (who - 1) * 10) return fail(__LINE__);
         for (int i = 0; i < 3; i++) {
             small.at_lake(g, i, 1. / 60);
             if (small.blown(g) || small.does != (i == who ? SmallOne::kWakes : SmallOne::kLies)) return fail(__LINE__);
@@ -124,7 +127,7 @@ bool at_lake(const std::string& path, bool keys) {
         }
         play(120);
         play(12, {1});
-        if (g.hero.sits || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
+        if (g.hero.sits || g.hero.care != Hero::kNotNow || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
     }
     devices.stop();
     std::printf("%s: left, middle and right. Left and came back. Twelve reloads and three first looks.\n", keys ? "keys" : "pad");
@@ -212,8 +215,15 @@ bool older(const std::string& path) {
     brook.place_ashes();
     for (int step = 0; step < 2 * 60; step++) brook.step(1.0 / 60, {});
     if (!save.write(brook) || save.load(loaded) != Read::kReady || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || !beyond::read_file(path + "/journey", file)) return false;
-    if (!shorten(14, 3) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
+    if (!shorten(15, 2) || loaded.land.shores_lost != 0 || !shorten(14, 1) || loaded.wake != brook.wake || loaded.cut.kind != Cut::kAwake || loaded.opening != State::kJourney) return false;
     if (!shorten(13, 0) || loaded.wake != kLongAgo || loaded.cut.on() || !loaded.have[kWind] || loaded.on[kWind] != kSweep || loaded.garden != 1 || loaded.leaves.size() < 6 || loaded.sheep.empty() || loaded.places.size() != 3) return false;
+    // The lake comes back as low as it was.
+    Rules low;
+    low.start_heath(true);
+    low.on[kWind] = kRoll;
+    low.sink_lake(1);
+    if (!save.write(low) || save.load(loaded) != Read::kReady || loaded.land.shores_lost != 1 || loaded.land.depth != low.land.depth) return false;
+    if (!beyond::read_file(path + "/journey", file) || !shorten(16, 1) || loaded.land.shores_lost != 1 || loaded.sip.phase != LastSip::kAway) return false;
     r.hero.roll_phase = 0.5, r.hero.roll = Hero::kRise;
     r.hero.hit_stop = 0.08, r.hero.stumble = 0.35, r.hero.shove = {4, 0};
     r.wolves.front().hit_stop = 0.1, r.wolves.front().swept = true;

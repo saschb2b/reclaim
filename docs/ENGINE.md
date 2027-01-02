@@ -204,6 +204,10 @@ Journey 14 counts the days since the stone was lifted, up to 3.9. Earlier journe
 
 Journey 15 adds one byte for the part of the opening. The ordinary journey has zero there. The yard extends beyond the gate. Continue starts each summer again. At six it keeps the straw she swept away. In the autumn it keeps her place, broom, knife, gate and the print, foot and time of each turn. The river bed is already on the heath. The value for the tea table is reserved. For now it opens the late summer instead. Older journeys keep their own yard and carry on where they were.
 
+Journey 16 adds one byte for how far the lake has sunk. In older ones it is full.
+
+Journey 17 adds one byte for the part of the last sip. In older journeys the scene has not begun. Once it starts, the file also keeps the choice, the time in the scene, how long the button has been held and where the bottle is.
+
 **A talk in turn** is a row of steps in `game/rules/talks.cpp`: a line, a silence, or something that one of them does. Each step has its time there. `Talk::now()` says which one it is and `t` how long it has been going. `figures.cpp`, `taper.cpp` and `voices.cpp` draw only that. A new movement needs a kind of step, a place in `shown_of` and nothing else.
 
 | A talk needs | Where |

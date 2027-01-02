@@ -11,7 +11,7 @@ using namespace beyond;
 
 namespace {
 
-constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held", "sip", "tussock"};
+constexpr const char* kNames[] = {"wolf", "mud", "old", "dog", "sheep", "bed", "her", "okka", "fenna", "tjark", "jelle", "small", "young", "hats", "held", "sip", "tussock", "small-dry"};
 constexpr int kFirstNumber = 1000;  // of a stand. The hero has 1.
 
 double degrees_of(double dir) { return 90 - dir * 180 / kPi; }
@@ -470,6 +470,14 @@ Figures::Shown Figures::shown_of(One& one, const SmallOne& small, const Rules& s
     const auto is = [&](const char* name, double over = 0.2) { shown.name = name, shown.over = over; };
     const auto once = [&](const char* name, double lasts, double at, double over = 0.12) { shown.name = name, shown.lasts = lasts, shown.part = std::clamp(at / lasts, 0.0, 1.0), shown.over = over; };
     for (int i = 0; i < 3; i++) shown.earth[i] = earth_on(small, i);
+    if (one.kind == kDry) {
+        shown.name = "lies", shown.turned = -15, shown.line = kLump;
+        return shown;
+    }
+    if (one.kind == kSmall && state.sip.phase == LastSip::kWake) {
+        const double turn = std::remainder(shown.turned + 15, 360.);
+        shown.turned = -15 + turn * smooth(2.8, 4.5, small.t);
+    }
     if (one.kind == kSip || one.kind == kTussock) {
         const double dry = one.kind == kSip ? 8 : 62;
         const double turn_to_her = small.does == SmallOne::kLies ? 0 : small.does == SmallOne::kWakes ? smooth(2.8, 4.5, small.t) : 1;
@@ -544,7 +552,7 @@ void Figures::show(One& one, const Body& body, const Shown& what, const Land& la
     // The grass does not jump.
     const auto near = [&](float was, double wish) { return is_new ? static_cast<float>(wish) : was + static_cast<float>((wish - static_cast<double>(was)) * std::min(1.0, seconds * 12)); };
     const float presses = near(one.living.presses, what.presses), ahead = near(one.living.ahead, what.ahead);
-    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || ((one.kind == kSmall || one.kind == kSip || one.kind == kTussock) && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
+    one.living = {&kind, one.now, turned, static_cast<float>(one.kind == kWolf ? 0.94 + 0.13 * hash(one.number, 63) : one.kind == kSheep ? 0.9 + 0.2 * hash(one.number, 64) : 1), static_cast<float>(what.line), presses < 0.05f ? 0 : presses, ahead, one.kind == kWolf ? one.number : 0, one.kind == kWolf || ((one.kind == kSmall || one.kind == kDry || one.kind == kSip || one.kind == kTussock) && what.line < 1)};  // Once it is out it is somebody, and has the light of Taper and not that of the ground.
     if (one.kind == kWolf && one.number == kSnorer) one.living.lain = one.living.line;  // It oversleeps, and one sees on which side.
     std::copy_n(what.earth, 3, one.living.earth), one.living.cracks = static_cast<float>(what.cracks);
     one.living.combs[0] = static_cast<float>(what.blows * std::sin(turned * kPi / 180)), one.living.combs[1] = static_cast<float>(what.blows * std::cos(turned * kPi / 180));
@@ -705,7 +713,13 @@ void Figures::step(const Rules& state, double seconds) {
         constexpr Kind bodies[] = {kSip, kTussock, kSmall};
         for (size_t i = 0; i < lumps.size(); ++i) {
             lumps[i].at_lake(state, static_cast<int>(i), seconds);
-            go(bodies[i], static_cast<int>(i), lumps[i], lumps[i], state);
+            Kind body = bodies[i];
+            if (body == kSmall) {
+                const bool dry = lumps[i].does == SmallOne::kLies;
+                find(dry ? kSmall : kDry, static_cast<int>(i)).shown.is_there = false;
+                if (dry) body = kDry;
+            }
+            go(body, static_cast<int>(i), lumps[i], lumps[i], state);
         }
     } else if (small_one) go(kSmall, 0, *small_one, *small_one, state);
 }
