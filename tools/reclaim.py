@@ -3,6 +3,7 @@
 
 reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
+reclaim.py build --github TARGET …        GitHub builds what you have pushed, and it comes here in three minutes. Nobody waits for a place. --of origin/main brings the one from before your change
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
 reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
@@ -96,7 +97,10 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
-    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
+    build = does.add_parser('build')
+    build.add_argument('--github', action='store_true', help='bring the programs of a pushed commit from GitHub')
+    build.add_argument('--of', default='HEAD', help='which commit, with --github')
+    build.add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
@@ -129,7 +133,12 @@ def arguments():
 
 def main(words=None):
     import work
-    given = arguments().parse_args(words)
+    parser = arguments()
+    given = parser.parse_args(words)
+    if given.does == 'build' and given.github and 'rules' in given.names:
+        parser.error('The rules are tests. `gh workflow run ci.yml --ref BRANCH` runs them on GitHub.')
+    if given.does == 'build' and given.of != 'HEAD' and not given.github:
+        parser.error('--of goes with --github.')
     if given.does == 'heavy' and given.short:
         given.names.insert(0, '--short')
     if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time'):
@@ -160,6 +169,9 @@ def main(words=None):
             import sheet
             os.environ.update(work.environment(ROOT, common, home))
             return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
+        if given.does == 'build' and given.github:
+            import away
+            return away.main(ROOT, git, place(), given.names, given.of)
         if given.does == 'cost':
             if given.compare:
                 if given.test != 'quick':

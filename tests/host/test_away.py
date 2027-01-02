@@ -1,0 +1,127 @@
+"""Programs from GitHub, without GitHub: what it asks for, what it does not ask for twice, and that a build without tests is never the passed check."""
+import contextlib
+import io
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import away
+import reclaim
+
+COMMIT = '0123456789abcdef0123456789abcdef01234567'
+WORKFLOW = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+
+
+class GitHub:
+    """Answers as GitHub does, and remembers what it was asked."""
+    def __init__(self, laid=False, ends='success', knows=True):
+        self.laid, self.ends, self.knows, self.going, self.calls = laid, ends, knows, False, []
+
+    def __call__(self, *words, may_fail=False):
+        words = [str(word) for word in words]
+        self.calls.append(words[:2] if words[0] != 'api' else ['api'])
+        if words[:2] == ['workflow', 'run']:
+            self.going, self.ref = self.knows, words[words.index('--ref') + 1]
+            return '' if self.knows else None
+        if words[:2] == ['run', 'download']:
+            for name in ('shot', 'reclaim'):
+                (Path(words[-1]) / (name + away.SYSTEMS[sys.platform][1])).write_bytes(b'program')
+            return ''
+        if words[:2] == ['run', 'view']:
+            return 'Programs\tBuild\t2027-01-02T03:04:05Z game/look/hat.cpp:7:9: error: expected a hat\nProgram\tBuild\t2027-01-02T03:04:05Z ninja: build stopped'
+        if '/artifacts?name=' in words[1]:
+            return '77' if self.laid else ''
+        if '/workflows/' in words[1]:
+            return '77' if self.going else ''
+        self.going, self.laid = False, self.ends == 'success'
+        return self.ends
+
+
+@unittest.skipUnless(sys.platform in away.SYSTEMS, 'GitHub builds for Windows and Linux')
+class AwayTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for patch in (mock.patch.object(away.time, 'sleep'), mock.patch.object(away.shutil, 'which', return_value='gh')):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def ask(self, hub, names=('shot',), changed='', heads=f'{COMMIT}\trefs/heads/land/straw', of='HEAD'):
+        answers = {'fetch': '', 'rev-parse': COMMIT, 'status': changed, 'ls-remote': heads}
+        said = io.StringIO()
+        with mock.patch.object(away, 'gh', hub), contextlib.redirect_stdout(said):
+            try:
+                result = away.main(self.root, lambda *words, **_: answers[words[0]], 'some/where', list(names), of)
+            except SystemExit as stop:
+                result = str(stop.code)
+        return result, said.getvalue()
+
+    def test_it_builds_once_and_then_it_is_here(self):
+        hub = GitHub()
+        result, said = self.ask(hub)
+        self.assertEqual((result, hub.ref), (0, 'land/straw'))
+        self.assertIn(f'.build/github/{COMMIT[:8]}/shot', said)
+        calls = len(hub.calls)
+        self.assertEqual(self.ask(hub, ('shot', 'reclaim'))[0], 0)
+        self.assertEqual(len(hub.calls), calls, 'what lies here is not asked for again')
+
+    def test_what_somebody_has_built_is_only_brought(self):
+        hub = GitHub(laid=True)
+        self.assertEqual(self.ask(hub)[0], 0)
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+
+    def test_it_waits_for_a_run_that_is_going(self):
+        hub = GitHub()
+        hub.going = True
+        self.assertEqual(self.ask(hub)[0], 0)
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+
+    def test_it_says_what_does_not_compile(self):
+        result, said = self.ask(GitHub(ends='failure'))
+        self.assertEqual(result, 1)
+        self.assertIn('hat.cpp:7:9: error: expected a hat', said)
+        self.assertNotIn('ninja', said)
+
+    def test_it_never_builds_something_else_than_you_have(self):
+        hub = GitHub()
+        self.assertIn('only here', self.ask(hub, changed=' M game/look/hat.cpp')[0])
+        self.assertIn('Push it first', self.ask(hub, heads='')[0])
+        self.assertIn('newest `main`', self.ask(GitHub(knows=False))[0])
+        self.assertNotIn(['workflow', 'run'], hub.calls)
+        self.assertEqual(self.ask(GitHub(), changed=' M game/look/hat.cpp', of='origin/main')[0], 0, 'an older commit has nothing to do with what is changed here')
+
+    def test_only_the_last_few_stay(self):
+        for at in range(7):
+            (self.root / '.build/github' / f'{at:08x}').mkdir(parents=True)
+        keeps = self.root / '.build/github/my-pictures'
+        keeps.mkdir()
+        self.ask(GitHub())
+        stays = [one.name for one in (self.root / '.build/github').iterdir()]
+        self.assertEqual(len(stays), away.KEEP + 1)
+        self.assertIn(COMMIT[:8], stays)
+        self.assertIn('my-pictures', stays)
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_programs_without_a_test_are_never_the_passed_check(self):
+        gate = WORKFLOW[WORKFLOW.index('\n  gate:'):]
+        self.assertRegex(gate, r"name: \$\{\{ inputs\.programs && 'Programs only' \|\|")
+        self.assertEqual(WORKFLOW.count("'CI gate'"), 1)
+
+    def test_the_command_offers_what_github_lays_down(self):
+        laid = re.search(r'\n      PROGRAMS: (.+)', WORKFLOW)[1].split()
+        offered = next(action for action in reclaim.arguments()._subparsers._group_actions[0].choices['build']._actions if action.dest == 'names').choices
+        self.assertEqual(set(offered) - {'rules'}, set(laid))
+        for words in (['build', '--github', 'rules'], ['build', '--of', 'origin/main', 'shot']):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                reclaim.main(words)
+
+
+if __name__ == '__main__':
+    unittest.main()
