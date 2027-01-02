@@ -3,12 +3,15 @@
 
 reclaim.py check [NAME …]                 checks the changes, all with check all, or the named tests. Try rules, engine or view_wind
 reclaim.py build TARGET …                 builds only shot, reclaim, trace, rules or hear
+reclaim.py build --github TARGET …        GitHub builds what you have pushed, and it comes here in three minutes. Nobody waits for a place. --of origin/main brings the one from before your change
 reclaim.py heavy COMMAND …                waits for one of three places before running a command
 reclaim.py heavy --short COMMAND …        one of four looks of at most two minutes
 reclaim.py time COMMAND ?                 time a ready program alone on the graphics card
 reclaim.py cost --compare BEFORE AFTER   play both programs in turns at 1920 by 1080
 reclaim.py cost [quick|full|start|fresh|soak|parts|qualities] measures the wait, pictures and memory
 reclaim.py sheet OUT.png x=… y=… [WORD …]   one sheet of a place, with what can be counted. --quick only by day, --pictures FILE … for pictures that are there
+reclaim.py find SOURCE WORDS …            looks for pictures on the web and lays them on one numbered sheet. Without words it names the sources
+reclaim.py find SOURCE WORDS … --take 3 7 brings these two of them in full size
 reclaim.py clean                          removes the engine test programs from this checkout
 reclaim.py media AREA/topic PICTURE …     makes small JPEGs of pictures, brings them to the branch pr-media, and prints the lines for the text of a request"""
 import argparse
@@ -94,7 +97,10 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     does = parser.add_subparsers(dest='does', required=True)
     does.add_parser('check').add_argument('names', nargs='*')
-    does.add_parser('build').add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
+    build = does.add_parser('build')
+    build.add_argument('--github', action='store_true', help='bring the programs of a pushed commit from GitHub')
+    build.add_argument('--of', default='HEAD', help='which commit, with --github')
+    build.add_argument('names', nargs='+', choices=['shot', 'small_walk', 'reclaim', 'trace', 'rules', 'hear'])
     heavy = does.add_parser('heavy')
     heavy.add_argument('--short', action='store_true')
     heavy.add_argument('names', nargs=argparse.REMAINDER)
@@ -111,6 +117,14 @@ def arguments():
     programs = cost.add_mutually_exclusive_group()
     programs.add_argument('--compare', type=Path, nargs=2, metavar=('BEFORE', 'AFTER'))
     programs.add_argument('--program', type=Path, help='measure a downloaded game instead of building here')
+    find = does.add_parser('find')
+    find.add_argument('source', nargs='?')
+    find.add_argument('words', nargs='*')
+    find.add_argument('--take', type=int, nargs='+', default=[], help='the numbers on the sheet that you want to see in full size')
+    find.add_argument('--again', action='store_true', help='ask again although somebody has asked for the same already')
+    find.add_argument('--film', type=int, help='which trailer, if there are several')
+    find.add_argument('--from', type=float, dest='start', help='the first second of a trailer')
+    find.add_argument('--to', type=float, dest='end', help='its last second')
     shows = does.add_parser('media')
     shows.add_argument('topic')
     shows.add_argument('pictures', nargs='+', type=Path)
@@ -119,10 +133,15 @@ def arguments():
 
 def main(words=None):
     import work
-    given = arguments().parse_args(words)
+    parser = arguments()
+    given = parser.parse_args(words)
+    if given.does == 'build' and given.github and 'rules' in given.names:
+        parser.error('The rules are tests. `gh workflow run ci.yml --ref BRANCH` runs them on GitHub.')
+    if given.does == 'build' and given.of != 'HEAD' and not given.github:
+        parser.error('--of goes with --github.')
     if given.does == 'heavy' and given.short:
         given.names.insert(0, '--short')
-    if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time'):
+    if words is None and given.does in ('build', 'check', 'cost', 'heavy', 'time') and not getattr(given, 'github', False):
         import places
         places.priority(given.does, getattr(given, 'names', []))
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).parent
@@ -142,10 +161,17 @@ def main(words=None):
         if given.does == 'media':
             os.environ.update(work.environment(ROOT, common, home))
             return media(given.topic, given.pictures)
+        if given.does == 'find':
+            import pictures
+            os.environ.update(work.environment(ROOT, common, home))
+            return pictures.main(given.source, given.words, home, given.take, given.again, given.film, given.start, given.end)
         if given.does == 'sheet':
             import sheet
             os.environ.update(work.environment(ROOT, common, home))
             return sheet.main(given.out, given.words, home, given.pictures, given.quick, given.program)
+        if given.does == 'build' and given.github:
+            import away
+            return away.main(ROOT, git, place(), given.names, given.of)
         if given.does == 'cost':
             if given.compare:
                 if given.test != 'quick':

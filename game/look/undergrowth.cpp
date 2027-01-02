@@ -455,10 +455,19 @@ void Undergrowth::plant_reed(Planter& planter, int column, int row) const {
     const double x0 = (column_ + column) * kCell, y0 = (row_ + row) * kCell, much = static_cast<double>(land_.reed[cell(column, row)]);
     const Own own{x0 + 3, y0 + 5};
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsDry));
-    for (int n = 0; n < 2; n++) planter.add_tuft(x0 + 8 * own(n), y0 + 0.5 + 7 * own(10 + n), 1.8, 4, 9 + 6 * own(20 + n) * much, Planter::kStraw);
+    for (int n = 0; n < 2; n++) planter.add_tuft(x0 + 8 * own(n), y0 + 0.5 + 7 * own(10 + n), 1.8, 4, 5 + 10 * own(20 + n) * much, Planter::kStraw);
     planter.go_to(Meadow::kOnUpper, static_cast<double>(kIsAwake));
-    planter.set_hue(0.2);
-    for (int n = 0; n < 3; n++) planter.add_tuft(x0 + 8 * own(30 + n), y0 + 0.5 + 7 * own(40 + n), 1.9, 5, 11 + 4.8 * own(50 + n) * much, Planter::kGreen);
+    for (int n = 0; n < 4; n++) {
+        const double x = x0 + 8 * own(30 + n), y = y0 + 0.5 + 7 * own(40 + n);
+        // Darker than the grass at the bank, and darkest where it stands in the water
+        for (int part = 0; part < 3; part++) {
+            const double high = (5.5 + (7.0 + 3.2 * own(50 + n)) * much) * (part == 0 ? 1 : part == 1 ? 0.72 : 0.40);
+            MeadowCard card;
+            card.kind = MeadowCard::kBlades, card.x = x + own(60 + 3 * n + part) - 0.5, card.y = y - 1 + 1.1 * part, card.wide = 1.9 + 0.2 * part, card.high = high, card.count = 5;
+            card.lean = (own(70 + 3 * n + part) - 0.5) * 3, card.number = own(80 + 3 * n + part), card.hue = 0.15 + 0.25 * own(90 + n), card.light = part == 2 ? 0.34 : 0.72;
+            planter.add(card);
+        }
+    }
 }
 
 // The first of all that comes, where the earth is bare and has stayed wet: along the lines that the water has left, and further up between the straw. They stand in small

@@ -28,6 +28,8 @@ Not for a crash with a known cause, and not for what a page here answers already
    - one that is loved for exactly this
    - **one where it went wrong:** cut, patched, complained about, or regretted by its makers
    - **the thing itself,** outside of games: a heath, a weir, a shepherd, a trapdoor spider. All games have looked at each other already
+
+   If one can see it, then see it: the skill [find-references](../find-references/SKILL.md) brings thirty pictures in ten seconds
 4. **Read what the makers say themselves,** in other languages, too. Then what players complain about. Then studies. Read the page and not what a search says about it. If a page does not open, say so and leave it out.
 5. **Compare in one table:** who, what they did, **why**, what went wrong, what we take, what does not fit us. If you cannot fill in the *why*, you have found a look and no solution.
 6. **Decide in one sentence:** "We do it as this one does, because …, and differently in …, because …." Where the makers disagree lies the real choice. That one goes to the lead.

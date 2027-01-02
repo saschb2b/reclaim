@@ -3,15 +3,16 @@
 ## The sheet
 
 ```sh
-python3 tools/reclaim.py build shot                                          # once, and after each change
-python3 tools/reclaim.py sheet .build/sheets/stone.png x=1190 y=360          # everything, through the shared queue
-python3 tools/reclaim.py sheet --quick .build/sheets/stone.png x=1190 y=360  # one picture by day of each state, in the short lane
+python3 tools/reclaim.py build --github shot                                                   # of what you have pushed. It prints FILE
+python3 tools/reclaim.py sheet --program FILE .build/sheets/stone.png x=1190 y=360          # everything, through the shared queue
+python3 tools/reclaim.py sheet --program FILE --quick .build/sheets/stone.png x=1190 y=360  # one picture by day of each state, in the short lane
 python3 tools/reclaim.py sheet --pictures .build/sheets/both.png ours.png "theirs.png@0,0,1,0.8"
 ```
 
 - `x` and `y` say where Taper stands. All other words go to [`shot`](../../../../docs/TESTING.md#pictures-of-the-game) as they are.
 - The full sheet has morning, day, dusk and night, dry, on the day when the water comes and long after it, and each state at 640x480. The last row shows three of the pack, asleep and hunting. By day there are two pictures, one under an empty sky and one with clouds. That makes 31 pictures and takes about six minutes once it has its turn. Beside each stands a small grey copy with its numbers and its picture time. The single pictures lie in a folder with the name of the sheet.
-- `--program FILE` takes the pictures with a `shot` of another state. Set `RECLAIM_FILES` to the folder `game` of that state.
+- For the state before your change, [bring that program too](../../../../docs/TESTING.md#working-together). Its models and words come with it, and the sheet finds them there.
+- Without `--program` it takes the `shot` that you have built here.
 - `--pictures` takes files. After `@` come left, top, right and bottom as shares, so that signs, bars and panels stay out. Pictures of other games stay on your own computer and never come into this repository.
 - What lies outside of a limit by day is red, and the command ends with 1.
 - It needs Pillow and NumPy.
