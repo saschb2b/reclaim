@@ -199,17 +199,18 @@ void HeroFigure::step(const HeroMoment& moment, int passed) {
 HeroBody::Turned HeroFigure::face(double around, const TiltedCamera& camera, const Vector& right) {
     constexpr double kPi = 3.14159265358979, kLifts = 0.58, kAside = 0.2, kLow = 0.5, kHigh = 0.8, kLevel = 0.05;
     constexpr double kBare = 0.45;  // No brim is before his eyes.
+    constexpr double kTurnsAway = 40;  // degrees: who looks at somebody beside him does not look at who plays
     const double steep = std::clamp((camera.cosine() - kLow) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
     around = std::remainder(around, 2 * kPi);
     const HeroBody::Share& side = body_.shares[around < 0 ? 0 : 1];
     const double share = side.stands + (side.goes - side.stands) * motion_.going();
-    const double half = std::copysign(std::min(std::abs(around), kPi - std::abs(around)) * share * steep / 2, around);
+    const double half = std::copysign(std::min(std::abs(around), kPi - std::abs(around)) * share * steep * (1 - std::min(std::abs(motion_.aside()) / kTurnsAway, 1.0)) / 2, around);
     const double away = std::min(std::cos(around), 0.0), bows = is_bare() ? 0 : static_cast<double>(body_.bows) * kPi / 180 * std::clamp((camera.cosine() - kLevel) / (kHigh - kLow), 0.0, 1.0) * motion_.looks();
     const double beside = std::abs(std::sin(around)), lifts = kLifts * (is_bare() || motion_.has_hat_off() ? kBare : 1) * (1 - kAside * beside);
     const double lift = (lifts * (away < 0 ? beside : 1) * steep + bows * away * away) * (1 - motion_.holds()) / 2;  // A load needs the crown level from every side.
     const auto part = [](double number) { return static_cast<float>(number); };
     aside_ = -half * 360 / kPi;
-    const double after = half + (feels_.turned() + motion_.leads()) * kPi / 360, leans = feels_.tilted() * (1 - motion_.holds()) * kPi / 360;
+    const double after = half + (feels_.turned() + motion_.leads() + motion_.aside()) * kPi / 360, leans = feels_.tilted() * (1 - motion_.holds()) * kPi / 360;
     const Quaternion turn{0, part(std::sin(after)), 0, part(std::cos(after))}, lean{0, 0, part(std::sin(leans)), part(std::cos(leans))}, back{part(-right.x * std::sin(lift)), part(-right.y * std::sin(lift)), part(-right.z * std::sin(lift)), part(std::cos(lift))};
     return {head_, back * turn * lean};
 }

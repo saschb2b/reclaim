@@ -57,6 +57,8 @@ constexpr Plan kPlans[HeroMoment::kActs] = {
     {"Kneel", false, "kneels", Runs::kByTime, 6, true},
     {"Pour", false, "pours", Runs::kByTime, 6, true},
     {"PourGlad", false, "pours_glad", Runs::kByTime, 6, true},
+    {"Sit", false, "sits", Runs::kByTime, 6, true},
+    {"Bench", false, "on_bench", Runs::kByTime, 9, true},
 };
 // Who sets something in motion does it from the middle of the body, and the rest comes after it, joint by joint (.claude/skills/characters/references/skeleton.md): so much longer each takes, and so many degrees it may swing on.
 constexpr struct {
@@ -375,6 +377,9 @@ void HeroMotion::step(const HeroBody& body, const HeroMoment& moment, int passed
     else lean((moment.x - last_.x) / std::max(passed, 1), (moment.y - last_.y) / std::max(passed, 1), is_free, std::max(passed, 1));
     breathe(moment, has_begun_ && moment.act != last_.act, std::max(passed, 1));
     const auto comes_to = [&](double& now, float wish) { now = is_new ? static_cast<double>(wish) : now + std::clamp(static_cast<double>(wish) - now, -0.12 * passed, 0.12 * passed); };
+    const bool sits = moment.act == HeroMoment::kSit || moment.act == HeroMoment::kBench;
+    constexpr double kTurnsTo = 0.07;  // of what is left, in a step: nobody hurries here
+    aside_ = is_new ? (sits ? moment.aside : 0) : aside_ + ((sits ? moment.aside : 0) - aside_) * (1 - std::pow(1 - kTurnsTo, passed));
     comes_to(looks_, next->looks), comes_to(holds_, next->holds);
     const double going = next->ahead > 0 ? 1 : 0;
     going_ = is_new ? going : going_ + std::clamp(going - going_, -0.16 * passed, 0.16 * passed);

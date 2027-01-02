@@ -525,6 +525,57 @@ def begins_to_pour(t):
     return mix(BESIDE, POURING[1], soft(t))
 
 
+# She sits with Gran's jar: on her heels, her back upright, her hands in her lap, her hat on. First she looks down at it, and then far ahead, and so she stays for as long as it takes.
+LAP = dict(right=((-1.0, -3.3, 5.3), (.75, -.62, -.10), (-.10, -.25, -1), (-1, .4, -.1)), left=((1.0, -3.5, 5.9), (-.78, -.60, -.05), (.05, -.25, -1), (1, .4, -.1)))
+ON_HEELS = dict(REST, fingers={-1: .45, 1: .45}, shrug={-1: (-4, 2), 1: (-4, 2)}, loose=dict(right=0, left=0), hips=(0, 1.5, -5.1), below=(0, -2, 0), above=(0, 3, 0), head=(0, 6, 0), feet=((1.35, 1.45, 2.5), (-1.35, 1.45, 2.5)),
+                toes=((-.10, 1, -.05), (.10, 1, -.05)), tops=((0, 0, -1), (0, 0, -1)), knees=((.22, -1, -.10), (-.22, -1, -.10)), knife='hip', wind=(0, .2, .1), wick=(0, 0, 0), **LAP)
+AT_THE_JAR = dict(ON_HEELS, above=(0, 8, 0), head=(0, 14, 2))
+FAR_AHEAD = dict(ON_HEELS, head=(0, -10, 0))
+ON_ONE_KNEE = dict(REST, fingers={-1: .4, 1: .4}, hips=(.3, .6, -2.9), below=(0, 8, 0), above=(0, 12, 0), head=(0, -8, 2), feet=((2.2, -2.2, 0), (-1.5, 3.6, .7)), toes=((.15, -1, 0), (-.08, -.75, -.6)), tops=((0, 0, 1), (0, -.6, .75)), knees=((.30, -1, .15), (-.25, -1, -.15)), knife='hip',
+                   right=((-3.0, -3.2, 6.6), (.45, -.85, -.25), (-.2, -.2, -1), (-1, .5, 0)), left=((2.9, -4.0, 7.2), (-.45, -.85, -.25), (.2, -.2, -1), (1, .5, 0)))
+# Both knees are on the ground, and her toes are still bent
+ON_TOES = dict(ON_ONE_KNEE, hips=(.05, 1.0, -4.2), below=(0, 4, 0), above=(0, 9, 0), head=(0, 4, 2), feet=((1.5, 2.55, 1.3), (-1.5, 2.55, 1.3)), toes=((.05, -.55, -.85), (-.05, -.55, -.85)), tops=((0, -.85, .55), (0, -.85, .55)), knees=((.25, -1, -.2), (-.25, -1, -.2)),
+               right=((-1.9, -3.2, 5.9), (.60, -.74, -.18), (-.15, -.22, -1), (-1, .45, 0)), left=((1.9, -3.7, 6.5), (-.62, -.72, -.15), (.12, -.22, -1), (1, .45, 0)))
+UNTUCKS = mix(ON_TOES, AT_THE_JAR, .5)  # her toes go out behind her, and her knees stay where they are
+UNTUCKS = dict(UNTUCKS, feet=tuple((x, y + .45, z) for x, y, z in UNTUCKS['feet']))
+SITS_DOWN = 3.4  # seconds: down by 1.1, then she looks at the jar for a second and a half, and lifts her head
+sits_first = keys(((0, dict(REST, tops=((0, 0, 1), (0, 0, 1)))), (.12, ON_ONE_KNEE), (.21, ON_TOES), (.265, UNTUCKS), (.32, AT_THE_JAR), (.76, AT_THE_JAR), (1, FAR_AHEAD)))
+
+
+def sits(t):
+    """She breathes, six times in a round, and once in it her head moves a little, as one does who looks at something far away."""
+    b, late = math.sin(two * t * 6), math.sin(two * t * 6 - .9)
+    far = bump(t, .30, .80)
+    p = dict(FAR_AHEAD, hips=(0, 1.5, -5.1 + .03 * b), above=(0, 3 - 1.6 * b, 0), head=(5 * far, -10 + 1.2 * late, 1.5 * far), shrug={-1: (-4 + 2.2 * b, 2), 1: (-4 + 2.2 * b, 2)}, wind=(.15 * late, .2 + .1 * b, .1))
+    for name, lift in (('right', .05), ('left', .07)):
+        (x, y, z), *rest = LAP[name]
+        p[name] = (x, y, z + lift * b), *rest
+    return p
+
+
+# She sits on the bench beside Gran, and both look the same way. Her feet stand on the ground, one of them further out, and her back is slack. The gloved hand lies on her thigh. The bare one lies on the wood
+# between them. (Three photos of two people on a bench say how: the legs stay as they are, and only a head turns to the other one.) The seat is 5.2 high.
+SEAT = 5.2
+ON_BENCH = dict(REST, fingers={-1: .40, 1: .12}, shrug={-1: (-5, 6), 1: (3, 0)}, loose=dict(right=0, left=0), hips=(.15, .9, -2.35), below=(0, -9, 0), above=(3, 19, 2), head=(-2, -14, 0), feet=((1.7, -4.3, 0), (-1.9, -3.0, 0)), toes=((.18, -1, 0), (-.34, -1, 0)),
+                knees=((.16, -1, .5), (-.28, -1, .5)), knife='hip', wind=(0, .2, .1), wick=(0, 0, 0), right=palm(-1, (-2.0, -2.7, 7.5), (.10, .10, -1), (.30, -1, -.15), (-1, .6, .1)), left=palm(1, (5.9, -.5, SEAT + .55), (0, 0, -1), (.35, -1, 0), (.9, .7, .3)))
+
+
+# Down she goes from where she stands, close before it: her hand looks for the wood, her weight falls the last bit, and then she settles
+BEFORE_IT = dict(ON_BENCH, hips=(.1, -3.4, 0), below=(0, -2, 0), above=(2, 8, 0), head=(0, -20, 0), right=REST['right'], left=REST['left'], wind=(0, 0, 0))
+LOWERS = dict(ON_BENCH, hips=(.2, -1.0, -1.35), below=(0, -14, 2), above=(8, 38, 8), head=(14, -18, 0), left=palm(1, (5.6, -.9, SEAT + 1.6), (0, -.1, -1), (.35, -1, 0), (.9, .8, .4)), wind=(0, -.5, .2))
+LANDS = dict(ON_BENCH, hips=(.15, .95, -2.6), above=(3, 30, 2), head=(-2, -8, 0), wind=(0, .6, .3))
+sits_on_bench = keys(((0, BEFORE_IT), (.42, LOWERS), (.68, LANDS), (1, ON_BENCH)))
+
+
+def on_bench(t):
+    """She breathes, slowly, and now and then her foot moves."""
+    b, late, taps = math.sin(two * t * 4), math.sin(two * t * 4 - .9), bump(t, .55, .60) + .7 * bump(t, .61, .66)
+    p = dict(ON_BENCH, above=(3, 19 - 1.5 * b, 2), head=(-2, -14 + 1.3 * late, 0), shrug={-1: (-5 + 2.0 * b, 6), 1: (3 + 1.4 * b, 0)}, wind=(.12 * late, .2 + .1 * b, .1))
+    (x, y, z), toes = ON_BENCH['feet'][1], ON_BENCH['toes']
+    p['toes'] = toes[0], (toes[1][0], toes[1][1], .30 * taps)
+    return p
+
+
 def hurt_after(t):
     p = keys(((0, hurt(0)), (.24, LANDS, fast_in), (.36, dict(LANDS, hips=(.4, 1.3, -4.7), above=(-16, 47, 6), wind=(0, .3, -.6))), (.62, dict(LANDS, hips=(.3, .9, -4.1), above=(-12, 36, 5))), (1, REST)))(t)
     k = (t - .36) / .34  # her head goes from side to side
@@ -874,6 +925,10 @@ MOVES = {
     'pours_glad': dict(pose=pours(1), seconds=2.6, loop=True, look=0, faces=((0, 'open', 'open', 'smirk'), (.35, 'glad', 'glad', 'smirk'), (.75, 'open', 'open', 'smirk'))),
     **{name: dict(pose=lambda t: kneels(1 - t), seconds=1.2, look=.3, faces=((0, *face), (.7, 'open', 'open', 'smile')))
        for name, face in (('kneels_after', ('worried', 'worried', 'small')), ('pours_after', ('open', 'open', 'small')), ('pours_glad_after', ('open', 'open', 'smirk')))},
+    'on_bench_first': dict(pose=sits_on_bench, seconds=1.3, look=.5),
+    'on_bench': dict(pose=on_bench, seconds=14.0, loop=True, look=1),
+    'sits_first': dict(pose=sits_first, seconds=SITS_DOWN, look=0),
+    'sits': dict(pose=sits, seconds=22.0, loop=True, look=0),
     'hurt_first': dict(pose=hurt_first, seconds=9 / 60),
     'hurt': dict(pose=hurt, seconds=.2, loop=True),
     'hurt_after': dict(pose=hurt_after, seconds=38 / 60),

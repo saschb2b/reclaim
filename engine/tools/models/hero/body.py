@@ -115,10 +115,12 @@ class Person(Body):
         self.pose = pose
         low = self.ways(14.0)
         self.legs, self.arms = {}, {}
-        for turned, foot, toes, pole in zip((1, -1), pose['feet'], pose['toes'], pose['knees']):
+        for turned, foot, toes, pole, top in zip((1, -1), pose['feet'], pose['toes'], pose['knees'], pose.get('tops') or (None, None)):  # `tops`: the way that the top of a foot looks, for one that lies on it
             hip = self.places[0] + low @ vec(turned * b['joint'], .10, -.35)
             way = unit(toes)
             up = unit(vec(0, 0, 1) - way * way[2]) if abs(way[2]) < .95 else vec(0, -1, 0)
+            if top is not None:
+                up = unit(vec(*top) - way * (vec(*top) @ way))
             is_over = 'tumble' in pose  # Then the floor is somewhere else, and the movement keeps her off it.
             foot = vec(*foot) + vec(0, 0, 0 if is_over else max(0, -.05 - foot[2] - min(way[2] * TOE, -way[2] * HEEL)))  # Neither end of a boot goes into the floor
             ankle = vec(*foot) + up * 1.55 + way * -.05
