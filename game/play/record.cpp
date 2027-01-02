@@ -27,6 +27,7 @@ public:
             m = home ? make_home(file_[4] >= 15 && width == kYardWidth) : make_heath();
         }
         if (!ok_ || width != m.width || height != m.height) return false;
+        const Land built = read_ ? m : Land{};
         // The grass can burn and grow back. Even the bed of the lake can become an island.
         cells(m.grass, m.cells());
         cells(m.full, m.cells());
@@ -39,7 +40,11 @@ public:
         auto& w = r.wind;
         fields(r.time, r.clock, w.a, w.to, w.strong, w.t, w.next, w.phase, w.lee_is_east);
         auto& h = r.hero;
+        // Nobody begins again below the bridge. She gets up where she went in.
+        const Point here{h.x, h.y};
+        if (!read_ && r.is_below(h)) h.x = h.safe.x, h.y = h.safe.y;
         body(h);
+        if (!read_) h.x = here.x, h.y = here.y;
         fields(h.hp, h.roll, h.sweep, h.throwing, h.immune, h.walked, h.wet, h.hidden, h.still, h.laid, h.puff, h.sown);
         for (auto& t : h.cool) field(t);
         fields(h.flies, h.moves, h.sits, h.sails, h.young, h.jar, h.safe);
@@ -202,10 +207,11 @@ public:
         for (const auto& person : r.people) if (person.kind > Person::kJelle || (!home && person.kind == Person::kHer)) return false;
         for (const auto& one : r.shots) if (one.kind >= kSkills) return false;
         for (const auto* pack : {&r.wolves, &r.sleepers, &r.old})
-            for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kBank) return false;
+            for (const auto& b : *pack) if (b.number < 0 || b.number >= 32 || b.kind > Beast::kOld || b.state > Beast::kDrops) return false;
         // Older journeys still have grass where the ditch now runs.
         if (read_ && !home && m.ground[size_t(m.at(kCrossing.x, kCrossing.y))] != Ground::kBoards) dig_ditch(m);
         if (read_ && !home && file_[4] < 11 && !r.awake) r.place_pack();
+        if (read_ && !home) r.move_into(built);
         if (was_coming) c = {}, r.bring_all_water(), r.on[kWind] = std::max<int8_t>(r.on[kWind], kSweep);
         return true;
     }

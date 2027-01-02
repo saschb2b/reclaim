@@ -123,7 +123,7 @@ void Screen::prompt(const Rules& state, const LandView& view) {
     const auto& p = now_;
     const PageSize page(static_cast<int>(w_), static_cast<int>(h_));
     const double high = 11 * page.s;
-    const auto hero = view.seen(state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y) + 13);
+    const auto hero = view.seen(state.hero.x, state.hero.y, state.land.height_at(state.hero.x, state.hero.y, state.is_low(state.hero)) + 13);
     // The jar stands on the table. Leave the knot in its cloth in sight.
     const bool table = state.at_bench && state.jar.is_down && p.at.x == state.jar.at.x && p.at.y == state.jar.at.y;
     const auto place = view.seen(p.at.x, p.at.y, state.land.height_at(p.at.x, p.at.y) + (table ? 25 : 7));

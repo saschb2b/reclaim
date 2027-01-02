@@ -117,7 +117,7 @@ The [wave that bends the grass](../engine/core/gust.h) takes the wind direction 
 | The ground has hills. What grows on one asks for the shade up there | `GroundForm::heights` in `view/ground_form.h`, `rooted` in `view/meadow_shaders.h` |
 | One place of the heath is laid in layers by the wind: bare stony earth before whatever stands in its way, sand behind it, moss, heather and grass where it is calm. Ground, height and plants all ask the same map what covers a spot. Why it is so stands in [ground.md](research/ground.md) | `Cover::at` in `game/look/cover.h`. Its place is given at the head of `cover.cpp` |
 | No plant stands on a stone: such cards are taken out, not hidden | `Meadow::take_out` in `view/meadow.h`, `Cover::is_stone` |
-| An old stone channel that the ground has nearly closed, with water in it later. Only a trial: `shot OUT.png channel=1` lays it, the heath of the game has none | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
+| An old stone channel that the ground has nearly closed, with water in it later. The road goes over it on a bridge, and she can walk below: `Rules::is_below` | `lay_channel` in `game/rules/waterworks.h`, `OldWorks` in `game/look/old_works.h` |
 | A second set of shadows for the same rooms, in another light: the map has its own | `ShadeMaps::change_places` in `view/shade_maps.h` |
 | A fire on the ground does not stand in its own shade: a hole for the light of lamps | `HeightMap::let_through` in `view/height_map.h` |
 | In a land of our own the sky of the night lies softly on the heads and shoulders of all who live there, but not beside a fire | `Edge` in `view/figure_shaders.h`, `Figures::night_around` |

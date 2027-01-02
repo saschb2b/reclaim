@@ -1,4 +1,4 @@
-#include "game/rules/land.h"
+#include "game/rules/waterworks.h"
 #include "game/rules/indoors.h"
 #include "game/rules/yard.h"
 
@@ -134,6 +134,7 @@ void add_trees(Land& land) {
             if (length(x - thing.x, y - thing.y) < (is_edge ? 44 : thing.kind == Thing::kRock || thing.kind == Thing::kDrift ? thing.r + 26 : 60)) return false;
         }
         if (sand_at(x, y) > -10) return false;
+        if (const auto bed = land.channel.at(x, y); bed.far < bed.width / 2 + 18) return false;
         if (step_at(x, y + 18) + 4 < step_at(x, y - 18)) return false;  // nor on a steep face
         // The crown will hide what lies up to 84 pixels behind the trunk.
         for (double up = -20; up <= 84; up += kCell) {
@@ -234,6 +235,7 @@ Land build_heath() {
             land.depth[i] = static_cast<float>(depth);
             bool on_path = false;
             for (const Line& path : kPaths) on_path = on_path || beside(x, y, path).far < 13 + 4 * noise(x / 20, y / 20, 8);
+            on_path = on_path || beside(x, y, way_into_channel()).far < 9 + 3 * noise(x / 20, y / 20, 8) || beside_steps(x, y) < 10 + 3 * noise(x / 20, y / 20, 8);
             const bool is_bare = length(x - kFire.x, (y - kFire.y) * 1.2) < 118 + 26 * noise(x / 30, y / 30, 4) || length(x - 420, y - 950) < 46;
             const bool on_isle = kIsle.inside(x, y) > -4;
             const double sand = sand_at(x, y);
@@ -254,11 +256,12 @@ Land build_heath() {
         }
     }
     raise(land);
+    lay_channel(land, channel_of_the_heath());
     land.grass = land.full;
     land.boards = kCrossing;
     land.things.push_back({Thing::kBoards, kCrossing.x, kCrossing.y, 0, kCrossing.wide, kCrossing.deep, 0});
     add_ledges(land);
-    for (const Stone& stone : kRocks) if (const Edge edge = edge_at(stone.x); edge.high <= 0 || std::fabs(stone.y - edge.y) > 60) add_rock(land, stone);
+    for (const Stone& stone : kRocks) if (const Edge edge = edge_at(stone.x); !land.channel.at(stone.x, stone.y).inside() && (edge.high <= 0 || std::fabs(stone.y - edge.y) > 60)) add_rock(land, stone);
     for (double x = 20; x < land.width; x += 38 + 22 * hash(x, 1)) land.things.push_back({Thing::kCrag, x, 34 + 26 * noise(x / 60, 0, 3), 22 + 14 * hash(x, 2), 0, 0, hash(x, 3)});
     for (double y = 80; y < land.height; y += 44) {
         if (std::fabs(y - 620) > 50) land.things.push_back({Thing::kBush, 4, y, 18, 0, 0, hash(1, y)});
@@ -283,19 +286,20 @@ Land build_heath() {
     block(land, 1052, 750, 8);
     // From the stone down the road, east of the camp and up the lower brook to the last mud.
     land.pack.beds = {{1054, 302}, {1132, 302}, {1186, 246}, {1264, 246}, {1318, 286}, {1378, 342}};
-    land.pack.out = {{1220, 370}, {1125, 356}, {1056, 369}, {955, 401}, {879, 449}, {753, 569}, {674, 633}, {576, 690},
+    land.pack.out = {{1220, 370}, {1125, 356}, {1056, 369}, {955, 401}, {879, 449}, {753, 569}, {668, 624}, {588, 682},
                      {498, 752}, {484, 800}, {495, 841}, {529, 876}, {585, 883}, {725, 839}, {830, 790}};
     land.pack.boards = 9;
     // Short hunting grounds on this heath, round the mud, across the sands and along the road.
-    land.pack.rounds[2] = {{674, 633}, {753, 569}, {879, 449}, {955, 401}, {879, 449}, {753, 569}};
-    land.pack.rounds[1] = {{1150, 808}, {1360, 825}, {1500, 924}, {1320, 980}, {1080, 890}};
-    land.pack.rounds[0] = {{720, 812}, {598, 732}, {680, 658}, {812, 699}, {925, 795}};
+    land.pack.rounds[2] = {{674, 633}, {753, 569}, {879, 449}, {955, 401}, {879, 449}, {753, 569}, {634, 648}, {588, 682}, {622, 657}};
+    land.pack.rounds[1] = {{1150, 808}, {1360, 825}, {1500, 924}, {1290, 960}, {1080, 890}};
+    land.pack.rounds[0] = {{790, 800}, {860, 720}, {880, 780}, {860, 830}, {810, 830}};
     // At first light they come back over the lip of the step.
-    land.pack.home = {{830, 790}, {676, 710}, {547, 639}, {483, 591}, {434, 588}, {418, 565}, {420, 538}, {466, 459},
+    land.pack.home = {{830, 790}, {710, 834}, {500, 640}, {492, 591}, {434, 588}, {418, 565}, {420, 538}, {466, 459},
                       {478, 451}, {507, 454}, {560, 494}, {726, 532}, {775, 528}, {894, 432}, {1054, 371}, {1125, 356}, {1220, 370}};
     add_sands(land);
     add_trees(land);
     dig_ditch(land);  // An old crown may still lean over the footpath to the boards.
+    clear_way_into_channel(land);  // Last, because a wider way would move every tree that is chosen after it.
     land.mark_shelter();
     let_it_come_slowly(land);
     return land;

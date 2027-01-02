@@ -254,10 +254,8 @@ int main(int argc, char** argv) {
         reclaim::add_bank(heath, {line, number("bank", 20)});
         heath.mark_shelter();
     }
-    if (given.count("channel")) {
-        reclaim::lay_channel(rules.land, reclaim::channel_of_the_heath());
-        rules.land.mark_shelter();
-    }
+    if (given.count("evening")) rules.place_pack();  // as if the six had walked since dusk
+    if (given.count("below")) rules.hero.low = true;  // under the bridge of the old channel, and not on it
     if (given.count("list")) {
         for (const reclaim::Thing& thing : rules.land.things) printf("%d %.0f %.0f size %.2f look %.2f\n", static_cast<int>(thing.kind), thing.x, thing.y, thing.r, thing.look);
         return 0;

@@ -20,7 +20,7 @@ void Land::mark_shelter() {
     }
 }
 
-double Rules::lee(double x, double y, double c, double s) const {
+double Rules::lee(double x, double y, double c, double s, bool low) const {
     if (land.is_home && Indoors::has(x, y)) return 0;
     double left = 1;
     for (double d = 4; d <= 56; d += kCell) {
@@ -31,7 +31,8 @@ double Rules::lee(double x, double y, double c, double s) const {
         left = smooth(0.55, 1, d / land.shelter[cell]);
         break;
     }
-    if (!land.high.empty() && left > 0) {
+    // Along the floor of the channel its walls lead the wind round every bend.
+    if (!low && !land.high.empty() && left > 0) {
         const double ground = land.height_at(x, y);
         double previous = ground, d = 0;
         // Only a tall hill can reach far. Look less often as the ground recedes.

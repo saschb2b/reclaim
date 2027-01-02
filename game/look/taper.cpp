@@ -1,5 +1,7 @@
 #include "game/look/taper.h"
 
+#include "game/look/old_works.h"
+
 #include <algorithm>
 #include <cmath>
 
@@ -185,7 +187,10 @@ Stand Taper::stand(const Rules& state) const {
     stand.level = kLevelUpper;
     const double foot = y + kFeet;
     stand.spot.y = stand.spot.foot = stand.spot.order = foot;
-    stand.spot.z = lift_ + state.land.height_at(x, y);
+    const bool is_below = state.is_below(hero);
+    stand.spot.z = lift_ + (is_below ? state.land.height_at(hero.x, hero.y, true) : state.land.height_at(x, y, false));
+    // The road of the bridge hides her, also her feet right before it on its far side. What is hidden shines through a little.
+    if (const double deck = OldWorks::deck_order(state.land); is_below || (state.is_low(hero) && y > deck - 24 && y < deck + 22)) stand.spot.order = std::min(foot, deck - 1);
     stand.touch.x = x, stand.touch.y = foot, stand.touch.half = 7, stand.touch.air = stand.touch.parted = lift_;
     for (const Beast& old : state.old) {  // It is wide. Whoever fights at its side stands before it, with all of the blade.
         const bool is_beside = !old.under && old.z <= 0 && y > old.y - kBeside && y < old.y + 1 && length(x - old.x, y - old.y) < 80;

@@ -27,10 +27,10 @@ void boards() {
     Play g;
     g.start_heath();
     g.wind.strong = 0;
-    g.put(698, 700);
-    const auto here = static_cast<size_t>(g.land.at(700, 700));
+    g.put(318, 240);
+    const auto here = static_cast<size_t>(g.land.at(320, 240));
     g.land.ground[here] = Ground::kBoards;
-    check(g.underfoot(700, 700) == Footing::kBoards, "a board has a sound of its own");
+    check(g.underfoot(320, 240) == Footing::kBoards, "a board has a sound of its own");
     for (bool run : {false, true}) {
         g.hero.stride = 30;
         g.hero.run = run ? 1 : 0;
@@ -51,14 +51,14 @@ void underfoot() {
     Play g;
     g.start_heath();
     g.blow(0);
-    const auto here = static_cast<size_t>(g.land.at(700, 700));
+    const auto here = static_cast<size_t>(g.land.at(320, 240));
     g.land.ground[here] = Ground::kGrass;
     g.land.grass[here] = g.land.full[here] = 0.4f;
     Input run{1, 0};
     run.run = true;
     int still = 0, bent = 0, wrong = 0;
     for (int step = 1; step <= 120 * 60; ++step) {
-        g.hero.x = 697.5, g.hero.y = 700, g.hero.dir = 0, g.hero.stride = 30, g.hero.run = 1;
+        g.hero.x = 317.5, g.hero.y = 240, g.hero.dir = 0, g.hero.stride = 30, g.hero.run = 1;
         g.press(run);
         if (g.heard.size() != 1) { wrong++; continue; }
         const Noise& sound = g.heard.front();
@@ -75,12 +75,12 @@ void run_along() {
     Play start;
     start.start_heath();
     start.blow(0);
-    start.put(700, 700);
+    start.put(320, 240);
     for (bool along : {false, true}) {
         int count = 0, longest = 0, total = 0;
         double distance = 0;
         for (int step = 1; step <= 120 * 60; ++step) {
-            if (grass(700, 700, step) < 0.6 || grass(700, 700, step - 1) >= 0.6) continue;
+            if (grass(320, 240, step) < 0.6 || grass(320, 240, step - 1) >= 0.6) continue;
             auto g = start;
             g.time = step / 60.;
             Input run{along ? 1. : 0., along ? 0. : 1.};
@@ -90,7 +90,7 @@ void run_along() {
                 g.press(run);
                 if (grass(g.hero.x, g.hero.y, step + n + 1) < 0.6 || !g.hero.moves) break;
                 if (!g.heard.empty() && g.heard.front().r > 0.45 * carries(g.underfoot(g.hero.x, g.hero.y)) * (1 + g.hero.run) + 1e-6) break;
-                if (++n > longest) longest = n, distance = length(g.hero.x - 700, g.hero.y - 700);
+                if (++n > longest) longest = n, distance = length(g.hero.x - 320, g.hero.y - 240);
             }
             count++, total += n;
         }
@@ -104,8 +104,8 @@ void weather(bool runs, bool gust, bool rain) {
     Play g;
     g.start_heath();
     g.blow(0);
-    g.put(700, 700);
-    g.land.each(700, 700, 80, [&](int cell, double, double) {
+    g.put(320, 240);
+    g.land.each(320, 240, 80, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
         g.land.solid[i] = g.land.shelter[i] = 0;
         g.land.ground[i] = Ground::kGrass;
@@ -113,7 +113,7 @@ void weather(bool runs, bool gust, bool rain) {
     });
     if (rain) g.rain = 1, g.pours = 10;
     if (gust) {
-        while (g.time < 20 && grass(702, 700, static_cast<int>(g.steps())) < 0.62) g.time += 1. / 60;
+        while (g.time < 20 && grass(322, 240, static_cast<int>(g.steps())) < 0.62) g.time += 1. / 60;
     } else g.wind.strong = 0, g.time = 1;  // A quiet part of the wave as well as still air.
     g.hero.stride = 30;
     g.hero.run = runs ? 1 : 0;
@@ -148,28 +148,29 @@ void after_a_knock() {
     g.start_heath();
     g.blow(-kPi / 2);
     g.wind.strong = 0.6;
-    g.land.each(700, 700, 80, [&](int cell, double, double) {
+    g.land.each(320, 240, 80, [&](int cell, double, double) {
         const size_t i = static_cast<size_t>(cell);
         g.land.solid[i] = 0;
         g.land.ground[i] = Ground::kStraw;
     });
-    g.put(700, 700);
+    g.put(320, 240);
+    while (g.time < 20 && beyond::GustWave::at(320, 240, static_cast<float>(g.steps()), 0, -1) > 0.3f) g.time += 1. / 60;  // A gust would cover her steps.
     g.wolves.resize(1);
     Beast& wolf = g.wolves.front();
-    wolf.x = 700, wolf.y = 744, wolf.post = {700, 744}, wolf.dir = kPi / 2;
+    wolf.x = 320, wolf.y = 284, wolf.post = {320, 284}, wolf.dir = kPi / 2;
     wolf.state = Beast::kAlert, wolf.sign = Beast::kHeard, wolf.suspects = 0.6;
-    wolf.aim = {700, 810}, wolf.has_aim = true;
+    wolf.aim = {320, 350}, wolf.has_aim = true;
     wolf.t = 1.5;
-    wolf.ear.listen({{700, 810, 140, true}}, wolf, false, 0);
+    wolf.ear.listen({{320, 350, 140, true}}, wolf, false, 0);
     wolf.ear.left = 0.01;
     g.press({});
-    check(!wolf.ear.drawn && wolf.y > 744, "when the ear is free it still walks to the stone");
+    check(!wolf.ear.drawn && wolf.y > 284, "when the ear is free it still walks to the stone");
     g.hero.stride = 30;
     g.press({1, 0});
-    check(wolf.ear.left > 0 && wolf.aim.y == 810, "one step cannot give her place away after the knock");
+    check(wolf.ear.left > 0 && wolf.aim.y == 350, "one step cannot give her place away after the knock");
     g.hero.stride = 30;
     g.press({1, 0});
-    check(wolf.ear.follows && wolf.aim.y == 700, "two steps bring it round");
+    check(wolf.ear.follows && wolf.aim.y == 240, "two steps bring it round");
 }
 
 // The same crossing, once in the open, once on dry stubble and once in tall cover.
@@ -181,7 +182,7 @@ void pass(bool night, double high) {
         g.start_heath();
         g.clock = night ? 0.75 : 0.2;
         g.blow(-kPi / 2);
-        g.land.each(700, 700, 230, [&](int cell, double, double) {
+        g.land.each(320, 240, 230, [&](int cell, double, double) {
             const size_t j = static_cast<size_t>(cell);
             g.land.solid[j] = g.land.shelter[j] = 0;
             g.land.ground[j] = high ? Ground::kGrass : Ground::kPath;
@@ -189,11 +190,11 @@ void pass(bool night, double high) {
         });
         g.wolves.resize(1);
         Beast& w = g.wolves.front();
-        w.x = w.y = 700, w.post = {700, 700}, w.wind = g.wind.a;
+        w.x = 320, w.y = 240, w.post = {320, 240}, w.wind = g.wind.a;
         w.state = night ? Beast::kGuard : Beast::kSleep;
         w.dir = i % 2 ? kPi : kPi / 2;
         w.t = 0;
-        g.put(550, 675 - i / 2);
+        g.put(170, 215 - i / 2);
         g.hero.stride = i * 0.75;
         bool first = true, hunted = false;
         for (int t = 0; t < 300; t++) {
