@@ -357,7 +357,7 @@ void LandModel::paint(Piece& piece, const Pixels& base, const GroundPlan& plan) 
                 mud = mix(mud, tone(0xBFB496), 0.55 * smooth(0.62, 0.80, noise(x / 46, y / 46, 36)));  // salt
                 // Between its pieces one sees down to what has not dried. Here and there the wind has filled that with dust.
                 const double dust = smooth(0.50, 0.66, noise(x / 23, y / 16, 678) + 0.25 * (fine - 0.5));
-                mud = mix(mud, mix(tone(0x4A3A2B), tone(0xA08C6A), 0.85 * dust), smooth(2, 7, inside));
+                mud = mix(mud, mix(tone(0x4A3A2B), tone(0xA08C6A), 0.85 * dust), smooth(3, 10, inside));
                 a = mix(a, mud, bed);
                 b = mix(b, tone(0x4B4A2E), 0.75 * smooth(-9, -2, inside));  // wet soil at the shore
                 b = mix(b, mix(tone(0xA8935F), tone(0x5E5A3E), smooth(2, 20, inside)), bed);
@@ -566,13 +566,14 @@ void LandModel::build(size_t number) {
     const auto dry_at = [&](double x, double y) {
         const double bed = water_at(x, y).inside;
         if (land_.is_home || bed < 0.5 || land_.boards.lift(x, y) > 0) return 0.0;
-        if (!land_.shores_lost) return first_.awake && come(first_) >= coming_at(x, y).water ? 0.0 : smooth(1, 9, bed);
+        if (!land_.shores_lost) return first_.awake && come(first_) >= coming_at(x, y).water ? 0.0 : smooth(1, 12, bed);
         const double now = inside_now(x, y, land_.shores_lost);
         return now > -1 || now > bed - 1 ? 0.0 : smooth(1, 6, bed) * (1 - smooth(0.34, 0.80, way_down(x, y, bed, now)));
     };
+    constexpr double kAtShore = 0.42, kFarOut = 0.85;  // Where it has been dry for long the pieces are larger.
     constexpr float kMud = 50000;  // Until all of them have their place in the mesh, each has its number there.
     std::vector<Corners> mud;
-    for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, dry_at)) {
+    for (const MudPlate& plate : mud_plates(model->left, model->top, model->right, model->bottom, land_.shores_lost ? kAtShore : kFarOut, dry_at)) {
         const double across = (plate.x - piece.left) / kCell + kAround, down = (plate.y - piece.top) / kCell + kAround;
         const int column = static_cast<int>(across), row = static_cast<int>(down);
         const float* const at = &ground.form.heights[static_cast<size_t>(row * (columns + 2 * kAround + 1) + column)];

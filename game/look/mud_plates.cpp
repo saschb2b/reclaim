@@ -52,6 +52,21 @@ Dot bent(const Dot& at) {
     return {x + 7.0 * (noise(x / 15, y / 15, 664) - 0.5) + 1.5 * (noise(x / 3.1, y / 3.1, 665) - 0.5), y + 7.0 * (noise(x / 15, y / 15, 666) - 0.5) + 1.5 * (noise(x / 3.1, y / 3.1, 667) - 0.5)};
 }
 
+// A corner has crumbled, and a pointed one more than a blunt one.
+Outline worn(const Outline& outline) {
+    Outline to;
+    for (size_t i = 0; i < outline.size(); i++) {
+        const Dot &before = outline[(i + outline.size() - 1) % outline.size()], &here = outline[i], &next = outline[(i + 1) % outline.size()];
+        const double back_x = before.x - here.x, back_y = before.y - here.y, on_x = next.x - here.x, on_y = next.y - here.y, back = length(back_x, back_y), on = length(on_x, on_y);
+        if (back < 0.2 || on < 0.2) continue;
+        const double pointed = (back_x * on_x + back_y * on_y) / back / on;  // 1 for a needle, and less than 0 for what is blunt
+        const double off = 0.10 + 2.2 * smooth(0.45, 0.97, pointed) + 0.25 * std::pow(hash(here.x, here.y, 679), 3);
+        const double at_back = std::min(off / back, 0.45), at_on = std::min(off / on, 0.45);
+        to.push_back({here.x + back_x * at_back, here.y + back_y * at_back}), to.push_back({here.x + on_x * at_on, here.y + on_y * at_on});
+    }
+    return to;
+}
+
 // Breaks a piece across its longest way until it is small enough. How small that is differs from one to the next.
 void split(const Outline& outline, double number, int depth, std::vector<std::pair<Outline, double>>& to) {
     const Middle middle = middle_of(outline);
@@ -76,7 +91,9 @@ double way_down(double x, double y, double bed, double now) {
     return clamp(bed / std::max(bed - now, 1.0) + 0.22 * (noise(x / 21, y / 15, 65) - 0.5) + 0.10 * (noise(x / 17, y / 17, 32) - 0.5), 0, 1);
 }
 
-std::vector<MudPlate> mud_plates(double left, double top, double right, double bottom, const std::function<double(double x, double y)>& dry_at) {
+std::vector<MudPlate> mud_plates(double left, double top, double right, double bottom, double size, const std::function<double(double x, double y)>& dry_there) {
+    left /= size, top /= size, right /= size, bottom /= size;
+    const auto dry_at = [&](double x, double y) { return dry_there(x * size, y * size); };
     std::vector<MudPlate> plates;
     std::vector<std::pair<Outline, double>> pieces;
     for (double row = std::floor(top / kHigh) - 2; (row - 1) * kHigh < bottom; row++) {
@@ -95,8 +112,9 @@ std::vector<MudPlate> mud_plates(double left, double top, double right, double b
             }
             pieces.clear();
             if (outline.size() >= 3) split(outline, std::floor(hash(column, row, 674) * 4096), 0, pieces);
-            for (const auto& [piece, own] : pieces) {
+            for (const auto& [sharp, own] : pieces) {
                 constexpr double kStep = 2.9;
+                const Outline piece = worn(sharp);
                 Outline around;
                 for (size_t i = 0; i < piece.size(); i++) {
                     const Dot &a = piece[i], &b = piece[(i + 1) % piece.size()];
@@ -109,8 +127,9 @@ std::vector<MudPlate> mud_plates(double left, double top, double right, double b
                 if (around.size() < 4 || middle.area < 5 || middle.x < left || middle.x >= right || middle.y < top || middle.y >= bottom) continue;
                 MudPlate plate;
                 plate.x = middle.x, plate.y = middle.y, plate.own = own, plate.dry = dry_at(middle.x, middle.y);
-                if (plate.dry <= 0.02 || hash(own, 1, 675) < 0.035) continue;  // Here and there one has crumbled, or the wind has taken it.
+                if (plate.dry <= 0.02 || hash(own, 1, 675) < 0.03 + 0.75 * std::pow(1 - plate.dry, 2)) continue;  // Here and there one has crumbled, or the wind has taken it.
                 for (const Dot& dot : around) plate.out_x.push_back(dot.x - middle.x), plate.out_y.push_back(dot.y - middle.y);
+                plate.x *= size, plate.y *= size, plate.size = size;
                 plates.push_back(std::move(plate));
             }
         }
@@ -120,23 +139,47 @@ std::vector<MudPlate> mud_plates(double left, double top, double right, double b
 
 void add_mud_plate(const MudPlate& plate, double z, Corners& to) {
     ModelSpace space;
-    space.corner = {plate.x, plate.y, z}, space.right = {1, 0, 0}, space.down = {0, 1, 0}, space.out = {0, 0, 1};
+    space.corner = {plate.x, plate.y, z}, space.right = {plate.size, 0, 0}, space.down = {0, plate.size, 0}, space.out = {0, 0, plate.size};
     Modeller there(space, true, to);
     const auto own = [&](int which) { return hash(plate.own, which, 676); };
     // They are all of one mud. Some have a little more sand in them, and some lie in the dust.
-    const Modeller::Paint paint = painted(own(0) < 0.30 ? PaintBox::kDaubDark : PaintBox::kDrift, Matter::kEarth, 1, 1);
-    const double high = lerp(0.25, 1.15 + 0.75 * own(1), plate.dry), curl = plate.dry * (0.10 + 0.45 * own(2) * own(2)), dent = plate.dry * (0.10 + 0.35 * own(3)), light = 0.90 + 0.16 * own(4);
-    const double tilt_x = 0.09 * (own(5) - 0.5) * plate.dry, tilt_y = 0.09 * (own(6) - 0.5) * plate.dry;
+    const Modeller::Paint paint = painted(own(0) < 0.35 ? PaintBox::kDaubDark : own(0) < 0.55 ? PaintBox::kBoulder : PaintBox::kDrift, Matter::kEarth, 1, 1);
+    double most = 1;
+    for (size_t i = 0; i < plate.out_x.size(); i++) most = std::max(most, length(plate.out_x[i], plate.out_y[i]));
+    const double high = lerp(0.15, 1.0 + 0.7 * own(1), plate.dry), curl = plate.dry * (0.10 + 0.35 * own(2) * own(2)), dent = plate.dry * (0.10 + 0.30 * own(3)), light = 0.86 + 0.20 * own(4);
+    const double tilt_x = 0.7 * (own(5) - 0.5) * plate.dry / most, tilt_y = 0.7 * (own(6) - 0.5) * plate.dry / most;
     const int corners = static_cast<int>(plate.out_x.size());
+    constexpr double kInside = 1.5;
     // From its foot, which lies under the edge, over that into the dent
     there.lit_surface(corners, 4, paint, false, [&](int column, int row) {
-        constexpr double kIn[] = {0.45, 0, 0.22, 1.5}, kLight[] = {0.22, 0.60, 1, 1, 0.97};
+        constexpr double kIn[] = {0.45, 0, 0.22, kInside}, kLight[] = {0.22, 0.60, 1, 1, 0.97};
         const size_t at = static_cast<size_t>(column % corners);
         const double far = std::max(length(plate.out_x[at], plate.out_y[at]), 0.01), part = row == 4 ? 0 : std::max(1 - kIn[row] / far, 0.35);
         const double x = plate.out_x[at] * part, y = plate.out_y[at] * part, lifts = curl * (0.5 + noise((plate.x + x) / 4, (plate.y + y) / 4, 677));
         const double up = row == 0 ? -0.2 : high + x * tilt_x + y * tilt_y + (row == 1 ? lifts - 0.40 * std::min(high, 1.0) : row == 2 ? lifts : row == 3 ? 0.2 * lifts - 0.3 * dent : -dent);
         return Modeller::Lit{{x, y, up}, kLight[row] * light};
     });
+    // The youngest cracks begin at the edge of a large one and have not come far.
+    const int young = most < 5 || plate.dry < 0.4 ? 0 : static_cast<int>(3.2 * own(7));
+    for (int i = 0; i < young; i++) {
+        const size_t at = static_cast<size_t>(own(10 + i) * corners) % plate.out_x.size();
+        const double from_x = plate.out_x[at], from_y = plate.out_y[at], far = length(from_x, from_y), until = 0.25 + 0.5 * own(20 + i), side_x = -from_y / far, side_y = from_x / far, bends = (own(30 + i) - 0.5) * 2.6;
+        there.lit_surface(3, 1, painted(PaintBox::kUmber, Matter::kEarth, 1, 1), false, [&](int column, int row) {
+            const double along = column / 3.0, part = lerp(1 - 0.3 / far, until, along), wide = 0.34 * (1 - along) + 0.05, aside = bends * std::sin(along * 2.6) + 0.6 * (hash(own(30 + i), column, 680) - 0.5) * (column > 0) + (row ? wide : -wide) * 0.5;
+            const double x = from_x * part + side_x * aside, y = from_y * part + side_y * aside, in = clamp((1 - part) * far / kInside, 0, 1);
+            return Modeller::Lit{{x, y, high + x * tilt_x + y * tilt_y + (in < 1 ? lerp(curl, -0.3 * dent + 0.2 * curl, in) : lerp(-dent, -0.3 * dent, part)) + 0.07}, 0.55};
+        });
+    }
+    // Crumbs of it lie in the cracks beside it.
+    const int crumbs = plate.dry < 0.3 ? 0 : static_cast<int>(2.4 * own(8));
+    for (int i = 0; i < crumbs; i++) {
+        const size_t at = static_cast<size_t>(own(40 + i) * corners) % plate.out_x.size();
+        const double far = length(plate.out_x[at], plate.out_y[at]), out = 1 + (0.5 * own(50 + i) - (own(60 + i) < 0.3 ? 2.0 : 0)) / far, r = 0.25 + 0.5 * own(70 + i) * own(70 + i), x = plate.out_x[at] * out, y = plate.out_y[at] * out, up = out < 1 ? high - 0.05 : 0;
+        there.lit_surface(4, 2, paint, false, [&](int column, int row) {
+            const double turn = kTau * (column % 4 + 0.6 * hash(own(80 + i), column % 4, 681)) / 4, wide = row == 0 ? r : row == 1 ? 0.7 * r : 0;
+            return Modeller::Lit{{x + std::cos(turn) * wide, y + std::sin(turn) * wide, up + (row == 0 ? 0 : 0.9 * r)}, (row == 0 ? 0.5 : 1.04) * light};
+        });
+    }
 }
 
 }  // namespace reclaim
