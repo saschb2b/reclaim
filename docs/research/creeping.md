@@ -28,6 +28,7 @@ Not found: what the makers say about the proportions of a child in a game seen f
 - **From above a child is a ball of hair.** So a parting shows skin from the brow to the neck, and two plaits stick out to the sides.
 - **The jam** is a red shape round her whole mouth. Spots as small as real ones were gone at the size of the game.
 - **The hand on Gran's shoulder** lies there for as long as the button is held. It can only lie right from one spot, so the rules lead Taper to it. It is her left hand, the one on the camera's side.
+- **The burnt side is at the back.** The hat has always had it, and nobody explains it. So the whole side lies over her eyes, and from the gate one sees her white hair below the black edge.
 - **The same hat** is as large on her as on Gran. So it comes down to her shoulders, and her hands look for her.
 
 ## What we expect
