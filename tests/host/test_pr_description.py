@@ -155,9 +155,9 @@ class ProgramTests(unittest.TestCase):
         for piece in ('[', '![', '![a](', '<!--', '-->', '|', '| - ', '#1, ', 'fixes #1, #2 and ', '`', '```\n', '~~~', '**', '- [x] ', '<', 'https://', '\n#', ' ', '\n', '_*', '](', 'a'):
             for text in (piece * (most // len(piece)), EXAMPLE + piece * ((most - len(EXAMPLE)) // len(piece))):
                 with self.subTest(piece=piece):
-                    begun = time.monotonic()
+                    begun = time.process_time()  # its own work, so that a full computer makes no difference
                     script.check(script.Request(TITLE, text, VIEW))
-                    self.assertLess(time.monotonic() - begun, 4)
+                    self.assertLess(time.process_time() - begun, 4)
 
     def test_words_of_the_writer_stay_words(self):
         self.assertEqual(script.quote('a `b`\n@everyone <img>\x1b[31m'), '`a b @everyone <img> [31m`')
