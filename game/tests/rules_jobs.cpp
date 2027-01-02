@@ -26,7 +26,19 @@ void round(bool wet, double wind) {
     check(j.hands() == (wet ? Person::kWatchesWheel : Person::kGreases) && near(j, 446, 957) < 16, "within reach of the axle, hands clear of a turning wheel");
     check(t.hands() == Person::kChecksFold && near(t, 352, 800) < 18, "he still looks in on dry ground");
     const auto gathered = [&] {
-        return g.sheep.size() == 4 && std::all_of(g.sheep.begin(), g.sheep.end(), [&](const Sheep& one) { return near(one, 352, 800) < 32; });
+        if (g.sheep.size() != 4) return false;
+        int apart = 0;
+        for (const Sheep& s : g.sheep) {
+            if (s.goes || near(s, kFold.x, kFold.y) > 76 || s.y < t.y + 10) return false;
+            double closest = 80;
+            for (const Sheep& other : g.sheep) if (&s != &other) {
+                if (std::abs(turn(s.dir, other.dir)) < 0.4) return false;
+                closest = std::min(closest, near(s, other.x, other.y));
+            }
+            if (closest < 22) return false;
+            if (closest > 34) apart++;
+        }
+        return apart == 1;
     };
     check(wet ? gathered() : g.sheep.empty(), "the sheep sleep beside the camp once the pasture is green");
     g.run(23);

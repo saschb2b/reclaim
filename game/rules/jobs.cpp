@@ -58,13 +58,17 @@ bool Rules::at_work(Person& one, double dt) {
 bool Rules::move_flock(Sheep& one, double dt) {
     const double now = since_dawn();
     if (wake < 0.3) return false;
-    const Point bed{kFold.x + 17 * (one.look % 2), kFold.y + 17 * (one.look / 2)};
+    // Leave a body length of grass between the three and the last one, towards the bridge.
+    constexpr struct { double x, y, facing; } kBeds[] = {{1, 4, 0.62}, {32, -2, -1.05}, {17, 26, 2.92}, {69, 18, -2.54}};
+    const auto& spot = kBeds[static_cast<unsigned>(one.look) % std::size(kBeds)];
+    const Point bed{kFold.x + spot.x, kFold.y + spot.y};
     if (now >= kOut && now < kBack) {
         if (one.to.x == bed.x && one.to.y == bed.y) one.to = one.home, one.goes = true, one.t = 24;
         return false;
     }
     one.to = bed;
     one.goes = walk_to(one, bed.x, bed.y, 17, dt, kOnFoot, 5) >= 3;
+    if (!one.goes) one.dir = spot.facing;
     return true;
 }
 
