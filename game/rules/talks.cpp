@@ -42,11 +42,12 @@ constexpr Row kRows[] = {row(Person::kOkka, yard_lines::kAtFire), row(Person::kO
                          row(Person::kHer, yard_lines::kGotYou, kRuns), row(Person::kHer, yard_lines::kTooBig, kRuns), row(Person::kHer, yard_lines::kHorse, kRuns),
                          row(Person::kHer, yard_lines::kUncle, kRuns), row(Person::kHer, yard_lines::kRain, kRuns), row(Person::kHer, yard_lines::kMyTurn, kRuns),
                          row(Person::kHer, yard_lines::kTree, kRuns), row(Person::kHer, yard_lines::kMoved, kRuns), row(Person::kHer, yard_lines::kSways, kRuns), row(Person::kHer, yard_lines::kShoulder, kRuns),
-                         row(Person::kTjark, yard_lines::kAtGate, kRuns),
+                         row(Person::kFenna, yard_lines::kHalfBarrel, kRuns),
                          row(Person::kHer, yard_lines::kAtTheGate, kAcross), row(Person::kHer, yard_lines::kDidYouLook, kAcross), row(Person::kHer, yard_lines::kLooked, kAcross),
                          row(Person::kHer, yard_lines::kBroom, kAcross), row(Person::kHer, yard_lines::kHat, kAcross), row(Person::kHer, yard_lines::kBasket, kRuns),
                          row(Person::kHer, yard_lines::kNeverLooked, kRuns), row(Person::kFenna, yard_lines::kStoneInHand, kRuns), row(Person::kFenna, yard_lines::kWoodBack, kRuns),
-                         row(Person::kHer, yard_lines::kAshes, kRuns), row(Person::kHer, yard_lines::kSlippery, kRuns), row(Person::kHer, yard_lines::kHens, kRuns)};
+                         row(Person::kHer, yard_lines::kAshes, kRuns), row(Person::kHer, yard_lines::kSlippery, kRuns), row(Person::kHer, yard_lines::kHens, kRuns),
+                         row(Person::kTjark, yard_lines::kHarmsBottle, kRuns)};
 static_assert(std::size(kRows) == Talk::kMany);
 
 constexpr double kBreath = 0.3;  // between two lines
@@ -142,6 +143,7 @@ void Rules::begin_step() {
 void Rules::end_step() {
     const Talk::Step& now = *talk.now();
     if (now.kind == Talk::Step::kPushes) stool = 1;
+    if (now.kind == Talk::Step::kTiesBottle) story.told |= Story::kBottle;
     if (now.kind == Talk::Step::kWalksRound) {
         Person& person = people[static_cast<size_t>(talk.who)];
         person.x = talk.start.x, person.y = talk.start.y;
@@ -158,7 +160,10 @@ int Rules::who_does(const Talk::Step& step) const {
 }
 
 // A hit ends it as well (hurt_hero).
-bool Rules::is_away() const { return !talk.runs() && length(hero.x - talk.from.x, hero.y - talk.from.y) > kStepAway; }
+bool Rules::is_away() const {
+    if (talk.at_gate()) return length(hero.x - Gate::kHarm.x, hero.y - Gate::kHarm.y) > 40;
+    return !talk.runs() && length(hero.x - talk.from.x, hero.y - talk.from.y) > kStepAway;
+}
 
 // Returns whether the press belonged to the talk.
 bool Rules::step_talk(double dt, bool use) {
@@ -179,6 +184,9 @@ bool Rules::step_talk(double dt, bool use) {
         }
         if (use) saying = {};
         if (use || talk.t >= talk.lasts()) end_step();
+        break;
+    case Talk::Step::kTiesBottle:  // He needs her bag within reach for the whole knot.
+        if (is_away()) return talk = {}, false;
         break;
     case Talk::Step::kSilent:
         if (is_away()) {  // It begins again when she is back, unless nothing comes after it.

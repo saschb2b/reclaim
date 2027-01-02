@@ -1,4 +1,5 @@
 // Both hands go through the game's own buttons. Vary which foot she starts on in each direction.
+#include <algorithm>
 #include <cstdio>
 
 #include "game/bench_walk.h"
@@ -257,8 +258,10 @@ bool leave(bool keys) {
         bool wrong = false, gate = false, heard = false, table = false, coals = false;
         int swept = 0;
         double room = 1000;
-        for (int i = 0; i < 5400 && g.opening != State::kJourney; ++i) {
+        for (int i = 0; i < FirstGame::kLimit && g.opening != State::kJourney; ++i) {
             Input in = walk.press(b);
+            // The film reads every line. Here try a different quick reader on each visit.
+            if (g.talk.at_gate() && g.talk.now()->kind == Talk::Step::kSays) in.act = g.talk.t >= seed / 60.;
             if (i == seed) in.sweep = in.stone = true;
             if (i == seed + 210) in.sweep = true;  // no broom yet
             press(devices, keys, in);
@@ -289,7 +292,7 @@ bool leave(bool keys) {
                         if (&one != &other) room = std::min(room, length(one.x - other.x, one.y - other.y));
                 }
             }
-            if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && !g.knife))) wrong = true;
+            if (g.at_bench && ((!g.broom && swept) || (g.hero.jar && !swept) || (gate && (!g.knife || !g.has_ember() || !g.has_bottle())))) wrong = true;
         }
         if (seed == 1 || room < 24) std::printf("closest at the fire %.1f pixels\n", room);
         if (!wrong && room >= 24 && room < 30 && table && coals && gate && swept >= 4 && heard && g.stool == 1 && g.opening == State::kJourney) passed++;
@@ -302,6 +305,80 @@ bool leave(bool keys) {
     devices.stop();
     std::printf("%s from the empty bench through Okka: %d/40 in %.2f seconds\n", keys ? "keys" : "pad", passed, tick / 2400.);
     return passed == 40;
+}
+
+// There is no order to her errands. Stop the conversation after each line and leave in the middle of the knot.
+bool last_morning() {
+    Input take, hold;
+    take.act = hold.hold = true;
+    int order[] = {0, 1, 2};
+    constexpr Point at[] = {{290, 172}, {320, 176}, {402, 191}};
+    int orders = 0, lines = 0, tied = 0;
+    do {
+        Bench b;
+        b.open(State::kAutumn);
+        auto& g = b.game;
+        auto& h = g.hero;
+        h.sits = false;
+        h.x = 716, h.y = Bench::kGate.y;
+        b.play({});
+        if (g.talk.on() || g.gate || g.has_bottle()) return false;
+        if (!orders) {
+            h.x = Gate::kWell.x - 16, h.y = Gate::kWell.y;
+            for (int i = 1; i < 60 * Gate::kLift; i++) b.play(hold);
+            b.play({});
+            if (g.hens_watered() || g.hold) return false;
+            for (int lift = 0; lift < 2; lift++) {
+                for (int i = 0; i < 60 * Gate::kLift; i++) b.play(hold);
+                if (g.drew_water != (lift == 0) || !g.hens_watered()) return false;
+                b.play({});
+            }
+        }
+        for (int item : order) {
+            h.x = at[item].x, h.y = at[item].y;
+            b.play(take);
+            if (!(item == 0 ? h.jar : item == 1 ? g.has_ember() : g.knife)) return false;
+            if (h.jar && !(g.has_ember() && g.knife)) {
+                h.x = 716, h.y = Bench::kGate.y;
+                b.play({});
+                if (!g.talk.at_gate() && !g.has_bottle()) return false;
+                for (int i = 0; i < 600 && !g.has_bottle(); i++) b.play(take);
+                for (int i = 0; i < 120; i++) b.play(take);
+                if (g.gate || !g.has_bottle()) return false;
+            }
+        }
+        if (g.broom || g.hens_watered() != !orders) return false;
+        h.x = 716, h.y = Bench::kGate.y;
+        b.play({});
+        for (int step = 0; step < 60 && g.talk.on(); step++) {
+            const auto one = *g.talk.now();
+            const auto which = g.talk.which;
+            const int index = g.talk.step;
+            if (one.kind == Talk::Step::kSilent) {
+                for (int i = 0; i < 180 && g.talk.step == index; i++) b.play({});
+                continue;
+            }
+            const bool knot = one.kind == Talk::Step::kTiesBottle;
+            if (knot && g.has_bottle()) return false;
+            for (int i = 0; i < 18; i++) b.play({-1, 0});
+            if (g.talk.on() || g.talked[which] != index + !knot) return false;
+            if (!knot && (g.saying.text != one.text || !g.saying.there())) return false;
+            for (int i = 0; i < 900 && g.saying.there(); i++) b.play({});
+            if (g.talk.on() || g.saying.there()) return false;
+            for (int i = 0; i < 18; i++) b.play({1, 0});
+            if (knot) {
+                if (!g.talk.on() || g.talk.step != index || g.has_bottle()) return false;
+                for (int i = 0; i < 200 && !g.has_bottle(); ++i) b.play({});
+                if (!g.has_bottle()) return false;
+                ++tied;
+            } else ++lines;
+        }
+        for (int i = 0; i < 120; ++i) b.play({});
+        if (g.gate != 1 || !g.has_bottle() || !Gate::is_open(g.land) || g.talk.on()) return false;
+        ++orders;
+    } while (std::next_permutation(order, order + 3));
+    std::printf("Gate open in %d orders. Left on %d lines and during %d knots.\n", orders, lines, tied);
+    return orders == 6 && lines == 2 * (Talk::steps_of(Talk::kHalfBarrel) + Talk::steps_of(Talk::kHarmsBottle) - 3) && tied == 2;
 }
 
 bool film(bool keys) {
@@ -388,6 +465,7 @@ bool holds_on() {
 int main() {
     const bool turns = morning(true), straight = morning(false);
     std::printf("three catches and a wait, with a look %d, without %d\n", turns, straight);
+    if (!last_morning()) return std::puts("last morning failed"), 1;
     bool ok = waits() && read_at_leisure() && turns && straight && holds_on();
     for (bool keys : {false, true}) {
         ok &= film(keys);

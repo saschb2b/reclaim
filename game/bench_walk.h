@@ -88,14 +88,14 @@ struct BenchWalk {
 
 // Come back once for jam, then stop at the sound of the straw. Run after the hat where it lands.
 struct FirstGame {
-    static constexpr int kLimit = 8 * 60 * 60;  // eight minutes including the time to read each reply
+    static constexpr int kLimit = 11 * 60 * 60;  // eleven minutes including the time to read each reply
     BenchWalk hands;
     int wait = 0;
     bool again = false;
     int wait_stone = 0, touched = 0, behind = 0, peeks = 0;
     int looks = 3;
     bool holds = false;
-    int along = 0, watch = 0;
+    int along = -1, watch = 0;
     Input follow(Point here, Point there) {
         const double x = there.x - here.x, y = there.y - here.y, far = length(x, y);
         if (far <= 3) {
@@ -113,9 +113,11 @@ struct FirstGame {
             if (watch < 200) in.x = looks && ((watch >= 50 && watch < 92) || watch > 150) ? 1 : 0;
             else in.act = true, watch = 0;
         } else if (!g.broom) {
-            if (watch > 60) in.act = true, watch = 0;
-        } else if (along < 4) {
-            if (watch == 35) in.sweep = true;
+            if (h.y < 286) in.x = in.y = 0.7;
+            else if (watch > 60) in.act = true, watch = 0;
+        } else if (along < 0) return follow({h.x, h.y}, {267, 263});
+        else if (along < 4) {
+            if (watch == 35) in.sweep = true, in.x = 1;
             if (watch > 70) return follow({h.x, h.y}, {298. + along * 32, 263});
         } else if (along < 9) {
             constexpr Point way[] = {{470, 260}, {470, 193}, {393, 191}, {290, 191}, {290, 172}};
@@ -125,7 +127,7 @@ struct FirstGame {
         } else if (along < 12) {
             constexpr Point way[] = {{290, 190}, {320, 190}, {320, 176}};
             return follow({h.x, h.y}, way[along - 9]);
-        } else if (!g.hearth_lit && !g.knife) {
+        } else if (!g.has_ember()) {
             if (watch > 55) in.act = true, watch = 0;
         } else if (along == 12) return follow({h.x, h.y}, {320, 191});
         else if (along == 13) return follow({h.x, h.y}, {402, 191});
@@ -133,7 +135,7 @@ struct FirstGame {
             if (watch > 55) in.act = true, watch = 0;
         } else if (along == 14) return follow({h.x, h.y}, {470, 196});
         else if (along == 15) return follow({h.x, h.y}, {470, 296});
-        else if (!g.talked[Talk::kAtGate] || g.gate == 1) in.x = 1;
+        else if (h.x < Bench::kGate.x - 20 || g.gate == 1) in.x = 1;
         return in;
     }
     int bank = 0, pause = 0;

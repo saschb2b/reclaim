@@ -28,12 +28,12 @@ struct WalkHome {
 struct Bench {
     enum Round { kSix, kAgain, kTwelve, kGrown, kSwapped, kDone } round = kSix;
     enum Caught { kClear, kJam, kFeet } caught = kClear;
-    static constexpr Point kSeat = kHouse.bench, kGate{734, 296}, kClayGate{744, 266}, kWood{320, 304};
+    static constexpr Point kSeat = kHouse.bench, kGate = Gate::kHarm, kClayGate{744, 266}, kWood{320, 304};
     static constexpr double kReach = 30;
     // From here her hand lies on Gran's shoulder, and nowhere else: docs/research/creeping.md. Nothing stands between it and kBeside.
     static constexpr Point kShoulder{kSeat.x + 5.6, kSeat.y + 5.2}, kBeside{kSeat.x + 16, kSeat.y + 8};
     using Print = State::Print;
-    static constexpr Point kBroom{268, 264}, kJar = Indoors::at(-58.4, -64.4), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
+    static constexpr Point kBroom{kWoodPile.x - 24, kWoodPile.y - 10}, kJar = Indoors::at(-58.4, -64.4), kCoals = Indoors::at(-16, -64), kKnife = Indoors::at(78, -34), kGap{402, 1152};
     Rules game;
     Body gran;
     Ear ear;
@@ -70,6 +70,7 @@ private:
     void later(Input input);
     void leaves();
     void autumn(Input input);
+    void at_cart();
     void river();
     void twelve(Input input);
     void grown(Input input);

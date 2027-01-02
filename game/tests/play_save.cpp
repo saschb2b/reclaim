@@ -228,10 +228,36 @@ bool yard(const std::string& path) {
     take.act = true;
     b.play(take);
     if (b.game.jar.is_down || !b.game.hero.jar) return false;
+    // The string is still in Harm's hand when the game stops. The bucket has already come up once.
+    auto& h = b.game.hero;
+    h.x = Gate::kWell.x - 16, h.y = Gate::kWell.y;
+    Input hold;
+    hold.hold = true;
+    for (int i = 0; i < 60 * Gate::kLift; i++) b.play(hold);
+    h.x = Bench::kGate.x - 18, h.y = Bench::kGate.y;
+    for (int i = 0; i < 600 && (!b.game.talk.on() || b.game.talk.now()->kind != Talk::Step::kTiesBottle); i++) b.play(take);
+    for (int i = 0; i < 90; i++) b.play({});
+    if (!save.write(b.game) || save.load(morning.game) != Read::kReady) return false;
+    morning.open(morning.game.opening);
+    if (!morning.game.hens_watered() || morning.game.has_bottle() || !morning.game.talk.on() ||
+        morning.game.talk.now()->kind != Talk::Step::kTiesBottle || morning.game.talk.t != b.game.talk.t) return false;
+    for (int i = 0; i < 92; i++) morning.play({});
+    if (!morning.game.has_bottle() || !save.write(morning.game) || save.load(b.game) != Read::kReady) return false;
+    b.open(b.game.opening);
+    if (!b.game.has_bottle() || b.game.gate || !b.game.talk.on() || b.game.talk.now()->kind != Talk::Step::kSays) return false;
+    // Before the cart only Harm stood there. An open gate stays open.
+    b.game.people.resize(1);
+    b.game.talk = {};
+    b.game.gate = 1;
+    b.game.knife = true;
+    b.game.story.told = 0;
+    if (!save.write(b.game) || save.load(morning.game) != Read::kReady) return false;
+    morning.open(morning.game.opening);
+    if (!morning.game.has_ember() || !morning.game.has_bottle() || !Gate::is_open(morning.game.land)) return false;
     morning.open(State::kRiver);
     Rules river;
     return save.write(morning.game) && save.load(river) == Read::kReady && river.opening == State::kRiver &&
-           river.hero.jar && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
+           river.hero.jar && river.has_bottle() && river.hero.x == Bench::kGap.x && river.waits_for_okka && !river.is_home();
 }
 
 // Left in the middle of a talk, it goes on in the same step.

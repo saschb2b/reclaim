@@ -444,6 +444,7 @@ It begins when Taper comes near the gate with the jar. Outside stands the cart. 
 
 Imke looks at the jar for a little too long. Then she looks at her barrels.
 
+> *Silence 2 s*
 > **Imke:** That's kind of you. I don't know if I can come again before winter.
 > **Imke:** You can't live here without water, Taper. Nobody can.
 > **Taper:** Then I'll find some.
@@ -464,6 +465,7 @@ She climbs down and fills a bucket for the hens. That takes a while, and Harm st
 
 For a moment nobody says anything. One hears the water run into the bucket.
 
+> *Silence 2 s*
 > **Harm:** It's a long winter if you're on your own. I was thinking that maybe I could...
 
 He looks over at the house.
@@ -479,6 +481,7 @@ He looks over at the house.
 
 Taper has the jar in both arms. So he ties the bottle to the strap of her bag himself, and he takes his time.
 
+> *TieBottle*
 > **Harm:** I miss her, too. She always gave me a second plate, even when I said I was full.
 > **Taper:** She did that to everybody.
 > **Harm:** I want that bottle back.
