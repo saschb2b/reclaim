@@ -6,6 +6,7 @@
 
 #include "game/bench_walk.h"
 #include "game/play/yard_props.h"
+#include "game/look/figures.h"
 #include "game/look/land_view.h"
 #include "game/play/cost.h"
 #include "game/play/engine.h"
@@ -540,7 +541,7 @@ bool Play::run(reclaim::Trial* trial, bool story, bool keys, bool pages, bool ma
     else if (!pages_.continuing) bench_.open();
     else if (rules_.opening != reclaim::State::kJourney && rules_.opening != reclaim::State::kRiver) bench_.open(rules_.opening);
     else screen_.resume(rules_);
-    if (goes_along_) small_.dry_out(), view_.go_with(&small_);
+    if (!lake && goes_along_) small_.dry_out(), view_.go_with(&small_), sounds_.crust = {&small_, reclaim::Figures::earth_on};
     bool playing = lake;
     const auto keep = [&] {
         if (!trial && playing) pages_.unsaved = !save.write(rules_);

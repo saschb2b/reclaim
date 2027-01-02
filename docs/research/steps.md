@@ -12,7 +12,7 @@ What has a link is a finding, and I have opened that page or measured that recor
 
 ## What we do
 
-**What the pack can hear is as loud for whoever plays.** The rules put each noise into `heard`, with how far it carries. Twice as far is 6 dB more. So a run that carries 76 pixels instead of 38 is 6 dB louder, and a real one was 7. A slow step carries as far as any other in our rules, so it is as loud, only longer and a little darker.
+**What the pack can hear is heard by whoever plays, and no step is as loud as a blow.** The rules put each noise into `heard`, with how far it carries. Twice as far is 3.6 dB more. It was 6, as in the air, and then a run on straw was 13 dB louder than a blow that lands. A player runs for minutes, and that tires. So a run is always at least 3 dB below a blow, and a walk at least 8. `sound_balance` measures it on every ground. A slow step carries as far as any other in our rules, so it is as loud, only longer and a little darker.
 
 | Ground | What makes the noise | Beside recordings, 250 to 8000 Hz |
 | --- | --- | --- |
