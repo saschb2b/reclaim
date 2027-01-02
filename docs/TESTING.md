@@ -174,6 +174,14 @@ Only the film shows the presses at the top. `play_hand` checks the same turn and
 
 `reclaim --turn-film FOLDER` makes the same run and keeps every other picture. Read `turn-%04d.png` at 30 pictures a second. Both trials write `picture-time.csv` with the time to draw each picture, before saving it. Use an existing folder for each run.
 
+## One last sip
+
+`reclaim --last-sip` opens at the western shore. It uses its own journey in `Reclaim-Sip`. Walk east. When she has knelt, tilt left or right, or use the arrow keys. Each tilt moves once. Only Pour spends the sip. Holding Dodge for one second skips to the choice. Let go and hold it again to leave.
+
+For the film, run `reclaim --sip .` in an empty folder with FFmpeg on the path. A hidden pad looks at all three, gives the sip to the round one and walks away. It writes `sip.mp4` at 1280 by 720 and `sip-time.txt`. It reads and writes no journey.
+
+`play_save` tries all three choices with a pad and with keys. It leaves once, comes back, waits seventy seconds, then reloads before the sip, on the press and after the eye has opened. It checks the first look, the two still asleep and the first step away.
+
 ## The first steps at home
 
 Walk in and out at noon. Try Full and then Smallest (`q=0`). After the first yard picture the walk must draw with only programs that have drawn before. The check fails if Taper misses the room or never comes out. Read the longest time separately. It should stay below 100 ms.

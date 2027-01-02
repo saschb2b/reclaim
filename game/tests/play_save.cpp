@@ -71,7 +71,13 @@ bool at_lake(const std::string& path, bool keys) {
     int tick = 0;
     const auto play = [&](int steps, Input in = {}) {
         for (int i = 0; i < steps; i++) {
-            press(devices, keys, in);
+            if (keys) {
+                devices.keyboard.set(binding(Key::kLeft).arrow, in.x < 0);
+                devices.keyboard.set(binding(Key::kRight).arrow, in.x > 0);
+            }
+            Input pressed = in;
+            if (keys) pressed.x = 0;
+            press(devices, keys, pressed);
             devices.begin_step(tick++);
             g.events.clear();
             g.step(1. / 60, hand.read(devices, g));
@@ -99,7 +105,9 @@ bool at_lake(const std::string& path, bool keys) {
         if (g.sip.at != -1 || !g.hero.sits || g.sip.phase != S::kChoose) return fail(__LINE__);
         play(1);
         play(40, {who == 2 ? 1. : -1.});
-        if (who == 1) play(1), play(30, {1});
+        play(1);
+        // A second tilt at the edge cannot wrap round. A held tilt in the middle cannot repeat.
+        play(40, {who == 0 ? -1. : 1.});
         play(60 * 70);
         if (g.sip.at != who || g.sip.phase != S::kChoose || !reload() || g.sip.hand != S::place(who)) return fail(__LINE__);
         save.due(g);
@@ -117,7 +125,7 @@ bool at_lake(const std::string& path, bool keys) {
         if (g.hero.sits || g.hero.x <= S::knees.x || !reload() || g.sip.at != who || g.sip.phase != S::kSeen) return fail(__LINE__);
     }
     devices.stop();
-    std::printf("%s: left, middle and right. Left and came back. Nine reloads and three first looks.\n", keys ? "keys" : "pad");
+    std::printf("%s: left, middle and right. Left and came back. Twelve reloads and three first looks.\n", keys ? "keys" : "pad");
     return true;
 }
 
