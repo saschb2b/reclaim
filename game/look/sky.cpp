@@ -108,6 +108,7 @@ YardHour part_of(const Rules& state) {
 Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) {
     Sky sky;
     Colour air = {1, 1, 1};
+    float high = 1;
     double hours;
     if (state.is_home()) {
         // At home there is no clock, only an afternoon, the evening of the same day, and a morning in the autumn. The parts of the opening have hours of their own.
@@ -164,6 +165,16 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
         sky.noon.key = seen_in(sky.noon.key, order.key), sky.noon.ambient = seen_in(sky.noon.ambient, order.ambient), sky.noon.haze = seen_in(sky.noon.haze, order.air);
         sky.noon.ground = sky.noon.ground * now(1, order.upright), sky.noon.walls *= now(1, order.upright);
         sky.noon.haze_strength *= order.haze, sky.noon.beam_strength *= order.beams;
+        // The first time Taper sees the heath it is a strange land: bleached and dusty, with hardly a shadow. That goes as the sun goes down at the fire.
+        if (const float pale = state.is_first_afternoon() ? static_cast<float>(1 - smooth(Rules::kArrives, 0.42, clock)) : 0; pale > 0) {
+            Mood bleached = sky.noon;
+            const auto times = [](Colour& colour, const Colour& by) { colour = {colour.red * by.red, colour.green * by.green, colour.blue * by.blue}; };
+            times(bleached.key, {0.98f, 1.24f, 1.66f}), times(bleached.ambient, {1.20f, 1.30f, 1.36f});
+            bleached.saturation *= 0.62f, bleached.exposure *= 1.26f, bleached.corners *= 0.4f;
+            bleached.haze = {1.00f, 1.02f, 1.04f}, bleached.haze_strength = 0.24f, bleached.brighter = {1.00f, 1.00f, 1.02f};
+            bleached.clouds *= 0.35f;
+            sky.noon = mix(sky.noon, bleached, pale), high = 1 + 0.6f * pale;
+        }
         sky.low = order.low * open, sky.dust = order.dust * open * static_cast<float>(1 - 0.5 * much);
         if (state.land.comes_slowly) {
             // The first morning with water: clear and cold. The sun is low and nearly white, all shade is blue, and mist stands over what is new there.
@@ -178,7 +189,7 @@ Sky sky_at(const Rules& state, double clock, double dark, const Shower& shower) 
     if (state.is_home()) sky.noon = Hours::mood(state, sky.noon);
     sky.noon.wind = static_cast<float>(0.15 + 0.95 * state.wind.strong);
     sky.hour = hour_at(hours, shower);
-    if (state.is_home() && state.hour <= 0 && part_of(state) == kSummerMorning) sky.hour.high = 1.5f;
+    sky.hour.high = state.is_home() && state.hour <= 0 && part_of(state) == kSummerMorning ? 1.5f : high;
     sky.hour.air = {sky.hour.air.red * air.red, sky.hour.air.green * air.green, sky.hour.air.blue * air.blue};
     return sky;
 }
