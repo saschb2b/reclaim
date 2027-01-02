@@ -58,7 +58,8 @@ constexpr uint32_t kSkies[][3] = {{0xC2C6C2, 0xD4D7D2, 0xECEEE8}, {0xB4ACA4, 0xA
 static_assert(std::size(kSkies) == PaintBox::kSkyHours);
 uint32_t sky_colour(int which) {
     const uint32_t* const sky = kSkies[which / PaintBox::kSkyRows];
-    const double up = which % PaintBox::kSkyRows / (PaintBox::kSkyRows - 1.0), third = 1 / 3.0, part = up < third ? up / third : (up - third) / (1 - third);
+    const int row = which % PaintBox::kSkyRows;
+    const double up = (PaintBox::sky_up(row) + PaintBox::sky_up(row + 1)) / 2, third = 1 / 3.0, part = up < third ? up / third : (up - third) / (1 - third);
     const uint32_t from = sky[up < third ? 0 : 1], to = sky[up < third ? 1 : 2];
     uint32_t colour = 0;
     for (const int shift : {16, 8, 0}) colour |= static_cast<uint32_t>(std::lround((from >> shift & 255) * (1 - part) + (to >> shift & 255) * part)) << shift;

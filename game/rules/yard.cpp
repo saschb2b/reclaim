@@ -1,6 +1,7 @@
 #include "game/rules/yard.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace reclaim {
 
@@ -44,6 +45,20 @@ bool Gate::is_open(const Land& land) { return !land.solid[static_cast<size_t>(st
 void build_wood_pile(Land& land) {
     land.things.push_back({Thing::kWood, kWoodPile.x, kWoodPile.y, 0, 0, 0, 0});
     fill(land, kWoodPile.x - 24, kWoodPile.y - 15, kWoodPile.x + 24, kWoodPile.y + 1, 1);
+}
+
+void Bucket::step(double dt) {
+    if (since >= kRocks) return;
+    const auto slid = [](double t) { return 2 * smooth(0, kSlides, t); };
+    const double before = slid(since);
+    since = std::min(since + dt, kRocks);
+    at.x += std::cos(way) * (slid(since) - before), at.y += std::sin(way) * (slid(since) - before);
+}
+
+// Less each time it comes down on its foot, and a little sooner
+double Bucket::leans() const {
+    const double left = 1 - since / kRocks;
+    return 0.3 * left * left * std::sin(9 * since + 3 * since * since);
 }
 
 }  // namespace reclaim
