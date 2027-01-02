@@ -27,7 +27,7 @@ void water() {
     check(g.wait(4.1, [&] { return !g.cut.on(); }) && !g.panel.open(), "the stick is hers again after four seconds");
     check(g.rain > 0 && deep() == 0, "first it rains on dust");
     check(g.have[kWind] && g.has(kWind, kSweep), "the land gives the wind");
-    for (const Beast& w : g.wolves) check(w.post.y < 170, "the pack moves to the ridge");
+    for (const Beast& w : g.wolves) check(w.post.y < 360 && w.post.x > 1000, "the pack stays near the spring until dusk");
     check(g.sleepers.size() > 5 && g.leaves.empty() && g.sheep.empty(), "the sleepers are there, and nothing that needs a lake or grass");
     check(g.fits(g.hero.x, g.hero.y, 5, Rules::kAsHero), "the brook leaves her on firm ground");
     g.wolves.clear();

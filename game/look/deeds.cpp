@@ -75,6 +75,12 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
         }
     }
     last_shots_ = state.shots;
+    // A drink leaves small rings. They spread out from the wet side of the rim.
+    for (const Beast& w : state.wolves) {
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest || std::fmod(w.t, 1.2) >= seconds) continue;
+        const double x = w.x + 15 * std::cos(w.dir), y = w.y + 15 * std::sin(w.dir);
+        if (state.depth_at(x, y) > 0) rings_.push_back({x, y, 0, 1.4, 33, false});
+    }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
     blown_.step(state, seconds);
