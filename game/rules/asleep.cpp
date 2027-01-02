@@ -100,9 +100,9 @@ void Bench::pose() {
     face.dir = next == Gran::kHears ? std::atan2(ear.at.y - her.y, ear.at.x - her.x) :
         next == Gran::kPeeks ? std::atan2(h.y - her.y, h.x - her.x) : her.dir;
     if (stage == kPromise && h.sits) {
-        const auto* line = game.talk.now();
-        const bool turn = line == &yard_lines::kTurnsToGran;
-        if (!turn && line != &yard_lines::kAsksForTheStone) face.dir = her.dir;
+        const auto* reply = game.talk.now();
+        const bool turn = reply == &yard_lines::kTurnsToGran;
+        if (!turn && reply != &yard_lines::kAsksForTheStone) face.dir = her.dir;
         // The borrowed pose turns her shoulders with her head.
         game.hero.dir = lerp(h.dir, kPi + (turn ? 20 : -40) * kPi / 180, 0.12);
     }
