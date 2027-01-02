@@ -20,7 +20,7 @@ public:
     Trial(const std::string& folder, Film& record) : opening(record), folder_(folder) {}
     ~Trial() { if (film_out_) opening.close(film_out_); }
     Film& opening;
-    bool asleep = false, six = false, hat = false;
+    bool camp = false, asleep = false, six = false, hat = false;
     bool yard_frame(beyond::Graphics& graphics, int canvas, beyond::Size size, double began);
     bool finish_yard();
     bool film = false, buttons = false, turns = false;
