@@ -67,6 +67,8 @@ void Bench::twelve(Input input) {
     if (stage == kCreeps) return swapped(input);
     if (stage == kPlays) return last_round(input);
     input.stone = false;
+    // Gran may still be calling when a runner reaches the gate. Wait clear of the leaf.
+    if (stage == kRuns && h.x >= kGate.x && input.x > 0) input.x = 0;
     if (stage == kOffer || stage == kRuns) game.step(kStep, input);
     else listen(input);
     switch (stage) {

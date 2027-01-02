@@ -159,6 +159,10 @@ bool years(bool keys, State::Part part, int how) {
             Input in = walk.press(b);
             if (part == State::kTwelve) {
                 if (g.hero.sits) in.stone = i == seed;  // too early
+                if (seed % 2 == 0 && g.hero.x >= Bench::kGate.x - 8) {
+                    in.x = 1;  // keep running while Gran calls after them
+                    in.run = true;
+                }
                 if (g.has_stone && in.stone) in.x = seed % 2 ? 1 : -1;
                 if (g.talk.which == Talk::kTree && delay++ < seed) in.act = false;
                 if (g.talk.which == Talk::kHorse && !g.talk.step) horse = g.saying.who == 1;
