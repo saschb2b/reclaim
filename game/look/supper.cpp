@@ -102,7 +102,7 @@ void Figures::hold(One& one, const Rules& state) const {
     if (!living.kind || !things.is_there()) return;
     const Supper& supper = state.supper;
     if (one.kind == kYoung && supper.taper != Supper::kIsUp) {
-        if (supper.taper <= Supper::kAsks) living.holds[0] = held(things, living, kCup);
+        if (supper.taper <= Supper::kAsks && !state.tea.has_cup) living.holds[0] = held(things, living, kCup);
     } else if (one.kind == kYoung && state.basket) {
         const Vector middle = (hand_of(living.kind->body, living.pose, "hand_l").at + hand_of(living.kind->body, living.pose, "hand_r").at) * 0.5 + Vector{0, 0.33, 1.81};  // from her wrists to the middle of the rim
         living.holds[0] = {&things, things.body.bone("basket"), {}, {static_cast<float>(middle.x), static_cast<float>(middle.y), static_cast<float>(middle.z)}};

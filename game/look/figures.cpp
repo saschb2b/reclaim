@@ -722,6 +722,12 @@ void Figures::add(const Rules& state, std::vector<Stand>& to) const {
         }
         stand.casts = one.shown.sunk <= 0;
         if (one.shown.is_around) stand.spot.order = std::min(foot, state.hero.y + kFeet - 1);  // A figure is drawn as a whole, and Taper is before the cloth.
+        // At the table both lean over it, and it is drawn in one piece with the stools below them. So they come after that.
+        using Supper = State::Supper;
+        constexpr double kTableFoot = Indoors::kFront - 56;
+        const Supper& supper = state.supper;
+        const bool gran_is_there = (supper.gran >= Supper::kShells && supper.gran <= Supper::kLaughs) || supper.gran == Supper::kGazes, taper_is_there = supper.taper >= Supper::kKneels && supper.taper <= Supper::kSnores;
+        if ((one.kind == kHer && gran_is_there) || (one.kind == kYoung && taper_is_there)) stand.spot.order = std::max(foot, kTableFoot + 1);
         const double deep = one.shown.sunk > 0 ? one.shown.sunk : one.shown.up != 0 ? 0 : std::min(state.depth_at(one.x, one.y) * 15, one.kind == kOld ? 9.0 : kDeepest);
         if (one.shown.buried > 0.05 && one.kind != kSmall) stand.wading = {one.shown.buried, one.x, one.shown.half + 1, Liquid::kNone};
         else if (deep > 0.05) stand.wading = {deep, one.x, one.shown.half + 1, Liquid::kBlue};
