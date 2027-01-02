@@ -34,7 +34,13 @@ enum Sounding {
     kHeatherSteps = kStrawEnd, kHeatherEnd = kHeatherSteps + 6,
     kStrawRuns = kHeatherEnd, kHeatherRuns = kStrawRuns + kRunsOfEach,  // and when she runs over them
     kSnores = kHeatherRuns + kRunsOfEach, kSnoreEnd = kSnores + 4,                // one breath of somebody large who is asleep
-    kSoundings = kSnoreEnd
+    kHillSteps = kSnoreEnd, kHillEnd = kHillSteps + 7,           // a hill that walks,
+    kHurries = kHillEnd, kHurriesEnd = kHurries + 7,            // the one that is late,
+    kBoards = kHurriesEnd, kBoardsEnd = kBoards + 6,            // the front feet of each on the boards beside the camp,
+    kOffBoards = kBoardsEnd, kOffBoardsEnd = kOffBoards + 6,    // and its hind feet
+    kPlankSteps = kOffBoardsEnd, kPlankEnd = kPlankSteps + 6,   // she herself on them
+    kPlankRuns = kPlankEnd,
+    kSoundings = kPlankRuns + kRunsOfEach
 };
 
 Wave make_sound(int which);
