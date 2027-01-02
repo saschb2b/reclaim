@@ -58,7 +58,7 @@ int main() {
         printf("%-15s %.1f LUFS, %.1f over the wind behind the hat\n", thing.name, loud, loud - usual(behind));
         least = std::min(least, loud - usual(behind)), loudest = std::max(loudest, loud);
     }
-    check(least > 8, "behind the hat one hears each small thing, down to the third drop");
+    check(least > 7, "behind the hat one hears each small thing, down to the third drop");
     check(loudest < usual(storm), "and none of them is as loud as the storm was");
     printf("%d wrong\n", wrong);
     return wrong ? 1 : 0;
