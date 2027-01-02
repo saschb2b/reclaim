@@ -1,112 +1,164 @@
 # The first night
 
-**The lines on this page are old.** They were written before the skill [writing](../.claude/skills/writing/SKILL.md), and the owner has refused them. `story` writes them again. What happens still holds.
+> **This page gives away a scene of the first hour.** Whoever wants to play first stops here.
 
-**[The pictures of this night](boards/first-night.md) are newer.** The owner has seen them and said yes. Where the two differ, the pictures are right.
+2 January 2027, by `story`. The pictures stand [on the board](boards/first-night.md), and this page says what the game does, step by step.
 
-*It goes on where [the first ten minutes](TEN-MINUTES.md) end: everybody is in bed, and somebody digs in the dark. Parts 1 to 4 are only what one sees, hears and presses. After them comes what happens if it goes wrong, and what it needs.*
+- **Part 2, "One last sip", is decided.** The owner has seen its nine pictures and said yes. It gets built now.
+- **Parts 1 and 3 are a *proposal*.** Their pictures are still being drawn.
 
-29 December 2026, by `story`. Decided by the lead on 1 January 2027, with the two things that `story` asked about: the water may be lost and made good with dew, and being caught may be the shortest way through. *Nothing of it is built, and the owner may still say no.* It is written for the small one with [the last sip](research/last-sip.md) on its head. The owner has not chosen its body yet.
+**Before:** Taper is alone with the jar. **Afterwards:** somebody goes with her, and the player has decided who gets the last water.
+**Nobody speaks.** The others at the camp are asleep.
 
-## 1
+**How to read it.** Each heading is the name of a step, and the steps come in this order. Below it stand what begins it, what one sees, what the player does, and what happens if they do nothing. The times are a first guess.
 
-**Get up and walk into the dark.** The jar stays on your stool, and the dog lies down beside it. The wind blows into your face. It brings the digging: somebody scrapes, stops, and scrapes again.
+**Left and right.** The camp is on the left and the lake is on the right. The wind blows from right to left.
 
-Then the ground falls away. Here the lake once had its shore. Below you lies what is left of it, a puddle of mud that shines, and at this end of it a boat on its side. Past the boat, twenty steps further, are two of the hills. They stand on four legs, as high as Taper's shoulder.
+## Part 1. Somebody is digging
 
-One has its head in a hole, and earth flies out between its hind legs. The other has grass that is flat on one side. It sucks at the mud, lifts its head and listens.
+**The player:** walks towards a sound in the dark and drives two hills away from three small ones.
+**True for everybody:** the three dry out in the wind. Whatever the player does, and however fast, it ends the same way.
 
-**Push the stick only a little.** Taper takes short steps. The flat one turns its head.
+### Digging
 
-**Stand still.** It sucks at the mud again.
+Everybody at the camp is asleep. The jar stands beside the stool, and the dog lies next to it. The wind brings a scraping from the dry lake.
 
-**On to the boat.** The digger pulls something out of the hole and drops it on the mud. It is a lump of clay, as big as a loaf of bread, with a dent on top. In the dent is water, and the moon is in it.
+**The player:** walks towards it.
+**If not:** it goes on until first light. Then the three lie out there, dry, and part 2 goes the same way by day.
 
-The digger puts out its tongue. Two small hands come up out of the clay and cover the dent.
+### Nest
 
-## 2
+It begins when Taper is behind the old boat. Two hills stand there, as high as her shoulder. One drinks the last mud dry. The other one has its head in a hole, and in the hole sit three small ones: a round one, a long one and a flat one. The camera goes down to them.
 
-**Button: throw a stone.** It smacks into the mud far behind them. Both heads go up. The flat one runs to it. The digger pushes its nose between the small hands.
+**The player:** can do something from here on, at any moment. As soon as they move, the camera goes up again.
+**If not:** the hill drinks from the flat one. The three climb out and run to the left, and the hill trots after them until they lie still. Then both hills go.
 
-**Out from behind the boat. Button: the knife.** Turf flies out of its back. It turns round, away from the lump and towards you, and crouches.
+### DrivenOff
 
-**Button: dodge.** It jumps past you and sinks into the mud up to its knees. **The knife, twice.** It falls apart into earth and grass.
+Taper throws a stone or runs in, and both hills run away. If she strikes the digger it turns on her, and this is the first fight of the game. When it is beaten it falls apart into earth and grass, and the heap goes on breathing.
 
-The flat one comes back. It looks at the heap. It looks at you. Then it runs off into the dark, faster than it came, and stumbles once.
+The three climb out all the same, because they have had a fright. The wind blows crumbs off them, and they get slower. **They lie still shortly before Taper is there.** What counts is how near she is, and not a clock.
 
-The heap of earth breathes. It snores a little.
-
-## 3
-
-The lump lies in the open, and its eyes are shut. The wind blows across the mud, and dry crumbs come off its back. They roll away, first a few and then many. Between the two hands the water shivers.
-
-**Go to it, on the side where the wind comes from.** Taper's wrap fills and flaps. Behind it is calm. At once the crumbs lie still, and so does the water.
-
-**One step to the side:** they fly again.
-
-**Back, and stand still.**
-
-It opens its eyes. It looks at her, and nothing moves.
-
-**One step.**
-
-It gets up, too fast, and a drop falls out of the bowl. It looks at the spot. Something gurgles under it, deep down. Then it runs after you, three steps for each of yours, until you stand between it and the wind again.
-
-**Turn round, walk to the other side.** It runs round you. **Once more.** It runs once more.
-
-## 4
-
-**Back towards the fire.** Now the wind comes from behind, and so it walks in front of you, close before your boots. Every few steps it looks over its shoulder to see whether you are still there.
-
-A gust comes. It puts both hands on the bowl and stays where it is. **Stand still behind it** until it is over. Or go on: then it stands in the wind, and comes running when it drops.
-
-**At the boat, button:** Taper sits down on its edge, with her back to the wind.
-
-Under the boat it is calm. The small one looks in there. Then it comes back and sits down between her boots, where it is just as calm and much narrower. It covers the bowl.
-
-> **Taper:** I'm not thirsty.
-
-It thinks about it. Then it takes one hand away, and one sees the water.
-
-## If it goes wrong
-
-**For the first time something can be lost here, and nobody has to load the game.**
-
-| What you do | What happens |
+| What the player does | What happens |
 | --- | --- |
-| You are behind the boat before dusk | All six walk past it, five and then the late one, and you are close enough to touch them. Four go on. The rest is the same |
-| They smell, see or hear you | Both come. While they hunt you, nobody drinks |
-| They catch you | It gets dark. You wake up beside the fire in the same night. **The digging has stopped.** From the mud to the fire run two scrapes of heels, and beside them the paws of the dog. At the mud nobody is left. The lump lies there, and its bowl is only half full. Above the water the clay is still wet, up to the rim |
-| You watch for a long time | The hands get tired. The digger drinks, three laps, and one hears each. Then the two trot off, and half is left |
-| You throw an ember | The grass on their backs smokes, and both run away. Nobody is struck, and the water is safe. But the wind blows towards you, and so does the fire. Clay does not burn. You do |
-| You walk past it in the wind | The crumbs fly, as long as you like. It gets no smaller, and it does not die |
-| You do not go there at all | One hears the digging until first light. By day it lies on the mud with half its water, and part 3 goes the same way. The wind then comes from the other side |
+| The hill knocks her down | She wakes up beside the fire in the same night. The hills are gone, and the three lie where they were |
+| They throw an ember | The grass on the backs of the hills smokes, and both run away |
+| They walk off | The three lie there, and the crumbs fly. They get no smaller, and they do not die |
 
-**What it costs is the hand.** With half its water it does the same as in part 4, up to the last sentence. Taper says that she is not thirsty. It thinks about it. **It keeps both hands where they are.**
+## Part 2. One last sip
 
-**One can make it good again, and it takes days.** In the morning the grass is wet for a few minutes, before the sun gets to it. The small one holds its bowl under a blade and waits for the drop. If you stand so that it has calm, it gets three. After the second morning the bowl is full, and in the evening it takes one hand away.
+**The player:** runs to the three, chooses one of them, and pours.
+**Taper wants:** that the three live. **What stands in her way:** the water is enough for one.
 
-**Who cannot fight gets through as well.** Being caught is even the shortest way, and that is all right: both hills are well, the small one comes along, and it does not trust you yet.
+There is no music until the eye opens, and perhaps none at all.
+
+### Lumps
+
+*Picture 1.* It begins when the hills are gone and the three lie still. They lie close together on cracked ground, and the crumbs fly to the left. The round one has a limp shoot, the long one has dry yellow grass, and the flat one holds its hands over an empty dent. The mud beside them has been drunk empty. The camera stays as it is.
+
+**The player:** runs to them.
+**If not:** nothing changes. Nothing gets lost, tonight or later.
+
+### Kneel
+
+*Picture 2.* It begins when Taper is two steps away from them, on whichever side. She goes round to the right, where the wind comes from, and drops to one knee. The camera comes near. This step and the next three go by themselves and take about six seconds together.
+
+**The player:** watches. Holding Dodge for one second goes straight to `Choose`.
+
+### Hat
+
+*Picture 3.* She takes off her hat with one hand and holds it against the wind, as a roof over the three. The crumbs fall down and lie still. The wind gets quiet behind the hat.
+
+### Sheltered
+
+*Picture 4.* One sees the three under the brim, one beside the other. Nothing moves.
+
+### Bottle
+
+*Picture 5.* With her other hand she holds up Harm's bottle. A finger of water is in it, and it is the only blue thing in the picture.
+
+### Choose
+
+*Picture 6.* The bottle is in front of her chest and not above anybody. So the game does not suggest one.
+
+**The player:** moves the stick or the arrow keys to the left and right. Her hand goes to the first one on that side, and then from one to the next. At the last one it stops. When it is above somebody the word "Pour" appears, and nothing else is written there.
+**If not:** nothing happens, for as long as they like. One hears the wind, and the hat holds it off. Nobody asks whether they are sure, and there are no names and no numbers.
+**If they leave:** holding Dodge lets her get up and put on her hat. The crumbs fly again. When she comes back it begins with `Kneel`.
+
+### Pour
+
+*Picture 7.* It begins with the button, one short press. She tips the bottle and pours out all of it. It cannot be stopped or taken back. She does not look at the other two before the bottle is empty.
+
+| Who gets it | How it drinks |
+| --- | --- |
+| The round one | The water runs into the hollow in its head, and the shoot gets up |
+| The long one | It soaks the water up through its roots, and its grass turns green from below |
+| The flat one | The water runs into its dent, and it quickly lays its hands over it |
+
+### Wakes
+
+*Picture 8.* For a moment nothing happens. Then the earth cracks and falls off in pieces. One eye opens first, and then the other one. For the round one this takes 4.8 seconds, as in the game today.
+
+### SeesHer
+
+*Picture 9.* It looks up at Taper, and not at the player. She looks back. Nothing moves for about two seconds.
+
+**The player:** can walk again after that.
+**If not:** it goes on with `WakesOthers`. The game keeps the choice from here on.
+
+## Part 3. Back to the fire
+
+**The player:** picks up the other two, walks to the camp and sits down.
+**What the one that woke up wants:** that the other two live as well. It shows that without a word.
+
+This part is written for the round one. The other two do the same in their own way.
+
+### WakesOthers
+
+Taper still holds the hat over them. The round one gets up on two thin legs and pushes the long one with its head. The camera stays down until the player moves.
+
+### Pulls
+
+It takes the long one by its grass and pulls it out from under the hat. It pulls to the left, where the small light of the camp is, and gets about a hand's width far.
+
+**The player:** picks both up with one button.
+**If not:** it goes on pulling, a hand's width at a time. Then it goes back for the flat one.
+
+### Carries
+
+Taper puts on her hat and gets up, with the two lumps in front of her chest. Her hands are full, so she cannot strike or throw. Nobody attacks her on this way.
+
+**The player:** walks back to the fire. The small one walks close in front of her boots, where it is calm.
+**If not:** it stops and waits with her. In a gust it holds on to her boot.
+
+### FennaWakes
+
+It begins when Taper is at the fire. She lays down the lumps and kneels beside them with the empty bottle. Fenna stands in the doorway in a blanket, with a cup in both hands.
+
+### HerCup
+
+Fenna comes and pours her water for the night over the two. Both wake up, each in its own way. The camera comes near for this step and the next one.
+
+### OverTheJar
+
+The one that came along stands in front of the jar, which is tied up in Gran's cloth. It bends over, and a few drops fall on the cloth. Nobody says why it does that.
+
+### Listens
+
+**The player:** sits down on the stool, for as long as they like. The small one sits down beside her, looks into the dark and listens.
+**If not:** it does so all the same. Whoever goes to bed sees it from the door.
 
 ## What it needs
 
-- **`hills`:** the late one goes to the mud with the fifth. A digger that a noise does not lure away. Three laps from a bowl. The late one runs off when it finds the other as a heap, and does not howl. The heap breathes, and gets up at first light. *Of this only the last is there.* Today both follow a noise, a blow calls the other one to help, a hill that has fallen apart is not to be seen, and nobody moves away from a bowl when she wakes at the fire.
-- **`maps`:** the boat west of the mud, with calm behind it, about twenty steps from the hole. The way there leads against the wind and the way back with it. The fire lies west of the mud, so she sits sideways to the camera and one sees the small one between her boots. The mud lies upwind of the fire at night.
-- **`sidekick`:** a lump with two hands. Eyes that open for the first time. The run round her, back into her lee, so that it walks behind her against the wind and before her with it. When she runs with the wind it falls back and catches up, so that she never runs over it: this needs a trial. Two hands that hide half of the water, so that one sees something when one of them goes. A bowl that is full or half full, and never empty before [the end](research/last-sip.md). A morning with three drops. Not there yet: eyes that open, getting up out of the mud, and a hill that drinks from it.
-- **`sound`:** the digging, so that one can walk towards it with one's eyes shut. Three laps.
-- **`rules`:** crumbs that lie still as soon as she stands between them and the wind. That is the lee that she already has.
+- **Taper:** she kneels with the hat in one hand and the bottle in the other. Her hand goes from one to the next, she pours, and she looks down at somebody. Later the hat on again and two lumps in front of her chest. Her coat is short and shields nobody.
+- **The long one and the flat one:** each as a dry lump and awake. Only the round one is in the game.
+- **The wind:** crumbs that fly, and that lie still as soon as the hat is there.
+- **The camera:** it comes near at the hole, with the three in the wind, and beside the fire. How near and from where is still being tried.
 
-**If the owner chooses another body,** the digging, the wind, the eyes and her first step stay. Straw or grass loses blades instead of crumbs. What the two are after changes, and with it the hands on the bowl, the mornings with the drops and what Taper says.
+## How one sees that it works
 
-## What may go wrong with the page itself
+- Somebody who has never seen it plays it, and can say afterwards what happened and why they chose that one.
+- Each of the three is chosen by somebody.
+- Nobody thinks that they came too late. The crumbs have to show that it was the wind.
 
-- **It is the first fight of the game.** If more than half are caught, the late one should lie down after drinking and sleep. It is the one that snores.
-- **Is the dew too kind?** If a full bowl comes back, the first night costs two mornings. If it never does, people load the game. Both strangers would have.
-- **A few drops of dew against six thirsty hills:** nobody may ask why they do not lick the grass. They are asleep by then.
-- **Whoever does not stand still never sees the eyes.** I guess that three seconds are enough. If fewer than half of the people stop by themselves, more has to fly off it.
-- **The night is dark and the lump is small.** The water in the bowl has to be the brightest thing in the picture.
-- **"I'm not thirsty."** is the only sentence. If somebody finds it sweet it goes, and she only holds out her hand and takes it back.
-
-**What I would cut first:** the gust on the way back. **Never:** that nothing moves until her first step, and that it chooses her and not the boat.
-
-[What two strangers said](research/strangers.md#the-first-night) before this page was mended.
+[What two programs said](research/strangers.md#the-first-night) about the older page still stands in the research.

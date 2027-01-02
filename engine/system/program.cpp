@@ -29,7 +29,10 @@ namespace beyond {
 #if defined(_WIN32)
 
 static LONG WINAPI say_crash(EXCEPTION_POINTERS* crash) {
-    log_line("%s with error 0x%08lx", kCrashes, crash->ExceptionRecord->ExceptionCode);
+    if (crash_file()) {
+        std::fprintf(crash_file(), "%sException while playing, exit %lu.\n", crash_start(), crash->ExceptionRecord->ExceptionCode);
+        std::fflush(crash_file());
+    } else log_line("%s with error 0x%08lx", kCrashes, crash->ExceptionRecord->ExceptionCode);
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
@@ -53,14 +56,19 @@ static struct sigaction& before_us(int signal) {
 
 // Only what is allowed in the middle of anything. Afterwards the same happens once more, and the system has its turn.
 static void say_crash(int signal, siginfo_t* from, void*) {
-    char text[80];
+    char text[200];
     size_t size = 0;
     const auto say = [&](const char* words) {
         while (*words && size < sizeof text) text[size++] = *words++;
     };
     const char number[] = {static_cast<char>('0' + signal / 10), static_cast<char>('0' + signal % 10), '\n', '\0'};
-    say(kCrashes), say(" with signal "), say(number);
-    [[maybe_unused]] const auto written = ::write(log_file() ? fileno(log_file()) : STDERR_FILENO, text, size);
+    if (crash_file()) {
+        const int code = 128 + signal;
+        const char digits[] = {'1', static_cast<char>('0' + code / 10 % 10), static_cast<char>('0' + code % 10), '.', '\n', '\0'};
+        say(crash_start()), say("Exception while playing, exit "), say(digits);
+    } else say(kCrashes), say(" with signal "), say(number);
+    FILE* file = crash_file() ? crash_file() : log_file();
+    [[maybe_unused]] const auto written = ::write(file ? fileno(file) : STDERR_FILENO, text, size);
     sigaction(signal, &before_us(signal), nullptr);
     if (from->si_code <= 0) raise(signal);  // somebody has sent it, so it does not come again by itself
 }

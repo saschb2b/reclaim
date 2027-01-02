@@ -593,6 +593,12 @@ void LandModel::build(size_t number) {
         add_mud_crack(crack, land_.height_at(x, y), corners);
         builder.add_body(order, corners);
     }
+    for (const CampWood& one : camp_wood(land_)) {
+        if (one.at.x < model->left || one.at.x >= model->right || one.at.y < model->top || one.at.y >= model->bottom) continue;
+        PropBuilder::Order order;
+        order.group = Props::kOnUpper, order.row = builder.row_of(one.back), order.y = one.back, order.x = one.at.x;
+        builder.add_body(order, one.body);
+    }
     plant(piece, *model);
     if (leaves) {
         builder.finish();
