@@ -213,7 +213,7 @@ TiltedCamera::Point LandView::seen(double x, double y, double z) const {
 // --- What goes on --------------------------------------------------------------------------------------------------------
 
 void LandView::step(const Rules& state, double seconds) {
-    steps_++;
+    steps_ = state.steps();
     if (state.cut.on()) run_.begin(state.hero);
     else run_.step(state.hero, seconds, state.hero.run > 0 && state.is_hunted());
     taper_.step(state, seconds);
@@ -244,6 +244,8 @@ void LandView::follow(const Rules& state, int passed) {
     else {
         const Point by = run_.offset(state.hero);
         to.x += by.x, to.y += by.y;
+        const Point more = ahead_of(state);
+        to.x += more.x, to.y += more.y;
     }
     const TiltedCamera::Sides& more = camera.sides();
     const double wide = Scene::kWidth / 2 + more.left + kRim, high = Scene::kHeight / 2 + more.top;
@@ -255,23 +257,32 @@ void LandView::follow(const Rules& state, int passed) {
         to = {clamp(493., to.x - wide + 88, to.x + wide - 92), clamp(264., to.y - high + 62, to.y + high - 65)};
         // Stay with the two of them between replies. Only a walk takes the view away.
         const Hero& h = state.hero;
-        const bool seated = h.sits && (state.opening == State::kSwapped || state.autumn);
-        const bool talking = state.talk.on() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
-        if (seated && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
-        else if (talking) {
-            const auto& other = state.people[size_t(state.talk.who)];
+        const bool brim = state.under_brim();
+        const bool talking = state.talk.on() && !state.talk.across() && state.talk.who >= 0 && size_t(state.talk.who) < state.people.size();
+        if (brim && !state.hat.lifted && state.talk.which != Talk::kMyTurn) company_ = {h.x - 12, h.y - 14};
+        else if (talking || state.basket) {
+            const auto& other = talking ? state.people[size_t(state.talk.who)] : state.people.front();
             company_ = {(h.x + other.x) / 2, (h.y + other.y) / 2 - 10};
         } else if (state.autumn && !h.jar) company_ = {h.x, h.y - 10};
-        const bool near = seated || talking || (state.autumn && !h.jar);
+        const bool near = brim || talking || state.basket || (state.autumn && !h.jar);
         if (is_new_ || (!near && length(h.x - company_.x, h.y - company_.y) > 250)) attention_ = near ? 1 : 0;
         if (near || h.moves) attention_ = clamp(attention_ + (near ? 1 : -1) * passed / 105., 0, 1);
         const double part = smooth(0, 1, attention_);
-        closer_ = lerp(1, std::max(1.55, camera.width() / 460.), part);
-        const double w = (wide - kRim) / closer_, d = high / closer_;
-        const Point target{within(lerp(to.x, company_.x, part), w, state.land.width - w),
-                           within(lerp(to.y, company_.y, part), d, state.land.height - d)};
+        closer_ = lerp(std::max(1., camera.width() / 700.), std::max(1.55, camera.width() / 460.), part);
+        // A tilted picture sees furthest at its two upper corners. Keep those on the ground even while pulling back.
+        TiltedCamera at = camera;
+        at.aim(0);
+        at.look_at(-Scene::kWidth / 2., -Scene::kHeight / 2.);
+        const double inset = (1 - 1 / closer_) / 2;
+        const auto left = at.place_at(at.width() * inset, at.height() * inset, 0);
+        const auto right = at.place_at(at.width() * (1 - inset), at.height() * inset, 0);
+        const auto front = at.place_at(at.width() / 2, at.height() * (1 - inset), 0);
+        const auto in_yard = [&](Point p) {
+            return Point{within(p.x, 2 - left.x, state.land.width - 2 - right.x), within(p.y, 2 - left.y, state.land.height - 2 - front.y)};
+        };
+        const Point target = in_yard({lerp(to.x, company_.x, part), lerp(to.y, company_.y, part)});
         const double ease = is_new_ || !attention_ ? 1 : 1 - std::pow(0.90, passed);
-        look_ = {lerp(look_.x, target.x, ease), lerp(look_.y, target.y, ease)};
+        look_ = in_yard({lerp(look_.x, target.x, ease), lerp(look_.y, target.y, ease)});
         const Point room = Indoors::at(0, -64);
         const double in = smooth(0, 1, state.indoors.much);
         middle_ = {lerp(look_.x, room.x, in), lerp(look_.y, room.y, in)};

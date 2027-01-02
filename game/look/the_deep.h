@@ -33,12 +33,14 @@ private:
         double low = 0, high = 0;
     };
     struct Smoke { double x, y, z, size; };
+    struct Lamp { double x, y, z, size, sleeps; Point out; };  // behind an open door that looks to `out`. Who `sleeps` longest, from 0 to 1, goes to bed first
 
     void make_page();
     void make_body();
     void draw_body(const beyond::TiltedCamera& camera, const beyond::Hour& hour, double time);
     bool hides(const Point& eye, const Point& at, double height) const;
     void draw_smoke(const beyond::TiltedCamera& camera, const beyond::Colour& light, double time) const;
+    void draw_lamps(const beyond::TiltedCamera& camera, const beyond::Hour& hour, double time) const;
 
     beyond::Graphics* graphics_ = nullptr;
     int painter_ = -1, rock_ = -1, water_ = -1, mist_ = -1;
@@ -48,6 +50,7 @@ private:
     std::vector<Piece> ground_, body_;
     Piece bottom_, pillars_, veils_[2];
     std::vector<Smoke> smokes_;
+    std::vector<Lamp> lamps_;
     std::vector<float> lines_[4];  // the edge of each shore, every ten steps
     double lines_from_ = 0;
 };

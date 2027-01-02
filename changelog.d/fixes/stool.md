@@ -1,0 +1,1 @@
+- **The fifth stool is an ordinary one.** Three pegs and a crack on its seat looked like a smiling face from above.
