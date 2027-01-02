@@ -1,6 +1,6 @@
 ---
 name: writing
-description: Write, revise or judge anything that somebody will read. That is what people in the game say, a scene, the story of a land, names, hints and buttons, and also the pages of this repository, requests, and messages to the owner and the team. Use it before a scene or a chapter is planned, before a line goes into the code, when a text sounds clever, written or made by a machine, when jokes or neat links between things pile up, and to find out whether people have understood a scene.
+description: Write, revise or judge anything that somebody will read. That is what people in the game say, a scene, the story of a land, names, hints and buttons, and also the pages of this repository, requests, and messages to the owner and the team. Use it before a scene or a chapter is planned, to show a story in pictures (a storyboard), before a line goes into the code, when a text sounds clever or made by a machine, when neat links between things pile up, and to find out whether people have understood a scene.
 ---
 
 # Writing
@@ -33,9 +33,10 @@ It is the same in every land. People here work outdoors and have known each othe
 3. **Answer four questions for each person.** What do they want from the other one now? What happens if they do not get it? Why today? What do they not say, and why?
 4. **Write it long,** in a file that you throw away afterwards. Everybody says straight out what they want, know and feel, in whole sentences. Nobody is funny yet.
 5. **Take out** what the player can see or knows already. Leave the other sentences whole. At least one thing that matters is still said straight out.
-6. **Read it aloud,** first all of it, then the lines of each person alone.
-7. **Count, have it told back, and let `story` compare it with [the people](../../../docs/PEOPLE.md).** [How](#does-it-work) stands below.
-8. **Give it to the owner.** They decide.
+6. **Draw it** as [a storyboard](references/storyboard.md) of four to eight rough pictures. Then take out each line that a picture says already.
+7. **Read it aloud,** first all of it, then the lines of each person alone.
+8. **Count, have it told back, and let `story` compare it with [the people](../../../docs/PEOPLE.md).** [How](#does-it-work) stands below.
+9. **Give it to the owner,** the pictures and the words together. They decide.
 
 Steps 2 to 5 have [a page to fill in, with an example](references/scene.md). A scene that the whole game rests on is written twice, by a Claude and by a Codex. Neither sees the other's version, because each program has habits of its own. The lead chooses.
 
@@ -43,7 +44,7 @@ Steps 2 to 5 have [a page to fill in, with an example](references/scene.md). A s
 
 - **A question gets an answer.** Whoever does not want to answer says so or changes the subject. That happens once in a scene, and for a reason.
 - **People say what they want.** "Let me sit a bit. I've been up since five."
-- **Lines are as long as they have to be.** Some have three words and some have twenty. None is shortened to sound dry. The most is 25 words, which fill four rows on the screen. While the player creeps, runs or fights, one row is the most.
+- **Lines are as long as they have to be.** Some have three words and some have twenty. None is shortened to sound dry. The most is 23 words or 115 letters, which fill four rows on the screen. While the player creeps, runs or fights, one row is the most.
 - **One joke in a scene is enough.** Somebody makes it for a reason, to cheer the other one up or to change the subject. The other one does not have to be funny, too.
 - **Ordinary things are said:** hello, thank you, have you eaten, mind the step.
 - **Most things are only things.** In each chapter, which is all scenes in one place, one of them may come back and mean more than before, and nobody points at it. Places and people do not count.

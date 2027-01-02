@@ -562,9 +562,9 @@ varying vec4 on;
 varying vec4 tint;
 varying vec4 facing;
 void main() {
-    vec3 at = place();
+    // As it stands there, and then upside down: a crown that hung from its foot like a drawing would leave its trunk, and one sees that when it is bare.
+    vec3 at = place() + Lean * high;
     at.z = Floor * 2.0 - at.z;
-    at -= Lean * high;
     if (abs(colours - Capped) < 0.5 || (wooden.x > 1.5 && wooden.x < 2.5)) at = vec3(0.0);  // all corners in one place
     on = vec4(across, along, shape + form * 0.09, own);
     if (shape < 0.5) on.xy *= vec2(1.25, 1.06);
@@ -572,6 +572,11 @@ void main() {
     int first = int(colours + 0.5) * 4;
     bool hollow = shape > 1.5 && shape < 2.5;
     tint = vec4(mix(Colours[first].rgb, Colours[first + 1].rgb, own) * (hollow ? 0.5 : 1.0), Colours[first].a * (hollow ? 8.0 : 1.0));
+    if (shape > 0.5 && shape < 1.5) {
+        // Of wood that number is the sort of its bark (BarkSort), and no row of colours. Only what is bare is pale.
+        float sort = colours - (colours > 6.5 ? 7.0 : 1.0);
+        tint = vec4(abs(sort - 3.0) < 0.5 ? vec3(0.62, 0.57, 0.50) : Colours[4].rgb, Colours[4].a);
+    }
     facing = vec4(normal, light);
     gl_Position = gm_Matrices[4] * vec4(at, 1.0);
 }

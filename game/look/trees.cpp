@@ -95,10 +95,10 @@ const Grown& grown(ForestKind kind, int variant, int size, const Season& season)
 
 // A dead one has neither bark nor moss, and no grass grows at its foot. When the water is there all of that comes back in patches. What is so dry that no leaf
 // will ever hide it falls off then: that is further than `reach` from the middle of the trunk.
-void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green, double moss) {
+void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing& thing, double reach, BarkSort bark, double green, double moss, bool sleeps) {
     for (size_t at = first; at < of.size(); at += 4) {
         Corner* const quad = &of[at];
-        const double when = 0.6 * hash(static_cast<double>(at - first), thing.x, 75), much = smooth(when, when + 0.4, green);
+        const double when = 0.6 * hash(static_cast<double>(at - first), thing.x, 75), much = sleeps ? 0.6 + 0.4 * smooth(when, when + 0.4, green) : smooth(when, when + 0.4, green);
         if (at >= boughs) {
             double far = 0;
             for (int i = 0; i < 4; i++) far = std::max(far, length(static_cast<double>(quad[i].x) - thing.x, (static_cast<double>(quad[i].y) - thing.y) * 1.2));
@@ -109,7 +109,7 @@ void wake_wood(std::vector<Corner>& of, size_t first, size_t boughs, const Thing
             continue;
         }
         for (int i = 0; i < 4; i++) {
-            change_bark(quad[i], much < 0.5 ? BarkSort::kBare : bark, much * moss);
+            change_bark(quad[i], sleeps ? (much < 0.8 ? BarkSort::kFurrowed : bark) : much < 0.5 ? BarkSort::kBare : bark, much * moss);
             shade_wood(quad[i], 1 - (at >= boughs ? 0.75 : 0.35) * green);  // by the leaves above it
         }
     }
@@ -199,6 +199,17 @@ void unfold(std::vector<Corner>& of, size_t first, double much, double own) {
     }
 }
 
+// Slowly enough to look at it: every leaf is a bud first and grows for long. The dark inside of a crown comes last, or it would hang there as a black disc.
+void come_into_leaf(std::vector<Corner>& of, size_t first, double much, double own) {
+    if (much >= 1) return;
+    for (size_t at = first; at < of.size(); at += 4) {
+        const uint32_t colour = of[at].colour;
+        const bool is_inside = static_cast<PlantShape>(colour >> 24 & 7) == PlantShape::kHollow;
+        const double dark = is_inside ? 1 : 1 - smooth(0.25, 0.60, (colour >> 16 & 255) / 255.0), number = hash(static_cast<double>(at - first), own, 74), when = lerp(0.42 * number, 0.72 + 0.08 * number, dark);
+        fold(&of[at], smooth(when, lerp(when + 0.55, 1, dark), much));
+    }
+}
+
 void swell(std::vector<Corner>& of, size_t first, double much, double x, double y) {
     if (much >= 1) return;
     const float part = static_cast<float>(much), at_x = static_cast<float>(x), at_y = static_cast<float>(y);
@@ -217,7 +228,8 @@ void add_tree_from_above(const Thing& thing, double green, const Season& season,
     plant_there(grown_from_above(kind, variant, size, season, green > 0.45), mirrored ? thing.x + tree.middle : thing.x - tree.middle, thing.y + tree.stands, 0, mirrored, number, to);
 }
 
-void add_tree(const Thing& thing, double green, const Season& season, bool leaves, std::vector<Corner>& to) {
+void add_tree(const Thing& thing, double green, const Season& season, bool leaves, std::vector<Corner>& to, bool sleeps) {
+    if (sleeps) green = std::max(green, 0.07);
     const ForestKind kind = kind_of(thing);
     const Tree& tree = forest_tree(kind);
     const int size = std::clamp(static_cast<int>(std::lround((thing.r - kSmallest) / kStep)), 0, kSizes - 1);
@@ -226,10 +238,11 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     const double left = mirrored ? thing.x + tree.middle : thing.x - tree.middle, foot = thing.y + tree.stands;
     if (!leaves) {
         const Nets& own = nets(kind, variant, size);
-        const bool lives = green > 0.45;
+        const bool lives = green > 0.45;  // The living trunk is open at its top, which only a crown can hide.
         const auto add = [&](const std::vector<Corner>& part, double much) {
             const size_t first = to.size();
             plant_there(part, left, foot, 0, mirrored, number, to);
+            for (size_t i = first; i < to.size() && sleeps && (&part == &own.dead_foot || &part == &own.boughs); i++) to[i].colour &= ~0xff0000u;  // It has its bark (kPlantNetVertex).
             swell(to, first, much, thing.x, foot);
         };
         add(own.dead_foot, lives ? 0 : 1), add(own.foot, lives ? 1 : 0);
@@ -241,10 +254,10 @@ void add_tree(const Thing& thing, double green, const Season& season, bool leave
     plant_there(parts.foot, left, foot, 0, mirrored, number, to);
     const size_t boughs = to.size();
     plant_there(parts.boughs, left, foot, 0, mirrored, number, to);
-    wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green, season.is(Season::kAutumn) ? 0.35 : 0.8);
+    wake_wood(to, wood, boughs, thing, parts.reach, parts.bark, green, season.is(Season::kAutumn) ? 0.35 : 0.8, sleeps);
     const size_t first = to.size();
     plant_there(parts.crown, left, foot, 0, mirrored, number, to);
-    unfold(to, first, green, thing.x);
+    sleeps ? come_into_leaf(to, first, green, thing.x) : unfold(to, first, green, thing.x);
 }
 
 }  // namespace reclaim

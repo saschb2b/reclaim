@@ -1,6 +1,7 @@
 // A film of a walk with the small one, from the camera of the game. She goes from place to place, and what the small one does comes from its rules alone:
 //   small_walk OUT.mp4 x= y= (where she begins)  way=X:Y:SECONDS,... (where she goes, and how long she waits there)  or wander=SEED (dice say it)  pace= (0-1)
 //   clock= (the hour, 0-1)  land=dry|awake  seed=  from= seconds= (of the walk)  wide= high=  alone=1 (without the small one)  only=1 (it says what happens, and there is no picture)
+//   lift=1 (she stands at the spring and lifts the stone first, and a line says where the water is)
 //   still=2,6.5 (pictures of these seconds as OUT-2.0.png, and no film)
 // ffmpeg has to be there for a film. RECLAIM_FILES can be a copy of game/ with other bodies.
 #include <cstdio>
@@ -35,7 +36,7 @@ bool read_model(const std::string& path, std::vector<uint8_t>& to) {
 }
 
 FILE* open_film(const std::string& path, const Size& size) {
-    const std::string command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart \"" + path + "\"";
+    const std::string command = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string(size.width) + "x" + std::to_string(size.height) + " -r 30 -i - -threads 4 -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart \"" + path + "\"";
 #ifdef _WIN32
     return _popen(command.c_str(), "wb");
 #else
@@ -158,10 +159,21 @@ int main(int argc, char** argv) {
         }
         step++;
     };
+    if (given.count("lift")) {
+        play.run(1);
+        play.wait(6, [&] { return play.awake; }, reclaim::button(&reclaim::Input::hold));
+        printf("%5.1f s: the stone is %s\n", (step - first) / 60.0, play.awake ? "up" : "still down");
+        play.wait(30, [&] { return !play.cut.on(); });
+        printf("%5.1f s: she is free\n", (step - first) / 60.0);
+    }
     for (std::string left = given["way"]; !left.empty() && step <= last;) {
         const size_t end = left.find(',');
         double x = 0, y = 0, waits = 0;
-        if (std::sscanf(left.c_str(), "%lf:%lf:%lf", &x, &y, &waits) >= 2) play.walk(x, y, false, false, 60), play.run(waits);
+        if (std::sscanf(left.c_str(), "%lf:%lf:%lf", &x, &y, &waits) >= 2) {
+            const bool is_there = play.walk(x, y, false, false, 60);
+            printf("%5.1f s: %s %.0f %.0f, %.3f days after the stone, %d hearts\n", (step - first) / 60.0, is_there ? "at" : "NOT at", play.hero.x, play.hero.y, play.wake, play.hero.hp);
+            play.run(waits);
+        }
         left = end == std::string::npos ? "" : left.substr(end + 1);
     }
     if (given.count("wander")) {

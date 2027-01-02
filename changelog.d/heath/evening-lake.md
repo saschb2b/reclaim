@@ -1,0 +1,1 @@
+- **Fenna gets up first on the evening by the lake.** The others follow her a few steps past the fire.
