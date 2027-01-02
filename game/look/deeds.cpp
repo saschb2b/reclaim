@@ -77,9 +77,14 @@ void Deeds::step(const Rules& state, const Figures& figures, double seconds) {
     last_shots_ = state.shots;
     // A drink leaves small rings. They spread out from the wet side of the rim.
     for (const Beast& w : state.wolves) {
-        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest || std::fmod(w.t, 1.2) >= seconds) continue;
-        const double x = w.x + 22 * std::cos(w.dir), y = w.y + 22 * std::sin(w.dir);
-        if (state.depth_at(x, y) > 0) drinks_.push_back({x, y});
+        if (w.trip != Beast::kShore || !w.drinks || w.state != Beast::kRest) continue;
+        const double since = std::fmod(w.t, 1.8);
+        for (int crest = 0; crest < 3; crest++) {
+            const double after = since - 0.23 * crest;
+            if (after < 0 || after >= seconds) continue;
+            const double x = w.x + 22 * std::cos(w.dir), y = w.y + 22 * std::sin(w.dir);
+            if (state.depth_at(x, y) > 0) drinks_.push_back({x, y, crest});
+        }
     }
     for (const Ring& ring : state.rings) if (ring.t <= seconds * 1.5) rings_.push_back(ring);
     for (const Gust& gust : state.gusts) blown_.push(gust.x, gust.y, gust.r + 4, gust.across * 0.8, gust.down * 0.8);
@@ -108,10 +113,18 @@ void Deeds::show(const Rules& state, Effects& effects) {
     bodies_.shades.clear();
     for (const Told& told : events_) if (told.waits <= 0) answer(state, told, fx);
     events_.erase(std::remove_if(events_.begin(), events_.end(), [](const Told& told) { return told.waits <= 0; }), events_.end());
-    for (const Point& drink : drinks_) {
-        const Particle at = fx.at(drink.x, drink.y);
-        fx.wave(at, 33, 84, 1.2f);
-        fx.wave(at, 20, 84, 0.68f, 7);
+    for (const Ripple& drink : drinks_) {
+        // Only the leading crest has a trough. The two behind it just catch the sky.
+        constexpr float strength[] = {0.64f, 0.31f, 0.16f};
+        const float blue = as_float(state.night());
+        Particle ring = fx.at(drink.x, drink.y, 0.5);
+        ring.shape = Particle::kRing, ring.light = Particle::kShines;
+        ring.seed = drink.crest == 0 ? 32 : 0;
+        ring.colour = ring.last = Colour{1.15f, 0.70f, 0.30f} * (1 - blue) + Colour{0.44f, 0.58f, 0.78f} * blue;
+        // A ring grows thinner with age. Use its last, fine part and let the radius grow separately.
+        ring.life = 420, ring.age = 342, ring.size = 1, ring.grows = 0.33f;
+        ring.fades = 0.15f, ring.strength = strength[drink.crest];
+        fx.add(ring);
     }
     drinks_.clear();
     for (const Ring& ring : rings_) {
