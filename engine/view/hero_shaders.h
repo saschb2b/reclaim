@@ -97,35 +97,59 @@ void main() {
 #endif
 )";
 
-// Into the cell: his own shade in steps, and the lines around and inside of him, where something is much nearer than what is beside it.
+// Into the cell. His body is drawn with hard edges, so each point here is a soft middle of the nine around it, and where he ends he goes over into what is behind him. What
+// lies in a fold or under something has less light. That goes over softly, too, and keeps some of its colour, because light there comes from cloth and skin.
 constexpr const char* kHeroPaintFragment = R"(
 varying vec2 place;
 varying vec4 tint;
 uniform sampler2D gm_BaseTexture;
 uniform sampler2D Slopes;
 uniform sampler2D Depths;
-uniform vec4 Lines;       // so wide they are around him, across and down, and inside of him
-uniform float Step;       // so much nearer is something that has a line
+uniform vec2 Point;       // one point of these pictures
+uniform vec2 Near;        // so far around something it takes light from what is behind it
+uniform float Step;       // and so much nearer it has to be
 uniform float Flash;      // 1 in a picture in which lightning goes through him: light lines on a dark body
 float far_at(vec2 aside) { return texture2D(Depths, place + aside).r; }
-float nearest(vec2 wide) {
-    vec2 aslant = wide * 0.7071;
-    float straight = min(min(far_at(vec2(wide.x, 0.0)), far_at(vec2(-wide.x, 0.0))), min(far_at(vec2(0.0, wide.y)), far_at(vec2(0.0, -wide.y))));
-    return min(straight, min(min(far_at(aslant), far_at(-aslant)), min(far_at(vec2(aslant.x, -aslant.y)), far_at(vec2(-aslant.x, aslant.y)))));
+// How much of what is around this place stands before it
+float behind_others() {
+    float here = far_at(vec2(0.0)), much = 0.0;
+    for (int i = 0; i < 8; i++) {
+        float turn = float(i) * 0.7854 + 0.39, wide = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.5;
+        much += smoothstep(0.5 * Step, 3.0 * Step, here - far_at(vec2(cos(turn), sin(turn)) * wide * Near));
+    }
+    return much * 0.125;
+}
+vec3 less_open(vec3 colour, float open) {
+    vec3 first = 2.04 * colour - 0.33, second = 0.64 - 4.80 * colour, third = 2.76 * colour + 0.69;
+    return max(vec3(open), ((open * first + second) * open + third) * open);
 }
 void main() {
-    vec4 slope = texture2D(Slopes, place);
-    if (slope.b < 0.5) {
-        gl_FragColor = min(nearest(Lines.xy), nearest(Lines.xy * 0.5)) < 0.999 ? vec4(mix(vec3(0.065, 0.05, 0.065), vec3(1.0, 0.93, 0.55), Flash), 1.0) : vec4(0.0);
+    vec3 colour = vec3(0.0);
+    float there = 0.0, open = 0.0, lit = 0.0;
+    for (int i = 0; i < 9; i++) {
+        float row = floor(float(i) / 3.0);
+        vec2 aside = vec2(float(i) - 3.0 * row, row) - 1.0, at = place + aside * Point;
+        vec4 slope = texture2D(Slopes, at), here = texture2D(gm_BaseTexture, at);
+        float weight = (2.0 - abs(aside.x)) * (2.0 - abs(aside.y)) * 0.0625 * step(0.5, slope.b);
+        there += weight;
+        colour += here.rgb * weight;
+        open += here.a * weight;
+        lit += step(0.92, slope.a) * weight;
+    }
+    if (there <= 0.0) {
+        gl_FragColor = vec4(0.0);
         return;
     }
-    vec4 here = texture2D(gm_BaseTexture, place);
-    float open = here.a, much = open < 0.20 ? 0.24 : open < 0.42 ? 0.72 : 1.0;
-    vec3 colour = here.rgb * (slope.a > 0.92 ? vec3(1.0) : much * (much < 1.0 ? vec3(0.95, 0.96, 1.05) : vec3(1.0)));
-    bool is_line = far_at(vec2(0.0)) - nearest(Lines.zw) > Step;
-    if (Flash > 0.5) colour = is_line ? vec3(1.0, 0.93, 0.55) : vec3(0.10, 0.09, 0.26) + 0.16 * dot(colour, vec3(0.3, 0.6, 0.1));
-    else if (is_line) colour *= 0.16;
-    gl_FragColor = vec4(colour, 1.0);
+    colour /= there;
+    float others = behind_others();
+    open = mix(0.16, 1.0, smoothstep(0.02, 0.72, open / there)) * (1.0 - 0.50 * others);
+    colour *= mix(less_open(colour, open), vec3(1.0), lit / there);
+#ifdef THIN_LINE
+    float rim = smoothstep(0.05, 0.45, max(others, 1.0 - there));
+    colour *= mix(vec3(1.0), 0.30 + 0.25 * colour, rim);
+#endif
+    if (Flash > 0.5) colour = mix(vec3(0.10, 0.09, 0.26) + 0.16 * dot(colour, vec3(0.3, 0.6, 0.1)), vec3(1.0, 0.93, 0.55), smoothstep(0.1, 0.4, max(others, 1.0 - there)));
+    gl_FragColor = vec4(colour * there, there);
 }
 )";
 
@@ -134,16 +158,24 @@ varying vec2 place;
 varying vec4 tint;
 uniform sampler2D gm_BaseTexture;
 uniform sampler2D Slopes;
-uniform sampler2D Painted;
-uniform vec4 OnPage;      // where the cell is there
+uniform vec2 Point;
 void main() {
-    vec4 slope = texture2D(Slopes, place), painted = texture2D(Painted, OnPage.xy + place * OnPage.zw);
-    if (slope.b < 0.5) {
+    vec4 all = vec4(0.0);
+    float there = 0.0;
+    for (int i = 0; i < 9; i++) {
+        float row = floor(float(i) / 3.0);
+        vec2 aside = vec2(float(i) - 3.0 * row, row) - 1.0, at = place + aside * Point;
+        vec4 slope = texture2D(Slopes, at);
+        float weight = (2.0 - abs(aside.x)) * (2.0 - abs(aside.y)) * step(0.5, slope.b);
+        there += weight;
+        all += vec4(slope.rg, texture2D(gm_BaseTexture, at).a, slope.a) * weight;
+    }
+    if (there <= 0.0) {
         gl_FragColor = vec4(0.5, 0.5, 1.0, 0.0);
         return;
     }
-    float open = texture2D(gm_BaseTexture, place).a, lit = max(painted.r, max(painted.g, painted.b));
-    gl_FragColor = vec4(slope.rg, min(open * 1.5, 1.0), lit > 0.09 ? slope.a : 0.0);
+    all /= there;
+    gl_FragColor = vec4(all.rg, min(all.b * 1.5, 1.0), all.a);
 }
 )";
 

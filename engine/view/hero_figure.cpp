@@ -14,7 +14,7 @@ namespace beyond {
 
 namespace {
 constexpr float kDeep = 64;       // Nothing of him is further from his middle, in pixels of the game.
-constexpr double kAround = 0.34, kInside = 0.18, kApart = 0.7;  // How wide his lines are, and how much nearer something is that has one
+constexpr double kNear = 1.1, kApart = 0.7;  // So far around it, and if it is so much nearer, something takes light from what is behind it.
 
 // Where the game draws what its hero has in his hand, so far to the right and down from the middle of his feet, for the first three pictures of the movement. Read off its
 // picture with a ruler (engine/tools/models/hero/grips.py).
@@ -300,7 +300,7 @@ void HeroFigure::look(const TiltedCamera& camera, const TiltedCamera::Point&, in
 
 void HeroFigure::draw_body(int surface, Shader shader, int texture, const Area& part) {
     graphics_.set_target(surface);
-    graphics_.set_view(0, 0, 1, 1, {0, 0, side_, side_});  // His lines look beyond the part that he needs.
+    graphics_.set_view(0, 0, 1, 1, {0, 0, side_, side_});  // His soft edge looks beyond the part that he needs.
     graphics_.clear(0);
     graphics_.clear_depth();
     graphics_.set_view(static_cast<float>(box_.left), static_cast<float>(box_.top), static_cast<float>(box_.right - box_.left), static_cast<float>(box_.bottom - box_.top), part);
@@ -339,22 +339,19 @@ void HeroFigure::draw_body(int surface, Shader shader, int texture, const Area& 
 }
 
 // What lies around his cell is painted, too, because he may have been larger in the last picture.
-void HeroFigure::finish(int to, Shader shader, const Area& own, int painted) {
+void HeroFigure::finish(int to, Shader shader, const Area& own) {
     const Area cell{own.x, own.y, own.width + kGap, own.height + kGap};
     graphics_.set_target(to);
     graphics_.set_shader(shaders_[shader]);
-    const float pixel = 1 / static_cast<float>(side_), page = 1 / static_cast<float>(graphics_.width(to)), rows = 1 / static_cast<float>(graphics_.height(to));
-    const float around = pixel * static_cast<float>(std::max(kAround * fine_, 1.0)), inside = pixel * static_cast<float>(std::max(kInside * fine_, 0.8));
-    put(graphics_, "Lines", {around, around, inside, inside});
+    const float pixel = 1 / static_cast<float>(side_);
+    const float near = pixel * static_cast<float>(kNear * fine_);
+    put(graphics_, "Point", {pixel, pixel});
+    put(graphics_, "Near", {near, near});
     put(graphics_, "Step", static_cast<float>(kApart / (2 * kDeep)));
     put(graphics_, "Flash", is_struck() ? 1.0f : 0.0f);
     put_texture(graphics_, "Slopes", seen_[1], 0);
     put_texture(graphics_, "Depths", depths_[0], 0);
     const float wide = pixel * static_cast<float>(cell.width), tall = pixel * static_cast<float>(cell.height);
-    if (painted) {
-        put_texture(graphics_, "Painted", painted, 0);
-        put(graphics_, "OnPage", {static_cast<float>(cell.x) * page, static_cast<float>(cell.y) * rows, page / pixel, rows / pixel});
-    }
     put_part(graphics_, seen_[0], {static_cast<float>(cell.x), static_cast<float>(cell.y), static_cast<float>(cell.x + cell.width), static_cast<float>(cell.y + cell.height)}, {0, 0, wide, tall});
     graphics_.set_shader(-1);
     graphics_.reset_target();
@@ -378,8 +375,8 @@ void HeroFigure::draw(int colours, int shapes, const Area& cell) {
     graphics_.set_blending(false);
     draw_body(seen_[0], kColours, colour_, part);
     draw_body(seen_[1], kSlopes, shape_, part);
-    finish(colours, kPaint, cell, 0);
-    if (shapes) finish(shapes, kShape, cell, colours);
+    finish(colours, kPaint, cell);
+    if (shapes) finish(shapes, kShape, cell);
     graphics_.set_blending(blending);
 }
 

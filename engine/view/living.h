@@ -83,7 +83,7 @@ private:
     void add_shaders();
     void draw_bodies(int surface, Shader shader);
     void plant(One& one, const Stand& stand, const TiltedCamera& camera);
-    void finish(int to, Shader shader, int top, int painted);
+    void finish(int to, Shader shader, int top);
 
     Graphics& graphics_;
     std::vector<One> all_;

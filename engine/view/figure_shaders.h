@@ -265,12 +265,13 @@ uniform float Limit;       // of light. One for all of him, or beside a lamp his
 uniform float Clear;       // how far light goes through
 uniform float Floor;       // the height of the one below him. Above 0: he has all light
 uniform float OfLand;      // How much of him is a piece of the land: that has the colour of the hour, and nobody has to find it
-uniform float Own;         // 1: a figure of ours, whose planes have their light in steps (own_pictures.h)
+uniform float Own;         // 1: a figure of ours, which has the light of its place as it is, and softly
 #ifdef AROUND
 uniform vec4 Turned;       // of a card that turns to its eye: the cosine less 1 and the sine, its middle, and how much more a pixel of it rises
 #endif
 uniform vec3 Returned[4];  // what comes back from around him (returned_light.h): for what is level, and what faces the east, the south and the west
 const float kInShade = 0.25;  // so much darker a shadow makes him where no lamp lights him: one must not have to look for him
+const float kSoft = 0.45;     // so far the light of a lamp goes around one of ours
 void main() {
     float below = under();
     look(below);
@@ -321,25 +322,17 @@ void main() {
     // What turns its dark side to an eye that goes around him is as light there as from the south (by_key).
     if (Turned.w != 0.0) thrown.rgb += Key * (KeyBack * (before - max(normal.y, 0.0)) * key) + (Returned[1] + Returned[3]) * (0.5 * turned.y * step(normal.y, 0.0));
 #endif
-    float usually = 1.0, glows = 0.0;
+    float glows = 0.0;
     if (Own > 0.0) {
-        // What a plane has that looks up to the eye. The others have as much, or a step more or less.
-        vec3 there = vec3(sunned, skyed, remains);
-        light_up(at, normalize(vec3(0.0, Facing.y, Facing.x)), open * (1.0 - 0.25 * Shaded.x), key, vec2(0.0), sharpness, Clear);
-        usually = max(most(dull), 0.01);
-        sunned = there.x;
-        skyed = there.y;
-        remains = there.z;
-        glows = smoothstep(0.86, 0.96, shape.a);
-        made = mix(Matter.xyz, vec3(1.0, 0.72, 0.80), min(shape.a, 0.8) * (1.0 - glows));
+        // Only what has a colour burns by itself. The white of an eye is as light as its place.
+        glows = smoothstep(0.86, 0.96, shape.a) * smoothstep(0.15, 0.40, 1.0 - min(colour.r, min(colour.g, colour.b)) / max(most(colour), 0.01));
+        made = mix(Matter.xyz, vec3(1.0, 0.72, 0.80), min(shape.a, 0.8) * (1.0 - smoothstep(0.86, 0.96, shape.a)));
         gloss = made.x * shape.b;
-        edge = 0.0;
+        edge = brow = 0.0;
     }
-    light_up(at, normal, open * (1.0 - 0.25 * Shaded.x), key, vec2(0.0), sharpness, Clear);
-    if (Own > 0.0) {
-        float now = max(most(dull), 0.01) / usually;
-        dull *= mix(mix(0.66, 1.0, smoothstep(0.80, 0.83, now)), 1.22, smoothstep(1.07, 1.10, now)) / now;
-    }
+    light_up(at, normal, open * (1.0 - 0.25 * Shaded.x), key, vec2(0.0), sharpness, Own > 0.0 ? max(Clear, kSoft) : Clear);
+    // The moon and the sky lie softly on all of a figure that looks up, more where it turns away. By this one finds it at night.
+    if (Own > 0.0) dull += Edge * (0.45 * smoothstep(-0.1, 1.0, normal.z) + 0.55 * max(normal.z, 0.0) * (1.0 - ahead) * (1.0 - ahead));
     // At night the clouds behind draw a thin line of light on top of whoever is wet: where there is nothing of him beside a place, further out.
     vec3 rim = vec3(0.0);
     if (Night.z > 0.0) {
@@ -358,13 +351,15 @@ void main() {
 #endif
     // An edge towards a light catches more of it, and shows best what colour that has.
     vec3 reached = max(dull - around(open), 0.0) * edge;
-    dull = (dull + reached) * (1.0 + grain * 1.5) + Least;
+    dull = (dull + reached) * (1.0 + grain * 1.5);
+    dull += Least * (Own > 0.0 ? dull / max(most(dull), 0.01) : vec3(1.0));
     // Where no lamp and no window reaches somebody he has the colour of the shade around him. But lava or a lamp must not hide the colours of who
     // stands in its light, and least of all a blade's. It tints what is white or grey of him: blue armour would be pink beside a torch.
     float shaded = smoothstep(0.55, 0.95, most(around(open)) / max(most(dull), 0.01));
     float known = smoothstep(0.1, 0.6, 1.0 - min(colour.r, min(colour.g, colour.b)) / max(most(colour), 0.01));
     dull = mix(dull, vec3(most(dull)), Grey.y * (1.0 - 0.5 * shaded));
-    dull = max(dull, mix(vec3(mix(mix(0.88, 0.97, known), 0.50, shaded)), mix(vec3(0.84, 0.82, 0.76), vec3(0.95), known), made.z) * (most(dull) * (1.0 - OfLand)));
+    if (Own > 0.0) dull = mix(dull, vec3(most(dull)), 0.10);  // Whoever stands in the light of a place has its colour.
+    else dull = max(dull, mix(vec3(mix(mix(0.88, 0.97, known), 0.50, shaded)), mix(vec3(0.84, 0.82, 0.76), vec3(0.95), known), made.z) * (most(dull) * (1.0 - OfLand)));
     // What is clear glows where it is thin, and there one sees a little of what is behind it.
     float thin = Clear * (1.0 - shape.b);
     colour *= 1.0 + 0.5 * thin;
@@ -377,7 +372,7 @@ void main() {
     float left = 1.0 - shady * clamp(1.0 - most(by_lamps) / max(most(dull), 0.01), 0.0, 1.0);
     // A gleam has half of the colour that it lies on. White ones as wide as a shell or a dome would take that away.
     vec3 gleam = mix(mix(vec3(1.0), colour / max(most(colour), 0.06), 0.6), colour * 1.8, made.z);
-    vec3 body = mix(kept(under_light(colour, light)), front.rgb, glows), bright = rim + reached * (0.20 * min(most(colour), 1.0)) + shine * gleam * (gloss * (1.0 + grain * 2.0) * Strength.y);
+    vec3 body = mix(kept(Own > 0.0 ? colour * light * 1.10 : under_light(colour, light)), front.rgb, glows), bright = rim + reached * (0.20 * min(most(colour), 1.0)) + shine * gleam * (gloss * (1.0 + grain * 2.0) * Strength.y);
     bright = mix(bright, vec3(most(bright)), Grey.y);
     vec3 lit = (body + (1.0 - body * 0.5) * (1.0 - exp(-bright))) * front.a + kept(side.rgb * light) * side.a;
     gl_FragColor = vec4(edged(lit * left) * 0.8, front.a + side.a);
@@ -394,6 +389,7 @@ void main() {
 constexpr const char* kCardPlain = R"(
 uniform vec4 FigureLight;  // and how bright it is if it keeps its colours, or else 0
 uniform vec3 From;         // as above
+uniform float Own;         // as above
 uniform vec2 Under;        // so bright something leaves its feet and its head that is in the way of the light
 #ifndef SMALL
 uniform sampler2D Shapes;
@@ -411,6 +407,7 @@ void main() {
     float open = 0.76 + 0.24 * smoothstep(0.0, 12.0, stands.w);
 #ifdef SMALL
     vec3 light = FigureLight.rgb * open;
+    float looks_up = 0.5;
 #else
     vec4 shape = texture2D(Shapes, v_vTexcoord);
     vec3 normal = vec3(shape.rg * 2.0 - 1.0, 0.0);
@@ -418,10 +415,14 @@ void main() {
     normal = mix(normal, vec3(0.0, 0.9, 0.3), side.a);
     open *= mix(0.80 + 0.20 * shape.b, 0.85, side.a);
     vec3 light = FigureLight.rgb * open + FigureKey * max(dot(normal, KeyWay), 0.0) + FigureLamp * (max(dot(normal, LampWay) + 0.25, 0.0) * 0.64 + 0.2);
+    float looks_up = clamp(0.5 - 0.5 * normal.y, 0.0, 1.0);
 #endif
     light = mix(light, vec3(most(light)), Grey.y);
-    light = max(FigureLight.a > 0.0 ? vec3(FigureLight.a) : light, 0.80 * most(light));
-    vec3 lit = kept(under_light(front.rgb, light)) * front.a + kept(side.rgb * light) * side.a;
+    if (Own > 0.0) {
+        light = mix(light, vec3(most(light)), 0.10) + Edge * (0.55 * looks_up);
+        brow = 0.0;
+    } else light = max(FigureLight.a > 0.0 ? vec3(FigureLight.a) : light, 0.80 * most(light));
+    vec3 lit = kept(Own > 0.0 ? front.rgb * light * 1.10 : under_light(front.rgb, light)) * front.a + kept(side.rgb * light) * side.a;
     float left = mix(Under.x, Under.y, min(stands.w / 22.0, 1.0));
     gl_FragColor = vec4(edged(lit * left) * (0.8 - 0.8 * Shaded.y), front.a + side.a);
     if (Wading.y > 0.0) gl_FragColor = wade(gl_FragColor, below, light * left) * through();
