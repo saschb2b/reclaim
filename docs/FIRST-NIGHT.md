@@ -63,7 +63,9 @@ There is no music until the eye opens, and perhaps none at all.
 
 *Picture 2.* It begins when Taper is two steps away from them, on whichever side. She goes round to the right, where the wind comes from, and drops to one knee. The camera comes near. This step and the next three go by themselves and take about six seconds together.
 
+**The camera** no longer follows Taper. It keeps the three in the middle from here up to `SeesHer`, and it does not go after her hand. How near it comes for `Hat` and `Bottle` is still being tried.
 **The player:** watches. Holding Dodge for one second goes straight to `Choose`.
+**If not:** `Hat`, `Sheltered` and `Bottle` follow one after the other, and then it waits at `Choose`.
 
 ### Hat
 
@@ -81,9 +83,11 @@ There is no music until the eye opens, and perhaps none at all.
 
 *Picture 6.* The bottle is in front of her chest and not above anybody. So the game does not suggest one.
 
-**The player:** moves the stick or the arrow keys to the left and right. Her hand goes to the first one on that side, and then from one to the next. At the last one it stops. When it is above somebody the word "Pour" appears, and nothing else is written there.
+**How they lie:** the flat one on the left, the long one in the middle and the round one on the right. Her hand begins in the middle and points at nobody.
+**The player:** moves the stick or the arrow keys to the left and right. The first push to the left goes to the flat one, and the first push to the right goes to the round one. After that each push goes one further, and at the last one it stops. When her hand is above somebody the word "Pour" appears, and nothing else is written there.
 **If not:** nothing happens, for as long as they like. One hears the wind, and the hat holds it off. Nobody asks whether they are sure, and there are no names and no numbers.
-**If they leave:** holding Dodge lets her get up and put on her hat. The crumbs fly again. When she comes back it begins with `Kneel`.
+**If they leave:** holding Dodge for one second lets her get up and put on her hat. The crumbs fly again, and the camera follows her as usual. She has to walk a few steps away. When she comes back it begins with `Kneel`.
+**One press never does both.** Whoever has held Dodge to skip to `Choose` has to let go of it first. Only a new press of one second lets her leave.
 
 ### Pour
 

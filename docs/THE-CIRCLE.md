@@ -83,11 +83,11 @@ Since then it does the same with everybody who is laid beside a spring and told 
 
 ### What each place has kept of that farewell
 
-Every place has one part of it, and nobody knows any more that the parts belong together. Taper lays down a part of the ashes in the way of each place. So the player does something different each time, and learns a habit of the people there.
+Every place has one part of it, and nobody knows any more that the parts belong together. Taper lays down a part of the ashes in the way of each place. So the player learns a habit of the people in each place, and from the harbour on they take part in it.
 
 | | What they do for their dead | What the player does for Gran |
 | --- | --- | --- |
-| **The heath** | Somebody stays awake beside them for the first night | Keeps watch at the stone until it gets light |
+| **The heath** | Somebody stays awake beside them for the first night | Only hears about it on [the next day](THE-NEXT-DAY.md): Gran went up with Okka's mother. The player sits through such a night at the drip |
 | **1 The harbour** | Everybody eats and sings together | Carries the bowls around and sits down with them |
 | **2 The drip** | They spread a blanket on the ground | Spreads it, and sits beside it with Antje |
 | **3 The pillars** | They plant beans with them, for the way | Plants them, after the jar has come back |

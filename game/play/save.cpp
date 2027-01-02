@@ -1,6 +1,8 @@
 #include "game/play/save.h"
 
 #include <SDL_filesystem.h>
+#include <algorithm>
+#include <chrono>
 #include <filesystem>
 
 #include "core/zip.h"
@@ -63,6 +65,13 @@ Read Save::options(Options& into) {
 bool Save::write(const Options& values) {
     std::vector<uint8_t> data{'R','C','L','O',2,values.full,values.sync,values.rumble,static_cast<uint8_t>(values.family),static_cast<uint8_t>(values.sound)};
     return !options_locked_ && put("options", data);
+}
+
+double Save::days_away() const {
+    std::error_code error;
+    const auto written = std::filesystem::last_write_time(std::filesystem::u8path(folder_ + "journey"), error);
+    if (error) return 0;
+    return std::max(0.0, std::chrono::duration<double>(std::filesystem::file_time_type::clock::now() - written).count() / 86400);
 }
 
 bool Save::set_aside() {
