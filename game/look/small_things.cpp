@@ -59,6 +59,23 @@ void add_fallen(const Vector& at, const Turn& turn, double size, double look, bo
     go_around(to, first);
 }
 
+void add_clod(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
+    const size_t first = to.size();
+    Modeller clod(space_at(at, turn, size), false, to);
+    Outline around;
+    for (int i = 0; i < 6; i++) {
+        const double way = kTau * (i + 0.6 * hash(look * 97, i, 617)) / 6, far = 0.62 + 0.50 * hash(look * 97, i, 619);
+        around.push_back({std::cos(way) * far, std::sin(way) * far * 0.75});
+    }
+    // A plate of dry crust: pale on top, and dark and damp where it lay on somebody
+    clod.rock(around, {0.05, 0, 0.42}, 0, 0.38, painted(Box::kUmber, Matter::kRough, 0.42, 0.9));
+    for (Dot& corner : around) corner = {corner.x * 0.94, corner.y * 0.94};
+    clod.rock(around, {0.05, 0, 0.60}, 0.40, 0.54, painted(Box::kDaub, Matter::kRough, 0.80, 0.9));
+    const auto crack = [&](const Vector& from, const Vector& way) { clod.rod({{from, 0.05}, {way, 0.02}}, painted(Box::kUmber, Matter::kRough, 0.25, 0.9)); };
+    crack({-0.6, 0.2, 0.55}, {-0.24, -0.06, 0.59}), crack({-0.24, -0.06, 0.59}, {0.06, 0.08, 0.60}), crack({0.06, 0.08, 0.60}, {0.5, -0.24, 0.56}), crack({-0.24, -0.06, 0.59}, {-0.1, -0.42, 0.55});
+    go_around(to, first);
+}
+
 void add_pebble(const Vector& at, const Turn& turn, double size, double look, Corners& to) {
     const size_t first = to.size();
     Modeller stone(space_at(at, turn, size), true, to);

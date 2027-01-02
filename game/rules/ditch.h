@@ -20,7 +20,8 @@ struct Ditch {
     double deep = 0;       // so much of the ground is gone there, in pixels
     double along = 0;      // from 0 at the lake to 1 at its end. When the water gets there is for coming.h
 };
-Ditch ditch_at(double x, double y);
+Ditch ditch_at(double x, double y);  // what the rules know of it. That ends about 35 pixels from it
+double inside_ditch(double x, double y);  // the same `inside`, but for at least 120 pixels around it. The ground stays damp as far as that
 
 // The bed at its end, two ridges from north to south with five pairs of poles on each. Okka makes it once the ditch runs, so until then only the place is there.
 struct BeanBed {

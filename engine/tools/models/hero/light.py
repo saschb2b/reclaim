@@ -134,11 +134,11 @@ def main(hero, side=1024, again=False):
         groups.append({k: v for k, v in group.items() if k not in ('where', 'parts', 'bake', 'matters', 'without', 'form')})
     print(f'master read: {time.time() - started:.0f} s')
     OUT.mkdir(parents=True, exist_ok=True)
-    np.savez(OUT / 'job.npz', groups=json.dumps(groups), **job)
+    np.savez(OUT / f'{hero}-job.npz', groups=json.dumps(groups), **job)
     if not again:
-        blender('light_blender.py', OUT / 'job.npz', OUT / 'found.npz', fine)
+        blender('light_blender.py', OUT / f'{hero}-job.npz', OUT / f'{hero}-found.npz', fine)
     print(f'Blender is done: {time.time() - started:.0f} s')
-    light = np.load(OUT / 'found.npz')
+    light = np.load(OUT / f'{hero}-found.npz')
     found, where, on = light['found'], light['where'], light['on']
     # Which group a pixel belongs to is found again by its triangle: draw them once more
     from cut import drawn

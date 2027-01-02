@@ -29,6 +29,8 @@ struct LandCorner {
     double water, green;  // Coming
     double low;           // from 0 on a height to 1 in a hollow
 };
+double bed_at(double x, double y);                 // how far inside the bed of the lake, a brook or the ditch a place of the heath lies. Its banks are the steepest
+double low_at(double x, double y, double inside);  // Where it is low the rain of the first evening stays longest. All of that ground falls towards the water.
 struct Span {
     double first, last;
 };
